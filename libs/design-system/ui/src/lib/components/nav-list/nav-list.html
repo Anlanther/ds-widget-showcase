@@ -1,0 +1,38 @@
+<nav
+  class="ds-nav-list"
+  [attr.aria-label]="ariaLabel()"
+  [attr.data-variant]="variant()"
+>
+  @if (heading()) {
+    <div class="ds-nav-list__heading">{{ heading() }}</div>
+  }
+  <ul class="ds-nav-list__list">
+    @for (item of items(); track item.id) {
+      <li class="ds-nav-list__entry">
+        <button
+          type="button"
+          class="ds-nav-list__item"
+          [class.ds-nav-list__item--active]="item.id === activeId()"
+          [attr.aria-current]="item.id === activeId() ? 'page' : null"
+          [disabled]="item.disabled"
+          (click)="select(item)"
+        >
+          @if (item.icon) {
+            <ds-icon class="ds-nav-list__icon" [name]="item.icon" size="md" />
+          }
+          <span class="ds-nav-list__text">
+            <span class="ds-nav-list__label">{{ item.label }}</span>
+            @if (item.description) {
+              <span class="ds-nav-list__description">{{ item.description }}</span>
+            }
+          </span>
+          @if (item.badge !== undefined) {
+            <ds-badge size="sm" [variant]="item.badgeVariant ?? 'neutral'">
+              {{ item.badge }}
+            </ds-badge>
+          }
+        </button>
+      </li>
+    }
+  </ul>
+</nav>

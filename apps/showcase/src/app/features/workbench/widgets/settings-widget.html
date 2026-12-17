@@ -1,0 +1,42 @@
+<ds-card
+    [heading]="title()"
+    [subheading]="subtitle()"
+    [icon]="icon()"
+    [iconTone]="iconTone()"
+>
+    @if (badge()) {
+        <ds-badge
+            dsCardHeaderAction
+            size="sm"
+            [variant]="badgeVariant()"
+        >
+            {{ badge() }}
+        </ds-badge>
+    }
+
+    <div class="toggles">
+        @for (toggle of toggles(); track toggle.id; let last = $last) {
+            <ds-toggle
+                [label]="toggle.label"
+                [description]="toggle.description"
+                [checked]="toggle.checked"
+                (changed)="onChanged(toggle.id, $event)"
+            />
+            @if (!last) {
+                <ds-divider />
+            }
+        }
+    </div>
+
+    <span dsCardFooter class="widget-note">
+        {{ enabledCount() }} of {{ toggles().length }} enabled
+    </span>
+    <ds-button
+        dsCardFooter
+        variant="outline"
+        iconStart="refresh"
+        (clicked)="reset()"
+    >
+        Reset
+    </ds-button>
+</ds-card>

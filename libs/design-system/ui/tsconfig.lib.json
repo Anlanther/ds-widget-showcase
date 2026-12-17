@@ -1,0 +1,28 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../../dist/out-tsc",
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": true,
+    "types": []
+  },
+  "include": [
+    "src/**/*.ts",
+    "forms/**/*.ts",
+    "overlays/**/*.ts",
+    "layout/**/*.ts"
+  ],
+  "exclude": [
+    "src/**/*.spec.ts",
+    "src/**/*.test.ts",
+    "forms/**/*.spec.ts",
+    "forms/**/*.test.ts",
+    "overlays/**/*.spec.ts",
+    "overlays/**/*.test.ts",
+    "layout/**/*.spec.ts",
+    "layout/**/*.test.ts",
+    "**/*.stories.ts",
+    "**/*.stories.js"
+  ]
+}

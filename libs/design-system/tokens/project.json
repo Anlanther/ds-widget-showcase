@@ -1,0 +1,54 @@
+{
+    "name": "design-system-tokens",
+    "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/design-system/tokens/src",
+    "projectType": "library",
+    "targets": {
+        "generate": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "node libs/design-system/tokens/scripts/generate.mjs"
+            }
+        },
+        "check-generated": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "node libs/design-system/tokens/scripts/generate.mjs --check"
+            }
+        },
+        "build": {
+            "executor": "@nx/js:tsc",
+            "outputs": ["{options.outputPath}"],
+            "options": {
+                "outputPath": "dist/libs/design-system/tokens",
+                "main": "libs/design-system/tokens/src/index.ts",
+                "tsConfig": "libs/design-system/tokens/tsconfig.lib.json",
+                "assets": [
+                    {
+                        "glob": "tokens.css",
+                        "input": "libs/design-system/tokens",
+                        "output": "."
+                    },
+                    {
+                        "glob": "tokens.json",
+                        "input": "libs/design-system/tokens",
+                        "output": "."
+                    }
+                ]
+            }
+        },
+        "nx-release-publish": {
+            "options": {
+                "packageRoot": "dist/{projectRoot}"
+            }
+        }
+    },
+    "tags": ["scope:design-system", "type:tokens"],
+    "release": {
+        "version": {
+            "manifestRootsToUpdate": ["dist/{projectRoot}"],
+            "currentVersionResolver": "git-tag",
+            "fallbackCurrentVersionResolver": "disk"
+        }
+    }
+}

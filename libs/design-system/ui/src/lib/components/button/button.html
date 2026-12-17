@@ -1,0 +1,22 @@
+<button
+  class="ds-button"
+  [attr.type]="type()"
+  [attr.data-variant]="variant()"
+  [disabled]="isDisabled()"
+  [attr.aria-busy]="loading() ? 'true' : null"
+  [attr.aria-pressed]="pressed() === undefined ? null : pressed()"
+  [attr.aria-label]="ariaLabel() ?? null"
+  (click)="onClick($event)"
+  (focus)="focused.emit($event)"
+  (blur)="blurred.emit($event)"
+>
+  @if (loading()) {
+    <ds-spinner size="sm" [label]="loadingLabel()" />
+  } @else if (iconStart()) {
+    <ds-icon [name]="iconStart()!" size="sm" />
+  }
+  <span class="ds-button__label"><ng-content /></span>
+  @if (iconEnd()) {
+    <ds-icon [name]="iconEnd()!" size="sm" />
+  }
+</button>

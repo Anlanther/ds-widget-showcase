@@ -1,0 +1,19 @@
+{
+  "name": "@design-system/icons",
+  "version": "0.0.1",
+  "description": "Framework-agnostic SVG icon definitions and registry types for the design system.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "sideEffects": false
+}

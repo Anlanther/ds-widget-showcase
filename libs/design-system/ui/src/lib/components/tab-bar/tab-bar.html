@@ -1,0 +1,8 @@
+<header class="ds-tab-bar" [attr.aria-label]="ariaLabel() ?? null">
+  <div class="ds-tab-bar__start">
+    <ng-content select="[dsTabBarStart]" />
+  </div>
+  <div class="ds-tab-bar__end">
+    <ng-content select="[dsTabBarEnd]" />
+  </div>
+</header>

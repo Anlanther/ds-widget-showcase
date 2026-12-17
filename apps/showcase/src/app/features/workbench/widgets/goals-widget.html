@@ -1,0 +1,52 @@
+<ds-card
+    [heading]="title()"
+    [subheading]="subtitle()"
+    [icon]="icon()"
+    [iconTone]="iconTone()"
+>
+    @if (badge()) {
+        <ds-badge
+            dsCardHeaderAction
+            size="sm"
+            [variant]="badgeVariant()"
+        >
+            {{ badge() }}
+        </ds-badge>
+    }
+
+    <div class="goals">
+        @for (goal of goals(); track goal.id) {
+            <ds-progress
+                [label]="goal.label"
+                [value]="goal.value"
+                [max]="goal.max"
+                [variant]="goal.variant"
+                [showValue]="true"
+            />
+        }
+    </div>
+
+    <div class="summary-row">
+        <span>Average progress</span>
+        <ds-badge size="sm" variant="primary"
+            >{{ average() }}%</ds-badge
+        >
+    </div>
+
+    <ds-button
+        dsCardFooter
+        variant="ghost"
+        [disabled]="!hasAdjustments()"
+        (clicked)="reset()"
+    >
+        Reset
+    </ds-button>
+    <ds-button
+        dsCardFooter
+        variant="outline"
+        iconStart="trend-up"
+        (clicked)="advance()"
+    >
+        Log progress
+    </ds-button>
+</ds-card>

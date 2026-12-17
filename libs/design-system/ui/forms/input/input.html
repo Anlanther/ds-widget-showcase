@@ -1,0 +1,80 @@
+<div class="ds-input" [class.ds-input--error]="!!error()">
+    @if (label()) {
+        <label class="ds-input__label" [for]="inputId()">
+            {{ label() }}
+            @if (required()) {
+                <span class="ds-input__required" aria-hidden="true"
+                    >*</span
+                >
+            }
+        </label>
+    }
+
+    <div class="ds-input__control">
+        @if (prefixIcon()) {
+            <ds-icon
+                class="ds-input__icon"
+                [name]="prefixIcon()!"
+                size="sm"
+                aria-hidden="true"
+            />
+        }
+
+        <input
+            #inputEl
+            class="ds-input__field"
+            [id]="inputId()"
+            [attr.type]="type()"
+            [value]="value()"
+            [attr.name]="name() || null"
+            [attr.placeholder]="placeholder() || null"
+            [attr.autocomplete]="autocomplete() || null"
+            [attr.maxlength]="maxlength() ?? null"
+            [attr.minlength]="minlength() ?? null"
+            [attr.min]="min() ?? null"
+            [attr.max]="max() ?? null"
+            [attr.step]="step() ?? null"
+            [attr.aria-label]="label() ? null : (ariaLabel() ?? null)"
+            [attr.aria-invalid]="error() ? 'true' : null"
+            [attr.aria-describedby]="describedBy()"
+            [disabled]="isDisabled()"
+            [readOnly]="readonly()"
+            [required]="required()"
+            (input)="onInput($event)"
+            (focus)="onFocus($event)"
+            (blur)="onBlur($event)"
+            (keydown.enter)="onEnter($event)"
+        />
+
+        @if (clearable() && value() && !isDisabled() && !readonly()) {
+            <button
+                type="button"
+                class="ds-input__clear"
+                aria-label="Clear input"
+                (click)="clear()"
+            >
+                <ds-icon name="x" size="sm" />
+            </button>
+        }
+
+        @if (suffixIcon()) {
+            <ds-icon
+                class="ds-input__icon"
+                [name]="suffixIcon()!"
+                size="sm"
+                aria-hidden="true"
+            />
+        }
+    </div>
+
+    @if (error()) {
+        <p
+            class="ds-input__message ds-input__message--error"
+            [id]="errorId()"
+        >
+            {{ error() }}
+        </p>
+    } @else if (hint()) {
+        <p class="ds-input__message" [id]="hintId()">{{ hint() }}</p>
+    }
+</div>

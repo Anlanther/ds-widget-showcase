@@ -1,0 +1,53 @@
+<ds-card
+    [heading]="title()"
+    [subheading]="subtitle()"
+    [icon]="icon()"
+    [iconTone]="iconTone()"
+>
+    @if (badge()) {
+        <ds-badge
+            dsCardHeaderAction
+            size="sm"
+            [variant]="badgeVariant()"
+            [dot]="badgeVariant() === 'success'"
+        >
+            {{ badge() }}
+        </ds-badge>
+    }
+
+    <div class="stats">
+        @for (stat of stats(); track stat.label) {
+            <div class="stat">
+                <span class="stat__label">{{ stat.label }}</span>
+                <span class="stat__value-row">
+                    <span class="stat__value">{{ stat.value }}</span>
+                    <ds-badge
+                        size="sm"
+                        [variant]="stat.variant"
+                        [icon]="stat.trendIcon"
+                    >
+                        {{ stat.change }}
+                    </ds-badge>
+                </span>
+            </div>
+        }
+    </div>
+
+    <div class="sync-row" role="status">
+        <ds-icon name="check" size="xs" />
+        <span>{{ status() }}</span>
+    </div>
+
+    <ds-button
+        dsCardFooter
+        variant="outline"
+        iconStart="refresh"
+        [loading]="refreshing()"
+        (clicked)="refresh()"
+    >
+        Refresh
+    </ds-button>
+    <ds-button dsCardFooter variant="ghost" (clicked)="openReport()">
+        View report
+    </ds-button>
+</ds-card>

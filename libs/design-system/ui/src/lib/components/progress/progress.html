@@ -1,0 +1,19 @@
+@if (label() || showValue()) {
+  <div class="ds-progress__header">
+    @if (label()) {
+      <span class="ds-progress__label">{{ label() }}</span>
+    }
+    @if (showValue()) {
+      <span class="ds-progress__value">{{ displayValue() }}%</span>
+    }
+  </div>
+}
+
+<div class="ds-progress__track">
+  <div
+    class="ds-progress__fill"
+    [class.ds-progress__fill--indeterminate]="indeterminate()"
+    [attr.data-variant]="variant()"
+    [style.width.%]="indeterminate() ? null : percent()"
+  ></div>
+</div>

@@ -1,0 +1,61 @@
+import type { Meta, StoryObj } from '@storybook/angular';
+import { DsTabs } from './tabs';
+
+const meta: Meta<DsTabs> = {
+  title: 'Components/Tabs',
+  component: DsTabs,
+  args: {
+    tabs: [
+      { id: 'overview', label: 'Overview', icon: 'home' },
+      { id: 'activity', label: 'Activity', icon: 'activity' },
+      { id: 'settings', label: 'Settings', icon: 'settings' },
+    ],
+    activeId: 'overview',
+    variant: 'line',
+    size: 'md',
+    ariaLabel: 'Workspace sections',
+    stretch: false,
+  },
+  argTypes: {
+    variant: { control: 'select', options: ['line', 'pill'] },
+    size: { control: 'select', options: ['sm', 'md', 'lg'] },
+    tabs: { control: 'object' },
+    activeId: { control: 'select', options: ['overview', 'activity', 'settings'] },
+  },
+};
+
+export default meta;
+type Story = StoryObj<DsTabs>;
+
+export const Default: Story = {};
+
+export const Pill: Story = {
+  args: { variant: 'pill' },
+};
+
+export const WithBadges: Story = {
+  args: {
+    tabs: [
+      { id: 'overview', label: 'Overview', icon: 'home' },
+      {
+        id: 'activity',
+        label: 'Activity',
+        icon: 'activity',
+        badge: 3,
+        badgeVariant: 'info',
+      },
+      {
+        id: 'alerts',
+        label: 'Alerts',
+        icon: 'alert-triangle',
+        badge: 2,
+        badgeVariant: 'danger',
+      },
+      { id: 'archived', label: 'Archived', disabled: true },
+    ],
+  },
+};
+
+export const Stretch: Story = {
+  args: { stretch: true, variant: 'pill' },
+};

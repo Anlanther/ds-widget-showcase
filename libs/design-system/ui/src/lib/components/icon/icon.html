@@ -1,0 +1,16 @@
+@if (icon(); as definition) {
+    <svg
+        [attr.viewBox]="definition.viewBox ?? '0 0 24 24'"
+        [attr.fill]="definition.filled ? 'currentColor' : 'none'"
+        [attr.stroke]="definition.filled ? 'none' : 'currentColor'"
+        [attr.stroke-width]="definition.filled ? null : strokeWidth()"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+    >
+        @for (path of definition.paths; track $index) {
+            <path [attr.d]="path" />
+        }
+    </svg>
+}

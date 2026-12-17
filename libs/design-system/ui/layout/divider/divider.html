@@ -1,0 +1,9 @@
+@if (orientation() === 'horizontal') {
+  <span class="ds-divider__rule"></span>
+  @if (label()) {
+    <span class="ds-divider__label">{{ label() }}</span>
+    <span class="ds-divider__rule"></span>
+  }
+} @else {
+  <span class="ds-divider__rule"></span>
+}

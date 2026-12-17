@@ -1,0 +1,8 @@
+{
+    "name": "@date-service/date-service",
+    "version": "0.0.1",
+    "peerDependencies": {
+        "luxon": "^3.0.0"
+    },
+    "sideEffects": false
+}

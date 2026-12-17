@@ -1,0 +1,28 @@
+<button
+    #buttonEl
+    class="ds-icon-button"
+    [attr.type]="type()"
+    [attr.data-variant]="variant()"
+    [attr.data-shape]="shape()"
+    [disabled]="isDisabled()"
+    [attr.aria-label]="label()"
+    [attr.aria-busy]="loading() ? 'true' : null"
+    [attr.aria-pressed]="pressed() === undefined ? null : pressed()"
+    [attr.aria-haspopup]="hasPopup() ?? null"
+    [attr.aria-expanded]="expanded() === undefined ? null : expanded()"
+    [attr.aria-controls]="controls() ?? null"
+    (click)="onClick($event)"
+    (focus)="focused.emit($event)"
+    (blur)="blurred.emit($event)"
+>
+    @if (loading()) {
+        <ds-spinner size="sm" [label]="loadingLabel()" />
+    } @else {
+        <ds-icon [name]="icon()" size="md" />
+    }
+    @if (showBadge()) {
+        <span class="ds-icon-button__badge" aria-hidden="true">{{
+            badge()
+        }}</span>
+    }
+</button>

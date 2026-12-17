@@ -1,0 +1,108 @@
+:host {
+  display: inline-flex;
+  vertical-align: middle;
+  font-family: var(--ds-font-family);
+}
+
+.ds-badge {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-1);
+  min-height: calc(var(--ds-size-base) * 0.75);
+  padding: 0 var(--ds-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius-sm);
+  font-size: var(--ds-font-size-sm);
+  font-weight: var(--ds-font-weight-semibold);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ds-badge[data-pill='true'] {
+  border-radius: var(--ds-radius-full);
+  padding-inline: var(--ds-space-3);
+}
+
+.ds-badge__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+}
+
+.ds-badge__label:empty {
+  display: none;
+}
+
+.ds-badge__dot {
+  width: max(4px, calc(var(--ds-size-base) * 0.22));
+  height: max(4px, calc(var(--ds-size-base) * 0.22));
+  border-radius: var(--ds-radius-full);
+  background: currentColor;
+  flex: none;
+}
+
+.ds-badge__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin-right: calc(var(--ds-space-1) * -1);
+  border: none;
+  border-radius: var(--ds-radius-full);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.ds-badge__remove:focus-visible {
+  outline: 2px solid var(--ds-color-focus-ring);
+  outline-offset: 1px;
+}
+
+.ds-badge__remove:hover {
+  opacity: 0.75;
+}
+
+.ds-badge[data-variant='neutral'] {
+  background: var(--ds-color-surface-sunken);
+  color: var(--ds-color-text-muted);
+}
+
+.ds-badge[data-variant='primary'] {
+  background: var(--ds-color-primary-subtle);
+  color: var(--ds-color-primary);
+  border-color: var(--ds-color-primary-border);
+}
+
+.ds-badge[data-variant='success'] {
+  background: var(--ds-color-success-subtle);
+  color: var(--ds-color-success);
+  border-color: var(--ds-color-success-border);
+}
+
+.ds-badge[data-variant='warning'] {
+  background: var(--ds-color-warning-subtle);
+  color: var(--ds-color-warning);
+  border-color: var(--ds-color-warning-border);
+}
+
+.ds-badge[data-variant='danger'] {
+  background: var(--ds-color-danger-subtle);
+  color: var(--ds-color-danger);
+  border-color: var(--ds-color-danger-border);
+}
+
+.ds-badge[data-variant='info'] {
+  background: var(--ds-color-info-subtle);
+  color: var(--ds-color-info);
+  border-color: var(--ds-color-info-border);
+}
+
+.ds-badge[data-variant='outline'] {
+  background: transparent;
+  color: var(--ds-color-text-muted);
+  border-color: var(--ds-color-border-strong);
+}

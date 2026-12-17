@@ -1,0 +1,88 @@
+<div class="ds-menu">
+    <ds-icon-button
+        [icon]="triggerIcon()"
+        [label]="triggerLabel()"
+        [variant]="triggerVariant()"
+        [shape]="triggerShape()"
+        [badge]="triggerBadge()"
+        [hasPopup]="'menu'"
+        [expanded]="open()"
+        [controls]="open() ? panelId : undefined"
+        (clicked)="toggleFromTrigger()"
+    />
+
+    @if (open()) {
+        <div
+            class="ds-menu__panel"
+            role="menu"
+            [id]="panelId"
+            [attr.data-placement]="placement()"
+            [attr.aria-label]="ariaLabel()"
+            (keydown)="onPanelKeydown($event)"
+        >
+            @if (heading()) {
+                <div class="ds-menu__heading" role="presentation">
+                    {{ heading() }}
+                </div>
+            }
+
+            @for (item of items(); track item.id; let i = $index) {
+                @if (item.separatorBefore) {
+                    <div
+                        class="ds-menu__separator"
+                        role="separator"
+                    ></div>
+                }
+                <button
+                    #itemButton
+                    type="button"
+                    class="ds-menu__item"
+                    [attr.role]="itemRole()"
+                    [attr.aria-checked]="
+                        isCheckable() ? item.id === selectedId() : null
+                    "
+                    [attr.tabindex]="
+                        i === activeIndex() && !item.disabled ? 0 : -1
+                    "
+                    [disabled]="item.disabled"
+                    [class.ds-menu__item--danger]="item.danger"
+                    [class.ds-menu__item--selected]="
+                        item.id === selectedId()
+                    "
+                    (click)="selectItem(item)"
+                    (focus)="onItemFocus(i)"
+                >
+                    @if (item.icon) {
+                        <ds-icon
+                            class="ds-menu__item-icon"
+                            [name]="item.icon"
+                            size="sm"
+                        />
+                    }
+                    <span class="ds-menu__item-text">
+                        <span class="ds-menu__item-label">{{
+                            item.label
+                        }}</span>
+                        @if (item.description) {
+                            <span class="ds-menu__item-description">{{
+                                item.description
+                            }}</span>
+                        }
+                    </span>
+                    @if (item.meta) {
+                        <span class="ds-menu__item-meta">{{
+                            item.meta
+                        }}</span>
+                    }
+                    @if (isCheckable() && item.id === selectedId()) {
+                        <ds-icon
+                            class="ds-menu__item-check"
+                            name="check"
+                            size="sm"
+                        />
+                    }
+                </button>
+            }
+        </div>
+    }
+</div>

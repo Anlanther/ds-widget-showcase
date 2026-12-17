@@ -1,0 +1,111 @@
+:host {
+  display: block;
+  max-width: 100%;
+  font-family: var(--ds-font-family);
+}
+
+.ds-tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ds-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+:host([data-stretch='true']) .ds-tabs {
+  width: 100%;
+}
+
+.ds-tab {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-2);
+  flex: none;
+  min-height: calc(var(--ds-size-base) * 1.75);
+  padding: var(--ds-space-2) var(--ds-control-padding-x);
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius-md);
+  background: transparent;
+  color: var(--ds-color-text-muted);
+  font-family: inherit;
+  font-size: var(--ds-font-size-md);
+  font-weight: var(--ds-font-weight-medium);
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard),
+    color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard),
+    border-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
+}
+
+:host([data-stretch='true']) .ds-tab {
+  flex: 1;
+}
+
+.ds-tab:hover:not(:disabled) {
+  background: var(--ds-color-surface-sunken);
+  color: var(--ds-color-text);
+}
+
+.ds-tab:focus-visible {
+  outline: 2px solid var(--ds-color-focus-ring);
+  outline-offset: -2px;
+  box-shadow: var(--ds-shadow-focus);
+}
+
+.ds-tab:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ds-tab--active {
+  color: var(--ds-color-primary);
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+.ds-tab__label {
+  line-height: 1.1;
+}
+
+.ds-tabs[data-variant='line'] .ds-tab {
+  border-radius: var(--ds-radius-none);
+}
+
+.ds-tabs[data-variant='line'] .ds-tab::after {
+  content: '';
+  position: absolute;
+  left: var(--ds-space-2);
+  right: var(--ds-space-2);
+  bottom: 0;
+  height: max(2px, calc(var(--ds-size-base) * 0.085));
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-color-primary);
+  opacity: 0;
+  transform: scaleX(0.6);
+  transition:
+    opacity var(--ds-motion-duration-fast) var(--ds-motion-easing-standard),
+    transform var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
+}
+
+.ds-tabs[data-variant='line'] .ds-tab--active::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.ds-tabs[data-variant='pill'] .ds-tab {
+  border-radius: var(--ds-radius-full);
+}
+
+.ds-tabs[data-variant='pill'] .ds-tab--active {
+  background: var(--ds-color-primary-subtle);
+  border-color: var(--ds-color-primary-border);
+}

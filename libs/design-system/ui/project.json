@@ -1,0 +1,75 @@
+{
+    "name": "design-system",
+    "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/design-system/ui/src",
+    "prefix": "ds",
+    "projectType": "library",
+    "release": {
+        "version": {
+            "manifestRootsToUpdate": ["dist/{projectRoot}"],
+            "currentVersionResolver": "git-tag",
+            "fallbackCurrentVersionResolver": "disk"
+        }
+    },
+    "tags": ["scope:design-system", "type:ui"],
+    "targets": {
+        "build": {
+            "executor": "@nx/angular:package",
+            "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+            "defaultConfiguration": "production",
+            "options": {
+                "project": "libs/design-system/ui/ng-package.json",
+                "tsConfig": "libs/design-system/ui/tsconfig.lib.json"
+            },
+            "configurations": {
+                "production": {
+                    "tsConfig": "libs/design-system/ui/tsconfig.lib.prod.json"
+                },
+                "development": {}
+            }
+        },
+        "nx-release-publish": {
+            "options": {
+                "packageRoot": "dist/{projectRoot}"
+            }
+        },
+        "storybook": {
+            "executor": "@storybook/angular:start-storybook",
+            "continuous": true,
+            "readyWhen": {
+                "port": "{env.SBCONFIG_PORT ?? options.port ?? 9009}",
+                "host": "{env.SBCONFIG_HOSTNAME ?? options.host ?? localhost}"
+            },
+            "options": {
+                "port": 4400,
+                "configDir": "libs/design-system/ui/.storybook",
+                "browserTarget": "design-system:build-storybook",
+                "compodoc": false
+            },
+            "configurations": {
+                "ci": {
+                    "quiet": true
+                }
+            }
+        },
+        "build-storybook": {
+            "executor": "@storybook/angular:build-storybook",
+            "outputs": ["{options.outputDir}"],
+            "options": {
+                "outputDir": "dist/storybook/design-system",
+                "configDir": "libs/design-system/ui/.storybook",
+                "browserTarget": "design-system:build-storybook",
+                "compodoc": false,
+                "styles": [
+                    "libs/design-system/tokens/tokens.css",
+                    "libs/design-system/ui/.storybook/preview.scss"
+                ]
+            },
+            "configurations": {
+                "ci": {
+                    "quiet": true
+                }
+            }
+        }
+    }
+}

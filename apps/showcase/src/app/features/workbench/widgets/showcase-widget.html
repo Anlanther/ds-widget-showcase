@@ -1,0 +1,162 @@
+<ds-card
+    [heading]="title()"
+    [subheading]="subtitle()"
+    [icon]="icon()"
+    [iconTone]="iconTone()"
+>
+    @if (badge()) {
+        <ds-badge
+            dsCardHeaderAction
+            size="sm"
+            [variant]="badgeVariant()"
+        >
+            {{ badge() }}
+        </ds-badge>
+    }
+
+    <div class="sampler-section">
+        <span class="sampler-label">Button variants</span>
+        <div class="sampler-row">
+            <ds-button
+                variant="primary"
+                iconStart="sparkles"
+                (clicked)="setAction('Primary button clicked')"
+            >
+                Primary
+            </ds-button>
+            <ds-button
+                variant="secondary"
+                (clicked)="setAction('Secondary button clicked')"
+            >
+                Secondary
+            </ds-button>
+            <ds-button
+                variant="outline"
+                (clicked)="setAction('Outline button clicked')"
+            >
+                Outline
+            </ds-button>
+            <ds-button
+                variant="ghost"
+                (clicked)="setAction('Ghost button clicked')"
+            >
+                Ghost
+            </ds-button>
+            <ds-button
+                variant="danger"
+                (clicked)="setAction('Danger button clicked')"
+            >
+                Delete
+            </ds-button>
+        </div>
+    </div>
+
+    <div class="sampler-section">
+        <span class="sampler-label">Explicit component sizes</span>
+        <div class="sampler-row">
+            <ds-button
+                size="sm"
+                variant="outline"
+                (clicked)="setAction('Small component size: 16px')"
+            >
+                Small 16px
+            </ds-button>
+            <ds-button
+                size="md"
+                variant="primary"
+                (clicked)="setAction('Normal component size: 24px')"
+            >
+                Normal 24px
+            </ds-button>
+            <ds-button
+                size="lg"
+                variant="outline"
+                (clicked)="setAction('Large component size: 32px')"
+            >
+                Large 32px
+            </ds-button>
+        </div>
+    </div>
+
+    <ds-divider label="Primitives" />
+
+    <div class="sampler-section">
+        <span class="sampler-label">Badges</span>
+        <div class="sampler-row">
+            <ds-badge variant="neutral">Neutral</ds-badge>
+            <ds-badge variant="primary">Primary</ds-badge>
+            <ds-badge variant="success" [dot]="true">Success</ds-badge>
+            <ds-badge variant="warning">Warning</ds-badge>
+            <ds-badge variant="danger">Danger</ds-badge>
+            <ds-badge variant="info">Info</ds-badge>
+            <ds-badge variant="outline">Outline</ds-badge>
+            <ds-badge
+                variant="primary"
+                icon="tag"
+                [removable]="true"
+                removeLabel="Remove sample badge"
+                (removed)="onBadgeRemoved()"
+            >
+                Removable
+            </ds-badge>
+        </div>
+    </div>
+
+    <div class="sampler-section">
+        <span class="sampler-label">Icons and status</span>
+        <div class="sampler-row sampler-icons">
+            <ds-icon name="user" size="sm" />
+            <ds-icon
+                name="bell"
+                size="md"
+                color="var(--ds-color-primary)"
+            />
+            <ds-icon
+                name="sparkles"
+                size="lg"
+                color="var(--ds-color-accent)"
+            />
+            <ds-icon name="palette" [size]="28" />
+            <ds-spinner size="md" />
+            <ds-icon-button
+                icon="settings"
+                label="Sample settings action"
+                variant="secondary"
+                (clicked)="setAction('Icon button clicked')"
+            />
+            <ds-icon-button
+                icon="heart"
+                label="Sample favourite action"
+                variant="ghost"
+                (clicked)="setAction('Favourite clicked')"
+            />
+        </div>
+    </div>
+
+    <div class="sampler-section">
+        <span class="sampler-label">Avatars</span>
+        <div class="sampler-row">
+            <ds-avatar
+                name="Maya Chen"
+                tone="primary"
+                status="online"
+            />
+            <ds-avatar name="Noah Williams" tone="info" status="away" />
+            <ds-avatar
+                name="Priya Nair"
+                tone="success"
+                status="online"
+            />
+            <ds-avatar
+                name="Aiko Tanaka"
+                tone="warning"
+                status="busy"
+            />
+            <ds-avatar name="Guest" tone="neutral" icon="user" />
+        </div>
+    </div>
+
+    <span dsCardFooter class="widget-note" role="status">{{
+        lastAction()
+    }}</span>
+</ds-card>

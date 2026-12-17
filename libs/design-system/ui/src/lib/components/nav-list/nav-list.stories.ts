@@ -1,0 +1,56 @@
+import type { Meta, StoryObj } from '@storybook/angular';
+import { DsNavList } from './nav-list';
+
+const meta: Meta<DsNavList> = {
+  title: 'Components/NavList',
+  component: DsNavList,
+  args: {
+    heading: 'Workspace',
+    ariaLabel: 'Workspace navigation',
+    variant: 'pill',
+    size: 'md',
+    activeId: 'overview',
+    items: [
+      {
+        id: 'overview',
+        label: 'Overview',
+        icon: 'home',
+        description: 'Summary and recent activity',
+      },
+      {
+        id: 'members',
+        label: 'Members',
+        icon: 'users',
+        badge: 12,
+      },
+      {
+        id: 'billing',
+        label: 'Billing',
+        icon: 'database',
+        badge: 'Pro',
+        badgeVariant: 'success',
+      },
+      {
+        id: 'settings',
+        label: 'Settings',
+        icon: 'settings',
+        disabled: true,
+      },
+    ],
+  },
+  argTypes: {
+    variant: { control: 'select', options: ['pill', 'plain'] },
+    size: { control: 'select', options: ['sm', 'md', 'lg'] },
+    items: { control: 'object' },
+    activeId: { control: 'text' },
+  },
+};
+
+export default meta;
+type Story = StoryObj<DsNavList>;
+
+export const Default: Story = {};
+
+export const Plain: Story = {
+  args: { variant: 'plain' },
+};

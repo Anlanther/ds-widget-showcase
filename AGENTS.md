@@ -9,6 +9,7 @@ These are common instructions for agents used in all of Anlanther's projects.
 - Preserve normal Markdown structure, but avoid wrapping multiple sentences onto one physical line.
 - When writing commit messages, NEVER auto-add your agent name as co-author.
 - Never manually modify CHANGELOG.md files or any files that are marked as auto-generated.
+- When a file being actively edited on exceeds 500 lines long, review the entire file and using SOLID as well and taking into account composability, break up the file accordingly.
 
 ## Technical Decisions
 

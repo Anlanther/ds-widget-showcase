@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Check generated tokens
+        run: npx nx run design-system-tokens:check-generated
+      - name: Lint
+        run: npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,showcase
+      - name: Build
+        run: npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,showcase --skip-nx-cache

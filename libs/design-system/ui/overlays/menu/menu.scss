@@ -1,0 +1,171 @@
+:host {
+    display: inline-flex;
+    font-family: var(--ds-font-family);
+}
+
+.ds-menu {
+    position: relative;
+    display: inline-flex;
+}
+
+.ds-menu__panel {
+    box-sizing: border-box;
+    position: absolute;
+    z-index: var(--ds-z-dropdown);
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: var(--ds-menu-min-width, calc(var(--ds-size-base) * 10));
+    max-width: min(320px, calc(100vw - var(--ds-space-5) * 2));
+    padding: var(--ds-space-1);
+    border: 1px solid var(--ds-color-border);
+    border-radius: var(--ds-radius-lg);
+    background: var(--ds-color-surface-raised);
+    color: var(--ds-color-text);
+    box-shadow: var(--ds-shadow-md);
+    animation: ds-menu-in var(--ds-motion-duration-fast)
+        var(--ds-motion-easing-standard);
+    transform-origin: top right;
+}
+
+.ds-menu__panel[data-placement="bottom-start"] {
+    top: calc(100% + var(--ds-space-2));
+    left: 0;
+    transform-origin: top left;
+}
+
+.ds-menu__panel[data-placement="bottom-end"] {
+    top: calc(100% + var(--ds-space-2));
+    right: 0;
+    transform-origin: top right;
+}
+
+.ds-menu__panel[data-placement="top-start"] {
+    bottom: calc(100% + var(--ds-space-2));
+    left: 0;
+    transform-origin: bottom left;
+}
+
+.ds-menu__panel[data-placement="top-end"] {
+    bottom: calc(100% + var(--ds-space-2));
+    right: 0;
+    transform-origin: bottom right;
+}
+
+@keyframes ds-menu-in {
+    from {
+        opacity: 0;
+        transform: translateY(-2px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ds-menu__panel {
+        animation: none;
+    }
+}
+
+.ds-menu__heading {
+    padding: var(--ds-space-2) var(--ds-space-3);
+    color: var(--ds-color-text-subtle);
+    font-size: var(--ds-font-size-xs);
+    font-weight: var(--ds-font-weight-semibold);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    line-height: var(--ds-line-height-tight);
+}
+
+.ds-menu__separator {
+    height: 1px;
+    margin: var(--ds-space-1) calc(var(--ds-space-1) * -1);
+    background: var(--ds-color-border);
+}
+
+.ds-menu__item {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-3);
+    width: 100%;
+    min-height: var(--ds-control-height);
+    padding: var(--ds-control-padding-y) var(--ds-space-3);
+    border: none;
+    border-radius: var(--ds-radius-md);
+    background: transparent;
+    color: var(--ds-color-text);
+    font-family: inherit;
+    font-size: var(--ds-font-size-md);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--ds-motion-duration-fast)
+        var(--ds-motion-easing-standard);
+}
+
+.ds-menu__item:hover:not(:disabled),
+.ds-menu__item:focus-visible {
+    background: var(--ds-color-surface-sunken);
+}
+
+.ds-menu__item:focus-visible {
+    outline: 2px solid var(--ds-color-focus-ring);
+    outline-offset: -2px;
+}
+
+.ds-menu__item:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.ds-menu__item--danger {
+    color: var(--ds-color-danger);
+}
+
+.ds-menu__item--danger:hover:not(:disabled),
+.ds-menu__item--danger:focus-visible {
+    background: var(--ds-color-danger-subtle);
+}
+
+.ds-menu__item--selected .ds-menu__item-label {
+    color: var(--ds-color-primary);
+    font-weight: var(--ds-font-weight-semibold);
+}
+
+.ds-menu__item-icon {
+    flex: none;
+    color: var(--ds-color-text-muted);
+}
+
+.ds-menu__item-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    flex: 1;
+    min-width: 0;
+}
+
+.ds-menu__item-label {
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-line-height-tight);
+}
+
+.ds-menu__item-description {
+    color: var(--ds-color-text-subtle);
+    font-size: var(--ds-font-size-sm);
+    line-height: var(--ds-line-height-normal);
+}
+
+.ds-menu__item-meta {
+    flex: none;
+    color: var(--ds-color-text-subtle);
+    font-size: var(--ds-font-size-sm);
+    font-variant-numeric: tabular-nums;
+}
+
+.ds-menu__item-check {
+    flex: none;
+    color: var(--ds-color-primary);
+}

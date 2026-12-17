@@ -1,0 +1,31 @@
+<div class="ds-toggle">
+    <label class="ds-toggle__text" [attr.for]="switchId()">
+        @if (label()) {
+            <span class="ds-toggle__label" [id]="labelId()">{{
+                label()
+            }}</span>
+        }
+        @if (description()) {
+            <span class="ds-toggle__description" [id]="descriptionId()">
+                {{ description() }}
+            </span>
+        }
+    </label>
+
+    <button
+        type="button"
+        class="ds-toggle__switch"
+        role="switch"
+        [id]="switchId()"
+        [attr.aria-checked]="checked()"
+        [attr.aria-labelledby]="label() ? labelId() : null"
+        [attr.aria-label]="label() ? null : (ariaLabel() ?? null)"
+        [attr.aria-describedby]="description() ? descriptionId() : null"
+        [disabled]="isDisabled()"
+        (click)="toggle()"
+        (focus)="focused.emit($event)"
+        (blur)="blurred.emit($event)"
+    >
+        <span class="ds-toggle__thumb"></span>
+    </button>
+</div>

@@ -1,0 +1,69 @@
+import nx from "@nx/eslint-plugin";
+
+export default [
+    ...nx.configs["flat/base"],
+    ...nx.configs["flat/typescript"],
+    ...nx.configs["flat/javascript"],
+    {
+        ignores: [
+            "**/dist",
+            "**/out-tsc",
+            "**/node_modules",
+            "**/.nx",
+            "**/tmp",
+        ],
+    },
+    {
+        files: ["**/*.ts"],
+        rules: {
+            "@typescript-eslint/no-empty-function": [
+                "error",
+                { allow: ["private-constructors"] },
+            ],
+        },
+    },
+    {
+        files: ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx"],
+        rules: {
+            "@nx/enforce-module-boundaries": [
+                "error",
+                {
+                    enforceBuildableLibDependency: true,
+                    allow: ["^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$"],
+                    depConstraints: [
+                        {
+                            sourceTag: "type:tokens",
+                            onlyDependOnLibsWithTags: ["type:tokens"],
+                        },
+                        {
+                            sourceTag: "type:icons",
+                            onlyDependOnLibsWithTags: ["type:icons"],
+                        },
+                        {
+                            sourceTag: "type:ui",
+                            onlyDependOnLibsWithTags: [
+                                "type:ui",
+                                "type:tokens",
+                                "type:icons",
+                            ],
+                        },
+                        {
+                            sourceTag: "type:app",
+                            onlyDependOnLibsWithTags: [
+                                "type:app",
+                                "type:ui",
+                                "type:tokens",
+                                "type:icons",
+                                "type:util",
+                            ],
+                        },
+                        {
+                            sourceTag: "*",
+                            onlyDependOnLibsWithTags: ["*"],
+                        },
+                    ],
+                },
+            ],
+        },
+    },
+];

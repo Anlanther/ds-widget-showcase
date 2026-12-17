@@ -1,0 +1,91 @@
+<ds-card
+    [heading]="title()"
+    [subheading]="subtitle()"
+    [icon]="icon()"
+    [iconTone]="iconTone()"
+>
+    @if (badge()) {
+        <ds-badge
+            dsCardHeaderAction
+            size="sm"
+            [variant]="badgeVariant()"
+        >
+            {{ badge() }}
+        </ds-badge>
+    }
+
+    <ds-input
+        [value]="query()"
+        (valueChange)="query.set($event)"
+        placeholder="Search people"
+        prefixIcon="search"
+        ariaLabel="Search people"
+        [clearable]="true"
+    />
+
+    @if (filteredMembers().length === 0) {
+        <div class="empty">
+            <ds-icon name="search" size="md" />
+            <span>No people match "{{ query() }}"</span>
+        </div>
+    } @else {
+        <div class="members">
+            @for (member of filteredMembers(); track member.id) {
+                <div class="member">
+                    <ds-avatar
+                        [name]="member.name"
+                        [status]="member.status"
+                        [tone]="member.tone"
+                    />
+                    <div class="member__text">
+                        <span class="member__name">{{
+                            member.name
+                        }}</span>
+                        <span class="member__role">{{
+                            member.role
+                        }}</span>
+                    </div>
+                    <div class="member__actions">
+                        @if (member.badge) {
+                            <ds-badge
+                                size="sm"
+                                [variant]="
+                                    member.badgeVariant ?? 'neutral'
+                                "
+                            >
+                                {{ member.badge }}
+                            </ds-badge>
+                        }
+                        <ds-icon-button
+                            [icon]="
+                                isFollowing(member.id)
+                                    ? 'star-filled'
+                                    : 'star'
+                            "
+                            [label]="
+                                isFollowing(member.id)
+                                    ? 'Unfollow ' + member.name
+                                    : 'Follow ' + member.name
+                            "
+                            [pressed]="isFollowing(member.id)"
+                            variant="ghost"
+                            (clicked)="toggleFollow(member.id)"
+                        />
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    @if (note()) {
+        <span dsCardFooter class="widget-note">{{ note() }}</span>
+    }
+    <ds-button
+        dsCardFooter
+        variant="outline"
+        iconStart="plus"
+        (clicked)="invite()"
+    >
+        Invite
+    </ds-button>
+</ds-card>

@@ -1,0 +1,31 @@
+<div
+  class="ds-tabs"
+  role="tablist"
+  [attr.aria-label]="ariaLabel()"
+  [attr.data-variant]="variant()"
+>
+  @for (tab of tabs(); track tab.id; let i = $index) {
+    <button
+      #tabButton
+      type="button"
+      class="ds-tab"
+      role="tab"
+      [disabled]="tab.disabled"
+      [attr.aria-selected]="tab.id === activeId()"
+      [attr.tabindex]="tab.id === activeId() ? 0 : -1"
+      [class.ds-tab--active]="tab.id === activeId()"
+      (click)="select(tab)"
+      (keydown)="onKeydown($event, i)"
+    >
+      @if (tab.icon) {
+        <ds-icon [name]="tab.icon" size="sm" />
+      }
+      <span class="ds-tab__label">{{ tab.label }}</span>
+      @if (tab.badge !== undefined) {
+        <ds-badge size="sm" [variant]="tab.badgeVariant ?? 'neutral'">
+          {{ tab.badge }}
+        </ds-badge>
+      }
+    </button>
+  }
+</div>

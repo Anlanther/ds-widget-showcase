@@ -1,0 +1,14 @@
+<span class="ds-avatar" [attr.data-tone]="tone()">
+  @if (icon()) {
+    <ds-icon [name]="icon()!" size="md" />
+  } @else {
+    <span class="ds-avatar__initials" aria-hidden="true">{{ initials() }}</span>
+  }
+  @if (status()) {
+    <span
+      class="ds-avatar__status"
+      [attr.data-status]="status()"
+      aria-hidden="true"
+    ></span>
+  }
+</span>

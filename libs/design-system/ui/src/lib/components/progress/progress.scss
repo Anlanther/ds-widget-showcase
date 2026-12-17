@@ -1,0 +1,72 @@
+:host {
+  display: block;
+  font-family: var(--ds-font-family);
+}
+
+.ds-progress__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  margin-bottom: var(--ds-space-1);
+}
+
+.ds-progress__label {
+  font-size: var(--ds-font-size-sm);
+  font-weight: var(--ds-font-weight-medium);
+  color: var(--ds-color-text-muted);
+}
+
+.ds-progress__value {
+  font-size: var(--ds-font-size-sm);
+  font-weight: var(--ds-font-weight-semibold);
+  color: var(--ds-color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-progress__track {
+  width: 100%;
+  height: max(4px, calc(var(--ds-size-base) * 0.25));
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-color-surface-sunken);
+  overflow: hidden;
+}
+
+.ds-progress__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ds-color-primary);
+  transition: width var(--ds-motion-duration-normal) var(--ds-motion-easing-standard);
+}
+
+.ds-progress__fill[data-variant='success'] {
+  background: var(--ds-color-success);
+}
+
+.ds-progress__fill[data-variant='warning'] {
+  background: var(--ds-color-warning);
+}
+
+.ds-progress__fill[data-variant='danger'] {
+  background: var(--ds-color-danger);
+}
+
+.ds-progress__fill--indeterminate {
+  width: 40%;
+  animation: ds-progress-slide 1.2s ease-in-out infinite;
+}
+
+@keyframes ds-progress-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-progress__fill--indeterminate {
+    animation-duration: 2.4s;
+  }
+}

@@ -1,1 +1,35 @@
+# Compiled output
+/dist
+/tmp
+/out-tsc
+/bazel-out
+
+# Node
+/node_modules
+npm-debug.log
+yarn-error.log
+
+# Nx
+.nx/cache
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+
+# Angular
+.angular
+
+# Environment files
+.env
+.env.local
+
+# misc
+/coverage
+/lib
+
+# Local tooling
 /.devcontainer
+
+# Storybook
+storybook-static

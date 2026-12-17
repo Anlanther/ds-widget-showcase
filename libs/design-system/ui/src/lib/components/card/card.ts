@@ -1,0 +1,97 @@
+import {
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    contentChild,
+    Directive,
+    input,
+    output,
+} from "@angular/core";
+import { DsSize } from '@design-system/tokens';
+import { DsBadgeVariant } from "../badge/badge";
+import { DsIcon } from "../icon/icon";
+
+export type DsCardVariant = "default" | "outlined" | "elevated" | "filled";
+export type DsCardPadding = "none" | "sm" | "md" | "lg";
+export type DsCardIconTone = DsBadgeVariant;
+
+@Directive({
+    selector: "[dsCardFooter]",
+})
+export class DsCardFooter {}
+
+@Directive({
+    selector: "[dsCardHeaderAction]",
+})
+export class DsCardHeaderAction {}
+
+@Component({
+    selector: "ds-card",
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [DsIcon],
+    templateUrl: './card.html',
+    styleUrl: './card.scss',
+    host: {
+        "[attr.data-ds-density]": "size() ?? null",
+        "[style.--ds-card-inset]": "paddingCss()",
+    },
+})
+export class DsCard {
+    private readonly footer = contentChild(DsCardFooter);
+    private readonly headerAction = contentChild(DsCardHeaderAction);
+
+    readonly variant = input<DsCardVariant>("default");
+    readonly size = input<DsSize | undefined>(undefined);
+    readonly padding = input<DsCardPadding>("md");
+    readonly heading = input<string | undefined>(undefined);
+    readonly subheading = input<string | undefined>(undefined);
+    readonly icon = input<string | undefined>(undefined);
+    readonly iconTone = input<DsCardIconTone>("primary");
+    readonly interactive = input<boolean>(false);
+    readonly selected = input<boolean>(false);
+    readonly disabled = input<boolean>(false);
+    readonly ariaLabel = input<string | undefined>(undefined);
+
+    readonly cardClick = output<Event>();
+    readonly focused = output<FocusEvent>();
+    readonly blurred = output<FocusEvent>();
+
+    protected readonly hasHeader = computed(() =>
+        Boolean(
+            this.heading() ||
+            this.subheading() ||
+            this.icon() ||
+            this.headerAction(),
+        ),
+    );
+
+    protected readonly paddingCss = computed(() => {
+        switch (this.padding()) {
+            case "none":
+                return "0px";
+            case "sm":
+                return "var(--ds-space-3)";
+            case "lg":
+                return "var(--ds-space-6)";
+            default:
+                return null;
+        }
+    });
+
+    protected onActivate(event: Event): void {
+        if (!this.interactive() || this.disabled()) {
+            return;
+        }
+        this.cardClick.emit(event);
+    }
+
+    protected onKeydown(event: KeyboardEvent): void {
+        if (!this.interactive() || this.disabled()) {
+            return;
+        }
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            this.cardClick.emit(event);
+        }
+    }
+}

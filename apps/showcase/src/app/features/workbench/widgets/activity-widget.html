@@ -1,0 +1,55 @@
+<ds-card
+    [heading]="title()"
+    [subheading]="subtitle()"
+    [icon]="icon()"
+    [iconTone]="iconTone()"
+>
+    @if (badge()) {
+        <ds-badge
+            dsCardHeaderAction
+            size="sm"
+            [variant]="badgeVariant()"
+        >
+            {{ badge() }}
+        </ds-badge>
+    }
+
+    <div class="events">
+        @for (event of events(); track event.id) {
+            <div class="event">
+                <span class="event__icon" [attr.data-tone]="event.tone">
+                    <ds-icon [name]="event.icon" size="md" />
+                </span>
+                <div class="event__text">
+                    <span class="event__title-row">
+                        <span class="event__title">{{
+                            event.title
+                        }}</span>
+                        @if (event.unread && !cleared()) {
+                            <ds-badge
+                                size="sm"
+                                variant="primary"
+                                [dot]="true"
+                                >New</ds-badge
+                            >
+                        }
+                    </span>
+                    <span class="event__description">{{
+                        event.description
+                    }}</span>
+                    <span class="event__time">{{ event.time }}</span>
+                </div>
+            </div>
+        }
+    </div>
+
+    <ds-button
+        dsCardFooter
+        variant="ghost"
+        iconStart="check"
+        [disabled]="cleared()"
+        (clicked)="markAllRead()"
+    >
+        {{ cleared() ? "All caught up" : "Mark all read" }}
+    </ds-button>
+</ds-card>

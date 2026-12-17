@@ -1,0 +1,31 @@
+/* Global application shell styles. All visual tokens come from @design-system/ui. */
+
+html,
+body {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    background: var(--ds-color-background, #f5f6fa);
+    color: var(--ds-color-text, #151923);
+    font-family: var(--ds-font-family, system-ui, sans-serif);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+::selection {
+    background: var(--ds-color-primary-subtle, #eef2ff);
+    color: var(--ds-color-primary-active, #3730a3);
+}
