@@ -5,6 +5,7 @@
 - Reusable primitive, not an app-specific composition.
 - Placed in the matching domain library under `libs/design-system/<domain>`.
 - New component family gets its own Nx Angular library instead of a secondary entry point.
+- New component packages are registered in `tools/module-federation/shared.ts` so the showcase host and widget remotes share one singleton instance.
 - No circular package dependencies or deep cross-package imports.
 - Public API exported from `libs/design-system/<domain>/src/index.ts`.
 
@@ -64,7 +65,8 @@
 - Package and root `docs/index.md` kept current through the `doc-manager` workflow.
 - Package `README.md` kept current through the `readme-manager` workflow.
 - Tokens regenerated and checked if changed.
-- Lint and build pass for every affected package and `showcase` using the commands in `../SKILL.md`.
+- Lint and build pass for every affected package, widget remote, and `showcase` using the commands in `../SKILL.md`.
+- Verified in Storybook and, when used by a widget, in showcase served with the relevant widget remotes.
 - Verified at all three root sizes, with every token library in light and dark color schemes, and with token and density overrides.
 - Verified interaction, keyboard, accessibility, and reduced-motion behavior.
 - Tests added for component complexity when test targets exist.

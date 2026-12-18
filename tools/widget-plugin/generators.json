@@ -3,7 +3,7 @@
         "widget-library": {
             "factory": "./src/generators/widget-library/generator",
             "schema": "./src/generators/widget-library/schema.json",
-            "description": "Create a showcase widget library under libs/widgets.",
+            "description": "Create a showcase widget Module Federation remote under apps/widgets.",
             "aliases": ["widget"]
         }
     }

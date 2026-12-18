@@ -1,0 +1,33 @@
+# Widget Contract
+
+`@showcase/state` owns the typed contract shared by the showcase host and every widget Module Federation remote.
+Its public entry point is [src/index.ts](../src/index.ts), which exports the contract from [widget-contract.ts](../src/lib/widget-contract.ts).
+
+## Host inputs
+
+`WidgetHostInputs` is the complete set of inputs the host passes to a remote widget.
+
+- `WidgetChromeInputs` carries `title`, `subtitle`, `icon`, `iconTone`, `badge`, and `badgeVariant` for the widget card header.
+- `WidgetInstanceInputs` carries `widgetId` and `workspaceId` so a widget can identify its instance and scope persisted or lifted state.
+- `preset` is optional and selects preset-specific widget data.
+- `onAction` is a typed callback input because `NgComponentOutlet` supports input bindings but not output bindings.
+
+Every remote widget declares `widgetId`, `workspaceId`, and `onAction` alongside the chrome inputs and optional preset.
+The standalone remote preview in `src/remote/remote-shell.ts` passes `widgetId="preview"` and `workspaceId="preview"` because the context inputs are required.
+
+## Actions
+
+`WidgetAction` describes an intent a widget sends to the host instead of mutating host-owned state.
+The current action is `notify`, which carries a message for the host workspace notice.
+`WidgetActionHandler` types the `onAction` callback input.
+
+The host handles actions in `Workbench` and decides how to apply them, for example by setting the workspace notice.
+Widgets keep local view state, such as form drafts, filters, and temporary status, inside their own signals.
+Add new action variants to `WidgetAction` when a widget needs the host to navigate, persist, or perform work outside the widget.
+
+## State guidelines
+
+- Put contracts and runtime state shared across host and remotes in this library and add the package to `createSharedConfig()` in `tools/module-federation/shared.ts`.
+- Keep host shell state in `apps/showcase`, feature state in feature services, and transient widget state in the widget component.
+- Pass IDs and read-only context to widgets rather than mutable objects.
+- Do not import from `apps/showcase` or another application in a widget remote.

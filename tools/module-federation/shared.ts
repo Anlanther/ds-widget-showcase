@@ -1,0 +1,75 @@
+import type { moduleFederationPlugin } from "@module-federation/sdk";
+
+type SharedConfig = NonNullable<
+    moduleFederationPlugin.ModuleFederationPluginOptions["shared"]
+>;
+
+const ANGULAR_VERSION = "~22.3.0";
+
+const workspaceLibrary = {
+    singleton: true,
+    requiredVersion: "^0.0.0",
+    version: "0.0.0",
+};
+
+export function createSharedConfig(extra: SharedConfig = {}): SharedConfig {
+    return {
+        "@angular/core": {
+            singleton: true,
+            strictVersion: true,
+            requiredVersion: ANGULAR_VERSION,
+        },
+        "@angular/common": {
+            singleton: true,
+            strictVersion: true,
+            requiredVersion: ANGULAR_VERSION,
+        },
+        "@angular/common/http": {
+            singleton: true,
+            strictVersion: true,
+            requiredVersion: ANGULAR_VERSION,
+        },
+        "@angular/forms": {
+            singleton: true,
+            strictVersion: true,
+            requiredVersion: ANGULAR_VERSION,
+        },
+        "@angular/router": {
+            singleton: true,
+            strictVersion: true,
+            requiredVersion: ANGULAR_VERSION,
+        },
+        "@angular/platform-browser": {
+            singleton: true,
+            strictVersion: true,
+            requiredVersion: ANGULAR_VERSION,
+        },
+        rxjs: {
+            singleton: true,
+            strictVersion: true,
+            requiredVersion: "~7.8.0",
+        },
+        "rxjs/operators": {
+            singleton: true,
+            strictVersion: true,
+            requiredVersion: "~7.8.0",
+        },
+        tslib: {
+            singleton: true,
+            strictVersion: true,
+            requiredVersion: "^2.3.0",
+        },
+        "@design-system/ui": workspaceLibrary,
+        "@design-system/icons": workspaceLibrary,
+        "@design-system/tokens": workspaceLibrary,
+        "@design-system/forms": workspaceLibrary,
+        "@design-system/layout": workspaceLibrary,
+        "@design-system/navigation": workspaceLibrary,
+        "@design-system/overlays": workspaceLibrary,
+        "@design-system/data": workspaceLibrary,
+        "@design-system/disclosure": workspaceLibrary,
+        "@design-system/pickers": workspaceLibrary,
+        "@showcase/state": workspaceLibrary,
+        ...extra,
+    };
+}

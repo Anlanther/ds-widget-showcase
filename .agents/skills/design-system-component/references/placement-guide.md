@@ -3,6 +3,7 @@
 ## Decision order
 
 1. App-specific composition or business behavior: keep it in an app or feature library.
+   Showcase workbench widgets live in `apps/widgets/<widget-name>` as Module Federation remotes and belong to `widget-manager`.
 2. Token values or icon definitions: place them in `libs/design-system/tokens` (theme values in `themes/<token-library>.json`, shared dimensions in `density.json`) or `libs/design-system/icons`.
 3. Reusable Angular component: place it in the matching domain library under `libs/design-system/<domain>`.
    If no domain matches, create a new Angular library for the family.
@@ -51,10 +52,11 @@ Mirror `libs/design-system/layout/` as the reference package.
 4. Add a path alias for `@design-system/<domain>` in `tsconfig.base.json`.
 5. Add `scope:design-system` and `type:ui` tags, keep `@nx/enforce-module-boundaries` constraints valid in `eslint.config.mjs`, add `nx-release-publish`, and add release manifest configuration in `project.json`.
 6. Add the project to the fixed `design-system` release group in `nx.json`.
-7. Add the project to the lint and build project lists in `.github/workflows/ci.yml` and the project lists in workspace docs such as `docs/design-system-development.md`, `docs/workspace.md`, and `docs/local-registry.md`.
-8. Add the package to the package tables in `libs/design-system/ui/docs/design-system-components.md` and update the owning package docs and root `docs/index.md` through the `doc-manager` workflow.
-9. Add `README.md` through the `readme-manager` workflow.
-10. Update consumer imports, including `apps/showcase`, and add a colocated `*.stories.ts` file for each new component.
+7. Add the package to `createSharedConfig()` in `tools/module-federation/shared.ts` so the showcase host and widget remotes share one singleton instance.
+8. Add the project to the lint and build project lists in `.github/workflows/ci.yml` and the project lists in workspace docs such as `docs/design-system-development.md`, `docs/workspace.md`, and `docs/local-registry.md`.
+9. Add the package to the package tables in `libs/design-system/ui/docs/design-system-components.md` and update the owning package docs and root `docs/index.md` through the `doc-manager` workflow.
+10. Add `README.md` through the `readme-manager` workflow.
+11. Update consumer imports, including `apps/showcase`, and add a colocated `*.stories.ts` file for each new component.
 
 Storybook picks up `*.stories.ts` files from every package under `libs/design-system` through the glob in `libs/design-system/ui/.storybook/main.ts` and the includes in `libs/design-system/ui/.storybook/tsconfig.json`.
 
@@ -63,5 +65,6 @@ Storybook picks up `*.stories.ts` files from every package under `libs/design-sy
 - App-specific workflows, API models, store state, and routing.
 - Business-specific presets or confirmation flows.
 - Components that cannot be reused outside one product area.
+- Showcase workbench widgets and remote-only composition; put them in `apps/widgets` and use `widget-manager`.
 
 Expose slots, primitives, and events so apps can build those compositions without forking the design system.

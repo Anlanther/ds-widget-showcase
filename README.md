@@ -1,6 +1,6 @@
 # nx-angular-repo
 
-Nx workspace for developing and publishing Angular libraries and applications, including the `@design-system/*` packages split by domain, `@date-service/date-service`, and the `showcase` Angular app.
+Nx workspace for developing and publishing Angular libraries and applications, including the `@design-system/*` packages split by domain, `@date-service/date-service`, the `showcase` Angular Module Federation host, and the widget remotes under `apps/widgets`.
 It is intended for developers working on the workspace packages.
 
 ## Documentation
@@ -17,7 +17,7 @@ npx nx build design-system-icons
 npx nx build design-system
 npx nx build date-service
 npx nx build showcase
-npx nx serve showcase
+npx nx run-many -t serve -p showcase widgets-stats-widget
 ```
 
 ```sh

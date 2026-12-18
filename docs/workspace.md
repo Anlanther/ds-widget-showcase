@@ -5,7 +5,7 @@ It uses Nx 24, Angular 22.3, and TypeScript 6.
 
 ## Projects
 
-Nx detects twenty-three projects:
+Nx detects twenty-four projects:
 
 - `nx-angular-repo` - the workspace root project, defined in `project.json`, which holds workspace-level targets such as `local-registry`.
 - `design-system` - the publishable Angular core and primitives library in `libs/design-system/ui`, published as `@design-system/ui`.
@@ -19,22 +19,23 @@ Nx detects twenty-three projects:
 - `design-system-tokens` - the framework-agnostic token library in `libs/design-system/tokens`, published as `@design-system/tokens`, hosting the `indigo-slate`, `amber-sand`, and `sage-mist` token libraries with light and dark palettes.
 - `design-system-icons` - the framework-agnostic icon library in `libs/design-system/icons`, published as `@design-system/icons`.
 - `date-service` - a publishable TypeScript date utility library in `libs/date-service`.
-- `widgets-activity-widget` - the activity showcase widget library in `libs/widgets/activity-widget`, published as `@widgets/activity-widget`.
-- `widgets-controls-widget` - the controls showcase widget library in `libs/widgets/controls-widget`, published as `@widgets/controls-widget`.
-- `widgets-goals-widget` - the goals showcase widget library in `libs/widgets/goals-widget`, published as `@widgets/goals-widget`.
-- `widgets-settings-widget` - the settings showcase widget library in `libs/widgets/settings-widget`, published as `@widgets/settings-widget`.
-- `widgets-showcase-widget` - the showcase widget library in `libs/widgets/showcase-widget`, published as `@widgets/showcase-widget`.
-- `widgets-stats-widget` - the stats showcase widget library in `libs/widgets/stats-widget`, published as `@widgets/stats-widget`.
-- `widgets-surface-lab-widget` - the surface lab showcase widget library in `libs/widgets/surface-lab-widget`, published as `@widgets/surface-lab-widget`.
-- `widgets-team-widget` - the team showcase widget library in `libs/widgets/team-widget`, published as `@widgets/team-widget`.
-- `widgets-token-preview-widget` - the token preview showcase widget library in `libs/widgets/token-preview-widget`, published as `@widgets/token-preview-widget`.
+- `showcase-state` - the shared widget contract and cross-remote state library in `libs/showcase/state`, published as `@showcase/state`.
+- `widgets-activity-widget` - the activity showcase widget Module Federation remote in `apps/widgets/activity-widget`.
+- `widgets-controls-widget` - the controls showcase widget Module Federation remote in `apps/widgets/controls-widget`.
+- `widgets-goals-widget` - the goals showcase widget Module Federation remote in `apps/widgets/goals-widget`.
+- `widgets-settings-widget` - the settings showcase widget Module Federation remote in `apps/widgets/settings-widget`.
+- `widgets-showcase-widget` - the showcase widget Module Federation remote in `apps/widgets/showcase-widget`.
+- `widgets-stats-widget` - the stats showcase widget Module Federation remote in `apps/widgets/stats-widget`.
+- `widgets-surface-lab-widget` - the surface lab showcase widget Module Federation remote in `apps/widgets/surface-lab-widget`.
+- `widgets-team-widget` - the team showcase widget Module Federation remote in `apps/widgets/team-widget`.
+- `widgets-token-preview-widget` - the token preview showcase widget Module Federation remote in `apps/widgets/token-preview-widget`.
 - `widget-plugin` - the local Nx plugin in `tools/widget-plugin` with the `@workspace/widget-plugin:widget-library` generator.
-- `showcase` - an Angular application in `apps/showcase` built from the design system packages.
+- `showcase` - the Angular Module Federation host application in `apps/showcase` built from the design system packages and widget remotes.
 
 ### design-system component libraries
 
 Each Angular component family has its own Nx library, npm package, `project.json`, `ng-package.json`, `src/index.ts`, `README.md`, and `docs/` folder.
-All design system component libraries use the `ds` Angular component prefix, depend on `@design-system/tokens` and `@design-system/ui`, and build output to `dist/libs/design-system/<package>`.
+All design system component libraries use the `ds` Angular component prefix, depend on `@design-system/tokens` (and most also on `@design-system/ui`), and build output to `dist/libs/design-system/<package>`.
 
 | Project                    | Location                        | Package                     | Contents                                                |
 | -------------------------- | ------------------------------- | --------------------------- | ------------------------------------------------------- |
@@ -95,20 +96,27 @@ The build uses `@nx/js:tsc` and writes output to `dist/libs/design-system/icons`
 
 ### widgets
 
-Each showcase widget is its own Angular library under `libs/widgets/<widget-name>` and is published as `@widgets/<widget-name>`.
-Each library has `project.json`, `package.json`, `ng-package.json`, `src/index.ts`, `README.md`, and `docs/` folders, and keeps its component, models, and constants under `src/lib/components/`, `src/lib/models/`, and `src/lib/constants/`.
-Build output goes to `dist/libs/widgets/<widget-name>`.
+Each showcase widget is an independently deployable Angular Module Federation remote under `apps/widgets/<widget-name>` with Nx project name `widgets-<widget-name>`.
+Each remote exposes `./Widget` from `src/widget.ts`, builds `remoteEntry.js` to `dist/apps/widgets/<widget-name>/browser`, and keeps its component, models, and constants under `src/lib/components/`, `src/lib/models/`, and `src/lib/constants/`.
+Widgets use the shared contract inputs from `@showcase/state` (`widgetId`, `workspaceId`, `onAction`, and card chrome inputs), own transient view state in signals, and use `linkedSignal()` for state that resets when `preset` changes.
+The standalone preview in `src/remote/remote-shell.ts` passes `widgetId="preview"` and `workspaceId="preview"`.
+Remotes share singleton Angular, RxJS, `@showcase/state`, and design system runtimes through `tools/module-federation/shared.ts` and use `@module-federation/enhanced/rspack` via `tools/module-federation/rspack.ts`.
+Builds and dev servers use Rspack 2 through `@nx/angular-rspack` `createConfig` and `@nx/rspack/plugin` inferred targets; the plugin is registered in `nx.json`.
 
 Key paths:
 
-- `libs/widgets/<widget-name>/src/lib/components/` - widget component split into `.ts`, `.html`, and `.scss` files.
-- `libs/widgets/<widget-name>/src/lib/models/` - widget domain interfaces, types, and guards.
-- `libs/widgets/<widget-name>/src/lib/constants/` - widget presets, options, defaults, and keys.
-- `tsconfig.base.json` - defines the `@widgets/*` path aliases.
+- `apps/widgets/<widget-name>/module-federation.config.ts` - typed remote container name, `./Widget` expose, shared config, and `loaded-first` share strategy.
+- `apps/widgets/<widget-name>/rspack.config.ts` - `createConfig` options, production and development configurations, dev server port and headers, and shared federation overrides.
+- `apps/widgets/<widget-name>/src/main.ts`, `bootstrap.ts`, `widget.ts`, `remote/remote-shell.ts` - remote bootstrap, standalone preview, and exposed widget default export.
+- `apps/widgets/<widget-name>/src/lib/components/` - widget component split into `.ts`, `.html`, and `.scss` files.
+- `apps/widgets/<widget-name>/src/lib/models/` - widget domain interfaces, types, and guards.
+- `apps/widgets/<widget-name>/src/lib/constants/` - widget presets, options, defaults, and keys.
+- `tools/module-federation/shared.ts` - shared singleton Angular, RxJS, and design system runtime config.
+- `tools/module-federation/rspack.ts` - Rspack Module Federation overrides for remotes, hosts, chunking, and dev server client injection.
 
-The `type:widget` ESLint tag allows widget libraries to depend on `type:widget`, `type:ui`, `type:tokens`, `type:icons`, and `type:util` libraries.
+The `type:widget` ESLint tag allows widget projects to depend on `type:widget`, `type:ui`, `type:tokens`, `type:icons`, and `type:util` projects.
 
-Create a widget library with the local generator:
+Create a widget remote with the local generator:
 
 ```sh
 npx nx g @workspace/widget-plugin:widget-library notes-widget
@@ -116,18 +124,47 @@ npx nx g @workspace/widget-plugin:widget-library notes-widget
 
 ### showcase
 
-`showcase` is an Angular application in `apps/showcase` that consumes components from the design system packages, including `@design-system/ui`, `@design-system/navigation`, `@design-system/forms`, `@design-system/overlays`, and `@design-system/layout`, plus the widget libraries from `@widgets/*`.
+`showcase` is an Angular Module Federation host application in `apps/showcase` that consumes components from the design system packages and loads widget remotes at runtime.
+`apps/showcase/src/main.ts` fetches `apps/showcase/public/module-federation.manifest.json` and registers the remotes with `@module-federation/enhanced/runtime` before bootstrapping.
+The workbench resolves each `WidgetKind` to a remote container in `WIDGET_REMOTES`, loads `./Widget` through `RemoteWidgetLoader`, models loading with `resource()`, and renders it through `NgComponentOutlet`.
+The host passes the shared contract inputs from `@showcase/state` and handles widget actions in `Workbench`.
 It provides a top tab bar with token library, light/dark mode, and component size controls, per-tab workspace navigation, and configurable widgets.
+Stored token library, color scheme, and density preferences are restored before bootstrap and updated through the host preferences service.
+Source is organized into app-wide infrastructure under `src/app/core/` (including state services in `core/state/`) and feature code under `src/app/features/workbench/` with `components/`, `constants/`, `models/`, and `services/` folders.
+Shared feature state belongs in `src/app/features/<feature>/state/` with the `.store.ts` suffix; component-local state stays in the component.
 
 Key paths:
 
-- `apps/showcase/src/app/app.config.ts` - registers `provideDesignSystem({ colorScheme, density: 'md' })` and restores the stored light/dark preference.
-- `apps/showcase/src/app/features/workbench/workbench.ts` - application shell, top bar toggle, and density menu state.
-- `apps/showcase/src/app/features/workbench/workbench.data.ts` - tabs, workspaces, and widget definitions.
-- `apps/showcase/project.json` - includes the static token stylesheet before the app stylesheet.
-- `apps/showcase/docs/index.md` - package docs index, including top bar controls and widget token configuration.
+- `apps/showcase/src/main.ts` - fetches the remote manifest and registers remotes.
+- `apps/showcase/src/bootstrap.ts` - bootstraps the Angular host application.
+- `apps/showcase/public/module-federation.manifest.json` - remote container URLs for development; replace URLs per environment when deploying.
+- `apps/showcase/module-federation.config.ts` and `rspack.config.ts` - host federation config using the shared runtime.
+- `apps/showcase/src/app/features/workbench/components/remote-widget/remote-widget.ts` - loads a remote component with `resource()`, passes contract inputs, and emits widget actions.
+- `apps/showcase/src/app/features/workbench/services/remote-widget-loader.ts` - caches remote component promises per widget kind and allows retries.
+- `apps/showcase/src/app/features/workbench/models/workbench.model.ts` - widget kind, tab, workspace, widget, and remote config types.
+- `apps/showcase/src/app/features/workbench/constants/widget-remotes.constants.ts` and `workspace-tabs.constants.ts` - remote mappings and tabs, workspaces, and widget configuration.
+- `apps/showcase/src/app/core/state/design-system-preferences.ts` and `design-system-preferences.service.ts` - persisted design system preferences.
+- `apps/showcase/src/app/app.config.ts` - registers `provideDesignSystem({ theme, colorScheme, density })` from stored preferences.
+- `apps/showcase/src/app/features/workbench/workbench.ts` - application shell state, linked workspace selection, widget action handling, and menu handlers.
+- `apps/showcase/docs/index.md` - package docs index, including state management, Module Federation host setup, top bar controls, and widget token configuration.
 
-The application build uses the `@angular/build:application` executor and writes output to `dist/apps/showcase`.
+The application build uses Rspack through `@nx/angular-rspack` and `@nx/rspack/plugin` inferred targets, and writes output to `dist/apps/showcase/browser`.
+
+### showcase-state
+
+`showcase-state` is the shared contract and cross-remote state library in `libs/showcase/state`, published as `@showcase/state`.
+It owns the widget host input contract, widget instance identity, widget actions, and the state conventions shared by the showcase host and widget remotes.
+Runtime state services added here are shared as singletons through `tools/module-federation/shared.ts`.
+
+Key paths:
+
+- `libs/showcase/state/src/lib/widget-contract.ts` - `WidgetChromeInputs`, `WidgetInstanceInputs`, `WidgetAction`, `WidgetActionHandler`, and `WidgetHostInputs`.
+- `libs/showcase/state/src/index.ts` - public API entry point.
+- `libs/showcase/state/docs/widget-contract.md` - widget input, identity, action, and shared state guidelines.
+- `libs/showcase/state/docs/index.md` - package documentation index.
+- `tsconfig.base.json` - defines the `@showcase/state` path alias to `libs/showcase/state/src/index.ts`.
+
+The library builds with the `@nx/angular:package` executor and writes output to `dist/libs/showcase/state`.
 
 ### date-service
 
@@ -153,10 +190,10 @@ Library builds use the `@nx/angular:package` executor and write output to `dist/
 
 ## Workspace configuration
 
-- `nx.json` configures build caching, eslint target inference, Storybook plugin targets, release versioning, a fixed release group for the design system packages, and `scss` style defaults for generated Angular projects.
+- `nx.json` configures build caching, eslint target inference, Storybook plugin targets, `@nx/rspack/plugin` inferred Rspack build and serve targets, release versioning, a fixed release group for the design system packages, and `scss` style defaults for generated Angular projects.
 - `eslint.config.mjs` configures `@nx/enforce-module-boundaries` with constraints for `type:tokens`, `type:icons`, `type:ui`, `type:widget`, and `type:app`.
 - `.github/instructions/` holds the project's coding guidelines, including Angular, Nx, React, Flutter, and Python instructions.
-- `.agents/skills/` holds local agent skills for design system components, widgets, docs, README, E2E test setup, skill authoring, and instruction authoring.
+- `.agents/skills/` holds local agent skills for design system components, widgets, state management, docs, README, E2E test setup, skill authoring, and instruction authoring.
 
 ## Common commands
 
@@ -186,7 +223,13 @@ Build the date service library:
 npx nx build date-service
 ```
 
-Build a widget library:
+Build the shared showcase state library:
+
+```sh
+npx nx build showcase-state
+```
+
+Build a widget remote:
 
 ```sh
 npx nx build widgets-stats-widget
@@ -198,10 +241,22 @@ Build the showcase application:
 npx nx build showcase
 ```
 
-Serve the showcase application:
+Serve the showcase host alone (widget slots wait for remotes and show load errors until they are served):
 
 ```sh
 npx nx serve showcase
+```
+
+Serve the showcase with one or more widget remotes:
+
+```sh
+npx nx run-many -t serve -p showcase widgets-stats-widget
+```
+
+Serve the built showcase and one or more built widget remotes:
+
+```sh
+npx nx run-many -t serve-static -p showcase widgets-stats-widget
 ```
 
 Start Storybook for the design system:
@@ -225,7 +280,7 @@ npx nx run local-registry
 Lint projects:
 
 ```sh
-npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widgets-activity-widget,widgets-controls-widget,widgets-goals-widget,widgets-settings-widget,widgets-showcase-widget,widgets-stats-widget,widgets-surface-lab-widget,widgets-team-widget,widgets-token-preview-widget,showcase
+npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widget-plugin,showcase-state,widgets-activity-widget,widgets-controls-widget,widgets-goals-widget,widgets-settings-widget,widgets-showcase-widget,widgets-stats-widget,widgets-surface-lab-widget,widgets-team-widget,widgets-token-preview-widget,showcase
 ```
 
 Regenerate tokens after editing token library or density sources:
@@ -256,4 +311,10 @@ Generate a new Angular library:
 
 ```sh
 npx nx g @nx/angular:lib my-lib
+```
+
+Generate a new widget remote:
+
+```sh
+npx nx g @workspace/widget-plugin:widget-library notes-widget
 ```

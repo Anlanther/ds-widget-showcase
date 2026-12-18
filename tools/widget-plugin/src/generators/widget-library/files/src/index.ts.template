@@ -1,3 +1,0 @@
-export * from "./lib/components/<%= widgetName %>";
-export * from "./lib/constants/<%= baseName %>.constants";
-export * from "./lib/models/<%= baseName %>.model";

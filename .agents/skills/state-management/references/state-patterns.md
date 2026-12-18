@@ -1,0 +1,154 @@
+# State Patterns
+
+Use these patterns when implementing state.
+The current showcase ownership map lives in `apps/showcase/docs/state-management.md`; keep examples and docs aligned with it.
+
+## Ownership quick reference
+
+| State                                 | Owner                  | Location                                   | Pattern                                            |
+| ------------------------------------- | ---------------------- | ------------------------------------------ | -------------------------------------------------- |
+| Form drafts, expanded panels, filters | Component              | Inside the component                       | `signal()` and `computed()`                        |
+| State reset by an input change        | Component              | Inside the component                       | `linkedSignal()` with the input as `source`        |
+| Feature or route state                | Feature service        | `features/<feature>/state/<name>.store.ts` | Route-provided service with private signals        |
+| App-wide state                        | Root service           | `core/state/`                              | `@Service()` singleton with readonly signals       |
+| Cross-remote state                    | `libs/showcase/state`  | `libs/showcase/state`                      | Shared singleton package in `createSharedConfig()` |
+| Server data                           | Repository or resource | `services/` or `libs/showcase/state`       | `resource()` or cache with invalidation            |
+| Navigation selection                  | Router                 | Routes                                     | URL params or query params                         |
+
+Use `state/` as the folder name, not `store/`.
+Do not create an empty `state/` folder until a shared feature store exists.
+
+## Feature service
+
+Keep writable state private, expose readonly signals or computed values, and mutate through intent methods.
+
+```ts
+import { Service, computed, signal } from "@angular/core";
+
+interface Goal {
+    readonly id: string;
+    readonly progress: number;
+}
+
+@Service()
+export class GoalStore {
+    private readonly goalsState = signal<ReadonlyMap<string, Goal>>(new Map());
+
+    readonly goals = this.goalsState.asReadonly();
+    readonly goalCount = computed(() => this.goalsState().size);
+
+    updateProgress(id: string, progress: number): void {
+        this.goalsState.update((current) => {
+            const goal = current.get(id);
+            if (!goal) {
+                return current;
+            }
+            const next = new Map(current);
+            next.set(id, { ...goal, progress });
+            return next;
+        });
+    }
+}
+```
+
+Provide feature state on the route when its lifetime should match the route.
+Use `@Service()` only for app-wide singletons.
+
+## Resettable state with linkedSignal
+
+Use `linkedSignal()` when state is derived from an input but stays writable and must reset when the input changes.
+
+```ts
+readonly preset = input<string | undefined>(undefined);
+protected readonly overrides = linkedSignal<
+    string | undefined,
+    Record<string, boolean>
+>({
+    source: this.preset,
+    computation: () => ({}),
+});
+```
+
+Use `computed()` for pure derivations and `linkedSignal()` only when the state must reset with its source.
+
+## Async state with resource
+
+Use `resource()` for read operations that expose loading, error, resolved, and retry state.
+
+```ts
+protected readonly loaded = resource({
+    params: () => this.widgetKind(),
+    loader: ({ params }) => this.loader.load(params),
+});
+
+protected retry(): void {
+    this.loaded.reload();
+}
+```
+
+Keep failed loader promises uncached so retry can succeed.
+Use `DestroyRef` or cancellation for timers, subscriptions, and imperative async work.
+
+## Widget actions
+
+Widgets send intents to the host instead of mutating host-owned state.
+
+```ts
+// Shared contract in @showcase/state
+export type WidgetAction = {
+    readonly type: "notify";
+    readonly message: string;
+};
+
+export type WidgetActionHandler = (action: WidgetAction) => void;
+```
+
+A widget declares `onAction = input<WidgetActionHandler | undefined>(undefined)` and calls `this.onAction()?.({ type: "notify", message })`.
+The host handles the action in `Workbench` and decides how to apply it.
+Add new action variants to `WidgetAction` when a widget needs the host to navigate, persist, or open UI.
+
+## Preference persistence
+
+Keep storage access in a helper module and expose a service for runtime changes.
+
+```ts
+export function readStoredDesignSystemPreferences(): DesignSystemPreferences {
+    // Validate stored values and ignore restricted-context storage errors.
+}
+
+@Service()
+export class DesignSystemPreferencesService {
+    private readonly designSystem = inject(DsDesignSystemService);
+
+    setDensity(density: DsDensity): void {
+        this.designSystem.setDensity(density);
+        storeDesignSystemDensity(density);
+    }
+}
+```
+
+Read stored values before bootstrap and pass them to `provideDesignSystem()` so the first render uses the persisted state.
+Keep existing storage keys when refactoring persistence.
+
+## Anti-patterns
+
+- A global `AppState` interface, NgRx Store, or NgRx SignalStore for local, feature, or cross-remote state without a documented exception.
+- An `effect()` that writes a signal derived from another signal.
+- Writable signals exposed publicly or mutable objects shared through readonly signals.
+- Widgets importing host application code or mutating host state directly.
+- Duplicating router or navigation state in a service.
+- Copying server data into long-lived widget signals without a cache or invalidation strategy.
+- Timers or subscriptions without cleanup on destroy.
+- Unvalidated storage reads or unguarded browser globals.
+- State services placed in `apps/showcase` that remote widgets need to share.
+- Auth tokens or secrets stored in `localStorage` or global state.
+
+## Validation checklist
+
+- The state has one clearly documented owner and lifetime.
+- Derived state uses `computed()` or `linkedSignal()`.
+- Async state uses `resource()` or explicit cancellation and error handling.
+- Cross-remote state lives in `libs/showcase/state` and is listed in `createSharedConfig()`.
+- Widgets keep the `@showcase/state` contract inputs and emit actions for host intents.
+- Persistence validates input, guards browser storage, and preserves existing keys.
+- Lint, build, and runtime checks are run for the affected host and remotes.

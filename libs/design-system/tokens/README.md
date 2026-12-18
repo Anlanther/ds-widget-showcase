@@ -23,12 +23,19 @@ npx nx run design-system-tokens:check-generated
 
 ## Usage
 
-Include the static stylesheet once in an application:
+Include the static stylesheet once in an application.
+In this workspace, applications built with Rspack pass it in the `styles` option of `createConfig` in `rspack.config.ts`.
+For an installed package, use `node_modules/@design-system/tokens/tokens.css`.
 
-```json
-{
-    "styles": ["node_modules/@design-system/tokens/tokens.css"]
-}
+```ts
+export default createConfig({
+    options: {
+        styles: [
+            "../../libs/design-system/tokens/tokens.css",
+            "./src/styles.scss",
+        ],
+    },
+});
 ```
 
 Select a token library through `provideDesignSystem({ theme: "amber-sand" })` from `@design-system/ui` or at runtime with `DsDesignSystemService.setTheme()`.

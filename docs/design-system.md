@@ -46,17 +46,19 @@ All other component packages depend on `@design-system/ui`, which re-exports the
 
 ## Quick start
 
-Include the static token stylesheet in the application build styles.
-In this workspace, use `libs/design-system/tokens/tokens.css`.
+Include the static token stylesheet in the application `styles` array.
+In this workspace, applications built with Rspack pass it in the options given to `createConfig` in `rspack.config.ts`, for example `../../libs/design-system/tokens/tokens.css` from `apps/showcase/rspack.config.ts`.
 When the package is installed from npm, use `@design-system/tokens/tokens.css`.
 
-```json
-{
-    "styles": [
-        "libs/design-system/tokens/tokens.css",
-        "apps/showcase/src/styles.scss"
-    ]
-}
+```ts
+export default createConfig({
+    options: {
+        styles: [
+            "../../libs/design-system/tokens/tokens.css",
+            "./src/styles.scss",
+        ],
+    },
+});
 ```
 
 Register the design system in the application configuration.
@@ -112,7 +114,7 @@ It demonstrates the design system at work:
 - The `Foundations` workspace includes a live token library preview and a surface lab for surface, radius, and elevation tokens.
 - The `Analytics` workspace includes a notification rules widget that composes radio, select, slider, chip, and checkbox controls.
 - Every widget consumes semantic tokens and updates immediately when the token library or color scheme changes.
-- Each widget lives in its own library under `libs/widgets/<widget-name>` and is imported by the showcase as `@widgets/<widget-name>`.
+- Each widget is an independently deployable Module Federation remote under `apps/widgets/<widget-name>` that exposes `./Widget`; showcase loads remotes at runtime through `apps/showcase/public/module-federation.manifest.json` and the shared Angular and design system singleton runtime in `tools/module-federation/shared.ts`.
 
-See [apps/showcase/docs/index.md](../apps/showcase/docs/index.md) for showcase-specific documentation.
-Run the showcase with `npx nx serve showcase`.
+See [apps/showcase/docs/index.md](../apps/showcase/docs/index.md) for showcase-specific documentation, including [module-federation.md](../apps/showcase/docs/module-federation.md).
+Run the showcase host with its widget remotes, for example `npx nx run-many -t serve -p showcase widgets-stats-widget`.

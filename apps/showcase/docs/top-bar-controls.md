@@ -14,7 +14,7 @@ Its accessible label swaps between `Switch to dark mode` and `Switch to light mo
 
 1. Clicking the button calls `toggleColorScheme()` in [workbench.ts](../src/app/features/workbench/workbench.ts).
 2. `isDarkMode` is a computed signal over `DsDesignSystemService.colorScheme()`, and `toggleColorScheme()` selects the opposite `DsColorScheme`.
-3. The handler calls `DsDesignSystemService.setColorScheme(nextScheme)` and writes the new value to storage with `storeColorScheme(nextScheme)`.
+3. The handler calls `DesignSystemPreferencesService.setColorScheme(nextScheme)`, which updates `DsDesignSystemService` and persists the value to `localStorage`.
 4. The handler sets the workspace notice to `Dark mode enabled` or `Light mode enabled`.
 
 ### Service and CSS flow
@@ -30,15 +30,17 @@ Its accessible label swaps between `Switch to dark mode` and `Switch to light mo
 The generated [tokens.css](../../../libs/design-system/tokens/tokens.css) contains static blocks for `[data-ds-color-scheme='light']`, `[data-ds-color-scheme='dark']`, every `[data-ds-theme='<id>']` light palette, and every `[data-ds-theme='<id>'][data-ds-color-scheme='dark']` palette.
 Those blocks also set the native CSS `color-scheme` property, so browser-rendered controls and scrollbars follow the selected scheme.
 Components consume semantic `--ds-*` custom properties only, so they switch without component-specific dark styles.
+Because `DsDesignSystemService` and the design system packages are shared singletons through [tools/module-federation/shared.ts](../../../tools/module-federation/shared.ts), these switches also reach remotely loaded widget components rendered by `RemoteWidget`.
 The token document explains how dark palettes are defined and generated: [design-system-tokens.md](../../../libs/design-system/tokens/docs/design-system-tokens.md).
 
 ### Persistence and startup
 
-The preference is stored under the `showcase-color-scheme` key in `localStorage` by [color-scheme-preference.ts](../src/app/color-scheme-preference.ts).
-`readStoredColorScheme()` validates the stored value and ignores storage errors in restricted browser contexts.
-[app.config.ts](../src/app/app.config.ts) calls `readStoredColorScheme()` and passes the result to `provideDesignSystem({ colorScheme, density: "md" })`, so a persisted dark preference is applied by `configure()` before the first render.
-With no stored value, the application starts in light mode.
-The toggle still works in memory when storage is unavailable, but the choice is not restored on reload.
+The token library, color scheme, and density are stored in `localStorage` under the `prism-theme`, `prism-color-scheme`, and `prism-density` keys by [design-system-preferences.ts](../src/app/core/state/design-system-preferences.ts).
+`readStoredDesignSystemPreferences()` validates each stored value and ignores storage errors in restricted browser contexts.
+[app.config.ts](../src/app/app.config.ts) calls `readStoredDesignSystemPreferences()` and passes the stored theme, color scheme, and density to `provideDesignSystem()`, using `md` when no density is stored, so the preferences apply before the first render.
+With no stored values, the application starts in the default token library, light mode, and `md` density.
+Runtime changes go through [design-system-preferences.service.ts](../src/app/core/state/design-system-preferences.service.ts), which updates `DsDesignSystemService` and writes the matching storage key.
+The controls still work in memory when storage is unavailable, but the choices are not restored on reload.
 
 ### Interaction with token libraries
 
@@ -58,7 +60,7 @@ The menu binds `selectedId` to the `density()` signal exposed by `DsDesignSystem
 | Large     | lg  | 32px      | Component size set to Large (32px)  |
 
 `selectedIdChange` calls `onDensityChange(id)` and `itemSelect` calls `onSizeSelected(item)` in [workbench.ts](../src/app/features/workbench/workbench.ts).
-Both handlers route through the same density validation helper.
+Both handlers route through the same density validation helper, which calls `DesignSystemPreferencesService.setDensity(id)` so the change is applied and persisted.
 The `itemSelect` handler also writes the notice shown in the workspace header.
 The menu items themselves are defined in `sizeMenuItems` in [workbench.ts](../src/app/features/workbench/workbench.ts).
 
@@ -66,7 +68,7 @@ The menu items themselves are defined in `sizeMenuItems` in [workbench.ts](../sr
 
 `DsDesignSystemService.setDensity(density)` in [design-system.service.ts](../../../libs/design-system/ui/src/lib/core/design-system.service.ts) updates the `density` signal and calls `applyRootDensity()`, which sets `data-ds-density` on `document.documentElement`.
 The generated [tokens.css](../../../libs/design-system/tokens/tokens.css) contains `:root` `md` defaults plus `[data-ds-density='sm']`, `[data-ds-density='md']`, and `[data-ds-density='lg']` blocks generated from [density.json](../../../libs/design-system/tokens/density.json).
-Because the attribute is set on the root element, the density token values cascade to the top tab bar, menus, sidebar, and every widget together.
+Because the attribute is set on the root element, the density token values cascade to the top tab bar, menus, sidebar, and every widget together, including remotely loaded widgets.
 The workbench does not apply `[dsDensity]` to the content area, so there is no separate fixed-density region.
 
 ### Density token groups
@@ -101,8 +103,11 @@ Runtime density scale values can be overridden through `provideDesignSystem({ de
 
 - [workbench.html](../src/app/features/workbench/workbench.html) - top bar buttons, toggle bindings, and size menu bindings.
 - [workbench.ts](../src/app/features/workbench/workbench.ts) - toggle state, density menu handlers, and notices.
-- [app.config.ts](../src/app/app.config.ts) - initial color scheme and density configuration.
-- [color-scheme-preference.ts](../src/app/color-scheme-preference.ts) - `localStorage` read and write helpers.
+- [app.config.ts](../src/app/app.config.ts) - initial theme, color scheme, and density configuration.
+- [design-system-preferences.ts](../src/app/core/state/design-system-preferences.ts) - validated `localStorage` read and write helpers for theme, color scheme, and density.
+- [design-system-preferences.service.ts](../src/app/core/state/design-system-preferences.service.ts) - runtime preference updates and persistence.
 - [design-system.service.ts](../../../libs/design-system/ui/src/lib/core/design-system.service.ts) - color scheme, density, and token state.
+- [state-management.md](./state-management.md) - state ownership and preference persistence overview.
 - [density.directive.ts](../../../libs/design-system/ui/src/lib/core/density.directive.ts) - subtree density scoping.
+- [shared.ts](../../../tools/module-federation/shared.ts) - shared singleton runtime config for showcase and widget remotes.
 - [tokens.css](../../../libs/design-system/tokens/tokens.css) and [density.json](../../../libs/design-system/tokens/density.json) - generated density and scheme token values.

@@ -1,7 +1,15 @@
-import { bootstrapApplication } from '@angular/platform-browser';
-import { appConfig } from './app/app.config';
-import { App } from './app/app';
+import { registerRemotes } from "@module-federation/enhanced/runtime";
 
-bootstrapApplication(App, appConfig).catch((err) =>
-  console.error(err)
-);
+fetch("/module-federation.manifest.json")
+    .then((response) => response.json())
+    .then((remotes: Record<string, string>) => {
+        registerRemotes(
+            Object.entries(remotes).map(([name, entry]) => ({
+                name,
+                entry,
+                type: "module" as const,
+            })),
+        );
+    })
+    .then(() => import("./bootstrap"))
+    .catch((error) => console.error(error));

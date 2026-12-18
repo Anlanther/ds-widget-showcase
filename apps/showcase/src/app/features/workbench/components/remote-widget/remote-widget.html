@@ -1,0 +1,26 @@
+@if (loadedComponent.isLoading()) {
+<section class="remote-state" role="status">
+    <h2>{{ widget().title }}</h2>
+    <span class="remote-state__message">Loading widget remote...</span>
+</section>
+} @else if (loadedComponent.value(); as remoteComponent) {
+<ng-container
+    [ngComponentOutlet]="remoteComponent"
+    [ngComponentOutletInputs]="componentInputs()"
+/>
+} @else if (loadedComponent.error()) {
+<section class="remote-state" role="alert">
+    <h2>{{ widget().title }}</h2>
+    <p>The {{ kind() }} widget remote could not be loaded.</p>
+    <div class="remote-state__actions">
+        <ds-button variant="secondary" size="sm" (clicked)="retry()">
+            Retry
+        </ds-button>
+    </div>
+</section>
+} @else {
+<section class="remote-state" role="status">
+    <h2>{{ widget().title }}</h2>
+    <span class="remote-state__message">Loading widget remote...</span>
+</section>
+}

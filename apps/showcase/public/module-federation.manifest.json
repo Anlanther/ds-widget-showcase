@@ -1,0 +1,11 @@
+{
+    "widgets_stats_widget": "http://localhost:4201/remoteEntry.js",
+    "widgets_team_widget": "http://localhost:4202/remoteEntry.js",
+    "widgets_goals_widget": "http://localhost:4203/remoteEntry.js",
+    "widgets_settings_widget": "http://localhost:4204/remoteEntry.js",
+    "widgets_activity_widget": "http://localhost:4205/remoteEntry.js",
+    "widgets_showcase_widget": "http://localhost:4206/remoteEntry.js",
+    "widgets_token_preview_widget": "http://localhost:4207/remoteEntry.js",
+    "widgets_surface_lab_widget": "http://localhost:4208/remoteEntry.js",
+    "widgets_controls_widget": "http://localhost:4209/remoteEntry.js"
+}

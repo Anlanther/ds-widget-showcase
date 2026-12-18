@@ -1,7 +1,7 @@
 {
     "$schema": "http://json-schema.org/schema",
     "$id": "widget-library",
-    "title": "Create a showcase widget library",
+    "title": "Create a showcase widget remote",
     "type": "object",
     "properties": {
         "name": {
@@ -12,6 +12,15 @@
                 "index": 0
             },
             "x-prompt": "What is the widget name?"
+        },
+        "port": {
+            "type": "number",
+            "description": "Port for the widget remote dev server. Defaults to the next free port after the existing remotes."
+        },
+        "icon": {
+            "type": "string",
+            "description": "Icon name shown in the standalone remote preview.",
+            "default": "grid"
         }
     },
     "required": ["name"]

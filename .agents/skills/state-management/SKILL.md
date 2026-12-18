@@ -1,0 +1,88 @@
+---
+name: state-management
+description: Designs and changes application state across showcase, shared libraries, and widget remotes. Covers state ownership, signals, computed and linkedSignal patterns, feature and singleton services, resource-based async state, persistence, and the host-widget contract across Module Federation. Use when adding or changing state, stores, services, signals, derived state, preferences, persistence, async loading state, or cross-remote state.
+---
+
+# State Management
+
+This skill owns application state ownership, structure, and implementation conventions.
+Keep state with the smallest owner that needs it and use signals for reactive state instead of a global store.
+
+Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first.
+Read `apps/showcase/docs/state-management.md` when working in showcase and `libs/showcase/state/docs/widget-contract.md` when the host and a widget remote interact.
+Reusable components belong to `design-system-component`, widget remote layout and workbench wiring to `widget-manager`, docs and indexes to `doc-manager`, and package READMEs to `readme-manager`.
+Every path is relative to the project root.
+
+## Index
+
+Read only the file a step needs.
+
+| File                           | Read when                                                                                                               |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `references/state-patterns.md` | Choosing state shape or implementing service, signal, linkedSignal, resource, persistence, or remote contract patterns. |
+
+## 1. Classify state and owner
+
+Choose the narrowest owner before writing code:
+
+- Local component UI: component `signal()` and `computed()` inside the component; reset on unmount is expected.
+- Input-scoped state that must reset, such as preset data: `linkedSignal()` with the input as `source`.
+- Feature state shared by siblings or outliving a component: feature service provided on the route, placed in `src/app/features/<feature>/state/<name>.store.ts`.
+- Host-wide state: singleton service using `@Service()` and `inject()`, placed in `src/app/core/state/`.
+- State shared across the showcase host and widget remotes: add it to `libs/showcase/state` and register the package in `createSharedConfig()` in `tools/module-federation/shared.ts`.
+- Server data and async loading: `resource()` or a repository or cache service in `services/`; do not copy server data into long-lived widget signals.
+- Navigation state that should be shareable or survive reload: router URL params or query params rather than duplicated signals.
+
+Use `state/` as the folder name, not `store/`, because the project does not use NgRx stores.
+Do not create empty `state/` or `store/` folders before shared state exists; keep component-local state in the component.
+
+Do not add NgRx Store, NgRx SignalStore, a global application store, or a shared mutable store unless a concrete cross-domain requirement justifies it.
+If a future feature needs normalized entities, devtools, or complex async orchestration, evaluate `@ngrx/signals` for that feature only, and document the exception in `apps/showcase/docs/state-management.md` and this skill.
+If remote widgets need shared state, keep it in `libs/showcase/state`; never import from `apps/showcase` in a widget remote.
+
+## 2. Implement state
+
+- Expose readonly signals from services and mutate state through intent methods.
+- Use `computed()` for derived state and `linkedSignal()` only for resettable derived state.
+- Use `resource()` for asynchronous loading, error, and retry state.
+- Use `effect()` only for side effects, never to derive one state value from another.
+- Use `set()` or `update()` with immutable copies; never mutate signal values or exposed collections in place.
+- Clean up timers, subscriptions, and async work with `DestroyRef` or cancellation.
+- Key state that survives unmount by stable instance identity, such as `widgetId` and `workspaceId`.
+
+Read `references/state-patterns.md` for service, signal, async, persistence, and contract examples.
+
+## 3. Respect the host-widget boundary
+
+- Widgets declare the shared contract inputs from `@showcase/state`, including `widgetId`, `workspaceId`, and `onAction`.
+- Keep transient widget view state inside the widget component.
+- Pass IDs and readonly context to widgets rather than mutable objects.
+- Send host intents through `onAction` using a `WidgetAction` variant instead of mutating host state or importing host code.
+- Persist or lift widget state only when the product requires it, keyed by widget instance identity.
+
+## 4. Persist preferences safely
+
+- Keep storage parsing, validation, keys, and error handling in a dedicated helper module.
+- Read stored values before bootstrap and pass them to the provider when startup should not flash defaults.
+- Route runtime changes through a service that updates shared state and writes storage; components do not call storage helpers directly.
+- Guard browser globals and unavailable storage, and preserve existing storage keys across refactors.
+- Do not store auth secrets or tokens in localStorage or exposed global state.
+
+## 5. Update docs and validate
+
+1. Update the owning docs with `doc-manager` when ownership, contracts, files, or behavior change.
+2. Lint and build the affected projects:
+
+    ```sh
+    npx nx run-many -t lint -p showcase,showcase-state,widgets-<widget-name> --skip-nx-cache
+    npx nx run-many -t build -p showcase,showcase-state,widgets-<widget-name> --skip-nx-cache
+    ```
+
+3. For runtime state changes, serve the host and affected remotes and verify state transitions, preset resets, persistence across reload, remote loading and retry, and widget actions.
+4. The workspace currently has no configured test targets; note any validation you did not run.
+
+## 6. Report
+
+- The chosen state owner and lifetime.
+- Files added or changed, including services, contracts, persistence keys, and docs.
+- Validation commands run and any runtime checks not run.

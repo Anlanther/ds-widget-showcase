@@ -8,7 +8,7 @@ description: Creates, moves, and refactors reusable components in the design sys
 This skill owns reusable components and component libraries under `libs/design-system`.
 Components must be configurable, density-aware, token-driven, accessible, and correct with every token library in both light and dark color schemes.
 Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration.
-Docs and indexes belong to `doc-manager`, package READMEs to `readme-manager`, and showcase workbench widgets to `widget-manager`.
+Docs and indexes belong to `doc-manager`, package READMEs to `readme-manager`, and showcase workbench widgets and their Module Federation remotes to `widget-manager`.
 Paths are relative to the project root unless they point under `references/`.
 
 ## 1. Decide placement
@@ -29,6 +29,8 @@ Paths are relative to the project root unless they point under `references/`.
   Treat `DS_THEMES` and `DS_THEME_IDS` as the source of truth instead of hardcoding the list.
 - Do not add secondary entry points to an existing component library.
   Create a new Angular library under `libs/design-system/<domain>` for a new component family.
+- Do not add showcase workbench widgets to the design system.
+  Widgets live under `apps/widgets/<widget-name>` as Module Federation remotes and belong to `widget-manager`.
 - Do not create one Nx library per component unless that single component has a distinct owner, release cadence, or heavy optional dependency.
   Group components that share ownership, dependencies, and release cadence in one domain package.
 - Keep dependencies acyclic: `@design-system/ui` depends on `@design-system/tokens` and `@design-system/icons`; navigation, data, disclosure, and overlays depend on `@design-system/ui`; forms and pickers may also depend on `@design-system/overlays`; `@design-system/layout` depends only on `@design-system/tokens`.
@@ -90,7 +92,7 @@ Each named token library defines light and dark palettes, and libraries may chan
   If a new library lives outside `libs/design-system`, update the Storybook stories glob and the include patterns in `libs/design-system/ui/.storybook/tsconfig.json`.
 - For a new component library, mirror `libs/design-system/layout/` and follow `references/placement-guide.md`.
   Required files include `project.json` with release manifest configuration and an `nx-release-publish` target, `package.json`, `ng-package.json` with `allowedNonPeerDependencies` for every `@design-system/*` dependency, `tsconfig.json`, `tsconfig.lib.json`, `tsconfig.lib.prod.json`, `src/index.ts`, `README.md`, `docs/index.md`, and the package component doc.
-  Also add a `tsconfig.base.json` path alias, tags `scope:design-system` and `type:ui`, the project in the fixed `design-system` release group in `nx.json`, and the project in `.github/workflows/ci.yml` and the workspace doc project lists.
+  Also add a `tsconfig.base.json` path alias, tags `scope:design-system` and `type:ui`, the project in the fixed `design-system` release group in `nx.json`, the package to `createSharedConfig()` in `tools/module-federation/shared.ts` so the showcase host and widget remotes share one singleton instance, and the project in `.github/workflows/ci.yml` and the workspace doc project lists.
 
 ## 4. Validate
 
@@ -99,16 +101,25 @@ Each named token library defines light and dark palettes, and libraries may chan
     npx nx run design-system-tokens:generate
     npx nx run design-system-tokens:check-generated
     ```
-2. Lint and build the design system projects and showcase:
+2. Lint and build the design system projects, widget remotes, and showcase:
     ```sh
-    npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,showcase
-    npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,showcase --skip-nx-cache
+    npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widget-plugin,widgets-activity-widget,widgets-controls-widget,widgets-goals-widget,widgets-settings-widget,widgets-showcase-widget,widgets-stats-widget,widgets-surface-lab-widget,widgets-team-widget,widgets-token-preview-widget,showcase
+    npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widget-plugin,widgets-activity-widget,widgets-controls-widget,widgets-goals-widget,widgets-settings-widget,widgets-showcase-widget,widgets-stats-widget,widgets-surface-lab-widget,widgets-team-widget,widgets-token-preview-widget,showcase --skip-nx-cache
     ```
-3. Run `npx nx run design-system:storybook` or `npx nx serve showcase` and verify:
+    Keep this list aligned with `.github/workflows/ci.yml` when packages are added or removed.
+3. Run `npx nx run design-system:storybook` or serve showcase with the widget remotes that use the component:
+
+    ```sh
+    npx nx run-many -t serve -p showcase widgets-<widget-name>
+    ```
+
+    Showcase loads widget remotes at runtime through `apps/showcase/public/module-federation.manifest.json` with the shared singleton runtime from `tools/module-federation/shared.ts`; serving showcase alone renders the host shell but widget slots report remote load errors.
+    Verify:
     - the component renders and behaves correctly at `sm` 16px, `md` 24px, and `lg` 32px
-    - every token library in `DS_THEMES` and both light and dark color schemes render correctly
+    - every token library in `DS_THEMES` and both light and dark color schemes render correctly, including inside remote widgets
     - token and density overrides work through `provideDesignSystem({ tokens, densityScales })` or the `DsDesignSystemService` setters
     - reduced motion and keyboard and accessibility states are intact
+
 4. Update docs with the `doc-manager` skill: update the owning package component doc and its `docs/index.md`, update package tables and project lists when a package is added or moved, and update the root `docs/index.md`.
    Shared component conventions live in `libs/design-system/ui/docs/design-system-components.md`.
 5. Update the package `README.md` with the `readme-manager` skill when a package is added or its usage changes.

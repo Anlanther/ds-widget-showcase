@@ -1,0 +1,10 @@
+{
+    "name": "@showcase/state",
+    "version": "0.0.1",
+    "description": "Shared widget contracts and cross-remote state conventions for showcase applications.",
+    "peerDependencies": {
+        "@angular/core": "^22.0.0",
+        "@design-system/ui": "0.0.1"
+    },
+    "sideEffects": false
+}

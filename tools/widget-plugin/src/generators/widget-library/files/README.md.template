@@ -1,6 +1,6 @@
-# @widgets/<%= widgetName %>
+# widgets-<%= widgetName %>
 
-Showcase workbench `<%= widgetName %>` component and its models and constants.
+Independently deployable Module Federation remote for the `<%= widgetName %>` showcase widget.
 
 ## Documentation
 
@@ -11,4 +11,5 @@ See [docs/index.md](./docs/index.md) for the full list of documents and summarie
 ```sh
 npm install
 npx nx build widgets-<%= widgetName %>
+npx nx serve widgets-<%= widgetName %>
 ```

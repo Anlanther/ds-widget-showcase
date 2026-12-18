@@ -4,77 +4,37 @@
     "projectType": "application",
     "prefix": "app",
     "sourceRoot": "apps/showcase/src",
-    "tags": ["scope:showcase", "type:app"],
+    "tags": [
+        "scope:showcase",
+        "type:app"
+    ],
+    "implicitDependencies": [
+        "widgets-activity-widget",
+        "widgets-controls-widget",
+        "widgets-goals-widget",
+        "widgets-settings-widget",
+        "widgets-showcase-widget",
+        "widgets-stats-widget",
+        "widgets-surface-lab-widget",
+        "widgets-team-widget",
+        "widgets-token-preview-widget"
+    ],
     "targets": {
-        "build": {
-            "executor": "@angular/build:application",
-            "outputs": ["{options.outputPath}"],
-            "defaultConfiguration": "production",
-            "options": {
-                "outputPath": "dist/apps/showcase",
-                "browser": "apps/showcase/src/main.ts",
-                "tsConfig": "apps/showcase/tsconfig.app.json",
-                "assets": [
-                    {
-                        "glob": "**/*",
-                        "input": "apps/showcase/public"
-                    }
-                ],
-                "styles": [
-                    "libs/design-system/tokens/tokens.css",
-                    "apps/showcase/src/styles.scss"
-                ]
-            },
-            "configurations": {
-                "production": {
-                    "budgets": [
-                        {
-                            "type": "initial",
-                            "maximumWarning": "500kb",
-                            "maximumError": "1mb"
-                        },
-                        {
-                            "type": "anyComponentStyle",
-                            "maximumWarning": "4kb",
-                            "maximumError": "8kb"
-                        }
-                    ],
-                    "outputHashing": "all"
-                },
-                "development": {
-                    "optimization": false,
-                    "extractLicenses": false,
-                    "sourceMap": true
-                }
-            }
-        },
-        "serve": {
-            "continuous": true,
-            "readyWhen": {
-                "signal": true
-            },
-            "executor": "@angular/build:dev-server",
-            "defaultConfiguration": "development",
-            "configurations": {
-                "production": {
-                    "buildTarget": "showcase:build:production"
-                },
-                "development": {
-                    "buildTarget": "showcase:build:development"
-                }
-            }
-        },
         "serve-static": {
+            "executor": "@nx/web:file-server",
             "continuous": true,
+            "dependsOn": [
+                "build"
+            ],
             "readyWhen": {
                 "signal": true
             },
-            "dependsOn": ["build"],
-            "executor": "@nx/web:file-server",
             "options": {
-                "buildTarget": "showcase:build",
                 "staticFilePath": "dist/apps/showcase/browser",
-                "spa": true
+                "port": 4200,
+                "spa": true,
+                "watch": false,
+                "buildTarget": ""
             }
         }
     }

@@ -1,0 +1,25 @@
+{
+    "name": "showcase-state",
+    "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/showcase/state/src",
+    "prefix": "showcase",
+    "projectType": "library",
+    "tags": ["scope:showcase", "type:util"],
+    "targets": {
+        "build": {
+            "executor": "@nx/angular:package",
+            "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+            "defaultConfiguration": "production",
+            "options": {
+                "project": "libs/showcase/state/ng-package.json",
+                "tsConfig": "libs/showcase/state/tsconfig.lib.json"
+            },
+            "configurations": {
+                "production": {
+                    "tsConfig": "libs/showcase/state/tsconfig.lib.prod.json"
+                },
+                "development": {}
+            }
+        }
+    }
+}

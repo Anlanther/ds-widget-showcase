@@ -5,14 +5,17 @@ import {
 import { provideRouter } from "@angular/router";
 import { provideDesignSystem } from "@design-system/ui";
 import { appRoutes } from "./app.routes";
-import { readStoredColorScheme } from "./color-scheme-preference";
+import { readStoredDesignSystemPreferences } from "./core/state/design-system-preferences";
+
+const designSystemPreferences = readStoredDesignSystemPreferences();
 
 export const appConfig: ApplicationConfig = {
     providers: [
         provideBrowserGlobalErrorListeners(),
         provideDesignSystem({
-            colorScheme: readStoredColorScheme(),
-            density: "md",
+            theme: designSystemPreferences.theme,
+            colorScheme: designSystemPreferences.colorScheme,
+            density: designSystemPreferences.density ?? "md",
         }),
         provideRouter(appRoutes),
     ],

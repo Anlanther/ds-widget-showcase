@@ -1,0 +1,3 @@
+import { <%= widgetClassName %> } from "./lib/components/<%= widgetName %>";
+
+export default <%= widgetClassName %>;

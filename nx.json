@@ -18,7 +18,8 @@
                 "buildDepsTargetName": "build-deps",
                 "watchDepsTargetName": "watch-deps"
             }
-        }
+        },
+        "@nx/rspack/plugin"
     ],
     "targetDefaults": {
         "@nx/angular:package": {

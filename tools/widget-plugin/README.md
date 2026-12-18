@@ -1,6 +1,6 @@
 # widget-plugin
 
-Local Nx plugin with generators for showcase widget libraries.
+Local Nx plugin with generators for showcase widget Module Federation remotes.
 
 ## Documentation
 

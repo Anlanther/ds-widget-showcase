@@ -10,16 +10,16 @@ Add widget-specific behavior, presets, or conventions that do not generalize to 
 
 _No widget-specific documents yet._
 
-## Existing widget libraries
+## Existing widget remotes
 
-| Widget library         | Package                           |
-| ---------------------- | --------------------------------- |
-| `activity-widget`      | `@widgets/activity-widget`        |
-| `controls-widget`      | `@widgets/controls-widget`        |
-| `goals-widget`         | `@widgets/goals-widget`           |
-| `settings-widget`      | `@widgets/settings-widget`        |
-| `showcase-widget`      | `@widgets/showcase-widget`        |
-| `stats-widget`         | `@widgets/stats-widget`           |
-| `surface-lab-widget`   | `@widgets/surface-lab-widget`     |
-| `team-widget`          | `@widgets/team-widget`            |
-| `token-preview-widget` | `@widgets/token-preview-widget`   |
+| Widget remote          | Nx project                     | Container name                 | Port |
+| ---------------------- | ------------------------------ | ------------------------------ | ---- |
+| `activity-widget`      | `widgets-activity-widget`      | `widgets_activity_widget`      | 4205 |
+| `controls-widget`      | `widgets-controls-widget`      | `widgets_controls_widget`      | 4209 |
+| `goals-widget`         | `widgets-goals-widget`         | `widgets_goals_widget`         | 4203 |
+| `settings-widget`      | `widgets-settings-widget`      | `widgets_settings_widget`      | 4204 |
+| `showcase-widget`      | `widgets-showcase-widget`      | `widgets_showcase_widget`      | 4206 |
+| `stats-widget`         | `widgets-stats-widget`         | `widgets_stats_widget`         | 4201 |
+| `surface-lab-widget`   | `widgets-surface-lab-widget`   | `widgets_surface_lab_widget`   | 4208 |
+| `team-widget`          | `widgets-team-widget`          | `widgets_team_widget`          | 4202 |
+| `token-preview-widget` | `widgets-token-preview-widget` | `widgets_token_preview_widget` | 4207 |

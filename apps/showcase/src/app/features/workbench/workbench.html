@@ -135,93 +135,13 @@
                 [attr.aria-label]="activeWorkspace().label + ' widgets'"
             >
                 @for (widget of activeWorkspace().widgets; track widget.id) {
-                @switch (widget.kind) { @case ('metrics') {
-                <app-stats-widget
-                    [title]="widget.title"
-                    [subtitle]="widget.subtitle"
-                    [icon]="widget.icon"
-                    [iconTone]="widget.iconTone ?? 'primary'"
-                    [badge]="widget.badge"
-                    [badgeVariant]="widget.badgeVariant ?? 'neutral'"
-                    [preset]="widget.preset"
+                <app-remote-widget
+                    [kind]="widget.kind"
+                    [widget]="widget"
+                    [workspaceId]="activeWorkspace().id"
+                    (action)="onWidgetAction($event)"
                 />
-                } @case ('team') {
-                <app-team-widget
-                    [title]="widget.title"
-                    [subtitle]="widget.subtitle"
-                    [icon]="widget.icon"
-                    [iconTone]="widget.iconTone ?? 'primary'"
-                    [badge]="widget.badge"
-                    [badgeVariant]="widget.badgeVariant ?? 'neutral'"
-                    [preset]="widget.preset"
-                />
-                } @case ('goals') {
-                <app-goals-widget
-                    [title]="widget.title"
-                    [subtitle]="widget.subtitle"
-                    [icon]="widget.icon"
-                    [iconTone]="widget.iconTone ?? 'primary'"
-                    [badge]="widget.badge"
-                    [badgeVariant]="widget.badgeVariant ?? 'neutral'"
-                    [preset]="widget.preset"
-                />
-                } @case ('settings') {
-                <app-settings-widget
-                    [title]="widget.title"
-                    [subtitle]="widget.subtitle"
-                    [icon]="widget.icon"
-                    [iconTone]="widget.iconTone ?? 'primary'"
-                    [badge]="widget.badge"
-                    [badgeVariant]="widget.badgeVariant ?? 'neutral'"
-                    [preset]="widget.preset"
-                />
-                } @case ('activity') {
-                <app-activity-widget
-                    [title]="widget.title"
-                    [subtitle]="widget.subtitle"
-                    [icon]="widget.icon"
-                    [iconTone]="widget.iconTone ?? 'primary'"
-                    [badge]="widget.badge"
-                    [badgeVariant]="widget.badgeVariant ?? 'neutral'"
-                    [preset]="widget.preset"
-                />
-                } @case ('showcase') {
-                <app-showcase-widget
-                    [title]="widget.title"
-                    [subtitle]="widget.subtitle"
-                    [icon]="widget.icon"
-                    [iconTone]="widget.iconTone ?? 'primary'"
-                    [badge]="widget.badge"
-                    [badgeVariant]="widget.badgeVariant ?? 'neutral'"
-                />
-                } @case ('tokens') {
-                <app-token-preview-widget
-                    [title]="widget.title"
-                    [subtitle]="widget.subtitle"
-                    [icon]="widget.icon"
-                    [iconTone]="widget.iconTone ?? 'primary'"
-                    [badge]="widget.badge"
-                    [badgeVariant]="widget.badgeVariant ?? 'neutral'"
-                />
-                } @case ('surfaces') {
-                <app-surface-lab-widget
-                    [title]="widget.title"
-                    [subtitle]="widget.subtitle"
-                    [icon]="widget.icon"
-                    [iconTone]="widget.iconTone ?? 'primary'"
-                    [badge]="widget.badge"
-                    [badgeVariant]="widget.badgeVariant ?? 'neutral'"
-                />
-                } @case ('controls') {
-                <app-controls-widget
-                    [title]="widget.title"
-                    [subtitle]="widget.subtitle"
-                    [icon]="widget.icon"
-                    [iconTone]="widget.iconTone ?? 'primary'"
-                    [badge]="widget.badge"
-                    [badgeVariant]="widget.badgeVariant ?? 'neutral'"
-                />
-                } } }
+                }
             </section>
         </main>
     </div>

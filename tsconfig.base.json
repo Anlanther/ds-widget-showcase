@@ -38,32 +38,8 @@
             ],
             "@design-system/icons": ["./libs/design-system/icons/src/index.ts"],
             "@date-service/date-service": ["./libs/date-service/src/index.ts"],
-            "@workspace/widget-plugin": ["./tools/widget-plugin/src/index.ts"],
-            "@widgets/activity-widget": [
-                "./libs/widgets/activity-widget/src/index.ts"
-            ],
-            "@widgets/controls-widget": [
-                "./libs/widgets/controls-widget/src/index.ts"
-            ],
-            "@widgets/goals-widget": [
-                "./libs/widgets/goals-widget/src/index.ts"
-            ],
-            "@widgets/settings-widget": [
-                "./libs/widgets/settings-widget/src/index.ts"
-            ],
-            "@widgets/showcase-widget": [
-                "./libs/widgets/showcase-widget/src/index.ts"
-            ],
-            "@widgets/stats-widget": [
-                "./libs/widgets/stats-widget/src/index.ts"
-            ],
-            "@widgets/surface-lab-widget": [
-                "./libs/widgets/surface-lab-widget/src/index.ts"
-            ],
-            "@widgets/team-widget": ["./libs/widgets/team-widget/src/index.ts"],
-            "@widgets/token-preview-widget": [
-                "./libs/widgets/token-preview-widget/src/index.ts"
-            ]
+            "@showcase/state": ["./libs/showcase/state/src/index.ts"],
+            "@workspace/widget-plugin": ["./tools/widget-plugin/src/index.ts"]
         }
     },
     "exclude": ["node_modules", "tmp"]

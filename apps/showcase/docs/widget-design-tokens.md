@@ -17,7 +17,8 @@ Use the narrowest layer that fits the change:
 ## Choose the default token library and density
 
 `provideDesignSystem` configures the showcase globally.
-The current application default is `indigo-slate` with `md` density, and it restores the stored light or dark preference through `provideDesignSystem({ colorScheme })`.
+The current application default is `indigo-slate` with `md` density, and [app.config.ts](../src/app/app.config.ts) restores the stored token library, color scheme, and density through `provideDesignSystem({ theme, colorScheme, density })`.
+Preference storage and runtime updates are described in [state-management.md](./state-management.md).
 
 ```ts
 import { provideDesignSystem } from "@design-system/ui";
@@ -95,11 +96,15 @@ The service exposes read-only `theme`, `colorScheme`, `tokens`, `densityScales`,
 
 The generated static CSS includes `[data-ds-theme='indigo-slate']`, `[data-ds-theme='amber-sand']`, and `[data-ds-theme='sage-mist']` blocks.
 It also includes `[data-ds-color-scheme='light']` and `[data-ds-color-scheme='dark']` blocks plus combined theme and dark scheme selectors.
-Setting `data-ds-theme` or `data-ds-color-scheme` on any subtree applies those tokens below it.
+Setting `data-ds-theme` or `data-ds-color-scheme` on any subtree applies those tokens below it, including to remotely loaded widgets rendered inside that subtree.
 
 ```html
 <section data-ds-theme="sage-mist">
-    <app-token-preview-widget title="Scoped tokens" />
+    <app-remote-widget
+        kind="tokens"
+        [widget]="widget"
+        workspaceId="workspace-id"
+    />
 </section>
 ```
 
@@ -107,7 +112,11 @@ Density scoping uses the `[dsDensity]` directive.
 
 ```html
 <div [dsDensity]="'sm'">
-    <app-surface-lab-widget title="Compact surface lab" />
+    <app-remote-widget
+        kind="surfaces"
+        [widget]="widget"
+        workspaceId="workspace-id"
+    />
 </div>
 ```
 
@@ -183,17 +192,25 @@ export class ExampleWidget {
 Widget `constants/` folders hold widget content and options such as presets or filter choices.
 They are not a place to store design token values.
 Widget `models/` folders hold widget domain types and state models.
-Each widget is packaged as its own library under `libs/widgets/<widget-name>` with `src/lib/components/`, `src/lib/models/`, and `src/lib/constants/` folders.
+Each widget is packaged as its own Module Federation remote under `apps/widgets/<widget-name>` with `src/lib/components/`, `src/lib/models/`, and `src/lib/constants/` folders.
+Widgets are rendered by the host at runtime with shared singleton Angular, `@showcase/state`, and design system modules, so the host's `DsDesignSystemService` and CSS variables drive remote widget rendering.
+Widget components use the shared contract inputs from `@showcase/state`, documented in [widget-contract.md](../../../libs/showcase/state/docs/widget-contract.md).
 
 ## Validation
 
-Run the showcase lint and build after changing widget token usage:
+Run lint and build for the showcase host and the affected widget remotes:
 
 ```sh
-npx nx run-many -t lint -p showcase --skip-nx-cache
-npx nx run-many -t build -p showcase --skip-nx-cache
+npx nx run-many -t lint -p widgets-<widget-name>,showcase --skip-nx-cache
+npx nx run-many -t build -p widgets-<widget-name>,showcase --skip-nx-cache
 ```
 
-In `npx nx serve showcase`, verify every affected widget at `sm`, `md`, and `lg` density, in both light and dark mode, and across all token libraries.
+Serve the host with the affected remotes:
+
+```sh
+npx nx run-many -t serve -p showcase widgets-<widget-name>
+```
+
+In the running showcase, verify every affected widget at `sm`, `md`, and `lg` density, in both light and dark mode, and across all token libraries.
 Confirm that colors, typography, radii, shadows, and motion update when the token library or color scheme changes.
 Also verify that keyboard focus and accessible names remain intact.

@@ -78,4 +78,10 @@ export default [
             ],
         },
     },
+    {
+        files: ["**/module-federation.config.ts", "**/rspack.config.ts"],
+        rules: {
+            "@nx/enforce-module-boundaries": "off",
+        },
+    },
 ];

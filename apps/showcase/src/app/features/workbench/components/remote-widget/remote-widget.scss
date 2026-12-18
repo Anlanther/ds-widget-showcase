@@ -1,0 +1,30 @@
+:host {
+    display: block;
+}
+
+.remote-state {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-2);
+    padding: var(--ds-card-padding);
+    border: 1px solid var(--ds-color-border);
+    border-radius: var(--ds-radius-lg);
+    background: var(--ds-color-surface);
+}
+
+.remote-state h2 {
+    margin: 0;
+    font-size: var(--ds-font-size-lg);
+}
+
+.remote-state p,
+.remote-state__message {
+    margin: 0;
+    color: var(--ds-color-text-muted);
+    font-size: var(--ds-font-size-sm);
+}
+
+.remote-state__actions {
+    display: flex;
+    align-items: flex-start;
+}

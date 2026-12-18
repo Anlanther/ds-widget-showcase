@@ -5,12 +5,12 @@ Keep this file up to date whenever documents are added, renamed, or removed.
 
 ## Root
 
-| Document                                                       | Summary                                                                                                                            |
-| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| [design-system-development.md](./design-system-development.md) | Design system workspace layout, token and component workflows, Storybook setup, boundary rules, release configuration, and checks. |
-| [design-system.md](./design-system.md)                         | Design system package overview, dependency direction, quick start, documentation map, and showcase application summary.            |
-| [local-registry.md](./local-registry.md)                       | Local Verdaccio registry setup and library publishing workflow for the design system and date service packages.                    |
-| [workspace.md](./workspace.md)                                 | Workspace layout, projects, configuration, Storybook and Nx commands.                                                              |
+| Document                                                       | Summary                                                                                                                                                     |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [design-system-development.md](./design-system-development.md) | Design system workspace layout including widget remotes, token and component workflows, Storybook setup, boundary rules, release configuration, and checks. |
+| [design-system.md](./design-system.md)                         | Design system package overview, dependency direction, quick start, documentation map, and showcase application summary.                                     |
+| [local-registry.md](./local-registry.md)                       | Local Verdaccio registry setup and library publishing workflow for the design system and date service packages.                                             |
+| [workspace.md](./workspace.md)                                 | Workspace layout, projects, configuration, Storybook and Nx commands.                                                                                       |
 
 ## Packages
 
@@ -18,6 +18,7 @@ Keep this file up to date whenever documents are added, renamed, or removed.
 | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | [apps/showcase/docs/index.md](../apps/showcase/docs/index.md)                                         | Entry point to documentation for the showcase application.          |
 | [libs/date-service/docs/index.md](../libs/date-service/docs/index.md)                                 | Entry point to documentation for the date service library.          |
+| [libs/showcase/state/docs/index.md](../libs/showcase/state/docs/index.md)                             | Entry point to documentation for the shared showcase state library. |
 | [libs/design-system/icons/docs/index.md](../libs/design-system/icons/docs/index.md)                   | Entry point to documentation for the icon library; currently empty. |
 | [libs/design-system/tokens/docs/index.md](../libs/design-system/tokens/docs/index.md)                 | Entry point to documentation for the token library.                 |
 | [libs/design-system/ui/docs/index.md](../libs/design-system/ui/docs/index.md)                         | Entry point to documentation for the core design system UI library. |
@@ -28,13 +29,13 @@ Keep this file up to date whenever documents are added, renamed, or removed.
 | [libs/design-system/data/docs/index.md](../libs/design-system/data/docs/index.md)                     | Entry point to documentation for the data component library.        |
 | [libs/design-system/disclosure/docs/index.md](../libs/design-system/disclosure/docs/index.md)         | Entry point to documentation for the disclosure component library.  |
 | [libs/design-system/pickers/docs/index.md](../libs/design-system/pickers/docs/index.md)               | Entry point to documentation for the picker component library.      |
-| [libs/widgets/activity-widget/docs/index.md](../libs/widgets/activity-widget/docs/index.md)           | Entry point to documentation for the activity widget library.       |
-| [libs/widgets/controls-widget/docs/index.md](../libs/widgets/controls-widget/docs/index.md)           | Entry point to documentation for the controls widget library.       |
-| [libs/widgets/goals-widget/docs/index.md](../libs/widgets/goals-widget/docs/index.md)                 | Entry point to documentation for the goals widget library.          |
-| [libs/widgets/settings-widget/docs/index.md](../libs/widgets/settings-widget/docs/index.md)           | Entry point to documentation for the settings widget library.       |
-| [libs/widgets/showcase-widget/docs/index.md](../libs/widgets/showcase-widget/docs/index.md)           | Entry point to documentation for the showcase widget library.       |
-| [libs/widgets/stats-widget/docs/index.md](../libs/widgets/stats-widget/docs/index.md)                 | Entry point to documentation for the stats widget library.          |
-| [libs/widgets/surface-lab-widget/docs/index.md](../libs/widgets/surface-lab-widget/docs/index.md)     | Entry point to documentation for the surface lab widget library.    |
-| [libs/widgets/team-widget/docs/index.md](../libs/widgets/team-widget/docs/index.md)                   | Entry point to documentation for the team widget library.           |
-| [libs/widgets/token-preview-widget/docs/index.md](../libs/widgets/token-preview-widget/docs/index.md) | Entry point to documentation for the token preview widget library.  |
+| [apps/widgets/activity-widget/docs/index.md](../apps/widgets/activity-widget/docs/index.md)           | Entry point to documentation for the activity widget remote.        |
+| [apps/widgets/controls-widget/docs/index.md](../apps/widgets/controls-widget/docs/index.md)           | Entry point to documentation for the controls widget remote.        |
+| [apps/widgets/goals-widget/docs/index.md](../apps/widgets/goals-widget/docs/index.md)                 | Entry point to documentation for the goals widget remote.           |
+| [apps/widgets/settings-widget/docs/index.md](../apps/widgets/settings-widget/docs/index.md)           | Entry point to documentation for the settings widget remote.        |
+| [apps/widgets/showcase-widget/docs/index.md](../apps/widgets/showcase-widget/docs/index.md)           | Entry point to documentation for the showcase widget remote.        |
+| [apps/widgets/stats-widget/docs/index.md](../apps/widgets/stats-widget/docs/index.md)                 | Entry point to documentation for the stats widget remote.           |
+| [apps/widgets/surface-lab-widget/docs/index.md](../apps/widgets/surface-lab-widget/docs/index.md)     | Entry point to documentation for the surface lab widget remote.     |
+| [apps/widgets/team-widget/docs/index.md](../apps/widgets/team-widget/docs/index.md)                   | Entry point to documentation for the team widget remote.            |
+| [apps/widgets/token-preview-widget/docs/index.md](../apps/widgets/token-preview-widget/docs/index.md) | Entry point to documentation for the token preview widget remote.   |
 | [tools/widget-plugin/docs/index.md](../tools/widget-plugin/docs/index.md)                             | Entry point to documentation for the local widget generator plugin. |

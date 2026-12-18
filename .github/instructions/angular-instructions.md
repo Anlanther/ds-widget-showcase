@@ -15,7 +15,7 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Implement lazy loading for feature routes
 - Do NOT use the `@HostBinding` and `@HostListener` decorators. Put host bindings inside the `host` object of the `@Component` or `@Directive` decorator instead
 - Use `NgOptimizedImage` for all static images.
-  - `NgOptimizedImage` does not work for inline base64 images.
+    - `NgOptimizedImage` does not work for inline base64 images.
 
 ## Accessibility Requirements
 
@@ -41,8 +41,12 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 
 - Use signals for local component state
 - Use `computed()` for derived state
+- Use `resource()` for asynchronous loading, error, and retry state
+- Use `effect()` only for side effects, not to derive state
+- Expose shared state through services as readonly signals and mutate it through methods
 - Keep state transformations pure and predictable
 - Do NOT use `mutate` on signals, use `update` or `set` instead
+- Keep cross-remote state and widget host contracts in `@showcase/state`; use the `state-management` skill for state ownership and persistence rules
 
 ## Templates
 

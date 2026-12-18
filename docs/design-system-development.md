@@ -19,7 +19,10 @@ This document covers working on the design system packages and the workspace gua
 - `libs/design-system/ui/.storybook` contains Storybook configuration, preview providers, and preview styles.
 - Each component package has its own `project.json`, `package.json`, `ng-package.json`, TypeScript configs, `src/index.ts`, `README.md`, and `docs/` folder.
 - Components are previewed through colocated `*.stories.ts` files in Storybook.
-- `apps/showcase` is the consumer application used to verify the design system end to end.
+- `apps/widgets/<widget-name>` is an independently deployable Module Federation remote application that composes design system components and exposes `./Widget`.
+- `tools/module-federation` contains the shared singleton runtime config in `shared.ts` and Rspack federation overrides in `rspack.ts` used by the host and widget remotes.
+- `tools/widget-plugin` is the local Nx plugin with the `widget-library` generator used to create widget remotes.
+- `apps/showcase` is the Module Federation host application used to verify the design system end to end.
 
 Each component package compiles through `ng-packagr` from its own `ng-package.json`.
 Component packages import each other by package name through `tsconfig.base.json` aliases and declare those packages as dependencies in their `package.json`.
@@ -32,7 +35,7 @@ No package deep-imports another package's source files.
 3. Run `npx nx run design-system-tokens:generate`.
 4. Review the updated `src/lib/generated/themes.ts` and `tokens.css`.
 5. Run `npx nx run design-system-tokens:check-generated` to confirm generated artifacts match the source.
-6. Run the showcase and verify the density, token libraries, light and dark mode, and contrast behavior.
+6. Serve the showcase host with one or more widget remotes that display tokens, for example `npx nx run-many -t serve -p showcase widgets-token-preview-widget`, and verify the density, token libraries, light and dark mode, and contrast behavior.
 
 The generator validates required theme sections, matching keys across every token library, matching `dark` override keys, matching density scale keys, and non-empty colour token strings in both schemes.
 The generated files are committed so builds and applications do not need to run generation first.
@@ -57,7 +60,9 @@ Do not hand-edit generated token libraries or static CSS.
     - Picker components: `libs/design-system/pickers/src/index.ts`.
 - Component packages import foundational symbols from `@design-system/ui`, and form/picker packages may import overlay infrastructure from `@design-system/overlays`.
 - Create a new component package when a family needs independent ownership or build boundaries; do not add secondary entry points to an existing package.
+- Add every new `@design-system/<domain>` package to `createSharedConfig()` in `tools/module-federation/shared.ts` so the showcase host and widget remotes share one singleton instance.
 - Add or update the component's `*.stories.ts` file so Storybook covers its key states and variants.
+- Verify component changes used by remote widgets by serving showcase with the relevant widget remotes; serving showcase alone renders the host shell but widget slots report remote load errors.
 - Add unit and interaction test coverage before relying on a component in many applications.
 
 ### Adding an icon
@@ -136,6 +141,7 @@ Build outputs:
 The tokens build copies `tokens.css`, `density.json`, and the `themes/` token library sources into the package output.
 Each component package declares its `@design-system/*` dependencies and lists them in `allowedNonPeerDependencies` in its `ng-package.json`.
 The form and picker packages declare `@angular/forms` alongside `@angular/common` and `@angular/core` as peer dependencies.
+Widget remote builds write `remoteEntry.js` and assets to `dist/apps/widgets/<widget-name>/browser`, and the showcase host build writes to `dist/apps/showcase/browser`.
 See [local-registry.md](./local-registry.md) for local publishing details.
 
 ## Checks and CI
@@ -144,16 +150,16 @@ The GitHub Actions workflow `.github/workflows/ci.yml` runs:
 
 ```sh
 npx nx run design-system-tokens:check-generated
-npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widgets-activity-widget,widgets-controls-widget,widgets-goals-widget,widgets-settings-widget,widgets-showcase-widget,widgets-stats-widget,widgets-surface-lab-widget,widgets-team-widget,widgets-token-preview-widget,showcase
-npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widgets-activity-widget,widgets-controls-widget,widgets-goals-widget,widgets-settings-widget,widgets-showcase-widget,widgets-stats-widget,widgets-surface-lab-widget,widgets-team-widget,widgets-token-preview-widget,showcase --skip-nx-cache
+npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widget-plugin,widgets-activity-widget,widgets-controls-widget,widgets-goals-widget,widgets-settings-widget,widgets-showcase-widget,widgets-stats-widget,widgets-surface-lab-widget,widgets-team-widget,widgets-token-preview-widget,showcase
+npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widget-plugin,widgets-activity-widget,widgets-controls-widget,widgets-goals-widget,widgets-settings-widget,widgets-showcase-widget,widgets-stats-widget,widgets-surface-lab-widget,widgets-team-widget,widgets-token-preview-widget,showcase --skip-nx-cache
 ```
 
 Useful local commands:
 
 ```sh
-npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widgets-activity-widget,widgets-controls-widget,widgets-goals-widget,widgets-settings-widget,widgets-showcase-widget,widgets-stats-widget,widgets-surface-lab-widget,widgets-team-widget,widgets-token-preview-widget,showcase
-npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widgets-activity-widget,widgets-controls-widget,widgets-goals-widget,widgets-settings-widget,widgets-showcase-widget,widgets-stats-widget,widgets-surface-lab-widget,widgets-team-widget,widgets-token-preview-widget,showcase --skip-nx-cache
-npx nx serve showcase
+npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widget-plugin,widgets-activity-widget,widgets-controls-widget,widgets-goals-widget,widgets-settings-widget,widgets-showcase-widget,widgets-stats-widget,widgets-surface-lab-widget,widgets-team-widget,widgets-token-preview-widget,showcase
+npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widget-plugin,widgets-activity-widget,widgets-controls-widget,widgets-goals-widget,widgets-settings-widget,widgets-showcase-widget,widgets-stats-widget,widgets-surface-lab-widget,widgets-team-widget,widgets-token-preview-widget,showcase --skip-nx-cache
+npx nx run-many -t serve -p showcase widgets-stats-widget
 npx nx graph
 ```
 

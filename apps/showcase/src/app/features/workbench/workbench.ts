@@ -1,4 +1,10 @@
-import { Component, computed, inject, signal } from "@angular/core";
+import {
+    Component,
+    computed,
+    inject,
+    linkedSignal,
+    signal,
+} from "@angular/core";
 import {
     DS_THEMES,
     DsBadge,
@@ -7,7 +13,6 @@ import {
     DsDesignSystemService,
     DsIcon,
     DsIconButton,
-    DsThemeId,
     isDsThemeId,
 } from "@design-system/ui";
 import {
@@ -18,17 +23,11 @@ import {
     DsTabs,
 } from "@design-system/navigation";
 import { DsMenu, DsMenuItem } from "@design-system/overlays";
-import { storeColorScheme } from "../../color-scheme-preference";
-import { TabConfig, WORKSPACE_TABS } from "./workbench.data";
-import { ActivityWidget } from "@widgets/activity-widget";
-import { ControlsWidget } from "@widgets/controls-widget";
-import { GoalsWidget } from "@widgets/goals-widget";
-import { SettingsWidget } from "@widgets/settings-widget";
-import { ShowcaseWidget } from "@widgets/showcase-widget";
-import { StatsWidget } from "@widgets/stats-widget";
-import { SurfaceLabWidget } from "@widgets/surface-lab-widget";
-import { TeamWidget } from "@widgets/team-widget";
-import { TokenPreviewWidget } from "@widgets/token-preview-widget";
+import type { WidgetAction } from "@showcase/state";
+import { DesignSystemPreferencesService } from "../../core/state/design-system-preferences.service";
+import { RemoteWidget } from "./components/remote-widget/remote-widget";
+import type { TabConfig } from "./models/workbench.model";
+import { WORKSPACE_TABS } from "./constants/workspace-tabs.constants";
 
 @Component({
     selector: "app-workbench",
@@ -41,21 +40,14 @@ import { TokenPreviewWidget } from "@widgets/token-preview-widget";
         DsNavList,
         DsButton,
         DsBadge,
-        StatsWidget,
-        TeamWidget,
-        GoalsWidget,
-        SettingsWidget,
-        ActivityWidget,
-        ShowcaseWidget,
-        TokenPreviewWidget,
-        SurfaceLabWidget,
-        ControlsWidget,
+        RemoteWidget,
     ],
     templateUrl: "./workbench.html",
     styleUrl: "./workbench.scss",
 })
 export class Workbench {
     private readonly designSystem = inject(DsDesignSystemService);
+    private readonly preferences = inject(DesignSystemPreferencesService);
     private readonly tabs: readonly TabConfig[] = WORKSPACE_TABS;
 
     protected readonly density = this.designSystem.density;
@@ -70,7 +62,6 @@ export class Workbench {
         this.isDarkMode() ? "Switch to light mode" : "Switch to dark mode",
     );
     protected readonly activeTabId = signal<string>("overview");
-    protected readonly selectedWorkspaceId = signal<string | null>(null);
     protected readonly notice = signal("");
 
     protected readonly tabItems = computed<readonly DsTabItem[]>(() =>
@@ -88,7 +79,13 @@ export class Workbench {
             this.tabs.find((tab) => tab.id === this.activeTabId()) ??
             this.tabs[0],
     );
-
+    protected readonly selectedWorkspaceId = linkedSignal<
+        TabConfig,
+        string | null
+    >({
+        source: this.activeTab,
+        computation: () => null,
+    });
     protected readonly activeWorkspace = computed(() => {
         const tab = this.activeTab();
         return (
@@ -143,13 +140,20 @@ export class Workbench {
             return;
         }
         this.activeTabId.set(tabId);
-        this.selectedWorkspaceId.set(null);
         this.notice.set("");
     }
 
     protected onWorkspaceSelect(item: DsNavItem): void {
         this.selectedWorkspaceId.set(item.id);
         this.notice.set(`${item.label} workspace opened`);
+    }
+
+    protected onWidgetAction(action: WidgetAction): void {
+        switch (action.type) {
+            case "notify":
+                this.notice.set(action.message);
+                break;
+        }
     }
 
     protected onDensityChange(id: string | null): void {
@@ -163,7 +167,7 @@ export class Workbench {
 
     protected onThemeChange(id: string | null): void {
         if (id && isDsThemeId(id)) {
-            this.designSystem.setTheme(id);
+            this.preferences.setTheme(id);
         }
     }
 
@@ -173,8 +177,7 @@ export class Workbench {
 
     protected toggleColorScheme(): void {
         const nextScheme: DsColorScheme = this.isDarkMode() ? "light" : "dark";
-        this.designSystem.setColorScheme(nextScheme);
-        storeColorScheme(nextScheme);
+        this.preferences.setColorScheme(nextScheme);
         this.notice.set(
             nextScheme === "dark" ? "Dark mode enabled" : "Light mode enabled",
         );
@@ -186,7 +189,7 @@ export class Workbench {
 
     private setDensity(id: string | null): void {
         if (id === "sm" || id === "md" || id === "lg") {
-            this.designSystem.setDensity(id);
+            this.preferences.setDensity(id);
         }
     }
 }
