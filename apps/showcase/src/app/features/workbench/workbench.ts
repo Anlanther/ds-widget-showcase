@@ -23,11 +23,12 @@ import {
     DsTabs,
 } from "@design-system/navigation";
 import { DsMenu, DsMenuItem } from "@design-system/overlays";
-import type { WidgetAction } from "@showcase/state";
+import { ShowcaseStateService, type WidgetAction } from "../../../../../../libs/shared-state/src";
 import { DesignSystemPreferencesService } from "../../core/state/design-system-preferences.service";
 import { RemoteWidget } from "./components/remote-widget/remote-widget";
 import type { TabConfig } from "./models/workbench.model";
 import { WORKSPACE_TABS } from "./constants/workspace-tabs.constants";
+import { createMockWidgetStates } from "@testing-utils/testing-utils";
 
 @Component({
     selector: "app-workbench",
@@ -48,6 +49,7 @@ import { WORKSPACE_TABS } from "./constants/workspace-tabs.constants";
 export class Workbench {
     private readonly designSystem = inject(DsDesignSystemService);
     private readonly preferences = inject(DesignSystemPreferencesService);
+    private readonly state = inject(ShowcaseStateService);
     private readonly tabs: readonly TabConfig[] = WORKSPACE_TABS;
 
     protected readonly density = this.designSystem.density;
@@ -63,6 +65,10 @@ export class Workbench {
     );
     protected readonly activeTabId = signal<string>("overview");
     protected readonly notice = signal("");
+
+    constructor() {
+        this.state.seedWidgetStates(createMockWidgetStates(this.tabs));
+    }
 
     protected readonly tabItems = computed<readonly DsTabItem[]>(() =>
         this.tabs.map((tab) => ({

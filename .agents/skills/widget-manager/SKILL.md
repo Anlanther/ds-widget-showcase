@@ -65,7 +65,7 @@ lib/constants/<thing>.constants.ts
 - Generated dev server ports come from `devServer.port` in `rspack.config.ts`; `serve` depends on `showcase:serve` and `serve-static` serves `dist/apps/widgets/<widget-name>/browser`.
 - Put widget-local child components in `lib/components/`.
 - Put domain interfaces, types, and type guards in `lib/models/`, one file per concept.
-- Put presets, options, defaults, messages, and key lists in `lib/constants/`, one file per concern.
+- Put options, messages, and key lists in `lib/constants/`, one file per concern; host mock data for each widget remote lives in `libs/testing-utils/src/lib/mock-data/`.
 - Import models with `../models/...` and constants with `../constants/...`.
 - Keep component files free of inline interfaces and large static data.
 
@@ -96,7 +96,7 @@ The workbench loads widgets remotely through `RemoteWidgetLoader` with `loadRemo
     ```
 
     Verify in the served showcase host at `http://localhost:4200` and in the standalone remote preview:
-    - the widget renders in its workspace and preset through the Module Federation remote
+    - the widget renders with its host-supplied state through the Module Federation remote
     - interactions and outputs work
     - layouts hold at `sm`, `md`, and `lg`
     - switching all token libraries and light/dark mode updates colors, typography, radii, and shadows inside remote widgets

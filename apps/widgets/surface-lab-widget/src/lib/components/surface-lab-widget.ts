@@ -1,5 +1,12 @@
-import { Component, computed, inject, input, signal } from "@angular/core";
-import type { WidgetActionHandler } from "@showcase/state";
+import {
+    Component,
+    computed,
+    inject,
+    input,
+    linkedSignal,
+} from "@angular/core";
+import { ShowcaseStateService } from "../../../../../../libs/shared-state/src";
+import type { WidgetActionHandler } from "../../../../../../libs/shared-state/src";
 import {
     DsBadge,
     DsBadgeVariant,
@@ -30,6 +37,7 @@ import {
     isSurfaceToken,
     RadiusToken,
     ShadowToken,
+    SurfaceLabWidgetState,
     SurfaceToken,
 } from "../models/surface-token.model";
 
@@ -50,6 +58,7 @@ import {
 })
 export class SurfaceLabWidget {
     private readonly designSystem = inject(DsDesignSystemService);
+    private readonly showcaseState = inject(ShowcaseStateService);
 
     readonly title = input.required<string>();
     readonly subtitle = input<string | undefined>(undefined);
@@ -61,16 +70,42 @@ export class SurfaceLabWidget {
     readonly workspaceId = input.required<string>();
     readonly onAction = input<WidgetActionHandler | undefined>(undefined);
 
-    protected readonly surface = signal<SurfaceToken>(
-        SURFACE_LAB_DEFAULTS.surface,
-    );
-    protected readonly radius = signal<RadiusToken>(
-        SURFACE_LAB_DEFAULTS.radius,
-    );
-    protected readonly elevation = signal<ShadowToken>(
-        SURFACE_LAB_DEFAULTS.elevation,
-    );
-    protected readonly showBorder = signal(SURFACE_LAB_DEFAULTS.showBorder);
+    private readonly hostState =
+        this.showcaseState.selectWidgetState<SurfaceLabWidgetState>(
+            this.widgetId,
+            this.workspaceId,
+        );
+
+    protected readonly surface = linkedSignal<
+        SurfaceLabWidgetState | undefined,
+        SurfaceToken
+    >({
+        source: this.hostState,
+        computation: (state) => state?.surface ?? SURFACE_LAB_DEFAULTS.surface,
+    });
+    protected readonly radius = linkedSignal<
+        SurfaceLabWidgetState | undefined,
+        RadiusToken
+    >({
+        source: this.hostState,
+        computation: (state) => state?.radius ?? SURFACE_LAB_DEFAULTS.radius,
+    });
+    protected readonly elevation = linkedSignal<
+        SurfaceLabWidgetState | undefined,
+        ShadowToken
+    >({
+        source: this.hostState,
+        computation: (state) =>
+            state?.elevation ?? SURFACE_LAB_DEFAULTS.elevation,
+    });
+    protected readonly showBorder = linkedSignal<
+        SurfaceLabWidgetState | undefined,
+        boolean
+    >({
+        source: this.hostState,
+        computation: (state) =>
+            state?.showBorder ?? SURFACE_LAB_DEFAULTS.showBorder,
+    });
 
     protected readonly surfaceOptions = SURFACE_OPTIONS;
     protected readonly radiusOptions = computed<readonly DsSelectOption[]>(
@@ -127,9 +162,10 @@ export class SurfaceLabWidget {
     }
 
     protected reset(): void {
-        this.surface.set(SURFACE_LAB_DEFAULTS.surface);
-        this.radius.set(SURFACE_LAB_DEFAULTS.radius);
-        this.elevation.set(SURFACE_LAB_DEFAULTS.elevation);
-        this.showBorder.set(SURFACE_LAB_DEFAULTS.showBorder);
+        const initial = this.hostState() ?? SURFACE_LAB_DEFAULTS;
+        this.surface.set(initial.surface);
+        this.radius.set(initial.radius);
+        this.elevation.set(initial.elevation);
+        this.showBorder.set(initial.showBorder);
     }
 }

@@ -35,8 +35,6 @@ export type WidgetActionHandler = (action: WidgetAction) => void;
  * Complete input contract shared by the host remote loader and every widget remote.
  */
 export interface WidgetHostInputs
-    extends WidgetChromeInputs,
-        WidgetInstanceInputs {
-    readonly preset?: string;
+    extends WidgetChromeInputs, WidgetInstanceInputs {
     readonly onAction: WidgetActionHandler;
 }

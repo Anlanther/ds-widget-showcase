@@ -9,7 +9,7 @@ This skill owns application state ownership, structure, and implementation conve
 Keep state with the smallest owner that needs it and use signals for reactive state instead of a global store.
 
 Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first.
-Read `apps/showcase/docs/state-management.md` when working in showcase and `libs/showcase/state/docs/widget-contract.md` when the host and a widget remote interact.
+Read `apps/showcase/docs/state-management.md` when working in showcase and `libs/shared-state/docs/widget-contract.md` when the host and a widget remote interact.
 Reusable components belong to `design-system-component`, widget remote layout and workbench wiring to `widget-manager`, docs and indexes to `doc-manager`, and package READMEs to `readme-manager`.
 Every path is relative to the project root.
 
@@ -26,10 +26,10 @@ Read only the file a step needs.
 Choose the narrowest owner before writing code:
 
 - Local component UI: component `signal()` and `computed()` inside the component; reset on unmount is expected.
-- Input-scoped state that must reset, such as preset data: `linkedSignal()` with the input as `source`.
+- Input-scoped state that must reset, such as host-supplied widget state: `linkedSignal()` with the host state signal as `source`.
 - Feature state shared by siblings or outliving a component: feature service provided on the route, placed in `src/app/features/<feature>/state/<name>.store.ts`.
 - Host-wide state: singleton service using `@Service()` and `inject()`, placed in `src/app/core/state/`.
-- State shared across the showcase host and widget remotes: add it to `libs/showcase/state` and register the package in `createSharedConfig()` in `tools/module-federation/shared.ts`.
+- State shared across the showcase host and widget remotes: add it to `libs/shared-state` and register the package in `createSharedConfig()` in `tools/module-federation/shared.ts`.
 - Server data and async loading: `resource()` or a repository or cache service in `services/`; do not copy server data into long-lived widget signals.
 - Navigation state that should be shareable or survive reload: router URL params or query params rather than duplicated signals.
 
@@ -38,7 +38,7 @@ Do not create empty `state/` or `store/` folders before shared state exists; kee
 
 Do not add NgRx Store, NgRx SignalStore, a global application store, or a shared mutable store unless a concrete cross-domain requirement justifies it.
 If a future feature needs normalized entities, devtools, or complex async orchestration, evaluate `@ngrx/signals` for that feature only, and document the exception in `apps/showcase/docs/state-management.md` and this skill.
-If remote widgets need shared state, keep it in `libs/showcase/state`; never import from `apps/showcase` in a widget remote.
+If remote widgets need shared state, keep it in `libs/shared-state`; never import from `apps/showcase` in a widget remote.
 
 ## 2. Implement state
 
@@ -54,7 +54,8 @@ Read `references/state-patterns.md` for service, signal, async, persistence, and
 
 ## 3. Respect the host-widget boundary
 
-- Widgets declare the shared contract inputs from `@showcase/state`, including `widgetId`, `workspaceId`, and `onAction`.
+- Widgets declare the shared contract inputs from `@shared-state/shared-state`, including `widgetId`, `workspaceId`, and `onAction`.
+- Supply widget data and initial state from the host through `SharedStateService` using the generic `WidgetStateSnapshot<TState>` contract in `@shared-state/shared-state`.
 - Keep transient widget view state inside the widget component.
 - Pass IDs and readonly context to widgets rather than mutable objects.
 - Send host intents through `onAction` using a `WidgetAction` variant instead of mutating host state or importing host code.
@@ -74,11 +75,11 @@ Read `references/state-patterns.md` for service, signal, async, persistence, and
 2. Lint and build the affected projects:
 
     ```sh
-    npx nx run-many -t lint -p showcase,showcase-state,widgets-<widget-name> --skip-nx-cache
-    npx nx run-many -t build -p showcase,showcase-state,widgets-<widget-name> --skip-nx-cache
+    npx nx run-many -t lint -p showcase,shared-state,testing-utils,widgets-<widget-name> --skip-nx-cache
+    npx nx run-many -t build -p showcase,shared-state,testing-utils,widgets-<widget-name> --skip-nx-cache
     ```
 
-3. For runtime state changes, serve the host and affected remotes and verify state transitions, preset resets, persistence across reload, remote loading and retry, and widget actions.
+3. For runtime state changes, serve the host and affected remotes and verify state transitions, host state resets, persistence across reload, remote loading and retry, and widget actions.
 4. The workspace currently has no configured test targets; note any validation you did not run.
 
 ## 6. Report

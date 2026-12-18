@@ -1,7 +1,7 @@
-# showcase-state
+# shared-state
 
 Shared widget contracts and cross-remote state conventions for showcase applications.
-Published as `@showcase/state`.
+Published as `@shared-state/shared-state`.
 
 ## Documentation
 
@@ -11,5 +11,5 @@ See [docs/index.md](./docs/index.md) for the full list of documents and summarie
 
 ```sh
 npm install
-npx nx build showcase-state
+npx nx build shared-state
 ```

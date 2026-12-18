@@ -3,15 +3,11 @@ import {
     DsRadioOption,
     DsSelectOption,
 } from "@design-system/forms";
-import { NotificationPreferences } from "../models/notification-preferences.model";
+import { DEFAULT_CONTROLS_WIDGET_STATE } from "../../../../../../libs/shared-state/src";
+import type { NotificationPreferences } from "../models/notification-preferences.model";
 
-export const CONTROLS_DEFAULTS: NotificationPreferences = {
-    priority: "normal",
-    channel: "in-app",
-    threshold: 65,
-    digest: true,
-    topics: ["design", "engineering"],
-};
+export const CONTROLS_DEFAULTS: NotificationPreferences =
+    DEFAULT_CONTROLS_WIDGET_STATE;
 
 export const PRIORITY_OPTIONS: readonly DsRadioOption[] = [
     {

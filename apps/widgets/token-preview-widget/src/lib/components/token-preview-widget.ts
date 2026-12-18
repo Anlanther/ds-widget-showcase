@@ -1,5 +1,6 @@
 import { Component, computed, inject, input } from "@angular/core";
-import type { WidgetActionHandler } from "@showcase/state";
+import { ShowcaseStateService } from "../../../../../../libs/shared-state/src";
+import type { WidgetActionHandler } from "../../../../../../libs/shared-state/src";
 import {
     DsBadge,
     DsBadgeVariant,
@@ -11,11 +12,8 @@ import {
     getDsTheme,
 } from "@design-system/ui";
 import { DsDivider } from "@design-system/layout";
-import {
-    COLOR_SWATCHES,
-    RADIUS_KEYS,
-    SHADOW_KEYS,
-} from "../constants/token-preview.constants";
+import { DEFAULT_TOKEN_PREVIEW_WIDGET_STATE } from "../constants/token-preview.constants";
+import type { TokenPreviewWidgetState } from "../models/color-swatch.model";
 
 @Component({
     selector: "app-token-preview-widget",
@@ -25,6 +23,7 @@ import {
 })
 export class TokenPreviewWidget {
     private readonly designSystem = inject(DsDesignSystemService);
+    private readonly showcaseState = inject(ShowcaseStateService);
 
     readonly title = input.required<string>();
     readonly subtitle = input<string | undefined>(undefined);
@@ -36,12 +35,21 @@ export class TokenPreviewWidget {
     readonly workspaceId = input.required<string>();
     readonly onAction = input<WidgetActionHandler | undefined>(undefined);
 
+    private readonly hostState =
+        this.showcaseState.selectWidgetState<TokenPreviewWidgetState>(
+            this.widgetId,
+            this.workspaceId,
+        );
+    private readonly previewState = computed(
+        () => this.hostState() ?? DEFAULT_TOKEN_PREVIEW_WIDGET_STATE,
+    );
+
     protected readonly activeTheme = computed(() =>
         getDsTheme(this.designSystem.theme()),
     );
     protected readonly colorSwatches = computed(() => {
         const colors = this.designSystem.tokens().colors;
-        return COLOR_SWATCHES.map((swatch) => ({
+        return this.previewState().swatches.map((swatch) => ({
             ...swatch,
             value: colors[swatch.key],
         }));
@@ -51,7 +59,7 @@ export class TokenPreviewWidget {
     );
     protected readonly radii = computed(() => {
         const radius = this.designSystem.tokens().radius;
-        return RADIUS_KEYS.map((key) => ({
+        return this.previewState().radiusKeys.map((key) => ({
             key,
             cssVar: `var(--ds-radius-${key})`,
             value: radius[key],
@@ -59,7 +67,7 @@ export class TokenPreviewWidget {
     });
     protected readonly shadows = computed(() => {
         const shadow = this.designSystem.tokens().shadow;
-        return SHADOW_KEYS.map((key) => ({
+        return this.previewState().shadowKeys.map((key) => ({
             key,
             cssVar: `var(--ds-shadow-${key})`,
             value: shadow[key],

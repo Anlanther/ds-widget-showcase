@@ -1,5 +1,12 @@
-import { Component, computed, input, signal } from "@angular/core";
-import type { WidgetActionHandler } from "@showcase/state";
+import {
+    Component,
+    computed,
+    inject,
+    input,
+    linkedSignal,
+} from "@angular/core";
+import { ShowcaseStateService } from "../../../../../../libs/shared-state/src";
+import type { WidgetActionHandler } from "../../../../../../libs/shared-state/src";
 import {
     DsBadge,
     DsBadgeVariant,
@@ -26,6 +33,7 @@ import {
     PRIORITY_OPTIONS,
     TOPIC_OPTIONS,
 } from "../constants/controls.constants";
+import type { ControlsWidgetState } from "../models/notification-preferences.model";
 
 @Component({
     selector: "app-controls-widget",
@@ -46,6 +54,8 @@ import {
     styleUrl: "./controls-widget.scss",
 })
 export class ControlsWidget {
+    private readonly showcaseState = inject(ShowcaseStateService);
+
     readonly title = input.required<string>();
     readonly subtitle = input<string | undefined>(undefined);
     readonly icon = input<string | undefined>(undefined);
@@ -56,13 +66,49 @@ export class ControlsWidget {
     readonly workspaceId = input.required<string>();
     readonly onAction = input<WidgetActionHandler | undefined>(undefined);
 
-    protected readonly priority = signal(CONTROLS_DEFAULTS.priority);
-    protected readonly channel = signal(CONTROLS_DEFAULTS.channel);
-    protected readonly threshold = signal(CONTROLS_DEFAULTS.threshold);
-    protected readonly digest = signal(CONTROLS_DEFAULTS.digest);
-    protected readonly topics = signal<readonly string[]>([
-        ...CONTROLS_DEFAULTS.topics,
-    ]);
+    private readonly hostState =
+        this.showcaseState.selectWidgetState<ControlsWidgetState>(
+            this.widgetId,
+            this.workspaceId,
+        );
+
+    protected readonly priority = linkedSignal<
+        ControlsWidgetState | undefined,
+        string
+    >({
+        source: this.hostState,
+        computation: (state) => state?.priority ?? CONTROLS_DEFAULTS.priority,
+    });
+    protected readonly channel = linkedSignal<
+        ControlsWidgetState | undefined,
+        string
+    >({
+        source: this.hostState,
+        computation: (state) => state?.channel ?? CONTROLS_DEFAULTS.channel,
+    });
+    protected readonly threshold = linkedSignal<
+        ControlsWidgetState | undefined,
+        number
+    >({
+        source: this.hostState,
+        computation: (state) => state?.threshold ?? CONTROLS_DEFAULTS.threshold,
+    });
+    protected readonly digest = linkedSignal<
+        ControlsWidgetState | undefined,
+        boolean
+    >({
+        source: this.hostState,
+        computation: (state) => state?.digest ?? CONTROLS_DEFAULTS.digest,
+    });
+    protected readonly topics = linkedSignal<
+        ControlsWidgetState | undefined,
+        readonly string[]
+    >({
+        source: this.hostState,
+        computation: (state) => [
+            ...(state?.topics ?? CONTROLS_DEFAULTS.topics),
+        ],
+    });
 
     protected readonly priorityOptions = PRIORITY_OPTIONS;
     protected readonly channelOptions = CHANNEL_OPTIONS;
@@ -107,10 +153,11 @@ export class ControlsWidget {
     }
 
     protected reset(): void {
-        this.priority.set(CONTROLS_DEFAULTS.priority);
-        this.channel.set(CONTROLS_DEFAULTS.channel);
-        this.threshold.set(CONTROLS_DEFAULTS.threshold);
-        this.digest.set(CONTROLS_DEFAULTS.digest);
-        this.topics.set([...CONTROLS_DEFAULTS.topics]);
+        const initial = this.hostState() ?? CONTROLS_DEFAULTS;
+        this.priority.set(initial.priority);
+        this.channel.set(initial.channel);
+        this.threshold.set(initial.threshold);
+        this.digest.set(initial.digest);
+        this.topics.set([...initial.topics]);
     }
 }

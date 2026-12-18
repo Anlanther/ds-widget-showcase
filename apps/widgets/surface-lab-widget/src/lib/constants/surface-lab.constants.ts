@@ -1,4 +1,5 @@
 import { DsRadioOption } from "@design-system/forms";
+import { DEFAULT_SURFACE_LAB_WIDGET_STATE } from "../../../../../../libs/shared-state/src";
 import {
     RadiusToken,
     ShadowToken,
@@ -6,12 +7,8 @@ import {
     SurfaceToken,
 } from "../models/surface-token.model";
 
-export const SURFACE_LAB_DEFAULTS: SurfaceLabState = {
-    surface: "surface",
-    radius: "md",
-    elevation: "sm",
-    showBorder: true,
-};
+export const SURFACE_LAB_DEFAULTS: SurfaceLabState =
+    DEFAULT_SURFACE_LAB_WIDGET_STATE;
 
 export const SURFACE_CSS_VARS: Readonly<Record<SurfaceToken, string>> = {
     surface: "var(--ds-color-surface)",

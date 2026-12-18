@@ -1,5 +1,12 @@
-import { Component, computed, input, linkedSignal } from "@angular/core";
-import type { WidgetActionHandler } from "@showcase/state";
+import {
+    Component,
+    computed,
+    inject,
+    input,
+    linkedSignal,
+} from "@angular/core";
+import { ShowcaseStateService } from "../../../../../../libs/shared-state/src";
+import type { WidgetActionHandler } from "../../../../../../libs/shared-state/src";
 import {
     DsAvatar,
     DsBadge,
@@ -14,11 +21,12 @@ import {
 } from "@design-system/ui";
 import { DsInput } from "@design-system/forms";
 import {
-    MEMBERS_BY_PRESET,
+    DEFAULT_TEAM_WIDGET_STATE,
     TEAM_FOLLOW_ADDED_NOTE,
     TEAM_FOLLOW_REMOVED_NOTE,
     TEAM_INVITE_NOTE,
 } from "../constants/team-members.constants";
+import type { TeamWidgetState } from "../models/team-member.model";
 
 @Component({
     selector: "app-team-widget",
@@ -37,37 +45,48 @@ import {
     styleUrl: "./team-widget.scss",
 })
 export class TeamWidget {
+    private readonly showcaseState = inject(ShowcaseStateService);
+
     readonly title = input.required<string>();
     readonly subtitle = input<string | undefined>(undefined);
     readonly icon = input<string | undefined>(undefined);
     readonly iconTone = input<DsCardIconTone>("primary");
     readonly badge = input<string | undefined>(undefined);
     readonly badgeVariant = input<DsBadgeVariant>("neutral");
-    readonly preset = input<string | undefined>(undefined);
     readonly widgetId = input.required<string>();
     readonly workspaceId = input.required<string>();
     readonly onAction = input<WidgetActionHandler | undefined>(undefined);
 
-    protected readonly query = linkedSignal<string | undefined, string>({
-        source: this.preset,
-        computation: () => "",
+    private readonly hostState =
+        this.showcaseState.selectWidgetState<TeamWidgetState>(
+            this.widgetId,
+            this.workspaceId,
+        );
+
+    protected readonly query = linkedSignal<
+        TeamWidgetState | undefined,
+        string
+    >({
+        source: this.hostState,
+        computation: (state) => state?.query ?? "",
     });
-    protected readonly note = linkedSignal<string | undefined, string>({
-        source: this.preset,
-        computation: () => "",
-    });
+    protected readonly note = linkedSignal<TeamWidgetState | undefined, string>(
+        {
+            source: this.hostState,
+            computation: (state) => state?.note ?? "",
+        },
+    );
     private readonly followed = linkedSignal<
-        string | undefined,
+        TeamWidgetState | undefined,
         ReadonlySet<string>
     >({
-        source: this.preset,
-        computation: () => new Set<string>(),
+        source: this.hostState,
+        computation: (state) => new Set<string>(state?.followed ?? []),
     });
 
     protected readonly filteredMembers = computed(() => {
         const members =
-            MEMBERS_BY_PRESET[this.preset() ?? "studio"] ??
-            MEMBERS_BY_PRESET["studio"];
+            this.hostState()?.members ?? DEFAULT_TEAM_WIDGET_STATE.members;
         const term = this.query().trim().toLowerCase();
         if (!term) {
             return members;

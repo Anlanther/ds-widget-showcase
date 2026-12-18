@@ -17,14 +17,16 @@ import {
     DsCardIconTone,
     DsIcon,
 } from "@design-system/ui";
-import type { WidgetActionHandler } from "@showcase/state";
+import { ShowcaseStateService } from "../../../../../../libs/shared-state/src";
+import type { WidgetActionHandler } from "../../../../../../libs/shared-state/src";
 import {
-    STATS_BY_PRESET,
+    DEFAULT_STATS_WIDGET_STATE,
     STATS_REFRESH_DELAY_MS,
     STATS_REFRESHING_STATUS,
     STATS_REPORT_OPENED_STATUS,
     STATS_SYNCED_STATUS,
 } from "../constants/stats.constants";
+import type { StatsWidgetState } from "../models/stat-item.model";
 
 @Component({
     selector: "app-stats-widget",
@@ -41,6 +43,7 @@ import {
 })
 export class StatsWidget {
     private readonly destroyRef = inject(DestroyRef);
+    private readonly showcaseState = inject(ShowcaseStateService);
     private refreshTimeout: ReturnType<typeof setTimeout> | undefined;
 
     readonly title = input.required<string>();
@@ -49,20 +52,26 @@ export class StatsWidget {
     readonly iconTone = input<DsCardIconTone>("primary");
     readonly badge = input<string | undefined>(undefined);
     readonly badgeVariant = input<DsBadgeVariant>("neutral");
-    readonly preset = input<string | undefined>(undefined);
     readonly widgetId = input.required<string>();
     readonly workspaceId = input.required<string>();
     readonly onAction = input<WidgetActionHandler | undefined>(undefined);
 
+    private readonly hostState =
+        this.showcaseState.selectWidgetState<StatsWidgetState>(
+            this.widgetId,
+            this.workspaceId,
+        );
+
     protected readonly refreshing = signal(false);
-    protected readonly status = linkedSignal<string | undefined, string>({
-        source: this.preset,
-        computation: () => STATS_SYNCED_STATUS,
+    protected readonly status = linkedSignal<
+        StatsWidgetState | undefined,
+        string
+    >({
+        source: this.hostState,
+        computation: (state) => state?.status ?? STATS_SYNCED_STATUS,
     });
     protected readonly stats = computed(
-        () =>
-            STATS_BY_PRESET[this.preset() ?? "studio"] ??
-            STATS_BY_PRESET["studio"],
+        () => this.hostState()?.stats ?? DEFAULT_STATS_WIDGET_STATE.stats,
     );
 
     constructor() {

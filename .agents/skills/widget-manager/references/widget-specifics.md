@@ -4,7 +4,7 @@ Index of widget-specific detail for this skill.
 Read the entry for the widget you are changing before editing it.
 
 Keep this index current whenever widget-specific detail is added, renamed, or removed.
-Add widget-specific behavior, presets, or conventions that do not generalize to every widget here rather than in `SKILL.md`.
+Add widget-specific behavior, host mock state, or conventions that do not generalize to every widget here rather than in `SKILL.md`.
 
 ## Documents
 

@@ -6,7 +6,7 @@ import {
     DsCardHeaderAction,
     DsCardIconTone,
 } from "@design-system/ui";
-import type { WidgetActionHandler } from "@showcase/state";
+import type { WidgetActionHandler } from "@shared-state/shared-state";
 import { <%= constantName %>_DEFAULT_STATE } from "../constants/<%= baseName %>.constants";
 
 @Component({

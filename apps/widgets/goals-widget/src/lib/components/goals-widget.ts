@@ -1,5 +1,12 @@
-import { Component, computed, input, linkedSignal } from "@angular/core";
-import type { WidgetActionHandler } from "@showcase/state";
+import {
+    Component,
+    computed,
+    inject,
+    input,
+    linkedSignal,
+} from "@angular/core";
+import { ShowcaseStateService } from "../../../../../../libs/shared-state/src";
+import type { WidgetActionHandler } from "../../../../../../libs/shared-state/src";
 import {
     DsBadge,
     DsBadgeVariant,
@@ -10,7 +17,11 @@ import {
     DsCardIconTone,
     DsProgress,
 } from "@design-system/ui";
-import { GOALS_BY_PRESET } from "../constants/goals.constants";
+import {
+    DEFAULT_GOALS_WIDGET_STATE,
+    GOAL_PROGRESS_STEP,
+} from "../constants/goals.constants";
+import type { GoalsWidgetState } from "../models/goal-item.model";
 
 @Component({
     selector: "app-goals-widget",
@@ -26,28 +37,33 @@ import { GOALS_BY_PRESET } from "../constants/goals.constants";
     styleUrl: "./goals-widget.scss",
 })
 export class GoalsWidget {
+    private readonly showcaseState = inject(ShowcaseStateService);
+
     readonly title = input.required<string>();
     readonly subtitle = input<string | undefined>(undefined);
     readonly icon = input<string | undefined>(undefined);
     readonly iconTone = input<DsCardIconTone>("primary");
     readonly badge = input<string | undefined>(undefined);
     readonly badgeVariant = input<DsBadgeVariant>("neutral");
-    readonly preset = input<string | undefined>(undefined);
     readonly widgetId = input.required<string>();
     readonly workspaceId = input.required<string>();
     readonly onAction = input<WidgetActionHandler | undefined>(undefined);
 
+    private readonly hostState =
+        this.showcaseState.selectWidgetState<GoalsWidgetState>(
+            this.widgetId,
+            this.workspaceId,
+        );
+
     protected readonly adjustments = linkedSignal<
-        string | undefined,
+        GoalsWidgetState | undefined,
         Record<string, number>
     >({
-        source: this.preset,
+        source: this.hostState,
         computation: () => ({}),
     });
     protected readonly baseGoals = computed(
-        () =>
-            GOALS_BY_PRESET[this.preset() ?? "studio"] ??
-            GOALS_BY_PRESET["studio"],
+        () => this.hostState()?.goals ?? DEFAULT_GOALS_WIDGET_STATE.goals,
     );
     protected readonly goals = computed(() => {
         const adjustments = this.adjustments();
@@ -77,7 +93,7 @@ export class GoalsWidget {
     protected advance(): void {
         const next: Record<string, number> = { ...this.adjustments() };
         for (const goal of this.baseGoals()) {
-            next[goal.id] = (next[goal.id] ?? 0) + 5;
+            next[goal.id] = (next[goal.id] ?? 0) + GOAL_PROGRESS_STEP;
         }
         this.adjustments.set(next);
     }

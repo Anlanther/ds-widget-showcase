@@ -16,7 +16,7 @@ It rejects non-kebab-case names, an existing `apps/widgets/<widget-name>` direct
 
 - `apps/widgets/<widget-name>/` with `project.json` containing `serve` and `serve-static` targets, `tsconfig.json`, `tsconfig.app.json`, typed `module-federation.config.ts`, `rspack.config.ts`, `README.md`, and `docs/index.md`.
 - `src/main.ts`, `src/bootstrap.ts`, `src/widget.ts`, `src/index.html`, `src/styles.scss`, and `src/remote/remote-shell.ts` for the remote entry and standalone preview.
-- `src/lib/components/<widget-name>.{ts,html,scss}` using the shared card header inputs and the `@showcase/state` widget contract inputs (`widgetId`, `workspaceId`, `onAction`).
+- `src/lib/components/<widget-name>.{ts,html,scss}` using the shared card header inputs and the `@shared-state/shared-state` widget contract inputs (`widgetId`, `workspaceId`, `onAction`).
 - `src/lib/models/<base-name>.model.ts` and `src/lib/constants/<base-name>.constants.ts`.
 - A manifest entry in `apps/showcase/public/module-federation.manifest.json` for the assigned port, an `implicitDependencies` entry in `apps/showcase/project.json`, and `@nx/rspack/plugin` in `nx.json` when missing.
 - The Nx project in the lint and build lists in `.github/workflows/ci.yml`.

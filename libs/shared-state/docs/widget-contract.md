@@ -1,6 +1,6 @@
 # Widget Contract
 
-`@showcase/state` owns the typed contract shared by the showcase host and every widget Module Federation remote.
+`@shared-state/shared-state` owns the typed contract shared by the showcase host and every widget Module Federation remote.
 Its public entry point is [src/index.ts](../src/index.ts), which exports the contract from [widget-contract.ts](../src/lib/widget-contract.ts).
 
 ## Host inputs
@@ -9,11 +9,11 @@ Its public entry point is [src/index.ts](../src/index.ts), which exports the con
 
 - `WidgetChromeInputs` carries `title`, `subtitle`, `icon`, `iconTone`, `badge`, and `badgeVariant` for the widget card header.
 - `WidgetInstanceInputs` carries `widgetId` and `workspaceId` so a widget can identify its instance and scope persisted or lifted state.
-- `preset` is optional and selects preset-specific widget data.
 - `onAction` is a typed callback input because `NgComponentOutlet` supports input bindings but not output bindings.
 
-Every remote widget declares `widgetId`, `workspaceId`, and `onAction` alongside the chrome inputs and optional preset.
-The standalone remote preview in `src/remote/remote-shell.ts` passes `widgetId="preview"` and `workspaceId="preview"` because the context inputs are required.
+Every remote widget declares `widgetId`, `workspaceId`, and `onAction` alongside the chrome inputs.
+Widget data and initial state come from `SharedStateService` instead of a `preset` input; see [widget-state.md](./widget-state.md).
+The standalone remote preview in `src/remote/remote-shell.ts` passes `widgetId="preview"` and `workspaceId="preview"` because the context inputs are required, and widgets fall back to default shared state when the host has not seeded any.
 
 ## Actions
 
@@ -29,5 +29,6 @@ Add new action variants to `WidgetAction` when a widget needs the host to naviga
 
 - Put contracts and runtime state shared across host and remotes in this library and add the package to `createSharedConfig()` in `tools/module-federation/shared.ts`.
 - Keep host shell state in `apps/showcase`, feature state in feature services, and transient widget state in the widget component.
+- Pass widget state through `SharedStateService` with the typed `WidgetStateSnapshot<TState>` contract described in [widget-state.md](./widget-state.md).
 - Pass IDs and read-only context to widgets rather than mutable objects.
 - Do not import from `apps/showcase` or another application in a widget remote.

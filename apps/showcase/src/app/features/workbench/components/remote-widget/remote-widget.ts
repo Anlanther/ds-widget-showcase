@@ -12,8 +12,7 @@ import type {
     WidgetAction,
     WidgetActionHandler,
     WidgetHostInputs,
-} from "@showcase/state";
-import { WIDGET_REMOTES } from "../../constants/widget-remotes.constants";
+} from "../../../../../../../../libs/shared-state/src";
 import type { WidgetConfig, WidgetKind } from "../../models/workbench.model";
 import { RemoteWidgetLoader } from "../../services/remote-widget-loader";
 
@@ -34,7 +33,6 @@ export class RemoteWidget {
     private readonly forwardAction: WidgetActionHandler = (action) =>
         this.action.emit(action);
 
-    protected readonly remote = computed(() => WIDGET_REMOTES[this.kind()]);
     protected readonly loadedComponent = resource({
         params: () => this.kind(),
         loader: ({ params }) => this.loader.load(params),
@@ -53,9 +51,6 @@ export class RemoteWidget {
                 badgeVariant: widget.badgeVariant ?? "neutral",
                 onAction: this.forwardAction,
             };
-            if (this.remote().supportsPreset) {
-                return { ...inputs, preset: widget.preset };
-            }
             return { ...inputs };
         },
     );

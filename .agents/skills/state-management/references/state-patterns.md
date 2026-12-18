@@ -11,8 +11,8 @@ The current showcase ownership map lives in `apps/showcase/docs/state-management
 | State reset by an input change        | Component              | Inside the component                       | `linkedSignal()` with the input as `source`        |
 | Feature or route state                | Feature service        | `features/<feature>/state/<name>.store.ts` | Route-provided service with private signals        |
 | App-wide state                        | Root service           | `core/state/`                              | `@Service()` singleton with readonly signals       |
-| Cross-remote state                    | `libs/showcase/state`  | `libs/showcase/state`                      | Shared singleton package in `createSharedConfig()` |
-| Server data                           | Repository or resource | `services/` or `libs/showcase/state`       | `resource()` or cache with invalidation            |
+| Cross-remote state                    | `libs/shared-state`  | `libs/shared-state`                      | Shared singleton service in `createSharedConfig()` |
+| Server data                           | Repository or resource | `services/` or `libs/shared-state`       | `resource()` or cache with invalidation            |
 | Navigation selection                  | Router                 | Routes                                     | URL params or query params                         |
 
 Use `state/` as the folder name, not `store/`.
@@ -56,18 +56,48 @@ Use `@Service()` only for app-wide singletons.
 
 ## Resettable state with linkedSignal
 
-Use `linkedSignal()` when state is derived from an input but stays writable and must reset when the input changes.
+Use `linkedSignal()` when local state is derived from host-supplied widget state but stays writable and must reset when the host state changes.
 
 ```ts
-readonly preset = input<string | undefined>(undefined);
-protected readonly overrides = linkedSignal<
-    string | undefined,
-    Record<string, boolean>
->({
-    source: this.preset,
+private readonly showcaseState = inject(SharedStateService);
+private readonly hostState = this.showcaseState.selectWidgetState<GoalsWidgetState>(
+    this.widgetId,
+    this.workspaceId,
+);
+protected readonly overrides = linkedSignal<GoalsWidgetState | undefined, Record<string, boolean>>({
+    source: this.hostState,
     computation: () => ({}),
 });
 ```
+
+## Host-supplied widget state
+
+Showcase seeds widget state into the shared `SharedStateService` with typed mock data, keyed by `workspaceId` and `widgetId`.
+
+```ts
+// Shared contract and default in @shared-state/shared-state
+export interface StatsWidgetState {
+    readonly stats: readonly StatItem[];
+}
+export const DEFAULT_STATS_WIDGET_STATE: StatsWidgetState = { stats: [] };
+
+// Host seeds state in Workbench
+this.state.seedWidgetStates([
+    { widgetId: "studio-pulse", workspaceId: "studio", state: mockStats },
+]);
+
+// Widget reads a reactive slice
+private readonly hostState = this.showcaseState.selectWidgetState<StatsWidgetState>(
+    this.widgetId,
+    this.workspaceId,
+);
+protected readonly stats = computed(
+    () => this.hostState()?.stats ?? DEFAULT_STATS_WIDGET_STATE.stats,
+);
+```
+
+Keep mock data files in `libs/testing-utils/src/lib/mock-data/`, one per widget remote.
+Widgets fall back to shared defaults so standalone remote previews still render.
 
 Use `computed()` for pure derivations and `linkedSignal()` only when the state must reset with its source.
 
@@ -94,7 +124,7 @@ Use `DestroyRef` or cancellation for timers, subscriptions, and imperative async
 Widgets send intents to the host instead of mutating host-owned state.
 
 ```ts
-// Shared contract in @showcase/state
+// Shared contract in @shared-state/shared-state
 export type WidgetAction = {
     readonly type: "notify";
     readonly message: string;
@@ -140,7 +170,7 @@ Keep existing storage keys when refactoring persistence.
 - Copying server data into long-lived widget signals without a cache or invalidation strategy.
 - Timers or subscriptions without cleanup on destroy.
 - Unvalidated storage reads or unguarded browser globals.
-- State services placed in `apps/showcase` that remote widgets need to share.
+- State services placed in `apps/showcase` that remote widgets need to share instead of `libs/shared-state`.
 - Auth tokens or secrets stored in `localStorage` or global state.
 
 ## Validation checklist
@@ -148,7 +178,7 @@ Keep existing storage keys when refactoring persistence.
 - The state has one clearly documented owner and lifetime.
 - Derived state uses `computed()` or `linkedSignal()`.
 - Async state uses `resource()` or explicit cancellation and error handling.
-- Cross-remote state lives in `libs/showcase/state` and is listed in `createSharedConfig()`.
-- Widgets keep the `@showcase/state` contract inputs and emit actions for host intents.
+- Cross-remote state lives in `libs/shared-state` and is listed in `createSharedConfig()`.
+- Widgets keep the `@shared-state/shared-state` contract inputs and emit actions for host intents.
 - Persistence validates input, guards browser storage, and preserves existing keys.
 - Lint, build, and runtime checks are run for the affected host and remotes.

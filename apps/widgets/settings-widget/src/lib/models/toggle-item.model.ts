@@ -1,6 +1,1 @@
-export interface ToggleItem {
-    readonly id: string;
-    readonly label: string;
-    readonly description: string;
-    readonly defaultChecked: boolean;
-}
+export type { SettingsWidgetState, ToggleItem } from "../../../../../../libs/shared-state/src";

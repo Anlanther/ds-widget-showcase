@@ -1,5 +1,5 @@
 {
-    "name": "@showcase/state",
+    "name": "@shared-state/shared-state",
     "version": "0.0.1",
     "description": "Shared widget contracts and cross-remote state conventions for showcase applications.",
     "peerDependencies": {

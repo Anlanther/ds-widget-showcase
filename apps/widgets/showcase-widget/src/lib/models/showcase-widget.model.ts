@@ -1,3 +1,1 @@
-export interface ShowcaseWidgetState {
-    readonly lastAction: string;
-}
+export type { ShowcaseWidgetState } from "../../../../../../libs/shared-state/src";

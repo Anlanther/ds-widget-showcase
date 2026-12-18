@@ -1,7 +1,1 @@
-import { DsColorTokens } from "@design-system/ui";
-
-export interface ColorSwatch {
-    readonly key: keyof DsColorTokens;
-    readonly label: string;
-    readonly cssVar: string;
-}
+export type { ColorSwatch, TokenPreviewWidgetState } from "../../../../../../libs/shared-state/src";

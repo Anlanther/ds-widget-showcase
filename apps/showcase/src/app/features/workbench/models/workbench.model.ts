@@ -1,15 +1,7 @@
 import type { DsBadgeVariant, DsCardIconTone } from "@design-system/ui";
+import type { WidgetKind } from "../../../../../../../libs/shared-state/src";
 
-export type WidgetKind =
-    | "metrics"
-    | "team"
-    | "goals"
-    | "settings"
-    | "activity"
-    | "showcase"
-    | "tokens"
-    | "surfaces"
-    | "controls";
+export type { WidgetKind } from "../../../../../../../libs/shared-state/src";
 
 export interface WidgetConfig {
     readonly id: string;
@@ -45,5 +37,4 @@ export interface TabConfig {
 export interface WidgetRemoteConfig {
     readonly container: string;
     readonly expose: string;
-    readonly supportsPreset: boolean;
 }

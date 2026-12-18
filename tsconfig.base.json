@@ -38,7 +38,10 @@
             ],
             "@design-system/icons": ["./libs/design-system/icons/src/index.ts"],
             "@date-service/date-service": ["./libs/date-service/src/index.ts"],
-            "@showcase/state": ["./libs/showcase/state/src/index.ts"],
+            "@shared-state/shared-state": ["./libs/shared-state/src/index.ts"],
+            "@testing-utils/testing-utils": [
+                "./libs/testing-utils/src/index.ts"
+            ],
             "@workspace/widget-plugin": ["./tools/widget-plugin/src/index.ts"]
         }
     },

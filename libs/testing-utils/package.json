@@ -1,0 +1,9 @@
+{
+    "name": "@testing-utils/testing-utils",
+    "version": "0.0.1",
+    "description": "Mock widget state data and test helpers shared across showcase tests.",
+    "dependencies": {
+        "@shared-state/shared-state": "0.0.1"
+    },
+    "sideEffects": false
+}

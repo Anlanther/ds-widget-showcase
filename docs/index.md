@@ -18,7 +18,8 @@ Keep this file up to date whenever documents are added, renamed, or removed.
 | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | [apps/showcase/docs/index.md](../apps/showcase/docs/index.md)                                         | Entry point to documentation for the showcase application.          |
 | [libs/date-service/docs/index.md](../libs/date-service/docs/index.md)                                 | Entry point to documentation for the date service library.          |
-| [libs/showcase/state/docs/index.md](../libs/showcase/state/docs/index.md)                             | Entry point to documentation for the shared showcase state library. |
+| [libs/shared-state/docs/index.md](../libs/shared-state/docs/index.md)                             | Entry point to documentation for the shared showcase state library. |
+| [libs/testing-utils/docs/index.md](../libs/testing-utils/docs/index.md)                               | Entry point to documentation for the testing utilities library.     |
 | [libs/design-system/icons/docs/index.md](../libs/design-system/icons/docs/index.md)                   | Entry point to documentation for the icon library; currently empty. |
 | [libs/design-system/tokens/docs/index.md](../libs/design-system/tokens/docs/index.md)                 | Entry point to documentation for the token library.                 |
 | [libs/design-system/ui/docs/index.md](../libs/design-system/ui/docs/index.md)                         | Entry point to documentation for the core design system UI library. |
