@@ -46,7 +46,8 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Expose shared state through services as readonly signals and mutate it through methods
 - Keep state transformations pure and predictable
 - Do NOT use `mutate` on signals, use `update` or `set` instead
-- Keep cross-remote state and widget host contracts in `@shared-state/shared-state`; use the `state-management` skill for state ownership and persistence rules
+- Keep generic cross-remote state services and widget host contracts in `@shared-state/shared-state`; use the `state-management` skill for state ownership and persistence rules
+- Keep each widget's state interfaces, defaults, and type guards in its own `apps/widgets/<widget-name>/src/app/models/` and `constants/` folders; do not add widget-specific state types to `shared-state` or another widget
 
 ## Templates
 

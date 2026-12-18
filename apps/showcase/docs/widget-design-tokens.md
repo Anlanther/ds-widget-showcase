@@ -189,10 +189,10 @@ export class ExampleWidget {
 }
 ```
 
-Widget `constants/` folders hold widget options, messages, and option lists; host-supplied widget data lives in the [testing-utils](../../../libs/testing-utils/src/lib/mock-data/) library.
+Widget `constants/` folders hold widget options, messages, default state, and option lists; host-supplied mock data lives in the [testing-utils](../../../libs/testing-utils/src/lib/mock-data/) library.
 They are not a place to store design token values.
-Widget `models/` folders re-export shared widget state types from `@shared-state/shared-state`.
-Each widget is packaged as its own Module Federation remote under `apps/widgets/<widget-name>` with `src/lib/components/`, `src/lib/models/`, and `src/lib/constants/` folders.
+Widget `models/` folders hold each widget's own state interfaces, types, and type guards, keeping widget projects decoupled.
+Each widget is packaged as its own Module Federation remote under `apps/widgets/<widget-name>` with `src/app/components/`, `src/app/models/`, and `src/app/constants/` folders.
 Widgets are rendered by the host at runtime with shared singleton Angular, `@shared-state/shared-state`, and design system modules, so the host's `DsDesignSystemService` and CSS variables drive remote widget rendering.
 Widget components use the shared contract inputs from `@shared-state/shared-state`, documented in [widget-contract.md](../../../libs/shared-state/docs/widget-contract.md).
 

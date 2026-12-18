@@ -1,8 +1,9 @@
-import { DEFAULT_CONTROLS_WIDGET_STATE } from "../../../../shared-state/src";
-import type { ControlsWidgetState } from "../../../../shared-state/src";
-
-export const CONTROLS_WIDGET_MOCK_STATES: Readonly<
-    Record<string, ControlsWidgetState>
-> = {
-    analytics: DEFAULT_CONTROLS_WIDGET_STATE,
+export const CONTROLS_WIDGET_MOCK_STATES: Readonly<Record<string, unknown>> = {
+    analytics: {
+        priority: "normal",
+        channel: "in-app",
+        threshold: 65,
+        digest: true,
+        topics: ["design", "engineering"],
+    },
 };

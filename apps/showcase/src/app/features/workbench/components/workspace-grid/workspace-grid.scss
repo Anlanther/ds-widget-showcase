@@ -1,0 +1,127 @@
+:host {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+.workspace-grid {
+    position: relative;
+    height: 100%;
+    min-height: 480px;
+}
+
+.workspace-grid__canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+}
+
+gridster-item {
+    background: transparent;
+    border-radius: var(--ds-radius-lg);
+}
+
+.workspace-grid__empty {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ds-space-2);
+    padding: var(--ds-space-6);
+    border: 1px dashed var(--ds-color-border-strong);
+    border-radius: var(--ds-radius-lg);
+    background: var(--ds-color-surface);
+    color: var(--ds-color-text-muted);
+    text-align: center;
+}
+
+.workspace-grid__empty h2 {
+    margin: 0;
+    color: var(--ds-color-text);
+    font-size: var(--ds-font-size-lg);
+    font-weight: var(--ds-font-weight-semibold);
+}
+
+.workspace-grid__empty p {
+    margin: 0;
+    font-size: var(--ds-font-size-sm);
+}
+
+.widget-tile {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+}
+
+.widget-toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-1);
+    min-height: calc(var(--ds-size-base) * 1.5);
+    padding: 0 var(--ds-space-1);
+    color: var(--ds-color-text-muted);
+}
+
+.widget-drag-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: calc(var(--ds-size-base) * 1.25);
+    height: calc(var(--ds-size-base) * 1.25);
+    padding: 0;
+    border: none;
+    border-radius: var(--ds-radius-sm);
+    background: transparent;
+    color: var(--ds-color-text-muted);
+    cursor: grab;
+}
+
+.widget-drag-handle:hover {
+    background: var(--ds-color-surface-sunken);
+    color: var(--ds-color-text);
+}
+
+.widget-drag-handle:active {
+    cursor: grabbing;
+}
+
+.widget-drag-handle:focus-visible {
+    outline: 2px solid var(--ds-color-focus-ring);
+    outline-offset: 1px;
+}
+
+.widget-toolbar__tags {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: var(--ds-space-1);
+    min-width: 0;
+    overflow: hidden;
+}
+
+.widget-toolbar__size {
+    flex: none;
+    padding: 0 var(--ds-space-1);
+    color: var(--ds-color-text-subtle);
+    font-size: var(--ds-font-size-xs);
+    font-variant-numeric: tabular-nums;
+}
+
+.widget-tile__content {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+
+.widget-tile__content app-remote-widget {
+    display: block;
+    min-height: 100%;
+}

@@ -1,5 +1,5 @@
 import { Component } from "@angular/core";
-import { <%= widgetClassName %> } from "../lib/components/<%= widgetName %>";
+import { <%= widgetClassName %> } from "../app/components/<%= widgetName %>";
 
 @Component({
     selector: "app-remote-root",

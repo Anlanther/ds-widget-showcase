@@ -1,0 +1,67 @@
+<div class="workspace-grid">
+    @if (!hasWidgets()) {
+    <div class="workspace-grid__empty" role="status">
+        <h2>No widgets in this workspace</h2>
+        <p>Use Add widget to place a widget on the grid.</p>
+    </div>
+    }
+
+    <gridster class="workspace-grid__canvas" [options]="gridsterOptions">
+        @for (entry of entries(); track entry.widget.metadata.uuid) {
+        <gridster-item
+            [item]="entry.item"
+            (itemChange)="onItemLayoutChange($event)"
+            (itemResize)="onItemLayoutChange($event)"
+        >
+            <div class="widget-tile">
+                <div class="widget-toolbar">
+                    <button
+                        type="button"
+                        class="widget-drag-handle"
+                        [attr.aria-label]="
+                            'Move ' + entry.widget.metadata.name
+                        "
+                    >
+                        <ds-icon name="grid" size="sm" />
+                    </button>
+
+                    <div class="widget-toolbar__tags">
+                        @for (tag of entry.widget.metadata.tags; track tag) {
+                        <ds-badge variant="outline" size="sm"
+                            >{{ tag }}</ds-badge
+                        >
+                        }
+                    </div>
+
+                    <span class="widget-toolbar__size">
+                        {{ entry.widget.layout.cols }} × {{
+                        entry.widget.layout.rows }}
+                    </span>
+
+                    <ds-icon-button
+                        icon="edit"
+                        size="sm"
+                        [label]="'Edit ' + entry.widget.metadata.name"
+                        (clicked)="editWidget.emit(entry.widget)"
+                    />
+                    <ds-icon-button
+                        icon="trash"
+                        size="sm"
+                        [label]="'Remove ' + entry.widget.metadata.name"
+                        (clicked)="removeWidget.emit(entry.widget)"
+                    />
+                </div>
+
+                <div class="widget-tile__content">
+                    <app-remote-widget
+                        [kind]="entry.widget.kind"
+                        [widget]="entry.widget"
+                        [workspaceId]="workspaceId()"
+                        (action)="widgetAction.emit($event)"
+                    />
+                </div>
+            </div>
+        </gridster-item>
+        }
+    </gridster>
+</div>

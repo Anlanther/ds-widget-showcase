@@ -123,26 +123,27 @@
                     <ds-button
                         variant="primary"
                         iconStart="plus"
-                        (clicked)="setNotice('New widget added to ' + activeWorkspace().label)"
+                        (clicked)="openAddWidget()"
                     >
                         Add widget
                     </ds-button>
                 </div>
             </header>
 
-            <section
-                class="widgets-grid"
-                [attr.aria-label]="activeWorkspace().label + ' widgets'"
-            >
-                @for (widget of activeWorkspace().widgets; track widget.id) {
-                <app-remote-widget
-                    [kind]="widget.kind"
-                    [widget]="widget"
-                    [workspaceId]="activeWorkspace().id"
-                    (action)="onWidgetAction($event)"
-                />
-                }
-            </section>
+            <app-workspace-grid
+                [workspaceId]="activeWorkspace().id"
+                (editWidget)="openEditWidget($event)"
+                (removeWidget)="onRemoveWidget($event)"
+                (widgetAction)="onWidgetAction($event)"
+            />
         </main>
     </div>
+
+    <app-widget-editor-dialog
+        [open]="editorOpen()"
+        [widget]="editingWidget()"
+        [workspaceName]="activeWorkspace().label"
+        (openChange)="onEditorOpenChange($event)"
+        (saved)="onEditorSaved($event)"
+    />
 </div>

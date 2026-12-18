@@ -8,7 +8,8 @@
 .workbench {
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
+    height: 100vh;
+    min-height: 0;
     background: var(--ds-color-background);
 }
 
@@ -62,6 +63,7 @@
 .workbench__sidebar {
     min-width: 0;
     padding: var(--ds-space-5) var(--ds-space-3);
+    overflow-y: auto;
     border-right: 1px solid var(--ds-color-border);
     background: var(--ds-color-surface);
 }
@@ -71,7 +73,9 @@
     flex-direction: column;
     gap: var(--ds-space-5);
     min-width: 0;
+    min-height: 0;
     padding: var(--ds-space-5);
+    overflow: hidden;
 }
 
 .workspace-header {
@@ -135,14 +139,13 @@
     line-height: 1.4;
 }
 
-.widgets-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-    gap: var(--ds-space-4);
-    align-items: start;
-}
 
 @media (max-width: 900px) {
+    .workbench {
+        height: auto;
+        min-height: 100vh;
+    }
+
     .workbench__body {
         grid-template-columns: 1fr;
     }
@@ -150,6 +153,10 @@
     .workbench__sidebar {
         border-right: none;
         border-bottom: 1px solid var(--ds-color-border);
+    }
+
+    .workbench__main {
+        overflow: visible;
     }
 }
 

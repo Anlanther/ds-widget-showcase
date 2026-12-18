@@ -1,10 +1,29 @@
-import { DEFAULT_STATS_WIDGET_STATE } from "../../../../shared-state/src";
-import type { StatsWidgetState } from "../../../../shared-state/src";
-
-export const STATS_WIDGET_MOCK_STATES: Readonly<
-    Record<string, StatsWidgetState>
-> = {
-    studio: DEFAULT_STATS_WIDGET_STATE,
+export const STATS_WIDGET_MOCK_STATES: Readonly<Record<string, unknown>> = {
+    studio: {
+        stats: [
+            {
+                label: "Active projects",
+                value: "12",
+                change: "+3 this week",
+                trendIcon: "trend-up",
+                variant: "success",
+            },
+            {
+                label: "Open tasks",
+                value: "38",
+                change: "-6 this week",
+                trendIcon: "trend-down",
+                variant: "success",
+            },
+            {
+                label: "Avg. cycle time",
+                value: "2.4d",
+                change: "+0.2d",
+                trendIcon: "trend-up",
+                variant: "warning",
+            },
+        ],
+    },
     atlas: {
         stats: [
             {

@@ -23,4 +23,5 @@ npx nx run-many -t serve -p showcase widgets-stats-widget
 ```sh
 npx nx run design-system:storybook --host 0.0.0.0
 npx nx serve showcase --host 0.0.0.0
+npx nx graph --host 0.0.0.0 --port 4211
 ```

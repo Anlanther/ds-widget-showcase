@@ -37,7 +37,7 @@ npx nx g @workspace/widget-plugin:widget-library <widget-name>
 ```
 
 - Pass a kebab-case name such as `notes` or `notes-widget`; the generator appends `-widget` when missing.
-- The generator creates `apps/widgets/<widget-name>` as an Angular application built with Rspack through `@nx/angular-rspack` and `@nx/rspack/plugin` inferred targets, with `module-federation.config.ts`, `rspack.config.ts`, `src/main.ts`, `src/bootstrap.ts`, `src/widget.ts`, `src/index.html`, `src/styles.scss`, `src/remote/remote-shell.ts`, `src/lib/` `components/`, `models/`, and `constants/` files, `README.md`, and `docs/index.md`.
+- The generator creates `apps/widgets/<widget-name>` as an Angular application built with Rspack through `@nx/angular-rspack` and `@nx/rspack/plugin` inferred targets, with `module-federation.config.ts`, `rspack.config.ts`, `src/main.ts`, `src/bootstrap.ts`, `src/widget.ts`, `src/index.html`, `src/styles.scss`, `src/remote/remote-shell.ts`, `src/app/components/`, `src/app/models/`, and `src/app/constants/` files, `README.md`, and `docs/index.md`.
 - It also registers the remote in `apps/showcase/public/module-federation.manifest.json` on the next free port, adds the project to `apps/showcase/project.json` `implicitDependencies`, ensures `@nx/rspack/plugin` is registered in `nx.json`, and adds `widgets-<widget-name>` to the lint and build lists in `.github/workflows/ci.yml`.
 - Use `--port <port>` to override the assigned remote port and `--icon <icon-name>` to change the standalone preview icon.
 - Shared Angular and design system singletons come from `tools/module-federation/shared.ts`; use that helper in new federation configs rather than hand-writing a shared map.
@@ -54,19 +54,20 @@ widget.ts
 index.html
 styles.scss
 remote/remote-shell.ts
-lib/components/<widget-name>.{ts,html,scss}
-lib/models/<thing>.model.ts
-lib/constants/<thing>.constants.ts
+app/components/<widget-name>.{ts,html,scss}
+app/models/<thing>.model.ts
+app/constants/<thing>.constants.ts
 ```
 
 - `main.ts` imports `bootstrap.ts`; `bootstrap.ts` boots the standalone remote preview with `provideDesignSystem`.
 - `widget.ts` default-exports the widget component and is the module exposed as `./Widget`.
 - `module-federation.config.ts` is the typed Module Federation plugin config; `rspack.config.ts` builds it with `createConfig` from `@nx/angular-rspack` and `createFederationOverrides`.
 - Generated dev server ports come from `devServer.port` in `rspack.config.ts`; `serve` depends on `showcase:serve` and `serve-static` serves `dist/apps/widgets/<widget-name>/browser`.
-- Put widget-local child components in `lib/components/`.
-- Put domain interfaces, types, and type guards in `lib/models/`, one file per concept.
-- Put options, messages, and key lists in `lib/constants/`, one file per concern; host mock data for each widget remote lives in `libs/testing-utils/src/lib/mock-data/`.
-- Import models with `../models/...` and constants with `../constants/...`.
+- Put widget-local child components in `src/app/components/`.
+- Put domain interfaces, widget state interfaces, types, and type guards in `src/app/models/`, one file per concept.
+- Put options, messages, default state, and key lists in `src/app/constants/`, one file per concern; host mock data for each widget remote lives in `libs/testing-utils/src/lib/mock-data/`.
+- Keep each widget's state interfaces, defaults, and type guards inside that widget remote so widget projects stay decoupled; never add widget-specific state types, defaults, or widget kind maps to `@shared-state/shared-state` or another widget.
+- From components in `src/app/components/`, import models with `../models/...` and constants with `../constants/...`.
 - Keep component files free of inline interfaces and large static data.
 
 ## 3. Implement the widget
@@ -104,7 +105,7 @@ The workbench loads widgets remotely through `RemoteWidgetLoader` with `loadRemo
     - the remote build emits `dist/apps/widgets/<widget-name>/browser/remoteEntry.js`
 
 3. Update docs via `doc-manager` and the widget README via `readme-manager` when behavior or showcase coverage changes.
-4. Confirm every widget has its own remote under `apps/widgets/<widget-name>` with `components/`, `models/`, `constants/`, and remote entry files, and no widget files remain in `apps/showcase/src/app/features/workbench/widgets`.
+4. Confirm every widget has its own remote under `apps/widgets/<widget-name>` with `src/app/components/`, `src/app/models/`, `src/app/constants/`, and remote entry files, and no widget files remain in `apps/showcase/src/app/features/workbench/widgets`.
 
 ## 6. Report
 

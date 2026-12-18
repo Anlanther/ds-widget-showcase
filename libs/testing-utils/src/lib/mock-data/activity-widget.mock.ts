@@ -1,10 +1,33 @@
-import { DEFAULT_ACTIVITY_WIDGET_STATE } from "../../../../shared-state/src";
-import type { ActivityWidgetState } from "../../../../shared-state/src";
-
-export const ACTIVITY_WIDGET_MOCK_STATES: Readonly<
-    Record<string, ActivityWidgetState>
-> = {
-    analytics: DEFAULT_ACTIVITY_WIDGET_STATE,
+export const ACTIVITY_WIDGET_MOCK_STATES: Readonly<Record<string, unknown>> = {
+    analytics: {
+        events: [
+            {
+                id: "export",
+                title: "Export completed",
+                description: "Weekly traffic report is ready to download.",
+                time: "2 min ago",
+                icon: "download",
+                tone: "success",
+                unread: true,
+            },
+            {
+                id: "goal",
+                title: "Goal updated",
+                description: "Monthly sessions target raised to 50k.",
+                time: "1 hr ago",
+                icon: "target",
+                tone: "info",
+            },
+            {
+                id: "sync",
+                title: "Data source synced",
+                description: "Analytics connection refreshed successfully.",
+                time: "3 hrs ago",
+                icon: "refresh",
+                tone: "primary",
+            },
+        ],
+    },
     atlas: {
         events: [
             {
@@ -78,8 +101,7 @@ export const ACTIVITY_WIDGET_MOCK_STATES: Readonly<
             {
                 id: "policy",
                 title: "Policy updated",
-                description:
-                    "Two-factor requirement expanded to all admins.",
+                description: "Two-factor requirement expanded to all admins.",
                 time: "2 days ago",
                 icon: "lock",
                 tone: "warning",

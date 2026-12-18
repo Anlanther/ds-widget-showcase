@@ -1,3 +1,3 @@
-import { TeamWidget } from "./lib/components/team-widget";
+import { TeamWidget } from "./app/components/team-widget";
 
 export default TeamWidget;

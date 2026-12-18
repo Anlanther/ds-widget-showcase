@@ -1,10 +1,28 @@
-import { DEFAULT_SETTINGS_WIDGET_STATE } from "../../../../shared-state/src";
-import type { SettingsWidgetState } from "../../../../shared-state/src";
-
-export const SETTINGS_WIDGET_MOCK_STATES: Readonly<
-    Record<string, SettingsWidgetState>
-> = {
-    analytics: DEFAULT_SETTINGS_WIDGET_STATE,
+export const SETTINGS_WIDGET_MOCK_STATES: Readonly<Record<string, unknown>> = {
+    analytics: {
+        toggles: [
+            {
+                id: "page-views",
+                label: "Page analytics",
+                description:
+                    "Collect aggregate page views across the workspace.",
+                defaultChecked: true,
+            },
+            {
+                id: "session-replay",
+                label: "Session replay",
+                description:
+                    "Record anonymized session interactions for review.",
+                defaultChecked: false,
+            },
+            {
+                id: "cookies",
+                label: "Preference cookies",
+                description: "Store interface preferences on this device.",
+                defaultChecked: true,
+            },
+        ],
+    },
     foundations: {
         toggles: [
             {
@@ -17,7 +35,8 @@ export const SETTINGS_WIDGET_MOCK_STATES: Readonly<
             {
                 id: "grid-overlay",
                 label: "Show grid overlay",
-                description: "Overlay an 8px rhythm grid on component previews.",
+                description:
+                    "Overlay an 8px rhythm grid on component previews.",
                 defaultChecked: false,
             },
             {

@@ -1,5 +1,5 @@
 import { Component } from "@angular/core";
-import { TeamWidget } from "../lib/components/team-widget";
+import { TeamWidget } from "../app/components/team-widget";
 
 @Component({
     selector: "app-remote-root",

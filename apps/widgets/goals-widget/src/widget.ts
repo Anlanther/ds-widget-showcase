@@ -1,3 +1,3 @@
-import { GoalsWidget } from "./lib/components/goals-widget";
+import { GoalsWidget } from "./app/components/goals-widget";
 
 export default GoalsWidget;

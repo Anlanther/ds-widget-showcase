@@ -1,0 +1,28 @@
+:host {
+    display: contents;
+}
+
+.widget-editor {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-4);
+}
+
+.widget-editor__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-space-1);
+    margin-top: calc(var(--ds-space-2) * -1);
+}
+
+.widget-editor__size {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ds-space-3);
+}
+
+@media (max-width: 520px) {
+    .widget-editor__size {
+        grid-template-columns: 1fr;
+    }
+}

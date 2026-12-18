@@ -1,5 +1,5 @@
 import { Component } from "@angular/core";
-import { TokenPreviewWidget } from "../lib/components/token-preview-widget";
+import { TokenPreviewWidget } from "../app/components/token-preview-widget";
 
 @Component({
     selector: "app-remote-root",

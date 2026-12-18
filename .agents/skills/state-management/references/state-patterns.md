@@ -11,8 +11,8 @@ The current showcase ownership map lives in `apps/showcase/docs/state-management
 | State reset by an input change        | Component              | Inside the component                       | `linkedSignal()` with the input as `source`        |
 | Feature or route state                | Feature service        | `features/<feature>/state/<name>.store.ts` | Route-provided service with private signals        |
 | App-wide state                        | Root service           | `core/state/`                              | `@Service()` singleton with readonly signals       |
-| Cross-remote state                    | `libs/shared-state`  | `libs/shared-state`                      | Shared singleton service in `createSharedConfig()` |
-| Server data                           | Repository or resource | `services/` or `libs/shared-state`       | `resource()` or cache with invalidation            |
+| Cross-remote state                    | `libs/shared-state`    | `libs/shared-state`                        | Shared singleton service in `createSharedConfig()` |
+| Server data                           | Repository or resource | `services/` or `libs/shared-state`         | `resource()` or cache with invalidation            |
 | Navigation selection                  | Router                 | Routes                                     | URL params or query params                         |
 
 Use `state/` as the folder name, not `store/`.
@@ -72,16 +72,19 @@ protected readonly overrides = linkedSignal<GoalsWidgetState | undefined, Record
 
 ## Host-supplied widget state
 
-Showcase seeds widget state into the shared `SharedStateService` with typed mock data, keyed by `workspaceId` and `widgetId`.
+Showcase seeds widget state into the shared `SharedStateService` with mock data, keyed by `workspaceId` and `widgetId`.
+Each widget owns its state interface, default state, and type guards under its own `src/app/models/` and `src/app/constants/`; `@shared-state/shared-state` owns only the generic `SharedStateService` and `WidgetStateSnapshot<TState>` contract.
 
 ```ts
-// Shared contract and default in @shared-state/shared-state
+// Widget-owned state in apps/widgets/stats-widget/src/app/models/stat-item.model.ts
 export interface StatsWidgetState {
     readonly stats: readonly StatItem[];
 }
+
+// Widget-owned default in apps/widgets/stats-widget/src/app/constants/stats.constants.ts
 export const DEFAULT_STATS_WIDGET_STATE: StatsWidgetState = { stats: [] };
 
-// Host seeds state in Workbench
+// Host seeds opaque mock state in Workbench
 this.state.seedWidgetStates([
     { widgetId: "studio-pulse", workspaceId: "studio", state: mockStats },
 ]);
@@ -96,8 +99,8 @@ protected readonly stats = computed(
 );
 ```
 
-Keep mock data files in `libs/testing-utils/src/lib/mock-data/`, one per widget remote.
-Widgets fall back to shared defaults so standalone remote previews still render.
+Keep mock data files in `libs/testing-utils/src/lib/mock-data/`, one per widget remote, as opaque host fixtures that do not import widget state types.
+Widgets fall back to their own defaults so standalone remote previews still render.
 
 Use `computed()` for pure derivations and `linkedSignal()` only when the state must reset with its source.
 
@@ -171,6 +174,7 @@ Keep existing storage keys when refactoring persistence.
 - Timers or subscriptions without cleanup on destroy.
 - Unvalidated storage reads or unguarded browser globals.
 - State services placed in `apps/showcase` that remote widgets need to share instead of `libs/shared-state`.
+- Widget-specific state types, defaults, or widget kind maps placed in `libs/shared-state` or another widget.
 - Auth tokens or secrets stored in `localStorage` or global state.
 
 ## Validation checklist
@@ -180,5 +184,6 @@ Keep existing storage keys when refactoring persistence.
 - Async state uses `resource()` or explicit cancellation and error handling.
 - Cross-remote state lives in `libs/shared-state` and is listed in `createSharedConfig()`.
 - Widgets keep the `@shared-state/shared-state` contract inputs and emit actions for host intents.
+- Each widget owns its state interfaces, defaults, and type guards in its own `src/app/models/` and `src/app/constants/`.
 - Persistence validates input, guards browser storage, and preserves existing keys.
 - Lint, build, and runtime checks are run for the affected host and remotes.

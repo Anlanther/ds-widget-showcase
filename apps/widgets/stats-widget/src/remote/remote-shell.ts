@@ -1,5 +1,5 @@
 import { Component } from "@angular/core";
-import { StatsWidget } from "../lib/components/stats-widget";
+import { StatsWidget } from "../app/components/stats-widget";
 
 @Component({
     selector: "app-remote-root",

@@ -1,5 +1,5 @@
 import { Component } from "@angular/core";
-import { ActivityWidget } from "../lib/components/activity-widget";
+import { ActivityWidget } from "../app/components/activity-widget";
 
 @Component({
     selector: "app-remote-root",

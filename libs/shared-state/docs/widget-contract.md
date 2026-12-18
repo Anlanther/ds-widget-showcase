@@ -13,7 +13,7 @@ Its public entry point is [src/index.ts](../src/index.ts), which exports the con
 
 Every remote widget declares `widgetId`, `workspaceId`, and `onAction` alongside the chrome inputs.
 Widget data and initial state come from `SharedStateService` instead of a `preset` input; see [widget-state.md](./widget-state.md).
-The standalone remote preview in `src/remote/remote-shell.ts` passes `widgetId="preview"` and `workspaceId="preview"` because the context inputs are required, and widgets fall back to default shared state when the host has not seeded any.
+The standalone remote preview in `src/remote/remote-shell.ts` passes `widgetId="preview"` and `workspaceId="preview"` because the context inputs are required, and widgets fall back to their own default state when the host has not seeded any.
 
 ## Actions
 
@@ -27,7 +27,8 @@ Add new action variants to `WidgetAction` when a widget needs the host to naviga
 
 ## State guidelines
 
-- Put contracts and runtime state shared across host and remotes in this library and add the package to `createSharedConfig()` in `tools/module-federation/shared.ts`.
+- Put generic contracts and runtime state services shared across host and remotes in this library and add the package to `createSharedConfig()` in `tools/module-federation/shared.ts`.
+- Keep each widget's state interfaces, defaults, and type guards inside that widget remote so widget projects stay decoupled.
 - Keep host shell state in `apps/showcase`, feature state in feature services, and transient widget state in the widget component.
 - Pass widget state through `SharedStateService` with the typed `WidgetStateSnapshot<TState>` contract described in [widget-state.md](./widget-state.md).
 - Pass IDs and read-only context to widgets rather than mutable objects.

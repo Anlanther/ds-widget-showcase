@@ -52,7 +52,7 @@ All design system component libraries use the `ds` Angular component prefix, dep
 Key paths:
 
 - `libs/design-system/ui/src/lib/core/` - design system provider, service, config, density directive.
-- `libs/design-system/ui/src/lib/components/` - foundational standalone components, each split into `.ts`, `.html`, `.scss`, and `.stories.ts` files.
+- `libs/design-system/ui/src/app/components/` - foundational standalone components, each split into `.ts`, `.html`, `.scss`, and `.stories.ts` files.
 - `libs/design-system/ui/.storybook/` - Storybook configuration, preview providers, and preview styles for every design system package.
 - `tsconfig.base.json` - defines the `@design-system/*` path aliases.
 - `libs/design-system/ui/docs/` - shared component conventions and `@design-system/ui` component docs.
@@ -98,8 +98,9 @@ The build uses `@nx/js:tsc` and writes output to `dist/libs/design-system/icons`
 ### widgets
 
 Each showcase widget is an independently deployable Angular Module Federation remote under `apps/widgets/<widget-name>` with Nx project name `widgets-<widget-name>`.
-Each remote exposes `./Widget` from `src/widget.ts`, builds `remoteEntry.js` to `dist/apps/widgets/<widget-name>/browser`, and keeps its component, models, and constants under `src/lib/components/`, `src/lib/models/`, and `src/lib/constants/`.
+Each remote exposes `./Widget` from `src/widget.ts`, builds `remoteEntry.js` to `dist/apps/widgets/<widget-name>/browser`, and keeps its component, models, and constants under `src/app/components/`, `src/app/models/`, and `src/app/constants/`.
 Widgets use the shared contract inputs from `@shared-state/shared-state` (`widgetId`, `workspaceId`, `onAction`, and card chrome inputs), read host-supplied state from `SharedStateService`, own transient view state in signals, and use `linkedSignal()` for state that resets when host state changes.
+Each widget keeps its state interfaces, defaults, and type guards in its own `src/app/models/` and `src/app/constants/` folders so widget projects stay decoupled.
 The standalone preview in `src/remote/remote-shell.ts` passes `widgetId="preview"` and `workspaceId="preview"`.
 Remotes share singleton Angular, RxJS, `@shared-state/shared-state`, and design system runtimes through `tools/module-federation/shared.ts` and use `@module-federation/enhanced/rspack` via `tools/module-federation/rspack.ts`.
 Builds and dev servers use Rspack 2 through `@nx/angular-rspack` `createConfig` and `@nx/rspack/plugin` inferred targets; the plugin is registered in `nx.json`.
@@ -109,9 +110,9 @@ Key paths:
 - `apps/widgets/<widget-name>/module-federation.config.ts` - typed remote container name, `./Widget` expose, shared config, and `loaded-first` share strategy.
 - `apps/widgets/<widget-name>/rspack.config.ts` - `createConfig` options, production and development configurations, dev server port and headers, and shared federation overrides.
 - `apps/widgets/<widget-name>/src/main.ts`, `bootstrap.ts`, `widget.ts`, `remote/remote-shell.ts` - remote bootstrap, standalone preview, and exposed widget default export.
-- `apps/widgets/<widget-name>/src/lib/components/` - widget component split into `.ts`, `.html`, and `.scss` files.
-- `apps/widgets/<widget-name>/src/lib/models/` - widget domain interfaces, types, and guards.
-- `apps/widgets/<widget-name>/src/lib/constants/` - widget options, messages, defaults, and keys.
+- `apps/widgets/<widget-name>/src/app/components/` - widget component split into `.ts`, `.html`, and `.scss` files.
+- `apps/widgets/<widget-name>/src/app/models/` - widget domain interfaces, types, and guards.
+- `apps/widgets/<widget-name>/src/app/constants/` - widget options, messages, defaults, and keys.
 - `tools/module-federation/shared.ts` - shared singleton Angular, RxJS, and design system runtime config.
 - `tools/module-federation/rspack.ts` - Rspack Module Federation overrides for remotes, hosts, chunking, and dev server client injection.
 
@@ -161,7 +162,7 @@ Key paths:
 
 - `libs/shared-state/src/lib/widget-contract.ts` - `WidgetChromeInputs`, `WidgetInstanceInputs`, `WidgetAction`, `WidgetActionHandler`, and `WidgetHostInputs`.
 - `libs/shared-state/src/lib/shared-state.service.ts` - `SharedStateService` shared singleton store for host-supplied widget state.
-- `libs/shared-state/src/lib/widget-state.ts` and `widget-states/` - generic state contracts, kind map, and widget state defaults.
+- `libs/shared-state/src/lib/widget-state.ts` - generic `WidgetStateSnapshot<TState>` contract; widget state interfaces and defaults live with each widget remote.
 - `libs/shared-state/src/index.ts` - public API entry point.
 - `libs/shared-state/docs/widget-contract.md` and `widget-state.md` - widget input, action, and state flow docs.
 - `libs/shared-state/docs/index.md` - package documentation index.
@@ -172,12 +173,12 @@ The library builds with the `@nx/angular:package` executor and writes output to 
 ### testing-utils
 
 `testing-utils` is the mock widget state library in `libs/testing-utils`, published as `@testing-utils/testing-utils`.
-It owns per-widget mock data and helpers that showcase uses to seed `SharedStateService`.
+It owns opaque per-widget mock data and helpers that showcase uses to seed `SharedStateService`.
 
 Key paths:
 
-- `libs/testing-utils/src/lib/mock-data/` - one mock data file per widget remote plus `widget-state.mock.ts`.
-- `libs/testing-utils/src/lib/mock-data/widget-state.mock.ts` - `resolveWidgetMockState`, `createMockWidgetStates`, and workspace source types.
+- `libs/testing-utils/src/lib/mock-data/` - one opaque mock data file per widget remote plus `widget-state.mock.ts`.
+- `libs/testing-utils/src/lib/mock-data/widget-state.mock.ts` - `resolveWidgetMockState`, `createMockWidgetStates`, and workspace source types; returns `undefined` when no fixture matches so widgets use their own defaults.
 - `libs/testing-utils/src/index.ts` - public API entry point.
 - `libs/testing-utils/docs/testing-utils.md` - mock data organization and showcase seeding behavior.
 - `tsconfig.base.json` - defines the `@testing-utils/testing-utils` path alias to `libs/testing-utils/src/index.ts`.

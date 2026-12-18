@@ -8,13 +8,14 @@ State that crosses the host and remote boundary uses typed contracts or shared s
 
 | Owner                 | State                                                          | Location                                                                                                                                                                                                                                                                              |
 | --------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Host shell            | Active tab, selected workspace, workspace notice               | [workbench.ts](../src/app/features/workbench/workbench.ts)                                                                                                                                                                                                                            |
+| Host shell            | Active tab, selected workspace, workspace notice, editor state | [workbench.ts](../src/app/features/workbench/workbench.ts)                                                                                                                                                                                                                            |
+| Workspace widgets     | Widget metadata, placement, and size keyed by workspace        | [workbench.store.ts](../src/app/features/workbench/state/workbench.store.ts)                                                                                                                                                                                                          |
 | Host catalog          | Tabs, workspaces, widget configuration, remote mappings        | [workbench.model.ts](../src/app/features/workbench/models/workbench.model.ts), [workspace-tabs.constants.ts](../src/app/features/workbench/constants/workspace-tabs.constants.ts), [widget-remotes.constants.ts](../src/app/features/workbench/constants/widget-remotes.constants.ts) |
 | Host preferences      | Persisted token library, color scheme, and density             | [design-system-preferences.service.ts](../src/app/core/state/design-system-preferences.service.ts), [design-system-preferences.ts](../src/app/core/state/design-system-preferences.ts)                                                                                                |
 | Shared runtime        | Active token library, color scheme, density, tokens, and icons | [design-system.service.ts](../../../libs/design-system/ui/src/lib/core/design-system.service.ts)                                                                                                                                                                                      |
 | Widget instance       | Form drafts, filters, overrides, and temporary status          | Each widget component under `apps/widgets/<widget-name>`                                                                                                                                                                                                                              |
-| Cross-remote contract | Host inputs, widget identity, and widget actions               | [widget-contract.ts](../../../libs/shared-state/src/lib/widget-contract.ts)                                                                                                                                                                                                         |
-| Cross-remote state    | Host-supplied widget state keyed by widget instance            | [shared-state.service.ts](../../../libs/shared-state/src/lib/shared-state.service.ts), [widget-state.ts](../../../libs/shared-state/src/lib/widget-state.ts)                                                                                                                  |
+| Cross-remote contract | Host inputs, widget identity, and widget actions               | [widget-contract.ts](../../../libs/shared-state/src/lib/widget-contract.ts)                                                                                                                                                                                                           |
+| Cross-remote state    | Host-supplied widget state keyed by widget instance            | [shared-state.service.ts](../../../libs/shared-state/src/lib/shared-state.service.ts), [widget-state.ts](../../../libs/shared-state/src/lib/widget-state.ts)                                                                                                                          |
 
 `DsDesignSystemService` is a shared singleton through [tools/module-federation/shared.ts](../../../tools/module-federation/shared.ts), so theme, color scheme, density, and token changes made in the host update every remote widget without extra providers.
 The same file shares `@shared-state/shared-state`, so `SharedStateService` keeps one instance across the host and remotes.
@@ -32,7 +33,9 @@ Add a shared singleton to `libs/shared-state` and `createSharedConfig()` when re
 - Use `state/` as the folder name, not `store/`, because the project does not use NgRx stores.
 - Do not create empty `state/` or `store/` folders before shared state exists.
 
-Workbench shell state currently lives in `workbench.ts`; extract it to `features/workbench/state/workbench.store.ts` when another component or route needs to read or update it.
+Workbench shell state currently lives in `workbench.ts`; workspace widget instances live in the route-provided `WorkbenchStore`.
+Extract shell state to `features/workbench/state/workbench.store.ts` when another component or route needs to read or update it.
+See [workspace-widgets.md](./workspace-widgets.md) for the widget grid and metadata state flow.
 
 ## Widget contract
 
@@ -41,18 +44,20 @@ Every widget receives `widgetId`, `workspaceId`, the card chrome inputs, and an 
 The full contract is documented in [widget-contract.md](../../../libs/shared-state/docs/widget-contract.md).
 
 Widget data and initial state are supplied through `SharedStateService` instead of a `preset` input.
-[workbench.ts](../src/app/features/workbench/workbench.ts) seeds that service in its constructor with `createMockWidgetStates(WORKSPACE_TABS)` from `@testing-utils/testing-utils`.
-Mock data lives one file per widget remote in the `testing-utils` library under [mock-data](../../../libs/testing-utils/src/lib/mock-data/), and `createMockWidgetStates()` resolves each configured widget instance by kind and preset.
-The shared contract, generic types, and defaults live in [widget-state.ts](../../../libs/shared-state/src/lib/widget-state.ts) and [widget-states](../../../libs/shared-state/src/lib/widget-states/); see [widget-state.md](../../../libs/shared-state/docs/widget-state.md).
+[workbench.ts](../src/app/features/workbench/workbench.ts) seeds that service in its constructor with `createMockWidgetStates(WORKSPACE_TABS)` from `@testing-utils/testing-utils` using each widget's `metadata.uuid` as `widgetId`.
+Mock data lives one file per widget remote in the `testing-utils` library under [mock-data](../../../libs/testing-utils/src/lib/mock-data/), and `createMockWidgetStates()` resolves each configured widget instance by kind and preset as opaque payloads.
+The generic `WidgetStateSnapshot<TState>` contract and shared state service live in [widget-state.ts](../../../libs/shared-state/src/lib/widget-state.ts); see [widget-state.md](../../../libs/shared-state/docs/widget-state.md).
+Each widget owns its state interface, default state, and type guards under `apps/widgets/<widget-name>/src/app/models/` and `src/app/constants/`, keeping widget projects decoupled.
 
-Widgets read their instance state with `selectWidgetState<TState>(widgetId, workspaceId)` and fall back to default shared state when the host has not seeded any.
+Widgets read their instance state with `selectWidgetState<TState>(widgetId, workspaceId)` and fall back to their own default state when the host has not seeded any.
+The host passes `metadata.name` and `metadata.description` as the chrome `title` and `subtitle`, and passes `metadata.uuid` as `widgetId`.
 Widgets own their local view state and send host intents through `onAction` using `WidgetAction`.
 [workbench.ts](../src/app/features/workbench/workbench.ts) handles actions in `onWidgetAction()`, which currently maps the `notify` action to the workspace notice.
 Stats report opening, activity mark-as-read, team invitation, and showcase sampler actions emit notifications this way.
 Local editing such as resetting forms or adjusting goals stays inside the widget.
 
 Widgets also declare `widgetId` and `workspaceId` so state is keyed by instance.
-The standalone remote preview passes `widgetId="preview"` and `workspaceId="preview"` in each `src/remote/remote-shell.ts` and uses the default shared state fallback.
+The standalone remote preview passes `widgetId="preview"` and `workspaceId="preview"` in each `src/remote/remote-shell.ts` and uses the widget's own default state fallback.
 
 ## Remote loading state
 
@@ -64,6 +69,7 @@ The template shows a loading status, renders the resolved component through `NgC
 
 Switching tabs or workspaces destroys the current widget components, so their local signals reset to the host-supplied state.
 That is the intended behavior for transient view state.
+Workspace widget metadata, placement, and size live in the route-provided `WorkbenchStore`, so grid edits survive tab and workspace switches for the session and reset on reload.
 Use `linkedSignal()` when local state must reset in response to host state changes.
 Settings overrides, goal adjustments, team filters and follow state, activity read state, controls values, surface lab selections, and stats status all use `linkedSignal()` with the widget host state signal as the source.
 
@@ -87,6 +93,7 @@ Standalone remote previews do not share host preferences and start from their bo
 - Use `linkedSignal()` for state derived from an input that must reset when the input changes.
 - Do not use `effect()` to derive one state value from another; use `computed()`.
 - Supply widget state from the host through `SharedStateService` using the generic `WidgetStateSnapshot<TState>` contract.
+- Keep each widget's state interfaces, defaults, and type guards in its own `src/app/models/` and `src/app/constants/` folders; do not add widget-specific state types to `@shared-state/shared-state` or another widget.
 - Send host intents through `onAction` or a typed shared service instead of mutating host-owned state from a remote.
 - Do not import from `apps/showcase` in a widget remote.
 - Do not create a global application store without a specific cross-domain requirement.

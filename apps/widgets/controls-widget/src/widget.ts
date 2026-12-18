@@ -1,3 +1,3 @@
-import { ControlsWidget } from "./lib/components/controls-widget";
+import { ControlsWidget } from "./app/components/controls-widget";
 
 export default ControlsWidget;

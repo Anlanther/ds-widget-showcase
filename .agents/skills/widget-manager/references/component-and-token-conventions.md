@@ -7,7 +7,7 @@ Use this when writing or reviewing widget component code, SCSS, or token usage.
 - Selector `app-<widget-name>`, class `<WidgetName>`, standalone with the default `OnPush` change detection.
 - Use `.ts`, `.html`, and `.scss` files with relative `templateUrl` and `styleUrl`.
 - Expose the shared contract inputs from `@shared-state/shared-state`: `title`, `subtitle`, `icon`, `iconTone`, `badge`, `badgeVariant`, `widgetId`, `workspaceId`, and `onAction`.
-- Read host-supplied widget state through `SharedStateService.selectWidgetState<TState>(widgetId, workspaceId)` with the state type from `@shared-state/shared-state`, and fall back to the shared default when host state is absent.
+- Read host-supplied widget state through `SharedStateService.selectWidgetState<TState>(widgetId, workspaceId)` with the state type from the widget's own `src/app/models/` folder, and fall back to the widget's own default state from `src/app/constants/` when host state is absent.
 - Follow `state-management` for widget state ownership, reset behavior, persistence, and host actions; keep transient state in widget signals sourced from host state and send host intents through `onAction`.
 - Compose `ds-card`, `ds-card-header-action`, and `ds-card-footer` as the card shell.
 - Prefer existing `@design-system/ui`, `@design-system/forms`, `@design-system/layout`, `@design-system/overlays`, `@design-system/navigation`, `@design-system/data`, `@design-system/disclosure`, and `@design-system/pickers` primitives over custom markup.
@@ -15,7 +15,7 @@ Use this when writing or reviewing widget component code, SCSS, or token usage.
 - Keep interactions accessible with accessible names, focus states, and keyboard behavior.
 - The module exposed as `./Widget` default-exports only the standalone component; the host provides `provideDesignSystem` and passes the shared contract inputs, including `widgetId`, `workspaceId`, and `onAction`.
 - Do not declare design system providers inside the exposed widget component and never import from `apps/showcase`; the standalone preview provides its own design system in `src/bootstrap.ts`.
-- Keep widget-local models and constants inside `src/lib/`; the remote exposes only `./Widget`.
+- Keep widget-local models and constants inside `src/app/`; the remote exposes only `./Widget`.
 
 ## Tokens and themes
 

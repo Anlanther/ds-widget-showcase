@@ -29,3 +29,29 @@ input {
     background: var(--ds-color-primary-subtle);
     color: var(--ds-color-primary-active);
 }
+
+/* Third-party gridster chrome uses its own defaults; override with design tokens. */
+body gridster {
+    background: transparent;
+}
+
+body gridster-item {
+    background: transparent;
+}
+
+body gridster-item.gridster-item-moving,
+body gridster-item.gridster-item-resizing {
+    box-shadow: var(--ds-shadow-md);
+}
+
+body gridster-preview {
+    background: color-mix(in srgb, var(--ds-color-primary) 12%, transparent);
+}
+
+body gridster-item .gridster-item-resizable-handler.handle-se {
+    border-color: transparent transparent var(--ds-color-border-strong);
+}
+
+body gridster-item:hover .gridster-item-resizable-handler.handle-se {
+    border-color: transparent transparent var(--ds-color-primary);
+}

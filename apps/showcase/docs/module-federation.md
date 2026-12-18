@@ -15,7 +15,8 @@ Replace manifest URLs per environment when deploying the host and remotes separa
 
 [tools/module-federation/shared.ts](../../../tools/module-federation/shared.ts) defines `createSharedConfig()`, which the host and every widget remote pass to their federation config.
 It marks Angular, RxJS, `tslib`, `@shared-state/shared-state`, and every `@design-system/*` package as shared singletons with `loaded-first` sharing, so the host and loaded remotes use the same instances.
-Shared state and contracts belong in `@shared-state/shared-state`, not in `apps/showcase`, so the host and remotes resolve the same module identity.
+Generic shared state services and widget contracts belong in `@shared-state/shared-state`, not in `apps/showcase`, so the host and remotes resolve the same module identity.
+Each widget's own state interfaces, defaults, and type guards stay inside that widget remote.
 Because `DsDesignSystemService` is a shared singleton, theme, color scheme, density, and runtime token changes made in the host update remote widgets without remote-specific providers.
 Because `SharedStateService` is also a shared singleton from `@shared-state/shared-state`, host-seeded widget state is available to every remote without recreating components.
 Remote widgets render inside the host document and inherit its root CSS variables and `data-ds-*` attributes, so token-driven widget styles update with the host's top bar controls.
@@ -31,12 +32,13 @@ The host build writes to `dist/apps/showcase/browser` and each remote build writ
 
 ## Workbench loading
 
-[workbench.model.ts](../src/app/features/workbench/models/workbench.model.ts) re-exports `WidgetKind` from `@shared-state/shared-state` and defines the tab, workspace, widget, and remote config types.
+[workbench.model.ts](../src/app/features/workbench/models/workbench.model.ts) defines `WidgetKind` for the host catalog along with the tab, workspace, widget, metadata, layout, and remote config types.
 [widget-remotes.constants.ts](../src/app/features/workbench/constants/widget-remotes.constants.ts) maps each `WidgetKind` to a `WIDGET_REMOTES` entry with the container name and `expose: "Widget"`.
 [remote-widget-loader.ts](../src/app/features/workbench/services/remote-widget-loader.ts) loads and caches the remote component promise per kind and removes failed entries so a retry can succeed.
 [remote-widget.ts](../src/app/features/workbench/components/remote-widget/remote-widget.ts) models loading, resolved, and error states with `resource()` and renders the loaded component with `NgComponentOutlet`.
-It passes the shared contract inputs from `@shared-state/shared-state`: `widgetId`, `workspaceId`, the card chrome inputs, and the `onAction` callback input.
-[workbench.ts](../src/app/features/workbench/workbench.ts) seeds widget state into `SharedStateService` from the per-widget mock data in the [testing-utils](../../../libs/testing-utils/src/lib/mock-data/) library.
+It passes the shared contract inputs from `@shared-state/shared-state`: `widgetId` from `metadata.uuid`, `workspaceId`, the card chrome inputs mapped from metadata and widget config, and the `onAction` callback input.
+[workbench.ts](../src/app/features/workbench/workbench.ts) seeds widget state into `SharedStateService` from the per-widget mock data in the [testing-utils](../../../libs/testing-utils/src/lib/mock-data/) library and renders the grid through [workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts).
+Widget metadata, grid, and layout behavior is documented in [workspace-widgets.md](./workspace-widgets.md).
 Widget actions are emitted through the `RemoteWidget` `action` output and handled in `Workbench`.
 The remote widget template shows a loading status while the resource resolves and an alert with a retry action if loading fails.
 Because the host has no static imports of widget components, each widget compiles and deploys independently.

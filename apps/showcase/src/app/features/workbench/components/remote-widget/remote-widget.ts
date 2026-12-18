@@ -12,8 +12,8 @@ import type {
     WidgetAction,
     WidgetActionHandler,
     WidgetHostInputs,
-} from "../../../../../../../../libs/shared-state/src";
-import type { WidgetConfig, WidgetKind } from "../../models/workbench.model";
+} from "@shared-state/shared-state";
+import type { WidgetKind, WorkspaceWidget } from "../../models/workbench.model";
 import { RemoteWidgetLoader } from "../../services/remote-widget-loader";
 
 @Component({
@@ -26,7 +26,7 @@ export class RemoteWidget {
     private readonly loader = inject(RemoteWidgetLoader);
 
     readonly kind = input.required<WidgetKind>();
-    readonly widget = input.required<WidgetConfig>();
+    readonly widget = input.required<WorkspaceWidget>();
     readonly workspaceId = input.required<string>();
     readonly action = output<WidgetAction>();
 
@@ -41,10 +41,10 @@ export class RemoteWidget {
         () => {
             const widget = this.widget();
             const inputs: WidgetHostInputs = {
-                widgetId: widget.id,
+                widgetId: widget.metadata.uuid,
                 workspaceId: this.workspaceId(),
-                title: widget.title,
-                subtitle: widget.subtitle,
+                title: widget.metadata.name,
+                subtitle: widget.metadata.description,
                 icon: widget.icon,
                 iconTone: widget.iconTone ?? "primary",
                 badge: widget.badge,

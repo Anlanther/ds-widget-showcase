@@ -1,3 +1,3 @@
-import { ShowcaseWidget } from "./lib/components/showcase-widget";
+import { ShowcaseWidget } from "./app/components/showcase-widget";
 
 export default ShowcaseWidget;

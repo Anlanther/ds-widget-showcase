@@ -1,3 +1,3 @@
-import { StatsWidget } from "./lib/components/stats-widget";
+import { StatsWidget } from "./app/components/stats-widget";
 
 export default StatsWidget;

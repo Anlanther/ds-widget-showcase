@@ -1,3 +1,3 @@
-import { SettingsWidget } from "./lib/components/settings-widget";
+import { SettingsWidget } from "./app/components/settings-widget";
 
 export default SettingsWidget;

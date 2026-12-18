@@ -1,18 +1,59 @@
 import type { DsBadgeVariant, DsCardIconTone } from "@design-system/ui";
-import type { WidgetKind } from "../../../../../../../libs/shared-state/src";
 
-export type { WidgetKind } from "../../../../../../../libs/shared-state/src";
+export type WidgetKind =
+    | "metrics"
+    | "team"
+    | "goals"
+    | "settings"
+    | "activity"
+    | "showcase"
+    | "tokens"
+    | "surfaces"
+    | "controls";
+
+export interface WidgetMetadata {
+    readonly uuid: string;
+    readonly name: string;
+    readonly description: string;
+    readonly tags: readonly string[];
+}
+
+export interface WidgetLayout {
+    readonly x: number;
+    readonly y: number;
+    readonly cols: number;
+    readonly rows: number;
+}
+
+export interface WidgetSize {
+    readonly cols: number;
+    readonly rows: number;
+}
 
 export interface WidgetConfig {
-    readonly id: string;
     readonly kind: WidgetKind;
-    readonly title: string;
-    readonly subtitle?: string;
+    readonly metadata: WidgetMetadata;
     readonly icon: string;
     readonly iconTone?: DsCardIconTone;
     readonly badge?: string;
     readonly badgeVariant?: DsBadgeVariant;
     readonly preset?: string;
+}
+
+export interface WorkspaceWidget extends WidgetConfig {
+    readonly layout: WidgetLayout;
+}
+
+export interface WidgetMetadataDraft {
+    readonly name: string;
+    readonly description: string;
+    readonly tags: readonly string[];
+}
+
+export interface WidgetEditorValue {
+    readonly kind: WidgetKind;
+    readonly metadata: WidgetMetadata;
+    readonly size: WidgetSize;
 }
 
 export interface WorkspaceConfig {

@@ -23,12 +23,21 @@ import {
     DsTabs,
 } from "@design-system/navigation";
 import { DsMenu, DsMenuItem } from "@design-system/overlays";
-import { ShowcaseStateService, type WidgetAction } from "../../../../../../libs/shared-state/src";
+import {
+    SharedStateService,
+    type WidgetAction,
+} from "@shared-state/shared-state";
 import { DesignSystemPreferencesService } from "../../core/state/design-system-preferences.service";
-import { RemoteWidget } from "./components/remote-widget/remote-widget";
-import type { TabConfig } from "./models/workbench.model";
+import { WidgetEditorDialog } from "./components/widget-editor-dialog/widget-editor-dialog";
+import { WorkspaceGrid } from "./components/workspace-grid/workspace-grid";
+import type {
+    TabConfig,
+    WidgetEditorValue,
+    WorkspaceWidget,
+} from "./models/workbench.model";
 import { WORKSPACE_TABS } from "./constants/workspace-tabs.constants";
 import { createMockWidgetStates } from "@testing-utils/testing-utils";
+import { WorkbenchStore } from "./state/workbench.store";
 
 @Component({
     selector: "app-workbench",
@@ -41,7 +50,8 @@ import { createMockWidgetStates } from "@testing-utils/testing-utils";
         DsNavList,
         DsButton,
         DsBadge,
-        RemoteWidget,
+        WorkspaceGrid,
+        WidgetEditorDialog,
     ],
     templateUrl: "./workbench.html",
     styleUrl: "./workbench.scss",
@@ -49,7 +59,8 @@ import { createMockWidgetStates } from "@testing-utils/testing-utils";
 export class Workbench {
     private readonly designSystem = inject(DsDesignSystemService);
     private readonly preferences = inject(DesignSystemPreferencesService);
-    private readonly state = inject(ShowcaseStateService);
+    private readonly state = inject(SharedStateService);
+    private readonly store = inject(WorkbenchStore);
     private readonly tabs: readonly TabConfig[] = WORKSPACE_TABS;
 
     protected readonly density = this.designSystem.density;
@@ -65,6 +76,10 @@ export class Workbench {
     );
     protected readonly activeTabId = signal<string>("overview");
     protected readonly notice = signal("");
+    protected readonly editorOpen = signal(false);
+    protected readonly editingWidget = signal<WorkspaceWidget | undefined>(
+        undefined,
+    );
 
     constructor() {
         this.state.seedWidgetStates(createMockWidgetStates(this.tabs));
@@ -162,6 +177,56 @@ export class Workbench {
         }
     }
 
+    protected openAddWidget(): void {
+        this.editingWidget.set(undefined);
+        this.editorOpen.set(true);
+    }
+
+    protected openEditWidget(widget: WorkspaceWidget): void {
+        this.editingWidget.set(widget);
+        this.editorOpen.set(true);
+    }
+
+    protected onEditorOpenChange(open: boolean): void {
+        this.editorOpen.set(open);
+        if (!open) {
+            this.editingWidget.set(undefined);
+        }
+    }
+
+    protected onEditorSaved(value: WidgetEditorValue): void {
+        const workspace = this.activeWorkspace();
+        const editing = this.editingWidget();
+        if (editing) {
+            this.store.updateWidget(workspace.id, editing.metadata.uuid, value);
+            this.notice.set(`Updated ${value.metadata.name}`);
+        } else {
+            const created = this.store.addWidget(workspace.id, value);
+            if (created) {
+                this.notice.set(
+                    `Added ${created.metadata.name} to ${workspace.label}`,
+                );
+            }
+        }
+        this.closeEditor();
+    }
+
+    protected onRemoveWidget(widget: WorkspaceWidget): void {
+        const workspace = this.activeWorkspace();
+        const removed = this.store.removeWidget(
+            workspace.id,
+            widget.metadata.uuid,
+        );
+        if (!removed) {
+            return;
+        }
+        this.state.clearWidgetState({
+            widgetId: widget.metadata.uuid,
+            workspaceId: workspace.id,
+        });
+        this.notice.set(`Removed ${widget.metadata.name}`);
+    }
+
     protected onDensityChange(id: string | null): void {
         this.setDensity(id);
     }
@@ -191,6 +256,11 @@ export class Workbench {
 
     protected setNotice(message: string): void {
         this.notice.set(message);
+    }
+
+    private closeEditor(): void {
+        this.editorOpen.set(false);
+        this.editingWidget.set(undefined);
     }
 
     private setDensity(id: string | null): void {

@@ -1,5 +1,5 @@
 import { Component } from "@angular/core";
-import { SurfaceLabWidget } from "../lib/components/surface-lab-widget";
+import { SurfaceLabWidget } from "../app/components/surface-lab-widget";
 
 @Component({
     selector: "app-remote-root",

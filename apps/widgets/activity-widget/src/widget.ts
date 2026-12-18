@@ -1,3 +1,3 @@
-import { ActivityWidget } from "./lib/components/activity-widget";
+import { ActivityWidget } from "./app/components/activity-widget";
 
 export default ActivityWidget;

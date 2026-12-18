@@ -5,37 +5,40 @@ It is registered as a shared singleton through `createSharedConfig()` in [tools/
 
 ## Contract
 
-- `WidgetStateByKind` in [widget-state.ts](../src/lib/widget-state.ts) maps each `WidgetKind` to its widget state shape.
-- `WidgetKind` and the generic `WidgetStateFor<K>` type are derived from that map.
-- `WidgetStateSnapshot<TState>` adds a widget state value to `WidgetInstanceInputs` for host seeding.
-- `DEFAULT_WIDGET_STATES` exports the default state for each kind, which widgets use when the host has not supplied state.
-- Per-widget state interfaces and defaults live in [widget-states](../src/lib/widget-states/).
+- `SharedStateService` in [shared-state.service.ts](../src/lib/shared-state.service.ts) stores host-supplied widget state keyed by `workspaceId` and `widgetId`.
+- `WidgetStateSnapshot<TState>` in [widget-state.ts](../src/lib/widget-state.ts) adds a widget state value to `WidgetInstanceInputs` for host seeding.
+- Each widget owns its state interfaces, default state, and type guards in its own `src/app/models/` and `src/app/constants/` folders.
+- This library stays widget-agnostic: it has no widget kind list, widget state interfaces, or per-widget defaults, so widget projects remain decoupled.
 
-This keeps the host mock data and the remote widget state readers aligned through the same shared types.
 The generic `TState` parameter keeps `setWidgetState`, `readWidgetState`, and `selectWidgetState` usable for any widget state shape.
+The host passes state as an opaque payload and each widget interprets it with its own state type.
 
 ## Host flow
 
 [Workbench](../../../apps/showcase/src/app/features/workbench/workbench.ts) injects `SharedStateService` and seeds state in its constructor with `createMockWidgetStates(WORKSPACE_TABS)` from `@testing-utils/testing-utils`.
-The mock data files live one per widget remote under [mock-data](../../testing-utils/src/lib/mock-data/) in the `testing-utils` library.
+Mock data files live one per widget remote under [mock-data](../../testing-utils/src/lib/mock-data/) in the `testing-utils` library as opaque host fixtures.
 `createMockWidgetStates()` walks the workspace tab sources and resolves state for each configured widget instance using its `kind` and `preset`; see [testing-utils.md](../../testing-utils/docs/testing-utils.md).
+When no fixture matches, the host seeds nothing and the widget falls back to its own default state.
 State is keyed by `workspaceId` and `widgetId`, so the same widget kind can have different state in different workspaces.
+Showcase passes each workspace widget's `metadata.uuid` as `widgetId`, so widget metadata and instance state stay aligned.
 
 ## Widget flow
 
-Each widget injects `SharedStateService` and calls `selectWidgetState<TState>(this.widgetId, this.workspaceId)`.
+Each widget injects `SharedStateService` and calls `selectWidgetState<TState>(this.widgetId, this.workspaceId)` using the state type from its own `src/app/models/`.
 That returns a reactive `Signal` for the instance state.
-Widgets fall back to the matching default from `@shared-state/shared-state` when host state is absent, which keeps standalone remote previews usable.
+Widgets fall back to their own default state from `src/app/constants/` when host state is absent, which keeps standalone remote previews usable.
 Widgets own transient interactions such as filters and draft overrides with `linkedSignal()` sourced from the host state signal.
 Local state resets when host state changes or when the widget unmounts.
 Widgets still send host intents through `onAction` with `WidgetAction`.
 
 ## Adding widget state
 
-1. Add the state interface and default to `libs/shared-state/src/lib/widget-states/`.
-2. Add the kind entry to `WidgetStateByKind` and `DEFAULT_WIDGET_STATES` in `widget-state.ts`, and export the new state file from `src/index.ts`.
-3. Add a mock data file for the widget remote under `libs/testing-utils/src/lib/mock-data/` and export it from `libs/testing-utils/src/index.ts`.
-4. Register the mock data map in `WIDGET_MOCK_STATES` in `libs/testing-utils/src/lib/mock-data/widget-state.mock.ts`.
-5. Read that state in the widget with `selectWidgetState<TState>`.
+1. Add the state interface, related domain types, and type guards to the widget's `src/app/models/`.
+2. Add the widget's default state to its `src/app/constants/`.
+3. Read that state in the widget with `selectWidgetState<TState>` and fall back to the widget default.
+4. Add an opaque mock data file for the widget remote under `libs/testing-utils/src/lib/mock-data/`, export it from `libs/testing-utils/src/index.ts`, and register it in `WIDGET_MOCK_STATES` in `libs/testing-utils/src/lib/mock-data/widget-state.mock.ts`.
+5. Add the host widget kind to `WidgetKind` and `WIDGET_REMOTES` in `apps/showcase/src/app/features/workbench/`.
+
+Do not add widget state interfaces, defaults, or widget kind maps to `libs/shared-state`; generic shared state services belong there, not widget-specific models.
 
 Design system user preferences continue to flow through `DesignSystemPreferencesService` and the shared `DsDesignSystemService`; see [state-management.md](../../../apps/showcase/docs/state-management.md).

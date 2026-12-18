@@ -1,5 +1,5 @@
 import { Component } from "@angular/core";
-import { ShowcaseWidget } from "../lib/components/showcase-widget";
+import { ShowcaseWidget } from "../app/components/showcase-widget";
 
 @Component({
     selector: "app-remote-root",
