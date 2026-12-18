@@ -19,3 +19,8 @@ npx nx build date-service
 npx nx build showcase
 npx nx serve showcase
 ```
+
+```sh
+npx nx run design-system:storybook --host 0.0.0.0
+npx nx serve showcase --host 0.0.0.0
+```

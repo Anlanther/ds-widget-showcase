@@ -76,5 +76,50 @@
       "modal": 1200,
       "toast": 1300
     }
+  },
+  "dark": {
+    "colors": {
+      "primary": "#f59e0b",
+      "primaryHover": "#fbbf24",
+      "primaryActive": "#fcd34d",
+      "primarySubtle": "#3b280d",
+      "primaryBorder": "#b45309",
+      "onPrimary": "#2a1d10",
+      "accent": "#5eead4",
+      "accentSubtle": "#123c3a",
+      "surface": "#211a11",
+      "surfaceRaised": "#2a2218",
+      "surfaceSunken": "#120e08",
+      "surfaceMuted": "#1b150d",
+      "background": "#17120b",
+      "border": "#3b3022",
+      "borderStrong": "#544533",
+      "text": "#faeeda",
+      "textMuted": "#d2bfa3",
+      "textSubtle": "#ab977a",
+      "textInverse": "#1b130a",
+      "success": "#86efac",
+      "successSubtle": "#0e2d1d",
+      "successBorder": "#166534",
+      "warning": "#fbbf24",
+      "warningSubtle": "#3a2a0a",
+      "warningBorder": "#a16207",
+      "danger": "#f87171",
+      "dangerHover": "#fca5a5",
+      "dangerSubtle": "#3b1314",
+      "dangerBorder": "#991b1b",
+      "info": "#7dd3fc",
+      "infoSubtle": "#0c2a3f",
+      "infoBorder": "#0369a1",
+      "focusRing": "#f59e0b",
+      "overlay": "rgba(20, 12, 4, 0.7)"
+    },
+    "shadow": {
+      "xs": "0 1px 2px rgba(16, 10, 4, 0.42)",
+      "sm": "0 1px 3px rgba(16, 10, 4, 0.54), 0 1px 2px rgba(16, 10, 4, 0.32)",
+      "md": "0 8px 24px -8px rgba(16, 10, 4, 0.68), 0 2px 6px rgba(16, 10, 4, 0.42)",
+      "lg": "0 20px 40px -12px rgba(16, 10, 4, 0.78)",
+      "focus": "0 0 0 3px rgba(245, 158, 11, 0.4)"
+    }
   }
 }

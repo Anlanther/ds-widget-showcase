@@ -72,12 +72,38 @@ const themeLibraries = themeFiles.map((file) => {
             fail(`themes/${file} theme.${section} is required`);
         }
     }
+    if (!source.dark || typeof source.dark !== "object") {
+        fail(`themes/${file} must define a dark object`);
+    }
+    if (typeof source.dark.colors !== "object" || source.dark.colors === null) {
+        fail(`themes/${file} dark.colors is required`);
+    }
+    for (const section of Object.keys(source.dark)) {
+        if (!themeSections.includes(section)) {
+            fail(`themes/${file} dark.${section} is not a valid theme section`);
+        }
+        if (
+            typeof source.dark[section] !== "object" ||
+            source.dark[section] === null
+        ) {
+            fail(`themes/${file} dark.${section} must be an object`);
+        }
+        if (
+            sectionKeys(source.dark, section) !==
+            sectionKeys(source.theme, section)
+        ) {
+            fail(
+                `themes/${file} dark.${section} must define the same keys as theme.${section}`,
+            );
+        }
+    }
 
     return {
         id,
         label: source.label,
         description: source.description,
         theme: source.theme,
+        dark: source.dark,
     };
 });
 
@@ -102,6 +128,28 @@ function sectionKeys(theme, section) {
     return Object.keys(theme[section]).sort().join(",");
 }
 
+function mergeDeep(base, override) {
+    if (
+        typeof base !== "object" ||
+        base === null ||
+        Array.isArray(base) ||
+        typeof override !== "object" ||
+        override === null ||
+        Array.isArray(override)
+    ) {
+        return override;
+    }
+    const merged = { ...base };
+    for (const [key, value] of Object.entries(override)) {
+        merged[key] = mergeDeep(base[key], value);
+    }
+    return merged;
+}
+
+function mergeDarkTokens(theme, dark) {
+    return mergeDeep(theme, dark);
+}
+
 for (const section of themeSections) {
     const expected = sectionKeys(defaultTheme.theme, section);
     for (const library of themeLibraries) {
@@ -118,6 +166,13 @@ for (const library of themeLibraries) {
         if (typeof value !== "string" || value.trim().length === 0) {
             fail(
                 `themes/${library.id}.json theme.colors.${key} must be a non-empty string`,
+            );
+        }
+    }
+    for (const [key, value] of Object.entries(library.dark.colors)) {
+        if (typeof value !== "string" || value.trim().length === 0) {
+            fail(
+                `themes/${library.id}.json dark.colors.${key} must be a non-empty string`,
             );
         }
     }
@@ -155,17 +210,40 @@ function themeDeclarations(theme) {
 
 function generateCss(libraries, scales) {
     const base = libraries.find((library) => library.id === defaultThemeId);
+    const baseDarkTokens = mergeDarkTokens(base.theme, base.dark);
     const rootDeclarations = [
         ...themeDeclarations(base.theme),
+        "color-scheme: light;",
         ...toCustomProperties("ds", scales.md),
     ];
 
     const blocks = [formatBlock(":root", rootDeclarations)];
+    blocks.push(
+        formatBlock("[data-ds-color-scheme='dark']", [
+            ...themeDeclarations(baseDarkTokens),
+            "color-scheme: dark;",
+        ]),
+    );
+    blocks.push(
+        formatBlock("[data-ds-color-scheme='light']", [
+            ...themeDeclarations(base.theme),
+            "color-scheme: light;",
+        ]),
+    );
     for (const library of libraries) {
         blocks.push(
+            formatBlock(`[data-ds-theme='${library.id}']`, [
+                ...themeDeclarations(library.theme),
+                "color-scheme: light;",
+            ]),
+        );
+    }
+    for (const library of libraries) {
+        const darkTokens = mergeDarkTokens(library.theme, library.dark);
+        blocks.push(
             formatBlock(
-                `[data-ds-theme='${library.id}']`,
-                themeDeclarations(library.theme),
+                `[data-ds-theme='${library.id}'][data-ds-color-scheme='dark']`,
+                [...themeDeclarations(darkTokens), "color-scheme: dark;"],
             ),
         );
     }
@@ -188,14 +266,20 @@ function toConstantName(id) {
 }
 
 const tokenConstants = themeLibraries
-    .map(
-        (library) =>
-            `export const GENERATED_${toConstantName(library.id)}_TOKENS: DsThemeTokens = ${JSON.stringify(
-                library.theme,
-                null,
-                2,
-            )};`,
-    )
+    .map((library) => {
+        const constantName = toConstantName(library.id);
+        const light = `export const GENERATED_${constantName}_TOKENS: DsThemeTokens = ${JSON.stringify(
+            library.theme,
+            null,
+            2,
+        )};`;
+        const dark = `export const GENERATED_${constantName}_DARK_TOKENS: DsThemeTokens = ${JSON.stringify(
+            mergeDarkTokens(library.theme, library.dark),
+            null,
+            2,
+        )};`;
+        return `${light}\n\n${dark}`;
+    })
     .join("\n\n");
 
 const themeDefinitions = themeLibraries
@@ -205,6 +289,7 @@ const themeDefinitions = themeLibraries
     label: ${JSON.stringify(library.label)},
     description: ${JSON.stringify(library.description)},
     tokens: GENERATED_${toConstantName(library.id)}_TOKENS,
+    darkTokens: GENERATED_${toConstantName(library.id)}_DARK_TOKENS,
     densityScales: GENERATED_DENSITY_SCALES,
   }`,
     )
@@ -230,6 +315,9 @@ ${tokenConstants}
 
 export const GENERATED_DEFAULT_THEME_TOKENS: DsThemeTokens =
   GENERATED_${toConstantName(defaultThemeId)}_TOKENS;
+
+export const GENERATED_DEFAULT_THEME_DARK_TOKENS: DsThemeTokens =
+  GENERATED_${toConstantName(defaultThemeId)}_DARK_TOKENS;
 
 export const GENERATED_THEME_DEFINITIONS = [
 ${themeDefinitions},

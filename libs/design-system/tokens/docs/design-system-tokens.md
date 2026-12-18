@@ -12,14 +12,15 @@ The package hosts three named token libraries:
 
 All token libraries share `density.json` so component sizing stays identical across themes.
 Each token library can define its own colours, typography, radii, shadows, motion, and z-index values as long as it keeps the same token keys.
+Every token library also defines a `dark` palette with matching keys for its colour and shadow tokens under `dark.colors` and `dark.shadow`.
 
 ## Source and generated files
 
 Token library sources live in `libs/design-system/tokens/themes/*.json` and the shared density scales live in `libs/design-system/tokens/density.json`.
 The generator script reads those files and writes two artifacts:
 
-- `libs/design-system/tokens/src/lib/generated/themes.ts` with typed token library definitions and default token objects.
-- `libs/design-system/tokens/tokens.css` with static CSS custom properties for `:root`, every `[data-ds-theme='<id>']` selector, and every density selector.
+- `libs/design-system/tokens/src/lib/generated/themes.ts` with typed token library definitions, light and dark token objects, and defaults.
+- `libs/design-system/tokens/tokens.css` with static CSS custom properties for `:root`, every `[data-ds-theme='<id>']` selector, light and dark colour scheme selectors, and every density selector.
 
 Do not hand-edit the generated files.
 After editing a token library or `density.json`, run:
@@ -34,19 +35,20 @@ Verify that generated files are current, for example in CI:
 npx nx run design-system-tokens:check-generated
 ```
 
-The generator validates that the required theme sections exist, that every token library defines the same keys, that `sm`, `md`, and `lg` density scales define the same keys, and that every colour token is a non-empty string.
+The generator validates that the required theme sections exist, that every token library defines the same keys, that every library defines `dark.colors` with the same keys as `theme.colors` plus optional matching `dark` sections, that `sm`, `md`, and `lg` density scales define the same keys, and that every colour token in both schemes is a non-empty string.
 It also requires `themes/indigo-slate.json` to exist as the default token library.
 
 ## Static CSS and runtime overrides
 
 Baseline CSS is static, so the default token library paints before JavaScript boots and without inline style injection.
 The generated CSS includes the default `indigo-slate` theme and the default `md` density tokens at `:root` as a first-paint fallback.
-It also emits `[data-ds-theme='indigo-slate']`, `[data-ds-theme='amber-sand']`, and `[data-ds-theme='sage-mist']` blocks for theme switching.
+It also emits `[data-ds-theme='indigo-slate']`, `[data-ds-theme='amber-sand']`, and `[data-ds-theme='sage-mist']` blocks for theme switching, plus `[data-ds-theme='<id>'][data-ds-color-scheme='dark']` blocks for dark mode and `[data-ds-color-scheme='light' | 'dark']` fallbacks for the default token library.
 Density blocks are emitted for `[data-ds-density='sm']`, `[data-ds-density='md']`, and `[data-ds-density='lg']`.
+The colour scheme blocks also set the native CSS `color-scheme` property.
 
 Applications include the stylesheet once through their build styles.
 Use `libs/design-system/tokens/tokens.css` in this workspace or `@design-system/tokens/tokens.css` when installed from npm.
-Applications can switch token libraries either by calling `DsDesignSystemService.setTheme()` or by setting `data-ds-theme` on the document root or any subtree.
+Applications can switch token libraries by calling `DsDesignSystemService.setTheme()` or by setting `data-ds-theme` on the document root or any subtree, and switch light/dark mode by calling `DsDesignSystemService.setColorScheme()` or by setting `data-ds-color-scheme`.
 
 Published defaults are deep-frozen so consumers cannot accidentally mutate exported default token objects.
 The service only injects an override stylesheet when an application customizes tokens or density scales.
@@ -74,7 +76,7 @@ CSS variable names are derived from token keys:
 
 ## Configuring the design system
 
-`provideDesignSystem` accepts a token library id, partial theme token overrides, partial density scale overrides, icons, and an initial density.
+`provideDesignSystem` accepts a token library id, an initial color scheme, partial theme token overrides, partial density scale overrides, icons, and an initial density.
 Every group can be partially overridden, so changing the design system never requires component edits.
 
 ```ts
@@ -84,6 +86,7 @@ export const appConfig: ApplicationConfig = {
     providers: [
         provideDesignSystem({
             theme: "amber-sand",
+            colorScheme: "dark",
             density: "md",
             tokens: {
                 colors: { primary: "#a16207", primaryHover: "#854d0e" },
@@ -107,13 +110,15 @@ The package exports token library helpers:
 - `DS_THEME_IDS` is the list of valid token library ids.
 - `getDsTheme(id)` resolves a token library and falls back to the default for unknown ids.
 - `isDsThemeId(value)` narrows a string to `DsThemeId`.
-- `DS_DEFAULT_THEME_TOKENS` and `DS_DEFAULT_DENSITY_SCALES` remain available as the default token and density objects.
+- `DS_DEFAULT_THEME_TOKENS`, `DS_DEFAULT_THEME_DARK_TOKENS`, and `DS_DEFAULT_DENSITY_SCALES` remain available as the default token and density objects.
+- Each `DS_THEMES` entry exposes both `tokens` for light mode and `darkTokens` for dark mode.
 
 `DsDesignSystemService` exposes runtime controls for live theming and brand switching:
 
-- `theme`, `tokens`, `densityScales`, `icons`, and `density` read-only signals expose current state.
-- `setTheme(themeId)` switches the active token library, sets `data-ds-theme` on the root element, and clears runtime token and density overrides.
-- `setThemeTokens(overrides)` updates token values for the active token library and writes the override stylesheet.
+- `theme`, `colorScheme`, `tokens`, `densityScales`, `icons`, and `density` read-only signals expose current state.
+- `setTheme(themeId)` switches the active token library while keeping the current color scheme, sets `data-ds-theme` on the root element, and clears runtime token and density overrides.
+- `setColorScheme(colorScheme)` switches between `light` and `dark`, sets `data-ds-color-scheme` on the root element, and updates the active token values.
+- `setThemeTokens(overrides)` updates token values for the active token library and color scheme and writes the override stylesheet.
 - `setDensity(density)` updates the root density (`sm`, `md`, or `lg`).
 - `setDensityScale(density, overrides)` edits one density scale and writes the override stylesheet.
 - `registerIcons(icons)` adds or replaces icons reactively.
@@ -134,7 +139,7 @@ The three presets map to the requested base sizes:
 Density can be configured at three levels:
 
 1. Top level - `provideDesignSystem({ density: 'md' })` sets the root default.
-2. Subtree - apply the `[dsDensity]` directive to scope a density to a region, for example everything below a tab bar.
+2. Subtree - apply the `[dsDensity]` directive to scope a density to a region, for example a preview pane.
 3. Component - pass `size="sm" | "md" | "lg"` to override the density for an individual component.
    Leaving `size` unset inherits the surrounding density.
 
@@ -147,7 +152,7 @@ Components never reference token values directly, so every component must render
 Components must use semantic token variables instead of assuming a particular palette, font, radius, or shadow value.
 When a shared token is added, add it to every file in `themes/` with the same key so all token libraries stay interchangeable.
 When a shared dimension is added, add it to `density.json`.
-Verify component changes against all token libraries with `provideDesignSystem({ theme })` or `DsDesignSystemService.setTheme()`.
+Verify component changes against all token libraries in both light and dark mode with `provideDesignSystem({ theme, colorScheme })` or the service setters.
 
 ## Icons
 

@@ -9,8 +9,7 @@ import {
     DS_THEMES,
     DsBadge,
     DsButton,
-    DsDensity,
-    DsDensityDirective,
+    DsColorScheme,
     DsDesignSystemService,
     DsIcon,
     DsIconButton,
@@ -25,6 +24,7 @@ import {
     DsTabs,
 } from "@design-system/navigation";
 import { DsMenu, DsMenuItem } from "@design-system/overlays";
+import { storeColorScheme } from "../../color-scheme-preference";
 import { TabConfig, WORKSPACE_TABS } from "./workbench.data";
 import { ActivityWidget } from "./widgets/activity-widget/components/activity-widget";
 import { ControlsWidget } from "./widgets/controls-widget/components/controls-widget";
@@ -45,7 +45,6 @@ import { TokenPreviewWidget } from "./widgets/token-preview-widget/components/to
         DsIcon,
         DsIconButton,
         DsMenu,
-        DsDensityDirective,
         DsNavList,
         DsButton,
         DsBadge,
@@ -66,8 +65,17 @@ export class Workbench {
     private readonly designSystem = inject(DsDesignSystemService);
     private readonly tabs: readonly TabConfig[] = WORKSPACE_TABS;
 
-    protected readonly density = signal<DsDensity>(this.designSystem.density());
-    protected readonly themeId = signal<DsThemeId>(this.designSystem.theme());
+    protected readonly density = this.designSystem.density;
+    protected readonly themeId = this.designSystem.theme;
+    protected readonly isDarkMode = computed(
+        () => this.designSystem.colorScheme() === "dark",
+    );
+    protected readonly colorSchemeToggleIcon = computed(() =>
+        this.isDarkMode() ? "sun" : "moon",
+    );
+    protected readonly colorSchemeToggleLabel = computed(() =>
+        this.isDarkMode() ? "Switch to light mode" : "Switch to dark mode",
+    );
     protected readonly activeTabId = signal<string>("overview");
     protected readonly selectedWorkspaceId = signal<string | null>(null);
     protected readonly notice = signal("");
@@ -152,22 +160,16 @@ export class Workbench {
     }
 
     protected onDensityChange(id: string | null): void {
-        if (id === "sm" || id === "md" || id === "lg") {
-            this.density.set(id);
-        }
+        this.setDensity(id);
     }
 
     protected onSizeSelected(item: DsMenuItem): void {
-        const id = item.id;
-        if (id === "sm" || id === "md" || id === "lg") {
-            this.density.set(id);
-        }
+        this.setDensity(item.id);
         this.notice.set(`Component size set to ${item.label} (${item.meta})`);
     }
 
     protected onThemeChange(id: string | null): void {
         if (id && isDsThemeId(id)) {
-            this.themeId.set(id);
             this.designSystem.setTheme(id);
         }
     }
@@ -176,7 +178,22 @@ export class Workbench {
         this.notice.set(`Token library set to ${item.label}`);
     }
 
+    protected toggleColorScheme(): void {
+        const nextScheme: DsColorScheme = this.isDarkMode() ? "light" : "dark";
+        this.designSystem.setColorScheme(nextScheme);
+        storeColorScheme(nextScheme);
+        this.notice.set(
+            nextScheme === "dark" ? "Dark mode enabled" : "Light mode enabled",
+        );
+    }
+
     protected setNotice(message: string): void {
         this.notice.set(message);
+    }
+
+    private setDensity(id: string | null): void {
+        if (id === "sm" || id === "md" || id === "lg") {
+            this.designSystem.setDensity(id);
+        }
     }
 }

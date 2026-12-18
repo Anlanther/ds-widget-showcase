@@ -1,0 +1,198 @@
+# Configuring Widget Design Tokens
+
+Showcase widgets do not own separate design token files.
+Every widget consumes the shared semantic tokens from `@design-system/tokens`, so token changes apply across all widgets without editing widget code.
+For the token package contract, source layout, and generator rules, see [design-system-tokens.md](../../../libs/design-system/tokens/docs/design-system-tokens.md).
+
+## Configuration layers
+
+Use the narrowest layer that fits the change:
+
+1. Change token values at the source in `libs/design-system/tokens` and regenerate the package artifacts.
+2. Choose the default token library, color scheme, and density in `apps/showcase/src/app/app.config.ts`.
+3. Apply runtime overrides or switch token libraries and color schemes through `DsDesignSystemService`.
+4. Scope a token library, color scheme, or density to a subtree with `data-ds-theme`, `data-ds-color-scheme`, or `[dsDensity]`.
+5. Consume `--ds-*` custom properties in widget SCSS and read live values through the service in widget TypeScript.
+
+## Choose the default token library and density
+
+`provideDesignSystem` configures the showcase globally.
+The current application default is `indigo-slate` with `md` density, and it restores the stored light or dark preference through `provideDesignSystem({ colorScheme })`.
+
+```ts
+import { provideDesignSystem } from "@design-system/ui";
+
+export const appConfig: ApplicationConfig = {
+    providers: [
+        provideDesignSystem({
+            theme: "amber-sand",
+            colorScheme: "dark",
+            density: "md",
+            tokens: {
+                colors: { primary: "#a16207", primaryHover: "#854d0e" },
+                typography: { fontFamily: '"DM Sans", system-ui, sans-serif' },
+            },
+            densityScales: {
+                md: { cardPadding: "20px" },
+            },
+            icons: {
+                brand: { paths: ["M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3 3-6Z"] },
+            },
+        }),
+    ],
+};
+```
+
+Valid `theme` values come from `DS_THEMES` and currently include `indigo-slate`, `amber-sand`, and `sage-mist`.
+`colorScheme` accepts `light` or `dark`.
+`density` accepts `sm` (16px), `md` (24px), or `lg` (32px).
+`tokens` and `densityScales` are deep partial overrides merged over the selected token library and color scheme.
+
+## Switch or override at runtime
+
+The showcase top bar exposes a palette menu that calls `DsDesignSystemService.setTheme()` for the selected token library and a sun/moon toggle that calls `DsDesignSystemService.setColorScheme()` for light and dark mode.
+For the complete top bar interaction flow, see [top-bar-controls.md](./top-bar-controls.md).
+Use the service directly when a widget or feature needs runtime control.
+
+```ts
+import { inject } from "@angular/core";
+import { DsDesignSystemService, DsThemeId } from "@design-system/ui";
+
+export class ExampleComponent {
+    private readonly designSystem = inject(DsDesignSystemService);
+
+    switchTheme(theme: DsThemeId): void {
+        this.designSystem.setTheme(theme);
+    }
+
+    toggleDarkMode(): void {
+        this.designSystem.setColorScheme(
+            this.designSystem.colorScheme() === "dark" ? "light" : "dark",
+        );
+    }
+
+    overrideTokens(): void {
+        this.designSystem.setThemeTokens({
+            colors: { primary: "#0f766e" },
+        });
+    }
+
+    changeSize(): void {
+        this.designSystem.setDensity("lg");
+        this.designSystem.setDensityScale("lg", { cardPadding: "28px" });
+    }
+}
+```
+
+`setTheme()` switches the active token library, keeps the current color scheme, updates `data-ds-theme` on the document root, and clears runtime token and density overrides.
+`setColorScheme()` switches between `light` and `dark`, updates `data-ds-color-scheme` on the document root, and refreshes the active token values.
+`setThemeTokens()` merges overrides into the active token library and color scheme and writes a runtime override stylesheet.
+`setDensity()` updates the root density, and `setDensityScale()` overrides one density scale.
+`reset()` returns to the default token library, color scheme, and density and removes runtime overrides.
+The service exposes read-only `theme`, `colorScheme`, `tokens`, `densityScales`, `icons`, and `density` signals.
+
+## Scope tokens to a subtree
+
+The generated static CSS includes `[data-ds-theme='indigo-slate']`, `[data-ds-theme='amber-sand']`, and `[data-ds-theme='sage-mist']` blocks.
+It also includes `[data-ds-color-scheme='light']` and `[data-ds-color-scheme='dark']` blocks plus combined theme and dark scheme selectors.
+Setting `data-ds-theme` or `data-ds-color-scheme` on any subtree applies those tokens below it.
+
+```html
+<section data-ds-theme="sage-mist">
+    <app-token-preview-widget title="Scoped tokens" />
+</section>
+```
+
+Density scoping uses the `[dsDensity]` directive.
+
+```html
+<div [dsDensity]="'sm'">
+    <app-surface-lab-widget title="Compact surface lab" />
+</div>
+```
+
+The workbench switches density through `DsDesignSystemService.setDensity()`, so the top tab bar, menus, and widgets all scale together.
+See [top-bar-controls.md](./top-bar-controls.md) for the full density menu and scoping flow.
+
+## Edit token values at the source
+
+Theme values live in one JSON file per token library:
+
+```text
+libs/design-system/tokens/themes/indigo-slate.json
+libs/design-system/tokens/themes/amber-sand.json
+libs/design-system/tokens/themes/sage-mist.json
+```
+
+Shared dimension values live in:
+
+```text
+libs/design-system/tokens/density.json
+```
+
+Each theme file contains `label`, `description`, and a `theme` object with `colors`, `typography`, `radius`, `shadow`, `motion`, and `zIndex`.
+Each theme file also contains a `dark` object with `colors` and `shadow` overrides for dark mode.
+All theme files must define the same token keys, and dark overrides must match the keys of their light counterparts.
+The density file contains matching keys for `sm`, `md`, and `lg`.
+
+After editing token sources, regenerate and verify the committed artifacts:
+
+```sh
+npx nx run design-system-tokens:generate
+npx nx run design-system-tokens:check-generated
+```
+
+Do not edit `libs/design-system/tokens/src/lib/generated/themes.ts` or `libs/design-system/tokens/tokens.css` by hand.
+When adding a new token key, update the matching interface in `libs/design-system/tokens/src/lib/types.ts` as well.
+
+## Consume tokens in widgets
+
+Widget SCSS must use semantic CSS custom properties only.
+Do not hardcode colors, rgb values, fonts, radii, shadows, or design spacing.
+
+```scss
+.surface-card {
+    padding: var(--ds-card-padding);
+    border: 1px solid var(--ds-color-border);
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-color-surface);
+    color: var(--ds-color-text);
+    box-shadow: var(--ds-shadow-sm);
+}
+```
+
+Widget TypeScript can read live token values through the service, as `token-preview-widget` and `surface-lab-widget` do.
+
+```ts
+import { computed, inject } from "@angular/core";
+import { DsDesignSystemService, getDsTheme } from "@design-system/ui";
+
+export class ExampleWidget {
+    private readonly designSystem = inject(DsDesignSystemService);
+
+    readonly activeTheme = computed(() =>
+        getDsTheme(this.designSystem.theme()),
+    );
+    readonly colors = computed(() => this.designSystem.tokens().colors);
+    readonly space4 = computed(
+        () => this.designSystem.densityScales().md.space4,
+    );
+}
+```
+
+Widget `constants/` folders hold widget content and options such as presets or filter choices.
+They are not a place to store design token values.
+Widget `models/` folders hold widget domain types and state models.
+
+## Validation
+
+Run the showcase lint and build after changing widget token usage:
+
+```sh
+npx nx run-many -t lint -p showcase --skip-nx-cache
+npx nx run-many -t build -p showcase --skip-nx-cache
+```
+
+In `npx nx serve showcase`, verify every affected widget at `sm`, `md`, and `lg` density, in both light and dark mode, and across all token libraries.
+Confirm that colors, typography, radii, shadows, and motion update when the token library or color scheme changes.
+Also verify that keyboard focus and accessible names remain intact.

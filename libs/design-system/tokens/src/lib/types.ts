@@ -2,6 +2,8 @@ export type DsSize = "sm" | "md" | "lg";
 
 export type DsDensity = DsSize;
 
+export type DsColorScheme = "light" | "dark";
+
 export type DsIconSize = "xs" | "sm" | "md" | "lg" | "xl";
 
 export type DsDeepPartial<T> = {
@@ -133,5 +135,6 @@ export interface DsThemeDefinition {
     readonly label: string;
     readonly description: string;
     readonly tokens: DsThemeTokens;
+    readonly darkTokens: DsThemeTokens;
     readonly densityScales: DsDensityScales;
 }

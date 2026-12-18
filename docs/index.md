@@ -14,17 +14,17 @@ Keep this file up to date whenever documents are added, renamed, or removed.
 
 ## Packages
 
-| Document                                                                                      | Summary                                                                     |
-| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| [apps/showcase/docs/index.md](../apps/showcase/docs/index.md)                                 | Entry point to documentation for the showcase application; currently empty. |
-| [libs/date-service/docs/index.md](../libs/date-service/docs/index.md)                         | Entry point to documentation for the date service library.                  |
-| [libs/design-system/icons/docs/index.md](../libs/design-system/icons/docs/index.md)           | Entry point to documentation for the icon library; currently empty.         |
-| [libs/design-system/tokens/docs/index.md](../libs/design-system/tokens/docs/index.md)         | Entry point to documentation for the token library.                         |
-| [libs/design-system/ui/docs/index.md](../libs/design-system/ui/docs/index.md)                 | Entry point to documentation for the core design system UI library.         |
-| [libs/design-system/navigation/docs/index.md](../libs/design-system/navigation/docs/index.md) | Entry point to documentation for the navigation component library.          |
-| [libs/design-system/forms/docs/index.md](../libs/design-system/forms/docs/index.md)           | Entry point to documentation for the form component library.                |
-| [libs/design-system/overlays/docs/index.md](../libs/design-system/overlays/docs/index.md)     | Entry point to documentation for the overlay component library.             |
-| [libs/design-system/layout/docs/index.md](../libs/design-system/layout/docs/index.md)         | Entry point to documentation for the layout component library.              |
-| [libs/design-system/data/docs/index.md](../libs/design-system/data/docs/index.md)             | Entry point to documentation for the data component library.                |
-| [libs/design-system/disclosure/docs/index.md](../libs/design-system/disclosure/docs/index.md) | Entry point to documentation for the disclosure component library.          |
-| [libs/design-system/pickers/docs/index.md](../libs/design-system/pickers/docs/index.md)       | Entry point to documentation for the picker component library.              |
+| Document                                                                                      | Summary                                                             |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| [apps/showcase/docs/index.md](../apps/showcase/docs/index.md)                                 | Entry point to documentation for the showcase application.          |
+| [libs/date-service/docs/index.md](../libs/date-service/docs/index.md)                         | Entry point to documentation for the date service library.          |
+| [libs/design-system/icons/docs/index.md](../libs/design-system/icons/docs/index.md)           | Entry point to documentation for the icon library; currently empty. |
+| [libs/design-system/tokens/docs/index.md](../libs/design-system/tokens/docs/index.md)         | Entry point to documentation for the token library.                 |
+| [libs/design-system/ui/docs/index.md](../libs/design-system/ui/docs/index.md)                 | Entry point to documentation for the core design system UI library. |
+| [libs/design-system/navigation/docs/index.md](../libs/design-system/navigation/docs/index.md) | Entry point to documentation for the navigation component library.  |
+| [libs/design-system/forms/docs/index.md](../libs/design-system/forms/docs/index.md)           | Entry point to documentation for the form component library.        |
+| [libs/design-system/overlays/docs/index.md](../libs/design-system/overlays/docs/index.md)     | Entry point to documentation for the overlay component library.     |
+| [libs/design-system/layout/docs/index.md](../libs/design-system/layout/docs/index.md)         | Entry point to documentation for the layout component library.      |
+| [libs/design-system/data/docs/index.md](../libs/design-system/data/docs/index.md)             | Entry point to documentation for the data component library.        |
+| [libs/design-system/disclosure/docs/index.md](../libs/design-system/disclosure/docs/index.md) | Entry point to documentation for the disclosure component library.  |
+| [libs/design-system/pickers/docs/index.md](../libs/design-system/pickers/docs/index.md)       | Entry point to documentation for the picker component library.      |

@@ -9,6 +9,7 @@ import {
 import {
     DS_DEFAULT_DENSITY_SCALES,
     DS_DEFAULT_THEME_ID,
+    DsColorScheme,
     DsDeepPartial,
     DsDensity,
     DsDensityScales,
@@ -23,6 +24,7 @@ import { DsDesignSystemConfig } from "./design-system.config";
 const STYLE_ELEMENT_ID = "ds-design-system-tokens";
 const DENSITY_ATTRIBUTE = "data-ds-density";
 const THEME_ATTRIBUTE = "data-ds-theme";
+const COLOR_SCHEME_ATTRIBUTE = "data-ds-color-scheme";
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
     return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -67,6 +69,7 @@ export class DsDesignSystemService {
     private readonly warnedIcons = new Set<string>();
 
     private readonly themeState = signal<DsThemeId>(DS_DEFAULT_THEME_ID);
+    private readonly colorSchemeState = signal<DsColorScheme>("light");
     private readonly tokensState = signal<DsThemeTokens>(
         getDsTheme(DS_DEFAULT_THEME_ID).tokens,
     );
@@ -75,10 +78,12 @@ export class DsDesignSystemService {
     );
     private readonly iconsState = signal<DsIconRegistry>(DS_DEFAULT_ICONS);
     private readonly densityState = signal<DsDensity>("md");
+    private tokenOverrides: DsDeepPartial<DsThemeTokens> | undefined;
     private styleElement: HTMLStyleElement | null = null;
     private stylesApplied = false;
 
     readonly theme = this.themeState.asReadonly();
+    readonly colorScheme = this.colorSchemeState.asReadonly();
     readonly tokens = this.tokensState.asReadonly();
     readonly densityScales = this.densityScalesState.asReadonly();
     readonly icons = this.iconsState.asReadonly();
@@ -87,15 +92,19 @@ export class DsDesignSystemService {
     constructor() {
         this.applyRootDensity();
         this.applyRootTheme();
+        this.applyRootColorScheme();
     }
 
     configure(config: DsDesignSystemConfig = {}): void {
         const theme = getDsTheme(config.theme ?? DS_DEFAULT_THEME_ID);
+        const colorScheme = config.colorScheme ?? "light";
         this.themeState.set(theme.id as DsThemeId);
+        this.colorSchemeState.set(colorScheme);
+        this.tokenOverrides = config.tokens;
+        const baseTokens =
+            colorScheme === "dark" ? theme.darkTokens : theme.tokens;
         this.tokensState.set(
-            config.tokens
-                ? mergeDeep(theme.tokens, config.tokens)
-                : theme.tokens,
+            config.tokens ? mergeDeep(baseTokens, config.tokens) : baseTokens,
         );
 
         const scales: DsDensityScales = {
@@ -113,6 +122,7 @@ export class DsDesignSystemService {
 
         this.setDensity(config.density ?? "md");
         this.applyRootTheme();
+        this.applyRootColorScheme();
 
         if (config.tokens || config.densityScales) {
             this.applyStyles();
@@ -127,19 +137,50 @@ export class DsDesignSystemService {
     }
 
     /**
+     * Switches between the light and dark palettes of the active token library.
+     */
+    setColorScheme(colorScheme: DsColorScheme): void {
+        if (this.colorSchemeState() === colorScheme) {
+            return;
+        }
+        this.colorSchemeState.set(colorScheme);
+        const baseTokens = this.resolveThemeTokens();
+        this.tokensState.set(
+            this.tokenOverrides
+                ? mergeDeep(baseTokens, this.tokenOverrides)
+                : baseTokens,
+        );
+        this.applyRootColorScheme();
+
+        if (this.styleElement) {
+            this.applyStyles();
+        }
+    }
+
+    /**
      * Switches the active token library and clears runtime token and density overrides.
      */
     setTheme(themeId: DsThemeId): void {
         const theme = getDsTheme(themeId);
         this.themeState.set(theme.id as DsThemeId);
-        this.tokensState.set(theme.tokens);
+        this.tokenOverrides = undefined;
+        this.tokensState.set(
+            this.colorSchemeState() === "dark"
+                ? theme.darkTokens
+                : theme.tokens,
+        );
         this.densityScalesState.set(theme.densityScales);
         this.applyRootTheme();
         this.clearStyleOverrides();
     }
 
     setThemeTokens(overrides: DsDeepPartial<DsThemeTokens>): void {
-        this.tokensState.set(mergeDeep(this.tokensState(), overrides));
+        this.tokenOverrides = this.tokenOverrides
+            ? mergeDeep(this.tokenOverrides, overrides)
+            : overrides;
+        this.tokensState.set(
+            mergeDeep(this.resolveThemeTokens(), this.tokenOverrides),
+        );
         this.applyStyles();
     }
 
@@ -192,10 +233,25 @@ export class DsDesignSystemService {
         }
     }
 
+    private applyRootColorScheme(): void {
+        const root = this.document.documentElement;
+        if (root) {
+            root.setAttribute(COLOR_SCHEME_ATTRIBUTE, this.colorSchemeState());
+        }
+    }
+
+    private resolveThemeTokens(): DsThemeTokens {
+        const theme = getDsTheme(this.themeState());
+        return this.colorSchemeState() === "dark"
+            ? theme.darkTokens
+            : theme.tokens;
+    }
+
     private applyStyles(): void {
         const css = generateDesignSystemCss(
             this.tokensState(),
             this.densityScalesState(),
+            `:root[${THEME_ATTRIBUTE}='${this.themeState()}'][${COLOR_SCHEME_ATTRIBUTE}='${this.colorSchemeState()}']`,
         );
 
         const head = this.document.head;

@@ -2,9 +2,9 @@
 
 Framework-agnostic design tokens for the design system, packaged as three named token libraries: `indigo-slate` (default), `amber-sand`, and `sage-mist`.
 
-- `themes/*.json` are the sources of truth for each token library's theme values.
+- `themes/*.json` are the sources of truth for each token library's light and dark theme values.
 - `density.json` is the shared source of truth for density values.
-- `tokens.css` contains generated static CSS custom properties for `:root`, every `[data-ds-theme='<id>']` selector, and every density selector.
+- `tokens.css` contains generated static CSS custom properties for `:root`, every `[data-ds-theme='<id>']` selector, light and dark color scheme selectors, and every density selector.
 - The TypeScript entry point exports token types, token library definitions, deep-frozen default values, and `generateDesignSystemCss` for runtime overrides.
 
 ## Scripts
@@ -32,6 +32,7 @@ Include the static stylesheet once in an application:
 ```
 
 Select a token library through `provideDesignSystem({ theme: "amber-sand" })` from `@design-system/ui` or at runtime with `DsDesignSystemService.setTheme()`.
+Select light or dark mode through `provideDesignSystem({ colorScheme: "dark" })` or at runtime with `DsDesignSystemService.setColorScheme()`.
 
 ## Documentation
 

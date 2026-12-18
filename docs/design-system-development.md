@@ -4,7 +4,7 @@ This document covers working on the design system packages and the workspace gua
 
 ## Project layout
 
-- `libs/design-system/tokens` is the framework-agnostic `@design-system/tokens` package with named token libraries in `themes/`.
+- `libs/design-system/tokens` is the framework-agnostic `@design-system/tokens` package with named token libraries and light/dark palettes in `themes/`.
 - `libs/design-system/icons` is the framework-agnostic `@design-system/icons` package.
 - `libs/design-system/ui` is the Angular `@design-system/ui` package for the provider, service, density directive, and foundational primitives.
 - `libs/design-system/navigation` is the Angular `@design-system/navigation` package for navigation lists, tabs, tab bars, lists, and steppers.
@@ -27,14 +27,14 @@ No package deep-imports another package's source files.
 
 ## Token workflow
 
-1. Edit a token library in `libs/design-system/tokens/themes/`, for example `indigo-slate.json`, `amber-sand.json`, or `sage-mist.json`.
+1. Edit a token library in `libs/design-system/tokens/themes/`, for example `indigo-slate.json`, `amber-sand.json`, or `sage-mist.json`, including its `dark` overrides.
 2. Edit `libs/design-system/tokens/density.json` when changing shared density scales.
 3. Run `npx nx run design-system-tokens:generate`.
 4. Review the updated `src/lib/generated/themes.ts` and `tokens.css`.
 5. Run `npx nx run design-system-tokens:check-generated` to confirm generated artifacts match the source.
-6. Run the showcase and verify the density, token libraries, and contrast behavior.
+6. Run the showcase and verify the density, token libraries, light and dark mode, and contrast behavior.
 
-The generator validates required theme sections, matching keys across every token library, matching density scale keys, and non-empty colour token strings.
+The generator validates required theme sections, matching keys across every token library, matching `dark` override keys, matching density scale keys, and non-empty colour token strings in both schemes.
 The generated files are committed so builds and applications do not need to run generation first.
 Do not hand-edit generated token libraries or static CSS.
 
@@ -45,7 +45,7 @@ Do not hand-edit generated token libraries or static CSS.
 - Keep templates and styles in separate `.html` and `.scss` files with relative `templateUrl` and `styleUrl`.
 - Use existing semantic CSS custom properties instead of hardcoded colours and dimensions.
 - Import token types from `@design-system/tokens` and icon types from `@design-system/icons`.
-- Consume semantic token CSS custom properties only; components must render correctly with every token library in `DS_THEMES`.
+- Consume semantic token CSS custom properties only; components must render correctly with every token library in `DS_THEMES` and with both light and dark schemes.
 - Add the component to the owning package's public API file:
     - Core and foundational primitives: `libs/design-system/ui/src/index.ts`.
     - Navigation components: `libs/design-system/navigation/src/index.ts`.

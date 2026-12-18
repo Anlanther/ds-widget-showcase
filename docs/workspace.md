@@ -16,7 +16,7 @@ Nx detects thirteen projects:
 - `design-system-data` - the Angular data component library in `libs/design-system/data`, published as `@design-system/data`.
 - `design-system-disclosure` - the Angular disclosure component library in `libs/design-system/disclosure`, published as `@design-system/disclosure`.
 - `design-system-pickers` - the Angular picker component library in `libs/design-system/pickers`, published as `@design-system/pickers`.
-- `design-system-tokens` - the framework-agnostic token library in `libs/design-system/tokens`, published as `@design-system/tokens`, hosting the `indigo-slate`, `amber-sand`, and `sage-mist` token libraries.
+- `design-system-tokens` - the framework-agnostic token library in `libs/design-system/tokens`, published as `@design-system/tokens`, hosting the `indigo-slate`, `amber-sand`, and `sage-mist` token libraries with light and dark palettes.
 - `design-system-icons` - the framework-agnostic icon library in `libs/design-system/icons`, published as `@design-system/icons`.
 - `date-service` - a publishable TypeScript date utility library in `libs/date-service`.
 - `showcase` - an Angular application in `apps/showcase` built from the design system packages.
@@ -55,7 +55,7 @@ Component library builds use the `@nx/angular:package` executor.
 ### design-system-tokens
 
 `design-system-tokens` is published as `@design-system/tokens`.
-It owns the framework-agnostic token contract, named token libraries, shared density scales, generated defaults, static CSS variables, and token types.
+It owns the framework-agnostic token contract, named token libraries with light and dark palettes, shared density scales, generated defaults, static CSS variables, and token types.
 
 Key paths:
 
@@ -63,7 +63,7 @@ Key paths:
 - `libs/design-system/tokens/density.json` - source of truth for shared density token values.
 - `libs/design-system/tokens/scripts/generate.mjs` - generator for typed token libraries and static CSS.
 - `libs/design-system/tokens/src/lib/generated/themes.ts` - generated token library definitions and default token objects.
-- `libs/design-system/tokens/tokens.css` - generated static CSS custom properties for every token library and density.
+- `libs/design-system/tokens/tokens.css` - generated static CSS custom properties for every token library, color scheme, and density.
 - `libs/design-system/tokens/src/lib/css.ts` - runtime CSS generation for token overrides.
 - `libs/design-system/tokens/docs/design-system-tokens.md` - token source, generation, static CSS, runtime theming, and density behavior.
 
@@ -86,16 +86,16 @@ The build uses `@nx/js:tsc` and writes output to `dist/libs/design-system/icons`
 ### showcase
 
 `showcase` is an Angular application in `apps/showcase` that consumes components from the design system packages, including `@design-system/ui`, `@design-system/navigation`, `@design-system/forms`, `@design-system/overlays`, and `@design-system/layout`.
-It provides a top tab bar with token library and component size menus, per-tab workspace navigation, and configurable widgets.
+It provides a top tab bar with token library, light/dark mode, and component size controls, per-tab workspace navigation, and configurable widgets.
 
 Key paths:
 
-- `apps/showcase/src/app/app.config.ts` - registers `provideDesignSystem({ density: 'md' })`.
-- `apps/showcase/src/app/features/workbench/workbench.ts` - application shell and density state.
+- `apps/showcase/src/app/app.config.ts` - registers `provideDesignSystem({ colorScheme, density: 'md' })` and restores the stored light/dark preference.
+- `apps/showcase/src/app/features/workbench/workbench.ts` - application shell, top bar toggle, and density menu state.
 - `apps/showcase/src/app/features/workbench/workbench.data.ts` - tabs, workspaces, and widget definitions.
 - `apps/showcase/src/app/features/workbench/widgets/` - widget components composed from library primitives, each split into `.ts`, `.html`, and `.scss` files.
 - `apps/showcase/project.json` - includes the static token stylesheet before the app stylesheet.
-- `apps/showcase/docs/index.md` - package docs index (currently empty).
+- `apps/showcase/docs/index.md` - package docs index, including top bar controls and widget token configuration.
 
 The application build uses the `@angular/build:application` executor and writes output to `dist/apps/showcase`.
 

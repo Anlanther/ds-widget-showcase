@@ -169,6 +169,83 @@ export const GENERATED_INDIGO_SLATE_TOKENS: DsThemeTokens = {
   }
 };
 
+export const GENERATED_INDIGO_SLATE_DARK_TOKENS: DsThemeTokens = {
+  "colors": {
+    "primary": "#a5b4fc",
+    "primaryHover": "#c7d2fe",
+    "primaryActive": "#e0e7ff",
+    "primarySubtle": "#1e1b4b",
+    "primaryBorder": "#3730a3",
+    "onPrimary": "#1e1b4b",
+    "accent": "#5eead4",
+    "accentSubtle": "#123c3a",
+    "surface": "#121a2b",
+    "surfaceRaised": "#182236",
+    "surfaceSunken": "#0d1422",
+    "surfaceMuted": "#0f1728",
+    "background": "#0b1120",
+    "border": "#283349",
+    "borderStrong": "#3a4761",
+    "text": "#eef2ff",
+    "textMuted": "#a9b4c8",
+    "textSubtle": "#8794ab",
+    "textInverse": "#0b1120",
+    "success": "#6ee7b7",
+    "successSubtle": "#0b2f22",
+    "successBorder": "#166534",
+    "warning": "#fbbf24",
+    "warningSubtle": "#3a2a0a",
+    "warningBorder": "#a16207",
+    "danger": "#f87171",
+    "dangerHover": "#fca5a5",
+    "dangerSubtle": "#3b1215",
+    "dangerBorder": "#991b1b",
+    "info": "#7dd3fc",
+    "infoSubtle": "#0c2a3f",
+    "infoBorder": "#0369a1",
+    "focusRing": "#818cf8",
+    "overlay": "rgba(2, 6, 23, 0.7)"
+  },
+  "typography": {
+    "fontFamily": "'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+    "fontFamilyMono": "'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace",
+    "fontWeightRegular": 400,
+    "fontWeightMedium": 500,
+    "fontWeightSemibold": 600,
+    "fontWeightBold": 700,
+    "lineHeightTight": 1.25,
+    "lineHeightNormal": 1.5,
+    "letterSpacingTight": "-0.01em"
+  },
+  "radius": {
+    "none": "0px",
+    "xs": "4px",
+    "sm": "6px",
+    "md": "8px",
+    "lg": "12px",
+    "xl": "16px",
+    "full": "9999px"
+  },
+  "shadow": {
+    "xs": "0 1px 2px rgba(0, 0, 0, 0.4)",
+    "sm": "0 1px 3px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.3)",
+    "md": "0 8px 24px -8px rgba(0, 0, 0, 0.65), 0 2px 6px rgba(0, 0, 0, 0.4)",
+    "lg": "0 20px 40px -12px rgba(0, 0, 0, 0.75)",
+    "focus": "0 0 0 3px rgba(129, 140, 248, 0.4)"
+  },
+  "motion": {
+    "durationFast": "120ms",
+    "durationNormal": "200ms",
+    "easingStandard": "cubic-bezier(0.2, 0, 0, 1)"
+  },
+  "zIndex": {
+    "dropdown": 1000,
+    "overlay": 1100,
+    "modal": 1200,
+    "toast": 1300
+  }
+};
+
 export const GENERATED_AMBER_SAND_TOKENS: DsThemeTokens = {
   "colors": {
     "primary": "#b45309",
@@ -232,6 +309,83 @@ export const GENERATED_AMBER_SAND_TOKENS: DsThemeTokens = {
     "md": "0 8px 24px -8px rgba(41, 28, 12, 0.18), 0 2px 6px rgba(41, 28, 12, 0.07)",
     "lg": "0 20px 40px -12px rgba(41, 28, 12, 0.24)",
     "focus": "0 0 0 3px rgba(180, 83, 9, 0.3)"
+  },
+  "motion": {
+    "durationFast": "130ms",
+    "durationNormal": "210ms",
+    "easingStandard": "cubic-bezier(0.25, 0.1, 0.25, 1)"
+  },
+  "zIndex": {
+    "dropdown": 1000,
+    "overlay": 1100,
+    "modal": 1200,
+    "toast": 1300
+  }
+};
+
+export const GENERATED_AMBER_SAND_DARK_TOKENS: DsThemeTokens = {
+  "colors": {
+    "primary": "#f59e0b",
+    "primaryHover": "#fbbf24",
+    "primaryActive": "#fcd34d",
+    "primarySubtle": "#3b280d",
+    "primaryBorder": "#b45309",
+    "onPrimary": "#2a1d10",
+    "accent": "#5eead4",
+    "accentSubtle": "#123c3a",
+    "surface": "#211a11",
+    "surfaceRaised": "#2a2218",
+    "surfaceSunken": "#120e08",
+    "surfaceMuted": "#1b150d",
+    "background": "#17120b",
+    "border": "#3b3022",
+    "borderStrong": "#544533",
+    "text": "#faeeda",
+    "textMuted": "#d2bfa3",
+    "textSubtle": "#ab977a",
+    "textInverse": "#1b130a",
+    "success": "#86efac",
+    "successSubtle": "#0e2d1d",
+    "successBorder": "#166534",
+    "warning": "#fbbf24",
+    "warningSubtle": "#3a2a0a",
+    "warningBorder": "#a16207",
+    "danger": "#f87171",
+    "dangerHover": "#fca5a5",
+    "dangerSubtle": "#3b1314",
+    "dangerBorder": "#991b1b",
+    "info": "#7dd3fc",
+    "infoSubtle": "#0c2a3f",
+    "infoBorder": "#0369a1",
+    "focusRing": "#f59e0b",
+    "overlay": "rgba(20, 12, 4, 0.7)"
+  },
+  "typography": {
+    "fontFamily": "'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+    "fontFamilyMono": "'IBM Plex Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace",
+    "fontWeightRegular": 400,
+    "fontWeightMedium": 500,
+    "fontWeightSemibold": 600,
+    "fontWeightBold": 700,
+    "lineHeightTight": 1.22,
+    "lineHeightNormal": 1.55,
+    "letterSpacingTight": "-0.005em"
+  },
+  "radius": {
+    "none": "0px",
+    "xs": "5px",
+    "sm": "7px",
+    "md": "10px",
+    "lg": "14px",
+    "xl": "18px",
+    "full": "9999px"
+  },
+  "shadow": {
+    "xs": "0 1px 2px rgba(16, 10, 4, 0.42)",
+    "sm": "0 1px 3px rgba(16, 10, 4, 0.54), 0 1px 2px rgba(16, 10, 4, 0.32)",
+    "md": "0 8px 24px -8px rgba(16, 10, 4, 0.68), 0 2px 6px rgba(16, 10, 4, 0.42)",
+    "lg": "0 20px 40px -12px rgba(16, 10, 4, 0.78)",
+    "focus": "0 0 0 3px rgba(245, 158, 11, 0.4)"
   },
   "motion": {
     "durationFast": "130ms",
@@ -323,8 +477,88 @@ export const GENERATED_SAGE_MIST_TOKENS: DsThemeTokens = {
   }
 };
 
+export const GENERATED_SAGE_MIST_DARK_TOKENS: DsThemeTokens = {
+  "colors": {
+    "primary": "#5eead4",
+    "primaryHover": "#99f6e4",
+    "primaryActive": "#ccfbf1",
+    "primarySubtle": "#0f3a37",
+    "primaryBorder": "#115e59",
+    "onPrimary": "#053b37",
+    "accent": "#c4b5fd",
+    "accentSubtle": "#2a1f4d",
+    "surface": "#101c1a",
+    "surfaceRaised": "#152523",
+    "surfaceSunken": "#0b1514",
+    "surfaceMuted": "#0d1917",
+    "background": "#0a1413",
+    "border": "#233a37",
+    "borderStrong": "#34534e",
+    "text": "#e6f4f1",
+    "textMuted": "#a9c3be",
+    "textSubtle": "#84a19b",
+    "textInverse": "#081412",
+    "success": "#86efac",
+    "successSubtle": "#0d2e1e",
+    "successBorder": "#166534",
+    "warning": "#fbbf24",
+    "warningSubtle": "#3a2a0a",
+    "warningBorder": "#a16207",
+    "danger": "#f87171",
+    "dangerHover": "#fca5a5",
+    "dangerSubtle": "#3a1416",
+    "dangerBorder": "#991b1b",
+    "info": "#7dd3fc",
+    "infoSubtle": "#0c2838",
+    "infoBorder": "#075985",
+    "focusRing": "#5eead4",
+    "overlay": "rgba(4, 15, 14, 0.7)"
+  },
+  "typography": {
+    "fontFamily": "'Source Sans 3', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+    "fontFamilyMono": "'IBM Plex Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace",
+    "fontWeightRegular": 400,
+    "fontWeightMedium": 500,
+    "fontWeightSemibold": 600,
+    "fontWeightBold": 700,
+    "lineHeightTight": 1.28,
+    "lineHeightNormal": 1.5,
+    "letterSpacingTight": "-0.015em"
+  },
+  "radius": {
+    "none": "0px",
+    "xs": "3px",
+    "sm": "5px",
+    "md": "7px",
+    "lg": "10px",
+    "xl": "14px",
+    "full": "9999px"
+  },
+  "shadow": {
+    "xs": "0 1px 2px rgba(2, 12, 11, 0.42)",
+    "sm": "0 1px 3px rgba(2, 12, 11, 0.54), 0 1px 2px rgba(2, 12, 11, 0.32)",
+    "md": "0 8px 24px -8px rgba(2, 12, 11, 0.68), 0 2px 6px rgba(2, 12, 11, 0.42)",
+    "lg": "0 20px 40px -12px rgba(2, 12, 11, 0.78)",
+    "focus": "0 0 0 3px rgba(94, 234, 212, 0.38)"
+  },
+  "motion": {
+    "durationFast": "110ms",
+    "durationNormal": "190ms",
+    "easingStandard": "cubic-bezier(0.2, 0, 0, 1)"
+  },
+  "zIndex": {
+    "dropdown": 1000,
+    "overlay": 1100,
+    "modal": 1200,
+    "toast": 1300
+  }
+};
+
 export const GENERATED_DEFAULT_THEME_TOKENS: DsThemeTokens =
   GENERATED_INDIGO_SLATE_TOKENS;
+
+export const GENERATED_DEFAULT_THEME_DARK_TOKENS: DsThemeTokens =
+  GENERATED_INDIGO_SLATE_DARK_TOKENS;
 
 export const GENERATED_THEME_DEFINITIONS = [
   {
@@ -332,6 +566,7 @@ export const GENERATED_THEME_DEFINITIONS = [
     label: "Indigo Slate",
     description: "Cool indigo primary with crisp slate neutrals.",
     tokens: GENERATED_INDIGO_SLATE_TOKENS,
+    darkTokens: GENERATED_INDIGO_SLATE_DARK_TOKENS,
     densityScales: GENERATED_DENSITY_SCALES,
   },
   {
@@ -339,6 +574,7 @@ export const GENERATED_THEME_DEFINITIONS = [
     label: "Amber Sand",
     description: "Warm amber primary with soft sand neutrals.",
     tokens: GENERATED_AMBER_SAND_TOKENS,
+    darkTokens: GENERATED_AMBER_SAND_DARK_TOKENS,
     densityScales: GENERATED_DENSITY_SCALES,
   },
   {
@@ -346,6 +582,7 @@ export const GENERATED_THEME_DEFINITIONS = [
     label: "Sage Mist",
     description: "Calm sage-teal primary with cool mist neutrals.",
     tokens: GENERATED_SAGE_MIST_TOKENS,
+    darkTokens: GENERATED_SAGE_MIST_DARK_TOKENS,
     densityScales: GENERATED_DENSITY_SCALES,
   },
 ] as const satisfies readonly DsThemeDefinition[];

@@ -1,5 +1,6 @@
 import { DsIconRegistry } from "@design-system/icons";
 import {
+    DsColorScheme,
     DsDeepPartial,
     DsDensity,
     DsDensityTokens,
@@ -9,6 +10,7 @@ import {
 
 export interface DsDesignSystemConfig {
     theme?: DsThemeId;
+    colorScheme?: DsColorScheme;
     tokens?: DsDeepPartial<DsThemeTokens>;
     density?: DsDensity;
     densityScales?: Partial<Record<DsDensity, Partial<DsDensityTokens>>>;

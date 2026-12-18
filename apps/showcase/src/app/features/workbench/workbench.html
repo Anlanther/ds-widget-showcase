@@ -38,6 +38,12 @@
                 [minWidth]="'272px'"
             />
             <ds-icon-button
+                [icon]="colorSchemeToggleIcon()"
+                [label]="colorSchemeToggleLabel()"
+                variant="ghost"
+                (clicked)="toggleColorScheme()"
+            />
+            <ds-icon-button
                 icon="help-circle"
                 label="Help and documentation"
                 variant="ghost"
@@ -68,7 +74,7 @@
         </div>
     </ds-tab-bar>
 
-    <div class="workbench__body" [dsDensity]="density()">
+    <div class="workbench__body">
         <aside class="workbench__sidebar">
             <ds-nav-list
                 heading="Workspaces"

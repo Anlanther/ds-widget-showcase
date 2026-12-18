@@ -30,6 +30,7 @@ function formatBlock(selector: string, declarations: readonly string[]): string 
 export function generateDesignSystemCss(
   tokens: DsThemeTokens,
   scales: DsDensityScales,
+  rootSelector = ":root",
 ): string {
   const rootDeclarations = [
     ...toCustomProperties('ds-color', tokens.colors),
@@ -43,7 +44,7 @@ export function generateDesignSystemCss(
     ...toCustomProperties('ds', scales.md),
   ];
 
-  const blocks = [formatBlock(':root', rootDeclarations)];
+  const blocks = [formatBlock(rootSelector, rootDeclarations)];
 
   for (const density of Object.keys(scales) as DsDensity[]) {
     blocks.push(
