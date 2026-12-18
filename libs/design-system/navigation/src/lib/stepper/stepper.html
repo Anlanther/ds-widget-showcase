@@ -1,0 +1,53 @@
+<div class="ds-stepper" [attr.data-orientation]="orientation()">
+    <nav class="ds-stepper__nav" [attr.aria-label]="ariaLabel()">
+        <ol class="ds-stepper__list">
+            @for (step of steps(); track step; let i = $index, last = $last) {
+                <li
+                    class="ds-stepper__item"
+                    [attr.data-state]="stateFor(i)"
+                    [class.ds-stepper__item--disabled]="!canActivateIndex(i)"
+                >
+                    <button
+                        #headerButton
+                        type="button"
+                        class="ds-stepper__header"
+                        [attr.aria-current]="i === activeIndex() ? 'step' : null"
+                        [attr.tabindex]="i === activeIndex() ? 0 : -1"
+                        [disabled]="!canActivateIndex(i)"
+                        (click)="onHeaderClick(i)"
+                        (keydown)="onHeaderKeydown($event, i)"
+                    >
+                        <span class="ds-stepper__indicator" aria-hidden="true">
+                            @if (isCompleted(i)) {
+                                <ds-icon name="check" size="sm" />
+                            } @else if (step.icon()) {
+                                <ds-icon [name]="step.icon()!" size="sm" />
+                            } @else {
+                                <span class="ds-stepper__index">{{ i + 1 }}</span>
+                            }
+                        </span>
+                        <span class="ds-stepper__labels">
+                            <span class="ds-stepper__label">{{ step.label() }}</span>
+                            @if (step.description()) {
+                                <span class="ds-stepper__description">
+                                    {{ step.description() }}
+                                </span>
+                            }
+                            @if (step.optional()) {
+                                <span class="ds-stepper__optional">Optional</span>
+                            }
+                        </span>
+                    </button>
+
+                    @if (!last && showConnector()) {
+                        <span class="ds-stepper__connector" aria-hidden="true"></span>
+                    }
+                </li>
+            }
+        </ol>
+    </nav>
+
+    <div class="ds-stepper__content">
+        <ng-content />
+    </div>
+</div>

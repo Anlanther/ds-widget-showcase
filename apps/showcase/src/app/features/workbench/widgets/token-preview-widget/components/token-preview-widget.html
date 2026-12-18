@@ -1,0 +1,126 @@
+<ds-card
+    [heading]="title()"
+    [subheading]="subtitle()"
+    [icon]="icon()"
+    [iconTone]="iconTone()"
+>
+    @if (badge()) {
+    <ds-badge dsCardHeaderAction size="sm" [variant]="badgeVariant()">
+        {{ badge() }}
+    </ds-badge>
+    }
+
+    <div class="theme-header">
+        <div class="theme-header__text">
+            <span class="theme-header__label">Active token library</span>
+            <span class="theme-header__name">{{ activeTheme().label }}</span>
+            <span class="theme-header__description">
+                {{ activeTheme().description }}
+            </span>
+        </div>
+        <ds-badge size="sm" variant="primary">{{ activeTheme().id }}</ds-badge>
+    </div>
+
+    <ds-divider />
+
+    <section class="token-section" aria-label="Color tokens">
+        <span class="token-section__label">Color tokens</span>
+        <div class="swatches">
+            @for (swatch of colorSwatches(); track swatch.key) {
+            <div class="swatch">
+                <span
+                    class="swatch__chip"
+                    [style.background]="swatch.cssVar"
+                ></span>
+                <span class="swatch__text">
+                    <span class="swatch__label">{{ swatch.label }}</span>
+                    <span class="swatch__value">{{ swatch.value }}</span>
+                </span>
+            </div>
+            }
+        </div>
+    </section>
+
+    <section class="token-section" aria-label="Typography tokens">
+        <span class="token-section__label">Typography tokens</span>
+        <div class="type-sample">
+            <span class="type-sample__display">Design tokens</span>
+            <span class="type-sample__body">
+                Semantic typography scales with the active token library.
+            </span>
+            <span class="type-sample__mono">--ds-font-family-mono</span>
+        </div>
+        <dl class="token-list">
+            <div class="token-list__row">
+                <dt>Family</dt>
+                <dd>{{ typography().fontFamily }}</dd>
+            </div>
+            <div class="token-list__row">
+                <dt>Mono</dt>
+                <dd>{{ typography().fontFamilyMono }}</dd>
+            </div>
+            <div class="token-list__row">
+                <dt>Semibold</dt>
+                <dd>{{ typography().fontWeightSemibold }}</dd>
+            </div>
+            <div class="token-list__row">
+                <dt>Tight line</dt>
+                <dd>{{ typography().lineHeightTight }}</dd>
+            </div>
+        </dl>
+    </section>
+
+    <section class="token-section" aria-label="Radius tokens">
+        <span class="token-section__label">Radius tokens</span>
+        <div class="radius-row">
+            @for (radius of radii(); track radius.key) {
+            <div class="radius-item">
+                <span
+                    class="radius-item__shape"
+                    [style.border-radius]="radius.cssVar"
+                ></span>
+                <span class="radius-item__label">{{ radius.key }}</span>
+                <span class="radius-item__value">{{ radius.value }}</span>
+            </div>
+            }
+        </div>
+    </section>
+
+    <section class="token-section" aria-label="Elevation tokens">
+        <span class="token-section__label">Elevation tokens</span>
+        <div class="elevation-row">
+            @for (shadow of shadows(); track shadow.key) {
+            <div class="elevation-item">
+                <span
+                    class="elevation-item__surface"
+                    [style.box-shadow]="shadow.cssVar"
+                ></span>
+                <span class="elevation-item__label">{{ shadow.key }}</span>
+            </div>
+            }
+        </div>
+    </section>
+
+    <section class="token-section" aria-label="Motion tokens">
+        <span class="token-section__label">Motion tokens</span>
+        <div class="motion-row">
+            <span class="motion-sample" aria-hidden="true">
+                <span class="motion-sample__dot"></span>
+            </span>
+            <dl class="token-list motion-list">
+                <div class="token-list__row">
+                    <dt>Fast</dt>
+                    <dd>{{ motion().durationFast }}</dd>
+                </div>
+                <div class="token-list__row">
+                    <dt>Normal</dt>
+                    <dd>{{ motion().durationNormal }}</dd>
+                </div>
+            </dl>
+        </div>
+    </section>
+
+    <span dsCardFooter class="widget-note">
+        Updates live when the token library changes
+    </span>
+</ds-card>

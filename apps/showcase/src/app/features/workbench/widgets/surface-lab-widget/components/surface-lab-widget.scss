@@ -1,0 +1,93 @@
+:host {
+    display: block;
+}
+
+.preview-frame {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    padding: var(--ds-space-4);
+    border: 1px dashed var(--ds-color-border);
+    border-radius: var(--ds-radius-lg);
+    background: var(--ds-color-surface-sunken);
+}
+
+.preview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-1);
+    width: 100%;
+    padding: var(--ds-card-padding);
+    color: var(--ds-color-text);
+}
+
+.preview--bordered {
+    border: 1px solid var(--ds-color-border-strong);
+}
+
+.preview__eyebrow {
+    color: var(--ds-color-text-subtle);
+    font-size: var(--ds-font-size-xs);
+    font-weight: var(--ds-font-weight-semibold);
+    letter-spacing: 0.07em;
+    line-height: var(--ds-line-height-tight);
+    text-transform: uppercase;
+}
+
+.preview__title {
+    color: var(--ds-color-text);
+    font-size: var(--ds-font-size-lg);
+    font-weight: var(--ds-font-weight-semibold);
+    letter-spacing: var(--ds-letter-spacing-tight);
+    line-height: var(--ds-line-height-tight);
+}
+
+.preview__text {
+    color: var(--ds-color-text-muted);
+    font-size: var(--ds-font-size-sm);
+    line-height: var(--ds-line-height-normal);
+}
+
+.token-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-1);
+    margin: 0;
+    padding: var(--ds-space-2) var(--ds-space-3);
+    border: 1px solid var(--ds-color-border);
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-color-surface-muted);
+}
+
+.token-list__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--ds-space-3);
+    min-width: 0;
+}
+
+.token-list__row dt {
+    flex: none;
+    color: var(--ds-color-text-subtle);
+    font-size: var(--ds-font-size-xs);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-line-height-tight);
+}
+
+.token-list__row dd {
+    min-width: 0;
+    margin: 0;
+    color: var(--ds-color-text-muted);
+    font-family: var(--ds-font-family-mono);
+    font-size: var(--ds-font-size-xs);
+    line-height: var(--ds-line-height-tight);
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.widget-note {
+    margin-right: auto;
+    color: var(--ds-color-text-muted);
+    font-size: var(--ds-font-size-sm);
+}

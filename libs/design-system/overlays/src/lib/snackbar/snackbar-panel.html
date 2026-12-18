@@ -1,0 +1,30 @@
+<div class="ds-snackbar">
+    <ds-icon
+        class="ds-snackbar__icon"
+        [name]="iconName()"
+        size="sm"
+        aria-hidden="true"
+    />
+    <span class="ds-snackbar__message">{{ message() }}</span>
+
+    @if (actionLabel()) {
+        <button
+            type="button"
+            class="ds-snackbar__action"
+            (click)="action.emit()"
+        >
+            {{ actionLabel() }}
+        </button>
+    }
+
+    @if (dismissible()) {
+        <button
+            type="button"
+            class="ds-snackbar__close"
+            [attr.aria-label]="closeLabel()"
+            (click)="dismiss.emit()"
+        >
+            <ds-icon name="x" size="sm" />
+        </button>
+    }
+</div>

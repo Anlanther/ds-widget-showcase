@@ -1,7 +1,7 @@
 {
     "name": "@design-system/ui",
     "version": "0.0.1",
-    "description": "Standalone Angular design system components with configurable tokens, density scales, icons, and secondary entry points.",
+    "description": "Core provider, density utilities, and foundational standalone Angular primitives with configurable tokens, density scales, and icons.",
     "peerDependencies": {
         "@angular/common": "^22.0.0",
         "@angular/core": "^22.0.0",

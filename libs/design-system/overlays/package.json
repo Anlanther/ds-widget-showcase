@@ -1,0 +1,14 @@
+{
+    "name": "@design-system/overlays",
+    "version": "0.0.1",
+    "description": "Standalone Angular overlay components and shared overlay infrastructure for the design system.",
+    "peerDependencies": {
+        "@angular/common": "^22.0.0",
+        "@angular/core": "^22.0.0"
+    },
+    "dependencies": {
+        "@design-system/tokens": "0.0.1",
+        "@design-system/ui": "0.0.1"
+    },
+    "sideEffects": false
+}

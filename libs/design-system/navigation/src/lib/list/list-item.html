@@ -1,0 +1,51 @@
+<a
+    class="ds-list-item__container"
+    [class.ds-list-item__container--interactive]="isInteractive() && !isDisabled()"
+    [class.ds-list-item__container--selected]="selected()"
+    [class.ds-list-item__container--current]="current()"
+    [class.ds-list-item__container--disabled]="isDisabled()"
+    [attr.href]="isDisabled() ? null : (href() || null)"
+    [attr.target]="resolvedTarget()"
+    [attr.rel]="resolvedRel()"
+    [attr.role]="role()"
+    [attr.tabindex]="anchorTabIndex() ?? tabIndex()"
+    [attr.aria-current]="current() ? 'page' : null"
+    [attr.aria-selected]="selected() ? 'true' : null"
+    [attr.aria-disabled]="isDisabled() ? 'true' : null"
+    (click)="onClick($event)"
+    (keydown)="onKeydown($event)"
+    (focus)="focused.emit($event)"
+    (blur)="blurred.emit($event)"
+>
+    @if (icon()) {
+        <ds-icon
+            class="ds-list-item__icon"
+            [name]="icon()!"
+            size="sm"
+            aria-hidden="true"
+        />
+    }
+
+    <div class="ds-list-item__text">
+        @if (heading()) {
+            <span class="ds-list-item__heading">{{ heading() }}</span>
+        }
+        @if (description()) {
+            <span class="ds-list-item__description">{{ description() }}</span>
+        }
+        <ng-content />
+    </div>
+
+    @if (meta()) {
+        <span class="ds-list-item__meta">{{ meta() }}</span>
+    }
+
+    @if (trailingIcon()) {
+        <ds-icon
+            class="ds-list-item__trailing"
+            [name]="trailingIcon()!"
+            size="sm"
+            aria-hidden="true"
+        />
+    }
+</a>

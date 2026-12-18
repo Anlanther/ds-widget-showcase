@@ -3,10 +3,10 @@
 ## Placement
 
 - Reusable primitive, not an app-specific composition.
-- Placed in the correct primary or secondary entry point.
-- No new Nx library unless extraction criteria apply.
-- No circular entry point dependencies or deep cross-entry imports.
-- Public API exported from `src/index.ts` or `<entry-point>/public-api.ts`.
+- Placed in the matching domain library under `libs/design-system/<domain>`.
+- New component family gets its own Nx Angular library instead of a secondary entry point.
+- No circular package dependencies or deep cross-package imports.
+- Public API exported from `libs/design-system/<domain>/src/index.ts`.
 
 ## Configurability
 
@@ -29,9 +29,12 @@
 
 - All visual styling uses CSS custom properties from `@design-system/tokens`.
 - No hardcoded colours, fonts, radii, shadows, or design spacing.
-- Does not depend on current token values; works when tokens are overridden.
-- New shared values are added to `tokens.json` and generated with `nx run design-system-tokens:generate`.
-- Generated files are not edited by hand.
+- Does not depend on current token values or assume a single token library palette.
+- Renders correctly with every token library in `DS_THEMES` (`indigo-slate`, `amber-sand`, `sage-mist`).
+- Works when tokens are overridden through `provideDesignSystem({ tokens })` or `setThemeTokens()`.
+- New shared theme values are added to every file in `libs/design-system/tokens/themes/` with matching keys.
+- New shared dimensions are added to `libs/design-system/tokens/density.json`.
+- Generated files are produced with `nx run design-system-tokens:generate` and not edited by hand.
 
 ## Angular and SCSS
 
@@ -56,16 +59,17 @@
 
 ## Documentation and validation
 
-- Component docs updated with entry point, inputs, outputs, and behavior.
-- `docs/index.md` kept current through the doc-manager workflow.
+- Package docs updated in `libs/design-system/<domain>/docs/` with inputs, outputs, and behavior.
+- Package and root `docs/index.md` kept current through the doc-manager workflow.
+- Package `README.md` kept current through the readme-manager workflow.
 - Tokens regenerated and checked if changed.
-- Lint and build pass.
-- Verified at all three root sizes and with overridden token values.
+- Lint and build pass for every affected package and `showcase`.
+- Verified at all three root sizes, with every token library, and with overridden token values.
 - Tests added for component complexity when test targets exist.
 
 ```sh
 npx nx run design-system-tokens:check-generated
-npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,showcase
-npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,showcase --skip-nx-cache
+npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,showcase
+npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,showcase --skip-nx-cache
 npx nx serve showcase
 ```

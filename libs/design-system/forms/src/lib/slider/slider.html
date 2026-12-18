@@ -1,0 +1,89 @@
+<div class="ds-slider" [class.ds-slider--invalid]="isInvalid()">
+    @if (label() || showValue()) {
+        <div class="ds-slider__header">
+            @if (label()) {
+                <label class="ds-slider__label" [id]="labelId" [for]="inputId">
+                    {{ label() }}
+                    @if (required()) {
+                        <span class="ds-slider__required" aria-hidden="true">*</span>
+                    }
+                </label>
+            }
+            @if (showValue()) {
+                <span class="ds-slider__value">{{ valueText() }}</span>
+            }
+        </div>
+    }
+
+    <div
+        class="ds-slider__track"
+        [style.--ds-slider-start]="startPercent()"
+        [style.--ds-slider-end]="endPercent()"
+    >
+        @if (range()) {
+            <input
+                class="ds-slider__input ds-slider__input--range"
+                type="range"
+                [attr.aria-label]="startLabel()"
+                [attr.aria-valuetext]="valueText()"
+                [attr.aria-describedby]="describedBy()"
+                [attr.aria-invalid]="isInvalid() ? 'true' : null"
+                [attr.aria-readonly]="readonly() ? 'true' : null"
+                [min]="min()"
+                [max]="max()"
+                [step]="step()"
+                [value]="rangeValue()[0]"
+                [disabled]="isDisabled()"
+                (input)="onRangeInput(0, $event)"
+                (focus)="onFocus($event)"
+                (blur)="onBlur($event)"
+            />
+            <input
+                class="ds-slider__input ds-slider__input--range"
+                type="range"
+                [attr.aria-label]="endLabel()"
+                [attr.aria-valuetext]="valueText()"
+                [attr.aria-describedby]="describedBy()"
+                [attr.aria-invalid]="isInvalid() ? 'true' : null"
+                [attr.aria-readonly]="readonly() ? 'true' : null"
+                [min]="min()"
+                [max]="max()"
+                [step]="step()"
+                [value]="rangeValue()[1]"
+                [disabled]="isDisabled()"
+                (input)="onRangeInput(1, $event)"
+                (focus)="onFocus($event)"
+                (blur)="onBlur($event)"
+            />
+        } @else {
+            <input
+                #singleInput
+                class="ds-slider__input"
+                type="range"
+                [id]="inputId"
+                [attr.aria-label]="label() ? null : (ariaLabel() ?? null)"
+                [attr.aria-labelledby]="label() ? labelId : null"
+                [attr.aria-valuetext]="valueText()"
+                [attr.aria-describedby]="describedBy()"
+                [attr.aria-invalid]="isInvalid() ? 'true' : null"
+                [attr.aria-readonly]="readonly() ? 'true' : null"
+                [min]="min()"
+                [max]="max()"
+                [step]="step()"
+                [value]="singleValue()"
+                [disabled]="isDisabled()"
+                (input)="onSingleInput($event)"
+                (focus)="onFocus($event)"
+                (blur)="onBlur($event)"
+            />
+        }
+    </div>
+
+    @if (error()) {
+        <p class="ds-slider__message ds-slider__message--error" [id]="errorId">
+            {{ error() }}
+        </p>
+    } @else if (hint()) {
+        <p class="ds-slider__message" [id]="hintId">{{ hint() }}</p>
+    }
+</div>

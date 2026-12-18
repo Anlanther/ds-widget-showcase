@@ -1,0 +1,67 @@
+<fieldset
+    class="ds-radio-group"
+    [class.ds-radio-group--invalid]="isInvalid()"
+    [attr.aria-invalid]="isInvalid() ? 'true' : null"
+    [attr.aria-describedby]="describedBy()"
+    [attr.aria-readonly]="readonly() ? 'true' : null"
+    [disabled]="isDisabled()"
+>
+    @if (label()) {
+        <legend class="ds-radio-group__legend" [id]="labelId()">
+            {{ label() }}
+            @if (required()) {
+                <span class="ds-radio-group__required" aria-hidden="true">*</span>
+            }
+        </legend>
+    }
+
+    <div
+        class="ds-radio-group__options"
+        [attr.data-orientation]="orientation()"
+        role="radiogroup"
+        [attr.aria-label]="label() ? null : (ariaLabel() ?? null)"
+        [attr.aria-labelledby]="label() ? labelId() : null"
+    >
+        @for (option of options(); track option.value) {
+            <label
+                class="ds-radio"
+                [class.ds-radio--disabled]="isOptionDisabled(option)"
+                [class.ds-radio--selected]="value() === option.value"
+            >
+                <input
+                    class="ds-radio__input"
+                    type="radio"
+                    [name]="groupName()"
+                    [value]="option.value"
+                    [checked]="value() === option.value"
+                    [disabled]="isOptionDisabled(option)"
+                    [required]="required()"
+                    [attr.aria-invalid]="isInvalid() ? 'true' : null"
+                    [attr.aria-describedby]="option.description ? null : describedBy()"
+                    (change)="onOptionChange($event, option)"
+                    (focus)="onFocus($event)"
+                    (blur)="onBlur($event)"
+                />
+                <span class="ds-radio__visual" aria-hidden="true">
+                    <span class="ds-radio__dot"></span>
+                </span>
+                <span class="ds-radio__text">
+                    <span class="ds-radio__label">{{ option.label }}</span>
+                    @if (option.description) {
+                        <span class="ds-radio__description">
+                            {{ option.description }}
+                        </span>
+                    }
+                </span>
+            </label>
+        }
+    </div>
+
+    @if (error()) {
+        <p class="ds-radio-group__message ds-radio-group__message--error" [id]="errorId()">
+            {{ error() }}
+        </p>
+    } @else if (hint()) {
+        <p class="ds-radio-group__message" [id]="hintId()">{{ hint() }}</p>
+    }
+</fieldset>

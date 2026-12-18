@@ -1,0 +1,11 @@
+{
+    "$schema": "../../../node_modules/ng-packagr/ng-package.schema.json",
+    "dest": "../../../dist/libs/design-system/data",
+    "allowedNonPeerDependencies": [
+        "@design-system/tokens",
+        "@design-system/ui"
+    ],
+    "lib": {
+        "entryFile": "src/index.ts"
+    }
+}

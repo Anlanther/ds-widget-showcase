@@ -1,0 +1,112 @@
+:host {
+    display: inline-flex;
+    max-width: 100%;
+    font-family: var(--ds-font-family);
+}
+
+.ds-chip {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    min-height: calc(var(--ds-icon-size-lg) + var(--ds-space-1) * 2);
+    border: 1px solid var(--ds-color-border);
+    border-radius: var(--ds-radius-full);
+    background: var(--ds-color-surface);
+    color: var(--ds-color-text);
+    transition:
+        background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard),
+        border-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard),
+        color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
+}
+
+:host([data-variant="primary"]) .ds-chip {
+    border-color: var(--ds-color-primary-border);
+    background: var(--ds-color-primary);
+    color: var(--ds-color-on-primary);
+}
+
+:host([data-selected="true"]) .ds-chip {
+    border-color: var(--ds-color-primary-border);
+    background: var(--ds-color-primary-subtle);
+    color: var(--ds-color-primary);
+}
+
+:host([data-variant="primary"][data-selected="true"]) .ds-chip {
+    border-color: var(--ds-color-primary);
+    background: var(--ds-color-primary);
+    color: var(--ds-color-on-primary);
+}
+
+:host([data-disabled="true"]) .ds-chip {
+    opacity: 0.55;
+}
+
+.ds-chip__main {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-space-1);
+    min-width: 0;
+    min-height: calc(var(--ds-icon-size-lg) + var(--ds-space-1) * 2 - 2px);
+    padding: 0 var(--ds-space-3);
+    border-radius: var(--ds-radius-full) 0 0 var(--ds-radius-full);
+    outline: none;
+    font-size: var(--ds-font-size-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-line-height-tight);
+}
+
+.ds-chip__main--interactive {
+    cursor: pointer;
+    user-select: none;
+}
+
+.ds-chip__main--interactive:hover {
+    background: var(--ds-color-surface-sunken);
+}
+
+:host([data-selected="true"]) .ds-chip__main--interactive:hover {
+    background: var(--ds-color-primary-subtle);
+}
+
+.ds-chip__main--interactive:focus-visible {
+    outline: 2px solid var(--ds-color-focus-ring);
+    outline-offset: 2px;
+    box-shadow: var(--ds-shadow-focus);
+}
+
+.ds-chip__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ds-chip__remove {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    width: calc(var(--ds-icon-size-lg) + var(--ds-space-2));
+    padding: 0;
+    flex: none;
+    border: none;
+    border-radius: 0 var(--ds-radius-full) var(--ds-radius-full) 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.ds-chip__remove:hover:not(:disabled) {
+    background: var(--ds-color-surface-sunken);
+}
+
+.ds-chip__remove:focus-visible {
+    outline: 2px solid var(--ds-color-focus-ring);
+    outline-offset: -2px;
+}
+
+.ds-chip__remove:disabled {
+    cursor: not-allowed;
+}

@@ -1,0 +1,110 @@
+:host {
+    display: block;
+    font-family: var(--ds-font-family);
+}
+
+.ds-button-toggle {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-1);
+    min-width: 0;
+}
+
+.ds-button-toggle__label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-space-1);
+    color: var(--ds-color-text);
+    font-size: var(--ds-font-size-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-line-height-tight);
+}
+
+.ds-button-toggle__required {
+    color: var(--ds-color-danger);
+}
+
+.ds-button-toggle__group {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: stretch;
+    gap: 1px;
+    width: fit-content;
+    padding: var(--ds-space-1);
+    border: 1px solid var(--ds-color-border-strong);
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-color-surface-sunken);
+}
+
+.ds-button-toggle__group[data-orientation="vertical"] {
+    flex-direction: column;
+}
+
+.ds-button-toggle__group[data-full-width="true"] {
+    display: flex;
+    width: 100%;
+}
+
+.ds-button-toggle--invalid .ds-button-toggle__group {
+    border-color: var(--ds-color-danger);
+}
+
+.ds-button-toggle__button {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ds-space-2);
+    min-height: calc(var(--ds-control-height) - var(--ds-space-1) * 2 - 2px);
+    padding: 0 var(--ds-control-padding-x);
+    flex: 1;
+    border: 1px solid transparent;
+    border-radius: var(--ds-radius-sm);
+    background: transparent;
+    color: var(--ds-color-text-muted);
+    font-family: inherit;
+    font-size: var(--ds-font-size-md);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: 1.1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard),
+        color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard),
+        box-shadow var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
+}
+
+.ds-button-toggle__button:hover:not(:disabled) {
+    background: var(--ds-color-surface);
+    color: var(--ds-color-text);
+}
+
+.ds-button-toggle__button:focus-visible {
+    outline: 2px solid var(--ds-color-focus-ring);
+    outline-offset: -2px;
+    box-shadow: var(--ds-shadow-focus);
+}
+
+.ds-button-toggle__button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.ds-button-toggle__button--selected {
+    border-color: var(--ds-color-primary-border);
+    background: var(--ds-color-surface);
+    color: var(--ds-color-primary);
+    font-weight: var(--ds-font-weight-semibold);
+    box-shadow: var(--ds-shadow-xs);
+}
+
+.ds-button-toggle__message {
+    margin: 0;
+    color: var(--ds-color-text-muted);
+    font-size: var(--ds-font-size-sm);
+    line-height: var(--ds-line-height-normal);
+}
+
+.ds-button-toggle__message--error {
+    color: var(--ds-color-danger);
+}

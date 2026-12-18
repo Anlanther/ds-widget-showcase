@@ -14,6 +14,4 @@ export * from "./lib/components/badge/badge";
 export * from "./lib/components/avatar/avatar";
 export * from "./lib/components/card/card";
 export * from "./lib/components/progress/progress";
-export * from "./lib/components/tabs/tabs";
-export * from "./lib/components/tab-bar/tab-bar";
-export * from "./lib/components/nav-list/nav-list";
+export * from "./lib/components/ripple/ripple";

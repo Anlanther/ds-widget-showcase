@@ -1,0 +1,20 @@
+<div
+    class="ds-toolbar"
+    role="toolbar"
+    [attr.aria-label]="ariaLabel()"
+    [attr.data-variant]="variant()"
+    [attr.data-sticky]="sticky() ? 'true' : null"
+>
+    <div class="ds-toolbar__start">
+        <ng-content select="[dsToolbarStart]" />
+    </div>
+
+    <div class="ds-toolbar__center">
+        <ng-content select="[dsToolbarCenter]" />
+        <ng-content />
+    </div>
+
+    <div class="ds-toolbar__end">
+        <ng-content select="[dsToolbarEnd]" />
+    </div>
+</div>

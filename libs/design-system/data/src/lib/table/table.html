@@ -1,0 +1,92 @@
+<div
+    class="ds-table__wrapper"
+    [attr.data-bordered]="bordered() ? 'true' : null"
+>
+    <table
+        class="ds-table"
+        [attr.aria-label]="caption() ? null : (ariaLabel() ?? null)"
+        [attr.data-dense]="dense() ? 'true' : null"
+        [attr.data-striped]="striped() ? 'true' : null"
+        [attr.data-hoverable]="hoverable() ? 'true' : null"
+        [attr.data-sticky]="stickyHeader() ? 'true' : null"
+        [attr.data-loading]="loading() ? 'true' : null"
+    >
+        @if (caption()) {
+        <caption class="ds-table__caption">
+            {{ caption() }}
+        </caption>
+        }
+
+        <thead class="ds-table__head">
+            <tr>
+                @for (column of columns(); track column.id) {
+                <th
+                    class="ds-table__header-cell"
+                    scope="col"
+                    [attr.aria-sort]="ariaSort(column)"
+                    [attr.data-align]="column.align ?? null"
+                    [style.width]="column.width ?? null"
+                >
+                    @if (column.sortable) {
+                    <ds-sort-header
+                        [columnId]="column.id"
+                        [label]="column.header"
+                        [direction]="sortDirection(column.id)"
+                        (sortRequest)="onSortRequest(column, $event)"
+                    />
+                    } @else { {{ column.header }} }
+                </th>
+                }
+            </tr>
+        </thead>
+
+        <tbody class="ds-table__body">
+            @if (loading()) {
+            <tr>
+                <td
+                    class="ds-table__status"
+                    [attr.colspan]="columns().length || 1"
+                >
+                    <span class="ds-table__status-content">
+                        <ds-spinner size="sm" [label]="loadingText()" />
+                        <span>{{ loadingText() }}</span>
+                    </span>
+                </td>
+            </tr>
+            } @else if (rows().length === 0) {
+            <tr>
+                <td
+                    class="ds-table__status"
+                    [attr.colspan]="columns().length || 1"
+                >
+                    {{ emptyText() }}
+                </td>
+            </tr>
+            } @else { @for (row of rows(); track row; let i = $index) {
+            <tr class="ds-table__row">
+                @for (column of columns(); track column.id) {
+                <td
+                    class="ds-table__cell"
+                    [attr.data-align]="column.align ?? null"
+                >
+                    @if (cellTemplate(column.id); as template) {
+                    <ng-container
+                        [ngTemplateOutlet]="template"
+                        [ngTemplateOutletContext]="{
+                                            $implicit: cellValue(row, column),
+                                            row: row,
+                                            value: cellValue(row, column),
+                                            column: column,
+                                            index: i,
+                                        }"
+                    />
+                    } @else { {{ cellValue(row, column) }} }
+                </td>
+                }
+            </tr>
+            } }
+        </tbody>
+    </table>
+</div>
+
+<ng-content />

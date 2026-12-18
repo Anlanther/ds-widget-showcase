@@ -1,0 +1,134 @@
+# Design System Layout Components
+
+This page documents the standalone layout components exported by `@design-system/layout`.
+See [design-system-components.md](../../ui/docs/design-system-components.md) for shared conventions and other design system packages.
+
+## Exported symbols
+
+`src/index.ts` re-exports:
+
+- Components: `DsDivider`, `DsToolbar`, `DsGridList`, `DsGridTile`, `DsSidenav`, `DsSidenavContainer`
+- Attribute directives: `DsToolbarStart`, `DsToolbarCenter`, `DsToolbarEnd`
+- Types: `DsDividerOrientation`, `DsDividerInset`, `DsToolbarVariant`, `DsGridGutter`, `DsSidenavMode`, `DsSidenavPosition`
+
+```ts
+import {
+    DsDivider,
+    DsToolbar,
+    DsToolbarStart,
+    DsToolbarEnd,
+    DsGridList,
+    DsGridTile,
+    DsSidenav,
+    DsSidenavContainer,
+} from "@design-system/layout";
+```
+
+## Layout components
+
+### `ds-divider`
+
+Visual separator rule with optional horizontal label.
+
+Exported supporting types:
+
+- `DsDividerOrientation = 'horizontal' | 'vertical'`
+- `DsDividerInset = 'none' | 'sm' | 'md'`
+
+| Kind  | Name          | Type                   | Notes                                                          |
+| ----- | ------------- | ---------------------- | -------------------------------------------------------------- |
+| Input | `orientation` | `DsDividerOrientation` | Default `horizontal`.                                          |
+| Input | `inset`       | `DsDividerInset`       | Default `none`; non-`none` values are exposed as `data-inset`. |
+| Input | `label`       | `string \| undefined`  | Default `undefined`; rendered only for horizontal orientation. |
+
+The host sets `role="separator"` and reflects the orientation through `aria-orientation` and `data-orientation`.
+A horizontal divider with a truthy `label` renders the label between two rule segments; a vertical divider renders a single rule and ignores the label.
+
+### `ds-toolbar`
+
+Horizontal action bar with start, center, and end projection areas.
+
+Exported supporting type: `DsToolbarVariant = 'default' | 'flat' | 'raised' | 'sunken'`.
+
+| Kind  | Name        | Type                  | Notes                                                                   |
+| ----- | ----------- | --------------------- | ----------------------------------------------------------------------- |
+| Input | `variant`   | `DsToolbarVariant`    | Default `default`; exposed as `data-variant`.                           |
+| Input | `size`      | `DsSize \| undefined` | Inherits surrounding density when omitted; sets `data-ds-density`.      |
+| Input | `ariaLabel` | `string`              | Default `Toolbar`; sets `aria-label` on the inner `role="toolbar"` bar. |
+| Input | `sticky`    | `boolean`             | Default `false`; sets `data-sticky="true"` when true.                   |
+
+Projection uses three attribute directives and a default slot inside an inner `role="toolbar"` element:
+
+- `[dsToolbarStart]` places content in the start area.
+- `[dsToolbarCenter]` places content in the center area.
+- `[dsToolbarEnd]` places content in the end area.
+- Unmarked projected content also renders in the center area after `[dsToolbarCenter]` content.
+
+The toolbar exposes `size` through `data-ds-density` on the host and uses the same `DsSize` density scales as other components.
+
+### `ds-grid-list`
+
+Responsive CSS grid that projects `ds-grid-tile` items.
+
+Exported supporting type: `DsGridGutter = 'none' | 'sm' | 'md' | 'lg'`.
+
+| Kind  | Name          | Type                  | Notes                                                                         |
+| ----- | ------------- | --------------------- | ----------------------------------------------------------------------------- |
+| Input | `cols`        | `number \| 'auto'`    | Default `2`; `auto` fills tracks using `minColWidth`.                         |
+| Input | `gutter`      | `DsGridGutter`        | Default `md`; sets `--ds-grid-gutter` (`none` 0px, `sm`, `md`, `lg` spacing). |
+| Input | `rowHeight`   | `string`              | Default `auto`; sets `--ds-grid-row-height`.                                  |
+| Input | `minColWidth` | `string`              | Default `calc(var(--ds-size-base) * 8)`; used only in `auto` mode.            |
+| Input | `size`        | `DsSize \| undefined` | Inherits surrounding density when omitted; sets `data-ds-density`.            |
+| Input | `ariaLabel`   | `string \| undefined` | Default `undefined`; sets `aria-label` on the list container.                 |
+
+The inner container has `role="list"` and projects default content.
+Numeric `cols` values are coerced to integers and clamped to a minimum of `1`, producing `repeat(n, minmax(0, 1fr))`.
+`cols="auto"` produces `repeat(auto-fill, minmax(min(100%, <minColWidth>), 1fr))`.
+Gutter tokens map to `0px` for `none`, `--ds-space-2` for `sm`, `--ds-space-3` for `md`, and `--ds-space-5` for `lg`.
+
+### `ds-grid-tile`
+
+Grid item for use inside `ds-grid-list`; projects default content.
+
+| Kind  | Name      | Type     | Notes                                             |
+| ----- | --------- | -------- | ------------------------------------------------- |
+| Input | `colspan` | `number` | Default `1`; sets host `grid-column` to `span N`. |
+| Input | `rowspan` | `number` | Default `1`; sets host `grid-row` to `span N`.    |
+
+Both span values are clamped to a minimum of `1`.
+
+### `ds-sidenav`
+
+Content container placed inside `ds-sidenav-container`.
+It declares no inputs or outputs and projects its content with a single default slot.
+
+### `ds-sidenav-container`
+
+Responsive navigation shell pairing a `ds-sidenav` aside with main content, supporting `over`, `push`, and `side` modes.
+
+Exported supporting types:
+
+- `DsSidenavMode = 'over' | 'push' | 'side'`
+- `DsSidenavPosition = 'start' | 'end'`
+
+| Kind  | Name         | Type                  | Notes                                                                 |
+| ----- | ------------ | --------------------- | --------------------------------------------------------------------- |
+| Input | `opened`     | `boolean` (two-way)   | Default `false`; supports `[(opened)]`.                               |
+| Input | `mode`       | `DsSidenavMode`       | Default `over`; exposed as `data-mode`.                               |
+| Input | `position`   | `DsSidenavPosition`   | Default `start`; exposed as `data-position`.                          |
+| Input | `size`       | `DsSize \| undefined` | Inherits surrounding density when omitted; sets `data-ds-density`.    |
+| Input | `ariaLabel`  | `string`              | Default `Navigation`; sets `aria-label` on the aside.                 |
+| Input | `closeLabel` | `string`              | Default `Close navigation`; sets `aria-label` on the backdrop button. |
+| Input | `width`      | `string \| undefined` | Default `undefined`; sets `--ds-sidenav-width` on the aside.          |
+| Input | `backdrop`   | `boolean`             | Default `true`; backdrop is shown only when opened in `over` mode.    |
+
+The component exposes public methods:
+
+- `open()` sets `opened` to `true`.
+- `close()` sets `opened` to `false`.
+- `toggle()` flips `opened`.
+
+Projection uses `ds-sidenav` elements for the aside and default content for the main content area.
+When closed, the aside receives `aria-hidden="true"` and the `inert` attribute.
+The backdrop is a `button` rendered only when `opened` is true, `mode` is `over`, and `backdrop` is true; clicking it calls `close()`.
+A `document` `keydown.escape` listener closes the container when it is open in `over` mode.

@@ -1,0 +1,182 @@
+<div class="ds-datepicker" [class.ds-datepicker--invalid]="isInvalid()">
+    @if (label()) {
+        <label class="ds-datepicker__label" [id]="labelId" [for]="inputId()">
+            {{ label() }}
+            @if (required()) {
+                <span class="ds-datepicker__required" aria-hidden="true">*</span>
+            }
+        </label>
+    }
+
+    <div
+        #controlEl
+        class="ds-datepicker__control"
+        [class.ds-datepicker__control--open]="open()"
+        [class.ds-datepicker__control--disabled]="isDisabled()"
+    >
+        <button
+            #triggerEl
+            type="button"
+            class="ds-datepicker__trigger"
+            role="combobox"
+            aria-haspopup="dialog"
+            [id]="inputId()"
+            [attr.name]="name() || null"
+            [attr.aria-expanded]="open()"
+            [attr.aria-controls]="open() ? panelId : null"
+            [attr.aria-labelledby]="label() ? labelId : null"
+            [attr.aria-label]="label() ? null : (ariaLabel() ?? null)"
+            [attr.aria-invalid]="isInvalid() ? 'true' : null"
+            [attr.aria-required]="required() ? 'true' : null"
+            [attr.aria-readonly]="readonly() ? 'true' : null"
+            [attr.aria-describedby]="describedBy()"
+            [disabled]="isDisabled()"
+            (click)="onTriggerClick()"
+            (keydown)="onTriggerKeydown($event)"
+            (focus)="onFocus($event)"
+            (blur)="onBlur($event)"
+        >
+            <ds-icon
+                class="ds-datepicker__icon"
+                name="calendar"
+                size="sm"
+                aria-hidden="true"
+            />
+            <span
+                class="ds-datepicker__value"
+                [class.ds-datepicker__value--placeholder]="!hasSelection()"
+            >
+                {{ displayText() }}
+            </span>
+            <ds-icon
+                class="ds-datepicker__chevron"
+                name="chevron-down"
+                size="sm"
+                aria-hidden="true"
+            />
+        </button>
+
+        @if (showClear()) {
+            <button
+                type="button"
+                class="ds-datepicker__clear"
+                [attr.aria-label]="clearLabel()"
+                (click)="clear($event)"
+            >
+                <ds-icon name="x" size="sm" />
+            </button>
+        }
+    </div>
+
+    @if (error()) {
+        <p class="ds-datepicker__message ds-datepicker__message--error" [id]="errorId">
+            {{ error() }}
+        </p>
+    } @else if (hint()) {
+        <p class="ds-datepicker__message" [id]="hintId">{{ hint() }}</p>
+    }
+</div>
+
+<ng-template #overlayTemplate>
+    <div
+        class="ds-datepicker__panel"
+        role="dialog"
+        [id]="panelId"
+        [attr.aria-label]="dialogLabel()"
+    >
+        <div class="ds-datepicker__header">
+            <div class="ds-datepicker__nav">
+                <ds-icon-button
+                    icon="chevrons-left"
+                    [label]="previousYearLabel()"
+                    (clicked)="moveYear(-1)"
+                />
+                <ds-icon-button
+                    icon="chevron-left"
+                    [label]="previousMonthLabel()"
+                    (clicked)="moveMonth(-1)"
+                />
+            </div>
+            <span class="ds-datepicker__month-label" aria-live="polite">
+                {{ monthLabel() }}
+            </span>
+            <div class="ds-datepicker__nav">
+                <ds-icon-button
+                    icon="chevron-right"
+                    [label]="nextMonthLabel()"
+                    (clicked)="moveMonth(1)"
+                />
+                <ds-icon-button
+                    icon="chevrons-right"
+                    [label]="nextYearLabel()"
+                    (clicked)="moveYear(1)"
+                />
+            </div>
+        </div>
+
+        <table class="ds-datepicker__calendar" role="grid">
+            <thead>
+                <tr>
+                    @for (weekday of weekdays(); track weekday.short) {
+                        <th scope="col" [attr.abbr]="weekday.long">
+                            <abbr [attr.title]="weekday.long">{{ weekday.short }}</abbr>
+                        </th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @for (week of weeks(); track $index) {
+                    <tr>
+                        @for (day of week; track day.iso) {
+                            <td class="ds-datepicker__cell">
+                                <button
+                                    type="button"
+                                    class="ds-datepicker__day"
+                                    [class.ds-datepicker__day--selected]="isDaySelected(day.iso)"
+                                    [class.ds-datepicker__day--in-range]="isDayInRange(day.iso)"
+                                    [class.ds-datepicker__day--today]="isToday(day.iso)"
+                                    [class.ds-datepicker__day--other-month]="!day.inMonth"
+                                    [attr.data-date]="day.iso"
+                                    [attr.data-ds-overlay-focus]="dayDataFocus(day.iso)"
+                                    [attr.tabindex]="dayTabIndex(day.iso)"
+                                    [disabled]="isDayDisabled(day.iso)"
+                                    [attr.aria-selected]="isDaySelected(day.iso) ? 'true' : null"
+                                    [attr.aria-current]="isToday(day.iso) ? 'date' : null"
+                                    [attr.aria-label]="longDate(day.iso)"
+                                    (click)="onDayClick(day)"
+                                    (focus)="onDayFocus(day.iso)"
+                                    (pointerenter)="onDayHover(day.iso)"
+                                    (keydown)="onDayKeydown($event, day.iso)"
+                                >
+                                    {{ day.day }}
+                                </button>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="ds-datepicker__footer">
+            <ds-button
+                variant="ghost"
+                [disabled]="isDisabled() || readonly()"
+                (clicked)="selectToday()"
+            >
+                {{ todayLabel() }}
+            </ds-button>
+            @if (clearable() && hasSelection()) {
+                <ds-button
+                    variant="ghost"
+                    [disabled]="isDisabled() || readonly()"
+                    (clicked)="clearInternal()"
+                >
+                    {{ clearLabel() }}
+                </ds-button>
+            }
+            <ds-button variant="secondary" (clicked)="onDone()">
+                {{ doneLabel() }}
+            </ds-button>
+        </div>
+    </div>
+</ng-template>

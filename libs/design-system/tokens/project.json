@@ -30,7 +30,12 @@
                         "output": "."
                     },
                     {
-                        "glob": "tokens.json",
+                        "glob": "*.json",
+                        "input": "libs/design-system/tokens/themes",
+                        "output": "./themes"
+                    },
+                    {
+                        "glob": "density.json",
                         "input": "libs/design-system/tokens",
                         "output": "."
                     }

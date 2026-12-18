@@ -1,0 +1,15 @@
+:host {
+    display: block;
+    font-family: var(--ds-font-family);
+}
+
+:host([hidden]) {
+    display: none;
+}
+
+.ds-step {
+    min-width: 0;
+    color: var(--ds-color-text);
+    font-size: var(--ds-font-size-md);
+    line-height: var(--ds-line-height-normal);
+}

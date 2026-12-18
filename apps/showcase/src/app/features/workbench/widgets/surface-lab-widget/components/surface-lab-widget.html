@@ -1,0 +1,82 @@
+<ds-card
+    [heading]="title()"
+    [subheading]="subtitle()"
+    [icon]="icon()"
+    [iconTone]="iconTone()"
+>
+    @if (badge()) {
+    <ds-badge dsCardHeaderAction size="sm" [variant]="badgeVariant()">
+        {{ badge() }}
+    </ds-badge>
+    }
+
+    <div class="preview-frame">
+        <div
+            class="preview"
+            [class.preview--bordered]="showBorder()"
+            [style.background]="surfaceCss()"
+            [style.border-radius]="radiusCss()"
+            [style.box-shadow]="shadowCss()"
+        >
+            <span class="preview__eyebrow">Live preview</span>
+            <span class="preview__title">Surface composition</span>
+            <span class="preview__text">
+                Radius, elevation, and surface tokens update together.
+            </span>
+        </div>
+    </div>
+
+    <dl class="token-list">
+        <div class="token-list__row">
+            <dt>Surface</dt>
+            <dd>{{ surfaceValue() }}</dd>
+        </div>
+        <div class="token-list__row">
+            <dt>Radius</dt>
+            <dd>{{ radiusValue() }}</dd>
+        </div>
+        <div class="token-list__row">
+            <dt>Shadow</dt>
+            <dd>{{ shadowValue() }}</dd>
+        </div>
+    </dl>
+
+    <ds-select
+        label="Corner radius"
+        [options]="radiusOptions()"
+        [value]="radius()"
+        (valueChange)="onRadiusChange($event)"
+    />
+    <ds-select
+        label="Elevation"
+        [options]="elevationOptions()"
+        [value]="elevation()"
+        (valueChange)="onElevationChange($event)"
+    />
+
+    <ds-radio-group
+        label="Surface tone"
+        [options]="surfaceOptions"
+        [value]="surface()"
+        (valueChange)="onSurfaceChange($event)"
+    />
+
+    <ds-checkbox
+        label="Show border"
+        description="Toggle the border token on the preview."
+        [checked]="showBorder()"
+        (checkedChange)="showBorder.set($event)"
+    />
+
+    <span dsCardFooter class="widget-note">
+        radius-{{ radius() }} and shadow-{{ elevation() }} are active
+    </span>
+    <ds-button
+        dsCardFooter
+        variant="ghost"
+        iconStart="refresh"
+        (clicked)="reset()"
+    >
+        Reset
+    </ds-button>
+</ds-card>

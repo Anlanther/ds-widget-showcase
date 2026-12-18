@@ -1,0 +1,14 @@
+{
+    "name": "@design-system/data",
+    "version": "0.0.1",
+    "description": "Standalone Angular data components for the design system, including sort headers, tables, and paginators.",
+    "peerDependencies": {
+        "@angular/common": "^22.0.0",
+        "@angular/core": "^22.0.0"
+    },
+    "dependencies": {
+        "@design-system/tokens": "0.0.1",
+        "@design-system/ui": "0.0.1"
+    },
+    "sideEffects": false
+}

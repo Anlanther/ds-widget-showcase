@@ -1,0 +1,29 @@
+<button
+    type="button"
+    class="ds-sort-header"
+    [disabled]="disabled()"
+    [attr.aria-label]="ariaLabel() ?? null"
+    (click)="toggle()"
+>
+    <span class="ds-sort-header__label">
+        @if (label()) {
+            {{ label() }}
+        } @else {
+            <ng-content />
+        }
+    </span>
+    <span class="ds-sort-header__indicators" aria-hidden="true">
+        <ds-icon
+            class="ds-sort-header__arrow"
+            [class.ds-sort-header__arrow--active]="direction() === 'asc'"
+            name="chevron-up"
+            size="xs"
+        />
+        <ds-icon
+            class="ds-sort-header__arrow"
+            [class.ds-sort-header__arrow--active]="direction() === 'desc'"
+            name="chevron-down"
+            size="xs"
+        />
+    </span>
+</button>

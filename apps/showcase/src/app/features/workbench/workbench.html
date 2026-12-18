@@ -22,6 +22,21 @@
         </div>
 
         <div dsTabBarEnd class="bar-end">
+            <ds-menu
+                [items]="themeMenuItems"
+                heading="Token library"
+                selectionMode="single"
+                [selectedId]="themeId()"
+                (selectedIdChange)="onThemeChange($event)"
+                (itemSelect)="onThemeSelected($event)"
+                triggerIcon="palette"
+                triggerLabel="Token library"
+                triggerVariant="ghost"
+                triggerShape="circle"
+                placement="bottom-end"
+                ariaLabel="Token library"
+                [minWidth]="'272px'"
+            />
             <ds-icon-button
                 icon="help-circle"
                 label="Help and documentation"
@@ -166,6 +181,33 @@
                 />
                 } @case ('showcase') {
                 <app-showcase-widget
+                    [title]="widget.title"
+                    [subtitle]="widget.subtitle"
+                    [icon]="widget.icon"
+                    [iconTone]="widget.iconTone ?? 'primary'"
+                    [badge]="widget.badge"
+                    [badgeVariant]="widget.badgeVariant ?? 'neutral'"
+                />
+                } @case ('tokens') {
+                <app-token-preview-widget
+                    [title]="widget.title"
+                    [subtitle]="widget.subtitle"
+                    [icon]="widget.icon"
+                    [iconTone]="widget.iconTone ?? 'primary'"
+                    [badge]="widget.badge"
+                    [badgeVariant]="widget.badgeVariant ?? 'neutral'"
+                />
+                } @case ('surfaces') {
+                <app-surface-lab-widget
+                    [title]="widget.title"
+                    [subtitle]="widget.subtitle"
+                    [icon]="widget.icon"
+                    [iconTone]="widget.iconTone ?? 'primary'"
+                    [badge]="widget.badge"
+                    [badgeVariant]="widget.badgeVariant ?? 'neutral'"
+                />
+                } @case ('controls') {
+                <app-controls-widget
                     [title]="widget.title"
                     [subtitle]="widget.subtitle"
                     [icon]="widget.icon"

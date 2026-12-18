@@ -45,6 +45,8 @@ const ICONS = {
     "chevron-up": { paths: ["m18 15-6-6-6 6"] },
     "chevron-right": { paths: ["m9 18 6-6-6-6"] },
     "chevron-left": { paths: ["m15 18-6-6 6-6"] },
+    "chevrons-left": { paths: ["m11 17-5-5 5-5", "m18 17-5-5 5-5"] },
+    "chevrons-right": { paths: ["m6 17 5-5-5-5", "m13 17 5-5-5-5"] },
     check: { paths: ["M20 6 9 17l-5-5"] },
     x: { paths: ["M18 6 6 18", "M6 6l12 12"] },
     plus: { paths: ["M5 12h14", "M12 5v14"] },

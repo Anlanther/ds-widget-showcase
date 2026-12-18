@@ -56,5 +56,10 @@ Never drop entries for documents that still exist.
 
 ## Monorepos with per-package docs
 
-For a monorepo with per-package `docs/` folders, the root index may add a section linking to each package index instead of duplicating every file.
-Prefer depth over duplication: link to the nested index when one exists.
+In a monorepo, the root `docs/index.md` lists repo-level documents in `## Root`, then adds a `## Packages` group that links each package's `docs/index.md` instead of duplicating its files.
+
+- Use the package's repo-relative `docs/index.md` path as link text and a relative link that resolves from the root index, for example `[libs/design-system/ui/docs/index.md](../../libs/design-system/ui/docs/index.md)`.
+- Create `docs/index.md` for every library and app, including empty ones containing `_No documents yet._`.
+- Link every package index from the root index, including empty ones.
+- List only the package index row, not the package's individual documents; the nested index is their home.
+- Keep package index rows in `## Packages`, separate from `## Root`.

@@ -4,33 +4,39 @@ This document covers working on the design system packages and the workspace gua
 
 ## Project layout
 
-- `libs/design-system/tokens` is the framework-agnostic `@design-system/tokens` package.
+- `libs/design-system/tokens` is the framework-agnostic `@design-system/tokens` package with named token libraries in `themes/`.
 - `libs/design-system/icons` is the framework-agnostic `@design-system/icons` package.
-- `libs/design-system/ui` is the Angular `@design-system/ui` package.
-- `libs/design-system/ui/forms` is the `@design-system/ui/forms` secondary entry point.
-- `libs/design-system/ui/overlays` is the `@design-system/ui/overlays` secondary entry point.
-- `libs/design-system/ui/layout` is the `@design-system/ui/layout` secondary entry point.
+- `libs/design-system/ui` is the Angular `@design-system/ui` package for the provider, service, density directive, and foundational primitives.
+- `libs/design-system/navigation` is the Angular `@design-system/navigation` package for navigation lists, tabs, tab bars, lists, and steppers.
+- `libs/design-system/forms` is the Angular `@design-system/forms` package for form controls.
+- `libs/design-system/overlays` is the Angular `@design-system/overlays` package for overlays and shared overlay infrastructure.
+- `libs/design-system/layout` is the Angular `@design-system/layout` package for layout primitives.
+- `libs/design-system/data` is the Angular `@design-system/data` package for data components.
+- `libs/design-system/disclosure` is the Angular `@design-system/disclosure` package for accordions and expansion panels.
+- `libs/design-system/pickers` is the Angular `@design-system/pickers` package for date and time pickers.
 - `libs/design-system/ui/src/lib/core` contains the provider, service, config, and density directive.
-- `libs/design-system/ui/src/lib/components` contains the primary components.
+- `libs/design-system/ui/src/lib/components` contains the foundational primitives.
 - `libs/design-system/ui/.storybook` contains Storybook configuration, preview providers, and preview styles.
-- Each component has a colocated `*.stories.ts` file that renders it in Storybook.
+- Each component package has its own `project.json`, `package.json`, `ng-package.json`, TypeScript configs, `src/index.ts`, `README.md`, and `docs/` folder.
+- Components are previewed through colocated `*.stories.ts` files in Storybook.
 - `apps/showcase` is the consumer application used to verify the design system end to end.
 
-Primary and secondary entry points both compile through `ng-packagr` from `libs/design-system/ui/ng-package.json`.
-Secondary entry points are detected through their own `ng-package.json` files under `forms`, `overlays`, and `layout`.
-The UI TypeScript config includes all secondary entry point source folders.
+Each component package compiles through `ng-packagr` from its own `ng-package.json`.
+Component packages import each other by package name through `tsconfig.base.json` aliases and declare those packages as dependencies in their `package.json`.
+No package deep-imports another package's source files.
 
 ## Token workflow
 
-1. Edit `libs/design-system/tokens/tokens.json`.
-2. Run `npx nx run design-system-tokens:generate`.
-3. Review the updated `src/lib/generated/defaults.ts` and `tokens.css`.
-4. Run `npx nx run design-system-tokens:check-generated` to confirm generated artifacts match the source.
-5. Run the showcase and verify the density, theme, and contrast behavior.
+1. Edit a token library in `libs/design-system/tokens/themes/`, for example `indigo-slate.json`, `amber-sand.json`, or `sage-mist.json`.
+2. Edit `libs/design-system/tokens/density.json` when changing shared density scales.
+3. Run `npx nx run design-system-tokens:generate`.
+4. Review the updated `src/lib/generated/themes.ts` and `tokens.css`.
+5. Run `npx nx run design-system-tokens:check-generated` to confirm generated artifacts match the source.
+6. Run the showcase and verify the density, token libraries, and contrast behavior.
 
-The generator validates required theme sections, matching density scale keys, and non-empty colour token strings.
+The generator validates required theme sections, matching keys across every token library, matching density scale keys, and non-empty colour token strings.
 The generated files are committed so builds and applications do not need to run generation first.
-Do not hand-edit generated defaults or static CSS.
+Do not hand-edit generated token libraries or static CSS.
 
 ## Adding or changing components
 
@@ -39,12 +45,18 @@ Do not hand-edit generated defaults or static CSS.
 - Keep templates and styles in separate `.html` and `.scss` files with relative `templateUrl` and `styleUrl`.
 - Use existing semantic CSS custom properties instead of hardcoded colours and dimensions.
 - Import token types from `@design-system/tokens` and icon types from `@design-system/icons`.
-- Add the component to the correct public API file:
-    - Primary components: `libs/design-system/ui/src/index.ts`.
-    - Form controls: `libs/design-system/ui/forms/public-api.ts`.
-    - Overlays: `libs/design-system/ui/overlays/public-api.ts`.
-    - Layout primitives: `libs/design-system/ui/layout/public-api.ts`.
-- Secondary entry point components can import primary symbols from `@design-system/ui`.
+- Consume semantic token CSS custom properties only; components must render correctly with every token library in `DS_THEMES`.
+- Add the component to the owning package's public API file:
+    - Core and foundational primitives: `libs/design-system/ui/src/index.ts`.
+    - Navigation components: `libs/design-system/navigation/src/index.ts`.
+    - Form controls: `libs/design-system/forms/src/index.ts`.
+    - Overlays: `libs/design-system/overlays/src/index.ts`.
+    - Layout primitives: `libs/design-system/layout/src/index.ts`.
+    - Data components: `libs/design-system/data/src/index.ts`.
+    - Disclosure components: `libs/design-system/disclosure/src/index.ts`.
+    - Picker components: `libs/design-system/pickers/src/index.ts`.
+- Component packages import foundational symbols from `@design-system/ui`, and form/picker packages may import overlay infrastructure from `@design-system/overlays`.
+- Create a new component package when a family needs independent ownership or build boundaries; do not add secondary entry points to an existing package.
 - Add or update the component's `*.stories.ts` file so Storybook covers its key states and variants.
 - Add unit and interaction test coverage before relying on a component in many applications.
 
@@ -57,8 +69,9 @@ Do not hand-edit generated defaults or static CSS.
 
 ## Storybook
 
-Each component has a colocated `*.stories.ts` file that renders it in isolation.
-Storybook configuration lives in `libs/design-system/ui/.storybook`, and the preview registers `provideDesignSystem({ density: "md" })` and includes the static token stylesheet.
+Components are previewed through colocated `*.stories.ts` files in Storybook.
+Storybook configuration lives in `libs/design-system/ui/.storybook` and discovers stories from every design system component package.
+The preview registers `provideDesignSystem({ density: "md" })` and includes the static token stylesheet with all token libraries.
 Start the component catalog:
 
 ```sh
@@ -95,19 +108,33 @@ Do not add app imports to the design system packages.
 - `design-system-tokens`
 - `design-system-icons`
 - `design-system`
+- `design-system-navigation`
+- `design-system-forms`
+- `design-system-overlays`
+- `design-system-layout`
+- `design-system-data`
+- `design-system-disclosure`
+- `design-system-pickers`
 
-The fixed relationship keeps token, icon, and Angular component versions aligned when releasing.
+The fixed relationship keeps token, icon, and Angular component package versions aligned when releasing.
 Each design system project has an `nx-release-publish` target and release manifest configuration.
 
 Build outputs:
 
 - `dist/libs/design-system/tokens` for `@design-system/tokens`.
 - `dist/libs/design-system/icons` for `@design-system/icons`.
-- `dist/libs/design-system/ui` for `@design-system/ui` and its secondary entry points.
+- `dist/libs/design-system/ui` for `@design-system/ui`.
+- `dist/libs/design-system/navigation` for `@design-system/navigation`.
+- `dist/libs/design-system/forms` for `@design-system/forms`.
+- `dist/libs/design-system/overlays` for `@design-system/overlays`.
+- `dist/libs/design-system/layout` for `@design-system/layout`.
+- `dist/libs/design-system/data` for `@design-system/data`.
+- `dist/libs/design-system/disclosure` for `@design-system/disclosure`.
+- `dist/libs/design-system/pickers` for `@design-system/pickers`.
 
-The tokens build copies `tokens.css` and `tokens.json` into the package output.
-The UI package declares `@design-system/tokens` and `@design-system/icons` as dependencies and allows them through `allowedNonPeerDependencies` in `libs/design-system/ui/ng-package.json`.
-The UI package declares `@angular/forms` alongside `@angular/common` and `@angular/core` as peer dependencies.
+The tokens build copies `tokens.css`, `density.json`, and the `themes/` token library sources into the package output.
+Each component package declares its `@design-system/*` dependencies and lists them in `allowedNonPeerDependencies` in its `ng-package.json`.
+The form and picker packages declare `@angular/forms` alongside `@angular/common` and `@angular/core` as peer dependencies.
 See [local-registry.md](./local-registry.md) for local publishing details.
 
 ## Checks and CI
@@ -116,15 +143,15 @@ The GitHub Actions workflow `.github/workflows/ci.yml` runs:
 
 ```sh
 npx nx run design-system-tokens:check-generated
-npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,showcase
-npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,showcase --skip-nx-cache
+npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,showcase
+npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,showcase --skip-nx-cache
 ```
 
 Useful local commands:
 
 ```sh
-npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,showcase
-npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,showcase --skip-nx-cache
+npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,showcase
+npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,showcase --skip-nx-cache
 npx nx serve showcase
 npx nx graph
 ```

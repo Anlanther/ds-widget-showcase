@@ -1,0 +1,136 @@
+<div class="ds-select" [class.ds-select--invalid]="isInvalid()">
+    @if (label()) {
+        <label class="ds-select__label" [id]="labelId" [for]="inputId()">
+            {{ label() }}
+            @if (required()) {
+                <span class="ds-select__required" aria-hidden="true">*</span>
+            }
+        </label>
+    }
+
+    <div
+        #controlEl
+        class="ds-select__control"
+        [class.ds-select__control--open]="open()"
+        [class.ds-select__control--disabled]="isDisabled()"
+    >
+        <button
+            #triggerEl
+            type="button"
+            class="ds-select__trigger"
+            role="combobox"
+            aria-haspopup="listbox"
+            [id]="inputId()"
+            [attr.name]="name() || null"
+            [attr.aria-expanded]="open()"
+            [attr.aria-controls]="open() ? panelId : null"
+            [attr.aria-activedescendant]="activeOptionId()"
+            [attr.aria-labelledby]="label() ? labelId : null"
+            [attr.aria-label]="label() ? null : (ariaLabel() ?? null)"
+            [attr.aria-invalid]="isInvalid() ? 'true' : null"
+            [attr.aria-required]="required() ? 'true' : null"
+            [attr.aria-readonly]="readonly() ? 'true' : null"
+            [attr.aria-describedby]="describedBy()"
+            [disabled]="isDisabled()"
+            (click)="onTriggerClick()"
+            (keydown)="onTriggerKeydown($event)"
+            (focus)="onFocus($event)"
+            (blur)="onBlur($event)"
+        >
+            @if (selectedIcon()) {
+                <ds-icon
+                    class="ds-select__icon"
+                    [name]="selectedIcon()!"
+                    size="sm"
+                    aria-hidden="true"
+                />
+            }
+            <span
+                class="ds-select__value"
+                [class.ds-select__value--placeholder]="!hasValue()"
+            >
+                {{ displayText() }}
+            </span>
+            <ds-icon
+                class="ds-select__chevron"
+                [class.ds-select__chevron--open]="open()"
+                name="chevron-down"
+                size="sm"
+                aria-hidden="true"
+            />
+        </button>
+
+        @if (clearable() && hasValue() && !isDisabled() && !readonly()) {
+            <button
+                type="button"
+                class="ds-select__clear"
+                [attr.aria-label]="clearLabel()"
+                (click)="clear($event)"
+            >
+                <ds-icon name="x" size="sm" />
+            </button>
+        }
+    </div>
+
+    @if (error()) {
+        <p class="ds-select__message ds-select__message--error" [id]="errorId">
+            {{ error() }}
+        </p>
+    } @else if (hint()) {
+        <p class="ds-select__message" [id]="hintId">{{ hint() }}</p>
+    }
+</div>
+
+<ng-template #overlayTemplate>
+    <div
+        class="ds-select__panel"
+        role="listbox"
+        [id]="panelId"
+        [attr.aria-label]="label() ? null : (ariaLabel() ?? 'Options')"
+        [attr.aria-labelledby]="label() ? labelId : null"
+        [attr.aria-multiselectable]="multiple() ? 'true' : null"
+    >
+        @if (options().length === 0) {
+            <div class="ds-select__empty">{{ emptyText() }}</div>
+        }
+
+        @for (option of options(); track option.value; let i = $index) {
+            <div
+                class="ds-select__option"
+                role="option"
+                [id]="optionId(i)"
+                [attr.aria-selected]="isSelected(option.value)"
+                [attr.aria-disabled]="option.disabled ? 'true' : null"
+                [class.ds-select__option--active]="i === activeIndex()"
+                [class.ds-select__option--selected]="isSelected(option.value)"
+                [class.ds-select__option--disabled]="option.disabled"
+                (click)="selectOption(option)"
+                (pointermove)="onOptionPointerEnter(i, option)"
+            >
+                @if (option.icon) {
+                    <ds-icon
+                        class="ds-select__option-icon"
+                        [name]="option.icon"
+                        size="sm"
+                        aria-hidden="true"
+                    />
+                }
+                <span class="ds-select__option-text">
+                    <span class="ds-select__option-label">{{ option.label }}</span>
+                    @if (option.description) {
+                        <span class="ds-select__option-description">
+                            {{ option.description }}
+                        </span>
+                    }
+                </span>
+                @if (isSelected(option.value)) {
+                    <ds-icon
+                        class="ds-select__option-check"
+                        name="check"
+                        size="sm"
+                    />
+                }
+            </div>
+        }
+    </div>
+</ng-template>

@@ -1,0 +1,154 @@
+<div class="ds-timepicker" [class.ds-timepicker--invalid]="isInvalid()">
+    @if (label()) {
+        <label class="ds-timepicker__label" [id]="labelId" [for]="inputId()">
+            {{ label() }}
+            @if (required()) {
+                <span class="ds-timepicker__required" aria-hidden="true">*</span>
+            }
+        </label>
+    }
+
+    <div
+        #controlEl
+        class="ds-timepicker__control"
+        [class.ds-timepicker__control--open]="open()"
+        [class.ds-timepicker__control--disabled]="isDisabled()"
+    >
+        <button
+            #triggerEl
+            type="button"
+            class="ds-timepicker__trigger"
+            role="combobox"
+            aria-haspopup="dialog"
+            [id]="inputId()"
+            [attr.name]="name() || null"
+            [attr.aria-expanded]="open()"
+            [attr.aria-controls]="open() ? panelId : null"
+            [attr.aria-labelledby]="label() ? labelId : null"
+            [attr.aria-label]="label() ? null : (ariaLabel() ?? null)"
+            [attr.aria-invalid]="isInvalid() ? 'true' : null"
+            [attr.aria-required]="required() ? 'true' : null"
+            [attr.aria-readonly]="readonly() ? 'true' : null"
+            [attr.aria-describedby]="describedBy()"
+            [disabled]="isDisabled()"
+            (click)="onTriggerClick()"
+            (keydown)="onTriggerKeydown($event)"
+            (focus)="onFocus($event)"
+            (blur)="onBlur($event)"
+        >
+            <ds-icon
+                class="ds-timepicker__icon"
+                name="clock"
+                size="sm"
+                aria-hidden="true"
+            />
+            <span
+                class="ds-timepicker__value"
+                [class.ds-timepicker__value--placeholder]="!hasValue()"
+            >
+                {{ displayText() }}
+            </span>
+            <ds-icon
+                class="ds-timepicker__chevron"
+                name="chevron-down"
+                size="sm"
+                aria-hidden="true"
+            />
+        </button>
+
+        @if (showClear()) {
+            <button
+                type="button"
+                class="ds-timepicker__clear"
+                [attr.aria-label]="clearLabel()"
+                (click)="clear($event)"
+            >
+                <ds-icon name="x" size="sm" />
+            </button>
+        }
+    </div>
+
+    @if (error()) {
+        <p class="ds-timepicker__message ds-timepicker__message--error" [id]="errorId">
+            {{ error() }}
+        </p>
+    } @else if (hint()) {
+        <p class="ds-timepicker__message" [id]="hintId">{{ hint() }}</p>
+    }
+</div>
+
+<ng-template #overlayTemplate>
+    <div
+        class="ds-timepicker__panel"
+        role="dialog"
+        [id]="panelId"
+        [attr.aria-label]="dialogLabel()"
+    >
+        <div class="ds-timepicker__fields">
+            <label class="ds-timepicker__field">
+                <span class="ds-timepicker__field-label">{{ hourLabel() }}</span>
+                <select
+                    class="ds-timepicker__select"
+                    autofocus
+                    [attr.aria-label]="hourLabel()"
+                    [value]="hour()"
+                    (change)="onHourChange($event)"
+                >
+                    @for (option of hourOptions; track option) {
+                        <option [value]="option" [selected]="option === hour()">
+                            {{ pad(option) }}
+                        </option>
+                    }
+                </select>
+            </label>
+
+            <label class="ds-timepicker__field">
+                <span class="ds-timepicker__field-label">{{ minuteLabel() }}</span>
+                <select
+                    class="ds-timepicker__select"
+                    [attr.aria-label]="minuteLabel()"
+                    [value]="minute()"
+                    (change)="onMinuteChange($event)"
+                >
+                    @for (option of minuteOptions; track option) {
+                        <option [value]="option" [selected]="option === minute()">
+                            {{ pad(option) }}
+                        </option>
+                    }
+                </select>
+            </label>
+
+            @if (showSeconds()) {
+                <label class="ds-timepicker__field">
+                    <span class="ds-timepicker__field-label">{{ secondLabel() }}</span>
+                    <select
+                        class="ds-timepicker__select"
+                        [attr.aria-label]="secondLabel()"
+                        [value]="second()"
+                        (change)="onSecondChange($event)"
+                    >
+                        @for (option of secondOptions; track option) {
+                            <option [value]="option" [selected]="option === second()">
+                                {{ pad(option) }}
+                            </option>
+                        }
+                    </select>
+                </label>
+            }
+        </div>
+
+        <div class="ds-timepicker__footer">
+            <ds-button variant="ghost" (clicked)="selectNow()">
+                {{ nowLabel() }}
+            </ds-button>
+            @if (clearable() && hasValue()) {
+                <ds-button variant="ghost" (clicked)="clearInternal()">
+                    {{ clearLabel() }}
+                </ds-button>
+            }
+            <ds-button variant="secondary" (clicked)="onDone()">
+                {{ doneLabel() }}
+            </ds-button>
+        </div>
+    </div>
+</ng-template>

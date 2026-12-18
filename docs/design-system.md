@@ -1,31 +1,47 @@
 # Design System
 
-The design system is split into framework-agnostic token and icon packages plus an Angular component package.
+The design system is split into framework-agnostic token and icon packages plus multiple Angular component packages grouped by domain.
 Tokens and icons have no Angular dependency, so non-Angular consumers and tooling can use the same contract.
+Each Angular component family has its own Nx library, package, build target, and release entry so separate teams can contribute and ship without sharing one large component library.
 
 ## Packages
 
-| Package                      | Location                         | Responsibility                                                                                                        |
-| ---------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `@design-system/tokens`      | `libs/design-system/tokens`      | Token JSON source, generated TypeScript defaults and static CSS, density scales, token types, runtime CSS generation. |
-| `@design-system/icons`       | `libs/design-system/icons`       | Icon definition types, built-in SVG icon registry, and fallback icon name.                                            |
-| `@design-system/ui`          | `libs/design-system/ui`          | Angular provider, service, density directive, and standalone components.                                              |
-| `@design-system/ui/forms`    | `libs/design-system/ui/forms`    | Secondary entry point for `ds-input` and `ds-toggle`.                                                                 |
-| `@design-system/ui/overlays` | `libs/design-system/ui/overlays` | Secondary entry point for `ds-menu` and menu item types.                                                              |
-| `@design-system/ui/layout`   | `libs/design-system/ui/layout`   | Secondary entry point for `ds-divider`.                                                                               |
+| Package                     | Location                        | Responsibility                                                                                                                                                    |
+| --------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@design-system/tokens`     | `libs/design-system/tokens`     | Named token libraries (`indigo-slate`, `amber-sand`, `sage-mist`), shared density scales, generated defaults and static CSS, token types, runtime CSS generation. |
+| `@design-system/icons`      | `libs/design-system/icons`      | Icon definition types, built-in SVG icon registry, and fallback icon name.                                                                                        |
+| `@design-system/ui`         | `libs/design-system/ui`         | Angular provider, service, density directive, and foundational standalone primitives.                                                                             |
+| `@design-system/navigation` | `libs/design-system/navigation` | Navigation lists, tabs, tab bars, lists, and steppers.                                                                                                            |
+| `@design-system/forms`      | `libs/design-system/forms`      | Form controls, inputs, and `ControlValueAccessor` components.                                                                                                     |
+| `@design-system/overlays`   | `libs/design-system/overlays`   | Menus, dialogs, bottom sheets, snackbars, tooltips, and shared overlay infrastructure.                                                                            |
+| `@design-system/layout`     | `libs/design-system/layout`     | Dividers, toolbars, grid lists, and sidenav containers.                                                                                                           |
+| `@design-system/data`       | `libs/design-system/data`       | Sort headers, tables, cell template directives, and paginators.                                                                                                   |
+| `@design-system/disclosure` | `libs/design-system/disclosure` | Accordions and expansion panels.                                                                                                                                  |
+| `@design-system/pickers`    | `libs/design-system/pickers`    | Date and time pickers.                                                                                                                                            |
 
 Dependency direction is enforced with Nx tags and `@nx/enforce-module-boundaries`.
 
 ```text
-@design-system/tokens       @design-system/icons
-          ^                          ^
-          |                          |
-          +-------- @design-system/ui --------+
-                     /forms | /overlays | /layout
-                              ^
-                              |
-                        applications
+@design-system/tokens                @design-system/icons
+        ^                                       ^
+        |                                       |
+        +----------- @design-system/ui ---------+
+                     ^        ^         ^
+                     |        |         |
+              navigation   data   disclosure
+                     ^
+                     |
+             @design-system/overlays
+               ^                 ^
+               |                 |
+       @design-system/forms   @design-system/pickers
+                     ^
+                     |
+                applications
 ```
+
+`@design-system/layout` depends only on `@design-system/tokens`.
+All other component packages depend on `@design-system/ui`, which re-exports the token and icon packages.
 
 ## Quick start
 
@@ -51,6 +67,7 @@ import { provideDesignSystem } from "@design-system/ui";
 export const appConfig: ApplicationConfig = {
     providers: [
         provideDesignSystem({
+            theme: "indigo-slate",
             density: "md",
             tokens: {
                 colors: { primary: "#0f766e", primaryHover: "#115e59" },
@@ -60,19 +77,23 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-Import components from the narrowest entry point that contains them.
+Import components from the package that owns them.
 
 ```ts
 import { DsButton, DsCard } from "@design-system/ui";
-import { DsInput, DsToggle } from "@design-system/ui/forms";
-import { DsDivider } from "@design-system/ui/layout";
-import { DsMenu, DsMenuItem } from "@design-system/ui/overlays";
+import { DsInput, DsToggle } from "@design-system/forms";
+import { DsDivider } from "@design-system/layout";
+import { DsMenu, DsMenuItem } from "@design-system/overlays";
+import { DsTable, DsPaginator } from "@design-system/data";
+import { DsAccordion } from "@design-system/disclosure";
+import { DsDatepicker } from "@design-system/pickers";
+import { DsTabs, DsNavList } from "@design-system/navigation";
 ```
 
 ## Documentation map
 
-- [design-system-tokens.md](./design-system-tokens.md) covers token source files, CSS generation, density, component sizing, and runtime theming.
-- [design-system-components.md](./design-system-components.md) covers component entry points, inputs, outputs, types, and interaction behavior.
+- [design-system-tokens.md](../libs/design-system/tokens/docs/design-system-tokens.md) covers token source files, CSS generation, density, component sizing, and runtime theming.
+- [design-system-components.md](../libs/design-system/ui/docs/design-system-components.md) covers shared component conventions and the foundational `@design-system/ui` primitives.
 - [design-system-development.md](./design-system-development.md) covers workspace layout, token and component workflows, Storybook, boundary rules, release configuration, and checks.
 
 ## Showcase application
@@ -81,9 +102,13 @@ import { DsMenu, DsMenuItem } from "@design-system/ui/overlays";
 It demonstrates the design system at work:
 
 - A top `ds-tab-bar` has left-aligned brand and tabs plus right-aligned utility actions.
+- The right-side palette icon opens a `ds-menu` that switches between the `indigo-slate`, `amber-sand`, and `sage-mist` token libraries.
 - The right-side user icon opens a `ds-menu` with `Small` (16px), `Normal` (24px), and `Large` (32px) component size settings.
 - Selecting a size updates `[dsDensity]` on the content area below the tab bar, so every component below the bar scales while the tab bar and menu stay fixed.
 - Each tab exposes multiple workspaces in a left `ds-nav-list`.
 - Each workspace renders multiple widgets built from cards, inputs, toggles, progress bars, badges, avatars, buttons, icons, and menus.
+- The `Foundations` workspace includes a live token library preview and a surface lab for surface, radius, and elevation tokens.
+- The `Analytics` workspace includes a notification rules widget that composes radio, select, slider, chip, and checkbox controls.
+- Every widget consumes semantic tokens and updates immediately when the token library changes.
 
 Run the showcase with `npx nx serve showcase`.

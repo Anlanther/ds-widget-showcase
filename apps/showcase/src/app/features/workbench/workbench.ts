@@ -6,6 +6,7 @@ import {
     signal,
 } from "@angular/core";
 import {
+    DS_THEMES,
     DsBadge,
     DsButton,
     DsDensity,
@@ -13,20 +14,27 @@ import {
     DsDesignSystemService,
     DsIcon,
     DsIconButton,
+    DsThemeId,
+    isDsThemeId,
+} from "@design-system/ui";
+import {
     DsNavItem,
     DsNavList,
     DsTabBar,
     DsTabItem,
     DsTabs,
-} from "@design-system/ui";
-import { DsMenu, DsMenuItem } from "@design-system/ui/overlays";
+} from "@design-system/navigation";
+import { DsMenu, DsMenuItem } from "@design-system/overlays";
 import { TabConfig, WORKSPACE_TABS } from "./workbench.data";
-import { ActivityWidget } from "./widgets/activity-widget";
-import { GoalsWidget } from "./widgets/goals-widget";
-import { SettingsWidget } from "./widgets/settings-widget";
-import { ShowcaseWidget } from "./widgets/showcase-widget";
-import { StatsWidget } from "./widgets/stats-widget";
-import { TeamWidget } from "./widgets/team-widget";
+import { ActivityWidget } from "./widgets/activity-widget/components/activity-widget";
+import { ControlsWidget } from "./widgets/controls-widget/components/controls-widget";
+import { GoalsWidget } from "./widgets/goals-widget/components/goals-widget";
+import { SettingsWidget } from "./widgets/settings-widget/components/settings-widget";
+import { ShowcaseWidget } from "./widgets/showcase-widget/components/showcase-widget";
+import { StatsWidget } from "./widgets/stats-widget/components/stats-widget";
+import { SurfaceLabWidget } from "./widgets/surface-lab-widget/components/surface-lab-widget";
+import { TeamWidget } from "./widgets/team-widget/components/team-widget";
+import { TokenPreviewWidget } from "./widgets/token-preview-widget/components/token-preview-widget";
 
 @Component({
     selector: "app-workbench",
@@ -47,6 +55,9 @@ import { TeamWidget } from "./widgets/team-widget";
         SettingsWidget,
         ActivityWidget,
         ShowcaseWidget,
+        TokenPreviewWidget,
+        SurfaceLabWidget,
+        ControlsWidget,
     ],
     templateUrl: "./workbench.html",
     styleUrl: "./workbench.scss",
@@ -56,6 +67,7 @@ export class Workbench {
     private readonly tabs: readonly TabConfig[] = WORKSPACE_TABS;
 
     protected readonly density = signal<DsDensity>(this.designSystem.density());
+    protected readonly themeId = signal<DsThemeId>(this.designSystem.theme());
     protected readonly activeTabId = signal<string>("overview");
     protected readonly selectedWorkspaceId = signal<string | null>(null);
     protected readonly notice = signal("");
@@ -116,6 +128,15 @@ export class Workbench {
         },
     ];
 
+    protected readonly themeMenuItems: readonly DsMenuItem[] = DS_THEMES.map(
+        (theme) => ({
+            id: theme.id,
+            label: theme.label,
+            description: theme.description,
+            meta: theme.id,
+        }),
+    );
+
     protected onTabChange(tabId: string | null): void {
         if (!tabId) {
             return;
@@ -142,6 +163,17 @@ export class Workbench {
             this.density.set(id);
         }
         this.notice.set(`Component size set to ${item.label} (${item.meta})`);
+    }
+
+    protected onThemeChange(id: string | null): void {
+        if (id && isDsThemeId(id)) {
+            this.themeId.set(id);
+            this.designSystem.setTheme(id);
+        }
+    }
+
+    protected onThemeSelected(item: DsMenuItem): void {
+        this.notice.set(`Token library set to ${item.label}`);
     }
 
     protected setNotice(message: string): void {

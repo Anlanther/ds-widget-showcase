@@ -1,0 +1,36 @@
+<span class="ds-chip">
+    <span
+        class="ds-chip__main"
+        [class.ds-chip__main--interactive]="interactive() && !disabled()"
+        [attr.role]="interactive() ? 'button' : null"
+        [attr.tabindex]="interactive() && !disabled() ? 0 : null"
+        [attr.aria-pressed]="
+            interactive() && selectable() ? selected() : null
+        "
+        [attr.aria-disabled]="disabled() ? 'true' : null"
+        [attr.aria-label]="label() ? null : (ariaLabel() ?? null)"
+        (click)="activate($event)"
+        (keydown)="onKeydown($event)"
+    >
+        @if (icon()) {
+            <ds-icon [name]="icon()!" size="sm" aria-hidden="true" />
+        }
+        @if (label()) {
+            <span class="ds-chip__label">{{ label() }}</span>
+        } @else {
+            <ng-content />
+        }
+    </span>
+
+    @if (removable()) {
+        <button
+            type="button"
+            class="ds-chip__remove"
+            [disabled]="disabled()"
+            [attr.aria-label]="removeAriaLabel()"
+            (click)="onRemove($event)"
+        >
+            <ds-icon name="x" size="xs" />
+        </button>
+    }
+</span>

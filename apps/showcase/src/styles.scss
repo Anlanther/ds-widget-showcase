@@ -7,9 +7,9 @@ body {
 
 body {
     margin: 0;
-    background: var(--ds-color-background, #f5f6fa);
-    color: var(--ds-color-text, #151923);
-    font-family: var(--ds-font-family, system-ui, sans-serif);
+    background: var(--ds-color-background);
+    color: var(--ds-color-text);
+    font-family: var(--ds-font-family);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
 }
@@ -26,6 +26,6 @@ input {
 }
 
 ::selection {
-    background: var(--ds-color-primary-subtle, #eef2ff);
-    color: var(--ds-color-primary-active, #3730a3);
+    background: var(--ds-color-primary-subtle);
+    color: var(--ds-color-primary-active);
 }

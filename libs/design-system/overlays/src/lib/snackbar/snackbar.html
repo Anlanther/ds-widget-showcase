@@ -1,0 +1,14 @@
+<ng-template #overlayTemplate>
+    <ds-snackbar-panel
+        [message]="message()"
+        [actionLabel]="actionLabel()"
+        [variant]="variant()"
+        [position]="position()"
+        [dismissible]="dismissible()"
+        [closeLabel]="closeLabel()"
+        [ariaLive]="resolvedAriaLive()"
+        [size]="size()"
+        (action)="onAction()"
+        (dismiss)="close('close')"
+    />
+</ng-template>

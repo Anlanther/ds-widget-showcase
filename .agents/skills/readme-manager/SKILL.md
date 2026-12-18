@@ -1,136 +1,105 @@
 ---
 name: readme-manager
-description: Creates and edits a project README so it always contains a short project summary, a one-line pointer to the docs index when docs exist, and the commands to run the project. Use when asked to write, edit, update, or improve a README.
+description: Creates and edits project and monorepo package READMEs so each always contains a short summary, a one-line pointer to its nearest docs index when docs exist, and the commands to run it. Use when asked to write, edit, update, or improve a README.
 ---
 
 # README Manager
 
 This skill owns changes to a project's `README.md`.
-Every README it writes must answer exactly three questions, in this order:
+A README answers exactly three questions, in this order:
 
 1. What is this project? - a short summary.
 2. Where are the docs? - a one-line pointer, only when docs exist.
 3. How do I run it? - the smallest set of commands that gets the project running.
 
-Keep the result as short and concise as possible.
-Prefer a few lines over paragraphs, and one command block per task.
-A reader should understand the project and run it without scrolling far.
+Keep it short: a few lines, one command block per task.
+Docs folders and indexes belong to `doc-manager`; this skill owns the README and its docs pointer.
+Every path is relative to the project root.
 
-The docs folder and its index belong to the `doc-manager` skill.
-This skill owns the README, including its docs pointer, and defers index creation to `doc-manager`.
+## Monorepos
 
-Every path in this skill is relative to the project root you are working in.
+- Treat a repo as a monorepo using the same signals as `doc-manager` (`references/monorepo.md`): workspaces, `nx.json`, `turbo.json`, `lerna.json`, Cargo workspace, `go.work`, or `packages/`/`apps/`/`libs/`/`services/` directories with their own manifests such as `package.json`, `project.json`, `pyproject.toml`, `Cargo.toml`, or `go.mod`.
+- Package roots are directories with their own manifest, for example `libs/design-system/ui/project.json` or `apps/showcase/project.json`.
+  Nested packages never use the repo root README or root docs.
+- Every library and app has its own `README.md` and `docs/index.md`, including nested packages and even when the docs folder is empty.
+- A package `README.md` documents that package and links only its own `./docs/index.md`.
+  It never links root docs, another package's docs, or individual documents.
+- A root `README.md` documents the repo, links the root `./docs/index.md`, and notes that each app and library has its own `README.md` and `docs/` folder.
+- A package `docs/index.md` exists even when empty; skip the package README docs section when it lists no documents.
+- If a package README currently links root docs, replace those links with the package's `./docs/index.md`, or remove the docs section when that index is empty.
+  If package-specific docs still live in root docs, run `doc-manager` to move them into the package `docs/` folder first.
 
-Follow the steps in order.
-When a README already exists, edit it in place and preserve unrelated content.
+## Step 1: Read the current state
 
----
+1. Locate the repo root (`.git`, `README.md`, or primary manifest).
+2. Determine the target README: the repo root README or, in a monorepo, a package README.
+   A package root is the directory with its own manifest, for example `libs/design-system/ui/project.json`; nested packages never use the repo root README.
+3. Read the existing `README.md` at the target root, preserving unrelated sections.
+4. Read the target root's primary manifest and lockfiles to learn what the project or package is, what it runs, and which package manager it uses (`package.json`, `project.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `Makefile`, `docker-compose.yml`, lockfiles).
+5. Skim the layout under the target root so the summary is accurate.
+6. Locate the docs index for the target root using the `doc-manager` priority (`docs/`, `doc/`, `documentation/`).
+   A package README points at that package's `docs/index.md`; a repo-root README points at the root `docs/index.md`.
 
-## Step 1: Read the current project state
-
-1. Locate the repo root: the directory containing `.git`, `README.md`, or the primary manifest.
-2. Read the existing `README.md` if there is one.
-   Keep its title, structure, and any sections this skill does not own.
-3. Read the primary manifest to learn what the project is and how it runs:
-   - `package.json` (scripts, `bin`, `engines`),
-   - `pyproject.toml` / `setup.py`,
-   - `go.mod`, `Cargo.toml`, `Makefile`, `justfile`,
-   - `docker-compose.yml` / `Dockerfile`,
-   - lockfiles to detect the package manager.
-4. Skim the top-level source layout and any short existing description so the summary is accurate.
-5. Detect whether docs exist using the `doc-manager` priority: `docs/`, then `doc/`, then `documentation/`.
-
-Do not invent facts, commands, or features that are not in the repo.
-If a required detail cannot be verified, ask the user for it rather than guessing.
+Never invent facts, commands, or features; ask the user when a required detail cannot be verified.
 
 ## Step 2: Write the summary
 
-Write one or two sentences, at most, describing what the project is and who it is for.
-
-Rules:
-
-- Put it directly under the `# <Project name>` heading.
-- State the purpose and the primary audience or use case, not a feature list.
-- Prefer concrete wording from the manifest or existing description over marketing language.
-- Do not repeat the title in the first sentence.
-- If the project already has an accurate summary, keep it or tighten it; do not rewrite it for its own sake.
+One or two sentences directly under `# <Project name>`: what the project is and who it is for.
+Use concrete wording from the manifest or existing description; do not repeat the title; keep an accurate existing summary.
 
 ## Step 3: Reference the docs (only when docs exist)
 
-If Step 1 found a docs directory with documents in it:
+1. Ensure the target docs index is current by running `doc-manager` Steps 1-2; do not hand-write an index.
+2. Link the nearest index for the target README:
+    - Repo-root README: the root `docs/index.md`.
+    - Package README in a monorepo: that package's `docs/index.md` (for example `libs/design-system/ui/README.md` links `./docs/index.md`).
+      Do not link individual documents or root docs from a package README.
+      Skip the docs section when the package's `docs/index.md` lists no documents.
+      Keep exactly one `## Documentation` section with this shape:
 
-1. Ensure `docs/index.md` exists and is current by running `doc-manager` (its Step 1 and Step 2 build or refresh the index).
-   Reuse its index format exactly; do not hand-write a second index.
-   If the index is already present and matches the documents, skip this.
-2. Add or keep exactly one `## Documentation` section that links that index, using this shape:
+    ```md
+    ## Documentation
 
-   ```md
-   ## Documentation
+    See [docs/index.md](./docs/index.md) for the full list of documents and summaries.
+    ```
 
-   See [docs/index.md](./docs/index.md) for the full list of documents and summaries.
-   ```
+3. In a monorepo root README, add one line noting that each app and library has its own `README.md` and `docs/` folder.
+   Verify each app and library has both; use `doc-manager` to create missing `docs/index.md` files.
+4. Place the section after the summary and before run instructions; update an existing docs section instead of duplicating it.
 
-3. Place the section after the summary and before the run instructions.
-4. If a section already points at the docs index, update its wording and link instead of adding a duplicate.
-   Never create two docs sections.
-
-If no docs exist, skip this step entirely.
-Do not create a docs folder or a docs section for a project that has no docs.
+If no docs exist, skip this step and do not create a docs folder or section.
 
 ## Step 4: Write how to run the project
 
-Add a `## Run` section with the minimum commands needed to start the project locally.
+Add `## Run` with the minimum commands to start the project locally:
 
-Rules:
-
-- Derive commands from the manifest scripts and lockfile (for example `npm install` then `npm run dev`; `uv sync` then `uv run ...`; `make`; `docker compose up`).
-- Match the package manager actually used by the lockfile; do not mix `npm`/`yarn`/`pnpm`/`bun`.
-- Include prerequisites only when they are non-obvious (required runtime version, database, env file).
-- If the repo ships an `.env.example`, say to copy it to `.env` in one line.
-- Use a single fenced `sh` (or language-appropriate) block for the commands.
-- Do not include every available script; include only install, run, and the one obvious test command if it exists.
-- Keep optional or advanced commands out of the README; they belong in `docs/`.
-
-Example shape:
-
-````md
-## Run
-
-```sh
-npm install
-cp .env.example .env
-npm run dev
-```
-````
+- Derive them from manifest scripts and the lockfile; do not mix package managers.
+- Include only non-obvious prerequisites and one line to copy `.env.example` to `.env` when present.
+- Use one fenced `sh` (or language-appropriate) block with install, run, and the one obvious test command if it exists.
+- Leave optional or advanced commands to `docs/`.
 
 ## Step 5: Assemble and keep it short
 
-1. Order the README as: title, summary, docs pointer (if any), run instructions, then any existing sections this skill does not own.
-2. Preserve unrelated existing content such as badges, screenshots, license, or contribution notes.
-3. Remove content that contradicts the three required parts, and fold redundant quick-start text into the `## Run` section.
-4. Do not add tables of contents, changelogs, or long feature lists.
-5. Use plain dashes, never em dashes, and put each full sentence on its own line.
+Order: title, summary, docs pointer (if any), run instructions, preserved unrelated sections.
+Remove content contradicting those parts and fold redundant quick-start text into `## Run`.
+Do not add tables of contents, changelogs, or feature lists.
+Use plain dashes and put each sentence on its own line.
 
 ## Step 6: Validate
 
-Before finishing, verify:
+1. Title and one-or-two-sentence summary directly under it.
+2. One docs section links the target README's nearest `docs/index.md` (package index for a package README in a monorepo, root otherwise), and that file exists.
+   Package READMEs never link root docs; a monorepo root README notes each app and library's own `README.md` and `docs/` folder.
+3. No docs section or broken docs link when no docs exist.
+4. `## Run` exists with commands matching the manifest and package manager.
+5. Every claim is verifiable; relative links resolve; no em dashes; re-running produces no diff.
+6. In a monorepo, every library and app has a `README.md` and `docs/index.md`, package READMEs link only their own docs index, and the root README notes the per-package READMEs and docs folders.
 
-1. The README has a title and a one or two sentence summary directly under it.
-2. If docs exist, there is exactly one short section linking `docs/index.md`, and that file exists.
-3. If no docs exist, there is no docs section and no broken docs link.
-4. A `## Run` section exists with install and run commands that match the manifest and package manager.
-5. Every command and claim is verifiable in the repo; nothing is invented.
-6. Relative links resolve to real files.
-7. No em dashes were introduced.
-8. Re-running the skill on an unchanged repo produces no diff (idempotent).
+## Step 7: Report
 
-## Step 7: Report to the user
-
-Give a short summary:
-
-- The summary you wrote and where you sourced it from.
-- Whether a docs pointer was added, and whether `doc-manager` was run to build or refresh the index.
-- The run commands you documented.
-- Any sections you preserved, tightened, or removed, with paths.
-- Anything you could not verify and would like the user to confirm.
-- Offer a follow-up only where useful, such as tightening the summary or moving extra detail into `docs/`.
+- The summary and its source.
+- Whether a docs pointer was added and whether `doc-manager` ran.
+- In a monorepo, the target README and docs index used (repo root or package) and whether the root note was added.
+- The run commands documented.
+- Sections preserved, tightened, or removed.
+- Anything unverified needing user confirmation.

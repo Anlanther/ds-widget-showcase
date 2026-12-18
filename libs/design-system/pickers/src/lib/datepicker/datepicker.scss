@@ -1,0 +1,302 @@
+:host {
+    display: block;
+    font-family: var(--ds-font-family);
+}
+
+.ds-datepicker {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-1);
+    min-width: 0;
+}
+
+.ds-datepicker__label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-space-1);
+    color: var(--ds-color-text);
+    font-size: var(--ds-font-size-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-line-height-tight);
+}
+
+.ds-datepicker__required {
+    color: var(--ds-color-danger);
+}
+
+.ds-datepicker__control {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-height: var(--ds-control-height);
+    border: 1px solid var(--ds-color-border-strong);
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-color-surface);
+    color: var(--ds-color-text);
+    transition:
+        border-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard),
+        box-shadow var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
+}
+
+.ds-datepicker__control:focus-within,
+.ds-datepicker__control--open {
+    border-color: var(--ds-color-primary);
+    box-shadow: var(--ds-shadow-focus);
+}
+
+.ds-datepicker--invalid .ds-datepicker__control {
+    border-color: var(--ds-color-danger);
+}
+
+.ds-datepicker--invalid .ds-datepicker__control:focus-within,
+.ds-datepicker--invalid .ds-datepicker__control--open {
+    border-color: var(--ds-color-danger);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-color-danger) 20%, transparent);
+}
+
+.ds-datepicker__control--disabled {
+    opacity: 0.55;
+}
+
+.ds-datepicker__trigger {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-2);
+    flex: 1;
+    min-width: 0;
+    min-height: calc(var(--ds-control-height) - 2px);
+    padding: 0 var(--ds-space-1) 0 var(--ds-control-padding-x);
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: var(--ds-font-size-md);
+    line-height: 1.2;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ds-datepicker__trigger:focus {
+    outline: none;
+}
+
+.ds-datepicker__trigger:disabled {
+    cursor: not-allowed;
+}
+
+.ds-datepicker__icon,
+.ds-datepicker__chevron {
+    flex: none;
+    color: var(--ds-color-text-subtle);
+}
+
+.ds-datepicker__value {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ds-datepicker__value--placeholder {
+    color: var(--ds-color-text-subtle);
+}
+
+.ds-datepicker__clear {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--ds-control-height) - 4px);
+    height: calc(var(--ds-control-height) - 4px);
+    margin-inline-end: var(--ds-space-1);
+    padding: 0;
+    flex: none;
+    border: none;
+    border-radius: var(--ds-radius-full);
+    background: transparent;
+    color: var(--ds-color-text-muted);
+    cursor: pointer;
+}
+
+.ds-datepicker__clear:hover {
+    background: var(--ds-color-surface-sunken);
+    color: var(--ds-color-text);
+}
+
+.ds-datepicker__clear:focus-visible {
+    outline: 2px solid var(--ds-color-focus-ring);
+    outline-offset: 1px;
+}
+
+.ds-datepicker__message {
+    margin: 0;
+    color: var(--ds-color-text-muted);
+    font-size: var(--ds-font-size-sm);
+    line-height: var(--ds-line-height-normal);
+}
+
+.ds-datepicker__message--error {
+    color: var(--ds-color-danger);
+}
+
+.ds-datepicker__panel {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-3);
+    min-width: calc(var(--ds-size-base) * 13);
+    padding: var(--ds-space-4);
+    border: 1px solid var(--ds-color-border);
+    border-radius: var(--ds-radius-lg);
+    background: var(--ds-color-surface-raised);
+    color: var(--ds-color-text);
+    box-shadow: var(--ds-shadow-md);
+    font-family: var(--ds-font-family);
+    animation: ds-datepicker-panel-in var(--ds-motion-duration-fast)
+        var(--ds-motion-easing-standard);
+}
+
+@keyframes ds-datepicker-panel-in {
+    from {
+        opacity: 0;
+        transform: translateY(-2px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ds-datepicker__panel {
+        animation: none;
+    }
+}
+
+.ds-datepicker__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-2);
+}
+
+.ds-datepicker__nav {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-space-1);
+}
+
+.ds-datepicker__month-label {
+    flex: 1;
+    color: var(--ds-color-text);
+    font-size: var(--ds-font-size-md);
+    font-weight: var(--ds-font-weight-semibold);
+    text-align: center;
+    white-space: nowrap;
+}
+
+.ds-datepicker__calendar {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.ds-datepicker__calendar th {
+    padding: var(--ds-space-1) 0;
+    color: var(--ds-color-text-subtle);
+    font-size: var(--ds-font-size-xs);
+    font-weight: var(--ds-font-weight-semibold);
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.ds-datepicker__calendar th abbr {
+    text-decoration: none;
+}
+
+.ds-datepicker__cell {
+    padding: 1px;
+    text-align: center;
+}
+
+.ds-datepicker__day {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--ds-size-base) * 1.25);
+    height: calc(var(--ds-size-base) * 1.25);
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--ds-radius-full);
+    background: transparent;
+    color: var(--ds-color-text);
+    font-family: inherit;
+    font-size: var(--ds-font-size-sm);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition:
+        background-color var(--ds-motion-duration-fast)
+            var(--ds-motion-easing-standard),
+        color var(--ds-motion-duration-fast)
+            var(--ds-motion-easing-standard);
+}
+
+.ds-datepicker__day:hover:not(:disabled) {
+    background: var(--ds-color-surface-sunken);
+}
+
+.ds-datepicker__day:focus-visible {
+    outline: 2px solid var(--ds-color-focus-ring);
+    outline-offset: 1px;
+    box-shadow: var(--ds-shadow-focus);
+}
+
+.ds-datepicker__day:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.ds-datepicker__day--other-month {
+    color: var(--ds-color-text-subtle);
+}
+
+.ds-datepicker__day--today {
+    border-color: var(--ds-color-primary-border);
+    font-weight: var(--ds-font-weight-semibold);
+}
+
+.ds-datepicker__day--in-range {
+    border-radius: var(--ds-radius-none);
+    background: var(--ds-color-primary-subtle);
+    color: var(--ds-color-primary);
+}
+
+.ds-datepicker__day--selected {
+    border-color: var(--ds-color-primary);
+    background: var(--ds-color-primary);
+    color: var(--ds-color-on-primary);
+    font-weight: var(--ds-font-weight-semibold);
+}
+
+.ds-datepicker__day--selected:hover:not(:disabled) {
+    background: var(--ds-color-primary-hover);
+}
+
+.ds-datepicker__footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--ds-space-2);
+    padding-top: var(--ds-space-2);
+    border-top: 1px solid var(--ds-color-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ds-datepicker__day {
+        transition: none;
+    }
+}

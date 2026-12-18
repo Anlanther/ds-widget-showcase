@@ -1,22 +1,22 @@
 {
-  "name": "@design-system/tokens",
-  "version": "0.0.1",
-  "description": "Framework-agnostic design tokens, density scales, generated CSS variables, and token types for the design system.",
-  "type": "module",
-  "main": "./src/index.js",
-  "types": "./src/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./src/index.d.ts",
-      "default": "./src/index.js"
+    "name": "@design-system/tokens",
+    "version": "0.0.1",
+    "description": "Framework-agnostic token libraries, shared density scales, generated CSS variables, and token types for the design system.",
+    "type": "module",
+    "main": "./src/index.js",
+    "types": "./src/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./src/index.d.ts",
+            "default": "./src/index.js"
+        },
+        "./tokens.css": "./tokens.css",
+        "./package.json": "./package.json"
     },
-    "./tokens.css": "./tokens.css",
-    "./package.json": "./package.json"
-  },
-  "sideEffects": [
-    "*.css"
-  ],
-  "dependencies": {
-    "tslib": "^2.3.0"
-  }
+    "sideEffects": [
+        "*.css"
+    ],
+    "dependencies": {
+        "tslib": "^2.3.0"
+    }
 }

@@ -1,0 +1,150 @@
+# Design System Navigation Components
+
+The navigation components are exported by `@design-system/navigation`.
+They share the component conventions and density behavior documented in [design-system-components.md](../../ui/docs/design-system-components.md).
+
+## Exported symbols
+
+`src/index.ts` re-exports:
+
+- Components: `DsList`, `DsListItem`, `DsNavList`, `DsTabs`, `DsTabBar`, `DsStepper`, `DsStep`
+- Types: `DsListInset`, `DsNavItem`, `DsNavListVariant`, `DsTabItem`, `DsTabsVariant`, `DsTabBarPosition`, `DsStepperOrientation`
+
+```ts
+import {
+    DsList,
+    DsListItem,
+    DsNavList,
+    DsStep,
+    DsStepper,
+    DsTabBar,
+    DsTabs,
+} from "@design-system/navigation";
+```
+
+## Components
+
+### `ds-tabs`
+
+`DsTabItem` fields: `id`, `label`, optional `icon`, `badge`, `badgeVariant`, and `disabled`.
+
+| Kind   | Name        | Type                       | Notes                                      |
+| ------ | ----------- | -------------------------- | ------------------------------------------ |
+| Input  | `tabs`      | `readonly DsTabItem[]`     | Default empty list.                        |
+| Input  | `activeId`  | `string \| null` (two-way) | Active tab id; supports `[(activeId)]`.    |
+| Input  | `variant`   | `line \| pill`             | Default `line`.                            |
+| Input  | `size`      | `DsSize`                   | Inherits surrounding density when omitted. |
+| Input  | `ariaLabel` | `string`                   | Default `Tabs`.                            |
+| Input  | `stretch`   | `boolean`                  | Stretches tabs across the available width. |
+| Output | `tabChange` | `DsTabItem`                | Emitted when selection changes.            |
+
+Tabs use `role="tablist"` and `role="tab"` with roving `tabindex` and `aria-selected`.
+Arrow Left, Arrow Right, Arrow Up, Arrow Down, Home, and End move focus and selection between enabled tabs.
+
+### `ds-tab-bar`
+
+| Kind  | Name        | Type               | Notes                                      |
+| ----- | ----------- | ------------------ | ------------------------------------------ |
+| Input | `size`      | `DsSize`           | Inherits surrounding density when omitted. |
+| Input | `position`  | `static \| sticky` | Default `static`.                          |
+| Input | `elevated`  | `boolean`          | Adds elevation shadow.                     |
+| Input | `ariaLabel` | `string`           | Accessible label for the header landmark.  |
+
+`ds-tab-bar` projects left content through `[dsTabBarStart]` and right content through `[dsTabBarEnd]`.
+
+### `ds-nav-list`
+
+`DsNavItem` fields: `id`, `label`, optional `icon`, `description`, `badge`, `badgeVariant`, and `disabled`.
+
+| Kind   | Name         | Type                       | Notes                                      |
+| ------ | ------------ | -------------------------- | ------------------------------------------ |
+| Input  | `items`      | `readonly DsNavItem[]`     | Default empty list.                        |
+| Input  | `activeId`   | `string \| null` (two-way) | Active item id; supports `[(activeId)]`.   |
+| Input  | `heading`    | `string`                   | Optional section heading.                  |
+| Input  | `ariaLabel`  | `string`                   | Default `Navigation`.                      |
+| Input  | `variant`    | `pill \| plain`            | Default `pill`.                            |
+| Input  | `size`       | `DsSize`                   | Inherits surrounding density when omitted. |
+| Output | `itemSelect` | `DsNavItem`                | Emitted when an item is selected.          |
+
+### `ds-list`
+
+Container for `ds-list-item` rows with density-aware spacing and optional visual treatments.
+
+`DsListInset` is `none | sm | md`.
+
+| Kind  | Name        | Type          | Notes                                                      |
+| ----- | ----------- | ------------- | ---------------------------------------------------------- |
+| Input | `dense`     | `boolean`     | Default `false`; reduces row spacing through `data-dense`. |
+| Input | `bordered`  | `boolean`     | Default `false`; draws a surrounding border.               |
+| Input | `divided`   | `boolean`     | Default `false`; draws separators between rows.            |
+| Input | `inset`     | `DsListInset` | Default `none`; adds inset spacing through `data-inset`.   |
+| Input | `size`      | `DsSize`      | Inherits surrounding density when omitted.                 |
+| Input | `ariaLabel` | `string`      | Sets `aria-label` on the inner `role="list"` container.    |
+
+### `ds-list-item`
+
+Row component for `ds-list` with text, icon, metadata, link, and keyboard-activatable modes.
+
+| Kind   | Name           | Type            | Notes                                                                                 |
+| ------ | -------------- | --------------- | ------------------------------------------------------------------------------------- |
+| Input  | `heading`      | `string`        | Primary text.                                                                         |
+| Input  | `description`  | `string`        | Secondary text.                                                                       |
+| Input  | `meta`         | `string`        | Trailing metadata text.                                                               |
+| Input  | `icon`         | `string`        | Leading icon name.                                                                    |
+| Input  | `trailingIcon` | `string`        | Trailing icon name.                                                                   |
+| Input  | `href`         | `string`        | Renders the row as a link with this href.                                             |
+| Input  | `target`       | `self \| blank` | Sets `target="_blank"` when `blank`.                                                  |
+| Input  | `rel`          | `string`        | Default `noopener noreferrer` when `target` is `blank`; otherwise omitted unless set. |
+| Input  | `clickable`    | `boolean`       | Default `false`; makes the row interactive without a link.                            |
+| Input  | `selected`     | `boolean`       | Default `false`; sets `aria-selected="true"`.                                         |
+| Input  | `current`      | `boolean`       | Default `false`; sets `aria-current="page"`.                                          |
+| Input  | `disabled`     | `boolean`       | Default `false`; blocks interaction for interactive rows.                             |
+| Input  | `size`         | `DsSize`        | Inherits surrounding density when omitted.                                            |
+| Output | `activated`    | `Event`         | Emitted on click, or on Enter or Space for non-link clickable rows.                   |
+| Output | `focused`      | `FocusEvent`    | Emitted on focus.                                                                     |
+| Output | `blurred`      | `FocusEvent`    | Emitted on blur.                                                                      |
+
+A row is interactive when `href` or `clickable` is set.
+Clickable rows without `href` use `role="button"` and handle Enter and Space.
+Rows with `href` render an anchor and rely on native link behavior.
+Disabled interactive rows receive `aria-disabled="true"` and ignore activation.
+Default projected content renders inside the text area after `heading` and `description`.
+Both icons render with `aria-hidden="true"`.
+
+### `ds-stepper`
+
+Multi-step navigation shell that coordinates projected `ds-step` children.
+
+`DsStepperOrientation` is `horizontal | vertical`.
+
+| Kind   | Name            | Type                   | Notes                                                 |
+| ------ | --------------- | ---------------------- | ----------------------------------------------------- |
+| Input  | `activeIndex`   | `number` (two-way)     | Default `0`; supports `[(activeIndex)]`.              |
+| Input  | `orientation`   | `DsStepperOrientation` | Default `horizontal`.                                 |
+| Input  | `linear`        | `boolean`              | Default `false`; later steps require completed steps. |
+| Input  | `showConnector` | `boolean`              | Default `true`; renders connectors between steps.     |
+| Input  | `size`          | `DsSize`               | Inherits surrounding density when omitted.            |
+| Input  | `ariaLabel`     | `string`               | Default `Progress`; label for the step navigation.    |
+| Output | `stepChange`    | `DsStep`               | Emitted when the active step changes.                 |
+
+The component exposes `next()`, `previous()`, and `reset()` methods for programmatic navigation.
+Projected `ds-step` headers render in an ordered list inside a labelled `nav`, and default content renders in the step content area.
+Disabled steps and steps blocked by `linear` mode cannot be activated.
+Arrow keys, Home, and End move focus between activatable step headers.
+
+### `ds-step`
+
+Step definition and content panel used inside `ds-stepper`.
+
+| Kind  | Name          | Type                | Notes                                                   |
+| ----- | ------------- | ------------------- | ------------------------------------------------------- |
+| Input | `label`       | `string` (required) | Visible step label.                                     |
+| Input | `description` | `string`            | Supporting text under the label.                        |
+| Input | `icon`        | `string`            | Icon name shown in the indicator instead of the number. |
+| Input | `optional`    | `boolean`           | Default `false`; shows an `Optional` marker.            |
+| Input | `completed`   | `boolean`           | Default `false`; marks the step completed.              |
+| Input | `disabled`    | `boolean`           | Default `false`; prevents activation.                   |
+| Input | `size`        | `DsSize`            | Inherits surrounding density when omitted.              |
+
+The step content is hidden unless it is the active step of its surrounding stepper.
+Outside a stepper, a step renders as active.

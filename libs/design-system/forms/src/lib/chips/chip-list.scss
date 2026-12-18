@@ -1,0 +1,44 @@
+:host {
+    display: block;
+    font-family: var(--ds-font-family);
+}
+
+.ds-chip-list-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-1);
+    min-width: 0;
+}
+
+.ds-chip-list-field__label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-space-1);
+    color: var(--ds-color-text);
+    font-size: var(--ds-font-size-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-line-height-tight);
+}
+
+.ds-chip-list-field__required {
+    color: var(--ds-color-danger);
+}
+
+.ds-chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-space-2);
+    min-width: 0;
+}
+
+.ds-chip-list-field__message {
+    margin: 0;
+    color: var(--ds-color-text-muted);
+    font-size: var(--ds-font-size-sm);
+    line-height: var(--ds-line-height-normal);
+}
+
+.ds-chip-list-field__message--error {
+    color: var(--ds-color-danger);
+}

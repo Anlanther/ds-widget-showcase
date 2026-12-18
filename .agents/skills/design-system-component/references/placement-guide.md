@@ -3,68 +3,67 @@
 ## Decision order
 
 1. App-specific composition or business behavior: keep it in an app or feature library.
-2. Token values or icon definitions: place them in `libs/design-system/tokens` or `libs/design-system/icons`.
-3. Reusable Angular component: place it in the narrowest matching entry point under `libs/design-system/ui`.
+2. Token values or icon definitions: place them in `libs/design-system/tokens` (theme values in `themes/<token-library>.json`, shared dimensions in `density.json`) or `libs/design-system/icons`.
+3. Reusable Angular component: place it in the matching domain library under `libs/design-system/<domain>`.
+   If no domain matches, create a new Angular library for the family.
 
-## Entry points
+## Component libraries
 
-| Location                             | Package                          | Use for                                                                                          |
-| ------------------------------------ | -------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `libs/design-system/ui/src`          | `@design-system/ui`              | Core provider, service, density directive, and simple primitives that do not fit another domain. |
-| `libs/design-system/ui/forms`        | `@design-system/ui/forms`        | Form controls and components implementing `ControlValueAccessor`.                                |
-| `libs/design-system/ui/overlays`     | `@design-system/ui/overlays`     | Dialogs, menus, popovers, tooltips, and overlay infrastructure.                                  |
-| `libs/design-system/ui/layout`       | `@design-system/ui/layout`       | Pure layout primitives.                                                                          |
-| `libs/design-system/ui/<new-domain>` | `@design-system/ui/<new-domain>` | New reusable component families such as `disclosure` or `pickers`.                               |
+| Location                          | Package                       | Use for                                                                                                        |
+| --------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `libs/design-system/ui`           | `@design-system/ui`           | Core provider, service, density directive, and foundational primitives that other packages and apps depend on. |
+| `libs/design-system/navigation`   | `@design-system/navigation`   | Lists, navigation lists, tabs, tab bars, and steppers.                                                         |
+| `libs/design-system/forms`        | `@design-system/forms`        | Form controls and components implementing `ControlValueAccessor`.                                              |
+| `libs/design-system/overlays`     | `@design-system/overlays`     | Dialogs, menus, popovers, tooltips, snackbars, panels, and overlay infrastructure.                             |
+| `libs/design-system/layout`       | `@design-system/layout`       | Pure layout primitives.                                                                                        |
+| `libs/design-system/data`         | `@design-system/data`         | Sort headers, tables, cell template directives, and paginators.                                                |
+| `libs/design-system/disclosure`   | `@design-system/disclosure`   | Accordions and expansion panels.                                                                               |
+| `libs/design-system/pickers`      | `@design-system/pickers`      | Date and time pickers.                                                                                         |
+| `libs/design-system/<new-domain>` | `@design-system/<new-domain>` | A new reusable component family with its own ownership, build, and release boundary.                           |
 
-Prefer a secondary entry point over a new Nx library until a real boundary exists.
-Keep secondary entry point dependencies acyclic:
+Prefer one library per component family over secondary entry points.
+Keep library dependencies acyclic:
 
 ```text
-primary ui
-   ^        ^          ^
-   |        |          |
-overlays  disclosure  forms
-   ^
-   |
-pickers / composed entries -> primary ui and relevant lower entries
+@design-system/ui
+   ^        ^          ^          ^
+   |        |          |          |
+navigation data  disclosure   overlays
+                                     ^        ^
+                                     |        |
+                                   forms   pickers
+
+forms and pickers also depend on @design-system/ui.
 ```
 
-Secondary entry points import primary symbols from `@design-system/ui`.
-Never relative-import source files from another entry point.
-ng-packagr reports circular entry point dependencies during build.
+Domain packages import shared primitives from `@design-system/ui`.
+Form and picker packages may import overlay infrastructure from `@design-system/overlays`.
+`@design-system/layout` depends only on `@design-system/tokens`.
+Never relative-import or deep-import source files from another package.
+Nx node boundaries and `ng-packagr` report circular library dependencies during build.
 
-## Extract a separate Nx library when
+## Create a new component library when
 
+- A component family needs independent ownership or concurrent team contribution.
+- A family needs its own build, public API, release entry, and test isolation.
 - A family needs a heavy optional dependency or a distinct peer dependency.
-- It has a different owner or release cadence.
 - It is consumed by non-Angular packages or another repository.
-- It needs its own build, public API, and test isolation.
 - Nx tag boundaries are required between component groups.
 
-When extracting:
+When creating a library:
 
-1. Move source into `libs/design-system/<domain>` with its own project and package files.
-2. Use a package name such as `@design-system/<domain>` and add path aliases.
-3. Add `scope:design-system` and a type tag, then update constraints in `eslint.config.mjs`.
-4. Add the project to the fixed `design-system` release group in `nx.json`.
-5. Update docs, build/publish configuration, and consumer imports.
+1. Create `libs/design-system/<domain>` with `project.json`, `package.json`, `ng-package.json`, `tsconfig.json`, `tsconfig.lib.json`, `tsconfig.lib.prod.json`, `src/index.ts`, `README.md`, and `docs/index.md`.
+2. Use the package name `@design-system/<domain>` and angular prefix `ds`.
+3. Add a path alias for `@design-system/<domain>` in `tsconfig.base.json`.
+4. Add `scope:design-system` and `type:ui` tags and keep `@nx/enforce-module-boundaries` constraints valid in `eslint.config.mjs`.
+5. Add the project to the fixed `design-system` release group in `nx.json`, including `nx-release-publish` and release manifest configuration in `project.json`.
+6. Add the project to the root package and CI lint and build project lists in `.github/workflows/ci.yml` and the docs commands.
+7. Update the owning package docs and root docs through the doc-manager workflow.
+8. Update consumer imports, including `apps/showcase`.
+9. Add a `README.md` through the readme-manager workflow and a `docs/index.md`.
 
-## Add a secondary entry point
-
-Create:
-
-```text
-libs/design-system/ui/<entry-point>/ng-package.json
-libs/design-system/ui/<entry-point>/public-api.ts
-libs/design-system/ui/<entry-point>/<component>/...
-```
-
-Use `libs/design-system/ui/layout/ng-package.json` as a reference.
-Then update:
-
-- `tsconfig.base.json` with `@design-system/ui/<entry-point>`.
-- `libs/design-system/ui/tsconfig.lib.json` include and exclusion patterns.
-- Relevant docs and `docs/index.md` through the doc-manager workflow.
+Use `libs/design-system/layout/` as a reference package.
+Storybook picks up `*.stories.ts` files from every package under `libs/design-system` through the glob in `libs/design-system/ui/.storybook/main.ts`.
 
 ## Keep out of the design system
 

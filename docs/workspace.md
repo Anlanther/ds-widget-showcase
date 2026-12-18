@@ -5,51 +5,69 @@ It uses Nx 24, Angular 22.3, and TypeScript 6.
 
 ## Projects
 
-Nx detects six projects:
+Nx detects thirteen projects:
 
 - `nx-angular-repo` - the workspace root project, defined in `project.json`, which holds workspace-level targets such as `local-registry`.
-- `design-system` - the publishable Angular component library in `libs/design-system/ui`, published as `@design-system/ui`.
-- `design-system-tokens` - the framework-agnostic token library in `libs/design-system/tokens`, published as `@design-system/tokens`.
+- `design-system` - the publishable Angular core and primitives library in `libs/design-system/ui`, published as `@design-system/ui`.
+- `design-system-navigation` - the Angular navigation component library in `libs/design-system/navigation`, published as `@design-system/navigation`.
+- `design-system-forms` - the Angular form component library in `libs/design-system/forms`, published as `@design-system/forms`.
+- `design-system-overlays` - the Angular overlay component library in `libs/design-system/overlays`, published as `@design-system/overlays`.
+- `design-system-layout` - the Angular layout component library in `libs/design-system/layout`, published as `@design-system/layout`.
+- `design-system-data` - the Angular data component library in `libs/design-system/data`, published as `@design-system/data`.
+- `design-system-disclosure` - the Angular disclosure component library in `libs/design-system/disclosure`, published as `@design-system/disclosure`.
+- `design-system-pickers` - the Angular picker component library in `libs/design-system/pickers`, published as `@design-system/pickers`.
+- `design-system-tokens` - the framework-agnostic token library in `libs/design-system/tokens`, published as `@design-system/tokens`, hosting the `indigo-slate`, `amber-sand`, and `sage-mist` token libraries.
 - `design-system-icons` - the framework-agnostic icon library in `libs/design-system/icons`, published as `@design-system/icons`.
 - `date-service` - a publishable TypeScript date utility library in `libs/date-service`.
 - `showcase` - an Angular application in `apps/showcase` built from the design system packages.
 
-### design-system
+### design-system component libraries
 
-`design-system` is published as the `@design-system/ui` npm package.
-Its Angular component prefix is `ds`, and it exposes secondary entry points at `@design-system/ui/forms`, `@design-system/ui/overlays`, and `@design-system/ui/layout`.
+Each Angular component family has its own Nx library, npm package, `project.json`, `ng-package.json`, `src/index.ts`, `README.md`, and `docs/` folder.
+All design system component libraries use the `ds` Angular component prefix, depend on `@design-system/tokens` and `@design-system/ui`, and build output to `dist/libs/design-system/<package>`.
+
+| Project                    | Location                        | Package                     | Contents                                                |
+| -------------------------- | ------------------------------- | --------------------------- | ------------------------------------------------------- |
+| `design-system`            | `libs/design-system/ui`         | `@design-system/ui`         | Provider, service, density directive, and primitives.   |
+| `design-system-navigation` | `libs/design-system/navigation` | `@design-system/navigation` | Lists, navigation lists, tabs, tab bars, and steppers.  |
+| `design-system-forms`      | `libs/design-system/forms`      | `@design-system/forms`      | Form controls and inputs.                               |
+| `design-system-overlays`   | `libs/design-system/overlays`   | `@design-system/overlays`   | Menus, dialogs, bottom sheets, snackbars, and tooltips. |
+| `design-system-layout`     | `libs/design-system/layout`     | `@design-system/layout`     | Dividers, toolbars, grid lists, and sidenavs.           |
+| `design-system-data`       | `libs/design-system/data`       | `@design-system/data`       | Sort headers, tables, and paginators.                   |
+| `design-system-disclosure` | `libs/design-system/disclosure` | `@design-system/disclosure` | Accordions and expansion panels.                        |
+| `design-system-pickers`    | `libs/design-system/pickers`    | `@design-system/pickers`    | Date and time pickers.                                  |
 
 Key paths:
 
-- `libs/design-system/ui/src/index.ts` - primary public API entry point.
-- `libs/design-system/ui/forms/`, `overlays/`, `layout/` - secondary entry points with their own `ng-package.json` and `public-api.ts`.
 - `libs/design-system/ui/src/lib/core/` - design system provider, service, config, density directive.
-- `libs/design-system/ui/src/lib/components/` - primary standalone components, each split into `.ts`, `.html`, `.scss`, and `.stories.ts` files.
-- `libs/design-system/ui/.storybook/` - Storybook configuration, preview providers, and preview styles.
-- `libs/design-system/ui/ng-package.json` - ng-packagr configuration.
-- `tsconfig.base.json` - defines the `@design-system/ui` path aliases.
+- `libs/design-system/ui/src/lib/components/` - foundational standalone components, each split into `.ts`, `.html`, `.scss`, and `.stories.ts` files.
+- `libs/design-system/ui/.storybook/` - Storybook configuration, preview providers, and preview styles for every design system package.
+- `tsconfig.base.json` - defines the `@design-system/*` path aliases.
+- `libs/design-system/ui/docs/` - shared component conventions and `@design-system/ui` component docs.
+- Each component package's `docs/` folder - package documentation index and component docs.
+- `libs/design-system/tokens/docs/` - token documentation.
 - `docs/design-system.md` - overview, package layout, quick start, and showcase application summary.
-- `docs/design-system-tokens.md` - token source, generation, static CSS, runtime theming, and density behavior.
-- `docs/design-system-components.md` - entry points, component inputs, outputs, and interaction behavior.
 - `docs/design-system-development.md` - component and token workflows, Storybook, dependency boundaries, release configuration, and checks.
 
-The library declares `@angular/forms` as a peer dependency and depends on `@design-system/tokens` and `@design-system/icons`.
-Library builds use the `@nx/angular:package` executor and write output to `dist/libs/design-system/ui`.
+The form and picker libraries declare `@angular/forms` as a peer dependency.
+Component library builds use the `@nx/angular:package` executor.
 
 ### design-system-tokens
 
 `design-system-tokens` is published as `@design-system/tokens`.
-It owns the framework-agnostic token contract, density scales, generated defaults, static CSS variables, and token types.
+It owns the framework-agnostic token contract, named token libraries, shared density scales, generated defaults, static CSS variables, and token types.
 
 Key paths:
 
-- `libs/design-system/tokens/tokens.json` - source of truth for theme and density token values.
-- `libs/design-system/tokens/scripts/generate.mjs` - generator for TS defaults and static CSS.
-- `libs/design-system/tokens/src/lib/generated/defaults.ts` - generated default token objects.
-- `libs/design-system/tokens/tokens.css` - generated static CSS custom properties.
+- `libs/design-system/tokens/themes/` - source files for the `indigo-slate`, `amber-sand`, and `sage-mist` token libraries.
+- `libs/design-system/tokens/density.json` - source of truth for shared density token values.
+- `libs/design-system/tokens/scripts/generate.mjs` - generator for typed token libraries and static CSS.
+- `libs/design-system/tokens/src/lib/generated/themes.ts` - generated token library definitions and default token objects.
+- `libs/design-system/tokens/tokens.css` - generated static CSS custom properties for every token library and density.
 - `libs/design-system/tokens/src/lib/css.ts` - runtime CSS generation for token overrides.
+- `libs/design-system/tokens/docs/design-system-tokens.md` - token source, generation, static CSS, runtime theming, and density behavior.
 
-Use `npx nx run design-system-tokens:generate` after editing `tokens.json`.
+Use `npx nx run design-system-tokens:generate` after editing token library or density sources.
 Use `npx nx run design-system-tokens:check-generated` to verify generated artifacts in CI.
 The build uses `@nx/js:tsc` and writes output to `dist/libs/design-system/tokens`.
 
@@ -67,8 +85,8 @@ The build uses `@nx/js:tsc` and writes output to `dist/libs/design-system/icons`
 
 ### showcase
 
-`showcase` is an Angular application in `apps/showcase` that consumes components from `@design-system/ui`, `@design-system/ui/forms`, `@design-system/ui/overlays`, and `@design-system/ui/layout`.
-It provides a top tab bar with a component size menu, per-tab workspace navigation, and configurable widgets.
+`showcase` is an Angular application in `apps/showcase` that consumes components from the design system packages, including `@design-system/ui`, `@design-system/navigation`, `@design-system/forms`, `@design-system/overlays`, and `@design-system/layout`.
+It provides a top tab bar with token library and component size menus, per-tab workspace navigation, and configurable widgets.
 
 Key paths:
 
@@ -77,6 +95,7 @@ Key paths:
 - `apps/showcase/src/app/features/workbench/workbench.data.ts` - tabs, workspaces, and widget definitions.
 - `apps/showcase/src/app/features/workbench/widgets/` - widget components composed from library primitives, each split into `.ts`, `.html`, and `.scss` files.
 - `apps/showcase/project.json` - includes the static token stylesheet before the app stylesheet.
+- `apps/showcase/docs/index.md` - package docs index (currently empty).
 
 The application build uses the `@angular/build:application` executor and writes output to `dist/apps/showcase`.
 
@@ -93,7 +112,7 @@ Key paths:
 - `libs/date-service/src/lib/internal/helpers.ts` - internal parsing, calendar, and business day helpers.
 - `libs/date-service/ng-package.json` - ng-packagr configuration.
 - `tsconfig.base.json` - defines the `@date-service/date-service` path alias to `libs/date-service/src/index.ts`.
-- `docs/date-service.md` - API overview and behavior conventions.
+- `libs/date-service/docs/date-service.md` - API overview and behavior conventions.
 
 `luxon` is a peer dependency declared in `libs/date-service/package.json`.
 Library builds use the `@nx/angular:package` executor and write output to `dist/libs/date-service`.
@@ -102,7 +121,7 @@ Library builds use the `@nx/angular:package` executor and write output to `dist/
 
 - `nx.json` configures build caching, eslint target inference, Storybook plugin targets, release versioning, a fixed release group for the design system packages, and `scss` style defaults for generated Angular projects.
 - `eslint.config.mjs` configures `@nx/enforce-module-boundaries` with constraints for `type:tokens`, `type:icons`, `type:ui`, and `type:app`.
-- `.github/instructions/` holds the project's coding guidelines, including `angular-instructions.md` for Angular and TypeScript and `nx-instructions.md` for Nx.
+- `.github/instructions/` holds the project's coding guidelines, including Angular, Nx, React, Flutter, and Python instructions.
 - `.agents/skills/` holds local agent skills for docs, README, E2E test setup, skill authoring, and instruction authoring.
 
 ## Common commands
@@ -114,10 +133,17 @@ npx nx build design-system-tokens
 npx nx build design-system-icons
 ```
 
-Build the design system component library:
+Build the design system component libraries:
 
 ```sh
 npx nx build design-system
+npx nx build design-system-navigation
+npx nx build design-system-forms
+npx nx build design-system-overlays
+npx nx build design-system-layout
+npx nx build design-system-data
+npx nx build design-system-disclosure
+npx nx build design-system-pickers
 ```
 
 Build the date service library:
@@ -159,10 +185,10 @@ npx nx run local-registry
 Lint projects:
 
 ```sh
-npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,showcase
+npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,showcase
 ```
 
-Regenerate tokens after editing `tokens.json`:
+Regenerate tokens after editing token library or density sources:
 
 ```sh
 npx nx run design-system-tokens:generate

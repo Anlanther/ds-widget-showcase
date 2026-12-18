@@ -1,48 +1,44 @@
 {
-  "compileOnSave": false,
-  "compilerOptions": {
-    "rootDir": ".",
-    "sourceMap": true,
-    "declaration": false,
-    "moduleResolution": "bundler",
-    "emitDecoratorMetadata": true,
-    "experimentalDecorators": true,
-    "importHelpers": true,
-    "target": "es2015",
-    "module": "esnext",
-    "lib": [
-      "es2020",
-      "dom"
-    ],
-    "skipLibCheck": true,
-    "skipDefaultLibCheck": true,
-    "strict": false,
-    "paths": {
-      "@design-system/ui": [
-        "./libs/design-system/ui/src/index.ts"
-      ],
-      "@design-system/ui/forms": [
-        "./libs/design-system/ui/forms/public-api.ts"
-      ],
-      "@design-system/ui/overlays": [
-        "./libs/design-system/ui/overlays/public-api.ts"
-      ],
-      "@design-system/ui/layout": [
-        "./libs/design-system/ui/layout/public-api.ts"
-      ],
-      "@design-system/tokens": [
-        "./libs/design-system/tokens/src/index.ts"
-      ],
-      "@design-system/icons": [
-        "./libs/design-system/icons/src/index.ts"
-      ],
-      "@date-service/date-service": [
-        "./libs/date-service/src/index.ts"
-      ]
-    }
-  },
-  "exclude": [
-    "node_modules",
-    "tmp"
-  ]
+    "compileOnSave": false,
+    "compilerOptions": {
+        "rootDir": ".",
+        "sourceMap": true,
+        "declaration": false,
+        "moduleResolution": "bundler",
+        "emitDecoratorMetadata": true,
+        "experimentalDecorators": true,
+        "importHelpers": true,
+        "target": "es2015",
+        "module": "esnext",
+        "lib": ["es2020", "dom"],
+        "skipLibCheck": true,
+        "skipDefaultLibCheck": true,
+        "strict": false,
+        "paths": {
+            "@design-system/ui": ["./libs/design-system/ui/src/index.ts"],
+            "@design-system/navigation": [
+                "./libs/design-system/navigation/src/index.ts"
+            ],
+            "@design-system/forms": ["./libs/design-system/forms/src/index.ts"],
+            "@design-system/overlays": [
+                "./libs/design-system/overlays/src/index.ts"
+            ],
+            "@design-system/layout": [
+                "./libs/design-system/layout/src/index.ts"
+            ],
+            "@design-system/data": ["./libs/design-system/data/src/index.ts"],
+            "@design-system/disclosure": [
+                "./libs/design-system/disclosure/src/index.ts"
+            ],
+            "@design-system/pickers": [
+                "./libs/design-system/pickers/src/index.ts"
+            ],
+            "@design-system/tokens": [
+                "./libs/design-system/tokens/src/index.ts"
+            ],
+            "@design-system/icons": ["./libs/design-system/icons/src/index.ts"],
+            "@date-service/date-service": ["./libs/date-service/src/index.ts"]
+        }
+    },
+    "exclude": ["node_modules", "tmp"]
 }

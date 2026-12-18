@@ -1,5 +1,5 @@
 import { applicationConfig, type Preview } from "@storybook/angular";
-import { provideDesignSystem } from "@design-system/ui";
+import { provideDesignSystem } from "../src/index";
 
 const preview: Preview = {
     decorators: [

@@ -1,0 +1,11 @@
+<div
+    class="ds-list"
+    role="list"
+    [attr.aria-label]="ariaLabel() ?? null"
+    [attr.data-dense]="dense() ? 'true' : null"
+    [attr.data-bordered]="bordered() ? 'true' : null"
+    [attr.data-divided]="divided() ? 'true' : null"
+    [attr.data-inset]="inset() === 'none' ? null : inset()"
+>
+    <ng-content />
+</div>

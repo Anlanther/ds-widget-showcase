@@ -1,0 +1,11 @@
+:host {
+    display: block;
+    font-family: var(--ds-font-family);
+}
+
+.ds-grid-list {
+    display: grid;
+    gap: var(--ds-grid-gutter);
+    grid-auto-rows: var(--ds-grid-row-height);
+    min-width: 0;
+}

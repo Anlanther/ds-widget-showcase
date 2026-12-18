@@ -1,0 +1,82 @@
+<nav
+    class="ds-paginator"
+    [attr.aria-label]="ariaLabel()"
+    [attr.data-disabled]="disabled() ? 'true' : null"
+>
+    <div class="ds-paginator__range">
+        @if (showRangeLabel()) {
+        <span class="ds-paginator__range-text">{{ rangeText() }}</span>
+        }
+    </div>
+
+    <div class="ds-paginator__controls">
+        @if (showPageSize()) {
+        <label class="ds-paginator__page-size">
+            <span class="ds-paginator__page-size-label">
+                {{ pageSizeLabel() }}
+            </span>
+            <select
+                class="ds-paginator__select"
+                [attr.aria-label]="pageSizeLabel()"
+                [disabled]="disabled()"
+                (change)="onPageSizeChange($event)"
+            >
+                @for (option of normalizedSizeOptions(); track option) {
+                <option [value]="option" [selected]="option === pageSize()">
+                    {{ option }}
+                </option>
+                }
+            </select>
+        </label>
+        }
+
+        <div class="ds-paginator__buttons">
+            @if (showFirstLastButtons()) {
+            <ds-icon-button
+                icon="chevrons-left"
+                [label]="firstLabel()"
+                [disabled]="!canPrevious() || disabled()"
+                (clicked)="first()"
+            />
+            }
+            <ds-icon-button
+                icon="chevron-left"
+                [label]="previousLabel()"
+                [disabled]="!canPrevious() || disabled()"
+                (clicked)="previous()"
+            />
+
+            @for (item of pageItems(); track $index) { @if (item.ellipsis) {
+            <span class="ds-paginator__ellipsis" aria-hidden="true"
+                >{{ item.label }}</span
+            >
+            } @else {
+            <button
+                type="button"
+                class="ds-paginator__page-button"
+                [attr.aria-label]="item.ariaLabel"
+                [attr.aria-current]="item.index === safePageIndex() ? 'page' : null"
+                [disabled]="disabled()"
+                (click)="goToPage(item.index)"
+            >
+                {{ item.label }}
+            </button>
+            } }
+
+            <ds-icon-button
+                icon="chevron-right"
+                [label]="nextLabel()"
+                [disabled]="!canNext() || disabled()"
+                (clicked)="next()"
+            />
+            @if (showFirstLastButtons()) {
+            <ds-icon-button
+                icon="chevrons-right"
+                [label]="lastLabel()"
+                [disabled]="!canNext() || disabled()"
+                (clicked)="last()"
+            />
+            }
+        </div>
+    </div>
+</nav>

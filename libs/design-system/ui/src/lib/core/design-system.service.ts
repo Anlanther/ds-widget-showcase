@@ -8,18 +8,21 @@ import {
 } from "@design-system/icons";
 import {
     DS_DEFAULT_DENSITY_SCALES,
-    DS_DEFAULT_THEME_TOKENS,
+    DS_DEFAULT_THEME_ID,
     DsDeepPartial,
     DsDensity,
     DsDensityScales,
     DsDensityTokens,
+    DsThemeId,
     DsThemeTokens,
     generateDesignSystemCss,
+    getDsTheme,
 } from "@design-system/tokens";
 import { DsDesignSystemConfig } from "./design-system.config";
 
 const STYLE_ELEMENT_ID = "ds-design-system-tokens";
 const DENSITY_ATTRIBUTE = "data-ds-density";
+const THEME_ATTRIBUTE = "data-ds-theme";
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
     return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -53,17 +56,19 @@ function mergeDeep<T>(base: T, override: DsDeepPartial<T> | undefined): T {
 
 /**
  * Runtime owner of the design system tokens.
- * Baseline tokens are shipped as static CSS from `@design-system/tokens/tokens.css`.
+ * Baseline tokens and every named token library are shipped as static CSS
+ * from `@design-system/tokens/tokens.css`.
  * The service only injects override styles when an application customizes tokens
- * or density scales, so the default theme renders without waiting for JavaScript.
+ * or density scales, so themes render without waiting for JavaScript.
  */
 @Injectable({ providedIn: "root" })
 export class DsDesignSystemService {
     private readonly document = inject(DOCUMENT);
     private readonly warnedIcons = new Set<string>();
 
+    private readonly themeState = signal<DsThemeId>(DS_DEFAULT_THEME_ID);
     private readonly tokensState = signal<DsThemeTokens>(
-        DS_DEFAULT_THEME_TOKENS,
+        getDsTheme(DS_DEFAULT_THEME_ID).tokens,
     );
     private readonly densityScalesState = signal<DsDensityScales>(
         DS_DEFAULT_DENSITY_SCALES,
@@ -73,6 +78,7 @@ export class DsDesignSystemService {
     private styleElement: HTMLStyleElement | null = null;
     private stylesApplied = false;
 
+    readonly theme = this.themeState.asReadonly();
     readonly tokens = this.tokensState.asReadonly();
     readonly densityScales = this.densityScalesState.asReadonly();
     readonly icons = this.iconsState.asReadonly();
@@ -80,28 +86,22 @@ export class DsDesignSystemService {
 
     constructor() {
         this.applyRootDensity();
+        this.applyRootTheme();
     }
 
     configure(config: DsDesignSystemConfig = {}): void {
+        const theme = getDsTheme(config.theme ?? DS_DEFAULT_THEME_ID);
+        this.themeState.set(theme.id as DsThemeId);
         this.tokensState.set(
             config.tokens
-                ? mergeDeep(DS_DEFAULT_THEME_TOKENS, config.tokens)
-                : DS_DEFAULT_THEME_TOKENS,
+                ? mergeDeep(theme.tokens, config.tokens)
+                : theme.tokens,
         );
 
         const scales: DsDensityScales = {
-            sm: mergeDeep(
-                DS_DEFAULT_DENSITY_SCALES.sm,
-                config.densityScales?.sm,
-            ),
-            md: mergeDeep(
-                DS_DEFAULT_DENSITY_SCALES.md,
-                config.densityScales?.md,
-            ),
-            lg: mergeDeep(
-                DS_DEFAULT_DENSITY_SCALES.lg,
-                config.densityScales?.lg,
-            ),
+            sm: mergeDeep(theme.densityScales.sm, config.densityScales?.sm),
+            md: mergeDeep(theme.densityScales.md, config.densityScales?.md),
+            lg: mergeDeep(theme.densityScales.lg, config.densityScales?.lg),
         };
         this.densityScalesState.set(scales);
 
@@ -112,6 +112,7 @@ export class DsDesignSystemService {
         }
 
         this.setDensity(config.density ?? "md");
+        this.applyRootTheme();
 
         if (config.tokens || config.densityScales) {
             this.applyStyles();
@@ -123,6 +124,18 @@ export class DsDesignSystemService {
     setDensity(density: DsDensity): void {
         this.densityState.set(density);
         this.applyRootDensity();
+    }
+
+    /**
+     * Switches the active token library and clears runtime token and density overrides.
+     */
+    setTheme(themeId: DsThemeId): void {
+        const theme = getDsTheme(themeId);
+        this.themeState.set(theme.id as DsThemeId);
+        this.tokensState.set(theme.tokens);
+        this.densityScalesState.set(theme.densityScales);
+        this.applyRootTheme();
+        this.clearStyleOverrides();
     }
 
     setThemeTokens(overrides: DsDeepPartial<DsThemeTokens>): void {
@@ -169,6 +182,13 @@ export class DsDesignSystemService {
         const root = this.document.documentElement;
         if (root) {
             root.setAttribute(DENSITY_ATTRIBUTE, this.densityState());
+        }
+    }
+
+    private applyRootTheme(): void {
+        const root = this.document.documentElement;
+        if (root) {
+            root.setAttribute(THEME_ATTRIBUTE, this.themeState());
         }
     }
 

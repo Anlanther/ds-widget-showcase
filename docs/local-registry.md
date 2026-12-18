@@ -19,11 +19,18 @@ The registry then serves packages at `http://localhost:4873`.
 
 ## Publishing the design system packages
 
-The design system is published as three packages in a fixed Nx release group:
+The design system is published as separate packages in a fixed Nx release group:
 
 - `design-system-tokens` publishes `@design-system/tokens` from `dist/libs/design-system/tokens`.
 - `design-system-icons` publishes `@design-system/icons` from `dist/libs/design-system/icons`.
-- `design-system` publishes `@design-system/ui` from `dist/libs/design-system/ui`, including the `forms`, `overlays`, and `layout` secondary entry points.
+- `design-system` publishes `@design-system/ui` from `dist/libs/design-system/ui`.
+- `design-system-navigation` publishes `@design-system/navigation` from `dist/libs/design-system/navigation`.
+- `design-system-forms` publishes `@design-system/forms` from `dist/libs/design-system/forms`.
+- `design-system-overlays` publishes `@design-system/overlays` from `dist/libs/design-system/overlays`.
+- `design-system-layout` publishes `@design-system/layout` from `dist/libs/design-system/layout`.
+- `design-system-data` publishes `@design-system/data` from `dist/libs/design-system/data`.
+- `design-system-disclosure` publishes `@design-system/disclosure` from `dist/libs/design-system/disclosure`.
+- `design-system-pickers` publishes `@design-system/pickers` from `dist/libs/design-system/pickers`.
 
 Each project defines an `nx-release-publish` target with its package root set to `dist/{projectRoot}`.
 Its release versioning is configured in the project `project.json` and reads the current version from git tags, falling back to the version on disk.
@@ -32,7 +39,7 @@ The `nx.json` release configuration defines the `design-system` fixed group and 
 Build the design system packages before publishing:
 
 ```sh
-npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system
+npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers
 ```
 
 ## Publishing other libraries

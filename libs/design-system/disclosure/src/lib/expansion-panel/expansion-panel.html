@@ -1,0 +1,62 @@
+<section
+    class="ds-expansion-panel"
+    [attr.data-variant]="variant()"
+    [attr.data-expanded]="expanded() ? 'true' : null"
+    [attr.data-disabled]="disabled() ? 'true' : null"
+>
+    <div class="ds-expansion-panel__header">
+        <button
+            type="button"
+            class="ds-expansion-panel__trigger"
+            [id]="triggerId"
+            [attr.aria-expanded]="expanded()"
+            [attr.aria-controls]="contentId"
+            [disabled]="disabled()"
+            (click)="toggle()"
+        >
+            @if (icon()) {
+                <ds-icon
+                    class="ds-expansion-panel__icon"
+                    [name]="icon()!"
+                    size="sm"
+                    aria-hidden="true"
+                />
+            }
+            <span class="ds-expansion-panel__titles">
+                <span class="ds-expansion-panel__title">{{ title() }}</span>
+                @if (subtitle()) {
+                    <span class="ds-expansion-panel__subtitle">
+                        {{ subtitle() }}
+                    </span>
+                }
+            </span>
+            @if (!hideToggle()) {
+                <ds-icon
+                    class="ds-expansion-panel__chevron"
+                    [class.ds-expansion-panel__chevron--expanded]="expanded()"
+                    name="chevron-down"
+                    size="sm"
+                    aria-hidden="true"
+                />
+            }
+        </button>
+
+        @if (headerAction()) {
+            <div class="ds-expansion-panel__action">
+                <ng-content select="[dsExpansionPanelAction]" />
+            </div>
+        }
+    </div>
+
+    <div
+        class="ds-expansion-panel__content"
+        role="region"
+        [id]="contentId"
+        [attr.aria-labelledby]="triggerId"
+        [hidden]="!expanded()"
+    >
+        <div class="ds-expansion-panel__body">
+            <ng-content />
+        </div>
+    </div>
+</section>

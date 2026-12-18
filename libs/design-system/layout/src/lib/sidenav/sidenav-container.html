@@ -1,0 +1,29 @@
+<div
+    class="ds-sidenav-container"
+    [attr.data-mode]="mode()"
+    [attr.data-position]="position()"
+    [attr.data-opened]="opened() ? 'true' : null"
+>
+    @if (showBackdrop()) {
+    <button
+        type="button"
+        class="ds-sidenav__backdrop"
+        [attr.aria-label]="closeLabel()"
+        (click)="close()"
+    ></button>
+    }
+
+    <aside
+        class="ds-sidenav"
+        [attr.aria-label]="ariaLabel()"
+        [attr.aria-hidden]="!opened() ? 'true' : null"
+        [attr.inert]="!opened() ? '' : null"
+        [style.--ds-sidenav-width]="width() ?? null"
+    >
+        <ng-content select="ds-sidenav" />
+    </aside>
+
+    <div class="ds-sidenav__content">
+        <ng-content />
+    </div>
+</div>

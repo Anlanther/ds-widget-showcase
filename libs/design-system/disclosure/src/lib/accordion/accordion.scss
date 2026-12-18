@@ -1,0 +1,11 @@
+:host {
+    display: block;
+    font-family: var(--ds-font-family);
+}
+
+.ds-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-2);
+    min-width: 0;
+}

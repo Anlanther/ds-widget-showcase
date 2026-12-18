@@ -1,0 +1,59 @@
+<div class="ds-checkbox" [class.ds-checkbox--invalid]="isInvalid()">
+    <label class="ds-checkbox__control" [attr.for]="checkboxId()">
+        <input
+            #checkboxEl
+            class="ds-checkbox__input"
+            type="checkbox"
+            [id]="checkboxId()"
+            [attr.name]="name() || null"
+            [checked]="checked()"
+            [disabled]="isDisabled()"
+            [required]="required()"
+            [attr.aria-readonly]="readonly() ? 'true' : null"
+            [attr.aria-invalid]="isInvalid() ? 'true' : null"
+            [attr.aria-label]="label() ? null : (ariaLabel() ?? null)"
+            [attr.aria-describedby]="describedBy()"
+            (change)="onChange_($event)"
+            (focus)="onFocus($event)"
+            (blur)="onBlur($event)"
+        />
+        <span
+            class="ds-checkbox__box"
+            [class.ds-checkbox__box--checked]="checked() && !indeterminate()"
+            [class.ds-checkbox__box--indeterminate]="indeterminate()"
+            aria-hidden="true"
+        >
+            @if (indeterminate()) {
+                <span class="ds-checkbox__dash"></span>
+            } @else if (checked()) {
+                <ds-icon name="check" size="sm" />
+            }
+        </span>
+
+        @if (label() || description()) {
+            <span class="ds-checkbox__text">
+                @if (label()) {
+                    <span class="ds-checkbox__label">
+                        {{ label() }}
+                        @if (required()) {
+                            <span class="ds-checkbox__required" aria-hidden="true">*</span>
+                        }
+                    </span>
+                }
+                @if (description()) {
+                    <span class="ds-checkbox__description" [id]="descriptionId()">
+                        {{ description() }}
+                    </span>
+                }
+            </span>
+        }
+    </label>
+
+    @if (error()) {
+        <p class="ds-checkbox__message ds-checkbox__message--error" [id]="errorId()">
+            {{ error() }}
+        </p>
+    } @else if (hint()) {
+        <p class="ds-checkbox__message" [id]="hintId()">{{ hint() }}</p>
+    }
+</div>

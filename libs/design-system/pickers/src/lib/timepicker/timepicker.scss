@@ -1,0 +1,224 @@
+:host {
+    display: block;
+    font-family: var(--ds-font-family);
+}
+
+.ds-timepicker {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-1);
+    min-width: 0;
+}
+
+.ds-timepicker__label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-space-1);
+    color: var(--ds-color-text);
+    font-size: var(--ds-font-size-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-line-height-tight);
+}
+
+.ds-timepicker__required {
+    color: var(--ds-color-danger);
+}
+
+.ds-timepicker__control {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-height: var(--ds-control-height);
+    border: 1px solid var(--ds-color-border-strong);
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-color-surface);
+    color: var(--ds-color-text);
+    transition:
+        border-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard),
+        box-shadow var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
+}
+
+.ds-timepicker__control:focus-within,
+.ds-timepicker__control--open {
+    border-color: var(--ds-color-primary);
+    box-shadow: var(--ds-shadow-focus);
+}
+
+.ds-timepicker--invalid .ds-timepicker__control {
+    border-color: var(--ds-color-danger);
+}
+
+.ds-timepicker--invalid .ds-timepicker__control:focus-within,
+.ds-timepicker--invalid .ds-timepicker__control--open {
+    border-color: var(--ds-color-danger);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-color-danger) 20%, transparent);
+}
+
+.ds-timepicker__control--disabled {
+    opacity: 0.55;
+}
+
+.ds-timepicker__trigger {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-2);
+    flex: 1;
+    min-width: 0;
+    min-height: calc(var(--ds-control-height) - 2px);
+    padding: 0 var(--ds-space-1) 0 var(--ds-control-padding-x);
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: var(--ds-font-size-md);
+    line-height: 1.2;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ds-timepicker__trigger:focus {
+    outline: none;
+}
+
+.ds-timepicker__trigger:disabled {
+    cursor: not-allowed;
+}
+
+.ds-timepicker__icon,
+.ds-timepicker__chevron {
+    flex: none;
+    color: var(--ds-color-text-subtle);
+}
+
+.ds-timepicker__value {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ds-timepicker__value--placeholder {
+    color: var(--ds-color-text-subtle);
+}
+
+.ds-timepicker__clear {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--ds-control-height) - 4px);
+    height: calc(var(--ds-control-height) - 4px);
+    margin-inline-end: var(--ds-space-1);
+    padding: 0;
+    flex: none;
+    border: none;
+    border-radius: var(--ds-radius-full);
+    background: transparent;
+    color: var(--ds-color-text-muted);
+    cursor: pointer;
+}
+
+.ds-timepicker__clear:hover {
+    background: var(--ds-color-surface-sunken);
+    color: var(--ds-color-text);
+}
+
+.ds-timepicker__clear:focus-visible {
+    outline: 2px solid var(--ds-color-focus-ring);
+    outline-offset: 1px;
+}
+
+.ds-timepicker__message {
+    margin: 0;
+    color: var(--ds-color-text-muted);
+    font-size: var(--ds-font-size-sm);
+    line-height: var(--ds-line-height-normal);
+}
+
+.ds-timepicker__message--error {
+    color: var(--ds-color-danger);
+}
+
+.ds-timepicker__panel {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-4);
+    min-width: calc(var(--ds-size-base) * 11);
+    padding: var(--ds-space-4);
+    border: 1px solid var(--ds-color-border);
+    border-radius: var(--ds-radius-lg);
+    background: var(--ds-color-surface-raised);
+    color: var(--ds-color-text);
+    box-shadow: var(--ds-shadow-md);
+    font-family: var(--ds-font-family);
+    animation: ds-timepicker-panel-in var(--ds-motion-duration-fast)
+        var(--ds-motion-easing-standard);
+}
+
+@keyframes ds-timepicker-panel-in {
+    from {
+        opacity: 0;
+        transform: translateY(-2px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ds-timepicker__panel {
+        animation: none;
+    }
+}
+
+.ds-timepicker__fields {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--ds-space-3);
+}
+
+.ds-timepicker__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-1);
+    min-width: 0;
+}
+
+.ds-timepicker__field-label {
+    color: var(--ds-color-text-muted);
+    font-size: var(--ds-font-size-xs);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-line-height-tight);
+}
+
+.ds-timepicker__select {
+    box-sizing: border-box;
+    height: calc(var(--ds-control-height) - var(--ds-space-1) * 2);
+    padding: 0 var(--ds-space-2);
+    border: 1px solid var(--ds-color-border-strong);
+    border-radius: var(--ds-radius-sm);
+    background: var(--ds-color-surface);
+    color: var(--ds-color-text);
+    font-family: inherit;
+    font-size: var(--ds-font-size-md);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+.ds-timepicker__select:focus-visible {
+    outline: 2px solid var(--ds-color-focus-ring);
+    outline-offset: 2px;
+    box-shadow: var(--ds-shadow-focus);
+}
+
+.ds-timepicker__footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--ds-space-2);
+}

@@ -5,7 +5,7 @@ Published as `@date-service/date-service`.
 
 ## Documentation
 
-See [date-service documentation](../../docs/date-service.md) for the API overview and conventions.
+See [docs/index.md](./docs/index.md) for the full list of documents and summaries.
 
 ## Run
 

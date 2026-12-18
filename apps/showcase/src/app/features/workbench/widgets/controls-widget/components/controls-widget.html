@@ -1,0 +1,69 @@
+<ds-card
+    [heading]="title()"
+    [subheading]="subtitle()"
+    [icon]="icon()"
+    [iconTone]="iconTone()"
+>
+    @if (badge()) {
+        <ds-badge
+            dsCardHeaderAction
+            size="sm"
+            [variant]="badgeVariant()"
+        >
+            {{ badge() }}
+        </ds-badge>
+    }
+
+    <ds-radio-group
+        label="Notification priority"
+        [options]="priorityOptions"
+        [value]="priority()"
+        (valueChange)="onPriorityChange($event)"
+    />
+
+    <ds-select
+        label="Delivery channel"
+        [options]="channelOptions"
+        [value]="channel()"
+        (valueChange)="onChannelChange($event)"
+    />
+
+    <ds-slider
+        label="Quiet threshold"
+        [value]="threshold()"
+        [min]="0"
+        [max]="100"
+        [step]="5"
+        [showValue]="true"
+        [formatValue]="formatThreshold"
+        hint="Reduce notification volume below this relevance score."
+        (valueChange)="onThresholdChange($event)"
+    />
+
+    <ds-divider />
+
+    <ds-chip-list
+        label="Topics"
+        [options]="topicOptions"
+        [value]="topics()"
+        selectionMode="multiple"
+        (valueChange)="onTopicsChange($event)"
+    />
+
+    <ds-checkbox
+        label="Daily digest"
+        description="Send a single summary at the end of the day."
+        [checked]="digest()"
+        (checkedChange)="digest.set($event)"
+    />
+
+    <span dsCardFooter class="widget-note">{{ summary() }}</span>
+    <ds-button
+        dsCardFooter
+        variant="ghost"
+        iconStart="refresh"
+        (clicked)="reset()"
+    >
+        Reset
+    </ds-button>
+</ds-card>

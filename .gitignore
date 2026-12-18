@@ -10,7 +10,7 @@ npm-debug.log
 yarn-error.log
 
 # Nx
-.nx/cache
+.nx
 .vscode/*
 !.vscode/extensions.json
 .idea

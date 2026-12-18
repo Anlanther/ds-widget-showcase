@@ -1,218 +1,117 @@
 ---
 name: doc-manager
-description: Creates, edits, indexes, and prunes project documentation. Maintains a docs folder whose index.md lists every document with a one-line summary, decides whether content belongs in an existing document, a split, or a new one, and removes documents that a change makes obsolete. Use when asked to write, add, update, split, delete, audit, or summarise project documentation, or to build or repair a docs index.
+description: Creates, edits, indexes, and prunes project documentation. Maintains docs folders and their index.md files for projects and monorepo packages, decides whether content belongs in an existing document, a split, or a new one, and removes documents that a change makes obsolete. Use when asked to write, add, update, split, delete, audit, or summarise project documentation, or to build or repair a docs index.
 ---
 
 # Doc Manager
 
 This skill owns the project docs folder, its index, and the documents inside it.
-It never writes or edits a document without first checking what documentation already exists through the docs index.
+Before writing anything, check what already exists through the docs index.
 
-The goal is a coherent, non-duplicated, current docs set rather than a pile of overlapping files.
-Before every change, answer three questions honestly:
+Ask three questions before every change:
 
 1. Does a document already cover this information?
-2. If so, should this change go into that document, or has it grown broad enough that it should be split?
-3. Does this change make any existing content wrong, redundant, or obsolete, such that a document should be updated or deleted?
+2. Should this change go into that document, or has it grown broad enough to split?
+3. Does this change make any existing content wrong, redundant, or obsolete?
 
-README authorship belongs to the `readme-manager` skill.
-This skill may repair links to docs in the README, but it does not write the README summary, run instructions, or docs pointer section.
+README authorship belongs to `readme-manager`; only repair dangling docs links in the README.
+Every path is relative to the project root, except files under `references/`.
 
-Every path in this skill is relative to the project root you are working in, except files under `references/`, which live in this skill's own directory.
+## Monorepos
 
-Follow the steps in order.
-Do not skip Step 1.
+Detect a monorepo at the start of every task using `references/monorepo.md` and follow it in addition to the steps below.
+In a monorepo:
 
----
+- Package-specific docs live in that package's `docs/` folder, for example `libs/design-system/ui/docs/index.md`.
+  They never live in the root `docs/` folder.
+- Root `docs/` holds only repo-wide content: cross-package architecture, repo conventions, release process, and shared tooling.
+- Every library and app has its own `docs/index.md`, even when it is empty.
+- The root `docs/index.md` links each package `docs/index.md` under a `## Packages` group instead of listing package documents inline.
+- If package-specific documents already sit in root `docs/`, move them into the correct package `docs/` folder, update inbound links, and refresh both indexes.
+  This migration is part of the monorepo rule, not an unsolicited rename.
 
-## Step 1: Locate the project root, docs folder, and index
+## Step 1: Locate target docs folder and index
 
-1. Identify the repo root (the directory containing `.git`, `README.md`, or the primary manifest such as `package.json`).
-   If the repo is a monorepo with multiple documented packages, run this skill at the repo root and treat package-level `docs/` folders as nested documents (see `references/index-format.md`).
-2. Find the docs directory using common variants in priority order: `docs/`, `doc/`, `documentation/`.
-   - If one exists, use it and keep its name.
-   - If none exists, create `docs/`.
-3. Find the index inside it: `index.md`, then `INDEX.md`, then `README.md`.
-   - If `index.md` exists, treat it as the index and preserve its structure where practical.
-   - If only an uppercase `INDEX.md` exists, rename it to `index.md` and update every link to it, then treat it as the index.
-   - If none exists, create `docs/index.md`.
-4. Record the docs path and index path for the rest of the run.
+1. Find the repo root (`.git`, `README.md`, or primary manifest).
+2. Detect whether the repo is a monorepo using the signals in `references/monorepo.md`, and follow that file when it is.
+3. Choose the docs folder for the content:
+    - Repo-wide content (cross-package architecture, repo conventions, release process, shared tooling): the root docs folder.
+    - Content specific to one library or app: that package's `<package>/docs/` folder (for example `libs/design-system/ui/docs/`), never root docs.
+    - In a monorepo, locate a package root by its own manifest (for example `libs/design-system/ui/project.json`) so nested packages get their own docs folder.
+4. Within the chosen docs root, find the docs directory in priority order: `docs/`, `doc/`, `documentation/`.
+   Use the existing name, or create `docs/`.
+5. Find the index inside it: `index.md`, then `INDEX.md`, then `README.md`.
+   Rename an uppercase `INDEX.md` to lowercase `index.md` and update its links; create `docs/index.md` if none exists.
+6. Record the docs path and index path for every docs folder you touch.
 
-Always name the index `index.md`, in lowercase.
-Lowercase `index.md` is what MkDocs-based tools such as Backstage TechDocs and GitHub Pages treat as a folder's landing page, so the same docs folder works both as a plain repo and as a published docs site.
-On case-insensitive filesystems a case-only rename needs two steps, for example `git mv INDEX.md index.md.tmp` then `git mv index.md.tmp index.md`.
+Always name the index `index.md` in lowercase; it is the landing page for MkDocs-style tools.
+On case-insensitive filesystems rename in two steps (`git mv INDEX.md index.md.tmp` then `git mv index.md.tmp index.md`).
+Do not move or rename other documents unless asked, except misplaced package-specific docs that must move into their package `docs/` folder under the Monorepos rules.
 
-Do not move or rename other documents unless the user explicitly asks.
-The one exception is normalising an uppercase `INDEX.md` index to `index.md`.
+## Step 2: Make each index trustworthy
 
-## Step 2: Make the docs index trustworthy
+If any index is missing or does not match the files on disk, build or repair it.
+Read `references/index-format.md` first when writing or regenerating an index; skip it when the index is current.
 
-The index is the catalogue this skill relies on.
-Build it if it is missing, and repair it if it does not match the files on disk.
-
-1. Enumerate files in the docs directory recursively.
-   Include Markdown, text, PDFs, images, spreadsheets, diagrams, and config/reference files.
-   Exclude the index itself, build and dependency noise (`.DS_Store`, `node_modules`, `dist`, `build`, `coverage`, `.git`), and hidden files unless they are intentional documentation (for example `.env.example`).
-2. For each file, capture its path relative to the docs directory and write a one-line summary.
-   Reuse an existing summary verbatim when the document is unchanged, and regenerate it when the document changed.
-3. Write the index only if it is missing or out of date.
-   Never invent documents, and never change a document's content while summarising it.
-
-When you need to write or repair the index, read `references/index-format.md` first.
-It defines the summary rules, the table and heading structure, ordering, grouping, empty-folder handling, how to preserve an existing valid index, and monorepo nesting.
-Open it only when you are actually writing or regenerating the index or its summaries; skip it when the index is already current.
+1. Enumerate files under each docs directory recursively, including non-Markdown assets.
+   Exclude the index, hidden files unless intentional docs, and build/dependency noise.
+2. Give each file a one-line summary; reuse unchanged summaries verbatim.
+   Never invent documents or alter content while summarising.
+3. Write an index only when missing or out of date.
+4. In a monorepo, keep the root index `## Packages` group linking every package `docs/index.md`, including empty ones.
 
 ## Step 3: Consult the index before writing
 
-This step is mandatory and always runs before any generation or edit.
-
 1. Read the index in full.
-   Treat it as the catalogue of what already exists.
-2. For every document whose summary is plausibly related to the requested change, open and read the document itself.
-   Do not decide placement from the summary alone.
+2. Open and read every document whose summary is plausibly related.
+   Do not decide from summaries alone.
 
-If the index lists a document that does not exist on disk, or misses a document that does, repair it using Step 2 before proceeding.
+Repair a stale index with Step 2 first.
 
 ## Step 4: Restate the request as documentation content
 
-Write down, in one or two lines, what information the user actually wants recorded or changed.
-Separate:
+In one or two lines, state the facts or instructions to capture, the reader, and whether this is a correction, addition, or new topic.
 
-- The facts or instructions that must be captured.
-- Who the expected reader is (end user, developer, operator, new contributor).
-- Whether the request is a correction to existing content, an addition, or a brand new topic.
+## Step 5: Choose placement
 
-This framing drives the placement decision in Step 5 and prevents duplicating a doc that already says the same thing differently.
+Pick the first option that fits. Full criteria and split/deletion procedures are in `references/placement.md`; read it only when placement is non-obvious.
+In a monorepo, choose the package or root docs folder from Step 1 before applying an option.
 
-## Step 5: Decide where the information belongs
+- A: Update an existing document that already covers the topic.
+- B: Split a document that has grown to serve unrelated purposes.
+- C: Create a new document for a distinct topic, named for its content.
+- D: Delete documents the change makes obsolete or redundant, after fixing inbound links.
 
-Evaluate the candidates found in Step 3 in priority order.
-Stop at the first option that fits.
+## Step 6: Write or edit content
 
-### Option A: Update an existing document
+Match existing tone and formatting; keep one purpose per document; use only verified facts; preserve unrelated content; update affected cross-references.
 
-Choose this when a document already covers the topic and the new information naturally belongs in it.
-Signs it fits:
+## Step 7: Refresh index and links
 
-- The document's stated scope already includes this topic.
-- The new content extends, corrects, or clarifies existing sections rather than introducing a separate concern.
-- Adding it keeps the document focused on a single clear purpose.
-
-When updating, edit the relevant sections in place.
-Do not append a disjointed "Update" or "Changelog" block at the end; integrate the information where a reader would look for it.
-Remove or rewrite any now-wrong statements in the same document as part of the edit.
-
-### Option B: Split an existing document into dedicated documents
-
-Choose this when adding the information would make an existing document serve too many unrelated purposes.
-Signs a split is warranted:
-
-- The document already covers several distinct topics under one title.
-- The new section is large enough to stand on its own and is about a different concern than the rest.
-- A reader looking for one topic would have to wade through unrelated material.
-- Different readers or audiences need different parts of it.
-
-How to split:
-
-1. Create new dedicated documents, each with a single clear purpose and a descriptive filename.
-2. Move the relevant sections into the new documents, preserving their content and improving headings where needed.
-3. Leave the original document focused on its remaining core topic, with a short pointer to the new documents where a reader would expect the moved content.
-4. Do not duplicate content across the original and the new files; one topic lives in one place.
-
-Prefer splitting over letting a single document grow into an unstructured catch-all, but do not split for its own sake when the content still reads as one coherent topic.
-
-### Option C: Create a new document
-
-Choose this when no existing document covers the topic and splitting an existing one would not be natural.
-Signs a new document is correct:
-
-- The topic is genuinely distinct from everything in the index.
-- No existing document's scope reasonably includes it.
-- It has a single clear purpose and a descriptive name.
-
-Name the file for its content (for example `deployment.md`, `authentication.md`), not for the moment it was written (`notes.md`, `new.md`, `misc.md`).
-Place it in the most relevant existing subdirectory of the docs folder, or at the docs root if there is no natural grouping.
-
-### Option D: Delete documents that this change makes outdated
-
-Deletion is part of managing docs, not an afterthought.
-After choosing A, B, or C, re-check the existing set from Step 3:
-
-- If a document is now fully superseded by the change, and nothing links to it as the source of truth, remove it.
-- If a moved or merged document leaves an empty or redundant file behind, remove it.
-- If a document describes behavior the change replaces, either update it (Option A) or delete it; never leave contradictory guidance in place.
-
-Deletion rules:
-
-- Never delete a document that still holds unique, correct information; update or merge it instead.
-- Never delete a document the user did not implicitly or explicitly put in scope without confirming first.
-  If deletion is clearly correct but the document is substantial or linked from elsewhere, ask for confirmation.
-- Before deleting, check for inbound links from other docs and the README, and update those references so nothing points at a missing file.
-
-## Step 6: Write or edit the content
-
-Apply the chosen option.
-
-Content rules:
-
-- Match the existing tone, heading style, and formatting of the docs folder.
-- Keep each document focused on its single purpose.
-- Prefer concrete, accurate statements over filler; do not invent behavior, commands, or APIs that you have not verified in the repo.
-- When editing, preserve unrelated content; do not rewrite sections the change does not touch.
-- Update cross-references and links affected by splits, moves, or deletions.
-
-## Step 7: Refresh the index and links
-
-Documentation is not done until the index reflects reality.
-After any creation, rename, split, or deletion:
-
-1. Re-run Step 2 so the index matches the files now on disk.
-2. Ensure every added document has a one-line summary and appears exactly once.
-3. Ensure removed documents are gone from the index, and no index link points at a missing file.
-4. Ensure every link in touched docs and in the index resolves to a real file.
-5. Fix inbound links to moved or deleted documents, including links in the README, so nothing points at a missing file.
-   Do not otherwise edit README content; the README summary, docs pointer, and run instructions belong to `readme-manager`.
-6. If the README exists but does not link the docs index, note it in the report and suggest running `readme-manager`; do not add the section yourself.
+1. Re-run Step 2 for every docs folder you touched, including the root index in a monorepo.
+2. Ensure every included file appears once with a summary, and removed files are gone.
+3. Ensure every link in touched docs and indexes resolves.
+4. Fix inbound links to moved or deleted docs, including README links, without rewriting other README content.
+5. In a monorepo, ensure the root index links every package `docs/index.md` and no package-specific docs live at the root.
+6. If the README lacks a docs pointer, note it and suggest `readme-manager`.
 
 ## Step 8: Validate
 
-Before finishing, verify:
+1. Requested information is present and correct.
+2. No content is duplicated across documents.
+3. Split or merged documents no longer contradict the new docs.
+4. Every non-excluded file is indexed exactly once; deleted files are removed from the index and inbound links.
+5. All links resolve and none point at the index itself.
+6. No em dashes were introduced.
+7. Monorepo rules in `references/monorepo.md` hold: every library and app has `docs/index.md`, root `docs/` contains no package-specific docs, and the root index links every package index.
+8. Re-running on an unchanged repo produces no diff.
 
-1. The requested information is actually present and correct in the chosen document or documents.
-2. No content is duplicated across documents; each topic has one home.
-3. Any document you split or merged no longer contradicts or repeats the new docs.
-4. Every non-excluded file under the docs folder appears exactly once in the index with a single-line summary.
-5. Deleted documents are removed from the index and any inbound links.
-6. Every link in touched docs and in the index resolves to a real file.
-7. No index link points at the index itself or at a missing file.
-8. No em dashes were introduced.
-9. Re-running the skill on an unchanged repo produces no diff (idempotent).
+## Step 9: Report
 
-## Step 9: Report to the user
-
-Give a short summary that explains the decision, not just the diff:
-
-- The docs path and index path used, and whether they were created or reused.
-- What existed already (from the index) and which documents you read.
-- The placement decision and why: updated an existing doc, split a doc, created a new doc, or deleted one.
-- Any documents created, split, updated, or deleted, with paths.
-- How many documents were indexed, and how many summaries were newly written versus reused.
-- Any inbound links or index entries you fixed.
-- Anything you deliberately did not delete and would like the user to confirm, such as a substantial doc that now looks redundant.
-- Any documents whose purpose was unclear or that use placeholder summaries.
-- If the README does not link the docs index, say so and suggest running `readme-manager`.
-- Offer follow-ups only where useful, such as reviewing a new document or splitting another broad doc later.
-
----
-
-## Decision quick reference
-
-| Situation                                          | Action                                |
-| -------------------------------------------------- | ------------------------------------- |
-| Topic already covered, fits the doc's scope        | Update in place (Option A)            |
-| Doc covers many concerns, new content is distinct  | Split into dedicated docs (Option B)  |
-| Topic is new and unrelated to existing docs        | Create a new doc (Option C)           |
-| Change makes a doc fully obsolete or redundant     | Delete it, fix links first (Option D) |
-| Doc is partly obsolete but has unique correct info | Update or merge, do not delete        |
-| No index exists yet                                | Build it with Step 2, then decide     |
-| README lacks a docs pointer                        | Report it; `readme-manager` owns it   |
+- Docs and index paths used for each touched docs folder (root and package), and whether they were created or reused.
+- What existed and which documents you read.
+- Placement decision and why; documents created, split, updated, or deleted, with paths.
+- Indexed document count; summaries written versus reused.
+- Inbound links or index entries fixed.
+- Anything left for user confirmation, unclear purposes, or placeholder summaries.
+- A missing README docs pointer, suggesting `readme-manager`.
