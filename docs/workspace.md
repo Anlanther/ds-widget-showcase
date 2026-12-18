@@ -5,7 +5,7 @@ It uses Nx 24, Angular 22.3, and TypeScript 6.
 
 ## Projects
 
-Nx detects twenty-five projects:
+Nx detects twenty-six projects:
 
 - `nx-angular-repo` - the workspace root project, defined in `project.json`, which holds workspace-level targets such as `local-registry`.
 - `design-system` - the publishable Angular core and primitives library in `libs/design-system/ui`, published as `@design-system/ui`.
@@ -31,6 +31,7 @@ Nx detects twenty-five projects:
 - `widgets-team` - the team showcase widget Module Federation remote in `apps/widgets/team`.
 - `widgets-token-preview` - the token preview showcase widget Module Federation remote in `apps/widgets/token-preview`.
 - `widget-plugin` - the local Nx plugin in `tools/widget-plugin` with the `@workspace/widget-plugin:widget-library` generator.
+- `local-widget-host` - the local development gateway in `tools/local-widget-host` that discovers every widget remote and serves them through one port.
 - `showcase` - the Angular Module Federation host application in `apps/showcase` built from the design system packages and widget remotes.
 
 ### design-system component libraries
@@ -98,7 +99,7 @@ The build uses `@nx/js:tsc` and writes output to `dist/libs/design-system/icons`
 ### widgets
 
 Each showcase widget is an independently deployable Angular Module Federation remote under `apps/widgets/<widget-name>` with Nx project name `widgets-<widget-name>`.
-Each remote exposes `./Widget` from `src/widget.ts`, builds `remoteEntry.js` to `dist/apps/widgets/<widget-name>/browser`, and keeps its component, models, and constants under `src/app/components/`, `src/app/models/`, and `src/app/constants/`.
+Each remote exposes `./Widget` from `src/widget.ts` and `./Metadata` from `src/app/constants/<widget-name>.metadata.ts`, builds `remoteEntry.js` to `dist/apps/widgets/<widget-name>/browser`, and keeps its component, models, and constants under `src/app/components/`, `src/app/models/`, and `src/app/constants/`.
 Widgets use the shared contract inputs from `@shared-state/shared-state` (`widgetId`, `workspaceId`, `onAction`, and card chrome inputs), read host-supplied state from `SharedStateService`, own transient view state in signals, and use `linkedSignal()` for state that resets when host state changes.
 Each widget keeps its state interfaces, defaults, and type guards in its own `src/app/models/` and `src/app/constants/` folders so widget projects stay decoupled.
 The standalone preview in `src/remote/remote-shell.ts` passes `widgetId="preview"` and `workspaceId="preview"`.
@@ -107,12 +108,12 @@ Builds and dev servers use Rspack 2 through `@nx/angular-rspack` `createConfig` 
 
 Key paths:
 
-- `apps/widgets/<widget-name>/module-federation.config.ts` - typed remote container name, `./Widget` expose, shared config, and `loaded-first` share strategy.
+- `apps/widgets/<widget-name>/module-federation.config.ts` - typed remote container name, `./Widget` and `./Metadata` exposes, shared config, and `loaded-first` share strategy.
 - `apps/widgets/<widget-name>/rspack.config.ts` - `createConfig` options, production and development configurations, dev server port and headers, and shared federation overrides.
 - `apps/widgets/<widget-name>/src/main.ts`, `bootstrap.ts`, `widget.ts`, `remote/remote-shell.ts` - remote bootstrap, standalone preview, and exposed widget default export.
 - `apps/widgets/<widget-name>/src/app/components/` - widget component split into `.ts`, `.html`, and `.scss` files.
 - `apps/widgets/<widget-name>/src/app/models/` - widget domain interfaces, types, and guards.
-- `apps/widgets/<widget-name>/src/app/constants/` - widget options, messages, defaults, and keys.
+- `apps/widgets/<widget-name>/src/app/constants/` - widget options, messages, defaults, keys, and the widget-level `WidgetMetadata` file.
 - `tools/module-federation/shared.ts` - shared singleton Angular, RxJS, and design system runtime config.
 - `tools/module-federation/rspack.ts` - Rspack Module Federation overrides for remotes, hosts, chunking, and dev server client injection.
 
@@ -127,12 +128,14 @@ npx nx g @workspace/widget-plugin:widget-library notes-widget
 ### showcase
 
 `showcase` is an Angular Module Federation host application in `apps/showcase` that consumes components from the design system packages and loads widget remotes at runtime.
-`apps/showcase/src/main.ts` fetches `apps/showcase/public/module-federation.manifest.json` and registers the remotes with `@module-federation/enhanced/runtime` before bootstrapping.
-The workbench resolves each `WidgetKind` to a remote container in `WIDGET_REMOTES`, loads `./Widget` through `RemoteWidgetLoader`, models loading with `resource()`, and renders it through `NgComponentOutlet`.
+`npx nx run showcase:local` starts `local-widget-host` and showcase together; the local widget host discovers every widget under `apps/widgets`, exposes a combined manifest and path-prefixed proxy on port `4300`, and showcase proxies its manifest fetch to that server.
+`apps/showcase/src/main.ts` fetches `apps/showcase/public/module-federation.manifest.json` through `src/app/core/federation/remote-manifest.ts` and registers the remotes with `@module-federation/enhanced/runtime` before bootstrapping.
+`WidgetCatalog` discovers widget metadata from each manifest remote's `./Metadata` expose at runtime, and the workbench resolves widget types through that catalog, loads `./Widget` through `RemoteWidgetLoader`, models loading with `resource()`, and renders it through `NgComponentOutlet`.
+A floating, movable widget menu indexes discovered widgets by name, description, type, category, and tags and adds instances to the active workspace.
 The host passes the shared contract inputs from `@shared-state/shared-state`, seeds widget state from `@testing-utils/testing-utils`, and handles widget actions in `Workbench`.
 It provides a top tab bar with token library, light/dark mode, and component size controls, per-tab workspace navigation, and configurable widgets.
 Stored token library, color scheme, and density preferences are restored before bootstrap and updated through the host preferences service.
-Source is organized into app-wide infrastructure under `src/app/core/` (including state services in `core/state/`) and feature code under `src/app/features/workbench/` with `components/`, `constants/`, `models/`, and `services/` folders.
+Source is organized into app-wide infrastructure under `src/app/core/` (including state services in `core/state/` and manifest helpers in `core/federation/`) and feature code under `src/app/features/workbench/` with `components/`, `constants/`, `models/`, and `services/` folders.
 Shared feature state belongs in `src/app/features/<feature>/state/` with the `.store.ts` suffix; component-local state stays in the component.
 
 Key paths:
@@ -141,30 +144,47 @@ Key paths:
 - `apps/showcase/src/bootstrap.ts` - bootstraps the Angular host application.
 - `apps/showcase/public/module-federation.manifest.json` - remote container URLs for development; replace URLs per environment when deploying.
 - `apps/showcase/module-federation.config.ts` and `rspack.config.ts` - host federation config using the shared runtime.
+- `apps/showcase/src/app/core/federation/remote-manifest.ts` - cached manifest fetch and remote registration.
 - `apps/showcase/src/app/features/workbench/components/remote-widget/remote-widget.ts` - loads a remote component with `resource()`, passes contract inputs, and emits widget actions.
-- `apps/showcase/src/app/features/workbench/services/remote-widget-loader.ts` - caches remote component promises per widget kind and allows retries.
-- `apps/showcase/src/app/features/workbench/models/workbench.model.ts` - widget kind, tab, workspace, widget, and remote config types.
-- `apps/showcase/src/app/features/workbench/constants/widget-remotes.constants.ts` and `workspace-tabs.constants.ts` - remote mappings and tabs, workspaces, and widget configuration.
+- `apps/showcase/src/app/features/workbench/components/widget-menu/widget-menu.ts` - floating, draggable widget menu that indexes widget metadata and adds widgets.
+- `apps/showcase/src/app/features/workbench/services/widget-catalog.ts` - runtime widget metadata discovery from manifest remotes.
+- `apps/showcase/src/app/features/workbench/services/remote-widget-loader.ts` - caches remote component promises per widget type and allows retries.
+- `apps/showcase/src/app/features/workbench/models/workbench.model.ts` - tab, workspace, widget instance, editor, and seed types.
+- `apps/showcase/src/app/features/workbench/constants/widget-remote.constants.ts` and `workspace-tabs.constants.ts` - expose names and tabs, workspaces, and seed widget references.
 - `apps/showcase/src/app/core/state/design-system-preferences.ts` and `design-system-preferences.service.ts` - persisted design system preferences.
 - `apps/showcase/src/app/app.config.ts` - registers `provideDesignSystem({ theme, colorScheme, density })` from stored preferences.
 - `apps/showcase/src/app/features/workbench/workbench.ts` - application shell state, linked workspace selection, widget action handling, and menu handlers.
+- `apps/showcase/proxy.local.config.cjs` and `apps/showcase/rspack.config.ts` - local manifest proxy used by `showcase:local`.
 - `apps/showcase/docs/index.md` - package docs index, including state management, Module Federation host setup, top bar controls, and widget token configuration.
 
 The application build uses Rspack through `@nx/angular-rspack` and `@nx/rspack/plugin` inferred targets, and writes output to `dist/apps/showcase/browser`.
 
+### local-widget-host
+
+`local-widget-host` is the local development server in `tools/local-widget-host` that discover widgets under `apps/widgets` and serves them through one gateway port.
+It reads each widget project's container name and dev server port, serves a combined `module-federation.manifest.json`, proxies `/widgets/<container>/...` requests to that widget's dev server, and adds CORS headers.
+`npx nx run local-widget-host:serve` starts the gateway and all widget dev servers; `npx nx run showcase:local` also starts showcase and points its manifest fetch at the gateway.
+
+Key paths:
+
+- `tools/local-widget-host/server.mjs` - widget discovery, gateway manifest, CORS, and path-prefixed proxy.
+- `tools/local-widget-host/project.json` - `serve` target for the local widget host.
+- `tools/local-widget-host/docs/local-widget-host.md` - behavior, commands, flags, and devcontainer requirements.
+
 ### shared-state
 
 `shared-state` is the shared contract and cross-remote state library in `libs/shared-state`, published as `@shared-state/shared-state`.
-It owns the widget host input contract, widget instance identity, widget actions, and the state conventions shared by the showcase host and widget remotes.
+It owns the widget host input contract, widget instance identity, widget actions, widget-level catalog metadata contract, and the state conventions shared by the showcase host and widget remotes.
 Runtime state services added here are shared as singletons through `tools/module-federation/shared.ts`.
 
 Key paths:
 
 - `libs/shared-state/src/lib/widget-contract.ts` - `WidgetChromeInputs`, `WidgetInstanceInputs`, `WidgetAction`, `WidgetActionHandler`, and `WidgetHostInputs`.
+- `libs/shared-state/src/lib/widget-metadata.ts` - `WidgetMetadata` contract and `isWidgetMetadata` validation guard.
 - `libs/shared-state/src/lib/shared-state.service.ts` - `SharedStateService` shared singleton store for host-supplied widget state.
 - `libs/shared-state/src/lib/widget-state.ts` - generic `WidgetStateSnapshot<TState>` contract; widget state interfaces and defaults live with each widget remote.
 - `libs/shared-state/src/index.ts` - public API entry point.
-- `libs/shared-state/docs/widget-contract.md` and `widget-state.md` - widget input, action, and state flow docs.
+- `libs/shared-state/docs/widget-contract.md`, `widget-metadata.md`, and `widget-state.md` - widget input, metadata, action, and state flow docs.
 - `libs/shared-state/docs/index.md` - package documentation index.
 - `tsconfig.base.json` - defines the `@shared-state/shared-state` path alias to `libs/shared-state/src/index.ts`.
 
@@ -272,7 +292,19 @@ Serve the showcase host alone (widget slots wait for remotes and show load error
 npx nx serve showcase
 ```
 
-Serve the showcase with one or more widget remotes:
+Serve showcase with every discovered widget remote through the local widget host:
+
+```sh
+npx nx run showcase:local
+```
+
+Serve only the combined local widget server on port `4300`:
+
+```sh
+npx nx run local-widget-host:serve
+```
+
+Serve the showcase with one or more widget remotes directly:
 
 ```sh
 npx nx run-many -t serve -p showcase widgets-stats
@@ -305,7 +337,7 @@ npx nx run local-registry
 Lint projects:
 
 ```sh
-npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widget-plugin,shared-state,widgets-activity,widgets-controls,widgets-goals,widgets-settings,widgets-showcase,widgets-stats,widgets-surface-lab,widgets-team,widgets-token-preview,showcase
+npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,local-widget-host,widget-plugin,shared-state,widgets-activity,widgets-controls,widgets-goals,widgets-settings,widgets-showcase,widgets-stats,widgets-surface-lab,widgets-team,widgets-token-preview,showcase
 ```
 
 Regenerate tokens after editing token library or density sources:

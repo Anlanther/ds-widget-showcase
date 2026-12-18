@@ -19,8 +19,25 @@
         },
         "icon": {
             "type": "string",
-            "description": "Icon name shown in the standalone remote preview.",
+            "description": "Icon name shown in the standalone remote preview and widget menu.",
             "default": "grid"
+        },
+        "type": {
+            "type": "string",
+            "description": "Widget type identifier used by workspace state. Defaults to the widget name."
+        },
+        "description": {
+            "type": "string",
+            "description": "Short description shown when indexing the widget in the widget menu."
+        },
+        "category": {
+            "type": "string",
+            "description": "Group heading used to organize the widget in the widget menu.",
+            "default": "General"
+        },
+        "tags": {
+            "type": "string",
+            "description": "Comma-separated tags used to filter the widget menu. Defaults to the widget name."
         }
     },
     "required": ["name"]

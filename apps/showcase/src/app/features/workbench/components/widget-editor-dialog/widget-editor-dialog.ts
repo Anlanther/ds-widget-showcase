@@ -1,6 +1,7 @@
 import {
     Component,
     computed,
+    inject,
     input,
     linkedSignal,
     model,
@@ -11,11 +12,7 @@ import { DsBadge, DsButton } from "@design-system/ui";
 import { DsInput, DsSelect } from "@design-system/forms";
 import type { DsSelectOption, DsSelectValue } from "@design-system/forms";
 import { DsDialog, DsDialogFooter } from "@design-system/overlays";
-import {
-    DEFAULT_WIDGET_KIND,
-    WIDGET_KIND_LIST,
-    getWidgetKindCatalogEntry,
-} from "../../constants/widget-catalog.constants";
+import type { WidgetMetadata } from "@shared-state/shared-state";
 import {
     WIDGET_DEFAULT_COLS,
     WIDGET_DEFAULT_ROWS,
@@ -26,14 +23,20 @@ import {
 } from "../../constants/widget-grid.constants";
 import type {
     WidgetEditorValue,
-    WidgetKind,
     WorkspaceWidget,
 } from "../../models/workbench.model";
+import { WidgetCatalog } from "../../services/widget-catalog";
 import { createWidgetUuid } from "../../state/widget-layout";
 
 interface WidgetEditorSource {
     readonly open: boolean;
     readonly widget: WorkspaceWidget | undefined;
+    readonly defaultType: string;
+}
+
+interface WidgetEditorFieldSource {
+    readonly widget: WorkspaceWidget | undefined;
+    readonly definition: WidgetMetadata | undefined;
 }
 
 function parseTags(value: string): readonly string[] {
@@ -74,6 +77,8 @@ function parseWholeNumber(
     styleUrl: "./widget-editor-dialog.scss",
 })
 export class WidgetEditorDialog {
+    private readonly catalog = inject(WidgetCatalog);
+
     readonly open = model<boolean>(false);
     readonly widget = input<WorkspaceWidget | undefined>(undefined);
     readonly workspaceName = input<string>("");
@@ -96,53 +101,90 @@ export class WidgetEditorDialog {
     protected readonly submitLabel = computed(() =>
         this.isEdit() ? "Save changes" : "Add widget",
     );
-    protected readonly kindOptions: readonly DsSelectOption[] =
-        WIDGET_KIND_LIST.map((entry) => ({
-            value: entry.kind,
-            label: entry.label,
-            description: entry.description,
-            icon: entry.icon,
-        }));
+    protected readonly kindOptions = computed<readonly DsSelectOption[]>(() =>
+        this.catalog.entries().map(({ metadata }) => ({
+            value: metadata.type,
+            label: metadata.name,
+            description: metadata.description,
+            icon: metadata.icon,
+        })),
+    );
+    private readonly definitions = computed(
+        () =>
+            new Map<string, WidgetMetadata>(
+                this.catalog
+                    .entries()
+                    .map(({ metadata }) => [metadata.type, metadata]),
+            ),
+    );
+    private readonly defaultDefinition = computed(
+        () => this.catalog.entries()[0]?.metadata,
+    );
 
     private readonly source = computed<WidgetEditorSource>(() => ({
         open: this.open(),
         widget: this.widget(),
+        defaultType: this.defaultDefinition()?.type ?? "",
     }));
 
-    protected readonly kind = linkedSignal<WidgetEditorSource, WidgetKind>({
+    protected readonly kind = linkedSignal<WidgetEditorSource, string>({
         source: this.source,
-        computation: ({ widget }) => widget?.kind ?? DEFAULT_WIDGET_KIND,
+        computation: ({ widget, defaultType }) => widget?.type ?? defaultType,
     });
-    protected readonly name = linkedSignal<WidgetEditorSource, string>({
-        source: this.source,
-        computation: ({ widget }) =>
-            widget?.metadata.name ??
-            getWidgetKindCatalogEntry(DEFAULT_WIDGET_KIND).defaultName,
+
+    private readonly fieldSource = computed<WidgetEditorFieldSource>(() => {
+        const widget = this.widget();
+        return {
+            widget,
+            definition: widget
+                ? this.definitions().get(widget.type)
+                : (this.definitions().get(this.kind()) ??
+                  this.defaultDefinition()),
+        };
     });
-    protected readonly description = linkedSignal<WidgetEditorSource, string>({
-        source: this.source,
-        computation: ({ widget }) =>
-            widget?.metadata.description ??
-            getWidgetKindCatalogEntry(DEFAULT_WIDGET_KIND).defaultDescription,
+
+    protected readonly name = linkedSignal<WidgetEditorFieldSource, string>({
+        source: this.fieldSource,
+        computation: ({ widget, definition }) =>
+            widget?.metadata.name ?? definition?.name ?? "",
     });
-    protected readonly tagsText = linkedSignal<WidgetEditorSource, string>({
-        source: this.source,
-        computation: ({ widget }) =>
-            (
-                widget?.metadata.tags ??
-                getWidgetKindCatalogEntry(DEFAULT_WIDGET_KIND).defaultTags
-            ).join(", "),
+    protected readonly description = linkedSignal<
+        WidgetEditorFieldSource,
+        string
+    >({
+        source: this.fieldSource,
+        computation: ({ widget, definition }) =>
+            widget?.metadata.description ?? definition?.description ?? "",
     });
-    protected readonly colsText = linkedSignal<WidgetEditorSource, string>({
-        source: this.source,
-        computation: ({ widget }) =>
-            String(widget?.layout.cols ?? WIDGET_DEFAULT_COLS),
-    });
-    protected readonly rowsText = linkedSignal<WidgetEditorSource, string>({
-        source: this.source,
-        computation: ({ widget }) =>
-            String(widget?.layout.rows ?? WIDGET_DEFAULT_ROWS),
-    });
+    protected readonly tagsText = linkedSignal<WidgetEditorFieldSource, string>(
+        {
+            source: this.fieldSource,
+            computation: ({ widget, definition }) =>
+                (widget?.metadata.tags ?? definition?.tags ?? []).join(", "),
+        },
+    );
+    protected readonly colsText = linkedSignal<WidgetEditorFieldSource, string>(
+        {
+            source: this.fieldSource,
+            computation: ({ widget, definition }) =>
+                String(
+                    widget?.layout.cols ??
+                        definition?.defaultCols ??
+                        WIDGET_DEFAULT_COLS,
+                ),
+        },
+    );
+    protected readonly rowsText = linkedSignal<WidgetEditorFieldSource, string>(
+        {
+            source: this.fieldSource,
+            computation: ({ widget, definition }) =>
+                String(
+                    widget?.layout.rows ??
+                        definition?.defaultRows ??
+                        WIDGET_DEFAULT_ROWS,
+                ),
+        },
+    );
     protected readonly uuid = linkedSignal<WidgetEditorSource, string>({
         source: this.source,
         computation: ({ widget }) =>
@@ -185,6 +227,7 @@ export class WidgetEditorDialog {
     private readonly isValid = computed(
         () =>
             this.name().trim().length > 0 &&
+            this.kind().length > 0 &&
             this.parsedSize().cols !== undefined &&
             this.parsedSize().rows !== undefined,
     );
@@ -197,34 +240,8 @@ export class WidgetEditorDialog {
     }
 
     protected onKindChange(value: DsSelectValue): void {
-        if (typeof value !== "string") {
-            return;
-        }
-        const nextEntry = WIDGET_KIND_LIST.find(
-            (entry) => entry.kind === value,
-        );
-        if (!nextEntry) {
-            return;
-        }
-        const previousEntry = getWidgetKindCatalogEntry(this.kind());
-        this.kind.set(nextEntry.kind);
-        if (this.isEdit()) {
-            return;
-        }
-        if (this.name().trim() === previousEntry.defaultName) {
-            this.name.set(nextEntry.defaultName);
-        }
-        if (this.description().trim() === previousEntry.defaultDescription) {
-            this.description.set(nextEntry.defaultDescription);
-        }
-        if (this.tagsText().trim() === previousEntry.defaultTags.join(", ")) {
-            this.tagsText.set(nextEntry.defaultTags.join(", "));
-        }
-        if (this.colsText() === String(previousEntry.defaultCols)) {
-            this.colsText.set(String(nextEntry.defaultCols));
-        }
-        if (this.rowsText() === String(previousEntry.defaultRows)) {
-            this.rowsText.set(String(nextEntry.defaultRows));
+        if (typeof value === "string" && value.length > 0) {
+            this.kind.set(value);
         }
     }
 
@@ -239,7 +256,7 @@ export class WidgetEditorDialog {
             return;
         }
         this.saved.emit({
-            kind: this.kind(),
+            type: this.kind(),
             metadata: {
                 uuid: this.uuid(),
                 name: this.name().trim(),

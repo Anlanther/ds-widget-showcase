@@ -11,7 +11,7 @@
 } @else if (loadedComponent.error()) {
 <section class="remote-state" role="alert">
     <h2>{{ widget().metadata.name }}</h2>
-    <p>The {{ kind() }} widget remote could not be loaded.</p>
+    <p>The {{ type() }} widget remote could not be loaded.</p>
     <div class="remote-state__actions">
         <ds-button variant="secondary" size="sm" (clicked)="retry()">
             Retry

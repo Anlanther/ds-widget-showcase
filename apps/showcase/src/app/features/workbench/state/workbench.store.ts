@@ -1,34 +1,68 @@
-import { Injectable, computed, signal } from "@angular/core";
+import { Injectable, computed, inject, signal } from "@angular/core";
 import type { Signal } from "@angular/core";
+import type { WidgetMetadata } from "@shared-state/shared-state";
 import { WORKSPACE_TABS } from "../constants/workspace-tabs.constants";
-import { getWidgetKindCatalogEntry } from "../constants/widget-catalog.constants";
 import type {
     TabConfig,
     WidgetEditorValue,
+    WidgetInstanceMetadata,
     WidgetLayout,
-    WidgetMetadata,
     WorkspaceWidget,
 } from "../models/workbench.model";
+import type { WidgetCatalogEntry } from "../models/widget-catalog.model";
+import { WidgetCatalog } from "../services/widget-catalog";
 import {
+    clampWidgetSize,
     createInitialLayout,
     createWidgetUuid,
     findAvailableLayout,
     normalizeWidgetLayout,
 } from "./widget-layout";
 
-function createInitialWorkspaceWidgets(
+function createInstanceMetadata(
+    uuid: string,
+    definition: WidgetMetadata,
+): WidgetInstanceMetadata {
+    return {
+        uuid,
+        name: definition.name,
+        description: definition.description,
+        tags: [...definition.tags],
+    };
+}
+
+function buildInitialWorkspaceWidgets(
     tabs: readonly TabConfig[],
+    entries: readonly WidgetCatalogEntry[],
 ): ReadonlyMap<string, readonly WorkspaceWidget[]> {
+    const definitions = new Map<string, WidgetMetadata>(
+        entries.map((entry) => [entry.metadata.type, entry.metadata]),
+    );
     const result = new Map<string, readonly WorkspaceWidget[]>();
+
     for (const tab of tabs) {
         for (const workspace of tab.workspaces) {
-            result.set(
-                workspace.id,
-                workspace.widgets.map((widget, index) => ({
-                    ...widget,
-                    layout: createInitialLayout(index),
-                })),
-            );
+            const widgets: WorkspaceWidget[] = [];
+            for (const seed of workspace.widgets) {
+                const definition = definitions.get(seed.type);
+                if (!definition) {
+                    continue;
+                }
+                const size = clampWidgetSize({
+                    cols: definition.defaultCols,
+                    rows: definition.defaultRows,
+                });
+                widgets.push({
+                    type: definition.type,
+                    metadata: createInstanceMetadata(seed.uuid, definition),
+                    icon: definition.icon,
+                    iconTone: definition.iconTone,
+                    badge: seed.badge,
+                    badgeVariant: seed.badgeVariant,
+                    layout: createInitialLayout(widgets.length, size),
+                });
+            }
+            result.set(workspace.id, widgets);
         }
     }
     return result;
@@ -55,57 +89,83 @@ function sameLayout(first: WidgetLayout, second: WidgetLayout): boolean {
 
 /**
  * Feature state for workspace widget instances: metadata, placement, and size.
- * Lifetime matches the workbench route, so switching tabs or workspaces keeps edits
- * for the session and a full reload restores the seeded catalog.
+ * Initial widget seeds resolve their widget-level metadata from {@link WidgetCatalog}.
+ * Edits apply once the user changes workspace widgets and live for the route session.
  */
 @Injectable()
 export class WorkbenchStore {
-    private readonly workspaceWidgetsState = signal<
-        ReadonlyMap<string, readonly WorkspaceWidget[]>
-    >(createInitialWorkspaceWidgets(WORKSPACE_TABS));
+    private readonly catalog = inject(WidgetCatalog);
+    private readonly widgetsState = signal<ReadonlyMap<
+        string,
+        readonly WorkspaceWidget[]
+    > | null>(null);
+    private readonly initialWidgets = computed(() =>
+        buildInitialWorkspaceWidgets(WORKSPACE_TABS, this.catalog.entries()),
+    );
+    private readonly widgets = computed(
+        () => this.widgetsState() ?? this.initialWidgets(),
+    );
 
-    readonly workspaceWidgets = this.workspaceWidgetsState.asReadonly();
+    readonly workspaceWidgets = this.widgets;
 
     selectWorkspaceWidgets(
         workspaceId: Signal<string>,
     ): Signal<readonly WorkspaceWidget[]> {
-        return computed(
-            () => this.workspaceWidgetsState().get(workspaceId()) ?? [],
-        );
+        return computed(() => this.widgets().get(workspaceId()) ?? []);
     }
 
     addWidget(
         workspaceId: string,
         value: WidgetEditorValue,
     ): WorkspaceWidget | undefined {
-        const widgets = this.workspaceWidgetsState().get(workspaceId);
-        if (!widgets) {
+        const widgets = this.widgets().get(workspaceId);
+        const entry = this.catalog.entryFor(value.type);
+        if (!widgets || !entry) {
             return undefined;
         }
-        const catalogEntry = getWidgetKindCatalogEntry(value.kind);
-        const uuid = value.metadata.uuid || createWidgetUuid();
-        const metadata: WidgetMetadata = {
-            uuid,
+        const metadata: WidgetInstanceMetadata = {
+            uuid: value.metadata.uuid || createWidgetUuid(),
             name: value.metadata.name,
             description: value.metadata.description,
             tags: [...value.metadata.tags],
         };
         const widget: WorkspaceWidget = {
-            kind: value.kind,
+            type: value.type,
             metadata,
-            icon: catalogEntry.icon,
-            iconTone: catalogEntry.iconTone,
+            icon: entry.metadata.icon,
+            iconTone: entry.metadata.iconTone,
             layout: findAvailableLayout(
                 widgets.map((item) => item.layout),
                 value.size,
             ),
         };
-        this.workspaceWidgetsState.set(
-            replaceWorkspaceWidgets(this.workspaceWidgetsState(), workspaceId, [
-                ...widgets,
-                widget,
-            ]),
-        );
+        this.setWorkspaceWidgets(workspaceId, [...widgets, widget]);
+        return widget;
+    }
+
+    addWidgetFromDefinition(
+        workspaceId: string,
+        definition: WidgetMetadata,
+    ): WorkspaceWidget | undefined {
+        const widgets = this.widgets().get(workspaceId);
+        if (!widgets || !this.catalog.entryFor(definition.type)) {
+            return undefined;
+        }
+        const size = clampWidgetSize({
+            cols: definition.defaultCols,
+            rows: definition.defaultRows,
+        });
+        const widget: WorkspaceWidget = {
+            type: definition.type,
+            metadata: createInstanceMetadata(createWidgetUuid(), definition),
+            icon: definition.icon,
+            iconTone: definition.iconTone,
+            layout: findAvailableLayout(
+                widgets.map((item) => item.layout),
+                size,
+            ),
+        };
+        this.setWorkspaceWidgets(workspaceId, [...widgets, widget]);
         return widget;
     }
 
@@ -113,19 +173,16 @@ export class WorkbenchStore {
         workspaceId: string,
         uuid: string,
     ): WorkspaceWidget | undefined {
-        const widgets = this.workspaceWidgetsState().get(workspaceId);
+        const widgets = this.widgets().get(workspaceId);
         const removed = widgets?.find(
             (widget) => widget.metadata.uuid === uuid,
         );
         if (!widgets || !removed) {
             return undefined;
         }
-        this.workspaceWidgetsState.set(
-            replaceWorkspaceWidgets(
-                this.workspaceWidgetsState(),
-                workspaceId,
-                widgets.filter((widget) => widget.metadata.uuid !== uuid),
-            ),
+        this.setWorkspaceWidgets(
+            workspaceId,
+            widgets.filter((widget) => widget.metadata.uuid !== uuid),
         );
         return removed;
     }
@@ -135,14 +192,14 @@ export class WorkbenchStore {
         uuid: string,
         value: WidgetEditorValue,
     ): WorkspaceWidget | undefined {
-        const widgets = this.workspaceWidgetsState().get(workspaceId);
+        const widgets = this.widgets().get(workspaceId);
         const existing = widgets?.find(
             (widget) => widget.metadata.uuid === uuid,
         );
         if (!widgets || !existing) {
             return undefined;
         }
-        const metadata: WidgetMetadata = {
+        const metadata: WidgetInstanceMetadata = {
             uuid,
             name: value.metadata.name,
             description: value.metadata.description,
@@ -165,13 +222,10 @@ export class WorkbenchStore {
             metadata,
             layout,
         };
-        this.workspaceWidgetsState.set(
-            replaceWorkspaceWidgets(
-                this.workspaceWidgetsState(),
-                workspaceId,
-                widgets.map((widget) =>
-                    widget.metadata.uuid === uuid ? updated : widget,
-                ),
+        this.setWorkspaceWidgets(
+            workspaceId,
+            widgets.map((widget) =>
+                widget.metadata.uuid === uuid ? updated : widget,
             ),
         );
         return updated;
@@ -182,7 +236,7 @@ export class WorkbenchStore {
         uuid: string,
         layout: WidgetLayout,
     ): void {
-        const widgets = this.workspaceWidgetsState().get(workspaceId);
+        const widgets = this.widgets().get(workspaceId);
         const existing = widgets?.find(
             (widget) => widget.metadata.uuid === uuid,
         );
@@ -193,16 +247,22 @@ export class WorkbenchStore {
         if (sameLayout(existing.layout, normalized)) {
             return;
         }
-        this.workspaceWidgetsState.set(
-            replaceWorkspaceWidgets(
-                this.workspaceWidgetsState(),
-                workspaceId,
-                widgets.map((widget) =>
-                    widget.metadata.uuid === uuid
-                        ? { ...widget, layout: normalized }
-                        : widget,
-                ),
+        this.setWorkspaceWidgets(
+            workspaceId,
+            widgets.map((widget) =>
+                widget.metadata.uuid === uuid
+                    ? { ...widget, layout: normalized }
+                    : widget,
             ),
+        );
+    }
+
+    private setWorkspaceWidgets(
+        workspaceId: string,
+        widgets: readonly WorkspaceWidget[],
+    ): void {
+        this.widgetsState.set(
+            replaceWorkspaceWidgets(this.widgets(), workspaceId, widgets),
         );
     }
 }

@@ -21,6 +21,13 @@ These are common instructions for agents used in all of Anlanther's projects.
 - When end-to-end testing a product, be picky about the UI you see and be obsessed with pixel perfection. If something clearly looks off, even if it is not directly related to what you are doing, try to get it fixed along
 - Apply that same high standard to engineering excellence: lint, test failures, and test flakiness. If you see one, even if it is not caused by what you are working on right now, still get it fixed.
 
+## Devcontainer and Networked Commands
+
+- Before running, documenting, or generating commands that start a server, host, preview, Storybook, or any other network-facing process, read `.devcontainer/devcontainer.json`.
+- In a devcontainer, every port that the browser on the host opens through `localhost` must be listed in `forwardPorts`, even when the process binds `0.0.0.0` inside the container.
+- When adding or generating an app, widget remote, or other served service, update `.devcontainer/devcontainer.json` `forwardPorts` alongside the manifest and project configuration, and keep generators that assign ports in sync.
+- Verify local URLs and cross-origin remote entries from the host side of the devcontainer, not only from inside the container.
+
 ## Project Discovery and Documentation
 
 - Read the project's `README.md` first to understand the project and its conventions if background is needed.

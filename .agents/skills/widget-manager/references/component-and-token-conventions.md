@@ -15,7 +15,7 @@ Use this when writing or reviewing widget component code, SCSS, or token usage.
 - Keep interactions accessible with accessible names, focus states, and keyboard behavior.
 - The module exposed as `./Widget` default-exports only the standalone component; the host provides `provideDesignSystem` and passes the shared contract inputs, including `widgetId`, `workspaceId`, and `onAction`.
 - Do not declare design system providers inside the exposed widget component and never import from `apps/showcase`; the standalone preview provides its own design system in `src/bootstrap.ts`.
-- Keep widget-local models and constants inside `src/app/`; the remote exposes only `./Widget`.
+- The module exposed as `./Metadata` default-exports the widget's `WidgetMetadata`; keep widget-local models, constants, and metadata values inside `src/app/`.
 
 ## Tokens and themes
 

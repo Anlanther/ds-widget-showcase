@@ -10,6 +10,7 @@ const moduleFederationConfig: moduleFederationPlugin.ModuleFederationPluginOptio
         shareStrategy: "loaded-first",
         exposes: {
             "./Widget": "./src/widget.ts",
+            "./Metadata": "./src/app/constants/<%= baseName %>.metadata.ts",
         },
         shared: createSharedConfig(),
     };

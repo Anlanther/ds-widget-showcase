@@ -1,36 +1,45 @@
-import { Service } from "@angular/core";
+import { Service, inject } from "@angular/core";
 import type { Type } from "@angular/core";
 import { loadRemote } from "@module-federation/enhanced/runtime";
-import { WIDGET_REMOTES } from "../constants/widget-remotes.constants";
-import type { WidgetKind } from "../models/workbench.model";
+import { WIDGET_COMPONENT_EXPOSE } from "../constants/widget-remote.constants";
+import { WidgetCatalog } from "./widget-catalog";
 
 @Service()
 export class RemoteWidgetLoader {
-    private readonly loaded = new Map<WidgetKind, Promise<Type<unknown>>>();
+    private readonly catalog = inject(WidgetCatalog);
+    private readonly loaded = new Map<string, Promise<Type<unknown>>>();
 
-    load(kind: WidgetKind): Promise<Type<unknown>> {
-        const cached = this.loaded.get(kind);
+    load(type: string): Promise<Type<unknown>> {
+        const cached = this.loaded.get(type);
         if (cached) {
             return cached;
         }
 
-        const remote = WIDGET_REMOTES[kind];
+        const entry = this.catalog.entryFor(type);
+        if (!entry) {
+            return Promise.reject(
+                new Error(
+                    `No widget metadata is registered for type "${type}".`,
+                ),
+            );
+        }
+
         const request = loadRemote<{ default: Type<unknown> }>(
-            `${remote.container}/${remote.expose}`,
+            `${entry.container}/${WIDGET_COMPONENT_EXPOSE}`,
         ).then((loaded) => {
             if (!loaded?.default) {
                 throw new Error(
-                    `Widget remote "${remote.container}" did not expose "${remote.expose}" as a default component.`,
+                    `Widget remote "${entry.container}" did not expose "${WIDGET_COMPONENT_EXPOSE}" as a default component.`,
                 );
             }
             return loaded.default;
         });
         const pending = request.catch((error: unknown) => {
-            this.loaded.delete(kind);
+            this.loaded.delete(type);
             throw error;
         });
 
-        this.loaded.set(kind, pending);
+        this.loaded.set(type, pending);
         return pending;
     }
 }

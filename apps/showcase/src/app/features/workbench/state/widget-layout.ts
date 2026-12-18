@@ -32,16 +32,22 @@ export function normalizeWidgetLayout(layout: WidgetLayout): WidgetLayout {
     };
 }
 
-export function createInitialLayout(index: number): WidgetLayout {
-    const columnsPerRow = Math.max(
-        1,
-        Math.floor(WIDGET_GRID_COLUMNS / WIDGET_DEFAULT_COLS),
-    );
-    return {
-        x: (index % columnsPerRow) * WIDGET_DEFAULT_COLS,
-        y: Math.floor(index / columnsPerRow) * WIDGET_DEFAULT_ROWS,
+export function createInitialLayout(
+    index: number,
+    size: WidgetSize = {
         cols: WIDGET_DEFAULT_COLS,
         rows: WIDGET_DEFAULT_ROWS,
+    },
+): WidgetLayout {
+    const columnsPerRow = Math.max(
+        1,
+        Math.floor(WIDGET_GRID_COLUMNS / size.cols),
+    );
+    return {
+        x: (index % columnsPerRow) * size.cols,
+        y: Math.floor(index / columnsPerRow) * size.rows,
+        cols: size.cols,
+        rows: size.rows,
     };
 }
 

@@ -1,15 +1,9 @@
-import { registerRemotes } from "@module-federation/enhanced/runtime";
+import {
+    loadRemoteManifest,
+    registerManifestRemotes,
+} from "./app/core/federation/remote-manifest";
 
-fetch("/module-federation.manifest.json")
-    .then((response) => response.json())
-    .then((remotes: Record<string, string>) => {
-        registerRemotes(
-            Object.entries(remotes).map(([name, entry]) => ({
-                name,
-                entry,
-                type: "module" as const,
-            })),
-        );
-    })
+loadRemoteManifest()
+    .then((manifest) => registerManifestRemotes(manifest))
     .then(() => import("./bootstrap"))
     .catch((error) => console.error(error));

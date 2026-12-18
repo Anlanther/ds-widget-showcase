@@ -13,7 +13,7 @@ import type {
     WidgetActionHandler,
     WidgetHostInputs,
 } from "@shared-state/shared-state";
-import type { WidgetKind, WorkspaceWidget } from "../../models/workbench.model";
+import type { WorkspaceWidget } from "../../models/workbench.model";
 import { RemoteWidgetLoader } from "../../services/remote-widget-loader";
 
 @Component({
@@ -25,7 +25,7 @@ import { RemoteWidgetLoader } from "../../services/remote-widget-loader";
 export class RemoteWidget {
     private readonly loader = inject(RemoteWidgetLoader);
 
-    readonly kind = input.required<WidgetKind>();
+    readonly type = input.required<string>();
     readonly widget = input.required<WorkspaceWidget>();
     readonly workspaceId = input.required<string>();
     readonly action = output<WidgetAction>();
@@ -34,7 +34,7 @@ export class RemoteWidget {
         this.action.emit(action);
 
     protected readonly loadedComponent = resource({
-        params: () => this.kind(),
+        params: () => this.type(),
         loader: ({ params }) => this.loader.load(params),
     });
     protected readonly componentInputs = computed<Record<string, unknown>>(

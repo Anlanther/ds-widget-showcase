@@ -58,6 +58,7 @@ export class WorkspaceGrid {
     private readonly store = inject(WorkbenchStore);
 
     readonly workspaceId = input.required<string>();
+    readonly loading = input<boolean>(false);
     readonly editWidget = output<WorkspaceWidget>();
     readonly removeWidget = output<WorkspaceWidget>();
     readonly widgetAction = output<WidgetAction>();

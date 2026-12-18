@@ -6,7 +6,7 @@ description: Creates, moves, and edits showcase workbench widgets, each packaged
 # Widget Manager
 
 This skill owns showcase workbench widgets and their Module Federation remotes under `apps/widgets`.
-Each widget is an independently deployable Angular remote that exposes `./Widget`, and showcase loads it at runtime through `apps/showcase/public/module-federation.manifest.json` using shared singleton Angular and design system runtimes.
+Each widget is an independently deployable Angular remote that exposes `./Widget` and `./Metadata`, and showcase loads it at runtime through `apps/showcase/public/module-federation.manifest.json` using shared singleton Angular and design system runtimes.
 
 Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration.
 Reusable design system primitives belong to `design-system-component`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and state ownership, persistence, and cross-remote state patterns to `state-management`.
@@ -38,8 +38,8 @@ npx nx g @workspace/widget-plugin:widget-library <name>
 
 - Pass a kebab-case name such as `notes`; widget names never end with `-widget` because all remotes live under `apps/widgets`, and a trailing `-widget` is stripped when provided.
 - The generator creates `apps/widgets/<name>` as an Angular application built with Rspack through `@nx/angular-rspack` and `@nx/rspack/plugin` inferred targets, with `module-federation.config.ts`, `rspack.config.ts`, `src/main.ts`, `src/bootstrap.ts`, `src/widget.ts`, `src/index.html`, `src/styles.scss`, `src/remote/remote-shell.ts`, `src/app/components/`, `src/app/models/`, and `src/app/constants/` files, `README.md`, and `docs/index.md`.
-- It also registers the remote in `apps/showcase/public/module-federation.manifest.json` on the next free port, adds the project to `apps/showcase/project.json` `implicitDependencies`, ensures `@nx/rspack/plugin` is registered in `nx.json`, and adds `widgets-<name>` to the lint and build lists in `.github/workflows/ci.yml`.
-- Use `--port <port>` to override the assigned remote port and `--icon <icon-name>` to change the standalone preview icon.
+- It also writes `src/app/constants/<name>.metadata.ts`, exposes it as `./Metadata`, registers the remote in `apps/showcase/public/module-federation.manifest.json` on the next free port, adds that port to `forwardPorts` in `.devcontainer/devcontainer.json`, adds the project to `apps/showcase/project.json` `implicitDependencies`, ensures `@nx/rspack/plugin` is registered in `nx.json`, and adds `widgets-<name>` to the lint and build lists in `.github/workflows/ci.yml`.
+- Use `--port <port>` to override the assigned remote port, `--icon <icon-name>` to change the standalone preview and menu icon, and `--type`, `--description`, `--category`, and `--tags` to set widget metadata.
 - Shared Angular and design system singletons come from `tools/module-federation/shared.ts`; use that helper in new federation configs rather than hand-writing a shared map.
 - Rspack federation overrides for emitting `remoteEntry.js`, module output, workspace resolution, chunk settings, and disabling the dev-server client on remotes live in `tools/module-federation/rspack.ts`.
 - Keep the remote dev-server client disabled; otherwise the remote's dev client executes inside the host page and causes reload loops.
@@ -61,12 +61,13 @@ app/constants/<thing>.constants.ts
 
 - `main.ts` imports `bootstrap.ts`; `bootstrap.ts` boots the standalone remote preview with `provideDesignSystem`.
 - `widget.ts` default-exports the widget component and is the module exposed as `./Widget`.
+- `src/app/constants/<name>.metadata.ts` default-exports the widget's `WidgetMetadata` and is exposed as `./Metadata`; keep widget-level catalog metadata here, not in showcase workspace tabs.
 - `module-federation.config.ts` is the typed Module Federation plugin config; `rspack.config.ts` builds it with `createConfig` from `@nx/angular-rspack` and `createFederationOverrides`.
 - Generated dev server ports come from `devServer.port` in `rspack.config.ts`; `serve` depends on `showcase:serve` and `serve-static` serves `dist/apps/widgets/<name>/browser`.
 - Put widget-local child components in `src/app/components/`.
 - Put domain interfaces, widget state interfaces, types, and type guards in `src/app/models/`, one file per concept.
 - Put options, messages, default state, and key lists in `src/app/constants/`, one file per concern; host mock data for each widget remote lives in `libs/testing-utils/src/lib/mock-data/`.
-- Keep each widget's state interfaces, defaults, and type guards inside that widget remote so widget projects stay decoupled; never add widget-specific state types, defaults, or widget kind maps to `@shared-state/shared-state` or another widget.
+- Keep each widget's state interfaces, defaults, type guards, and catalog metadata values inside that widget remote so widget projects stay decoupled; never add widget-specific state types, defaults, values, or widget kind maps to `@shared-state/shared-state` or another widget.
 - From components in `src/app/components/`, import models with `../models/...` and constants with `../constants/...`.
 - Keep component files free of inline interfaces and large static data.
 
@@ -85,24 +86,30 @@ The workbench loads widgets remotely through `RemoteWidgetLoader` with `loadRemo
 
 1. Lint and build the widget remote and showcase:
 
-   ```sh
-   npx nx run-many -t lint -p widgets-<name>,showcase --skip-nx-cache
-   npx nx run-many -t build -p widgets-<name>,showcase --skip-nx-cache
-   ```
+    ```sh
+    npx nx run-many -t lint -p widgets-<name>,showcase --skip-nx-cache
+    npx nx run-many -t build -p widgets-<name>,showcase --skip-nx-cache
+    ```
 
-2. Run the host and affected remotes together, for example:
+2. Run the host and all discovered remotes through the local widget host:
 
-   ```sh
-   npx nx run-many -t serve -p showcase widgets-<name>
-   ```
+    ```sh
+    npx nx run showcase:local
+    ```
 
-   Verify in the served showcase host at `http://localhost:4200` and in the standalone remote preview:
-   - the widget renders with its host-supplied state through the Module Federation remote
-   - interactions and outputs work
-   - layouts hold at `sm`, `md`, and `lg`
-   - switching all token libraries and light/dark mode updates colors, typography, radii, and shadows inside remote widgets
-   - keyboard focus and accessible names are intact
-   - the remote build emits `dist/apps/widgets/<name>/browser/remoteEntry.js`
+    Or run the host and one remote directly, for example:
+
+    ```sh
+    npx nx run-many -t serve -p showcase widgets-<name>
+    ```
+
+    Verify in the served showcase host at `http://localhost:4200` and in the standalone remote preview:
+    - the widget renders with its host-supplied state through the Module Federation remote
+    - interactions and outputs work
+    - layouts hold at `sm`, `md`, and `lg`
+    - switching all token libraries and light/dark mode updates colors, typography, radii, and shadows inside remote widgets
+    - keyboard focus and accessible names are intact
+    - the remote build emits `dist/apps/widgets/<name>/browser/remoteEntry.js`
 
 3. Update docs via `doc-manager` and the widget README via `readme-manager` when behavior or showcase coverage changes.
 4. Confirm every widget has its own remote under `apps/widgets/<name>` with `src/app/components/`, `src/app/models/`, `src/app/constants/`, and remote entry files, and no widget files remain in `apps/showcase/src/app/features/workbench/widgets`.

@@ -1,8 +1,13 @@
 <div class="workspace-grid">
     @if (!hasWidgets()) {
     <div class="workspace-grid__empty" role="status">
+        @if (loading()) {
+        <h2>Loading widgets</h2>
+        <p>Resolving widget metadata from remote containers.</p>
+        } @else {
         <h2>No widgets in this workspace</h2>
-        <p>Use Add widget to place a widget on the grid.</p>
+        <p>Use the widget menu or Add widget to place a widget on the grid.</p>
+        }
     </div>
     }
 
@@ -54,7 +59,7 @@
 
                 <div class="widget-tile__content">
                     <app-remote-widget
-                        [kind]="entry.widget.kind"
+                        [type]="entry.widget.type"
                         [widget]="entry.widget"
                         [workspaceId]="workspaceId()"
                         (action)="widgetAction.emit($event)"

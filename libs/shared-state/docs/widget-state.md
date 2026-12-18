@@ -17,10 +17,10 @@ The host passes state as an opaque payload and each widget interprets it with it
 
 [Workbench](../../../apps/showcase/src/app/features/workbench/workbench.ts) injects `SharedStateService` and seeds state in its constructor with `createMockWidgetStates(WORKSPACE_TABS)` from `@testing-utils/testing-utils`.
 Mock data files live one per widget remote under [mock-data](../../testing-utils/src/lib/mock-data/) in the `testing-utils` library as opaque host fixtures.
-`createMockWidgetStates()` walks the workspace tab sources and resolves state for each configured widget instance using its `kind` and `preset`; see [testing-utils.md](../../testing-utils/docs/testing-utils.md).
+`createMockWidgetStates()` walks the workspace tab sources and resolves state for each configured widget instance using its widget `type` and `preset`; see [testing-utils.md](../../testing-utils/docs/testing-utils.md).
 When no fixture matches, the host seeds nothing and the widget falls back to its own default state.
-State is keyed by `workspaceId` and `widgetId`, so the same widget kind can have different state in different workspaces.
-Showcase passes each workspace widget's `metadata.uuid` as `widgetId`, so widget metadata and instance state stay aligned.
+State is keyed by `workspaceId` and `widgetId`, so the same widget type can have different state in different workspaces.
+Showcase passes each workspace widget instance's `metadata.uuid` as `widgetId`, so instance metadata and state stay aligned.
 
 ## Widget flow
 
@@ -37,8 +37,8 @@ Widgets still send host intents through `onAction` with `WidgetAction`.
 2. Add the widget's default state to its `src/app/constants/`.
 3. Read that state in the widget with `selectWidgetState<TState>` and fall back to the widget default.
 4. Add an opaque mock data file for the widget remote under `libs/testing-utils/src/lib/mock-data/`, export it from `libs/testing-utils/src/index.ts`, and register it in `WIDGET_MOCK_STATES` in `libs/testing-utils/src/lib/mock-data/widget-state.mock.ts`.
-5. Add the host widget kind to `WidgetKind` and `WIDGET_REMOTES` in `apps/showcase/src/app/features/workbench/`.
+5. Define the widget's `WidgetMetadata` in its own `<widget-name>.metadata.ts`, expose it through `./Metadata`, and let the host `WidgetCatalog` discover it.
 
-Do not add widget state interfaces, defaults, or widget kind maps to `libs/shared-state`; generic shared state services belong there, not widget-specific models.
+Do not add widget state interfaces, defaults, or widget kind maps to `libs/shared-state`; generic shared contracts and state services belong there, not widget-specific values.
 
 Design system user preferences continue to flow through `DesignSystemPreferencesService` and the shared `DsDesignSystemService`; see [state-management.md](../../../apps/showcase/docs/state-management.md).

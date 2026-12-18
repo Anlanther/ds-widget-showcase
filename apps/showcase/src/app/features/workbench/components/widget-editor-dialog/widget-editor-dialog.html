@@ -9,7 +9,7 @@
         @if (!isEdit()) {
         <ds-select
             label="Widget type"
-            [options]="kindOptions"
+            [options]="kindOptions()"
             [value]="kind()"
             (valueChange)="onKindChange($event)"
             [required]="true"

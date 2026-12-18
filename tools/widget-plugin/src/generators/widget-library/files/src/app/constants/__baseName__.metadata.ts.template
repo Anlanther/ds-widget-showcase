@@ -1,0 +1,15 @@
+import type { WidgetMetadata } from "@shared-state/shared-state";
+
+export const <%= metadataConstantName %>: WidgetMetadata = {
+    type: <%= metadataTypeLiteral %>,
+    name: <%= metadataNameLiteral %>,
+    description: <%= descriptionLiteral %>,
+    category: <%= categoryLiteral %>,
+    tags: [<%= tagsLiteral %>],
+    icon: <%= iconLiteral %>,
+    iconTone: "primary",
+    defaultCols: 4,
+    defaultRows: 4,
+};
+
+export default <%= metadataConstantName %>;

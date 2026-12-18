@@ -132,9 +132,20 @@
 
             <app-workspace-grid
                 [workspaceId]="activeWorkspace().id"
+                [loading]="widgetCatalogLoading()"
                 (editWidget)="openEditWidget($event)"
                 (removeWidget)="onRemoveWidget($event)"
                 (widgetAction)="onWidgetAction($event)"
+            />
+
+            <app-widget-menu
+                [widgets]="widgetDefinitions()"
+                [placedCounts]="placedWidgetCounts()"
+                [loading]="widgetCatalogLoading()"
+                [hasError]="widgetCatalogHasError()"
+                [failedRemotes]="widgetCatalogFailedRemotes().length"
+                (addWidget)="onMenuAddWidget($event)"
+                (retry)="onWidgetCatalogRetry()"
             />
         </main>
     </div>

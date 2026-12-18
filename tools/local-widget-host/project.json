@@ -1,0 +1,16 @@
+{
+    "name": "local-widget-host",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "tools/local-widget-host",
+    "projectType": "application",
+    "tags": ["scope:workspace", "type:util"],
+    "targets": {
+        "serve": {
+            "executor": "nx:run-commands",
+            "continuous": true,
+            "options": {
+                "command": "node tools/local-widget-host/server.mjs"
+            }
+        }
+    }
+}

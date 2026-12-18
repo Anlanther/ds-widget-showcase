@@ -114,7 +114,8 @@ It demonstrates the design system at work:
 - The `Foundations` workspace includes a live token library preview and a surface lab for surface, radius, and elevation tokens.
 - The `Analytics` workspace includes a notification rules widget that composes radio, select, slider, chip, and checkbox controls.
 - Every widget consumes semantic tokens and updates immediately when the token library or color scheme changes.
-- Each widget is an independently deployable Module Federation remote under `apps/widgets/<widget-name>` that exposes `./Widget`; showcase loads remotes at runtime through `apps/showcase/public/module-federation.manifest.json` and the shared Angular and design system singleton runtime in `tools/module-federation/shared.ts`.
+- Each widget is an independently deployable Module Federation remote under `apps/widgets/<widget-name>` that exposes `./Widget` and widget-level `./Metadata`; showcase loads remotes and metadata at runtime through `apps/showcase/public/module-federation.manifest.json` and the shared Angular and design system singleton runtime in `tools/module-federation/shared.ts`.
+- A floating, movable widget menu indexes discovered widget metadata by description, type, category, and tags, and adds widgets to the active workspace.
 
 See [apps/showcase/docs/index.md](../apps/showcase/docs/index.md) for showcase-specific documentation, including [module-federation.md](../apps/showcase/docs/module-federation.md).
 Run the showcase host with its widget remotes, for example `npx nx run-many -t serve -p showcase widgets-stats`.

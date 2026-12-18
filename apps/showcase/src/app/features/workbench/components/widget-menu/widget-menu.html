@@ -1,0 +1,182 @@
+<header class="widget-menu__header">
+    <button
+        type="button"
+        class="widget-menu__drag-handle"
+        aria-label="Move widget menu"
+        title="Drag or use arrow keys to move"
+        (pointerdown)="onDragStart($event)"
+        (pointermove)="onDragMove($event)"
+        (pointerup)="onDragEnd($event)"
+        (pointercancel)="onDragEnd($event)"
+        (keydown)="onDragKeydown($event)"
+    >
+        <ds-icon name="grid" size="sm" />
+    </button>
+
+    <div class="widget-menu__heading">
+        <span class="widget-menu__title">Widgets</span>
+        <span class="widget-menu__count">{{ widgets().length }}</span>
+    </div>
+
+    <ds-icon-button
+        [icon]="collapsed() ? 'chevron-down' : 'chevron-up'"
+        [label]="collapsed() ? 'Expand widget menu' : 'Collapse widget menu'"
+        size="sm"
+        [expanded]="!collapsed()"
+        controls="widget-menu-body"
+        (clicked)="toggleCollapsed()"
+    />
+</header>
+
+@if (!collapsed()) {
+<div class="widget-menu__body" id="widget-menu-body">
+    <div class="widget-menu__controls">
+        <ds-input
+            type="search"
+            ariaLabel="Search widgets"
+            placeholder="Search by name, tag, or type"
+            prefixIcon="search"
+            [clearable]="true"
+            [value]="query()"
+            (valueChange)="query.set($event)"
+        />
+
+        <ds-chip-list
+            ariaLabel="Filter widgets by category"
+            selectionMode="single"
+            [options]="categoryOptions()"
+            [value]="categoryFilter()"
+            (valueChange)="onCategoryChange($event)"
+        />
+
+        @if (tagOptions().length > 0) {
+        <ds-select
+            ariaLabel="Filter widgets by tag"
+            placeholder="Filter by tag"
+            [multiple]="true"
+            [clearable]="true"
+            [options]="tagOptions()"
+            [value]="selectedTags()"
+            (valueChange)="onTagsChange($event)"
+        />
+        }
+    </div>
+
+    @if (failedRemotes() > 0) {
+    <div class="widget-menu__warning" role="status">
+        <ds-icon name="alert-triangle" size="sm" />
+        <span>
+            {{ failedRemotes() }} widget remote{{ failedRemotes() === 1 ? "" :
+            "s" }} unavailable
+        </span>
+        <ds-icon-button
+            icon="refresh"
+            label="Retry loading widget metadata"
+            size="sm"
+            (clicked)="retry.emit()"
+        />
+    </div>
+    }
+
+    <div class="widget-menu__results">
+        @if (loading()) {
+        <div class="widget-menu__state" role="status">
+            <span>Loading widget metadata...</span>
+        </div>
+        } @else if (hasError()) {
+        <div class="widget-menu__state" role="alert">
+            <span>Widget metadata could not be loaded.</span>
+            <ds-icon-button
+                icon="refresh"
+                label="Retry loading widget metadata"
+                size="sm"
+                (clicked)="retry.emit()"
+            />
+        </div>
+        } @else if (groups().length === 0) {
+        <div class="widget-menu__state" role="status">
+            @if (hasFilters()) {
+            <span>No widgets match these filters.</span>
+            <ds-icon-button
+                icon="x"
+                label="Clear widget filters"
+                size="sm"
+                (clicked)="clearFilters()"
+            />
+            } @else if (widgets().length === 0) {
+            <span>
+                No widget metadata is available. Start a widget remote to
+                register it here.
+            </span>
+            } @else {
+            <span>No widgets are available.</span>
+            }
+        </div>
+        } @else { @for (group of groups(); track group.category) {
+        <section class="widget-menu__group">
+            <h2 class="widget-menu__group-title">
+                <span>{{ group.category }}</span>
+                <span class="widget-menu__group-count"
+                    >{{ group.widgets.length }}</span
+                >
+            </h2>
+            <ul class="widget-menu__list">
+                @for (widget of group.widgets; track widget.type) {
+                <li>
+                    <button
+                        type="button"
+                        class="widget-menu__item"
+                        [attr.aria-label]="
+                            'Add ' + widget.name + ' widget to the workspace'
+                        "
+                        (click)="add(widget)"
+                    >
+                        <span
+                            class="widget-menu__item-icon"
+                            [attr.data-tone]="widget.iconTone"
+                        >
+                            <ds-icon [name]="widget.icon" size="sm" />
+                        </span>
+
+                        <span class="widget-menu__item-text">
+                            <span class="widget-menu__item-heading">
+                                <span class="widget-menu__item-name"
+                                    >{{ widget.name }}</span
+                                >
+                                <span class="widget-menu__item-type"
+                                    >{{ widget.type }}</span
+                                >
+                                @if (placedCount(widget.type); as count) {
+                                <ds-badge variant="outline" size="sm"
+                                    >{{ count }} placed</ds-badge
+                                >
+                                }
+                            </span>
+                            <span class="widget-menu__item-description"
+                                >{{ widget.description }}</span
+                            >
+                            @if (widget.tags.length > 0) {
+                            <span class="widget-menu__item-tags">
+                                @for (tag of widget.tags; track tag) {
+                                <ds-badge variant="outline" size="sm"
+                                    >{{ tag }}</ds-badge
+                                >
+                                }
+                            </span>
+                            }
+                        </span>
+
+                        <ds-icon
+                            class="widget-menu__item-add"
+                            name="plus"
+                            size="sm"
+                        />
+                    </button>
+                </li>
+                }
+            </ul>
+        </section>
+        } }
+    </div>
+</div>
+}

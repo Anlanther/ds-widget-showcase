@@ -7,11 +7,14 @@
 ```sh
 npx nx g @workspace/widget-plugin:widget-library notes
 npx nx g @workspace/widget-plugin:widget-library notes --port 4210 --icon bell
+npx nx g @workspace/widget-plugin:widget-library notes --category Planning --tags notes,writing --description "Capture workspace notes."
 ```
 
 The generator uses the name as the remote folder and project suffix, so all widgets live directly under `apps/widgets/<name>` without a `-widget` suffix.
 A trailing `-widget` is stripped when provided, so `notes-widget` still creates `apps/widgets/notes`.
 It uses the next free port after the existing remotes when `--port` is omitted, and defaults the standalone preview icon to `grid`.
+`--type` defaults to the widget name and becomes the stable widget type identifier used by workspace state.
+`--description`, `--category`, and comma-separated `--tags` populate the widget metadata that the floating widget menu indexes at runtime.
 It rejects non-kebab-case names, an existing `apps/widgets/<name>` directory, and a port already used by a manifest remote.
 
 ## Generated output
@@ -19,8 +22,9 @@ It rejects non-kebab-case names, an existing `apps/widgets/<name>` directory, an
 - `apps/widgets/<name>/` with `project.json` containing `serve` and `serve-static` targets, `tsconfig.json`, `tsconfig.app.json`, typed `module-federation.config.ts`, `rspack.config.ts`, `README.md`, and `docs/index.md`.
 - `src/main.ts`, `src/bootstrap.ts`, `src/widget.ts`, `src/index.html`, `src/styles.scss`, and `src/remote/remote-shell.ts` for the remote entry and standalone preview.
 - `apps/widgets/<name>/src/app/components/<name>.{ts,html,scss}` using the shared card header inputs and the `@shared-state/shared-state` widget contract inputs (`widgetId`, `workspaceId`, `onAction`).
-- `apps/widgets/<name>/src/app/models/<name>.model.ts` and `apps/widgets/<name>/src/app/constants/<name>.constants.ts`.
-- A manifest entry in `apps/showcase/public/module-federation.manifest.json` for the assigned port, an `implicitDependencies` entry in `apps/showcase/project.json`, and `@nx/rspack/plugin` in `nx.json` when missing.
+- `apps/widgets/<name>/src/app/models/<name>.model.ts`, `apps/widgets/<name>/src/app/constants/<name>.constants.ts`, and `apps/widgets/<name>/src/app/constants/<name>.metadata.ts` exporting the default `WidgetMetadata` for the `./Metadata` expose.
+- `module-federation.config.ts` exposing `./Widget` from `src/widget.ts` and `./Metadata` from `src/app/constants/<name>.metadata.ts`.
+- A manifest entry in `apps/showcase/public/module-federation.manifest.json` for the assigned port, the port added to `forwardPorts` in `.devcontainer/devcontainer.json`, an `implicitDependencies` entry in `apps/showcase/project.json`, and `@nx/rspack/plugin` in `nx.json` when missing.
 - The Nx project in the lint and build lists in `.github/workflows/ci.yml`.
 
 The remote dev server runs on the assigned port and serves `remoteEntry.js`.
@@ -30,7 +34,8 @@ The generator does not edit `tsconfig.base.json`: widgets are application remote
 
 ## Follow-up
 
-- Register the widget kind in `apps/showcase/src/app/features/workbench/models/workbench.model.ts`, the remote mapping in `apps/showcase/src/app/features/workbench/constants/widget-remotes.constants.ts`, and workspace entries in `apps/showcase/src/app/features/workbench/constants/workspace-tabs.constants.ts`, then update docs with `doc-manager`.
-- Update `docs/workspace.md`, `docs/design-system-development.md`, and the root `docs/index.md` package list when the new remote should appear in workspace project lists.
-- Keep widget state interfaces, defaults, and type guards inside the generated widget remote; do not add widget-specific state to `libs/shared-state` or another widget.
-- Shared Angular and design system singletons live in `tools/module-federation/shared.ts`, and Rspack federation overrides in `tools/module-federation/rspack.ts`; keep widget federation configs on those helpers.
+The generated remote is discovered automatically through the manifest and its `./Metadata` expose, and by `local-widget-host` when scanning `apps/widgets`, so no showcase kind, remote mapping, global widget metadata registration, or local host command edit is needed.
+Add workspace seed entries in `apps/showcase/src/app/features/workbench/constants/workspace-tabs.constants.ts` only when the widget should appear in seeded workspaces.
+Update `docs/workspace.md`, `docs/design-system-development.md`, and the root `docs/index.md` package list when the new remote should appear in workspace project lists.
+Keep widget state interfaces, defaults, and type guards inside the generated widget remote; do not add widget-specific state to `libs/shared-state` or another widget.
+Shared Angular and design system singletons live in `tools/module-federation/shared.ts`, and Rspack federation overrides in `tools/module-federation/rspack.ts`; keep widget federation configs on those helpers.

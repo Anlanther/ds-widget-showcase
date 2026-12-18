@@ -1,17 +1,6 @@
 import type { DsBadgeVariant, DsCardIconTone } from "@design-system/ui";
 
-export type WidgetKind =
-    | "metrics"
-    | "team"
-    | "goals"
-    | "settings"
-    | "activity"
-    | "showcase"
-    | "tokens"
-    | "surfaces"
-    | "controls";
-
-export interface WidgetMetadata {
+export interface WidgetInstanceMetadata {
     readonly uuid: string;
     readonly name: string;
     readonly description: string;
@@ -30,30 +19,28 @@ export interface WidgetSize {
     readonly rows: number;
 }
 
-export interface WidgetConfig {
-    readonly kind: WidgetKind;
-    readonly metadata: WidgetMetadata;
+export interface WorkspaceWidget {
+    readonly type: string;
+    readonly metadata: WidgetInstanceMetadata;
     readonly icon: string;
-    readonly iconTone?: DsCardIconTone;
+    readonly iconTone: DsCardIconTone;
     readonly badge?: string;
     readonly badgeVariant?: DsBadgeVariant;
-    readonly preset?: string;
-}
-
-export interface WorkspaceWidget extends WidgetConfig {
     readonly layout: WidgetLayout;
 }
 
-export interface WidgetMetadataDraft {
-    readonly name: string;
-    readonly description: string;
-    readonly tags: readonly string[];
+export interface WidgetEditorValue {
+    readonly type: string;
+    readonly metadata: WidgetInstanceMetadata;
+    readonly size: WidgetSize;
 }
 
-export interface WidgetEditorValue {
-    readonly kind: WidgetKind;
-    readonly metadata: WidgetMetadata;
-    readonly size: WidgetSize;
+export interface WidgetSeedConfig {
+    readonly uuid: string;
+    readonly type: string;
+    readonly badge?: string;
+    readonly badgeVariant?: DsBadgeVariant;
+    readonly preset?: string;
 }
 
 export interface WorkspaceConfig {
@@ -63,7 +50,7 @@ export interface WorkspaceConfig {
     readonly description: string;
     readonly badge?: string;
     readonly badgeVariant?: DsBadgeVariant;
-    readonly widgets: readonly WidgetConfig[];
+    readonly widgets: readonly WidgetSeedConfig[];
 }
 
 export interface TabConfig {
@@ -73,9 +60,4 @@ export interface TabConfig {
     readonly badge?: string;
     readonly badgeVariant?: DsBadgeVariant;
     readonly workspaces: readonly WorkspaceConfig[];
-}
-
-export interface WidgetRemoteConfig {
-    readonly container: string;
-    readonly expose: string;
 }

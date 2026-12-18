@@ -1,7 +1,7 @@
 # Widget Contract
 
 `@shared-state/shared-state` owns the typed contract shared by the showcase host and every widget Module Federation remote.
-Its public entry point is [src/index.ts](../src/index.ts), which exports the contract from [widget-contract.ts](../src/lib/widget-contract.ts).
+Its public entry point is [src/index.ts](../src/index.ts), which exports the contracts from [widget-contract.ts](../src/lib/widget-contract.ts) and [widget-metadata.ts](../src/lib/widget-metadata.ts).
 
 ## Host inputs
 
@@ -28,6 +28,7 @@ Add new action variants to `WidgetAction` when a widget needs the host to naviga
 ## State guidelines
 
 - Put generic contracts and runtime state services shared across host and remotes in this library and add the package to `createSharedConfig()` in `tools/module-federation/shared.ts`.
+- Keep widget-level catalog metadata values in each remote's `<widget-name>.metadata.ts` file and expose them through `./Metadata`; see [widget-metadata.md](./widget-metadata.md).
 - Keep each widget's state interfaces, defaults, and type guards inside that widget remote so widget projects stay decoupled.
 - Keep host shell state in `apps/showcase`, feature state in feature services, and transient widget state in the widget component.
 - Pass widget state through `SharedStateService` with the typed `WidgetStateSnapshot<TState>` contract described in [widget-state.md](./widget-state.md).

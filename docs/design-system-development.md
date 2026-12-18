@@ -19,7 +19,7 @@ This document covers working on the design system packages and the workspace gua
 - `libs/design-system/ui/.storybook` contains Storybook configuration, preview providers, and preview styles.
 - Each component package has its own `project.json`, `package.json`, `ng-package.json`, TypeScript configs, `src/index.ts`, `README.md`, and `docs/` folder.
 - Components are previewed through colocated `*.stories.ts` files in Storybook.
-- `apps/widgets/<widget-name>` is an independently deployable Module Federation remote application that composes design system components and exposes `./Widget`.
+- `apps/widgets/<widget-name>` is an independently deployable Module Federation remote application that composes design system components and exposes `./Widget` and `./Metadata`.
 - `tools/module-federation` contains the shared singleton runtime config in `shared.ts` and Rspack federation overrides in `rspack.ts` used by the host and widget remotes.
 - `tools/widget-plugin` is the local Nx plugin with the `widget-library` generator used to create widget remotes.
 - `apps/showcase` is the Module Federation host application used to verify the design system end to end.
@@ -50,19 +50,19 @@ Do not hand-edit generated token libraries or static CSS.
 - Import token types from `@design-system/tokens` and icon types from `@design-system/icons`.
 - Consume semantic token CSS custom properties only; components must render correctly with every token library in `DS_THEMES` and with both light and dark schemes.
 - Add the component to the owning package's public API file:
-  - Core and foundational primitives: `libs/design-system/ui/src/index.ts`.
-  - Navigation components: `libs/design-system/navigation/src/index.ts`.
-  - Form controls: `libs/design-system/forms/src/index.ts`.
-  - Overlays: `libs/design-system/overlays/src/index.ts`.
-  - Layout primitives: `libs/design-system/layout/src/index.ts`.
-  - Data components: `libs/design-system/data/src/index.ts`.
-  - Disclosure components: `libs/design-system/disclosure/src/index.ts`.
-  - Picker components: `libs/design-system/pickers/src/index.ts`.
+    - Core and foundational primitives: `libs/design-system/ui/src/index.ts`.
+    - Navigation components: `libs/design-system/navigation/src/index.ts`.
+    - Form controls: `libs/design-system/forms/src/index.ts`.
+    - Overlays: `libs/design-system/overlays/src/index.ts`.
+    - Layout primitives: `libs/design-system/layout/src/index.ts`.
+    - Data components: `libs/design-system/data/src/index.ts`.
+    - Disclosure components: `libs/design-system/disclosure/src/index.ts`.
+    - Picker components: `libs/design-system/pickers/src/index.ts`.
 - Component packages import foundational symbols from `@design-system/ui`, and form/picker packages may import overlay infrastructure from `@design-system/overlays`.
 - Create a new component package when a family needs independent ownership or build boundaries; do not add secondary entry points to an existing package.
 - Add every new `@design-system/<domain>` package to `createSharedConfig()` in `tools/module-federation/shared.ts` so the showcase host and widget remotes share one singleton instance.
 - Add or update the component's `*.stories.ts` file so Storybook covers its key states and variants.
-- Verify component changes used by remote widgets by serving showcase with the relevant widget remotes; serving showcase alone renders the host shell but widget slots report remote load errors.
+- Verify component changes used by remote widgets by serving showcase with the relevant widget remotes; serving showcase alone renders the host shell but the widget menu reports unavailable remotes and widget slots report remote load errors.
 - Add unit and interaction test coverage before relying on a component in many applications.
 
 ### Adding an icon
@@ -150,15 +150,16 @@ The GitHub Actions workflow `.github/workflows/ci.yml` runs:
 
 ```sh
 npx nx run design-system-tokens:check-generated
-npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widget-plugin,widgets-activity,widgets-controls,widgets-goals,widgets-settings,widgets-showcase,widgets-stats,widgets-surface-lab,widgets-team,widgets-token-preview,showcase
+npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,local-widget-host,widget-plugin,shared-state,testing-utils,widgets-activity,widgets-controls,widgets-goals,widgets-settings,widgets-showcase,widgets-stats,widgets-surface-lab,widgets-team,widgets-token-preview,showcase
 npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widget-plugin,widgets-activity,widgets-controls,widgets-goals,widgets-settings,widgets-showcase,widgets-stats,widgets-surface-lab,widgets-team,widgets-token-preview,showcase --skip-nx-cache
 ```
 
 Useful local commands:
 
 ```sh
-npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widget-plugin,widgets-activity,widgets-controls,widgets-goals,widgets-settings,widgets-showcase,widgets-stats,widgets-surface-lab,widgets-team,widgets-token-preview,showcase
-npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widget-plugin,widgets-activity,widgets-controls,widgets-goals,widgets-settings,widgets-showcase,widgets-stats,widgets-surface-lab,widgets-team,widgets-token-preview,showcase --skip-nx-cache
+npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,local-widget-host,widget-plugin,shared-state,testing-utils,widgets-activity,widgets-controls,widgets-goals,widgets-settings,widgets-showcase,widgets-stats,widgets-surface-lab,widgets-team,widgets-token-preview,showcase
+npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,shared-state,testing-utils,widgets-activity,widgets-controls,widgets-goals,widgets-settings,widgets-showcase,widgets-stats,widgets-surface-lab,widgets-team,widgets-token-preview,showcase --skip-nx-cache
+npx nx run showcase:local
 npx nx run-many -t serve -p showcase widgets-stats
 npx nx graph
 ```

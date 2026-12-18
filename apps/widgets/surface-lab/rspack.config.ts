@@ -16,6 +16,7 @@ export default createConfig(
                 "./src/styles.scss",
             ],
             devServer: {
+                host: "0.0.0.0",
                 port: 4208,
                 hmr: false,
                 headers: {

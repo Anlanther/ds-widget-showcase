@@ -39,4 +39,5 @@ Keep this file up to date whenever documents are added, renamed, or removed.
 | [apps/widgets/surface-lab/docs/index.md](../apps/widgets/surface-lab/docs/index.md)           | Entry point to documentation for the surface lab widget remote.     |
 | [apps/widgets/team/docs/index.md](../apps/widgets/team/docs/index.md)                         | Entry point to documentation for the team widget remote.            |
 | [apps/widgets/token-preview/docs/index.md](../apps/widgets/token-preview/docs/index.md)       | Entry point to documentation for the token preview widget remote.   |
+| [tools/local-widget-host/docs/index.md](../tools/local-widget-host/docs/index.md)             | Entry point to documentation for the local widget host server.      |
 | [tools/widget-plugin/docs/index.md](../tools/widget-plugin/docs/index.md)                     | Entry point to documentation for the local widget generator plugin. |

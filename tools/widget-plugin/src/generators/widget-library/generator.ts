@@ -5,13 +5,36 @@ interface WidgetLibraryGeneratorSchema {
     readonly name: string;
     readonly port?: number;
     readonly icon?: string;
+    readonly type?: string;
+    readonly description?: string;
+    readonly category?: string;
+    readonly tags?: string;
 }
 
 const KEBAB_CASE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+function parseTags(
+    value: string | undefined,
+    fallback: string,
+): readonly string[] {
+    const seen = new Set<string>();
+    const tags: string[] = [];
+    for (const raw of (value ?? fallback).split(",")) {
+        const tag = raw.trim();
+        const key = tag.toLowerCase();
+        if (!tag || seen.has(key)) {
+            continue;
+        }
+        seen.add(key);
+        tags.push(tag);
+    }
+    return tags;
+}
 const MANIFEST_PATH = "apps/showcase/public/module-federation.manifest.json";
 const SHOWCASE_PROJECT_PATH = "apps/showcase/project.json";
 const NX_JSON_PATH = "nx.json";
 const CI_PATH = ".github/workflows/ci.yml";
+const DEV_CONTAINER_PATH = ".devcontainer/devcontainer.json";
 const DEV_SERVER_PORT = 4201;
 
 export default function widgetLibraryGenerator(
@@ -41,10 +64,23 @@ export default function widgetLibraryGenerator(
         /[^a-zA-Z0-9_$]/g,
         "_",
     );
-    const widgetTitle = `${baseName
+    const metadataName = baseName
         .split("-")
         .map((word) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`)
-        .join(" ")} Widget`;
+        .join(" ");
+    const widgetTitle = `${metadataName} Widget`;
+    const metadataType = options.type?.trim() || widgetName;
+    if (!KEBAB_CASE.test(metadataType)) {
+        throw new Error(
+            `Widget type "${options.type}" must be kebab-case, for example notes.`,
+        );
+    }
+    const description =
+        options.description?.trim() ||
+        `${metadataName} widget for the workspace.`;
+    const category = options.category?.trim() || "General";
+    const tags = parseTags(options.tags, widgetName);
+    const icon = options.icon ?? "grid";
 
     const manifest = readManifest(tree);
     const port = options.port ?? nextPort(manifest);
@@ -59,7 +95,16 @@ export default function widgetLibraryGenerator(
         widgetTitle,
         containerName,
         port,
-        icon: options.icon ?? "grid",
+        icon,
+        iconLiteral: JSON.stringify(icon),
+        metadataType,
+        metadataTypeLiteral: JSON.stringify(metadataType),
+        metadataName,
+        metadataNameLiteral: JSON.stringify(metadataName),
+        descriptionLiteral: JSON.stringify(description),
+        categoryLiteral: JSON.stringify(category),
+        tagsLiteral: tags.map((tag) => JSON.stringify(tag)).join(", "),
+        metadataConstantName: `${baseNames.constantName}_WIDGET_METADATA`,
         baseName,
         baseClassName: baseNames.className,
         constantName: baseNames.constantName,
@@ -69,6 +114,7 @@ export default function widgetLibraryGenerator(
     writeJson(tree, MANIFEST_PATH, manifest);
     addImplicitDependency(tree, `widgets-${widgetName}`);
     addCiProject(tree, `widgets-${widgetName}`);
+    addForwardedPort(tree, port);
     ensureRspackPlugin(tree);
 }
 
@@ -90,6 +136,39 @@ function nextPort(manifest: Record<string, string>): number {
     return ports.length > 0
         ? Math.max(...ports, DEV_SERVER_PORT - 1) + 1
         : DEV_SERVER_PORT;
+}
+
+function addForwardedPort(tree: Tree, port: number): void {
+    if (!tree.exists(DEV_CONTAINER_PATH)) {
+        return;
+    }
+    const devContainer = JSON.parse(
+        tree.read(DEV_CONTAINER_PATH, "utf-8") ?? "{}",
+    );
+    const forwardPorts: unknown[] = Array.isArray(devContainer.forwardPorts)
+        ? devContainer.forwardPorts
+        : [];
+    const alreadyForwarded = forwardPorts.some((entry) => {
+        if (entry === port) {
+            return true;
+        }
+        if (typeof entry === "string") {
+            return entry === `${port}` || entry.endsWith(`:${port}`);
+        }
+        return false;
+    });
+    if (alreadyForwarded) {
+        return;
+    }
+    devContainer.forwardPorts = [...forwardPorts, port].sort(
+        (first, second) => {
+            if (typeof first === "number" && typeof second === "number") {
+                return first - second;
+            }
+            return String(first).localeCompare(String(second));
+        },
+    );
+    writeJson(tree, DEV_CONTAINER_PATH, devContainer);
 }
 
 function ensureRspackPlugin(tree: Tree): void {

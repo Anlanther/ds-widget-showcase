@@ -26,9 +26,11 @@ import { DsMenu, DsMenuItem } from "@design-system/overlays";
 import {
     SharedStateService,
     type WidgetAction,
+    type WidgetMetadata,
 } from "@shared-state/shared-state";
 import { DesignSystemPreferencesService } from "../../core/state/design-system-preferences.service";
 import { WidgetEditorDialog } from "./components/widget-editor-dialog/widget-editor-dialog";
+import { WidgetMenu } from "./components/widget-menu/widget-menu";
 import { WorkspaceGrid } from "./components/workspace-grid/workspace-grid";
 import type {
     TabConfig,
@@ -37,6 +39,7 @@ import type {
 } from "./models/workbench.model";
 import { WORKSPACE_TABS } from "./constants/workspace-tabs.constants";
 import { createMockWidgetStates } from "@testing-utils/testing-utils";
+import { WidgetCatalog } from "./services/widget-catalog";
 import { WorkbenchStore } from "./state/workbench.store";
 
 @Component({
@@ -52,6 +55,7 @@ import { WorkbenchStore } from "./state/workbench.store";
         DsBadge,
         WorkspaceGrid,
         WidgetEditorDialog,
+        WidgetMenu,
     ],
     templateUrl: "./workbench.html",
     styleUrl: "./workbench.scss",
@@ -61,6 +65,7 @@ export class Workbench {
     private readonly preferences = inject(DesignSystemPreferencesService);
     private readonly state = inject(SharedStateService);
     private readonly store = inject(WorkbenchStore);
+    private readonly catalog = inject(WidgetCatalog);
     private readonly tabs: readonly TabConfig[] = WORKSPACE_TABS;
 
     protected readonly density = this.designSystem.density;
@@ -125,6 +130,25 @@ export class Workbench {
             badgeVariant: workspace.badgeVariant,
         })),
     );
+    private readonly activeWorkspaceId = computed(
+        () => this.activeWorkspace().id,
+    );
+    private readonly activeWorkspaceWidgets = this.store.selectWorkspaceWidgets(
+        this.activeWorkspaceId,
+    );
+    protected readonly widgetDefinitions = this.catalog.definitions;
+    protected readonly widgetCatalogLoading = this.catalog.loading;
+    protected readonly widgetCatalogHasError = this.catalog.hasError;
+    protected readonly widgetCatalogFailedRemotes = this.catalog.failures;
+    protected readonly placedWidgetCounts = computed<
+        Readonly<Record<string, number>>
+    >(() => {
+        const counts: Record<string, number> = {};
+        for (const widget of this.activeWorkspaceWidgets()) {
+            counts[widget.type] = (counts[widget.type] ?? 0) + 1;
+        }
+        return counts;
+    });
 
     protected readonly sizeMenuItems: readonly DsMenuItem[] = [
         {
@@ -180,6 +204,22 @@ export class Workbench {
     protected openAddWidget(): void {
         this.editingWidget.set(undefined);
         this.editorOpen.set(true);
+    }
+
+    protected onMenuAddWidget(definition: WidgetMetadata): void {
+        const workspace = this.activeWorkspace();
+        const created = this.store.addWidgetFromDefinition(
+            workspace.id,
+            definition,
+        );
+        if (!created) {
+            return;
+        }
+        this.notice.set(`Added ${created.metadata.name} to ${workspace.label}`);
+    }
+
+    protected onWidgetCatalogRetry(): void {
+        this.catalog.reload();
     }
 
     protected openEditWidget(widget: WorkspaceWidget): void {

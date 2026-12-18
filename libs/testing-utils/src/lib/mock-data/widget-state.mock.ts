@@ -12,10 +12,8 @@ import { TOKEN_PREVIEW_MOCK_STATES } from "./token-preview.mock";
 const DEFAULT_MOCK_PRESET = "default";
 
 export interface MockWidgetSource {
-    readonly metadata: {
-        readonly uuid: string;
-    };
-    readonly kind: string;
+    readonly uuid: string;
+    readonly type: string;
     readonly preset?: string;
 }
 
@@ -43,14 +41,14 @@ const WIDGET_MOCK_STATES: Readonly<Record<string, WidgetMockPresetStates>> = {
 };
 
 /**
- * Resolves the mock state payload for a widget kind and optional preset.
+ * Resolves the mock state payload for a widget type and optional preset.
  * Returns undefined when no fixture matches, so the widget falls back to its own default state.
  */
 export function resolveWidgetMockState(
-    kind: string,
+    type: string,
     preset: string | undefined,
 ): unknown {
-    const states = WIDGET_MOCK_STATES[kind];
+    const states = WIDGET_MOCK_STATES[type];
     if (!states) {
         return undefined;
     }
@@ -73,7 +71,7 @@ export function createMockWidgetStates(
         tab.workspaces.flatMap((workspace) =>
             workspace.widgets.flatMap((widget) => {
                 const state = resolveWidgetMockState(
-                    widget.kind,
+                    widget.type,
                     widget.preset,
                 );
                 if (state === undefined) {
@@ -81,7 +79,7 @@ export function createMockWidgetStates(
                 }
                 return [
                     {
-                        widgetId: widget.metadata.uuid,
+                        widgetId: widget.uuid,
                         workspaceId: workspace.id,
                         state,
                     },
