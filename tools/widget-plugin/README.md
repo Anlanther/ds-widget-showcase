@@ -10,5 +10,5 @@ See [docs/index.md](./docs/index.md) for the full list of documents and summarie
 
 ```sh
 npm install
-npx nx g @workspace/widget-plugin:widget-library notes-widget
+npx nx g @workspace/widget-plugin:widget-library notes
 ```

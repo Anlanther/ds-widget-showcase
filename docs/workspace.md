@@ -21,15 +21,15 @@ Nx detects twenty-five projects:
 - `date-service` - a publishable TypeScript date utility library in `libs/date-service`.
 - `shared-state` - the shared widget contract and cross-remote state library in `libs/shared-state`, published as `@shared-state/shared-state`.
 - `testing-utils` - the mock widget state data and test helper library in `libs/testing-utils`, published as `@testing-utils/testing-utils`.
-- `widgets-activity-widget` - the activity showcase widget Module Federation remote in `apps/widgets/activity-widget`.
-- `widgets-controls-widget` - the controls showcase widget Module Federation remote in `apps/widgets/controls-widget`.
-- `widgets-goals-widget` - the goals showcase widget Module Federation remote in `apps/widgets/goals-widget`.
-- `widgets-settings-widget` - the settings showcase widget Module Federation remote in `apps/widgets/settings-widget`.
-- `widgets-showcase-widget` - the showcase widget Module Federation remote in `apps/widgets/showcase-widget`.
-- `widgets-stats-widget` - the stats showcase widget Module Federation remote in `apps/widgets/stats-widget`.
-- `widgets-surface-lab-widget` - the surface lab showcase widget Module Federation remote in `apps/widgets/surface-lab-widget`.
-- `widgets-team-widget` - the team showcase widget Module Federation remote in `apps/widgets/team-widget`.
-- `widgets-token-preview-widget` - the token preview showcase widget Module Federation remote in `apps/widgets/token-preview-widget`.
+- `widgets-activity` - the activity showcase widget Module Federation remote in `apps/widgets/activity`.
+- `widgets-controls` - the controls showcase widget Module Federation remote in `apps/widgets/controls`.
+- `widgets-goals` - the goals showcase widget Module Federation remote in `apps/widgets/goals`.
+- `widgets-settings` - the settings showcase widget Module Federation remote in `apps/widgets/settings`.
+- `widgets-showcase` - the showcase widget Module Federation remote in `apps/widgets/showcase`.
+- `widgets-stats` - the stats showcase widget Module Federation remote in `apps/widgets/stats`.
+- `widgets-surface-lab` - the surface lab showcase widget Module Federation remote in `apps/widgets/surface-lab`.
+- `widgets-team` - the team showcase widget Module Federation remote in `apps/widgets/team`.
+- `widgets-token-preview` - the token preview showcase widget Module Federation remote in `apps/widgets/token-preview`.
 - `widget-plugin` - the local Nx plugin in `tools/widget-plugin` with the `@workspace/widget-plugin:widget-library` generator.
 - `showcase` - the Angular Module Federation host application in `apps/showcase` built from the design system packages and widget remotes.
 
@@ -257,7 +257,7 @@ npx nx build testing-utils
 Build a widget remote:
 
 ```sh
-npx nx build widgets-stats-widget
+npx nx build widgets-stats
 ```
 
 Build the showcase application:
@@ -275,13 +275,13 @@ npx nx serve showcase
 Serve the showcase with one or more widget remotes:
 
 ```sh
-npx nx run-many -t serve -p showcase widgets-stats-widget
+npx nx run-many -t serve -p showcase widgets-stats
 ```
 
 Serve the built showcase and one or more built widget remotes:
 
 ```sh
-npx nx run-many -t serve-static -p showcase widgets-stats-widget
+npx nx run-many -t serve-static -p showcase widgets-stats
 ```
 
 Start Storybook for the design system:
@@ -305,7 +305,7 @@ npx nx run local-registry
 Lint projects:
 
 ```sh
-npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widget-plugin,shared-state,widgets-activity-widget,widgets-controls-widget,widgets-goals-widget,widgets-settings-widget,widgets-showcase-widget,widgets-stats-widget,widgets-surface-lab-widget,widgets-team-widget,widgets-token-preview-widget,showcase
+npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widget-plugin,shared-state,widgets-activity,widgets-controls,widgets-goals,widgets-settings,widgets-showcase,widgets-stats,widgets-surface-lab,widgets-team,widgets-token-preview,showcase
 ```
 
 Regenerate tokens after editing token library or density sources:

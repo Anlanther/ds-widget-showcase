@@ -11,12 +11,12 @@ See [docs/index.md](./docs/index.md) for the full list of documents and summarie
 
 ```sh
 npm install
-npx nx run-many -t serve -p showcase widgets-stats-widget
+npx nx run-many -t serve -p showcase widgets-stats
 ```
 
 Serving `showcase` alone renders the design system shell, but widget slots report load errors until their remotes are served.
 To serve the built host and a built remote:
 
 ```sh
-npx nx run-many -t serve-static -p showcase widgets-stats-widget
+npx nx run-many -t serve-static -p showcase widgets-stats
 ```

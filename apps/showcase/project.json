@@ -9,15 +9,15 @@
         "type:app"
     ],
     "implicitDependencies": [
-        "widgets-activity-widget",
-        "widgets-controls-widget",
-        "widgets-goals-widget",
-        "widgets-settings-widget",
-        "widgets-showcase-widget",
-        "widgets-stats-widget",
-        "widgets-surface-lab-widget",
-        "widgets-team-widget",
-        "widgets-token-preview-widget"
+        "widgets-activity",
+        "widgets-controls",
+        "widgets-goals",
+        "widgets-settings",
+        "widgets-showcase",
+        "widgets-stats",
+        "widgets-surface-lab",
+        "widgets-team",
+        "widgets-token-preview"
     ],
     "targets": {
         "serve-static": {

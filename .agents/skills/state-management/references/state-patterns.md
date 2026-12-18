@@ -76,12 +76,12 @@ Showcase seeds widget state into the shared `SharedStateService` with mock data,
 Each widget owns its state interface, default state, and type guards under its own `src/app/models/` and `src/app/constants/`; `@shared-state/shared-state` owns only the generic `SharedStateService` and `WidgetStateSnapshot<TState>` contract.
 
 ```ts
-// Widget-owned state in apps/widgets/stats-widget/src/app/models/stat-item.model.ts
+// Widget-owned state in apps/widgets/stats/src/app/models/stat-item.model.ts
 export interface StatsWidgetState {
     readonly stats: readonly StatItem[];
 }
 
-// Widget-owned default in apps/widgets/stats-widget/src/app/constants/stats.constants.ts
+// Widget-owned default in apps/widgets/stats/src/app/constants/stats.constants.ts
 export const DEFAULT_STATS_WIDGET_STATE: StatsWidgetState = { stats: [] };
 
 // Host seeds opaque mock state in Workbench

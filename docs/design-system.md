@@ -117,4 +117,4 @@ It demonstrates the design system at work:
 - Each widget is an independently deployable Module Federation remote under `apps/widgets/<widget-name>` that exposes `./Widget`; showcase loads remotes at runtime through `apps/showcase/public/module-federation.manifest.json` and the shared Angular and design system singleton runtime in `tools/module-federation/shared.ts`.
 
 See [apps/showcase/docs/index.md](../apps/showcase/docs/index.md) for showcase-specific documentation, including [module-federation.md](../apps/showcase/docs/module-federation.md).
-Run the showcase host with its widget remotes, for example `npx nx run-many -t serve -p showcase widgets-stats-widget`.
+Run the showcase host with its widget remotes, for example `npx nx run-many -t serve -p showcase widgets-stats`.

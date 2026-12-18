@@ -4,7 +4,7 @@ Use this when writing or reviewing widget component code, SCSS, or token usage.
 
 ## Component conventions
 
-- Selector `app-<widget-name>`, class `<WidgetName>`, standalone with the default `OnPush` change detection.
+- Selector `app-<name>`, class `<Name>`, standalone with the default `OnPush` change detection.
 - Use `.ts`, `.html`, and `.scss` files with relative `templateUrl` and `styleUrl`.
 - Expose the shared contract inputs from `@shared-state/shared-state`: `title`, `subtitle`, `icon`, `iconTone`, `badge`, `badgeVariant`, `widgetId`, `workspaceId`, and `onAction`.
 - Read host-supplied widget state through `SharedStateService.selectWidgetState<TState>(widgetId, workspaceId)` with the state type from the widget's own `src/app/models/` folder, and fall back to the widget's own default state from `src/app/constants/` when host state is absent.

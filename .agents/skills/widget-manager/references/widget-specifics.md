@@ -12,14 +12,14 @@ _No widget-specific documents yet._
 
 ## Existing widget remotes
 
-| Widget remote          | Nx project                     | Container name                 | Port |
-| ---------------------- | ------------------------------ | ------------------------------ | ---- |
-| `activity-widget`      | `widgets-activity-widget`      | `widgets_activity_widget`      | 4205 |
-| `controls-widget`      | `widgets-controls-widget`      | `widgets_controls_widget`      | 4209 |
-| `goals-widget`         | `widgets-goals-widget`         | `widgets_goals_widget`         | 4203 |
-| `settings-widget`      | `widgets-settings-widget`      | `widgets_settings_widget`      | 4204 |
-| `showcase-widget`      | `widgets-showcase-widget`      | `widgets_showcase_widget`      | 4206 |
-| `stats-widget`         | `widgets-stats-widget`         | `widgets_stats_widget`         | 4201 |
-| `surface-lab-widget`   | `widgets-surface-lab-widget`   | `widgets_surface_lab_widget`   | 4208 |
-| `team-widget`          | `widgets-team-widget`          | `widgets_team_widget`          | 4202 |
-| `token-preview-widget` | `widgets-token-preview-widget` | `widgets_token_preview_widget` | 4207 |
+| Widget remote   | Nx project              | Container name          | Port |
+| --------------- | ----------------------- | ----------------------- | ---- |
+| `activity`      | `widgets-activity`      | `widgets_activity`      | 4205 |
+| `controls`      | `widgets-controls`      | `widgets_controls`      | 4209 |
+| `goals`         | `widgets-goals`         | `widgets_goals`         | 4203 |
+| `settings`      | `widgets-settings`      | `widgets_settings`      | 4204 |
+| `showcase`      | `widgets-showcase`      | `widgets_showcase`      | 4206 |
+| `stats`         | `widgets-stats`         | `widgets_stats`         | 4201 |
+| `surface-lab`   | `widgets-surface-lab`   | `widgets_surface_lab`   | 4208 |
+| `team`          | `widgets-team`          | `widgets_team`          | 4202 |
+| `token-preview` | `widgets-token-preview` | `widgets_token_preview` | 4207 |

@@ -24,23 +24,23 @@ Preference storage and runtime updates are described in [state-management.md](./
 import { provideDesignSystem } from "@design-system/ui";
 
 export const appConfig: ApplicationConfig = {
-    providers: [
-        provideDesignSystem({
-            theme: "amber-sand",
-            colorScheme: "dark",
-            density: "md",
-            tokens: {
-                colors: { primary: "#a16207", primaryHover: "#854d0e" },
-                typography: { fontFamily: '"DM Sans", system-ui, sans-serif' },
-            },
-            densityScales: {
-                md: { cardPadding: "20px" },
-            },
-            icons: {
-                brand: { paths: ["M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3 3-6Z"] },
-            },
-        }),
-    ],
+  providers: [
+    provideDesignSystem({
+      theme: "amber-sand",
+      colorScheme: "dark",
+      density: "md",
+      tokens: {
+        colors: { primary: "#a16207", primaryHover: "#854d0e" },
+        typography: { fontFamily: '"DM Sans", system-ui, sans-serif' },
+      },
+      densityScales: {
+        md: { cardPadding: "20px" },
+      },
+      icons: {
+        brand: { paths: ["M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3 3-6Z"] },
+      },
+    }),
+  ],
 };
 ```
 
@@ -60,28 +60,28 @@ import { inject } from "@angular/core";
 import { DsDesignSystemService, DsThemeId } from "@design-system/ui";
 
 export class ExampleComponent {
-    private readonly designSystem = inject(DsDesignSystemService);
+  private readonly designSystem = inject(DsDesignSystemService);
 
-    switchTheme(theme: DsThemeId): void {
-        this.designSystem.setTheme(theme);
-    }
+  switchTheme(theme: DsThemeId): void {
+    this.designSystem.setTheme(theme);
+  }
 
-    toggleDarkMode(): void {
-        this.designSystem.setColorScheme(
-            this.designSystem.colorScheme() === "dark" ? "light" : "dark",
-        );
-    }
+  toggleDarkMode(): void {
+    this.designSystem.setColorScheme(
+      this.designSystem.colorScheme() === "dark" ? "light" : "dark",
+    );
+  }
 
-    overrideTokens(): void {
-        this.designSystem.setThemeTokens({
-            colors: { primary: "#0f766e" },
-        });
-    }
+  overrideTokens(): void {
+    this.designSystem.setThemeTokens({
+      colors: { primary: "#0f766e" },
+    });
+  }
 
-    changeSize(): void {
-        this.designSystem.setDensity("lg");
-        this.designSystem.setDensityScale("lg", { cardPadding: "28px" });
-    }
+  changeSize(): void {
+    this.designSystem.setDensity("lg");
+    this.designSystem.setDensityScale("lg", { cardPadding: "28px" });
+  }
 }
 ```
 
@@ -100,11 +100,11 @@ Setting `data-ds-theme` or `data-ds-color-scheme` on any subtree applies those t
 
 ```html
 <section data-ds-theme="sage-mist">
-    <app-remote-widget
-        kind="tokens"
-        [widget]="widget"
-        workspaceId="workspace-id"
-    />
+  <app-remote-widget
+    kind="tokens"
+    [widget]="widget"
+    workspaceId="workspace-id"
+  />
 </section>
 ```
 
@@ -112,11 +112,11 @@ Density scoping uses the `[dsDensity]` directive.
 
 ```html
 <div [dsDensity]="'sm'">
-    <app-remote-widget
-        kind="surfaces"
-        [widget]="widget"
-        workspaceId="workspace-id"
-    />
+  <app-remote-widget
+    kind="surfaces"
+    [widget]="widget"
+    workspaceId="workspace-id"
+  />
 </div>
 ```
 
@@ -161,31 +161,27 @@ Do not hardcode colors, rgb values, fonts, radii, shadows, or design spacing.
 
 ```scss
 .surface-card {
-    padding: var(--ds-card-padding);
-    border: 1px solid var(--ds-color-border);
-    border-radius: var(--ds-radius-md);
-    background: var(--ds-color-surface);
-    color: var(--ds-color-text);
-    box-shadow: var(--ds-shadow-sm);
+  padding: var(--ds-card-padding);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  box-shadow: var(--ds-shadow-sm);
 }
 ```
 
-Widget TypeScript can read live token values through the service, as `token-preview-widget` and `surface-lab-widget` do.
+Widget TypeScript can read live token values through the service, as `token-preview` and `surface-lab` do.
 
 ```ts
 import { computed, inject } from "@angular/core";
 import { DsDesignSystemService, getDsTheme } from "@design-system/ui";
 
 export class ExampleWidget {
-    private readonly designSystem = inject(DsDesignSystemService);
+  private readonly designSystem = inject(DsDesignSystemService);
 
-    readonly activeTheme = computed(() =>
-        getDsTheme(this.designSystem.theme()),
-    );
-    readonly colors = computed(() => this.designSystem.tokens().colors);
-    readonly space4 = computed(
-        () => this.designSystem.densityScales().md.space4,
-    );
+  readonly activeTheme = computed(() => getDsTheme(this.designSystem.theme()));
+  readonly colors = computed(() => this.designSystem.tokens().colors);
+  readonly space4 = computed(() => this.designSystem.densityScales().md.space4);
 }
 ```
 

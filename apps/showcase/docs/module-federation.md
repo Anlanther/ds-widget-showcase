@@ -7,7 +7,7 @@ For widget conventions, see the `widget-manager` skill; for creating remotes, se
 ## Startup and remote registration
 
 [main.ts](../src/main.ts) fetches [module-federation.manifest.json](../public/module-federation.manifest.json), registers each entry with `registerRemotes` from `@module-federation/enhanced/runtime`, and then imports [bootstrap.ts](../src/bootstrap.ts) to start Angular.
-The manifest maps container names such as `widgets_stats_widget` to that environment's `remoteEntry.js` URL.
+The manifest maps container names such as `widgets_stats` to that environment's `remoteEntry.js` URL.
 The development manifest points at `http://localhost:<port>/remoteEntry.js` for each widget port.
 Replace manifest URLs per environment when deploying the host and remotes separately.
 
@@ -48,17 +48,17 @@ Because the host has no static imports of widget components, each widget compile
 Start the host and one or more widget remotes together:
 
 ```sh
-npx nx run-many -t serve -p showcase widgets-stats-widget
+npx nx run-many -t serve -p showcase widgets-stats
 ```
 
 The host runs on port `4200` and each widget runs on the port in its `rspack.config.ts` and manifest entry.
-A widget's `serve` target depends on `showcase:serve`, so `npx nx serve widgets-stats-widget` also starts the host.
+A widget's `serve` target depends on `showcase:serve`, so `npx nx serve widgets-stats` also starts the host.
 Serving the host alone with `npx nx serve showcase` renders the design system shell, but widget slots report remote load errors until their remotes are served.
 To check production builds locally, build the projects and serve their static output:
 
 ```sh
-npx nx run-many -t build -p showcase widgets-stats-widget
-npx nx run-many -t serve-static -p showcase widgets-stats-widget
+npx nx run-many -t build -p showcase widgets-stats
+npx nx run-many -t serve-static -p showcase widgets-stats
 ```
 
 ## Validation
@@ -66,8 +66,8 @@ npx nx run-many -t serve-static -p showcase widgets-stats-widget
 Run lint and build for the host and the affected remotes:
 
 ```sh
-npx nx run-many -t lint -p widgets-stats-widget,showcase --skip-nx-cache
-npx nx run-many -t build -p widgets-stats-widget,showcase --skip-nx-cache
+npx nx run-many -t lint -p widgets-stats,showcase --skip-nx-cache
+npx nx run-many -t build -p widgets-stats,showcase --skip-nx-cache
 ```
 
 Confirm the host loads remotes from the manifest and each remote build emits `remoteEntry.js`.

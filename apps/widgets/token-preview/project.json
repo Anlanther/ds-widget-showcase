@@ -1,0 +1,28 @@
+{
+    "name": "widgets-token-preview",
+    "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "apps/widgets/token-preview/src",
+    "prefix": "app",
+    "projectType": "application",
+    "tags": ["scope:widgets", "type:widget"],
+    "targets": {
+        "serve": {
+            "dependsOn": ["showcase:serve"]
+        },
+        "serve-static": {
+            "executor": "@nx/web:file-server",
+            "continuous": true,
+            "dependsOn": ["build"],
+            "readyWhen": {
+                "signal": true
+            },
+            "options": {
+                "staticFilePath": "dist/apps/widgets/token-preview/browser",
+                "port": 4207,
+                "spa": true,
+                "watch": false,
+                "buildTarget": ""
+            }
+        }
+    }
+}

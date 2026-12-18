@@ -20,12 +20,12 @@ export default function widgetLibraryGenerator(
 ): void {
     const rawName = options.name.trim().toLowerCase();
     const widgetName = rawName.endsWith("-widget")
-        ? rawName
-        : `${rawName}-widget`;
+        ? rawName.slice(0, -"-widget".length)
+        : rawName;
 
     if (!KEBAB_CASE.test(widgetName)) {
         throw new Error(
-            `Widget name "${options.name}" must be kebab-case, for example notes or notes-widget.`,
+            `Widget name "${options.name}" must be kebab-case, for example notes.`,
         );
     }
 
@@ -34,7 +34,7 @@ export default function widgetLibraryGenerator(
         throw new Error(`Widget remote ${widgetPath} already exists.`);
     }
 
-    const baseName = widgetName.replace(/-widget$/, "");
+    const baseName = widgetName;
     const baseNames = names(baseName);
     const widgetNames = names(widgetName);
     const containerName = `widgets_${widgetName}`.replace(

@@ -6,7 +6,7 @@
     "properties": {
         "name": {
             "type": "string",
-            "description": "Widget name in kebab-case, for example notes or notes-widget.",
+            "description": "Widget name in kebab-case, for example notes.",
             "$default": {
                 "$source": "argv",
                 "index": 0

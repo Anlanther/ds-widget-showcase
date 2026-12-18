@@ -7,7 +7,7 @@ Each widget owns its state interface and default state, so mock fixtures can cha
 
 ## Public API
 
-- Per-widget mock maps such as `STATS_WIDGET_MOCK_STATES` and `TEAM_WIDGET_MOCK_STATES`, typed as `Readonly<Record<string, unknown>>`.
+- Per-widget mock maps such as `STATS_MOCK_STATES` and `TEAM_MOCK_STATES`, typed as `Readonly<Record<string, unknown>>`.
 - `resolveWidgetMockState(kind, preset)` resolves a kind and preset to its mock payload, falling back to the `default` preset and returning `undefined` when no fixture matches.
 - `createMockWidgetStates(tabs)` walks workspace tab sources and builds `WidgetStateSnapshot` entries for every configured widget instance that has a matching fixture, using its `metadata.uuid` as `widgetId`.
 
