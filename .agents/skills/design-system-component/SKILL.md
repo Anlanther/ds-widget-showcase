@@ -92,7 +92,7 @@ Each named token library defines light and dark palettes, and libraries may chan
   If a new library lives outside `libs/design-system`, update the Storybook stories glob and the include patterns in `libs/design-system/ui/.storybook/tsconfig.json`.
 - For a new component library, mirror `libs/design-system/layout/` and follow `references/placement-guide.md`.
   Required files include `project.json` with release manifest configuration and an `nx-release-publish` target, `package.json`, `ng-package.json` with `allowedNonPeerDependencies` for every `@design-system/*` dependency, `tsconfig.json`, `tsconfig.lib.json`, `tsconfig.lib.prod.json`, `src/index.ts`, `README.md`, `docs/index.md`, and the package component doc.
-  Also add a `tsconfig.base.json` path alias, tags `scope:design-system` and `type:ui`, the project in the fixed `design-system` release group in `nx.json`, the package to `createSharedConfig()` in `tools/module-federation/shared.ts` so the showcase host and widget remotes share one singleton instance, and the project in `.github/workflows/ci.yml` and the workspace doc project lists.
+  Also add a `tsconfig.base.json` path alias, tags `scope:design-system` and `type:ui`, the project in the fixed `design-system` release group in `nx.json`, the package to `createSharedConfig()` in `tools/module-federation/shared.ts` so the showcase host and widget remotes share one singleton instance, and the project in the workspace doc project lists. `.github/workflows/ci.yml` runs `npx nx run-many -t lint` and `-t build` over every project without a `-p` list, so it needs no edit.
 
 ## 4. Validate
 
@@ -101,12 +101,12 @@ Each named token library defines light and dark palettes, and libraries may chan
     npx nx run design-system-tokens:generate
     npx nx run design-system-tokens:check-generated
     ```
-2. Lint and build the design system projects, widget remotes, and showcase:
+2. Lint and build every project in the workspace, as CI does:
     ```sh
-    npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widget-plugin,widgets-activity,widgets-controls,widgets-goals,widgets-settings,widgets-showcase,widgets-stats,widgets-surface-lab,widgets-team,widgets-token-preview,showcase
-    npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widget-plugin,widgets-activity,widgets-controls,widgets-goals,widgets-settings,widgets-showcase,widgets-stats,widgets-surface-lab,widgets-team,widgets-token-preview,showcase --skip-nx-cache
+    npx nx run-many -t lint
+    npx nx run-many -t build --skip-nx-cache
     ```
-    Keep this list aligned with `.github/workflows/ci.yml` when packages are added or removed.
+    `run-many` targets all projects when `-p` is omitted, so new packages need no edits here or in `.github/workflows/ci.yml`.
 3. Run `npx nx run design-system:storybook` or serve showcase with the widget remotes that use the component:
 
     ```sh

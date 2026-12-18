@@ -337,7 +337,7 @@ npx nx run local-registry
 Lint projects:
 
 ```sh
-npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,local-widget-host,widget-plugin,shared-state,widgets-activity,widgets-controls,widgets-goals,widgets-settings,widgets-showcase,widgets-stats,widgets-surface-lab,widgets-team,widgets-token-preview,showcase
+npx nx run-many -t lint
 ```
 
 Regenerate tokens after editing token library or density sources:

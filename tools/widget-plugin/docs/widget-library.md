@@ -25,7 +25,6 @@ It rejects non-kebab-case names, an existing `apps/widgets/<name>` directory, an
 - `apps/widgets/<name>/src/app/models/<name>.model.ts`, `apps/widgets/<name>/src/app/constants/<name>.constants.ts`, and `apps/widgets/<name>/src/app/constants/<name>.metadata.ts` exporting the default `WidgetMetadata` for the `./Metadata` expose.
 - `module-federation.config.ts` exposing `./Widget` from `src/widget.ts` and `./Metadata` from `src/app/constants/<name>.metadata.ts`.
 - A manifest entry in `apps/showcase/public/module-federation.manifest.json` for the assigned port, the port added to `forwardPorts` in `.devcontainer/devcontainer.json`, an `implicitDependencies` entry in `apps/showcase/project.json`, and `@nx/rspack/plugin` in `nx.json` when missing.
-- The Nx project in the lint and build lists in `.github/workflows/ci.yml`.
 
 The remote dev server runs on the assigned port and serves `remoteEntry.js`.
 The generated `serve` target depends on `showcase:serve`, and `serve-static` serves `dist/apps/widgets/<name>/browser` for production-like checks.

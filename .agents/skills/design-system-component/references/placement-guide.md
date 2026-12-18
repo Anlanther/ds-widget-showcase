@@ -53,7 +53,7 @@ Mirror `libs/design-system/layout/` as the reference package.
 5. Add `scope:design-system` and `type:ui` tags, keep `@nx/enforce-module-boundaries` constraints valid in `eslint.config.mjs`, add `nx-release-publish`, and add release manifest configuration in `project.json`.
 6. Add the project to the fixed `design-system` release group in `nx.json`.
 7. Add the package to `createSharedConfig()` in `tools/module-federation/shared.ts` so the showcase host and widget remotes share one singleton instance.
-8. Add the project to the lint and build project lists in `.github/workflows/ci.yml` and the project lists in workspace docs such as `docs/design-system-development.md`, `docs/workspace.md`, and `docs/local-registry.md`.
+8. Add the project to the project lists in workspace docs such as `docs/design-system-development.md`, `docs/workspace.md`, and `docs/local-registry.md`. No `.github/workflows/ci.yml` edit is needed because CI runs `npx nx run-many -t lint` and `-t build` over all projects.
 9. Add the package to the package tables in `libs/design-system/ui/docs/design-system-components.md` and update the owning package docs and root `docs/index.md` through the `doc-manager` workflow.
 10. Add `README.md` through the `readme-manager` workflow.
 11. Update consumer imports, including `apps/showcase`, and add a colocated `*.stories.ts` file for each new component.

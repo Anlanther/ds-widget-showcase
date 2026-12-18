@@ -150,15 +150,17 @@ The GitHub Actions workflow `.github/workflows/ci.yml` runs:
 
 ```sh
 npx nx run design-system-tokens:check-generated
-npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,local-widget-host,widget-plugin,shared-state,testing-utils,widgets-activity,widgets-controls,widgets-goals,widgets-settings,widgets-showcase,widgets-stats,widgets-surface-lab,widgets-team,widgets-token-preview,showcase
-npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widget-plugin,widgets-activity,widgets-controls,widgets-goals,widgets-settings,widgets-showcase,widgets-stats,widgets-surface-lab,widgets-team,widgets-token-preview,showcase --skip-nx-cache
+npx nx run-many -t lint
+npx nx run-many -t build --skip-nx-cache
 ```
+
+`run-many` runs every project that defines the target when `-p` is omitted, so new projects are covered without editing the workflow.
 
 Useful local commands:
 
 ```sh
-npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,local-widget-host,widget-plugin,shared-state,testing-utils,widgets-activity,widgets-controls,widgets-goals,widgets-settings,widgets-showcase,widgets-stats,widgets-surface-lab,widgets-team,widgets-token-preview,showcase
-npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,shared-state,testing-utils,widgets-activity,widgets-controls,widgets-goals,widgets-settings,widgets-showcase,widgets-stats,widgets-surface-lab,widgets-team,widgets-token-preview,showcase --skip-nx-cache
+npx nx run-many -t lint
+npx nx run-many -t build --skip-nx-cache
 npx nx run showcase:local
 npx nx run-many -t serve -p showcase widgets-stats
 npx nx graph

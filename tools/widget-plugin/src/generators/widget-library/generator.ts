@@ -33,7 +33,6 @@ function parseTags(
 const MANIFEST_PATH = "apps/showcase/public/module-federation.manifest.json";
 const SHOWCASE_PROJECT_PATH = "apps/showcase/project.json";
 const NX_JSON_PATH = "nx.json";
-const CI_PATH = ".github/workflows/ci.yml";
 const DEV_CONTAINER_PATH = ".devcontainer/devcontainer.json";
 const DEV_SERVER_PORT = 4201;
 
@@ -113,7 +112,6 @@ export default function widgetLibraryGenerator(
     manifest[containerName] = `http://localhost:${port}/remoteEntry.js`;
     writeJson(tree, MANIFEST_PATH, manifest);
     addImplicitDependency(tree, `widgets-${widgetName}`);
-    addCiProject(tree, `widgets-${widgetName}`);
     addForwardedPort(tree, port);
     ensureRspackPlugin(tree);
 }
@@ -203,28 +201,4 @@ function addImplicitDependency(tree: Tree, project: string): void {
         showcase.implicitDependencies = [...dependencies, project].sort();
         writeJson(tree, SHOWCASE_PROJECT_PATH, showcase);
     }
-}
-
-function addCiProject(tree: Tree, project: string): void {
-    if (!tree.exists(CI_PATH)) {
-        return;
-    }
-    const content = tree.read(CI_PATH, "utf-8") ?? "";
-    if (content.includes(project)) {
-        return;
-    }
-    const updated = content
-        .split("\n")
-        .map((line) => {
-            if (
-                (line.includes("nx run-many -t lint -p ") ||
-                    line.includes("nx run-many -t build -p ")) &&
-                line.includes(",showcase")
-            ) {
-                return line.replace(",showcase", `,${project},showcase`);
-            }
-            return line;
-        })
-        .join("\n");
-    tree.write(CI_PATH, updated);
 }
