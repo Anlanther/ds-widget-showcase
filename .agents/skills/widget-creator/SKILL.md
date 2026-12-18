@@ -36,7 +36,7 @@ apps/showcase/src/app/features/workbench/widgets/<widget-name>/
 
 ## 2. Component conventions
 
-- Selector: `app-<widget-name>`; class: `<WidgetName>`; standalone with `ChangeDetectionStrategy.OnPush`.
+- Selector: `app-<widget-name>`; class: `<WidgetName>`; standalone with the default `OnPush` change detection.
 - Use `.ts`, `.html`, and `.scss` files with relative `templateUrl` and `styleUrl`.
 - Expose the shared header inputs `title`, `subtitle`, `icon`, `iconTone`, `badge`, and `badgeVariant`; add `preset` for data-driven widgets.
 - Compose `ds-card`, `ds-card-header-action`, and `ds-card-footer` as the card shell.

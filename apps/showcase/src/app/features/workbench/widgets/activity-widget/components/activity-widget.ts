@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     computed,
     input,
@@ -19,7 +18,6 @@ import { EVENTS_BY_PRESET } from "../constants/activity-events.constants";
 
 @Component({
     selector: "app-activity-widget",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         DsCard,
         DsCardFooter,

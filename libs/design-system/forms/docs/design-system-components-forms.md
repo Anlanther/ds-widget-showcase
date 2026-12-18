@@ -5,7 +5,7 @@ See [design-system-components.md](../../ui/docs/design-system-components.md) for
 
 ## Shared conventions
 
-All components in this package are standalone, use `ChangeDetectionStrategy.OnPush`, and expose signal inputs and outputs.
+All components in this package are standalone, use the default `OnPush` change detection, and expose signal inputs and outputs.
 Components that accept `size` use `DsSize = "sm" | "md" | "lg"` from `@design-system/tokens`.
 An omitted `size` inherits the surrounding density; an explicit `size` sets `data-ds-density` on the host.
 Each `(two-way)` row is an Angular `model()` input and also exposes a matching `<name>Change` output, so `[(name)]` works.

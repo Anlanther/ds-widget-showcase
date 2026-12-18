@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     DestroyRef,
     ElementRef,
@@ -52,7 +51,6 @@ let nextDatepickerId = 0;
 
 @Component({
     selector: "ds-datepicker",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DsButton, DsIcon, DsIconButton],
     providers: [
         {

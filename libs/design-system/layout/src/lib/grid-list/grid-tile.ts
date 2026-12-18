@@ -1,8 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
+import { Component, computed, input } from "@angular/core";
 
 @Component({
     selector: "ds-grid-tile",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: "./grid-tile.html",
     styleUrl: "./grid-tile.scss",
     host: {

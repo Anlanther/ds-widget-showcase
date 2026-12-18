@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     DestroyRef,
     Directive,
@@ -38,7 +37,6 @@ let nextSheetId = 0;
 
 @Component({
     selector: "ds-bottom-sheet",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DsIconButton],
     templateUrl: "./bottom-sheet.html",
     styleUrl: "./bottom-sheet.scss",

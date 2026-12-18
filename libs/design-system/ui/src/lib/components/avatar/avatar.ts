@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   input,
@@ -20,7 +19,6 @@ export type DsAvatarStatus = 'online' | 'away' | 'busy' | 'offline';
 
 @Component({
   selector: 'ds-avatar',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DsIcon],
   templateUrl: './avatar.html',
   styleUrl: './avatar.scss',

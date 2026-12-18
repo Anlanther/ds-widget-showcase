@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     ElementRef,
     computed,
@@ -21,7 +20,6 @@ let nextInputId = 0;
 
 @Component({
     selector: "ds-input",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DsIcon],
     providers: [
         {

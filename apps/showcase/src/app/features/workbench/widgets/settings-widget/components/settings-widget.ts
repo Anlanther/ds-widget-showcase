@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     computed,
     input,
@@ -20,7 +19,6 @@ import { TOGGLES_BY_PRESET } from "../constants/toggles.constants";
 
 @Component({
     selector: "app-settings-widget",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         DsCard,
         DsCardFooter,

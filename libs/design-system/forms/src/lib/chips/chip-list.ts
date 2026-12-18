@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     computed,
     forwardRef,
@@ -26,7 +25,6 @@ let nextChipListId = 0;
 
 @Component({
     selector: "ds-chip-list",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DsChip],
     providers: [
         {

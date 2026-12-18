@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     DestroyRef,
     ElementRef,
@@ -35,7 +34,6 @@ let nextAutocompleteId = 0;
 
 @Component({
     selector: "ds-autocomplete",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DsIcon, DsSpinner],
     providers: [
         {

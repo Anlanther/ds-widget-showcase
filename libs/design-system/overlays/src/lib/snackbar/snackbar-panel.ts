@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     computed,
     input,
@@ -33,7 +32,6 @@ export type DsSnackbarDismissReason =
 
 @Component({
     selector: "ds-snackbar-panel",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DsIcon],
     templateUrl: "./snackbar-panel.html",
     styleUrl: "./snackbar-panel.scss",

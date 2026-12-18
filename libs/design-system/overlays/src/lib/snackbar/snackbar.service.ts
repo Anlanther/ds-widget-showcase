@@ -1,4 +1,4 @@
-import { Injectable, inject } from "@angular/core";
+import { Service, inject } from "@angular/core";
 import { Subscription } from "rxjs";
 import { DsSize } from "@design-system/tokens";
 import { DsOverlayRef, DsOverlayService } from "../overlay/overlay";
@@ -27,7 +27,7 @@ export interface DsSnackbarRef {
     dismiss(): void;
 }
 
-@Injectable({ providedIn: "root" })
+@Service()
 export class DsSnackbarService {
     private readonly overlayService = inject(DsOverlayService);
 

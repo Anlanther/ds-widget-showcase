@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     computed,
     inject,
@@ -24,7 +23,6 @@ import {
 
 @Component({
     selector: "app-token-preview-widget",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DsCard, DsCardFooter, DsCardHeaderAction, DsBadge, DsDivider],
     templateUrl: "./token-preview-widget.html",
     styleUrl: "./token-preview-widget.scss",

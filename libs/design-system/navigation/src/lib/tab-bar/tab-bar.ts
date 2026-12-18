@@ -1,11 +1,10 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { DsSize } from '@design-system/tokens';
 
 export type DsTabBarPosition = 'static' | 'sticky';
 
 @Component({
   selector: 'ds-tab-bar',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tab-bar.html',
   styleUrl: './tab-bar.scss',
   host: {

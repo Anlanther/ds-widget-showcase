@@ -1,11 +1,10 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 export type DsDividerOrientation = 'horizontal' | 'vertical';
 export type DsDividerInset = 'none' | 'sm' | 'md';
 
 @Component({
   selector: 'ds-divider',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './divider.html',
   styleUrl: './divider.scss',
   host: {

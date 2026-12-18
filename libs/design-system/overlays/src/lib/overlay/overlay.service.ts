@@ -3,7 +3,7 @@ import {
     ApplicationRef,
     DestroyRef,
     EnvironmentInjector,
-    Injectable,
+    Service,
     createComponent,
     inject,
 } from "@angular/core";
@@ -102,7 +102,7 @@ class OverlayRefImpl implements DsOverlayRef {
  * Shared overlay infrastructure for portal mounting, anchored positioning,
  * dismissal, focus management, and scroll locking.
  */
-@Injectable({ providedIn: "root" })
+@Service()
 export class DsOverlayService {
     private readonly document = inject(DOCUMENT);
     private readonly applicationRef = inject(ApplicationRef);

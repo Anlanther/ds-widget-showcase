@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     computed,
     input,
@@ -10,7 +9,6 @@ import { DsIcon } from "@design-system/ui";
 
 @Component({
     selector: "ds-list-item",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DsIcon],
     templateUrl: "./list-item.html",
     styleUrl: "./list-item.scss",

@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     computed,
     forwardRef,
@@ -17,7 +16,6 @@ let nextSliderId = 0;
 
 @Component({
     selector: "ds-slider",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,

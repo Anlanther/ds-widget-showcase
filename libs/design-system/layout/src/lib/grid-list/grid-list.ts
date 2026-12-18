@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     computed,
     input,
@@ -10,7 +9,6 @@ export type DsGridGutter = "none" | "sm" | "md" | "lg";
 
 @Component({
     selector: "ds-grid-list",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: "./grid-list.html",
     styleUrl: "./grid-list.scss",
     host: {

@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     computed,
     input,
@@ -27,7 +26,6 @@ import { ShowcaseWidgetState } from "../models/showcase-widget.model";
 
 @Component({
     selector: "app-showcase-widget",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         DsCard,
         DsCardFooter,

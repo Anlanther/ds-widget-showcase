@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     DestroyRef,
     ElementRef,
@@ -59,7 +58,6 @@ let nextTimepickerId = 0;
 
 @Component({
     selector: "ds-timepicker",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DsButton, DsIcon],
     providers: [
         {

@@ -14,34 +14,34 @@
 - Reuses existing primitives instead of duplicating them.
 - Composition, projection, slots, or compound components used where appropriate.
 - Signal `input()`, `output()`, and `model()` APIs.
-- Relevant variants and states exposed, such as size, disabled, loading, selected, and invalid.
+- Relevant states exposed, such as variant, size, disabled, loading, readonly, invalid, and selected.
 - Apps can extend behavior through inputs, outputs, slots, and projections without forking.
 
 ## Root sizes
 
-- Inherits root density by default.
+- Inherits surrounding density by default.
 - Works at `sm` 16px, `md` 24px, and `lg` 32px.
-- Omits `data-ds-density` when `size` is unset so root or subtree density applies.
+- Components with an explicit `size` input bind `[attr.data-ds-density]="size() ?? null"` so an unset value inherits surrounding density.
 - Supports `[dsDensity]` subtree scoping and explicit `size` overrides where appropriate.
-- Does not hardcode layout dimensions that break when density changes.
+- Uses density CSS custom properties and avoids hardcoded dimensions that break when density changes.
 
 ## Design tokens
 
-- All visual styling uses CSS custom properties from `@design-system/tokens`.
-- No hardcoded colours, fonts, radii, shadows, or design spacing.
+- All visual styling uses semantic `--ds-*` CSS custom properties from `@design-system/tokens`.
+- No hardcoded colors, fonts, radii, shadows, or design spacing.
 - Does not depend on current token values or assume a single token library palette.
-- Renders correctly with every token library in `DS_THEMES` (`indigo-slate`, `amber-sand`, `sage-mist`).
-- Works when tokens are overridden through `provideDesignSystem({ tokens })` or `setThemeTokens()`.
-- New shared theme values are added to every file in `libs/design-system/tokens/themes/` with matching keys.
+- Renders correctly with every token library in `DS_THEMES` in both light and dark color schemes.
+- Works when tokens or density scales are overridden through `provideDesignSystem({ tokens, densityScales })`, `DsDesignSystemService.setThemeTokens()`, or `DsDesignSystemService.setDensityScale()`.
+- New shared theme values are added to every file in `libs/design-system/tokens/themes/` with matching keys, including matching `dark` override keys.
 - New shared dimensions are added to `libs/design-system/tokens/density.json`.
-- Generated files are produced with `nx run design-system-tokens:generate` and not edited by hand.
+- Generated files are produced with `npx nx run design-system-tokens:generate` and not edited by hand.
 
 ## Angular and SCSS
 
-- Standalone and `ChangeDetectionStrategy.OnPush`.
+- Follows `.github/instructions/angular-instructions.md`: standalone with no `standalone: true`, no explicit `changeDetection` because `OnPush` is the default in Angular v22+, and host bindings in the `host` object.
 - Signals and `computed()` used for state; `inject()` used for DI.
-- Native control flow and class/style bindings used.
-- `.ts`, `.html`, and `.scss` files separated with relative paths.
+- Native control flow and `class`/`style` bindings used instead of `ngClass`/`ngStyle`.
+- Templates and styles kept in `.html` and `.scss` files with relative `templateUrl` and `styleUrl`, except template-free primitives.
 - Selectors use the `ds-` prefix and files use kebab-case.
 - No `any`; use `unknown` when needed.
 
@@ -57,19 +57,14 @@
 - Contrast checked for the current tokens.
 - Overlay and disclosure components use shared infrastructure and appropriate modal and disclosure semantics.
 
-## Documentation and validation
+## Stories, documentation, and validation
 
-- Package docs updated in `libs/design-system/<domain>/docs/` with inputs, outputs, and behavior.
-- Package and root `docs/index.md` kept current through the doc-manager workflow.
-- Package `README.md` kept current through the readme-manager workflow.
+- Colocated `<component>.stories.ts` added or updated with key states and variants.
+- Package component doc updated in `libs/design-system/<domain>/docs/` with inputs, outputs, and behavior.
+- Package and root `docs/index.md` kept current through the `doc-manager` workflow.
+- Package `README.md` kept current through the `readme-manager` workflow.
 - Tokens regenerated and checked if changed.
-- Lint and build pass for every affected package and `showcase`.
-- Verified at all three root sizes, with every token library, and with overridden token values.
+- Lint and build pass for every affected package and `showcase` using the commands in `../SKILL.md`.
+- Verified at all three root sizes, with every token library in light and dark color schemes, and with token and density overrides.
+- Verified interaction, keyboard, accessibility, and reduced-motion behavior.
 - Tests added for component complexity when test targets exist.
-
-```sh
-npx nx run design-system-tokens:check-generated
-npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,showcase
-npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,showcase --skip-nx-cache
-npx nx serve showcase
-```

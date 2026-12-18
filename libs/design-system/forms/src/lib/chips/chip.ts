@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     input,
     model,
@@ -12,7 +11,6 @@ export type DsChipVariant = "default" | "primary";
 
 @Component({
     selector: "ds-chip",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DsIcon],
     templateUrl: "./chip.html",
     styleUrl: "./chip.scss",

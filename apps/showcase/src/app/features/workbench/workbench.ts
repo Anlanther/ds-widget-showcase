@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     computed,
     inject,
@@ -38,7 +37,6 @@ import { TokenPreviewWidget } from "./widgets/token-preview-widget/components/to
 
 @Component({
     selector: "app-workbench",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         DsTabBar,
         DsTabs,

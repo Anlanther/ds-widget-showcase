@@ -1,43 +1,50 @@
+---
+name: design-system-component
+description: Creates, moves, and refactors reusable components in the design system libraries under libs/design-system. Covers library placement, API design, density and token requirements, new library scaffolding, Storybook stories, and validation. Use when adding, changing, moving, or removing a design system component or component library.
+---
+
 # Design System Component
 
-Use this skill when adding, moving, or refactoring a component in the design system.
-Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first.
+This skill owns reusable components and component libraries under `libs/design-system`.
+Components must be configurable, density-aware, token-driven, accessible, and correct with every token library in both light and dark color schemes.
+Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration.
+Docs and indexes belong to `doc-manager`, package READMEs to `readme-manager`, and showcase workbench widgets to `widget-creator`.
 Paths are relative to the project root unless they point under `references/`.
 
-## 1. Decide whether and where it belongs
+## 1. Decide placement
 
-- If the component contains product rules, data fetching, routing, or business copy, keep it in an app or feature library.
-- Tokens and icon definitions belong in `@design-system/tokens` and `@design-system/icons`, not an Angular component package.
-- Named token libraries live in `libs/design-system/tokens/themes/<token-library>.json`; the default is `indigo-slate`, alongside `amber-sand` and `sage-mist`.
-- Reusable Angular components belong in separate Nx libraries under `libs/design-system/<domain>`, published as `@design-system/<domain>`.
-  Each family has its own package so teams can own, build, and release it independently:
-    - `@design-system/ui` (`libs/design-system/ui`) for the provider, service, density directive, and foundational primitives such as icons, buttons, badges, avatars, cards, progress, spinners, and ripples.
+- Keep app-specific workflows, data fetching, routing, business copy, and feature composition in an app or feature library.
+- Put token values in `libs/design-system/tokens` (`themes/<token-library>.json` and `density.json`) and icon definitions in `libs/design-system/icons`, not in an Angular component package.
+- Put reusable Angular components in the matching Angular domain library under `libs/design-system/<domain>`, published as `@design-system/<domain>`:
+    - `@design-system/ui` (`libs/design-system/ui`) for the provider, service, density directive, and foundational primitives `ds-icon`, `ds-icon-button`, `ds-spinner`, `ds-button`, `ds-badge`, `ds-avatar`, `ds-card`, `ds-progress`, and `ds-ripple`.
     - `@design-system/navigation` (`libs/design-system/navigation`) for lists, navigation lists, tabs, tab bars, and steppers.
     - `@design-system/forms` (`libs/design-system/forms`) for form controls and `ControlValueAccessor` components.
-    - `@design-system/overlays` (`libs/design-system/overlays`) for dialogs, menus, panels, snackbars, tooltips, and shared overlay infrastructure.
+    - `@design-system/overlays` (`libs/design-system/overlays`) for dialogs, bottom sheets, menus, snackbars, tooltips, and shared overlay infrastructure.
     - `@design-system/layout` (`libs/design-system/layout`) for pure layout primitives.
-    - `@design-system/data` (`libs/design-system/data`) for sort headers, tables, and paginators.
+    - `@design-system/data` (`libs/design-system/data`) for sort headers, tables, cell template directives, and paginators.
     - `@design-system/disclosure` (`libs/design-system/disclosure`) for accordions and expansion panels.
     - `@design-system/pickers` (`libs/design-system/pickers`) for date and time pickers.
+- Nx project names match `design-system-<domain>`, except the `@design-system/ui` package whose Nx project is `design-system`.
+- The default token library is `indigo-slate`; `amber-sand` and `sage-mist` also ship today.
+  Treat `DS_THEMES` and `DS_THEME_IDS` as the source of truth instead of hardcoding the list.
 - Do not add secondary entry points to an existing component library.
   Create a new Angular library under `libs/design-system/<domain>` for a new component family.
 - Do not create one Nx library per component unless that single component has a distinct owner, release cadence, or heavy optional dependency.
   Group components that share ownership, dependencies, and release cadence in one domain package.
-- Keep dependencies acyclic. Domain packages import shared primitives from `@design-system/ui`, and form/picker packages may import overlay infrastructure from `@design-system/overlays`.
-  A package that only needs tokens, such as `@design-system/layout`, may depend on `@design-system/tokens` alone.
+- Keep dependencies acyclic: `@design-system/ui` depends on `@design-system/tokens` and `@design-system/icons`; navigation, data, disclosure, and overlays depend on `@design-system/ui`; forms and pickers may also depend on `@design-system/overlays`; `@design-system/layout` depends only on `@design-system/tokens`.
   Never deep-import another package's source files.
-- Read `references/placement-guide.md` for the placement table and new-library steps.
+- Read `references/placement-guide.md` for the full package table, dependency rules, and new-library steps.
 
 ## 2. Requirements for every component
 
 ### Highly configurable
 
-Design the public API before writing files.
-Prefer composition, content projection, slots, and compound child components over large lists of configuration inputs.
-Use signal `input()`, `output()`, and `model()` APIs; expose two-way state with `model()` and actions with `output()`.
-Support relevant states such as variant, size, disabled, loading, invalid, selected, and accessible labelling.
-Reuse existing primitives and tokens rather than duplicating behavior.
-Expose reusable primitives and extension points so apps can compose their own flows without forking a component.
+- Design the public API before writing files.
+- Prefer composition, content projection, slots, and compound child components over long lists of configuration inputs.
+- Use signal `input()`, `output()`, and `model()` APIs; expose two-way state with `model()` and actions with `output()`.
+- Support relevant states such as variant, size, disabled, loading, readonly, invalid, selected, and accessible labelling.
+- Reuse existing primitives and tokens rather than duplicating behavior.
+- Expose reusable primitives and extension points so apps can compose their own flows without forking a component.
 
 ### Three root sizes
 
@@ -47,42 +54,43 @@ Every app configures its component size at the top level, and every component mu
 - `md` = 24px
 - `lg` = 32px
 
-Root configuration uses `provideDesignSystem({ density: 'sm' | 'md' | 'lg' })`.
-A component must inherit the surrounding density by default and scale its spacing, typography, icons, and dimensions from density tokens.
-Do not hardcode pixel sizes that break when the root size changes.
-Only set `data-ds-density` on a component host when the component exposes an explicit `size` input; omit it when `size` is unset so it inherits the root or subtree density.
-Support optional subtree scoping with `[dsDensity]` and per-component `size` overrides.
-Verify every component at all three sizes before considering it complete.
+- Configure the root density with `provideDesignSystem({ density: 'sm' | 'md' | 'lg' })`.
+- Support optional subtree scoping with the `[dsDensity]` directive and per-component `size` overrides typed as `DsSize` from `@design-system/tokens`.
+- A component must inherit the surrounding density by default and scale its spacing, typography, icons, and dimensions from density tokens.
+- Components with an explicit `size` input bind `[attr.data-ds-density]="size() ?? null"` on the host so an unset value removes the attribute and inherits the surrounding density.
+- Use density CSS custom properties such as `--ds-control-height`, `--ds-space-*`, `--ds-font-size-*`, `--ds-icon-size-*`, `--ds-card-padding`, and `--ds-tab-bar-height` instead of hardcoded dimensions that break when the root size changes.
+- Verify every component at all three sizes before considering it complete.
 
 ### Tokens may change
 
-The design system ships multiple named token libraries (`indigo-slate`, `amber-sand`, `sage-mist`, and more in future), and each may change colors, spacing, fonts, radii, shadows, motion, and other values at any time.
-Never branch on or hardcode current token values and never assume a single palette, font, radius, or shadow.
-Consume semantic CSS custom properties from `@design-system/tokens` for all visual styling.
-Never hardcode hex colors, rgb colors, font families, radii, shadows, or design spacing in component SCSS or TypeScript.
-When a new shared theme value is required, add the same key to every file in `libs/design-system/tokens/themes/` and run `npx nx run design-system-tokens:generate`.
-When a new shared dimension is required, add it to `libs/design-system/tokens/density.json` and run `npx nx run design-system-tokens:generate`.
-Do not edit generated `src/lib/generated/themes.ts` or `tokens.css` by hand.
-Verify that components render correctly with every token library in `DS_THEMES`, with `provideDesignSystem({ theme })`, and with runtime token overrides through `setThemeTokens()`.
+Each named token library defines light and dark palettes, and libraries may change colors, spacing, fonts, radii, shadows, motion, and z-index values at any time.
+
+- Never branch on or hardcode current token values and never assume a single palette, font, radius, or shadow.
+- Consume semantic `--ds-*` CSS custom properties from `@design-system/tokens` for all visual styling.
+- Never hardcode hex colors, rgb colors, font families, radii, shadows, or design spacing in component SCSS or TypeScript.
+- When a new shared theme value is required, add the same key to every file in `libs/design-system/tokens/themes/`, including matching `dark` override keys, and run `npx nx run design-system-tokens:generate`.
+- When a new shared dimension is required, add it to `libs/design-system/tokens/density.json` and run `npx nx run design-system-tokens:generate`.
+- Do not edit generated `libs/design-system/tokens/src/lib/generated/themes.ts` or `libs/design-system/tokens/tokens.css` by hand.
+- Verify every token library in both light and dark color schemes through `provideDesignSystem({ theme, colorScheme })`, the showcase switches, or `DsDesignSystemService.setTheme()` and `setColorScheme()`.
+- Verify runtime overrides through `provideDesignSystem({ tokens, densityScales })` or `DsDesignSystemService.setThemeTokens()` and `setDensityScale()`.
+  `setTheme()` clears runtime token and density overrides, so re-apply overrides after switching themes when verifying them.
 
 ## 3. Conventions and construction
 
-- Standalone components only; do not set `standalone: true`.
-- Use `ChangeDetectionStrategy.OnPush`, signals, `computed()`, and `inject()`.
-- Use native control flow and `class`/`style` bindings, not `ngClass` or `ngStyle`.
-- Split components into `.ts`, `.html`, and `.scss` files with relative `templateUrl` and `styleUrl`.
-- Follow `AGENTS.md`: no em dashes, and one Markdown sentence per line in long docs.
-- Form controls implement `ControlValueAccessor` and handle disabled, readonly, required, invalid, and touched states.
-- Overlay components use a shared overlay foundation for portal mounting, positioning, dismissal, focus handling, and scroll locking instead of component-local positioning.
+- Follow `.github/instructions/angular-instructions.md` for Angular conventions: omit `standalone: true`, do not set `changeDetection` explicitly because `OnPush` is the default in Angular v22+, use signals and `computed()`, use `inject()`, put host bindings in the `host` object, use native control flow, and use `class`/`style` bindings instead of `ngClass`/`ngStyle`.
+- Use the `ds-` selector prefix, `Ds` class prefix, and kebab-case file names.
+- Place components in a component family folder under the package's `src/lib/` (for `@design-system/ui`, under `src/lib/components/`).
+- Split templates and styles into `.html` and `.scss` files with `templateUrl` and `styleUrl` relative to the component TS file; template-free primitives such as `ds-ripple` may omit them.
+- Export the component from `libs/design-system/<domain>/src/index.ts`.
+- Form controls in `@design-system/forms` implement `ControlValueAccessor` and handle disabled, readonly, required, invalid, and touched states.
+- Overlay components use the shared overlay infrastructure in `libs/design-system/overlays/src/lib/overlay/` for portal mounting, positioning, dismissal, focus handling, and scroll locking instead of component-local positioning.
 - Keep accessibility first: semantic HTML, accessible names, keyboard behavior, focus management, ARIA state, reduced motion, and correct contrast.
-- Component source locations:
-    - `libs/design-system/<domain>/src/lib/<component>/`.
-    - Export from `libs/design-system/<domain>/src/index.ts`.
-- New component libraries need `project.json`, `package.json`, `ng-package.json`, `tsconfig.json`, `tsconfig.lib.json`, `tsconfig.lib.prod.json`, `src/index.ts`, `README.md`, and `docs/index.md`.
-  Also add a path alias in `tsconfig.base.json`, add `scope:design-system` and `type:ui` tags, add the project to the fixed `design-system` release group in `nx.json`, and update the root package and CI project lists.
-  Follow `libs/design-system/layout/` as the reference and read `references/placement-guide.md`.
-- Storybook discovers `*.stories.ts` files from every design system package through `libs/design-system/ui/.storybook`.
-  If a new library lives outside `libs/design-system`, update the Storybook stories glob and TypeScript include patterns.
+- Add or update a colocated `<component>.stories.ts` file covering key states and variants.
+  Storybook discovers stories under `libs/design-system/**` through `libs/design-system/ui/.storybook/main.ts`.
+  If a new library lives outside `libs/design-system`, update the Storybook stories glob and the include patterns in `libs/design-system/ui/.storybook/tsconfig.json`.
+- For a new component library, mirror `libs/design-system/layout/` and follow `references/placement-guide.md`.
+  Required files include `project.json` with release manifest configuration and an `nx-release-publish` target, `package.json`, `ng-package.json` with `allowedNonPeerDependencies` for every `@design-system/*` dependency, `tsconfig.json`, `tsconfig.lib.json`, `tsconfig.lib.prod.json`, `src/index.ts`, `README.md`, `docs/index.md`, and the package component doc.
+  Also add a `tsconfig.base.json` path alias, tags `scope:design-system` and `type:ui`, the project in the fixed `design-system` release group in `nx.json`, and the project in `.github/workflows/ci.yml` and the workspace doc project lists.
 
 ## 4. Validate
 
@@ -91,19 +99,26 @@ Verify that components render correctly with every token library in `DS_THEMES`,
     npx nx run design-system-tokens:generate
     npx nx run design-system-tokens:check-generated
     ```
-2. Lint:
+2. Lint and build the design system projects and showcase:
     ```sh
     npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,showcase
-    ```
-3. Build:
-    ```sh
     npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,showcase --skip-nx-cache
     ```
-4. Verify the component at `sm` 16px, `md` 24px, and `lg` 32px, including keyboard and accessible states.
-5. Verify the component with every token library in `DS_THEMES` via `DsDesignSystemService.setTheme()`, the showcase token library switcher, or `provideDesignSystem({ theme })`.
-6. Verify it with modified token values and with reduced motion where relevant.
-7. Update docs with the doc-manager workflow: update the owning package's `docs/` document and `docs/index.md`, and the root `docs/index.md` when a package is added.
+3. Run `npx nx run design-system:storybook` or `npx nx serve showcase` and verify:
+    - the component renders and behaves correctly at `sm` 16px, `md` 24px, and `lg` 32px
+    - every token library in `DS_THEMES` and both light and dark color schemes render correctly
+    - token and density overrides work through `provideDesignSystem({ tokens, densityScales })` or the `DsDesignSystemService` setters
+    - reduced motion and keyboard and accessibility states are intact
+4. Update docs with the `doc-manager` skill: update the owning package component doc and its `docs/index.md`, update package tables and project lists when a package is added or moved, and update the root `docs/index.md`.
    Shared component conventions live in `libs/design-system/ui/docs/design-system-components.md`.
-8. Add tests appropriate to the component complexity; the workspace currently has no configured test targets.
+5. Update the package `README.md` with the `readme-manager` skill when a package is added or its usage changes.
+6. Add tests appropriate to the component complexity; the workspace currently has no configured test targets.
 
 Use `references/component-checklist.md` as the final completion checklist.
+
+## 5. Report
+
+- The chosen package and placement rationale.
+- Files added, moved, or changed, including exports, stories, and docs.
+- The public API and the density, token, and state behavior implemented.
+- Validation commands run and any visual or interactive checks not run.

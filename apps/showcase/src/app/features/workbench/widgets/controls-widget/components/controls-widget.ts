@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     computed,
     input,
@@ -34,7 +33,6 @@ import {
 
 @Component({
     selector: "app-controls-widget",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         DsCard,
         DsCardFooter,

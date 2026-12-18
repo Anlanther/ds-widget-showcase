@@ -1,8 +1,7 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 @Component({
   selector: 'ds-tooltip-panel',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tooltip-panel.html',
   styleUrl: './tooltip-panel.scss',
   host: {

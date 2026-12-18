@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     ElementRef,
     input,
@@ -23,7 +22,6 @@ export interface DsTabItem {
 
 @Component({
     selector: "ds-tabs",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DsIcon, DsBadge],
     templateUrl: "./tabs.html",
     styleUrl: "./tabs.scss",

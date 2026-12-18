@@ -1,11 +1,10 @@
-import { ChangeDetectionStrategy, Component, input } from "@angular/core";
+import { Component, input } from "@angular/core";
 import { DsSize } from "@design-system/tokens";
 
 export type DsListInset = "none" | "sm" | "md";
 
 @Component({
     selector: "ds-list",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: "./list.html",
     styleUrl: "./list.scss",
     host: {

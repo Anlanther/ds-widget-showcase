@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     computed,
     inject,
@@ -10,7 +9,6 @@ import { DS_STEPPER } from "./stepper.token";
 
 @Component({
     selector: "ds-step",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: "./step.html",
     styleUrl: "./step.scss",
     host: {

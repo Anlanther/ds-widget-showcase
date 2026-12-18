@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   input,
@@ -10,7 +9,6 @@ export type DsProgressVariant = 'primary' | 'success' | 'warning' | 'danger';
 
 @Component({
   selector: 'ds-progress',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './progress.html',
   styleUrl: './progress.scss',
   host: {

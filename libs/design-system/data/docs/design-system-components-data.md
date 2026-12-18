@@ -34,7 +34,7 @@ import {
 ### `ds-sort-header`
 
 Standalone sort button used by `ds-table` for sortable column headers and available directly for custom headers.
-It uses `ChangeDetectionStrategy.OnPush` and applies its `size` input to the host `data-ds-density` attribute when set.
+It uses the default `OnPush` change detection and applies its `size` input to the host `data-ds-density` attribute when set.
 
 `DsSortDirection` is the literal union `"asc" | "desc"`.
 
@@ -59,7 +59,7 @@ No sort state is stored internally; the parent controls `direction` and reacts t
 ### `ds-table`
 
 Standalone data table with sorting, loading, empty, and custom cell template support.
-It uses `ChangeDetectionStrategy.OnPush` and applies its `size` input to the host `data-ds-density` attribute when set.
+It uses the default `OnPush` change detection and applies its `size` input to the host `data-ds-density` attribute when set.
 
 `DsTableColumn` fields:
 
@@ -138,7 +138,7 @@ When no matching directive exists for a column, `ds-table` renders the formatted
 ### `ds-paginator`
 
 Standalone pagination control with range text, page-size selection, and numbered page buttons.
-It uses `ChangeDetectionStrategy.OnPush` and applies its `size` input to the host `data-ds-density` attribute when set.
+It uses the default `OnPush` change detection and applies its `size` input to the host `data-ds-density` attribute when set.
 
 `DsPageEvent` fields:
 

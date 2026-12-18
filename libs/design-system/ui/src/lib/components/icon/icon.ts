@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     computed,
     inject,
@@ -12,7 +11,6 @@ const ICON_SIZES: readonly DsIconSize[] = ["xs", "sm", "md", "lg", "xl"];
 
 @Component({
     selector: "ds-icon",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './icon.html',
     styleUrl: './icon.scss',
     host: {

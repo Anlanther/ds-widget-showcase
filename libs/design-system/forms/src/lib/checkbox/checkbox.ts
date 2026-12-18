@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     ElementRef,
     computed,
@@ -19,7 +18,6 @@ let nextCheckboxId = 0;
 
 @Component({
     selector: "ds-checkbox",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DsIcon],
     providers: [
         {

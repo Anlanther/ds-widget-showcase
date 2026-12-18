@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     computed,
     forwardRef,
@@ -27,7 +26,6 @@ let nextButtonToggleId = 0;
 
 @Component({
     selector: "ds-button-toggle-group",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DsIcon],
     providers: [
         {

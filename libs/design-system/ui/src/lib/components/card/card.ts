@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     computed,
     contentChild,
@@ -27,7 +26,6 @@ export class DsCardHeaderAction {}
 
 @Component({
     selector: "ds-card",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DsIcon],
     templateUrl: './card.html',
     styleUrl: './card.scss',

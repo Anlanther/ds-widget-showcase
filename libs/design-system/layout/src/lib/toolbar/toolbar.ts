@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Directive, input } from "@angular/core";
+import { Component, Directive, input } from "@angular/core";
 import { DsSize } from "@design-system/tokens";
 
 export type DsToolbarVariant = "default" | "flat" | "raised" | "sunken";
@@ -20,7 +20,6 @@ export class DsToolbarEnd {}
 
 @Component({
     selector: "ds-toolbar",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: "./toolbar.html",
     styleUrl: "./toolbar.scss",
     host: {

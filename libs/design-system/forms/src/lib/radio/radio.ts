@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     computed,
     forwardRef,
@@ -24,7 +23,6 @@ let nextRadioGroupId = 0;
 
 @Component({
     selector: "ds-radio-group",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,

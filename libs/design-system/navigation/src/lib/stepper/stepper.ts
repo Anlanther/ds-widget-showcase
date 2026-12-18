@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     ElementRef,
     contentChildren,
@@ -18,7 +17,6 @@ export type DsStepperOrientation = "horizontal" | "vertical";
 
 @Component({
     selector: "ds-stepper",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DsIcon],
     providers: [
         {

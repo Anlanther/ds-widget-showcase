@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     input,
     model,
@@ -22,7 +21,6 @@ export interface DsNavItem {
 
 @Component({
     selector: "ds-nav-list",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DsIcon, DsBadge],
     templateUrl: "./nav-list.html",
     styleUrl: "./nav-list.scss",

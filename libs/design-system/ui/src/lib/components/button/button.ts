@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   input,
@@ -18,7 +17,6 @@ export type DsButtonVariant =
 
 @Component({
   selector: 'ds-button',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DsIcon, DsSpinner],
   templateUrl: './button.html',
   styleUrl: './button.scss',

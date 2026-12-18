@@ -1,5 +1,5 @@
 import { DOCUMENT } from "@angular/common";
-import { Injectable, inject, isDevMode, signal } from "@angular/core";
+import { Service, inject, isDevMode, signal } from "@angular/core";
 import {
     DS_DEFAULT_ICONS,
     DS_FALLBACK_ICON_NAME,
@@ -63,7 +63,7 @@ function mergeDeep<T>(base: T, override: DsDeepPartial<T> | undefined): T {
  * The service only injects override styles when an application customizes tokens
  * or density scales, so themes render without waiting for JavaScript.
  */
-@Injectable({ providedIn: "root" })
+@Service()
 export class DsDesignSystemService {
     private readonly document = inject(DOCUMENT);
     private readonly warnedIcons = new Set<string>();

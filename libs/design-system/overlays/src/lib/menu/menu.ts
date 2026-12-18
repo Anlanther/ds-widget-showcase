@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     ElementRef,
     computed,
@@ -39,7 +38,6 @@ let nextMenuId = 0;
 
 @Component({
     selector: "ds-menu",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DsIconButton, DsIcon],
     templateUrl: './menu.html',
     styleUrl: './menu.scss',

@@ -40,7 +40,7 @@ Do not hand-edit generated token libraries or static CSS.
 
 ## Adding or changing components
 
-- Components are standalone and use `ChangeDetectionStrategy.OnPush`.
+- Components are standalone and use the default `OnPush` change detection.
 - Use signal `input()`, `output()`, and `model()` APIs.
 - Keep templates and styles in separate `.html` and `.scss` files with relative `templateUrl` and `styleUrl`.
 - Use existing semantic CSS custom properties instead of hardcoded colours and dimensions.

@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     DestroyRef,
     ElementRef,
@@ -37,7 +36,6 @@ let nextSelectId = 0;
 
 @Component({
     selector: "ds-select",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DsIcon],
     providers: [
         {

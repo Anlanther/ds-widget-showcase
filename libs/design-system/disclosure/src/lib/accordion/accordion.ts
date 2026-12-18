@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     contentChildren,
     forwardRef,
@@ -14,7 +13,6 @@ import {
 
 @Component({
     selector: "ds-accordion",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [
         {
             provide: DS_ACCORDION,

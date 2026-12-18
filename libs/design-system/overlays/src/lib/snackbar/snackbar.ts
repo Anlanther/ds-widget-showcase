@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     DestroyRef,
     ElementRef,
@@ -22,7 +21,6 @@ import {
 
 @Component({
     selector: "ds-snackbar",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DsSnackbarPanel],
     templateUrl: "./snackbar.html",
     styleUrl: "./snackbar.scss",

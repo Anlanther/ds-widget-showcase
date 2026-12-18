@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from "@angular/core";
+import { Component, input, output } from "@angular/core";
 import { DsSize } from "@design-system/tokens";
 import { DsIcon } from "@design-system/ui";
 
@@ -6,7 +6,6 @@ export type DsSortDirection = "asc" | "desc";
 
 @Component({
     selector: "ds-sort-header",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DsIcon],
     templateUrl: "./sort-header.html",
     styleUrl: "./sort-header.scss",

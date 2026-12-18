@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     Directive,
     contentChild,
@@ -23,7 +22,6 @@ let nextExpansionPanelId = 0;
 
 @Component({
     selector: "ds-expansion-panel",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DsIcon],
     templateUrl: "./expansion-panel.html",
     styleUrl: "./expansion-panel.scss",

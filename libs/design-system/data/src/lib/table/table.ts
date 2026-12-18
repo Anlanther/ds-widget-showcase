@@ -1,6 +1,5 @@
 import { NgTemplateOutlet } from "@angular/common";
 import {
-    ChangeDetectionStrategy,
     Component,
     Directive,
     TemplateRef,
@@ -40,7 +39,6 @@ export class DsTableCell {
 
 @Component({
     selector: "ds-table",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DsSortHeader, DsSpinner, NgTemplateOutlet],
     templateUrl: "./table.html",
     styleUrl: "./table.scss",

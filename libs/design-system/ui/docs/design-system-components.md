@@ -1,6 +1,6 @@
 # Design System Components
 
-Every component is standalone, uses `ChangeDetectionStrategy.OnPush`, uses signal inputs and outputs, and is split into `.ts`, `.html`, and `.scss` files.
+Every component is standalone, uses the default `OnPush` change detection, uses signal inputs and outputs, and is split into `.ts`, `.html`, and `.scss` files.
 Components consume semantic token CSS custom properties and must render correctly with every token library exposed by `@design-system/tokens`.
 Components are previewed through colocated `.stories.ts` files in Storybook.
 Templates and styles use `templateUrl` and `styleUrl` paths relative to the component TypeScript file.

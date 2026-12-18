@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     computed,
     input,
@@ -25,7 +24,6 @@ export interface DsPaginatorItem {
 
 @Component({
     selector: "ds-paginator",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DsIconButton],
     templateUrl: "./paginator.html",
     styleUrl: "./paginator.scss",

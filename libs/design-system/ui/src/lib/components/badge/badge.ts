@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   input,
   output,
@@ -18,7 +17,6 @@ export type DsBadgeVariant =
 
 @Component({
   selector: 'ds-badge',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DsIcon],
   templateUrl: './badge.html',
   styleUrl: './badge.scss',

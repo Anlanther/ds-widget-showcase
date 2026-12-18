@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     ElementRef,
     computed,
@@ -16,7 +15,6 @@ export type DsIconButtonShape = "circle" | "square";
 
 @Component({
     selector: "ds-icon-button",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DsIcon, DsSpinner],
     templateUrl: './icon-button.html',
     styleUrl: './icon-button.scss',

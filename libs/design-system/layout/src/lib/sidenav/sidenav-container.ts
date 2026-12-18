@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     computed,
     input,
@@ -12,7 +11,6 @@ export type DsSidenavPosition = "start" | "end";
 
 @Component({
     selector: "ds-sidenav-container",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: "./sidenav-container.html",
     styleUrl: "./sidenav-container.scss",
     host: {

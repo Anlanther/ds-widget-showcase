@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     computed,
     input,
@@ -10,7 +9,6 @@ const SPINNER_SIZES: readonly DsIconSize[] = ["xs", "sm", "md", "lg", "xl"];
 
 @Component({
     selector: "ds-spinner",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './spinner.html',
     styleUrl: './spinner.scss',
     host: {

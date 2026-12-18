@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     computed,
     input,
@@ -19,7 +18,6 @@ import { GOALS_BY_PRESET } from "../constants/goals.constants";
 
 @Component({
     selector: "app-goals-widget",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         DsCard,
         DsCardFooter,

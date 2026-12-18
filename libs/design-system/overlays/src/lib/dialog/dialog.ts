@@ -1,5 +1,4 @@
 import {
-    ChangeDetectionStrategy,
     Component,
     DestroyRef,
     Directive,
@@ -39,7 +38,6 @@ let nextDialogId = 0;
 
 @Component({
     selector: "ds-dialog",
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DsIconButton],
     templateUrl: "./dialog.html",
     styleUrl: "./dialog.scss",
