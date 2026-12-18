@@ -1,0 +1,37 @@
+{
+    "name": "instrument-service",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/instrument-service/src",
+    "prefix": "instrument",
+    "tags": ["type:util"],
+    "projectType": "library",
+    "release": {
+        "version": {
+            "manifestRootsToUpdate": ["dist/{projectRoot}"],
+            "currentVersionResolver": "git-tag",
+            "fallbackCurrentVersionResolver": "disk"
+        }
+    },
+    "targets": {
+        "build": {
+            "executor": "@nx/angular:package",
+            "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+            "defaultConfiguration": "production",
+            "options": {
+                "project": "libs/instrument-service/ng-package.json",
+                "tsConfig": "libs/instrument-service/tsconfig.lib.json"
+            },
+            "configurations": {
+                "production": {
+                    "tsConfig": "libs/instrument-service/tsconfig.lib.prod.json"
+                },
+                "development": {}
+            }
+        },
+        "nx-release-publish": {
+            "options": {
+                "packageRoot": "dist/{projectRoot}"
+            }
+        }
+    }
+}

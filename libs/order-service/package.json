@@ -1,0 +1,11 @@
+{
+    "name": "@order-service/order-service",
+    "version": "0.0.1",
+    "description": "Mock async order data and query service for workspace widgets.",
+    "peerDependencies": {
+        "@angular/common": "^22.0.0",
+        "@angular/core": "^22.0.0",
+        "rxjs": "^7.8.0"
+    },
+    "sideEffects": false
+}

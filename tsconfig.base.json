@@ -38,6 +38,15 @@
             ],
             "@design-system/icons": ["./libs/design-system/icons/src/index.ts"],
             "@date-service/date-service": ["./libs/date-service/src/index.ts"],
+            "@order-service/order-service": [
+                "./libs/order-service/src/index.ts"
+            ],
+            "@instrument-service/instrument-service": [
+                "./libs/instrument-service/src/index.ts"
+            ],
+            "@user-directory-service/user-directory-service": [
+                "./libs/user-directory-service/src/index.ts"
+            ],
             "@shared-state/shared-state": ["./libs/shared-state/src/index.ts"],
             "@testing-utils/testing-utils": [
                 "./libs/testing-utils/src/index.ts"

@@ -5,7 +5,7 @@ It uses Nx 24, Angular 22.3, and TypeScript 6.
 
 ## Projects
 
-Nx detects twenty-six projects:
+Nx detects twenty-nine projects:
 
 - `nx-angular-repo` - the workspace root project, defined in `project.json`, which holds workspace-level targets such as `local-registry`.
 - `design-system` - the publishable Angular core and primitives library in `libs/design-system/ui`, published as `@design-system/ui`.
@@ -19,6 +19,9 @@ Nx detects twenty-six projects:
 - `design-system-tokens` - the framework-agnostic token library in `libs/design-system/tokens`, published as `@design-system/tokens`, hosting the `indigo-slate`, `amber-sand`, and `sage-mist` token libraries with light and dark palettes.
 - `design-system-icons` - the framework-agnostic icon library in `libs/design-system/icons`, published as `@design-system/icons`.
 - `date-service` - a publishable TypeScript date utility library in `libs/date-service`.
+- `order-service` - the mock async order data service library in `libs/order-service`, published as `@order-service/order-service`.
+- `instrument-service` - the mock async instrument reference and market data service library in `libs/instrument-service`, published as `@instrument-service/instrument-service`.
+- `user-directory-service` - the mock async user and team directory service library in `libs/user-directory-service`, published as `@user-directory-service/user-directory-service`.
 - `shared-state` - the shared widget contract and cross-remote state library in `libs/shared-state`, published as `@shared-state/shared-state`.
 - `testing-utils` - the mock widget state data and test helper library in `libs/testing-utils`, published as `@testing-utils/testing-utils`.
 - `widgets-activity` - the activity showcase widget Module Federation remote in `apps/widgets/activity`.
@@ -226,6 +229,57 @@ Key paths:
 
 `luxon` is a peer dependency declared in `libs/date-service/package.json`.
 Library builds use the `@nx/angular:package` executor and write output to `dist/libs/date-service`.
+
+### order-service
+
+`order-service` is published as the `@order-service/order-service` npm package.
+It provides a shared `OrderService` with RxJS Observable mock order queries and status updates, and imports `HttpClient` from `@angular/common/http` through an optional injection for future backend integration.
+Service methods return cold Observables for use with `rxResource`, `toSignal`, and `HttpClient`, and in-memory mock order state is shared as a singleton through `tools/module-federation/shared.ts`.
+
+Key paths:
+
+- `libs/order-service/src/index.ts` - public API entry point.
+- `libs/order-service/src/lib/order-service.ts` - `OrderService` async mock methods and signals.
+- `libs/order-service/src/lib/order-service.types.ts` - public order, query, and status update types.
+- `libs/order-service/src/lib/internal/mock-orders.ts` - order fixture data.
+- `libs/order-service/docs/order-service.md` - API overview, HttpClient usage, and widget examples.
+- `tsconfig.base.json` - defines the `@order-service/order-service` path alias to `libs/order-service/src/index.ts`.
+
+Library builds use the `@nx/angular:package` executor and write output to `dist/libs/order-service`.
+
+### instrument-service
+
+`instrument-service` is published as the `@instrument-service/instrument-service` npm package.
+It provides a shared `InstrumentService` with RxJS Observable mock instrument reference and quote lookups, and imports `HttpClient` from `@angular/common/http` through an optional injection for future backend integration.
+Service methods return cold Observables for use with `rxResource`, `toSignal`, and `HttpClient`, and in-memory mock instrument and quote state is shared as a singleton through `tools/module-federation/shared.ts`.
+
+Key paths:
+
+- `libs/instrument-service/src/index.ts` - public API entry point.
+- `libs/instrument-service/src/lib/instrument-service.ts` - `InstrumentService` async mock methods and signals.
+- `libs/instrument-service/src/lib/instrument-service.types.ts` - public instrument, quote, query, and enum types.
+- `libs/instrument-service/src/lib/internal/mock-instruments.ts` - instrument and quote fixture data.
+- `libs/instrument-service/docs/instrument-service.md` - API overview, HttpClient usage, and widget examples.
+- `tsconfig.base.json` - defines the `@instrument-service/instrument-service` path alias to `libs/instrument-service/src/index.ts`.
+
+Library builds use the `@nx/angular:package` executor and write output to `dist/libs/instrument-service`.
+
+### user-directory-service
+
+`user-directory-service` is published as the `@user-directory-service/user-directory-service` npm package.
+It provides a shared `UserDirectoryService` with RxJS Observable mock user and team directory lookups and status updates, and imports `HttpClient` from `@angular/common/http` through an optional injection for future backend integration.
+Service methods return cold Observables for use with `rxResource`, `toSignal`, and `HttpClient`, and in-memory mock directory state is shared as a singleton through `tools/module-federation/shared.ts`.
+
+Key paths:
+
+- `libs/user-directory-service/src/index.ts` - public API entry point.
+- `libs/user-directory-service/src/lib/user-directory-service.ts` - `UserDirectoryService` async mock methods and signals.
+- `libs/user-directory-service/src/lib/user-directory-service.types.ts` - public user, team, query, and enum types.
+- `libs/user-directory-service/src/lib/internal/mock-directory.ts` - user and team fixture data.
+- `libs/user-directory-service/docs/user-directory-service.md` - API overview, HttpClient usage, and widget examples.
+- `tsconfig.base.json` - defines the `@user-directory-service/user-directory-service` path alias to `libs/user-directory-service/src/index.ts`.
+
+Library builds use the `@nx/angular:package` executor and write output to `dist/libs/user-directory-service`.
 
 ## Workspace configuration
 

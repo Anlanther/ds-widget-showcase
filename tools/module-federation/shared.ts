@@ -70,6 +70,9 @@ export function createSharedConfig(extra: SharedConfig = {}): SharedConfig {
         "@design-system/disclosure": workspaceLibrary,
         "@design-system/pickers": workspaceLibrary,
         "@shared-state/shared-state": workspaceLibrary,
+        "@order-service/order-service": workspaceLibrary,
+        "@instrument-service/instrument-service": workspaceLibrary,
+        "@user-directory-service/user-directory-service": workspaceLibrary,
         ...extra,
     };
 }
