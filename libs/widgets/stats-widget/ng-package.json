@@ -1,0 +1,10 @@
+{
+    "$schema": "../../../node_modules/ng-packagr/ng-package.schema.json",
+    "dest": "../../../dist/libs/widgets/stats-widget",
+    "allowedNonPeerDependencies": [
+        "@design-system/ui"
+    ],
+    "lib": {
+        "entryFile": "src/index.ts"
+    }
+}

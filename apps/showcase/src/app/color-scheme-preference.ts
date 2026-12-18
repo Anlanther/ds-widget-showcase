@@ -1,6 +1,6 @@
 import { DsColorScheme } from "@design-system/ui";
 
-const COLOR_SCHEME_STORAGE_KEY = "prism-color-scheme";
+const COLOR_SCHEME_STORAGE_KEY = "showcase-color-scheme";
 
 export function readStoredColorScheme(): DsColorScheme | undefined {
     if (typeof localStorage === "undefined") {

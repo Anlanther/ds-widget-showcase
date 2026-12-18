@@ -1,0 +1,25 @@
+{
+    "name": "widgets-stats-widget",
+    "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/widgets/stats-widget/src",
+    "prefix": "app",
+    "projectType": "library",
+    "tags": ["scope:widgets", "type:widget"],
+    "targets": {
+        "build": {
+            "executor": "@nx/angular:package",
+            "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+            "defaultConfiguration": "production",
+            "options": {
+                "project": "libs/widgets/stats-widget/ng-package.json",
+                "tsConfig": "libs/widgets/stats-widget/tsconfig.lib.json"
+            },
+            "configurations": {
+                "production": {
+                    "tsConfig": "libs/widgets/stats-widget/tsconfig.lib.prod.json"
+                },
+                "development": {}
+            }
+        }
+    }
+}

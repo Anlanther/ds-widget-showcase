@@ -1,0 +1,5 @@
+import { <%= baseClassName %>State } from "../models/<%= baseName %>.model";
+
+export const <%= constantName %>_DEFAULT_STATE: <%= baseClassName %>State = {
+    id: "<%= baseName %>",
+};

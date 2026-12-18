@@ -1,0 +1,25 @@
+{
+    "name": "widgets-goals-widget",
+    "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/widgets/goals-widget/src",
+    "prefix": "app",
+    "projectType": "library",
+    "tags": ["scope:widgets", "type:widget"],
+    "targets": {
+        "build": {
+            "executor": "@nx/angular:package",
+            "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+            "defaultConfiguration": "production",
+            "options": {
+                "project": "libs/widgets/goals-widget/ng-package.json",
+                "tsConfig": "libs/widgets/goals-widget/tsconfig.lib.json"
+            },
+            "configurations": {
+                "production": {
+                    "tsConfig": "libs/widgets/goals-widget/tsconfig.lib.prod.json"
+                },
+                "development": {}
+            }
+        }
+    }
+}

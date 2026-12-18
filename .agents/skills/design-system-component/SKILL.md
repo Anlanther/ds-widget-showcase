@@ -8,7 +8,7 @@ description: Creates, moves, and refactors reusable components in the design sys
 This skill owns reusable components and component libraries under `libs/design-system`.
 Components must be configurable, density-aware, token-driven, accessible, and correct with every token library in both light and dark color schemes.
 Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration.
-Docs and indexes belong to `doc-manager`, package READMEs to `readme-manager`, and showcase workbench widgets to `widget-creator`.
+Docs and indexes belong to `doc-manager`, package READMEs to `readme-manager`, and showcase workbench widgets to `widget-manager`.
 Paths are relative to the project root unless they point under `references/`.
 
 ## 1. Decide placement

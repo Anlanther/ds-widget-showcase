@@ -14,6 +14,7 @@ import {
     viewChild,
 } from "@angular/core";
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
+import { DateService } from "@date-service/date-service";
 import { DsSize } from "@design-system/tokens";
 import { DsButton, DsIcon } from "@design-system/ui";
 import { DsOverlayRef, DsOverlayService } from "@design-system/overlays";
@@ -30,6 +31,13 @@ function pad2(value: number): string {
     return String(value).padStart(2, "0");
 }
 
+function timeDateTime(hour: number, minute: number, second: number) {
+    return DateService.parse(
+        `1970-01-01T${pad2(hour)}:${pad2(minute)}:${pad2(second)}`,
+        { zone: "UTC" },
+    );
+}
+
 function parseTime(value: string | null): DsParsedTime {
     if (!value) {
         return { hour: 0, minute: 0, second: 0 };
@@ -38,11 +46,14 @@ function parseTime(value: string | null): DsParsedTime {
     if (!match) {
         return { hour: 0, minute: 0, second: 0 };
     }
-    return {
-        hour: Math.min(23, Math.max(0, Number(match[1]))),
-        minute: Math.min(59, Math.max(0, Number(match[2]))),
-        second: Math.min(59, Math.max(0, Number(match[3] ?? "0"))),
-    };
+    const hour = Math.min(23, Math.max(0, Number(match[1])));
+    const minute = Math.min(59, Math.max(0, Number(match[2])));
+    const second = Math.min(59, Math.max(0, Number(match[3] ?? "0")));
+    const dt = timeDateTime(hour, minute, second);
+    if (!dt.isValid) {
+        return { hour: 0, minute: 0, second: 0 };
+    }
+    return { hour: dt.hour, minute: dt.minute, second: dt.second };
 }
 
 function formatTime(
@@ -51,7 +62,11 @@ function formatTime(
     second: number,
     showSeconds: boolean,
 ): string {
-    return `${pad2(hour)}:${pad2(minute)}${showSeconds ? `:${pad2(second)}` : ""}`;
+    const dt = timeDateTime(hour, minute, second);
+    if (!dt.isValid) {
+        return "";
+    }
+    return DateService.format(dt, showSeconds ? "HH:mm:ss" : "HH:mm");
 }
 
 let nextTimepickerId = 0;
@@ -145,10 +160,14 @@ export class DsTimepicker implements ControlValueAccessor {
         }
         const parsed = parseTime(value);
         if (this.hourCycle() === "h12") {
-            const hour12 = ((parsed.hour + 11) % 12) + 1;
-            const period = parsed.hour < 12 ? "AM" : "PM";
-            const seconds = this.showSeconds() ? `:${pad2(parsed.second)}` : "";
-            return `${hour12}:${pad2(parsed.minute)}${seconds} ${period}`;
+            const dt = timeDateTime(parsed.hour, parsed.minute, parsed.second);
+            if (!dt.isValid) {
+                return this.placeholder();
+            }
+            return DateService.format(
+                dt,
+                this.showSeconds() ? "h:mm:ss a" : "h:mm a",
+            );
         }
         return formatTime(
             parsed.hour,
@@ -266,8 +285,8 @@ export class DsTimepicker implements ControlValueAccessor {
         if (this.isDisabled() || this.readonly()) {
             return;
         }
-        const now = new Date();
-        this.updateTime(now.getHours(), now.getMinutes(), now.getSeconds());
+        const now = DateService.now();
+        this.updateTime(now.hour, now.minute, now.second);
     }
 
     protected clearInternal(): void {

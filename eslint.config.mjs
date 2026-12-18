@@ -45,12 +45,24 @@ export default [
                                 "type:ui",
                                 "type:tokens",
                                 "type:icons",
+                                "type:util",
+                            ],
+                        },
+                        {
+                            sourceTag: "type:widget",
+                            onlyDependOnLibsWithTags: [
+                                "type:widget",
+                                "type:ui",
+                                "type:tokens",
+                                "type:icons",
+                                "type:util",
                             ],
                         },
                         {
                             sourceTag: "type:app",
                             onlyDependOnLibsWithTags: [
                                 "type:app",
+                                "type:widget",
                                 "type:ui",
                                 "type:tokens",
                                 "type:icons",

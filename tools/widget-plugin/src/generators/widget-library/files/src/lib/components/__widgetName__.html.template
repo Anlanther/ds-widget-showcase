@@ -1,0 +1,19 @@
+<ds-card
+    [heading]="title()"
+    [subheading]="subtitle()"
+    [icon]="icon()"
+    [iconTone]="iconTone()"
+>
+    @if (badge()) {
+        <ds-badge
+            dsCardHeaderAction
+            size="sm"
+            [variant]="badgeVariant()"
+            [dot]="badgeVariant() === 'success'"
+        >
+            {{ badge() }}
+        </ds-badge>
+    }
+
+    <p class="<%= baseName %>__id">{{ state().id }}</p>
+</ds-card>

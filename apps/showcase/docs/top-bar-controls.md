@@ -34,7 +34,7 @@ The token document explains how dark palettes are defined and generated: [design
 
 ### Persistence and startup
 
-The preference is stored under the `prism-color-scheme` key in `localStorage` by [color-scheme-preference.ts](../src/app/color-scheme-preference.ts).
+The preference is stored under the `showcase-color-scheme` key in `localStorage` by [color-scheme-preference.ts](../src/app/color-scheme-preference.ts).
 `readStoredColorScheme()` validates the stored value and ignores storage errors in restricted browser contexts.
 [app.config.ts](../src/app/app.config.ts) calls `readStoredColorScheme()` and passes the result to `provideDesignSystem({ colorScheme, density: "md" })`, so a persisted dark preference is applied by `configure()` before the first render.
 With no stored value, the application starts in light mode.
@@ -51,11 +51,11 @@ Switching a token library clears runtime token and density overrides, while swit
 The user icon in the top bar opens a `ds-menu` with the heading `Component size` and single selection enabled.
 The menu binds `selectedId` to the `density()` signal exposed by `DsDesignSystemService` and exposes these options:
 
-| Menu item | Id | Base size | Selection notice                 |
-| --------- | -- | --------- | -------------------------------- |
-| Small     | sm | 16px      | Component size set to Small (16px) |
-| Normal    | md | 24px      | Component size set to Normal (24px) |
-| Large     | lg | 32px      | Component size set to Large (32px) |
+| Menu item | Id  | Base size | Selection notice                    |
+| --------- | --- | --------- | ----------------------------------- |
+| Small     | sm  | 16px      | Component size set to Small (16px)  |
+| Normal    | md  | 24px      | Component size set to Normal (24px) |
+| Large     | lg  | 32px      | Component size set to Large (32px)  |
 
 `selectedIdChange` calls `onDensityChange(id)` and `itemSelect` calls `onSizeSelected(item)` in [workbench.ts](../src/app/features/workbench/workbench.ts).
 Both handlers route through the same density validation helper.

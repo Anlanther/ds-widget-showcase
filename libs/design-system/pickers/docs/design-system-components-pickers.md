@@ -14,7 +14,7 @@ See [design-system-components.md](../../ui/docs/design-system-components.md) for
 - `DsTimepicker` - time picker component (`ds-timepicker`).
 - `DsTimeHourCycle` - hour cycle type `"h23" | "h12"`.
 
-The functions in `date-utils.ts` such as `parseIsoDate`, `formatIsoDate`, `addDays`, `addMonths`, `buildMonthGrid`, `weekdayLabels`, `formatDisplayDate`, `formatLongDate`, `formatMonthYear`, and `normalizeDateInput` are internal helpers and are not re-exported by the package.
+The functions in `date-utils.ts` such as `parseIsoDate`, `formatIsoDate`, `addDays`, `addMonths`, `buildMonthGrid`, `weekdayLabels`, `formatDisplayDate`, `formatLongDate`, `formatMonthYear`, and `normalizeDateInput` are internal helpers built on `@date-service/date-service` and are not re-exported by the package.
 
 ```ts
 import { DsDatepicker, DsTimepicker } from "@design-system/pickers";
@@ -51,7 +51,7 @@ Date picker that implements `ControlValueAccessor`, supports single date and dat
 | Input  | `min`                | `string \| undefined`         | Minimum selectable date, normalized from an ISO date string; earlier days are disabled. |
 | Input  | `max`                | `string \| undefined`         | Maximum selectable date, normalized from an ISO date string; later days are disabled.   |
 | Input  | `firstDayOfWeek`     | `number`                      | Default `0`; normalized to `0` through `6` to order weekday columns.                    |
-| Input  | `locale`             | `string \| undefined`         | Locale passed to `Intl.DateTimeFormat` for month, weekday, and date labels.             |
+| Input  | `locale`             | `string \| undefined`         | Locale used for localized month, weekday, and date labels.                              |
 | Input  | `closeOnSelect`      | `boolean`                     | Default `true`; closes the overlay after selection completes.                           |
 | Input  | `dialogLabel`        | `string`                      | Default `Choose date`; accessible label for the calendar dialog.                        |
 | Input  | `clearLabel`         | `string`                      | Default `Clear date`; accessible label and footer clear action text.                    |
@@ -158,7 +158,7 @@ Interaction behavior:
 - The overlay is anchored below the control with `placement: "bottom-start"`, matches the anchor width, traps focus, restores focus, closes on Escape, and closes on outside pointer events.
 - The dialog renders hour options `0` through `23` and minute options `0` through `59`, plus second options `0` through `59` when `showSeconds` is `true`.
 - Changing any select clamps the value, updates the two-way `value`, calls `onChange` and `onTouched`, and emits `changed`.
-- The Now action selects the current local time from `new Date()` when the control is not disabled or readonly.
+- The Now action selects the current local time from `DateService.now()` when the control is not disabled or readonly.
 - The clear button appears when `clearable`, a value exists, and the control is neither disabled nor readonly; clearing emits `changed` with `null` and `cleared`, closes the overlay, and returns focus to the trigger.
 - The footer contains Now, an optional Clear action when `clearable` and a value exists, and Done; Done closes the overlay and returns focus to the trigger.
 - In `h23` mode the trigger displays zero-padded 24-hour time, while `h12` mode displays a 12-hour time with an AM or PM suffix.

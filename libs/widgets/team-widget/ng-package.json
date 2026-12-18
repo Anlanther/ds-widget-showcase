@@ -1,0 +1,11 @@
+{
+    "$schema": "../../../node_modules/ng-packagr/ng-package.schema.json",
+    "dest": "../../../dist/libs/widgets/team-widget",
+    "allowedNonPeerDependencies": [
+        "@design-system/forms",
+        "@design-system/ui"
+    ],
+    "lib": {
+        "entryFile": "src/index.ts"
+    }
+}

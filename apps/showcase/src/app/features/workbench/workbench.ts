@@ -1,9 +1,4 @@
-import {
-    Component,
-    computed,
-    inject,
-    signal,
-} from "@angular/core";
+import { Component, computed, inject, signal } from "@angular/core";
 import {
     DS_THEMES,
     DsBadge,
@@ -25,15 +20,15 @@ import {
 import { DsMenu, DsMenuItem } from "@design-system/overlays";
 import { storeColorScheme } from "../../color-scheme-preference";
 import { TabConfig, WORKSPACE_TABS } from "./workbench.data";
-import { ActivityWidget } from "./widgets/activity-widget/components/activity-widget";
-import { ControlsWidget } from "./widgets/controls-widget/components/controls-widget";
-import { GoalsWidget } from "./widgets/goals-widget/components/goals-widget";
-import { SettingsWidget } from "./widgets/settings-widget/components/settings-widget";
-import { ShowcaseWidget } from "./widgets/showcase-widget/components/showcase-widget";
-import { StatsWidget } from "./widgets/stats-widget/components/stats-widget";
-import { SurfaceLabWidget } from "./widgets/surface-lab-widget/components/surface-lab-widget";
-import { TeamWidget } from "./widgets/team-widget/components/team-widget";
-import { TokenPreviewWidget } from "./widgets/token-preview-widget/components/token-preview-widget";
+import { ActivityWidget } from "@widgets/activity-widget";
+import { ControlsWidget } from "@widgets/controls-widget";
+import { GoalsWidget } from "@widgets/goals-widget";
+import { SettingsWidget } from "@widgets/settings-widget";
+import { ShowcaseWidget } from "@widgets/showcase-widget";
+import { StatsWidget } from "@widgets/stats-widget";
+import { SurfaceLabWidget } from "@widgets/surface-lab-widget";
+import { TeamWidget } from "@widgets/team-widget";
+import { TokenPreviewWidget } from "@widgets/token-preview-widget";
 
 @Component({
     selector: "app-workbench",

@@ -1,0 +1,14 @@
+# widget-plugin
+
+Local Nx plugin with generators for showcase widget libraries.
+
+## Documentation
+
+See [docs/index.md](./docs/index.md) for the full list of documents and summaries.
+
+## Run
+
+```sh
+npm install
+npx nx g @workspace/widget-plugin:widget-library notes-widget
+```

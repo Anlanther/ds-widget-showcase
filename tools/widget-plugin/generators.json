@@ -1,0 +1,10 @@
+{
+    "generators": {
+        "widget-library": {
+            "factory": "./src/generators/widget-library/generator",
+            "schema": "./src/generators/widget-library/schema.json",
+            "description": "Create a showcase widget library under libs/widgets.",
+            "aliases": ["widget"]
+        }
+    }
+}

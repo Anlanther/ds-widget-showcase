@@ -42,6 +42,7 @@ Dependency direction is enforced with Nx tags and `@nx/enforce-module-boundaries
 
 `@design-system/layout` depends only on `@design-system/tokens`.
 All other component packages depend on `@design-system/ui`, which re-exports the token and icon packages.
+`@design-system/pickers` also depends on `@date-service/date-service` for date parsing, arithmetic, and formatting.
 
 ## Quick start
 
@@ -111,6 +112,7 @@ It demonstrates the design system at work:
 - The `Foundations` workspace includes a live token library preview and a surface lab for surface, radius, and elevation tokens.
 - The `Analytics` workspace includes a notification rules widget that composes radio, select, slider, chip, and checkbox controls.
 - Every widget consumes semantic tokens and updates immediately when the token library or color scheme changes.
+- Each widget lives in its own library under `libs/widgets/<widget-name>` and is imported by the showcase as `@widgets/<widget-name>`.
 
 See [apps/showcase/docs/index.md](../apps/showcase/docs/index.md) for showcase-specific documentation.
 Run the showcase with `npx nx serve showcase`.

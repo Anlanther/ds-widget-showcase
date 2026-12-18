@@ -1,0 +1,26 @@
+import { Component, input, signal } from "@angular/core";
+import {
+    DsBadge,
+    DsBadgeVariant,
+    DsCard,
+    DsCardHeaderAction,
+    DsCardIconTone,
+} from "@design-system/ui";
+import { <%= constantName %>_DEFAULT_STATE } from "../constants/<%= baseName %>.constants";
+
+@Component({
+    selector: "app-<%= widgetName %>",
+    imports: [DsCard, DsCardHeaderAction, DsBadge],
+    templateUrl: "./<%= widgetName %>.html",
+    styleUrl: "./<%= widgetName %>.scss",
+})
+export class <%= widgetClassName %> {
+    readonly title = input.required<string>();
+    readonly subtitle = input<string | undefined>(undefined);
+    readonly icon = input<string | undefined>(undefined);
+    readonly iconTone = input<DsCardIconTone>("primary");
+    readonly badge = input<string | undefined>(undefined);
+    readonly badgeVariant = input<DsBadgeVariant>("neutral");
+
+    protected readonly state = signal(<%= constantName %>_DEFAULT_STATE);
+}

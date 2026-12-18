@@ -22,6 +22,7 @@ import {
     addDays,
     addMonths,
     buildMonthGrid,
+    compareIsoDates,
     daysInMonth,
     formatDisplayDate,
     formatIsoDate,
@@ -30,6 +31,7 @@ import {
     normalizeDateInput,
     parseIsoDate,
     todayIso,
+    weekdayFromIso,
     weekdayLabels,
 } from "./date-utils";
 
@@ -191,13 +193,13 @@ export class DsDatepicker implements ControlValueAccessor {
         }
         const range = this.rangeValue();
         if (range.start && range.end) {
-            return range.start <= range.end
+            return compareIsoDates(range.start, range.end) <= 0
                 ? range
                 : { start: range.end, end: range.start };
         }
         const hovered = this.hoveredIso();
         if (range.start && hovered) {
-            return range.start <= hovered
+            return compareIsoDates(range.start, hovered) <= 0
                 ? { start: range.start, end: hovered }
                 : { start: hovered, end: range.start };
         }
@@ -213,9 +215,9 @@ export class DsDatepicker implements ControlValueAccessor {
         if (mode === "range") {
             const range = this.rangeValue();
             if (range.start && range.end) {
-                const start =
-                    range.start <= range.end ? range.start : range.end;
-                const end = range.start <= range.end ? range.end : range.start;
+                const forward = compareIsoDates(range.start, range.end) <= 0;
+                const start = forward ? range.start : range.end;
+                const end = forward ? range.end : range.start;
                 return `${this.formatDate(start)} - ${this.formatDate(end)}`;
             }
             if (range.start) {
@@ -301,7 +303,10 @@ export class DsDatepicker implements ControlValueAccessor {
     protected isDayDisabled(iso: string): boolean {
         const min = this.minIso();
         const max = this.maxIso();
-        return Boolean((min && iso < min) || (max && iso > max));
+        return Boolean(
+            (min && compareIsoDates(iso, min) < 0) ||
+            (max && compareIsoDates(iso, max) > 0),
+        );
     }
 
     protected isDaySelected(iso: string): boolean {
@@ -320,7 +325,10 @@ export class DsDatepicker implements ControlValueAccessor {
         if (!range || !range.start || !range.end) {
             return false;
         }
-        return iso > range.start && iso < range.end;
+        return (
+            compareIsoDates(iso, range.start) > 0 &&
+            compareIsoDates(iso, range.end) < 0
+        );
     }
 
     protected isToday(iso: string): boolean {
@@ -356,9 +364,15 @@ export class DsDatepicker implements ControlValueAccessor {
 
     protected moveMonth(delta: number): void {
         const current = this.viewMonth();
-        const total = current.year * 12 + current.month + delta;
-        const year = Math.floor(total / 12);
-        const month = ((total % 12) + 12) % 12;
+        const nextIso = addMonths(
+            formatIsoDate(current.year, current.month, 1),
+            delta,
+        );
+        const nextParts = nextIso ? parseIsoDate(nextIso) : null;
+        if (!nextParts) {
+            return;
+        }
+        const { year, month } = nextParts;
         this.viewMonth.set({ year, month });
         const focused = this.rovingIso();
         const parts = parseIsoDate(focused);
@@ -403,13 +417,10 @@ export class DsDatepicker implements ControlValueAccessor {
     }
 
     protected onDayKeydown(event: KeyboardEvent, iso: string): void {
-        const parts = parseIsoDate(iso);
-        if (!parts) {
+        if (!parseIsoDate(iso)) {
             return;
         }
-        const weekday = new Date(
-            Date.UTC(parts.year, parts.month, parts.day),
-        ).getUTCDay();
+        const weekday = weekdayFromIso(iso);
         const first = this.firstWeekday();
         let target: string | null;
 
@@ -546,7 +557,7 @@ export class DsDatepicker implements ControlValueAccessor {
         let next: DsDateRange;
         if (!current.start || (current.start && current.end)) {
             next = { start: iso, end: null };
-        } else if (iso < current.start) {
+        } else if (compareIsoDates(iso, current.start) < 0) {
             next = { start: iso, end: current.start };
         } else {
             next = { start: current.start, end: iso };

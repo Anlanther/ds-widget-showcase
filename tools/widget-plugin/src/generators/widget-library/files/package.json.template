@@ -1,0 +1,13 @@
+{
+    "name": "@widgets/<%= widgetName %>",
+    "version": "0.0.1",
+    "description": "Showcase workbench <%= widgetName %> library.",
+    "peerDependencies": {
+        "@angular/common": "^22.0.0",
+        "@angular/core": "^22.0.0"
+    },
+    "dependencies": {
+        "@design-system/ui": "0.0.1"
+    },
+    "sideEffects": false
+}

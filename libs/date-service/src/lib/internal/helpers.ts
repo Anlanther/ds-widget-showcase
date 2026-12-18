@@ -89,6 +89,34 @@ export function requireValid(dt: DateTime, label: string): DateTime {
     return dt;
 }
 
+export function assertFiniteAmount(amount: number, label = "amount"): void {
+    if (!Number.isFinite(amount)) {
+        throw new RangeError(`${label} must be a finite number.`);
+    }
+}
+
+export function extremeDate(
+    values: readonly DateInput[],
+    mode: "min" | "max",
+): DateTime {
+    if (values.length === 0) {
+        throw new RangeError("At least one date is required.");
+    }
+
+    let best = requireValid(resolveDateTime(values[0]), "date");
+    for (let index = 1; index < values.length; index += 1) {
+        const candidate = requireValid(resolveDateTime(values[index]), "date");
+        const isBetter =
+            mode === "min"
+                ? candidate.toMillis() < best.toMillis()
+                : candidate.toMillis() > best.toMillis();
+        if (isBetter) {
+            best = candidate;
+        }
+    }
+    return best;
+}
+
 export function getEffectiveZone(
     dt: DateTime,
     zone?: string,

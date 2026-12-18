@@ -183,6 +183,7 @@ export class ExampleWidget {
 Widget `constants/` folders hold widget content and options such as presets or filter choices.
 They are not a place to store design token values.
 Widget `models/` folders hold widget domain types and state models.
+Each widget is packaged as its own library under `libs/widgets/<widget-name>` with `src/lib/components/`, `src/lib/models/`, and `src/lib/constants/` folders.
 
 ## Validation
 

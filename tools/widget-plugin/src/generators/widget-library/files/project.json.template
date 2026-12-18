@@ -1,0 +1,25 @@
+{
+    "name": "widgets-<%= widgetName %>",
+    "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/widgets/<%= widgetName %>/src",
+    "prefix": "app",
+    "projectType": "library",
+    "tags": ["scope:widgets", "type:widget"],
+    "targets": {
+        "build": {
+            "executor": "@nx/angular:package",
+            "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+            "defaultConfiguration": "production",
+            "options": {
+                "project": "libs/widgets/<%= widgetName %>/ng-package.json",
+                "tsConfig": "libs/widgets/<%= widgetName %>/tsconfig.lib.json"
+            },
+            "configurations": {
+                "production": {
+                    "tsConfig": "libs/widgets/<%= widgetName %>/tsconfig.lib.prod.json"
+                },
+                "development": {}
+            }
+        }
+    }
+}

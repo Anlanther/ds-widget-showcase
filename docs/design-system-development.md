@@ -90,14 +90,15 @@ The static output is written to `dist/storybook/design-system`.
 
 Nx project tags enforce the dependency graph through `@nx/enforce-module-boundaries` in `eslint.config.mjs`.
 
-| Source tag    | Allowed dependency tags                                         |
-| ------------- | --------------------------------------------------------------- |
-| `type:tokens` | `type:tokens`                                                   |
-| `type:icons`  | `type:icons`                                                    |
-| `type:ui`     | `type:ui`, `type:tokens`, `type:icons`                          |
-| `type:app`    | `type:app`, `type:ui`, `type:tokens`, `type:icons`, `type:util` |
+| Source tag    | Allowed dependency tags                                                        |
+| ------------- | ------------------------------------------------------------------------------ |
+| `type:tokens` | `type:tokens`                                                                  |
+| `type:icons`  | `type:icons`                                                                   |
+| `type:ui`     | `type:ui`, `type:tokens`, `type:icons`, `type:util`                            |
+| `type:widget` | `type:widget`, `type:ui`, `type:tokens`, `type:icons`, `type:util`             |
+| `type:app`    | `type:app`, `type:widget`, `type:ui`, `type:tokens`, `type:icons`, `type:util` |
 
-The workspace uses `scope:design-system` and `scope:showcase` tags in addition to the type tags.
+The workspace uses `scope:design-system`, `scope:widgets`, and `scope:showcase` tags in addition to the type tags.
 Do not add Angular or UI imports to tokens or icons.
 Do not add app imports to the design system packages.
 
@@ -143,15 +144,15 @@ The GitHub Actions workflow `.github/workflows/ci.yml` runs:
 
 ```sh
 npx nx run design-system-tokens:check-generated
-npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,showcase
-npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,showcase --skip-nx-cache
+npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widgets-activity-widget,widgets-controls-widget,widgets-goals-widget,widgets-settings-widget,widgets-showcase-widget,widgets-stats-widget,widgets-surface-lab-widget,widgets-team-widget,widgets-token-preview-widget,showcase
+npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widgets-activity-widget,widgets-controls-widget,widgets-goals-widget,widgets-settings-widget,widgets-showcase-widget,widgets-stats-widget,widgets-surface-lab-widget,widgets-team-widget,widgets-token-preview-widget,showcase --skip-nx-cache
 ```
 
 Useful local commands:
 
 ```sh
-npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,showcase
-npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,showcase --skip-nx-cache
+npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widgets-activity-widget,widgets-controls-widget,widgets-goals-widget,widgets-settings-widget,widgets-showcase-widget,widgets-stats-widget,widgets-surface-lab-widget,widgets-team-widget,widgets-token-preview-widget,showcase
+npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widgets-activity-widget,widgets-controls-widget,widgets-goals-widget,widgets-settings-widget,widgets-showcase-widget,widgets-stats-widget,widgets-surface-lab-widget,widgets-team-widget,widgets-token-preview-widget,showcase --skip-nx-cache
 npx nx serve showcase
 npx nx graph
 ```

@@ -45,7 +45,7 @@ Creation and conversion:
 - `now(zone?)`, `today(zone?)`
 - `parse(value, options?)`, `isValid(value, options?)`
 - `toZone(value, zone)`, `toLocal(value)`, `toJSDate(value, options?)`, `toMillis(value)`
-- `toISO(value, options?)`, `toISODate(value, options?)`, `format(value, format, options?)`
+- `toISO(value, options?)`, `toISODate(value, options?)`, `format(value, format, options?)`, `toLocaleString(value, intlOptions, options?)`
 
 Comparison:
 

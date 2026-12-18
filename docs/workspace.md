@@ -5,7 +5,7 @@ It uses Nx 24, Angular 22.3, and TypeScript 6.
 
 ## Projects
 
-Nx detects thirteen projects:
+Nx detects twenty-three projects:
 
 - `nx-angular-repo` - the workspace root project, defined in `project.json`, which holds workspace-level targets such as `local-registry`.
 - `design-system` - the publishable Angular core and primitives library in `libs/design-system/ui`, published as `@design-system/ui`.
@@ -19,6 +19,16 @@ Nx detects thirteen projects:
 - `design-system-tokens` - the framework-agnostic token library in `libs/design-system/tokens`, published as `@design-system/tokens`, hosting the `indigo-slate`, `amber-sand`, and `sage-mist` token libraries with light and dark palettes.
 - `design-system-icons` - the framework-agnostic icon library in `libs/design-system/icons`, published as `@design-system/icons`.
 - `date-service` - a publishable TypeScript date utility library in `libs/date-service`.
+- `widgets-activity-widget` - the activity showcase widget library in `libs/widgets/activity-widget`, published as `@widgets/activity-widget`.
+- `widgets-controls-widget` - the controls showcase widget library in `libs/widgets/controls-widget`, published as `@widgets/controls-widget`.
+- `widgets-goals-widget` - the goals showcase widget library in `libs/widgets/goals-widget`, published as `@widgets/goals-widget`.
+- `widgets-settings-widget` - the settings showcase widget library in `libs/widgets/settings-widget`, published as `@widgets/settings-widget`.
+- `widgets-showcase-widget` - the showcase widget library in `libs/widgets/showcase-widget`, published as `@widgets/showcase-widget`.
+- `widgets-stats-widget` - the stats showcase widget library in `libs/widgets/stats-widget`, published as `@widgets/stats-widget`.
+- `widgets-surface-lab-widget` - the surface lab showcase widget library in `libs/widgets/surface-lab-widget`, published as `@widgets/surface-lab-widget`.
+- `widgets-team-widget` - the team showcase widget library in `libs/widgets/team-widget`, published as `@widgets/team-widget`.
+- `widgets-token-preview-widget` - the token preview showcase widget library in `libs/widgets/token-preview-widget`, published as `@widgets/token-preview-widget`.
+- `widget-plugin` - the local Nx plugin in `tools/widget-plugin` with the `@workspace/widget-plugin:widget-library` generator.
 - `showcase` - an Angular application in `apps/showcase` built from the design system packages.
 
 ### design-system component libraries
@@ -83,9 +93,30 @@ Key paths:
 
 The build uses `@nx/js:tsc` and writes output to `dist/libs/design-system/icons`.
 
+### widgets
+
+Each showcase widget is its own Angular library under `libs/widgets/<widget-name>` and is published as `@widgets/<widget-name>`.
+Each library has `project.json`, `package.json`, `ng-package.json`, `src/index.ts`, `README.md`, and `docs/` folders, and keeps its component, models, and constants under `src/lib/components/`, `src/lib/models/`, and `src/lib/constants/`.
+Build output goes to `dist/libs/widgets/<widget-name>`.
+
+Key paths:
+
+- `libs/widgets/<widget-name>/src/lib/components/` - widget component split into `.ts`, `.html`, and `.scss` files.
+- `libs/widgets/<widget-name>/src/lib/models/` - widget domain interfaces, types, and guards.
+- `libs/widgets/<widget-name>/src/lib/constants/` - widget presets, options, defaults, and keys.
+- `tsconfig.base.json` - defines the `@widgets/*` path aliases.
+
+The `type:widget` ESLint tag allows widget libraries to depend on `type:widget`, `type:ui`, `type:tokens`, `type:icons`, and `type:util` libraries.
+
+Create a widget library with the local generator:
+
+```sh
+npx nx g @workspace/widget-plugin:widget-library notes-widget
+```
+
 ### showcase
 
-`showcase` is an Angular application in `apps/showcase` that consumes components from the design system packages, including `@design-system/ui`, `@design-system/navigation`, `@design-system/forms`, `@design-system/overlays`, and `@design-system/layout`.
+`showcase` is an Angular application in `apps/showcase` that consumes components from the design system packages, including `@design-system/ui`, `@design-system/navigation`, `@design-system/forms`, `@design-system/overlays`, and `@design-system/layout`, plus the widget libraries from `@widgets/*`.
 It provides a top tab bar with token library, light/dark mode, and component size controls, per-tab workspace navigation, and configurable widgets.
 
 Key paths:
@@ -93,7 +124,6 @@ Key paths:
 - `apps/showcase/src/app/app.config.ts` - registers `provideDesignSystem({ colorScheme, density: 'md' })` and restores the stored light/dark preference.
 - `apps/showcase/src/app/features/workbench/workbench.ts` - application shell, top bar toggle, and density menu state.
 - `apps/showcase/src/app/features/workbench/workbench.data.ts` - tabs, workspaces, and widget definitions.
-- `apps/showcase/src/app/features/workbench/widgets/` - widget components composed from library primitives, each split into `.ts`, `.html`, and `.scss` files.
 - `apps/showcase/project.json` - includes the static token stylesheet before the app stylesheet.
 - `apps/showcase/docs/index.md` - package docs index, including top bar controls and widget token configuration.
 
@@ -107,9 +137,13 @@ It provides stateless static date utilities built on Luxon for general calendar 
 Key paths:
 
 - `libs/date-service/src/index.ts` - public API entry point.
-- `libs/date-service/src/lib/date-service.ts` - `DateService` static methods.
+- `libs/date-service/src/lib/date-service.ts` - public `DateService` aggregate with tenor, schedule, and day count methods.
 - `libs/date-service/src/lib/date-service.types.ts` - public option and convention types.
-- `libs/date-service/src/lib/internal/helpers.ts` - internal parsing, calendar, and business day helpers.
+- `libs/date-service/src/lib/internal/calendar-date-service.ts` - creation, parsing, conversion, formatting, comparison, and selection methods.
+- `libs/date-service/src/lib/internal/calendar-math-date-service.ts` - calendar arithmetic, boundaries, inspection, differences, and ranges.
+- `libs/date-service/src/lib/internal/business-day-date-service.ts` - holiday and business day methods.
+- `libs/date-service/src/lib/internal/day-count.ts` and `tenor.ts` - day count and tenor parsing helpers.
+- `libs/date-service/src/lib/internal/helpers.ts` - shared internal parsing, calendar, and business day helpers.
 - `libs/date-service/ng-package.json` - ng-packagr configuration.
 - `tsconfig.base.json` - defines the `@date-service/date-service` path alias to `libs/date-service/src/index.ts`.
 - `libs/date-service/docs/date-service.md` - API overview and behavior conventions.
@@ -120,9 +154,9 @@ Library builds use the `@nx/angular:package` executor and write output to `dist/
 ## Workspace configuration
 
 - `nx.json` configures build caching, eslint target inference, Storybook plugin targets, release versioning, a fixed release group for the design system packages, and `scss` style defaults for generated Angular projects.
-- `eslint.config.mjs` configures `@nx/enforce-module-boundaries` with constraints for `type:tokens`, `type:icons`, `type:ui`, and `type:app`.
+- `eslint.config.mjs` configures `@nx/enforce-module-boundaries` with constraints for `type:tokens`, `type:icons`, `type:ui`, `type:widget`, and `type:app`.
 - `.github/instructions/` holds the project's coding guidelines, including Angular, Nx, React, Flutter, and Python instructions.
-- `.agents/skills/` holds local agent skills for docs, README, E2E test setup, skill authoring, and instruction authoring.
+- `.agents/skills/` holds local agent skills for design system components, widgets, docs, README, E2E test setup, skill authoring, and instruction authoring.
 
 ## Common commands
 
@@ -150,6 +184,12 @@ Build the date service library:
 
 ```sh
 npx nx build date-service
+```
+
+Build a widget library:
+
+```sh
+npx nx build widgets-stats-widget
 ```
 
 Build the showcase application:
@@ -185,7 +225,7 @@ npx nx run local-registry
 Lint projects:
 
 ```sh
-npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,showcase
+npx nx run-many -t lint -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,widgets-activity-widget,widgets-controls-widget,widgets-goals-widget,widgets-settings-widget,widgets-showcase-widget,widgets-stats-widget,widgets-surface-lab-widget,widgets-team-widget,widgets-token-preview-widget,showcase
 ```
 
 Regenerate tokens after editing token library or density sources:

@@ -1,0 +1,14 @@
+{
+    "name": "@widgets/surface-lab-widget",
+    "version": "0.0.1",
+    "description": "Showcase workbench surface-lab-widget library.",
+    "peerDependencies": {
+        "@angular/common": "^22.0.0",
+        "@angular/core": "^22.0.0"
+    },
+    "dependencies": {
+        "@design-system/forms": "0.0.1",
+        "@design-system/ui": "0.0.1"
+    },
+    "sideEffects": false
+}

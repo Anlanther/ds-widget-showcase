@@ -1,0 +1,18 @@
+{
+    "$schema": "http://json-schema.org/schema",
+    "$id": "widget-library",
+    "title": "Create a showcase widget library",
+    "type": "object",
+    "properties": {
+        "name": {
+            "type": "string",
+            "description": "Widget name in kebab-case, for example notes or notes-widget.",
+            "$default": {
+                "$source": "argv",
+                "index": 0
+            },
+            "x-prompt": "What is the widget name?"
+        }
+    },
+    "required": ["name"]
+}
