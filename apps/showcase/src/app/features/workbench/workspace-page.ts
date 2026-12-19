@@ -7,8 +7,6 @@ import {
     model,
     signal,
 } from "@angular/core";
-import { DsBadge, DsButton } from "@design-system/ui";
-import { DsNavItem, DsNavList } from "@design-system/navigation";
 import { SharedStateService } from "@shared-state/shared-state";
 import type { WidgetAction, WidgetMetadata } from "@shared-state/shared-state";
 import { WidgetCatalog } from "../../core/federation/widget-catalog";
@@ -16,24 +14,28 @@ import { appIdForTabId } from "../../core/state/access.model";
 import { AccessService } from "../../core/state/access.service";
 import { WidgetEditorDialog } from "./components/widget-editor-dialog/widget-editor-dialog";
 import { WidgetMenu } from "./components/widget-menu/widget-menu";
+import { WorkspaceEditorDialog } from "./components/workspace-editor-dialog/workspace-editor-dialog";
+import { WorkspaceSidebar } from "./components/workspace-sidebar/workspace-sidebar";
 import { WorkspaceGrid } from "./components/workspace-grid/workspace-grid";
 import type { WidgetMenuWidget } from "./models/widget-menu.model";
 import type {
     TabConfig,
     WidgetEditorValue,
     WorkspaceConfig,
+    WorkspaceMetadata,
     WorkspaceWidget,
 } from "./models/workbench.model";
+import { WorkspaceMetadataStore } from "./state/workspace-metadata.store";
+import { WorkspaceSidebarStore } from "./state/workspace-sidebar.store";
 import { WorkbenchStore } from "./state/workbench.store";
 
 @Component({
     selector: "app-workspace-page",
     imports: [
-        DsBadge,
-        DsButton,
-        DsNavList,
+        WorkspaceSidebar,
         WorkspaceGrid,
         WidgetEditorDialog,
+        WorkspaceEditorDialog,
         WidgetMenu,
     ],
     templateUrl: "./workspace-page.html",
@@ -42,6 +44,8 @@ import { WorkbenchStore } from "./state/workbench.store";
 export class WorkspacePage {
     private readonly state = inject(SharedStateService);
     private readonly store = inject(WorkbenchStore);
+    private readonly metadataStore = inject(WorkspaceMetadataStore);
+    private readonly sidebar = inject(WorkspaceSidebarStore);
     private readonly catalog = inject(WidgetCatalog);
     private readonly access = inject(AccessService);
 
@@ -50,6 +54,12 @@ export class WorkspacePage {
 
     protected readonly editorOpen = signal(false, {
         debugName: "workspacePage.editorOpen",
+    });
+    protected readonly workspaceEditorOpen = signal(false, {
+        debugName: "workspacePage.workspaceEditorOpen",
+    });
+    protected readonly widgetMenuOpen = signal(false, {
+        debugName: "workspacePage.widgetMenuOpen",
     });
     protected readonly editingWidget = signal<WorkspaceWidget | undefined>(
         undefined,
@@ -63,28 +73,42 @@ export class WorkspacePage {
         computation: () => null,
         debugName: "workspacePage.selectedWorkspaceId",
     });
+    protected readonly workspaces = computed<readonly WorkspaceConfig[]>(
+        () => {
+            const metadata = this.metadataStore.workspaceMetadata();
+            return this.tab().workspaces.map((workspace) => {
+                const override = metadata.get(workspace.id);
+                if (!override) {
+                    return workspace;
+                }
+                return {
+                    ...workspace,
+                    label: override.label,
+                    icon: override.icon,
+                    description: override.description,
+                    badge: override.badge,
+                    badgeVariant: override.badgeVariant,
+                };
+            });
+        },
+        { debugName: "workspacePage.workspaces" },
+    );
     protected readonly activeWorkspace = computed<WorkspaceConfig | undefined>(
         () => {
-            const tab = this.tab();
+            const workspaces = this.workspaces();
             return (
-                tab.workspaces.find(
+                workspaces.find(
                     (workspace) => workspace.id === this.selectedWorkspaceId(),
-                ) ?? tab.workspaces[0]
+                ) ?? workspaces[0]
             );
         },
         { debugName: "workspacePage.activeWorkspace" },
     );
-    protected readonly workspaceItems = computed<readonly DsNavItem[]>(
-        () =>
-            this.tab().workspaces.map((workspace) => ({
-                id: workspace.id,
-                label: workspace.label,
-                icon: workspace.icon,
-                badge: workspace.badge,
-                badgeVariant: workspace.badgeVariant,
-            })),
-        { debugName: "workspacePage.workspaceItems" },
-    );
+    protected readonly sidebarCollapsed = this.sidebar.collapsed;
+    protected readonly sidebarWidth = this.sidebar.width;
+    protected readonly canManageWidgets = this.access.canManageWidgets;
+    protected readonly canEditWorkspaceMetadata =
+        this.access.canEditWorkspaceMetadata;
     private readonly activeWorkspaceId = computed(
         () => this.activeWorkspace()?.id ?? "",
         { debugName: "workspacePage.activeWorkspaceId" },
@@ -125,9 +149,56 @@ export class WorkspacePage {
         { debugName: "workspacePage.placedWidgetCounts" },
     );
 
-    protected onWorkspaceSelect(item: DsNavItem): void {
-        this.selectedWorkspaceId.set(item.id);
-        this.notice.set(`${item.label} workspace opened`);
+    protected onWorkspaceSelect(workspace: WorkspaceConfig): void {
+        this.selectedWorkspaceId.set(workspace.id);
+        this.widgetMenuOpen.set(false);
+        this.notice.set(`${workspace.label} workspace opened`);
+    }
+
+    protected onSidebarCollapsedChange(collapsed: boolean): void {
+        this.sidebar.setCollapsed(collapsed);
+    }
+
+    protected onSidebarWidthChange(width: number): void {
+        this.sidebar.setWidth(width);
+    }
+
+    protected toggleWidgetMenu(): void {
+        if (!this.canManageWidgets()) {
+            return;
+        }
+        this.widgetMenuOpen.update((open) => !open);
+    }
+
+    protected closeWidgetMenu(): void {
+        this.widgetMenuOpen.set(false);
+    }
+
+    protected openWorkspaceEditor(): void {
+        if (!this.canEditWorkspaceMetadata()) {
+            return;
+        }
+        this.workspaceEditorOpen.set(true);
+    }
+
+    protected onWorkspaceEditorOpenChange(open: boolean): void {
+        this.workspaceEditorOpen.set(open);
+    }
+
+    protected onWorkspaceSaved(metadata: WorkspaceMetadata): void {
+        const workspace = this.activeWorkspace();
+        if (!workspace) {
+            this.workspaceEditorOpen.set(false);
+            return;
+        }
+        const updated = this.metadataStore.updateWorkspaceMetadata(
+            workspace.id,
+            metadata,
+        );
+        if (updated) {
+            this.notice.set(`Updated ${updated.label} workspace`);
+        }
+        this.workspaceEditorOpen.set(false);
     }
 
     protected onWidgetAction(action: WidgetAction): void {
@@ -139,11 +210,17 @@ export class WorkspacePage {
     }
 
     protected openAddWidget(): void {
+        if (!this.canManageWidgets()) {
+            return;
+        }
         this.editingWidget.set(undefined);
         this.editorOpen.set(true);
     }
 
     protected onMenuAddWidget(definition: WidgetMetadata): void {
+        if (!this.canManageWidgets()) {
+            return;
+        }
         const workspace = this.activeWorkspace();
         if (!workspace) {
             return;
@@ -167,6 +244,9 @@ export class WorkspacePage {
     }
 
     protected openEditWidget(widget: WorkspaceWidget): void {
+        if (!this.canManageWidgets()) {
+            return;
+        }
         this.editingWidget.set(widget);
         this.editorOpen.set(true);
     }
@@ -179,6 +259,10 @@ export class WorkspacePage {
     }
 
     protected onEditorSaved(value: WidgetEditorValue): void {
+        if (!this.canManageWidgets()) {
+            this.closeEditor();
+            return;
+        }
         const workspace = this.activeWorkspace();
         if (!workspace) {
             this.closeEditor();
@@ -200,6 +284,9 @@ export class WorkspacePage {
     }
 
     protected onRemoveWidget(widget: WorkspaceWidget): void {
+        if (!this.canManageWidgets()) {
+            return;
+        }
         const workspace = this.activeWorkspace();
         if (!workspace) {
             return;

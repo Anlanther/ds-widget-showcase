@@ -1,3 +1,25 @@
+export const USER_ROLES = [
+    "workspace-admin",
+    "workspace-member",
+    "workspace-viewer",
+] as const;
+
+export type UserRole = (typeof USER_ROLES)[number];
+
+export interface WorkspaceCapabilities {
+    readonly manageWidgets: boolean;
+    readonly editWorkspaceMetadata: boolean;
+}
+
+export const NO_WORKSPACE_CAPABILITIES: WorkspaceCapabilities = {
+    manageWidgets: false,
+    editWorkspaceMetadata: false,
+};
+
+export function isUserRole(value: unknown): value is UserRole {
+    return typeof value === "string" && USER_ROLES.includes(value as UserRole);
+}
+
 export type AccessLevel = "visible" | "locked" | "hidden";
 
 export interface AccessDecision {

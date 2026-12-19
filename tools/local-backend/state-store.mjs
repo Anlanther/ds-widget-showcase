@@ -25,6 +25,7 @@ function defaultUserState() {
     return {
         preferences: {},
         workspaceWidgets: {},
+        workspaceMetadata: {},
         userApps: {
             favouriteAppIds: [],
             createdApps: [],
@@ -43,6 +44,9 @@ function normalizeUserState(value) {
     const workspaceWidgets = isRecord(value["workspaceWidgets"])
         ? { ...value["workspaceWidgets"] }
         : defaults.workspaceWidgets;
+    const workspaceMetadata = isRecord(value["workspaceMetadata"])
+        ? { ...value["workspaceMetadata"] }
+        : defaults.workspaceMetadata;
     const rawApps = isRecord(value["userApps"]) ? value["userApps"] : {};
     const favouriteAppIds = Array.isArray(rawApps["favouriteAppIds"])
         ? rawApps["favouriteAppIds"].filter(isNonEmptyString)
@@ -53,6 +57,7 @@ function normalizeUserState(value) {
     return {
         preferences,
         workspaceWidgets,
+        workspaceMetadata,
         userApps: { favouriteAppIds, createdApps },
     };
 }

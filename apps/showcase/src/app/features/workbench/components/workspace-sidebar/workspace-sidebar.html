@@ -1,0 +1,141 @@
+<div class="workspace-sidebar">
+    <header class="workspace-sidebar__header">
+        <ds-icon-button
+            [icon]="collapsed() ? 'chevrons-right' : 'chevrons-left'"
+            [label]="
+                collapsed()
+                    ? 'Expand workspace sidebar'
+                    : 'Collapse workspace sidebar'
+            "
+            size="sm"
+            [expanded]="!collapsed()"
+            (clicked)="toggleCollapsed()"
+        />
+    </header>
+
+    @if (showActions()) {
+    <section class="workspace-sidebar__section" aria-label="Workspace actions">
+        @if (!collapsed()) {
+        <h2 class="workspace-sidebar__section-title">Actions</h2>
+        }
+        <div class="workspace-sidebar__actions">
+            @if (collapsed()) {
+            <ds-icon-button
+                icon="grid"
+                label="Open widget menu"
+                shape="square"
+                [pressed]="widgetMenuOpen()"
+                [disabled]="!canManageWidgets()"
+                (clicked)="onWidgetMenuToggle()"
+            />
+            <ds-icon-button
+                icon="edit"
+                label="Edit workspace"
+                shape="square"
+                [disabled]="!canEditWorkspaceMetadata()"
+                (clicked)="onEditWorkspace()"
+            />
+            } @else {
+            <ds-button
+                variant="secondary"
+                iconStart="grid"
+                [fullWidth]="true"
+                [pressed]="widgetMenuOpen()"
+                [disabled]="!canManageWidgets()"
+                (clicked)="onWidgetMenuToggle()"
+            >
+                Widgets
+            </ds-button>
+            <ds-button
+                variant="ghost"
+                iconStart="edit"
+                [fullWidth]="true"
+                [disabled]="!canEditWorkspaceMetadata()"
+                (clicked)="onEditWorkspace()"
+            >
+                Edit workspace
+            </ds-button>
+            }
+        </div>
+    </section>
+    }
+
+    <nav class="workspace-sidebar__nav" aria-label="Workspaces">
+        @if (!collapsed()) {
+        <h2 class="workspace-sidebar__section-title">Workspaces</h2>
+        }
+        <ul class="workspace-sidebar__list">
+            @for (workspace of workspaces(); track workspace.id) {
+            <li>
+                <button
+                    type="button"
+                    class="workspace-sidebar__item"
+                    [class.workspace-sidebar__item--active]="
+                        workspace.id === activeWorkspace().id
+                    "
+                    [attr.aria-current]="
+                        workspace.id === activeWorkspace().id ? 'page' : null
+                    "
+                    [attr.aria-label]="workspace.label"
+                    [attr.title]="
+                        collapsed()
+                            ? workspace.label +
+                              (workspace.badge ? ' · ' + workspace.badge : '')
+                            : null
+                    "
+                    (click)="onWorkspaceSelect(workspace)"
+                >
+                    <span
+                        class="workspace-sidebar__item-icon"
+                        aria-hidden="true"
+                    >
+                        <ds-icon [name]="workspace.icon" size="md" />
+                    </span>
+                    @if (!collapsed()) {
+                    <span class="workspace-sidebar__item-text">
+                        <span class="workspace-sidebar__item-label"
+                            >{{ workspace.label }}</span
+                        >
+                        @if (workspace.description) {
+                        <span class="workspace-sidebar__item-description"
+                            >{{ workspace.description }}</span
+                        >
+                        }
+                    </span>
+                    @if (workspace.badge) {
+                    <ds-badge
+                        size="sm"
+                        [variant]="workspace.badgeVariant ?? 'neutral'"
+                        >{{ workspace.badge }}</ds-badge
+                    >
+                    } } @else if (workspace.badge) {
+                    <span
+                        class="workspace-sidebar__item-dot"
+                        aria-hidden="true"
+                    ></span>
+                    }
+                </button>
+            </li>
+            }
+        </ul>
+    </nav>
+</div>
+
+@if (!collapsed()) {
+<div
+    class="workspace-sidebar__resize"
+    role="separator"
+    aria-orientation="vertical"
+    aria-label="Resize workspace sidebar"
+    [attr.aria-valuemin]="minWidth"
+    [attr.aria-valuemax]="maxWidth"
+    [attr.aria-valuenow]="width()"
+    [attr.aria-valuetext]="width() + ' pixels'"
+    tabindex="0"
+    (pointerdown)="onResizeStart($event)"
+    (pointermove)="onResizeMove($event)"
+    (pointerup)="onResizeEnd($event)"
+    (pointercancel)="onResizeEnd($event)"
+    (keydown)="onResizeKeydown($event)"
+></div>
+}

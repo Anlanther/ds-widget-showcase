@@ -1,0 +1,61 @@
+<ds-dialog
+    [open]="open()"
+    (openChange)="onOpenChange($event)"
+    heading="Edit workspace"
+    description="Update the workspace name, icon, description, and badge shown in the sidebar."
+    maxWidth="520px"
+>
+    <div class="workspace-editor">
+        <ds-input
+            label="Name"
+            [value]="name()"
+            (valueChange)="name.set($event)"
+            [required]="true"
+            [error]="nameError()"
+            (submitted)="onSave()"
+            autocomplete="off"
+        />
+
+        <ds-input
+            label="Description"
+            [value]="description()"
+            (valueChange)="description.set($event)"
+            (submitted)="onSave()"
+            autocomplete="off"
+        />
+
+        <div class="workspace-editor__appearance">
+            <ds-select
+                label="Icon"
+                [options]="iconOptions"
+                [value]="icon()"
+                (valueChange)="onIconChange($event)"
+                [required]="true"
+            />
+            <ds-select
+                label="Badge variant"
+                [options]="badgeVariantOptions"
+                [value]="badgeVariant()"
+                (valueChange)="onBadgeVariantChange($event)"
+                placeholder="No badge"
+                [clearable]="true"
+            />
+        </div>
+
+        <ds-input
+            label="Badge"
+            hint="Optional short status label"
+            [value]="badgeText()"
+            (valueChange)="badgeText.set($event)"
+            (submitted)="onSave()"
+            autocomplete="off"
+        />
+    </div>
+
+    <div dsDialogFooter>
+        <ds-button variant="ghost" (clicked)="onCancel()">Cancel</ds-button>
+        <ds-button variant="primary" iconStart="check" (clicked)="onSave()">
+            Save changes
+        </ds-button>
+    </div>
+</ds-dialog>

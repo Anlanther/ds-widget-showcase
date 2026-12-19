@@ -1,10 +1,12 @@
 # Workspace Widgets
 
 Showcase renders every workspace's widgets on an angular-gridster2 grid with drag and resize support.
-[workspace-page.ts](../src/app/features/workbench/workspace-page.ts) renders the active workspace tab with the workspace sidebar, header, grid, widget menu, and editor dialog.
+[workspace-page.ts](../src/app/features/workbench/workspace-page.ts) renders the active workspace tab with the workspace sidebar, grid, widget menu, and editor dialogs.
+[workspace-sidebar.ts](../src/app/features/workbench/components/workspace-sidebar/workspace-sidebar.ts) owns the adjustable, collapsible workspace sidebar and its action section.
 [workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts) owns the gridster canvas, widget toolbar, layout callbacks, and remote widget rendering.
-[widget-menu.ts](../src/app/features/workbench/components/widget-menu/widget-menu.ts) owns the floating, movable widget menu on the workspace.
+[widget-menu.ts](../src/app/features/workbench/components/widget-menu/widget-menu.ts) owns the floating, movable widget menu opened from the workspace sidebar.
 [widget-editor-dialog.ts](../src/app/features/workbench/components/widget-editor-dialog/widget-editor-dialog.ts) owns the add and edit dialog for widget metadata and size.
+[workspace-editor-dialog.ts](../src/app/features/workbench/components/workspace-editor-dialog/workspace-editor-dialog.ts) owns the edit dialog for workspace metadata.
 
 ## Widget metadata and layout
 
@@ -20,8 +22,31 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 - Seeded entries in [workspace-tabs.constants.ts](../src/app/features/workbench/constants/workspace-tabs.constants.ts) contain only the instance `uuid`, widget `type`, optional badge, and optional mock `preset`; their metadata, icon, and default size come from the widget remote metadata.
 - [widget-grid.constants.ts](../src/app/features/workbench/constants/widget-grid.constants.ts) defines the 12-column grid bounds, fixed row height, margin, and size limits shared by the grid and dialog.
 
+## Workspace sidebar
+
+- [workspace-sidebar.ts](../src/app/features/workbench/components/workspace-sidebar/workspace-sidebar.ts) renders the `Actions` section at the top when the signed-in role has workspace capabilities, then the expanded workspace list with each workspace icon, label, description, and badge.
+- The sidebar width is adjustable from `200` to `420` pixels with a default of `264` pixels through [workspace-sidebar.constants.ts](../src/app/features/workbench/constants/workspace-sidebar.constants.ts).
+- The resize separator supports pointer dragging and keyboard arrow, Home, and End keys, with `aria-orientation`, value bounds, and a pixel value text.
+- Collapsing the sidebar turns it into an icon rail that shows the active workspace icon in the header and each workspace icon in the list, while keeping icon-only action buttons and accessible labels.
+- [workspace-sidebar.store.ts](../src/app/features/workbench/state/workspace-sidebar.store.ts) is the route-scoped store for sidebar collapsed and width state, so the layout survives workspace tab switches while the shell stays mounted.
+- Workspace metadata is defined by `WorkspaceMetadata` in [workbench.model.ts](../src/app/features/workbench/models/workbench.model.ts) with `label`, `icon`, `description`, optional `badge`, and optional `badgeVariant`.
+- [workspace-editor-dialog.ts](../src/app/features/workbench/components/workspace-editor-dialog/workspace-editor-dialog.ts) edits workspace metadata and validates the required name and icon fields.
+- [workspace-metadata.store.ts](../src/app/features/workbench/state/workspace-metadata.store.ts) loads per-user workspace metadata overrides through `resource()`, merges them over seeded and app-tab workspaces in [workspace-page.ts](../src/app/features/workbench/workspace-page.ts), and saves changes through [workspace-metadata.persistence.ts](../src/app/features/workbench/state/workspace-metadata.persistence.ts) to `/api/me/workspace-metadata`.
+- Removing a workspace badge in the editor clears both badge and badge variant from the merged workspace instead of keeping the seeded badge.
+
+## Role-gated workspace management
+
+- The backend assigns each persona a role and computes `capabilities` in the session response.
+- Only the `workspace-admin` role grants `manageWidgets` and `editWorkspaceMetadata`; `workspace-member` and `workspace-viewer` receive both capabilities as `false`.
+- [access.service.ts](../src/app/core/state/access.service.ts) exposes readonly `role`, `canManageWidgets`, and `canEditWorkspaceMetadata` computed signals derived from the session, so components do not check group or role names.
+- The sidebar renders the `Actions` section with `Widgets` and `Edit workspace` only when the signed-in role has at least one of `manageWidgets` or `editWorkspaceMetadata`; roles without those capabilities do not see the section.
+- The widget toolbar hides drag handles, edit, and remove actions for roles without `manageWidgets`.
+- The workspace grid is read-only for roles without `manageWidgets`, so widget layout and widget content stay under the same role.
+- The local backend rejects `PUT /api/me/workspace-widgets` without `manageWidgets` and `PUT /api/me/workspace-metadata` without `editWorkspaceMetadata` with HTTP `403`.
+
 ## Floating widget menu
 
+- The widget menu opens from the workspace sidebar action button and closes from the sidebar button, the menu close button, or workspace navigation.
 - The widget menu floats over the active workspace and is positioned inside the main workspace area.
 - Users can drag it by its header handle with pointer events or move it with arrow keys when the handle has focus.
 - The panel position is clamped to the workspace bounds and re-clamped when the workspace or panel resizes.
@@ -33,7 +58,7 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 
 ## State and lifetime
 
-[workbench.store.ts](../src/app/features/workbench/state/workbench.store.ts) is a feature-scoped `WorkbenchStore` provided on the workbench route in [app.routes.ts](../src/app/app.routes.ts).
+[workbench.store.ts](../src/app/features/workbench/state/workbench.store.ts) is a feature-scoped `WorkbenchStore` provided on the shell route in [app.routes.ts](../src/app/app.routes.ts).
 It derives seed widget instances from `WORKSPACE_TABS` and the discovered `WidgetCatalog` entries, loads persisted widget edits through [workbench.persistence.ts](../src/app/features/workbench/state/workbench.persistence.ts) with `resource()`, merges them over the seeds in a signal keyed by `workspaceId`, and exposes readonly state plus intent methods for adding, removing, updating metadata, and updating layout.
 [widget-layout.ts](../src/app/features/workbench/state/widget-layout.ts) contains pure helpers that clamp sizes, pack initial layouts, find the first free grid position for adds and resizes, and generate widget UUIDs.
 
@@ -42,13 +67,15 @@ Adding a widget from the menu or dialog appends a new instance with a generated 
 Removing a widget deletes it from the store and clears its entry in `SharedStateService`.
 Every widget edit saves the full workspace widget map to `/api/me/workspace-widgets` through a serialized, debounced write queue, so edits survive tab switches and reloads for the signed-in user.
 The store exposes `loading`, `loadError`, and `saveError` signals for debugging and retry decisions.
+Workspace metadata edits save the full workspace metadata map to `/api/me/workspace-metadata` through a serialized write queue and survive reloads for the signed-in user.
 
 ## Grid and dialog behavior
 
 - Widget drag starts only from the `.widget-drag-handle` button because `draggable.ignoreContent` is enabled, keeping widget controls and inputs interactive.
 - Resize handles are enabled on the east, south, and southeast edges; gridster resize callbacks write the updated layout into `WorkbenchStore`.
+- Drag, resize, edit, remove, and add interactions are available only to the `workspace-admin` role; other roles see the grid read-only.
 - The grid uses fixed row height and vertical scrolling inside the workspace area, packs items upward, and pushes neighbors during drag and resize.
-- The Add widget button opens the dialog with widget type options from `WidgetCatalog`, metadata fields, and column and row inputs; the UUID is generated and shown read-only.
-- Each widget toolbar shows its tags and current grid size, plus Edit and Remove actions.
+- The Add widget dialog opens with widget type options from `WidgetCatalog`, metadata fields, and column and row inputs; the UUID is generated and shown read-only.
+- Each widget toolbar shows its tags and current grid size, plus Edit and Remove actions for workspace admins.
 - Editing keeps the widget UUID, updates metadata, and repositions the widget only when the requested size does not fit its current cell.
 - A workspace with no widgets renders an empty-state prompt while keeping the grid available; it shows a loading state while widget metadata resolves.

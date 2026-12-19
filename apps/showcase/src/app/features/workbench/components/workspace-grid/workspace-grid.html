@@ -6,8 +6,11 @@
         <p>Resolving widget metadata from remote containers.</p>
         } @else {
         <h2>No widgets in this workspace</h2>
-        <p>Use the widget menu or Add widget to place a widget on the grid.</p>
-        }
+        @if (canManageWidgets()) {
+        <p>Use the widget menu to place a widget on the grid.</p>
+        } @else {
+        <p>Workspace admins can add widgets to this workspace.</p>
+        } }
     </div>
     }
 
@@ -20,6 +23,7 @@
         >
             <div class="widget-tile">
                 <div class="widget-toolbar">
+                    @if (canManageWidgets()) {
                     <button
                         type="button"
                         class="widget-drag-handle"
@@ -29,6 +33,7 @@
                     >
                         <ds-icon name="grid" size="sm" />
                     </button>
+                    }
 
                     <div class="widget-toolbar__tags">
                         @for (tag of entry.widget.metadata.tags; track tag) {
@@ -43,6 +48,7 @@
                         entry.widget.layout.rows }}
                     </span>
 
+                    @if (canManageWidgets()) {
                     <ds-icon-button
                         icon="edit"
                         size="sm"
@@ -55,6 +61,7 @@
                         [label]="'Remove ' + entry.widget.metadata.name"
                         (clicked)="removeWidget.emit(entry.widget)"
                     />
+                    }
                 </div>
 
                 <div class="widget-tile__content">

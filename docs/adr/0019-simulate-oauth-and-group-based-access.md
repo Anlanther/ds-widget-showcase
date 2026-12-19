@@ -5,6 +5,7 @@
 Accepted
 
 Backend persistence follow-up decided by [ADR 0020](./0020-persist-showcase-state-in-backend.md).
+Workspace role capabilities and role-gated workspace management added by [ADR 0022](./0022-role-gate-workspace-management-and-persist-workspace-metadata.md).
 
 ## Date
 

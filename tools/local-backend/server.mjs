@@ -185,7 +185,10 @@ function isWorkspaceWidget(value) {
 
 function normalizeWorkspaceWidgets(value) {
     if (!isRecord(value)) {
-        throw new HttpError(400, "Workspace widgets payload must be an object.");
+        throw new HttpError(
+            400,
+            "Workspace widgets payload must be an object.",
+        );
     }
     const result = {};
     for (const [workspaceId, widgets] of Object.entries(value)) {
@@ -202,6 +205,58 @@ function normalizeWorkspaceWidgets(value) {
             );
         }
         result[workspaceId] = widgets;
+    }
+    return result;
+}
+
+function normalizeWorkspaceMetadata(value) {
+    if (!isRecord(value)) {
+        throw new HttpError(400, "Workspace metadata must be an object.");
+    }
+    const label = value["label"];
+    const icon = value["icon"];
+    const description = value["description"];
+    const badge = value["badge"];
+    const badgeVariant = value["badgeVariant"];
+    if (
+        !isNonEmptyString(label) ||
+        !isNonEmptyString(icon) ||
+        typeof description !== "string" ||
+        (badge !== undefined && typeof badge !== "string") ||
+        (badgeVariant !== undefined &&
+            (typeof badgeVariant !== "string" || !ICON_TONES.has(badgeVariant)))
+    ) {
+        throw new HttpError(400, "Workspace metadata is invalid.");
+    }
+    const normalized = {
+        label: label.trim(),
+        icon: icon.trim(),
+        description: description.trim(),
+    };
+    const trimmedBadge = typeof badge === "string" ? badge.trim() : "";
+    if (trimmedBadge) {
+        normalized.badge = trimmedBadge;
+        normalized.badgeVariant = badgeVariant ?? "neutral";
+    }
+    return normalized;
+}
+
+function normalizeWorkspaceMetadataMap(value) {
+    if (!isRecord(value)) {
+        throw new HttpError(
+            400,
+            "Workspace metadata payload must be an object.",
+        );
+    }
+    const result = {};
+    for (const [workspaceId, metadata] of Object.entries(value)) {
+        if (!isNonEmptyString(workspaceId)) {
+            throw new HttpError(
+                400,
+                "Workspace IDs must be non-empty strings.",
+            );
+        }
+        result[workspaceId] = normalizeWorkspaceMetadata(metadata);
     }
     return result;
 }
@@ -315,7 +370,12 @@ function createRequestHandler(store, oauth) {
                 res,
                 200,
                 { expiresAt: result.expiresAt },
-                { "set-cookie": sessionCookie(result.sessionId, result.expiresAt) },
+                {
+                    "set-cookie": sessionCookie(
+                        result.sessionId,
+                        result.expiresAt,
+                    ),
+                },
             );
             return;
         }
@@ -378,6 +438,12 @@ function createRequestHandler(store, oauth) {
 
         if (method === "PUT" && pathname === "/api/me/workspace-widgets") {
             const session = await requireSession(req);
+            if (!session.capabilities?.manageWidgets) {
+                throw new HttpError(
+                    403,
+                    "Managing workspace widgets requires the workspace-admin role.",
+                );
+            }
             const workspaceWidgets = normalizeWorkspaceWidgets(
                 await readJsonBody(req),
             );
@@ -388,9 +454,43 @@ function createRequestHandler(store, oauth) {
             return;
         }
 
+        if (method === "GET" && pathname === "/api/me/workspace-metadata") {
+            const session = await requireSession(req);
+            respondJson(
+                req,
+                res,
+                200,
+                getUserState(state, session.user.id).workspaceMetadata,
+            );
+            return;
+        }
+
+        if (method === "PUT" && pathname === "/api/me/workspace-metadata") {
+            const session = await requireSession(req);
+            if (!session.capabilities?.editWorkspaceMetadata) {
+                throw new HttpError(
+                    403,
+                    "Editing workspace metadata requires the workspace-admin role.",
+                );
+            }
+            const workspaceMetadata = normalizeWorkspaceMetadataMap(
+                await readJsonBody(req),
+            );
+            getUserState(state, session.user.id).workspaceMetadata =
+                workspaceMetadata;
+            await store.save();
+            respondJson(req, res, 200, workspaceMetadata);
+            return;
+        }
+
         if (method === "GET" && pathname === "/api/me/apps") {
             const session = await requireSession(req);
-            respondJson(req, res, 200, getUserState(state, session.user.id).userApps);
+            respondJson(
+                req,
+                res,
+                200,
+                getUserState(state, session.user.id).userApps,
+            );
             return;
         }
 
@@ -419,7 +519,9 @@ function createRequestHandler(store, oauth) {
                 return;
             }
             console.error("[local-backend] Request failed:", error);
-            respondJson(req, res, 500, { error: "Local backend request failed." });
+            respondJson(req, res, 500, {
+                error: "Local backend request failed.",
+            });
         }
     };
 }

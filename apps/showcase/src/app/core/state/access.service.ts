@@ -1,5 +1,10 @@
 import { Service, computed, inject } from "@angular/core";
-import { EMPTY_ACCESS, VISIBLE_ACCESS, combineAccess } from "./access.model";
+import {
+    EMPTY_ACCESS,
+    NO_WORKSPACE_CAPABILITIES,
+    VISIBLE_ACCESS,
+    combineAccess,
+} from "./access.model";
 import type { AccessDecision } from "./access.model";
 import { AuthService } from "./auth.service";
 
@@ -9,6 +14,22 @@ export class AccessService {
     private readonly effectiveAccess = computed(
         () => this.auth.session()?.access ?? EMPTY_ACCESS,
         { debugName: "access.effectiveAccess" },
+    );
+    private readonly capabilities = computed(
+        () => this.auth.session()?.capabilities ?? NO_WORKSPACE_CAPABILITIES,
+        { debugName: "access.capabilities" },
+    );
+
+    readonly role = computed(() => this.auth.session()?.role ?? null, {
+        debugName: "access.role",
+    });
+    readonly canManageWidgets = computed(
+        () => this.capabilities().manageWidgets,
+        { debugName: "access.canManageWidgets" },
+    );
+    readonly canEditWorkspaceMetadata = computed(
+        () => this.capabilities().editWorkspaceMetadata,
+        { debugName: "access.canEditWorkspaceMetadata" },
     );
 
     appDecision(appId: string): AccessDecision {

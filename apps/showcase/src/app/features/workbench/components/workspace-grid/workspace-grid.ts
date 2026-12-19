@@ -70,6 +70,7 @@ export class WorkspaceGrid {
     readonly appId = input.required<string>();
     readonly workspaceId = input.required<string>();
     readonly loading = input<boolean>(false);
+    readonly canManageWidgets = input<boolean>(false);
     readonly editWidget = output<WorkspaceWidget>();
     readonly removeWidget = output<WorkspaceWidget>();
     readonly widgetAction = output<WidgetAction>();
@@ -98,12 +99,19 @@ export class WorkspaceGrid {
             }),
         { debugName: "workspaceGrid.widgetViews" },
     );
+    private readonly entrySource = computed(() => ({
+        views: this.widgetViews(),
+        canManageWidgets: this.canManageWidgets(),
+    }));
     protected readonly entries = linkedSignal<
-        readonly WorkspaceWidgetView[],
+        {
+            readonly views: readonly WorkspaceWidgetView[];
+            readonly canManageWidgets: boolean;
+        },
         readonly GridsterWidgetEntry[]
     >({
-        source: this.widgetViews,
-        computation: (views, previous) => {
+        source: this.entrySource,
+        computation: ({ views, canManageWidgets }, previous) => {
             const previousEntries = new Map<string, GridsterWidgetEntry>();
             for (const entry of previous?.value ?? []) {
                 previousEntries.set(entry.widget.metadata.uuid, entry);
@@ -111,10 +119,13 @@ export class WorkspaceGrid {
             return views.map(({ widget, locked, lockReason }) => {
                 const uuid = widget.metadata.uuid;
                 const existing = previousEntries.get(uuid);
+                const editable = !locked && canManageWidgets;
                 const layout = widget.layout;
                 if (
                     existing &&
                     existing.locked === locked &&
+                    existing.item.dragEnabled === editable &&
+                    existing.item.resizeEnabled === editable &&
                     existing.item.x === layout.x &&
                     existing.item.y === layout.y &&
                     existing.item.cols === layout.cols &&
@@ -128,8 +139,8 @@ export class WorkspaceGrid {
                     cols: layout.cols,
                     rows: layout.rows,
                     id: uuid,
-                    dragEnabled: !locked,
-                    resizeEnabled: !locked,
+                    dragEnabled: editable,
+                    resizeEnabled: editable,
                 };
                 return { widget, item, locked, lockReason };
             });
@@ -186,6 +197,9 @@ export class WorkspaceGrid {
     };
 
     protected onItemLayoutChange(event: GridsterLayoutEvent): void {
+        if (!this.canManageWidgets()) {
+            return;
+        }
         const uuid = event.item["id"];
         if (typeof uuid !== "string") {
             return;

@@ -1,0 +1,160 @@
+import {
+    Component,
+    computed,
+    input,
+    model,
+    output,
+    signal,
+} from "@angular/core";
+import { DsBadge, DsButton, DsIcon, DsIconButton } from "@design-system/ui";
+import {
+    WORKSPACE_SIDEBAR_DEFAULT_WIDTH,
+    WORKSPACE_SIDEBAR_KEYBOARD_STEP,
+    WORKSPACE_SIDEBAR_MAX_WIDTH,
+    WORKSPACE_SIDEBAR_MIN_WIDTH,
+    clampWorkspaceSidebarWidth,
+} from "../../constants/workspace-sidebar.constants";
+import type { WorkspaceConfig } from "../../models/workbench.model";
+
+interface SidebarResize {
+    readonly pointerId: number;
+    readonly startX: number;
+    readonly startWidth: number;
+}
+
+@Component({
+    selector: "app-workspace-sidebar",
+    imports: [DsBadge, DsButton, DsIcon, DsIconButton],
+    templateUrl: "./workspace-sidebar.html",
+    styleUrl: "./workspace-sidebar.scss",
+    host: {
+        "[class.workspace-sidebar-host--collapsed]": "collapsed()",
+        "[class.workspace-sidebar-host--resizing]": "resizing()",
+        "[style.width.px]": "collapsed() ? null : width()",
+        "[attr.data-collapsed]": "collapsed() ? 'true' : null",
+    },
+})
+export class WorkspaceSidebar {
+    private resize: SidebarResize | undefined;
+
+    readonly workspaces = input.required<readonly WorkspaceConfig[]>();
+    readonly activeWorkspace = input.required<WorkspaceConfig>();
+    readonly collapsed = model(false);
+    readonly width = model(WORKSPACE_SIDEBAR_DEFAULT_WIDTH);
+    readonly canManageWidgets = input(false);
+    readonly canEditWorkspaceMetadata = input(false);
+    readonly widgetMenuOpen = input(false);
+
+    readonly workspaceSelect = output<WorkspaceConfig>();
+    readonly widgetMenuToggle = output<void>();
+    readonly editWorkspace = output<void>();
+
+    protected readonly minWidth = WORKSPACE_SIDEBAR_MIN_WIDTH;
+    protected readonly maxWidth = WORKSPACE_SIDEBAR_MAX_WIDTH;
+    protected readonly resizing = signal(false, {
+        debugName: "workspaceSidebar.resizing",
+    });
+    protected readonly showActions = computed(
+        () => this.canManageWidgets() || this.canEditWorkspaceMetadata(),
+        { debugName: "workspaceSidebar.showActions" },
+    );
+
+    protected toggleCollapsed(): void {
+        this.collapsed.update((collapsed) => !collapsed);
+        if (this.collapsed()) {
+            this.resize = undefined;
+            this.resizing.set(false);
+        }
+    }
+
+    protected onWorkspaceSelect(workspace: WorkspaceConfig): void {
+        this.workspaceSelect.emit(workspace);
+    }
+
+    protected onWidgetMenuToggle(): void {
+        if (!this.canManageWidgets()) {
+            return;
+        }
+        this.widgetMenuToggle.emit();
+    }
+
+    protected onEditWorkspace(): void {
+        if (!this.canEditWorkspaceMetadata()) {
+            return;
+        }
+        this.editWorkspace.emit();
+    }
+
+    protected onResizeStart(event: PointerEvent): void {
+        if (event.button !== 0 || !event.isPrimary || this.collapsed()) {
+            return;
+        }
+        const handle = event.currentTarget;
+        if (!(handle instanceof HTMLElement)) {
+            return;
+        }
+        event.preventDefault();
+        handle.focus({ preventScroll: true });
+        handle.setPointerCapture(event.pointerId);
+        this.resize = {
+            pointerId: event.pointerId,
+            startX: event.clientX,
+            startWidth: this.width(),
+        };
+        this.resizing.set(true);
+    }
+
+    protected onResizeMove(event: PointerEvent): void {
+        const resize = this.resize;
+        if (!resize || resize.pointerId !== event.pointerId) {
+            return;
+        }
+        this.setWidth(resize.startWidth + event.clientX - resize.startX);
+    }
+
+    protected onResizeEnd(event: PointerEvent): void {
+        const resize = this.resize;
+        if (!resize || resize.pointerId !== event.pointerId) {
+            return;
+        }
+        const handle = event.currentTarget;
+        if (
+            handle instanceof HTMLElement &&
+            handle.hasPointerCapture(event.pointerId)
+        ) {
+            handle.releasePointerCapture(event.pointerId);
+        }
+        this.resize = undefined;
+        this.resizing.set(false);
+    }
+
+    protected onResizeKeydown(event: KeyboardEvent): void {
+        const step = event.shiftKey
+            ? WORKSPACE_SIDEBAR_KEYBOARD_STEP * 3
+            : WORKSPACE_SIDEBAR_KEYBOARD_STEP;
+        switch (event.key) {
+            case "ArrowLeft":
+                this.setWidth(this.width() - step);
+                break;
+            case "ArrowRight":
+                this.setWidth(this.width() + step);
+                break;
+            case "Home":
+                this.setWidth(WORKSPACE_SIDEBAR_MIN_WIDTH);
+                break;
+            case "End":
+                this.setWidth(WORKSPACE_SIDEBAR_MAX_WIDTH);
+                break;
+            default:
+                return;
+        }
+        event.preventDefault();
+    }
+
+    private setWidth(value: number): void {
+        const next = clampWorkspaceSidebarWidth(value);
+        if (next !== this.width()) {
+            this.width.set(next);
+        }
+    }
+}

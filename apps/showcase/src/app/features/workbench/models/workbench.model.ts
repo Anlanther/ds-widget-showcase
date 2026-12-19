@@ -43,13 +43,16 @@ export interface WidgetSeedConfig {
     readonly preset?: string;
 }
 
-export interface WorkspaceConfig {
-    readonly id: string;
+export interface WorkspaceMetadata {
     readonly label: string;
     readonly icon: string;
     readonly description: string;
     readonly badge?: string;
     readonly badgeVariant?: DsBadgeVariant;
+}
+
+export interface WorkspaceConfig extends WorkspaceMetadata {
+    readonly id: string;
     readonly widgets: readonly WidgetSeedConfig[];
 }
 

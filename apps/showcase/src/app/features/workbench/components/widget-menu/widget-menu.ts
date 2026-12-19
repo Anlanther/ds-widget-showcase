@@ -71,6 +71,7 @@ export class WidgetMenu {
 
     readonly addWidget = output<WidgetMenuWidget["metadata"]>();
     readonly retry = output<void>();
+    readonly close = output<void>();
 
     protected readonly collapsed = signal(false, {
         debugName: "widgetMenu.collapsed",

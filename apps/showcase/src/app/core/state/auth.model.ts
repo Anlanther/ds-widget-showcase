@@ -1,4 +1,8 @@
-import type { EffectiveAccess } from "./access.model";
+import type {
+    EffectiveAccess,
+    UserRole,
+    WorkspaceCapabilities,
+} from "./access.model";
 
 export interface UserProfile {
     readonly id: string;
@@ -8,7 +12,9 @@ export interface UserProfile {
 
 export interface AuthSession {
     readonly user: UserProfile;
+    readonly role: UserRole;
     readonly groups: readonly string[];
+    readonly capabilities: WorkspaceCapabilities;
     readonly access: EffectiveAccess;
     readonly expiresAt: number;
 }

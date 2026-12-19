@@ -4,14 +4,30 @@ const MOCK_CLIENT_ID = "showcase";
 const AUTHORIZATION_CODE_TTL_MS = 2 * 60 * 1000;
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 
+const WORKSPACE_ROLE_CAPABILITIES = {
+    "workspace-admin": {
+        manageWidgets: true,
+        editWorkspaceMetadata: true,
+    },
+    "workspace-member": {
+        manageWidgets: false,
+        editWorkspaceMetadata: false,
+    },
+    "workspace-viewer": {
+        manageWidgets: false,
+        editWorkspaceMetadata: false,
+    },
+};
+
 export const MOCK_PERSONAS = [
     {
         id: "admin",
         name: "Avery Admin",
         email: "avery.admin@showcase.test",
         description:
-            "Full showcase access through the administrator and design-system groups.",
+            "Full showcase access through the workspace-admin role and design-system groups.",
         groups: ["showcase-admins", "design-system", "analytics"],
+        role: "workspace-admin",
     },
     {
         id: "analyst",
@@ -20,6 +36,7 @@ export const MOCK_PERSONAS = [
         description:
             "Analytics member with locked and hidden apps, workspaces, and widgets.",
         groups: ["showcase-members", "analytics"],
+        role: "workspace-member",
     },
     {
         id: "viewer",
@@ -28,6 +45,7 @@ export const MOCK_PERSONAS = [
         description:
             "Restricted viewer with the most locks and hidden resources.",
         groups: ["showcase-viewers"],
+        role: "workspace-viewer",
     },
 ];
 
@@ -160,6 +178,13 @@ function toUserProfile(persona) {
     };
 }
 
+function capabilitiesForRole(role) {
+    return (
+        WORKSPACE_ROLE_CAPABILITIES[role] ??
+        WORKSPACE_ROLE_CAPABILITIES["workspace-viewer"]
+    );
+}
+
 export function createMockOAuth(state) {
     const codes = new Map();
 
@@ -209,9 +234,7 @@ export function createMockOAuth(state) {
         const record = codes.get(request.code);
         codes.delete(request.code);
         if (!record || record.expiresAt <= Date.now()) {
-            throw new Error(
-                "The authorization code is invalid or expired.",
-            );
+            throw new Error("The authorization code is invalid or expired.");
         }
         if (
             record.clientId !== request.clientId ||
@@ -222,10 +245,10 @@ export function createMockOAuth(state) {
         if (typeof request.codeVerifier !== "string") {
             throw new Error("The PKCE verifier is missing.");
         }
-        if (createCodeChallenge(request.codeVerifier) !== record.codeChallenge) {
-            throw new Error(
-                "The PKCE verifier did not match the challenge.",
-            );
+        if (
+            createCodeChallenge(request.codeVerifier) !== record.codeChallenge
+        ) {
+            throw new Error("The PKCE verifier did not match the challenge.");
         }
         const persona = findPersona(record.personaId);
         if (!persona) {
@@ -261,7 +284,9 @@ export function createMockOAuth(state) {
         return {
             session: {
                 user: toUserProfile(persona),
+                role: persona.role,
                 groups: [...persona.groups],
+                capabilities: { ...capabilitiesForRole(persona.role) },
                 access: buildEffectiveAccess(persona.groups),
                 expiresAt: session.expiresAt,
             },

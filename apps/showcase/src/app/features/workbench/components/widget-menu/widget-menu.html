@@ -26,6 +26,13 @@
         controls="widget-menu-body"
         (clicked)="toggleCollapsed()"
     />
+
+    <ds-icon-button
+        icon="x"
+        label="Close widget menu"
+        size="sm"
+        (clicked)="close.emit()"
+    />
 </header>
 
 @if (!collapsed()) {

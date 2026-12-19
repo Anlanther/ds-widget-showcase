@@ -1,23 +1,15 @@
 :host {
-    display: grid;
-    grid-template-columns: minmax(220px, 264px) minmax(0, 1fr);
+    display: flex;
     flex: 1;
     min-width: 0;
     min-height: 0;
-}
-
-.workspace-page__sidebar {
-    min-width: 0;
-    padding: var(--ds-space-5) var(--ds-space-3);
-    overflow-y: auto;
-    border-right: 1px solid var(--ds-color-border);
-    background: var(--ds-color-surface);
 }
 
 .workspace-page__main {
     position: relative;
     display: flex;
     flex-direction: column;
+    flex: 1;
     gap: var(--ds-space-5);
     min-width: 0;
     min-height: 0;
@@ -25,75 +17,9 @@
     overflow: hidden;
 }
 
-.workspace-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: var(--ds-space-4);
-}
-
-.workspace-header__text {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ds-space-2);
-    min-width: 0;
-}
-
-.workspace-header__eyebrow {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--ds-space-2);
-}
-
-.workspace-header h1 {
-    margin: 0;
-    color: var(--ds-color-text);
-    font-size: var(--ds-font-size-2xl);
-    font-weight: var(--ds-font-weight-semibold);
-    letter-spacing: var(--ds-letter-spacing-tight);
-    line-height: var(--ds-line-height-tight);
-}
-
-.workspace-header p {
-    margin: 0;
-    max-width: 62ch;
-    color: var(--ds-color-text-muted);
-    font-size: var(--ds-font-size-md);
-    line-height: var(--ds-line-height-normal);
-}
-
-.workspace-header__actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: var(--ds-space-2);
-}
-
-.workspace-notice {
-    display: inline-flex;
-    align-items: center;
-    max-width: 340px;
-    padding: var(--ds-space-1) var(--ds-space-3);
-    border: 1px solid var(--ds-color-primary-border);
-    border-radius: var(--ds-radius-full);
-    background: var(--ds-color-primary-subtle);
-    color: var(--ds-color-primary);
-    font-size: var(--ds-font-size-sm);
-    font-weight: var(--ds-font-weight-medium);
-    line-height: 1.4;
-}
-
 @media (max-width: 900px) {
     :host {
-        grid-template-columns: 1fr;
-    }
-
-    .workspace-page__sidebar {
-        border-right: none;
-        border-bottom: 1px solid var(--ds-color-border);
+        flex-direction: column;
     }
 
     .workspace-page__main {

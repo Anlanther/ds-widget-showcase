@@ -4,6 +4,8 @@
 
 Accepted
 
+Extended by [ADR 0022](./0022-role-gate-workspace-management-and-persist-workspace-metadata.md) for role-gated workspace widget writes, workspace metadata persistence, and workspace sidebar state.
+
 ## Date
 
 2026-12-19

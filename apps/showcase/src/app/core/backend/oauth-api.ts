@@ -2,9 +2,11 @@ import { HttpClient, HttpErrorResponse } from "@angular/common/http";
 import { Service, inject } from "@angular/core";
 import type { Observable } from "rxjs";
 import { firstValueFrom } from "rxjs";
+import { isUserRole } from "../state/access.model";
 import type {
     AccessDecision,
     EffectiveAccess,
+    WorkspaceCapabilities,
 } from "../state/access.model";
 import type { AuthSession, UserProfile } from "../state/auth.model";
 import type {
@@ -83,11 +85,23 @@ function isEffectiveAccess(value: unknown): value is EffectiveAccess {
     );
 }
 
+function isWorkspaceCapabilities(
+    value: unknown,
+): value is WorkspaceCapabilities {
+    return (
+        isRecord(value) &&
+        typeof value["manageWidgets"] === "boolean" &&
+        typeof value["editWorkspaceMetadata"] === "boolean"
+    );
+}
+
 function isAuthSession(value: unknown): value is AuthSession {
     return (
         isRecord(value) &&
         isUserProfile(value["user"]) &&
+        isUserRole(value["role"]) &&
         isStringArray(value["groups"]) &&
+        isWorkspaceCapabilities(value["capabilities"]) &&
         isEffectiveAccess(value["access"]) &&
         typeof value["expiresAt"] === "number" &&
         Number.isFinite(value["expiresAt"])
