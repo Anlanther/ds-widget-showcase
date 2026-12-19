@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted; devcontainer port forwarding amended by [ADR 0023](./0023-gateway-first-local-dev-ports.md)
 
 ## Date
 

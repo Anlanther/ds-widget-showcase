@@ -50,11 +50,12 @@ Only the `workspace-admin` role grants `manageWidgets` and `editWorkspaceMetadat
 
 ## Options
 
-- `--port=<port>` or `LOCAL_BACKEND_PORT` changes the port from `4400`.
+- `--port=<port>` or `LOCAL_BACKEND_PORT` changes the port from the `localBackend` value in `tools/ports/ports.json`.
 - `LOCAL_BACKEND_STATE_FILE` changes the state file path; relative paths resolve from the workspace root.
 - Delete the state file and restart the backend to reset all stored sessions and user state.
 
 ## Devcontainer
 
-`.devcontainer/devcontainer.json` forwards port `4400`.
+`.devcontainer/devcontainer.json` forwards port `4400` with the other workspace ports from `tools/ports/ports.json`.
+`npx nx run ports:sync-devcontainer` adds missing forwarded ports and `npx nx run ports:check` verifies the port assignments.
 Rebuild or reopen the devcontainer after changing `forwardPorts`, or add the port in the editor Ports view.

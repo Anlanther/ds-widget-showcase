@@ -1,4 +1,5 @@
 import { Tree, generateFiles, names } from "@nx/devkit";
+import { readFileSync } from "node:fs";
 import * as path from "path";
 
 interface WidgetLibraryGeneratorSchema {
@@ -33,8 +34,43 @@ function parseTags(
 const MANIFEST_PATH = "apps/showcase/public/module-federation.manifest.json";
 const SHOWCASE_PROJECT_PATH = "apps/showcase/project.json";
 const NX_JSON_PATH = "nx.json";
-const DEV_CONTAINER_PATH = ".devcontainer/devcontainer.json";
-const DEV_SERVER_PORT = 4201;
+
+const PORTS_CONFIG = JSON.parse(
+    readFileSync(path.join(__dirname, "../../../../ports/ports.json"), "utf-8"),
+) as Record<string, unknown>;
+const WIDGET_PORTS = PORTS_CONFIG["widgets"] as {
+    readonly start: number;
+    readonly end: number;
+};
+const WIDGET_PORT_START = WIDGET_PORTS.start;
+const WIDGET_PORT_END = WIDGET_PORTS.end;
+const RESERVED_PORTS = Object.entries(PORTS_CONFIG)
+    .filter(([key, value]) => key !== "widgets" && typeof value === "number")
+    .map(([, value]) => value as number);
+
+function isWidgetPort(port: number): boolean {
+    return (
+        Number.isInteger(port) &&
+        port >= WIDGET_PORT_START &&
+        port <= WIDGET_PORT_END
+    );
+}
+
+function isReservedPort(port: number): boolean {
+    return RESERVED_PORTS.includes(port);
+}
+
+function allocateWidgetPort(usedPorts: readonly number[]): number {
+    const used = new Set(usedPorts);
+    for (let port = WIDGET_PORT_START; port <= WIDGET_PORT_END; port += 1) {
+        if (!used.has(port) && !isReservedPort(port)) {
+            return port;
+        }
+    }
+    throw new Error(
+        `No free widget port in range ${WIDGET_PORT_START}-${WIDGET_PORT_END}.`,
+    );
+}
 
 export default function widgetLibraryGenerator(
     tree: Tree,
@@ -82,9 +118,18 @@ export default function widgetLibraryGenerator(
     const icon = options.icon ?? "grid";
 
     const manifest = readManifest(tree);
-    const port = options.port ?? nextPort(manifest);
+    const usedPorts = manifestPorts(manifest);
+    const port = options.port ?? allocateWidgetPort(usedPorts);
 
-    if (Object.values(manifest).some((entry) => entry.includes(`:${port}/`))) {
+    if (isReservedPort(port)) {
+        throw new Error(`Port ${port} is reserved for a workspace service.`);
+    }
+    if (!Number.isInteger(port) || !isWidgetPort(port)) {
+        throw new Error(
+            `Port ${port} is outside the widget remote port range ${WIDGET_PORT_START}-${WIDGET_PORT_END}.`,
+        );
+    }
+    if (usedPorts.includes(port)) {
         throw new Error(`Port ${port} is already used by another remote.`);
     }
 
@@ -112,7 +157,6 @@ export default function widgetLibraryGenerator(
     manifest[containerName] = `http://localhost:${port}/remoteEntry.js`;
     writeJson(tree, MANIFEST_PATH, manifest);
     addImplicitDependency(tree, `widgets-${widgetName}`);
-    addForwardedPort(tree, port);
     ensureRspackPlugin(tree);
 }
 
@@ -127,46 +171,16 @@ function writeJson(tree: Tree, filePath: string, value: unknown): void {
     tree.write(filePath, `${JSON.stringify(value, null, 4)}\n`);
 }
 
-function nextPort(manifest: Record<string, string>): number {
-    const ports = Object.values(manifest)
-        .map((entry) => Number(new URL(entry).port))
-        .filter((port) => Number.isFinite(port));
-    return ports.length > 0
-        ? Math.max(...ports, DEV_SERVER_PORT - 1) + 1
-        : DEV_SERVER_PORT;
-}
-
-function addForwardedPort(tree: Tree, port: number): void {
-    if (!tree.exists(DEV_CONTAINER_PATH)) {
-        return;
-    }
-    const devContainer = JSON.parse(
-        tree.read(DEV_CONTAINER_PATH, "utf-8") ?? "{}",
-    );
-    const forwardPorts: unknown[] = Array.isArray(devContainer.forwardPorts)
-        ? devContainer.forwardPorts
-        : [];
-    const alreadyForwarded = forwardPorts.some((entry) => {
-        if (entry === port) {
-            return true;
-        }
-        if (typeof entry === "string") {
-            return entry === `${port}` || entry.endsWith(`:${port}`);
-        }
-        return false;
-    });
-    if (alreadyForwarded) {
-        return;
-    }
-    devContainer.forwardPorts = [...forwardPorts, port].sort(
-        (first, second) => {
-            if (typeof first === "number" && typeof second === "number") {
-                return first - second;
+function manifestPorts(manifest: Record<string, string>): number[] {
+    return Object.values(manifest)
+        .map((entry) => {
+            try {
+                return Number(new URL(entry).port);
+            } catch {
+                return NaN;
             }
-            return String(first).localeCompare(String(second));
-        },
-    );
-    writeJson(tree, DEV_CONTAINER_PATH, devContainer);
+        })
+        .filter((port) => Number.isInteger(port) && port > 0);
 }
 
 function ensureRspackPlugin(tree: Tree): void {

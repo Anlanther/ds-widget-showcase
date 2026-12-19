@@ -2,6 +2,10 @@
   "name": "nx-angular-repo",
   "version": "0.0.0",
   "private": true,
+  "scripts": {
+    "graph": "node tools/ports/graph.mjs",
+    "check-ports": "node tools/ports/check-ports.mjs"
+  },
   "devDependencies": {
     "@angular-devkit/core": "~22.2.0",
     "@angular-devkit/schematics": "~22.3.0",

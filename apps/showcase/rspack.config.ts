@@ -1,5 +1,6 @@
 import { createConfig } from "@nx/angular-rspack";
 import { createFederationOverrides } from "../../tools/module-federation/rspack";
+import { SHOWCASE_PORT } from "../../tools/ports/ports";
 import moduleFederationConfig from "./module-federation.config";
 
 const localWidgetServer = process.env["SHOWCASE_LOCAL_WIDGET_SERVER"];
@@ -28,7 +29,7 @@ export default createConfig(
             ],
             devServer: {
                 host: "0.0.0.0",
-                port: 4200,
+                port: SHOWCASE_PORT,
                 hmr: false,
                 proxyConfig: "./proxy.local.config.cjs",
             },

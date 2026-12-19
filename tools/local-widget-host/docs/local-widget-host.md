@@ -9,7 +9,8 @@ It discovers widgets dynamically from `apps/widgets`, so adding a new widget dir
 2. Each discovered widget contributes its widget directory name, Nx project name, Module Federation container name, and dev server port.
 3. [server.mjs](../server.mjs) serves `/module-federation.manifest.json` with only the widgets whose dev server port is reachable, mapping each container to `http://localhost:4300/widgets/<container>/remoteEntry.js`.
 4. The gateway re-discovers widgets and probes dev server ports on manifest and gateway summary requests, so it can stay running while widget dev servers start, stop, or change.
-5. Requests under `/widgets/<container>/...` are proxied to that widget's dev server on its existing internal port `4201`-`4209`.
+5. Requests under `/widgets/<container>/...` are proxied to that widget's dev server on its internal port from the widget port range in [ports.json](../../ports/ports.json).
+   This also serves each widget's standalone preview at `http://localhost:4300/widgets/<container>/`, because generated widget entry pages use a relative base href.
 6. The gateway adds CORS headers and returns `502` responses with a clear message until a widget dev server is listening.
 7. The gateway also serves `/` with a JSON summary of every discovered widget, its dev server port, and an `available` flag.
 8. [serve-widgets.mjs](../serve-widgets.mjs) resolves the `serve-widgets` selection and starts the selected widget projects through Nx `serve` with `--excludeTaskDependencies`.
@@ -60,11 +61,13 @@ Reload the showcase page after starting or stopping widget dev servers so it fet
 
 Optional flags and environment variables:
 
-- `--port=<port>` or `LOCAL_WIDGET_HOST_PORT` changes the gateway port from `4300`.
+- `--port=<port>` or `LOCAL_WIDGET_HOST_PORT` changes the gateway port from the `localWidgetHost` value in `tools/ports/ports.json`.
 - `LOCAL_WIDGET_HOST_PUBLIC_ORIGIN` changes the public origin written into the manifest URLs, defaulting to `http://localhost:<port>`.
 - `--widgets=<names>` or `LOCAL_WIDGETS` selects widget dev servers for `serve-widgets`.
 
 ## Devcontainer
 
-`.devcontainer/devcontainer.json` forwards ports `4200`, `4300`, and `4400`, plus the individual widget ports for standalone `nx serve widgets-<name>` runs.
+`.devcontainer/devcontainer.json` forwards only the fixed browser-facing ports `4200`, `4300`, `4400`, `4500`, and `4600`.
+Widget dev server ports stay internal to the container and are reached through the gateway on `4300`, so adding widget remotes does not require editing `forwardPorts`.
+`npx nx run ports:sync-devcontainer` adds missing fixed ports and `npx nx run ports:check` verifies the registry and widget port assignments.
 Rebuild or reopen the devcontainer after changing `forwardPorts`, or add the ports in the editor Ports view.

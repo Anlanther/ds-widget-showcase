@@ -98,7 +98,9 @@ npx nx run-many -t serve -p showcase widgets-stats
 The host runs on port `4200` and each widget dev server runs on the port in its `rspack.config.ts` and manifest entry.
 A widget's `serve` target depends on `showcase:serve`, so `npx nx serve widgets-stats` also starts the host.
 Serving the host alone with `npx nx serve showcase` renders the design system shell, but the widget menu reports unavailable remotes and widget slots report remote load errors until their remotes or the local widget host are served.
-In a devcontainer, `.devcontainer/devcontainer.json` lists `4200`, `4201`-`4209`, `4211`, `4300`, and `4400` in `forwardPorts`.
+In a devcontainer, `.devcontainer/devcontainer.json` lists only the fixed workspace ports `4200`, `4300`, `4400`, `4500`, and `4600` in `forwardPorts`.
+Widget dev server ports stay container-internal and are reached through the local widget gateway on `4300`, including standalone previews at `http://localhost:4300/widgets/<container>/`; adding widget remotes does not require editing `forwardPorts`.
+The workspace port assignments live in `tools/ports/ports.json`; `npx nx run ports:sync-devcontainer` adds missing fixed forwarded ports and `npx nx run ports:check` verifies widget manifest entries, project configuration, and forwarding.
 With `showcase:local`, the host browser uses port `4200` for showcase and backend API calls, and port `4300` for widget remotes; rebuild or reopen the devcontainer, or add the ports in the editor Ports view, if metadata or API calls fail.
 To check production builds locally, build the projects and serve their static output:
 

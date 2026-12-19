@@ -15,7 +15,7 @@
         },
         "port": {
             "type": "number",
-            "description": "Port for the widget remote dev server. Defaults to the next free port after the existing remotes."
+            "description": "Port for the widget remote dev server within the reserved widget port range. Defaults to the next free port in that range."
         },
         "icon": {
             "type": "string",

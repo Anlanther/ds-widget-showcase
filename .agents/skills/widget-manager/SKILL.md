@@ -39,7 +39,7 @@ npx nx g @workspace/widget-plugin:widget-library <name>
 
 - Pass a kebab-case name such as `notes`; widget names never end with `-widget` because all remotes live under `apps/widgets`, and a trailing `-widget` is stripped when provided.
 - The generator creates `apps/widgets/<name>` as an Angular application built with Rspack through `@nx/angular-rspack` and `@nx/rspack/plugin` inferred targets, with `module-federation.config.ts`, `rspack.config.ts`, `src/main.ts`, `src/bootstrap.ts`, `src/widget.ts`, `src/index.html`, `src/styles.scss`, `src/remote/remote-shell.ts`, `src/app/components/`, `src/app/models/`, and `src/app/constants/` files, `README.md`, and `docs/index.md`.
-- It also writes `src/app/constants/<name>.metadata.ts`, exposes it as `./Metadata`, registers the remote in `apps/showcase/public/module-federation.manifest.json` on the next free port, adds that port to `forwardPorts` in `.devcontainer/devcontainer.json`, adds the project to `apps/showcase/project.json` `implicitDependencies`, and ensures `@nx/rspack/plugin` is registered in `nx.json`. CI needs no edit because `npx nx run-many -t lint` and `-t build` pick up new projects automatically.
+- It also writes `src/app/constants/<name>.metadata.ts`, exposes it as `./Metadata`, registers the remote in `apps/showcase/public/module-federation.manifest.json` on the next free port in the widget range defined in `tools/ports/ports.json`, adds the project to `apps/showcase/project.json` `implicitDependencies`, and ensures `@nx/rspack/plugin` is registered in `nx.json`. Widget dev server ports stay container-internal behind the `local-widget-host` gateway, so the generator does not add them to devcontainer `forwardPorts`. CI needs no edit because `npx nx run-many -t lint` and `-t build` pick up new projects automatically.
 - Use `--port <port>` to override the assigned remote port, `--icon <icon-name>` to change the standalone preview and menu icon, and `--type`, `--description`, `--category`, and `--tags` to set widget metadata.
 - Shared Angular and design system singletons come from `tools/module-federation/shared.ts`; use that helper in new federation configs rather than hand-writing a shared map.
 - Rspack federation overrides for emitting `remoteEntry.js`, module output, workspace resolution, chunk settings, and disabling the dev-server client on remotes live in `tools/module-federation/rspack.ts`.
@@ -107,7 +107,7 @@ The workbench loads widgets remotely through `RemoteWidgetLoader` with `loadRemo
     npx nx run-many -t serve -p showcase widgets-<name>
     ```
 
-    Verify in the served showcase host at `http://localhost:4200` and in the standalone remote preview:
+    Verify in the served showcase host at `http://localhost:4200` and in the standalone remote preview at `http://localhost:4300/widgets/<container>/` (use the container name from the manifest):
     - the widget renders with its host-supplied state through the Module Federation remote
     - interactions and outputs work
     - layouts hold at `sm`, `md`, and `lg`

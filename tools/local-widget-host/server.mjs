@@ -1,8 +1,7 @@
 import { createServer, request as httpRequest } from "node:http";
 import { createConnection } from "node:net";
+import { PORTS } from "../ports/ports.mjs";
 import { discoverWidgets } from "./widget-discovery.mjs";
-
-const DEFAULT_HOST_PORT = 4300;
 const WIDGETS_PATH_PREFIX = "/widgets/";
 const AVAILABILITY_TIMEOUT_MS = 250;
 
@@ -18,7 +17,8 @@ function parsePort() {
     );
     const raw = portArgument
         ? portArgument.slice("--port=".length)
-        : (process.env["LOCAL_WIDGET_HOST_PORT"] ?? String(DEFAULT_HOST_PORT));
+        : (process.env["LOCAL_WIDGET_HOST_PORT"] ??
+          String(PORTS.localWidgetHost));
     const port = Number(raw);
     if (!Number.isInteger(port) || port <= 0 || port > 65535) {
         throw new Error(`Invalid local widget host port "${raw}".`);

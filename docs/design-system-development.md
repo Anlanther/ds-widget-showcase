@@ -77,7 +77,7 @@ Do not hand-edit generated token libraries or static CSS.
 Components are previewed through colocated `*.stories.ts` files in Storybook.
 Storybook configuration lives in `libs/design-system/ui/.storybook` and discovers stories from every design system component package.
 The preview registers `provideDesignSystem({ density: "md" })` and includes the static token stylesheet with all token libraries.
-Start the component catalog:
+Start the component catalog on port `4500`:
 
 ```sh
 npx nx run design-system:storybook
@@ -165,7 +165,7 @@ npx nx run local-widget-host:serve
 npx nx run showcase:local
 npx nx run local-widget-host:serve-widgets --widgets=stats,goals
 npx nx run-many -t serve -p showcase widgets-stats
-npx nx graph
+npm run graph
 ```
 
 The workspace has no unit test or end-to-end test targets configured yet.

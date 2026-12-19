@@ -41,5 +41,6 @@ To serve the built host and a built remote:
 npx nx run-many -t serve-static -p showcase widgets-stats
 ```
 
-In a devcontainer, `.devcontainer/devcontainer.json` forwards ports `4200`, `4201`-`4209`, `4211`, `4300`, and `4400`.
+In a devcontainer, `.devcontainer/devcontainer.json` forwards only the fixed workspace ports `4200`, `4300`, `4400`, `4500`, and `4600`.
+Widget dev server ports stay inside the container and are reached through the local widget gateway on `4300`, so adding widget remotes does not require editing `forwardPorts`; run `npx nx run ports:check` to verify the port assignments.
 Rebuild or reopen the devcontainer, or add the ports in the editor Ports view, if the widget menu reports unavailable remotes or API calls fail.

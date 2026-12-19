@@ -1,8 +1,7 @@
 import { createServer } from "node:http";
+import { PORTS } from "../ports/ports.mjs";
 import { createMockOAuth } from "./mock-oauth.mjs";
 import { createStateStore, getUserState } from "./state-store.mjs";
-
-const DEFAULT_PORT = 4400;
 const SESSION_COOKIE_NAME = "showcase_mock_session";
 const MAX_BODY_BYTES = 1024 * 1024;
 const COLOR_SCHEMES = new Set(["light", "dark"]);
@@ -46,7 +45,7 @@ function parsePort() {
     );
     const raw = portArgument
         ? portArgument.slice("--port=".length)
-        : (process.env["LOCAL_BACKEND_PORT"] ?? String(DEFAULT_PORT));
+        : (process.env["LOCAL_BACKEND_PORT"] ?? String(PORTS.localBackend));
     const port = Number(raw);
     if (!Number.isInteger(port) || port <= 0 || port > 65535) {
         throw new Error(`Invalid local backend port "${raw}".`);

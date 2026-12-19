@@ -1,6 +1,8 @@
+const { localBackend } = require("../../tools/ports/ports.json");
+
 const widgetServer = process.env["SHOWCASE_LOCAL_WIDGET_SERVER"];
 const backendServer =
-    process.env["SHOWCASE_LOCAL_BACKEND"] ?? "http://localhost:4400";
+    process.env["SHOWCASE_LOCAL_BACKEND"] ?? `http://localhost:${localBackend}`;
 
 module.exports = [
     ...(widgetServer

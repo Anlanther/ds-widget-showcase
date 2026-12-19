@@ -12,10 +12,10 @@ npx nx g @workspace/widget-plugin:widget-library notes --category Planning --tag
 
 The generator uses the name as the remote folder and project suffix, so all widgets live directly under `apps/widgets/<name>` without a `-widget` suffix.
 A trailing `-widget` is stripped when provided, so `notes-widget` still creates `apps/widgets/notes`.
-It uses the next free port after the existing remotes when `--port` is omitted, and defaults the standalone preview icon to `grid`.
+It allocates the next free port in the widget port range defined in [ports.json](../../ports/ports.json) when `--port` is omitted, skipping reserved workspace ports and existing remotes, and defaults the standalone preview icon to `grid`.
 `--type` defaults to the widget name and becomes the stable widget type identifier used by workspace state.
 `--description`, `--category`, and comma-separated `--tags` populate the widget metadata that the floating widget menu indexes at runtime.
-It rejects non-kebab-case names, an existing `apps/widgets/<name>` directory, and a port already used by a manifest remote.
+It rejects non-kebab-case names, an existing `apps/widgets/<name>` directory, a `--port` outside the widget port range, a reserved port, and a port already used by a manifest remote.
 
 ## Generated output
 
@@ -24,9 +24,11 @@ It rejects non-kebab-case names, an existing `apps/widgets/<name>` directory, an
 - `apps/widgets/<name>/src/app/components/<name>.{ts,html,scss}` using the shared card header inputs and the `@shared-state/shared-state` widget contract inputs (`widgetId`, `workspaceId`, `onAction`).
 - `apps/widgets/<name>/src/app/models/<name>.model.ts`, `apps/widgets/<name>/src/app/constants/<name>.constants.ts`, and `apps/widgets/<name>/src/app/constants/<name>.metadata.ts` exporting the default `WidgetMetadata` for the `./Metadata` expose.
 - `module-federation.config.ts` exposing `./Widget` from `src/widget.ts` and `./Metadata` from `src/app/constants/<name>.metadata.ts`.
-- A manifest entry in `apps/showcase/public/module-federation.manifest.json` for the assigned port, the port added to `forwardPorts` in `.devcontainer/devcontainer.json`, an `implicitDependencies` entry in `apps/showcase/project.json`, and `@nx/rspack/plugin` in `nx.json` when missing.
+- A manifest entry in `apps/showcase/public/module-federation.manifest.json` for the assigned port, an `implicitDependencies` entry in `apps/showcase/project.json`, and `@nx/rspack/plugin` in `nx.json` when missing.
 
 The remote dev server runs on the assigned port and serves `remoteEntry.js`.
+Widget dev server ports stay container-internal and are reached through the `local-widget-host` gateway on port `4300`; the generator does not add them to `.devcontainer/devcontainer.json` `forwardPorts`.
+The generated `index.html` uses a relative base href, so standalone previews work at `http://localhost:4300/widgets/<container>/` through the gateway without an extra forwarded port.
 The generated `serve` target depends on `showcase:serve`, and `serve-static` serves `dist/apps/widgets/<name>/browser` for production-like checks.
 
 The generator does not edit `tsconfig.base.json`: widgets are application remotes, not published packages, and are loaded through Module Federation rather than path aliases.

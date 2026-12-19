@@ -1,0 +1,28 @@
+{
+    "name": "ports",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "tools/ports",
+    "projectType": "library",
+    "tags": ["scope:workspace", "type:util"],
+    "targets": {
+        "check": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "node tools/ports/check-ports.mjs"
+            }
+        },
+        "sync-devcontainer": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "node tools/ports/check-ports.mjs --fix"
+            }
+        },
+        "graph": {
+            "executor": "nx:run-commands",
+            "continuous": true,
+            "options": {
+                "command": "node tools/ports/graph.mjs"
+            }
+        }
+    }
+}

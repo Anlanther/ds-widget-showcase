@@ -305,6 +305,7 @@ Library builds use the `@nx/angular:package` executor and write output to `dist/
 ## Workspace configuration
 
 - `nx.json` configures build caching, eslint target inference, Storybook plugin targets, `@nx/rspack/plugin` inferred Rspack build and serve targets, release versioning, a fixed release group for the design system packages, and `scss` style defaults for generated Angular projects.
+- `tools/ports` holds the shared workspace port registry, widget port allocation helpers, the Nx graph launcher, and the `ports:check` and `ports:sync-devcontainer` targets; see [port-registry.md](../tools/ports/docs/port-registry.md).
 - `eslint.config.mjs` configures `@nx/enforce-module-boundaries` with constraints for `type:tokens`, `type:icons`, `type:ui`, `type:widget`, and `type:app`.
 - `.github/instructions/` holds the project's coding guidelines, including Angular, Nx, React, Flutter, and Python instructions.
 - `.agents/skills/` holds local agent skills for design system components, widgets, state management, docs, README, E2E test setup, skill authoring, and instruction authoring.
@@ -445,10 +446,16 @@ Show project details:
 npx nx show project design-system
 ```
 
-Explore the project graph:
+Explore the project graph on port `4600`:
 
 ```sh
-npx nx graph
+npm run graph
+```
+
+Validate workspace port assignments and devcontainer forwarding:
+
+```sh
+npx nx run ports:check
 ```
 
 Generate a new Angular library:

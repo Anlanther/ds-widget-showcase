@@ -1,0 +1,11 @@
+{
+    "showcase": 4200,
+    "widgets": {
+        "start": 4201,
+        "end": 4299
+    },
+    "localWidgetHost": 4300,
+    "localBackend": 4400,
+    "storybook": 4500,
+    "nxGraph": 4600
+}

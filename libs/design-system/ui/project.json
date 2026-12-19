@@ -41,7 +41,7 @@
                 "host": "{env.SBCONFIG_HOSTNAME ?? options.host ?? localhost}"
             },
             "options": {
-                "port": 4400,
+                "port": 4500,
                 "configDir": "libs/design-system/ui/.storybook",
                 "browserTarget": "design-system:build-storybook",
                 "compodoc": false
