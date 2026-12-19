@@ -5,7 +5,7 @@ It uses Nx 24, Angular 22.3, and TypeScript 6.
 
 ## Projects
 
-Nx detects thirty projects:
+Nx detects twenty-five projects:
 
 - `nx-angular-repo` - the workspace root project, defined in `project.json`, which holds workspace-level targets such as `local-registry`.
 - `design-system` - the publishable Angular core and primitives library in `libs/design-system/ui`, published as `@design-system/ui`.
@@ -24,15 +24,10 @@ Nx detects thirty projects:
 - `user-directory-service` - the mock async user and team directory service library in `libs/user-directory-service`, published as `@user-directory-service/user-directory-service`.
 - `shared-state` - the shared widget contract and cross-remote state library in `libs/shared-state`, published as `@shared-state/shared-state`.
 - `testing-utils` - the mock widget state data and test helper library in `libs/testing-utils`, published as `@testing-utils/testing-utils`.
-- `widgets-activity` - the activity showcase widget Module Federation remote in `apps/widgets/activity`.
-- `widgets-controls` - the controls showcase widget Module Federation remote in `apps/widgets/controls`.
-- `widgets-goals` - the goals showcase widget Module Federation remote in `apps/widgets/goals`.
-- `widgets-settings` - the settings showcase widget Module Federation remote in `apps/widgets/settings`.
-- `widgets-showcase` - the showcase widget Module Federation remote in `apps/widgets/showcase`.
-- `widgets-stats` - the stats showcase widget Module Federation remote in `apps/widgets/stats`.
-- `widgets-surface-lab` - the surface lab showcase widget Module Federation remote in `apps/widgets/surface-lab`.
-- `widgets-team` - the team showcase widget Module Federation remote in `apps/widgets/team`.
-- `widgets-token-preview` - the token preview showcase widget Module Federation remote in `apps/widgets/token-preview`.
+- `widgets-send-message` - the send message showcase widget Module Federation remote in `apps/widgets/send-message`.
+- `widgets-receive-message` - the receive message showcase widget Module Federation remote in `apps/widgets/receive-message`.
+- `widgets-message-logger` - the message logger showcase widget Module Federation remote in `apps/widgets/message-logger`.
+- `ports` - the workspace port registry tooling in `tools/ports`.
 - `widget-plugin` - the local Nx plugin in `tools/widget-plugin` with the `@workspace/widget-plugin:widget-library` generator.
 - `local-backend` - the local mock OAuth and user state backend in `tools/local-backend` that serves `/api` on port `4400`.
 - `local-widget-host` - the local development gateway in `tools/local-widget-host` that discovers every widget remote and serves them through one port.
@@ -157,7 +152,7 @@ Key paths:
 - `apps/showcase/src/app/core/federation/widget-remote.constants.ts` and `apps/showcase/src/app/features/workbench/constants/workspace-tabs.constants.ts` - expose names and tabs, workspaces, and seed widget references.
 - `apps/showcase/src/app/core/state/design-system-preferences.ts` and `design-system-preferences.service.ts` - validated design system preferences loaded from and saved to `/api/me/preferences`.
 - `apps/showcase/src/app/core/state/auth.service.ts`, `access.service.ts`, and `apps/showcase/src/app/core/backend/oauth-api.ts` - session validation, cookie-backed OAuth requests, and effective access state.
-- `apps/showcase/src/app/features/workbench/state/workbench.persistence.ts` and `apps/showcase/src/app/features/apps/state/user-apps.persistence.ts` - validated backend persistence for workspace widgets and user apps.
+- `apps/showcase/src/app/features/workbench/state/workbench/workbench.persistence.ts` and `apps/showcase/src/app/features/apps/state/user-apps.persistence.ts` - validated backend persistence for workspace widgets and user apps.
 - `apps/showcase/src/app/shell/utils/debug-bridge.ts` - dev-only `__showcase` console bridge for state debugging.
 - `apps/showcase/src/app/app.config.ts` - registers `provideHttpClient()` and default `provideDesignSystem()` configuration.
 - `apps/showcase/src/app/shell/shell.ts` - application shell state, grouped tabs, app opening, URL sync, top-bar controls, and widget state seeding.
@@ -175,7 +170,12 @@ It serves JSON endpoints under `/api` on port `4400`, stores state in `tmp/local
 
 Key paths:
 
-- `tools/local-backend/server.mjs` - HTTP routes, cookie parsing, payload validation, and request handling.
+- `tools/local-backend/server.mjs` - startup entry point and port parsing.
+- `tools/local-backend/request-handler.mjs` - CORS, route matching, session lookup, and error handling.
+- `tools/local-backend/oauth-routes.mjs` - health and OAuth routes.
+- `tools/local-backend/user-routes.mjs` - authenticated user state routes and capability checks.
+- `tools/local-backend/normalizers.mjs` - payload validation and normalization.
+- `tools/local-backend/http.mjs` - JSON responses, CORS headers, cookies, and body reading.
 - `tools/local-backend/mock-oauth.mjs` - personas, access rules, PKCE checks, authorization codes, and sessions.
 - `tools/local-backend/state-store.mjs` - atomic serialized JSON state persistence.
 - `tools/local-backend/project.json` - `serve` target.
@@ -353,7 +353,7 @@ npx nx build testing-utils
 Build a widget remote:
 
 ```sh
-npx nx build widgets-stats
+npx nx build widgets-send-message
 ```
 
 Build the showcase application:
@@ -389,19 +389,19 @@ npx nx run showcase:local
 Start selected widget dev servers, or omit `--widgets` to start every discovered widget:
 
 ```sh
-npx nx run local-widget-host:serve-widgets --widgets=stats,goals
+npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-message
 ```
 
 Serve the showcase with one or more widget remotes directly:
 
 ```sh
-npx nx run-many -t serve -p showcase widgets-stats
+npx nx run-many -t serve -p showcase widgets-send-message
 ```
 
 Serve the built showcase and one or more built widget remotes:
 
 ```sh
-npx nx run-many -t serve-static -p showcase widgets-stats
+npx nx run-many -t serve-static -p showcase widgets-send-message
 ```
 
 Start Storybook for the design system:

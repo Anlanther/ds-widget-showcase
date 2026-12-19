@@ -36,5 +36,7 @@ export type WidgetActionHandler = (action: WidgetAction) => void;
  */
 export interface WidgetHostInputs
     extends WidgetChromeInputs, WidgetInstanceInputs {
+    /** Stable ID of the app (workbench tab) that hosts this widget instance. */
+    readonly appId: string;
     readonly onAction: WidgetActionHandler;
 }

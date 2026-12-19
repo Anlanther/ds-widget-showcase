@@ -6,12 +6,17 @@ It is the replacement for browser `localStorage` persistence.
 
 ## Behavior
 
-1. [server.mjs](../server.mjs) serves JSON endpoints under `/api`.
-2. [mock-oauth.mjs](../mock-oauth.mjs) owns personas, roles, role capabilities, access rules, authorization codes, session validation, and effective access computation.
-3. Authorization and token exchange create an opaque session reference in an HttpOnly `showcase_mock_session` cookie.
-4. [state-store.mjs](../state-store.mjs) loads and saves sessions and per-user state with atomic, serialized JSON file writes.
-5. User state endpoints require a valid session cookie and scope data to the authenticated user ID.
-6. Request errors return JSON `{ "error": "..." }` with 400, 401, 403, 404, 413, or 500 status codes.
+1. [server.mjs](../server.mjs) boots the server and listens on the configured port.
+2. [request-handler.mjs](../request-handler.mjs) resolves CORS preflight, matches routes, validates sessions with [mock-oauth.mjs](../mock-oauth.mjs), and converts errors into JSON responses.
+3. [oauth-routes.mjs](../oauth-routes.mjs) owns `/api/health` and the `/api/oauth/*` routes, including session cookies.
+4. [user-routes.mjs](../user-routes.mjs) owns the `/api/me/*` routes, capability checks, and user-state persistence.
+5. [normalizers.mjs](../normalizers.mjs) validates and normalizes preference, workspace, channel, and user app payloads.
+6. [http.mjs](../http.mjs) provides JSON responses, CORS headers, cookie parsing, session cookies, and bounded JSON body reading.
+7. [mock-oauth.mjs](../mock-oauth.mjs) owns personas, roles, role capabilities, access rules, authorization codes, session validation, and effective access computation.
+8. Authorization and token exchange create an opaque session reference in an HttpOnly `showcase_mock_session` cookie.
+9. [state-store.mjs](../state-store.mjs) loads and saves sessions and per-user state with atomic, serialized JSON file writes.
+10. User state endpoints require a valid session cookie and scope data to the authenticated user ID.
+11. Request errors return JSON `{ "error": "..." }` with 400, 401, 403, 404, 413, or 500 status codes.
 
 ## Endpoints
 
@@ -29,6 +34,8 @@ It is the replacement for browser `localStorage` persistence.
 | PUT    | `/api/me/workspace-widgets`  | Save the workspace widget map; requires `manageWidgets`                             |
 | GET    | `/api/me/workspace-metadata` | Read the signed-in user's workspace metadata overrides                              |
 | PUT    | `/api/me/workspace-metadata` | Save workspace metadata; requires `editWorkspaceMetadata`                           |
+| GET    | `/api/me/app-channels`       | Read the signed-in user's per-app channel selections                                |
+| PUT    | `/api/me/app-channels`       | Save per-app channel selections; requires `switchAppChannel`                        |
 | GET    | `/api/me/apps`               | Read favourite app IDs and created apps                                             |
 | PUT    | `/api/me/apps`               | Save favourite app IDs and created apps                                             |
 
@@ -46,7 +53,8 @@ Showcase local development proxies `/api` to this server through [proxy.local.co
 
 Each mock persona has a workspace role.
 The session response includes the role and computed capabilities so the client does not check group or role names in components.
-Only the `workspace-admin` role grants `manageWidgets` and `editWorkspaceMetadata`, and the workspace widget and workspace metadata write endpoints reject other roles with `403`.
+Only the `workspace-admin` role grants `manageWidgets`, `editWorkspaceMetadata`, and `switchAppChannel`, and the workspace widget, workspace metadata, and app channel write endpoints reject other roles with `403`.
+App channel payloads map each app ID to `{ "kind": "private" }` or `{ "kind": "shared", "color": "red" | "amber" | "green" | "blue" | "violet" }`; the runtime channel key always resolves private selections to `private:<appId>`.
 
 ## Options
 

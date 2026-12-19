@@ -14,7 +14,9 @@ import {
     WORKSPACE_SIDEBAR_MIN_WIDTH,
     clampWorkspaceSidebarWidth,
 } from "../../constants/workspace-sidebar.constants";
+import type { AppChannelSelection } from "@shared-state/shared-state";
 import type { WorkspaceConfig } from "../../models/workbench.model";
+import { ChannelSelector } from "../channel-selector/channel-selector";
 
 interface SidebarResize {
     readonly pointerId: number;
@@ -24,7 +26,7 @@ interface SidebarResize {
 
 @Component({
     selector: "app-workspace-sidebar",
-    imports: [DsBadge, DsButton, DsIcon, DsIconButton],
+    imports: [ChannelSelector, DsBadge, DsButton, DsIcon, DsIconButton],
     templateUrl: "./workspace-sidebar.html",
     styleUrl: "./workspace-sidebar.scss",
     host: {
@@ -43,11 +45,14 @@ export class WorkspaceSidebar {
     readonly width = model(WORKSPACE_SIDEBAR_DEFAULT_WIDTH);
     readonly canManageWidgets = input(false);
     readonly canEditWorkspaceMetadata = input(false);
+    readonly canSwitchAppChannel = input(false);
+    readonly channel = input.required<AppChannelSelection>();
     readonly widgetMenuOpen = input(false);
 
     readonly workspaceSelect = output<WorkspaceConfig>();
     readonly widgetMenuToggle = output<void>();
     readonly editWorkspace = output<void>();
+    readonly channelSelect = output<AppChannelSelection>();
 
     protected readonly minWidth = WORKSPACE_SIDEBAR_MIN_WIDTH;
     protected readonly maxWidth = WORKSPACE_SIDEBAR_MAX_WIDTH;

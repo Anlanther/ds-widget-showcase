@@ -6,14 +6,15 @@ Use this when writing or reviewing widget component code, SCSS, or token usage.
 
 - Selector `app-<name>`, class `<Name>`, standalone with the default `OnPush` change detection.
 - Use `.ts`, `.html`, and `.scss` files with relative `templateUrl` and `styleUrl`.
-- Expose the shared contract inputs from `@shared-state/shared-state`: `title`, `subtitle`, `icon`, `iconTone`, `badge`, `badgeVariant`, `widgetId`, `workspaceId`, and `onAction`.
+- Expose the shared contract inputs from `@shared-state/shared-state`: `title`, `subtitle`, `icon`, `iconTone`, `badge`, `badgeVariant`, `appId`, `widgetId`, `workspaceId`, and `onAction`.
 - Read host-supplied widget state through `SharedStateService.selectWidgetState<TState>(widgetId, workspaceId)` with the state type from the widget's own `src/app/models/` folder, and fall back to the widget's own default state from `src/app/constants/` when host state is absent.
 - Follow `state-management` for widget state ownership, reset behavior, persistence, and host actions; keep transient state in widget signals sourced from host state and send host intents through `onAction`.
+- Use `injectWidgetChannel({ appId, workspaceId, widgetId })` from `@shared-state/shared-state` for cross-widget pub/sub messages instead of importing peer widgets or emitting DOM events; subscriptions clean up on destroy.
 - Compose `ds-card`, `ds-card-header-action`, and `ds-card-footer` as the card shell.
 - Prefer existing `@design-system/ui`, `@design-system/forms`, `@design-system/layout`, `@design-system/overlays`, `@design-system/navigation`, `@design-system/data`, `@design-system/disclosure`, and `@design-system/pickers` primitives over custom markup.
 - Use signals, `computed()`, `input()`, `model()`, `output()`, and native control flow.
 - Keep interactions accessible with accessible names, focus states, and keyboard behavior.
-- The module exposed as `./Widget` default-exports only the standalone component; the host provides `provideDesignSystem` and passes the shared contract inputs, including `widgetId`, `workspaceId`, and `onAction`.
+- The module exposed as `./Widget` default-exports only the standalone component; the host provides `provideDesignSystem` and passes the shared contract inputs, including `appId`, `widgetId`, `workspaceId`, and `onAction`.
 - Do not declare design system providers inside the exposed widget component and never import from `apps/showcase`; the standalone preview provides its own design system in `src/bootstrap.ts`.
 - The module exposed as `./Metadata` default-exports the widget's `WidgetMetadata`; keep widget-local models, constants, and metadata values inside `src/app/`.
 

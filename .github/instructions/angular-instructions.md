@@ -49,6 +49,12 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Keep generic cross-remote state services and widget host contracts in `@shared-state/shared-state`; use the `state-management` skill for state ownership and persistence rules
 - Keep each widget's state interfaces, defaults, and type guards in its own `apps/widgets/<widget-name>/src/app/models/` and `constants/` folders; do not add widget-specific state types to `shared-state` or another widget
 
+## Async and RxJS
+
+- Use RxJS Observables and operators for async work, HTTP calls, debounced writes, and serialized queues instead of Promises, Promise chains, or manual timers.
+- Use `rxResource()` for Observable loaders and reserve `resource()` for loaders that must return a Promise.
+- Keep Promises out of stores, services, and persistence helpers; convert only at boundaries that require a Promise, using `firstValueFrom` or `lastValueFrom`.
+
 ## Templates
 
 - Keep templates simple and avoid complex logic

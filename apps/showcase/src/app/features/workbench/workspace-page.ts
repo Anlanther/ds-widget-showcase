@@ -7,8 +7,15 @@ import {
     model,
     signal,
 } from "@angular/core";
-import { SharedStateService } from "@shared-state/shared-state";
-import type { WidgetAction, WidgetMetadata } from "@shared-state/shared-state";
+import {
+    SharedStateService,
+    appChannelSelectionLabel,
+} from "@shared-state/shared-state";
+import type {
+    AppChannelSelection,
+    WidgetAction,
+    WidgetMetadata,
+} from "@shared-state/shared-state";
 import { WidgetCatalog } from "../../core/federation/widget-catalog";
 import { appIdForTabId } from "../../core/state/access.model";
 import { AccessService } from "../../core/state/access.service";
@@ -25,9 +32,10 @@ import type {
     WorkspaceMetadata,
     WorkspaceWidget,
 } from "./models/workbench.model";
-import { WorkspaceMetadataStore } from "./state/workspace-metadata.store";
-import { WorkspaceSidebarStore } from "./state/workspace-sidebar.store";
-import { WorkbenchStore } from "./state/workbench.store";
+import { AppChannelStore } from "./state/app-channel/app-channel.store";
+import { WorkspaceMetadataStore } from "./state/workspace-metadata/workspace-metadata.store";
+import { WorkspaceSidebarStore } from "./state/workspace-sidebar/workspace-sidebar.store";
+import { WorkbenchStore } from "./state/workbench/workbench.store";
 
 @Component({
     selector: "app-workspace-page",
@@ -48,8 +56,10 @@ export class WorkspacePage {
     private readonly sidebar = inject(WorkspaceSidebarStore);
     private readonly catalog = inject(WidgetCatalog);
     private readonly access = inject(AccessService);
+    private readonly channelStore = inject(AppChannelStore);
 
     readonly tab = input.required<TabConfig>();
+    readonly visible = input(true);
     readonly notice = model<string>("");
 
     protected readonly editorOpen = signal(false, {
@@ -109,6 +119,7 @@ export class WorkspacePage {
     protected readonly canManageWidgets = this.access.canManageWidgets;
     protected readonly canEditWorkspaceMetadata =
         this.access.canEditWorkspaceMetadata;
+    protected readonly canSwitchAppChannel = this.access.canSwitchAppChannel;
     private readonly activeWorkspaceId = computed(
         () => this.activeWorkspace()?.id ?? "",
         { debugName: "workspacePage.activeWorkspaceId" },
@@ -116,6 +127,7 @@ export class WorkspacePage {
     protected readonly appId = computed(() => appIdForTabId(this.tab().id), {
         debugName: "workspacePage.appId",
     });
+    protected readonly appChannel = this.channelStore.selectChannel(this.appId);
     private readonly activeWorkspaceWidgets = this.store.selectWorkspaceWidgets(
         this.activeWorkspaceId,
     );
@@ -157,6 +169,17 @@ export class WorkspacePage {
 
     protected onSidebarCollapsedChange(collapsed: boolean): void {
         this.sidebar.setCollapsed(collapsed);
+    }
+
+    protected onChannelSelect(selection: AppChannelSelection): void {
+        if (!this.channelStore.setAppChannel(this.appId(), selection)) {
+            return;
+        }
+        this.notice.set(
+            selection.kind === "private"
+                ? "Using the private channel for this app"
+                : `${appChannelSelectionLabel(selection)} channel joined`,
+        );
     }
 
     protected onSidebarWidthChange(width: number): void {

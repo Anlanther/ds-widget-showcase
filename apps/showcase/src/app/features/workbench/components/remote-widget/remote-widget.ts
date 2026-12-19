@@ -28,6 +28,7 @@ export class RemoteWidget {
     readonly type = input.required<string>();
     readonly widget = input.required<WorkspaceWidget>();
     readonly workspaceId = input.required<string>();
+    readonly appId = input.required<string>();
     readonly action = output<WidgetAction>();
 
     private readonly forwardAction: WidgetActionHandler = (action) =>
@@ -44,6 +45,7 @@ export class RemoteWidget {
             const inputs: WidgetHostInputs = {
                 widgetId: widget.metadata.uuid,
                 workspaceId: this.workspaceId(),
+                appId: this.appId(),
                 title: widget.metadata.name,
                 subtitle: widget.metadata.description,
                 icon: widget.icon,

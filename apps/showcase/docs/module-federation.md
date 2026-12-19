@@ -8,7 +8,7 @@ For widget conventions, see the `widget-manager` skill; for creating remotes, se
 ## Startup and remote registration
 
 [main.ts](../src/main.ts) fetches [module-federation.manifest.json](../public/module-federation.manifest.json) through [remote-manifest.ts](../src/app/core/federation/remote-manifest.ts), registers each entry with `registerRemotes` from `@module-federation/enhanced/runtime`, and then imports [bootstrap.ts](../src/bootstrap.ts) to start Angular.
-The manifest maps container names such as `widgets_stats` to that environment's `remoteEntry.js` URL.
+The manifest maps container names such as `widgets_send_message` to that environment's `remoteEntry.js` URL.
 The development manifest points at `http://localhost:<port>/remoteEntry.js` for each widget port.
 Replace manifest URLs per environment when deploying the host and remotes separately.
 
@@ -16,10 +16,11 @@ Replace manifest URLs per environment when deploying the host and remotes separa
 
 [tools/module-federation/shared.ts](../../../tools/module-federation/shared.ts) defines `createSharedConfig()`, which the host and every widget remote pass to their federation config.
 It marks Angular, RxJS, `tslib`, `@shared-state/shared-state`, and every `@design-system/*` package as shared singletons with `loaded-first` sharing, so the host and loaded remotes use the same instances.
-Generic shared state services and widget contracts belong in `@shared-state/shared-state`, not in `apps/showcase`, so the host and remotes resolve the same module identity.
+Generic shared state services, widget pub/sub channels, and widget contracts belong in `@shared-state/shared-state`, not in `apps/showcase`, so the host and remotes resolve the same module identity.
 Each widget's own state interfaces, defaults, and type guards stay inside that widget remote.
 Because `DsDesignSystemService` is a shared singleton, theme, color scheme, density, and runtime token changes made in the host update remote widgets without remote-specific providers.
 Because `SharedStateService` is also a shared singleton from `@shared-state/shared-state`, host-seeded widget state is available to every remote without recreating components.
+`WidgetChannelService` is another shared singleton from the same package, so widgets in every loaded remote publish and subscribe through one channel bus; see [widget-channels.md](../../../libs/shared-state/docs/widget-channels.md).
 Remote widgets render inside the host document and inherit its root CSS variables and `data-ds-*` attributes, so token-driven widget styles update with the host's top bar controls.
 
 ## Build and dev server configuration
@@ -38,10 +39,10 @@ The host build writes to `dist/apps/showcase/browser` and each remote build writ
 [widget-remote.constants.ts](../src/app/core/federation/widget-remote.constants.ts) defines the `Widget` and `Metadata` expose names.
 [remote-widget-loader.ts](../src/app/features/workbench/services/remote-widget-loader.ts) resolves a widget type to its discovered container, loads and caches the remote component promise per type, and removes failed entries so a retry can succeed.
 [remote-widget.ts](../src/app/features/workbench/components/remote-widget/remote-widget.ts) models loading, resolved, and error states with `resource()` and renders the loaded component with `NgComponentOutlet`.
-It passes the shared contract inputs from `@shared-state/shared-state`: `widgetId` from `metadata.uuid`, `workspaceId`, the card chrome inputs mapped from metadata and widget config, and the `onAction` callback input.
-[shell.ts](../src/app/shell/shell.ts) seeds widget state into `SharedStateService` from the per-widget mock data in the [testing-utils](../../../libs/testing-utils/src/lib/mock-data/) library, and [workspace-page.ts](../src/app/features/workbench/workspace-page.ts) renders the grid through [workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts) and the floating [widget menu](../src/app/features/workbench/components/widget-menu/widget-menu.ts).
+It passes the shared contract inputs from `@shared-state/shared-state`: `appId` from the active workbench tab, `widgetId` from `metadata.uuid`, `workspaceId`, the card chrome inputs mapped from metadata and widget config, and the `onAction` callback input.
+[shell.ts](../src/app/shell/shell.ts) seeds widget state into `SharedStateService` from per-widget mock data in the [testing-utils](../../../libs/testing-utils/src/lib/mock-data/) library when fixtures exist, and [workspace-page.ts](../src/app/features/workbench/workspace-page.ts) renders the grids through [workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts) and the floating [widget menu](../src/app/features/workbench/components/widget-menu/widget-menu.ts).
 Widget metadata, menu, grid, and layout behavior is documented in [workspace-widgets.md](./workspace-widgets.md).
-Widget actions are emitted through the `RemoteWidget` `action` output and handled in `Workbench`.
+Widget actions are emitted through the `RemoteWidget` `action` output and handled in `WorkspacePage`.
 The remote widget template shows a loading status while the resource resolves and an alert with a retry action if loading fails.
 Because the host has no static imports of widget components or central widget lists, each widget compiles and deploys independently.
 
@@ -52,7 +53,7 @@ The gateway serves `/module-federation.manifest.json` with every widget whose de
 `npx nx run local-widget-host:serve` starts only the gateway on port `4300`.
 `npx nx run showcase:local` starts only showcase on port `4200`, passing `SHOWCASE_LOCAL_WIDGET_SERVER=http://localhost:4300` and `SHOWCASE_LOCAL_BACKEND=http://localhost:4400` to [rspack.config.ts](../rspack.config.ts).
 In that mode showcase excludes the static manifest asset and [proxy.local.config.cjs](../proxy.local.config.cjs) proxies `/module-federation.manifest.json` to the gateway and `/api` to the local backend, so showcase points at the single widget gateway and backend.
-`npx nx run local-widget-host:serve-widgets --widgets=stats,goals` starts only the selected widget dev servers and does not start showcase.
+`npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-message` starts only the selected widget dev servers and does not start showcase.
 
 The gateway re-discovers widget directories and probes their dev server ports on manifest requests, so the gateway and showcase can stay running while widget dev servers start, stop, or change.
 Reload the showcase page after changing which widget dev servers are running.
@@ -86,17 +87,17 @@ Start every discovered widget dev server, or choose a subset, in another termina
 
 ```sh
 npx nx run local-widget-host:serve-widgets
-npx nx run local-widget-host:serve-widgets --widgets=stats,goals
+npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-message
 ```
 
 Start the host and one widget remote directly without the gateway:
 
 ```sh
-npx nx run-many -t serve -p showcase widgets-stats
+npx nx run-many -t serve -p showcase widgets-send-message
 ```
 
 The host runs on port `4200` and each widget dev server runs on the port in its `rspack.config.ts` and manifest entry.
-A widget's `serve` target depends on `showcase:serve`, so `npx nx serve widgets-stats` also starts the host.
+A widget's `serve` target depends on `showcase:serve`, so `npx nx serve widgets-send-message` also starts the host.
 Serving the host alone with `npx nx serve showcase` renders the design system shell, but the widget menu reports unavailable remotes and widget slots report remote load errors until their remotes or the local widget host are served.
 In a devcontainer, `.devcontainer/devcontainer.json` lists only the fixed workspace ports `4200`, `4300`, `4400`, `4500`, and `4600` in `forwardPorts`.
 Widget dev server ports stay container-internal and are reached through the local widget gateway on `4300`, including standalone previews at `http://localhost:4300/widgets/<container>/`; adding widget remotes does not require editing `forwardPorts`.
@@ -105,8 +106,8 @@ With `showcase:local`, the host browser uses port `4200` for showcase and backen
 To check production builds locally, build the projects and serve their static output:
 
 ```sh
-npx nx run-many -t build -p showcase widgets-stats
-npx nx run-many -t serve-static -p showcase widgets-stats
+npx nx run-many -t build -p showcase widgets-send-message
+npx nx run-many -t serve-static -p showcase widgets-send-message
 ```
 
 ## Validation
@@ -114,8 +115,8 @@ npx nx run-many -t serve-static -p showcase widgets-stats
 Run lint and build for the host and the affected remotes:
 
 ```sh
-npx nx run-many -t lint -p widgets-stats,showcase --skip-nx-cache
-npx nx run-many -t build -p widgets-stats,showcase --skip-nx-cache
+npx nx run-many -t lint -p widgets-send-message,showcase --skip-nx-cache
+npx nx run-many -t build -p widgets-send-message,showcase --skip-nx-cache
 ```
 
 Confirm the host loads metadata and widgets from the manifest and each remote build emits `remoteEntry.js` with its exposed modules.

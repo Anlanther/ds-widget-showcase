@@ -35,7 +35,7 @@ No package deep-imports another package's source files.
 3. Run `npx nx run design-system-tokens:generate`.
 4. Review the updated `src/lib/generated/themes.ts` and `tokens.css`.
 5. Run `npx nx run design-system-tokens:check-generated` to confirm generated artifacts match the source.
-6. Serve the showcase host with one or more widget remotes that display tokens, for example `npx nx run-many -t serve -p showcase widgets-token-preview`, and verify the density, token libraries, light and dark mode, and contrast behavior.
+6. Serve the showcase host with one or more widget remotes that display tokens, for example `npx nx run-many -t serve -p showcase widgets-send-message`, and verify the density, token libraries, light and dark mode, and contrast behavior.
 
 The generator validates required theme sections, matching keys across every token library, matching `dark` override keys, matching density scale keys, and non-empty colour token strings in both schemes.
 The generated files are committed so builds and applications do not need to run generation first.
@@ -163,8 +163,8 @@ npx nx run-many -t lint
 npx nx run-many -t build --skip-nx-cache
 npx nx run local-widget-host:serve
 npx nx run showcase:local
-npx nx run local-widget-host:serve-widgets --widgets=stats,goals
-npx nx run-many -t serve -p showcase widgets-stats
+npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-message
+npx nx run-many -t serve -p showcase widgets-send-message
 npm run graph
 ```
 

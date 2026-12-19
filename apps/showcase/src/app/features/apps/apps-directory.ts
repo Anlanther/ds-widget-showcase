@@ -1,11 +1,5 @@
 import { Component, computed, inject, output, signal } from "@angular/core";
-import {
-    DsBadge,
-    DsButton,
-    DsIcon,
-    DsIconButton,
-    DsSpinner,
-} from "@design-system/ui";
+import { DsButton, DsIcon } from "@design-system/ui";
 import { DsChipList, DsInput, DsSelect } from "@design-system/forms";
 import type {
     DsChipListValue,
@@ -13,12 +7,11 @@ import type {
     DsSelectOption,
     DsSelectValue,
 } from "@design-system/forms";
-import type { WidgetMetadata } from "@shared-state/shared-state";
-import { WidgetCatalog } from "../../core/federation/widget-catalog";
 import { AccessService } from "../../core/state/access.service";
 import { AppCard } from "./components/app-card/app-card";
+import { BUILT_IN_APPS } from "./constants/built-in-apps.constants";
 import type { AppCardItem } from "./models/app-card.model";
-import { catalogAppId, catalogAppToCard } from "./models/app-card.model";
+import { builtInAppToCard } from "./models/built-in-app.model";
 import { decorateAppCard } from "./state/app-access";
 import { UserAppsStore } from "./state/user-apps.store";
 
@@ -26,42 +19,25 @@ const ALL_CATEGORIES = "all";
 
 @Component({
     selector: "app-apps-directory",
-    imports: [
-        DsBadge,
-        DsButton,
-        DsChipList,
-        DsIcon,
-        DsIconButton,
-        DsInput,
-        DsSelect,
-        DsSpinner,
-        AppCard,
-    ],
+    imports: [DsButton, DsChipList, DsIcon, DsInput, DsSelect, AppCard],
     templateUrl: "./apps-directory.html",
     styleUrl: "./apps-directory.scss",
 })
 export class AppsDirectory {
-    private readonly catalog = inject(WidgetCatalog);
     private readonly userApps = inject(UserAppsStore);
     private readonly access = inject(AccessService);
 
     readonly openApp = output<AppCardItem>();
 
-    protected readonly apps = computed<readonly WidgetMetadata[]>(
+    protected readonly apps = computed<readonly AppCardItem[]>(
         () =>
-            this.catalog
-                .definitions()
-                .filter(
-                    (app) =>
-                        this.access.appDecision(catalogAppId(app.type))
-                            .level !== "hidden",
-                )
+            BUILT_IN_APPS.filter(
+                (app) => this.access.appDecision(app.id).level !== "hidden",
+            )
+                .map((app) => builtInAppToCard(app))
                 .sort((first, second) => first.name.localeCompare(second.name)),
         { debugName: "appsDirectory.apps" },
     );
-    protected readonly loading = this.catalog.loading;
-    protected readonly hasError = this.catalog.hasError;
-    protected readonly failedRemotes = this.catalog.failures;
     protected readonly favouriteAppIds = computed<ReadonlySet<string>>(
         () => new Set(this.userApps.favouriteAppIds()),
         { debugName: "appsDirectory.favouriteAppIds" },
@@ -119,7 +95,7 @@ export class AppsDirectory {
         { debugName: "appsDirectory.hasFilters" },
     );
 
-    protected readonly filteredApps = computed<readonly WidgetMetadata[]>(
+    protected readonly filteredApps = computed<readonly AppCardItem[]>(
         () => {
             const term = this.query().trim().toLowerCase();
             const category = this.categoryFilter();
@@ -145,7 +121,7 @@ export class AppsDirectory {
                 return [
                     app.name,
                     app.description,
-                    app.type,
+                    app.meta,
                     app.category,
                     ...app.tags,
                 ]
@@ -159,12 +135,12 @@ export class AppsDirectory {
 
     protected readonly visibleAppCards = computed<readonly AppCardItem[]>(
         () =>
-            this.filteredApps().flatMap((app) => {
-                const card = decorateAppCard(
-                    catalogAppToCard(app),
-                    this.access.appDecision(catalogAppId(app.type)),
+            this.filteredApps().flatMap((card) => {
+                const decorated = decorateAppCard(
+                    card,
+                    this.access.appDecision(card.id),
                 );
-                return card ? [card] : [];
+                return decorated ? [decorated] : [];
             }),
         { debugName: "appsDirectory.visibleAppCards" },
     );
@@ -217,9 +193,5 @@ export class AppsDirectory {
         this.query.set("");
         this.categoryFilter.set(ALL_CATEGORIES);
         this.selectedTags.set([]);
-    }
-
-    protected retry(): void {
-        this.catalog.reload();
     }
 }

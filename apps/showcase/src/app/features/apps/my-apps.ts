@@ -1,22 +1,13 @@
 import { Component, computed, inject, output, signal } from "@angular/core";
-import {
-    DsBadge,
-    DsButton,
-    DsIcon,
-    DsIconButton,
-    DsSpinner,
-} from "@design-system/ui";
-import type { WidgetMetadata } from "@shared-state/shared-state";
-import { WidgetCatalog } from "../../core/federation/widget-catalog";
+import { DsBadge, DsButton, DsIcon } from "@design-system/ui";
 import { AccessService } from "../../core/state/access.service";
 import { AppCard } from "./components/app-card/app-card";
 import { CreateAppDialog } from "./components/create-app-dialog/create-app-dialog";
+import { BUILT_IN_APPS } from "./constants/built-in-apps.constants";
 import type { AppCardItem } from "./models/app-card.model";
-import {
-    catalogAppId,
-    catalogAppToCard,
-    createdAppToCard,
-} from "./models/app-card.model";
+import { createdAppToCard } from "./models/app-card.model";
+import type { BuiltInApp } from "./models/built-in-app.model";
+import { builtInAppToCard } from "./models/built-in-app.model";
 import type { CreateAppValue } from "./models/user-app.model";
 import { decorateAppCard } from "./state/app-access";
 import { buildSuggestedAppCards } from "./state/suggested-apps";
@@ -24,44 +15,27 @@ import { UserAppsStore } from "./state/user-apps.store";
 
 @Component({
     selector: "app-my-apps",
-    imports: [
-        DsBadge,
-        DsButton,
-        DsIcon,
-        DsIconButton,
-        DsSpinner,
-        AppCard,
-        CreateAppDialog,
-    ],
+    imports: [DsBadge, DsButton, DsIcon, AppCard, CreateAppDialog],
     templateUrl: "./my-apps.html",
     styleUrl: "./my-apps.scss",
 })
 export class MyApps {
-    private readonly catalog = inject(WidgetCatalog);
     private readonly userApps = inject(UserAppsStore);
     private readonly access = inject(AccessService);
 
     readonly openDirectory = output<void>();
     readonly openApp = output<AppCardItem>();
 
-    protected readonly loading = this.catalog.loading;
-    protected readonly hasError = this.catalog.hasError;
-    protected readonly failedRemotes = this.catalog.failures;
     protected readonly dialogOpen = signal(false, {
         debugName: "myApps.dialogOpen",
     });
 
-    private readonly catalogApps = computed<readonly WidgetMetadata[]>(
+    private readonly builtInApps = computed<readonly BuiltInApp[]>(
         () =>
-            this.catalog
-                .definitions()
-                .filter(
-                    (app) =>
-                        this.access.appDecision(catalogAppId(app.type))
-                            .level !== "hidden",
-                )
-                .sort((first, second) => first.name.localeCompare(second.name)),
-        { debugName: "myApps.catalogApps" },
+            BUILT_IN_APPS.filter(
+                (app) => this.access.appDecision(app.id).level !== "hidden",
+            ),
+        { debugName: "myApps.builtInApps" },
     );
     protected readonly favouriteAppIds = computed<ReadonlySet<string>>(
         () => new Set(this.userApps.favouriteAppIds()),
@@ -80,11 +54,11 @@ export class MyApps {
     );
     protected readonly favouriteCards = computed<readonly AppCardItem[]>(
         () => {
-            const catalogCards = new Map(
-                this.catalogApps().flatMap((app) => {
+            const builtInCards = new Map(
+                this.builtInApps().flatMap((app) => {
                     const card = decorateAppCard(
-                        catalogAppToCard(app),
-                        this.access.appDecision(catalogAppId(app.type)),
+                        builtInAppToCard(app),
+                        this.access.appDecision(app.id),
                     );
                     return card ? [[card.id, card] as const] : [];
                 }),
@@ -94,7 +68,7 @@ export class MyApps {
             );
             const cards: AppCardItem[] = [];
             for (const id of this.userApps.favouriteAppIds()) {
-                const card = catalogCards.get(id) ?? createdCards.get(id);
+                const card = builtInCards.get(id) ?? createdCards.get(id);
                 if (card) {
                     cards.push(card);
                 }
@@ -108,7 +82,7 @@ export class MyApps {
     protected readonly suggestedCards = computed<readonly AppCardItem[]>(
         () =>
             buildSuggestedAppCards(
-                this.catalogApps(),
+                this.builtInApps(),
                 this.favouriteAppIds(),
                 this.userApps.createdApps(),
             ).flatMap((card) => {
@@ -122,8 +96,8 @@ export class MyApps {
     );
     protected readonly suggestedEmptyMessage = computed(
         () =>
-            this.catalogApps().length === 0
-                ? "Start an app remote to register apps for suggestions."
+            this.builtInApps().length === 0
+                ? "No built-in apps are available."
                 : "You have already favourited every available app.",
         { debugName: "myApps.suggestedEmptyMessage" },
     );
@@ -165,9 +139,5 @@ export class MyApps {
 
     protected removeApp(card: AppCardItem): void {
         this.userApps.removeCreatedApp(card.id);
-    }
-
-    protected retry(): void {
-        this.catalog.reload();
     }
 }

@@ -1,0 +1,58 @@
+<ds-card
+    [heading]="title()"
+    [subheading]="subtitle()"
+    [icon]="icon()"
+    [iconTone]="iconTone()"
+>
+    @if (badge()) {
+    <ds-badge dsCardHeaderAction size="sm" [variant]="badgeVariant()">
+        {{ badge() }}
+    </ds-badge>
+    }
+
+    <div class="message-logger__channel">
+        <span class="message-logger__channel-label">Channel</span>
+        <ds-badge size="sm" variant="outline">{{ channelLabel() }}</ds-badge>
+    </div>
+
+    <div class="message-logger__toolbar">
+        <span class="message-logger__count">
+            {{ entries().length }} logged (last {{ historyLimit }})
+        </span>
+        <ds-button
+            variant="ghost"
+            size="sm"
+            iconStart="refresh"
+            [disabled]="entries().length === 0"
+            (clicked)="clear()"
+        >
+            Clear
+        </ds-button>
+    </div>
+
+    @if (entries().length === 0) {
+    <p class="message-logger__empty">
+        No messages logged yet. Messages on this channel will appear here.
+    </p>
+    } @else {
+    <ol class="message-logger__list">
+        @for (entry of entries(); track entry.id) {
+        <li class="message-logger__entry">
+            <div class="message-logger__entry-head">
+                <ds-badge size="sm" [variant]="typeBadgeVariant(entry.type)">
+                    {{ typeLabel(entry.type) }}
+                </ds-badge>
+                <time [attr.datetime]="entry.sentAt"
+                    >{{ entry.sentAt | date: "HH:mm:ss" }}</time
+                >
+            </div>
+            <p class="message-logger__text">{{ entry.text }}</p>
+            <p class="message-logger__meta">
+                {{ entry.sender.appId }} / {{ entry.sender.workspaceId }} / {{
+                entry.sender.widgetId }}
+            </p>
+        </li>
+        }
+    </ol>
+    }
+</ds-card>

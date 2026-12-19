@@ -8,24 +8,31 @@
     (widthChange)="onSidebarWidthChange($event)"
     [canManageWidgets]="canManageWidgets()"
     [canEditWorkspaceMetadata]="canEditWorkspaceMetadata()"
+    [canSwitchAppChannel]="canSwitchAppChannel()"
+    [channel]="appChannel()"
     [widgetMenuOpen]="widgetMenuOpen()"
     (workspaceSelect)="onWorkspaceSelect($event)"
     (widgetMenuToggle)="toggleWidgetMenu()"
     (editWorkspace)="openWorkspaceEditor()"
+    (channelSelect)="onChannelSelect($event)"
 />
 
 <main class="workspace-page__main">
+    @for (gridWorkspace of workspaces(); track gridWorkspace.id) {
     <app-workspace-grid
+        class="workspace-page__grid"
+        [hidden]="gridWorkspace.id !== workspace.id"
+        [attr.inert]="gridWorkspace.id !== workspace.id ? '' : null"
+        [active]="visible() && gridWorkspace.id === workspace.id"
         [appId]="appId()"
-        [workspaceId]="workspace.id"
+        [workspaceId]="gridWorkspace.id"
         [loading]="widgetCatalogLoading()"
         [canManageWidgets]="canManageWidgets()"
         (editWidget)="openEditWidget($event)"
         (removeWidget)="onRemoveWidget($event)"
         (widgetAction)="onWidgetAction($event)"
     />
-
-    @if (widgetMenuOpen()) {
+    } @if (widgetMenuOpen()) {
     <app-widget-menu
         [widgets]="widgetMenuWidgets()"
         [placedCounts]="placedWidgetCounts()"

@@ -1,0 +1,89 @@
+:host {
+    display: block;
+}
+
+.receive-message__channel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-2);
+    padding: var(--ds-space-2) var(--ds-space-3);
+    border: 1px solid var(--ds-color-border);
+    border-radius: var(--ds-radius-full);
+    background: var(--ds-color-surface-muted);
+}
+
+.receive-message__channel-label {
+    color: var(--ds-color-text-muted);
+    font-size: var(--ds-font-size-xs);
+    font-weight: var(--ds-font-weight-medium);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.receive-message__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-2);
+}
+
+.receive-message__count {
+    color: var(--ds-color-text-muted);
+    font-size: var(--ds-font-size-xs);
+    font-weight: var(--ds-font-weight-medium);
+}
+
+.receive-message__empty {
+    margin: 0;
+    padding: var(--ds-space-4);
+    border: 1px dashed var(--ds-color-border);
+    border-radius: var(--ds-radius-md);
+    color: var(--ds-color-text-muted);
+    font-size: var(--ds-font-size-sm);
+    text-align: center;
+}
+
+.receive-message__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-2);
+    max-height: 220px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.receive-message__item {
+    padding: var(--ds-space-3);
+    border: 1px solid var(--ds-color-border);
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-color-surface-muted);
+}
+
+.receive-message__item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-2);
+}
+
+.receive-message__item-head time {
+    color: var(--ds-color-text-subtle);
+    font-size: var(--ds-font-size-xs);
+}
+
+.receive-message__text {
+    margin: var(--ds-space-2) 0 0;
+    color: var(--ds-color-text);
+    font-size: var(--ds-font-size-sm);
+    overflow-wrap: anywhere;
+}
+
+.receive-message__meta {
+    margin: var(--ds-space-1) 0 0;
+    color: var(--ds-color-text-subtle);
+    font-size: var(--ds-font-size-xs);
+    overflow-wrap: anywhere;
+}

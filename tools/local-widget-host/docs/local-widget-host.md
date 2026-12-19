@@ -41,7 +41,7 @@ npx nx run showcase:local
 Start the selected widget dev servers in a separate terminal:
 
 ```sh
-npx nx run local-widget-host:serve-widgets --widgets=stats,goals
+npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-message
 ```
 
 Run those commands in separate terminals for local development.

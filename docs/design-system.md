@@ -111,11 +111,10 @@ It demonstrates the design system at work:
 - Selecting a size calls `DsDesignSystemService.setDensity()` and updates `data-ds-density` on the document root, so the top tab bar, menus, sidebar, and widgets scale together.
 - Each tab exposes multiple workspaces in a left `ds-nav-list`.
 - Each workspace renders multiple widgets built from cards, inputs, toggles, progress bars, badges, avatars, buttons, icons, and menus.
-- The `Foundations` workspace includes a live token library preview and a surface lab for surface, radius, and elevation tokens.
-- The `Analytics` workspace includes a notification rules widget that composes radio, select, slider, chip, and checkbox controls.
+- Workspaces host the messaging widgets `send-message`, `receive-message`, and `message-logger`, which also demonstrate components, forms, and token-driven styling.
 - Every widget consumes semantic tokens and updates immediately when the token library or color scheme changes.
 - Each widget is an independently deployable Module Federation remote under `apps/widgets/<widget-name>` that exposes `./Widget` and widget-level `./Metadata`; showcase loads remotes and metadata at runtime through `apps/showcase/public/module-federation.manifest.json` and the shared Angular and design system singleton runtime in `tools/module-federation/shared.ts`.
 - A floating, movable widget menu indexes discovered widget metadata by description, type, category, and tags, and adds widgets to the active workspace.
 
 See [apps/showcase/docs/index.md](../apps/showcase/docs/index.md) for showcase-specific documentation, including [module-federation.md](../apps/showcase/docs/module-federation.md).
-Run the showcase host with its widget remotes, for example `npx nx run-many -t serve -p showcase widgets-stats`.
+Run the showcase host with its widget remotes, for example `npx nx run-many -t serve -p showcase widgets-send-message`.

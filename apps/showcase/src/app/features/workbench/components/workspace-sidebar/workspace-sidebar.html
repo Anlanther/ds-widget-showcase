@@ -60,6 +60,13 @@
     </section>
     }
 
+    <app-channel-selector
+        [selection]="channel()"
+        [collapsed]="collapsed()"
+        [canSwitch]="canSwitchAppChannel()"
+        (channelSelect)="channelSelect.emit($event)"
+    />
+
     <nav class="workspace-sidebar__nav" aria-label="Workspaces">
         @if (!collapsed()) {
         <h2 class="workspace-sidebar__section-title">Workspaces</h2>

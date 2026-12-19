@@ -5,6 +5,10 @@
     min-height: 0;
 }
 
+:host([hidden]) {
+    display: none;
+}
+
 .workspace-grid {
     position: relative;
     height: 100%;

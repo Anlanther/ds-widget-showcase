@@ -22,40 +22,6 @@
         </div>
     </header>
 
-    @if (failedRemotes().length > 0) {
-    <div class="my-apps__warning" role="status">
-        <ds-icon name="alert-triangle" size="sm" />
-        <span>
-            {{ failedRemotes().length }} app remote{{ failedRemotes().length ===
-            1 ? "" : "s" }} could not be loaded.
-        </span>
-        <ds-icon-button
-            icon="refresh"
-            label="Retry loading apps"
-            size="sm"
-            (clicked)="retry()"
-        />
-    </div>
-    } @if (loading()) {
-    <div class="my-apps__state" role="status">
-        <ds-spinner size="md" label="Loading apps" />
-        <div>
-            <h2>Loading your apps</h2>
-            <p>Resolving app metadata from remote containers.</p>
-        </div>
-    </div>
-    } @else if (hasError()) {
-    <div class="my-apps__state" role="alert">
-        <ds-icon name="alert-triangle" size="lg" />
-        <div>
-            <h2>Apps could not be loaded</h2>
-            <p>Check the remote manifest and try again.</p>
-        </div>
-        <ds-button variant="outline" iconStart="refresh" (clicked)="retry()">
-            Retry
-        </ds-button>
-    </div>
-    } @else {
     <section
         class="my-apps__section"
         aria-labelledby="my-apps-favourites-title"
@@ -198,7 +164,6 @@
         </ul>
         }
     </section>
-    }
 
     <app-create-app-dialog
         [open]="dialogOpen()"

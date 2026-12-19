@@ -1,12 +1,15 @@
 import { isDevMode } from "@angular/core";
 import type { DsDesignSystemService } from "@design-system/ui";
-import type { SharedStateService } from "@shared-state/shared-state";
+import type {
+    SharedStateService,
+    WidgetChannelService,
+} from "@shared-state/shared-state";
 import type { WidgetCatalog } from "../../core/federation/widget-catalog";
 import type { AccessService } from "../../core/state/access.service";
 import type { AuthService } from "../../core/state/auth.service";
 import type { DesignSystemPreferencesService } from "../../core/state/design-system-preferences.service";
 import type { UserAppsStore } from "../../features/apps/state/user-apps.store";
-import type { WorkbenchStore } from "../../features/workbench/state/workbench.store";
+import type { WorkbenchStore } from "../../features/workbench/state/workbench/workbench.store";
 
 export interface ShowcaseDebugBridge {
     readonly auth: AuthService;
@@ -14,6 +17,7 @@ export interface ShowcaseDebugBridge {
     readonly workbench: WorkbenchStore;
     readonly userApps: UserAppsStore;
     readonly sharedState: SharedStateService;
+    readonly channels: WidgetChannelService;
     readonly catalog: WidgetCatalog;
     readonly designSystem: DsDesignSystemService;
     readonly preferences: DesignSystemPreferencesService;

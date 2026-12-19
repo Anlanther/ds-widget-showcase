@@ -19,6 +19,7 @@ export function createAppTab(card: AppCardItem): ShellTab {
         label: card.name,
         icon: card.icon,
         slug: card.slug,
+        widgetTypes: card.widgetTypes,
         workspaces: [
             {
                 id: appWorkspaceId(id),

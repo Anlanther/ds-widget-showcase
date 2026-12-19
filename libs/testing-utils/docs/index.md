@@ -5,6 +5,6 @@ Keep this file up to date whenever documents are added, renamed, or removed.
 
 ## Root
 
-| Document                                 | Summary | Read when |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------- | --- |
-| [testing-utils.md](./testing-utils.md)   | Widget mock data organization, resolver helpers, and how the showcase host seeds widget state. | Using or changing widget mock data organization, resolver helpers, or host state seeding. |
+| Document                               | Summary                                                                                                                 | Read when                                                                                 |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [testing-utils.md](./testing-utils.md) | Generic mock widget state helpers, resolver behavior, and how the showcase host seeds widget state when fixtures exist. | Using or changing widget mock data organization, resolver helpers, or host state seeding. |

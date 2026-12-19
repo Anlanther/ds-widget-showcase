@@ -19,7 +19,7 @@ Start the local backend, local widget gateway, showcase, and selected widget dev
 npx nx run local-backend:serve
 npx nx run local-widget-host:serve
 npx nx run showcase:local
-npx nx run local-widget-host:serve-widgets --widgets=activity,controls,goals,settings,showcase,stats,surface-lab,team,token-preview
+npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-message,message-logger
 ```
 
 `local-backend` stores OAuth sessions and user state in `tmp/local-backend/state.json` and serves `/api` on port `4400`.
@@ -30,7 +30,7 @@ Reload the showcase page after starting or stopping widget dev servers so it fet
 To run the host and one widget remote directly instead:
 
 ```sh
-npx nx run-many -t serve -p showcase widgets-stats
+npx nx run-many -t serve -p showcase widgets-send-message
 ```
 
 The local backend is required for sign-in and persisted state; `nx serve showcase` proxies `/api` to `http://localhost:4400` by default.
@@ -38,7 +38,7 @@ Serving `showcase` alone renders the design system shell, but the widget menu re
 To serve the built host and a built remote:
 
 ```sh
-npx nx run-many -t serve-static -p showcase widgets-stats
+npx nx run-many -t serve-static -p showcase widgets-send-message
 ```
 
 In a devcontainer, `.devcontainer/devcontainer.json` forwards only the fixed workspace ports `4200`, `4300`, `4400`, `4500`, and `4600`.

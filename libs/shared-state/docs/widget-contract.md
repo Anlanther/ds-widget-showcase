@@ -9,11 +9,12 @@ Its public entry point is [src/index.ts](../src/index.ts), which exports the con
 
 - `WidgetChromeInputs` carries `title`, `subtitle`, `icon`, `iconTone`, `badge`, and `badgeVariant` for the widget card header.
 - `WidgetInstanceInputs` carries `widgetId` and `workspaceId` so a widget can identify its instance and scope persisted or lifted state.
+- `WidgetHostInputs` also carries `appId`, the stable workbench app identity used for app channel routing; `WidgetInstanceInputs` stays unchanged so shared state keys remain `workspaceId::widgetId`.
 - `onAction` is a typed callback input because `NgComponentOutlet` supports input bindings but not output bindings.
 
-Every remote widget declares `widgetId`, `workspaceId`, and `onAction` alongside the chrome inputs.
+Every remote widget declares `appId`, `widgetId`, `workspaceId`, and `onAction` alongside the chrome inputs.
 Widget data and initial state come from `SharedStateService` instead of a `preset` input; see [widget-state.md](./widget-state.md).
-The standalone remote preview in `src/remote/remote-shell.ts` passes `widgetId="preview"` and `workspaceId="preview"` because the context inputs are required, and widgets fall back to their own default state when the host has not seeded any.
+The standalone remote preview in `src/remote/remote-shell.ts` passes `widgetId="preview"`, `workspaceId="preview"`, and `appId="preview"` because the context inputs are required, and widgets fall back to their own default state when the host has not seeded any.
 
 ## Actions
 
@@ -21,9 +22,15 @@ The standalone remote preview in `src/remote/remote-shell.ts` passes `widgetId="
 The current action is `notify`, which carries a message for the host workspace notice.
 `WidgetActionHandler` types the `onAction` callback input.
 
-The host handles actions in `Workbench` and decides how to apply them, for example by setting the workspace notice.
+The host handles actions in `WorkspacePage` and decides how to apply them, for example by setting the workspace notice.
 Widgets keep local view state, such as form drafts, filters, and temporary status, inside their own signals.
 Add new action variants to `WidgetAction` when a widget needs the host to navigate, persist, or perform work outside the widget.
+
+## Messaging
+
+Widgets exchange typed pub/sub messages through `WidgetChannelService` and `injectWidgetChannel` from this library.
+Message contracts and envelopes live in `widget-channel.model.ts`, the runtime bus lives in `widget-channel.service.ts`, and widget components bind their identity inputs to a scoped client with `injectWidgetChannel()`.
+See [widget-channels.md](./widget-channels.md) for the channel model, private and shared colour routing, message types, and host channel persistence.
 
 ## State guidelines
 

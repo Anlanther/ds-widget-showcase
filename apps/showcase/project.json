@@ -4,17 +4,14 @@
     "projectType": "application",
     "prefix": "app",
     "sourceRoot": "apps/showcase/src",
-    "tags": ["scope:showcase", "type:app"],
+    "tags": [
+        "scope:showcase",
+        "type:app"
+    ],
     "implicitDependencies": [
-        "widgets-activity",
-        "widgets-controls",
-        "widgets-goals",
-        "widgets-settings",
-        "widgets-showcase",
-        "widgets-stats",
-        "widgets-surface-lab",
-        "widgets-team",
-        "widgets-token-preview"
+        "widgets-message-logger",
+        "widgets-receive-message",
+        "widgets-send-message"
     ],
     "targets": {
         "local": {
@@ -32,7 +29,9 @@
         "serve-static": {
             "executor": "@nx/web:file-server",
             "continuous": true,
-            "dependsOn": ["build"],
+            "dependsOn": [
+                "build"
+            ],
             "readyWhen": {
                 "signal": true
             },

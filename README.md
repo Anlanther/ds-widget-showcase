@@ -18,11 +18,11 @@ npx nx build design-system
 npx nx build date-service
 npx nx build showcase
 npx nx run local-backend:serve
-npx nx run-many -t serve -p showcase widgets-stats
+npx nx run-many -t serve -p showcase widgets-send-message
 ```
 
 ```sh
 npx nx run design-system:storybook --host 0.0.0.0
 npx nx serve showcase --host 0.0.0.0
-npm run graph
+npx nx graph --file=tmp/graph.html
 ```

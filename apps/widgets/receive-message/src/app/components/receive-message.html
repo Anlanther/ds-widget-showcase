@@ -1,0 +1,67 @@
+<ds-card
+    [heading]="title()"
+    [subheading]="subtitle()"
+    [icon]="icon()"
+    [iconTone]="iconTone()"
+>
+    @if (badge()) {
+    <ds-badge dsCardHeaderAction size="sm" [variant]="badgeVariant()">
+        {{ badge() }}
+    </ds-badge>
+    }
+
+    <div class="receive-message__channel">
+        <span class="receive-message__channel-label">Channel</span>
+        <ds-badge size="sm" variant="outline">{{ channelLabel() }}</ds-badge>
+    </div>
+
+    <ds-chip-list
+        label="Subscribed message types"
+        [options]="typeOptions"
+        [value]="selectedTypes()"
+        selectionMode="multiple"
+        [hint]="selectionSummary()"
+        (valueChange)="onSelectionChange($event)"
+    />
+
+    <div class="receive-message__toolbar">
+        <span class="receive-message__count"
+            >{{ messages().length }} received</span
+        >
+        <ds-button
+            variant="ghost"
+            size="sm"
+            iconStart="refresh"
+            [disabled]="messages().length === 0"
+            (clicked)="clear()"
+        >
+            Clear
+        </ds-button>
+    </div>
+
+    @if (messages().length === 0) {
+    <p class="receive-message__empty">
+        No messages received yet. Send a message on this channel to see it here.
+    </p>
+    } @else {
+    <ul class="receive-message__list">
+        @for (message of messages(); track message.id) {
+        <li class="receive-message__item">
+            <div class="receive-message__item-head">
+                <ds-badge size="sm" [variant]="typeBadgeVariant(message.type)">
+                    {{ typeLabel(message.type) }}
+                </ds-badge>
+                <time [attr.datetime]="message.sentAt"
+                    >{{ message.sentAt | date: "HH:mm:ss" }}</time
+                >
+            </div>
+            <p class="receive-message__text">{{ message.text }}</p>
+            <p class="receive-message__meta">
+                {{ message.sender.appId }} / {{ message.sender.workspaceId }} /
+                {{ message.sender.widgetId }}
+            </p>
+        </li>
+        }
+    </ul>
+    }
+</ds-card>

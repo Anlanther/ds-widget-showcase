@@ -11,6 +11,8 @@ Keep state with the smallest owner that needs it and use signals for reactive st
 Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first.
 Read `docs/adr/0010-state-management-with-signals-and-services.md` for the state-management decision and exception policy, `docs/adr/0020-persist-showcase-state-in-backend.md` for backend persistence rules, `docs/adr/0021-debug-showcase-signals-with-angular-devtools.md` for debugging, and `docs/adr/0012-use-gridster2-and-workbench-store.md` for workbench layout state.
 Read `apps/showcase/docs/state-management.md` when working in showcase and `libs/shared-state/docs/widget-contract.md` when the host and a widget remote interact.
+Read `libs/shared-state/docs/widget-channels.md` and `apps/showcase/docs/app-channels.md` when adding cross-widget messaging, app channel selections, or channel persistence.
+Read `docs/adr/0025-keep-open-workbenches-mounted.md` when changing tab or workspace lifecycle; open workbenches and workspaces stay mounted and hidden, so widget local state resets on tab close or reload rather than on tab or workspace switch.
 Reusable components belong to `design-system-component`, widget remote layout and workbench wiring to `widget-manager`, docs and indexes to `doc-manager`, and package READMEs to `readme-manager`.
 Every path is relative to the project root.
 
@@ -28,9 +30,10 @@ Choose the narrowest owner before writing code:
 
 - Local component UI: component `signal()` and `computed()` inside the component; reset on unmount is expected.
 - Input-scoped state that must reset, such as host-supplied widget state: `linkedSignal()` with the host state signal as `source`.
-- Feature state shared by siblings or outliving a component: feature service provided on the route, placed in `src/app/features/<feature>/state/<name>.store.ts`.
+- Feature state shared by siblings or outliving a component: feature service provided on the route, placed in `src/app/features/<feature>/state/<domain>/<name>.store.ts`, grouped by state domain with related persistence and pure helper modules in the same subdirectory.
 - Host-wide state: singleton service using `@Service()` and `inject()`, placed in `src/app/core/state/`.
 - State shared across the showcase host and widget remotes: add generic services and contracts to `libs/shared-state` and register the package in `createSharedConfig()` in `tools/module-federation/shared.ts`.
+- Widget pub/sub messaging: use the shared `WidgetChannelService` and typed message catalog in `libs/shared-state`; keep app channel selections in the route-scoped `AppChannelStore` and sync them into the shared service.
 - Widget-specific state: keep each widget's state interfaces, defaults, and type guards in that widget's `apps/widgets/<widget-name>/src/app/models/` and `constants/` folders.
 - Server data and async loading: `resource()` or a repository or cache service in `services/`; do not copy server data into long-lived widget signals.
 - Navigation state that should be shareable or survive reload: router URL params or query params rather than duplicated signals.
@@ -47,7 +50,8 @@ Never import from `apps/showcase` in a widget remote.
 
 - Expose readonly signals from services and mutate state through intent methods.
 - Use `computed()` for derived state and `linkedSignal()` only for resettable derived state.
-- Use `resource()` for asynchronous loading, error, and retry state.
+- Use `rxResource()` for Observable loaders and `resource()` only when a Promise-based loader is required; both expose loading, error, and retry state.
+- Use RxJS Observables and operators for async work, HTTP calls, debounced writes, and serialized queues instead of Promises, Promise chains, or manual timers.
 - Use `effect()` only for side effects, never to derive one state value from another.
 - Use `set()` or `update()` with immutable copies; never mutate signal values or exposed collections in place.
 - Clean up timers, subscriptions, and async work with `DestroyRef` or cancellation.
@@ -57,21 +61,23 @@ Read `references/state-patterns.md` for service, signal, async, persistence, and
 
 ## 3. Respect the host-widget boundary
 
-- Widgets declare the shared contract inputs from `@shared-state/shared-state`, including `widgetId`, `workspaceId`, and `onAction`.
+- Widgets declare the shared contract inputs from `@shared-state/shared-state`, including `appId`, `widgetId`, `workspaceId`, and `onAction`.
 - Supply widget data and initial state from the host through `SharedStateService` using the generic `WidgetStateSnapshot<TState>` contract in `@shared-state/shared-state`.
 - Define each widget's state interface, default state, and type guards in the widget remote itself; do not add widget-specific state types, defaults, or widget kind maps to `libs/shared-state` or another widget.
 - Keep transient widget view state inside the widget component.
 - Pass IDs and readonly context to widgets rather than mutable objects.
 - Send host intents through `onAction` using a `WidgetAction` variant instead of mutating host state or importing host code.
+- Use `injectWidgetChannel()` for cross-widget communication; subscribe to specific message types and exclude self-echo unless a widget opts in.
 - Persist or lift widget state only when the product requires it, keyed by widget instance identity.
 
 ## 4. Persist state through the backend
 
 - Store persisted user state in the backend; do not use `localStorage` for application state.
 - Keep response parsing, validation, serialization, and error handling in a dedicated persistence helper or service.
-- Load persisted state with `resource()` and expose loading and error signals.
+- Load persisted state with `rxResource()` for Observable loaders or `resource()` for Promise loaders, and expose loading and error signals.
 - Route runtime changes through intent methods that update local state and queue serialized backend writes; components never call persistence services directly.
 - Load per-user preferences after session validation and before the first shell render, and reset them on logout.
+- Persist per-user app channel selections through `/api/me/app-channels`, gate writes with the `switchAppChannel` capability, and sync runtime routing into `WidgetChannelService`.
 - Keep only the transient PKCE OAuth request in `sessionStorage` between authorize and callback.
 - Keep session cookies HttpOnly and never put tokens or secrets in browser storage or exposed global state.
 

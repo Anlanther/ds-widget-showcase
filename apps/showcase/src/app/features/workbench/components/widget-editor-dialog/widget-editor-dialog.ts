@@ -26,7 +26,7 @@ import type {
     WorkspaceWidget,
 } from "../../models/workbench.model";
 import { WidgetCatalog } from "../../../../core/federation/widget-catalog";
-import { createWidgetUuid } from "../../state/widget-layout";
+import { createWidgetUuid } from "../../state/workbench/widget-layout";
 
 interface WidgetEditorSource {
     readonly open: boolean;

@@ -67,4 +67,4 @@ Unknown app slugs wait for catalog metadata before redirecting to `/`.
 - [shell-routes.ts](../../apps/showcase/src/app/shell/utils/shell-routes.ts)
 - [app-tab.ts](../../apps/showcase/src/app/shell/utils/app-tab.ts)
 - [app-card.ts](../../apps/showcase/src/app/features/apps/components/app-card/app-card.ts)
-- [workbench.store.ts](../../apps/showcase/src/app/features/workbench/state/workbench.store.ts)
+- [workbench.store.ts](../../apps/showcase/src/app/features/workbench/state/workbench/workbench.store.ts)

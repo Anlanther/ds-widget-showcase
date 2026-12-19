@@ -95,5 +95,5 @@ Keep the floating widget menu component for searching and adding widgets, but ma
 - `apps/showcase/src/app/core/state/access.service.ts`
 - `apps/showcase/src/app/features/workbench/components/workspace-sidebar/workspace-sidebar.ts`
 - `apps/showcase/src/app/features/workbench/components/workspace-editor-dialog/workspace-editor-dialog.ts`
-- `apps/showcase/src/app/features/workbench/state/workspace-metadata.store.ts`
-- `apps/showcase/src/app/features/workbench/state/workspace-sidebar.store.ts`
+- `apps/showcase/src/app/features/workbench/state/workspace-metadata/workspace-metadata.store.ts`
+- `apps/showcase/src/app/features/workbench/state/workspace-sidebar/workspace-sidebar.store.ts`

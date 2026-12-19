@@ -60,6 +60,28 @@
     min-height: 0;
 }
 
+.shell__workspaces {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+.shell__workspaces[hidden] {
+    display: none;
+}
+
+.shell__workspace-panel {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+.shell__workspace-panel[hidden] {
+    display: none;
+}
+
 .shell__page {
     flex: 1;
     min-width: 0;

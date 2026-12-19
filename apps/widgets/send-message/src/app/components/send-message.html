@@ -1,0 +1,42 @@
+<ds-card
+    [heading]="title()"
+    [subheading]="subtitle()"
+    [icon]="icon()"
+    [iconTone]="iconTone()"
+>
+    @if (badge()) {
+    <ds-badge dsCardHeaderAction size="sm" [variant]="badgeVariant()">
+        {{ badge() }}
+    </ds-badge>
+    }
+
+    <div class="send-message__channel">
+        <span class="send-message__channel-label">Channel</span>
+        <ds-badge size="sm" variant="outline">{{ channelLabel() }}</ds-badge>
+    </div>
+
+    <ds-select
+        label="Message type"
+        [options]="typeOptions"
+        [value]="messageType()"
+        (valueChange)="onTypeChange($event)"
+    />
+
+    <ds-input
+        label="Message"
+        placeholder="Type a message to broadcast"
+        [value]="draftText()"
+        (valueChange)="draftText.set($event)"
+    />
+
+    <span dsCardFooter class="send-message__note">{{ headingNote() }}</span>
+    <ds-button
+        dsCardFooter
+        variant="primary"
+        iconStart="mail"
+        [disabled]="!canSend()"
+        (clicked)="send()"
+    >
+        Send
+    </ds-button>
+</ds-card>

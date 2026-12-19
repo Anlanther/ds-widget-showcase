@@ -10,6 +10,7 @@ Each widget is an independently deployable Angular remote that exposes `./Widget
 
 Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration.
 Read `docs/adr/0008-share-runtime-singletons-across-remotes.md` and `docs/adr/0009-use-typed-widget-contract-and-shared-state.md` before changing shared runtime, widget contracts, or host-remote communication.
+Read `docs/adr/0024-widget-pubsub-channels-with-typed-messages.md`, `apps/showcase/docs/app-channels.md`, and `libs/shared-state/docs/widget-channels.md` when changing widget messaging or app channel behavior.
 Reusable design system primitives belong to `design-system-component`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and state ownership, persistence, and cross-remote state patterns to `state-management`.
 Every path is relative to the project root.
 
@@ -75,6 +76,7 @@ app/constants/<thing>.constants.ts
 ## 3. Implement the widget
 
 Open `references/component-and-token-conventions.md` for shared contract inputs, primitives, accessibility, and token/theme requirements.
+Widgets declare `appId` with `widgetId` and `workspaceId`; use `injectWidgetChannel()` for typed pub/sub instead of importing peer widgets or using DOM events.
 Keep styles token-driven so they respond to the host's design system service and CSS variables after federation loading.
 
 ## 4. Register in the workbench

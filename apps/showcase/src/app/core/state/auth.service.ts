@@ -1,7 +1,10 @@
 import { Service, computed, inject, signal } from "@angular/core";
 import { Router } from "@angular/router";
 import type { UrlTree } from "@angular/router";
-import { SharedStateService } from "@shared-state/shared-state";
+import {
+    SharedStateService,
+    WidgetChannelService,
+} from "@shared-state/shared-state";
 import { createCodeChallenge, randomUrlSafe } from "../auth/pkce";
 import {
     clearPendingOAuthRequest,
@@ -33,6 +36,7 @@ export class AuthService {
     private readonly oauth = inject(OAuthApi);
     private readonly preferences = inject(DesignSystemPreferencesService);
     private readonly sharedState = inject(SharedStateService);
+    private readonly channels = inject(WidgetChannelService);
     private readonly sessionState = signal<AuthSession | null>(null, {
         debugName: "auth.session",
     });
@@ -169,6 +173,7 @@ export class AuthService {
         this.statusState.set("anonymous");
         this.errorState.set(null);
         this.sharedState.clearAllWidgetStates();
+        this.channels.resetAppChannels();
         this.preferences.reset();
         return this.startAuthorization(returnUrl);
     }

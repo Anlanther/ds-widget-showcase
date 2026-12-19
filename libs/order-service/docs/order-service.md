@@ -2,7 +2,7 @@
 
 `order-service` (`@order-service/order-service`) provides a shared Angular service for querying and mocking order data in widgets.
 The service imports and optionally injects `HttpClient` from `@angular/common/http`, so widgets can consume the mock data without registering an HTTP provider.
-Its methods return cold RxJS `Observable`s that emit local fixture data after a short mock delay until backend endpoints are wired.
+Its methods return cold RxJS `Observable`s that emit local fixture data after a random 1 to 3 second delay until backend endpoints are wired.
 
 ## Public API
 

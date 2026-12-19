@@ -87,12 +87,22 @@
                 (openApp)="onOpenApp($event)"
             />
         </main>
-        } @else if (activeTab(); as tab) {
-        <app-workspace-page
-            [tab]="tab"
-            [notice]="notice()"
-            (noticeChange)="notice.set($event)"
-        />
         }
+        <div class="shell__workspaces" [hidden]="!activeTab()">
+            @for (tab of openTabs(); track tab.id) {
+            <div
+                class="shell__workspace-panel"
+                [hidden]="tab.id !== activeTabId()"
+                [attr.inert]="tab.id !== activeTabId() ? '' : null"
+            >
+                <app-workspace-page
+                    [tab]="tab"
+                    [visible]="tab.id === activeTabId()"
+                    [notice]="tab.id === activeTabId() ? notice() : ''"
+                    (noticeChange)="onWorkspaceNoticeChange(tab.id, $event)"
+                />
+            </div>
+            }
+        </div>
     </div>
 </div>

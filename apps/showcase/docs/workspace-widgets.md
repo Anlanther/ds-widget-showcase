@@ -24,14 +24,16 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 
 ## Workspace sidebar
 
-- [workspace-sidebar.ts](../src/app/features/workbench/components/workspace-sidebar/workspace-sidebar.ts) renders the `Actions` section at the top when the signed-in role has workspace capabilities, then the expanded workspace list with each workspace icon, label, description, and badge.
+- [workspace-sidebar.ts](../src/app/features/workbench/components/workspace-sidebar/workspace-sidebar.ts) renders the `Actions` section at the top when the signed-in role has workspace capabilities, then the app channel selector, then the expanded workspace list with each workspace icon, label, description, and badge.
+- [channel-selector.ts](../src/app/features/workbench/components/channel-selector/channel-selector.ts) shows the active app's private or shared colour channel and lets `workspace-admin` users switch it; other roles see the current channel read-only.
+- The channel applies to the whole app rather than one workspace; see [app-channels.md](./app-channels.md).
 - The sidebar width is adjustable from `200` to `420` pixels with a default of `264` pixels through [workspace-sidebar.constants.ts](../src/app/features/workbench/constants/workspace-sidebar.constants.ts).
 - The resize separator supports pointer dragging and keyboard arrow, Home, and End keys, with `aria-orientation`, value bounds, and a pixel value text.
 - Collapsing the sidebar turns it into an icon rail that shows the active workspace icon in the header and each workspace icon in the list, while keeping icon-only action buttons and accessible labels.
-- [workspace-sidebar.store.ts](../src/app/features/workbench/state/workspace-sidebar.store.ts) is the route-scoped store for sidebar collapsed and width state, so the layout survives workspace tab switches while the shell stays mounted.
+- [workspace-sidebar.store.ts](../src/app/features/workbench/state/workspace-sidebar/workspace-sidebar.store.ts) is the route-scoped store for sidebar collapsed and width state, so the layout survives workspace tab switches while the shell stays mounted.
 - Workspace metadata is defined by `WorkspaceMetadata` in [workbench.model.ts](../src/app/features/workbench/models/workbench.model.ts) with `label`, `icon`, `description`, optional `badge`, and optional `badgeVariant`.
 - [workspace-editor-dialog.ts](../src/app/features/workbench/components/workspace-editor-dialog/workspace-editor-dialog.ts) edits workspace metadata and validates the required name and icon fields.
-- [workspace-metadata.store.ts](../src/app/features/workbench/state/workspace-metadata.store.ts) loads per-user workspace metadata overrides through `resource()`, merges them over seeded and app-tab workspaces in [workspace-page.ts](../src/app/features/workbench/workspace-page.ts), and saves changes through [workspace-metadata.persistence.ts](../src/app/features/workbench/state/workspace-metadata.persistence.ts) to `/api/me/workspace-metadata`.
+- [workspace-metadata.store.ts](../src/app/features/workbench/state/workspace-metadata/workspace-metadata.store.ts) loads per-user workspace metadata overrides through `resource()`, merges them over seeded and app-tab workspaces in [workspace-page.ts](../src/app/features/workbench/workspace-page.ts), and saves changes through [workspace-metadata.persistence.ts](../src/app/features/workbench/state/workspace-metadata/workspace-metadata.persistence.ts) to `/api/me/workspace-metadata`.
 - Removing a workspace badge in the editor clears both badge and badge variant from the merged workspace instead of keeping the seeded badge.
 
 ## Role-gated workspace management
@@ -58,16 +60,27 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 
 ## State and lifetime
 
-[workbench.store.ts](../src/app/features/workbench/state/workbench.store.ts) is a feature-scoped `WorkbenchStore` provided on the shell route in [app.routes.ts](../src/app/app.routes.ts).
-It derives seed widget instances from `WORKSPACE_TABS` and the discovered `WidgetCatalog` entries, loads persisted widget edits through [workbench.persistence.ts](../src/app/features/workbench/state/workbench.persistence.ts) with `resource()`, merges them over the seeds in a signal keyed by `workspaceId`, and exposes readonly state plus intent methods for adding, removing, updating metadata, and updating layout.
-[widget-layout.ts](../src/app/features/workbench/state/widget-layout.ts) contains pure helpers that clamp sizes, pack initial layouts, find the first free grid position for adds and resizes, and generate widget UUIDs.
+[workbench.store.ts](../src/app/features/workbench/state/workbench/workbench.store.ts) is a feature-scoped `WorkbenchStore` provided on the shell route in [app.routes.ts](../src/app/app.routes.ts).
+[workspace-page.html](../src/app/features/workbench/workspace-page.html) renders a `WorkspaceGrid` for every workspace in the tab and hides inactive grids with `hidden` and `inert`.
+Switching workspaces toggles visibility instead of destroying widgets, so widgets in hidden workspaces stay mounted and subscribed to the app channel.
+`WorkspacePage` combines the tab's `visible` input with the selected workspace ID to drive `WorkspaceGrid`'s `active` input, and `WorkspaceGrid` recalculates Gridster when it becomes active.
+It loads persisted widget instances through [workbench.persistence.ts](../src/app/features/workbench/state/workbench/workbench.persistence.ts) with `rxResource()`, overlays local edits in a signal keyed by `workspaceId`, and exposes readonly state plus intent methods for adding, removing, updating metadata, and updating layout.
+[widget-layout.ts](../src/app/features/workbench/state/workbench/widget-layout.ts) contains pure helpers that clamp sizes, find the first free grid position, and generate widget UUIDs, while the store debounces and serializes backend saves with RxJS operators.
 
-Initial widget state comes from `WORKSPACE_TABS` combined with widget metadata from `WidgetCatalog`, and mock state is seeded into `SharedStateService` keyed by `workspaceId` and the seed `uuid`.
-Adding a widget from the menu or dialog appends a new instance with a generated UUID and no mock preset, so the remote falls back to its own default state.
+Widget instances are added from the widget menu or editor, and opening an app tab ensures its workspace widget through `ensureWidgetFromDefinition()`.
+Adding a widget from the menu or dialog appends a new instance with a generated UUID.
 Removing a widget deletes it from the store and clears its entry in `SharedStateService`.
 Every widget edit saves the full workspace widget map to `/api/me/workspace-widgets` through a serialized, debounced write queue, so edits survive tab switches and reloads for the signed-in user.
 The store exposes `loading`, `loadError`, and `saveError` signals for debugging and retry decisions.
 Workspace metadata edits save the full workspace metadata map to `/api/me/workspace-metadata` through a serialized write queue and survive reloads for the signed-in user.
+
+## Keep-alive and grid behavior
+
+- Open app tabs stay mounted in the shell while hidden, and all workspace grids inside a tab stay mounted while hidden.
+- Closing an app tab destroys its workspace page, unsubscribes its widgets, and resets widget local state.
+- Switching tabs or workspaces preserves widget local state and subscriptions.
+- Hidden workspaces use `hidden` and `inert`, and Gridster recalculates when a hidden grid is revealed so drag, resize, and hit testing remain aligned.
+- See [app-channels.md](./app-channels.md) and [ADR 0025](../../../docs/adr/0025-keep-open-workbenches-mounted.md).
 
 ## Grid and dialog behavior
 

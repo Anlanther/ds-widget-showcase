@@ -19,25 +19,26 @@ import {
 } from "@design-system/ui";
 import { DsTabBar, DsTabItem, DsTabs } from "@design-system/navigation";
 import { DsMenu, DsMenuItem } from "@design-system/overlays";
-import { SharedStateService } from "@shared-state/shared-state";
+import {
+    SharedStateService,
+    WidgetChannelService,
+} from "@shared-state/shared-state";
 import { createMockWidgetStates } from "@testing-utils/testing-utils";
 import { filter, map } from "rxjs";
 import { WidgetCatalog } from "../core/federation/widget-catalog";
-import type { WidgetCatalogData } from "../core/federation/widget-catalog.model";
 import { AccessService } from "../core/state/access.service";
 import { AuthService } from "../core/state/auth.service";
 import { DesignSystemPreferencesService } from "../core/state/design-system-preferences.service";
 import { AppsDirectory } from "../features/apps/apps-directory";
 import type { AppCardItem } from "../features/apps/models/app-card.model";
-import {
-    catalogAppToCard,
-    createdAppToCard,
-} from "../features/apps/models/app-card.model";
+import { createdAppToCard } from "../features/apps/models/app-card.model";
 import type { UserApp } from "../features/apps/models/user-app.model";
 import { MyApps } from "../features/apps/my-apps";
+import { BUILT_IN_APPS } from "../features/apps/constants/built-in-apps.constants";
+import { builtInAppToCard } from "../features/apps/models/built-in-app.model";
 import { UserAppsStore } from "../features/apps/state/user-apps.store";
 import { WORKSPACE_TABS } from "../features/workbench/constants/workspace-tabs.constants";
-import { WorkbenchStore } from "../features/workbench/state/workbench.store";
+import { WorkbenchStore } from "../features/workbench/state/workbench/workbench.store";
 import { WorkspacePage } from "../features/workbench/workspace-page";
 import {
     APPS_TAB_ID,
@@ -68,6 +69,7 @@ export class AppShell {
     private readonly designSystem = inject(DsDesignSystemService);
     private readonly preferences = inject(DesignSystemPreferencesService);
     private readonly state = inject(SharedStateService);
+    private readonly channels = inject(WidgetChannelService);
     private readonly catalog = inject(WidgetCatalog);
     private readonly userApps = inject(UserAppsStore);
     private readonly store = inject(WorkbenchStore);
@@ -123,6 +125,7 @@ export class AppShell {
             workbench: this.store,
             userApps: this.userApps,
             sharedState: this.state,
+            channels: this.channels,
             catalog: this.catalog,
             designSystem: this.designSystem,
             preferences: this.preferences,
@@ -131,11 +134,25 @@ export class AppShell {
         effect(
             () => {
                 const url = this.routeUrl();
-                const catalogData = this.catalog.data();
                 const createdApps = this.userApps.createdApps();
-                untracked(() => this.applyRoute(url, catalogData, createdApps));
+                untracked(() => this.applyRoute(url, createdApps));
             },
             { debugName: "shell.applyRoute" },
+        );
+        effect(
+            () => {
+                const catalogData = this.catalog.data();
+                const tabs = this.openTabs();
+                if (!catalogData) {
+                    return;
+                }
+                untracked(() => {
+                    for (const tab of tabs) {
+                        this.ensureAppWidgets(tab);
+                    }
+                });
+            },
+            { debugName: "shell.ensureAppWidgets" },
         );
     }
 
@@ -279,6 +296,12 @@ export class AppShell {
         this.notice.set(message);
     }
 
+    protected onWorkspaceNoticeChange(tabId: string, message: string): void {
+        if (tabId === this.activeTabId()) {
+            this.notice.set(message);
+        }
+    }
+
     private openApp(card: AppCardItem, navigate: boolean): void {
         const tabId = appTabId(card.id);
         const existing = this.openTabs().find((tab) => tab.id === tabId);
@@ -286,7 +309,7 @@ export class AppShell {
         if (!existing) {
             this.openTabs.update((tabs) => [...tabs, tab]);
         }
-        this.ensureAppWidget(tab, card);
+        this.ensureAppWidgets(tab);
         this.activeTabId.set(tabId);
         this.notice.set("");
         if (navigate) {
@@ -294,26 +317,22 @@ export class AppShell {
         }
     }
 
-    private ensureAppWidget(tab: ShellTab, card: AppCardItem): void {
-        const widgetType = card.widgetType;
+    private ensureAppWidgets(tab: ShellTab): void {
         const workspace = tab.workspaces[0];
-        if (!widgetType || !workspace) {
+        if (!workspace || !tab.widgetTypes?.length) {
             return;
         }
-        const definition = this.catalog
-            .definitions()
-            .find((item) => item.type === widgetType);
-        if (!definition) {
-            return;
+        for (const widgetType of tab.widgetTypes) {
+            const definition = this.catalog
+                .definitions()
+                .find((item) => item.type === widgetType);
+            if (definition) {
+                this.store.ensureWidgetFromDefinition(workspace.id, definition);
+            }
         }
-        this.store.ensureWidgetFromDefinition(workspace.id, definition);
     }
 
-    private applyRoute(
-        url: string,
-        catalogData: WidgetCatalogData | undefined,
-        createdApps: readonly UserApp[],
-    ): void {
+    private applyRoute(url: string, createdApps: readonly UserApp[]): void {
         const route = parseShellRoute(url);
         switch (route.kind) {
             case "default":
@@ -329,7 +348,7 @@ export class AppShell {
                 this.activateWorkspaceRoute(route.tabId);
                 return;
             case "app":
-                this.activateAppRoute(route.slug, catalogData, createdApps);
+                this.activateAppRoute(route.slug, createdApps);
                 return;
             default:
                 this.redirectToDefault();
@@ -362,7 +381,6 @@ export class AppShell {
 
     private activateAppRoute(
         slug: string,
-        catalogData: WidgetCatalogData | undefined,
         createdApps: readonly UserApp[],
     ): void {
         const openTab = this.openTabs().find((tab) => tab.slug === slug);
@@ -370,10 +388,7 @@ export class AppShell {
             this.activateTab(openTab.id);
             return;
         }
-        if (!catalogData) {
-            return;
-        }
-        const card = this.findAppCardBySlug(slug, catalogData, createdApps);
+        const card = this.findAppCardBySlug(slug, createdApps);
         if (!card) {
             this.redirectToDefault();
             return;
@@ -383,15 +398,13 @@ export class AppShell {
 
     private findAppCardBySlug(
         slug: string,
-        catalogData: WidgetCatalogData,
         createdApps: readonly UserApp[],
     ): AppCardItem | undefined {
-        const catalogCard = [...catalogData.entries]
-            .map((entry) => catalogAppToCard(entry.metadata))
-            .sort((first, second) => first.name.localeCompare(second.name))
-            .find((card) => card.slug === slug);
-        if (catalogCard) {
-            return catalogCard;
+        const builtInCard = BUILT_IN_APPS.map((app) =>
+            builtInAppToCard(app),
+        ).find((card) => card.slug === slug);
+        if (builtInCard) {
+            return builtInCard;
         }
         return createdApps
             .map(createdAppToCard)

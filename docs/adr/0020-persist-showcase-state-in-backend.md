@@ -88,6 +88,6 @@ Keep the signals-and-services state model and no-global-store rules from [ADR 00
 - `tools/local-backend/server.mjs`
 - `apps/showcase/src/app/core/backend/oauth-api.ts`
 - `apps/showcase/src/app/core/state/auth.service.ts`
-- `apps/showcase/src/app/features/workbench/state/workbench.persistence.ts`
+- `apps/showcase/src/app/features/workbench/state/workbench/workbench.persistence.ts`
 - `apps/showcase/src/app/features/apps/state/user-apps.persistence.ts`
 - Thread "Debugging showcase state and backend persistence"

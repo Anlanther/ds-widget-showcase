@@ -9,6 +9,7 @@ import { <%= widgetClassName %> } from "../app/components/<%= widgetName %>";
             <app-<%= widgetName %>
                 widgetId="preview"
                 workspaceId="preview"
+                appId="preview"
                 title="<%= widgetTitle %>"
                 subtitle="Standalone remote preview"
                 icon="<%= icon %>"

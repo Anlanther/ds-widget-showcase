@@ -12,14 +12,8 @@ _No widget-specific documents yet._
 
 ## Existing widget remotes
 
-| Widget remote   | Nx project              | Container name          | Port |
-| --------------- | ----------------------- | ----------------------- | ---- |
-| `activity`      | `widgets-activity`      | `widgets_activity`      | 4205 |
-| `controls`      | `widgets-controls`      | `widgets_controls`      | 4209 |
-| `goals`         | `widgets-goals`         | `widgets_goals`         | 4203 |
-| `settings`      | `widgets-settings`      | `widgets_settings`      | 4204 |
-| `showcase`      | `widgets-showcase`      | `widgets_showcase`      | 4206 |
-| `stats`         | `widgets-stats`         | `widgets_stats`         | 4201 |
-| `surface-lab`   | `widgets-surface-lab`   | `widgets_surface_lab`   | 4208 |
-| `team`          | `widgets-team`          | `widgets_team`          | 4202 |
-| `token-preview` | `widgets-token-preview` | `widgets_token_preview` | 4207 |
+| Widget remote     | Nx project                | Container name            | Port |
+| ----------------- | ------------------------- | ------------------------- | ---- |
+| `receive-message` | `widgets-receive-message` | `widgets_receive_message` | 4201 |
+| `send-message`    | `widgets-send-message`    | `widgets_send_message`    | 4202 |
+| `message-logger`  | `widgets-message-logger`  | `widgets_message_logger`  | 4203 |

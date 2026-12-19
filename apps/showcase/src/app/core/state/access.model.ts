@@ -9,11 +9,13 @@ export type UserRole = (typeof USER_ROLES)[number];
 export interface WorkspaceCapabilities {
     readonly manageWidgets: boolean;
     readonly editWorkspaceMetadata: boolean;
+    readonly switchAppChannel: boolean;
 }
 
 export const NO_WORKSPACE_CAPABILITIES: WorkspaceCapabilities = {
     manageWidgets: false,
     editWorkspaceMetadata: false,
+    switchAppChannel: false,
 };
 
 export function isUserRole(value: unknown): value is UserRole {

@@ -24,6 +24,7 @@ export class <%= widgetClassName %> {
     readonly badgeVariant = input<DsBadgeVariant>("neutral");
     readonly widgetId = input.required<string>();
     readonly workspaceId = input.required<string>();
+    readonly appId = input.required<string>();
     readonly onAction = input<WidgetActionHandler | undefined>(undefined);
 
     protected readonly state = signal(<%= constantName %>_DEFAULT_STATE);

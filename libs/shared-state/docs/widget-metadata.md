@@ -50,7 +50,7 @@ exposes: {
 ## Host flow
 
 [widget-catalog.ts](../../../apps/showcase/src/app/core/federation/widget-catalog.ts) reads `apps/showcase/public/module-federation.manifest.json`, loads `./Metadata` from each registered container with `loadRemote`, validates each export, and exposes sorted entries plus per-remote failures through `resource()`.
-[workbench.store.ts](../../../apps/showcase/src/app/features/workbench/state/workbench.store.ts) combines seed widget references with the discovered metadata.
+[workbench.store.ts](../../../apps/showcase/src/app/features/workbench/state/workbench/workbench.store.ts) combines seed widget references with the discovered metadata.
 [widget-menu.ts](../../../apps/showcase/src/app/features/workbench/components/widget-menu/widget-menu.ts) indexes those definitions by name, description, type, category, tags, and placed instance counts.
 [remote-widget-loader.ts](../../../apps/showcase/src/app/features/workbench/services/remote-widget-loader.ts) resolves a widget type to its discovered container before loading `./Widget`.
 

@@ -8,14 +8,17 @@ const WORKSPACE_ROLE_CAPABILITIES = {
     "workspace-admin": {
         manageWidgets: true,
         editWorkspaceMetadata: true,
+        switchAppChannel: true,
     },
     "workspace-member": {
         manageWidgets: false,
         editWorkspaceMetadata: false,
+        switchAppChannel: false,
     },
     "workspace-viewer": {
         manageWidgets: false,
         editWorkspaceMetadata: false,
+        switchAppChannel: false,
     },
 };
 
@@ -50,18 +53,6 @@ export const MOCK_PERSONAS = [
 ];
 
 const MOCK_APP_ACCESS_RULES = {
-    "catalog:surfaces": {
-        hiddenFor: ["showcase-members", "showcase-viewers"],
-        reason: "Surface Lab is hidden for your groups.",
-    },
-    "catalog:controls": {
-        lockedFor: ["showcase-members", "showcase-viewers"],
-        reason: "Form controls requires the design-system group.",
-    },
-    "catalog:tokens": {
-        lockedFor: ["showcase-viewers"],
-        reason: "Token preview requires the design-system group.",
-    },
     "seed:team": {
         lockedFor: ["showcase-viewers"],
         reason: "Team workspaces require the showcase-members group.",
@@ -86,25 +77,25 @@ const MOCK_WORKSPACE_ACCESS_RULES = {
 
 const MOCK_WIDGET_ACCESS_RULES = {
     studio: {
-        goals: {
+        "send-message": {
             lockedFor: ["showcase-members", "showcase-viewers"],
-            reason: "Goals is locked for your groups.",
+            reason: "Send message is locked for your groups.",
         },
-        activity: {
+        "message-logger": {
             hiddenFor: ["showcase-members", "showcase-viewers"],
-            reason: "Activity is hidden for your groups.",
+            reason: "Message logger is hidden for your groups.",
         },
     },
     analytics: {
-        controls: {
+        "receive-message": {
             lockedFor: ["showcase-members", "showcase-viewers"],
-            reason: "Form controls requires the design-system group.",
+            reason: "Receive message requires the design-system group.",
         },
     },
     atlas: {
-        metrics: {
+        "receive-message": {
             lockedFor: ["showcase-viewers"],
-            reason: "Metrics is locked for viewers.",
+            reason: "Receive message is locked for viewers.",
         },
     },
 };

@@ -21,7 +21,7 @@ It rejects non-kebab-case names, an existing `apps/widgets/<name>` directory, a 
 
 - `apps/widgets/<name>/` with `project.json` containing `serve` and `serve-static` targets, `tsconfig.json`, `tsconfig.app.json`, typed `module-federation.config.ts`, `rspack.config.ts`, `README.md`, and `docs/index.md`.
 - `src/main.ts`, `src/bootstrap.ts`, `src/widget.ts`, `src/index.html`, `src/styles.scss`, and `src/remote/remote-shell.ts` for the remote entry and standalone preview.
-- `apps/widgets/<name>/src/app/components/<name>.{ts,html,scss}` using the shared card header inputs and the `@shared-state/shared-state` widget contract inputs (`widgetId`, `workspaceId`, `onAction`).
+- `apps/widgets/<name>/src/app/components/<name>.{ts,html,scss}` using the shared card header inputs and the `@shared-state/shared-state` widget contract inputs (`appId`, `widgetId`, `workspaceId`, `onAction`).
 - `apps/widgets/<name>/src/app/models/<name>.model.ts`, `apps/widgets/<name>/src/app/constants/<name>.constants.ts`, and `apps/widgets/<name>/src/app/constants/<name>.metadata.ts` exporting the default `WidgetMetadata` for the `./Metadata` expose.
 - `module-federation.config.ts` exposing `./Widget` from `src/widget.ts` and `./Metadata` from `src/app/constants/<name>.metadata.ts`.
 - A manifest entry in `apps/showcase/public/module-federation.manifest.json` for the assigned port, an `implicitDependencies` entry in `apps/showcase/project.json`, and `@nx/rspack/plugin` in `nx.json` when missing.
@@ -39,4 +39,5 @@ The generated remote is discovered automatically through the manifest and its `.
 Add workspace seed entries in `apps/showcase/src/app/features/workbench/constants/workspace-tabs.constants.ts` only when the widget should appear in seeded workspaces.
 Update `docs/workspace.md`, `docs/design-system-development.md`, and the root `docs/index.md` package list when the new remote should appear in workspace project lists.
 Keep widget state interfaces, defaults, and type guards inside the generated widget remote; do not add widget-specific state to `libs/shared-state` or another widget.
+Cross-widget messaging uses `injectWidgetChannel()` from `@shared-state/shared-state` with the `appId`, `workspaceId`, and `widgetId` inputs; see [widget-channels.md](../../../libs/shared-state/docs/widget-channels.md).
 Shared Angular and design system singletons live in `tools/module-federation/shared.ts`, and Rspack federation overrides in `tools/module-federation/rspack.ts`; keep widget federation configs on those helpers.

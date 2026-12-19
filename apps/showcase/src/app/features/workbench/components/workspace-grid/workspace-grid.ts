@@ -1,10 +1,14 @@
 import {
     Component,
+    DestroyRef,
     computed,
+    effect,
     inject,
     input,
     linkedSignal,
     output,
+    untracked,
+    viewChild,
 } from "@angular/core";
 import {
     CompactType,
@@ -30,7 +34,7 @@ import {
     WIDGET_MIN_ROWS,
 } from "../../constants/widget-grid.constants";
 import type { WorkspaceWidget } from "../../models/workbench.model";
-import { WorkbenchStore } from "../../state/workbench.store";
+import { WorkbenchStore } from "../../state/workbench/workbench.store";
 import { RemoteWidget } from "../remote-widget/remote-widget";
 
 interface WorkspaceWidgetView {
@@ -66,9 +70,12 @@ interface GridsterLayoutEvent {
 export class WorkspaceGrid {
     private readonly store = inject(WorkbenchStore);
     private readonly access = inject(AccessService);
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly gridster = viewChild(Gridster);
 
     readonly appId = input.required<string>();
     readonly workspaceId = input.required<string>();
+    readonly active = input<boolean>(true);
     readonly loading = input<boolean>(false);
     readonly canManageWidgets = input<boolean>(false);
     readonly editWidget = output<WorkspaceWidget>();
@@ -150,6 +157,33 @@ export class WorkspaceGrid {
     protected readonly hasWidgets = computed(() => this.entries().length > 0, {
         debugName: "workspaceGrid.hasWidgets",
     });
+
+    constructor() {
+        let resizeTimer: ReturnType<typeof setTimeout> | null = null;
+        effect(
+            () => {
+                if (!this.active()) {
+                    return;
+                }
+                const gridster = this.gridster();
+                untracked(() => {
+                    if (resizeTimer !== null) {
+                        clearTimeout(resizeTimer);
+                    }
+                    resizeTimer = setTimeout(() => {
+                        resizeTimer = null;
+                        gridster?.api.resize();
+                    }, 0);
+                });
+            },
+            { debugName: "workspaceGrid.resizeOnActivate" },
+        );
+        this.destroyRef.onDestroy(() => {
+            if (resizeTimer !== null) {
+                clearTimeout(resizeTimer);
+            }
+        });
+    }
 
     protected readonly gridsterOptions: GridsterConfig = {
         gridType: GridType.VerticalFixed,

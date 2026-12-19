@@ -1,13 +1,4 @@
 import type { WidgetStateSnapshot } from "@shared-state/shared-state";
-import { ACTIVITY_MOCK_STATES } from "./activity.mock";
-import { CONTROLS_MOCK_STATES } from "./controls.mock";
-import { GOALS_MOCK_STATES } from "./goals.mock";
-import { SETTINGS_MOCK_STATES } from "./settings.mock";
-import { SHOWCASE_MOCK_STATES } from "./showcase.mock";
-import { STATS_MOCK_STATES } from "./stats.mock";
-import { SURFACE_LAB_MOCK_STATES } from "./surface-lab.mock";
-import { TEAM_MOCK_STATES } from "./team.mock";
-import { TOKEN_PREVIEW_MOCK_STATES } from "./token-preview.mock";
 
 const DEFAULT_MOCK_PRESET = "default";
 
@@ -28,17 +19,7 @@ export interface MockWorkspaceTabSource {
 
 type WidgetMockPresetStates = Readonly<Record<string, unknown>>;
 
-const WIDGET_MOCK_STATES: Readonly<Record<string, WidgetMockPresetStates>> = {
-    metrics: STATS_MOCK_STATES,
-    team: TEAM_MOCK_STATES,
-    goals: GOALS_MOCK_STATES,
-    settings: SETTINGS_MOCK_STATES,
-    activity: ACTIVITY_MOCK_STATES,
-    showcase: SHOWCASE_MOCK_STATES,
-    tokens: TOKEN_PREVIEW_MOCK_STATES,
-    surfaces: SURFACE_LAB_MOCK_STATES,
-    controls: CONTROLS_MOCK_STATES,
-};
+const WIDGET_MOCK_STATES: Readonly<Record<string, WidgetMockPresetStates>> = {};
 
 /**
  * Resolves the mock state payload for a widget type and optional preset.

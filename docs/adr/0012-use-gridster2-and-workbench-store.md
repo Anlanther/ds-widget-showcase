@@ -25,8 +25,8 @@ State also needed an owner that survives tab and workspace switches without beco
 
 Use `angular-gridster2` for workspace widget layout with a 12-column grid, fixed row height, vertical scrolling, and bounded sizes from `widget-grid.constants.ts`.
 Enable drag only from the `.widget-drag-handle` button through `draggable.ignoreContent`, and enable resize on the east, south, and southeast edges.
-Store widget instance metadata, placement, and size in a route-provided `WorkbenchStore` in `apps/showcase/src/app/features/workbench/state/workbench.store.ts`.
-Keep layout algorithms in pure helpers in `state/widget-layout.ts`, including clamping, initial packing, free-position search, and UUID generation.
+Store widget instance metadata, placement, and size in a route-provided `WorkbenchStore` in `apps/showcase/src/app/features/workbench/state/workbench/workbench.store.ts`.
+Keep layout algorithms in pure helpers in `state/workbench/widget-layout.ts`, including clamping, initial packing, free-position search, and UUID generation.
 Seed workspace widgets from `WORKSPACE_TABS` combined with discovered `WidgetCatalog` metadata, and keep edits for the route session only.
 Provide add, edit, and remove flows through the widget menu and editor dialog, updating `SharedStateService` when widgets are added or removed.
 
@@ -51,6 +51,6 @@ Provide add, edit, and remove flows through the widget menu and editor dialog, u
 
 - [workspace-widgets.md](../../apps/showcase/docs/workspace-widgets.md)
 - [state-management.md](../../apps/showcase/docs/state-management.md)
-- `apps/showcase/src/app/features/workbench/state/workbench.store.ts`
-- `apps/showcase/src/app/features/workbench/state/widget-layout.ts`
+- `apps/showcase/src/app/features/workbench/state/workbench/workbench.store.ts`
+- `apps/showcase/src/app/features/workbench/state/workbench/widget-layout.ts`
 - Thread "Angular Gridster2 Workbench Widget Management"

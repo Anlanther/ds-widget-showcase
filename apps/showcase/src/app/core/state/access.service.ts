@@ -31,6 +31,10 @@ export class AccessService {
         () => this.capabilities().editWorkspaceMetadata,
         { debugName: "access.canEditWorkspaceMetadata" },
     );
+    readonly canSwitchAppChannel = computed(
+        () => this.capabilities().switchAppChannel,
+        { debugName: "access.canSwitchAppChannel" },
+    );
 
     appDecision(appId: string): AccessDecision {
         if (appId.startsWith("created:")) {

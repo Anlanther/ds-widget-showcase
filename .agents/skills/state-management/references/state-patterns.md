@@ -5,17 +5,18 @@ The current showcase ownership map lives in `apps/showcase/docs/state-management
 
 ## Ownership quick reference
 
-| State                                 | Owner                  | Location                                   | Pattern                                            |
-| ------------------------------------- | ---------------------- | ------------------------------------------ | -------------------------------------------------- |
-| Form drafts, expanded panels, filters | Component              | Inside the component                       | `signal()` and `computed()`                        |
-| State reset by an input change        | Component              | Inside the component                       | `linkedSignal()` with the input as `source`        |
-| Feature or route state                | Feature service        | `features/<feature>/state/<name>.store.ts` | Route-provided service with private signals        |
-| App-wide state                        | Root service           | `core/state/`                              | `@Service()` singleton with readonly signals       |
-| Cross-remote state                    | `libs/shared-state`    | `libs/shared-state`                        | Shared singleton service in `createSharedConfig()` |
-| Server data                           | Repository or resource | `services/` or `libs/shared-state`         | `resource()` or cache with invalidation            |
-| Navigation selection                  | Router                 | Routes                                     | URL params or query params                         |
+| State                                 | Owner                  | Location                                            | Pattern                                            |
+| ------------------------------------- | ---------------------- | --------------------------------------------------- | -------------------------------------------------- |
+| Form drafts, expanded panels, filters | Component              | Inside the component                                | `signal()` and `computed()`                        |
+| State reset by an input change        | Component              | Inside the component                                | `linkedSignal()` with the input as `source`        |
+| Feature or route state                | Feature service        | `features/<feature>/state/<domain>/<name>.store.ts` | Route-provided service with private signals        |
+| App-wide state                        | Root service           | `core/state/`                                       | `@Service()` singleton with readonly signals       |
+| Cross-remote state                    | `libs/shared-state`    | `libs/shared-state`                                 | Shared singleton service in `createSharedConfig()` |
+| Server data                           | Repository or resource | `services/` or `libs/shared-state`                  | `resource()` or cache with invalidation            |
+| Navigation selection                  | Router                 | Routes                                              | URL params or query params                         |
 
 Use `state/` as the folder name, not `store/`.
+Group files under `state/` into domain subdirectories with their persistence and pure helper modules, for example `state/workbench/`, `state/app-channel/`, and `state/workspace-metadata/`.
 Do not create an empty `state/` folder until a shared feature store exists.
 
 ## Feature service
@@ -76,42 +77,47 @@ Showcase seeds widget state into the shared `SharedStateService` with mock data,
 Each widget owns its state interface, default state, and type guards under its own `src/app/models/` and `src/app/constants/`; `@shared-state/shared-state` owns only the generic `SharedStateService` and `WidgetStateSnapshot<TState>` contract.
 
 ```ts
-// Widget-owned state in apps/widgets/stats/src/app/models/stat-item.model.ts
-export interface StatsWidgetState {
-    readonly stats: readonly StatItem[];
+// Widget-owned state in apps/widgets/send-message/src/app/models/send-message.model.ts
+export interface SendMessageState {
+    readonly type: WidgetMessageType;
+    readonly text: string;
 }
 
-// Widget-owned default in apps/widgets/stats/src/app/constants/stats.constants.ts
-export const DEFAULT_STATS_WIDGET_STATE: StatsWidgetState = { stats: [] };
+// Widget-owned default in apps/widgets/send-message/src/app/constants/send-message.constants.ts
+export const SEND_MESSAGE_DEFAULT_STATE: SendMessageState = {
+    type: "message.info",
+    text: "",
+};
 
-// Host seeds opaque mock state in Workbench
+// Host seeds opaque mock state when a fixture exists
 this.state.seedWidgetStates([
-    { widgetId: "studio-pulse", workspaceId: "studio", state: mockStats },
+    { widgetId: "<widget-uuid>", workspaceId: "studio", state: mockState },
 ]);
 
 // Widget reads a reactive slice
-private readonly hostState = this.showcaseState.selectWidgetState<StatsWidgetState>(
+private readonly hostState = this.showcaseState.selectWidgetState<SendMessageState>(
     this.widgetId,
     this.workspaceId,
 );
-protected readonly stats = computed(
-    () => this.hostState()?.stats ?? DEFAULT_STATS_WIDGET_STATE.stats,
+protected readonly draftText = computed(
+    () => this.hostState()?.text ?? SEND_MESSAGE_DEFAULT_STATE.text,
 );
 ```
 
-Keep mock data files in `libs/testing-utils/src/lib/mock-data/`, one per widget remote, as opaque host fixtures that do not import widget state types.
+Keep mock data files in `libs/testing-utils/src/lib/mock-data/` when a widget needs fixtures, as opaque host fixtures that do not import widget state types.
+The messaging widgets keep their state locally, so the mock state map is currently empty.
 Widgets fall back to their own defaults so standalone remote previews still render.
 
 Use `computed()` for pure derivations and `linkedSignal()` only when the state must reset with its source.
 
 ## Async state with resource
 
-Use `resource()` for read operations that expose loading, error, resolved, and retry state.
+Use `rxResource()` from `@angular/core/rxjs-interop` for Observable loaders and `resource()` only when a loader must return a Promise; both expose loading, error, resolved, and retry state.
 
 ```ts
-protected readonly loaded = resource({
+protected readonly loaded = rxResource({
     params: () => this.widgetKind(),
-    loader: ({ params }) => this.loader.load(params),
+    stream: ({ params }) => this.loader.load(params),
 });
 
 protected retry(): void {
@@ -119,8 +125,31 @@ protected retry(): void {
 }
 ```
 
-Keep failed loader promises uncached so retry can succeed.
+Keep failed loader results uncached so retry can succeed.
 Use `DestroyRef` or cancellation for timers, subscriptions, and imperative async work.
+Use RxJS operators for debouncing and serializing writes instead of Promise chains or manual timers.
+
+## Widget messaging
+
+Use `WidgetChannelService` and `injectWidgetChannel()` from `@shared-state/shared-state` for cross-widget pub/sub instead of importing peer widgets or using an untyped event bus.
+App channel selections live in the route-scoped `AppChannelStore`, persist through `/api/me/app-channels`, and sync into `WidgetChannelService`.
+Private selections resolve to `private:<appId>`; shared colour selections resolve to `shared:<color>`.
+
+```ts
+private readonly channel = injectWidgetChannel({
+    appId: this.appId,
+    workspaceId: this.workspaceId,
+    widgetId: this.widgetId,
+});
+
+constructor() {
+    this.channel.subscribe("message.info", (message) => {
+        // message.payload is typed for message.info
+    });
+}
+```
+
+Read `libs/shared-state/docs/widget-channels.md` for the message catalog, routing, cleanup, and host channel flow.
 
 ## Widget actions
 
@@ -156,9 +185,10 @@ export class DesignSystemPreferencesService {
     private readonly designSystem = inject(DsDesignSystemService);
     private readonly http = inject(HttpClient);
 
-    load(): Promise<void> {
-        return firstValueFrom(this.http.get("/api/me/preferences")).then(
-            (payload) => this.apply(parseDesignSystemPreferences(payload)),
+    load(): Observable<void> {
+        return this.http.get("/api/me/preferences").pipe(
+            tap((payload) => this.apply(parseDesignSystemPreferences(payload))),
+            map(() => undefined),
         );
     }
 
@@ -170,7 +200,7 @@ export class DesignSystemPreferencesService {
 ```
 
 Use `provideHttpClient()` and relative `/api` URLs.
-Load persisted state with `resource()`, mutate through intent methods, and serialize or debounce saves.
+Load persisted state with `rxResource()` or `resource()`, mutate through intent methods, and debounce or serialize saves with RxJS operators such as `switchMap` and `concatMap`.
 Load per-user preferences after session validation and before the first shell render.
 Keep only the transient PKCE OAuth request in `sessionStorage`; do not use `localStorage` for application state.
 
