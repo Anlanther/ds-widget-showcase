@@ -35,9 +35,9 @@ In a monorepo:
 1. Find the repo root (`.git`, `README.md`, or primary manifest).
 2. Detect whether the repo is a monorepo using the signals in `references/monorepo.md`, and follow that file when it is.
 3. Choose the docs folder for the content:
-    - Repo-wide content (cross-package architecture, repo conventions, release process, shared tooling): the root docs folder.
-    - Content specific to one library or app: that package's `<package>/docs/` folder (for example `libs/design-system/ui/docs/`), never root docs.
-    - In a monorepo, locate a package root by its own manifest (for example `libs/design-system/ui/project.json`) so nested packages get their own docs folder.
+   - Repo-wide content (cross-package architecture, repo conventions, release process, shared tooling): the root docs folder.
+   - Content specific to one library or app: that package's `<package>/docs/` folder (for example `libs/design-system/ui/docs/`), never root docs.
+   - In a monorepo, locate a package root by its own manifest (for example `libs/design-system/ui/project.json`) so nested packages get their own docs folder.
 4. Within the chosen docs root, find the docs directory in priority order: `docs/`, `doc/`, `documentation/`.
    Use the existing name, or create `docs/`.
 5. Find the index inside it: `index.md`, then `INDEX.md`, then `README.md`.
@@ -55,7 +55,7 @@ Read `references/index-format.md` first when writing or regenerating an index; s
 
 1. Enumerate files under each docs directory recursively, including non-Markdown assets.
    Exclude the index, hidden files unless intentional docs, and build/dependency noise.
-2. Give each file a one-line summary; reuse unchanged summaries verbatim.
+2. Give each file a one-line summary and a short `Read when` trigger; reuse unchanged summaries verbatim.
    Never invent documents or alter content while summarising.
 3. Write an index only when missing or out of date.
 4. In a monorepo, keep the root index `## Packages` group linking every package `docs/index.md`, including empty ones.
@@ -89,7 +89,7 @@ Match existing tone and formatting; keep one purpose per document; use only veri
 ## Step 7: Refresh index and links
 
 1. Re-run Step 2 for every docs folder you touched, including the root index in a monorepo.
-2. Ensure every included file appears once with a summary, and removed files are gone.
+2. Ensure every included file appears once with a summary and `Read when` trigger, and removed files are gone.
 3. Ensure every link in touched docs and indexes resolves.
 4. Fix inbound links to moved or deleted docs, including README links, without rewriting other README content.
 5. In a monorepo, ensure the root index links every package `docs/index.md` and no package-specific docs live at the root.
@@ -100,7 +100,7 @@ Match existing tone and formatting; keep one purpose per document; use only veri
 1. Requested information is present and correct.
 2. No content is duplicated across documents.
 3. Split or merged documents no longer contradict the new docs.
-4. Every non-excluded file is indexed exactly once; deleted files are removed from the index and inbound links.
+4. Every non-excluded file is indexed exactly once with a summary and `Read when` trigger; deleted files are removed from the index and inbound links.
 5. All links resolve and none point at the index itself.
 6. No em dashes were introduced.
 7. Monorepo rules in `references/monorepo.md` hold: every library and app has `docs/index.md`, root `docs/` contains no package-specific docs, and the root index links every package index.

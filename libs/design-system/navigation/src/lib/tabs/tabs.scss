@@ -26,21 +26,14 @@
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: var(--ds-space-2);
   flex: none;
   min-height: calc(var(--ds-size-base) * 1.75);
-  padding: var(--ds-space-2) var(--ds-control-padding-x);
   border: 1px solid transparent;
   border-radius: var(--ds-radius-md);
-  background: transparent;
   color: var(--ds-color-text-muted);
-  font-family: inherit;
   font-size: var(--ds-font-size-md);
   font-weight: var(--ds-font-weight-medium);
   line-height: 1.1;
-  white-space: nowrap;
-  cursor: pointer;
   transition:
     background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard),
     color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard),
@@ -51,20 +44,13 @@
   flex: 1;
 }
 
-.ds-tab:hover:not(:disabled) {
+.ds-tab:hover:not(.ds-tab--disabled) {
   background: var(--ds-color-surface-sunken);
   color: var(--ds-color-text);
 }
 
-.ds-tab:focus-visible {
-  outline: 2px solid var(--ds-color-focus-ring);
-  outline-offset: -2px;
-  box-shadow: var(--ds-shadow-focus);
-}
-
-.ds-tab:disabled {
+.ds-tab--disabled {
   opacity: 0.5;
-  cursor: not-allowed;
 }
 
 .ds-tab--active {
@@ -72,8 +58,69 @@
   font-weight: var(--ds-font-weight-semibold);
 }
 
+.ds-tab__select {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-2);
+  flex: 1;
+  min-height: calc(var(--ds-size-base) * 1.75);
+  padding: var(--ds-space-2) var(--ds-control-padding-x);
+  border: none;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ds-tab--closable .ds-tab__select {
+  padding-right: var(--ds-space-1);
+}
+
+.ds-tab__select:disabled {
+  cursor: not-allowed;
+}
+
+.ds-tab__select:focus-visible {
+  outline: 2px solid var(--ds-color-focus-ring);
+  outline-offset: -2px;
+}
+
 .ds-tab__label {
   line-height: 1.1;
+}
+
+.ds-tab__close {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: calc(var(--ds-size-base) * 1.25);
+  height: calc(var(--ds-size-base) * 1.25);
+  margin-right: var(--ds-space-1);
+  padding: 0;
+  border: none;
+  border-radius: var(--ds-radius-full);
+  background: transparent;
+  color: var(--ds-color-text-subtle);
+  cursor: pointer;
+  transition:
+    background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard),
+    color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
+}
+
+.ds-tab__close:hover {
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+}
+
+.ds-tab__close:focus-visible {
+  outline: 2px solid var(--ds-color-focus-ring);
+  outline-offset: -2px;
 }
 
 .ds-tabs[data-variant='line'] .ds-tab {

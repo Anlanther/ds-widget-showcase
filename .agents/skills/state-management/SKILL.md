@@ -9,6 +9,7 @@ This skill owns application state ownership, structure, and implementation conve
 Keep state with the smallest owner that needs it and use signals for reactive state instead of a global store.
 
 Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first.
+Read `docs/adr/0010-state-management-with-signals-and-services.md` for the state-management decision and exception policy, `docs/adr/0011-persist-design-system-preferences.md` for persistence rules, and `docs/adr/0012-use-gridster2-and-workbench-store.md` for workbench session state.
 Read `apps/showcase/docs/state-management.md` when working in showcase and `libs/shared-state/docs/widget-contract.md` when the host and a widget remote interact.
 Reusable components belong to `design-system-component`, widget remote layout and workbench wiring to `widget-manager`, docs and indexes to `doc-manager`, and package READMEs to `readme-manager`.
 Every path is relative to the project root.
@@ -38,7 +39,7 @@ Use `state/` as the folder name, not `store/`, because the project does not use 
 Do not create empty `state/` or `store/` folders before shared state exists; keep component-local state in the component.
 
 Do not add NgRx Store, NgRx SignalStore, a global application store, or a shared mutable store unless a concrete cross-domain requirement justifies it.
-If a future feature needs normalized entities, devtools, or complex async orchestration, evaluate `@ngrx/signals` for that feature only, and document the exception in `apps/showcase/docs/state-management.md` and this skill.
+If a future feature needs normalized entities, devtools, or complex async orchestration, evaluate `@ngrx/signals` for that feature only, verify it against the exception criteria in ADR 0010, and document the exception in `apps/showcase/docs/state-management.md` and this skill.
 If remote widgets need shared state, keep generic services and contracts in `libs/shared-state`; widget-specific state stays with its widget.
 Never import from `apps/showcase` in a widget remote.
 
@@ -77,10 +78,10 @@ Read `references/state-patterns.md` for service, signal, async, persistence, and
 1. Update the owning docs with `doc-manager` when ownership, contracts, files, or behavior change.
 2. Lint and build the affected projects:
 
-    ```sh
-    npx nx run-many -t lint -p showcase,showcase-state,testing-utils,widgets-<widget-name> --skip-nx-cache
-    npx nx run-many -t build -p showcase,showcase-state,testing-utils,widgets-<widget-name> --skip-nx-cache
-    ```
+   ```sh
+   npx nx run-many -t lint -p showcase,shared-state,testing-utils,widgets-<widget-name> --skip-nx-cache
+   npx nx run-many -t build -p showcase,shared-state,testing-utils,widgets-<widget-name> --skip-nx-cache
+   ```
 
 3. For runtime state changes, serve the host and affected remotes and verify state transitions, host state resets, persistence across reload, remote loading and retry, and widget actions.
 4. The workspace currently has no configured test targets; note any validation you did not run.

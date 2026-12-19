@@ -26,20 +26,24 @@ import {
 
 ### `ds-tabs`
 
-`DsTabItem` fields: `id`, `label`, optional `icon`, `badge`, `badgeVariant`, and `disabled`.
+`DsTabItem` fields: `id`, `label`, optional `icon`, `badge`, `badgeVariant`, `disabled`, and `closable`.
 
-| Kind   | Name        | Type                       | Notes                                      |
-| ------ | ----------- | -------------------------- | ------------------------------------------ |
-| Input  | `tabs`      | `readonly DsTabItem[]`     | Default empty list.                        |
-| Input  | `activeId`  | `string \| null` (two-way) | Active tab id; supports `[(activeId)]`.    |
-| Input  | `variant`   | `line \| pill`             | Default `line`.                            |
-| Input  | `size`      | `DsSize`                   | Inherits surrounding density when omitted. |
-| Input  | `ariaLabel` | `string`                   | Default `Tabs`.                            |
-| Input  | `stretch`   | `boolean`                  | Stretches tabs across the available width. |
-| Output | `tabChange` | `DsTabItem`                | Emitted when selection changes.            |
+| Kind   | Name         | Type                       | Notes                                                  |
+| ------ | ------------ | -------------------------- | ------------------------------------------------------ |
+| Input  | `tabs`       | `readonly DsTabItem[]`     | Default empty list.                                    |
+| Input  | `activeId`   | `string \| null` (two-way) | Active tab id; supports `[(activeId)]`.                |
+| Input  | `variant`    | `line \| pill`             | Default `line`.                                        |
+| Input  | `size`       | `DsSize`                   | Inherits surrounding density when omitted.             |
+| Input  | `ariaLabel`  | `string`                   | Default `Tabs`.                                        |
+| Input  | `closeLabel` | `string`                   | Default `Close`; prefix for each close button label.   |
+| Input  | `stretch`    | `boolean`                  | Stretches tabs across the available width.             |
+| Output | `tabChange`  | `DsTabItem`                | Emitted when selection changes.                        |
+| Output | `tabClose`   | `DsTabItem`                | Emitted when a tab marked `closable` requests closure. |
 
 Tabs use `role="tablist"` and `role="tab"` with roving `tabindex` and `aria-selected`.
 Arrow Left, Arrow Right, Arrow Up, Arrow Down, Home, and End move focus and selection between enabled tabs.
+Tabs with `closable: true` render a sibling close button labelled `<closeLabel> <label>`; `DsTabs` only emits `tabClose` and leaves removal to the consumer.
+After the consumer removes the tab, the component focuses the next tab, or the previous tab when closing the last tab, using the updated tab list.
 
 ### `ds-tab-bar`
 

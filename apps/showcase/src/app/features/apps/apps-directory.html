@@ -1,0 +1,159 @@
+<section class="apps-directory" aria-labelledby="apps-directory-title">
+    <header class="apps-directory__header">
+        <div class="apps-directory__heading-group">
+            <div class="apps-directory__eyebrow">
+                <ds-badge variant="primary" size="sm">Apps</ds-badge>
+            </div>
+            <h1 id="apps-directory-title">App directory</h1>
+            <p class="apps-directory__description">
+                Browse and discover every app available in this showcase. Use
+                search, categories, and tags to narrow down a large catalog.
+            </p>
+        </div>
+
+        <p class="apps-directory__summary" role="status" aria-live="polite">
+            {{ summary() }}
+        </p>
+    </header>
+
+    <div
+        class="apps-directory__toolbar"
+        role="search"
+        aria-label="Search and filter apps"
+    >
+        <div class="apps-directory__search-row">
+            <ds-input
+                class="apps-directory__search"
+                type="search"
+                ariaLabel="Search apps"
+                placeholder="Search by name, description, category, or tag"
+                prefixIcon="search"
+                [clearable]="true"
+                [value]="query()"
+                (valueChange)="query.set($event)"
+            />
+
+            @if (tagOptions().length > 0) {
+            <ds-select
+                class="apps-directory__tag-filter"
+                ariaLabel="Filter apps by tag"
+                placeholder="Filter by tag"
+                [multiple]="true"
+                [clearable]="true"
+                [options]="tagOptions()"
+                [value]="selectedTags()"
+                (valueChange)="onTagsChange($event)"
+            />
+            }
+
+            @if (hasFilters()) {
+            <ds-button
+                variant="outline"
+                iconStart="x"
+                (clicked)="clearFilters()"
+            >
+                Clear filters
+            </ds-button>
+            }
+        </div>
+
+        @if (categoryOptions().length > 1) {
+        <ds-chip-list
+            ariaLabel="Filter apps by category"
+            selectionMode="single"
+            [options]="categoryOptions()"
+            [value]="categoryFilter()"
+            (valueChange)="onCategoryChange($event)"
+        />
+        }
+    </div>
+
+    @if (failedRemotes().length > 0) {
+    <div class="apps-directory__warning" role="status">
+        <ds-icon name="alert-triangle" size="sm" />
+        <span>
+            {{ failedRemotes().length }} app remote{{ failedRemotes().length
+            === 1 ? "" : "s" }} could not be loaded.
+        </span>
+        <ds-icon-button
+            icon="refresh"
+            label="Retry loading apps"
+            size="sm"
+            (clicked)="retry()"
+        />
+    </div>
+    }
+
+    @if (loading()) {
+    <div class="apps-directory__state" role="status">
+        <ds-spinner size="md" label="Loading apps" />
+        <div>
+            <h2>Loading apps</h2>
+            <p>Resolving app metadata from remote containers.</p>
+        </div>
+    </div>
+    } @else if (hasError()) {
+    <div class="apps-directory__state" role="alert">
+        <ds-icon name="alert-triangle" size="lg" />
+        <div>
+            <h2>Apps could not be loaded</h2>
+            <p>Check the remote manifest and try again.</p>
+        </div>
+        <ds-button variant="outline" iconStart="refresh" (clicked)="retry()">
+            Retry
+        </ds-button>
+    </div>
+    } @else if (apps().length === 0) {
+    <div class="apps-directory__state" role="status">
+        <ds-icon name="grid" size="lg" />
+        <div>
+            <h2>No apps available</h2>
+            <p>Start an app remote to register it in the directory.</p>
+        </div>
+    </div>
+    } @else if (filteredApps().length === 0) {
+    <div class="apps-directory__state" role="status">
+        <ds-icon name="search" size="lg" />
+        <div>
+            <h2>No matching apps</h2>
+            <p>Try a different search term or clear the active filters.</p>
+        </div>
+        <ds-button variant="outline" iconStart="x" (clicked)="clearFilters()">
+            Clear filters
+        </ds-button>
+    </div>
+    } @else {
+    <ul class="apps-directory__grid" aria-label="Apps">
+        @for (app of filteredApps(); track app.type) {
+        <li class="apps-directory__grid-item">
+            <ds-card
+                class="app-card"
+                variant="outlined"
+                [icon]="app.icon"
+                [iconTone]="app.iconTone"
+                [heading]="app.name"
+                [subheading]="app.description"
+            >
+                <ds-badge
+                    dsCardHeaderAction
+                    variant="outline"
+                    size="sm"
+                    [label]="app.category"
+                />
+                @if (app.tags.length > 0) {
+                <div class="app-card__tags">
+                    @for (tag of app.tags; track tag) {
+                    <ds-badge variant="outline" size="sm" [label]="tag" />
+                    }
+                </div>
+                }
+                <span dsCardFooter class="app-card__type">
+                    <ds-icon name="code" size="xs" />
+                    {{ app.type }}
+                </span>
+            </ds-card>
+        </li>
+        }
+    </ul>
+    }
+</section>

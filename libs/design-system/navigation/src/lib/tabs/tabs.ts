@@ -1,6 +1,9 @@
 import {
     Component,
     ElementRef,
+    Injector,
+    afterNextRender,
+    inject,
     input,
     model,
     output,
@@ -18,6 +21,7 @@ export interface DsTabItem {
     readonly badge?: string | number;
     readonly badgeVariant?: DsBadgeVariant;
     readonly disabled?: boolean;
+    readonly closable?: boolean;
 }
 
 @Component({
@@ -31,17 +35,21 @@ export interface DsTabItem {
     },
 })
 export class DsTabs {
+    private readonly injector = inject(Injector);
     private readonly tabButtons =
         viewChildren<ElementRef<HTMLButtonElement>>("tabButton");
+    private pendingFocusId: string | null = null;
 
     readonly tabs = input<readonly DsTabItem[]>([]);
     readonly activeId = model<string | null>(null);
     readonly variant = input<DsTabsVariant>("line");
     readonly size = input<DsSize | undefined>(undefined);
     readonly ariaLabel = input<string>("Tabs");
+    readonly closeLabel = input<string>("Close");
     readonly stretch = input<boolean>(false);
 
     readonly tabChange = output<DsTabItem>();
+    readonly tabClose = output<DsTabItem>();
 
     protected select(tab: DsTabItem): void {
         if (tab.disabled) {
@@ -52,6 +60,23 @@ export class DsTabs {
         }
         this.activeId.set(tab.id);
         this.tabChange.emit(tab);
+    }
+
+    protected requestClose(tab: DsTabItem, index: number): void {
+        if (!tab.closable) {
+            return;
+        }
+        const remaining = this.tabs().filter((item) => item.id !== tab.id);
+        const next = remaining[Math.min(index, remaining.length - 1)];
+        this.pendingFocusId = next?.id ?? null;
+        this.tabClose.emit(tab);
+        afterNextRender(() => this.focusPendingTab(), {
+            injector: this.injector,
+        });
+    }
+
+    protected closeAriaLabel(tab: DsTabItem): string {
+        return `${this.closeLabel()} ${tab.label}`;
     }
 
     protected onKeydown(event: KeyboardEvent, index: number): void {
@@ -103,5 +128,17 @@ export class DsTabs {
         const nextPosition =
             (start + delta + enabledIndexes.length) % enabledIndexes.length;
         return enabledIndexes[nextPosition];
+    }
+
+    private focusPendingTab(): void {
+        const tabId = this.pendingFocusId;
+        this.pendingFocusId = null;
+        if (!tabId) {
+            return;
+        }
+        const index = this.tabs().findIndex((tab) => tab.id === tabId);
+        if (index >= 0) {
+            this.tabButtons()[index]?.nativeElement.focus();
+        }
     }
 }

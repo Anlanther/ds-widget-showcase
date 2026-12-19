@@ -5,6 +5,6 @@ Keep this file up to date whenever documents are added, renamed, or removed.
 
 ## Root
 
-| Document                                                                     | Summary                                                          |
-| ---------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| [design-system-components-navigation.md](./design-system-components-navigation.md) | `@design-system/navigation` tabs, tab bar, nav list, list, and stepper component APIs and behavior. |
+| Document                                                                     | Summary | Read when |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------- | --- |
+| [design-system-components-navigation.md](./design-system-components-navigation.md) | `@design-system/navigation` tabs, tab bar, nav list, list, and stepper component APIs and behavior. | Using or changing `@design-system/navigation` tabs, tab bar, lists, nav lists, or steppers. |

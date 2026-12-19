@@ -16,6 +16,7 @@
                 [tabs]="tabItems()"
                 [activeId]="activeTabId()"
                 (activeIdChange)="onTabChange($event)"
+                (tabClose)="onTabClose($event)"
                 variant="line"
                 ariaLabel="Primary sections"
             />
@@ -74,12 +75,18 @@
         </div>
     </ds-tab-bar>
 
-    <div class="workbench__body">
+    <div class="workbench__body" [class.workbench__body--apps]="isAppsActive()">
+        @if (isAppsActive()) {
+        <main class="workbench__main workbench__main--apps">
+            <app-apps-directory />
+        </main>
+        } @else { @if (activeTab(); as tab) { @if (activeWorkspace(); as
+        workspace) {
         <aside class="workbench__sidebar">
             <ds-nav-list
                 heading="Workspaces"
                 [items]="workspaceItems()"
-                [activeId]="activeWorkspace().id"
+                [activeId]="workspace.id"
                 (activeIdChange)="selectedWorkspaceId.set($event)"
                 (itemSelect)="onWorkspaceSelect($event)"
                 ariaLabel="Workspaces"
@@ -90,28 +97,28 @@
             <header class="workspace-header">
                 <div class="workspace-header__text">
                     <div class="workspace-header__eyebrow">
-                        <ds-badge variant="primary" size="sm"
-                            >{{ activeTab().label }}</ds-badge
-                        >
-                        @if (activeWorkspace().badge) {
+                        <ds-badge variant="primary" size="sm">
+                            {{ tab.label }}
+                        </ds-badge>
+                        @if (workspace.badge) {
                         <ds-badge
-                            [variant]="activeWorkspace().badgeVariant ?? 'neutral'"
+                            [variant]="workspace.badgeVariant ?? 'neutral'"
                             size="sm"
                             [dot]="true"
                         >
-                            {{ activeWorkspace().badge }}
+                            {{ workspace.badge }}
                         </ds-badge>
                         }
                     </div>
-                    <h1>{{ activeWorkspace().label }}</h1>
-                    <p>{{ activeWorkspace().description }}</p>
+                    <h1>{{ workspace.label }}</h1>
+                    <p>{{ workspace.description }}</p>
                 </div>
 
                 <div class="workspace-header__actions">
                     @if (notice()) {
-                    <span class="workspace-notice" role="status"
-                        >{{ notice() }}</span
-                    >
+                    <span class="workspace-notice" role="status">
+                        {{ notice() }}
+                    </span>
                     }
                     <ds-button
                         variant="secondary"
@@ -131,7 +138,7 @@
             </header>
 
             <app-workspace-grid
-                [workspaceId]="activeWorkspace().id"
+                [workspaceId]="workspace.id"
                 [loading]="widgetCatalogLoading()"
                 (editWidget)="openEditWidget($event)"
                 (removeWidget)="onRemoveWidget($event)"
@@ -148,12 +155,13 @@
                 (retry)="onWidgetCatalogRetry()"
             />
         </main>
+        } } }
     </div>
 
     <app-widget-editor-dialog
         [open]="editorOpen()"
         [widget]="editingWidget()"
-        [workspaceName]="activeWorkspace().label"
+        [workspaceName]="activeWorkspace()?.label ?? ''"
         (openChange)="onEditorOpenChange($event)"
         (saved)="onEditorSaved($event)"
     />

@@ -9,6 +9,7 @@ This skill owns showcase workbench widgets and their Module Federation remotes u
 Each widget is an independently deployable Angular remote that exposes `./Widget` and `./Metadata`, and showcase loads it at runtime through `apps/showcase/public/module-federation.manifest.json` using shared singleton Angular and design system runtimes.
 
 Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration.
+Read `docs/adr/0008-share-runtime-singletons-across-remotes.md` and `docs/adr/0009-use-typed-widget-contract-and-shared-state.md` before changing shared runtime, widget contracts, or host-remote communication.
 Reusable design system primitives belong to `design-system-component`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and state ownership, persistence, and cross-remote state patterns to `state-management`.
 Every path is relative to the project root.
 
@@ -86,30 +87,30 @@ The workbench loads widgets remotely through `RemoteWidgetLoader` with `loadRemo
 
 1. Lint and build the widget remote and showcase:
 
-    ```sh
-    npx nx run-many -t lint -p widgets-<name>,showcase --skip-nx-cache
-    npx nx run-many -t build -p widgets-<name>,showcase --skip-nx-cache
-    ```
+   ```sh
+   npx nx run-many -t lint -p widgets-<name>,showcase --skip-nx-cache
+   npx nx run-many -t build -p widgets-<name>,showcase --skip-nx-cache
+   ```
 
 2. Run the host and all discovered remotes through the local widget host:
 
-    ```sh
-    npx nx run showcase:local
-    ```
+   ```sh
+   npx nx run showcase:local
+   ```
 
-    Or run the host and one remote directly, for example:
+   Or run the host and one remote directly, for example:
 
-    ```sh
-    npx nx run-many -t serve -p showcase widgets-<name>
-    ```
+   ```sh
+   npx nx run-many -t serve -p showcase widgets-<name>
+   ```
 
-    Verify in the served showcase host at `http://localhost:4200` and in the standalone remote preview:
-    - the widget renders with its host-supplied state through the Module Federation remote
-    - interactions and outputs work
-    - layouts hold at `sm`, `md`, and `lg`
-    - switching all token libraries and light/dark mode updates colors, typography, radii, and shadows inside remote widgets
-    - keyboard focus and accessible names are intact
-    - the remote build emits `dist/apps/widgets/<name>/browser/remoteEntry.js`
+   Verify in the served showcase host at `http://localhost:4200` and in the standalone remote preview:
+   - the widget renders with its host-supplied state through the Module Federation remote
+   - interactions and outputs work
+   - layouts hold at `sm`, `md`, and `lg`
+   - switching all token libraries and light/dark mode updates colors, typography, radii, and shadows inside remote widgets
+   - keyboard focus and accessible names are intact
+   - the remote build emits `dist/apps/widgets/<name>/browser/remoteEntry.js`
 
 3. Update docs via `doc-manager` and the widget README via `readme-manager` when behavior or showcase coverage changes.
 4. Confirm every widget has its own remote under `apps/widgets/<name>` with `src/app/components/`, `src/app/models/`, `src/app/constants/`, and remote entry files, and no widget files remain in `apps/showcase/src/app/features/workbench/widgets`.

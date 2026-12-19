@@ -60,6 +60,10 @@
     min-height: 0;
 }
 
+.workbench__body--apps {
+    grid-template-columns: minmax(0, 1fr);
+}
+
 .workbench__sidebar {
     min-width: 0;
     padding: var(--ds-space-5) var(--ds-space-3);
@@ -77,6 +81,10 @@
     min-height: 0;
     padding: var(--ds-space-5);
     overflow: hidden;
+}
+
+.workbench__main--apps {
+    overflow-y: auto;
 }
 
 .workspace-header {
@@ -149,6 +157,10 @@
 
     .workbench__body {
         grid-template-columns: 1fr;
+    }
+
+    .workbench__main--apps {
+        overflow-y: visible;
     }
 
     .workbench__sidebar {

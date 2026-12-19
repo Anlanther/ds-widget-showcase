@@ -15,11 +15,11 @@ Rules:
   Nested packages get their own docs folder and never share the root docs folder.
 - The root index links to each package's `docs/index.md` instead of listing package-level documents inline (see `index-format.md`).
   Link every package index from the root index, including empty ones.
-- Each package index lists only documents in that package's docs folder, with one-line summaries.
+- Each package index lists only documents in that package's docs folder, with a one-line summary and a `Read when` trigger for every document.
 - Prefer depth over duplication: link to the nested index when one exists instead of repeating package documents at the root.
 - Misplaced package docs:
-    - If package-specific documents already sit in the root `docs/` folder, move them into the correct package `docs/` folder.
-    - Keep genuinely repo-wide documents at the root.
-    - Update inbound links in moved docs, root docs, package docs, and package READMEs.
-    - Rebuild the affected package index and the root index with the package entry.
-    - Do not leave duplicate copies or broken links behind.
+  - If package-specific documents already sit in the root `docs/` folder, move them into the correct package `docs/` folder.
+  - Keep genuinely repo-wide documents at the root.
+  - Update inbound links in moved docs, root docs, package docs, and package READMEs.
+  - Rebuild the affected package index and the root index with the package entry.
+  - Do not leave duplicate copies or broken links behind.

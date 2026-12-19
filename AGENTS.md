@@ -9,7 +9,7 @@ These are common instructions for agents used in all of Anlanther's projects.
 - Preserve normal Markdown structure, but avoid wrapping multiple sentences onto one physical line.
 - When writing commit messages, NEVER auto-add your agent name as co-author.
 - Never manually modify CHANGELOG.md files or any files that are marked as auto-generated.
-- When a file being actively edited on exceeds 500 lines long, review the entire file and using SOLID as well and taking into account composability, break up the file accordingly.
+- When editing a file that exceeds 500 lines, review the whole file and refactor it into smaller, cohesive modules. Apply SOLID principles and favor composability when deciding where to split.
 
 ## Technical Decisions
 
@@ -28,9 +28,31 @@ These are common instructions for agents used in all of Anlanther's projects.
 - When adding or generating an app, widget remote, or other served service, update `.devcontainer/devcontainer.json` `forwardPorts` alongside the manifest and project configuration, and keep generators that assign ports in sync.
 - Verify local URLs and cross-origin remote entries from the host side of the devcontainer, not only from inside the container.
 
+## Architecture Decision Records
+
+- Before answering a state-ownership, architecture, or tooling-choice question, or making a significant design choice, check the `## ADR` group in `docs/index.md` and open every ADR whose `Read when` entry matches the topic.
+- Treat `Accepted` ADRs as constraints; if a task requires changing a decision, explain the conflict and supersede the record instead of contradicting it silently.
+- Read matching ADRs, docs, and skills before answering questions that require no code edit.
+- Record significant technical decisions and debates in `docs/adr/` as numbered ADRs using the `adr-creator` skill.
+- Capture rejected alternatives and debate context, not only the final choice.
+- Supersede an existing ADR instead of rewriting historical decisions, and update the ADR group in `docs/index.md` when adding or changing a record.
+
 ## Project Discovery and Documentation
 
-- Read the project's `README.md` first to understand the project and its conventions if background is needed.
-- When the README points to a documentation index (usually `docs/index.md`), consult that index to find relevant docs, and only open the specific documents it lists as needed for the task.
-- In a monorepo, when a prompt needs app or library context, read that package's `README.md` and the docs it links instead of scanning the whole repo.
-- When the project has task-specific instructions under `.github/instructions/` (for example `angular-instructions.md`), check that directory conditionally and read the relevant file when the current task touches its technology or concern, then follow it in addition to these general guidelines.
+- Before editing code in an app or library, read that package's `README.md`, then its `docs/index.md`, then only the documents whose `Read when` entry matches the task.
+- For cross-package or workspace-level work, read the root `README.md`, then the root `docs/index.md`, then only the documents whose `Read when` entry matches the task.
+- Use the docs index instead of scanning the repo; do not open documents whose `Read when` entry does not match the task.
+- When the project has task-specific instructions under `.github/instructions/`, read the matching file before editing: `angular-instructions.md` for Angular code changes and `nx-instructions.md` for Nx project configuration, generators, CI, or workspace configuration changes.
+- Before editing code or docs, load every matching skill with the `skill` tool and read its `references/` files only when its `Read when` table says they apply; do not read `.agents/skills/*/SKILL.md` directly when the `skill` tool is available.
+- Load `doc-manager` before changing docs or docs indexes and `readme-manager` before changing READMEs when those skills exist.
+- Update the nearest `docs/index.md` whenever documents are added, renamed, removed, or changed in purpose.
+
+## Working Efficiently
+
+- Prefer the dedicated tools over shell commands: use `read_file`, `grep`, `find_path`, `list_directory`, `edit_file`, and `write_file`.
+- When a terminal search is necessary, use `rg` (ripgrep) with a path and glob filter, for example `rg -n "pattern" apps/showcase -g '*.ts'`; `rg` is installed in devcontainers.
+- Do not `cat` large files or run unbounded `find`, `ls -R`, or recursive `grep` in the terminal; their output is truncated and wastes context.
+- Create parent directories with `create_directory` before writing a file into a new directory.
+- Do not re-read the same file or document in one thread; rely on outlines, search, and already-loaded context.
+- Prefer repository docs and code over external `fetch`; do not fetch web pages unless the task requires external information.
+- Run Nx commands non-interactively in agent terminals with `NX_TUI=false` or `--output-style=stream`; set `NX_DAEMON=false` when the daemon cannot create sockets.

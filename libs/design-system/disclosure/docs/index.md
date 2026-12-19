@@ -5,6 +5,6 @@ Keep this file up to date whenever documents are added, renamed, or removed.
 
 ## Root
 
-| Document                                                                           | Summary                                              |
-| ---------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| [design-system-components-disclosure.md](./design-system-components-disclosure.md) | `@design-system/disclosure` accordion and expansion panel components. |
+| Document                                                                           | Summary | Read when |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------------- | --- |
+| [design-system-components-disclosure.md](./design-system-components-disclosure.md) | `@design-system/disclosure` accordion and expansion panel components. | Using or changing `@design-system/disclosure` accordion or expansion panel components. |

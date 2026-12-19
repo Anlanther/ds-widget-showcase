@@ -29,15 +29,20 @@ import {
     type WidgetMetadata,
 } from "@shared-state/shared-state";
 import { DesignSystemPreferencesService } from "../../core/state/design-system-preferences.service";
+import { AppsDirectory } from "../apps/apps-directory";
 import { WidgetEditorDialog } from "./components/widget-editor-dialog/widget-editor-dialog";
 import { WidgetMenu } from "./components/widget-menu/widget-menu";
 import { WorkspaceGrid } from "./components/workspace-grid/workspace-grid";
 import type {
     TabConfig,
     WidgetEditorValue,
+    WorkspaceConfig,
     WorkspaceWidget,
 } from "./models/workbench.model";
-import { WORKSPACE_TABS } from "./constants/workspace-tabs.constants";
+import {
+    APPS_TAB_ID,
+    WORKSPACE_TABS,
+} from "./constants/workspace-tabs.constants";
 import { createMockWidgetStates } from "@testing-utils/testing-utils";
 import { WidgetCatalog } from "./services/widget-catalog";
 import { WorkbenchStore } from "./state/workbench.store";
@@ -53,6 +58,7 @@ import { WorkbenchStore } from "./state/workbench.store";
         DsNavList,
         DsButton,
         DsBadge,
+        AppsDirectory,
         WorkspaceGrid,
         WidgetEditorDialog,
         WidgetMenu,
@@ -79,7 +85,10 @@ export class Workbench {
     protected readonly colorSchemeToggleLabel = computed(() =>
         this.isDarkMode() ? "Switch to light mode" : "Switch to dark mode",
     );
-    protected readonly activeTabId = signal<string>("overview");
+    protected readonly openTabs = signal<readonly TabConfig[]>(this.tabs);
+    protected readonly activeTabId = signal<string>(
+        this.tabs[0]?.id ?? APPS_TAB_ID,
+    );
     protected readonly notice = signal("");
     protected readonly editorOpen = signal(false);
     protected readonly editingWidget = signal<WorkspaceWidget | undefined>(
@@ -90,48 +99,61 @@ export class Workbench {
         this.state.seedWidgetStates(createMockWidgetStates(this.tabs));
     }
 
-    protected readonly tabItems = computed<readonly DsTabItem[]>(() =>
-        this.tabs.map((tab) => ({
+    protected readonly isAppsActive = computed(
+        () => this.activeTabId() === APPS_TAB_ID,
+    );
+    protected readonly tabItems = computed<readonly DsTabItem[]>(() => [
+        {
+            id: APPS_TAB_ID,
+            label: "Apps",
+            icon: "grid",
+        },
+        ...this.openTabs().map((tab) => ({
             id: tab.id,
             label: tab.label,
             icon: tab.icon,
             badge: tab.badge,
             badgeVariant: tab.badgeVariant,
+            closable: true,
         })),
-    );
+    ]);
 
-    protected readonly activeTab = computed<TabConfig>(
-        () =>
-            this.tabs.find((tab) => tab.id === this.activeTabId()) ??
-            this.tabs[0],
+    protected readonly activeTab = computed<TabConfig | undefined>(() =>
+        this.openTabs().find((tab) => tab.id === this.activeTabId()),
     );
     protected readonly selectedWorkspaceId = linkedSignal<
-        TabConfig,
+        TabConfig | undefined,
         string | null
     >({
         source: this.activeTab,
         computation: () => null,
     });
-    protected readonly activeWorkspace = computed(() => {
-        const tab = this.activeTab();
-        return (
-            tab.workspaces.find(
-                (workspace) => workspace.id === this.selectedWorkspaceId(),
-            ) ?? tab.workspaces[0]
-        );
-    });
+    protected readonly activeWorkspace = computed<WorkspaceConfig | undefined>(
+        () => {
+            const tab = this.activeTab();
+            if (!tab) {
+                return undefined;
+            }
+            return (
+                tab.workspaces.find(
+                    (workspace) => workspace.id === this.selectedWorkspaceId(),
+                ) ?? tab.workspaces[0]
+            );
+        },
+    );
 
-    protected readonly workspaceItems = computed<readonly DsNavItem[]>(() =>
-        this.activeTab().workspaces.map((workspace) => ({
-            id: workspace.id,
-            label: workspace.label,
-            icon: workspace.icon,
-            badge: workspace.badge,
-            badgeVariant: workspace.badgeVariant,
-        })),
+    protected readonly workspaceItems = computed<readonly DsNavItem[]>(
+        () =>
+            this.activeTab()?.workspaces.map((workspace) => ({
+                id: workspace.id,
+                label: workspace.label,
+                icon: workspace.icon,
+                badge: workspace.badge,
+                badgeVariant: workspace.badgeVariant,
+            })) ?? [],
     );
     private readonly activeWorkspaceId = computed(
-        () => this.activeWorkspace().id,
+        () => this.activeWorkspace()?.id ?? "",
     );
     private readonly activeWorkspaceWidgets = this.store.selectWorkspaceWidgets(
         this.activeWorkspaceId,
@@ -188,6 +210,25 @@ export class Workbench {
         this.notice.set("");
     }
 
+    protected onTabClose(tab: DsTabItem): void {
+        if (tab.id === APPS_TAB_ID) {
+            return;
+        }
+        const tabs = this.openTabs();
+        const index = tabs.findIndex((item) => item.id === tab.id);
+        if (index < 0) {
+            return;
+        }
+        const remaining = tabs.filter((item) => item.id !== tab.id);
+        this.openTabs.set(remaining);
+        if (this.activeTabId() === tab.id) {
+            const fallback =
+                remaining[Math.min(index, remaining.length - 1)] ?? null;
+            this.activeTabId.set(fallback?.id ?? APPS_TAB_ID);
+            this.notice.set("");
+        }
+    }
+
     protected onWorkspaceSelect(item: DsNavItem): void {
         this.selectedWorkspaceId.set(item.id);
         this.notice.set(`${item.label} workspace opened`);
@@ -208,6 +249,9 @@ export class Workbench {
 
     protected onMenuAddWidget(definition: WidgetMetadata): void {
         const workspace = this.activeWorkspace();
+        if (!workspace) {
+            return;
+        }
         const created = this.store.addWidgetFromDefinition(
             workspace.id,
             definition,
@@ -236,6 +280,10 @@ export class Workbench {
 
     protected onEditorSaved(value: WidgetEditorValue): void {
         const workspace = this.activeWorkspace();
+        if (!workspace) {
+            this.closeEditor();
+            return;
+        }
         const editing = this.editingWidget();
         if (editing) {
             this.store.updateWidget(workspace.id, editing.metadata.uuid, value);
@@ -253,6 +301,9 @@ export class Workbench {
 
     protected onRemoveWidget(widget: WorkspaceWidget): void {
         const workspace = this.activeWorkspace();
+        if (!workspace) {
+            return;
+        }
         const removed = this.store.removeWidget(
             workspace.id,
             widget.metadata.uuid,
