@@ -53,6 +53,7 @@
     </header>
 
     <app-workspace-grid
+        [appId]="appId()"
         [workspaceId]="workspace.id"
         [loading]="widgetCatalogLoading()"
         (editWidget)="openEditWidget($event)"
@@ -61,7 +62,7 @@
     />
 
     <app-widget-menu
-        [widgets]="widgetDefinitions()"
+        [widgets]="widgetMenuWidgets()"
         [placedCounts]="placedWidgetCounts()"
         [loading]="widgetCatalogLoading()"
         [hasError]="widgetCatalogHasError()"

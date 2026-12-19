@@ -9,7 +9,7 @@ This skill owns application state ownership, structure, and implementation conve
 Keep state with the smallest owner that needs it and use signals for reactive state instead of a global store.
 
 Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first.
-Read `docs/adr/0010-state-management-with-signals-and-services.md` for the state-management decision and exception policy, `docs/adr/0011-persist-design-system-preferences.md` for persistence rules, and `docs/adr/0012-use-gridster2-and-workbench-store.md` for workbench session state.
+Read `docs/adr/0010-state-management-with-signals-and-services.md` for the state-management decision and exception policy, `docs/adr/0020-persist-showcase-state-in-backend.md` for backend persistence rules, `docs/adr/0021-debug-showcase-signals-with-angular-devtools.md` for debugging, and `docs/adr/0012-use-gridster2-and-workbench-store.md` for workbench layout state.
 Read `apps/showcase/docs/state-management.md` when working in showcase and `libs/shared-state/docs/widget-contract.md` when the host and a widget remote interact.
 Reusable components belong to `design-system-component`, widget remote layout and workbench wiring to `widget-manager`, docs and indexes to `doc-manager`, and package READMEs to `readme-manager`.
 Every path is relative to the project root.
@@ -65,29 +65,38 @@ Read `references/state-patterns.md` for service, signal, async, persistence, and
 - Send host intents through `onAction` using a `WidgetAction` variant instead of mutating host state or importing host code.
 - Persist or lift widget state only when the product requires it, keyed by widget instance identity.
 
-## 4. Persist preferences safely
+## 4. Persist state through the backend
 
-- Keep storage parsing, validation, keys, and error handling in a dedicated helper module.
-- Read stored values before bootstrap and pass them to the provider when startup should not flash defaults.
-- Route runtime changes through a service that updates shared state and writes storage; components do not call storage helpers directly.
-- Guard browser globals and unavailable storage, and preserve existing storage keys across refactors.
-- Do not store auth secrets or tokens in localStorage or exposed global state.
+- Store persisted user state in the backend; do not use `localStorage` for application state.
+- Keep response parsing, validation, serialization, and error handling in a dedicated persistence helper or service.
+- Load persisted state with `resource()` and expose loading and error signals.
+- Route runtime changes through intent methods that update local state and queue serialized backend writes; components never call persistence services directly.
+- Load per-user preferences after session validation and before the first shell render, and reset them on logout.
+- Keep only the transient PKCE OAuth request in `sessionStorage` between authorize and callback.
+- Keep session cookies HttpOnly and never put tokens or secrets in browser storage or exposed global state.
 
-## 5. Update docs and validate
+## 5. Debug state
+
+- Give signals, computeds, linked signals, effects, and resources a `debugName` prefixed with the owning component or service.
+- Use Angular DevTools signal graph, Injector Tree, Router Tree, and Profiler instead of adding a global store or NgRx for devtools.
+- Keep the `__showcase` console bridge guarded by `isDevMode()` and clean it up on destroy.
+- Treat store intent methods as the action log for breakpoints and logpoints.
+
+## 6. Update docs and validate
 
 1. Update the owning docs with `doc-manager` when ownership, contracts, files, or behavior change.
 2. Lint and build the affected projects:
 
-   ```sh
-   npx nx run-many -t lint -p showcase,shared-state,testing-utils,widgets-<widget-name> --skip-nx-cache
-   npx nx run-many -t build -p showcase,shared-state,testing-utils,widgets-<widget-name> --skip-nx-cache
-   ```
+    ```sh
+    npx nx run-many -t lint -p showcase,shared-state,design-system,testing-utils,widgets-<widget-name> --skip-nx-cache
+    npx nx run-many -t build -p showcase,shared-state,design-system,testing-utils,widgets-<widget-name> --skip-nx-cache
+    ```
 
-3. For runtime state changes, serve the host and affected remotes and verify state transitions, host state resets, persistence across reload, remote loading and retry, and widget actions.
+3. For runtime state changes, start the local backend and serve the host and affected remotes, then verify state transitions, host state resets, backend persistence across reload, remote loading and retry, and widget actions.
 4. The workspace currently has no configured test targets; note any validation you did not run.
 
-## 6. Report
+## 7. Report
 
 - The chosen state owner and lifetime.
-- Files added or changed, including services, contracts, persistence keys, and docs.
+- Files added or changed, including services, contracts, backend endpoints, persistence helpers, and docs.
 - Validation commands run and any runtime checks not run.

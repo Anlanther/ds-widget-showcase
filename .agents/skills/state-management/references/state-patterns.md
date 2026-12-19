@@ -140,28 +140,39 @@ A widget declares `onAction = input<WidgetActionHandler | undefined>(undefined)`
 The host handles the action in `Workbench` and decides how to apply it.
 Add new action variants to `WidgetAction` when a widget needs the host to navigate, persist, or open UI.
 
-## Preference persistence
+## Backend persistence
 
-Keep storage access in a helper module and expose a service for runtime changes.
+Keep backend access, response validation, and serialization in a dedicated persistence helper or service, and expose a service for runtime changes.
 
 ```ts
-export function readStoredDesignSystemPreferences(): DesignSystemPreferences {
-    // Validate stored values and ignore restricted-context storage errors.
+export function parseDesignSystemPreferences(
+    value: unknown,
+): DesignSystemPreferences {
+    // Validate backend payloads and drop invalid values.
 }
 
 @Service()
 export class DesignSystemPreferencesService {
     private readonly designSystem = inject(DsDesignSystemService);
+    private readonly http = inject(HttpClient);
+
+    load(): Promise<void> {
+        return firstValueFrom(this.http.get("/api/me/preferences")).then(
+            (payload) => this.apply(parseDesignSystemPreferences(payload)),
+        );
+    }
 
     setDensity(density: DsDensity): void {
         this.designSystem.setDensity(density);
-        storeDesignSystemDensity(density);
+        // Queue PUT /api/me/preferences with the updated snapshot.
     }
 }
 ```
 
-Read stored values before bootstrap and pass them to `provideDesignSystem()` so the first render uses the persisted state.
-Keep existing storage keys when refactoring persistence.
+Use `provideHttpClient()` and relative `/api` URLs.
+Load persisted state with `resource()`, mutate through intent methods, and serialize or debounce saves.
+Load per-user preferences after session validation and before the first shell render.
+Keep only the transient PKCE OAuth request in `sessionStorage`; do not use `localStorage` for application state.
 
 ## Anti-patterns
 
@@ -172,10 +183,12 @@ Keep existing storage keys when refactoring persistence.
 - Duplicating router or navigation state in a service.
 - Copying server data into long-lived widget signals without a cache or invalidation strategy.
 - Timers or subscriptions without cleanup on destroy.
-- Unvalidated storage reads or unguarded browser globals.
+- Unvalidated backend payloads or unguarded browser globals.
 - State services placed in `apps/showcase` that remote widgets need to share instead of `libs/shared-state`.
 - Widget-specific state types, defaults, or widget kind maps placed in `libs/shared-state` or another widget.
-- Auth tokens or secrets stored in `localStorage` or global state.
+- Application state stored in `localStorage`.
+- Auth tokens or secrets stored in browser storage or global state.
+- Debug bridges or service instances exposed on `globalThis` outside `isDevMode()`.
 
 ## Validation checklist
 
@@ -185,5 +198,6 @@ Keep existing storage keys when refactoring persistence.
 - Cross-remote state lives in `libs/shared-state` and is listed in `createSharedConfig()`.
 - Widgets keep the `@shared-state/shared-state` contract inputs and emit actions for host intents.
 - Each widget owns its state interfaces, defaults, and type guards in its own `src/app/models/` and `src/app/constants/`.
-- Persistence validates input, guards browser storage, and preserves existing keys.
+- Persistence validates backend responses and saves through intent methods.
+- New signals, computeds, linked signals, effects, and resources have readable `debugName` values.
 - Lint, build, and runtime checks are run for the affected host and remotes.

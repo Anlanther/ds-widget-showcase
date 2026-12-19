@@ -58,12 +58,18 @@
                 </div>
 
                 <div class="widget-tile__content">
+                    @if (loading()) {
+                    <div class="widget-tile__loading" role="status">
+                        Loading widget remote...
+                    </div>
+                    } @else {
                     <app-remote-widget
                         [type]="entry.widget.type"
                         [widget]="entry.widget"
                         [workspaceId]="workspaceId()"
                         (action)="widgetAction.emit($event)"
                     />
+                    }
                 </div>
             </div>
         </gridster-item>

@@ -13,15 +13,17 @@ See [docs/index.md](./docs/index.md) for the full list of documents and summarie
 npm install
 ```
 
-Start the local widget gateway, showcase, and selected widget dev servers in separate terminals:
+Start the local backend, local widget gateway, showcase, and selected widget dev servers in separate terminals:
 
 ```sh
+npx nx run local-backend:serve
 npx nx run local-widget-host:serve
 npx nx run showcase:local
 npx nx run local-widget-host:serve-widgets --widgets=activity,controls,goals,settings,showcase,stats,surface-lab,team,token-preview
 ```
 
-`showcase:local` starts only showcase on port `4200` and points its manifest proxy at the local widget gateway on port `4300`.
+`local-backend` stores OAuth sessions and user state in `tmp/local-backend/state.json` and serves `/api` on port `4400`.
+`showcase:local` starts only showcase on port `4200`, proxies `/api` to the local backend, and points its manifest proxy at the local widget gateway on port `4300`.
 `local-widget-host:serve-widgets` starts only the selected widget dev servers; omit `--widgets` to start all of them.
 Reload the showcase page after starting or stopping widget dev servers so it fetches the updated manifest.
 
@@ -31,6 +33,7 @@ To run the host and one widget remote directly instead:
 npx nx run-many -t serve -p showcase widgets-stats
 ```
 
+The local backend is required for sign-in and persisted state; `nx serve showcase` proxies `/api` to `http://localhost:4400` by default.
 Serving `showcase` alone renders the design system shell, but the widget menu reports unavailable remotes and widget slots report load errors until widget remotes or the local widget gateway are served.
 To serve the built host and a built remote:
 
@@ -38,5 +41,5 @@ To serve the built host and a built remote:
 npx nx run-many -t serve-static -p showcase widgets-stats
 ```
 
-In a devcontainer, `.devcontainer/devcontainer.json` forwards ports `4200`, `4201`-`4209`, `4211`, and `4300`.
-Rebuild or reopen the devcontainer, or add the ports in the editor Ports view, if the widget menu reports unavailable remotes.
+In a devcontainer, `.devcontainer/devcontainer.json` forwards ports `4200`, `4201`-`4209`, `4211`, `4300`, and `4400`.
+Rebuild or reopen the devcontainer, or add the ports in the editor Ports view, if the widget menu reports unavailable remotes or API calls fail.

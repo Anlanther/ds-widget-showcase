@@ -78,11 +78,14 @@
     <div class="shell__body">
         @if (isAppsActive()) {
         <main class="shell__page">
-            <app-apps-directory />
+            <app-apps-directory (openApp)="onOpenApp($event)" />
         </main>
         } @else if (isMyAppsActive()) {
         <main class="shell__page">
-            <app-my-apps (openDirectory)="onOpenApps()" />
+            <app-my-apps
+                (openDirectory)="onOpenApps()"
+                (openApp)="onOpenApp($event)"
+            />
         </main>
         } @else if (activeTab(); as tab) {
         <app-workspace-page

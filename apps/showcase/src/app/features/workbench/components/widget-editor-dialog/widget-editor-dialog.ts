@@ -89,25 +89,33 @@ export class WidgetEditorDialog {
     protected readonly maxCols = WIDGET_MAX_COLS;
     protected readonly maxRows = WIDGET_MAX_ROWS;
 
-    protected readonly isEdit = computed(() => Boolean(this.widget()));
-    protected readonly heading = computed(() =>
-        this.isEdit() ? "Edit widget" : "Add widget",
+    protected readonly isEdit = computed(() => Boolean(this.widget()), {
+        debugName: "widgetEditorDialog.isEdit",
+    });
+    protected readonly heading = computed(
+        () => (this.isEdit() ? "Edit widget" : "Add widget"),
+        { debugName: "widgetEditorDialog.heading" },
     );
-    protected readonly dialogDescription = computed(() =>
-        this.isEdit()
-            ? "Update the metadata and grid size for this widget."
-            : `Place a new widget in ${this.workspaceName() || "this workspace"}.`,
+    protected readonly dialogDescription = computed(
+        () =>
+            this.isEdit()
+                ? "Update the metadata and grid size for this widget."
+                : `Place a new widget in ${this.workspaceName() || "this workspace"}.`,
+        { debugName: "widgetEditorDialog.dialogDescription" },
     );
-    protected readonly submitLabel = computed(() =>
-        this.isEdit() ? "Save changes" : "Add widget",
+    protected readonly submitLabel = computed(
+        () => (this.isEdit() ? "Save changes" : "Add widget"),
+        { debugName: "widgetEditorDialog.submitLabel" },
     );
-    protected readonly kindOptions = computed<readonly DsSelectOption[]>(() =>
-        this.catalog.entries().map(({ metadata }) => ({
-            value: metadata.type,
-            label: metadata.name,
-            description: metadata.description,
-            icon: metadata.icon,
-        })),
+    protected readonly kindOptions = computed<readonly DsSelectOption[]>(
+        () =>
+            this.catalog.entries().map(({ metadata }) => ({
+                value: metadata.type,
+                label: metadata.name,
+                description: metadata.description,
+                icon: metadata.icon,
+            })),
+        { debugName: "widgetEditorDialog.kindOptions" },
     );
     private readonly definitions = computed(
         () =>
@@ -116,37 +124,47 @@ export class WidgetEditorDialog {
                     .entries()
                     .map(({ metadata }) => [metadata.type, metadata]),
             ),
+        { debugName: "widgetEditorDialog.definitions" },
     );
     private readonly defaultDefinition = computed(
         () => this.catalog.entries()[0]?.metadata,
+        { debugName: "widgetEditorDialog.defaultDefinition" },
     );
 
-    private readonly source = computed<WidgetEditorSource>(() => ({
-        open: this.open(),
-        widget: this.widget(),
-        defaultType: this.defaultDefinition()?.type ?? "",
-    }));
+    private readonly source = computed<WidgetEditorSource>(
+        () => ({
+            open: this.open(),
+            widget: this.widget(),
+            defaultType: this.defaultDefinition()?.type ?? "",
+        }),
+        { debugName: "widgetEditorDialog.source" },
+    );
 
     protected readonly kind = linkedSignal<WidgetEditorSource, string>({
         source: this.source,
         computation: ({ widget, defaultType }) => widget?.type ?? defaultType,
+        debugName: "widgetEditorDialog.kind",
     });
 
-    private readonly fieldSource = computed<WidgetEditorFieldSource>(() => {
-        const widget = this.widget();
-        return {
-            widget,
-            definition: widget
-                ? this.definitions().get(widget.type)
-                : (this.definitions().get(this.kind()) ??
-                  this.defaultDefinition()),
-        };
-    });
+    private readonly fieldSource = computed<WidgetEditorFieldSource>(
+        () => {
+            const widget = this.widget();
+            return {
+                widget,
+                definition: widget
+                    ? this.definitions().get(widget.type)
+                    : (this.definitions().get(this.kind()) ??
+                      this.defaultDefinition()),
+            };
+        },
+        { debugName: "widgetEditorDialog.fieldSource" },
+    );
 
     protected readonly name = linkedSignal<WidgetEditorFieldSource, string>({
         source: this.fieldSource,
         computation: ({ widget, definition }) =>
             widget?.metadata.name ?? definition?.name ?? "",
+        debugName: "widgetEditorDialog.name",
     });
     protected readonly description = linkedSignal<
         WidgetEditorFieldSource,
@@ -155,12 +173,14 @@ export class WidgetEditorDialog {
         source: this.fieldSource,
         computation: ({ widget, definition }) =>
             widget?.metadata.description ?? definition?.description ?? "",
+        debugName: "widgetEditorDialog.description",
     });
     protected readonly tagsText = linkedSignal<WidgetEditorFieldSource, string>(
         {
             source: this.fieldSource,
             computation: ({ widget, definition }) =>
                 (widget?.metadata.tags ?? definition?.tags ?? []).join(", "),
+            debugName: "widgetEditorDialog.tagsText",
         },
     );
     protected readonly colsText = linkedSignal<WidgetEditorFieldSource, string>(
@@ -172,6 +192,7 @@ export class WidgetEditorDialog {
                         definition?.defaultCols ??
                         WIDGET_DEFAULT_COLS,
                 ),
+            debugName: "widgetEditorDialog.colsText",
         },
     );
     protected readonly rowsText = linkedSignal<WidgetEditorFieldSource, string>(
@@ -183,53 +204,74 @@ export class WidgetEditorDialog {
                         definition?.defaultRows ??
                         WIDGET_DEFAULT_ROWS,
                 ),
+            debugName: "widgetEditorDialog.rowsText",
         },
     );
     protected readonly uuid = linkedSignal<WidgetEditorSource, string>({
         source: this.source,
         computation: ({ widget }) =>
             widget?.metadata.uuid ?? createWidgetUuid(),
+        debugName: "widgetEditorDialog.uuid",
     });
 
-    protected readonly tags = computed(() => parseTags(this.tagsText()));
-    private readonly parsedSize = computed(() => ({
-        cols: parseWholeNumber(
-            this.colsText(),
-            WIDGET_MIN_COLS,
-            WIDGET_MAX_COLS,
-        ),
-        rows: parseWholeNumber(
-            this.rowsText(),
-            WIDGET_MIN_ROWS,
-            WIDGET_MAX_ROWS,
-        ),
-    }));
-    private readonly attempted = signal(false);
+    protected readonly tags = computed(() => parseTags(this.tagsText()), {
+        debugName: "widgetEditorDialog.tags",
+    });
+    private readonly parsedSize = computed(
+        () => ({
+            cols: parseWholeNumber(
+                this.colsText(),
+                WIDGET_MIN_COLS,
+                WIDGET_MAX_COLS,
+            ),
+            rows: parseWholeNumber(
+                this.rowsText(),
+                WIDGET_MIN_ROWS,
+                WIDGET_MAX_ROWS,
+            ),
+        }),
+        { debugName: "widgetEditorDialog.parsedSize" },
+    );
+    private readonly attempted = signal(false, {
+        debugName: "widgetEditorDialog.attempted",
+    });
 
-    protected readonly nameError = computed(() => {
-        if (!this.attempted()) {
-            return undefined;
-        }
-        return this.name().trim().length === 0 ? "Name is required" : undefined;
-    });
-    protected readonly colsError = computed(() => {
-        if (!this.attempted() || this.parsedSize().cols !== undefined) {
-            return undefined;
-        }
-        return `Enter a whole number from ${WIDGET_MIN_COLS} to ${WIDGET_MAX_COLS}`;
-    });
-    protected readonly rowsError = computed(() => {
-        if (!this.attempted() || this.parsedSize().rows !== undefined) {
-            return undefined;
-        }
-        return `Enter a whole number from ${WIDGET_MIN_ROWS} to ${WIDGET_MAX_ROWS}`;
-    });
+    protected readonly nameError = computed(
+        () => {
+            if (!this.attempted()) {
+                return undefined;
+            }
+            return this.name().trim().length === 0
+                ? "Name is required"
+                : undefined;
+        },
+        { debugName: "widgetEditorDialog.nameError" },
+    );
+    protected readonly colsError = computed(
+        () => {
+            if (!this.attempted() || this.parsedSize().cols !== undefined) {
+                return undefined;
+            }
+            return `Enter a whole number from ${WIDGET_MIN_COLS} to ${WIDGET_MAX_COLS}`;
+        },
+        { debugName: "widgetEditorDialog.colsError" },
+    );
+    protected readonly rowsError = computed(
+        () => {
+            if (!this.attempted() || this.parsedSize().rows !== undefined) {
+                return undefined;
+            }
+            return `Enter a whole number from ${WIDGET_MIN_ROWS} to ${WIDGET_MAX_ROWS}`;
+        },
+        { debugName: "widgetEditorDialog.rowsError" },
+    );
     private readonly isValid = computed(
         () =>
             this.name().trim().length > 0 &&
             this.kind().length > 0 &&
             this.parsedSize().cols !== undefined &&
             this.parsedSize().rows !== undefined,
+        { debugName: "widgetEditorDialog.isValid" },
     );
 
     protected onOpenChange(open: boolean): void {

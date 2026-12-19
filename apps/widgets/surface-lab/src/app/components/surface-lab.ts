@@ -82,6 +82,7 @@ export class SurfaceLab {
     >({
         source: this.hostState,
         computation: (state) => state?.surface ?? SURFACE_LAB_DEFAULTS.surface,
+        debugName: "surfaceLabWidget.surface",
     });
     protected readonly radius = linkedSignal<
         SurfaceLabState | undefined,
@@ -89,6 +90,7 @@ export class SurfaceLab {
     >({
         source: this.hostState,
         computation: (state) => state?.radius ?? SURFACE_LAB_DEFAULTS.radius,
+        debugName: "surfaceLabWidget.radius",
     });
     protected readonly elevation = linkedSignal<
         SurfaceLabState | undefined,
@@ -97,6 +99,7 @@ export class SurfaceLab {
         source: this.hostState,
         computation: (state) =>
             state?.elevation ?? SURFACE_LAB_DEFAULTS.elevation,
+        debugName: "surfaceLabWidget.elevation",
     });
     protected readonly showBorder = linkedSignal<
         SurfaceLabState | undefined,
@@ -105,6 +108,7 @@ export class SurfaceLab {
         source: this.hostState,
         computation: (state) =>
             state?.showBorder ?? SURFACE_LAB_DEFAULTS.showBorder,
+        debugName: "surfaceLabWidget.showBorder",
     });
 
     protected readonly surfaceOptions = SURFACE_OPTIONS;
@@ -116,6 +120,7 @@ export class SurfaceLab {
                 label: `${key} - ${radius[key]}`,
             }));
         },
+        { debugName: "surfaceLabWidget.radiusOptions" },
     );
     protected readonly elevationOptions = computed<readonly DsSelectOption[]>(
         () =>
@@ -123,24 +128,31 @@ export class SurfaceLab {
                 value: key,
                 label: `shadow-${key}`,
             })),
+        { debugName: "surfaceLabWidget.elevationOptions" },
     );
     protected readonly surfaceCss = computed(
         () => SURFACE_CSS_VARS[this.surface()],
+        { debugName: "surfaceLabWidget.surfaceCss" },
     );
     protected readonly radiusCss = computed(
         () => `var(--ds-radius-${this.radius()})`,
+        { debugName: "surfaceLabWidget.radiusCss" },
     );
     protected readonly shadowCss = computed(
         () => `var(--ds-shadow-${this.elevation()})`,
+        { debugName: "surfaceLabWidget.shadowCss" },
     );
     protected readonly surfaceValue = computed(
         () => this.designSystem.tokens().colors[this.surface()],
+        { debugName: "surfaceLabWidget.surfaceValue" },
     );
     protected readonly radiusValue = computed(
         () => this.designSystem.tokens().radius[this.radius()],
+        { debugName: "surfaceLabWidget.radiusValue" },
     );
     protected readonly shadowValue = computed(
         () => this.designSystem.tokens().shadow[this.elevation()],
+        { debugName: "surfaceLabWidget.shadowValue" },
     );
 
     protected onSurfaceChange(value: string | null): void {

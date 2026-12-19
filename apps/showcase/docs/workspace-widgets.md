@@ -34,13 +34,14 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 ## State and lifetime
 
 [workbench.store.ts](../src/app/features/workbench/state/workbench.store.ts) is a feature-scoped `WorkbenchStore` provided on the workbench route in [app.routes.ts](../src/app/app.routes.ts).
-It derives seed widget instances from `WORKSPACE_TABS` and the discovered `WidgetCatalog` entries, stores widget edits in a signal keyed by `workspaceId`, and exposes readonly state plus intent methods for adding, removing, updating metadata, and updating layout.
+It derives seed widget instances from `WORKSPACE_TABS` and the discovered `WidgetCatalog` entries, loads persisted widget edits through [workbench.persistence.ts](../src/app/features/workbench/state/workbench.persistence.ts) with `resource()`, merges them over the seeds in a signal keyed by `workspaceId`, and exposes readonly state plus intent methods for adding, removing, updating metadata, and updating layout.
 [widget-layout.ts](../src/app/features/workbench/state/widget-layout.ts) contains pure helpers that clamp sizes, pack initial layouts, find the first free grid position for adds and resizes, and generate widget UUIDs.
 
 Initial widget state comes from `WORKSPACE_TABS` combined with widget metadata from `WidgetCatalog`, and mock state is seeded into `SharedStateService` keyed by `workspaceId` and the seed `uuid`.
 Adding a widget from the menu or dialog appends a new instance with a generated UUID and no mock preset, so the remote falls back to its own default state.
 Removing a widget deletes it from the store and clears its entry in `SharedStateService`.
-Workspace widget state lives for the route session, so edits survive tab and workspace switches and reset when the page reloads.
+Every widget edit saves the full workspace widget map to `/api/me/workspace-widgets` through a serialized, debounced write queue, so edits survive tab switches and reloads for the signed-in user.
+The store exposes `loading`, `loadError`, and `saveError` signals for debugging and retry decisions.
 
 ## Grid and dialog behavior
 

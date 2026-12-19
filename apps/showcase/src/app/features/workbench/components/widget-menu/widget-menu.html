@@ -121,43 +121,58 @@
                 >
             </h2>
             <ul class="widget-menu__list">
-                @for (widget of group.widgets; track widget.type) {
+                @for (entry of group.widgets; track entry.metadata.type) {
                 <li>
                     <button
                         type="button"
                         class="widget-menu__item"
+                        [disabled]="entry.access.level === 'locked'"
                         [attr.aria-label]="
-                            'Add ' + widget.name + ' widget to the workspace'
+                            entry.access.level === 'locked'
+                                ? entry.metadata.name + ' is locked'
+                                : 'Add ' +
+                                  entry.metadata.name +
+                                  ' widget to the workspace'
                         "
-                        (click)="add(widget)"
+                        (click)="add(entry)"
                     >
                         <span
                             class="widget-menu__item-icon"
-                            [attr.data-tone]="widget.iconTone"
+                            [attr.data-tone]="entry.metadata.iconTone"
                         >
-                            <ds-icon [name]="widget.icon" size="sm" />
+                            <ds-icon [name]="entry.metadata.icon" size="sm" />
                         </span>
 
                         <span class="widget-menu__item-text">
                             <span class="widget-menu__item-heading">
                                 <span class="widget-menu__item-name"
-                                    >{{ widget.name }}</span
+                                    >{{ entry.metadata.name }}</span
                                 >
                                 <span class="widget-menu__item-type"
-                                    >{{ widget.type }}</span
+                                    >{{ entry.metadata.type }}</span
                                 >
-                                @if (placedCount(widget.type); as count) {
+                                @if (placedCount(entry.metadata.type); as count)
+                                {
                                 <ds-badge variant="outline" size="sm"
                                     >{{ count }} placed</ds-badge
+                                >
+                                } @if (entry.access.level === "locked") {
+                                <ds-badge variant="warning" size="sm"
+                                    >Locked</ds-badge
                                 >
                                 }
                             </span>
                             <span class="widget-menu__item-description"
-                                >{{ widget.description }}</span
+                                >{{ entry.metadata.description }}</span
                             >
-                            @if (widget.tags.length > 0) {
+                            @if (entry.access.level === "locked" &&
+                            entry.access.reason) {
+                            <span class="widget-menu__item-description"
+                                >{{ entry.access.reason }}</span
+                            >
+                            } @if (entry.metadata.tags.length > 0) {
                             <span class="widget-menu__item-tags">
-                                @for (tag of widget.tags; track tag) {
+                                @for (tag of entry.metadata.tags; track tag) {
                                 <ds-badge variant="outline" size="sm"
                                     >{{ tag }}</ds-badge
                                 >
@@ -168,7 +183,9 @@
 
                         <ds-icon
                             class="widget-menu__item-add"
-                            name="plus"
+                            [name]="
+                                entry.access.level === 'locked' ? 'lock' : 'plus'
+                            "
                             size="sm"
                         />
                     </button>

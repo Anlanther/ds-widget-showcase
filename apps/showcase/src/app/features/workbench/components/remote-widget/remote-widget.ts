@@ -36,6 +36,7 @@ export class RemoteWidget {
     protected readonly loadedComponent = resource({
         params: () => this.type(),
         loader: ({ params }) => this.loader.load(params),
+        debugName: "remoteWidget.loadedComponent",
     });
     protected readonly componentInputs = computed<Record<string, unknown>>(
         () => {
@@ -53,6 +54,7 @@ export class RemoteWidget {
             };
             return { ...inputs };
         },
+        { debugName: "remoteWidget.componentInputs" },
     );
 
     protected retry(): void {

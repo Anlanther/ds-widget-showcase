@@ -42,38 +42,51 @@ export class TokenPreview {
         );
     private readonly previewState = computed(
         () => this.hostState() ?? DEFAULT_TOKEN_PREVIEW_STATE,
+        { debugName: "tokenPreview.previewState" },
     );
 
-    protected readonly activeTheme = computed(() =>
-        getDsTheme(this.designSystem.theme()),
+    protected readonly activeTheme = computed(
+        () => getDsTheme(this.designSystem.theme()),
+        { debugName: "tokenPreview.activeTheme" },
     );
-    protected readonly colorSwatches = computed(() => {
-        const colors = this.designSystem.tokens().colors;
-        return this.previewState().swatches.map((swatch) => ({
-            ...swatch,
-            value: colors[swatch.key],
-        }));
-    });
+    protected readonly colorSwatches = computed(
+        () => {
+            const colors = this.designSystem.tokens().colors;
+            return this.previewState().swatches.map((swatch) => ({
+                ...swatch,
+                value: colors[swatch.key],
+            }));
+        },
+        { debugName: "tokenPreview.colorSwatches" },
+    );
     protected readonly typography = computed(
         () => this.designSystem.tokens().typography,
+        { debugName: "tokenPreview.typography" },
     );
-    protected readonly radii = computed(() => {
-        const radius = this.designSystem.tokens().radius;
-        return this.previewState().radiusKeys.map((key) => ({
-            key,
-            cssVar: `var(--ds-radius-${key})`,
-            value: radius[key],
-        }));
-    });
-    protected readonly shadows = computed(() => {
-        const shadow = this.designSystem.tokens().shadow;
-        return this.previewState().shadowKeys.map((key) => ({
-            key,
-            cssVar: `var(--ds-shadow-${key})`,
-            value: shadow[key],
-        }));
-    });
+    protected readonly radii = computed(
+        () => {
+            const radius = this.designSystem.tokens().radius;
+            return this.previewState().radiusKeys.map((key) => ({
+                key,
+                cssVar: `var(--ds-radius-${key})`,
+                value: radius[key],
+            }));
+        },
+        { debugName: "tokenPreview.radii" },
+    );
+    protected readonly shadows = computed(
+        () => {
+            const shadow = this.designSystem.tokens().shadow;
+            return this.previewState().shadowKeys.map((key) => ({
+                key,
+                cssVar: `var(--ds-shadow-${key})`,
+                value: shadow[key],
+            }));
+        },
+        { debugName: "tokenPreview.shadows" },
+    );
     protected readonly motion = computed(
         () => this.designSystem.tokens().motion,
+        { debugName: "tokenPreview.motion" },
     );
 }

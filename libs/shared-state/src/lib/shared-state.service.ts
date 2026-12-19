@@ -18,6 +18,7 @@ function widgetStateKey({
 export class SharedStateService {
     private readonly widgetStates = signal<ReadonlyMap<string, unknown>>(
         new Map(),
+        { debugName: "sharedState.widgetStates" },
     );
 
     /**
@@ -54,8 +55,7 @@ export class SharedStateService {
         instance: WidgetInstanceInputs,
     ): TState | undefined {
         return this.widgetStates().get(widgetStateKey(instance)) as
-            | TState
-            | undefined;
+            TState | undefined;
     }
 
     /**
@@ -65,11 +65,13 @@ export class SharedStateService {
         widgetId: Signal<string>,
         workspaceId: Signal<string>,
     ): Signal<TState | undefined> {
-        return computed(() =>
-            this.readWidgetState<TState>({
-                widgetId: widgetId(),
-                workspaceId: workspaceId(),
-            }),
+        return computed(
+            () =>
+                this.readWidgetState<TState>({
+                    widgetId: widgetId(),
+                    workspaceId: workspaceId(),
+                }),
+            { debugName: "sharedState.selectedWidgetState" },
         );
     }
 

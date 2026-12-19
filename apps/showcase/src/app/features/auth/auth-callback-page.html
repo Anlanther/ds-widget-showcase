@@ -1,0 +1,31 @@
+<main class="auth-page">
+    <section class="auth-panel" aria-live="polite">
+        <div class="auth-brand">
+            <span class="auth-brand__mark">
+                <ds-icon name="sparkles" size="md" />
+            </span>
+            <span class="auth-brand__name">Showcase</span>
+        </div>
+
+        @if (status() === "working") {
+        <div class="auth-state" role="status">
+            <ds-spinner size="md" label="Completing sign in" />
+            <div>
+                <h1>Completing sign in</h1>
+                <p>Validating your credentials and loading your access.</p>
+            </div>
+        </div>
+        } @else {
+        <div class="auth-state" role="alert">
+            <ds-icon name="alert-triangle" size="lg" />
+            <div>
+                <h1>Sign in could not be completed</h1>
+                <p>{{ error() }}</p>
+            </div>
+            <ds-button variant="primary" (clicked)="restart()">
+                Return to sign in
+            </ds-button>
+        </div>
+        }
+    </section>
+</main>

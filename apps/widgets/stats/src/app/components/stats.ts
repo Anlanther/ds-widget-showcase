@@ -62,16 +62,17 @@ export class Stats {
             this.workspaceId,
         );
 
-    protected readonly refreshing = signal(false);
-    protected readonly status = linkedSignal<
-        StatsState | undefined,
-        string
-    >({
+    protected readonly refreshing = signal(false, {
+        debugName: "statsWidget.refreshing",
+    });
+    protected readonly status = linkedSignal<StatsState | undefined, string>({
         source: this.hostState,
         computation: (state) => state?.status ?? STATS_SYNCED_STATUS,
+        debugName: "statsWidget.status",
     });
     protected readonly stats = computed(
         () => this.hostState()?.stats ?? DEFAULT_STATS_STATE.stats,
+        { debugName: "statsWidget.stats" },
     );
 
     constructor() {

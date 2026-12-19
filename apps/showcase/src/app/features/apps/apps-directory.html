@@ -125,6 +125,7 @@
             <app-app-card
                 [app]="card"
                 [favourite]="favouriteAppIds().has(card.id)"
+                (open)="open(card)"
                 (favouriteToggle)="toggleFavourite(card)"
             />
         </li>

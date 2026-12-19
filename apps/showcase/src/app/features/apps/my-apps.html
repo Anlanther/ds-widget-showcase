@@ -29,8 +29,8 @@
     <div class="my-apps__warning" role="status">
         <ds-icon name="alert-triangle" size="sm" />
         <span>
-            {{ failedRemotes().length }} app remote{{ failedRemotes().length
-            === 1 ? "" : "s" }} could not be loaded.
+            {{ failedRemotes().length }} app remote{{ failedRemotes().length ===
+            1 ? "" : "s" }} could not be loaded.
         </span>
         <ds-icon-button
             icon="refresh"
@@ -103,6 +103,7 @@
                     [app]="card"
                     [favourite]="true"
                     [removable]="card.created"
+                    (open)="open(card)"
                     (favouriteToggle)="toggleFavourite(card)"
                     (removeRequested)="removeApp(card)"
                 />
@@ -112,10 +113,7 @@
         }
     </section>
 
-    <section
-        class="my-apps__section"
-        aria-labelledby="my-apps-suggested-title"
-    >
+    <section class="my-apps__section" aria-labelledby="my-apps-suggested-title">
         <header class="my-apps__section-header">
             <div class="my-apps__section-heading">
                 <h2 id="my-apps-suggested-title">Suggested for you</h2>
@@ -145,6 +143,7 @@
                 <app-app-card
                     [app]="card"
                     [favourite]="false"
+                    (open)="open(card)"
                     (favouriteToggle)="toggleFavourite(card)"
                 />
             </li>
@@ -153,10 +152,7 @@
         }
     </section>
 
-    <section
-        class="my-apps__section"
-        aria-labelledby="my-apps-created-title"
-    >
+    <section class="my-apps__section" aria-labelledby="my-apps-created-title">
         <header class="my-apps__section-header">
             <div class="my-apps__section-heading">
                 <h2 id="my-apps-created-title">Created by you</h2>
@@ -196,6 +192,7 @@
                     [app]="card"
                     [favourite]="favouriteAppIds().has(card.id)"
                     [removable]="true"
+                    (open)="open(card)"
                     (favouriteToggle)="toggleFavourite(card)"
                     (removeRequested)="removeApp(card)"
                 />

@@ -24,17 +24,27 @@ interface RemoteMetadataResult {
 export class WidgetCatalog {
     private readonly catalog = resource({
         loader: () => this.loadCatalog(),
+        debugName: "widgetCatalog.resource",
     });
 
-    readonly data = computed(() => this.catalog.value());
-    readonly entries = computed(() => this.data()?.entries ?? []);
-    readonly failures = computed(() => this.data()?.failures ?? []);
-    readonly definitions = computed(() =>
-        this.entries().map((entry) => entry.metadata),
+    readonly data = computed(() => this.catalog.value(), {
+        debugName: "widgetCatalog.data",
+    });
+    readonly entries = computed(() => this.data()?.entries ?? [], {
+        debugName: "widgetCatalog.entries",
+    });
+    readonly failures = computed(() => this.data()?.failures ?? [], {
+        debugName: "widgetCatalog.failures",
+    });
+    readonly definitions = computed(
+        () => this.entries().map((entry) => entry.metadata),
+        { debugName: "widgetCatalog.definitions" },
     );
     readonly loading = this.catalog.isLoading;
     readonly error = this.catalog.error;
-    readonly hasError = computed(() => Boolean(this.error()));
+    readonly hasError = computed(() => Boolean(this.error()), {
+        debugName: "widgetCatalog.hasError",
+    });
 
     entryFor(type: string): WidgetCatalogEntry | undefined {
         return this.entries().find((entry) => entry.metadata.type === type);

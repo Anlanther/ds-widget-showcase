@@ -200,9 +200,18 @@
             var(--ds-motion-easing-standard);
 }
 
-.widget-menu__item:hover {
+.widget-menu__item:hover:not(:disabled) {
     border-color: var(--ds-color-primary-border);
     background: var(--ds-color-primary-subtle);
+}
+
+.widget-menu__item:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.widget-menu__item:disabled .widget-menu__item-add {
+    color: var(--ds-color-warning);
 }
 
 .widget-menu__item:focus-visible {

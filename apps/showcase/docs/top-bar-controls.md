@@ -14,7 +14,7 @@ Its accessible label swaps between `Switch to dark mode` and `Switch to light mo
 
 1. Clicking the button calls `toggleColorScheme()` in [shell.ts](../src/app/shell/shell.ts).
 2. `isDarkMode` is a computed signal over `DsDesignSystemService.colorScheme()`, and `toggleColorScheme()` selects the opposite `DsColorScheme`.
-3. The handler calls `DesignSystemPreferencesService.setColorScheme(nextScheme)`, which updates `DsDesignSystemService` and persists the value to `localStorage`.
+3. The handler calls `DesignSystemPreferencesService.setColorScheme(nextScheme)`, which updates `DsDesignSystemService` and saves the preferences to the backend.
 4. The handler sets the workspace notice to `Dark mode enabled` or `Light mode enabled`.
 
 ### Service and CSS flow
@@ -35,12 +35,12 @@ The token document explains how dark palettes are defined and generated: [design
 
 ### Persistence and startup
 
-The token library, color scheme, and density are stored in `localStorage` under the `prism-theme`, `prism-color-scheme`, and `prism-density` keys by [design-system-preferences.ts](../src/app/core/state/design-system-preferences.ts).
-`readStoredDesignSystemPreferences()` validates each stored value and ignores storage errors in restricted browser contexts.
-[app.config.ts](../src/app/app.config.ts) calls `readStoredDesignSystemPreferences()` and passes the stored theme, color scheme, and density to `provideDesignSystem()`, using `md` when no density is stored, so the preferences apply before the first render.
-With no stored values, the application starts in the default token library, light mode, and `md` density.
-Runtime changes go through [design-system-preferences.service.ts](../src/app/core/state/design-system-preferences.service.ts), which updates `DsDesignSystemService` and writes the matching storage key.
-The controls still work in memory when storage is unavailable, but the choices are not restored on reload.
+The token library, color scheme, and density persist per user in the local backend under `/api/me/preferences`; [design-system-preferences.ts](../src/app/core/state/design-system-preferences.ts) parses and validates the response.
+[app.config.ts](../src/app/app.config.ts) provides the default design system configuration with the default token library, light mode, and `md` density.
+[auth.service.ts](../src/app/core/state/auth.service.ts) validates the session before the shell route matches and then calls `DesignSystemPreferencesService.load()`, so saved preferences are applied before the first shell render.
+With no saved preferences, the application stays in the default token library, light mode, and `md` density.
+Runtime changes go through [design-system-preferences.service.ts](../src/app/core/state/design-system-preferences.service.ts), which updates `DsDesignSystemService` and queues `PUT /api/me/preferences` writes.
+When the backend is unavailable, the controls still update in memory and the service exposes the persistence error, but the choices are not restored on reload.
 
 ### Interaction with token libraries
 
@@ -104,8 +104,8 @@ Runtime density scale values can be overridden through `provideDesignSystem({ de
 - [shell.html](../src/app/shell/shell.html) - top bar buttons, toggle bindings, and size menu bindings.
 - [shell.ts](../src/app/shell/shell.ts) - toggle state, density menu handlers, and notices.
 - [app.config.ts](../src/app/app.config.ts) - initial theme, color scheme, and density configuration.
-- [design-system-preferences.ts](../src/app/core/state/design-system-preferences.ts) - validated `localStorage` read and write helpers for theme, color scheme, and density.
-- [design-system-preferences.service.ts](../src/app/core/state/design-system-preferences.service.ts) - runtime preference updates and persistence.
+- [design-system-preferences.ts](../src/app/core/state/design-system-preferences.ts) - validated preference payload parsing.
+- [design-system-preferences.service.ts](../src/app/core/state/design-system-preferences.service.ts) - runtime preference updates and backend persistence.
 - [design-system.service.ts](../../../libs/design-system/ui/src/lib/core/design-system.service.ts) - color scheme, density, and token state.
 - [state-management.md](./state-management.md) - state ownership and preference persistence overview.
 - [density.directive.ts](../../../libs/design-system/ui/src/lib/core/density.directive.ts) - subtree density scoping.

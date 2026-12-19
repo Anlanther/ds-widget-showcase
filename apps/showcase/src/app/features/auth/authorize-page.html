@@ -1,0 +1,89 @@
+<main class="auth-page">
+    <section class="auth-panel" aria-labelledby="authorize-title">
+        <div class="auth-brand">
+            <span class="auth-brand__mark">
+                <ds-icon name="sparkles" size="md" />
+            </span>
+            <span class="auth-brand__name">Showcase</span>
+        </div>
+
+        <div class="auth-heading">
+            <ds-badge variant="primary" size="sm">Mock OAuth</ds-badge>
+            <h1 id="authorize-title">Sign in to Showcase</h1>
+            <p>
+                Choose a demo identity to authorize this session. Each persona
+                carries different groups that control visible, locked, and
+                hidden apps, workspaces, and widgets.
+            </p>
+        </div>
+
+        @if (!hasPendingRequest) {
+        <div class="auth-state" role="alert">
+            <ds-icon name="alert-triangle" size="lg" />
+            <div>
+                <h2>No sign-in request in progress</h2>
+                <p>Start again from the showcase home page.</p>
+            </div>
+            <ds-button variant="primary" (clicked)="restart()">
+                Start sign in
+            </ds-button>
+        </div>
+        } @else { @if (error()) {
+        <p class="auth-error" role="alert">{{ error() }}</p>
+        } @if (personasLoading()) {
+        <p class="auth-state" role="status">Loading mock identities...</p>
+        } @else if (personasError()) {
+        <div class="auth-state" role="alert">
+            <p>{{ personasError() }}</p>
+            <ds-button variant="primary" (clicked)="retryPersonas()">
+                Retry
+            </ds-button>
+        </div>
+        } @else {
+        <ul class="persona-list" aria-label="Mock identities">
+            @for (persona of personas(); track persona.id) {
+            <li>
+                <button
+                    type="button"
+                    class="persona"
+                    [disabled]="authorizingPersonaId() !== null"
+                    [attr.aria-label]="'Continue as ' + persona.name"
+                    (click)="continueAs(persona)"
+                >
+                    <span class="persona__icon" aria-hidden="true">
+                        <ds-icon name="user" size="md" />
+                    </span>
+                    <span class="persona__body">
+                        <span class="persona__heading">
+                            <span class="persona__name"
+                                >{{ persona.name }}</span
+                            >
+                            <span class="persona__email"
+                                >{{ persona.email }}</span
+                            >
+                        </span>
+                        <span class="persona__description">
+                            {{ persona.description }}
+                        </span>
+                        <span class="persona__groups">
+                            @for (group of persona.groups; track group) {
+                            <ds-badge
+                                variant="outline"
+                                size="sm"
+                                [label]="group"
+                            />
+                            }
+                        </span>
+                    </span>
+                    <ds-icon
+                        class="persona__arrow"
+                        name="chevron-right"
+                        size="sm"
+                    />
+                </button>
+            </li>
+            }
+        </ul>
+        } }
+    </section>
+</main>

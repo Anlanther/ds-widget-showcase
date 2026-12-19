@@ -1,0 +1,44 @@
+export type AccessLevel = "visible" | "locked" | "hidden";
+
+export interface AccessDecision {
+    readonly level: AccessLevel;
+    readonly reason?: string;
+}
+
+export interface EffectiveAccess {
+    readonly apps: Readonly<Record<string, AccessDecision>>;
+    readonly workspaces: Readonly<Record<string, AccessDecision>>;
+    readonly widgets: Readonly<
+        Record<string, Readonly<Record<string, AccessDecision>>>
+    >;
+}
+
+export const VISIBLE_ACCESS: AccessDecision = { level: "visible" };
+
+export const EMPTY_ACCESS: EffectiveAccess = {
+    apps: {},
+    workspaces: {},
+    widgets: {},
+};
+
+const ACCESS_WEIGHT: Readonly<Record<AccessLevel, number>> = {
+    visible: 0,
+    locked: 1,
+    hidden: 2,
+};
+
+export function combineAccess(
+    ...decisions: readonly AccessDecision[]
+): AccessDecision {
+    let result = VISIBLE_ACCESS;
+    for (const decision of decisions) {
+        if (ACCESS_WEIGHT[decision.level] > ACCESS_WEIGHT[result.level]) {
+            result = decision;
+        }
+    }
+    return result;
+}
+
+export function appIdForTabId(tabId: string): string {
+    return tabId.startsWith("app:") ? tabId.slice(4) : `seed:${tabId}`;
+}

@@ -69,8 +69,11 @@ export class Showcase {
     >({
         source: this.hostState,
         computation: (state) => state ?? DEFAULT_SHOWCASE_STATE,
+        debugName: "showcaseWidget.state",
     });
-    protected readonly lastAction = computed(() => this.state().lastAction);
+    protected readonly lastAction = computed(() => this.state().lastAction, {
+        debugName: "showcaseWidget.lastAction",
+    });
 
     protected setAction(message: string): void {
         this.state.set({ lastAction: message });

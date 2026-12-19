@@ -78,6 +78,7 @@ export class Controls {
     >({
         source: this.hostState,
         computation: (state) => state?.priority ?? CONTROLS_DEFAULTS.priority,
+        debugName: "controlsWidget.priority",
     });
     protected readonly channel = linkedSignal<
         ControlsState | undefined,
@@ -85,6 +86,7 @@ export class Controls {
     >({
         source: this.hostState,
         computation: (state) => state?.channel ?? CONTROLS_DEFAULTS.channel,
+        debugName: "controlsWidget.channel",
     });
     protected readonly threshold = linkedSignal<
         ControlsState | undefined,
@@ -92,6 +94,7 @@ export class Controls {
     >({
         source: this.hostState,
         computation: (state) => state?.threshold ?? CONTROLS_DEFAULTS.threshold,
+        debugName: "controlsWidget.threshold",
     });
     protected readonly digest = linkedSignal<
         ControlsState | undefined,
@@ -99,6 +102,7 @@ export class Controls {
     >({
         source: this.hostState,
         computation: (state) => state?.digest ?? CONTROLS_DEFAULTS.digest,
+        debugName: "controlsWidget.digest",
     });
     protected readonly topics = linkedSignal<
         ControlsState | undefined,
@@ -108,21 +112,25 @@ export class Controls {
         computation: (state) => [
             ...(state?.topics ?? CONTROLS_DEFAULTS.topics),
         ],
+        debugName: "controlsWidget.topics",
     });
 
     protected readonly priorityOptions = PRIORITY_OPTIONS;
     protected readonly channelOptions = CHANNEL_OPTIONS;
     protected readonly topicOptions = TOPIC_OPTIONS;
     protected readonly formatThreshold = (value: number): string => `${value}%`;
-    protected readonly summary = computed(() => {
-        const topics = this.topics();
-        const topicText =
-            topics.length === 0
-                ? "no topics"
-                : `${topics.length} ${topics.length === 1 ? "topic" : "topics"}`;
-        const digestText = this.digest() ? "digest on" : "digest off";
-        return `${this.priority()} priority - ${this.channel()} - ${topicText} - ${digestText}`;
-    });
+    protected readonly summary = computed(
+        () => {
+            const topics = this.topics();
+            const topicText =
+                topics.length === 0
+                    ? "no topics"
+                    : `${topics.length} ${topics.length === 1 ? "topic" : "topics"}`;
+            const digestText = this.digest() ? "digest on" : "digest off";
+            return `${this.priority()} priority - ${this.channel()} - ${topicText} - ${digestText}`;
+        },
+        { debugName: "controlsWidget.summary" },
+    );
 
     protected onPriorityChange(value: string | null): void {
         if (value) {

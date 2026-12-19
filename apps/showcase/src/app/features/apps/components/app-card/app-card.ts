@@ -27,6 +27,7 @@ export class AppCard {
     readonly favourite = input<boolean>(false);
     readonly removable = input<boolean>(false);
 
+    readonly open = output<void>();
     readonly favouriteToggle = output<void>();
     readonly removeRequested = output<void>();
 
@@ -35,5 +36,6 @@ export class AppCard {
             `${this.favourite() ? "Remove" : "Add"} ${this.app().name} ${
                 this.favourite() ? "from" : "to"
             } favourites`,
+        { debugName: "appCard.favouriteLabel" },
     );
 }

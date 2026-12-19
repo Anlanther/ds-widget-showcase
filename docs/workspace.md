@@ -5,7 +5,7 @@ It uses Nx 24, Angular 22.3, and TypeScript 6.
 
 ## Projects
 
-Nx detects twenty-nine projects:
+Nx detects thirty projects:
 
 - `nx-angular-repo` - the workspace root project, defined in `project.json`, which holds workspace-level targets such as `local-registry`.
 - `design-system` - the publishable Angular core and primitives library in `libs/design-system/ui`, published as `@design-system/ui`.
@@ -34,6 +34,7 @@ Nx detects twenty-nine projects:
 - `widgets-team` - the team showcase widget Module Federation remote in `apps/widgets/team`.
 - `widgets-token-preview` - the token preview showcase widget Module Federation remote in `apps/widgets/token-preview`.
 - `widget-plugin` - the local Nx plugin in `tools/widget-plugin` with the `@workspace/widget-plugin:widget-library` generator.
+- `local-backend` - the local mock OAuth and user state backend in `tools/local-backend` that serves `/api` on port `4400`.
 - `local-widget-host` - the local development gateway in `tools/local-widget-host` that discovers every widget remote and serves them through one port.
 - `showcase` - the Angular Module Federation host application in `apps/showcase` built from the design system packages and widget remotes.
 
@@ -131,13 +132,13 @@ npx nx g @workspace/widget-plugin:widget-library notes-widget
 ### showcase
 
 `showcase` is an Angular Module Federation host application in `apps/showcase` that consumes components from the design system packages and loads widget remotes at runtime.
-`npx nx run showcase:local` starts only showcase on port `4200` and points its manifest proxy at the local widget gateway; run the gateway with `npx nx run local-widget-host:serve` and selected widget dev servers with `npx nx run local-widget-host:serve-widgets --widgets=<names>`.
+`npx nx run showcase:local` starts only showcase on port `4200`, proxies `/api` to the local backend, and points its manifest proxy at the local widget gateway; run the backend with `npx nx run local-backend:serve`, the gateway with `npx nx run local-widget-host:serve`, and selected widget dev servers with `npx nx run local-widget-host:serve-widgets --widgets=<names>`.
 `apps/showcase/src/main.ts` fetches `apps/showcase/public/module-federation.manifest.json` through `src/app/core/federation/remote-manifest.ts` and registers the remotes with `@module-federation/enhanced/runtime` before bootstrapping.
 `WidgetCatalog` discovers widget metadata from each manifest remote's `./Metadata` expose at runtime, and the workbench resolves widget types through that catalog, loads `./Widget` through `RemoteWidgetLoader`, models loading with `resource()`, and renders it through `NgComponentOutlet`.
 A floating, movable widget menu indexes discovered widgets by name, description, type, category, and tags and adds instances to the active workspace.
 The host passes the shared contract inputs from `@shared-state/shared-state`, seeds widget state from `@testing-utils/testing-utils`, and handles widget actions in `WorkspacePage`.
-It provides a top tab bar with token library, light/dark mode, and component size controls, visually grouped tabs, per-tab workspace navigation, and configurable widgets.
-Stored token library, color scheme, and density preferences are restored before bootstrap and updated through the host preferences service.
+It provides a top tab bar with token library, light/dark mode, and component size controls, visually grouped tabs, per-tab workspace navigation, configurable widgets, and app cards that open route-addressable app tabs at kebab-case app name endpoints.
+OAuth sessions, design system preferences, workspace widgets, and user app preferences are stored in the local backend and loaded through `HttpClient` instead of `localStorage`.
 Source is organized into app-wide infrastructure under `src/app/core/` (including state services in `core/state/` and manifest and widget catalog helpers in `core/federation/`), the application shell under `src/app/shell/`, and peer feature areas under `src/app/features/apps/` and `src/app/features/workbench/` with `components/`, `constants/`, `models/`, `state/`, and feature-local `services/` folders.
 Shared feature state belongs in `src/app/features/<feature>/state/` with the `.store.ts` suffix; component-local state stays in the component.
 
@@ -154,14 +155,31 @@ Key paths:
 - `apps/showcase/src/app/features/workbench/services/remote-widget-loader.ts` - caches remote component promises per widget type and allows retries.
 - `apps/showcase/src/app/features/workbench/models/workbench.model.ts` - tab, workspace, widget instance, editor, and seed types.
 - `apps/showcase/src/app/core/federation/widget-remote.constants.ts` and `apps/showcase/src/app/features/workbench/constants/workspace-tabs.constants.ts` - expose names and tabs, workspaces, and seed widget references.
-- `apps/showcase/src/app/core/state/design-system-preferences.ts` and `design-system-preferences.service.ts` - persisted design system preferences.
-- `apps/showcase/src/app/app.config.ts` - registers `provideDesignSystem({ theme, colorScheme, density })` from stored preferences.
-- `apps/showcase/src/app/shell/shell.ts` - application shell state, grouped tabs, top-bar controls, and widget state seeding.
+- `apps/showcase/src/app/core/state/design-system-preferences.ts` and `design-system-preferences.service.ts` - validated design system preferences loaded from and saved to `/api/me/preferences`.
+- `apps/showcase/src/app/core/state/auth.service.ts`, `access.service.ts`, and `apps/showcase/src/app/core/backend/oauth-api.ts` - session validation, cookie-backed OAuth requests, and effective access state.
+- `apps/showcase/src/app/features/workbench/state/workbench.persistence.ts` and `apps/showcase/src/app/features/apps/state/user-apps.persistence.ts` - validated backend persistence for workspace widgets and user apps.
+- `apps/showcase/src/app/shell/utils/debug-bridge.ts` - dev-only `__showcase` console bridge for state debugging.
+- `apps/showcase/src/app/app.config.ts` - registers `provideHttpClient()` and default `provideDesignSystem()` configuration.
+- `apps/showcase/src/app/shell/shell.ts` - application shell state, grouped tabs, app opening, URL sync, top-bar controls, and widget state seeding.
 - `apps/showcase/src/app/features/workbench/workspace-page.ts` - active workspace tab page, linked workspace selection, widget action handling, and menu handlers.
-- `apps/showcase/proxy.local.config.cjs` and `apps/showcase/rspack.config.ts` - local manifest proxy used by `showcase:local`.
+- `apps/showcase/proxy.local.config.cjs` and `apps/showcase/rspack.config.ts` - local manifest and `/api` proxy used by `showcase:local`.
 - `apps/showcase/docs/index.md` - package docs index, including state management, Module Federation host setup, top bar controls, and widget token configuration.
 
 The application build uses Rspack through `@nx/angular-rspack` and `@nx/rspack/plugin` inferred targets, and writes output to `dist/apps/showcase/browser`.
+
+### local-backend
+
+`local-backend` is the local Node HTTP mock backend in `tools/local-backend` for OAuth sessions and persisted user state.
+It serves JSON endpoints under `/api` on port `4400`, stores state in `tmp/local-backend/state.json`, sets an HttpOnly session cookie, and scopes user state to the authenticated persona.
+`npx nx run local-backend:serve` starts the backend; `showcase:local` proxies `/api` to it.
+
+Key paths:
+
+- `tools/local-backend/server.mjs` - HTTP routes, cookie parsing, payload validation, and request handling.
+- `tools/local-backend/mock-oauth.mjs` - personas, access rules, PKCE checks, authorization codes, and sessions.
+- `tools/local-backend/state-store.mjs` - atomic serialized JSON state persistence.
+- `tools/local-backend/project.json` - `serve` target.
+- `tools/local-backend/docs/local-backend.md` - endpoints, state file, commands, options, and devcontainer requirements.
 
 ### local-widget-host
 
@@ -347,6 +365,12 @@ Serve the showcase host alone (widget slots wait for remotes and show load error
 
 ```sh
 npx nx serve showcase
+```
+
+Start the local backend on port `4400`:
+
+```sh
+npx nx run local-backend:serve
 ```
 
 Start the local widget gateway on port `4300`:

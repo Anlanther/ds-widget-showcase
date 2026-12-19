@@ -1,0 +1,180 @@
+import { HttpClient, HttpErrorResponse } from "@angular/common/http";
+import { Service, inject } from "@angular/core";
+import type { Observable } from "rxjs";
+import { firstValueFrom } from "rxjs";
+import type {
+    AccessDecision,
+    EffectiveAccess,
+} from "../state/access.model";
+import type { AuthSession, UserProfile } from "../state/auth.model";
+import type {
+    OAuthAuthorizationRequest,
+    OAuthPersona,
+    OAuthSessionResult,
+    OAuthTokenExchangeRequest,
+} from "./oauth.model";
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isNonEmptyString(value: unknown): value is string {
+    return typeof value === "string" && value.trim().length > 0;
+}
+
+function isStringArray(value: unknown): value is readonly string[] {
+    return Array.isArray(value) && value.every(isNonEmptyString);
+}
+
+function isOAuthPersona(value: unknown): value is OAuthPersona {
+    return (
+        isRecord(value) &&
+        isNonEmptyString(value["id"]) &&
+        isNonEmptyString(value["name"]) &&
+        isNonEmptyString(value["email"]) &&
+        isNonEmptyString(value["description"]) &&
+        isStringArray(value["groups"])
+    );
+}
+
+function parsePersonas(value: unknown): readonly OAuthPersona[] {
+    if (!Array.isArray(value) || !value.every(isOAuthPersona)) {
+        throw new Error("The mock identities response was invalid.");
+    }
+    return value;
+}
+
+function isUserProfile(value: unknown): value is UserProfile {
+    return (
+        isRecord(value) &&
+        isNonEmptyString(value["id"]) &&
+        isNonEmptyString(value["name"]) &&
+        isNonEmptyString(value["email"])
+    );
+}
+
+function isAccessDecision(value: unknown): value is AccessDecision {
+    if (!isRecord(value)) {
+        return false;
+    }
+    const level = value["level"];
+    return (
+        (level === "visible" || level === "locked" || level === "hidden") &&
+        (value["reason"] === undefined || typeof value["reason"] === "string")
+    );
+}
+
+function isDecisionRecord(
+    value: unknown,
+): value is Readonly<Record<string, AccessDecision>> {
+    return isRecord(value) && Object.values(value).every(isAccessDecision);
+}
+
+function isEffectiveAccess(value: unknown): value is EffectiveAccess {
+    if (!isRecord(value)) {
+        return false;
+    }
+    const widgets = value["widgets"];
+    return (
+        isDecisionRecord(value["apps"]) &&
+        isDecisionRecord(value["workspaces"]) &&
+        isRecord(widgets) &&
+        Object.values(widgets).every(isDecisionRecord)
+    );
+}
+
+function isAuthSession(value: unknown): value is AuthSession {
+    return (
+        isRecord(value) &&
+        isUserProfile(value["user"]) &&
+        isStringArray(value["groups"]) &&
+        isEffectiveAccess(value["access"]) &&
+        typeof value["expiresAt"] === "number" &&
+        Number.isFinite(value["expiresAt"])
+    );
+}
+
+function toRequestError(error: unknown): Error {
+    if (error instanceof HttpErrorResponse) {
+        const payload: unknown = error.error;
+        if (isRecord(payload) && typeof payload["error"] === "string") {
+            return new Error(payload["error"]);
+        }
+        return new Error(`Request failed with status ${error.status}.`);
+    }
+    return error instanceof Error ? error : new Error("Request failed.");
+}
+
+async function unwrap<T>(source: Observable<T>): Promise<T> {
+    try {
+        return await firstValueFrom(source);
+    } catch (error: unknown) {
+        throw toRequestError(error);
+    }
+}
+
+/**
+ * HTTP client for the local mock OAuth and session backend.
+ * The session cookie is HttpOnly and managed by the backend.
+ */
+@Service()
+export class OAuthApi {
+    private readonly http = inject(HttpClient);
+
+    async listPersonas(): Promise<readonly OAuthPersona[]> {
+        const response = await unwrap(
+            this.http.get<unknown>("/api/oauth/personas"),
+        );
+        return parsePersonas(response);
+    }
+
+    async authorize(
+        request: OAuthAuthorizationRequest,
+    ): Promise<{ readonly code: string }> {
+        const response = await unwrap(
+            this.http.post<unknown>("/api/oauth/authorize", request),
+        );
+        if (!isRecord(response) || !isNonEmptyString(response["code"])) {
+            throw new Error("The authorization response was invalid.");
+        }
+        return { code: response["code"] };
+    }
+
+    async exchangeCode(
+        request: OAuthTokenExchangeRequest,
+    ): Promise<OAuthSessionResult> {
+        const response = await unwrap(
+            this.http.post<unknown>("/api/oauth/token", request),
+        );
+        if (
+            !isRecord(response) ||
+            typeof response["expiresAt"] !== "number" ||
+            !Number.isFinite(response["expiresAt"])
+        ) {
+            throw new Error("The token response was invalid.");
+        }
+        return { expiresAt: response["expiresAt"] };
+    }
+
+    async validateSession(): Promise<AuthSession | null> {
+        let response: unknown;
+        try {
+            response = await firstValueFrom(
+                this.http.get<unknown>("/api/oauth/session"),
+            );
+        } catch (error: unknown) {
+            if (error instanceof HttpErrorResponse && error.status === 401) {
+                return null;
+            }
+            throw toRequestError(error);
+        }
+        if (!isAuthSession(response)) {
+            throw new Error("The session response was invalid.");
+        }
+        return response;
+    }
+
+    async revokeSession(): Promise<void> {
+        await unwrap(this.http.post<unknown>("/api/oauth/revoke", {}));
+    }
+}

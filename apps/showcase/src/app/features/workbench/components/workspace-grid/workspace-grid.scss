@@ -125,3 +125,13 @@ gridster-item {
     display: block;
     min-height: 100%;
 }
+
+.widget-tile__loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100%;
+    padding: var(--ds-card-padding);
+    color: var(--ds-color-text-muted);
+    font-size: var(--ds-font-size-sm);
+}

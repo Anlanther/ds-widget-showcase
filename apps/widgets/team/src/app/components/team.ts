@@ -63,40 +63,41 @@ export class Team {
             this.workspaceId,
         );
 
-    protected readonly query = linkedSignal<
-        TeamState | undefined,
-        string
-    >({
+    protected readonly query = linkedSignal<TeamState | undefined, string>({
         source: this.hostState,
         computation: (state) => state?.query ?? "",
+        debugName: "teamWidget.query",
     });
-    protected readonly note = linkedSignal<TeamState | undefined, string>(
-        {
-            source: this.hostState,
-            computation: (state) => state?.note ?? "",
-        },
-    );
+    protected readonly note = linkedSignal<TeamState | undefined, string>({
+        source: this.hostState,
+        computation: (state) => state?.note ?? "",
+        debugName: "teamWidget.note",
+    });
     private readonly followed = linkedSignal<
         TeamState | undefined,
         ReadonlySet<string>
     >({
         source: this.hostState,
         computation: (state) => new Set<string>(state?.followed ?? []),
+        debugName: "teamWidget.followed",
     });
 
-    protected readonly filteredMembers = computed(() => {
-        const members =
-            this.hostState()?.members ?? DEFAULT_TEAM_STATE.members;
-        const term = this.query().trim().toLowerCase();
-        if (!term) {
-            return members;
-        }
-        return members.filter(
-            (member) =>
-                member.name.toLowerCase().includes(term) ||
-                member.role.toLowerCase().includes(term),
-        );
-    });
+    protected readonly filteredMembers = computed(
+        () => {
+            const members =
+                this.hostState()?.members ?? DEFAULT_TEAM_STATE.members;
+            const term = this.query().trim().toLowerCase();
+            if (!term) {
+                return members;
+            }
+            return members.filter(
+                (member) =>
+                    member.name.toLowerCase().includes(term) ||
+                    member.role.toLowerCase().includes(term),
+            );
+        },
+        { debugName: "teamWidget.filteredMembers" },
+    );
 
     protected isFollowing(id: string): boolean {
         return this.followed().has(id);

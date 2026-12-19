@@ -1,0 +1,26 @@
+export interface OAuthPersona {
+    readonly id: string;
+    readonly name: string;
+    readonly email: string;
+    readonly description: string;
+    readonly groups: readonly string[];
+}
+
+export interface OAuthAuthorizationRequest {
+    readonly personaId: string;
+    readonly clientId: string;
+    readonly redirectUri: string;
+    readonly state: string;
+    readonly codeChallenge: string;
+}
+
+export interface OAuthTokenExchangeRequest {
+    readonly code: string;
+    readonly clientId: string;
+    readonly redirectUri: string;
+    readonly codeVerifier: string;
+}
+
+export interface OAuthSessionResult {
+    readonly expiresAt: number;
+}

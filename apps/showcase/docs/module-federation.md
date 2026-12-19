@@ -50,15 +50,25 @@ Because the host has no static imports of widget components or central widget li
 [local-widget-host](../../../tools/local-widget-host/docs/local-widget-host.md) discovers every widget under `apps/widgets` from its `project.json`, `module-federation.config.ts`, and `rspack.config.ts` and exposes their dev servers through one HTTP gateway on port `4300`.
 The gateway serves `/module-federation.manifest.json` with every widget whose dev server port is reachable, mapped to `/widgets/<container>/remoteEntry.js`, and proxies each widget path to its internal dev server port.
 `npx nx run local-widget-host:serve` starts only the gateway on port `4300`.
-`npx nx run showcase:local` starts only showcase on port `4200`, passing `SHOWCASE_LOCAL_WIDGET_SERVER=http://localhost:4300` to [rspack.config.ts](../rspack.config.ts).
-In that mode showcase excludes the static manifest asset and [proxy.local.config.cjs](../proxy.local.config.cjs) proxies `/module-federation.manifest.json` to the gateway, so showcase points at the single widget gateway.
+`npx nx run showcase:local` starts only showcase on port `4200`, passing `SHOWCASE_LOCAL_WIDGET_SERVER=http://localhost:4300` and `SHOWCASE_LOCAL_BACKEND=http://localhost:4400` to [rspack.config.ts](../rspack.config.ts).
+In that mode showcase excludes the static manifest asset and [proxy.local.config.cjs](../proxy.local.config.cjs) proxies `/module-federation.manifest.json` to the gateway and `/api` to the local backend, so showcase points at the single widget gateway and backend.
 `npx nx run local-widget-host:serve-widgets --widgets=stats,goals` starts only the selected widget dev servers and does not start showcase.
 
 The gateway re-discovers widget directories and probes their dev server ports on manifest requests, so the gateway and showcase can stay running while widget dev servers start, stop, or change.
 Reload the showcase page after changing which widget dev servers are running.
 See [local-widget-host.md](../../../tools/local-widget-host/docs/local-widget-host.md) for flags and environment options.
 
+The local backend in [tools/local-backend](../../../tools/local-backend/docs/local-backend.md) stores OAuth sessions and user state on port `4400`.
+[proxy.local.config.cjs](../proxy.local.config.cjs) proxies `/api` requests to `SHOWCASE_LOCAL_BACKEND`, defaulting to `http://localhost:4400`.
+`npx nx run local-backend:serve` starts the mock backend and writes state to `tmp/local-backend/state.json`.
+
 ## Run locally
+
+Start the local backend on port `4400`:
+
+```sh
+npx nx run local-backend:serve
+```
 
 Start the local widget gateway on port `4300`:
 
@@ -88,8 +98,8 @@ npx nx run-many -t serve -p showcase widgets-stats
 The host runs on port `4200` and each widget dev server runs on the port in its `rspack.config.ts` and manifest entry.
 A widget's `serve` target depends on `showcase:serve`, so `npx nx serve widgets-stats` also starts the host.
 Serving the host alone with `npx nx serve showcase` renders the design system shell, but the widget menu reports unavailable remotes and widget slots report remote load errors until their remotes or the local widget host are served.
-In a devcontainer, `.devcontainer/devcontainer.json` lists `4200`, `4201`-`4209`, `4211`, and `4300` in `forwardPorts`.
-With `showcase:local`, the host browser only needs ports `4200` and `4300`; rebuild or reopen the devcontainer, or add the ports in the editor Ports view, if metadata loads fail.
+In a devcontainer, `.devcontainer/devcontainer.json` lists `4200`, `4201`-`4209`, `4211`, `4300`, and `4400` in `forwardPorts`.
+With `showcase:local`, the host browser uses port `4200` for showcase and backend API calls, and port `4300` for widget remotes; rebuild or reopen the devcontainer, or add the ports in the editor Ports view, if metadata or API calls fail.
 To check production builds locally, build the projects and serve their static output:
 
 ```sh
@@ -118,6 +128,7 @@ Confirm the host loads metadata and widgets from the manifest and each remote bu
 - [rspack.config.ts](../rspack.config.ts) - host Rspack build and dev server configuration, including local widget host proxy mode.
 - [proxy.local.config.cjs](../proxy.local.config.cjs) - local manifest proxy configuration used by `showcase:local`.
 - [local-widget-host](../../../tools/local-widget-host/docs/local-widget-host.md) - local widget gateway and selected widget dev server runner.
+- [local-backend](../../../tools/local-backend/docs/local-backend.md) - local mock OAuth and user state backend.
 - [remote-widget.ts](../src/app/features/workbench/components/remote-widget/remote-widget.ts) - loads remote components and renders them with their inputs.
 - [workbench.model.ts](../src/app/features/workbench/models/workbench.model.ts) - tab, workspace, widget instance, and editor types.
 - [shell.ts](../src/app/shell/shell.ts) - application shell, top bar, grouped tabs, and widget state seeding.

@@ -4,6 +4,7 @@ Showcase exposes two permanent tabs in the top `ds-tab-bar`: Apps and My Apps.
 Both tabs stay first in the tab bar and have no close button.
 [apps-directory.ts](../src/app/features/apps/apps-directory.ts) owns the search, category, and tag filters and renders every discovered app as a card with a name, description, tags, category, icon, and type.
 App data comes from [widget-catalog.ts](../src/app/core/federation/widget-catalog.ts), so adding a remote to [module-federation.manifest.json](../public/module-federation.manifest.json) adds it to the directory automatically.
+Clicking an app card opens the app in a closable workspace tab, and opening an app whose tab is already open activates that tab.
 
 ## Showcase feature layout
 
@@ -33,14 +34,30 @@ The page shows loading, catalog error, empty catalog, and empty filter-result st
 
 Each app renders through the shared [app-card.ts](../src/app/features/apps/components/app-card/app-card.ts) component inside a `ds-card` with the metadata icon and icon tone, the app name as heading, and the app description as subheading.
 The category appears in the card header action next to a favourite star toggle, tags appear as outline badges in the card body, and the app type appears in the footer with a code icon.
+An overlay open button covers each card and emits `open` with an accessible `Open <app name>` label, while the favourite and delete controls stay above the overlay so they remain independently clickable and do not open the app.
 Cards wrap in a responsive auto-fill grid, so a large catalog stays scannable in dense and large density modes and in every token library and color scheme.
+
+## Opening apps and routes
+
+[app-card.model.ts](../src/app/features/apps/models/app-card.model.ts) derives each card `slug` from the app name with [kebab-case.ts](../src/app/core/utils/kebab-case.ts), so `Form controls` becomes `form-controls` and `Component showcase` becomes `component-showcase`.
+Catalog cards also carry their widget `type` in `widgetType`, while created app cards do not.
+[AppsDirectory](../src/app/features/apps/apps-directory.ts) and [MyApps](../src/app/features/apps/my-apps.ts) forward card `open` events through their `openApp` outputs to [shell.ts](../src/app/shell/shell.ts).
+`AppShell.onOpenApp()` opens one closable tab per app keyed with the `app:` prefix from [app-tab.ts](../src/app/shell/utils/app-tab.ts).
+The tab contains one workspace named after the app; catalog apps ensure a single instance of their widget in that workspace through `WorkbenchStore.ensureWidgetFromDefinition()`, while created apps open with an empty workspace.
+When a tab for that app already exists, the shell activates it instead of adding a duplicate tab.
+
+[shell-routes.ts](../src/app/shell/utils/shell-routes.ts) parses the browser URL and maps tabs back to canonical paths.
+`/<kebab-app-name>` opens or activates the matching app, checking catalog apps before created apps; for example `/form-controls` lands in the Form controls app.
+`/apps` opens the Apps directory, `/my-apps` opens My Apps, `/workspaces/<tab-id>` opens a seeded workspace tab other than the default Overview tab at `/`, and unknown paths redirect to `/`.
+The shell listens to `NavigationEnd`, keeps the URL in sync when tabs change, open, or close, and uses one wildcard route in [app.routes.ts](../src/app/app.routes.ts) so the shell and its open tabs survive navigation.
+Unknown app slugs wait for catalog metadata to resolve before redirecting.
 
 ## My Apps tab
 
 [my-apps.ts](../src/app/features/apps/my-apps.ts) renders the user-specific page with Favourites, Suggested for you, and Created by you sections.
 [user-apps.store.ts](../src/app/features/apps/state/user-apps.store.ts) is a route-scoped feature store provided alongside `WorkbenchStore` in [app.routes.ts](../src/app/app.routes.ts).
-It owns the favourite app IDs and created apps, mutates them through intent methods, and persists them through [user-apps.storage.ts](../src/app/features/apps/state/user-apps.storage.ts).
-The storage helper validates stored values, ignores restricted-context storage errors, and uses the `showcase-favourite-apps` and `showcase-created-apps` `localStorage` keys.
+It owns the favourite app IDs and created apps, loads them through `resource()`, mutates them through intent methods, and persists them through [user-apps.persistence.ts](../src/app/features/apps/state/user-apps.persistence.ts).
+The persistence service validates backend responses and saves snapshots to `/api/me/apps`, scoped to the authenticated user by the backend session cookie.
 
 Favourites store catalog app IDs as `catalog:<type>` and created app IDs as `created:<uuid>`.
 The star toggle is available on every app card in both the Apps directory and the My Apps tab, and toggling it updates the store immediately.
@@ -52,24 +69,28 @@ Cards show the strongest match as a reason such as `More in Insights`, `Matches 
 With no favourites or created apps, the first four catalog apps show as `Good starting point`.
 
 The Created by you section lists local apps made with the Create app dialog in [create-app-dialog.ts](../src/app/features/apps/components/create-app-dialog/create-app-dialog.ts).
-The dialog collects a required name plus description, category, tags, icon, and icon tone, and the store writes the new app to `localStorage` immediately.
+The dialog collects a required name plus description, category, tags, icon, and icon tone, and the store saves the new app to the backend immediately.
 Deleting a created app removes it from the list and clears its favourite entry if present.
 The Favourites empty state links back to the Apps tab through the `openDirectory` output, which switches the active tab to `APPS_TAB_ID`.
 
 ## Related code
 
-- [apps-directory.ts](../src/app/features/apps/apps-directory.ts) - app directory component, filters, derived counts, and retry.
+- [apps-directory.ts](../src/app/features/apps/apps-directory.ts) - app directory component, filters, derived counts, retry, and app open events.
 - [apps-directory.html](../src/app/features/apps/apps-directory.html) - toolbar, states, and card grid template.
 - [apps-directory.scss](../src/app/features/apps/apps-directory.scss) - token-driven page, toolbar, state, and card grid styles.
 - [my-apps.ts](../src/app/features/apps/my-apps.ts) - personal app page, favourites, suggestions, and created apps.
 - [my-apps.html](../src/app/features/apps/my-apps.html) - personal app sections, empty states, and create app dialog host.
 - [my-apps.scss](../src/app/features/apps/my-apps.scss) - token-driven section, empty state, and card grid styles.
-- [app-card.ts](../src/app/features/apps/components/app-card/app-card.ts) - shared app card with category badge, favourite toggle, tags, footer, and optional delete action.
+- [app-card.ts](../src/app/features/apps/components/app-card/app-card.ts) - shared app card with open overlay action, category badge, favourite toggle, tags, footer, and optional delete action.
 - [create-app-dialog.ts](../src/app/features/apps/components/create-app-dialog/create-app-dialog.ts) - create app form dialog.
 - [user-apps.store.ts](../src/app/features/apps/state/user-apps.store.ts) - route-scoped favourites and created apps state.
-- [user-apps.storage.ts](../src/app/features/apps/state/user-apps.storage.ts) - validated `localStorage` reads and writes.
+- [user-apps.persistence.ts](../src/app/features/apps/state/user-apps.persistence.ts) - validated backend reads and writes.
 - [suggested-apps.ts](../src/app/features/apps/state/suggested-apps.ts) - scoring and reason strings for suggested apps.
-- [shell.ts](../src/app/shell/shell.ts) - open tab state, permanent Apps and My Apps tab entries, tab groups, and close handling.
+- [shell.ts](../src/app/shell/shell.ts) - open tab state, app opening, URL sync, permanent Apps and My Apps tab entries, tab groups, and close handling.
+- [shell-routes.ts](../src/app/shell/utils/shell-routes.ts) - URL parsing and canonical tab route paths.
+- [app-tab.ts](../src/app/shell/utils/app-tab.ts) - app tab and workspace IDs and tab creation.
+- [shell-tab.model.ts](../src/app/shell/models/shell-tab.model.ts) - shell tab type with an optional app slug.
+- [kebab-case.ts](../src/app/core/utils/kebab-case.ts) - shared app name slug conversion.
 - [shell.html](../src/app/shell/shell.html) - tab bar bindings and peer page switching.
 - [shell-tabs.constants.ts](../src/app/shell/constants/shell-tabs.constants.ts) - permanent tab IDs and tab group values.
 - [workspace-page.ts](../src/app/features/workbench/workspace-page.ts) - active workspace tab page, workspace selection, and widget handlers.

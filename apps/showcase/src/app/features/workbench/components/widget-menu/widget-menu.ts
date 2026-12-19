@@ -17,7 +17,7 @@ import type {
     DsSelectOption,
     DsSelectValue,
 } from "@design-system/forms";
-import type { WidgetMetadata } from "@shared-state/shared-state";
+import type { WidgetMenuWidget } from "../../models/widget-menu.model";
 
 interface WidgetMenuPoint {
     readonly x: number;
@@ -34,7 +34,7 @@ interface WidgetMenuDrag {
 
 interface WidgetMenuGroup {
     readonly category: string;
-    readonly widgets: readonly WidgetMetadata[];
+    readonly widgets: readonly WidgetMenuWidget[];
 }
 
 const POSITION_MARGIN = 16;
@@ -63,27 +63,40 @@ export class WidgetMenu {
     private resizeObserver: ResizeObserver | undefined;
     private drag: WidgetMenuDrag | undefined;
 
-    readonly widgets = input<readonly WidgetMetadata[]>([]);
+    readonly widgets = input<readonly WidgetMenuWidget[]>([]);
     readonly placedCounts = input<Readonly<Record<string, number>>>({});
     readonly loading = input<boolean>(false);
     readonly hasError = input<boolean>(false);
     readonly failedRemotes = input<number>(0);
 
-    readonly addWidget = output<WidgetMetadata>();
+    readonly addWidget = output<WidgetMenuWidget["metadata"]>();
     readonly retry = output<void>();
 
-    protected readonly collapsed = signal(false);
-    protected readonly dragging = signal(false);
-    protected readonly placed = signal(false);
-    protected readonly position = signal<WidgetMenuPoint>({ x: 0, y: 0 });
-    protected readonly query = signal("");
-    protected readonly categoryFilter = signal("all");
-    protected readonly selectedTags = signal<readonly string[]>([]);
+    protected readonly collapsed = signal(false, {
+        debugName: "widgetMenu.collapsed",
+    });
+    protected readonly dragging = signal(false, {
+        debugName: "widgetMenu.dragging",
+    });
+    protected readonly placed = signal(false, {
+        debugName: "widgetMenu.placed",
+    });
+    protected readonly position = signal<WidgetMenuPoint>(
+        { x: 0, y: 0 },
+        { debugName: "widgetMenu.position" },
+    );
+    protected readonly query = signal("", { debugName: "widgetMenu.query" });
+    protected readonly categoryFilter = signal("all", {
+        debugName: "widgetMenu.categoryFilter",
+    });
+    protected readonly selectedTags = signal<readonly string[]>([], {
+        debugName: "widgetMenu.selectedTags",
+    });
 
     protected readonly categoryOptions = computed<readonly DsChipOption[]>(
         () => {
             const categories = Array.from(
-                new Set(this.widgets().map((widget) => widget.category)),
+                new Set(this.widgets().map((entry) => entry.metadata.category)),
             ).sort((first, second) => first.localeCompare(second));
             return [
                 { value: "all", label: "All" },
@@ -93,37 +106,43 @@ export class WidgetMenu {
                 })),
             ];
         },
+        { debugName: "widgetMenu.categoryOptions" },
     );
 
-    protected readonly tagOptions = computed<readonly DsSelectOption[]>(() => {
-        const tags = new Map<string, string>();
-        for (const widget of this.widgets()) {
-            for (const tag of widget.tags) {
-                const key = tag.toLowerCase();
-                if (!tags.has(key)) {
-                    tags.set(key, tag);
+    protected readonly tagOptions = computed<readonly DsSelectOption[]>(
+        () => {
+            const tags = new Map<string, string>();
+            for (const entry of this.widgets()) {
+                for (const tag of entry.metadata.tags) {
+                    const key = tag.toLowerCase();
+                    if (!tags.has(key)) {
+                        tags.set(key, tag);
+                    }
                 }
             }
-        }
-        return Array.from(tags.values())
-            .sort((first, second) => first.localeCompare(second))
-            .map((tag) => ({ value: tag, label: tag }));
-    });
+            return Array.from(tags.values())
+                .sort((first, second) => first.localeCompare(second))
+                .map((tag) => ({ value: tag, label: tag }));
+        },
+        { debugName: "widgetMenu.tagOptions" },
+    );
 
     protected readonly hasFilters = computed(
         () =>
             this.query().trim().length > 0 ||
             this.categoryFilter() !== "all" ||
             this.selectedTags().length > 0,
+        { debugName: "widgetMenu.hasFilters" },
     );
 
-    protected readonly filteredWidgets = computed<readonly WidgetMetadata[]>(
+    protected readonly filteredWidgets = computed<readonly WidgetMenuWidget[]>(
         () => {
             const term = this.query().trim().toLowerCase();
             const category = this.categoryFilter();
             const selectedTags = this.selectedTags();
             return this.widgets()
-                .filter((widget) => {
+                .filter((entry) => {
+                    const widget = entry.metadata;
                     if (category !== "all" && widget.category !== category) {
                         return false;
                     }
@@ -155,24 +174,30 @@ export class WidgetMenu {
                 })
                 .sort(
                     (first, second) =>
-                        first.category.localeCompare(second.category) ||
-                        first.name.localeCompare(second.name),
+                        first.metadata.category.localeCompare(
+                            second.metadata.category,
+                        ) ||
+                        first.metadata.name.localeCompare(second.metadata.name),
                 );
         },
+        { debugName: "widgetMenu.filteredWidgets" },
     );
 
-    protected readonly groups = computed<readonly WidgetMenuGroup[]>(() => {
-        const groups = new Map<string, WidgetMetadata[]>();
-        for (const widget of this.filteredWidgets()) {
-            const items = groups.get(widget.category) ?? [];
-            items.push(widget);
-            groups.set(widget.category, items);
-        }
-        return Array.from(groups.entries()).map(([category, widgets]) => ({
-            category,
-            widgets,
-        }));
-    });
+    protected readonly groups = computed<readonly WidgetMenuGroup[]>(
+        () => {
+            const groups = new Map<string, WidgetMenuWidget[]>();
+            for (const entry of this.filteredWidgets()) {
+                const items = groups.get(entry.metadata.category) ?? [];
+                items.push(entry);
+                groups.set(entry.metadata.category, items);
+            }
+            return Array.from(groups.entries()).map(([category, widgets]) => ({
+                category,
+                widgets,
+            }));
+        },
+        { debugName: "widgetMenu.groups" },
+    );
 
     constructor() {
         afterNextRender(() => this.initializePosition());
@@ -212,8 +237,11 @@ export class WidgetMenu {
         return this.placedCounts()[type] ?? 0;
     }
 
-    protected add(widget: WidgetMetadata): void {
-        this.addWidget.emit(widget);
+    protected add(entry: WidgetMenuWidget): void {
+        if (entry.access.level !== "visible") {
+            return;
+        }
+        this.addWidget.emit(entry.metadata);
     }
 
     protected onDragStart(event: PointerEvent): void {

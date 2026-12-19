@@ -54,41 +54,56 @@ export class CreateAppDialog {
     protected readonly name = linkedSignal<boolean, string>({
         source: this.open,
         computation: () => "",
+        debugName: "createAppDialog.name",
     });
     protected readonly description = linkedSignal<boolean, string>({
         source: this.open,
         computation: () => "",
+        debugName: "createAppDialog.description",
     });
     protected readonly category = linkedSignal<boolean, string>({
         source: this.open,
         computation: () => CREATE_APP_DEFAULT_CATEGORY,
+        debugName: "createAppDialog.category",
     });
     protected readonly tagsText = linkedSignal<boolean, string>({
         source: this.open,
         computation: () => "",
+        debugName: "createAppDialog.tagsText",
     });
     protected readonly icon = linkedSignal<boolean, string>({
         source: this.open,
         computation: () => CREATE_APP_DEFAULT_ICON,
+        debugName: "createAppDialog.icon",
     });
     protected readonly iconTone = linkedSignal<boolean, DsCardIconTone>({
         source: this.open,
         computation: () => CREATE_APP_DEFAULT_ICON_TONE,
+        debugName: "createAppDialog.iconTone",
     });
     private readonly attempted = linkedSignal<boolean, boolean>({
         source: this.open,
         computation: () => false,
+        debugName: "createAppDialog.attempted",
     });
 
-    protected readonly tags = computed(() => parseTags(this.tagsText()));
-    protected readonly nameError = computed(() => {
-        if (!this.attempted()) {
-            return undefined;
-        }
-        return this.name().trim().length === 0 ? "Name is required" : undefined;
+    protected readonly tags = computed(() => parseTags(this.tagsText()), {
+        debugName: "createAppDialog.tags",
     });
+    protected readonly nameError = computed(
+        () => {
+            if (!this.attempted()) {
+                return undefined;
+            }
+            return this.name().trim().length === 0
+                ? "Name is required"
+                : undefined;
+        },
+        { debugName: "createAppDialog.nameError" },
+    );
     private readonly isValid = computed(
         () => this.name().trim().length > 0 && this.icon().length > 0,
+        { debugName: "createAppDialog.isValid" },
     );
 
     protected onOpenChange(open: boolean): void {

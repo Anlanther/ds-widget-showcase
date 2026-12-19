@@ -1,9 +1,14 @@
+import { HttpClient } from "@angular/common/http";
+import { Service, inject } from "@angular/core";
+import type { DsCardIconTone } from "@design-system/ui";
+import { firstValueFrom } from "rxjs";
 import { isAppIconTone } from "../constants/create-app.constants";
-import {
-    CREATED_APPS_STORAGE_KEY,
-    FAVOURITE_APPS_STORAGE_KEY,
-} from "../constants/user-apps.constants";
 import type { UserApp } from "../models/user-app.model";
+
+export interface UserAppsSnapshot {
+    readonly favouriteAppIds: readonly string[];
+    readonly createdApps: readonly UserApp[];
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -11,39 +16,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isNonEmptyString(value: unknown): value is string {
     return typeof value === "string" && value.trim().length > 0;
-}
-
-function readStoredValue(key: string): string | null {
-    if (typeof localStorage === "undefined") {
-        return null;
-    }
-    try {
-        return localStorage.getItem(key);
-    } catch {
-        return null;
-    }
-}
-
-function storeValue(key: string, value: string): void {
-    if (typeof localStorage === "undefined") {
-        return;
-    }
-    try {
-        localStorage.setItem(key, value);
-    } catch {
-        // Storage can be unavailable in private or restricted contexts.
-    }
-}
-
-function parseJson(value: string | null): unknown {
-    if (value === null) {
-        return undefined;
-    }
-    try {
-        return JSON.parse(value) as unknown;
-    } catch {
-        return undefined;
-    }
 }
 
 function parseFavouriteAppIds(value: unknown): readonly string[] {
@@ -97,7 +69,7 @@ function parseCreatedApp(value: unknown): UserApp | undefined {
         category,
         tags: parsedTags,
         icon,
-        iconTone,
+        iconTone: iconTone as DsCardIconTone,
         createdAt,
     };
 }
@@ -119,22 +91,30 @@ function parseCreatedApps(value: unknown): readonly UserApp[] {
     return apps;
 }
 
-export function readStoredFavouriteAppIds(): readonly string[] {
-    return parseFavouriteAppIds(
-        parseJson(readStoredValue(FAVOURITE_APPS_STORAGE_KEY)),
-    );
+export function parseUserAppsSnapshot(value: unknown): UserAppsSnapshot {
+    if (!isRecord(value)) {
+        return { favouriteAppIds: [], createdApps: [] };
+    }
+    return {
+        favouriteAppIds: parseFavouriteAppIds(value["favouriteAppIds"]),
+        createdApps: parseCreatedApps(value["createdApps"]),
+    };
 }
 
-export function readStoredCreatedApps(): readonly UserApp[] {
-    return parseCreatedApps(
-        parseJson(readStoredValue(CREATED_APPS_STORAGE_KEY)),
-    );
-}
+@Service()
+export class UserAppsPersistence {
+    private readonly http = inject(HttpClient);
 
-export function storeFavouriteAppIds(ids: readonly string[]): void {
-    storeValue(FAVOURITE_APPS_STORAGE_KEY, JSON.stringify(ids));
-}
+    async load(): Promise<UserAppsSnapshot> {
+        const payload = await firstValueFrom(
+            this.http.get<unknown>("/api/me/apps"),
+        );
+        return parseUserAppsSnapshot(payload);
+    }
 
-export function storeCreatedApps(apps: readonly UserApp[]): void {
-    storeValue(CREATED_APPS_STORAGE_KEY, JSON.stringify(apps));
+    async save(snapshot: UserAppsSnapshot): Promise<void> {
+        await firstValueFrom(
+            this.http.put<unknown>("/api/me/apps", snapshot),
+        );
+    }
 }

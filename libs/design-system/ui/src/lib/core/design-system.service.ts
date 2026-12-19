@@ -68,16 +68,26 @@ export class DsDesignSystemService {
     private readonly document = inject(DOCUMENT);
     private readonly warnedIcons = new Set<string>();
 
-    private readonly themeState = signal<DsThemeId>(DS_DEFAULT_THEME_ID);
-    private readonly colorSchemeState = signal<DsColorScheme>("light");
+    private readonly themeState = signal<DsThemeId>(DS_DEFAULT_THEME_ID, {
+        debugName: "designSystem.theme",
+    });
+    private readonly colorSchemeState = signal<DsColorScheme>("light", {
+        debugName: "designSystem.colorScheme",
+    });
     private readonly tokensState = signal<DsThemeTokens>(
         getDsTheme(DS_DEFAULT_THEME_ID).tokens,
+        { debugName: "designSystem.tokens" },
     );
     private readonly densityScalesState = signal<DsDensityScales>(
         DS_DEFAULT_DENSITY_SCALES,
+        { debugName: "designSystem.densityScales" },
     );
-    private readonly iconsState = signal<DsIconRegistry>(DS_DEFAULT_ICONS);
-    private readonly densityState = signal<DsDensity>("md");
+    private readonly iconsState = signal<DsIconRegistry>(DS_DEFAULT_ICONS, {
+        debugName: "designSystem.icons",
+    });
+    private readonly densityState = signal<DsDensity>("md", {
+        debugName: "designSystem.density",
+    });
     private tokenOverrides: DsDeepPartial<DsThemeTokens> | undefined;
     private styleElement: HTMLStyleElement | null = null;
     private stylesApplied = false;

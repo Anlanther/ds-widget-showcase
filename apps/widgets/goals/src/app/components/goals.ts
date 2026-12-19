@@ -61,33 +61,42 @@ export class Goals {
     >({
         source: this.hostState,
         computation: () => ({}),
+        debugName: "goalsWidget.adjustments",
     });
     protected readonly baseGoals = computed(
         () => this.hostState()?.goals ?? DEFAULT_GOALS_STATE.goals,
+        { debugName: "goalsWidget.baseGoals" },
     );
-    protected readonly goals = computed(() => {
-        const adjustments = this.adjustments();
-        return this.baseGoals().map((goal) => ({
-            ...goal,
-            value: Math.min(
-                goal.max,
-                Math.max(0, goal.value + (adjustments[goal.id] ?? 0)),
-            ),
-        }));
-    });
-    protected readonly average = computed(() => {
-        const goals = this.goals();
-        if (goals.length === 0) {
-            return 0;
-        }
-        const total = goals.reduce(
-            (sum, goal) => sum + (goal.value / goal.max) * 100,
-            0,
-        );
-        return Math.round(total / goals.length);
-    });
+    protected readonly goals = computed(
+        () => {
+            const adjustments = this.adjustments();
+            return this.baseGoals().map((goal) => ({
+                ...goal,
+                value: Math.min(
+                    goal.max,
+                    Math.max(0, goal.value + (adjustments[goal.id] ?? 0)),
+                ),
+            }));
+        },
+        { debugName: "goalsWidget.goals" },
+    );
+    protected readonly average = computed(
+        () => {
+            const goals = this.goals();
+            if (goals.length === 0) {
+                return 0;
+            }
+            const total = goals.reduce(
+                (sum, goal) => sum + (goal.value / goal.max) * 100,
+                0,
+            );
+            return Math.round(total / goals.length);
+        },
+        { debugName: "goalsWidget.average" },
+    );
     protected readonly hasAdjustments = computed(
         () => Object.keys(this.adjustments()).length > 0,
+        { debugName: "goalsWidget.hasAdjustments" },
     );
 
     protected advance(): void {

@@ -12,9 +12,12 @@ import { DsNavItem, DsNavList } from "@design-system/navigation";
 import { SharedStateService } from "@shared-state/shared-state";
 import type { WidgetAction, WidgetMetadata } from "@shared-state/shared-state";
 import { WidgetCatalog } from "../../core/federation/widget-catalog";
+import { appIdForTabId } from "../../core/state/access.model";
+import { AccessService } from "../../core/state/access.service";
 import { WidgetEditorDialog } from "./components/widget-editor-dialog/widget-editor-dialog";
 import { WidgetMenu } from "./components/widget-menu/widget-menu";
 import { WorkspaceGrid } from "./components/workspace-grid/workspace-grid";
+import type { WidgetMenuWidget } from "./models/widget-menu.model";
 import type {
     TabConfig,
     WidgetEditorValue,
@@ -40,13 +43,17 @@ export class WorkspacePage {
     private readonly state = inject(SharedStateService);
     private readonly store = inject(WorkbenchStore);
     private readonly catalog = inject(WidgetCatalog);
+    private readonly access = inject(AccessService);
 
     readonly tab = input.required<TabConfig>();
     readonly notice = model<string>("");
 
-    protected readonly editorOpen = signal(false);
+    protected readonly editorOpen = signal(false, {
+        debugName: "workspacePage.editorOpen",
+    });
     protected readonly editingWidget = signal<WorkspaceWidget | undefined>(
         undefined,
+        { debugName: "workspacePage.editingWidget" },
     );
     protected readonly selectedWorkspaceId = linkedSignal<
         TabConfig,
@@ -54,6 +61,7 @@ export class WorkspacePage {
     >({
         source: this.tab,
         computation: () => null,
+        debugName: "workspacePage.selectedWorkspaceId",
     });
     protected readonly activeWorkspace = computed<WorkspaceConfig | undefined>(
         () => {
@@ -64,35 +72,58 @@ export class WorkspacePage {
                 ) ?? tab.workspaces[0]
             );
         },
+        { debugName: "workspacePage.activeWorkspace" },
     );
-    protected readonly workspaceItems = computed<readonly DsNavItem[]>(() =>
-        this.tab().workspaces.map((workspace) => ({
-            id: workspace.id,
-            label: workspace.label,
-            icon: workspace.icon,
-            badge: workspace.badge,
-            badgeVariant: workspace.badgeVariant,
-        })),
+    protected readonly workspaceItems = computed<readonly DsNavItem[]>(
+        () =>
+            this.tab().workspaces.map((workspace) => ({
+                id: workspace.id,
+                label: workspace.label,
+                icon: workspace.icon,
+                badge: workspace.badge,
+                badgeVariant: workspace.badgeVariant,
+            })),
+        { debugName: "workspacePage.workspaceItems" },
     );
     private readonly activeWorkspaceId = computed(
         () => this.activeWorkspace()?.id ?? "",
+        { debugName: "workspacePage.activeWorkspaceId" },
     );
+    protected readonly appId = computed(() => appIdForTabId(this.tab().id), {
+        debugName: "workspacePage.appId",
+    });
     private readonly activeWorkspaceWidgets = this.store.selectWorkspaceWidgets(
         this.activeWorkspaceId,
     );
-    protected readonly widgetDefinitions = this.catalog.definitions;
+    protected readonly widgetMenuWidgets = computed<
+        readonly WidgetMenuWidget[]
+    >(
+        () =>
+            this.catalog.definitions().flatMap((metadata) => {
+                const access = this.access.widgetDecision(
+                    this.appId(),
+                    this.activeWorkspaceId(),
+                    metadata.type,
+                );
+                return access.level === "hidden" ? [] : [{ metadata, access }];
+            }),
+        { debugName: "workspacePage.widgetMenuWidgets" },
+    );
     protected readonly widgetCatalogLoading = this.catalog.loading;
     protected readonly widgetCatalogHasError = this.catalog.hasError;
     protected readonly widgetCatalogFailedRemotes = this.catalog.failures;
     protected readonly placedWidgetCounts = computed<
         Readonly<Record<string, number>>
-    >(() => {
-        const counts: Record<string, number> = {};
-        for (const widget of this.activeWorkspaceWidgets()) {
-            counts[widget.type] = (counts[widget.type] ?? 0) + 1;
-        }
-        return counts;
-    });
+    >(
+        () => {
+            const counts: Record<string, number> = {};
+            for (const widget of this.activeWorkspaceWidgets()) {
+                counts[widget.type] = (counts[widget.type] ?? 0) + 1;
+            }
+            return counts;
+        },
+        { debugName: "workspacePage.placedWidgetCounts" },
+    );
 
     protected onWorkspaceSelect(item: DsNavItem): void {
         this.selectedWorkspaceId.set(item.id);

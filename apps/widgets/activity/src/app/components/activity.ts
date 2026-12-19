@@ -61,9 +61,11 @@ export class Activity {
     >({
         source: this.hostState,
         computation: (state) => state?.cleared ?? false,
+        debugName: "activityWidget.cleared",
     });
     protected readonly events = computed(
         () => this.hostState()?.events ?? DEFAULT_ACTIVITY_STATE.events,
+        { debugName: "activityWidget.events" },
     );
 
     protected markAllRead(): void {

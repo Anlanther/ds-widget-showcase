@@ -60,20 +60,25 @@ export class Settings {
     >({
         source: this.hostState,
         computation: () => ({}),
+        debugName: "settingsWidget.overrides",
     });
     protected readonly baseToggles = computed(
-        () =>
-            this.hostState()?.toggles ?? DEFAULT_SETTINGS_STATE.toggles,
+        () => this.hostState()?.toggles ?? DEFAULT_SETTINGS_STATE.toggles,
+        { debugName: "settingsWidget.baseToggles" },
     );
-    protected readonly toggles = computed(() => {
-        const overrides = this.overrides();
-        return this.baseToggles().map((toggle) => ({
-            ...toggle,
-            checked: overrides[toggle.id] ?? toggle.defaultChecked,
-        }));
-    });
+    protected readonly toggles = computed(
+        () => {
+            const overrides = this.overrides();
+            return this.baseToggles().map((toggle) => ({
+                ...toggle,
+                checked: overrides[toggle.id] ?? toggle.defaultChecked,
+            }));
+        },
+        { debugName: "settingsWidget.toggles" },
+    );
     protected readonly enabledCount = computed(
         () => this.toggles().filter((toggle) => toggle.checked).length,
+        { debugName: "settingsWidget.enabledCount" },
     );
 
     protected onChanged(id: string, checked: boolean): void {

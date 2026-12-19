@@ -24,7 +24,8 @@
                 "command": "npx nx serve showcase --output-style=stream",
                 "env": {
                     "NX_TUI": "false",
-                    "SHOWCASE_LOCAL_WIDGET_SERVER": "http://localhost:4300"
+                    "SHOWCASE_LOCAL_WIDGET_SERVER": "http://localhost:4300",
+                    "SHOWCASE_LOCAL_BACKEND": "http://localhost:4400"
                 }
             }
         },

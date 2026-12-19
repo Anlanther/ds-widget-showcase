@@ -17,6 +17,7 @@ npx nx build design-system-icons
 npx nx build design-system
 npx nx build date-service
 npx nx build showcase
+npx nx run local-backend:serve
 npx nx run-many -t serve -p showcase widgets-stats
 ```
 

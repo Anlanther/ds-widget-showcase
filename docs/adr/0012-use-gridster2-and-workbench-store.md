@@ -4,6 +4,8 @@
 
 Accepted
 
+Amended by [ADR 0020](./0020-persist-showcase-state-in-backend.md) for backend persistence of workspace widget edits.
+
 ## Date
 
 2026-12-18

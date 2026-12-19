@@ -30,9 +30,7 @@ export default createConfig(
                 host: "0.0.0.0",
                 port: 4200,
                 hmr: false,
-                ...(localWidgetServer
-                    ? { proxyConfig: "./proxy.local.config.cjs" }
-                    : {}),
+                proxyConfig: "./proxy.local.config.cjs",
             },
         },
         rspackConfigOverrides: createFederationOverrides(

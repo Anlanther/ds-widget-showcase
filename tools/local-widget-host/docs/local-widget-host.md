@@ -15,9 +15,15 @@ It discovers widgets dynamically from `apps/widgets`, so adding a new widget dir
 8. [serve-widgets.mjs](../serve-widgets.mjs) resolves the `serve-widgets` selection and starts the selected widget projects through Nx `serve` with `--excludeTaskDependencies`.
 
 The internal widget dev server ports are implementation details for the combined server.
-Only ports `4200` for showcase and `4300` for the widget gateway are needed in the browser during local development.
+Only ports `4200` for showcase, `4300` for the widget gateway, and `4400` for the local backend are used during local development.
 
 ## Commands
+
+Start the local backend on port `4400`:
+
+```sh
+npx nx run local-backend:serve
+```
 
 Start only the widget gateway on port `4300`:
 
@@ -37,9 +43,9 @@ Start the selected widget dev servers in a separate terminal:
 npx nx run local-widget-host:serve-widgets --widgets=stats,goals
 ```
 
-Run those three commands in separate terminals for local development.
-`showcase:local` starts only showcase and sets `SHOWCASE_LOCAL_WIDGET_SERVER=http://localhost:4300` for [apps/showcase/rspack.config.ts](../../../apps/showcase/rspack.config.ts).
-[apps/showcase/rspack.config.ts](../../../apps/showcase/rspack.config.ts) then uses [proxy.local.config.cjs](../../../apps/showcase/proxy.local.config.cjs) to proxy `/module-federation.manifest.json` to the gateway and excludes the static manifest from local assets, so showcase receives the combined manifest from the single widget server.
+Run those commands in separate terminals for local development.
+`showcase:local` starts only showcase and sets `SHOWCASE_LOCAL_WIDGET_SERVER=http://localhost:4300` and `SHOWCASE_LOCAL_BACKEND=http://localhost:4400` for [apps/showcase/rspack.config.ts](../../../apps/showcase/rspack.config.ts).
+[apps/showcase/rspack.config.ts](../../../apps/showcase/rspack.config.ts) then uses [proxy.local.config.cjs](../../../apps/showcase/proxy.local.config.cjs) to proxy `/api` to the local backend and `/module-federation.manifest.json` to the gateway, and excludes the static manifest from local assets, so showcase receives the combined manifest from the single widget server.
 Showcase loads widget components and metadata from the gateway URLs at `http://localhost:4300/widgets/<container>/...`.
 
 `local-widget-host:serve-widgets` starts every discovered widget when `--widgets` is omitted.
@@ -60,5 +66,5 @@ Optional flags and environment variables:
 
 ## Devcontainer
 
-`.devcontainer/devcontainer.json` forwards ports `4200` and `4300`, plus the individual widget ports for standalone `nx serve widgets-<name>` runs.
+`.devcontainer/devcontainer.json` forwards ports `4200`, `4300`, and `4400`, plus the individual widget ports for standalone `nx serve widgets-<name>` runs.
 Rebuild or reopen the devcontainer after changing `forwardPorts`, or add the ports in the editor Ports view.

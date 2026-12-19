@@ -17,6 +17,7 @@ import {
 } from "angular-gridster2";
 import { DsBadge, DsIcon, DsIconButton } from "@design-system/ui";
 import type { WidgetAction } from "@shared-state/shared-state";
+import { AccessService } from "../../../../core/state/access.service";
 import {
     WIDGET_GRID_COLUMNS,
     WIDGET_GRID_FIXED_ROW_HEIGHT,
@@ -32,9 +33,17 @@ import type { WorkspaceWidget } from "../../models/workbench.model";
 import { WorkbenchStore } from "../../state/workbench.store";
 import { RemoteWidget } from "../remote-widget/remote-widget";
 
+interface WorkspaceWidgetView {
+    readonly widget: WorkspaceWidget;
+    readonly locked: boolean;
+    readonly lockReason?: string;
+}
+
 interface GridsterWidgetEntry {
     readonly widget: WorkspaceWidget;
     readonly item: GridsterItemConfig;
+    readonly locked: boolean;
+    readonly lockReason?: string;
 }
 
 interface GridsterLayoutEvent {
@@ -56,7 +65,9 @@ interface GridsterLayoutEvent {
 })
 export class WorkspaceGrid {
     private readonly store = inject(WorkbenchStore);
+    private readonly access = inject(AccessService);
 
+    readonly appId = input.required<string>();
     readonly workspaceId = input.required<string>();
     readonly loading = input<boolean>(false);
     readonly editWidget = output<WorkspaceWidget>();
@@ -66,28 +77,50 @@ export class WorkspaceGrid {
     protected readonly widgets = this.store.selectWorkspaceWidgets(
         this.workspaceId,
     );
+    protected readonly widgetViews = computed<readonly WorkspaceWidgetView[]>(
+        () =>
+            this.widgets().flatMap((widget) => {
+                const decision = this.access.widgetDecision(
+                    this.appId(),
+                    this.workspaceId(),
+                    widget.type,
+                );
+                if (decision.level === "hidden") {
+                    return [];
+                }
+                return [
+                    {
+                        widget,
+                        locked: decision.level === "locked",
+                        lockReason: decision.reason,
+                    },
+                ];
+            }),
+        { debugName: "workspaceGrid.widgetViews" },
+    );
     protected readonly entries = linkedSignal<
-        readonly WorkspaceWidget[],
+        readonly WorkspaceWidgetView[],
         readonly GridsterWidgetEntry[]
     >({
-        source: this.widgets,
-        computation: (widgets, previous) => {
+        source: this.widgetViews,
+        computation: (views, previous) => {
             const previousEntries = new Map<string, GridsterWidgetEntry>();
             for (const entry of previous?.value ?? []) {
                 previousEntries.set(entry.widget.metadata.uuid, entry);
             }
-            return widgets.map((widget) => {
+            return views.map(({ widget, locked, lockReason }) => {
                 const uuid = widget.metadata.uuid;
                 const existing = previousEntries.get(uuid);
                 const layout = widget.layout;
                 if (
                     existing &&
+                    existing.locked === locked &&
                     existing.item.x === layout.x &&
                     existing.item.y === layout.y &&
                     existing.item.cols === layout.cols &&
                     existing.item.rows === layout.rows
                 ) {
-                    return { widget, item: existing.item };
+                    return { widget, item: existing.item, locked, lockReason };
                 }
                 const item: GridsterItemConfig = {
                     x: layout.x,
@@ -95,12 +128,17 @@ export class WorkspaceGrid {
                     cols: layout.cols,
                     rows: layout.rows,
                     id: uuid,
+                    dragEnabled: !locked,
+                    resizeEnabled: !locked,
                 };
-                return { widget, item };
+                return { widget, item, locked, lockReason };
             });
         },
+        debugName: "workspaceGrid.entries",
     });
-    protected readonly hasWidgets = computed(() => this.entries().length > 0);
+    protected readonly hasWidgets = computed(() => this.entries().length > 0, {
+        debugName: "workspaceGrid.hasWidgets",
+    });
 
     protected readonly gridsterOptions: GridsterConfig = {
         gridType: GridType.VerticalFixed,

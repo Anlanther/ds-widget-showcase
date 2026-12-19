@@ -1,15 +1,20 @@
-const target = process.env["SHOWCASE_LOCAL_WIDGET_SERVER"];
-
-if (!target) {
-    throw new Error(
-        "SHOWCASE_LOCAL_WIDGET_SERVER is required when using the local showcase proxy.",
-    );
-}
+const widgetServer = process.env["SHOWCASE_LOCAL_WIDGET_SERVER"];
+const backendServer =
+    process.env["SHOWCASE_LOCAL_BACKEND"] ?? "http://localhost:4400";
 
 module.exports = [
+    ...(widgetServer
+        ? [
+              {
+                  context: ["/module-federation.manifest.json"],
+                  target: widgetServer,
+                  changeOrigin: true,
+              },
+          ]
+        : []),
     {
-        context: ["/module-federation.manifest.json"],
-        target,
+        context: ["/api"],
+        target: backendServer,
         changeOrigin: true,
     },
 ];
