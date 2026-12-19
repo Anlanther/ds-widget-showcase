@@ -131,14 +131,14 @@ npx nx g @workspace/widget-plugin:widget-library notes-widget
 ### showcase
 
 `showcase` is an Angular Module Federation host application in `apps/showcase` that consumes components from the design system packages and loads widget remotes at runtime.
-`npx nx run showcase:local` starts `local-widget-host` and showcase together; the local widget host discovers every widget under `apps/widgets`, exposes a combined manifest and path-prefixed proxy on port `4300`, and showcase proxies its manifest fetch to that server.
+`npx nx run showcase:local` starts only showcase on port `4200` and points its manifest proxy at the local widget gateway; run the gateway with `npx nx run local-widget-host:serve` and selected widget dev servers with `npx nx run local-widget-host:serve-widgets --widgets=<names>`.
 `apps/showcase/src/main.ts` fetches `apps/showcase/public/module-federation.manifest.json` through `src/app/core/federation/remote-manifest.ts` and registers the remotes with `@module-federation/enhanced/runtime` before bootstrapping.
 `WidgetCatalog` discovers widget metadata from each manifest remote's `./Metadata` expose at runtime, and the workbench resolves widget types through that catalog, loads `./Widget` through `RemoteWidgetLoader`, models loading with `resource()`, and renders it through `NgComponentOutlet`.
 A floating, movable widget menu indexes discovered widgets by name, description, type, category, and tags and adds instances to the active workspace.
-The host passes the shared contract inputs from `@shared-state/shared-state`, seeds widget state from `@testing-utils/testing-utils`, and handles widget actions in `Workbench`.
-It provides a top tab bar with token library, light/dark mode, and component size controls, per-tab workspace navigation, and configurable widgets.
+The host passes the shared contract inputs from `@shared-state/shared-state`, seeds widget state from `@testing-utils/testing-utils`, and handles widget actions in `WorkspacePage`.
+It provides a top tab bar with token library, light/dark mode, and component size controls, visually grouped tabs, per-tab workspace navigation, and configurable widgets.
 Stored token library, color scheme, and density preferences are restored before bootstrap and updated through the host preferences service.
-Source is organized into app-wide infrastructure under `src/app/core/` (including state services in `core/state/` and manifest helpers in `core/federation/`) and feature code under `src/app/features/workbench/` with `components/`, `constants/`, `models/`, and `services/` folders.
+Source is organized into app-wide infrastructure under `src/app/core/` (including state services in `core/state/` and manifest and widget catalog helpers in `core/federation/`), the application shell under `src/app/shell/`, and peer feature areas under `src/app/features/apps/` and `src/app/features/workbench/` with `components/`, `constants/`, `models/`, `state/`, and feature-local `services/` folders.
 Shared feature state belongs in `src/app/features/<feature>/state/` with the `.store.ts` suffix; component-local state stays in the component.
 
 Key paths:
@@ -150,13 +150,14 @@ Key paths:
 - `apps/showcase/src/app/core/federation/remote-manifest.ts` - cached manifest fetch and remote registration.
 - `apps/showcase/src/app/features/workbench/components/remote-widget/remote-widget.ts` - loads a remote component with `resource()`, passes contract inputs, and emits widget actions.
 - `apps/showcase/src/app/features/workbench/components/widget-menu/widget-menu.ts` - floating, draggable widget menu that indexes widget metadata and adds widgets.
-- `apps/showcase/src/app/features/workbench/services/widget-catalog.ts` - runtime widget metadata discovery from manifest remotes.
+- `apps/showcase/src/app/core/federation/widget-catalog.ts` - runtime widget metadata discovery from manifest remotes.
 - `apps/showcase/src/app/features/workbench/services/remote-widget-loader.ts` - caches remote component promises per widget type and allows retries.
 - `apps/showcase/src/app/features/workbench/models/workbench.model.ts` - tab, workspace, widget instance, editor, and seed types.
-- `apps/showcase/src/app/features/workbench/constants/widget-remote.constants.ts` and `workspace-tabs.constants.ts` - expose names and tabs, workspaces, and seed widget references.
+- `apps/showcase/src/app/core/federation/widget-remote.constants.ts` and `apps/showcase/src/app/features/workbench/constants/workspace-tabs.constants.ts` - expose names and tabs, workspaces, and seed widget references.
 - `apps/showcase/src/app/core/state/design-system-preferences.ts` and `design-system-preferences.service.ts` - persisted design system preferences.
 - `apps/showcase/src/app/app.config.ts` - registers `provideDesignSystem({ theme, colorScheme, density })` from stored preferences.
-- `apps/showcase/src/app/features/workbench/workbench.ts` - application shell state, linked workspace selection, widget action handling, and menu handlers.
+- `apps/showcase/src/app/shell/shell.ts` - application shell state, grouped tabs, top-bar controls, and widget state seeding.
+- `apps/showcase/src/app/features/workbench/workspace-page.ts` - active workspace tab page, linked workspace selection, widget action handling, and menu handlers.
 - `apps/showcase/proxy.local.config.cjs` and `apps/showcase/rspack.config.ts` - local manifest proxy used by `showcase:local`.
 - `apps/showcase/docs/index.md` - package docs index, including state management, Module Federation host setup, top bar controls, and widget token configuration.
 
@@ -164,14 +165,16 @@ The application build uses Rspack through `@nx/angular-rspack` and `@nx/rspack/p
 
 ### local-widget-host
 
-`local-widget-host` is the local development server in `tools/local-widget-host` that discover widgets under `apps/widgets` and serves them through one gateway port.
-It reads each widget project's container name and dev server port, serves a combined `module-federation.manifest.json`, proxies `/widgets/<container>/...` requests to that widget's dev server, and adds CORS headers.
-`npx nx run local-widget-host:serve` starts the gateway and all widget dev servers; `npx nx run showcase:local` also starts showcase and points its manifest fetch at the gateway.
+`local-widget-host` is the local development gateway in `tools/local-widget-host` that discovers widgets under `apps/widgets` and serves them through one gateway port.
+It reads each widget project's container name and dev server port, serves a combined `module-federation.manifest.json` with only reachable dev servers, proxies `/widgets/<container>/...` requests to that widget's dev server, and adds CORS headers.
+`npx nx run local-widget-host:serve` starts only the gateway; `npx nx run local-widget-host:serve-widgets --widgets=<names>` starts selected widget dev servers in a separate process.
 
 Key paths:
 
-- `tools/local-widget-host/server.mjs` - widget discovery, gateway manifest, CORS, and path-prefixed proxy.
-- `tools/local-widget-host/project.json` - `serve` target for the local widget host.
+- `tools/local-widget-host/server.mjs` - gateway manifest, availability probing, CORS, and path-prefixed proxy.
+- `tools/local-widget-host/serve-widgets.mjs` - selected widget dev server runner.
+- `tools/local-widget-host/widget-discovery.mjs` - shared widget discovery from `apps/widgets`.
+- `tools/local-widget-host/project.json` - `serve` and `serve-widgets` targets.
 - `tools/local-widget-host/docs/local-widget-host.md` - behavior, commands, flags, and devcontainer requirements.
 
 ### shared-state
@@ -346,16 +349,22 @@ Serve the showcase host alone (widget slots wait for remotes and show load error
 npx nx serve showcase
 ```
 
-Serve showcase with every discovered widget remote through the local widget host:
+Start the local widget gateway on port `4300`:
+
+```sh
+npx nx run local-widget-host:serve
+```
+
+Start showcase on port `4200` with the local manifest proxy:
 
 ```sh
 npx nx run showcase:local
 ```
 
-Serve only the combined local widget server on port `4300`:
+Start selected widget dev servers, or omit `--widgets` to start every discovered widget:
 
 ```sh
-npx nx run local-widget-host:serve
+npx nx run local-widget-host:serve-widgets --widgets=stats,goals
 ```
 
 Serve the showcase with one or more widget remotes directly:

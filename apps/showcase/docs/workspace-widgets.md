@@ -1,6 +1,7 @@
 # Workspace Widgets
 
 Showcase renders every workspace's widgets on an angular-gridster2 grid with drag and resize support.
+[workspace-page.ts](../src/app/features/workbench/workspace-page.ts) renders the active workspace tab with the workspace sidebar, header, grid, widget menu, and editor dialog.
 [workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts) owns the gridster canvas, widget toolbar, layout callbacks, and remote widget rendering.
 [widget-menu.ts](../src/app/features/workbench/components/widget-menu/widget-menu.ts) owns the floating, movable widget menu on the workspace.
 [widget-editor-dialog.ts](../src/app/features/workbench/components/widget-editor-dialog/widget-editor-dialog.ts) owns the add and edit dialog for widget metadata and size.
@@ -9,7 +10,7 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 
 - Widget-level metadata is defined by `WidgetMetadata` in [widget-metadata.ts](../../../libs/shared-state/src/lib/widget-metadata.ts) with `type`, `name`, `description`, `category`, `tags`, `icon`, `iconTone`, `defaultCols`, and `defaultRows`.
 - Every widget remote defines its metadata in `src/app/constants/<widget-name>.metadata.ts` and exposes it as a default export through `./Metadata` in its `module-federation.config.ts`.
-- [widget-catalog.ts](../src/app/features/workbench/services/widget-catalog.ts) reads the manifest containers at runtime, loads each `./Metadata` expose with `loadRemote`, validates it with `isWidgetMetadata`, and exposes the discovered entries through a `resource()`.
+- [widget-catalog.ts](../src/app/core/federation/widget-catalog.ts) reads the manifest containers at runtime, loads each `./Metadata` expose with `loadRemote`, validates it with `isWidgetMetadata`, and exposes the discovered entries through a `resource()`.
 - Adding a new widget remote does not require editing a static kind list, remote mapping, or workspace tab metadata in showcase.
 - Workspace widget instances carry `WidgetInstanceMetadata` in [workbench.model.ts](../src/app/features/workbench/models/workbench.model.ts) with `uuid`, `name`, `description`, and `tags`.
 - Added and seeded widget instances start from their widget metadata, then editable instance metadata stays independent per workspace widget.

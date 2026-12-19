@@ -1,7 +1,7 @@
 # local-widget-host
 
-Local development server for showcase widget remotes.
-It discovers every widget under `apps/widgets`, starts their dev servers, and exposes all remotes through one HTTP server at `http://localhost:4300`.
+Local development gateway and selected widget dev server runner for showcase widget remotes.
+It discovers widgets under `apps/widgets`, serves a combined Module Federation manifest on port `4300`, and starts chosen widget dev servers in a separate process.
 
 ## Documentation
 
@@ -9,12 +9,16 @@ See [docs/index.md](./docs/index.md) for the full list of documents and summarie
 
 ## Run
 
+Start the gateway on port `4300`:
+
 ```sh
 npx nx run local-widget-host:serve
 ```
 
-Start the widget host together with the showcase host:
+Start selected widget dev servers in another terminal:
 
 ```sh
-npx nx run showcase:local
+npx nx run local-widget-host:serve-widgets --widgets=stats,goals
 ```
+
+Start showcase separately with `npx nx run showcase:local`.

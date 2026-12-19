@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Superseded by [ADR 0016](./0016-split-local-widget-gateway-and-selected-widget-servers.md)
 
 ## Date
 

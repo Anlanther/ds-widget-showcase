@@ -78,3 +78,39 @@ export const Closable: Story = {
         ],
     },
 };
+
+export const Grouped: Story = {
+    args: {
+        activeId: "apps",
+        tabs: [
+            { id: "apps", label: "Apps", icon: "grid", group: "apps" },
+            {
+                id: "my-apps",
+                label: "My Apps",
+                icon: "user",
+                group: "personal",
+            },
+            {
+                id: "overview",
+                label: "Overview",
+                icon: "home",
+                closable: true,
+                group: "workspaces",
+            },
+            {
+                id: "projects",
+                label: "Projects",
+                icon: "folder",
+                closable: true,
+                group: "workspaces",
+            },
+            {
+                id: "team",
+                label: "Team",
+                icon: "users",
+                closable: true,
+                group: "workspaces",
+            },
+        ],
+    },
+};

@@ -1,0 +1,214 @@
+<section class="my-apps" aria-labelledby="my-apps-title">
+    <header class="my-apps__header">
+        <div class="my-apps__heading-group">
+            <div class="my-apps__eyebrow">
+                <ds-badge variant="primary" size="sm">Personal</ds-badge>
+            </div>
+            <h1 id="my-apps-title">Your apps</h1>
+            <p class="my-apps__description">
+                Favourite apps, suggestions based on your interests, and apps
+                you have created all live here.
+            </p>
+        </div>
+
+        <div class="my-apps__header-actions">
+            <p class="my-apps__summary" role="status" aria-live="polite">
+                {{ summary() }}
+            </p>
+            <ds-button
+                variant="primary"
+                iconStart="plus"
+                (clicked)="openCreateDialog()"
+            >
+                Create app
+            </ds-button>
+        </div>
+    </header>
+
+    @if (failedRemotes().length > 0) {
+    <div class="my-apps__warning" role="status">
+        <ds-icon name="alert-triangle" size="sm" />
+        <span>
+            {{ failedRemotes().length }} app remote{{ failedRemotes().length
+            === 1 ? "" : "s" }} could not be loaded.
+        </span>
+        <ds-icon-button
+            icon="refresh"
+            label="Retry loading apps"
+            size="sm"
+            (clicked)="retry()"
+        />
+    </div>
+    } @if (loading()) {
+    <div class="my-apps__state" role="status">
+        <ds-spinner size="md" label="Loading apps" />
+        <div>
+            <h2>Loading your apps</h2>
+            <p>Resolving app metadata from remote containers.</p>
+        </div>
+    </div>
+    } @else if (hasError()) {
+    <div class="my-apps__state" role="alert">
+        <ds-icon name="alert-triangle" size="lg" />
+        <div>
+            <h2>Apps could not be loaded</h2>
+            <p>Check the remote manifest and try again.</p>
+        </div>
+        <ds-button variant="outline" iconStart="refresh" (clicked)="retry()">
+            Retry
+        </ds-button>
+    </div>
+    } @else {
+    <section
+        class="my-apps__section"
+        aria-labelledby="my-apps-favourites-title"
+    >
+        <header class="my-apps__section-header">
+            <div class="my-apps__section-heading">
+                <h2 id="my-apps-favourites-title">Favourites</h2>
+                <ds-badge
+                    variant="outline"
+                    size="sm"
+                    [label]="favouriteCards().length.toString()"
+                />
+            </div>
+            <p class="my-apps__section-description">
+                Apps you starred for quick access.
+            </p>
+        </header>
+
+        @if (favouriteCards().length === 0) {
+        <div class="my-apps__empty" role="status">
+            <ds-icon name="star" size="lg" />
+            <div>
+                <h3>No favourite apps yet</h3>
+                <p>
+                    Star apps in the directory or from suggestions to see them
+                    here.
+                </p>
+            </div>
+            <ds-button
+                variant="outline"
+                iconStart="grid"
+                (clicked)="openDirectory.emit()"
+            >
+                Browse apps
+            </ds-button>
+        </div>
+        } @else {
+        <ul class="my-apps__grid" aria-label="Favourite apps">
+            @for (card of favouriteCards(); track card.id) {
+            <li class="my-apps__grid-item">
+                <app-app-card
+                    [app]="card"
+                    [favourite]="true"
+                    [removable]="card.created"
+                    (favouriteToggle)="toggleFavourite(card)"
+                    (removeRequested)="removeApp(card)"
+                />
+            </li>
+            }
+        </ul>
+        }
+    </section>
+
+    <section
+        class="my-apps__section"
+        aria-labelledby="my-apps-suggested-title"
+    >
+        <header class="my-apps__section-header">
+            <div class="my-apps__section-heading">
+                <h2 id="my-apps-suggested-title">Suggested for you</h2>
+                <ds-badge
+                    variant="outline"
+                    size="sm"
+                    [label]="suggestedCards().length.toString()"
+                />
+            </div>
+            <p class="my-apps__section-description">
+                Recommendations based on your favourites and created apps.
+            </p>
+        </header>
+
+        @if (suggestedCards().length === 0) {
+        <div class="my-apps__empty" role="status">
+            <ds-icon name="sparkles" size="lg" />
+            <div>
+                <h3>No new suggestions</h3>
+                <p>{{ suggestedEmptyMessage() }}</p>
+            </div>
+        </div>
+        } @else {
+        <ul class="my-apps__grid" aria-label="Suggested apps">
+            @for (card of suggestedCards(); track card.id) {
+            <li class="my-apps__grid-item">
+                <app-app-card
+                    [app]="card"
+                    [favourite]="false"
+                    (favouriteToggle)="toggleFavourite(card)"
+                />
+            </li>
+            }
+        </ul>
+        }
+    </section>
+
+    <section
+        class="my-apps__section"
+        aria-labelledby="my-apps-created-title"
+    >
+        <header class="my-apps__section-header">
+            <div class="my-apps__section-heading">
+                <h2 id="my-apps-created-title">Created by you</h2>
+                <ds-badge
+                    variant="outline"
+                    size="sm"
+                    [label]="createdCards().length.toString()"
+                />
+            </div>
+            <p class="my-apps__section-description">
+                Personal apps you built in this showcase.
+            </p>
+        </header>
+
+        @if (createdCards().length === 0) {
+        <div class="my-apps__empty" role="status">
+            <ds-icon name="grid" size="lg" />
+            <div>
+                <h3>No apps created yet</h3>
+                <p>
+                    Create a personal app to organize your own tools and ideas.
+                </p>
+            </div>
+            <ds-button
+                variant="primary"
+                iconStart="plus"
+                (clicked)="openCreateDialog()"
+            >
+                Create app
+            </ds-button>
+        </div>
+        } @else {
+        <ul class="my-apps__grid" aria-label="Apps created by you">
+            @for (card of createdCards(); track card.id) {
+            <li class="my-apps__grid-item">
+                <app-app-card
+                    [app]="card"
+                    [favourite]="favouriteAppIds().has(card.id)"
+                    [removable]="true"
+                    (favouriteToggle)="toggleFavourite(card)"
+                    (removeRequested)="removeApp(card)"
+                />
+            </li>
+            }
+        </ul>
+        }
+    </section>
+    }
+
+    <app-create-app-dialog
+        [open]="dialogOpen()"
+        (openChange)="onDialogOpenChange($event)"
+        (created)="onAppCreated($event)"
+    />
+</section>

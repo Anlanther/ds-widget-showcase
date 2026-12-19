@@ -11,6 +11,13 @@
             "options": {
                 "command": "node tools/local-widget-host/server.mjs"
             }
+        },
+        "serve-widgets": {
+            "executor": "nx:run-commands",
+            "continuous": true,
+            "options": {
+                "command": "node tools/local-widget-host/serve-widgets.mjs"
+            }
         }
     }
 }

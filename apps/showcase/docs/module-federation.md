@@ -34,12 +34,12 @@ The host build writes to `dist/apps/showcase/browser` and each remote build writ
 ## Workbench loading
 
 [workbench.model.ts](../src/app/features/workbench/models/workbench.model.ts) defines the tab, workspace, widget instance metadata, layout, and editor types; widget types are plain strings discovered at runtime.
-[widget-catalog.ts](../src/app/features/workbench/services/widget-catalog.ts) loads metadata from every manifest container through each remote's `./Metadata` expose with `loadRemote`, validates it with `isWidgetMetadata`, caches the catalog in a `resource()`, and reports per-remote failures without blocking available widgets.
-[widget-remote.constants.ts](../src/app/features/workbench/constants/widget-remote.constants.ts) defines the `Widget` and `Metadata` expose names.
+[widget-catalog.ts](../src/app/core/federation/widget-catalog.ts) loads metadata from every manifest container through each remote's `./Metadata` expose with `loadRemote`, validates it with `isWidgetMetadata`, caches the catalog in a `resource()`, and reports per-remote failures without blocking available widgets.
+[widget-remote.constants.ts](../src/app/core/federation/widget-remote.constants.ts) defines the `Widget` and `Metadata` expose names.
 [remote-widget-loader.ts](../src/app/features/workbench/services/remote-widget-loader.ts) resolves a widget type to its discovered container, loads and caches the remote component promise per type, and removes failed entries so a retry can succeed.
 [remote-widget.ts](../src/app/features/workbench/components/remote-widget/remote-widget.ts) models loading, resolved, and error states with `resource()` and renders the loaded component with `NgComponentOutlet`.
 It passes the shared contract inputs from `@shared-state/shared-state`: `widgetId` from `metadata.uuid`, `workspaceId`, the card chrome inputs mapped from metadata and widget config, and the `onAction` callback input.
-[workbench.ts](../src/app/features/workbench/workbench.ts) seeds widget state into `SharedStateService` from the per-widget mock data in the [testing-utils](../../../libs/testing-utils/src/lib/mock-data/) library, renders the grid through [workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts), and renders the floating [widget menu](../src/app/features/workbench/components/widget-menu/widget-menu.ts).
+[shell.ts](../src/app/shell/shell.ts) seeds widget state into `SharedStateService` from the per-widget mock data in the [testing-utils](../../../libs/testing-utils/src/lib/mock-data/) library, and [workspace-page.ts](../src/app/features/workbench/workspace-page.ts) renders the grid through [workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts) and the floating [widget menu](../src/app/features/workbench/components/widget-menu/widget-menu.ts).
 Widget metadata, menu, grid, and layout behavior is documented in [workspace-widgets.md](./workspace-widgets.md).
 Widget actions are emitted through the `RemoteWidget` `action` output and handled in `Workbench`.
 The remote widget template shows a loading status while the resource resolves and an alert with a retry action if loading fails.
@@ -47,29 +47,39 @@ Because the host has no static imports of widget components or central widget li
 
 ## Local widget server
 
-[local-widget-host](../../../tools/local-widget-host/docs/local-widget-host.md) discovers every widget under `apps/widgets` from its `project.json`, `module-federation.config.ts`, and `rspack.config.ts`, starts their dev servers, and exposes all remotes through one HTTP server on port `4300`.
-The gateway serves `/module-federation.manifest.json` with every container mapped to `/widgets/<container>/remoteEntry.js` and proxies each widget path to its internal dev server port.
-`npx nx run showcase:local` starts the widget host and showcase, passing `SHOWCASE_LOCAL_WIDGET_SERVER=http://localhost:4300` to [rspack.config.ts](../rspack.config.ts).
-In that mode showcase excludes the static manifest asset and [proxy.local.config.cjs](../proxy.local.config.cjs) proxies `/module-federation.manifest.json` to the gateway, so showcase points at the single combined widget server.
+[local-widget-host](../../../tools/local-widget-host/docs/local-widget-host.md) discovers every widget under `apps/widgets` from its `project.json`, `module-federation.config.ts`, and `rspack.config.ts` and exposes their dev servers through one HTTP gateway on port `4300`.
+The gateway serves `/module-federation.manifest.json` with every widget whose dev server port is reachable, mapped to `/widgets/<container>/remoteEntry.js`, and proxies each widget path to its internal dev server port.
+`npx nx run local-widget-host:serve` starts only the gateway on port `4300`.
+`npx nx run showcase:local` starts only showcase on port `4200`, passing `SHOWCASE_LOCAL_WIDGET_SERVER=http://localhost:4300` to [rspack.config.ts](../rspack.config.ts).
+In that mode showcase excludes the static manifest asset and [proxy.local.config.cjs](../proxy.local.config.cjs) proxies `/module-federation.manifest.json` to the gateway, so showcase points at the single widget gateway.
+`npx nx run local-widget-host:serve-widgets --widgets=stats,goals` starts only the selected widget dev servers and does not start showcase.
 
-The local widget host scans the widget directory at startup, so restart the command after adding or removing a widget remote.
+The gateway re-discovers widget directories and probes their dev server ports on manifest requests, so the gateway and showcase can stay running while widget dev servers start, stop, or change.
+Reload the showcase page after changing which widget dev servers are running.
 See [local-widget-host.md](../../../tools/local-widget-host/docs/local-widget-host.md) for flags and environment options.
 
 ## Run locally
 
-Start showcase and every discovered widget remote through the single local widget server:
-
-```sh
-npx nx run showcase:local
-```
-
-Start only the combined local widget server on port `4300`:
+Start the local widget gateway on port `4300`:
 
 ```sh
 npx nx run local-widget-host:serve
 ```
 
-Start the host and one widget remote directly:
+Start showcase on port `4200` with the local manifest proxy in another terminal:
+
+```sh
+npx nx run showcase:local
+```
+
+Start every discovered widget dev server, or choose a subset, in another terminal:
+
+```sh
+npx nx run local-widget-host:serve-widgets
+npx nx run local-widget-host:serve-widgets --widgets=stats,goals
+```
+
+Start the host and one widget remote directly without the gateway:
 
 ```sh
 npx nx run-many -t serve -p showcase widgets-stats
@@ -107,11 +117,13 @@ Confirm the host loads metadata and widgets from the manifest and each remote bu
 - [module-federation.config.ts](../module-federation.config.ts) - host Module Federation configuration.
 - [rspack.config.ts](../rspack.config.ts) - host Rspack build and dev server configuration, including local widget host proxy mode.
 - [proxy.local.config.cjs](../proxy.local.config.cjs) - local manifest proxy configuration used by `showcase:local`.
-- [local-widget-host](../../../tools/local-widget-host/docs/local-widget-host.md) - single local widget server that discovers and proxies widget dev servers.
+- [local-widget-host](../../../tools/local-widget-host/docs/local-widget-host.md) - local widget gateway and selected widget dev server runner.
 - [remote-widget.ts](../src/app/features/workbench/components/remote-widget/remote-widget.ts) - loads remote components and renders them with their inputs.
 - [workbench.model.ts](../src/app/features/workbench/models/workbench.model.ts) - tab, workspace, widget instance, and editor types.
-- [widget-catalog.ts](../src/app/features/workbench/services/widget-catalog.ts) - runtime widget metadata discovery across manifest remotes.
-- [widget-remote.constants.ts](../src/app/features/workbench/constants/widget-remote.constants.ts) - `Widget` and `Metadata` expose names.
+- [shell.ts](../src/app/shell/shell.ts) - application shell, top bar, grouped tabs, and widget state seeding.
+- [workspace-page.ts](../src/app/features/workbench/workspace-page.ts) - active workspace tab page and widget host.
+- [widget-catalog.ts](../src/app/core/federation/widget-catalog.ts) - runtime widget metadata discovery across manifest remotes.
+- [widget-remote.constants.ts](../src/app/core/federation/widget-remote.constants.ts) - `Widget` and `Metadata` expose names.
 - [workspace-tabs.constants.ts](../src/app/features/workbench/constants/workspace-tabs.constants.ts) - tabs, workspaces, and seed widget references.
 - [remote-widget-loader.ts](../src/app/features/workbench/services/remote-widget-loader.ts) - cached `loadRemote` component loader.
 - [tools/module-federation/shared.ts](../../../tools/module-federation/shared.ts) - shared singleton runtime config for the host and remotes.

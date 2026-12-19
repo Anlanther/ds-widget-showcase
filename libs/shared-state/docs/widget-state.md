@@ -15,7 +15,7 @@ The host passes state as an opaque payload and each widget interprets it with it
 
 ## Host flow
 
-[Workbench](../../../apps/showcase/src/app/features/workbench/workbench.ts) injects `SharedStateService` and seeds state in its constructor with `createMockWidgetStates(WORKSPACE_TABS)` from `@testing-utils/testing-utils`.
+[AppShell](../../../apps/showcase/src/app/shell/shell.ts) injects `SharedStateService` and seeds state in its constructor with `createMockWidgetStates(WORKSPACE_TABS)` from `@testing-utils/testing-utils`.
 Mock data files live one per widget remote under [mock-data](../../testing-utils/src/lib/mock-data/) in the `testing-utils` library as opaque host fixtures.
 `createMockWidgetStates()` walks the workspace tab sources and resolves state for each configured widget instance using its widget `type` and `preset`; see [testing-utils.md](../../testing-utils/docs/testing-utils.md).
 When no fixture matches, the host seeds nothing and the widget falls back to its own default state.

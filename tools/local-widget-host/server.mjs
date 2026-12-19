@@ -1,16 +1,10 @@
-import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
-import { readdir, readFile } from "node:fs/promises";
 import { createServer, request as httpRequest } from "node:http";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { createConnection } from "node:net";
+import { discoverWidgets } from "./widget-discovery.mjs";
 
-const workspaceRoot = path.resolve(
-    path.dirname(fileURLToPath(import.meta.url)),
-    "../..",
-);
 const DEFAULT_HOST_PORT = 4300;
 const WIDGETS_PATH_PREFIX = "/widgets/";
+const AVAILABILITY_TIMEOUT_MS = 250;
 
 const CORS_HEADERS = {
     "access-control-allow-origin": "*",
@@ -32,70 +26,31 @@ function parsePort() {
     return port;
 }
 
-async function discoverWidgets() {
-    const widgetsRoot = path.join(workspaceRoot, "apps/widgets");
-    if (!existsSync(widgetsRoot)) {
-        return [];
-    }
+function probeWidgetPort(port) {
+    return new Promise((resolve) => {
+        let settled = false;
+        const socket = createConnection({ host: "127.0.0.1", port });
+        const finish = (available) => {
+            if (settled) {
+                return;
+            }
+            settled = true;
+            socket.destroy();
+            resolve(available);
+        };
+        socket.setTimeout(AVAILABILITY_TIMEOUT_MS, () => finish(false));
+        socket.once("connect", () => finish(true));
+        socket.once("error", () => finish(false));
+    });
+}
 
-    const entries = await readdir(widgetsRoot, { withFileTypes: true });
-    const widgets = [];
-
-    for (const entry of entries
-        .filter((candidate) => candidate.isDirectory())
-        .sort((first, second) => first.name.localeCompare(second.name))) {
-        const widgetDirectory = path.join(widgetsRoot, entry.name);
-        const projectPath = path.join(widgetDirectory, "project.json");
-        const federationConfigPath = path.join(
-            widgetDirectory,
-            "module-federation.config.ts",
-        );
-        const rspackConfigPath = path.join(widgetDirectory, "rspack.config.ts");
-
-        if (
-            !existsSync(projectPath) ||
-            !existsSync(federationConfigPath) ||
-            !existsSync(rspackConfigPath)
-        ) {
-            continue;
-        }
-
-        const project = JSON.parse(await readFile(projectPath, "utf-8"));
-        const federationConfig = await readFile(federationConfigPath, "utf-8");
-        const rspackConfig = await readFile(rspackConfigPath, "utf-8");
-        const container = federationConfig.match(
-            /\bname:\s*["']([^"']+)["']/,
-        )?.[1];
-        const port = Number(
-            rspackConfig.match(
-                /devServer\s*:\s*\{[\s\S]*?\bport\s*:\s*(\d+)/,
-            )?.[1],
-        );
-
-        if (
-            !container ||
-            !Number.isInteger(port) ||
-            port <= 0 ||
-            port > 65535
-        ) {
-            console.warn(
-                `[local-widget-host] Skipping apps/widgets/${entry.name}: could not read its module federation container name or devServer port.`,
-            );
-            continue;
-        }
-
-        widgets.push({
-            directory: entry.name,
-            project:
-                typeof project.name === "string"
-                    ? project.name
-                    : `widgets-${entry.name}`,
-            container,
-            port,
-        });
-    }
-
-    return widgets;
+function mapWidgetAvailability(widgets) {
+    return Promise.all(
+        widgets.map(async (widget) => ({
+            ...widget,
+            available: await probeWidgetPort(widget.port),
+        })),
+    );
 }
 
 function respondJson(res, status, value, extraHeaders = {}) {
@@ -154,77 +109,127 @@ function proxyWidgetRequest(widget, req, res, targetPath) {
     req.pipe(proxyRequest);
 }
 
-function createGateway(widgets, publicOrigin) {
-    const widgetsByContainer = new Map(
-        widgets.map((widget) => [widget.container, widget]),
-    );
-    const manifest = Object.fromEntries(
-        widgets.map((widget) => [
-            widget.container,
-            `${publicOrigin}/widgets/${widget.container}/remoteEntry.js`,
-        ]),
-    );
+function createGateway(initialWidgets, publicOrigin) {
+    let widgets = initialWidgets;
+    let refreshPromise = null;
 
-    return createServer((req, res) => {
-        if (req.method === "OPTIONS") {
-            res.writeHead(204, CORS_HEADERS);
-            res.end();
-            return;
+    function refreshWidgets() {
+        if (!refreshPromise) {
+            refreshPromise = discoverWidgets()
+                .then((nextWidgets) => {
+                    widgets = nextWidgets;
+                    return nextWidgets;
+                })
+                .finally(() => {
+                    refreshPromise = null;
+                });
         }
+        return refreshPromise;
+    }
 
-        const requestUrl = new URL(req.url ?? "/", publicOrigin);
-        const { pathname } = requestUrl;
+    function findWidget(container) {
+        return widgets.find((widget) => widget.container === container);
+    }
 
-        if (pathname === "/module-federation.manifest.json") {
-            respondJson(res, 200, manifest);
-            return;
-        }
+    return createServer(async (req, res) => {
+        try {
+            if (req.method === "OPTIONS") {
+                res.writeHead(204, CORS_HEADERS);
+                res.end();
+                return;
+            }
 
-        if (
-            pathname === "/" ||
-            pathname === "/widgets" ||
-            pathname === "/widgets/"
-        ) {
-            respondJson(res, 200, {
-                host: publicOrigin,
-                manifest: `${publicOrigin}/module-federation.manifest.json`,
-                widgets: widgets.map((widget) => ({
-                    container: widget.container,
-                    project: widget.project,
-                    remoteEntry: `${publicOrigin}/widgets/${widget.container}/remoteEntry.js`,
-                    devServerPort: widget.port,
-                })),
-            });
-            return;
-        }
+            const requestUrl = new URL(req.url ?? "/", publicOrigin);
+            const { pathname } = requestUrl;
 
-        if (!pathname.startsWith(WIDGETS_PATH_PREFIX)) {
+            if (pathname === "/module-federation.manifest.json") {
+                const currentWidgets = await refreshWidgets();
+                const availability =
+                    await mapWidgetAvailability(currentWidgets);
+                const manifest = Object.fromEntries(
+                    availability
+                        .filter((widget) => widget.available)
+                        .map((widget) => [
+                            widget.container,
+                            `${publicOrigin}/widgets/${widget.container}/remoteEntry.js`,
+                        ]),
+                );
+                respondJson(res, 200, manifest);
+                return;
+            }
+
+            if (
+                pathname === "/" ||
+                pathname === "/widgets" ||
+                pathname === "/widgets/"
+            ) {
+                const currentWidgets = await refreshWidgets();
+                const availability =
+                    await mapWidgetAvailability(currentWidgets);
+                respondJson(res, 200, {
+                    host: publicOrigin,
+                    manifest: `${publicOrigin}/module-federation.manifest.json`,
+                    widgets: availability.map((widget) => ({
+                        container: widget.container,
+                        project: widget.project,
+                        directory: widget.directory,
+                        remoteEntry: `${publicOrigin}/widgets/${widget.container}/remoteEntry.js`,
+                        devServerPort: widget.port,
+                        available: widget.available,
+                    })),
+                });
+                return;
+            }
+
+            if (!pathname.startsWith(WIDGETS_PATH_PREFIX)) {
+                respondText(
+                    res,
+                    404,
+                    "Not found. Use /module-federation.manifest.json or /widgets/<container>/.",
+                );
+                return;
+            }
+
+            const remainder = pathname.slice(WIDGETS_PATH_PREFIX.length);
+            const slashIndex = remainder.indexOf("/");
+            const container = decodeURIComponent(
+                slashIndex >= 0 ? remainder.slice(0, slashIndex) : remainder,
+            );
+            let widget = findWidget(container);
+            if (!widget) {
+                await refreshWidgets();
+                widget = findWidget(container);
+            }
+            if (!widget) {
+                respondText(
+                    res,
+                    404,
+                    `Unknown widget container "${container}".`,
+                );
+                return;
+            }
+
+            const assetPath =
+                slashIndex >= 0 ? remainder.slice(slashIndex) : "/";
+            proxyWidgetRequest(
+                widget,
+                req,
+                res,
+                `${assetPath}${requestUrl.search}`,
+            );
+        } catch (error) {
+            if (res.headersSent) {
+                res.destroy(error);
+                return;
+            }
             respondText(
                 res,
-                404,
-                "Not found. Use /module-federation.manifest.json or /widgets/<container>/.",
+                500,
+                error instanceof Error
+                    ? error.message
+                    : "Local widget gateway request failed.",
             );
-            return;
         }
-
-        const remainder = pathname.slice(WIDGETS_PATH_PREFIX.length);
-        const slashIndex = remainder.indexOf("/");
-        const container = decodeURIComponent(
-            slashIndex >= 0 ? remainder.slice(0, slashIndex) : remainder,
-        );
-        const widget = widgetsByContainer.get(container);
-        if (!widget) {
-            respondText(res, 404, `Unknown widget container "${container}".`);
-            return;
-        }
-
-        const assetPath = slashIndex >= 0 ? remainder.slice(slashIndex) : "/";
-        proxyWidgetRequest(
-            widget,
-            req,
-            res,
-            `${assetPath}${requestUrl.search}`,
-        );
     });
 }
 
@@ -238,52 +243,17 @@ function listen(server, port) {
     });
 }
 
-function startDevelopmentServers(projects, localWidgetOrigin) {
-    const npxCommand = process.platform === "win32" ? "npx.cmd" : "npx";
-    const environment = {
-        ...process.env,
-        NX_TUI: "false",
-    };
-    if (localWidgetOrigin) {
-        environment["SHOWCASE_LOCAL_WIDGET_SERVER"] = localWidgetOrigin;
-    }
-
-    return spawn(
-        npxCommand,
-        [
-            "nx",
-            "run-many",
-            "-t",
-            "serve",
-            "--excludeTaskDependencies",
-            "-p",
-            projects.join(","),
-            "--parallel",
-            String(projects.length),
-            "--output-style=stream",
-        ],
-        {
-            cwd: workspaceRoot,
-            env: environment,
-            stdio: "inherit",
-            detached: process.platform !== "win32",
-        },
-    );
-}
-
 const port = parsePort();
 const publicOrigin =
     process.env["LOCAL_WIDGET_HOST_PUBLIC_ORIGIN"] ??
     `http://localhost:${port}`;
-const includeShowcase = process.argv.includes("--showcase");
-const gatewayOnly = process.argv.includes("--gateway-only");
 const widgets = await discoverWidgets();
 const server = createGateway(widgets, publicOrigin);
 
 await listen(server, port);
 
 console.log(
-    `[local-widget-host] Local widget server listening at ${publicOrigin}`,
+    `[local-widget-host] Local widget gateway listening at ${publicOrigin}`,
 );
 console.log(
     `[local-widget-host] Manifest: ${publicOrigin}/module-federation.manifest.json`,
@@ -296,83 +266,9 @@ for (const widget of widgets) {
         `  - ${widget.container} -> ${publicOrigin}/widgets/${widget.container}/remoteEntry.js (dev server :${widget.port})`,
     );
 }
-
-const projects = gatewayOnly
-    ? []
-    : [
-          ...(includeShowcase ? ["showcase"] : []),
-          ...widgets.map((widget) => widget.project),
-      ];
-
-if (gatewayOnly) {
-    console.log(
-        "[local-widget-host] Gateway-only mode: not starting dev servers.",
-    );
-} else if (projects.length === 0) {
-    console.log("[local-widget-host] No widget remotes were found to start.");
-    process.exitCode = 0;
-} else {
-    console.log(
-        `[local-widget-host] Starting dev servers: ${projects.join(", ")}`,
-    );
-    if (includeShowcase) {
-        console.log("[local-widget-host] Showcase: http://localhost:4200");
-    }
-
-    const childProcess = startDevelopmentServers(
-        projects,
-        includeShowcase ? publicOrigin : undefined,
-    );
-    let shuttingDown = false;
-
-    const stopChild = (signal) => {
-        if (
-            childProcess.exitCode !== null ||
-            childProcess.signalCode !== null
-        ) {
-            return;
-        }
-        if (process.platform !== "win32" && childProcess.pid) {
-            try {
-                process.kill(-childProcess.pid, signal);
-                return;
-            } catch {
-                // Fall back to signaling only the direct child.
-            }
-        }
-        childProcess.kill(signal);
-    };
-
-    const shutdown = (signal) => {
-        if (shuttingDown) {
-            return;
-        }
-        shuttingDown = true;
-        stopChild(signal);
-        server.closeAllConnections?.();
-        server.close(() => process.exit(0));
-        setTimeout(() => process.exit(0), 2000).unref();
-    };
-
-    process.on("SIGINT", () => shutdown("SIGINT"));
-    process.on("SIGTERM", () => shutdown("SIGTERM"));
-
-    childProcess.on("error", (error) => {
-        console.error(
-            `[local-widget-host] Could not start dev servers: ${error.message}`,
-        );
-        shutdown("SIGTERM");
-    });
-    childProcess.on("exit", (code, signal) => {
-        if (shuttingDown) {
-            return;
-        }
-        shuttingDown = true;
-        console.error(
-            `[local-widget-host] Dev servers exited (${signal ?? code ?? "unknown"}).`,
-        );
-        server.closeAllConnections?.();
-        server.close(() => process.exit(code ?? 1));
-        setTimeout(() => process.exit(code ?? 1), 500).unref();
-    });
-}
+console.log(
+    "[local-widget-host] Start widget dev servers separately with: npx nx run local-widget-host:serve-widgets --widgets=<names>",
+);
+console.log(
+    "[local-widget-host] The manifest refreshes on request and includes only widgets with a reachable dev server.",
+);

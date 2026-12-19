@@ -5,6 +5,6 @@ Keep this file up to date whenever documents are added, renamed, or removed.
 
 ## Root
 
-| Document                                                     | Summary | Read when |
-| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- | --- |
-| [local-widget-host.md](./local-widget-host.md)               | Local widget server discovery, gateway routing, showcase proxy setup, commands, and devcontainer requirements. | Running or changing local widget discovery, gateway routing, showcase proxy setup, or port requirements. |
+| Document                                       | Summary                                                                                                                              | Read when                                                                                                                  |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| [local-widget-host.md](./local-widget-host.md) | Local widget gateway, dynamic discovery, selected widget dev servers, showcase proxy setup, commands, and devcontainer requirements. | Running or changing local widget discovery, gateway routing, widget selection, showcase proxy setup, or port requirements. |

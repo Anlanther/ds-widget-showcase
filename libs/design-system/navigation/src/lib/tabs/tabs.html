@@ -4,7 +4,13 @@
     [attr.aria-label]="ariaLabel()"
     [attr.data-variant]="variant()"
 >
-    @for (tab of tabs(); track tab.id; let i = $index) {
+    @for (tab of tabs(); track tab.id; let i = $index) { @if (isGroupStart(i)) {
+    <span
+        class="ds-tabs__divider"
+        role="presentation"
+        aria-hidden="true"
+    ></span>
+    }
     <div
         class="ds-tab"
         role="presentation"

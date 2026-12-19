@@ -21,7 +21,11 @@
             "executor": "nx:run-commands",
             "continuous": true,
             "options": {
-                "command": "node tools/local-widget-host/server.mjs --showcase"
+                "command": "npx nx serve showcase --output-style=stream",
+                "env": {
+                    "NX_TUI": "false",
+                    "SHOWCASE_LOCAL_WIDGET_SERVER": "http://localhost:4300"
+                }
             }
         },
         "serve-static": {

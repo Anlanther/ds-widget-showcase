@@ -87,30 +87,33 @@ The workbench loads widgets remotely through `RemoteWidgetLoader` with `loadRemo
 
 1. Lint and build the widget remote and showcase:
 
-   ```sh
-   npx nx run-many -t lint -p widgets-<name>,showcase --skip-nx-cache
-   npx nx run-many -t build -p widgets-<name>,showcase --skip-nx-cache
-   ```
+    ```sh
+    npx nx run-many -t lint -p widgets-<name>,showcase --skip-nx-cache
+    npx nx run-many -t build -p widgets-<name>,showcase --skip-nx-cache
+    ```
 
-2. Run the host and all discovered remotes through the local widget host:
+2. Run the local widget gateway, showcase, and selected widget dev servers in separate terminals:
 
-   ```sh
-   npx nx run showcase:local
-   ```
+    ```sh
+    npx nx run local-widget-host:serve
+    npx nx run showcase:local
+    npx nx run local-widget-host:serve-widgets --widgets=<name>
+    ```
 
-   Or run the host and one remote directly, for example:
+    Reload the showcase page after starting or stopping widget dev servers.
+    Or run the host and one remote directly, for example:
 
-   ```sh
-   npx nx run-many -t serve -p showcase widgets-<name>
-   ```
+    ```sh
+    npx nx run-many -t serve -p showcase widgets-<name>
+    ```
 
-   Verify in the served showcase host at `http://localhost:4200` and in the standalone remote preview:
-   - the widget renders with its host-supplied state through the Module Federation remote
-   - interactions and outputs work
-   - layouts hold at `sm`, `md`, and `lg`
-   - switching all token libraries and light/dark mode updates colors, typography, radii, and shadows inside remote widgets
-   - keyboard focus and accessible names are intact
-   - the remote build emits `dist/apps/widgets/<name>/browser/remoteEntry.js`
+    Verify in the served showcase host at `http://localhost:4200` and in the standalone remote preview:
+    - the widget renders with its host-supplied state through the Module Federation remote
+    - interactions and outputs work
+    - layouts hold at `sm`, `md`, and `lg`
+    - switching all token libraries and light/dark mode updates colors, typography, radii, and shadows inside remote widgets
+    - keyboard focus and accessible names are intact
+    - the remote build emits `dist/apps/widgets/<name>/browser/remoteEntry.js`
 
 3. Update docs via `doc-manager` and the widget README via `readme-manager` when behavior or showcase coverage changes.
 4. Confirm every widget has its own remote under `apps/widgets/<name>` with `src/app/components/`, `src/app/models/`, `src/app/constants/`, and remote entry files, and no widget files remain in `apps/showcase/src/app/features/workbench/widgets`.

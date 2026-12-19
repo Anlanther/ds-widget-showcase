@@ -1,8 +1,8 @@
 import { Service, inject } from "@angular/core";
 import type { Type } from "@angular/core";
 import { loadRemote } from "@module-federation/enhanced/runtime";
-import { WIDGET_COMPONENT_EXPOSE } from "../constants/widget-remote.constants";
-import { WidgetCatalog } from "./widget-catalog";
+import { WIDGET_COMPONENT_EXPOSE } from "../../../core/federation/widget-remote.constants";
+import { WidgetCatalog } from "../../../core/federation/widget-catalog";
 
 @Service()
 export class RemoteWidgetLoader {

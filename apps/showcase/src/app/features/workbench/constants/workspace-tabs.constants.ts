@@ -1,7 +1,5 @@
 import type { TabConfig } from "../models/workbench.model";
 
-export const APPS_TAB_ID = "apps";
-
 export const WORKSPACE_TABS: readonly TabConfig[] = [
     {
         id: "overview",

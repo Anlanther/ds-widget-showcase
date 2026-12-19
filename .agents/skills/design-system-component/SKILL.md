@@ -1,9 +1,9 @@
 ---
-name: design-system-component
+name: ds-manager
 description: Creates, moves, and refactors reusable components in the design system libraries under libs/design-system. Covers library placement, API design, density and token requirements, new library scaffolding, Storybook stories, and validation. Use when adding, changing, moving, or removing a design system component or component library.
 ---
 
-# Design System Component
+# DS Manager
 
 This skill owns reusable components and component libraries under `libs/design-system`.
 Components must be configurable, density-aware, token-driven, accessible, and correct with every token library in both light and dark color schemes.
@@ -17,14 +17,14 @@ Paths are relative to the project root unless they point under `references/`.
 - Keep app-specific workflows, data fetching, routing, business copy, and feature composition in an app or feature library.
 - Put token values in `libs/design-system/tokens` (`themes/<token-library>.json` and `density.json`) and icon definitions in `libs/design-system/icons`, not in an Angular component package.
 - Put reusable Angular components in the matching Angular domain library under `libs/design-system/<domain>`, published as `@design-system/<domain>`:
-  - `@design-system/ui` (`libs/design-system/ui`) for the provider, service, density directive, and foundational primitives `ds-icon`, `ds-icon-button`, `ds-spinner`, `ds-button`, `ds-badge`, `ds-avatar`, `ds-card`, `ds-progress`, and `ds-ripple`.
-  - `@design-system/navigation` (`libs/design-system/navigation`) for lists, navigation lists, tabs, tab bars, and steppers.
-  - `@design-system/forms` (`libs/design-system/forms`) for form controls and `ControlValueAccessor` components.
-  - `@design-system/overlays` (`libs/design-system/overlays`) for dialogs, bottom sheets, menus, snackbars, tooltips, and shared overlay infrastructure.
-  - `@design-system/layout` (`libs/design-system/layout`) for pure layout primitives.
-  - `@design-system/data` (`libs/design-system/data`) for sort headers, tables, cell template directives, and paginators.
-  - `@design-system/disclosure` (`libs/design-system/disclosure`) for accordions and expansion panels.
-  - `@design-system/pickers` (`libs/design-system/pickers`) for date and time pickers.
+    - `@design-system/ui` (`libs/design-system/ui`) for the provider, service, density directive, and foundational primitives `ds-icon`, `ds-icon-button`, `ds-spinner`, `ds-button`, `ds-badge`, `ds-avatar`, `ds-card`, `ds-progress`, and `ds-ripple`.
+    - `@design-system/navigation` (`libs/design-system/navigation`) for lists, navigation lists, tabs, tab bars, and steppers.
+    - `@design-system/forms` (`libs/design-system/forms`) for form controls and `ControlValueAccessor` components.
+    - `@design-system/overlays` (`libs/design-system/overlays`) for dialogs, bottom sheets, menus, snackbars, tooltips, and shared overlay infrastructure.
+    - `@design-system/layout` (`libs/design-system/layout`) for pure layout primitives.
+    - `@design-system/data` (`libs/design-system/data`) for sort headers, tables, cell template directives, and paginators.
+    - `@design-system/disclosure` (`libs/design-system/disclosure`) for accordions and expansion panels.
+    - `@design-system/pickers` (`libs/design-system/pickers`) for date and time pickers.
 - Nx project names match `design-system-<domain>`, except the `@design-system/ui` package whose Nx project is `design-system`.
 - The default token library is `indigo-slate`; `amber-sand` and `sage-mist` also ship today.
   Treat `DS_THEMES` and `DS_THEME_IDS` as the source of truth instead of hardcoding the list.
@@ -98,28 +98,28 @@ Each named token library defines light and dark palettes, and libraries may chan
 ## 4. Validate
 
 1. Regenerate and check tokens when changed:
-   ```sh
-   npx nx run design-system-tokens:generate
-   npx nx run design-system-tokens:check-generated
-   ```
+    ```sh
+    npx nx run design-system-tokens:generate
+    npx nx run design-system-tokens:check-generated
+    ```
 2. Lint and build every project in the workspace, as CI does:
-   ```sh
-   npx nx run-many -t lint
-   npx nx run-many -t build --skip-nx-cache
-   ```
-   `run-many` targets all projects when `-p` is omitted, so new packages need no edits here or in `.github/workflows/ci.yml`.
+    ```sh
+    npx nx run-many -t lint
+    npx nx run-many -t build --skip-nx-cache
+    ```
+    `run-many` targets all projects when `-p` is omitted, so new packages need no edits here or in `.github/workflows/ci.yml`.
 3. Run `npx nx run design-system:storybook` or serve showcase with the widget remotes that use the component:
 
-   ```sh
-   npx nx run-many -t serve -p showcase widgets-<widget-name>
-   ```
+    ```sh
+    npx nx run-many -t serve -p showcase widgets-<widget-name>
+    ```
 
-   Showcase loads widget remotes at runtime through `apps/showcase/public/module-federation.manifest.json` with the shared singleton runtime from `tools/module-federation/shared.ts`; serving showcase alone renders the host shell but widget slots report remote load errors.
-   Verify:
-   - the component renders and behaves correctly at `sm` 16px, `md` 24px, and `lg` 32px
-   - every token library in `DS_THEMES` and both light and dark color schemes render correctly, including inside remote widgets
-   - token and density overrides work through `provideDesignSystem({ tokens, densityScales })` or the `DsDesignSystemService` setters
-   - reduced motion and keyboard and accessibility states are intact
+    Showcase loads widget remotes at runtime through `apps/showcase/public/module-federation.manifest.json` with the shared singleton runtime from `tools/module-federation/shared.ts`; serving showcase alone renders the host shell but widget slots report remote load errors.
+    Verify:
+    - the component renders and behaves correctly at `sm` 16px, `md` 24px, and `lg` 32px
+    - every token library in `DS_THEMES` and both light and dark color schemes render correctly, including inside remote widgets
+    - token and density overrides work through `provideDesignSystem({ tokens, densityScales })` or the `DsDesignSystemService` setters
+    - reduced motion and keyboard and accessibility states are intact
 
 4. Update docs with the `doc-manager` skill: update the owning package component doc and its `docs/index.md`, update package tables and project lists when a package is added or moved, and update the root `docs/index.md`.
    Shared component conventions live in `libs/design-system/ui/docs/design-system-components.md`.

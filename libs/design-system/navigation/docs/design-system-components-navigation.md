@@ -26,7 +26,7 @@ import {
 
 ### `ds-tabs`
 
-`DsTabItem` fields: `id`, `label`, optional `icon`, `badge`, `badgeVariant`, `disabled`, and `closable`.
+`DsTabItem` fields: `id`, `label`, optional `icon`, `badge`, `badgeVariant`, `disabled`, `closable`, and `group`.
 
 | Kind   | Name         | Type                       | Notes                                                  |
 | ------ | ------------ | -------------------------- | ------------------------------------------------------ |
@@ -44,6 +44,7 @@ Tabs use `role="tablist"` and `role="tab"` with roving `tabindex` and `aria-sele
 Arrow Left, Arrow Right, Arrow Up, Arrow Down, Home, and End move focus and selection between enabled tabs.
 Tabs with `closable: true` render a sibling close button labelled `<closeLabel> <label>`; `DsTabs` only emits `tabClose` and leaves removal to the consumer.
 After the consumer removes the tab, the component focuses the next tab, or the previous tab when closing the last tab, using the updated tab list.
+Tabs with different `group` values are visually segregated by a divider rendered between adjacent tabs whose group changes.
 
 ### `ds-tab-bar`
 

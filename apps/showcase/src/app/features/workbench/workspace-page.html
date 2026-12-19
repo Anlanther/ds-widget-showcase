@@ -1,0 +1,81 @@
+@if (activeWorkspace(); as workspace) {
+<aside class="workspace-page__sidebar">
+    <ds-nav-list
+        heading="Workspaces"
+        [items]="workspaceItems()"
+        [activeId]="workspace.id"
+        (activeIdChange)="selectedWorkspaceId.set($event)"
+        (itemSelect)="onWorkspaceSelect($event)"
+        ariaLabel="Workspaces"
+    />
+</aside>
+
+<main class="workspace-page__main">
+    <header class="workspace-header">
+        <div class="workspace-header__text">
+            <div class="workspace-header__eyebrow">
+                <ds-badge variant="primary" size="sm">
+                    {{ tab().label }}
+                </ds-badge>
+                @if (workspace.badge) {
+                <ds-badge
+                    [variant]="workspace.badgeVariant ?? 'neutral'"
+                    size="sm"
+                    [dot]="true"
+                >
+                    {{ workspace.badge }}
+                </ds-badge>
+                }
+            </div>
+            <h1>{{ workspace.label }}</h1>
+            <p>{{ workspace.description }}</p>
+        </div>
+
+        <div class="workspace-header__actions">
+            @if (notice()) {
+            <span class="workspace-notice" role="status"> {{ notice() }} </span>
+            }
+            <ds-button
+                variant="secondary"
+                iconStart="sliders"
+                (clicked)="setNotice('Workspace settings opened')"
+            >
+                Customize
+            </ds-button>
+            <ds-button
+                variant="primary"
+                iconStart="plus"
+                (clicked)="openAddWidget()"
+            >
+                Add widget
+            </ds-button>
+        </div>
+    </header>
+
+    <app-workspace-grid
+        [workspaceId]="workspace.id"
+        [loading]="widgetCatalogLoading()"
+        (editWidget)="openEditWidget($event)"
+        (removeWidget)="onRemoveWidget($event)"
+        (widgetAction)="onWidgetAction($event)"
+    />
+
+    <app-widget-menu
+        [widgets]="widgetDefinitions()"
+        [placedCounts]="placedWidgetCounts()"
+        [loading]="widgetCatalogLoading()"
+        [hasError]="widgetCatalogHasError()"
+        [failedRemotes]="widgetCatalogFailedRemotes().length"
+        (addWidget)="onMenuAddWidget($event)"
+        (retry)="onWidgetCatalogRetry()"
+    />
+
+    <app-widget-editor-dialog
+        [open]="editorOpen()"
+        [widget]="editingWidget()"
+        [workspaceName]="workspace.label"
+        (openChange)="onEditorOpenChange($event)"
+        (saved)="onEditorSaved($event)"
+    />
+</main>
+}

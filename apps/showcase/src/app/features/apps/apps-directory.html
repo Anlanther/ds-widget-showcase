@@ -44,9 +44,7 @@
                 [value]="selectedTags()"
                 (valueChange)="onTagsChange($event)"
             />
-            }
-
-            @if (hasFilters()) {
+            } @if (hasFilters()) {
             <ds-button
                 variant="outline"
                 iconStart="x"
@@ -72,8 +70,8 @@
     <div class="apps-directory__warning" role="status">
         <ds-icon name="alert-triangle" size="sm" />
         <span>
-            {{ failedRemotes().length }} app remote{{ failedRemotes().length
-            === 1 ? "" : "s" }} could not be loaded.
+            {{ failedRemotes().length }} app remote{{ failedRemotes().length ===
+            1 ? "" : "s" }} could not be loaded.
         </span>
         <ds-icon-button
             icon="refresh"
@@ -82,9 +80,7 @@
             (clicked)="retry()"
         />
     </div>
-    }
-
-    @if (loading()) {
+    } @if (loading()) {
     <div class="apps-directory__state" role="status">
         <ds-spinner size="md" label="Loading apps" />
         <div>
@@ -124,34 +120,13 @@
     </div>
     } @else {
     <ul class="apps-directory__grid" aria-label="Apps">
-        @for (app of filteredApps(); track app.type) {
+        @for (card of visibleAppCards(); track card.id) {
         <li class="apps-directory__grid-item">
-            <ds-card
-                class="app-card"
-                variant="outlined"
-                [icon]="app.icon"
-                [iconTone]="app.iconTone"
-                [heading]="app.name"
-                [subheading]="app.description"
-            >
-                <ds-badge
-                    dsCardHeaderAction
-                    variant="outline"
-                    size="sm"
-                    [label]="app.category"
-                />
-                @if (app.tags.length > 0) {
-                <div class="app-card__tags">
-                    @for (tag of app.tags; track tag) {
-                    <ds-badge variant="outline" size="sm" [label]="tag" />
-                    }
-                </div>
-                }
-                <span dsCardFooter class="app-card__type">
-                    <ds-icon name="code" size="xs" />
-                    {{ app.type }}
-                </span>
-            </ds-card>
+            <app-app-card
+                [app]="card"
+                [favourite]="favouriteAppIds().has(card.id)"
+                (favouriteToggle)="toggleFavourite(card)"
+            />
         </li>
         }
     </ul>

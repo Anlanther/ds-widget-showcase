@@ -1,0 +1,47 @@
+<ds-card
+    class="app-card"
+    variant="outlined"
+    [icon]="app().icon"
+    [iconTone]="app().iconTone"
+    [heading]="app().name"
+    [subheading]="app().description"
+>
+    <div dsCardHeaderAction class="app-card__actions">
+        <ds-badge variant="outline" size="sm" [label]="app().category" />
+        <ds-icon-button
+            [icon]="favourite() ? 'star-filled' : 'star'"
+            [label]="favouriteLabel()"
+            [pressed]="favourite()"
+            size="sm"
+            (clicked)="favouriteToggle.emit()"
+        />
+    </div>
+
+    @if (app().reason) {
+    <p class="app-card__reason">
+        <ds-icon name="sparkles" size="xs" />
+        <span>{{ app().reason }}</span>
+    </p>
+    } @if (app().tags.length > 0) {
+    <div class="app-card__tags">
+        @for (tag of app().tags; track tag) {
+        <ds-badge variant="outline" size="sm" [label]="tag" />
+        }
+    </div>
+    }
+
+    <div dsCardFooter class="app-card__footer">
+        <span class="app-card__meta">
+            <ds-icon [name]="app().metaIcon" size="xs" />
+            {{ app().meta }}
+        </span>
+        @if (removable()) {
+        <ds-icon-button
+            icon="trash"
+            size="sm"
+            [label]="'Delete ' + app().name"
+            (clicked)="removeRequested.emit()"
+        />
+        }
+    </div>
+</ds-card>

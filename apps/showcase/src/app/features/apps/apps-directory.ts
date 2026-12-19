@@ -2,9 +2,6 @@ import { Component, computed, inject, signal } from "@angular/core";
 import {
     DsBadge,
     DsButton,
-    DsCard,
-    DsCardFooter,
-    DsCardHeaderAction,
     DsIcon,
     DsIconButton,
     DsSpinner,
@@ -17,7 +14,11 @@ import type {
     DsSelectValue,
 } from "@design-system/forms";
 import type { WidgetMetadata } from "@shared-state/shared-state";
-import { WidgetCatalog } from "../workbench/services/widget-catalog";
+import { WidgetCatalog } from "../../core/federation/widget-catalog";
+import { AppCard } from "./components/app-card/app-card";
+import type { AppCardItem } from "./models/app-card.model";
+import { catalogAppToCard } from "./models/app-card.model";
+import { UserAppsStore } from "./state/user-apps.store";
 
 const ALL_CATEGORIES = "all";
 
@@ -26,21 +27,20 @@ const ALL_CATEGORIES = "all";
     imports: [
         DsBadge,
         DsButton,
-        DsCard,
-        DsCardFooter,
-        DsCardHeaderAction,
         DsChipList,
         DsIcon,
         DsIconButton,
         DsInput,
         DsSelect,
         DsSpinner,
+        AppCard,
     ],
     templateUrl: "./apps-directory.html",
     styleUrl: "./apps-directory.scss",
 })
 export class AppsDirectory {
     private readonly catalog = inject(WidgetCatalog);
+    private readonly userApps = inject(UserAppsStore);
 
     protected readonly apps = computed<readonly WidgetMetadata[]>(() =>
         [...this.catalog.definitions()].sort((first, second) =>
@@ -50,6 +50,9 @@ export class AppsDirectory {
     protected readonly loading = this.catalog.loading;
     protected readonly hasError = this.catalog.hasError;
     protected readonly failedRemotes = this.catalog.failures;
+    protected readonly favouriteAppIds = computed<ReadonlySet<string>>(
+        () => new Set(this.userApps.favouriteAppIds()),
+    );
 
     protected readonly query = signal("");
     protected readonly categoryFilter = signal(ALL_CATEGORIES);
@@ -129,6 +132,10 @@ export class AppsDirectory {
         },
     );
 
+    protected readonly visibleAppCards = computed<readonly AppCardItem[]>(() =>
+        this.filteredApps().map((app) => catalogAppToCard(app)),
+    );
+
     protected readonly summary = computed(() => {
         const total = this.apps().length;
         const shown = this.filteredApps().length;
@@ -157,6 +164,10 @@ export class AppsDirectory {
             return;
         }
         this.selectedTags.set([]);
+    }
+
+    protected toggleFavourite(card: AppCardItem): void {
+        this.userApps.toggleFavourite(card.id);
     }
 
     protected clearFilters(): void {

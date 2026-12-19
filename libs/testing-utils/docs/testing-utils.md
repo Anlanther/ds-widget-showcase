@@ -13,7 +13,7 @@ Each widget owns its state interface and default state, so mock fixtures can cha
 
 ## Showcase usage
 
-[Workbench](../../../apps/showcase/src/app/features/workbench/workbench.ts) calls `createMockWidgetStates(WORKSPACE_TABS)` and passes the result to `SharedStateService.seedWidgetStates()`.
+[AppShell](../../../apps/showcase/src/app/shell/shell.ts) calls `createMockWidgetStates(WORKSPACE_TABS)` and passes the result to `SharedStateService.seedWidgetStates()`.
 `WORKSPACE_TABS` is defined in [workspace-tabs.constants.ts](../../../apps/showcase/src/app/features/workbench/constants/workspace-tabs.constants.ts).
 Each widget seed provides `uuid`, widget `type`, and optional `preset`, where `preset` selects the mock data variant for that instance.
 When no fixture matches, the widget falls back to its own default state.

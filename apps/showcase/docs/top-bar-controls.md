@@ -6,13 +6,13 @@ For token library configuration and token source files, see [widget-design-token
 
 ## Light and dark mode toggle
 
-The toggle is a `ds-icon-button` in [workbench.html](../src/app/features/workbench/workbench.html) placed between the token library palette menu and the help action.
+The toggle is a `ds-icon-button` in [shell.html](../src/app/shell/shell.html) placed between the token library palette menu and the help action.
 It shows a moon icon in light mode and a sun icon in dark mode.
 Its accessible label swaps between `Switch to dark mode` and `Switch to light mode`, so screen reader users hear the next action.
 
 ### Click flow
 
-1. Clicking the button calls `toggleColorScheme()` in [workbench.ts](../src/app/features/workbench/workbench.ts).
+1. Clicking the button calls `toggleColorScheme()` in [shell.ts](../src/app/shell/shell.ts).
 2. `isDarkMode` is a computed signal over `DsDesignSystemService.colorScheme()`, and `toggleColorScheme()` selects the opposite `DsColorScheme`.
 3. The handler calls `DesignSystemPreferencesService.setColorScheme(nextScheme)`, which updates `DsDesignSystemService` and persists the value to `localStorage`.
 4. The handler sets the workspace notice to `Dark mode enabled` or `Light mode enabled`.
@@ -59,10 +59,10 @@ The menu binds `selectedId` to the `density()` signal exposed by `DsDesignSystem
 | Normal    | md  | 24px      | Component size set to Normal (24px) |
 | Large     | lg  | 32px      | Component size set to Large (32px)  |
 
-`selectedIdChange` calls `onDensityChange(id)` and `itemSelect` calls `onSizeSelected(item)` in [workbench.ts](../src/app/features/workbench/workbench.ts).
+`selectedIdChange` calls `onDensityChange(id)` and `itemSelect` calls `onSizeSelected(item)` in [shell.ts](../src/app/shell/shell.ts).
 Both handlers route through the same density validation helper, which calls `DesignSystemPreferencesService.setDensity(id)` so the change is applied and persisted.
 The `itemSelect` handler also writes the notice shown in the workspace header.
-The menu items themselves are defined in `sizeMenuItems` in [workbench.ts](../src/app/features/workbench/workbench.ts).
+The menu items themselves are defined in `sizeMenuItems` in [shell.ts](../src/app/shell/shell.ts).
 
 ### Root density application
 
@@ -101,8 +101,8 @@ Runtime density scale values can be overridden through `provideDesignSystem({ de
 
 ## Related code
 
-- [workbench.html](../src/app/features/workbench/workbench.html) - top bar buttons, toggle bindings, and size menu bindings.
-- [workbench.ts](../src/app/features/workbench/workbench.ts) - toggle state, density menu handlers, and notices.
+- [shell.html](../src/app/shell/shell.html) - top bar buttons, toggle bindings, and size menu bindings.
+- [shell.ts](../src/app/shell/shell.ts) - toggle state, density menu handlers, and notices.
 - [app.config.ts](../src/app/app.config.ts) - initial theme, color scheme, and density configuration.
 - [design-system-preferences.ts](../src/app/core/state/design-system-preferences.ts) - validated `localStorage` read and write helpers for theme, color scheme, and density.
 - [design-system-preferences.service.ts](../src/app/core/state/design-system-preferences.service.ts) - runtime preference updates and persistence.

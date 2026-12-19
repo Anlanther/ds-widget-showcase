@@ -154,26 +154,6 @@
     min-width: 0;
 }
 
-.app-card {
-    height: 100%;
-}
-
-.app-card__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ds-space-1);
-}
-
-.app-card__type {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--ds-space-1);
-    color: var(--ds-color-text-subtle);
-    font-family: var(--ds-font-family-mono);
-    font-size: var(--ds-font-size-xs);
-    line-height: var(--ds-line-height-tight);
-}
-
 @media (max-width: 720px) {
     .apps-directory__toolbar {
         padding: var(--ds-space-3);

@@ -9,8 +9,8 @@ import type {
     WidgetLayout,
     WorkspaceWidget,
 } from "../models/workbench.model";
-import type { WidgetCatalogEntry } from "../models/widget-catalog.model";
-import { WidgetCatalog } from "../services/widget-catalog";
+import type { WidgetCatalogEntry } from "../../../core/federation/widget-catalog.model";
+import { WidgetCatalog } from "../../../core/federation/widget-catalog";
 import {
     clampWidgetSize,
     createInitialLayout,

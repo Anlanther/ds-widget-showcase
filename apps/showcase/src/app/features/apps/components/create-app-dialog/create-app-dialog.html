@@ -1,0 +1,75 @@
+<ds-dialog
+    [open]="open()"
+    (openChange)="onOpenChange($event)"
+    heading="Create app"
+    description="Apps you create appear in your personal tab and stay in this browser."
+    maxWidth="520px"
+>
+    <div class="create-app">
+        <ds-input
+            label="Name"
+            [value]="name()"
+            (valueChange)="name.set($event)"
+            [required]="true"
+            [error]="nameError()"
+            (submitted)="onSave()"
+            autocomplete="off"
+        />
+
+        <ds-input
+            label="Description"
+            [value]="description()"
+            (valueChange)="description.set($event)"
+            (submitted)="onSave()"
+            autocomplete="off"
+        />
+
+        <ds-input
+            label="Category"
+            hint="Used to match suggestions"
+            [value]="category()"
+            (valueChange)="category.set($event)"
+            (submitted)="onSave()"
+            autocomplete="off"
+        />
+
+        <ds-input
+            label="Tags"
+            hint="Separate tags with commas"
+            [value]="tagsText()"
+            (valueChange)="tagsText.set($event)"
+            (submitted)="onSave()"
+            autocomplete="off"
+        />
+
+        @if (tags().length) {
+        <div class="create-app__tags" aria-label="Tag preview">
+            @for (tag of tags(); track tag) {
+            <ds-badge variant="outline" size="sm">{{ tag }}</ds-badge>
+            }
+        </div>
+        }
+
+        <div class="create-app__appearance">
+            <ds-select
+                label="Icon"
+                [options]="iconOptions"
+                [value]="icon()"
+                (valueChange)="onIconChange($event)"
+            />
+            <ds-select
+                label="Icon tone"
+                [options]="iconToneOptions"
+                [value]="iconTone()"
+                (valueChange)="onIconToneChange($event)"
+            />
+        </div>
+    </div>
+
+    <div dsDialogFooter>
+        <ds-button variant="ghost" (clicked)="onCancel()">Cancel</ds-button>
+        <ds-button variant="primary" iconStart="plus" (clicked)="onSave()">
+            Create app
+        </ds-button>
+    </div>
+</ds-dialog>

@@ -156,12 +156,14 @@ npx nx run-many -t build --skip-nx-cache
 
 `run-many` runs every project that defines the target when `-p` is omitted, so new projects are covered without editing the workflow.
 
-Useful local commands:
+Useful local commands (run the gateway, showcase, and widget dev server commands in separate terminals):
 
 ```sh
 npx nx run-many -t lint
 npx nx run-many -t build --skip-nx-cache
+npx nx run local-widget-host:serve
 npx nx run showcase:local
+npx nx run local-widget-host:serve-widgets --widgets=stats,goals
 npx nx run-many -t serve -p showcase widgets-stats
 npx nx graph
 ```

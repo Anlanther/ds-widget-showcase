@@ -25,7 +25,7 @@ import type {
     WidgetEditorValue,
     WorkspaceWidget,
 } from "../../models/workbench.model";
-import { WidgetCatalog } from "../../services/widget-catalog";
+import { WidgetCatalog } from "../../../../core/federation/widget-catalog";
 import { createWidgetUuid } from "../../state/widget-layout";
 
 interface WidgetEditorSource {

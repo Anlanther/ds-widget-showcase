@@ -22,6 +22,7 @@ export interface DsTabItem {
     readonly badgeVariant?: DsBadgeVariant;
     readonly disabled?: boolean;
     readonly closable?: boolean;
+    readonly group?: string;
 }
 
 @Component({
@@ -77,6 +78,14 @@ export class DsTabs {
 
     protected closeAriaLabel(tab: DsTabItem): string {
         return `${this.closeLabel()} ${tab.label}`;
+    }
+
+    protected isGroupStart(index: number): boolean {
+        if (index <= 0) {
+            return false;
+        }
+        const tabs = this.tabs();
+        return tabs[index - 1]?.group !== tabs[index]?.group;
     }
 
     protected onKeydown(event: KeyboardEvent, index: number): void {

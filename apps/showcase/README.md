@@ -11,19 +11,27 @@ See [docs/index.md](./docs/index.md) for the full list of documents and summarie
 
 ```sh
 npm install
-npx nx run showcase:local
 ```
 
-`showcase:local` discovers every widget under `apps/widgets`, starts their dev servers behind one local widget server on port `4300`, starts showcase on port `4200`, and points showcase at the combined manifest.
-Run `npx nx run local-widget-host:serve` to start only the combined widget server.
+Start the local widget gateway, showcase, and selected widget dev servers in separate terminals:
 
-To run one widget remote directly instead:
+```sh
+npx nx run local-widget-host:serve
+npx nx run showcase:local
+npx nx run local-widget-host:serve-widgets --widgets=activity,controls,goals,settings,showcase,stats,surface-lab,team,token-preview
+```
+
+`showcase:local` starts only showcase on port `4200` and points its manifest proxy at the local widget gateway on port `4300`.
+`local-widget-host:serve-widgets` starts only the selected widget dev servers; omit `--widgets` to start all of them.
+Reload the showcase page after starting or stopping widget dev servers so it fetches the updated manifest.
+
+To run the host and one widget remote directly instead:
 
 ```sh
 npx nx run-many -t serve -p showcase widgets-stats
 ```
 
-Serving `showcase` alone renders the design system shell, but the widget menu reports unavailable remotes and widget slots report load errors until widget remotes or the local widget host are served.
+Serving `showcase` alone renders the design system shell, but the widget menu reports unavailable remotes and widget slots report load errors until widget remotes or the local widget gateway are served.
 To serve the built host and a built remote:
 
 ```sh

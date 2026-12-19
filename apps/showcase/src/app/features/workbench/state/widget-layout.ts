@@ -1,3 +1,4 @@
+import { createUuid } from "../../../core/utils/create-uuid";
 import {
     WIDGET_DEFAULT_COLS,
     WIDGET_DEFAULT_ROWS,
@@ -95,18 +96,5 @@ export function findAvailableLayout(
 }
 
 export function createWidgetUuid(): string {
-    if (
-        typeof crypto !== "undefined" &&
-        typeof crypto.randomUUID === "function"
-    ) {
-        return crypto.randomUUID();
-    }
-    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(
-        /[xy]/g,
-        (character) => {
-            const random = Math.floor(Math.random() * 16);
-            const value = character === "x" ? random : (random & 0x3) | 0x8;
-            return value.toString(16);
-        },
-    );
+    return createUuid();
 }

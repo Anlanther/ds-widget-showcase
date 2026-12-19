@@ -2,13 +2,13 @@ import { Service, computed, resource } from "@angular/core";
 import { loadRemote } from "@module-federation/enhanced/runtime";
 import { isWidgetMetadata } from "@shared-state/shared-state";
 import type { WidgetMetadata } from "@shared-state/shared-state";
-import { loadRemoteManifest } from "../../../core/federation/remote-manifest";
-import { WIDGET_METADATA_EXPOSE } from "../constants/widget-remote.constants";
+import { loadRemoteManifest } from "./remote-manifest";
+import { WIDGET_METADATA_EXPOSE } from "./widget-remote.constants";
 import type {
     WidgetCatalogData,
     WidgetCatalogEntry,
     WidgetCatalogFailure,
-} from "../models/widget-catalog.model";
+} from "./widget-catalog.model";
 
 interface RemoteMetadataModule {
     readonly default?: unknown;
@@ -37,9 +37,7 @@ export class WidgetCatalog {
     readonly hasError = computed(() => Boolean(this.error()));
 
     entryFor(type: string): WidgetCatalogEntry | undefined {
-        return this.entries().find(
-            (entry) => entry.metadata.type === type,
-        );
+        return this.entries().find((entry) => entry.metadata.type === type);
     }
 
     reload(): void {
@@ -83,14 +81,17 @@ export class WidgetCatalog {
 
         entries.sort(
             (first, second) =>
-                first.metadata.category.localeCompare(second.metadata.category) ||
-                first.metadata.name.localeCompare(second.metadata.name),
+                first.metadata.category.localeCompare(
+                    second.metadata.category,
+                ) || first.metadata.name.localeCompare(second.metadata.name),
         );
 
         return { entries, failures };
     }
 
-    private async loadContainer(container: string): Promise<RemoteMetadataResult> {
+    private async loadContainer(
+        container: string,
+    ): Promise<RemoteMetadataResult> {
         try {
             const loaded = await loadRemote<RemoteMetadataModule>(
                 `${container}/${WIDGET_METADATA_EXPOSE}`,
