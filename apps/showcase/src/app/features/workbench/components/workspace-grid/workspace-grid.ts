@@ -19,7 +19,6 @@ import {
     type GridsterItemConfig,
     GridType,
 } from "angular-gridster2";
-import { DsBadge, DsIcon, DsIconButton } from "@design-system/ui";
 import type { WidgetAction } from "@shared-state/shared-state";
 import { AccessService } from "../../../../core/state/access.service";
 import {
@@ -56,14 +55,7 @@ interface GridsterLayoutEvent {
 
 @Component({
     selector: "app-workspace-grid",
-    imports: [
-        Gridster,
-        GridsterItem,
-        RemoteWidget,
-        DsBadge,
-        DsIcon,
-        DsIconButton,
-    ],
+    imports: [Gridster, GridsterItem, RemoteWidget],
     templateUrl: "./workspace-grid.html",
     styleUrl: "./workspace-grid.scss",
 })
@@ -229,6 +221,23 @@ export class WorkspaceGrid {
         scrollToNewItems: true,
         disableWarnings: true,
     };
+
+    protected onWidgetAction(
+        widget: WorkspaceWidget,
+        action: WidgetAction,
+    ): void {
+        switch (action.type) {
+            case "edit":
+                this.editWidget.emit(widget);
+                break;
+            case "remove":
+                this.removeWidget.emit(widget);
+                break;
+            case "notify":
+                this.widgetAction.emit(action);
+                break;
+        }
+    }
 
     protected onItemLayoutChange(event: GridsterLayoutEvent): void {
         if (!this.canManageWidgets()) {

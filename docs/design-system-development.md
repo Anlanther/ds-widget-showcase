@@ -19,7 +19,8 @@ This document covers working on the design system packages and the workspace gua
 - `libs/design-system/ui/.storybook` contains Storybook configuration, preview providers, and preview styles.
 - Each component package has its own `project.json`, `package.json`, `ng-package.json`, TypeScript configs, `src/index.ts`, `README.md`, and `docs/` folder.
 - Components are previewed through colocated `*.stories.ts` files in Storybook.
-- `apps/widgets/<widget-name>` is an independently deployable Module Federation remote application that composes design system components and exposes `./Widget` and `./Metadata`.
+- `apps/widgets/<widget-name>` is an independently deployable Module Federation remote application that composes design system components and `app-widget-frame` from `libs/widget-frame`, and exposes `./Widget` and `./Metadata`.
+- `libs/widget-frame` is the shared `@widget-frame/widget-frame` shell library used by every widget remote instead of `ds-card`.
 - `tools/module-federation` contains the shared singleton runtime config in `shared.ts` and Rspack federation overrides in `rspack.ts` used by the host and widget remotes.
 - `tools/widget-plugin` is the local Nx plugin with the `widget-library` generator used to create widget remotes.
 - `apps/showcase` is the Module Federation host application used to verify the design system end to end.

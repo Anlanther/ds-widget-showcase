@@ -1,5 +1,6 @@
 import { Component } from "@angular/core";
 import { ReceiveMessage } from "../app/components/receive-message";
+import RECEIVE_MESSAGE_WIDGET_METADATA from "../app/constants/receive-message.metadata";
 
 @Component({
     selector: "app-remote-root",
@@ -13,6 +14,9 @@ import { ReceiveMessage } from "../app/components/receive-message";
                 title="Receive Message Widget"
                 subtitle="Standalone remote preview"
                 icon="inbox"
+                [tags]="metadata.tags"
+                [cols]="metadata.defaultCols"
+                [rows]="metadata.defaultRows"
             />
         </main>
     `,
@@ -30,4 +34,6 @@ import { ReceiveMessage } from "../app/components/receive-message";
         }
     `,
 })
-export class RemoteShell {}
+export class RemoteShell {
+    protected readonly metadata = RECEIVE_MESSAGE_WIDGET_METADATA;
+}

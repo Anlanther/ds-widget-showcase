@@ -4,12 +4,11 @@ import {
     DsBadge,
     DsBadgeVariant,
     DsButton,
-    DsCard,
-    DsCardHeaderAction,
     DsCardIconTone,
 } from "@design-system/ui";
 import { DsChipList } from "@design-system/forms";
 import type { DsChipListValue } from "@design-system/forms";
+import { WidgetFrame, WidgetFrameHeader } from "@widget-frame/widget-frame";
 import {
     WIDGET_MESSAGE_TYPES,
     appChannelSelectionLabel,
@@ -36,9 +35,9 @@ import type { ReceivedWidgetMessage } from "../models/receive-message.model";
         DatePipe,
         DsBadge,
         DsButton,
-        DsCard,
-        DsCardHeaderAction,
         DsChipList,
+        WidgetFrame,
+        WidgetFrameHeader,
     ],
     templateUrl: "./receive-message.html",
     styleUrl: "./receive-message.scss",
@@ -50,6 +49,10 @@ export class ReceiveMessage {
     readonly iconTone = input<DsCardIconTone>("primary");
     readonly badge = input<string | undefined>(undefined);
     readonly badgeVariant = input<DsBadgeVariant>("neutral");
+    readonly tags = input<readonly string[]>([]);
+    readonly cols = input<number | undefined>(undefined);
+    readonly rows = input<number | undefined>(undefined);
+    readonly manageable = input<boolean>(false);
     readonly widgetId = input.required<string>();
     readonly workspaceId = input.required<string>();
     readonly appId = input.required<string>();
@@ -84,6 +87,14 @@ export class ReceiveMessage {
 
     constructor() {
         this.syncSubscriptions(this.selectedTypes());
+    }
+
+    protected requestEdit(): void {
+        this.onAction()?.({ type: "edit" });
+    }
+
+    protected requestRemove(): void {
+        this.onAction()?.({ type: "remove" });
     }
 
     protected onSelectionChange(value: DsChipListValue): void {

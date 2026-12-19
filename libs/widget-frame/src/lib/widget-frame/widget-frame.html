@@ -1,0 +1,95 @@
+<section
+    class="widget-frame"
+    [attr.aria-label]="title()"
+    [attr.aria-busy]="loading() ? 'true' : null"
+>
+    <header class="widget-frame__header">
+        @if (hasToolbar()) {
+        <div class="widget-frame__toolbar">
+            @if (manageable()) {
+            <button
+                type="button"
+                class="widget-drag-handle"
+                [attr.aria-label]="'Move ' + title()"
+            >
+                <ds-icon name="grid" size="sm" />
+            </button>
+            } @if (tags().length > 0) {
+            <div class="widget-frame__tags">
+                @for (tag of tags(); track tag) {
+                <ds-badge variant="outline" size="sm">{{ tag }}</ds-badge>
+                }
+            </div>
+            } @if (cols() !== undefined && rows() !== undefined) {
+            <span class="widget-frame__size">{{ cols() }} × {{ rows() }}</span>
+            } @if (manageable()) {
+            <ds-icon-button
+                icon="edit"
+                size="sm"
+                [label]="'Edit ' + title()"
+                (clicked)="onEdit()"
+            />
+            <ds-icon-button
+                icon="trash"
+                size="sm"
+                [label]="'Remove ' + title()"
+                (clicked)="onRemove()"
+            />
+            }
+        </div>
+        }
+
+        <div class="widget-frame__heading">
+            @if (icon()) {
+            <span class="widget-frame__icon" [attr.data-tone]="iconTone()">
+                <ds-icon [name]="icon()!" size="md" />
+            </span>
+            }
+            <div class="widget-frame__titles">
+                <h2 class="widget-frame__title">{{ title() }}</h2>
+                @if (subtitle()) {
+                <p class="widget-frame__subtitle">{{ subtitle() }}</p>
+                }
+            </div>
+            @if (hasHeaderContent()) {
+            <div class="widget-frame__header-content">
+                <ng-content select="[widgetFrameHeader]" />
+            </div>
+            }
+        </div>
+    </header>
+
+    @if (loading()) {
+    <div class="widget-frame__state widget-frame__state--loading">
+        <ds-spinner size="md" [label]="loadingLabel()" />
+        <p class="widget-frame__state-message">{{ loadingLabel() }}</p>
+    </div>
+    } @else if (error()) {
+    <div class="widget-frame__state widget-frame__state--error" role="alert">
+        <span class="widget-frame__state-icon" aria-hidden="true">
+            <ds-icon name="alert-triangle" size="lg" />
+        </span>
+        <h3 class="widget-frame__state-title">{{ errorTitle() }}</h3>
+        <p class="widget-frame__state-message">{{ error() }}</p>
+        @if (showRetry()) {
+        <ds-button
+            variant="secondary"
+            size="sm"
+            iconStart="refresh"
+            (clicked)="onRetry()"
+        >
+            {{ retryLabel() }}
+        </ds-button>
+        }
+    </div>
+    } @else {
+    <div class="widget-frame__content">
+        <ng-content />
+    </div>
+
+    @if (hasFooter()) {
+    <footer class="widget-frame__footer">
+        <ng-content select="[widgetFrameFooter]" />
+    </footer>
+    } }
+</section>

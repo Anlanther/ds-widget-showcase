@@ -3,7 +3,8 @@
 Showcase renders every workspace's widgets on an angular-gridster2 grid with drag and resize support.
 [workspace-page.ts](../src/app/features/workbench/workspace-page.ts) renders the active workspace tab with the workspace sidebar, grid, widget menu, and editor dialogs.
 [workspace-sidebar.ts](../src/app/features/workbench/components/workspace-sidebar/workspace-sidebar.ts) owns the adjustable, collapsible workspace sidebar and its action section.
-[workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts) owns the gridster canvas, widget toolbar, layout callbacks, and remote widget rendering.
+[workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts) owns the gridster canvas, layout callbacks, remote widget rendering, and mapping frame toolbar actions to widget management outputs.
+[remote-widget.ts](../src/app/features/workbench/components/remote-widget/remote-widget.ts) passes the widget frame chrome inputs, including `tags`, `cols`, `rows`, and `manageable`, to each remote widget, and every widget renders the shared `app-widget-frame` from [@widget-frame/widget-frame](../../../libs/widget-frame/docs/widget-frame.md).
 [widget-menu.ts](../src/app/features/workbench/components/widget-menu/widget-menu.ts) owns the floating, movable widget menu opened from the workspace sidebar.
 [widget-editor-dialog.ts](../src/app/features/workbench/components/widget-editor-dialog/widget-editor-dialog.ts) owns the add and edit dialog for widget metadata and size.
 [workspace-editor-dialog.ts](../src/app/features/workbench/components/workspace-editor-dialog/workspace-editor-dialog.ts) owns the edit dialog for workspace metadata.
@@ -16,7 +17,8 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 - Adding a new widget remote does not require editing a static kind list, remote mapping, or workspace tab metadata in showcase.
 - Workspace widget instances carry `WidgetInstanceMetadata` in [workbench.model.ts](../src/app/features/workbench/models/workbench.model.ts) with `uuid`, `name`, `description`, and `tags`.
 - Added and seeded widget instances start from their widget metadata, then editable instance metadata stays independent per workspace widget.
-- `metadata.name` and `metadata.description` map to the `title` and `subtitle` chrome inputs passed to remote widgets.
+- `metadata.name` and `metadata.description` map to the `title` and `subtitle` widget frame chrome inputs passed to remote widgets.
+- `metadata.tags`, `layout.cols`, `layout.rows`, and the role-and-lock-derived `manageable` flag map to the widget frame toolbar inputs.
 - `metadata.uuid` is the widget instance identity passed as `widgetId` to remote widgets and used as the shared state key.
 - `WidgetLayout` stores the gridster `x`, `y`, `cols`, and `rows` for the widget instance.
 - Seeded entries in [workspace-tabs.constants.ts](../src/app/features/workbench/constants/workspace-tabs.constants.ts) contain only the instance `uuid`, widget `type`, optional badge, and optional mock `preset`; their metadata, icon, and default size come from the widget remote metadata.
@@ -42,7 +44,7 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 - Only the `workspace-admin` role grants `manageWidgets` and `editWorkspaceMetadata`; `workspace-member` and `workspace-viewer` receive both capabilities as `false`.
 - [access.service.ts](../src/app/core/state/access.service.ts) exposes readonly `role`, `canManageWidgets`, and `canEditWorkspaceMetadata` computed signals derived from the session, so components do not check group or role names.
 - The sidebar renders the `Actions` section with `Widgets` and `Edit workspace` only when the signed-in role has at least one of `manageWidgets` or `editWorkspaceMetadata`; roles without those capabilities do not see the section.
-- The widget toolbar hides drag handles, edit, and remove actions for roles without `manageWidgets`.
+- The widget frame toolbar hides drag handles, edit, and remove actions for roles without `manageWidgets` and for locked widgets, because `WorkspaceGrid` passes `manageable` only when management is allowed and the widget is not locked.
 - The workspace grid is read-only for roles without `manageWidgets`, so widget layout and widget content stay under the same role.
 - The local backend rejects `PUT /api/me/workspace-widgets` without `manageWidgets` and `PUT /api/me/workspace-metadata` without `editWorkspaceMetadata` with HTTP `403`.
 
@@ -84,11 +86,12 @@ Workspace metadata edits save the full workspace metadata map to `/api/me/worksp
 
 ## Grid and dialog behavior
 
-- Widget drag starts only from the `.widget-drag-handle` button because `draggable.ignoreContent` is enabled, keeping widget controls and inputs interactive.
+- Widget drag starts only from the `.widget-drag-handle` button inside the widget frame header because `draggable.ignoreContent` is enabled, keeping widget controls and inputs interactive.
 - Resize handles are enabled on the east, south, and southeast edges; gridster resize callbacks write the updated layout into `WorkbenchStore`.
 - Drag, resize, edit, remove, and add interactions are available only to the `workspace-admin` role; other roles see the grid read-only.
 - The grid uses fixed row height and vertical scrolling inside the workspace area, packs items upward, and pushes neighbors during drag and resize.
 - The Add widget dialog opens with widget type options from `WidgetCatalog`, metadata fields, and column and row inputs; the UUID is generated and shown read-only.
-- Each widget toolbar shows its tags and current grid size, plus Edit and Remove actions for workspace admins.
+- Each widget frame toolbar shows its tags and current grid size, plus Edit and Remove actions for workspace admins.
+- The widget frame header houses the toolbar, widget heading, and widget-level header content, fills the Gridster item, and stretches widget content to the available frame space.
 - Editing keeps the widget UUID, updates metadata, and repositions the widget only when the requested size does not fit its current cell.
 - A workspace with no widgets renders an empty-state prompt while keeping the grid available; it shows a loading state while widget metadata resolves.

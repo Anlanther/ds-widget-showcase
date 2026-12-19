@@ -4,10 +4,9 @@ import {
     DsBadge,
     DsBadgeVariant,
     DsButton,
-    DsCard,
-    DsCardHeaderAction,
     DsCardIconTone,
 } from "@design-system/ui";
+import { WidgetFrame, WidgetFrameHeader } from "@widget-frame/widget-frame";
 import {
     appChannelSelectionLabel,
     injectWidgetChannel,
@@ -26,7 +25,7 @@ import type { LoggedWidgetMessage } from "../models/message-logger.model";
 
 @Component({
     selector: "app-message-logger",
-    imports: [DatePipe, DsBadge, DsButton, DsCard, DsCardHeaderAction],
+    imports: [DatePipe, DsBadge, DsButton, WidgetFrame, WidgetFrameHeader],
     templateUrl: "./message-logger.html",
     styleUrl: "./message-logger.scss",
 })
@@ -37,6 +36,10 @@ export class MessageLogger {
     readonly iconTone = input<DsCardIconTone>("primary");
     readonly badge = input<string | undefined>(undefined);
     readonly badgeVariant = input<DsBadgeVariant>("neutral");
+    readonly tags = input<readonly string[]>([]);
+    readonly cols = input<number | undefined>(undefined);
+    readonly rows = input<number | undefined>(undefined);
+    readonly manageable = input<boolean>(false);
     readonly widgetId = input.required<string>();
     readonly workspaceId = input.required<string>();
     readonly appId = input.required<string>();
@@ -60,6 +63,14 @@ export class MessageLogger {
 
     constructor() {
         this.channel.subscribeAll((message) => this.log(message));
+    }
+
+    protected requestEdit(): void {
+        this.onAction()?.({ type: "edit" });
+    }
+
+    protected requestRemove(): void {
+        this.onAction()?.({ type: "remove" });
     }
 
     protected typeLabel(type: WidgetMessageType): string {

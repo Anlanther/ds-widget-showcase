@@ -21,7 +21,7 @@ It rejects non-kebab-case names, an existing `apps/widgets/<name>` directory, a 
 
 - `apps/widgets/<name>/` with `project.json` containing `serve` and `serve-static` targets, `tsconfig.json`, `tsconfig.app.json`, typed `module-federation.config.ts`, `rspack.config.ts`, `README.md`, and `docs/index.md`.
 - `src/main.ts`, `src/bootstrap.ts`, `src/widget.ts`, `src/index.html`, `src/styles.scss`, and `src/remote/remote-shell.ts` for the remote entry and standalone preview.
-- `apps/widgets/<name>/src/app/components/<name>.{ts,html,scss}` using the shared card header inputs and the `@shared-state/shared-state` widget contract inputs (`appId`, `widgetId`, `workspaceId`, `onAction`).
+- `apps/widgets/<name>/src/app/components/<name>.{ts,html,scss}` using `app-widget-frame` from `@widget-frame/widget-frame` and the `@shared-state/shared-state` widget contract inputs, including frame chrome (`tags`, `cols`, `rows`, `manageable`) and `onAction`.
 - `apps/widgets/<name>/src/app/models/<name>.model.ts`, `apps/widgets/<name>/src/app/constants/<name>.constants.ts`, and `apps/widgets/<name>/src/app/constants/<name>.metadata.ts` exporting the default `WidgetMetadata` for the `./Metadata` expose.
 - `module-federation.config.ts` exposing `./Widget` from `src/widget.ts` and `./Metadata` from `src/app/constants/<name>.metadata.ts`.
 - A manifest entry in `apps/showcase/public/module-federation.manifest.json` for the assigned port, an `implicitDependencies` entry in `apps/showcase/project.json`, and `@nx/rspack/plugin` in `nx.json` when missing.

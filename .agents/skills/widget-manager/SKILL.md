@@ -72,6 +72,7 @@ app/constants/<thing>.constants.ts
 - Keep each widget's state interfaces, defaults, type guards, and catalog metadata values inside that widget remote so widget projects stay decoupled; never add widget-specific state types, defaults, values, or widget kind maps to `@shared-state/shared-state` or another widget.
 - From components in `src/app/components/`, import models with `../models/...` and constants with `../constants/...`.
 - Keep component files free of inline interfaces and large static data.
+- Render every widget template with `app-widget-frame` from `@widget-frame/widget-frame` instead of `ds-card`, and pass the frame chrome inputs from the shared widget contract.
 
 ## 3. Implement the widget
 

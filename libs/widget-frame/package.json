@@ -1,0 +1,10 @@
+{
+    "name": "@widget-frame/widget-frame",
+    "version": "0.0.1",
+    "description": "Shared widget frame shell with a widget toolbar header, widget-level header and footer slots, and stretchable content.",
+    "peerDependencies": {
+        "@angular/core": "^22.0.0",
+        "@design-system/ui": "0.0.1"
+    },
+    "sideEffects": false
+}

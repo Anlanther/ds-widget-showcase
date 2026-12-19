@@ -48,6 +48,7 @@
                 "./libs/user-directory-service/src/index.ts"
             ],
             "@shared-state/shared-state": ["./libs/shared-state/src/index.ts"],
+            "@widget-frame/widget-frame": ["./libs/widget-frame/src/index.ts"],
             "@testing-utils/testing-utils": [
                 "./libs/testing-utils/src/index.ts"
             ],

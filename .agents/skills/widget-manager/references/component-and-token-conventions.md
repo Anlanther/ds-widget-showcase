@@ -6,11 +6,11 @@ Use this when writing or reviewing widget component code, SCSS, or token usage.
 
 - Selector `app-<name>`, class `<Name>`, standalone with the default `OnPush` change detection.
 - Use `.ts`, `.html`, and `.scss` files with relative `templateUrl` and `styleUrl`.
-- Expose the shared contract inputs from `@shared-state/shared-state`: `title`, `subtitle`, `icon`, `iconTone`, `badge`, `badgeVariant`, `appId`, `widgetId`, `workspaceId`, and `onAction`.
+- Expose the shared contract inputs from `@shared-state/shared-state`: `title`, `subtitle`, `icon`, `iconTone`, `badge`, `badgeVariant`, `tags`, `cols`, `rows`, `manageable`, `appId`, `widgetId`, `workspaceId`, and `onAction`.
 - Read host-supplied widget state through `SharedStateService.selectWidgetState<TState>(widgetId, workspaceId)` with the state type from the widget's own `src/app/models/` folder, and fall back to the widget's own default state from `src/app/constants/` when host state is absent.
-- Follow `state-management` for widget state ownership, reset behavior, persistence, and host actions; keep transient state in widget signals sourced from host state and send host intents through `onAction`.
+- Follow `state-management` for widget state ownership, reset behavior, persistence, and host actions; keep transient state in widget signals sourced from host state and send host intents through `onAction`, including frame toolbar `edit` and `remove` actions.
 - Use `injectWidgetChannel({ appId, workspaceId, widgetId })` from `@shared-state/shared-state` for cross-widget pub/sub messages instead of importing peer widgets or emitting DOM events; subscriptions clean up on destroy.
-- Compose `ds-card`, `ds-card-header-action`, and `ds-card-footer` as the card shell.
+- Compose `app-widget-frame`, `widgetFrameHeader`, and `widgetFrameFooter` from `@widget-frame/widget-frame` as the widget shell instead of `ds-card`; see [widget-frame.md](../../../../libs/widget-frame/docs/widget-frame.md).
 - Prefer existing `@design-system/ui`, `@design-system/forms`, `@design-system/layout`, `@design-system/overlays`, `@design-system/navigation`, `@design-system/data`, `@design-system/disclosure`, and `@design-system/pickers` primitives over custom markup.
 - Use signals, `computed()`, `input()`, `model()`, `output()`, and native control flow.
 - Keep interactions accessible with accessible names, focus states, and keyboard behavior.

@@ -1,11 +1,17 @@
-<ds-card
-    [heading]="title()"
-    [subheading]="subtitle()"
+<app-widget-frame
+    [title]="title()"
+    [subtitle]="subtitle()"
     [icon]="icon()"
     [iconTone]="iconTone()"
+    [tags]="tags()"
+    [cols]="cols()"
+    [rows]="rows()"
+    [manageable]="manageable()"
+    (edit)="requestEdit()"
+    (remove)="requestRemove()"
 >
     @if (badge()) {
-    <ds-badge dsCardHeaderAction size="sm" [variant]="badgeVariant()">
+    <ds-badge widgetFrameHeader size="sm" [variant]="badgeVariant()">
         {{ badge() }}
     </ds-badge>
     }
@@ -55,4 +61,4 @@
         }
     </ol>
     }
-</ds-card>
+</app-widget-frame>

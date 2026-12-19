@@ -1,11 +1,17 @@
-<ds-card
-    [heading]="title()"
-    [subheading]="subtitle()"
+<app-widget-frame
+    [title]="title()"
+    [subtitle]="subtitle()"
     [icon]="icon()"
     [iconTone]="iconTone()"
+    [tags]="tags()"
+    [cols]="cols()"
+    [rows]="rows()"
+    [manageable]="manageable()"
+    (edit)="requestEdit()"
+    (remove)="requestRemove()"
 >
     @if (badge()) {
-    <ds-badge dsCardHeaderAction size="sm" [variant]="badgeVariant()">
+    <ds-badge widgetFrameHeader size="sm" [variant]="badgeVariant()">
         {{ badge() }}
     </ds-badge>
     }
@@ -29,9 +35,11 @@
         (valueChange)="draftText.set($event)"
     />
 
-    <span dsCardFooter class="send-message__note">{{ headingNote() }}</span>
+    <span widgetFrameFooter class="send-message__note">
+        {{ headingNote() }}
+    </span>
     <ds-button
-        dsCardFooter
+        widgetFrameFooter
         variant="primary"
         iconStart="mail"
         [disabled]="!canSend()"
@@ -39,4 +47,4 @@
     >
         Send
     </ds-button>
-</ds-card>
+</app-widget-frame>

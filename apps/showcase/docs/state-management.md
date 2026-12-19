@@ -57,7 +57,7 @@ See [workspace-widgets.md](./workspace-widgets.md) for the widget grid and metad
 ## Widget contract
 
 [remote-widget.ts](../src/app/features/workbench/components/remote-widget/remote-widget.ts) passes the shared contract inputs to each remote widget.
-Every widget receives `appId`, `widgetId`, `workspaceId`, the card chrome inputs, and an `onAction` callback input.
+Every widget receives `appId`, `widgetId`, `workspaceId`, the widget frame chrome inputs (`title`, `subtitle`, `icon`, `iconTone`, `badge`, `badgeVariant`, `tags`, `cols`, `rows`, and `manageable`), and an `onAction` callback input.
 `appId` is the app channel identity from `appIdForTabId(tab.id)`; `widgetId` is the instance UUID used by `SharedStateService`.
 The full contract is documented in [widget-contract.md](../../../libs/shared-state/docs/widget-contract.md).
 
@@ -71,7 +71,7 @@ Widgets read their instance state with `selectWidgetState<TState>(widgetId, work
 The host passes instance `metadata.name` and `metadata.description` as the chrome `title` and `subtitle`, and passes `metadata.uuid` as `widgetId`.
 Widget type metadata, including default names, descriptions, tags, categories, icons, and default sizes, is loaded at runtime from each remote's `./Metadata` expose by [widget-catalog.ts](../src/app/core/federation/widget-catalog.ts).
 Widgets own their local view state and send host intents through `onAction` using `WidgetAction`.
-[workspace-page.ts](../src/app/features/workbench/workspace-page.ts) handles actions in `onWidgetAction()`, which currently maps the `notify` action to the workspace notice.
+[workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts) maps frame toolbar `edit` and `remove` actions to its `editWidget` and `removeWidget` outputs, and forwards `notify` actions to [workspace-page.ts](../src/app/features/workbench/workspace-page.ts), which maps them to the workspace notice.
 The `send-message` widget emits a notification action after publishing a message on the app channel.
 Local state such as message drafts, selected subscription types, received message lists, and logger entries stays inside each widget.
 

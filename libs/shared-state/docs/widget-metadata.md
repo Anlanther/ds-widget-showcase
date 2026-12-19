@@ -12,7 +12,7 @@ The showcase host loads these objects at runtime, so adding a widget remote does
 - `name` and `description` identify the widget in the floating widget menu and seed instance chrome.
 - `category` groups widgets in the menu.
 - `tags` provide search and filter keys.
-- `icon` and `iconTone` control menu and card chrome.
+- `icon` and `iconTone` control menu and widget frame chrome.
 - `defaultCols` and `defaultRows` set the initial grid size; the host clamps values to its grid bounds.
 
 `isWidgetMetadata()` validates required strings, tag entries, icon tone values, and positive integer default sizes.

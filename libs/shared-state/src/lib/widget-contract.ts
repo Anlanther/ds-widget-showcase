@@ -1,7 +1,7 @@
 import type { DsBadgeVariant, DsCardIconTone } from "@design-system/ui";
 
 /**
- * Header inputs the host supplies to every remote widget card.
+ * Header and frame chrome inputs the host supplies to every remote widget.
  */
 export interface WidgetChromeInputs {
     readonly title: string;
@@ -10,6 +10,10 @@ export interface WidgetChromeInputs {
     readonly iconTone: DsCardIconTone;
     readonly badge?: string;
     readonly badgeVariant: DsBadgeVariant;
+    readonly tags: readonly string[];
+    readonly cols: number;
+    readonly rows: number;
+    readonly manageable: boolean;
 }
 
 /**
@@ -24,10 +28,17 @@ export interface WidgetInstanceInputs {
 /**
  * Intent a widget sends to the host instead of mutating host-owned state.
  */
-export type WidgetAction = {
-    readonly type: "notify";
-    readonly message: string;
-};
+export type WidgetAction =
+    | {
+          readonly type: "notify";
+          readonly message: string;
+      }
+    | {
+          readonly type: "edit";
+      }
+    | {
+          readonly type: "remove";
+      };
 
 export type WidgetActionHandler = (action: WidgetAction) => void;
 

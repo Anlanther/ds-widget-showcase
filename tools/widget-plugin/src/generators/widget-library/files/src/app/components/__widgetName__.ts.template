@@ -1,17 +1,15 @@
 import { Component, input, signal } from "@angular/core";
-import {
-    DsBadge,
-    DsBadgeVariant,
-    DsCard,
-    DsCardHeaderAction,
-    DsCardIconTone,
-} from "@design-system/ui";
+import { DsBadge, DsBadgeVariant, DsCardIconTone } from "@design-system/ui";
 import type { WidgetActionHandler } from "@shared-state/shared-state";
+import {
+    WidgetFrame,
+    WidgetFrameHeader,
+} from "@widget-frame/widget-frame";
 import { <%= constantName %>_DEFAULT_STATE } from "../constants/<%= baseName %>.constants";
 
 @Component({
     selector: "app-<%= widgetName %>",
-    imports: [DsCard, DsCardHeaderAction, DsBadge],
+    imports: [WidgetFrame, WidgetFrameHeader, DsBadge],
     templateUrl: "./<%= widgetName %>.html",
     styleUrl: "./<%= widgetName %>.scss",
 })
@@ -22,10 +20,22 @@ export class <%= widgetClassName %> {
     readonly iconTone = input<DsCardIconTone>("primary");
     readonly badge = input<string | undefined>(undefined);
     readonly badgeVariant = input<DsBadgeVariant>("neutral");
+    readonly tags = input<readonly string[]>([]);
+    readonly cols = input<number | undefined>(undefined);
+    readonly rows = input<number | undefined>(undefined);
+    readonly manageable = input<boolean>(false);
     readonly widgetId = input.required<string>();
     readonly workspaceId = input.required<string>();
     readonly appId = input.required<string>();
     readonly onAction = input<WidgetActionHandler | undefined>(undefined);
 
     protected readonly state = signal(<%= constantName %>_DEFAULT_STATE);
+
+    protected requestEdit(): void {
+        this.onAction()?.({ type: "edit" });
+    }
+
+    protected requestRemove(): void {
+        this.onAction()?.({ type: "remove" });
+    }
 }

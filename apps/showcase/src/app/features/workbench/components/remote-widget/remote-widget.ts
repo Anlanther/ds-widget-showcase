@@ -29,6 +29,7 @@ export class RemoteWidget {
     readonly widget = input.required<WorkspaceWidget>();
     readonly workspaceId = input.required<string>();
     readonly appId = input.required<string>();
+    readonly manageable = input<boolean>(false);
     readonly action = output<WidgetAction>();
 
     private readonly forwardAction: WidgetActionHandler = (action) =>
@@ -52,6 +53,10 @@ export class RemoteWidget {
                 iconTone: widget.iconTone ?? "primary",
                 badge: widget.badge,
                 badgeVariant: widget.badgeVariant ?? "neutral",
+                tags: widget.metadata.tags,
+                cols: widget.layout.cols,
+                rows: widget.layout.rows,
+                manageable: this.manageable(),
                 onAction: this.forwardAction,
             };
             return { ...inputs };

@@ -1,5 +1,6 @@
 import { Component } from "@angular/core";
 import { MessageLogger } from "../app/components/message-logger";
+import MESSAGE_LOGGER_WIDGET_METADATA from "../app/constants/message-logger.metadata";
 
 @Component({
     selector: "app-remote-root",
@@ -13,6 +14,9 @@ import { MessageLogger } from "../app/components/message-logger";
                 title="Message Logger Widget"
                 subtitle="Standalone remote preview"
                 icon="activity"
+                [tags]="metadata.tags"
+                [cols]="metadata.defaultCols"
+                [rows]="metadata.defaultRows"
             />
         </main>
     `,
@@ -30,4 +34,6 @@ import { MessageLogger } from "../app/components/message-logger";
         }
     `,
 })
-export class RemoteShell {}
+export class RemoteShell {
+    protected readonly metadata = MESSAGE_LOGGER_WIDGET_METADATA;
+}

@@ -7,22 +7,24 @@ Its public entry point is [src/index.ts](../src/index.ts), which exports the con
 
 `WidgetHostInputs` is the complete set of inputs the host passes to a remote widget.
 
-- `WidgetChromeInputs` carries `title`, `subtitle`, `icon`, `iconTone`, `badge`, and `badgeVariant` for the widget card header.
+- `WidgetChromeInputs` carries `title`, `subtitle`, `icon`, `iconTone`, `badge`, and `badgeVariant` for the widget frame heading, plus `tags`, `cols`, `rows`, and `manageable` for the widget frame toolbar.
 - `WidgetInstanceInputs` carries `widgetId` and `workspaceId` so a widget can identify its instance and scope persisted or lifted state.
 - `WidgetHostInputs` also carries `appId`, the stable workbench app identity used for app channel routing; `WidgetInstanceInputs` stays unchanged so shared state keys remain `workspaceId::widgetId`.
 - `onAction` is a typed callback input because `NgComponentOutlet` supports input bindings but not output bindings.
 
-Every remote widget declares `appId`, `widgetId`, `workspaceId`, and `onAction` alongside the chrome inputs.
+Every remote widget declares `appId`, `widgetId`, `workspaceId`, and `onAction` alongside the widget frame chrome inputs.
 Widget data and initial state come from `SharedStateService` instead of a `preset` input; see [widget-state.md](./widget-state.md).
-The standalone remote preview in `src/remote/remote-shell.ts` passes `widgetId="preview"`, `workspaceId="preview"`, and `appId="preview"` because the context inputs are required, and widgets fall back to their own default state when the host has not seeded any.
+The standalone remote preview in `src/remote/remote-shell.ts` passes `widgetId="preview"`, `workspaceId="preview"`, and `appId="preview"` because the context inputs are required, passes the widget's metadata tags and default grid size as frame chrome, and leaves `manageable` false so management actions stay hidden.
 
 ## Actions
 
 `WidgetAction` describes an intent a widget sends to the host instead of mutating host-owned state.
-The current action is `notify`, which carries a message for the host workspace notice.
+The `notify` action carries a message for the host workspace notice.
+The `edit` and `remove` actions are emitted by the widget frame toolbar and let the host open the widget editor or remove the widget instance.
 `WidgetActionHandler` types the `onAction` callback input.
 
-The host handles actions in `WorkspacePage` and decides how to apply them, for example by setting the workspace notice.
+`WorkspaceGrid` maps `edit` and `remove` actions to its `editWidget` and `removeWidget` outputs, which `WorkspacePage` handles with the existing editor and removal flows.
+`WorkspacePage` handles `notify` actions by setting the workspace notice.
 Widgets keep local view state, such as form drafts, filters, and temporary status, inside their own signals.
 Add new action variants to `WidgetAction` when a widget needs the host to navigate, persist, or perform work outside the widget.
 

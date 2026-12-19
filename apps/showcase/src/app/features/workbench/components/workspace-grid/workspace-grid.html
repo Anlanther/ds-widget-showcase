@@ -21,65 +21,20 @@
             (itemChange)="onItemLayoutChange($event)"
             (itemResize)="onItemLayoutChange($event)"
         >
-            <div class="widget-tile">
-                <div class="widget-toolbar">
-                    @if (canManageWidgets()) {
-                    <button
-                        type="button"
-                        class="widget-drag-handle"
-                        [attr.aria-label]="
-                            'Move ' + entry.widget.metadata.name
-                        "
-                    >
-                        <ds-icon name="grid" size="sm" />
-                    </button>
-                    }
-
-                    <div class="widget-toolbar__tags">
-                        @for (tag of entry.widget.metadata.tags; track tag) {
-                        <ds-badge variant="outline" size="sm"
-                            >{{ tag }}</ds-badge
-                        >
-                        }
-                    </div>
-
-                    <span class="widget-toolbar__size">
-                        {{ entry.widget.layout.cols }} × {{
-                        entry.widget.layout.rows }}
-                    </span>
-
-                    @if (canManageWidgets()) {
-                    <ds-icon-button
-                        icon="edit"
-                        size="sm"
-                        [label]="'Edit ' + entry.widget.metadata.name"
-                        (clicked)="editWidget.emit(entry.widget)"
-                    />
-                    <ds-icon-button
-                        icon="trash"
-                        size="sm"
-                        [label]="'Remove ' + entry.widget.metadata.name"
-                        (clicked)="removeWidget.emit(entry.widget)"
-                    />
-                    }
-                </div>
-
-                <div class="widget-tile__content">
-                    @if (loading()) {
-                    <div class="widget-tile__loading" role="status">
-                        Loading widget remote...
-                    </div>
-                    } @else {
-                    <app-remote-widget
-                        [type]="entry.widget.type"
-                        [widget]="entry.widget"
-                        [workspaceId]="workspaceId()"
-                        [appId]="appId()"
-                        (action)="widgetAction.emit($event)"
-                    />
-                    }
-                </div>
+            @if (loading()) {
+            <div class="workspace-grid__loading" role="status">
+                Loading widget remote...
             </div>
+            } @else {
+            <app-remote-widget
+                [type]="entry.widget.type"
+                [widget]="entry.widget"
+                [workspaceId]="workspaceId()"
+                [appId]="appId()"
+                [manageable]="canManageWidgets() && !entry.locked"
+                (action)="onWidgetAction(entry.widget, $event)"
+            />
+            }
         </gridster-item>
         }
     </gridster>

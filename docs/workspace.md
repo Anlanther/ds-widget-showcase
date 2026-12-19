@@ -5,7 +5,7 @@ It uses Nx 24, Angular 22.3, and TypeScript 6.
 
 ## Projects
 
-Nx detects twenty-five projects:
+Nx detects twenty-six projects:
 
 - `nx-angular-repo` - the workspace root project, defined in `project.json`, which holds workspace-level targets such as `local-registry`.
 - `design-system` - the publishable Angular core and primitives library in `libs/design-system/ui`, published as `@design-system/ui`.
@@ -23,6 +23,7 @@ Nx detects twenty-five projects:
 - `instrument-service` - the mock async instrument reference and market data service library in `libs/instrument-service`, published as `@instrument-service/instrument-service`.
 - `user-directory-service` - the mock async user and team directory service library in `libs/user-directory-service`, published as `@user-directory-service/user-directory-service`.
 - `shared-state` - the shared widget contract and cross-remote state library in `libs/shared-state`, published as `@shared-state/shared-state`.
+- `widget-frame` - the shared widget shell component library in `libs/widget-frame`, published as `@widget-frame/widget-frame`.
 - `testing-utils` - the mock widget state data and test helper library in `libs/testing-utils`, published as `@testing-utils/testing-utils`.
 - `widgets-send-message` - the send message showcase widget Module Federation remote in `apps/widgets/send-message`.
 - `widgets-receive-message` - the receive message showcase widget Module Federation remote in `apps/widgets/receive-message`.
@@ -99,7 +100,7 @@ The build uses `@nx/js:tsc` and writes output to `dist/libs/design-system/icons`
 
 Each showcase widget is an independently deployable Angular Module Federation remote under `apps/widgets/<widget-name>` with Nx project name `widgets-<widget-name>`.
 Each remote exposes `./Widget` from `src/widget.ts` and `./Metadata` from `src/app/constants/<widget-name>.metadata.ts`, builds `remoteEntry.js` to `dist/apps/widgets/<widget-name>/browser`, and keeps its component, models, and constants under `src/app/components/`, `src/app/models/`, and `src/app/constants/`.
-Widgets use the shared contract inputs from `@shared-state/shared-state` (`widgetId`, `workspaceId`, `onAction`, and card chrome inputs), read host-supplied state from `SharedStateService`, own transient view state in signals, and use `linkedSignal()` for state that resets when host state changes.
+Widgets use the shared contract inputs from `@shared-state/shared-state` (`widgetId`, `workspaceId`, `onAction`, and widget frame chrome inputs), render `app-widget-frame` from `@widget-frame/widget-frame` instead of `ds-card`, read host-supplied state from `SharedStateService`, own transient view state in signals, and use `linkedSignal()` for state that resets when host state changes.
 Each widget keeps its state interfaces, defaults, and type guards in its own `src/app/models/` and `src/app/constants/` folders so widget projects stay decoupled.
 The standalone preview in `src/remote/remote-shell.ts` passes `widgetId="preview"` and `workspaceId="preview"`.
 Remotes share singleton Angular, RxJS, `@shared-state/shared-state`, and design system runtimes through `tools/module-federation/shared.ts` and use `@module-federation/enhanced/rspack` via `tools/module-federation/rspack.ts`.
@@ -213,6 +214,22 @@ Key paths:
 - `tsconfig.base.json` - defines the `@shared-state/shared-state` path alias to `libs/shared-state/src/index.ts`.
 
 The library builds with the `@nx/angular:package` executor and writes output to `dist/libs/shared-state`.
+
+### widget-frame
+
+`widget-frame` is the shared widget shell component library in `libs/widget-frame`, published as `@widget-frame/widget-frame`.
+It owns `app-widget-frame`, the widget toolbar header, widget-level header and footer projection slots, loading and error states, and the stretchable content layout used by every widget remote instead of `ds-card`.
+It is a shared widget library rather than a design system component; see [ADR 0026](./adr/0026-use-shared-widget-frame-for-widget-shells.md).
+
+Key paths:
+
+- `libs/widget-frame/src/lib/widget-frame/widget-frame.ts`, `widget-frame.html`, and `widget-frame.scss` - frame component, toolbar, heading, slots, and stretchable content layout.
+- `libs/widget-frame/src/index.ts` - public API entry point for `WidgetFrame`, `WidgetFrameHeader`, and `WidgetFrameFooter`.
+- `libs/widget-frame/docs/widget-frame.md` - component API, layout, host integration, and styling docs.
+- `tsconfig.base.json` - defines the `@widget-frame/widget-frame` path alias to `libs/widget-frame/src/index.ts`.
+- `tools/module-federation/shared.ts` - shares `@widget-frame/widget-frame` across the host and widget remotes.
+
+The library builds with the `@nx/angular:package` executor and writes output to `dist/libs/widget-frame`.
 
 ### testing-utils
 

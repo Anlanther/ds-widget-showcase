@@ -1,5 +1,6 @@
 import { Component } from "@angular/core";
 import { SendMessage } from "../app/components/send-message";
+import SEND_MESSAGE_WIDGET_METADATA from "../app/constants/send-message.metadata";
 
 @Component({
     selector: "app-remote-root",
@@ -13,6 +14,9 @@ import { SendMessage } from "../app/components/send-message";
                 title="Send Message Widget"
                 subtitle="Standalone remote preview"
                 icon="mail"
+                [tags]="metadata.tags"
+                [cols]="metadata.defaultCols"
+                [rows]="metadata.defaultRows"
             />
         </main>
     `,
@@ -30,4 +34,6 @@ import { SendMessage } from "../app/components/send-message";
         }
     `,
 })
-export class RemoteShell {}
+export class RemoteShell {
+    protected readonly metadata = SEND_MESSAGE_WIDGET_METADATA;
+}

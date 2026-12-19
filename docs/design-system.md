@@ -110,7 +110,7 @@ It demonstrates the design system at work:
 - The right-side user icon opens a `ds-menu` with `Small` (16px), `Normal` (24px), and `Large` (32px) component size settings.
 - Selecting a size calls `DsDesignSystemService.setDensity()` and updates `data-ds-density` on the document root, so the top tab bar, menus, sidebar, and widgets scale together.
 - Each tab exposes multiple workspaces in a left `ds-nav-list`.
-- Each workspace renders multiple widgets built from cards, inputs, toggles, progress bars, badges, avatars, buttons, icons, and menus.
+- Each workspace renders multiple widgets built with widget frames and design system components such as inputs, toggles, progress bars, badges, avatars, buttons, icons, and menus.
 - Workspaces host the messaging widgets `send-message`, `receive-message`, and `message-logger`, which also demonstrate components, forms, and token-driven styling.
 - Every widget consumes semantic tokens and updates immediately when the token library or color scheme changes.
 - Each widget is an independently deployable Module Federation remote under `apps/widgets/<widget-name>` that exposes `./Widget` and widget-level `./Metadata`; showcase loads remotes and metadata at runtime through `apps/showcase/public/module-federation.manifest.json` and the shared Angular and design system singleton runtime in `tools/module-federation/shared.ts`.

@@ -3,13 +3,15 @@ import {
     DsBadge,
     DsBadgeVariant,
     DsButton,
-    DsCard,
-    DsCardFooter,
-    DsCardHeaderAction,
     DsCardIconTone,
 } from "@design-system/ui";
 import { DsInput, DsSelect } from "@design-system/forms";
 import type { DsSelectValue } from "@design-system/forms";
+import {
+    WidgetFrame,
+    WidgetFrameFooter,
+    WidgetFrameHeader,
+} from "@widget-frame/widget-frame";
 import {
     appChannelSelectionLabel,
     injectWidgetChannel,
@@ -30,11 +32,11 @@ import {
     imports: [
         DsBadge,
         DsButton,
-        DsCard,
-        DsCardFooter,
-        DsCardHeaderAction,
         DsInput,
         DsSelect,
+        WidgetFrame,
+        WidgetFrameFooter,
+        WidgetFrameHeader,
     ],
     templateUrl: "./send-message.html",
     styleUrl: "./send-message.scss",
@@ -46,6 +48,10 @@ export class SendMessage {
     readonly iconTone = input<DsCardIconTone>("primary");
     readonly badge = input<string | undefined>(undefined);
     readonly badgeVariant = input<DsBadgeVariant>("neutral");
+    readonly tags = input<readonly string[]>([]);
+    readonly cols = input<number | undefined>(undefined);
+    readonly rows = input<number | undefined>(undefined);
+    readonly manageable = input<boolean>(false);
     readonly widgetId = input.required<string>();
     readonly workspaceId = input.required<string>();
     readonly appId = input.required<string>();
@@ -83,6 +89,14 @@ export class SendMessage {
         const lastSent = this.lastSent();
         return lastSent ? `Last sent: ${lastSent}` : `${this.sentCount()} sent`;
     });
+
+    protected requestEdit(): void {
+        this.onAction()?.({ type: "edit" });
+    }
+
+    protected requestRemove(): void {
+        this.onAction()?.({ type: "remove" });
+    }
 
     protected onTypeChange(value: DsSelectValue): void {
         if (typeof value === "string" && isWidgetMessageType(value)) {

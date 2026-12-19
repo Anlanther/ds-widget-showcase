@@ -1,0 +1,25 @@
+{
+    "name": "widget-frame",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/widget-frame/src",
+    "prefix": "app",
+    "projectType": "library",
+    "tags": ["scope:widgets", "type:widget"],
+    "targets": {
+        "build": {
+            "executor": "@nx/angular:package",
+            "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+            "defaultConfiguration": "production",
+            "options": {
+                "project": "libs/widget-frame/ng-package.json",
+                "tsConfig": "libs/widget-frame/tsconfig.lib.json"
+            },
+            "configurations": {
+                "production": {
+                    "tsConfig": "libs/widget-frame/tsconfig.lib.prod.json"
+                },
+                "development": {}
+            }
+        }
+    }
+}
