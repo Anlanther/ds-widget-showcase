@@ -1,0 +1,14 @@
+{
+    "name": "@widget-kit/grid",
+    "version": "0.0.1",
+    "description": "Composable AG Grid toolkit for showcase widgets: column rules, theming, state, editing, data adapters, and shared cell components.",
+    "peerDependencies": {
+        "@angular/core": "^22.0.0",
+        "@design-system/ui": "0.0.1",
+        "@shared-state/shared-state": "0.0.1",
+        "ag-grid-angular": "36.3.0",
+        "ag-grid-community": "36.3.0",
+        "rxjs": "~7.8.0"
+    },
+    "sideEffects": false
+}

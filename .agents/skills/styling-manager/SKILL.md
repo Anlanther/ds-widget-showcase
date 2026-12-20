@@ -75,6 +75,9 @@ Export new helpers through `scss/_index.scss`, document them in the package docs
 - Use `ds-nav-list` for navigation lists, including collapsed mode, instead of reimplementing item states.
 - Use `@design-system/styles` mixins for typography, surfaces, tones, focus, transitions, reduced motion, breakpoints, truncation, button resets, and interactive rows.
 - Shared widget components in `libs/widget-kit` use the same token-only rules, `@use "index" as ds;` helpers, and minimal composition SCSS, with `styleIncludePaths` configured in `ng-package.json`.
+- Widget grids style AG Grid through the Theming API (`dsGridTheme` or `createDsGridTheme()` from `@widget-kit/grid`) with `--ds-*` variables, not legacy themes or widget-level overrides.
+  Put reusable AG Grid styling in a `createPart()` theme part in `libs/widget-kit/grid/src/lib/theming/ds-grid-theme.ts`; the pagination part aligns AG Grid's panel with `ds-paginator`.
+  Call `refreshGridForDensity(api)` when design-system density changes, register `LocaleModule` when binding `dsGridLocaleText`, and give the grid host a definite height in flex layouts through `flex: 1 1 auto`, `align-self: stretch`, and `min-height: 0` rather than percentage height.
 - Keep `!important` and deep selectors out of styles. Fix specificity with component inputs, host bindings, or CSS custom properties.
 
 ## 5. Validate
@@ -85,7 +88,7 @@ Export new helpers through `scss/_index.scss`, document them in the package docs
     npx nx run-many -t lint -p <affected-projects>
     npx nx run-many -t build -p <affected-projects>
     ```
-2. When styles affect showcase or widgets, verify the visual matrix in a browser or with the visual suite:
+2. When styles affect showcase or widgets, verify the visual matrix in a browser or with the visual suite, including `npx nx run widgets-core-grid:e2e` for widget grid theming and pagination parity and `tests/core-grid.spec.ts` for showcase grid state:
     ```sh
     npm run test:visual
     ```

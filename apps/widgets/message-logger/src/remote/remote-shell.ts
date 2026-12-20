@@ -1,5 +1,5 @@
 import { Component } from "@angular/core";
-import { MessageLogger } from "../app/components/message-logger";
+import { MessageLogger } from "../app/message-logger";
 import MESSAGE_LOGGER_WIDGET_METADATA from "../app/constants/message-logger.metadata";
 
 @Component({

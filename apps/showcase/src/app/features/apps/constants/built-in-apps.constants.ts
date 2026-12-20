@@ -57,4 +57,24 @@ export const BUILT_IN_APPS: readonly BuiltInApp[] = [
             },
         ],
     },
+    {
+        id: "builtin:orders",
+        name: "Orders",
+        description:
+            "Inspect, edit, and page order data in a shared grid workspace.",
+        category: "Trading",
+        tags: ["orders", "grid", "data", "editing"],
+        icon: "grid",
+        iconTone: "primary",
+        workspaces: [
+            {
+                key: "orders",
+                label: "Orders",
+                icon: "grid",
+                description:
+                    "Editable and server-paged order grids with persisted column state.",
+                widgetTypes: ["core-grid"],
+            },
+        ],
+    },
 ];

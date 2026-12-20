@@ -6,6 +6,7 @@ const WIDGET_CONTAINERS = [
     "widgets_send_message",
     "widgets_message_logger",
     "widgets_showcase_console",
+    "widgets_core_grid",
 ] as const;
 
 export async function waitForWidgetRemotes(timeoutMs = 90000): Promise<void> {

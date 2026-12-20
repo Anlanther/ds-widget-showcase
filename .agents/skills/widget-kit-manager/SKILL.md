@@ -22,7 +22,7 @@ Choose the first option that fits:
 3. Widget shell chrome tied to `WidgetChromeInputs` or `WidgetAction`: `@widget-frame/widget-frame` through `widget-manager`.
 4. Domain models and API calls: `libs/<domain>-service` through `mock-services-manager`.
 5. Generic host-remote contracts, channels, or cross-widget state: `@shared-state/shared-state` through `state-management`.
-6. Single-widget component: keep it in `apps/widgets/<widget-name>/src/app/components/`.
+6. Single-widget child component: keep it in its own folder under `apps/widgets/<widget-name>/src/app/components/<child>/`; the main widget component stays at `apps/widgets/<widget-name>/src/app/<widget-name>.{ts,html,scss}`.
 
 Do not create a widget-kit package before a second consumer exists or the shared behavior is an explicit requirement.
 Do not import one widget remote from another, and do not put shared widget components in `apps/showcase`, `@shared-state/shared-state`, or `@design-system/*`.
@@ -34,7 +34,7 @@ Mirror `libs/widget-frame` for the package layout and build setup:
 
 - `libs/widget-kit/<domain>/project.json` with name `widget-kit-<domain>`, tags `["scope:widgets", "type:widget-lib"]`, and an `@nx/angular:package` build target writing to `dist/libs/widget-kit/<domain>`.
 - `ng-package.json` with `dest: "../../dist/libs/widget-kit/<domain>"`, `entryFile: "src/index.ts"`, and `lib.styleIncludePaths: ["../../design-system/styles/scss"]` when the library uses `@design-system/styles`.
-- `package.json` with `@widget-kit/<domain>`, peer dependencies for Angular and the design system packages it uses, and `sideEffects: false`.
+- `package.json` with `@widget-kit/<domain>`, peer dependencies for Angular, the design system packages it uses, and any external runtime such as AG Grid, and `sideEffects: false`.
 - `tsconfig.json`, `tsconfig.lib.json`, `tsconfig.lib.prod.json`, `src/index.ts`, `README.md`, `docs/index.md`, and a component doc following the package docs layout.
 - A `tsconfig.base.json` path alias `@widget-kit/<domain>` to `./libs/widget-kit/<domain>/src/index.ts`.
 - An entry in `createSharedConfig()` in `tools/module-federation/shared.ts` for `@widget-kit/<domain>` so the host and remotes share one module identity and one service instance.
@@ -50,9 +50,24 @@ Do not add release or publishing configuration unless publishing is explicitly d
 - Let each widget adapt shared outputs to `onAction`, frame inputs, and channel identity.
 - Use `@design-system/*` primitives and `@design-system/styles` mixins; keep local SCSS to composition and verify density, token libraries, light and dark schemes, accessibility, focus, and reduced motion.
 - When the component needs API data, inject a domain service from `libs/<domain>-service` or an internal service; never inject `HttpClient` directly.
-- Use `rxResource` for Observable loading and expose loading, error, and retry states when the async flow is part of the shared behavior.
+- When an async flow is part of shared behavior, expose loading, error, and retry states. Prefer domain-service Observables or `resource()` with `firstValueFrom` for components that render inside widget remotes; avoid `rxResource()` there because Module Federation does not share the internal Angular `rxjs-interop` chunks. Host code may use `rxResource()`.
 - Keep per-widget mutable state in the widget or component instance; shared singleton service state is for intentionally shared data.
 - Use `injectWidgetChannel` or generic shared-state contracts only when the widget supplies identity; do not add widget-specific types or defaults to a shared library.
+
+## 3a. Composable toolkits in widget-kit
+
+Not every widget-kit export is a rendered component.
+Prefer a composable toolkit of controllers, pure helpers, rule packs, shared cell renderers, theme values, and explicit bindings over a wrapper component or general directive when widgets need to own their third-party surface.
+
+The exemplar is `@widget-kit/grid` in `libs/widget-kit/grid`:
+
+- Widgets render `<ag-grid-angular>` directly and register only the AG Grid modules each grid uses.
+  Never add a grid wrapper component, a general grid directive, or a global module bundle.
+- The toolkit owns serializable column specs and shared rule packs, `GridStateController`, `GridEditController`, `GridInfiniteQueryController`, filter translation, shared cells and overlays, the design-system AG Grid theme and pagination theme part, and locale and pagination configuration.
+- Grids using `GridStateController` register `EventApiModule`; grids binding `dsGridLocaleText` or pagination locale text register `LocaleModule`; client grids using the `pageNumbers` panel register `PaginationPageNumbersModule`.
+- Grid state keys come from `gridStateKey({ appId, workspaceId, widgetId, gridId })` and are owned by showcase through `GridStateService` and `GridStateStore`.
+- AG Grid Enterprise stays opt-in per grid; `AG_GRID_LICENSE_KEY` is supplied at build time through `createFederationOverrides()` and never committed.
+- Read `libs/widget-kit/grid/docs/index.md` and [ADR 0030](../../../docs/adr/0030-use-ag-grid-as-a-composable-shared-grid-toolkit.md) before changing grid APIs.
 
 ## 4. Promote a widget-local component
 
@@ -76,7 +91,8 @@ Do not add release or publishing configuration unless publishing is explicitly d
 2. Confirm `@nx/enforce-module-boundaries` reports no imports of showcase or widget remotes in the new library and no widget-to-widget imports.
 3. Serve showcase with each consuming widget remote and verify the shared component in the host and in standalone previews at `sm`, `md`, and `lg` density, in every token library, and in both color schemes.
 4. Verify loading, error, retry, empty, keyboard focus, accessible names, and reduced motion states.
-5. Update docs with `doc-manager`, package README with `readme-manager`, and the widget-kit references when conventions change.
+5. For grid changes, run `tests/core-grid.spec.ts`, keep AG Grid development validations enabled in development, treat AG Grid console errors and warnings as failures, and verify edited definitions and pagination against `ds-paginator`.
+6. Update docs with `doc-manager`, package README with `readme-manager`, and the widget-kit references when conventions change.
 
 ## 6. Report
 

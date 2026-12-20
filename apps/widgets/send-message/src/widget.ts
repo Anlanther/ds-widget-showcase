@@ -1,3 +1,3 @@
-import { SendMessage } from "./app/components/send-message";
+import { SendMessage } from "./app/send-message";
 
 export default SendMessage;

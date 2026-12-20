@@ -10,13 +10,13 @@
     "test:visual:update": "node tests/visual/reset-state.mjs && playwright test --update-snapshots"
   },
   "devDependencies": {
+    "@analogjs/vite-plugin-angular": "^3.2.0",
     "@angular-devkit/core": "~22.2.0",
     "@angular-devkit/schematics": "~22.3.0",
     "@angular/build": "~22.3.0",
     "@angular/cli": "~22.3.0",
     "@angular/compiler-cli": "~22.3.4",
     "@angular/ssr": "~22.3.2",
-    "@analogjs/vite-plugin-angular": "^3.2.0",
     "@eslint/js": "^10.0.1",
     "@nx/angular": "^24.1.1",
     "@nx/angular-rspack": "^24.1.1",
@@ -61,6 +61,8 @@
     "@angular/platform-browser-dynamic": "~22.3.4",
     "@angular/router": "~22.3.4",
     "@module-federation/enhanced": "^2.9.7",
+    "ag-grid-angular": "36.3.0",
+    "ag-grid-community": "36.3.0",
     "angular-gridster2": "^22.0.0",
     "luxon": "^3.7.2",
     "rxjs": "~7.8.0",

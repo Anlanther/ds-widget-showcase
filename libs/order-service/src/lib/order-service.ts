@@ -3,11 +3,140 @@ import { Service, computed, inject, signal } from "@angular/core";
 import type { Observable } from "rxjs";
 import type {
     Order,
+    OrderFilter,
+    OrderPage,
+    OrderPageQuery,
     OrderQuery,
+    OrderSort,
     OrderStatusUpdate,
+    OrderUpdate,
+    SaveOrdersOptions,
 } from "./order-service.types";
 import { mockResponse } from "./internal/mock-response";
 import { createMockOrders } from "./internal/mock-orders";
+
+function compareOrderField(
+    first: Order,
+    second: Order,
+    field: OrderSort["field"],
+): number {
+    const firstValue = first[field];
+    const secondValue = second[field];
+    if (typeof firstValue === "number" && typeof secondValue === "number") {
+        return firstValue - secondValue;
+    }
+    return String(firstValue ?? "").localeCompare(String(secondValue ?? ""));
+}
+
+function matchesOrderFilter(order: Order, filter: OrderFilter): boolean {
+    if (filter.kind === "text") {
+        const raw = order[filter.field];
+        const value = raw === null || raw === undefined ? "" : String(raw);
+        const needle = (filter.value ?? "").toLowerCase();
+        const haystack = value.toLowerCase();
+        switch (filter.operator) {
+            case "contains":
+                return haystack.includes(needle);
+            case "notContains":
+                return !haystack.includes(needle);
+            case "equals":
+                return haystack === needle;
+            case "notEqual":
+                return haystack !== needle;
+            case "startsWith":
+                return haystack.startsWith(needle);
+            case "endsWith":
+                return haystack.endsWith(needle);
+            case "blank":
+                return value.trim().length === 0;
+            case "notBlank":
+                return value.trim().length > 0;
+        }
+    }
+    if (filter.kind === "number") {
+        const raw = order[filter.field];
+        if (typeof raw !== "number") {
+            return false;
+        }
+        switch (filter.operator) {
+            case "equals":
+                return raw === filter.value;
+            case "notEqual":
+                return raw !== filter.value;
+            case "lessThan":
+                return raw < filter.value;
+            case "lessThanOrEqual":
+                return raw <= filter.value;
+            case "greaterThan":
+                return raw > filter.value;
+            case "greaterThanOrEqual":
+                return raw >= filter.value;
+            case "inRange":
+                return (
+                    filter.valueTo !== undefined &&
+                    raw >= filter.value &&
+                    raw <= filter.valueTo
+                );
+        }
+    }
+    if (filter.kind === "date") {
+        const raw = Date.parse(order[filter.field]);
+        const from = Date.parse(filter.value);
+        if (Number.isNaN(raw) || Number.isNaN(from)) {
+            return false;
+        }
+        switch (filter.operator) {
+            case "equals":
+                return raw === from;
+            case "notEqual":
+                return raw !== from;
+            case "lessThan":
+                return raw < from;
+            case "greaterThan":
+                return raw > from;
+            case "inRange": {
+                if (filter.valueTo === undefined) {
+                    return false;
+                }
+                const to = Date.parse(filter.valueTo);
+                return !Number.isNaN(to) && raw >= from && raw <= to;
+            }
+        }
+    }
+    return true;
+}
+
+function queryOrdersPage(
+    orders: readonly Order[],
+    query: OrderPageQuery,
+): OrderPage {
+    const filters = query.filters ?? [];
+    const filtered = orders.filter((order) =>
+        filters.every((filter) => matchesOrderFilter(order, filter)),
+    );
+    const sorted = [...filtered];
+    const sort = query.sort ?? [];
+    if (sort.length > 0) {
+        sorted.sort((first, second) => {
+            for (const item of sort) {
+                const compared = compareOrderField(first, second, item.field);
+                if (compared !== 0) {
+                    return item.direction === "asc" ? compared : -compared;
+                }
+            }
+            return 0;
+        });
+    }
+    const pageSize = Math.max(1, Math.floor(query.pageSize));
+    const pageIndex = Math.max(0, Math.floor(query.pageIndex));
+    const start = pageIndex * pageSize;
+    return {
+        rows: sorted
+            .slice(start, start + pageSize)
+            .map((order) => ({ ...order })),
+        total: filtered.length,
+    };
+}
 
 function filterOrders(
     orders: readonly Order[],
@@ -120,6 +249,49 @@ export class OrderService {
 
     cancelOrder(orderId: string): Observable<Order> {
         return this.updateOrderStatus(orderId, { status: "cancelled" });
+    }
+
+    listOrdersPage(query: OrderPageQuery): Observable<OrderPage> {
+        return mockResponse(() => queryOrdersPage(this.ordersState(), query));
+    }
+
+    saveOrders(
+        updates: readonly OrderUpdate[],
+        options: SaveOrdersOptions = {},
+    ): Observable<readonly Order[]> {
+        return mockResponse(() => {
+            if (options.simulateFailure) {
+                throw new Error("Order service rejected the update.");
+            }
+            const current = this.ordersState();
+            const updated: Order[] = [];
+            const next = current.map((order) => {
+                const update = updates.find((item) => item.id === order.id);
+                if (!update) {
+                    return order;
+                }
+                if (update.quantity !== undefined && update.quantity < 1) {
+                    throw new Error("Quantity must be at least 1.");
+                }
+                const changed: Order = {
+                    ...order,
+                    ...(update.status !== undefined
+                        ? { status: update.status }
+                        : {}),
+                    ...(update.quantity !== undefined
+                        ? { quantity: update.quantity }
+                        : {}),
+                    ...(update.limitPrice !== undefined
+                        ? { limitPrice: update.limitPrice }
+                        : {}),
+                    updatedAt: new Date().toISOString(),
+                };
+                updated.push({ ...changed });
+                return changed;
+            });
+            this.ordersState.set(next);
+            return updated;
+        });
     }
 
     resetOrders(): void {

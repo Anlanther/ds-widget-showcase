@@ -1,6 +1,7 @@
 import { HttpError, readJsonBody, respondJson } from "./http.mjs";
 import {
     normalizeAppChannels,
+    normalizeGridState,
     normalizePreferences,
     normalizeUserApps,
     normalizeWorkspaceMetadataMap,
@@ -37,6 +38,11 @@ const RESOURCES = [
         capability: "switchAppChannel",
         deniedMessage:
             "Switching app channels requires the workspace-admin role.",
+    },
+    {
+        field: "gridState",
+        path: "/api/me/grid-state",
+        normalize: normalizeGridState,
     },
     {
         field: "userApps",

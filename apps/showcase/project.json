@@ -9,6 +9,7 @@
         "type:app"
     ],
     "implicitDependencies": [
+        "widgets-core-grid",
         "widgets-message-logger",
         "widgets-receive-message",
         "widgets-send-message",

@@ -1,3 +1,3 @@
-import { MessageLogger } from "./app/components/message-logger";
+import { MessageLogger } from "./app/message-logger";
 
 export default MessageLogger;

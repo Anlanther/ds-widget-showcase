@@ -71,6 +71,15 @@ export function createSharedConfig(extra: SharedConfig = {}): SharedConfig {
         "@design-system/pickers": workspaceLibrary,
         "@shared-state/shared-state": workspaceLibrary,
         "@widget-frame/widget-frame": workspaceLibrary,
+        "@widget-kit/grid": workspaceLibrary,
+        "ag-grid-angular": {
+            singleton: true,
+            requiredVersion: "36.3.0",
+        },
+        "ag-grid-community": {
+            singleton: true,
+            requiredVersion: "36.3.0",
+        },
         "@order-service/order-service": workspaceLibrary,
         "@instrument-service/instrument-service": workspaceLibrary,
         "@user-directory-service/user-directory-service": workspaceLibrary,

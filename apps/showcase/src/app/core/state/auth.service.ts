@@ -12,8 +12,10 @@ import {
     sanitizeReturnUrl,
     storePendingOAuthRequest,
 } from "../auth/oauth-storage";
+import { firstValueFrom } from "rxjs";
 import { OAuthApi } from "../backend/oauth-api";
 import { DesignSystemPreferencesService } from "./design-system-preferences.service";
+import { GridStateStore } from "./grid-state.store";
 import { NavigationLockService } from "./navigation-lock.service";
 import { NotificationCenterService } from "./notification-center.service";
 import type { AuthSession } from "./auth.model";
@@ -37,6 +39,7 @@ export class AuthService {
     private readonly router = inject(Router);
     private readonly oauth = inject(OAuthApi);
     private readonly preferences = inject(DesignSystemPreferencesService);
+    private readonly gridState = inject(GridStateStore);
     private readonly sharedState = inject(SharedStateService);
     private readonly channels = inject(WidgetChannelService);
     private readonly navigationLock = inject(NavigationLockService);
@@ -158,6 +161,7 @@ export class AuthService {
             this.statusState.set("authenticated");
             this.errorState.set(null);
             await this.preferences.load();
+            await firstValueFrom(this.gridState.load());
             return request.returnUrl;
         } catch (error: unknown) {
             this.statusState.set("error");
@@ -177,6 +181,7 @@ export class AuthService {
         this.statusState.set("anonymous");
         this.errorState.set(null);
         this.sharedState.clearAllWidgetStates();
+        this.gridState.reset();
         this.channels.resetAppChannels();
         this.navigationLock.reset();
         this.notifications.clear();
@@ -197,6 +202,7 @@ export class AuthService {
             this.statusState.set("authenticated");
             this.errorState.set(null);
             await this.preferences.load();
+            await firstValueFrom(this.gridState.load());
             return session;
         } catch (error: unknown) {
             this.errorState.set(toErrorMessage(error));

@@ -15,7 +15,7 @@ Choose the first location that fits:
 | Widget shell chrome tied to the host contract                                             | `libs/widget-frame`                      | `@widget-frame/widget-frame`          |
 | Shared domain models and API calls                                                        | `libs/<domain>-service`                  | `@<domain>-service/<domain>-service>` |
 | Generic host-remote contracts, channels, or cross-widget state                            | `libs/shared-state`                      | `@shared-state/shared-state`          |
-| Component used by only one widget                                                         | `apps/widgets/<name>/src/app/components` | widget local                          |
+| Child component used by only one widget                                                   | `apps/widgets/<name>/src/app/components` | widget local                          |
 | Host-only composition                                                                     | `apps/showcase`                          | host                                  |
 
 - Do not import one widget remote from another.
@@ -42,7 +42,7 @@ Dependency direction is enforced by the `type:widget-remote` and `type:widget-li
 ## Creating a widget-kit library
 
 Create a package only when a second widget needs the same component or the shared behavior is explicitly required.
-Keep the component in `apps/widgets/<widget-name>/src/app/components/` until then.
+Keep the child component in `apps/widgets/<widget-name>/src/app/components/` until then; the main widget component lives at `apps/widgets/<widget-name>/src/app/<widget-name>.{ts,html,scss}`.
 Group components by domain or cohesive family, one Nx library per family, not one per component.
 
 Mirror `libs/widget-frame` for the package layout and build setup:
@@ -65,9 +65,25 @@ Do not add release or publishing configuration unless publishing is explicitly d
 - Inject the domain service in the shared component; never inject `HttpClient` directly in a shared component.
 - A service used only inside one shared component may start as an internal service in that widget-kit library and move to `libs/<domain>-service` when a second consumer appears or its state must be shared.
 - Presentational shared components accept data through inputs and expose outputs.
-- When the identical loading, error, and retry flow is the shared behavior, a data-aware shared component may own that flow through `rxResource`.
+- When the identical loading, error, and retry flow is the shared behavior, a data-aware shared component may own that flow through `resource()` or by subscribing to a domain service; components rendered inside widget remotes must avoid `rxResource()` because Module Federation does not share the internal Angular `rxjs-interop` chunks.
 - A shared singleton service holds state shared by every widget instance that injects it.
 - Keep per-widget mutable state in the widget or the component instance; when isolation is required, key data by widget identity or provider-scope the service per widget.
+
+## Composable grid toolkit
+
+`@widget-kit/grid` is the widget-kit library for AG Grid and follows the same placement and dependency rules as other widget-kit packages.
+It is a composable toolkit, not a shared grid component: it exports controllers, pure helpers, column rule packs, cell renderers, overlays, theme values, and pagination configuration, while each widget renders `<ag-grid-angular>` directly and owns its grid options, toolbar, datasource, and `[modules]` array.
+Do not add a grid wrapper component or a general grid directive to the toolkit.
+
+- **Column rules** - widgets declare serializable `GridColumnSpec` values and pass shared rule packs plus per-grid `columnRules` to `resolveGridColumns()`, so rules apply in bulk across selected columns and widgets while single-widget rules stay beside the widget.
+- **State** - `GridStateController` binds a widget-owned grid to `gridStateKey({ appId, workspaceId, widgetId, gridId })` and `GridStateService`; showcase loads state before widgets mount and prunes a placement's snapshots when the widget is removed. Register `EventApiModule` on grids using the controller.
+- **Editing** - `GridEditController` owns cell and column-scoped bulk edits, validation, atomic save, error handling, and failure revert; the widget owns the toolbar and save call.
+- **Server queries** - `GridInfiniteQueryController` wires the Community Infinite Row Model to an external `ds-paginator`, and `translateAgGridFilterModel()` converts AG Grid filters to a backend-neutral contract; full-dataset filtering and sorting belong in the domain service. Register `LocaleModule` when binding the shared locale labels.
+- **Theme and pagination** - `dsGridTheme` is an AG Grid Theming API theme built from `--ds-*` variables with a `createPart()` pagination theme part that matches `ds-paginator`; widgets refresh row metrics with `refreshGridForDensity()` when density changes.
+- **Cells and actions** - shared status, boolean, action, tooltip, and overlay components are registered by the built-in rules; widgets adapt action events to `injectWidgetChannel()` and `onAction`.
+- **Enterprise** - AG Grid Enterprise stays opt-in per grid and widget; `AG_GRID_LICENSE_KEY` is supplied at build time through `createFederationOverrides()` and never committed.
+
+See [grid toolkit docs](../libs/widget-kit/grid/docs/index.md) for the package documentation and [ADR 0030](./adr/0030-use-ag-grid-as-a-composable-shared-grid-toolkit.md) for the decision.
 
 ## Keeping the host boundary clean
 

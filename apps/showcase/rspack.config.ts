@@ -1,5 +1,8 @@
 import { createConfig } from "@nx/angular-rspack";
-import { createFederationOverrides } from "../../tools/module-federation/rspack";
+import {
+    createFederatedIndexConfig,
+    createFederationOverrides,
+} from "../../tools/module-federation/rspack";
 import { SHOWCASE_PORT } from "../../tools/ports/ports";
 import moduleFederationConfig from "./module-federation.config";
 
@@ -10,7 +13,7 @@ export default createConfig(
         options: {
             root: __dirname,
             outputPath: { base: "../../dist/apps/showcase" },
-            index: "./src/index.html",
+            index: createFederatedIndexConfig(),
             browser: "./src/main.ts",
             tsConfig: "./tsconfig.app.json",
             inlineStyleLanguage: "scss",

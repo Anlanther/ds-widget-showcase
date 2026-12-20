@@ -4,6 +4,8 @@
 
 Accepted
 
+Amended by [ADR 0032](./0032-keep-main-widget-component-at-app-root.md) for local widget component placement.
+
 ## Date
 
 2026-12-20

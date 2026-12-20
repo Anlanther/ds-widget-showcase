@@ -71,7 +71,7 @@ Delete the previous widget remotes and add `send-message`, `receive-message`, an
 
 - [ADR 0008: Share Runtime Singletons Across Remotes](./0008-share-runtime-singletons-across-remotes.md)
 - [ADR 0009: Use Typed Widget Contract and Shared State](./0009-use-typed-widget-contract-and-shared-state.md)
-- [ADR 0020: Persist Showcase State in a Local Backend](./0020-persist-showcase-state-in-local-backend.md)
+- [ADR 0020: Persist Showcase State in a Local Backend](./0020-persist-showcase-state-in-backend.md)
 - [ADR 0022: Role-Gate Workspace Management and Persist Workspace Metadata](./0022-role-gate-workspace-management-and-persist-workspace-metadata.md)
 - [ADR 0025: Keep Open Workbenches Mounted](./0025-keep-open-workbenches-mounted.md)
 - [widget-channels.md](../../libs/shared-state/docs/widget-channels.md)

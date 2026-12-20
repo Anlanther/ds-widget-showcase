@@ -12,7 +12,12 @@ _No widget-specific documents yet._
 
 ## Shared widget component libraries
 
-_No shared widget component libraries yet. Record each `libs/widget-kit/<domain>` package, its exported components, and its consuming widgets here when one is created._
+| Library           | Package            | Location               | Consumed by | Purpose                                                                                                                                                                                                                                                              |
+| ----------------- | ------------------ | ---------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `widget-kit-grid` | `@widget-kit/grid` | `libs/widget-kit/grid` | `core-grid` | Composable AG Grid toolkit: column specs and shared rule packs, state and editing controllers, server query and filter translation, shared cells and overlays, design-system theme and pagination part, locale/config helpers. Not a wrapper component or directive. |
+
+Use `<ag-grid-angular>` directly in widget code, register only the modules each grid needs per grid (`EventApiModule` for `GridStateController`, `LocaleModule` for `dsGridLocaleText`, `PaginationPageNumbersModule` for `pageNumbers`), and keep `AG_GRID_LICENSE_KEY` out of the repository.
+See `libs/widget-kit/grid/docs/index.md` and ADR 0030.
 
 ## Existing widget remotes
 
@@ -22,3 +27,14 @@ _No shared widget component libraries yet. Record each `libs/widget-kit/<domain>
 | `send-message`     | `widgets-send-message`     | `widgets_send_message`     | 4202 |
 | `message-logger`   | `widgets-message-logger`   | `widgets_message_logger`   | 4203 |
 | `showcase-console` | `widgets-showcase-console` | `widgets_showcase_console` | 4204 |
+| `core-grid`        | `widgets-core-grid`        | `widgets_core_grid`        | 4205 |
+
+### Core Grid
+
+- Demonstrates two grid presentations in one widget: an editable client-side grid with themed built-in pagination, and a Community server-paged grid using the Infinite Row Model and external `ds-paginator`.
+- `CoreGrid` is the widget shell; `CoreGridEditableGrid` lives in `src/app/components/core-grid-editable-grid/` and `CoreGridServerGrid` lives in `src/app/components/core-grid-server-grid/`; they own the two grid presentations, inject the shared component-provided store and grid session, and receive the grid action context as an input.
+- State lives in `src/app/state/core-grid.store.ts` as the component-provided `CoreGridStore`, with imperative AG Grid binding in `src/app/state/core-grid-grid-session.ts` as the component-provided `CoreGridGridSession`; keep both in the widget component's `providers` array so placements stay isolated.
+- State keys use grid ids `orders-editable` and `orders-server`; saved column definitions and view state are restored before mount, and removing the widget prunes both keys for that placement.
+- Uses `resource()` from `@angular/core` with `firstValueFrom(this.orders.listOrders())`; do not switch it to `rxResource()`.
+- The Broadcast action cell publishes `message.info` through `injectWidgetChannel()` and emits a `notify` widget action.
+- Widget-local Playwright coverage lives in `apps/widgets/core-grid/tests/core-grid.spec.ts` and runs with `npx nx run widgets-core-grid:e2e`; workspace E2E coverage lives in `tests/core-grid.spec.ts`. Keep AG Grid console errors and warnings treated as test failures.

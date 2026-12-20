@@ -5,20 +5,23 @@ The current showcase ownership map lives in `apps/showcase/docs/state-management
 
 ## Ownership quick reference
 
-| State                                 | Owner                  | Location                                            | Pattern                                                                               |
-| ------------------------------------- | ---------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Form drafts, expanded panels, filters | Component              | Inside the component                                | `signal()` and `computed()`                                                           |
-| State reset by an input change        | Component              | Inside the component                                | `linkedSignal()` with the input as `source`                                           |
-| Feature or route state                | Feature service        | `features/<feature>/state/<domain>/<name>.store.ts` | Route-provided service with private signals                                           |
-| App-wide state                        | Root service           | `core/state/`                                       | `@Service()` singleton with readonly signals                                          |
-| Cross-remote state                    | `libs/shared-state`    | `libs/shared-state`                                 | Shared singleton service in `createSharedConfig()`                                    |
-| Server data                           | Repository or resource | `services/` or `libs/shared-state`                  | `resource()` or cache with invalidation                                               |
-| Shared domain data and API calls      | Domain service         | `libs/<domain>-service`                             | `@Service()` singleton with signals and cold Observables; `rxResource()` in consumers |
-| Navigation selection                  | Router                 | Routes                                              | URL params or query params                                                            |
+| State                                 | Owner                       | Location                                                                     | Pattern                                                                                                               |
+| ------------------------------------- | --------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Form drafts, expanded panels, filters | Component                   | Inside the component                                                         | `signal()` and `computed()`                                                                                           |
+| State reset by an input change        | Component                   | Inside the component                                                         | `linkedSignal()` with the input as `source`                                                                           |
+| Feature or route state                | Feature service             | `features/<feature>/state/<domain>/<name>.store.ts`                          | Route-provided service with private signals                                                                           |
+| Complex widget-local state            | Component-provided service  | `apps/widgets/<widget>/src/app/state/<name>.store.ts`                        | `@Injectable()` store in the widget component `providers`, private signals and intent methods                        |
+| App-wide state                        | Root service                | `core/state/`                                                                | `@Service()` singleton with readonly signals                                                                          |
+| Cross-remote state                    | `libs/shared-state`         | `libs/shared-state`                                                          | Shared singleton service in `createSharedConfig()`                                                                    |
+| Persisted grid view state             | Shared service + host store | `libs/shared-state`, `apps/showcase/src/app/core/state/`, `@widget-kit/grid` | `GridStateService` + `GridStateController`, keys from `gridStateKey()`; host loads before mount and prunes on removal |
+| Server data                           | Repository or resource      | `services/` or `libs/shared-state`                                           | `resource()` or cache with invalidation                                                                               |
+| Shared domain data and API calls      | Domain service              | `libs/<domain>-service`                                                      | `@Service()` singleton with signals and cold Observables; `rxResource()` in consumers                                 |
+| Navigation selection                  | Router                      | Routes                                                                       | URL params or query params                                                                                            |
 
 Use `state/` as the folder name, not `store/`.
-Group files under `state/` into domain subdirectories with their persistence and pure helper modules, for example `state/workbench/`, `state/app-channel/`, and `state/workspace-metadata/`.
-Do not create an empty `state/` folder until a shared feature store exists.
+In showcase features, group files under `state/` into domain subdirectories with their persistence and pure helper modules, for example `state/workbench/`, `state/app-channel/`, and `state/workspace-metadata/`.
+In widget remotes, keep a single widget state domain directly in `src/app/state/` and add a `state/<domain>/` subfolder only when the widget owns multiple independent state domains.
+Do not create an empty `state/` folder until a feature or widget state store exists.
 
 ## Feature service
 
@@ -55,6 +58,40 @@ export class GoalStore {
 
 Provide feature state on the route when its lifetime should match the route.
 Use `@Service()` only for app-wide singletons.
+
+## Widget-local state service
+
+When a widget remote owns substantial state, such as a resource, editing state, and server paging controllers, provide an `@Injectable()` state service on the widget component instead of keeping every signal in the component.
+Component providers give each widget placement its own store instance and destroy it with the component, so state stays isolated across placements and resets on tab close or reload.
+Keep the widget store directly in `src/app/state/<name>.store.ts` with companion binding services and pure helpers alongside it; do not add a redundant `<widget>/` folder for a single widget store.
+
+```ts
+@Injectable()
+export class CoreGridStore {
+    private readonly modeState = signal<CoreGridMode>("editable", {
+        debugName: "coreGridStore.mode",
+    });
+
+    readonly mode = this.modeState.asReadonly();
+
+    setMode(next: CoreGridMode): void {
+        this.modeState.set(next);
+    }
+}
+
+@Component({
+    selector: "app-core-grid",
+    providers: [CoreGridStore, CoreGridGridSession],
+    templateUrl: "./core-grid.html",
+})
+export class CoreGrid {
+    protected readonly store = inject(CoreGridStore);
+}
+```
+
+Keep the host contract inputs, template bindings, and host action and channel adaptation in the widget component, and pass host identity signals and `onAction` into the store for placement-scoped keys and host intents.
+Keep imperative AG Grid API access, `GridStateController` instances, and transactions in a companion component-provided binding service so the store owns state and intents rather than grid option wiring.
+Do not register a widget-local state service with `@Service()` or in showcase or `@shared-state/shared-state`; `@Service()` is for intentionally shared app-wide singletons.
 
 ## Resettable state with linkedSignal
 
@@ -113,7 +150,8 @@ Use `computed()` for pure derivations and `linkedSignal()` only when the state m
 
 ## Async state with resource
 
-Use `rxResource()` from `@angular/core/rxjs-interop` for Observable loaders and `resource()` only when a loader must return a Promise; both expose loading, error, resolved, and retry state.
+Use `rxResource()` from `@angular/core/rxjs-interop` for Observable loaders in the host and `resource()` when a loader must return a Promise; both expose loading, error, resolved, and retry state.
+Widget remotes must use `resource()` from `@angular/core` with `firstValueFrom(...)` instead of `rxResource()` because Module Federation does not share the internal Angular `rxjs-interop` chunks; a second copy of Angular's injection-context state throws in the host.
 
 ```ts
 protected readonly loaded = rxResource({
@@ -191,6 +229,34 @@ A widget declares `onAction = input<WidgetActionHandler | undefined>(undefined)`
 The host handles the action in `Workbench` and decides how to apply it.
 Add new action variants to `WidgetAction` when a widget needs the host to navigate, persist, or open UI.
 
+## Persisted grid state
+
+Grid view state and edited column definitions are generic host-remote persisted state, not widget-specific host state.
+Widgets create placement-scoped keys from their contract inputs and a stable local grid id, restore sanitized state before the grid mounts, and persist through the toolkit controller:
+
+```ts
+// Host: showcase GridStateStore loads /api/me/grid-state during session initialization
+// and connects persistence to the shared GridStateService.
+
+// Widget
+protected readonly gridKey = computed(() =>
+    gridStateKey({
+        appId: this.appId(),
+        workspaceId: this.workspaceId(),
+        widgetId: this.widgetId(),
+        gridId: "orders-editable",
+    }),
+);
+
+protected readonly initialState = computed(() =>
+    initialGridStateFromSnapshot(this.gridStateService.stateFor(this.gridKey())),
+);
+```
+
+Keep AG Grid types inside `@widget-kit/grid` and `GridStateController`; `@shared-state/shared-state` owns only keys, generic snapshot envelopes, and the shared service.
+Removing a widget placement calls `GridStateStore.removeWidget()` so all grid snapshots for that placement are pruned, while other placements keep theirs.
+Do not persist pagination, scroll, focus, selection, or find state.
+
 ## Backend persistence
 
 Keep backend access, response validation, and serialization in a dedicated persistence helper or service, and expose a service for runtime changes.
@@ -240,7 +306,10 @@ Keep only the transient PKCE OAuth request in `sessionStorage`; do not use `loca
 - Widget-specific state types, defaults, or widget kind maps placed in `libs/shared-state` or another widget.
 - Shared widget components importing from `apps/showcase` or another widget remote.
 - Per-widget mutable state stored in a shared singleton service.
+- A widget-local state service declared as a root `@Service()` singleton instead of being provided by the widget component.
 - Shared widget components injecting `HttpClient` directly instead of a domain service.
+- Using `rxResource()` inside a widget remote instead of `resource()`.
+- Storing AG Grid state or widget-specific grid types in showcase or `@shared-state/shared-state` instead of using `GridStateService` and `GridStateController`.
 - Application state stored in `localStorage`.
 - Auth tokens or secrets stored in browser storage or global state.
 - Debug bridges or service instances exposed on `globalThis` outside `isDevMode()`.
@@ -251,10 +320,12 @@ Keep only the transient PKCE OAuth request in `sessionStorage`; do not use `loca
 - Derived state uses `computed()` or `linkedSignal()`.
 - Async state uses `resource()` or explicit cancellation and error handling.
 - Cross-remote state lives in `libs/shared-state` and is listed in `createSharedConfig()`.
+- Persisted grid state uses placement-scoped keys, loads before widgets mount, excludes pagination, and is pruned when a widget is removed.
 - Shared widget components use domain services or inputs for data and keep transport out of component classes.
 - Shared widget components and domain services are registered in `createSharedConfig()` when they hold runtime state or Angular services.
 - Widgets keep the `@shared-state/shared-state` contract inputs and emit actions for host intents.
 - Each widget owns its state interfaces, defaults, and type guards in its own `src/app/models/` and `src/app/constants/`.
+- Complex widget-local state lives in a component-provided state service under the widget's `src/app/state/` folder, with grid bindings kept separate from it.
 - Persistence validates backend responses and saves through intent methods.
 - New signals, computeds, linked signals, effects, and resources have readable `debugName` values.
 - Lint, build, and runtime checks are run for the affected host and remotes.

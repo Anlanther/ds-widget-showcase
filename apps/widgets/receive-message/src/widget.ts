@@ -1,3 +1,3 @@
-import { ReceiveMessage } from "./app/components/receive-message";
+import { ReceiveMessage } from "./app/receive-message";
 
 export default ReceiveMessage;

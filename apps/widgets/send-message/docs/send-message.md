@@ -15,7 +15,7 @@ It is an independent Module Federation remote under `apps/widgets/send-message` 
 
 ## Related code
 
-- [send-message.ts](../src/app/components/send-message.ts) - component state, publishing, and notification.
-- [send-message.html](../src/app/components/send-message.html) - widget frame, type select, input, and footer actions.
+- [send-message.ts](../src/app/send-message.ts) - component state, publishing, and notification.
+- [send-message.html](../src/app/send-message.html) - widget frame, type select, input, and footer actions.
 - [send-message.constants.ts](../src/app/constants/send-message.constants.ts) - default state, type options, and labels.
 - [widget-channels.md](../../../../libs/shared-state/docs/widget-channels.md) - shared channel contract and service.

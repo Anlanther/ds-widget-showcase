@@ -15,7 +15,7 @@ It is an independent Module Federation remote under `apps/widgets/receive-messag
 
 ## Related code
 
-- [receive-message.ts](../src/app/components/receive-message.ts) - subscription management, received message history, and display helpers.
-- [receive-message.html](../src/app/components/receive-message.html) - widget frame, type chips, toolbar, empty state, and message list.
+- [receive-message.ts](../src/app/receive-message.ts) - subscription management, received message history, and display helpers.
+- [receive-message.html](../src/app/receive-message.html) - widget frame, type chips, toolbar, empty state, and message list.
 - [receive-message.constants.ts](../src/app/constants/receive-message.constants.ts) - default subscriptions, options, labels, badge variants, and history limit.
 - [widget-channels.md](../../../../libs/shared-state/docs/widget-channels.md) - shared channel contract and service.

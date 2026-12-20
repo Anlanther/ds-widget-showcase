@@ -21,8 +21,9 @@ It rejects non-kebab-case names, an existing `apps/widgets/<name>` directory, a 
 
 - `apps/widgets/<name>/` with `project.json` containing tags `scope:widgets` and `type:widget-remote` plus `serve` and `serve-static` targets, `tsconfig.json`, `tsconfig.app.json`, typed `module-federation.config.ts`, `rspack.config.ts`, `README.md`, and `docs/index.md`.
 - `src/main.ts`, `src/bootstrap.ts`, `src/widget.ts`, `src/index.html`, `src/styles.scss`, and `src/remote/remote-shell.ts` for the remote entry and standalone preview.
-- `src/styles.scss` includes `@include ds.base-reset;` from `@design-system/styles`, and `rspack.config.ts` configures the `libs/design-system/styles/scss` Sass include path.
-- `apps/widgets/<name>/src/app/components/<name>.{ts,html,scss}` using `app-widget-frame` from `@widget-frame/widget-frame` and the `@shared-state/shared-state` widget contract inputs, including frame chrome (`tags`, `cols`, `rows`, `manageable`) and `onAction`.
+- `src/styles.scss` includes `@include ds.base-reset;` from `@design-system/styles`, and `rspack.config.ts` configures the `libs/design-system/styles/scss` Sass include path and passes `index: createFederatedIndexConfig()` so the standalone index strips the duplicate `styles.js` script.
+- `apps/widgets/<name>/src/app/<name>.{ts,html,scss}` using `app-widget-frame` from `@widget-frame/widget-frame` and the `@shared-state/shared-state` widget contract inputs, including frame chrome (`tags`, `cols`, `rows`, `manageable`) and `onAction`.
+- A `src/app/components/` folder is reserved for widget-local child components so the widget stays composable.
 - The generated component SCSS keeps only host sizing and minimal composition styles and loads `@use "index" as ds;` for shared helpers.
 - `apps/widgets/<name>/src/app/models/<name>.model.ts`, `apps/widgets/<name>/src/app/constants/<name>.constants.ts`, and `apps/widgets/<name>/src/app/constants/<name>.metadata.ts` exporting the default `WidgetMetadata` for the `./Metadata` expose.
 - `module-federation.config.ts` exposing `./Widget` from `src/widget.ts` and `./Metadata` from `src/app/constants/<name>.metadata.ts`.
@@ -44,4 +45,5 @@ Keep widget state interfaces, defaults, and type guards inside the generated wid
 Shared components used by multiple widgets belong in `libs/widget-kit/<domain>` through `widget-kit-manager`; never import a component from another widget remote or copy a shared component between remotes.
 See [shared-widget-components.md](../../../docs/shared-widget-components.md) for placement and promotion rules.
 Cross-widget messaging uses `injectWidgetChannel()` from `@shared-state/shared-state` with the `appId`, `workspaceId`, and `widgetId` inputs; see [widget-channels.md](../../../libs/shared-state/docs/widget-channels.md).
-Shared Angular and design system singletons live in `tools/module-federation/shared.ts`, and Rspack federation overrides in `tools/module-federation/rspack.ts`; keep widget federation configs on those helpers.
+Shared Angular, design system, and AG Grid singletons live in `tools/module-federation/shared.ts`, and Rspack federation overrides, the federated index transformer, and the `AG_GRID_LICENSE_KEY` build-time define live in `tools/module-federation/rspack.ts`; keep widget federation configs on those helpers.
+Widget remotes use `resource()` from `@angular/core` with `firstValueFrom(...)` instead of `rxResource()` from `@angular/core/rxjs-interop` for async loading state because Module Federation does not share the internal `rxjs-interop` chunks; adapt domain service documentation examples that use `rxResource()` when generating widget code.

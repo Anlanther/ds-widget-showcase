@@ -69,7 +69,8 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 [widget-layout.ts](../src/app/features/workbench/state/workbench/widget-layout.ts) contains pure helpers that clamp sizes, find the first free grid position, and generate widget UUIDs, while the store debounces and serializes backend saves with RxJS operators.
 
 Widget instances are added directly from the floating widget menu, `WidgetEditorDialog` is wired for edits in the current workspace page while still supporting an add mode, and opening a built-in app tab ensures its configured widget types in every workspace definition through `ensureWidgetFromDefinition()`.
-Removing a widget deletes it from the store and clears its entry in `SharedStateService`.
+Removing a widget deletes it from the store, clears its entry in `SharedStateService`, and calls `GridStateStore.removeWidget({ appId, workspaceId, widgetId })` so every saved grid snapshot for that placement is pruned.
+Removing one placement leaves grid state for other placements of the same widget type in the same or other workspaces untouched, because grid keys include the widget instance UUID.
 Every widget edit saves the full workspace widget map to `/api/me/workspace-widgets` through a serialized, debounced write queue, so edits survive tab switches and reloads for the signed-in user.
 The store exposes `loading`, `loadError`, and `saveError` signals for debugging and retry decisions.
 Workspace metadata edits save the full workspace metadata map to `/api/me/workspace-metadata` through a serialized write queue and survive reloads for the signed-in user.
@@ -94,5 +95,6 @@ Workspace metadata edits save the full workspace metadata map to `/api/me/worksp
 - `WidgetEditorDialog` provides widget type options from `WidgetCatalog`, metadata fields, and column and row inputs for add and edit modes; edit mode keeps and shows the UUID read-only, and the current workspace page opens the dialog for edits while widget menu additions bypass the dialog.
 - Each widget frame toolbar shows its tags and current grid size, plus Edit and Remove actions for workspace admins.
 - The widget frame header houses the toolbar, widget heading, and widget-level header content, fills the Gridster item, and stretches widget content to the available frame space.
+  Widgets available in the floating menu include Core Grid, which uses AG Grid directly through `@widget-kit/grid` and demonstrates editable client-side and server-paged grids.
 - Editing keeps the widget UUID, updates metadata, and repositions the widget only when the requested size does not fit its current cell.
 - A workspace with no widgets renders an empty-state prompt while keeping the grid available; it shows a loading state while widget metadata resolves.

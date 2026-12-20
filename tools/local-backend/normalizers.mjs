@@ -167,6 +167,48 @@ function normalizeAppChannelSelection(value) {
     throw new HttpError(400, "App channel selection is invalid.");
 }
 
+const MAX_GRID_STATE_ENTRY_BYTES = 200_000;
+const MAX_GRID_STATE_TOTAL_BYTES = 2_000_000;
+
+export function normalizeGridState(value) {
+    if (!isRecord(value)) {
+        throw new HttpError(400, "Grid state payload must be an object.");
+    }
+    const result = {};
+    let totalBytes = 0;
+    for (const [key, snapshot] of Object.entries(value)) {
+        if (!isNonEmptyString(key) || key.length > 512) {
+            throw new HttpError(
+                400,
+                "Grid state keys must be non-empty strings up to 512 characters.",
+            );
+        }
+        if (!isRecord(snapshot)) {
+            throw new HttpError(400, "Grid state snapshots must be objects.");
+        }
+        const schemaVersion = snapshot["schemaVersion"];
+        const state = snapshot["state"];
+        if (
+            typeof schemaVersion !== "number" ||
+            !Number.isFinite(schemaVersion) ||
+            !isRecord(state)
+        ) {
+            throw new HttpError(400, "Grid state snapshot is invalid.");
+        }
+        const entry = { schemaVersion, state };
+        const bytes = Buffer.byteLength(JSON.stringify(entry), "utf8");
+        if (bytes > MAX_GRID_STATE_ENTRY_BYTES) {
+            throw new HttpError(413, "A grid state snapshot is too large.");
+        }
+        totalBytes += bytes;
+        if (totalBytes > MAX_GRID_STATE_TOTAL_BYTES) {
+            throw new HttpError(413, "Grid state payload is too large.");
+        }
+        result[key] = entry;
+    }
+    return result;
+}
+
 export function normalizeAppChannels(value) {
     if (!isRecord(value)) {
         throw new HttpError(400, "App channels payload must be an object.");

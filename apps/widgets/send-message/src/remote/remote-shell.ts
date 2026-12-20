@@ -1,5 +1,5 @@
 import { Component } from "@angular/core";
-import { SendMessage } from "../app/components/send-message";
+import { SendMessage } from "../app/send-message";
 import SEND_MESSAGE_WIDGET_METADATA from "../app/constants/send-message.metadata";
 
 @Component({

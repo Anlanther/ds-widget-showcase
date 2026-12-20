@@ -1,5 +1,5 @@
 import { Component } from "@angular/core";
-import { <%= widgetClassName %> } from "../app/components/<%= widgetName %>";
+import { <%= widgetClassName %> } from "../app/<%= widgetName %>";
 import <%= metadataConstantName %> from "../app/constants/<%= baseName %>.metadata";
 
 @Component({

@@ -14,6 +14,12 @@ Models exported from `@order-service/order-service`:
 - `OrderStatus` - `"open"`, `"partiallyFilled"`, `"filled"`, `"cancelled"`, or `"rejected"`.
 - `OrderQuery` - optional search, side, status, instrument, account, and owner filters.
 - `OrderStatusUpdate` - status, filled quantity, and average fill price updates.
+- `OrderTextField`, `OrderNumberField`, and `OrderSortField` - allowed field names for server queries.
+- `OrderSort` - field and `asc` or `desc` direction.
+- `OrderFilter` - text, number, or date filter with operator and value or range.
+- `OrderPageQuery` - page index, page size, optional sorts, and optional filters.
+- `OrderPage` - `rows` and filtered `total`.
+- `OrderUpdate` and `SaveOrdersOptions` - update fields and the `simulateFailure` option.
 
 `OrderService` (`@Service()` singleton):
 
@@ -24,7 +30,14 @@ Models exported from `@order-service/order-service`:
 - `searchOrders(term)` - returns an Observable that emits orders matching the reference, instrument, owner, or account text.
 - `updateOrderStatus(orderId, update)` - updates the in-memory order and emits the updated order, erroring when the order does not exist.
 - `cancelOrder(orderId)` - updates the order status to `"cancelled"` and emits the updated order.
+- `listOrdersPage(query)` - filters and sorts the full in-memory order set, then slices the requested page and returns `{ rows, total }` after the mock delay.
+- `saveOrders(updates, options?)` - validates and applies updates atomically, or throws without changing state when `options.simulateFailure` is true or an update is invalid.
 - `resetOrders()` - restores the in-memory state to the mock fixtures.
+
+`listOrdersPage()` applies filters and sorting before pagination so server-paged grids receive the correct total and rows for filtered or sorted full-dataset queries.
+Text filters are case-insensitive and support contains, notContains, equals, notEqual, startsWith, endsWith, blank, and notBlank.
+Number filters support equality, comparison, and inRange, and date filters parse ISO strings for createdAt comparisons.
+`saveOrders()` updates only the listed orders, refreshes `updatedAt`, and emits the changed orders so callers can refresh their view.
 
 ## HttpClient usage
 
@@ -34,19 +47,20 @@ Each method returns `Observable<T>`, matching `HttpClient` request signatures, s
 
 ## Widget usage
 
-For async loading, error, and retry state, wrap the Observable methods with `rxResource`:
+For async loading, error, and retry state in widget remotes, use `resource()` from `@angular/core` and convert the service Observable at the boundary:
 
 ```ts
-import { Service, inject } from "@angular/core";
-import { rxResource } from "@angular/core/rxjs-interop";
+import { Component, inject, resource } from "@angular/core";
+import { firstValueFrom } from "rxjs";
 import { OrderService } from "@order-service/order-service";
 
-@Service()
-export class OrdersPanelState {
+@Component({ selector: "app-orders-panel", template: "..." })
+export class OrdersPanel {
     private readonly orderService = inject(OrderService);
 
-    readonly recentOrders = rxResource({
-        stream: () => this.orderService.listOrders({ status: "open" }),
+    readonly recentOrders = resource({
+        loader: () =>
+            firstValueFrom(this.orderService.listOrders({ status: "open" })),
     });
 
     reload(): void {
@@ -54,6 +68,11 @@ export class OrdersPanelState {
     }
 }
 ```
+
+Widget remotes avoid `rxResource()` from `@angular/core/rxjs-interop` because Module Federation does not share the internal Angular chunks it imports, which breaks the injection context in the host.
+Host applications may continue to use `rxResource()`.
+For server-paged grids, inject `OrderService` into the widget and pass `(query) => this.orders.listOrdersPage(toOrderPageQuery(query))` to `GridInfiniteQueryController` from `@widget-kit/grid`; see [grid-data.md](../../../libs/widget-kit/grid/docs/grid-data.md).
+For atomic edits, map `GridEditController` changes to `OrderUpdate` records and call `saveOrders()`, forwarding the widget's failure simulation option during demos.
 
 For a simple one-shot signal without resource loading state, use `toSignal` in an injection context with an initial value:
 

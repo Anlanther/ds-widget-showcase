@@ -1,0 +1,10 @@
+# Documentation Index
+
+Index of all documentation in this folder.
+Keep this file up to date whenever documents are added, renamed, or removed.
+
+## Root
+
+| Document                       | Summary                                                                                                                                            | Read when                                                             |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| [core-grid.md](./core-grid.md) | Core Grid widget folder layout, shell, editable and server grid components, state store and grid session, modes, per-grid AG Grid modules, editing, bulk save, validation, server paging, state persistence, actions, and widget-local and showcase E2E testing coverage. | Working on the core grid widget remote, its layout, child grid components, state service, tests, or AG Grid demo behaviour. |

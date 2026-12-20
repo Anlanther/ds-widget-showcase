@@ -19,7 +19,9 @@ The guiding rule is that every mock service behaves like a slow remote API: cold
 - Reserve `protected readonly http = inject(HttpClient, { optional: true })` so widgets and shared widget components can inject the service without calling `provideHttpClient()`, and a real endpoint can replace `mockResponse(...)` with `this.http.get(...)`, `this.http.patch(...)`, or `this.http.post(...)` without changing consumers.
 - Keep fixtures in `src/lib/internal/mock-<domain>.ts`, hold current state in signals, clone emitted records so callers cannot mutate in-memory state, and expose a `reset...()` method that restores fixtures.
 - Register each mock service as a workspace singleton in `createSharedConfig()` in `tools/module-federation/shared.ts` so the showcase host, widget remotes, and shared widget components share one instance and one in-memory state.
-- Consumers use `rxResource` for loading, error, and retry state, or `toSignal` in an injection context for one-shot data.
+- Consumers use `rxResource` in the host for loading, error, and retry state, `resource()` from `@angular/core` with `firstValueFrom` inside widget remotes, or `toSignal` in an injection context for one-shot data. Widget remotes must not use `rxResource` because Module Federation does not share the internal Angular `rxjs-interop` chunks.
+- Paged query methods filter and sort the full fixture or dataset before slicing the requested page and return both `rows` and `total`; never filter or sort only the loaded page.
+- Save methods validate all updates and mutate state atomically; when a simulated failure option is provided, throw before mutating so callers can revert without partial writes.
 - These are not mock service libraries and do not use the delay rule: `libs/testing-utils` widget mock data (owned by the `state-management` skill) and `tools/local-backend` (a persisted HTTP backend owned by its package docs).
 
 ## Steps
@@ -29,6 +31,8 @@ The guiding rule is that every mock service behaves like a slow remote API: cold
 3. When adding an operation to a mock service:
     - Add or extend models and query types in the service types file.
     - Build the result inside `mockResponse(() => ...)`, cloning returned records.
+    - For paged queries, apply filters and sorts to the full dataset before slicing and return `{ rows, total }`.
+    - For saves, validate first and apply atomically; a simulated failure option must throw without changing in-memory state.
     - Update in-memory state and expose updates through the emitted value when the operation mutates state.
     - Extend `reset...()` if the operation adds state.
     - Update the package's service document and its `docs/index.md` summary when the public purpose changes.
@@ -37,8 +41,8 @@ The guiding rule is that every mock service behaves like a slow remote API: cold
    A service used only inside one shared widget component may start as an internal service in its widget-kit library and move here when a second consumer appears or its state must be shared.
 5. Add the new service to the workspace singleton list in `tools/module-federation/shared.ts`, add its package docs index and service document, and link the package from `docs/index.md`.
    Add every new `@widget-kit/<domain>` package to `createSharedConfig()` as well.
-6. When updating consumer code, keep async reads in `rxResource` or `toSignal` and do not add `provideHttpClient()` just to use a mock service.
-   Shared widget components inject the domain service and keep transport out of component classes.
+6. When updating consumer code, keep async reads in `rxResource` in the host, `resource()` with `firstValueFrom` in widget remotes, or `toSignal` for one-shot data, and do not add `provideHttpClient()` just to use a mock service.
+   Shared widget components inject the domain service and keep transport out of component classes; avoid `rxResource` in code rendered by widget remotes.
 
 ## Validation
 

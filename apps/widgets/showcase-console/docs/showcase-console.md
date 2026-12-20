@@ -26,11 +26,16 @@ Open `Console Lab` from the Apps directory or at `/console-lab`.
 
 ## Related code
 
-- [showcase-console.ts](../src/app/components/showcase-console.ts) - component state, host command execution, and local signals.
-- [showcase-console.html](../src/app/components/showcase-console.html) - widget frame sections, banners, and controls.
-- [showcase-console.scss](../src/app/components/showcase-console.scss) - token-driven section styling.
+- [showcase-console.ts](../src/app/showcase-console.ts) - component state, host command execution, and local signals.
+- [showcase-console.html](../src/app/showcase-console.html) - widget frame sections, banners, and controls.
+- [showcase-console.scss](../src/app/showcase-console.scss) - token-driven section styling.
 - [showcase-console.constants.ts](../src/app/constants/showcase-console.constants.ts) - notification option values and type guards.
 - [showcase-console.model.ts](../src/app/models/showcase-console.model.ts) - console status and notification surface guard.
 - [showcase-console.metadata.ts](../src/app/constants/showcase-console.metadata.ts) - widget catalog metadata.
 - [host-commands.md](../../../showcase/docs/host-commands.md) - host command behaviour, navigation lock, and notifications.
 - [host-commands.md](../../../../libs/shared-state/docs/host-commands.md) - shared host command contract.
+
+## Tests
+
+Widget-local standalone preview coverage lives in [showcase-console.spec.ts](../tests/showcase-console.spec.ts) and runs with `npx nx run widgets-showcase-console:e2e`.
+Showcase E2E coverage for host commands, app and workspace navigation, and notifications lives in [tests/showcase-console.spec.ts](../../../../tests/showcase-console.spec.ts).

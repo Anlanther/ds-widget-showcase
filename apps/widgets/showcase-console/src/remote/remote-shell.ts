@@ -1,5 +1,5 @@
 import { Component } from "@angular/core";
-import { ShowcaseConsole } from "../app/components/showcase-console";
+import { ShowcaseConsole } from "../app/showcase-console";
 import SHOWCASE_CONSOLE_WIDGET_METADATA from "../app/constants/showcase-console.metadata";
 
 @Component({

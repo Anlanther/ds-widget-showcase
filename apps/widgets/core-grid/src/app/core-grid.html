@@ -1,0 +1,71 @@
+<app-widget-frame
+    [title]="title()"
+    [subtitle]="subtitle()"
+    [icon]="icon()"
+    [iconTone]="iconTone()"
+    [tags]="tags()"
+    [cols]="cols()"
+    [rows]="rows()"
+    [manageable]="manageable()"
+    (edit)="requestEdit()"
+    (remove)="requestRemove()"
+>
+    @if (badge()) {
+    <ds-badge
+        widgetFrameHeader
+        size="sm"
+        [variant]="badgeVariant()"
+        [dot]="badgeVariant() === 'success'"
+    >
+        {{ badge() }}
+    </ds-badge>
+    }
+
+    <div class="core-grid__layout">
+        <div class="core-grid__toolbar">
+            <ds-button
+                size="sm"
+                [variant]="store.mode() === 'editable' ? 'primary' : 'ghost'"
+                (clicked)="grid.setMode('editable')"
+            >
+                Editable grid
+            </ds-button>
+            <ds-button
+                size="sm"
+                [variant]="store.mode() === 'server' ? 'primary' : 'ghost'"
+                (clicked)="grid.setMode('server')"
+            >
+                Server-paged grid
+            </ds-button>
+            <span class="core-grid__spacer"></span>
+            @if (store.mode() === 'editable') {
+            <ds-button
+                size="sm"
+                variant="secondary"
+                [disabled]="
+                        !store.editController.dirty() ||
+                        store.editController.saving()
+                    "
+                [loading]="store.editController.saving()"
+                (clicked)="store.editController.save()"
+            >
+                Save ({{ store.editController.pendingCount() }})
+            </ds-button>
+            <ds-button
+                size="sm"
+                variant="ghost"
+                [disabled]="!store.editController.dirty()"
+                (clicked)="store.revertEdits()"
+            >
+                Revert
+            </ds-button>
+            }
+        </div>
+
+        @if (store.mode() === 'editable') {
+        <app-core-grid-editable-grid [gridContext]="gridContext" />
+        } @else {
+        <app-core-grid-server-grid [gridContext]="gridContext" />
+        }
+    </div>
+</app-widget-frame>

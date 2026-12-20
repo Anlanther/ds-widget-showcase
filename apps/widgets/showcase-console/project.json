@@ -6,6 +6,12 @@
     "projectType": "application",
     "tags": ["scope:widgets", "type:widget-remote"],
     "targets": {
+        "e2e": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "npx playwright test --config apps/widgets/showcase-console/playwright.config.ts"
+            }
+        },
         "serve": {
             "dependsOn": ["showcase:serve"]
         },

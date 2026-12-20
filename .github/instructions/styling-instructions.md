@@ -10,8 +10,11 @@ Applies to SCSS, Sass helpers, and visual styling in apps, widgets, and librarie
 - Include `@include ds.base-reset;` in global app and widget stylesheets instead of duplicating resets.
 - Use `@use` and `@forward` only; do not use `@import` or `@extend`.
 - Keep local component SCSS to composition, positioning, and screen-specific layout.
-- Do not use `::ng-deep` or `!important`; fix specificity with component inputs, host bindings, or CSS custom properties.
+- Style AG Grid through the Theming API: use `dsGridTheme` or `createDsGridTheme()` from `@widget-kit/grid` with `--ds-*` variables, and add reusable grid styling as a `createPart()` theme part in `libs/widget-kit/grid/src/lib/theming/ds-grid-theme.ts`.
+- Keep AG Grid's pagination panel aligned with `ds-paginator` through the shared theme part and locale config; register `LocaleModule` when binding `dsGridLocaleText` and `PaginationPageNumbersModule` for the `pageNumbers` panel.
+- Call `refreshGridForDensity(api)` when design-system density changes, and give grid hosts a definite height in flex layouts using `flex: 1 1 auto`, `align-self: stretch`, and `min-height: 0` rather than percentage height.
+- Do not use `::ng-deep` or `!important`; fix specificity with component inputs, host bindings, or CSS custom properties, including for AG Grid.
 - Add a shared mixin only when it is reused or encodes a design-system rule; add shared markup and behavior as a generic design-system component through `ds-manager`, or as a domain-aware shared widget component in `libs/widget-kit/<domain>` through `widget-kit-manager`.
 - Run `npm run lint:styles` and build affected projects after styling changes.
-- Run `npm run test:visual` when showcase or widget visuals change; update snapshots with `npm run test:visual:update` only for reviewed intentional changes.
+- Run `npm run test:visual` when showcase or widget visuals change, and run `npx nx run widgets-core-grid:e2e` plus `tests/core-grid.spec.ts` for grid theming, pagination, editing, and workspace changes; update snapshots with `npm run test:visual:update` only for reviewed intentional changes.
 - Verify affected surfaces across token libraries, light and dark schemes, `sm`/`md`/`lg` density, keyboard focus, and reduced motion.

@@ -5,7 +5,7 @@ It uses Nx 24, Angular 22.3, and TypeScript 6.
 
 ## Projects
 
-Nx detects twenty-seven projects:
+Nx detects thirty projects:
 
 - `nx-angular-repo` - the workspace root project, defined in `project.json`, which holds workspace-level targets such as `local-registry`.
 - `design-system` - the publishable Angular core and primitives library in `libs/design-system/ui`, published as `@design-system/ui`.
@@ -25,10 +25,13 @@ Nx detects twenty-seven projects:
 - `user-directory-service` - the mock async user and team directory service library in `libs/user-directory-service`, published as `@user-directory-service/user-directory-service`.
 - `shared-state` - the shared widget contract and cross-remote state library in `libs/shared-state`, published as `@shared-state/shared-state`.
 - `widget-frame` - the shared widget shell component library in `libs/widget-frame`, published as `@widget-frame/widget-frame`.
+- `widget-kit-grid` - the composable AG Grid toolkit library in `libs/widget-kit/grid`, published as `@widget-kit/grid`.
 - `testing-utils` - the mock widget state data and test helper library in `libs/testing-utils`, published as `@testing-utils/testing-utils`.
 - `widgets-send-message` - the send message showcase widget Module Federation remote in `apps/widgets/send-message`.
 - `widgets-receive-message` - the receive message showcase widget Module Federation remote in `apps/widgets/receive-message`.
 - `widgets-message-logger` - the message logger showcase widget Module Federation remote in `apps/widgets/message-logger`.
+- `widgets-showcase-console` - the showcase console showcase widget Module Federation remote in `apps/widgets/showcase-console`.
+- `widgets-core-grid` - the core grid showcase widget Module Federation remote in `apps/widgets/core-grid`.
 - `ports` - the workspace port registry tooling in `tools/ports`.
 - `widget-plugin` - the local Nx plugin in `tools/widget-plugin` with the `@workspace/widget-plugin:widget-library` generator.
 - `local-backend` - the local mock OAuth and user state backend in `tools/local-backend` that serves `/api` on port `4400`.
@@ -115,24 +118,29 @@ The build uses `@nx/js:tsc` and writes output to `dist/libs/design-system/icons`
 ### widgets
 
 Each showcase widget is an independently deployable Angular Module Federation remote under `apps/widgets/<widget-name>` with Nx project name `widgets-<widget-name>`.
-Each remote exposes `./Widget` from `src/widget.ts` and `./Metadata` from `src/app/constants/<widget-name>.metadata.ts`, builds `remoteEntry.js` to `dist/apps/widgets/<widget-name>/browser`, and keeps its component, models, and constants under `src/app/components/`, `src/app/models/`, and `src/app/constants/`.
+Each remote exposes `./Widget` from `src/widget.ts` and `./Metadata` from `src/app/constants/<widget-name>.metadata.ts`, builds `remoteEntry.js` to `dist/apps/widgets/<widget-name>/browser`, and keeps its main component at `src/app/<widget-name>.{ts,html,scss}`, child components under `src/app/components/`, models under `src/app/models/`, and constants under `src/app/constants/`.
 Widgets use the shared contract inputs from `@shared-state/shared-state` (`widgetId`, `workspaceId`, `onAction`, and widget frame chrome inputs), render `app-widget-frame` from `@widget-frame/widget-frame` instead of `ds-card`, read host-supplied state from `SharedStateService`, own transient view state in signals, and use `linkedSignal()` for state that resets when host state changes.
 Each widget keeps its state interfaces, defaults, and type guards in its own `src/app/models/` and `src/app/constants/` folders so widget projects stay decoupled.
 Components needed identically by multiple widgets belong in `libs/widget-kit/<domain>` through the `widget-kit-manager` skill, never in another widget; see [shared-widget-components.md](./shared-widget-components.md).
 The standalone preview in `src/remote/remote-shell.ts` passes `widgetId="preview"` and `workspaceId="preview"`.
-Remotes share singleton Angular, RxJS, `@shared-state/shared-state`, and design system runtimes through `tools/module-federation/shared.ts` and use `@module-federation/enhanced/rspack` via `tools/module-federation/rspack.ts`.
+Remotes share singleton Angular, RxJS, `@shared-state/shared-state`, `@widget-kit/grid`, `ag-grid-angular`, `ag-grid-community`, and design system runtimes through `tools/module-federation/shared.ts` and use `@module-federation/enhanced/rspack` via `tools/module-federation/rspack.ts`.
+`createFederationOverrides()` also defines `process.env.AG_GRID_LICENSE_KEY` from the build environment so future Enterprise licence usage can read it without committing a key; see [grid.md](../libs/widget-kit/grid/docs/grid.md#enterprise-licensing).
 Builds and dev servers use Rspack 2 through `@nx/angular-rspack` `createConfig` and `@nx/rspack/plugin` inferred targets; the plugin is registered in `nx.json`.
+Rspack configs use `createFederatedIndexConfig()` for `index`, which removes the generated `styles.js` classic script from the standalone index to avoid executing duplicate Module Federation runtime code and `import.meta` errors.
+The `core-grid` widget demonstrates the shared AG Grid toolkit with two grid presentations and distinct per-grid module arrays; see [core-grid.md](../apps/widgets/core-grid/docs/core-grid.md).
+Widget remotes use `resource()` from `@angular/core` instead of `rxResource()` for async loading state because Module Federation does not share the internal Angular `rxjs-interop` chunks; host code may continue using `rxResource()`.
 
 Key paths:
 
 - `apps/widgets/<widget-name>/module-federation.config.ts` - typed remote container name, `./Widget` and `./Metadata` exposes, shared config, and `loaded-first` share strategy.
 - `apps/widgets/<widget-name>/rspack.config.ts` - `createConfig` options, production and development configurations, dev server port and headers, and shared federation overrides.
 - `apps/widgets/<widget-name>/src/main.ts`, `bootstrap.ts`, `widget.ts`, `remote/remote-shell.ts` - remote bootstrap, standalone preview, and exposed widget default export.
-- `apps/widgets/<widget-name>/src/app/components/` - widget component split into `.ts`, `.html`, and `.scss` files.
+- `apps/widgets/<widget-name>/src/app/<widget-name>.{ts,html,scss}` - main widget component split into `.ts`, `.html`, and `.scss` files.
+- `apps/widgets/<widget-name>/src/app/components/` - widget-local child components that keep the widget composable.
 - `apps/widgets/<widget-name>/src/app/models/` - widget domain interfaces, types, and guards.
 - `apps/widgets/<widget-name>/src/app/constants/` - widget options, messages, defaults, keys, and the widget-level `WidgetMetadata` file.
-- `tools/module-federation/shared.ts` - shared singleton Angular, RxJS, and design system runtime config.
-- `tools/module-federation/rspack.ts` - Rspack Module Federation overrides for remotes, hosts, chunking, and dev server client injection.
+- `tools/module-federation/shared.ts` - shared singleton Angular, RxJS, AG Grid, widget-kit, shared-state, and design system runtime config.
+- `tools/module-federation/rspack.ts` - Rspack Module Federation overrides for remotes, hosts, chunking, dev server client injection, the federated index transformer, and the `AG_GRID_LICENSE_KEY` build-time define.
 
 Widget remotes use `scope:widgets` and `type:widget-remote`, while shared widget libraries such as `libs/widget-frame` and `libs/widget-kit/<domain>` use `scope:widgets` and `type:widget-lib`.
 Neither tag permits dependencies on a `type:widget-remote` or `type:app` project; see [dependency boundaries](./design-system-development.md#dependency-boundaries) for the canonical tag table.
@@ -171,9 +179,10 @@ Key paths:
 - `apps/showcase/src/app/features/workbench/models/workbench.model.ts` - tab, workspace, widget instance, editor, and seed types.
 - `apps/showcase/src/app/core/federation/widget-remote.constants.ts` and `apps/showcase/src/app/features/workbench/constants/workspace-tabs.constants.ts` - expose names and tabs, workspaces, and seed widget references.
 - `apps/showcase/src/app/core/state/design-system-preferences.ts` and `design-system-preferences.service.ts` - validated design system preferences loaded from and saved to `/api/me/preferences`.
-- `apps/showcase/src/app/core/state/auth.service.ts`, `access.service.ts`, and `apps/showcase/src/app/core/backend/oauth-api.ts` - session validation, cookie-backed OAuth requests, and effective access state.
+- `apps/showcase/src/app/core/state/auth.service.ts`, `access.service.ts`, and `apps/showcase/src/app/core/backend/oauth-api.ts` - session validation, cookie-backed OAuth requests, effective access state, and grid state loading before workspace widgets mount.
+- `apps/showcase/src/app/core/state/grid-state.persistence.ts` and `grid-state.store.ts` - `/api/me/grid-state` persistence helper and host store that connects, hydrates, saves, resets, and prunes grid state.
 - `apps/showcase/src/app/features/workbench/state/workbench/workbench.persistence.ts` and `apps/showcase/src/app/features/apps/state/user-apps.persistence.ts` - validated backend persistence for workspace widgets and user apps.
-- `apps/showcase/src/app/shell/utils/debug-bridge.ts` - dev-only `__showcase` console bridge for state debugging.
+- `apps/showcase/src/app/shell/utils/debug-bridge.ts` - dev-only `__showcase` console bridge for state debugging, including `gridState`.
 - `apps/showcase/src/app/app.config.ts` - registers `provideHttpClient()` and default `provideDesignSystem()` configuration.
 - `apps/showcase/src/app/shell/shell.ts` - application shell state, grouped tabs, app opening, URL sync, top-bar controls, and widget state seeding.
 - `apps/showcase/src/app/features/workbench/workspace-page.ts` - active workspace tab page, linked workspace selection, widget action handling, and menu handlers.
@@ -193,11 +202,11 @@ Key paths:
 - `tools/local-backend/server.mjs` - startup entry point and port parsing.
 - `tools/local-backend/request-handler.mjs` - CORS, route matching, session lookup, and error handling.
 - `tools/local-backend/oauth-routes.mjs` - health and OAuth routes.
-- `tools/local-backend/user-routes.mjs` - authenticated user state routes and capability checks.
-- `tools/local-backend/normalizers.mjs` - payload validation and normalization.
+- `tools/local-backend/user-routes.mjs` - authenticated user state routes, including `/api/me/grid-state`, and capability checks.
+- `tools/local-backend/normalizers.mjs` - payload validation and normalization for preferences, workspace widgets, app channels, grid state, user apps, and grid snapshot limits.
 - `tools/local-backend/http.mjs` - JSON responses, CORS headers, cookies, and body reading.
 - `tools/local-backend/mock-oauth.mjs` - personas, access rules, PKCE checks, authorization codes, and sessions.
-- `tools/local-backend/state-store.mjs` - atomic serialized JSON state persistence.
+- `tools/local-backend/state-store.mjs` - atomic serialized JSON state persistence with per-user `gridState` storage.
 - `tools/local-backend/project.json` - `serve` target.
 - `tools/local-backend/docs/local-backend.md` - endpoints, state file, commands, options, and devcontainer requirements.
 
@@ -251,6 +260,27 @@ Key paths:
 
 The library builds with the `@nx/angular:package` executor and writes output to `dist/libs/widget-frame`.
 
+### widget-kit-grid
+
+`widget-kit-grid` is the composable AG Grid toolkit library in `libs/widget-kit/grid`, published as `@widget-kit/grid`.
+It provides serializable column specs and shared rule packs, state and editing controllers, server query translation and Infinite Row Model wiring, shared cell renderers and overlays, design-system theming with a `ds-paginator`-aligned pagination theme part, and `resource()` guidance for widget remotes.
+It is a composable toolkit rather than a grid wrapper or directive: widgets keep direct ownership of `<ag-grid-angular>` and register only the AG Grid modules each grid needs.
+The library is registered in `createSharedConfig()` as a singleton and peers on `@angular/core`, `@design-system/ui`, `@shared-state/shared-state`, `ag-grid-angular`, `ag-grid-community`, and RxJS.
+AG Grid Enterprise is not installed; Enterprise adoption, licence key placement through `AG_GRID_LICENSE_KEY`, and the prepared Server-Side Row Model datasource are documented in [grid.md](../libs/widget-kit/grid/docs/grid.md#enterprise-licensing).
+
+Key paths:
+
+- `libs/widget-kit/grid/src/lib/columns/` - column specs, built-in rules, validation, resolution, and column definition/view helpers.
+- `libs/widget-kit/grid/src/lib/state/` - persisted payload helpers and `GridStateController`.
+- `libs/widget-kit/grid/src/lib/editing/` - `GridEditController` for cell and column-scoped bulk edits with validation, atomic save, error handling, and revert.
+- `libs/widget-kit/grid/src/lib/data/` - query models, AG Grid filter translation, `GridInfiniteQueryController`, and the prepared Enterprise Server-Side Row Model datasource.
+- `libs/widget-kit/grid/src/lib/cells/` - shared status, boolean, action, tooltip, and overlay components.
+- `libs/widget-kit/grid/src/lib/theming/` - `dsGridTheme`, `createPart` pagination theme part, pagination config, and locale labels.
+- `libs/widget-kit/grid/docs/` - grid, column, state, editing, data, cell, and theming documents.
+- `tsconfig.base.json` - defines the `@widget-kit/grid` path alias to `libs/widget-kit/grid/src/index.ts`.
+
+Library builds use the `@nx/angular:package` executor and write output to `dist/libs/widget-kit/grid`.
+
 ### testing-utils
 
 `testing-utils` is the mock widget state library in `libs/testing-utils`, published as `@testing-utils/testing-utils`.
@@ -292,7 +322,9 @@ Library builds use the `@nx/angular:package` executor and write output to `dist/
 
 `order-service` is published as the `@order-service/order-service` npm package.
 It provides a shared `OrderService` with RxJS Observable mock order queries and status updates, and imports `HttpClient` from `@angular/common/http` through an optional injection for future backend integration.
-Service methods return cold Observables for use with `rxResource`, `toSignal`, and `HttpClient`, and in-memory mock order state is shared as a singleton through `tools/module-federation/shared.ts`.
+`listOrdersPage()` filters and sorts the full fixture set before slicing the requested page and returning `{ rows, total }`, so server-paged grids never filter only the loaded page.
+`saveOrders()` validates and updates atomically, supports simulated failure without mutating fixtures, and returns a result on success.
+Service methods return cold Observables for use with `rxResource`, `resource()` with `firstValueFrom`, `toSignal`, and `HttpClient`, and in-memory mock order state is shared as a singleton through `tools/module-federation/shared.ts`.
 
 Key paths:
 
@@ -383,6 +415,12 @@ Build the shared showcase state library:
 npx nx build shared-state
 ```
 
+Build the shared grid toolkit library:
+
+```sh
+npx nx build widget-kit-grid
+```
+
 Build the testing utilities library:
 
 ```sh
@@ -393,6 +431,12 @@ Build a widget remote:
 
 ```sh
 npx nx build widgets-send-message
+```
+
+Run widget-local Playwright tests:
+
+```sh
+npx nx run widgets-core-grid:e2e
 ```
 
 Build the showcase application:

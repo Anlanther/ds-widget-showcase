@@ -15,7 +15,8 @@ Replace manifest URLs per environment when deploying the host and remotes separa
 ## Shared runtime
 
 [tools/module-federation/shared.ts](../../../tools/module-federation/shared.ts) defines `createSharedConfig()`, which the host and every widget remote pass to their federation config.
-It marks Angular, RxJS, `tslib`, `@shared-state/shared-state`, `@widget-frame/widget-frame`, every `@design-system/*` package, and every `@widget-kit/*` package as shared singletons with `loaded-first` sharing, so the host and loaded remotes use the same instances.
+It marks Angular, RxJS, `tslib`, `@shared-state/shared-state`, `@widget-frame/widget-frame`, `@widget-kit/grid`, `ag-grid-angular`, `ag-grid-community`, every `@design-system/*` package, and every `@widget-kit/*` package as shared singletons with `loaded-first` sharing, so the host and loaded remotes use the same instances.
+`ag-grid-enterprise` is not installed; when it is added, register it in the same shared map alongside `ag-grid-angular` and `ag-grid-community` and keep Enterprise modules opt-in per grid.
 Generic shared state services, widget pub/sub channels, and widget contracts belong in `@shared-state/shared-state`, not in `apps/showcase`, so the host and remotes resolve the same module identity.
 Shared widget components live in `@widget-kit/<domain>` libraries that are shared as singleton modules; they are not remotes and need no manifest entry, metadata expose, or remote loading state.
 Each widget's own state interfaces, defaults, and type guards stay inside that widget remote.
@@ -24,14 +25,21 @@ Because `SharedStateService` is also a shared singleton from `@shared-state/shar
 `WidgetChannelService` is another shared singleton from the same package, so widgets in every loaded remote publish and subscribe through one channel bus; see [widget-channels.md](../../../libs/shared-state/docs/widget-channels.md).
 `HostCommandService` is a shared singleton from the same package, so any widget remote can execute typed host commands while `ShowcaseHostBridge` connects the showcase shell; see [host-commands.md](./host-commands.md).
 Remote widgets render inside the host document and inherit its root CSS variables and `data-ds-*` attributes, so token-driven widget styles update with the host's top bar controls.
+`@widget-kit/grid` and AG Grid packages are shared singletons, so grid theming, column rules, cell renderers, and grid state controllers resolve one module identity across host and remotes.
+Widget remotes use `resource()` from `@angular/core` instead of `rxResource()` from `@angular/core/rxjs-interop` for their async loading state; Module Federation does not share the internal Angular chunks used by `rxjs-interop`, so `rxResource()` inside a remote can throw outside an injection context in the host. The host application may continue using `rxResource()`.
 
 ## Build and dev server configuration
 
 [module-federation.config.ts](../module-federation.config.ts) defines the host container and [rspack.config.ts](../rspack.config.ts) builds it with `createConfig` from `@nx/angular-rspack`.
 Each widget has matching `module-federation.config.ts` and `rspack.config.ts` files that use the same shared config helper.
-[tools/module-federation/rspack.ts](../../../tools/module-federation/rspack.ts) supplies `createFederationOverrides`, which registers `ModuleFederationPlugin`, sets module output with `publicPath: "auto"`, resolves workspace modules, disables the default split chunk cache groups, and disables the dev-server client on remotes.
+[tools/module-federation/rspack.ts](../../../tools/module-federation/rspack.ts) supplies `createFederationOverrides`, which registers `ModuleFederationPlugin`, sets module output with `publicPath: "auto"`, resolves workspace modules, disables the default split chunk cache groups, disables the dev-server client on remotes, and defines `process.env.AG_GRID_LICENSE_KEY` from the build environment with `DefinePlugin`.
+`AG_GRID_LICENSE_KEY` is empty when unset and must never be committed; set it through the environment or CI secret.
+When `ag-grid-enterprise` is installed, a widget bootstrap that uses Enterprise features can call `LicenseManager.setLicenseKey(process.env.AG_GRID_LICENSE_KEY ?? "")` when the value is non-empty; see [grid.md](../../../libs/widget-kit/grid/docs/grid.md#enterprise-licensing).
+The same helper exports `createFederatedIndexConfig()`, which every host and remote rspack config uses for `index`.
+Its transformer removes the generated `styles.js` classic script from the emitted index because Angular's module-output build already links `styles.css`; executing the classic script duplicates the Module Federation runtime and fails on `import.meta` in standalone previews.
 The host keeps the dev-server client enabled and the remotes keep it disabled to avoid reload loops when they run inside the host page.
 `@nx/rspack/plugin` in `nx.json` infers the Rspack `build`, `serve`, and `preview` targets from these configs.
+The widget generator template and every host and widget rspack config keep `index: createFederatedIndexConfig()` in sync.
 The host build writes to `dist/apps/showcase/browser` and each remote build writes `remoteEntry.js` and assets to `dist/apps/widgets/<widget-name>/browser`.
 
 ## Workbench loading
@@ -122,6 +130,7 @@ Run lint and build for the host and the affected remotes:
 ```
 
 Confirm the host loads metadata and widgets from the manifest and each remote build emits `remoteEntry.js` with its exposed modules.
+For core grid state persistence, action broadcast, and relay behaviour, see [tests/core-grid.spec.ts](../../../tests/core-grid.spec.ts).
 
 ## Related code
 
@@ -145,5 +154,5 @@ Confirm the host loads metadata and widgets from the manifest and each remote bu
 - [tools/module-federation/shared.ts](../../../tools/module-federation/shared.ts) - shared singleton runtime config for the host and remotes.
 - [widget-contract.md](../../../libs/shared-state/docs/widget-contract.md) - shared widget input, identity, and action contract.
 - [widget-state.md](../../../libs/shared-state/docs/widget-state.md) - shared generic widget state service and host mock seeding.
-- [tools/module-federation/rspack.ts](../../../tools/module-federation/rspack.ts) - Rspack Module Federation overrides for the host and remotes.
+- [tools/module-federation/rspack.ts](../../../tools/module-federation/rspack.ts) - Rspack Module Federation overrides for the host and remotes, including the federated index transformer and `AG_GRID_LICENSE_KEY` define.
 - [widget-library.md](../../../tools/widget-plugin/docs/widget-library.md) - generator that scaffolds a widget remote.

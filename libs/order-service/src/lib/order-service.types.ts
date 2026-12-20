@@ -3,11 +3,7 @@ export type OrderSide = "buy" | "sell";
 export type OrderType = "market" | "limit" | "stop";
 
 export type OrderStatus =
-    | "open"
-    | "partiallyFilled"
-    | "filled"
-    | "cancelled"
-    | "rejected";
+    "open" | "partiallyFilled" | "filled" | "cancelled" | "rejected";
 
 export interface Order {
     readonly id: string;
@@ -42,4 +38,85 @@ export interface OrderStatusUpdate {
     readonly status: OrderStatus;
     readonly filledQuantity?: number;
     readonly averageFillPrice?: number | null;
+}
+
+export type OrderTextField =
+    | "reference"
+    | "instrumentSymbol"
+    | "instrumentName"
+    | "side"
+    | "status"
+    | "type"
+    | "accountId"
+    | "ownerUserId";
+
+export type OrderNumberField =
+    "quantity" | "filledQuantity" | "limitPrice" | "averageFillPrice";
+
+export type OrderSortField = OrderTextField | OrderNumberField | "createdAt";
+
+export interface OrderSort {
+    readonly field: OrderSortField;
+    readonly direction: "asc" | "desc";
+}
+
+export type OrderFilter =
+    | {
+          readonly kind: "text";
+          readonly field: OrderTextField;
+          readonly operator:
+              | "contains"
+              | "notContains"
+              | "equals"
+              | "notEqual"
+              | "startsWith"
+              | "endsWith"
+              | "blank"
+              | "notBlank";
+          readonly value?: string;
+      }
+    | {
+          readonly kind: "number";
+          readonly field: OrderNumberField;
+          readonly operator:
+              | "equals"
+              | "notEqual"
+              | "lessThan"
+              | "lessThanOrEqual"
+              | "greaterThan"
+              | "greaterThanOrEqual"
+              | "inRange";
+          readonly value: number;
+          readonly valueTo?: number;
+      }
+    | {
+          readonly kind: "date";
+          readonly field: "createdAt";
+          readonly operator:
+              "equals" | "notEqual" | "lessThan" | "greaterThan" | "inRange";
+          readonly value: string;
+          readonly valueTo?: string;
+      };
+
+export interface OrderPageQuery {
+    readonly pageIndex: number;
+    readonly pageSize: number;
+    readonly sort?: readonly OrderSort[];
+    readonly filters?: readonly OrderFilter[];
+}
+
+export interface OrderPage {
+    readonly rows: readonly Order[];
+    readonly total: number;
+}
+
+export interface OrderUpdate {
+    readonly id: string;
+    readonly status?: OrderStatus;
+    readonly quantity?: number;
+    readonly limitPrice?: number | null;
+}
+
+export interface SaveOrdersOptions {
+    readonly simulateFailure?: boolean;
 }

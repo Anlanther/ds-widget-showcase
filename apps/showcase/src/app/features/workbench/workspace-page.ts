@@ -18,6 +18,7 @@ import type {
 import { WidgetCatalog } from "../../core/federation/widget-catalog";
 import { appIdForTabId } from "../../core/state/access.model";
 import { AccessService } from "../../core/state/access.service";
+import { GridStateStore } from "../../core/state/grid-state.store";
 import { NavigationLockService } from "../../core/state/navigation-lock.service";
 import { WidgetEditorDialog } from "./components/widget-editor-dialog/widget-editor-dialog";
 import { WidgetMenu } from "./components/widget-menu/widget-menu";
@@ -60,6 +61,7 @@ export class WorkspacePage {
     private readonly catalog = inject(WidgetCatalog);
     private readonly access = inject(AccessService);
     private readonly channelStore = inject(AppChannelStore);
+    private readonly gridStateStore = inject(GridStateStore);
 
     readonly tab = input.required<TabConfig>();
     readonly visible = input(true);
@@ -329,6 +331,11 @@ export class WorkspacePage {
         this.state.clearWidgetState({
             widgetId: widget.metadata.uuid,
             workspaceId: workspace.id,
+        });
+        this.gridStateStore.removeWidget({
+            appId: this.appId(),
+            workspaceId: workspace.id,
+            widgetId: widget.metadata.uuid,
         });
         this.notice.set(`Removed ${widget.metadata.name}`);
     }

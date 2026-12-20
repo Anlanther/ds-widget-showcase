@@ -10,7 +10,7 @@ It is the replacement for browser `localStorage` persistence.
 2. [request-handler.mjs](../request-handler.mjs) resolves CORS preflight, matches routes, validates sessions with [mock-oauth.mjs](../mock-oauth.mjs), and converts errors into JSON responses.
 3. [oauth-routes.mjs](../oauth-routes.mjs) owns `/api/health` and the `/api/oauth/*` routes, including session cookies.
 4. [user-routes.mjs](../user-routes.mjs) owns the `/api/me/*` routes, capability checks, and user-state persistence.
-5. [normalizers.mjs](../normalizers.mjs) validates and normalizes preference, workspace, channel, and user app payloads.
+5. [normalizers.mjs](../normalizers.mjs) validates and normalizes preference, workspace, grid state, channel, and user app payloads.
 6. [http.mjs](../http.mjs) provides JSON responses, CORS headers, cookie parsing, session cookies, and bounded JSON body reading.
 7. [mock-oauth.mjs](../mock-oauth.mjs) owns personas, roles, role capabilities, access rules, authorization codes, session validation, and effective access computation.
 8. Authorization and token exchange create an opaque session reference in an HttpOnly `showcase_mock_session` cookie.
@@ -36,6 +36,8 @@ It is the replacement for browser `localStorage` persistence.
 | PUT    | `/api/me/workspace-metadata` | Save workspace metadata; requires `editWorkspaceMetadata`                           |
 | GET    | `/api/me/app-channels`       | Read the signed-in user's per-app channel selections                                |
 | PUT    | `/api/me/app-channels`       | Save per-app channel selections; requires `switchAppChannel`                        |
+| GET    | `/api/me/grid-state`         | Read the signed-in user's persisted grid state snapshot map                         |
+| PUT    | `/api/me/grid-state`         | Save the grid state snapshot map                                                    |
 | GET    | `/api/me/apps`               | Read favourite app IDs and created apps                                             |
 | PUT    | `/api/me/apps`               | Save favourite app IDs and created apps                                             |
 
@@ -55,6 +57,9 @@ Each mock persona has a workspace role.
 The session response includes the role and computed capabilities so the client does not check group or role names in components.
 Only the `workspace-admin` role grants `manageWidgets`, `editWorkspaceMetadata`, and `switchAppChannel`, and the workspace widget, workspace metadata, and app channel write endpoints reject other roles with `403`.
 App channel payloads map each app ID to `{ "kind": "private" }` or `{ "kind": "shared", "color": "red" | "amber" | "green" | "blue" | "violet" }`; the runtime channel key always resolves private selections to `private:<appId>`.
+Grid state payloads map encoded grid keys to `{ "schemaVersion": number, "state": object }` snapshots; each user's state includes a `gridState` object.
+`normalizeGridState` rejects keys longer than 512 characters, snapshots whose `schemaVersion` is not a finite number or whose `state` is not an object, snapshot entries over 200,000 UTF-8 bytes, and payloads over 2,000,000 UTF-8 bytes with `400` or `413` responses.
+Removing a widget prunes its grid snapshot keys on the client before the full map is saved; the backend stores the map as sent.
 
 ## Options
 

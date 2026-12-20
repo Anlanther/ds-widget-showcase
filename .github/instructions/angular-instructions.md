@@ -44,7 +44,7 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 
 - Use signals for local component state
 - Use `computed()` for derived state
-- Use `resource()` for asynchronous loading, error, and retry state
+- Use `resource()` or `rxResource()` for asynchronous loading, error, and retry state; see Async and RxJS for the widget-remote restriction
 - Use `effect()` only for side effects, not to derive state
 - Expose shared state through services as readonly signals and mutate it through methods
 - Keep state transformations pure and predictable
@@ -52,12 +52,18 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Keep generic cross-remote state services and widget host contracts in `@shared-state/shared-state`; use the `state-management` skill for state ownership and persistence rules
 - Keep each widget's state interfaces, defaults, and type guards in its own `apps/widgets/<widget-name>/src/app/models/` and `constants/` folders; do not add widget-specific state types to `shared-state` or another widget
 - Keep shared domain API calls and state in `libs/<domain>-service`; shared widget components inject domain services instead of `HttpClient`
+- Grid widgets own `<ag-grid-angular>` directly and compose `@widget-kit/grid` controllers, rules, cells, theme, and helpers; do not add a grid wrapper component or general grid directive
+- Register AG Grid modules per grid with `[modules]`; include `EventApiModule` when using `GridStateController`, `LocaleModule` when binding `dsGridLocaleText`, and only the features that grid uses; never register a global module bundle or Enterprise modules by default
+- Key persisted grid state with `gridStateKey({ appId, workspaceId, widgetId, gridId })`, pass sanitized state to `[initialState]`, flush after programmatic column edits, and keep AG Grid types out of `@shared-state/shared-state`
+- Grid action cells map to `injectWidgetChannel()` for cross-widget messages and `onAction` for host intents
 
 ## Async and RxJS
 
 - Use RxJS Observables and operators for async work, HTTP calls, debounced writes, and serialized queues instead of Promises, Promise chains, or manual timers.
-- Use `rxResource()` for Observable loaders and reserve `resource()` for loaders that must return a Promise.
+- Use `rxResource()` for Observable loaders in the host and reserve `resource()` for loaders that must return a Promise.
+- Widget remotes must use `resource()` from `@angular/core` with `firstValueFrom(...)` instead of `rxResource()` because Module Federation does not share the internal Angular `rxjs-interop` chunks; the host may continue using `rxResource()`.
 - Keep Promises out of stores, services, and persistence helpers; convert only at boundaries that require a Promise, using `firstValueFrom` or `lastValueFrom`.
+- For server-paged grids, translate AG Grid filter and sort models and let the domain service apply them to the full dataset before slicing; never filter only the loaded page.
 
 ## Templates
 

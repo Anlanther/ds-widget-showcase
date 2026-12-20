@@ -1,5 +1,5 @@
 import { Component } from "@angular/core";
-import { ReceiveMessage } from "../app/components/receive-message";
+import { ReceiveMessage } from "../app/receive-message";
 import RECEIVE_MESSAGE_WIDGET_METADATA from "../app/constants/receive-message.metadata";
 
 @Component({

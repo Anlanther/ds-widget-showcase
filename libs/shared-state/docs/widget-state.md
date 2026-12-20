@@ -42,3 +42,4 @@ Widgets still send host intents through `onAction` with `WidgetAction`.
 Do not add widget state interfaces, defaults, or widget kind maps to `libs/shared-state`; generic shared contracts and state services belong there, not widget-specific values.
 
 Design system user preferences continue to flow through `DesignSystemPreferencesService` and the shared `DsDesignSystemService`; see [state-management.md](../../../apps/showcase/docs/state-management.md).
+Persisted widget grid view and column definition state uses the separate generic `GridStateService` in [grid-state.md](./grid-state.md).

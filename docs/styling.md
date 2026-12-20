@@ -59,10 +59,24 @@ Do not add the styles package to `tools/module-federation/shared.ts` because it 
 | Clickable card with secondary actions     | `ds-card` with `interactive`, `ariaLabel`, `disabled`, `cardClick`, and `headerAction` or footer slots |
 | Navigation list, including compact rails  | `ds-nav-list` from `@design-system/navigation`                                                         |
 
+## AG Grid theming
+
+Widget grids use AG Grid's Theming API through `dsGridTheme` and `createDsGridTheme()` from `@widget-kit/grid`, not legacy CSS themes.
+Theme parameters reference semantic `--ds-*` custom properties for colour, typography, spacing, control heights, borders, radii, shadows, and row and header heights, so token library, light and dark scheme, and density changes apply without rebuilding the theme.
+When `DsDesignSystemService.density()` changes, call `refreshGridForDensity(api)` for each live grid so AG Grid recalculates row height and virtualisation.
+
+Reusable AG Grid styles belong in the theme object or a `createPart()` theme part in `libs/widget-kit/grid/src/lib/theming/ds-grid-theme.ts`, never in `::ng-deep` or `!important` widget SCSS.
+The pagination theme part styles AG Grid's pagination panel to match `ds-paginator` in panel height, spacing, page-size select, numbered page buttons, circular navigation buttons, hover, focus, disabled opacity, and current-page treatment.
+`ds-paginator` remains the shared paginator for non-grid content and for server-paged grids that suppress the built-in panel; grids using client-side pagination bind the themed panel with `DS_GRID_PAGINATION_PANELS`, `dsGridLocaleText`, and `LocaleModule`.
+
+Keep widget SCSS to grid host sizing and layout.
+The grid host needs a definite height; in an auto-height flex parent use `display: block`, `flex: 1 1 auto`, `align-self: stretch`, `min-width: 0`, and `min-height: 0` instead of `height: 100%`.
+Verify grid styling in the browser or with Playwright because AG Grid virtualisation and theme parts require a real layout engine.
+
 ## Guardrails and validation
 
 - `npm run lint:styles` runs stylelint with rules for token-only values, no `@import` or `@extend`, no `!important` or deep selectors, and no duplicate declarations or selectors.
-- `npm run test:visual` runs the Playwright visual baseline for the authorize page, Apps, My Apps, and the built-in messaging workspace.
+- `npm run test:visual` runs the Playwright visual baseline for the authorize page, Apps, My Apps, and the built-in messaging workspace; `npx nx run widgets-core-grid:e2e` covers grid editing, server paging, and AG Grid diagnostics, while `tests/core-grid.spec.ts` covers the Orders app and persisted grid state in showcase.
 - `npm run test:visual:update` regenerates visual snapshots after reviewed intentional changes.
 - CI runs `npm run lint:styles` alongside Nx lint and builds.
 - Verify styling changes across token libraries, light and dark schemes, `sm`/`md`/`lg` density, keyboard focus, and reduced motion.

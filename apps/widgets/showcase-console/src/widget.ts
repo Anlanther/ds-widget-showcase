@@ -1,3 +1,3 @@
-import { ShowcaseConsole } from "./app/components/showcase-console";
+import { ShowcaseConsole } from "./app/showcase-console";
 
 export default ShowcaseConsole;

@@ -14,7 +14,7 @@ It is an independent Module Federation remote under `apps/widgets/message-logger
 
 ## Related code
 
-- [message-logger.ts](../src/app/components/message-logger.ts) - subscription setup, logging history, and display helpers.
-- [message-logger.html](../src/app/components/message-logger.html) - widget frame, toolbar, empty state, and log list.
+- [message-logger.ts](../src/app/message-logger.ts) - subscription setup, logging history, and display helpers.
+- [message-logger.html](../src/app/message-logger.html) - widget frame, toolbar, empty state, and log list.
 - [message-logger.constants.ts](../src/app/constants/message-logger.constants.ts) - labels, badge variants, and history limit.
 - [widget-channels.md](../../../../libs/shared-state/docs/widget-channels.md) - shared channel contract and service.

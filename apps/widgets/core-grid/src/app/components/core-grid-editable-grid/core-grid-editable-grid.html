@@ -1,0 +1,88 @@
+<div class="core-grid__edit-bar">
+    <ds-checkbox
+        label="Simulate save failure"
+        [checked]="store.simulateSaveFailure()"
+        (checkedChange)="store.setSimulateSaveFailure($event)"
+    />
+    <ds-select
+        label="Bulk column"
+        size="sm"
+        [options]="bulkColumnOptions"
+        [value]="store.bulkColumn()"
+        (valueChange)="store.selectBulkColumn($event)"
+    />
+    <ds-input
+        label="New value"
+        size="sm"
+        [value]="store.bulkValue()"
+        (valueChange)="store.setBulkValue($event)"
+    />
+    <ds-button size="sm" variant="secondary" (clicked)="grid.applyBulkEdit()">
+        Apply to loaded rows
+    </ds-button>
+    <ds-button
+        size="sm"
+        variant="ghost"
+        (clicked)="grid.toggleColumnDefinition()"
+    >
+        {{ store.symbolHeaderTicker() ? 'Use "Symbol" header' : 'Use "Ticker"
+        header' }}
+    </ds-button>
+    <ds-button
+        size="sm"
+        variant="ghost"
+        (clicked)="grid.toggleColumnVisibility()"
+    >
+        {{ store.instrumentHidden() ? "Show instrument column" : "Hide
+        instrument column" }}
+    </ds-button>
+</div>
+
+@if (store.editController.saveError()) {
+<ds-banner tone="danger" role="alert">
+    {{ store.editController.saveError() }}
+</ds-banner>
+} @if (store.bulkError()) {
+<ds-banner tone="warning" role="status"> {{ store.bulkError() }} </ds-banner>
+} @if (store.editMessage()) {
+<ds-banner tone="success" role="status"> {{ store.editMessage() }} </ds-banner>
+} @if (store.ordersError()) {
+<ds-banner tone="danger" role="alert">
+    {{ store.ordersError() }}
+    <ds-button
+        dsBannerAction
+        size="sm"
+        variant="secondary"
+        (clicked)="store.retryOrders()"
+    >
+        Retry
+    </ds-button>
+</ds-banner>
+}
+
+<div class="core-grid__grid">
+    <ag-grid-angular
+        class="core-grid__ag"
+        [modules]="editableGridModules"
+        [theme]="gridTheme"
+        [columnDefs]="store.editableColumnDefs()"
+        [defaultColDef]="defaultColDef"
+        [rowData]="store.editableRows()"
+        [loading]="store.ordersLoading()"
+        [getRowId]="getRowId"
+        [context]="gridContext()"
+        [initialState]="store.editableInitialState()"
+        [pagination]="true"
+        [paginationPageSize]="5"
+        [paginationPageSizeSelector]="paginationPageSizes"
+        [paginationPanels]="paginationPanels"
+        [paginationNumberFormatter]="paginationNumberFormatter"
+        [localeText]="gridLocaleText"
+        [invalidEditValueMode]="'block'"
+        [tooltipShowDelay]="300"
+        [overlayComponentSelector]="overlayComponentSelector"
+        (gridReady)="grid.onEditableGridReady($event)"
+        (cellValueChanged)="grid.onEditableCellValueChanged($event)"
+        (stateUpdated)="grid.onEditableStateUpdated($event)"
+    />
+</div>
