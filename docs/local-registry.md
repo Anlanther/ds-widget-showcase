@@ -32,6 +32,7 @@ The design system is published as separate packages in a fixed Nx release group:
 - `design-system-data` publishes `@design-system/data` from `dist/libs/design-system/data`.
 - `design-system-disclosure` publishes `@design-system/disclosure` from `dist/libs/design-system/disclosure`.
 - `design-system-pickers` publishes `@design-system/pickers` from `dist/libs/design-system/pickers`.
+- `design-system-pipes` publishes `@design-system/pipes` from `dist/libs/design-system/pipes`.
 - `design-system-tree` publishes `@design-system/tree` from `dist/libs/design-system/tree`.
 
 Each project defines an `nx-release-publish` target with its package root set to `dist/{projectRoot}`.
@@ -41,7 +42,7 @@ The `nx.json` release configuration defines the `design-system` fixed group and 
 Build the design system packages before publishing:
 
 ```sh
-npx nx run-many -t build -p design-system-tokens,design-system-styles,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,design-system-tree
+npx nx run-many -t build -p design-system-tokens,design-system-styles,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers,design-system-pipes,design-system-tree
 ```
 
 ## Publishing other libraries

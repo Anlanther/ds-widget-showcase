@@ -32,12 +32,14 @@ Built-in rules apply default filters, formatters, alignment, and cell renderers:
 | ------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `ds-text`     | `text`                                               | Text filter with one condition.                                                                   |
 | `ds-number`   | `number`, `currency`, `percent`                      | Number filter, end alignment, locale number, currency, or percent formatter.                      |
-| `ds-date`     | `date`, `datetime`                                   | Text filter and locale date or datetime formatter.                                                |
+| `ds-date`     | `date`, `datetime`                                   | Text filter and `DateService`-backed locale date or datetime formatter.                            |
 | `ds-boolean`  | `boolean`                                            | `WkBooleanCellRenderer`, centered content, and text filter.                                       |
 | `ds-status`   | `status`                                             | `WkStatusCellRenderer` with options from the spec or editor, and text filter.                     |
 | `ds-actions`  | `actions`                                            | `WkActionCellRenderer`, non-sortable and non-editable, no filter, and a minimum width of 150px.   |
 
 When a spec omits `kinds`, `action` implies `actions`, a number editor implies `number`, and everything else defaults to `text`.
+Date and datetime formatters parse, validate, and format values through `DateService` from `@date-service/date-service`.
+AG Grid date filters keep the `agDateColumnFilter` control, while date filter values are compared and parsed through `DateService` in the domain service.
 
 ## Shared rule packs and per-grid rules
 

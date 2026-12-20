@@ -1,5 +1,6 @@
-import { DatePipe, TitleCasePipe } from "@angular/common";
+import { TitleCasePipe } from "@angular/common";
 import { Component, inject, input, output } from "@angular/core";
+import { DsDatePipe } from "@design-system/pipes";
 import {
     DsBadge,
     DsButton,
@@ -11,7 +12,7 @@ import { NotificationCenterService } from "../../../core/state/notification-cent
 @Component({
     selector: "app-notification-panel",
     imports: [
-        DatePipe,
+        DsDatePipe,
         TitleCasePipe,
         DsBadge,
         DsButton,

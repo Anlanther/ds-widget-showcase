@@ -1,5 +1,6 @@
 import { configureCommitter, currentCommit, git, runUrl } from "./git.mjs";
 import { resolveEnvironment } from "./environments.mjs";
+import { DateService } from "../date-service.mjs";
 
 export function fetchTags() {
     git(["fetch", "--tags", "--force", "--quiet"], { allowFailure: true });
@@ -7,7 +8,7 @@ export function fetchTags() {
 
 export function nextTag({ target, environment, env = process.env }) {
     const config = resolveEnvironment({ environment, target, env });
-    const date = new Date().toISOString().slice(0, 10).replaceAll("-", ".");
+    const date = DateService.format(DateService.now(), "yyyy.MM.dd");
     const prefix = `${config.tagPrefix}${date}-`;
     const existing = git(["tag", "--list", `${prefix}*`]).stdout
         .split("\n")

@@ -27,9 +27,6 @@ const DESIGN_SYSTEM_PROJECT_PATH = path.join(
 const fix = process.argv.includes("--fix");
 const issues = [];
 
-function relative(filePath) {
-    return path.relative(workspaceRoot, filePath);
-}
 
 async function readJson(filePath) {
     return JSON.parse(await readFile(filePath, "utf-8"));

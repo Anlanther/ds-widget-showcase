@@ -64,7 +64,7 @@
                         {{ typeLabel(message.type) }}
                     </ds-badge>
                     <time [attr.datetime]="message.sentAt"
-                        >{{ message.sentAt | date: "HH:mm:ss" }}</time
+                        >{{ message.sentAt | dsDate: "HH:mm:ss" }}</time
                     >
                 </ds-inline>
                 <p class="receive-message__text">{{ message.text }}</p>

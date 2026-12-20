@@ -302,6 +302,7 @@ Keep only the transient PKCE OAuth request in `sessionStorage`; do not use `loca
 - Copying server data into long-lived widget signals without a cache or invalidation strategy.
 - Timers or subscriptions without cleanup on destroy.
 - Unvalidated backend payloads or unguarded browser globals.
+- Native `Date.now()` or `new Date()` timestamps and comparisons in state stores or services instead of `DateService`.
 - State services placed in `apps/showcase` that remote widgets need to share instead of `libs/shared-state`.
 - Widget-specific state types, defaults, or widget kind maps placed in `libs/shared-state` or another widget.
 - Shared widget components importing from `apps/showcase` or another widget remote.
@@ -328,4 +329,5 @@ Keep only the transient PKCE OAuth request in `sessionStorage`; do not use `loca
 - Complex widget-local state lives in a component-provided state service under the widget's `src/app/state/` folder, with grid bindings kept separate from it.
 - Persistence validates backend responses and saves through intent methods.
 - New signals, computeds, linked signals, effects, and resources have readable `debugName` values.
+- Timestamps and date ordering use `DateService` from `@date-service/date-service`, not native Date APIs.
 - Lint, build, and runtime checks are run for the affected host and remotes.

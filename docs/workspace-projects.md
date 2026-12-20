@@ -7,6 +7,7 @@ This reference describes each Nx project in the workspace, its package or applic
 
 Each Angular component family has its own Nx library, npm package, `project.json`, `ng-package.json`, `src/index.ts`, `README.md`, and `docs/` folder.
 All design system component libraries use the `ds` Angular component prefix, depend on `@design-system/tokens` (and most also on `@design-system/ui`), consume `@design-system/styles` through Sass include paths, and write build output to `dist/libs/design-system/<package>`.
+`@design-system/pipes` is the exception: it depends on `@date-service/date-service` for date formatting and has no token, style, or component dependencies.
 
 | Project                    | Location                        | Package                     | Contents                                                     |
 | -------------------------- | ------------------------------- | --------------------------- | ------------------------------------------------------------ |
@@ -18,6 +19,7 @@ All design system component libraries use the `ds` Angular component prefix, dep
 | `design-system-data`       | `libs/design-system/data`       | `@design-system/data`       | Sort headers, tables, and paginators.                        |
 | `design-system-disclosure` | `libs/design-system/disclosure` | `@design-system/disclosure` | Accordions and expansion panels.                             |
 | `design-system-pickers`    | `libs/design-system/pickers`    | `@design-system/pickers`    | Date and time pickers.                                       |
+| `design-system-pipes`      | `libs/design-system/pipes`      | `@design-system/pipes`      | Shared pipes including `dsDate` date formatting.             |
 | `design-system-tree`       | `libs/design-system/tree`       | `@design-system/tree`       | Draggable tree with CRUD editing and node slot templates.    |
 
 Key paths:
@@ -276,6 +278,7 @@ Library builds use the `@nx/angular:package` executor and write output to `dist/
 
 `date-service` is published as the `@date-service/date-service` npm package.
 It provides stateless static date utilities built on Luxon for general calendar operations and financial dates.
+All workspace date and time logic routes through `DateService`; see [ADR 0014](./adr/0014-date-handling-through-date-service.md).
 
 Key paths:
 
@@ -288,11 +291,13 @@ Key paths:
 - `libs/date-service/src/lib/internal/day-count.ts` and `tenor.ts` - day count and tenor parsing helpers.
 - `libs/date-service/src/lib/internal/helpers.ts` - shared internal parsing, calendar, and business day helpers.
 - `libs/date-service/ng-package.json` - ng-packagr configuration.
+- `libs/date-service/tsconfig.node.json` - Node CommonJS build configuration for tooling.
 - `tsconfig.base.json` - defines the `@date-service/date-service` path alias to `libs/date-service/src/index.ts`.
-- `libs/date-service/docs/date-service.md` - API overview and behavior conventions.
+- `libs/date-service/docs/date-service.md` - API overview, workspace date rule, and behavior conventions.
 
 `luxon` is a peer dependency declared in `libs/date-service/package.json`.
 Library builds use the `@nx/angular:package` executor and write output to `dist/libs/date-service`.
+The `date-service:node-build` target compiles a Node CommonJS entry to `dist/libs/date-service-node` for `.mjs` tooling; run it before running Node deployment or local backend tooling that imports `tools/date-service.mjs`.
 
 ## order-service
 

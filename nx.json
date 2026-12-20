@@ -51,6 +51,7 @@
                     "design-system-data",
                     "design-system-disclosure",
                     "design-system-pickers",
+                    "design-system-pipes",
                     "design-system-tree"
                 ],
                 "projectsRelationship": "fixed"

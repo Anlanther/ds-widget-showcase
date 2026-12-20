@@ -16,6 +16,7 @@ Use this when writing or reviewing widget component code, SCSS, or token usage.
 - Widget component SCSS uses `@use "index" as ds;` with `@design-system/styles` mixins and functions; keep only layout composition in local SCSS.
 - Global widget `src/styles.scss` includes `@include ds.base-reset;` and does not repeat the document or box-sizing reset.
 - Use signals, `computed()`, `input()`, `model()`, `output()`, and native control flow.
+- Route all date and time logic through `DateService` from `@date-service/date-service`; use `dsDate` from `@design-system/pipes` for template date formatting, and allow Angular `DatePipe` only in templates, never for TypeScript date logic.
 - Keep interactions accessible with accessible names, focus states, and keyboard behavior.
 - The module exposed as `./Widget` default-exports only the standalone component; the host provides `provideDesignSystem` and passes the shared contract inputs, including `appId`, `widgetId`, `workspaceId`, and `onAction`.
 - Do not declare design system providers inside the exposed widget component and never import from `apps/showcase`; the standalone preview provides its own design system in `src/bootstrap.ts`.

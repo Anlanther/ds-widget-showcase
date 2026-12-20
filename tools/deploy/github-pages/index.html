@@ -93,9 +93,12 @@
                     const tag = document.createElement("code");
                     tag.textContent = deployment.tag;
                     meta.append(tag, document.createElement("br"));
-                    const date = new Date(deployment.deployedAt);
+                    const deployedAt =
+                        typeof deployment.deployedAtDisplay === "string"
+                            ? deployment.deployedAtDisplay
+                            : String(deployment.deployedAt ?? "");
                     meta.append(
-                        `Deployed ${date.toLocaleString()}`,
+                        `Deployed ${deployedAt}`,
                         document.createElement("br"),
                         `Commit ${deployment.commit.slice(0, 7)}`,
                     );

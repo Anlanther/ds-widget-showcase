@@ -4,6 +4,14 @@
 It exports a single `DateService` class whose methods are all static, plus option and convention types.
 The library covers general calendar operations and financial date needs such as business days, holiday calendars, tenors, schedules, and day count fractions.
 
+## Workspace usage rule
+
+All date and time logic in `apps/`, `libs/`, `tools/`, `tests/`, and `reference-components/` goes through `DateService` from `@date-service/date-service`.
+Do not use `new Date()`, `Date.now()`, `Date.parse()`, `Date.UTC()`, `Intl.DateTimeFormat`, native date formatting methods, or direct `luxon` imports outside this library.
+Angular `DatePipe` is allowed only in component templates; prefer the shared `dsDate` pipe from `@design-system/pipes` when formatting through `DateService`.
+Use `DateService.nowMillis()` for numeric epoch timestamps and `DateService.nowISO()` or `DateService.toISOString()` for UTC ISO strings ending in `Z`.
+Add missing date helpers to this library instead of implementing date logic in feature code.
+
 ## Usage
 
 Install the peer dependency `luxon` alongside the package.
@@ -45,7 +53,10 @@ Creation and conversion:
 - `now(zone?)`, `today(zone?)`
 - `parse(value, options?)`, `isValid(value, options?)`
 - `toZone(value, zone)`, `toLocal(value)`, `toJSDate(value, options?)`, `toMillis(value)`
-- `toISO(value, options?)`, `toISODate(value, options?)`, `format(value, format, options?)`, `toLocaleString(value, intlOptions, options?)`
+- `nowMillis()`, `nowISO()`
+- `toISO(value, options?)`, `toISODate(value, options?)`, `toISOString(value)`, `format(value, format, options?)`, `toLocaleString(value, intlOptions, options?)`, `toLocaleDateString(value, intlOptions?, options?)`, `toLocaleTimeString(value, intlOptions?, options?)`
+- `toISOString()` returns UTC ISO 8601 with a trailing `Z`, matching `new Date().toISOString()` and the mock fixture timestamp format.
+- `nowISO()` returns the current instant in the same UTC `Z` format, and `nowMillis()` returns the current epoch milliseconds.
 
 Comparison:
 

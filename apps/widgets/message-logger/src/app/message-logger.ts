@@ -1,5 +1,5 @@
-import { DatePipe } from "@angular/common";
 import { Component, computed, input, signal } from "@angular/core";
+import { DsDatePipe } from "@design-system/pipes";
 import {
     DsBadge,
     DsBadgeVariant,
@@ -29,7 +29,7 @@ import type { LoggedWidgetMessage } from "./models/message-logger.model";
 @Component({
     selector: "app-message-logger",
     imports: [
-        DatePipe,
+        DsDatePipe,
         DsBadge,
         DsButton,
         DsCard,

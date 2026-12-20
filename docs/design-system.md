@@ -20,10 +20,11 @@ The design system is product-agnostic; components that carry widget-domain model
 | `@design-system/data`       | `libs/design-system/data`       | Sort headers, tables, cell template directives, and paginators.                                                                                                                                |
 | `@design-system/disclosure` | `libs/design-system/disclosure` | Accordions and expansion panels.                                                                                                                                                               |
 | `@design-system/pickers`    | `libs/design-system/pickers`    | Date and time pickers.                                                                                                                                                                         |
+| `@design-system/pipes`      | `libs/design-system/pipes`      | Shared standalone Angular pipes, including `dsDate` date formatting backed by `@date-service/date-service`.                                                                                    |
 | `@design-system/tree`       | `libs/design-system/tree`       | Draggable tree with CRUD editing and configurable node start and end slots.                                                                                                                   |
 
 Dependency direction is enforced with Nx tags and `@nx/enforce-module-boundaries`.
-The graph shows the component-family dependencies; every component package also depends directly on `@design-system/tokens`.
+The graph shows the component-family dependencies; component packages other than `@design-system/pipes` also depend directly on `@design-system/tokens`.
 
 ```mermaid
 graph TD
@@ -35,10 +36,12 @@ graph TD
   apps --> data["@design-system/data"]
   apps --> disclosure["@design-system/disclosure"]
   apps --> tree["@design-system/tree"]
+  apps --> pipes["@design-system/pipes"]
   apps --> ui["@design-system/ui"]
   forms --> overlays
   pickers --> overlays
   pickers --> date["@date-service/date-service"]
+  pipes --> date
   forms --> ui
   pickers --> ui
   tree --> forms
@@ -54,9 +57,9 @@ graph TD
 
 `@design-system/layout` depends only on `@design-system/tokens`.
 `@design-system/ui` depends on `@design-system/tokens` and `@design-system/icons` and re-exports both packages.
-Every component package except `@design-system/layout` and `@design-system/ui` depends on `@design-system/ui` and directly on `@design-system/tokens`; `@design-system/forms` and `@design-system/pickers` also depend on `@design-system/overlays`, and `@design-system/tree` depends on `@design-system/forms` for its inline rename input.
+Every component package except `@design-system/layout`, `@design-system/ui`, and `@design-system/pipes` depends on `@design-system/ui` and directly on `@design-system/tokens`; `@design-system/forms` and `@design-system/pickers` also depend on `@design-system/overlays`, and `@design-system/tree` depends on `@design-system/forms` for its inline rename input.
 `@design-system/styles` is framework-agnostic and consumed through Sass include paths rather than TypeScript imports, so it does not alter the runtime dependency graph or Module Federation shared config.
-`@design-system/pickers` also depends on `@date-service/date-service` for date parsing, arithmetic, and formatting.
+`@design-system/pickers` and `@design-system/pipes` also depend on `@date-service/date-service` for date parsing, arithmetic, formatting, and template date formatting.
 Widget composition layers such as `@widget-kit/<domain>` and `@widget-frame/widget-frame` consume these packages without changing the design system dependency direction.
 
 ## Quick start
@@ -112,6 +115,7 @@ import { DsMenu, DsMenuItem } from "@design-system/overlays";
 import { DsTable, DsPaginator } from "@design-system/data";
 import { DsAccordion } from "@design-system/disclosure";
 import { DsDatepicker } from "@design-system/pickers";
+import { DsDatePipe } from "@design-system/pipes";
 import { DsTree } from "@design-system/tree";
 import { DsTabs, DsNavList } from "@design-system/navigation";
 ```

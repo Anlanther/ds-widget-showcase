@@ -21,6 +21,13 @@
             },
             "defaultConfiguration": "production"
         },
+        "node-build": {
+            "executor": "nx:run-commands",
+            "outputs": ["{workspaceRoot}/dist/libs/date-service-node"],
+            "options": {
+                "command": "npx tsc -p libs/date-service/tsconfig.node.json"
+            }
+        },
         "nx-release-publish": {
             "options": {
                 "packageRoot": "dist/{projectRoot}"

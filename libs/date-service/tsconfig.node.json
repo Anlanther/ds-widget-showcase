@@ -1,0 +1,14 @@
+{
+    "extends": "./tsconfig.lib.json",
+    "compilerOptions": {
+        "rootDir": "src",
+        "outDir": "../../dist/libs/date-service-node",
+        "module": "node16",
+        "moduleResolution": "node16",
+        "declaration": false,
+        "declarationMap": false,
+        "inlineSources": false
+    },
+    "include": ["src/**/*.ts"],
+    "exclude": ["src/**/*.spec.ts", "src/**/*.test.ts"]
+}

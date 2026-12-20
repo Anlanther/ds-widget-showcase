@@ -33,6 +33,9 @@
             "@design-system/pickers": [
                 "./libs/design-system/pickers/src/index.ts"
             ],
+            "@design-system/pipes": [
+                "./libs/design-system/pipes/src/index.ts"
+            ],
             "@design-system/tree": ["./libs/design-system/tree/src/index.ts"],
             "@design-system/tokens": [
                 "./libs/design-system/tokens/src/index.ts"

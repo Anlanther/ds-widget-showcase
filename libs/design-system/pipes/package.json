@@ -1,0 +1,13 @@
+{
+    "name": "@design-system/pipes",
+    "version": "0.0.1",
+    "description": "Standalone Angular pipes for the design system, including date formatting backed by @date-service/date-service.",
+    "peerDependencies": {
+        "@angular/common": "^22.0.0",
+        "@angular/core": "^22.0.0"
+    },
+    "dependencies": {
+        "@date-service/date-service": "0.0.1"
+    },
+    "sideEffects": false
+}

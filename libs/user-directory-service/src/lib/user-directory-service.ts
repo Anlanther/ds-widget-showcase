@@ -1,5 +1,6 @@
 import { HttpClient } from "@angular/common/http";
 import { Service, computed, inject, signal } from "@angular/core";
+import { DateService } from "@date-service/date-service";
 import type { Observable } from "rxjs";
 import type {
     DirectoryTeam,
@@ -143,7 +144,7 @@ export class UserDirectoryService {
             const updated: DirectoryUser = {
                 ...current,
                 status,
-                lastActiveAt: new Date().toISOString(),
+                lastActiveAt: DateService.nowISO(),
             };
 
             this.usersState.update((users) =>

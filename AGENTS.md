@@ -15,6 +15,7 @@ These are common instructions for agents used in all of Anlanther's projects.
 ## Technical Decisions
 
 - When making technical decisions, do not give much weight to development cost. Instead, prefer quality, simplicity, robustness, scalability, and long term maintainability.
+- Route all date and time logic in `apps/`, `libs/`, `tools/`, `tests/`, and `reference-components/` through `DateService` from `@date-service/date-service`; see `.github/instructions/dates-instructions.md`. Do not use native Date APIs, `Intl.DateTimeFormat`, direct Luxon, or `DatePipe` in TypeScript.
 
 ## Testing and Engineering Quality
 
@@ -43,7 +44,7 @@ These are common instructions for agents used in all of Anlanther's projects.
 - Before editing code in an app or library, read that package's `README.md`, then its `docs/index.md`, then only the documents whose `Read when` entry matches the task.
 - For cross-package or workspace-level work, read the root `README.md`, then the root `docs/index.md`, then only the documents whose `Read when` entry matches the task.
 - Use the docs index instead of scanning the repo; do not open documents whose `Read when` entry does not match the task.
-- When the project has task-specific instructions under `.github/instructions/`, read the matching file before editing: `angular-instructions.md` for Angular code changes and `nx-instructions.md` for Nx project configuration, generators, CI, or workspace configuration changes.
+- When the project has task-specific instructions under `.github/instructions/`, read the matching file before editing: `angular-instructions.md` for Angular code changes, `nx-instructions.md` for Nx project configuration, generators, CI, or workspace configuration changes, and `dates-instructions.md` for any date or time work.
 - Before editing code or docs, load every matching skill with the `skill` tool and read its `references/` files only when its `Read when` table says they apply; do not read `.agents/skills/*/SKILL.md` directly when the `skill` tool is available.
 - Load `doc-manager` before changing docs or docs indexes and `readme-manager` before changing READMEs when those skills exist.
 - Update the nearest `docs/index.md` whenever documents are added, renamed, removed, or changed in purpose.

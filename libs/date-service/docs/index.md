@@ -7,4 +7,4 @@ Keep this file up to date whenever documents are added, renamed, or removed.
 
 | Document                                     | Summary | Read when |
 | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | --- |
-| [date-service.md](./date-service.md)         | Static Luxon-based date utilities covering calendar operations, business days, tenors, schedules, and day counts. | Using or changing date helpers, calendar operations, business days, tenors, schedules, or day counts. |
+| [date-service.md](./date-service.md)         | Workspace date handling rule, static Luxon-based date and timestamp helpers, calendar operations, business days, tenors, schedules, and day counts. | Using or changing date helpers, timestamps, date formatting, calendar operations, business days, tenors, schedules, or day counts anywhere in the workspace. |

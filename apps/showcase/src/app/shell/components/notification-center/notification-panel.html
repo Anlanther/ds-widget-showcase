@@ -58,7 +58,7 @@
                         {{ item.variant | titlecase }}
                     </ds-badge>
                     <span class="notification-panel__time">
-                        {{ item.createdAt | date: "shortTime" }}
+                        {{ item.createdAt | dsDate: "t" }}
                     </span>
                 </div>
                 @if (item.title) {

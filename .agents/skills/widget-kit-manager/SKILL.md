@@ -8,7 +8,7 @@ description: Creates, moves, and refactors shared widget components under libs/w
 This skill owns shared widget component libraries under `libs/widget-kit` and the promotion of widget-local components into them.
 The guiding principle is to share code through libraries, never by importing one widget from another, and to keep transport and host context at the boundaries.
 
-Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration.
+Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration and `.github/instructions/dates-instructions.md` when touching date or time behavior.
 Read `docs/adr/0006-shared-widget-libraries-and-grid-toolkit.md` and `docs/shared-widget-components.md` before placing, creating, or moving shared widget components.
 Shared domain services belong to `mock-services-manager` and `state-management`, generic design system primitives to `ds-manager`, widget remotes and workbench wiring to `widget-manager`, shared SCSS and styling rules to `styling-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and decision records to `adr-creator`.
 Every path is relative to the project root.
@@ -34,7 +34,7 @@ Mirror `libs/widget-frame` for the package layout and build setup:
 
 - `libs/widget-kit/<domain>/project.json` with name `widget-kit-<domain>`, tags `["scope:widgets", "type:widget-lib"]`, and an `@nx/angular:package` build target writing to `dist/libs/widget-kit/<domain>`.
 - `ng-package.json` with `dest: "../../dist/libs/widget-kit/<domain>"`, `entryFile: "src/index.ts"`, and `lib.styleIncludePaths: ["../../design-system/styles/scss"]` when the library uses `@design-system/styles`.
-- `package.json` with `@widget-kit/<domain>`, peer dependencies for Angular, the design system packages it uses, and any external runtime such as AG Grid, and `sideEffects: false`.
+- `package.json` with `@widget-kit/<domain>`, peer dependencies for Angular, the design system packages it uses, and any external runtime such as AG Grid, and `sideEffects: false`; declare `@date-service/date-service` when the library handles date or time values.
 - `tsconfig.json`, `tsconfig.lib.json`, `tsconfig.lib.prod.json`, `src/index.ts`, `README.md`, `docs/index.md`, and a component doc following the package docs layout.
 - A `tsconfig.base.json` path alias `@widget-kit/<domain>` to `./libs/widget-kit/<domain>/src/index.ts`.
 - An entry in `createSharedConfig()` in `tools/module-federation/shared.ts` for `@widget-kit/<domain>` so the host and remotes share one module identity and one service instance.
@@ -53,6 +53,7 @@ Do not add release or publishing configuration unless publishing is explicitly d
 - When an async flow is part of shared behavior, expose loading, error, and retry states. Prefer domain-service Observables or `resource()` with `firstValueFrom` for components that render inside widget remotes; avoid `rxResource()` there because Module Federation does not share the internal Angular `rxjs-interop` chunks. Host code may use `rxResource()`.
 - Keep per-widget mutable state in the widget or component instance; shared singleton service state is for intentionally shared data.
 - Use `injectWidgetChannel` or generic shared-state contracts only when the widget supplies identity; do not add widget-specific types or defaults to a shared library.
+- Use `DateService` from `@date-service/date-service` for all date and time logic and `dsDate` from `@design-system/pipes` for template date formatting; never use native Date APIs or direct Luxon, and keep Angular `DatePipe` to templates only.
 
 ## 3a. Composable toolkits in widget-kit
 
@@ -64,6 +65,7 @@ The exemplar is `@widget-kit/grid` in `libs/widget-kit/grid`:
 - Widgets render `<ag-grid-angular>` directly and register only the AG Grid modules each grid uses.
   Never add a grid wrapper component, a general grid directive, or a global module bundle.
 - The toolkit owns serializable column specs and shared rule packs, `GridStateController`, `GridEditController`, `GridInfiniteQueryController`, filter translation, shared cells and overlays, the design-system AG Grid theme and pagination theme part, and locale and pagination configuration.
+- Date and datetime column formatting and date filter value handling use `DateService`; AG Grid `DateFilterModule` and `agDateColumnFilter` remain filter configuration names.
 - Grids using `GridStateController` register `EventApiModule`; grids binding `dsGridLocaleText` or pagination locale text register `LocaleModule`; client grids using the `pageNumbers` panel register `PaginationPageNumbersModule`.
 - Grid state keys come from `gridStateKey({ appId, workspaceId, widgetId, gridId })` and are owned by showcase through `GridStateService` and `GridStateStore`.
 - AG Grid Enterprise stays opt-in per grid; `AG_GRID_LICENSE_KEY` is supplied at build time through `createFederationOverrides()` and never committed.

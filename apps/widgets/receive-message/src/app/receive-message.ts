@@ -1,5 +1,5 @@
-import { DatePipe } from "@angular/common";
 import { Component, computed, input, signal } from "@angular/core";
+import { DsDatePipe } from "@design-system/pipes";
 import {
     DsBadge,
     DsBadgeVariant,
@@ -35,7 +35,7 @@ import type { ReceivedWidgetMessage } from "./models/receive-message.model";
 @Component({
     selector: "app-receive-message",
     imports: [
-        DatePipe,
+        DsDatePipe,
         DsBadge,
         DsButton,
         DsCard,

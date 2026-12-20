@@ -10,6 +10,7 @@ You write scalable, well-bounded, and maintainable applications and libraries us
 - Import from a lib only through its public entry point (`index.ts`); do not reach into another lib's internal files.
 - Do not allow circular dependencies between libs; when two libs need each other, extract the shared code into a third lib they both depend on.
 - Enforce module boundaries with the `@nx/enforce-module-boundaries` ESLint rule, using type and scope tags to restrict which libs may import which.
+- Route date and time behavior through `DateService` from `@date-service/date-service` (see `.github/instructions/dates-instructions.md`); declare the dependency in publishable libraries, register shared runtime packages in `createSharedConfig()`, and let Node `.mjs` tooling import `tools/date-service.mjs` after `npx nx run date-service:node-build`.
 
 ## Scale and Splitting
 

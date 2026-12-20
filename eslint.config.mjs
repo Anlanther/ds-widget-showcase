@@ -97,6 +97,73 @@ export default [
         },
     },
     {
+        files: [
+            "apps/**/*.ts",
+            "libs/**/*.ts",
+            "tools/**/*.{ts,mjs}",
+            "tests/**/*.ts",
+            "reference-components/**/*.ts",
+        ],
+        rules: {
+            "no-restricted-imports": [
+                "error",
+                {
+                    paths: [
+                        {
+                            name: "luxon",
+                            message:
+                                "Use DateService from @date-service/date-service for all date and time operations.",
+                        },
+                    ],
+                },
+            ],
+            "no-restricted-syntax": [
+                "error",
+                {
+                    selector: "NewExpression[callee.name='Date']",
+                    message:
+                        "Use DateService from @date-service/date-service instead of new Date().",
+                },
+                {
+                    selector: "MemberExpression[object.name='Date']",
+                    message:
+                        "Use DateService from @date-service/date-service instead of Date.* APIs.",
+                },
+                {
+                    selector:
+                        "NewExpression[callee.object.name='Intl'][callee.property.name='DateTimeFormat']",
+                    message:
+                        "Use DateService from @date-service/date-service instead of Intl.DateTimeFormat.",
+                },
+                {
+                    selector:
+                        "CallExpression[callee.object.name='Intl'][callee.property.name='DateTimeFormat']",
+                    message:
+                        "Use DateService from @date-service/date-service instead of Intl.DateTimeFormat.",
+                },
+                {
+                    selector:
+                        "CallExpression[callee.property.name=/^(toISOString|toLocaleDateString|toLocaleTimeString)$/]:not([callee.object.name='DateService'])",
+                    message:
+                        "Use DateService from @date-service/date-service for date conversion and formatting.",
+                },
+            ],
+        },
+    },
+    {
+        files: ["libs/date-service/**/*.ts"],
+        rules: {
+            "no-restricted-imports": "off",
+            "no-restricted-syntax": "off",
+        },
+    },
+    {
+        files: ["tests/**/*.ts"],
+        rules: {
+            "@nx/enforce-module-boundaries": "off",
+        },
+    },
+    {
         files: ["**/module-federation.config.ts", "**/rspack.config.ts"],
         rules: {
             "@nx/enforce-module-boundaries": "off",

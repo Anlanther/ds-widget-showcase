@@ -26,6 +26,7 @@ Read [shared-widget-components.md](../../../../docs/shared-widget-components.md)
 | `libs/design-system/data`         | `@design-system/data`         | `design-system-data`       | Sort headers, tables, cell template directives, and paginators.                                                                                                                                                                                                     |
 | `libs/design-system/disclosure`   | `@design-system/disclosure`   | `design-system-disclosure` | Accordions and expansion panels.                                                                                                                                                                                                                                    |
 | `libs/design-system/pickers`      | `@design-system/pickers`      | `design-system-pickers`    | Date and time pickers.                                                                                                                                                                                                                                              |
+| `libs/design-system/pipes`        | `@design-system/pipes`        | `design-system-pipes`      | Shared standalone pipes including `dsDate` date formatting backed by `@date-service/date-service`.                                                                                                                                                                 |
 | `libs/design-system/tree`         | `@design-system/tree`         | `design-system-tree`       | Draggable tree with CRUD editing and configurable node start and end slot templates.                                                                                                                                                                               |
 | `libs/design-system/<new-domain>` | `@design-system/<new-domain>` | `design-system-<domain>`   | A new reusable component family with its own ownership, build, and release boundary.                                                                                                                                                                                |
 
@@ -37,6 +38,8 @@ Keep library dependencies acyclic:
 - `@design-system/navigation`, `@design-system/data`, `@design-system/disclosure`, `@design-system/overlays`, and `@design-system/tree` depend on `@design-system/tokens` and `@design-system/ui`.
 - `@design-system/tree` also depends on `@design-system/forms` for its inline rename input.
 - `@design-system/forms` and `@design-system/pickers` depend on `@design-system/tokens`, `@design-system/ui`, and `@design-system/overlays`.
+- `@design-system/pickers` also depends on `@date-service/date-service`.
+- `@design-system/pipes` depends only on `@date-service/date-service` and Angular core/common.
 - `@design-system/layout` depends only on `@design-system/tokens`.
 - Angular packages consume `@design-system/styles` through Sass include paths, not TypeScript imports. Set `lib.styleIncludePaths` in `ng-package.json` and `stylePreprocessorOptions.includePaths` in app and widget Rspack configs.
 - `@design-system/styles` is framework-agnostic, has no JavaScript entry point, and is not added to `createSharedConfig()`.

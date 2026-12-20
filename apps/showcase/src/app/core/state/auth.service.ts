@@ -1,6 +1,7 @@
 import { Service, computed, inject, signal } from "@angular/core";
 import { Router } from "@angular/router";
 import type { UrlTree } from "@angular/router";
+import { DateService } from "@date-service/date-service";
 import {
     SharedStateService,
     WidgetChannelService,
@@ -92,7 +93,7 @@ export class AuthService {
             codeChallenge,
             redirectUri: CALLBACK_REDIRECT_URI,
             returnUrl: sanitizeReturnUrl(returnUrl),
-            createdAt: Date.now(),
+            createdAt: DateService.nowMillis(),
         });
         this.errorState.set(null);
         return this.router.createUrlTree([AUTHORIZE_ROUTE], {

@@ -1,5 +1,6 @@
 import { HttpClient } from "@angular/common/http";
 import { Service, computed, inject, signal } from "@angular/core";
+import { DateService } from "@date-service/date-service";
 import type { Observable } from "rxjs";
 import type {
     Order,
@@ -80,26 +81,30 @@ function matchesOrderFilter(order: Order, filter: OrderFilter): boolean {
         }
     }
     if (filter.kind === "date") {
-        const raw = Date.parse(order[filter.field]);
-        const from = Date.parse(filter.value);
-        if (Number.isNaN(raw) || Number.isNaN(from)) {
+        const raw = DateService.parse(order[filter.field]);
+        const from = DateService.parse(filter.value);
+        if (!raw.isValid || !from.isValid) {
             return false;
         }
         switch (filter.operator) {
             case "equals":
-                return raw === from;
+                return DateService.isSame(raw, from);
             case "notEqual":
-                return raw !== from;
+                return !DateService.isSame(raw, from);
             case "lessThan":
-                return raw < from;
+                return DateService.isBefore(raw, from);
             case "greaterThan":
-                return raw > from;
+                return DateService.isAfter(raw, from);
             case "inRange": {
                 if (filter.valueTo === undefined) {
                     return false;
                 }
-                const to = Date.parse(filter.valueTo);
-                return !Number.isNaN(to) && raw >= from && raw <= to;
+                const to = DateService.parse(filter.valueTo);
+                return (
+                    to.isValid &&
+                    !DateService.isBefore(raw, from) &&
+                    !DateService.isAfter(raw, to)
+                );
             }
         }
     }
@@ -237,7 +242,7 @@ export class OrderService {
                     update.averageFillPrice === undefined
                         ? current.averageFillPrice
                         : update.averageFillPrice,
-                updatedAt: new Date().toISOString(),
+                updatedAt: DateService.nowISO(),
             };
 
             this.ordersState.update((orders) =>
@@ -284,7 +289,7 @@ export class OrderService {
                     ...(update.limitPrice !== undefined
                         ? { limitPrice: update.limitPrice }
                         : {}),
-                    updatedAt: new Date().toISOString(),
+                    updatedAt: DateService.nowISO(),
                 };
                 updated.push({ ...changed });
                 return changed;

@@ -18,6 +18,7 @@ The guiding rule is that every mock service behaves like a slow remote API: cold
 - Mock service methods return cold RxJS `Observable<T>` values that match the shape of `HttpClient` request Observables.
 - Reserve `protected readonly http = inject(HttpClient, { optional: true })` so widgets and shared widget components can inject the service without calling `provideHttpClient()`, and a real endpoint can replace `mockResponse(...)` with `this.http.get(...)`, `this.http.patch(...)`, or `this.http.post(...)` without changing consumers.
 - Keep fixtures in `src/lib/internal/mock-<domain>.ts`, hold current state in signals, clone emitted records so callers cannot mutate in-memory state, and expose a `reset...()` method that restores fixtures.
+- Use `DateService` from `@date-service/date-service` for mock service timestamps (`nowISO()`, `nowMillis()`), date filter parsing and comparison, and date validation; never use native Date APIs or direct Luxon, and add `@date-service/date-service` as a dependency when the library uses it.
 - Register each mock service as a workspace singleton in `createSharedConfig()` in `tools/module-federation/shared.ts` so the showcase host, widget remotes, and shared widget components share one instance and one in-memory state.
 - Consumers use `rxResource` in the host for loading, error, and retry state, `resource()` from `@angular/core` with `firstValueFrom` inside widget remotes, or `toSignal` in an injection context for one-shot data. Widget remotes must not use `rxResource` because Module Federation does not share the internal Angular `rxjs-interop` chunks.
 - Paged query methods filter and sort the full fixture or dataset before slicing the requested page and return both `rows` and `total`; never filter or sort only the loaded page.
@@ -62,6 +63,11 @@ rg -n "MIN_MOCK_DELAY_MS|MAX_MOCK_DELAY_MS|DEFAULT_MOCK_DELAY_MS|timer\\(|setTim
 Confirm every mock service uses `MIN_MOCK_DELAY_MS` of `1000` and `MAX_MOCK_DELAY_MS` of `3000`, and no fixed short delay remains.
 Include any consuming `widget-kit-<domain>` and `widgets-<name>` projects in lint and build validation when service APIs or state change.
 Run any existing unit tests for the touched libraries if they exist.
+Verify no native date usage remains in mock services:
+
+```sh
+rg -n "new Date|Date\.now|Date\.parse|Date\.UTC|from \"luxon\"|from 'luxon'" libs/*-service/src
+```
 
 ## Report
 

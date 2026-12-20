@@ -1,4 +1,6 @@
 import type { ColDef, ValueFormatterParams } from "ag-grid-community";
+import { DateService } from "@date-service/date-service";
+import type { DateInput } from "@date-service/date-service";
 import type {
     GridColumnKind,
     GridColumnRule,
@@ -42,11 +44,24 @@ function formatDate(value: unknown, includeTime: boolean): string {
     if (value === null || value === undefined || value === "") {
         return "";
     }
-    const date = value instanceof Date ? value : new Date(String(value));
-    if (Number.isNaN(date.getTime())) {
+    const input = value as DateInput;
+    if (!DateService.isValid(input)) {
         return String(value);
     }
-    return includeTime ? date.toLocaleString() : date.toLocaleDateString();
+    return includeTime
+        ? DateService.toLocaleString(input, {
+              year: "numeric",
+              month: "numeric",
+              day: "numeric",
+              hour: "numeric",
+              minute: "numeric",
+              second: "numeric",
+          })
+        : DateService.toLocaleDateString(input, {
+              year: "numeric",
+              month: "numeric",
+              day: "numeric",
+          });
 }
 
 function defaultFormatter<TData>(

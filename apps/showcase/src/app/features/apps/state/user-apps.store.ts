@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, resource, signal } from "@angular/core";
+import { DateService } from "@date-service/date-service";
 import { CREATE_APP_DEFAULT_CATEGORY } from "../constants/create-app.constants";
 import type { CreateAppValue, UserApp } from "../models/user-app.model";
 import { createUserAppId } from "../models/user-app.model";
@@ -84,7 +85,7 @@ export class UserAppsStore {
             tags: [...value.tags],
             icon: value.icon,
             iconTone: value.iconTone,
-            createdAt: new Date().toISOString(),
+            createdAt: DateService.nowISO(),
         };
         const next = [app, ...this.createdApps()];
         this.createdOverrides.set(next);

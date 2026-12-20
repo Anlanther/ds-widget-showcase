@@ -12,6 +12,7 @@ Read the design-system ADRs listed under `## ADR` in `docs/index.md` (0002-0006)
 Docs and indexes belong to `doc-manager`, package READMEs to `readme-manager`, showcase workbench widgets and their Module Federation remotes to `widget-manager`, shared widget components used by multiple widgets to `widget-kit-manager`, and the `@design-system/styles` Sass layer and styling migrations to `styling-manager`.
 Component SCSS uses `@use "index" as ds;` with the shared mixins and functions from `@design-system/styles` instead of repeating focus, tone, surface, typography, transition, or reset recipes.
 Paths are relative to the project root unless they point under `references/`.
+All date and time logic follows `.github/instructions/dates-instructions.md`; shared template date formatting belongs to `@design-system/pipes`.
 
 ## 1. Decide placement
 
@@ -28,6 +29,7 @@ Paths are relative to the project root unless they point under `references/`.
     - `@design-system/data` (`libs/design-system/data`) for sort headers, tables, cell template directives, and paginators.
     - `@design-system/disclosure` (`libs/design-system/disclosure`) for accordions and expansion panels.
     - `@design-system/pickers` (`libs/design-system/pickers`) for date and time pickers.
+    - `@design-system/pipes` (`libs/design-system/pipes`) for shared standalone pipes, including `dsDate` date formatting backed by `@date-service/date-service`.
     - `@design-system/tree` (`libs/design-system/tree`) for the draggable tree with CRUD editing and node start and end slot directives.
 - Nx project names match `design-system-<domain>`, except the `@design-system/ui` package whose Nx project is `design-system`.
 - The default token library is `indigo-slate`; `amber-sand` and `sage-mist` also ship today.
@@ -70,6 +72,13 @@ Every app configures its component size at the top level, and every component mu
 - Use density CSS custom properties such as `--ds-control-height`, `--ds-space-*`, `--ds-font-size-*`, `--ds-icon-size-*`, `--ds-card-padding`, and `--ds-tab-bar-height` instead of hardcoded dimensions that break when the root size changes.
 - Use `@design-system/styles` mixins and functions for focus rings, surfaces, tones, typography, transitions, reduced motion, breakpoints, density-relative sizes, and button or interactive row resets instead of repeating declarations.
 - Verify every component at all three sizes before considering it complete.
+
+### Date and time
+
+- Use `DateService` from `@date-service/date-service` for all date and time parsing, arithmetic, comparison, timestamps, and formatting in design system components; never use native Date APIs, `Intl.DateTimeFormat`, or direct Luxon.
+- Use `dsDate` from `@design-system/pipes` for template date formatting; Angular `DatePipe` is allowed only in component templates, never in TypeScript logic.
+- `@design-system/pickers` and `@design-system/pipes` depend on `@date-service/date-service`; declare the dependency and `allowedNonPeerDependencies` entry when a new package uses date behavior.
+- Follow `.github/instructions/dates-instructions.md` for the full date handling rules.
 
 ### Tokens may change
 

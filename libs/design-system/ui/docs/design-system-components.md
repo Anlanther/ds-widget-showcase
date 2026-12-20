@@ -36,6 +36,7 @@ Other component families live in separate design system packages so teams can ow
 | `@design-system/data`       | `ds-sort-header`, `ds-table`, `[dsTableCell]`, `ds-paginator`                                                                                              | [design-system-components-data.md](../../data/docs/design-system-components-data.md)                   |
 | `@design-system/disclosure` | `ds-accordion`, `ds-expansion-panel`                                                                                                                       | [design-system-components-disclosure.md](../../disclosure/docs/design-system-components-disclosure.md) |
 | `@design-system/pickers`    | `ds-datepicker`, `ds-timepicker`                                                                                                                           | [design-system-components-pickers.md](../../pickers/docs/design-system-components-pickers.md)          |
+| `@design-system/pipes`      | `dsDate`                                                                                                                                                   | [design-system-components-pipes.md](../../pipes/docs/design-system-components-pipes.md)                |
 | `@design-system/tree`       | `ds-tree`, `[dsTreeStart]`, `[dsTreeEnd]`                                                                                                                  | [design-system-components-tree.md](../../tree/docs/design-system-components-tree.md)                   |
 
 ```ts
@@ -46,6 +47,7 @@ import { DsMenu, DsMenuItem } from "@design-system/overlays";
 import { DsTable, DsPaginator } from "@design-system/data";
 import { DsAccordion } from "@design-system/disclosure";
 import { DsDatepicker } from "@design-system/pickers";
+import { DsDatePipe } from "@design-system/pipes";
 import { DsTree } from "@design-system/tree";
 ```
 

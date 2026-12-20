@@ -6,5 +6,8 @@
         "@angular/core": "^22.0.0",
         "@design-system/ui": "0.0.1"
     },
+    "dependencies": {
+        "@date-service/date-service": "0.0.1"
+    },
     "sideEffects": false
 }

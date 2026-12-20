@@ -8,7 +8,7 @@ description: Designs and changes application state across showcase, shared libra
 This skill owns application state ownership, structure, and implementation conventions.
 Keep state with the smallest owner that needs it and use signals for reactive state instead of a global store.
 
-Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first.
+Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first; read `.github/instructions/dates-instructions.md` when touching timestamps or date state.
 Read `docs/adr/0010-state-management-persistence-and-debugging.md` for the state-management, widget-local state service, backend persistence, and debugging decisions, and `docs/adr/0009-showcase-shell-and-workbench.md` for workbench layout and lifecycle state.
 Read `apps/showcase/docs/state-management.md` when working in showcase and `libs/shared-state/docs/widget-contract.md` when the host and a widget remote interact.
 Read `libs/shared-state/docs/widget-channels.md` and `apps/showcase/docs/app-channels.md` when adding cross-widget messaging, app channel selections, or channel persistence.
@@ -62,6 +62,7 @@ Never import from `apps/showcase` in a widget remote.
 - Use `set()` or `update()` with immutable copies; never mutate signal values or exposed collections in place.
 - Clean up timers, subscriptions, and async work with `DestroyRef` or cancellation.
 - Key state that survives unmount by stable instance identity, such as `widgetId` and `workspaceId`.
+- Create timestamps with `DateService.nowMillis()` for numeric epoch fields and `DateService.nowISO()` for UTC ISO fields, and compare or sort dates with `DateService`; never use `Date.now()` or `new Date()` in stores or services.
 
 Read `references/state-patterns.md` for service, signal, async, persistence, and contract examples.
 

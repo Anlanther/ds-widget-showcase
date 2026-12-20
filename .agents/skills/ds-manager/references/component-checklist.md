@@ -42,6 +42,7 @@
 - Follows `.github/instructions/angular-instructions.md`: standalone with no `standalone: true`, no explicit `changeDetection` because `OnPush` is the default in Angular v22+, and host bindings in the `host` object.
 - Signals and `computed()` used for state; `inject()` used for DI.
 - Native control flow and `class`/`style` bindings used instead of `ngClass`/`ngStyle`.
+- Date and time behavior uses `DateService` and `dsDate`; no native Date APIs, direct Luxon, or `DatePipe` logic in TypeScript.
 - Templates and styles kept in `.html` and `.scss` files with relative `templateUrl` and `styleUrl`, except template-free primitives.
 - Component SCSS loads `@use "index" as ds;` from `@design-system/styles` and uses shared mixins and functions for focus rings, surfaces, tones, typography, transitions, reduced motion, breakpoints, and density-relative sizes.
 - Component SCSS does not duplicate focus ring, tone map, surface, typography, reset, or transition recipes.

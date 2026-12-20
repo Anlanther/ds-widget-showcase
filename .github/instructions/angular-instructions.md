@@ -36,7 +36,8 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Keep host context at the widget boundary: pass IDs and data to shared widget components through inputs and adapt their outputs to `onAction`
 - Do NOT use `ngClass`, use `class` bindings instead
 - Do NOT use `ngStyle`, use `style` bindings instead
-- Do NOT import `CommonModule`, import only the directives and pipes the template uses, such as `AsyncPipe` or `DatePipe`
+- Do NOT import `CommonModule`, import only the directives and pipes the template uses, such as `AsyncPipe` or `DatePipe` for template-only formatting
+- Use `dsDate` from `@design-system/pipes` for template date formatting backed by `DateService`; follow `.github/instructions/dates-instructions.md` for all date and time handling
 - When using external templates/styles, use paths relative to the component TS file.
 - For SCSS and visual styling, follow `.github/instructions/styling-instructions.md`.
 
@@ -57,6 +58,12 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Key persisted grid state with `gridStateKey({ appId, workspaceId, widgetId, gridId })`, pass sanitized state to `[initialState]`, flush after programmatic column edits, and keep AG Grid types out of `@shared-state/shared-state`
 - Grid action cells map to `injectWidgetChannel()` for cross-widget messages and `onAction` for host intents
 
+## Dates and Time
+
+- Follow `.github/instructions/dates-instructions.md`.
+- Use `DateService` from `@date-service/date-service` for all date and time creation, parsing, formatting, comparison, timestamps, and arithmetic; do not use native Date APIs, `Intl.DateTimeFormat`, or direct Luxon in TypeScript.
+- Angular `DatePipe` is allowed only in component templates; never use it for date logic in TypeScript.
+
 ## Async and RxJS
 
 - Use RxJS Observables and operators for async work, HTTP calls, debounced writes, and serialized queues instead of Promises, Promise chains, or manual timers.
@@ -70,7 +77,7 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Keep templates simple and avoid complex logic
 - Use native control flow (`@if`, `@for`, `@switch`) instead of `*ngIf`, `*ngFor`, `*ngSwitch`
 - Use the async pipe to handle observables
-- Do not assume globals like (`new Date()`) are available.
+- Do not use native Date APIs such as `new Date()` in components; use `DateService`, and templates may use `dsDate` or template-only `DatePipe`.
 
 ## Services
 

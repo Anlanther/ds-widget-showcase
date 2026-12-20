@@ -1,5 +1,6 @@
 import { Service, computed, signal } from "@angular/core";
 import type { Signal } from "@angular/core";
+import { DateService } from "@date-service/date-service";
 import {
     PRIVATE_APP_CHANNEL,
     isWidgetMessageType,
@@ -125,7 +126,7 @@ export class WidgetChannelService {
         const envelope = {
             ...message,
             sender: { ...sender },
-            sentAt: Date.now(),
+            sentAt: DateService.nowMillis(),
         } as WidgetMessageEnvelope;
 
         for (const record of Array.from(this.subscriptions.values())) {

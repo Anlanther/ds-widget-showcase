@@ -1,3 +1,5 @@
+import { DateService } from "../date-service.mjs";
+
 export const SESSION_COOKIE_NAME = "showcase_mock_session";
 const MAX_BODY_BYTES = 1024 * 1024;
 
@@ -112,7 +114,10 @@ export function parseCookies(req) {
 }
 
 export function sessionCookie(sessionId, expiresAt) {
-    const maxAge = Math.max(0, Math.floor((expiresAt - Date.now()) / 1000));
+    const maxAge = Math.max(
+        0,
+        Math.floor((expiresAt - DateService.nowMillis()) / 1000),
+    );
     return `${SESSION_COOKIE_NAME}=${encodeURIComponent(sessionId)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}`;
 }
 

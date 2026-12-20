@@ -15,6 +15,7 @@ See [design-system-components.md](../../ui/docs/design-system-components.md) for
 - `DsTimeHourCycle` - hour cycle type `"h23" | "h12"`.
 
 The functions in `date-utils.ts` such as `parseIsoDate`, `formatIsoDate`, `addDays`, `addMonths`, `buildMonthGrid`, `weekdayLabels`, `formatDisplayDate`, `formatLongDate`, `formatMonthYear`, and `normalizeDateInput` are internal helpers built on `@date-service/date-service` and are not re-exported by the package.
+All date parsing, arithmetic, formatting, and comparison in the picker components uses `DateService`; do not use native Date APIs or `DatePipe` in picker TypeScript code.
 
 ```ts
 import { DsDatepicker, DsTimepicker } from "@design-system/pickers";

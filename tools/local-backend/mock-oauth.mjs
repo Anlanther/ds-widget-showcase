@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
+import { DateService } from "../date-service.mjs";
 
 const MOCK_CLIENT_ID = "showcase";
 const AUTHORIZATION_CODE_TTL_MS = 2 * 60 * 1000;
@@ -210,7 +211,7 @@ export function createMockOAuth(state) {
             redirectUri: request.redirectUri,
             state: request.state,
             codeChallenge: request.codeChallenge,
-            expiresAt: Date.now() + AUTHORIZATION_CODE_TTL_MS,
+            expiresAt: DateService.nowMillis() + AUTHORIZATION_CODE_TTL_MS,
         });
         return { code };
     }
@@ -224,7 +225,7 @@ export function createMockOAuth(state) {
         }
         const record = codes.get(request.code);
         codes.delete(request.code);
-        if (!record || record.expiresAt <= Date.now()) {
+        if (!record || record.expiresAt <= DateService.nowMillis()) {
             throw new Error("The authorization code is invalid or expired.");
         }
         if (
@@ -246,7 +247,7 @@ export function createMockOAuth(state) {
             throw new Error("The authorized persona no longer exists.");
         }
         const sessionId = randomUrlSafe(32);
-        const expiresAt = Date.now() + SESSION_TTL_MS;
+        const expiresAt = DateService.nowMillis() + SESSION_TTL_MS;
         state.sessions[sessionId] = {
             accessToken: randomUrlSafe(32),
             personaId: persona.id,
@@ -263,7 +264,7 @@ export function createMockOAuth(state) {
         if (!session) {
             return { session: null, changed: false };
         }
-        if (session.expiresAt <= Date.now()) {
+        if (session.expiresAt <= DateService.nowMillis()) {
             delete state.sessions[sessionId];
             return { session: null, changed: true };
         }

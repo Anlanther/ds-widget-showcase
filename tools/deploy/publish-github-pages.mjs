@@ -2,6 +2,7 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { workspaceRoot, configureCommitter, currentCommit, git } from "./git.mjs";
 import { resolveEnvironment } from "./environments.mjs";
+import { DateService } from "../date-service.mjs";
 import {
     createAndPushDeploymentTag,
     ensureTagAvailable,
@@ -120,11 +121,20 @@ try {
     } catch {
         deployments = {};
     }
+    const now = DateService.now();
     deployments[options.target] = {
         environment,
         tag,
         commit,
-        deployedAt: new Date().toISOString(),
+        deployedAt: DateService.toISOString(now),
+        deployedAtDisplay: DateService.toLocaleString(now, {
+            year: "numeric",
+            month: "numeric",
+            day: "numeric",
+            hour: "numeric",
+            minute: "numeric",
+            second: "numeric",
+        }),
         url: config.endpoint,
     };
     await writeFile(

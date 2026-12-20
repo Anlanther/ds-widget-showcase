@@ -55,7 +55,7 @@
                         {{ typeLabel(entry.type) }}
                     </ds-badge>
                     <time [attr.datetime]="entry.sentAt"
-                        >{{ entry.sentAt | date: "HH:mm:ss" }}</time
+                        >{{ entry.sentAt | dsDate: "HH:mm:ss" }}</time
                     >
                 </ds-inline>
                 <p class="message-logger__text">{{ entry.text }}</p>

@@ -1,4 +1,5 @@
 import { Service, computed, signal } from "@angular/core";
+import { DateService } from "@date-service/date-service";
 import { createUuid } from "../utils/create-uuid";
 import type {
     ShowcaseNotification,
@@ -27,7 +28,7 @@ export class NotificationCenterService {
             title: input.title,
             message: input.message,
             variant: input.variant,
-            createdAt: Date.now(),
+            createdAt: DateService.nowMillis(),
             read: false,
         };
         this.notificationsState.update((items) => [created, ...items]);

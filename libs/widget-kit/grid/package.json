@@ -10,5 +10,8 @@
         "ag-grid-community": "36.3.0",
         "rxjs": "~7.8.0"
     },
+    "dependencies": {
+        "@date-service/date-service": "0.0.1"
+    },
     "sideEffects": false
 }

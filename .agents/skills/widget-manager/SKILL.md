@@ -8,7 +8,7 @@ description: Creates, moves, and edits showcase workbench widgets, each packaged
 This skill owns showcase workbench widgets and their Module Federation remotes under `apps/widgets`.
 Each widget is an independently deployable Angular remote that exposes `./Widget` and `./Metadata`, and showcase loads it at runtime through `apps/showcase/public/module-federation.manifest.json` using shared singleton Angular and design system runtimes.
 
-Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration.
+Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration and `.github/instructions/dates-instructions.md` when touching date or time behavior.
 Read `docs/adr/0004-widget-remotes-and-shared-runtime.md` and `docs/adr/0005-widget-contract-messaging-and-host-commands.md` before changing shared runtime, widget contracts, or host-remote communication.
 Read `docs/adr/0005-widget-contract-messaging-and-host-commands.md`, `apps/showcase/docs/app-channels.md`, and `libs/shared-state/docs/widget-channels.md` when changing widget messaging or app channel behavior.
 Reusable design system primitives belong to `ds-manager`, shared widget components used by multiple widgets to `widget-kit-manager` and `libs/widget-kit/<domain>`, shared SCSS and styling rules to `styling-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and state ownership, persistence, and cross-remote state patterns to `state-management`.
@@ -87,6 +87,7 @@ app/constants/<thing>.constants.ts
 
 Open `references/component-and-token-conventions.md` for shared contract inputs, primitives, accessibility, and token/theme requirements.
 Widgets declare `appId` with `widgetId` and `workspaceId`; use `injectWidgetChannel()` for typed pub/sub instead of importing peer widgets or using DOM events.
+Keep all date and time logic in `DateService` from `@date-service/date-service`; format templates with `dsDate` from `@design-system/pipes` or template-only Angular `DatePipe`, and never use native Date APIs or direct Luxon in widget code.
 Keep styles token-driven so they respond to the host's design system service and CSS variables after federation loading.
 
 ### Widget grids

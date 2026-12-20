@@ -1,4 +1,5 @@
 import { Component, computed, inject, output, signal } from "@angular/core";
+import { DateService } from "@date-service/date-service";
 import {
     DsBadge,
     DsButton,
@@ -62,7 +63,7 @@ export class MyApps {
             [...this.userApps.createdApps()]
                 .sort(
                     (first, second) =>
-                        second.createdAt.localeCompare(first.createdAt) ||
+                        DateService.compare(second.createdAt, first.createdAt) ||
                         first.name.localeCompare(second.name),
                 )
                 .map(createdAppToCard),

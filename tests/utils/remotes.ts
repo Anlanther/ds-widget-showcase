@@ -1,4 +1,5 @@
 import { request } from "@playwright/test";
+import { DateService } from "../../libs/date-service/src/index";
 
 const GATEWAY_URL = "http://localhost:4300";
 const WIDGET_CONTAINERS = [
@@ -11,10 +12,10 @@ const WIDGET_CONTAINERS = [
 
 export async function waitForWidgetRemotes(timeoutMs = 90000): Promise<void> {
     const context = await request.newContext();
-    const deadline = Date.now() + timeoutMs;
+    const deadline = DateService.nowMillis() + timeoutMs;
 
     try {
-        while (Date.now() < deadline) {
+        while (DateService.nowMillis() < deadline) {
             try {
                 const manifestResponse = await context.get(
                     `${GATEWAY_URL}/module-federation.manifest.json`,

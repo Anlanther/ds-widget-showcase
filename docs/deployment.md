@@ -139,6 +139,9 @@ The deployment gate verifies that the manager page loads and opens every story f
 
 ## Local verification commands
 
+The deployment scripts that use `tools/date-service.mjs` require the date service Node build.
+Run `npx nx run date-service:node-build` before running them manually; the publish workflows run this build automatically.
+
 Build and test Showcase for GitHub Pages:
 
 ```sh

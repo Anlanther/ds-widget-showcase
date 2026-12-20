@@ -65,6 +65,21 @@ export abstract class CalendarDateService {
         return resolveDateTime(value).toMillis();
     }
 
+    /** Current instant in milliseconds since the Unix epoch. */
+    static nowMillis(): number {
+        return CalendarDateService.now().toMillis();
+    }
+
+    /** Current instant in UTC ISO 8601 format with a trailing `Z`. */
+    static nowISO(): string {
+        return CalendarDateService.toISOString(CalendarDateService.now()) ?? "";
+    }
+
+    /** UTC ISO 8601 representation with a trailing `Z`, or `null` for an invalid date. */
+    static toISOString(value: DateInput): string | null {
+        return resolveDateTime(value).toUTC().toISO();
+    }
+
     /** Full ISO 8601 representation, or `null` for an invalid date. */
     static toISO(value: DateInput, options: DateOptions = {}): string | null {
         return resolveDateTime(value, options.zone).toISO();
@@ -102,6 +117,32 @@ export abstract class CalendarDateService {
             dt = dt.setLocale(options.locale);
         }
         return dt.toLocaleString(format);
+    }
+
+    /** Format a date without time using `Intl.DateTimeFormat` options. */
+    static toLocaleDateString(
+        value: DateInput,
+        format: Intl.DateTimeFormatOptions = {
+            year: "numeric",
+            month: "numeric",
+            day: "numeric",
+        },
+        options: FormatOptions = {},
+    ): string {
+        return CalendarDateService.toLocaleString(value, format, options);
+    }
+
+    /** Format a time without date using `Intl.DateTimeFormat` options. */
+    static toLocaleTimeString(
+        value: DateInput,
+        format: Intl.DateTimeFormatOptions = {
+            hour: "numeric",
+            minute: "numeric",
+            second: "numeric",
+        },
+        options: FormatOptions = {},
+    ): string {
+        return CalendarDateService.toLocaleString(value, format, options);
     }
 
     static isBefore(start: DateInput, end: DateInput): boolean {

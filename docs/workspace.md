@@ -5,7 +5,7 @@ It uses Nx 24, Angular 22.3, and TypeScript 6.
 
 ## Projects
 
-Nx detects thirty-two projects:
+Nx detects thirty-three projects:
 
 - `nx-angular-repo` - the workspace root project, defined in `project.json`, which holds workspace-level targets such as `local-registry`.
 - `design-system` - the publishable Angular core and primitives library in `libs/design-system/ui`, published as `@design-system/ui`.
@@ -16,11 +16,12 @@ Nx detects thirty-two projects:
 - `design-system-data` - the Angular data component library in `libs/design-system/data`, published as `@design-system/data`.
 - `design-system-disclosure` - the Angular disclosure component library in `libs/design-system/disclosure`, published as `@design-system/disclosure`.
 - `design-system-pickers` - the Angular picker component library in `libs/design-system/pickers`, published as `@design-system/pickers`.
+- `design-system-pipes` - the Angular shared pipes library in `libs/design-system/pipes`, published as `@design-system/pipes`.
 - `design-system-tree` - the Angular tree component library in `libs/design-system/tree`, published as `@design-system/tree`.
 - `design-system-tokens` - the framework-agnostic token library in `libs/design-system/tokens`, published as `@design-system/tokens`, hosting the `indigo-slate`, `amber-sand`, and `sage-mist` token libraries with light and dark palettes.
 - `design-system-styles` - the framework-agnostic Sass helper library in `libs/design-system/styles`, published as `@design-system/styles`.
 - `design-system-icons` - the framework-agnostic icon library in `libs/design-system/icons`, published as `@design-system/icons`.
-- `date-service` - a publishable TypeScript date utility library in `libs/date-service`, published as `@date-service/date-service`.
+- `date-service` - a publishable TypeScript date utility library in `libs/date-service`, published as `@date-service/date-service`; all workspace date and time logic goes through it.
 - `order-service` - the mock async order data service library in `libs/order-service`, published as `@order-service/order-service`.
 - `instrument-service` - the mock async instrument reference and market data service library in `libs/instrument-service`, published as `@instrument-service/instrument-service`.
 - `user-directory-service` - the mock async user and team directory service library in `libs/user-directory-service`, published as `@user-directory-service/user-directory-service`.
@@ -47,7 +48,7 @@ See [workspace-projects.md](./workspace-projects.md) for per-project details, ke
 - `nx.json` configures build caching, eslint target inference, Storybook plugin targets, `@nx/rspack/plugin` inferred Rspack build and serve targets, release versioning, a fixed release group for the design system packages, and `scss` style defaults for generated Angular projects.
 - `tools/ports` holds the shared workspace port registry, widget port allocation helpers, the Nx graph launcher, and the `ports:check` and `ports:sync-devcontainer` targets; see [port-registry.md](../tools/ports/docs/port-registry.md).
 - `eslint.config.mjs` configures `@nx/enforce-module-boundaries` with the tag constraints listed in [dependency boundaries](./design-system-development.md#dependency-boundaries).
-- `.github/instructions/` holds the project's Angular, Nx, and styling coding guidelines.
+- `.github/instructions/` holds the project's Angular, Nx, styling, and date handling guidelines.
 - `.agents/skills/` holds the repository agent skills: `adr-creator`, `ag-dev`, `agent-efficiency-audit`, `doc-manager`, `ds-manager`, `instructions-writer`, `mock-services-manager`, `readme-manager`, `setup-e2e-tests`, `skill-writer`, `state-management`, `styling-manager`, `widget-kit-manager`, and `widget-manager`.
 - `.github/skills` is a symlink to `.agents/skills`; search `.agents/skills` to avoid duplicate matches.
 
@@ -72,6 +73,7 @@ npx nx build design-system-layout
 npx nx build design-system-data
 npx nx build design-system-disclosure
 npx nx build design-system-pickers
+npx nx build design-system-pipes
 npx nx build design-system-tree
 ```
 
@@ -79,6 +81,7 @@ Build the date service library:
 
 ```sh
 npx nx build date-service
+npx nx run date-service:node-build
 ```
 
 Build the mock service libraries:

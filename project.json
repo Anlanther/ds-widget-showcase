@@ -2,6 +2,12 @@
   "name": "nx-angular-repo",
   "$schema": "node_modules/nx/schemas/project-schema.json",
   "targets": {
+    "lint": {
+        "executor": "nx:run-commands",
+        "options": {
+            "command": "npx eslint --no-error-on-unmatched-pattern tools tests reference-components"
+        }
+    },
     "local-registry": {
       "executor": "@nx/js:verdaccio",
       "options": {
