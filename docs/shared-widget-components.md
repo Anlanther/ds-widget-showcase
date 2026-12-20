@@ -1,7 +1,7 @@
 # Shared Widget Components
 
 This guide covers where components shared by multiple widgets live and how to keep widgets decoupled from each other and from the host.
-It applies the decision recorded in [ADR 0028](./adr/0028-place-shared-widget-components-in-widget-kit-libraries.md).
+It applies the decision recorded in [ADR 0006](./adr/0006-shared-widget-libraries-and-grid-toolkit.md).
 For agent-facing rules, see the `widget-kit-manager`, `widget-manager`, `ds-manager`, `state-management`, `mock-services-manager`, and `styling-manager` skills.
 
 ## Placement
@@ -30,13 +30,16 @@ graph TD
   widgets --> kit["@widget-kit/#lt;domain#gt;"]
   widgets --> service["@#lt;domain#gt;-service (models + API calls)"]
   widgets --> frame["@widget-frame/widget-frame (widget shell and host chrome)"]
+  widgets --> state["@shared-state/shared-state (contracts and shared runtime state)"]
+  widgets --> ds["@design-system/* (generic UI, tokens, styles)"]
   kit --> service
-  kit --> ds["@design-system/* (generic UI, tokens, styles)"]
+  kit --> state
+  kit --> ds
 ```
 
 Widget-kit libraries may depend on design system packages, `@shared-state/shared-state`, service libraries, other widget-kit libraries, and framework-agnostic util libraries.
 Widget-kit libraries must not depend on `apps/showcase`, widget remotes, or `@widget-frame/widget-frame`.
-Service libraries and `@shared-state/shared-state` must not depend on `@design-system/*` UI packages, widget-kit, widget remotes, or showcase.
+Service libraries and `@shared-state/shared-state` must not depend on design system UI components, widget-kit, widget remotes, or showcase; `@shared-state/shared-state` only imports the design system badge and card tone types for its widget metadata and contract types.
 Dependency direction is enforced by the `type:widget-remote` and `type:widget-lib` tags in `eslint.config.mjs`; see the canonical tag table in [design-system-development.md](./design-system-development.md#dependency-boundaries).
 
 ## Creating a widget-kit library
@@ -55,7 +58,7 @@ Mirror `libs/widget-frame` for the package layout and build setup:
 - An entry in `createSharedConfig()` in `tools/module-federation/shared.ts` for `@widget-kit/<domain>` so the host and remotes share one module identity and one service instance.
 - `wk-` selectors and `Wk` class names.
 
-Add the package to the root `docs/index.md` Packages group and the workspace project docs when it is created.
+Add the package to the root `docs/index.md` Packages group and the workspace project reference in `docs/workspace-projects.md` when it is created.
 Do not add release or publishing configuration unless publishing is explicitly decided; widget-kit packages start as workspace libraries like `libs/widget-frame`.
 
 ## API-backed shared components
@@ -83,7 +86,7 @@ Do not add a grid wrapper component or a general grid directive to the toolkit.
 - **Cells and actions** - shared status, boolean, action, tooltip, and overlay components are registered by the built-in rules; widgets adapt action events to `injectWidgetChannel()` and `onAction`.
 - **Enterprise** - AG Grid Enterprise stays opt-in per grid and widget; `AG_GRID_LICENSE_KEY` is supplied at build time through `createFederationOverrides()` and never committed.
 
-See [grid toolkit docs](../libs/widget-kit/grid/docs/index.md) for the package documentation and [ADR 0030](./adr/0030-use-ag-grid-as-a-composable-shared-grid-toolkit.md) for the decision.
+See [grid toolkit docs](../libs/widget-kit/grid/docs/index.md) for the package documentation and [ADR 0006](./adr/0006-shared-widget-libraries-and-grid-toolkit.md) for the decision.
 
 ## Keeping the host boundary clean
 
@@ -117,5 +120,5 @@ Verify loading, error, retry, empty, keyboard focus, accessible names, and reduc
 ## Release and versioning
 
 Widget-kit packages start as workspace libraries like `libs/widget-frame`; add release configuration and update `docs/local-registry.md` only when publishing is explicitly decided.
-`createSharedConfig()` shares workspace libraries with `requiredVersion: "^0.0.0"` and the `loaded-first` strategy.
+`createSharedConfig()` shares workspace libraries as singletons with `requiredVersion: "^0.0.0"`, and the host and remotes set the `loaded-first` share strategy in their Module Federation config.
 Before remotes with different widget-kit versions are deployed independently, decide the shared library versioning and compatibility policy.

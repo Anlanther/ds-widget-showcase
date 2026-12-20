@@ -1,7 +1,7 @@
 # Styling
 
 This guide covers how styling is shared across the design system, showcase, widget remotes, the widget frame, and widget-kit libraries.
-It applies the decisions recorded in [ADR 0027](./adr/0027-share-styling-through-styles-package-and-primitives.md).
+It applies the decisions recorded in [ADR 0002](./adr/0002-design-system-packages-tokens-and-styling.md).
 For the helper API, see [design-system-styles.md](../libs/design-system/styles/docs/design-system-styles.md).
 For agent-facing rules, see [styling-instructions.md](../.github/instructions/styling-instructions.md) and the `styling-manager`, `ds-manager`, and `widget-kit-manager` skills.
 
@@ -76,7 +76,8 @@ Verify grid styling in the browser or with Playwright because AG Grid virtualisa
 ## Guardrails and validation
 
 - `npm run lint:styles` runs stylelint with rules for token-only values, no `@import` or `@extend`, no `!important` or deep selectors, and no duplicate declarations or selectors.
-- `npm run test:visual` runs the Playwright visual baseline for the authorize page, Apps, My Apps, and the built-in messaging workspace; `npx nx run widgets-core-grid:e2e` covers grid editing, server paging, and AG Grid diagnostics, while `tests/core-grid.spec.ts` covers the Orders app and persisted grid state in showcase.
+- `npm run test:visual` runs the root Playwright suite, including the visual baseline for the authorize page, Apps, My Apps, the Interopability workspace, and the Console Lab workspace, plus the specs for core grid state persistence, showcase console notifications, and navigation lock.
+- `npx nx run widgets-core-grid:e2e` covers cell editing, bulk save, failure revert, server paging, sorting, filtering, pagination, and AG Grid diagnostics in the Core Grid standalone preview, while `npx nx run widgets-showcase-console:e2e` covers the Console Lab standalone preview disconnected state.
 - `npm run test:visual:update` regenerates visual snapshots after reviewed intentional changes.
 - CI runs `npm run lint:styles` alongside Nx lint and builds.
 - Verify styling changes across token libraries, light and dark schemes, `sm`/`md`/`lg` density, keyboard focus, and reduced motion.

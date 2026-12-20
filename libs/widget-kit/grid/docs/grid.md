@@ -4,7 +4,7 @@
 Each widget owns its `<ag-grid-angular>` element, `[modules]` array, column definitions, toolbar, row data or datasource, and host intent mapping.
 The toolkit supplies functions, controllers, shared cell components, theme values, and persistent state helpers that a widget composes explicitly.
 This keeps AG Grid options and events directly available to widgets while shared behaviour stays consistent across the workspace.
-The architecture decision is recorded in [ADR 0030](../../../../docs/adr/0030-use-ag-grid-as-a-composable-shared-grid-toolkit.md).
+The architecture decision is recorded in [ADR 0006](../../../../docs/adr/0006-shared-widget-libraries-and-grid-toolkit.md).
 
 ## Package placement
 

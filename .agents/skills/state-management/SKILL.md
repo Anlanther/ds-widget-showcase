@@ -9,11 +9,10 @@ This skill owns application state ownership, structure, and implementation conve
 Keep state with the smallest owner that needs it and use signals for reactive state instead of a global store.
 
 Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first.
-Read `docs/adr/0010-state-management-with-signals-and-services.md` for the state-management decision and exception policy, `docs/adr/0020-persist-showcase-state-in-backend.md` for backend persistence rules, `docs/adr/0021-debug-showcase-signals-with-angular-devtools.md` for debugging, and `docs/adr/0012-use-gridster2-and-workbench-store.md` for workbench layout state.
-Read `docs/adr/0031-use-component-provided-state-services-for-complex-widgets.md` when a widget has substantial local state or a large component needs splitting.
+Read `docs/adr/0010-state-management-persistence-and-debugging.md` for the state-management, widget-local state service, backend persistence, and debugging decisions, and `docs/adr/0009-showcase-shell-and-workbench.md` for workbench layout and lifecycle state.
 Read `apps/showcase/docs/state-management.md` when working in showcase and `libs/shared-state/docs/widget-contract.md` when the host and a widget remote interact.
 Read `libs/shared-state/docs/widget-channels.md` and `apps/showcase/docs/app-channels.md` when adding cross-widget messaging, app channel selections, or channel persistence.
-Read `docs/adr/0025-keep-open-workbenches-mounted.md` when changing tab or workspace lifecycle; open workbenches and workspaces stay mounted and hidden, so widget local state resets on tab close or reload rather than on tab or workspace switch.
+Read `docs/adr/0009-showcase-shell-and-workbench.md` when changing tab or workspace lifecycle; open workbenches and workspaces stay mounted and hidden, so widget local state resets on tab close or reload rather than on tab or workspace switch.
 Reusable components belong to `ds-manager`, shared widget components to `widget-kit-manager`, shared SCSS and styling rules to `styling-manager`, widget remote layout and workbench wiring to `widget-manager`, docs and indexes to `doc-manager`, and package READMEs to `readme-manager`.
 Every path is relative to the project root.
 

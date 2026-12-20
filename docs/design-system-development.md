@@ -36,9 +36,9 @@ No package deep-imports another package's source files.
 1. Edit a token library in `libs/design-system/tokens/themes/`, for example `indigo-slate.json`, `amber-sand.json`, or `sage-mist.json`, including its `dark` overrides.
 2. Edit `libs/design-system/tokens/density.json` when changing shared density scales.
 3. Run `npx nx run design-system-tokens:generate`.
-4. Review the updated `src/lib/generated/themes.ts` and `tokens.css`.
+4. Review the updated `libs/design-system/tokens/src/lib/generated/themes.ts` and `libs/design-system/tokens/tokens.css`.
 5. Run `npx nx run design-system-tokens:check-generated` to confirm generated artifacts match the source.
-6. Serve the showcase host with one or more widget remotes that display tokens, for example `npx nx run-many -t serve -p showcase widgets-send-message`, and verify the density, token libraries, light and dark mode, and contrast behavior.
+6. Start the local backend with `npx nx run local-backend:serve`, serve the showcase host with one or more widget remotes that display tokens, for example `npx nx run-many -t serve -p showcase widgets-send-message`, and verify the density, token libraries, light and dark mode, and contrast behavior.
 
 The generator validates required theme sections, matching keys across every token library, matching `dark` override keys, matching density scale keys, and non-empty colour token strings in both schemes.
 The generated files are committed so builds and applications do not need to run generation first.
@@ -64,12 +64,14 @@ Do not hand-edit generated token libraries or static CSS.
     - Picker components: `libs/design-system/pickers/src/index.ts`.
 - Component packages import foundational symbols from `@design-system/ui`, and form/picker packages may import overlay infrastructure from `@design-system/overlays`.
 - Create a new component package when a family needs independent ownership or build boundaries; do not add secondary entry points to an existing package.
-- Add every new `@design-system/<domain>` and `@widget-kit/<domain>` package to `createSharedConfig()` in `tools/module-federation/shared.ts` so the showcase host and widget remotes share one singleton instance.
+- Add every new `@design-system/<domain>`, `@widget-kit/<domain>`, service, shared-state, or widget-frame package that the host and remotes both import to `createSharedConfig()` in `tools/module-federation/shared.ts` so the showcase host and widget remotes share one singleton instance.
 - Add or update the component's `*.stories.ts` file so Storybook covers its key states and variants.
-- Verify component changes used by remote widgets by serving showcase with the relevant widget remotes; serving showcase alone renders the host shell but the widget menu reports unavailable remotes and widget slots report remote load errors.
+- Verify component changes used by remote widgets by serving showcase with the relevant widget remotes; with the local backend running, serving showcase alone renders the host shell but the widget menu reports unavailable remotes and widget slots report remote load errors.
 - Add unit and interaction test coverage before relying on a component in many applications.
 
 ### Adding an icon
+
+See [design-system-icons.md](../libs/design-system/icons/docs/design-system-icons.md) for the icon package API, built-in registry, and rendering and fallback behavior.
 
 1. Add the definition to `libs/design-system/icons/src/lib/icons.ts`.
 2. Keep the `paths` array and optional `viewBox` or `filled` properties on the definition.
@@ -111,7 +113,7 @@ This table is the canonical tag reference; other workspace docs and skills link 
 | `type:widget-remote` | `type:widget-lib`, `type:ui`, `type:tokens`, `type:icons`, `type:styles`, `type:util`             |
 | `type:app`           | `type:app`, `type:widget-lib`, `type:ui`, `type:tokens`, `type:icons`, `type:styles`, `type:util` |
 
-The workspace uses `scope:design-system`, `scope:widgets`, and `scope:showcase` tags in addition to the type tags.
+The workspace uses `scope:design-system`, `scope:widgets`, `scope:showcase`, and `scope:workspace` tags in addition to the type tags.
 Do not add Angular or UI imports to tokens, styles, or icons.
 Do not add app imports to the design system packages.
 `type:styles` libraries expose Sass files consumed through `stylePreprocessorOptions.includePaths` or `lib.styleIncludePaths`; ESLint module boundaries do not inspect those Sass imports, so keep Sass entry points documented and linted.
@@ -134,7 +136,7 @@ Do not add app imports to the design system packages.
 
 The fixed relationship keeps token, icon, and Angular component package versions aligned when releasing.
 Each design system project has an `nx-release-publish` target and release manifest configuration.
-Widget-kit packages and `libs/widget-frame` are workspace libraries and are not part of the `design-system` release group; add release configuration and `docs/local-registry.md` updates only when publishing is explicitly decided.
+Workspace libraries such as widget-kit packages, `libs/widget-frame`, `libs/shared-state`, and `libs/testing-utils` are not part of the `design-system` release group; add release configuration and `docs/local-registry.md` updates only when publishing is explicitly decided.
 
 Build outputs:
 
@@ -152,7 +154,7 @@ Build outputs:
 
 The tokens build copies `tokens.css`, `density.json`, and the `themes/` token library sources into the package output.
 Each component package declares its `@design-system/*` dependencies and lists them in `allowedNonPeerDependencies` in its `ng-package.json`.
-The form and picker packages declare `@angular/forms` alongside `@angular/common` and `@angular/core` as peer dependencies.
+The `ui`, form, and picker packages declare `@angular/forms` alongside `@angular/common` and `@angular/core` as peer dependencies.
 Widget remote builds write `remoteEntry.js` and assets to `dist/apps/widgets/<widget-name>/browser`, and the showcase host build writes to `dist/apps/showcase/browser`.
 Widget-kit packages build to `dist/libs/widget-kit/<domain>`, and `libs/widget-frame` builds to `dist/libs/widget-frame`.
 See [local-registry.md](./local-registry.md) for local publishing details.
@@ -170,21 +172,26 @@ npx nx run-many -t build --skip-nx-cache
 
 `run-many` runs every project that defines the target when `-p` is omitted, so new projects are covered without editing the workflow.
 
-Useful local commands (run the gateway, showcase, and widget dev server commands in separate terminals):
+Useful local commands (run the gateway, showcase, widget dev server, and backend commands in separate terminals):
 
 ```sh
 npm run lint:styles
 npx nx run-many -t lint
 npx nx run-many -t build --skip-nx-cache
 npm run test:visual
+npx nx run local-backend:serve
 npx nx run local-widget-host:serve
 npx nx run showcase:local
 npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-message
 npx nx run-many -t serve -p showcase widgets-send-message
+npx nx run widgets-core-grid:e2e
+npx nx run widgets-showcase-console:e2e
 npm run graph
 ```
 
 The workspace has no unit test targets configured yet.
-Storybook stories provide the interactive component preview.
-The Playwright visual baseline in `tests/visual` covers the authorize page, Apps, My Apps, and the built-in messaging workspace; run it with `npm run test:visual` and update reviewed intentional changes with `npm run test:visual:update`.
+Storybook stories provide the interactive component preview, and Playwright covers the host and widget-remote flows.
+The root Playwright suite, run with `npm run test:visual`, resets the Playwright state file and runs all specs under `tests/`: the visual baseline for the authorize page, Apps, My Apps, the Interopability workspace, and the Console Lab workspace, plus the core grid workspace and showcase console specs.
+`npm run test:visual:update` refreshes reviewed intentional visual snapshots.
+Widget-local Playwright tests run with `npx nx run widgets-core-grid:e2e` and `npx nx run widgets-showcase-console:e2e`.
 Add unit, accessibility, and end-to-end tests before treating component contracts as stable across many applications.

@@ -9,7 +9,7 @@ This skill owns shared widget component libraries under `libs/widget-kit` and th
 The guiding principle is to share code through libraries, never by importing one widget from another, and to keep transport and host context at the boundaries.
 
 Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration.
-Read `docs/adr/0028-place-shared-widget-components-in-widget-kit-libraries.md` and `docs/shared-widget-components.md` before placing, creating, or moving shared widget components.
+Read `docs/adr/0006-shared-widget-libraries-and-grid-toolkit.md` and `docs/shared-widget-components.md` before placing, creating, or moving shared widget components.
 Shared domain services belong to `mock-services-manager` and `state-management`, generic design system primitives to `ds-manager`, widget remotes and workbench wiring to `widget-manager`, shared SCSS and styling rules to `styling-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and decision records to `adr-creator`.
 Every path is relative to the project root.
 
@@ -67,7 +67,7 @@ The exemplar is `@widget-kit/grid` in `libs/widget-kit/grid`:
 - Grids using `GridStateController` register `EventApiModule`; grids binding `dsGridLocaleText` or pagination locale text register `LocaleModule`; client grids using the `pageNumbers` panel register `PaginationPageNumbersModule`.
 - Grid state keys come from `gridStateKey({ appId, workspaceId, widgetId, gridId })` and are owned by showcase through `GridStateService` and `GridStateStore`.
 - AG Grid Enterprise stays opt-in per grid; `AG_GRID_LICENSE_KEY` is supplied at build time through `createFederationOverrides()` and never committed.
-- Read `libs/widget-kit/grid/docs/index.md` and [ADR 0030](../../../docs/adr/0030-use-ag-grid-as-a-composable-shared-grid-toolkit.md) before changing grid APIs.
+- Read `libs/widget-kit/grid/docs/index.md` and [ADR 0006](../../../docs/adr/0006-shared-widget-libraries-and-grid-toolkit.md) before changing grid APIs.
 
 ## 4. Promote a widget-local component
 

@@ -9,8 +9,8 @@ This skill owns showcase workbench widgets and their Module Federation remotes u
 Each widget is an independently deployable Angular remote that exposes `./Widget` and `./Metadata`, and showcase loads it at runtime through `apps/showcase/public/module-federation.manifest.json` using shared singleton Angular and design system runtimes.
 
 Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration.
-Read `docs/adr/0008-share-runtime-singletons-across-remotes.md` and `docs/adr/0009-use-typed-widget-contract-and-shared-state.md` before changing shared runtime, widget contracts, or host-remote communication.
-Read `docs/adr/0024-widget-pubsub-channels-with-typed-messages.md`, `apps/showcase/docs/app-channels.md`, and `libs/shared-state/docs/widget-channels.md` when changing widget messaging or app channel behavior.
+Read `docs/adr/0004-widget-remotes-and-shared-runtime.md` and `docs/adr/0005-widget-contract-messaging-and-host-commands.md` before changing shared runtime, widget contracts, or host-remote communication.
+Read `docs/adr/0005-widget-contract-messaging-and-host-commands.md`, `apps/showcase/docs/app-channels.md`, and `libs/shared-state/docs/widget-channels.md` when changing widget messaging or app channel behavior.
 Reusable design system primitives belong to `ds-manager`, shared widget components used by multiple widgets to `widget-kit-manager` and `libs/widget-kit/<domain>`, shared SCSS and styling rules to `styling-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and state ownership, persistence, and cross-remote state patterns to `state-management`.
 Every path is relative to the project root.
 
@@ -91,7 +91,7 @@ Keep styles token-driven so they respond to the host's design system service and
 
 ### Widget grids
 
-Read [ADR 0030](../../../docs/adr/0030-use-ag-grid-as-a-composable-shared-grid-toolkit.md) and `libs/widget-kit/grid/docs/index.md` before adding or changing a grid.
+Read [ADR 0006](../../../docs/adr/0006-shared-widget-libraries-and-grid-toolkit.md) and `libs/widget-kit/grid/docs/index.md` before adding or changing a grid.
 
 - Widgets own `<ag-grid-angular>` directly: declare column specs and grid options in the widget, render the grid in its template, and opt into shared capabilities from `@widget-kit/grid`. Do not wrap AG Grid in a shared grid component or directive.
 - Register AG Grid modules per grid with `[modules]` and only the modules that grid uses; do not register a global module bundle or Enterprise modules by default. Register `EventApiModule` when using `GridStateController`, `LocaleModule` when binding `dsGridLocaleText`, and `PaginationPageNumbersModule` when using the `pageNumbers` panel.

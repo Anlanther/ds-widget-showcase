@@ -64,7 +64,7 @@ The client also exposes a reactive `selection` signal for widgets that display t
 - Switching requires the `switchAppChannel` capability, which only `workspace-admin` receives; the backend also rejects writes without it with `403`.
 - [channel-selector](../../../apps/showcase/src/app/features/workbench/components/channel-selector/channel-selector.ts) renders the private and colour options in the workspace sidebar, disabled for roles without the capability.
 - Logout and route teardown reset runtime selections; widget subscriptions clean up when their components are destroyed.
-- [ADR 0024](../../../docs/adr/0024-widget-pubsub-channels-with-typed-messages.md) records the channel and persistence decisions, and [ADR 0025](../../../docs/adr/0025-keep-open-workbenches-mounted.md) records the keep-alive mounting that makes cross-app delivery live.
+- [ADR 0005](../../../docs/adr/0005-widget-contract-messaging-and-host-commands.md) records the channel and persistence decisions, and [ADR 0009](../../../docs/adr/0009-showcase-shell-and-workbench.md) records the keep-alive mounting that makes cross-app delivery live.
 
 ## Messaging widgets
 

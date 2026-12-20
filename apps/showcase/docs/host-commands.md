@@ -3,7 +3,7 @@
 Showcase exposes showcase-level capabilities to all widget remotes through `HostCommandService` from `@shared-state/shared-state`.
 [ShowcaseHostBridge](../src/app/core/host/showcase-host-bridge.ts) implements the host handler and connects while the shell route is active.
 The `showcase-console` widget is the demo surface for the current commands, but any widget can inject the service.
-See [ADR 0029](../../../docs/adr/0029-expose-typed-host-commands-and-navigation-lock.md) and [shared host commands](../../../libs/shared-state/docs/host-commands.md).
+See [ADR 0005](../../../docs/adr/0005-widget-contract-messaging-and-host-commands.md) and [shared host commands](../../../libs/shared-state/docs/host-commands.md).
 
 ## Commands
 

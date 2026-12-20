@@ -2,7 +2,7 @@
 
 Showcase signs in through a simulated OAuth Authorization Code flow with PKCE and consumes backend-computed access decisions.
 The auth feature lives in [features/auth](../src/app/features/auth/auth.routes.ts) and the core auth, backend, and state modules under `core/`.
-[ADR 0019](../../../docs/adr/0019-simulate-oauth-and-group-based-access.md) records the access model, and [ADR 0022](../../../docs/adr/0022-role-gate-workspace-management-and-persist-workspace-metadata.md) adds workspace roles and capabilities.
+[ADR 0011](../../../docs/adr/0011-authentication-access-and-roles.md) records the access model, workspace roles, and capabilities.
 
 ## OAuth flow
 

@@ -2,7 +2,7 @@
 
 `@shared-state/shared-state` provides a generic host command layer so widget remotes can trigger host behaviour without importing showcase code or each other.
 The contract lives in [host-command.model.ts](../src/lib/host-command.model.ts) and the shared singleton service lives in [host-command.service.ts](../src/lib/host-command.service.ts).
-See [ADR 0029](../../../docs/adr/0029-expose-typed-host-commands-and-navigation-lock.md) for the decision.
+See [ADR 0005](../../../docs/adr/0005-widget-contract-messaging-and-host-commands.md) for the decision.
 
 ## Contract
 

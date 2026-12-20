@@ -40,7 +40,7 @@ The generator does not edit `tsconfig.base.json`: widgets are application remote
 
 The generated remote is discovered automatically through the manifest and its `./Metadata` expose, and by `local-widget-host` when scanning `apps/widgets`, so no showcase kind, remote mapping, global widget metadata registration, or local host command edit is needed.
 Add workspace seed entries in `apps/showcase/src/app/features/workbench/constants/workspace-tabs.constants.ts` only when the widget should appear in seeded workspaces.
-Update `docs/workspace.md`, `docs/design-system-development.md`, and the root `docs/index.md` package list when the new remote should appear in workspace project lists.
+Update `docs/workspace.md`, `docs/workspace-projects.md`, `docs/design-system-development.md`, and the root `docs/index.md` package list when the new remote should appear in workspace project lists.
 Keep widget state interfaces, defaults, and type guards inside the generated widget remote; do not add widget-specific state to `libs/shared-state` or another widget.
 Shared components used by multiple widgets belong in `libs/widget-kit/<domain>` through `widget-kit-manager`; never import a component from another widget remote or copy a shared component between remotes.
 See [shared-widget-components.md](../../../docs/shared-widget-components.md) for placement and promotion rules.

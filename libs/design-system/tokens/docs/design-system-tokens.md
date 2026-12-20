@@ -157,6 +157,4 @@ Verify component changes against all token libraries in both light and dark mode
 ## Icons
 
 The `@design-system/icons` package owns icon definition types and the built-in registry.
-Each icon definition has a `paths` array and optional `viewBox` and `filled` properties.
-Icons use the current text colour and inherit sizing from `ds-icon` or density tokens.
-Applications can extend or replace the registry through `provideDesignSystem({ icons })` or `DsDesignSystemService.registerIcons()`.
+See [design-system-icons.md](../../icons/docs/design-system-icons.md) for definition shapes, built-in icons, rendering through `ds-icon`, and extending or replacing the registry.

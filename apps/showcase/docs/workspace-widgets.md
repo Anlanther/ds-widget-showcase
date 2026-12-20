@@ -84,7 +84,7 @@ Workspace metadata edits save the full workspace metadata map to `/api/me/worksp
 - [workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts) recalculates Gridster when a hidden grid becomes active so layout, drag, resize, and hit testing remain aligned.
 - Closing an app tab destroys its workspace page, unsubscribes its widgets, and resets widget local state.
 - Hidden workbench pages cannot overwrite the active workbench notice.
-- See [app-channels.md](./app-channels.md) and [ADR 0025](../../../docs/adr/0025-keep-open-workbenches-mounted.md).
+- See [app-channels.md](./app-channels.md) and [ADR 0009](../../../docs/adr/0009-showcase-shell-and-workbench.md).
 
 ## Grid and dialog behavior
 

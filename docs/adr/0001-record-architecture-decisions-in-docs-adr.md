@@ -24,10 +24,11 @@ Without a durable decision record, the rationale and rejected alternatives are l
 
 Record significant technical decisions and debates as numbered Architecture Decision Records in `docs/adr/`.
 Each record follows the `adr-creator` skill format and includes context, decision, alternatives considered, consequences, and references.
-Number records sequentially with four-digit prefixes and never reuse or renumber an existing record.
+Keep one record per decision topic and update or consolidate the existing record when a later decision changes or extends the same topic instead of adding overlapping records.
+Number records sequentially with four-digit prefixes and keep published numbers stable.
 Use the status lifecycle defined by the `adr-creator` skill: `Proposed`, `Accepted`, `Superseded`, and `Deprecated`.
-Supersede historical decisions with a new ADR instead of rewriting old records.
-Update the `## ADR` group in [../index.md](../index.md) whenever a record is added or changed.
+Supersede a record only when a distinct replacement decision has its own topic.
+Update the `## ADR` group in [../index.md](../index.md) whenever a record is added, consolidated, or changed.
 
 ## Alternatives considered
 
@@ -41,6 +42,7 @@ Update the `## ADR` group in [../index.md](../index.md) whenever a record is add
 - Significant decisions and debates must be written down before or alongside implementation.
 - Readers can understand why the workspace is shaped the way it is without replaying chat history.
 - Agents and contributors get an explicit rule in `AGENTS.md` to follow.
+- Related decisions stay in one record per topic instead of accumulating overlapping records.
 - The root `docs/index.md` must stay in sync with the ADR folder.
 
 ## References

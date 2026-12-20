@@ -28,7 +28,7 @@ Showcase-specific behavior:
 ## Keep-alive mounting for live delivery
 
 Cross-app delivery depends on open workbenches staying mounted rather than being destroyed when another tab is active.
-The shell, workspace page, and grid keep-alive behavior and Gridster reveal handling are documented in [workspace-widgets.md](./workspace-widgets.md), and [ADR 0025](../../../docs/adr/0025-keep-open-workbenches-mounted.md) records the decision.
+The shell, workspace page, and grid keep-alive behavior and Gridster reveal handling are documented in [workspace-widgets.md](./workspace-widgets.md), and [ADR 0009](../../../docs/adr/0009-showcase-shell-and-workbench.md) records the decision.
 Closing an app tab destroys its page, unsubscribes its widgets, and resets their local state.
 
 ## Messaging widgets
@@ -43,8 +43,8 @@ The built-in `Interopability Test` app places Send Message, Receive Message, and
 
 ## Related decisions and code
 
-- [ADR 0024](../../../docs/adr/0024-widget-pubsub-channels-with-typed-messages.md) records the typed pub/sub channel and persistence decisions.
-- [ADR 0025](../../../docs/adr/0025-keep-open-workbenches-mounted.md) records the keep-alive mounting decision.
+- [ADR 0005](../../../docs/adr/0005-widget-contract-messaging-and-host-commands.md) records the typed pub/sub channel and persistence decisions.
+- [ADR 0009](../../../docs/adr/0009-showcase-shell-and-workbench.md) records the keep-alive mounting decision.
 - [widget-channels.md](../../../libs/shared-state/docs/widget-channels.md) documents the shared channel contracts and service.
 - [auth-and-access.md](./auth-and-access.md) documents session capabilities and access decisions.
 - [state-management.md](./state-management.md) documents state ownership and backend persistence.

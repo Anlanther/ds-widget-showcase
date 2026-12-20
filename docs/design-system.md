@@ -1,6 +1,6 @@
 # Design System
 
-The design system is split into framework-agnostic token and icon packages plus multiple Angular component packages grouped by domain.
+The design system is split into framework-agnostic token, style, and icon packages plus multiple Angular component packages grouped by domain.
 Tokens and icons have no Angular dependency, so non-Angular consumers and tooling can use the same contract.
 Each Angular component family has its own Nx library, package, build target, and release entry so separate teams can contribute and ship without sharing one large component library.
 The design system is product-agnostic; components that carry widget-domain models, API calls, or workbench behavior belong in `@widget-kit/<domain>` or `@widget-frame/widget-frame`, not in these packages; see [shared-widget-components.md](./shared-widget-components.md).
@@ -22,23 +22,35 @@ The design system is product-agnostic; components that carry widget-domain model
 | `@design-system/pickers`    | `libs/design-system/pickers`    | Date and time pickers.                                                                                                                                                                         |
 
 Dependency direction is enforced with Nx tags and `@nx/enforce-module-boundaries`.
+The graph shows the component-family dependencies; every component package also depends directly on `@design-system/tokens`.
 
 ```mermaid
 graph TD
   apps["applications"] --> forms["@design-system/forms"]
   apps --> pickers["@design-system/pickers"]
-  forms --> overlays["@design-system/overlays"]
+  apps --> overlays["@design-system/overlays"]
+  apps --> navigation["@design-system/navigation"]
+  apps --> layout["@design-system/layout"]
+  apps --> data["@design-system/data"]
+  apps --> disclosure["@design-system/disclosure"]
+  apps --> ui["@design-system/ui"]
+  forms --> overlays
   pickers --> overlays
-  overlays --> navigation["@design-system/navigation"]
-  navigation --> ui["@design-system/ui"]
-  data["@design-system/data"] --> ui
-  disclosure["@design-system/disclosure"] --> ui
+  pickers --> date["@date-service/date-service"]
+  forms --> ui
+  pickers --> ui
+  overlays --> ui
+  navigation --> ui
+  data --> ui
+  disclosure --> ui
   ui --> tokens["@design-system/tokens"]
   ui --> icons["@design-system/icons"]
+  layout --> tokens
 ```
 
 `@design-system/layout` depends only on `@design-system/tokens`.
-All other component packages depend on `@design-system/ui`, which re-exports the token and icon packages.
+`@design-system/ui` depends on `@design-system/tokens` and `@design-system/icons` and re-exports both packages.
+Every component package except `@design-system/layout` and `@design-system/ui` depends on `@design-system/ui` and directly on `@design-system/tokens`; `@design-system/forms` and `@design-system/pickers` also depend on `@design-system/overlays`.
 `@design-system/styles` is framework-agnostic and consumed through Sass include paths rather than TypeScript imports, so it does not alter the runtime dependency graph or Module Federation shared config.
 `@design-system/pickers` also depends on `@date-service/date-service` for date parsing, arithmetic, and formatting.
 Widget composition layers such as `@widget-kit/<domain>` and `@widget-frame/widget-frame` consume these packages without changing the design system dependency direction.
@@ -110,20 +122,17 @@ import { DsTabs, DsNavList } from "@design-system/navigation";
 
 ## Showcase application
 
-`apps/showcase` is an Angular application built exclusively from the design system packages.
+`apps/showcase` is the Angular Module Federation host application built from the design system packages, shared widget libraries, and widget remotes.
 It demonstrates the design system at work:
 
-- A top `ds-tab-bar` has left-aligned brand and tabs plus right-aligned utility actions.
-- The right-side palette icon opens a `ds-menu` that switches between the `indigo-slate`, `amber-sand`, and `sage-mist` token libraries.
-- The right-side sun/moon icon toggles light and dark mode for the active token library and remembers the choice.
-- The right-side user icon opens a `ds-menu` with `Small` (16px), `Normal` (24px), and `Large` (32px) component size settings.
-- Selecting a size calls `DsDesignSystemService.setDensity()` and updates `data-ds-density` on the document root, so the top tab bar, menus, sidebar, and widgets scale together.
-- Each tab exposes multiple workspaces in a left `ds-nav-list`.
-- Each workspace renders multiple widgets built with widget frames and design system components such as inputs, toggles, progress bars, badges, avatars, buttons, icons, and menus.
-- Workspaces host the messaging widgets `send-message`, `receive-message`, and `message-logger`, which also demonstrate components, forms, and token-driven styling.
-- Every widget consumes semantic tokens and updates immediately when the token library or color scheme changes.
-- Each widget is an independently deployable Module Federation remote under `apps/widgets/<widget-name>` that exposes `./Widget` and widget-level `./Metadata`; showcase loads remotes and metadata at runtime through `apps/showcase/public/module-federation.manifest.json` and the shared Angular and design system singleton runtime in `tools/module-federation/shared.ts`.
-- A floating, movable widget menu indexes discovered widget metadata by description, type, category, and tags, and adds widgets to the active workspace.
+- The top `ds-tab-bar` holds the brand, the permanent Apps and My Apps tabs, closable app tabs in visually separated groups, and right-aligned help, notification center, and user menu actions.
+- The user menu switches the token library, light and dark mode, and component density, and logs out; preferences persist per user in the local backend.
+- The Apps directory filters built-in apps and opens them as route-addressable closable tabs at kebab-case routes such as `/interopability-test`, `/console-lab`, and `/orders`; My Apps also lists favourites, suggestions, and created apps.
+- Built-in apps declare workspaces and initial widgets: `Interopability Test` hosts the messaging widgets, `Console Lab` demonstrates host commands, navigation lock, notifications, and app channels, and `Orders` hosts `core-grid`.
+- Each workspace renders a resizable, collapsible sidebar beside an angular-gridster2 grid with drag and resize, a floating widget menu, editor dialogs, and keep-alive tabs and workspaces so widgets keep local state and channel subscriptions.
+- A simulated OAuth PKCE sign-in flow backed by the local backend drives roles, capabilities, and visible, locked, or hidden access for apps and widgets.
+- Every widget consumes semantic tokens and updates immediately when the token library, color scheme, or density changes, including widgets loaded from widget remotes.
+- Each widget is an independently deployable Module Federation remote under `apps/widgets/<widget-name>` that exposes `./Widget` and widget-level `./Metadata`; showcase loads remotes and metadata at runtime through `apps/showcase/public/module-federation.manifest.json` and the shared Angular, design system, and widget-library runtime in `tools/module-federation/shared.ts`.
 
 See [apps/showcase/docs/index.md](../apps/showcase/docs/index.md) for showcase-specific documentation, including [module-federation.md](../apps/showcase/docs/module-federation.md).
-Run the showcase host with its widget remotes, for example `npx nx run-many -t serve -p showcase widgets-send-message`.
+Run showcase locally with `npx nx run local-backend:serve`, `npx nx run local-widget-host:serve`, `npx nx run showcase:local`, and `npx nx run local-widget-host:serve-widgets`; see [workspace.md](./workspace.md#common-commands) for the command list.

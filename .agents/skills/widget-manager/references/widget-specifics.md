@@ -17,7 +17,7 @@ _No widget-specific documents yet._
 | `widget-kit-grid` | `@widget-kit/grid` | `libs/widget-kit/grid` | `core-grid` | Composable AG Grid toolkit: column specs and shared rule packs, state and editing controllers, server query and filter translation, shared cells and overlays, design-system theme and pagination part, locale/config helpers. Not a wrapper component or directive. |
 
 Use `<ag-grid-angular>` directly in widget code, register only the modules each grid needs per grid (`EventApiModule` for `GridStateController`, `LocaleModule` for `dsGridLocaleText`, `PaginationPageNumbersModule` for `pageNumbers`), and keep `AG_GRID_LICENSE_KEY` out of the repository.
-See `libs/widget-kit/grid/docs/index.md` and ADR 0030.
+See `libs/widget-kit/grid/docs/index.md` and ADR 0006.
 
 ## Existing widget remotes
 
