@@ -2,7 +2,9 @@
 
 :host {
     display: block;
-    min-height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
     color: var(--ds-color-text);
     font-family: var(--ds-font-family);
 }
@@ -10,8 +12,9 @@
 .shell {
     display: flex;
     flex-direction: column;
-    height: 100vh;
+    height: 100%;
     min-height: 0;
+    overflow: hidden;
     background: var(--ds-color-background);
 }
 
@@ -101,17 +104,6 @@
     min-height: 0;
     padding: var(--ds-space-5);
     overflow-y: auto;
-}
-
-@include ds.breakpoint-down(lg) {
-    .shell {
-        height: auto;
-        min-height: 100vh;
-    }
-
-    .shell__page {
-        overflow-y: visible;
-    }
 }
 
 @include ds.breakpoint-down(md) {

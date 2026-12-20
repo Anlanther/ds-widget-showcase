@@ -1,0 +1,211 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures/app-fixture";
+import { APP_URLS } from "./models/url.model";
+import { waitForWidgetRemotes } from "./utils/remotes";
+
+const ACTIVE_GRID = "app-workspace-grid:not([hidden])";
+const GRID_MARGIN = 16;
+
+interface LayoutMetrics {
+    readonly viewportWidth: number;
+    readonly viewportHeight: number;
+    readonly documentWidth: number;
+    readonly documentHeight: number;
+    readonly shellHeight: number;
+    readonly gridWidth: number;
+    readonly gridClientHeight: number;
+    readonly gridScrollHeight: number;
+    readonly gridOverflowY: string;
+    readonly itemWidth: number;
+    readonly itemBottom: number;
+    readonly gridBottom: number;
+}
+
+async function readLayoutMetrics(page: Page): Promise<LayoutMetrics> {
+    return page.evaluate((gridSelector) => {
+        const shell = document.querySelector<HTMLElement>(".shell");
+        const gridster = document.querySelector<HTMLElement>(
+            `${gridSelector} gridster`,
+        );
+        const item = document.querySelector<HTMLElement>(
+            `${gridSelector} gridster-item`,
+        );
+        if (!shell || !gridster || !item) {
+            throw new Error("Workspace layout elements are not rendered.");
+        }
+        const shellRect = shell.getBoundingClientRect();
+        const gridRect = gridster.getBoundingClientRect();
+        const itemRect = item.getBoundingClientRect();
+        return {
+            viewportWidth: window.innerWidth,
+            viewportHeight: window.innerHeight,
+            documentWidth: document.documentElement.scrollWidth,
+            documentHeight: document.documentElement.scrollHeight,
+            shellHeight: shellRect.height,
+            gridWidth: gridRect.width,
+            gridClientHeight: gridster.clientHeight,
+            gridScrollHeight: gridster.scrollHeight,
+            gridOverflowY: getComputedStyle(gridster).overflowY,
+            itemWidth: itemRect.width,
+            itemBottom: itemRect.bottom,
+            gridBottom: gridRect.bottom,
+        };
+    }, ACTIVE_GRID);
+}
+
+function layoutFitsViewport(metrics: LayoutMetrics) {
+    return {
+        horizontalDocumentFits: metrics.documentWidth <= metrics.viewportWidth,
+        verticalDocumentFits: metrics.documentHeight <= metrics.viewportHeight,
+        shellFitsViewport:
+            Math.abs(metrics.shellHeight - metrics.viewportHeight) < 1,
+        gridFitsContainer:
+            metrics.gridScrollHeight <= metrics.gridClientHeight + 1,
+        gridClipsOverflow: metrics.gridOverflowY === "hidden",
+    };
+}
+
+const EXPECTED_FIT = {
+    horizontalDocumentFits: true,
+    verticalDocumentFits: true,
+    shellFitsViewport: true,
+    gridFitsContainer: true,
+    gridClipsOverflow: true,
+};
+
+async function openInteropabilityWorkspace(
+    page: Page,
+    authorizePage: { signIn(): Promise<void> },
+): Promise<void> {
+    await page.goto(APP_URLS.root);
+    await authorizePage.signIn();
+    await page
+        .getByRole("button", { name: "Open Interopability Test" })
+        .click();
+    await expect(
+        page.getByRole("heading", { name: "Send Message" }).first(),
+    ).toBeVisible();
+    await expect(page.getByText("Loading widget remote...")).toHaveCount(0);
+}
+
+test.describe("workbench layout", () => {
+    test.describe.configure({ timeout: 120000 });
+
+    test.beforeAll(async () => {
+        await waitForWidgetRemotes();
+    });
+
+    test("collapsed sidebar lets widgets fill the workspace width", async ({
+        page,
+        authorizePage,
+    }) => {
+        await openInteropabilityWorkspace(page, authorizePage);
+        const before = await readLayoutMetrics(page);
+        const itemCols =
+            ((before.itemWidth + GRID_MARGIN) * 12) /
+            (before.gridWidth + GRID_MARGIN);
+
+        await page
+            .getByRole("button", { name: "Collapse workspace sidebar" })
+            .click();
+
+        await expect
+            .poll(async () => {
+                const metrics = await readLayoutMetrics(page);
+                const expectedItemWidth =
+                    ((metrics.gridWidth + GRID_MARGIN) / 12) * itemCols -
+                    GRID_MARGIN;
+                return {
+                    itemWidened: metrics.itemWidth > before.itemWidth + 50,
+                    widthMatches:
+                        Math.abs(metrics.itemWidth - expectedItemWidth) < 2,
+                };
+            })
+            .toEqual({ itemWidened: true, widthMatches: true });
+
+        const after = await readLayoutMetrics(page);
+        expect(after.gridWidth).toBeGreaterThan(before.gridWidth + 50);
+        const expectedItemWidth =
+            ((after.gridWidth + GRID_MARGIN) / 12) * itemCols - GRID_MARGIN;
+        expect(Math.abs(after.itemWidth - expectedItemWidth)).toBeLessThan(2);
+    });
+
+    test("keeps the workspace fixed to the viewport without scrollbars", async ({
+        page,
+        authorizePage,
+    }) => {
+        await openInteropabilityWorkspace(page, authorizePage);
+
+        await expect
+            .poll(async () => layoutFitsViewport(await readLayoutMetrics(page)))
+            .toEqual(EXPECTED_FIT);
+
+        await page.setViewportSize({ width: 800, height: 900 });
+
+        await expect
+            .poll(async () => layoutFitsViewport(await readLayoutMetrics(page)))
+            .toEqual(EXPECTED_FIT);
+    });
+
+    test("resizing a widget to the available height does not create a scrollbar", async ({
+        page,
+        authorizePage,
+    }) => {
+        await page.route("**/api/me/workspace-widgets", async (route) => {
+            if (route.request().method() === "PUT") {
+                await route.fulfill({
+                    status: 200,
+                    contentType: "application/json",
+                    body: "{}",
+                });
+                return;
+            }
+            await route.continue();
+        });
+
+        await page.goto(APP_URLS.root);
+        await authorizePage.signIn();
+        await page.getByRole("button", { name: "Open Orders" }).click();
+        await expect(page.locator("app-core-grid .ag-row").first()).toBeVisible({
+            timeout: 15000,
+        });
+
+        const gridster = page.locator(`${ACTIVE_GRID} gridster`);
+        const item = gridster.locator("gridster-item").first();
+        const handle = item.locator(".handle-s");
+        await handle.scrollIntoViewIfNeeded();
+
+        const handleBox = await handle.boundingBox();
+        const gridBox = await gridster.boundingBox();
+        if (!handleBox || !gridBox) {
+            throw new Error("Unable to measure the grid or resize handle.");
+        }
+
+        await page.mouse.move(
+            handleBox.x + handleBox.width / 2,
+            handleBox.y + handleBox.height / 2,
+        );
+        await page.mouse.down();
+        await page.mouse.move(
+            handleBox.x + handleBox.width / 2,
+            gridBox.y + gridBox.height - 2,
+            { steps: 12 },
+        );
+        await page.mouse.up();
+
+        await expect
+            .poll(async () => {
+                const metrics = await readLayoutMetrics(page);
+                return {
+                    gridFitsContainer:
+                        metrics.gridScrollHeight <= metrics.gridClientHeight + 1,
+                    itemReachesBottom:
+                        Math.abs(metrics.itemBottom - metrics.gridBottom) < 2,
+                };
+            })
+            .toEqual({
+                gridFitsContainer: true,
+                itemReachesBottom: true,
+            });
+    });
+});

@@ -4,6 +4,8 @@
 
 Accepted
 
+Gridster row sizing and scrolling are superseded by [ADR 0013: Viewport-Fit Workbench Grid Layout](./0013-viewport-fit-workbench-grid-layout.md).
+
 ## Date
 
 2026-12-20
@@ -164,5 +166,6 @@ The user requested moving the widget menu button into its own workspace sidebar 
 - `apps/showcase/src/app/features/workbench/state/workspace-metadata/workspace-metadata.store.ts`
 - `apps/showcase/src/app/features/workbench/state/workspace-sidebar/workspace-sidebar.store.ts`
 - [ADR 0005: Widget Contract, Messaging, and Host Commands](./0005-widget-contract-messaging-and-host-commands.md)
+- [ADR 0013: Viewport-Fit Workbench Grid Layout](./0013-viewport-fit-workbench-grid-layout.md)
 - [ADR 0010: State Management, Persistence, and Debugging](./0010-state-management-persistence-and-debugging.md)
 - [ADR 0011: Authentication, Access, and Roles](./0011-authentication-access-and-roles.md)

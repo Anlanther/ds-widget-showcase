@@ -22,7 +22,7 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 - `metadata.uuid` is the widget instance identity passed as `widgetId` to remote widgets and used as the shared state key.
 - `WidgetLayout` stores the gridster `x`, `y`, `cols`, and `rows` for the widget instance.
 - Seeded entries in [workspace-tabs.constants.ts](../src/app/features/workbench/constants/workspace-tabs.constants.ts) can contain only the instance `uuid`, widget `type`, optional badge, and optional mock `preset`; their metadata, icon, and default size come from the widget remote metadata. `WORKSPACE_TABS` is currently empty, so app tabs are opened from app cards and their widgets are ensured from built-in app definitions.
-- [widget-grid.constants.ts](../src/app/features/workbench/constants/widget-grid.constants.ts) defines the 12-column grid bounds, fixed row height, margin, and size limits shared by the grid and dialog.
+- [widget-grid.constants.ts](../src/app/features/workbench/constants/widget-grid.constants.ts) defines the 12-column grid bounds, target row height, margin, computed minimum rows for the available grid height, and size limits shared by the grid and dialog.
 
 ## Workspace sidebar
 
@@ -81,7 +81,8 @@ Workspace metadata edits save the full workspace metadata map to `/api/me/worksp
 - [workspace-page.html](../src/app/features/workbench/workspace-page.html) renders a `WorkspaceGrid` for every workspace and hides inactive grids with `hidden` and `inert`.
 - `WorkspacePage` receives a `visible` input from the shell and combines it with the selected workspace ID to drive `WorkspaceGrid`'s `active` input.
 - Switching tabs or workspaces toggles visibility instead of destroying widgets, so widgets stay mounted, keep local state, and stay subscribed to the app channel.
-- [workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts) recalculates Gridster when a hidden grid becomes active so layout, drag, resize, and hit testing remain aligned.
+- [workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts) observes its host size with `ResizeObserver`, coalesces recalculation with `requestAnimationFrame`, and calls `gridster.api.resize()` so sidebar collapse, sidebar drag-resize, and viewport changes update column widths and item positions.
+- [workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts) also recalculates Gridster when a hidden grid becomes active so layout, drag, resize, and hit testing remain aligned.
 - Closing an app tab destroys its workspace page, unsubscribes its widgets, and resets widget local state.
 - Hidden workbench pages cannot overwrite the active workbench notice.
 - See [app-channels.md](./app-channels.md) and [ADR 0009](../../../docs/adr/0009-showcase-shell-and-workbench.md).
@@ -91,7 +92,9 @@ Workspace metadata edits save the full workspace metadata map to `/api/me/worksp
 - Widget drag starts only from the `.widget-drag-handle` drag handle inside the widget frame header because `draggable.ignoreContent` is enabled, keeping widget controls and inputs interactive.
 - Resize handles are enabled on the east, south, and southeast edges; gridster resize callbacks write the updated layout into `WorkbenchStore`.
 - Drag, resize, edit, remove, and add interactions are available only to the `workspace-admin` role; other roles see the grid read-only.
-- The grid uses fixed row height and vertical scrolling inside the workspace area, packs items upward, and pushes neighbors during drag and resize.
+- The grid uses `GridType.Fit` with a minimum row count derived from the measured grid height and the target row pitch, packs items upward, and pushes neighbors during drag and resize.
+- Grid rows fit the fixed viewport-height workspace instead of scrolling, so dragging a widget to the available bottom fills the workspace without an overflow scrollbar, and persisted layouts store only row counts rather than pixel heights.
+- The shell stays exactly viewport height at every breakpoint, workspace pages and grids stay constrained with `min-height: 0`, and the sidebar scrolls internally on short screens instead of expanding the workspace.
 - `WidgetEditorDialog` provides widget type options from `WidgetCatalog`, metadata fields, and column and row inputs for add and edit modes; edit mode keeps and shows the UUID read-only, and the current workspace page opens the dialog for edits while widget menu additions bypass the dialog.
 - Each widget frame toolbar shows its tags and current grid size, plus Edit and Remove actions for workspace admins.
 - The widget frame header houses the toolbar, widget heading, and widget-level header content, fills the Gridster item, and stretches widget content to the available frame space.

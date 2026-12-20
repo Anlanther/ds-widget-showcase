@@ -21,7 +21,7 @@
     />
     } }
 
-    <gridster class="workspace-grid__canvas" [options]="gridsterOptions">
+    <gridster class="workspace-grid__canvas" [options]="gridsterOptions()">
         @for (entry of entries(); track entry.widget.metadata.uuid) {
         <gridster-item
             [item]="entry.item"

@@ -1,12 +1,14 @@
 import {
     Component,
     DestroyRef,
+    ElementRef,
     computed,
     effect,
     inject,
     input,
     linkedSignal,
     output,
+    signal,
     untracked,
     viewChild,
 } from "@angular/core";
@@ -24,14 +26,13 @@ import type { WidgetAction } from "@shared-state/shared-state";
 import { AccessService } from "../../../../core/state/access.service";
 import {
     WIDGET_GRID_COLUMNS,
-    WIDGET_GRID_FIXED_ROW_HEIGHT,
     WIDGET_GRID_MARGIN,
     WIDGET_GRID_MAX_ROWS,
-    WIDGET_GRID_MIN_ROWS,
     WIDGET_MAX_COLS,
     WIDGET_MAX_ROWS,
     WIDGET_MIN_COLS,
     WIDGET_MIN_ROWS,
+    widgetGridMinRowsForHeight,
 } from "../../constants/widget-grid.constants";
 import type { WorkspaceWidget } from "../../models/workbench.model";
 import { WorkbenchStore } from "../../state/workbench/workbench.store";
@@ -64,7 +65,11 @@ export class WorkspaceGrid {
     private readonly store = inject(WorkbenchStore);
     private readonly access = inject(AccessService);
     private readonly destroyRef = inject(DestroyRef);
+    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly gridster = viewChild(Gridster);
+    private readonly gridHeight = signal(0, {
+        debugName: "workspaceGrid.gridHeight",
+    });
 
     readonly appId = input.required<string>();
     readonly workspaceId = input.required<string>();
@@ -152,46 +157,71 @@ export class WorkspaceGrid {
     });
 
     constructor() {
-        let resizeTimer: ReturnType<typeof setTimeout> | null = null;
+        let resizeFrame: number | null = null;
+        const scheduleResize = (): void => {
+            if (resizeFrame !== null) {
+                return;
+            }
+            resizeFrame = requestAnimationFrame(() => {
+                resizeFrame = null;
+                if (!this.active()) {
+                    return;
+                }
+                const host = this.host.nativeElement;
+                if (host.clientWidth === 0 || host.clientHeight === 0) {
+                    return;
+                }
+                const gridster = this.gridster();
+                if (!gridster) {
+                    return;
+                }
+                const height = host.clientHeight;
+                if (height !== this.gridHeight()) {
+                    this.gridHeight.set(height);
+                    return;
+                }
+                gridster.api.resize();
+            });
+        };
         effect(
             () => {
                 if (!this.active()) {
                     return;
                 }
-                const gridster = this.gridster();
-                untracked(() => {
-                    if (resizeTimer !== null) {
-                        clearTimeout(resizeTimer);
-                    }
-                    resizeTimer = setTimeout(() => {
-                        resizeTimer = null;
-                        gridster?.api.resize();
-                    }, 0);
-                });
+                this.gridster();
+                untracked(scheduleResize);
             },
             { debugName: "workspaceGrid.resizeOnActivate" },
         );
+        const resizeObserver =
+            typeof ResizeObserver === "undefined"
+                ? null
+                : new ResizeObserver(scheduleResize);
+        resizeObserver?.observe(this.host.nativeElement);
         this.destroyRef.onDestroy(() => {
-            if (resizeTimer !== null) {
-                clearTimeout(resizeTimer);
+            resizeObserver?.disconnect();
+            if (resizeFrame !== null) {
+                cancelAnimationFrame(resizeFrame);
             }
         });
     }
 
-    protected readonly gridsterOptions: GridsterConfig = {
-        gridType: GridType.VerticalFixed,
-        fixedRowHeight: WIDGET_GRID_FIXED_ROW_HEIGHT,
+    protected readonly gridsterOptions = computed<GridsterConfig>(() => ({
+        gridType: GridType.Fit,
         compactType: CompactType.CompactUp,
         margin: WIDGET_GRID_MARGIN,
         outerMargin: false,
         minCols: WIDGET_GRID_COLUMNS,
         maxCols: WIDGET_GRID_COLUMNS,
-        minRows: WIDGET_GRID_MIN_ROWS,
+        minRows: widgetGridMinRowsForHeight(this.gridHeight()),
         maxRows: WIDGET_GRID_MAX_ROWS,
         minItemCols: WIDGET_MIN_COLS,
         minItemRows: WIDGET_MIN_ROWS,
         maxItemCols: WIDGET_MAX_COLS,
         maxItemRows: WIDGET_MAX_ROWS,
+        // Keep the height-fitting grid layout at narrow widths instead of
+        // allowing Gridster's mobile mode to stack and scroll items.
+        mobileBreakpoint: 0,
         draggable: {
             enabled: true,
             ignoreContent: true,
@@ -219,9 +249,9 @@ export class WorkspaceGrid {
             west: true,
         },
         displayGrid: DisplayGrid.OnDragAndResize,
-        scrollToNewItems: true,
+        scrollToNewItems: false,
         disableWarnings: true,
-    };
+    }));
 
     protected onWidgetAction(
         widget: WorkspaceWidget,

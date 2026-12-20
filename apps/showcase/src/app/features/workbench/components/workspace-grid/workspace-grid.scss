@@ -5,6 +5,7 @@
     flex: 1;
     min-width: 0;
     min-height: 0;
+    overflow: hidden;
 }
 
 :host([hidden]) {
@@ -14,7 +15,8 @@
 .workspace-grid {
     position: relative;
     height: 100%;
-    min-height: 480px;
+    min-height: 0;
+    overflow: hidden;
 }
 
 .workspace-grid__canvas {
