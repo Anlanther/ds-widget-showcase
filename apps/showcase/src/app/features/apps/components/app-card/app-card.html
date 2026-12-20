@@ -1,69 +1,58 @@
-<div class="app-card" [class.app-card--locked]="app().locked ?? false">
-    <button
-        type="button"
-        class="app-card__open"
-        [disabled]="app().locked ?? false"
-        [attr.aria-label]="
-            app().locked
-                ? app().name + ' is locked'
-                : 'Open ' + app().name
-        "
-        (click)="open.emit()"
-    ></button>
+<ds-card
+    variant="outlined"
+    [interactive]="true"
+    [disabled]="app().locked ?? false"
+    [ariaLabel]="openLabel()"
+    [icon]="app().icon"
+    [iconTone]="app().iconTone"
+    [heading]="app().name"
+    [subheading]="app().description"
+    (cardClick)="open.emit()"
+>
+    <ds-inline dsCardHeaderAction [gap]="1" class="app-card__actions">
+        <ds-badge variant="outline" size="sm" [label]="app().category" />
+        <ds-icon-button
+            [icon]="favourite() ? 'star-filled' : 'star'"
+            [label]="favouriteLabel()"
+            [pressed]="favourite()"
+            size="sm"
+            (clicked)="favouriteToggle.emit()"
+        />
+    </ds-inline>
 
-    <ds-card
-        variant="outlined"
-        [icon]="app().icon"
-        [iconTone]="app().iconTone"
-        [heading]="app().name"
-        [subheading]="app().description"
-    >
-        <div dsCardHeaderAction class="app-card__actions">
-            <ds-badge variant="outline" size="sm" [label]="app().category" />
-            <ds-icon-button
-                [icon]="favourite() ? 'star-filled' : 'star'"
-                [label]="favouriteLabel()"
-                [pressed]="favourite()"
-                size="sm"
-                (clicked)="favouriteToggle.emit()"
-            />
-        </div>
-
-        @if (app().locked) {
-        <p class="app-card__locked">
-            <ds-icon name="lock" size="xs" />
-            <span
-                >{{ app().lockReason ?? "You do not have access to this app."
-                }}</span
-            >
-        </p>
-        } @if (app().reason) {
-        <p class="app-card__reason">
-            <ds-icon name="sparkles" size="xs" />
-            <span>{{ app().reason }}</span>
-        </p>
-        } @if (app().tags.length > 0) {
-        <div class="app-card__tags">
-            @for (tag of app().tags; track tag) {
-            <ds-badge variant="outline" size="sm" [label]="tag" />
-            }
-        </div>
+    @if (app().locked) {
+    <ds-inline class="app-card__locked" [gap]="1">
+        <ds-icon name="lock" size="xs" />
+        <span
+            >{{ app().lockReason ?? "You do not have access to this app."
+            }}</span
+        >
+    </ds-inline>
+    } @if (app().reason) {
+    <ds-inline class="app-card__reason" [gap]="1">
+        <ds-icon name="sparkles" size="xs" />
+        <span>{{ app().reason }}</span>
+    </ds-inline>
+    } @if (app().tags.length > 0) {
+    <ds-inline class="app-card__tags" [wrap]="true" [gap]="1">
+        @for (tag of app().tags; track tag) {
+        <ds-badge variant="outline" size="sm" [label]="tag" />
         }
+    </ds-inline>
+    }
 
-        <div dsCardFooter class="app-card__footer">
-            <span class="app-card__meta">
-                <ds-icon [name]="app().metaIcon" size="xs" />
-                {{ app().meta }}
-            </span>
-            @if (removable()) {
-            <ds-icon-button
-                class="app-card__action"
-                icon="trash"
-                size="sm"
-                [label]="'Delete ' + app().name"
-                (clicked)="removeRequested.emit()"
-            />
-            }
-        </div>
-    </ds-card>
-</div>
+    <ds-inline dsCardFooter class="app-card__footer" [gap]="2" justify="between">
+        <ds-inline class="app-card__meta" [gap]="1">
+            <ds-icon [name]="app().metaIcon" size="xs" />
+            {{ app().meta }}
+        </ds-inline>
+        @if (removable()) {
+        <ds-icon-button
+            icon="trash"
+            size="sm"
+            [label]="'Delete ' + app().name"
+            (clicked)="removeRequested.emit()"
+        />
+        }
+    </ds-inline>
+</ds-card>

@@ -1,3 +1,5 @@
+@use "index" as ds;
+
 :host {
     display: block;
     font-family: var(--ds-font-family);
@@ -126,8 +128,7 @@
 }
 
 .ds-timepicker__clear:focus-visible {
-    outline: 2px solid var(--ds-color-focus-ring);
-    outline-offset: 1px;
+@include ds.focus-ring(1px, false);
 }
 
 .ds-timepicker__message {
@@ -210,9 +211,7 @@
 }
 
 .ds-timepicker__select:focus-visible {
-    outline: 2px solid var(--ds-color-focus-ring);
-    outline-offset: 2px;
-    box-shadow: var(--ds-shadow-focus);
+@include ds.focus-ring(2px, true);
 }
 
 .ds-timepicker__footer {

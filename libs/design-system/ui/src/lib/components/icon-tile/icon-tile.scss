@@ -1,0 +1,28 @@
+@use "index" as ds;
+
+:host {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: ds.size(1.5);
+    height: ds.size(1.5);
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-color-primary-subtle);
+    color: var(--ds-color-primary);
+
+    @include ds.host-tone-variants($outline: true);
+}
+
+:host([data-scale="sm"]) {
+    width: var(--ds-control-height);
+    height: var(--ds-control-height);
+    border-radius: var(--ds-radius-sm);
+}
+
+:host([data-scale="lg"]) {
+    width: ds.size(2);
+    height: ds.size(2);
+    border-radius: var(--ds-radius-full);
+}

@@ -8,6 +8,12 @@ import {
 import { DsBadge, DsButton } from "@design-system/ui";
 import type { DsCardIconTone } from "@design-system/ui";
 import { DsInput, DsSelect } from "@design-system/forms";
+import {
+    DsGridList,
+    DsGridTile,
+    DsInline,
+    DsStack,
+} from "@design-system/layout";
 import type { DsSelectValue } from "@design-system/forms";
 import { DsDialog, DsDialogFooter } from "@design-system/overlays";
 import {
@@ -40,7 +46,18 @@ function parseTags(value: string): readonly string[] {
 
 @Component({
     selector: "app-create-app-dialog",
-    imports: [DsDialog, DsDialogFooter, DsInput, DsSelect, DsBadge, DsButton],
+    imports: [
+        DsDialog,
+        DsDialogFooter,
+        DsGridList,
+        DsGridTile,
+        DsInline,
+        DsInput,
+        DsSelect,
+        DsBadge,
+        DsButton,
+        DsStack,
+    ],
     templateUrl: "./create-app-dialog.html",
     styleUrl: "./create-app-dialog.scss",
 })

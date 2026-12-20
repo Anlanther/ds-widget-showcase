@@ -5,7 +5,7 @@
     description="Update the workspace name, icon, description, and badge shown in the sidebar."
     maxWidth="520px"
 >
-    <div class="workspace-editor">
+    <ds-stack [gap]="4">
         <ds-input
             label="Name"
             [value]="name()"
@@ -24,23 +24,27 @@
             autocomplete="off"
         />
 
-        <div class="workspace-editor__appearance">
-            <ds-select
-                label="Icon"
-                [options]="iconOptions"
-                [value]="icon()"
-                (valueChange)="onIconChange($event)"
-                [required]="true"
-            />
-            <ds-select
-                label="Badge variant"
-                [options]="badgeVariantOptions"
-                [value]="badgeVariant()"
-                (valueChange)="onBadgeVariantChange($event)"
-                placeholder="No badge"
-                [clearable]="true"
-            />
-        </div>
+        <ds-grid-list cols="auto" gutter="md">
+            <ds-grid-tile>
+                <ds-select
+                    label="Icon"
+                    [options]="iconOptions"
+                    [value]="icon()"
+                    (valueChange)="onIconChange($event)"
+                    [required]="true"
+                />
+            </ds-grid-tile>
+            <ds-grid-tile>
+                <ds-select
+                    label="Badge variant"
+                    [options]="badgeVariantOptions"
+                    [value]="badgeVariant()"
+                    (valueChange)="onBadgeVariantChange($event)"
+                    placeholder="No badge"
+                    [clearable]="true"
+                />
+            </ds-grid-tile>
+        </ds-grid-list>
 
         <ds-input
             label="Badge"
@@ -50,7 +54,7 @@
             (submitted)="onSave()"
             autocomplete="off"
         />
-    </div>
+    </ds-stack>
 
     <div dsDialogFooter>
         <ds-button variant="ghost" (clicked)="onCancel()">Cancel</ds-button>

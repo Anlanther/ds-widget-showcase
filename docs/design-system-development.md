@@ -5,6 +5,7 @@ This document covers working on the design system packages and the workspace gua
 ## Project layout
 
 - `libs/design-system/tokens` is the framework-agnostic `@design-system/tokens` package with named token libraries and light/dark palettes in `themes/`.
+- `libs/design-system/styles` is the framework-agnostic Sass `@design-system/styles` package with shared mixins, functions, breakpoints, and base reset; it is consumed through Sass include paths and has no JavaScript runtime entry point.
 - `libs/design-system/icons` is the framework-agnostic `@design-system/icons` package.
 - `libs/design-system/ui` is the Angular `@design-system/ui` package for the provider, service, density directive, and foundational primitives.
 - `libs/design-system/navigation` is the Angular `@design-system/navigation` package for navigation lists, tabs, tab bars, lists, and steppers.
@@ -48,6 +49,7 @@ Do not hand-edit generated token libraries or static CSS.
 - Use signal `input()`, `output()`, and `model()` APIs.
 - Keep templates and styles in separate `.html` and `.scss` files with relative `templateUrl` and `styleUrl`.
 - Use existing semantic CSS custom properties instead of hardcoded colours and dimensions.
+- Load shared Sass helpers with `@use "index" as ds;` and add `lib.styleIncludePaths: ["../styles/scss"]` to `ng-package.json` when a component package uses `@design-system/styles`.
 - Import token types from `@design-system/tokens` and icon types from `@design-system/icons`.
 - Consume semantic token CSS custom properties only; components must render correctly with every token library in `DS_THEMES` and with both light and dark schemes.
 - Add the component to the owning package's public API file:
@@ -96,23 +98,26 @@ The static output is written to `dist/storybook/design-system`.
 
 Nx project tags enforce the dependency graph through `@nx/enforce-module-boundaries` in `eslint.config.mjs`.
 
-| Source tag    | Allowed dependency tags                                                        |
-| ------------- | ------------------------------------------------------------------------------ |
-| `type:tokens` | `type:tokens`                                                                  |
-| `type:icons`  | `type:icons`                                                                   |
-| `type:ui`     | `type:ui`, `type:tokens`, `type:icons`, `type:util`                            |
-| `type:widget` | `type:widget`, `type:ui`, `type:tokens`, `type:icons`, `type:util`             |
-| `type:app`    | `type:app`, `type:widget`, `type:ui`, `type:tokens`, `type:icons`, `type:util` |
+| Source tag    | Allowed dependency tags                                                                       |
+| ------------- | --------------------------------------------------------------------------------------------- |
+| `type:tokens` | `type:tokens`                                                                                 |
+| `type:icons`  | `type:icons`                                                                                  |
+| `type:styles` | `type:styles`                                                                                 |
+| `type:ui`     | `type:ui`, `type:tokens`, `type:icons`, `type:styles`, `type:util`                            |
+| `type:widget` | `type:widget`, `type:ui`, `type:tokens`, `type:icons`, `type:styles`, `type:util`             |
+| `type:app`    | `type:app`, `type:widget`, `type:ui`, `type:tokens`, `type:icons`, `type:styles`, `type:util` |
 
 The workspace uses `scope:design-system`, `scope:widgets`, and `scope:showcase` tags in addition to the type tags.
-Do not add Angular or UI imports to tokens or icons.
+Do not add Angular or UI imports to tokens, styles, or icons.
 Do not add app imports to the design system packages.
+`type:styles` libraries expose Sass files consumed through `stylePreprocessorOptions.includePaths` or `lib.styleIncludePaths`; ESLint module boundaries do not inspect those Sass imports, so keep Sass entry points documented and linted.
 
 ## Release and publishing
 
 `nx.json` defines a fixed release group named `design-system` containing:
 
 - `design-system-tokens`
+- `design-system-styles`
 - `design-system-icons`
 - `design-system`
 - `design-system-navigation`
@@ -129,6 +134,7 @@ Each design system project has an `nx-release-publish` target and release manife
 Build outputs:
 
 - `dist/libs/design-system/tokens` for `@design-system/tokens`.
+- `dist/libs/design-system/styles` for `@design-system/styles`.
 - `dist/libs/design-system/icons` for `@design-system/icons`.
 - `dist/libs/design-system/ui` for `@design-system/ui`.
 - `dist/libs/design-system/navigation` for `@design-system/navigation`.
@@ -152,6 +158,7 @@ The GitHub Actions workflow `.github/workflows/ci.yml` runs:
 ```sh
 npx nx run design-system-tokens:check-generated
 npx nx run-many -t lint
+npm run lint:styles
 npx nx run-many -t build --skip-nx-cache
 ```
 
@@ -160,8 +167,10 @@ npx nx run-many -t build --skip-nx-cache
 Useful local commands (run the gateway, showcase, and widget dev server commands in separate terminals):
 
 ```sh
+npm run lint:styles
 npx nx run-many -t lint
 npx nx run-many -t build --skip-nx-cache
+npm run test:visual
 npx nx run local-widget-host:serve
 npx nx run showcase:local
 npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-message
@@ -169,6 +178,7 @@ npx nx run-many -t serve -p showcase widgets-send-message
 npm run graph
 ```
 
-The workspace has no unit test or end-to-end test targets configured yet.
-Storybook stories provide the current interactive component preview.
-Add unit, accessibility, visual regression, and end-to-end tests before treating component contracts as stable across many applications.
+The workspace has no unit test targets configured yet.
+Storybook stories provide the interactive component preview.
+The Playwright visual baseline in `tests/visual` covers the authorize page, Apps, My Apps, and the built-in messaging workspace; run it with `npm run test:visual` and update reviewed intentional changes with `npm run test:visual:update`.
+Add unit, accessibility, and end-to-end tests before treating component contracts as stable across many applications.

@@ -18,5 +18,7 @@ jobs:
               run: npx nx run design-system-tokens:check-generated
             - name: Lint
               run: npx nx run-many -t lint
+            - name: Lint styles
+              run: npm run lint:styles
             - name: Build
               run: npx nx run-many -t build --skip-nx-cache

@@ -8,24 +8,25 @@
         </div>
 
         @if (status() === "working") {
-        <div class="auth-state" role="status">
-            <ds-spinner size="md" label="Completing sign in" />
-            <div>
-                <h1>Completing sign in</h1>
-                <p>Validating your credentials and loading your access.</p>
-            </div>
-        </div>
+        <ds-empty-state
+            [loading]="true"
+            loadingLabel="Completing sign in"
+            heading="Completing sign in"
+            description="Validating your credentials and loading your access."
+        />
         } @else {
-        <div class="auth-state" role="alert">
-            <ds-icon name="alert-triangle" size="lg" />
-            <div>
-                <h1>Sign in could not be completed</h1>
-                <p>{{ error() }}</p>
-            </div>
+        <ds-empty-state
+            [framed]="true"
+            role="alert"
+            icon="alert-triangle"
+            tone="danger"
+            heading="Sign in could not be completed"
+            [description]="error() ?? undefined"
+        >
             <ds-button variant="primary" (clicked)="restart()">
                 Return to sign in
             </ds-button>
-        </div>
+        </ds-empty-state>
         }
     </section>
 </main>

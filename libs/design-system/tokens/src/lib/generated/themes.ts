@@ -138,7 +138,8 @@ export const GENERATED_INDIGO_SLATE_TOKENS: DsThemeTokens = {
     "fontWeightBold": 700,
     "lineHeightTight": 1.25,
     "lineHeightNormal": 1.5,
-    "letterSpacingTight": "-0.01em"
+    "letterSpacingTight": "-0.01em",
+    "letterSpacingWide": "0.08em"
   },
   "radius": {
     "none": "0px",
@@ -215,7 +216,8 @@ export const GENERATED_INDIGO_SLATE_DARK_TOKENS: DsThemeTokens = {
     "fontWeightBold": 700,
     "lineHeightTight": 1.25,
     "lineHeightNormal": 1.5,
-    "letterSpacingTight": "-0.01em"
+    "letterSpacingTight": "-0.01em",
+    "letterSpacingWide": "0.08em"
   },
   "radius": {
     "none": "0px",
@@ -292,7 +294,8 @@ export const GENERATED_AMBER_SAND_TOKENS: DsThemeTokens = {
     "fontWeightBold": 700,
     "lineHeightTight": 1.22,
     "lineHeightNormal": 1.55,
-    "letterSpacingTight": "-0.005em"
+    "letterSpacingTight": "-0.005em",
+    "letterSpacingWide": "0.08em"
   },
   "radius": {
     "none": "0px",
@@ -369,7 +372,8 @@ export const GENERATED_AMBER_SAND_DARK_TOKENS: DsThemeTokens = {
     "fontWeightBold": 700,
     "lineHeightTight": 1.22,
     "lineHeightNormal": 1.55,
-    "letterSpacingTight": "-0.005em"
+    "letterSpacingTight": "-0.005em",
+    "letterSpacingWide": "0.08em"
   },
   "radius": {
     "none": "0px",
@@ -446,7 +450,8 @@ export const GENERATED_SAGE_MIST_TOKENS: DsThemeTokens = {
     "fontWeightBold": 700,
     "lineHeightTight": 1.28,
     "lineHeightNormal": 1.5,
-    "letterSpacingTight": "-0.015em"
+    "letterSpacingTight": "-0.015em",
+    "letterSpacingWide": "0.08em"
   },
   "radius": {
     "none": "0px",
@@ -523,7 +528,8 @@ export const GENERATED_SAGE_MIST_DARK_TOKENS: DsThemeTokens = {
     "fontWeightBold": 700,
     "lineHeightTight": 1.28,
     "lineHeightNormal": 1.5,
-    "letterSpacingTight": "-0.015em"
+    "letterSpacingTight": "-0.015em",
+    "letterSpacingWide": "0.08em"
   },
   "radius": {
     "none": "0px",

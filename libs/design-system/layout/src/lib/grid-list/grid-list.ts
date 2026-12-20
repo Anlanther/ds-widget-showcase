@@ -1,11 +1,7 @@
-import {
-    Component,
-    computed,
-    input,
-} from "@angular/core";
+import { Component, computed, input } from "@angular/core";
 import { DsSize } from "@design-system/tokens";
 
-export type DsGridGutter = "none" | "sm" | "md" | "lg";
+export type DsGridGutter = "none" | "sm" | "md" | "lg" | number;
 
 @Component({
     selector: "ds-grid-list",
@@ -35,7 +31,12 @@ export class DsGridList {
     });
 
     protected readonly gutterCss = computed(() => {
-        switch (this.gutter()) {
+        const gutter = this.gutter();
+        if (typeof gutter === "number") {
+            const step = Math.min(8, Math.max(1, Math.floor(gutter)));
+            return `var(--ds-space-${step})`;
+        }
+        switch (gutter) {
             case "none":
                 return "0px";
             case "sm":

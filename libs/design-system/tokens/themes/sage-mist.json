@@ -47,7 +47,8 @@
       "fontWeightBold": 700,
       "lineHeightTight": 1.28,
       "lineHeightNormal": 1.5,
-      "letterSpacingTight": "-0.015em"
+      "letterSpacingTight": "-0.015em",
+      "letterSpacingWide": "0.08em"
     },
     "radius": {
       "none": "0px",

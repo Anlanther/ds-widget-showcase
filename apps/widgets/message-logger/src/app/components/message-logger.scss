@@ -1,3 +1,5 @@
+@use "index" as ds;
+
 :host {
     display: block;
     height: 100%;
@@ -5,56 +7,29 @@
 }
 
 .message-logger__channel {
+    @include ds.surface(
+        $background: surface-muted,
+        $radius: full,
+        $shadow: null
+    );
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--ds-space-2);
     padding: var(--ds-space-2) var(--ds-space-3);
-    border: 1px solid var(--ds-color-border);
-    border-radius: var(--ds-radius-full);
-    background: var(--ds-color-surface-muted);
 }
 
 .message-logger__channel-label {
-    color: var(--ds-color-text-muted);
-    font-size: var(--ds-font-size-xs);
-    font-weight: var(--ds-font-weight-medium);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-}
-
-.message-logger__toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--ds-space-2);
+    @include ds.eyebrow(medium);
 }
 
 .message-logger__count {
-    color: var(--ds-color-text-muted);
-    font-size: var(--ds-font-size-xs);
+    @include ds.muted-text(xs);
     font-weight: var(--ds-font-weight-medium);
 }
 
-.message-logger__empty {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: 1;
-    min-height: 0;
-    margin: 0;
-    padding: var(--ds-space-4);
-    border: 1px dashed var(--ds-color-border);
-    border-radius: var(--ds-radius-md);
-    color: var(--ds-color-text-muted);
-    font-size: var(--ds-font-size-sm);
-    text-align: center;
-}
-
 .message-logger__list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ds-space-2);
+    @include ds.stack(2);
     flex: 1;
     min-height: 0;
     margin: 0;
@@ -63,35 +38,18 @@
     list-style: none;
 }
 
-.message-logger__entry {
-    padding: var(--ds-space-3);
-    border: 1px solid var(--ds-color-border);
-    border-radius: var(--ds-radius-md);
-    background: var(--ds-color-surface-sunken);
-}
-
-.message-logger__entry-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--ds-space-2);
-}
-
-.message-logger__entry-head time {
-    color: var(--ds-color-text-subtle);
-    font-size: var(--ds-font-size-xs);
+.message-logger__list time {
+    @include ds.subtle-text(xs);
 }
 
 .message-logger__text {
-    margin: var(--ds-space-2) 0 0;
-    color: var(--ds-color-text);
-    font-size: var(--ds-font-size-sm);
+    @include ds.body-text(sm);
+    margin: 0;
     overflow-wrap: anywhere;
 }
 
 .message-logger__meta {
-    margin: var(--ds-space-1) 0 0;
-    color: var(--ds-color-text-subtle);
-    font-size: var(--ds-font-size-xs);
+    @include ds.subtle-text(xs);
+    margin: 0;
     overflow-wrap: anywhere;
 }

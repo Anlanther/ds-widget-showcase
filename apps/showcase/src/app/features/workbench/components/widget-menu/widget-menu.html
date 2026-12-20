@@ -15,7 +15,7 @@
 
     <div class="widget-menu__heading">
         <span class="widget-menu__title">Widgets</span>
-        <span class="widget-menu__count">{{ widgets().length }}</span>
+        <ds-badge size="sm" variant="neutral">{{ widgets().length }}</ds-badge>
     </div>
 
     <ds-icon-button
@@ -70,19 +70,24 @@
     </div>
 
     @if (failedRemotes() > 0) {
-    <div class="widget-menu__warning" role="status">
-        <ds-icon name="alert-triangle" size="sm" />
+    <ds-banner
+        class="widget-menu__warning"
+        tone="warning"
+        icon="alert-triangle"
+        role="status"
+    >
         <span>
             {{ failedRemotes() }} widget remote{{ failedRemotes() === 1 ? "" :
             "s" }} unavailable
         </span>
         <ds-icon-button
+            dsBannerAction
             icon="refresh"
             label="Retry loading widget metadata"
             size="sm"
             (clicked)="retry.emit()"
         />
-    </div>
+    </ds-banner>
     }
 
     <div class="widget-menu__results">
@@ -143,21 +148,24 @@
                         "
                         (click)="add(entry)"
                     >
-                        <span
-                            class="widget-menu__item-icon"
-                            [attr.data-tone]="entry.metadata.iconTone"
-                        >
-                            <ds-icon [name]="entry.metadata.icon" size="sm" />
-                        </span>
+                        <ds-icon-tile
+                            [icon]="entry.metadata.icon"
+                            [tone]="entry.metadata.iconTone"
+                            scale="sm"
+                        />
 
                         <span class="widget-menu__item-text">
                             <span class="widget-menu__item-heading">
                                 <span class="widget-menu__item-name"
                                     >{{ entry.metadata.name }}</span
                                 >
-                                <span class="widget-menu__item-type"
-                                    >{{ entry.metadata.type }}</span
+                                <ds-badge
+                                    variant="neutral"
+                                    size="sm"
+                                    [pill]="false"
                                 >
+                                    {{ entry.metadata.type }}
+                                </ds-badge>
                                 @if (placedCount(entry.metadata.type); as count)
                                 {
                                 <ds-badge variant="outline" size="sm"

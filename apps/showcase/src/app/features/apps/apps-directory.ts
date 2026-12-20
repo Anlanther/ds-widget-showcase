@@ -1,6 +1,12 @@
 import { Component, computed, inject, output, signal } from "@angular/core";
-import { DsButton, DsIcon } from "@design-system/ui";
+import {
+    DsBadge,
+    DsButton,
+    DsEmptyState,
+    DsPageHeader,
+} from "@design-system/ui";
 import { DsChipList, DsInput, DsSelect } from "@design-system/forms";
+import { DsGridList, DsGridTile, DsInline } from "@design-system/layout";
 import type {
     DsChipListValue,
     DsChipOption,
@@ -19,7 +25,19 @@ const ALL_CATEGORIES = "all";
 
 @Component({
     selector: "app-apps-directory",
-    imports: [DsButton, DsChipList, DsIcon, DsInput, DsSelect, AppCard],
+    imports: [
+        DsBadge,
+        DsButton,
+        DsChipList,
+        DsEmptyState,
+        DsGridList,
+        DsGridTile,
+        DsInline,
+        DsInput,
+        DsPageHeader,
+        DsSelect,
+        AppCard,
+    ],
     templateUrl: "./apps-directory.html",
     styleUrl: "./apps-directory.scss",
 })

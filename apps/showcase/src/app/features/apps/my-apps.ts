@@ -1,5 +1,11 @@
 import { Component, computed, inject, output, signal } from "@angular/core";
-import { DsBadge, DsButton, DsIcon } from "@design-system/ui";
+import {
+    DsBadge,
+    DsButton,
+    DsEmptyState,
+    DsPageHeader,
+} from "@design-system/ui";
+import { DsGridList, DsGridTile, DsInline } from "@design-system/layout";
 import { AccessService } from "../../core/state/access.service";
 import { AppCard } from "./components/app-card/app-card";
 import { CreateAppDialog } from "./components/create-app-dialog/create-app-dialog";
@@ -15,7 +21,17 @@ import { UserAppsStore } from "./state/user-apps.store";
 
 @Component({
     selector: "app-my-apps",
-    imports: [DsBadge, DsButton, DsIcon, AppCard, CreateAppDialog],
+    imports: [
+        DsBadge,
+        DsButton,
+        DsEmptyState,
+        DsGridList,
+        DsGridTile,
+        DsInline,
+        DsPageHeader,
+        AppCard,
+        CreateAppDialog,
+    ],
     templateUrl: "./my-apps.html",
     styleUrl: "./my-apps.scss",
 })

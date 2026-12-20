@@ -41,6 +41,7 @@
             "design-system": {
                 "projects": [
                     "design-system-tokens",
+                    "design-system-styles",
                     "design-system-icons",
                     "design-system",
                     "design-system-navigation",

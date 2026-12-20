@@ -1,27 +1,19 @@
+@use "index" as ds;
+
 :host {
     display: block;
     font-family: var(--ds-font-family);
 }
 
 .ds-card {
-    box-sizing: border-box;
+    @include ds.surface();
+    @include ds.transition(border-color, box-shadow, background-color);
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--ds-space-3);
     height: 100%;
     padding: var(--ds-card-inset, var(--ds-card-padding));
-    border: 1px solid var(--ds-color-border);
-    border-radius: var(--ds-radius-lg);
-    background: var(--ds-color-surface);
-    color: var(--ds-color-text);
-    box-shadow: var(--ds-shadow-xs);
-    transition:
-        border-color var(--ds-motion-duration-fast)
-            var(--ds-motion-easing-standard),
-        box-shadow var(--ds-motion-duration-fast)
-            var(--ds-motion-easing-standard),
-        background-color var(--ds-motion-duration-fast)
-            var(--ds-motion-easing-standard);
 }
 
 .ds-card[data-variant="outlined"] {
@@ -48,23 +40,29 @@
         var(--ds-shadow-sm);
 }
 
-.ds-card--interactive {
-    cursor: pointer;
-}
-
 .ds-card--interactive:hover:not(.ds-card--disabled) {
     border-color: var(--ds-color-primary-border);
     box-shadow: var(--ds-shadow-sm);
 }
 
-.ds-card--interactive:focus-visible {
-    outline: 2px solid var(--ds-color-focus-ring);
-    outline-offset: 2px;
-    box-shadow: var(--ds-shadow-focus);
-}
-
 .ds-card--disabled {
     opacity: 0.55;
+}
+
+.ds-card__primary-action {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 0;
+    border: none;
+    border-radius: inherit;
+    background: transparent;
+    cursor: pointer;
+
+    @include ds.focus-visible(-2px);
+}
+
+.ds-card__primary-action:disabled {
     cursor: not-allowed;
 }
 
@@ -77,89 +75,57 @@
 
 .ds-card__icon {
     display: inline-flex;
+    flex: none;
     align-items: center;
     justify-content: center;
-    width: calc(var(--ds-size-base) * 1.5);
-    height: calc(var(--ds-size-base) * 1.5);
-    flex: none;
+    width: ds.size(1.5);
+    height: ds.size(1.5);
     border-radius: var(--ds-radius-md);
-    background: var(--ds-color-primary-subtle);
-    color: var(--ds-color-primary);
+
+    @include ds.tone-surface($tone: primary);
 }
 
-.ds-card__icon[data-tone="neutral"] {
-    background: var(--ds-color-surface-sunken);
-    color: var(--ds-color-text-muted);
-}
-
-.ds-card__icon[data-tone="success"] {
-    background: var(--ds-color-success-subtle);
-    color: var(--ds-color-success);
-}
-
-.ds-card__icon[data-tone="warning"] {
-    background: var(--ds-color-warning-subtle);
-    color: var(--ds-color-warning);
-}
-
-.ds-card__icon[data-tone="danger"] {
-    background: var(--ds-color-danger-subtle);
-    color: var(--ds-color-danger);
-}
-
-.ds-card__icon[data-tone="info"] {
-    background: var(--ds-color-info-subtle);
-    color: var(--ds-color-info);
-}
-
-.ds-card__icon[data-tone="outline"] {
-    background: var(--ds-color-surface);
-    color: var(--ds-color-primary);
-    box-shadow: inset 0 0 0 1px var(--ds-color-primary-border);
-}
+@include ds.tone-variants(".ds-card__icon", $outline: true);
 
 .ds-card__titles {
     display: flex;
+    flex: 1;
     flex-direction: column;
     gap: var(--ds-space-1);
-    flex: 1;
     min-width: 0;
 }
 
 .ds-card__heading {
-    margin: 0;
-    font-size: var(--ds-font-size-lg);
-    font-weight: var(--ds-font-weight-semibold);
-    line-height: var(--ds-line-height-tight);
-    letter-spacing: var(--ds-letter-spacing-tight);
-    color: var(--ds-color-text);
+    @include ds.heading-lg();
 }
 
 .ds-card__subheading {
+    @include ds.muted-text(sm);
     margin: 0;
-    font-size: var(--ds-font-size-sm);
-    line-height: var(--ds-line-height-normal);
-    color: var(--ds-color-text-muted);
 }
 
 .ds-card__header-action {
+    position: relative;
+    z-index: 2;
     display: inline-flex;
+    flex: none;
     align-items: center;
     gap: var(--ds-space-2);
-    flex: none;
 }
 
 .ds-card__body {
     display: flex;
+    flex: 1;
     flex-direction: column;
     gap: var(--ds-space-3);
-    flex: 1;
     min-width: 0;
     font-size: var(--ds-font-size-md);
     line-height: var(--ds-line-height-normal);
 }
 
 .ds-card__footer {
+    position: relative;
+    z-index: 2;
     display: flex;
     align-items: center;
     justify-content: flex-end;

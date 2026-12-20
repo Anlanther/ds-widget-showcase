@@ -67,65 +67,15 @@
         (channelSelect)="channelSelect.emit($event)"
     />
 
-    <nav class="workspace-sidebar__nav" aria-label="Workspaces">
-        @if (!collapsed()) {
-        <h2 class="workspace-sidebar__section-title">Workspaces</h2>
-        }
-        <ul class="workspace-sidebar__list">
-            @for (workspace of workspaces(); track workspace.id) {
-            <li>
-                <button
-                    type="button"
-                    class="workspace-sidebar__item"
-                    [class.workspace-sidebar__item--active]="
-                        workspace.id === activeWorkspace().id
-                    "
-                    [attr.aria-current]="
-                        workspace.id === activeWorkspace().id ? 'page' : null
-                    "
-                    [attr.aria-label]="workspace.label"
-                    [attr.title]="
-                        collapsed()
-                            ? workspace.label +
-                              (workspace.badge ? ' · ' + workspace.badge : '')
-                            : null
-                    "
-                    (click)="onWorkspaceSelect(workspace)"
-                >
-                    <span
-                        class="workspace-sidebar__item-icon"
-                        aria-hidden="true"
-                    >
-                        <ds-icon [name]="workspace.icon" size="md" />
-                    </span>
-                    @if (!collapsed()) {
-                    <span class="workspace-sidebar__item-text">
-                        <span class="workspace-sidebar__item-label"
-                            >{{ workspace.label }}</span
-                        >
-                        @if (workspace.description) {
-                        <span class="workspace-sidebar__item-description"
-                            >{{ workspace.description }}</span
-                        >
-                        }
-                    </span>
-                    @if (workspace.badge) {
-                    <ds-badge
-                        size="sm"
-                        [variant]="workspace.badgeVariant ?? 'neutral'"
-                        >{{ workspace.badge }}</ds-badge
-                    >
-                    } } @else if (workspace.badge) {
-                    <span
-                        class="workspace-sidebar__item-dot"
-                        aria-hidden="true"
-                    ></span>
-                    }
-                </button>
-            </li>
-            }
-        </ul>
-    </nav>
+    <ds-nav-list
+        class="workspace-sidebar__nav"
+        [items]="navItems()"
+        [activeId]="activeWorkspace().id"
+        [collapsed]="collapsed()"
+        heading="Workspaces"
+        ariaLabel="Workspaces"
+        (itemSelect)="onNavSelect($event)"
+    />
 </div>
 
 @if (!collapsed()) {

@@ -1,0 +1,53 @@
+@use "index" as ds;
+
+@mixin auth-host {
+    display: block;
+    min-height: 100vh;
+    background: var(--ds-color-background);
+    color: var(--ds-color-text);
+    font-family: var(--ds-font-family);
+}
+
+@mixin auth-page {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: var(--ds-space-5);
+}
+
+@mixin auth-panel($width: 560px) {
+    @include ds.surface(
+        $background: surface-raised,
+        $radius: lg,
+        $shadow: lg
+    );
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-5);
+    width: min(#{$width}, 100%);
+    padding: var(--ds-space-6);
+}
+
+@mixin auth-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-space-2);
+}
+
+@mixin auth-brand-mark {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: ds.size(1.75);
+    height: ds.size(1.75);
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-color-primary);
+    color: var(--ds-color-on-primary);
+}
+
+@mixin auth-brand-name {
+    @include ds.heading(lg);
+}

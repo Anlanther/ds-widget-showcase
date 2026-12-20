@@ -6,7 +6,9 @@ import {
     output,
     signal,
 } from "@angular/core";
-import { DsBadge, DsButton, DsIcon, DsIconButton } from "@design-system/ui";
+import { DsButton, DsIconButton } from "@design-system/ui";
+import { DsNavList } from "@design-system/navigation";
+import type { DsNavItem } from "@design-system/navigation";
 import {
     WORKSPACE_SIDEBAR_DEFAULT_WIDTH,
     WORKSPACE_SIDEBAR_KEYBOARD_STEP,
@@ -26,13 +28,14 @@ interface SidebarResize {
 
 @Component({
     selector: "app-workspace-sidebar",
-    imports: [ChannelSelector, DsBadge, DsButton, DsIcon, DsIconButton],
+    imports: [ChannelSelector, DsButton, DsIconButton, DsNavList],
     templateUrl: "./workspace-sidebar.html",
     styleUrl: "./workspace-sidebar.scss",
     host: {
         "[class.workspace-sidebar-host--collapsed]": "collapsed()",
         "[class.workspace-sidebar-host--resizing]": "resizing()",
-        "[style.width.px]": "collapsed() ? null : width()",
+        "[style.--workspace-sidebar-width]":
+            "collapsed() ? null : width() + 'px'",
         "[attr.data-collapsed]": "collapsed() ? 'true' : null",
     },
 })
@@ -63,6 +66,19 @@ export class WorkspaceSidebar {
         () => this.canManageWidgets() || this.canEditWorkspaceMetadata(),
         { debugName: "workspaceSidebar.showActions" },
     );
+    protected readonly navItems = computed<readonly DsNavItem[]>(
+        () =>
+            this.workspaces().map((workspace) => ({
+                id: workspace.id,
+                label: workspace.label,
+                icon: workspace.icon,
+                description: workspace.description,
+                badge: workspace.badge,
+                badgeVariant: workspace.badgeVariant,
+                ariaLabel: workspace.label,
+            })),
+        { debugName: "workspaceSidebar.navItems" },
+    );
 
     protected toggleCollapsed(): void {
         this.collapsed.update((collapsed) => !collapsed);
@@ -72,8 +88,13 @@ export class WorkspaceSidebar {
         }
     }
 
-    protected onWorkspaceSelect(workspace: WorkspaceConfig): void {
-        this.workspaceSelect.emit(workspace);
+    protected onNavSelect(item: DsNavItem): void {
+        const workspace = this.workspaces().find(
+            (candidate) => candidate.id === item.id,
+        );
+        if (workspace) {
+            this.workspaceSelect.emit(workspace);
+        }
     }
 
     protected onWidgetMenuToggle(): void {

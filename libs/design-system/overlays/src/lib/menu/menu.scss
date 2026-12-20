@@ -1,3 +1,5 @@
+@use "index" as ds;
+
 :host {
     display: inline-flex;
     font-family: var(--ds-font-family);
@@ -70,13 +72,8 @@
 }
 
 .ds-menu__heading {
+    @include ds.eyebrow();
     padding: var(--ds-space-2) var(--ds-space-3);
-    color: var(--ds-color-text-subtle);
-    font-size: var(--ds-font-size-xs);
-    font-weight: var(--ds-font-weight-semibold);
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    line-height: var(--ds-line-height-tight);
 }
 
 .ds-menu__separator {
@@ -111,8 +108,7 @@
 }
 
 .ds-menu__item:focus-visible {
-    outline: 2px solid var(--ds-color-focus-ring);
-    outline-offset: -2px;
+    @include ds.focus-ring(-2px, false);
 }
 
 .ds-menu__item:disabled {

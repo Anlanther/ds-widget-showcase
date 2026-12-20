@@ -5,6 +5,6 @@ Keep this file up to date whenever documents are added, renamed, or removed.
 
 ## Root
 
-| Document                                                                     | Summary | Read when |
-| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------- | --- |
-| [design-system-components-layout.md](./design-system-components-layout.md)   | `@design-system/layout` divider, toolbar, grid list, and sidenav components. | Using or changing `@design-system/layout` divider, toolbar, grid list, or sidenav components. |
+| Document                                                                   | Summary                                                                                     | Read when                                                                                                    |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| [design-system-components-layout.md](./design-system-components-layout.md) | `@design-system/layout` stack, inline, divider, toolbar, grid list, and sidenav components. | Using or changing `@design-system/layout` stack, inline, divider, toolbar, grid list, or sidenav components. |

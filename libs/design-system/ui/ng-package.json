@@ -6,6 +6,7 @@
         "@design-system/tokens"
     ],
     "lib": {
-        "entryFile": "src/index.ts"
+        "entryFile": "src/index.ts",
+        "styleIncludePaths": ["../styles/scss"]
     }
 }

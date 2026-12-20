@@ -1,3 +1,5 @@
+@use "index" as ds;
+
 :host {
     display: block;
     font-family: var(--ds-font-family);
@@ -119,8 +121,7 @@
 }
 
 .ds-autocomplete__clear:focus-visible {
-    outline: 2px solid var(--ds-color-focus-ring);
-    outline-offset: 1px;
+@include ds.focus-ring(1px, false);
 }
 
 .ds-autocomplete__message {

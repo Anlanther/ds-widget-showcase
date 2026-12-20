@@ -1,24 +1,25 @@
 <section class="apps-directory" aria-labelledby="apps-directory-title">
-    <header class="apps-directory__header">
-        <div class="apps-directory__heading-group">
-            <h1 id="apps-directory-title">App directory</h1>
-            <p class="apps-directory__description">
-                Browse and discover every app available in this showcase. Use
-                search, categories, and tags to narrow down a large catalog.
-            </p>
-        </div>
-
-        <p class="apps-directory__summary" role="status" aria-live="polite">
+    <ds-page-header
+        heading="App directory"
+        headingId="apps-directory-title"
+        description="Browse and discover every app available in this showcase. Use search, categories, and tags to narrow down a large catalog."
+    >
+        <ds-badge
+            variant="outline"
+            [pill]="true"
+            role="status"
+            aria-live="polite"
+        >
             {{ summary() }}
-        </p>
-    </header>
+        </ds-badge>
+    </ds-page-header>
 
     <div
         class="apps-directory__toolbar"
         role="search"
         aria-label="Search and filter apps"
     >
-        <div class="apps-directory__search-row">
+        <ds-inline [wrap]="true" [gap]="2" align="end">
             <ds-input
                 class="apps-directory__search"
                 type="search"
@@ -50,7 +51,7 @@
                 Clear filters
             </ds-button>
             }
-        </div>
+        </ds-inline>
 
         @if (categoryOptions().length > 1) {
         <ds-chip-list
@@ -64,36 +65,37 @@
     </div>
 
     @if (apps().length === 0) {
-    <div class="apps-directory__state" role="status">
-        <ds-icon name="grid" size="lg" />
-        <div>
-            <h2>No apps available</h2>
-            <p>Start an app remote to register it in the directory.</p>
-        </div>
-    </div>
+    <ds-empty-state
+        [framed]="true"
+        role="status"
+        icon="grid"
+        heading="No apps available"
+        description="Start an app remote to register it in the directory."
+    />
     } @else if (filteredApps().length === 0) {
-    <div class="apps-directory__state" role="status">
-        <ds-icon name="search" size="lg" />
-        <div>
-            <h2>No matching apps</h2>
-            <p>Try a different search term or clear the active filters.</p>
-        </div>
+    <ds-empty-state
+        [framed]="true"
+        role="status"
+        icon="search"
+        heading="No matching apps"
+        description="Try a different search term or clear the active filters."
+    >
         <ds-button variant="outline" iconStart="x" (clicked)="clearFilters()">
             Clear filters
         </ds-button>
-    </div>
+    </ds-empty-state>
     } @else {
-    <ul class="apps-directory__grid" aria-label="Apps">
+    <ds-grid-list cols="auto" [gutter]="4" minColWidth="280px" ariaLabel="Apps">
         @for (card of visibleAppCards(); track card.id) {
-        <li class="apps-directory__grid-item">
+        <ds-grid-tile>
             <app-app-card
                 [app]="card"
                 [favourite]="favouriteAppIds().has(card.id)"
                 (open)="open(card)"
                 (favouriteToggle)="toggleFavourite(card)"
             />
-        </li>
+        </ds-grid-tile>
         }
-    </ul>
+    </ds-grid-list>
     }
 </section>

@@ -57,6 +57,7 @@ export interface DsTypographyTokens {
     lineHeightTight: number;
     lineHeightNormal: number;
     letterSpacingTight: string;
+    letterSpacingWide: string;
 }
 
 export interface DsRadiusTokens {

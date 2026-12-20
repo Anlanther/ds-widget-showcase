@@ -4,8 +4,11 @@ import {
     DsBadge,
     DsBadgeVariant,
     DsButton,
+    DsCard,
     DsCardIconTone,
+    DsEmptyState,
 } from "@design-system/ui";
+import { DsInline } from "@design-system/layout";
 import { WidgetFrame, WidgetFrameHeader } from "@widget-frame/widget-frame";
 import {
     appChannelSelectionLabel,
@@ -25,7 +28,16 @@ import type { LoggedWidgetMessage } from "../models/message-logger.model";
 
 @Component({
     selector: "app-message-logger",
-    imports: [DatePipe, DsBadge, DsButton, WidgetFrame, WidgetFrameHeader],
+    imports: [
+        DatePipe,
+        DsBadge,
+        DsButton,
+        DsCard,
+        DsEmptyState,
+        DsInline,
+        WidgetFrame,
+        WidgetFrameHeader,
+    ],
     templateUrl: "./message-logger.html",
     styleUrl: "./message-logger.scss",
 })

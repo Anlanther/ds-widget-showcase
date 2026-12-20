@@ -15,3 +15,7 @@ export * from "./lib/components/avatar/avatar";
 export * from "./lib/components/card/card";
 export * from "./lib/components/progress/progress";
 export * from "./lib/components/ripple/ripple";
+export * from "./lib/components/icon-tile/icon-tile";
+export * from "./lib/components/empty-state/empty-state";
+export * from "./lib/components/banner/banner";
+export * from "./lib/components/page-header/page-header";

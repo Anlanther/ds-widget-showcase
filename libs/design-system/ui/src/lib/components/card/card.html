@@ -4,41 +4,37 @@
     [class.ds-card--selected]="selected()"
     [class.ds-card--interactive]="interactive()"
     [class.ds-card--disabled]="disabled()"
-    [attr.tabindex]="interactive() && !disabled() ? 0 : null"
-    [attr.role]="interactive() ? 'button' : null"
-    [attr.aria-label]="ariaLabel() ?? null"
-    [attr.aria-disabled]="interactive() && disabled() ? 'true' : null"
-    (click)="onActivate($event)"
-    (keydown)="onKeydown($event)"
-    (focus)="focused.emit($event)"
-    (blur)="blurred.emit($event)"
 >
-    @if (hasHeader()) {
-        <header class="ds-card__header">
-            @if (icon()) {
-                <span
-                    class="ds-card__icon"
-                    [attr.data-tone]="iconTone()"
-                >
-                    <ds-icon [name]="icon()!" size="md" />
-                </span>
+    @if (interactive()) {
+    <button
+        type="button"
+        class="ds-card__primary-action"
+        [disabled]="disabled()"
+        [attr.aria-label]="ariaLabel() ?? heading() ?? null"
+        (click)="onActivate($event)"
+        (focus)="focused.emit($event)"
+        (blur)="blurred.emit($event)"
+    ></button>
+    } @if (hasHeader()) {
+    <header class="ds-card__header">
+        @if (icon()) {
+        <span class="ds-card__icon" [attr.data-tone]="iconTone()">
+            <ds-icon [name]="icon()!" size="md" />
+        </span>
+        }
+        <div class="ds-card__titles">
+            @if (heading()) {
+            <h2 class="ds-card__heading">{{ heading() }}</h2>
+            } @if (subheading()) {
+            <p class="ds-card__subheading">{{ subheading() }}</p>
             }
-            <div class="ds-card__titles">
-                @if (heading()) {
-                    <h2 class="ds-card__heading">{{ heading() }}</h2>
-                }
-                @if (subheading()) {
-                    <p class="ds-card__subheading">
-                        {{ subheading() }}
-                    </p>
-                }
-            </div>
-            @if (headerAction()) {
-                <div class="ds-card__header-action">
-                    <ng-content select="[dsCardHeaderAction]" />
-                </div>
-            }
-        </header>
+        </div>
+        @if (headerAction()) {
+        <div class="ds-card__header-action">
+            <ng-content select="[dsCardHeaderAction]" />
+        </div>
+        }
+    </header>
     }
 
     <div class="ds-card__body">
@@ -46,8 +42,8 @@
     </div>
 
     @if (footer()) {
-        <footer class="ds-card__footer">
-            <ng-content select="[dsCardFooter]" />
-        </footer>
+    <footer class="ds-card__footer">
+        <ng-content select="[dsCardFooter]" />
+    </footer>
     }
 </article>

@@ -11,6 +11,9 @@ export default createConfig(
             browser: "./src/main.ts",
             tsConfig: "./tsconfig.app.json",
             inlineStyleLanguage: "scss",
+            stylePreprocessorOptions: {
+                includePaths: ["../../../libs/design-system/styles/scss"],
+            },
             styles: [
                 "../../../libs/design-system/tokens/tokens.css",
                 "./src/styles.scss",

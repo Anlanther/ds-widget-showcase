@@ -1,3 +1,5 @@
+@use "index" as ds;
+
 :host {
     display: contents;
 }
@@ -36,8 +38,7 @@
 }
 
 .ds-bottom-sheet:focus-visible {
-    outline: 2px solid var(--ds-color-focus-ring);
-    outline-offset: -2px;
+@include ds.focus-ring(-2px, false);
 }
 
 @keyframes ds-sheet-backdrop-in {

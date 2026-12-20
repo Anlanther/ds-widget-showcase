@@ -5,7 +5,7 @@
     description="Apps you create appear in your personal tab and stay in this browser."
     maxWidth="520px"
 >
-    <div class="create-app">
+    <ds-stack [gap]="4">
         <ds-input
             label="Name"
             [value]="name()"
@@ -43,28 +43,32 @@
         />
 
         @if (tags().length) {
-        <div class="create-app__tags" aria-label="Tag preview">
+        <ds-inline [wrap]="true" [gap]="1" aria-label="Tag preview">
             @for (tag of tags(); track tag) {
             <ds-badge variant="outline" size="sm">{{ tag }}</ds-badge>
             }
-        </div>
+        </ds-inline>
         }
 
-        <div class="create-app__appearance">
-            <ds-select
-                label="Icon"
-                [options]="iconOptions"
-                [value]="icon()"
-                (valueChange)="onIconChange($event)"
-            />
-            <ds-select
-                label="Icon tone"
-                [options]="iconToneOptions"
-                [value]="iconTone()"
-                (valueChange)="onIconToneChange($event)"
-            />
-        </div>
-    </div>
+        <ds-grid-list cols="auto" gutter="md">
+            <ds-grid-tile>
+                <ds-select
+                    label="Icon"
+                    [options]="iconOptions"
+                    [value]="icon()"
+                    (valueChange)="onIconChange($event)"
+                />
+            </ds-grid-tile>
+            <ds-grid-tile>
+                <ds-select
+                    label="Icon tone"
+                    [options]="iconToneOptions"
+                    [value]="iconTone()"
+                    (valueChange)="onIconToneChange($event)"
+                />
+            </ds-grid-tile>
+        </ds-grid-list>
+    </ds-stack>
 
     <div dsDialogFooter>
         <ds-button variant="ghost" (clicked)="onCancel()">Cancel</ds-button>

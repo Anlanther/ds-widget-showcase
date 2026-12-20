@@ -1,3 +1,5 @@
+@use "index" as ds;
+
 :host {
   display: inline-flex;
   vertical-align: middle;
@@ -58,8 +60,7 @@
 }
 
 .ds-badge__remove:focus-visible {
-  outline: 2px solid var(--ds-color-focus-ring);
-  outline-offset: 1px;
+@include ds.focus-ring(1px, false);
 }
 
 .ds-badge__remove:hover {

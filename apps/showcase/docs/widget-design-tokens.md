@@ -156,19 +156,20 @@ When adding a new token key, update the matching interface in `libs/design-syste
 
 ## Consume tokens in widgets
 
-Widget SCSS must use semantic CSS custom properties only.
+Widget SCSS must use semantic CSS custom properties and `@design-system/styles` helpers only.
 Do not hardcode colors, rgb values, fonts, radii, shadows, or design spacing.
+Use `@use "index" as ds;` with the configured `libs/design-system/styles/scss` include path, and include `@include ds.base-reset;` once in the widget global stylesheet.
 
 ```scss
+@use "index" as ds;
+
 .surface-card {
+    @include ds.surface($background: surface, $radius: md, $shadow: sm);
     padding: var(--ds-card-padding);
-    border: 1px solid var(--ds-color-border);
-    border-radius: var(--ds-radius-md);
-    background: var(--ds-color-surface);
-    color: var(--ds-color-text);
-    box-shadow: var(--ds-shadow-sm);
 }
 ```
+
+See [design-system-styles.md](../../../libs/design-system/styles/docs/design-system-styles.md) for the shared helper API and [styling.md](../../../docs/styling.md) for the styling rules.
 
 Widget TypeScript can read live token values through the service, for example to derive chart or status colours in a widget.
 

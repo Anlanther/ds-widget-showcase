@@ -40,11 +40,16 @@ export default [
                             onlyDependOnLibsWithTags: ["type:icons"],
                         },
                         {
+                            sourceTag: "type:styles",
+                            onlyDependOnLibsWithTags: ["type:styles"],
+                        },
+                        {
                             sourceTag: "type:ui",
                             onlyDependOnLibsWithTags: [
                                 "type:ui",
                                 "type:tokens",
                                 "type:icons",
+                                "type:styles",
                                 "type:util",
                             ],
                         },
@@ -55,6 +60,7 @@ export default [
                                 "type:ui",
                                 "type:tokens",
                                 "type:icons",
+                                "type:styles",
                                 "type:util",
                             ],
                         },
@@ -66,6 +72,7 @@ export default [
                                 "type:ui",
                                 "type:tokens",
                                 "type:icons",
+                                "type:styles",
                                 "type:util",
                             ],
                         },

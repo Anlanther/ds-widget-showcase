@@ -1,3 +1,5 @@
+@use "index" as ds;
+
 :host {
     display: block;
     height: 100%;
@@ -5,29 +7,24 @@
 }
 
 .send-message__channel {
+    @include ds.surface(
+        $background: surface-muted,
+        $radius: full,
+        $shadow: null
+    );
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--ds-space-2);
     padding: var(--ds-space-2) var(--ds-space-3);
-    border: 1px solid var(--ds-color-border);
-    border-radius: var(--ds-radius-full);
-    background: var(--ds-color-surface-muted);
 }
 
 .send-message__channel-label {
-    color: var(--ds-color-text-muted);
-    font-size: var(--ds-font-size-xs);
-    font-weight: var(--ds-font-weight-medium);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    @include ds.eyebrow(medium);
 }
 
 .send-message__note {
+    @include ds.subtle-text(xs);
+    @include ds.truncate();
     margin-right: auto;
-    overflow: hidden;
-    color: var(--ds-color-text-muted);
-    font-size: var(--ds-font-size-xs);
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }

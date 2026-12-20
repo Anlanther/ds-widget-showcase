@@ -9,12 +9,13 @@ Each Angular component family has its own Nx library, package, build target, and
 | Package                     | Location                        | Responsibility                                                                                                                                                                                 |
 | --------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@design-system/tokens`     | `libs/design-system/tokens`     | Named token libraries (`indigo-slate`, `amber-sand`, `sage-mist`) with light and dark palettes, shared density scales, generated defaults and static CSS, token types, runtime CSS generation. |
+| `@design-system/styles`     | `libs/design-system/styles`     | Framework-agnostic SCSS mixins, functions, breakpoints, and base reset helpers that emit semantic `--ds-*` custom properties.                                                                  |
 | `@design-system/icons`      | `libs/design-system/icons`      | Icon definition types, built-in SVG icon registry, and fallback icon name.                                                                                                                     |
-| `@design-system/ui`         | `libs/design-system/ui`         | Angular provider, service, density directive, and foundational standalone primitives.                                                                                                          |
-| `@design-system/navigation` | `libs/design-system/navigation` | Navigation lists, tabs, tab bars, lists, and steppers.                                                                                                                                         |
+| `@design-system/ui`         | `libs/design-system/ui`         | Angular provider, service, density directive, and foundational standalone primitives including `ds-icon-tile`, `ds-empty-state`, `ds-banner`, and `ds-page-header`.                            |
+| `@design-system/navigation` | `libs/design-system/navigation` | Navigation lists with collapsed mode, tabs, tab bars, lists, and steppers.                                                                                                                     |
 | `@design-system/forms`      | `libs/design-system/forms`      | Form controls, inputs, and `ControlValueAccessor` components.                                                                                                                                  |
 | `@design-system/overlays`   | `libs/design-system/overlays`   | Menus, dialogs, bottom sheets, snackbars, tooltips, and shared overlay infrastructure.                                                                                                         |
-| `@design-system/layout`     | `libs/design-system/layout`     | Dividers, toolbars, grid lists, and sidenav containers.                                                                                                                                        |
+| `@design-system/layout`     | `libs/design-system/layout`     | Stack, inline, divider, toolbar, grid list with numeric gutters, and sidenav primitives.                                                                                                       |
 | `@design-system/data`       | `libs/design-system/data`       | Sort headers, tables, cell template directives, and paginators.                                                                                                                                |
 | `@design-system/disclosure` | `libs/design-system/disclosure` | Accordions and expansion panels.                                                                                                                                                               |
 | `@design-system/pickers`    | `libs/design-system/pickers`    | Date and time pickers.                                                                                                                                                                         |
@@ -42,6 +43,7 @@ Dependency direction is enforced with Nx tags and `@nx/enforce-module-boundaries
 
 `@design-system/layout` depends only on `@design-system/tokens`.
 All other component packages depend on `@design-system/ui`, which re-exports the token and icon packages.
+`@design-system/styles` is framework-agnostic and consumed through Sass include paths rather than TypeScript imports, so it does not alter the runtime dependency graph or Module Federation shared config.
 `@design-system/pickers` also depends on `@date-service/date-service` for date parsing, arithmetic, and formatting.
 
 ## Quick start
@@ -83,9 +85,16 @@ export const appConfig: ApplicationConfig = {
 Import components from the package that owns them.
 
 ```ts
-import { DsButton, DsCard } from "@design-system/ui";
+import {
+    DsBanner,
+    DsButton,
+    DsCard,
+    DsEmptyState,
+    DsIconTile,
+    DsPageHeader,
+} from "@design-system/ui";
+import { DsDivider, DsInline, DsStack } from "@design-system/layout";
 import { DsInput, DsToggle } from "@design-system/forms";
-import { DsDivider } from "@design-system/layout";
 import { DsMenu, DsMenuItem } from "@design-system/overlays";
 import { DsTable, DsPaginator } from "@design-system/data";
 import { DsAccordion } from "@design-system/disclosure";
@@ -96,6 +105,8 @@ import { DsTabs, DsNavList } from "@design-system/navigation";
 ## Documentation map
 
 - [design-system-tokens.md](../libs/design-system/tokens/docs/design-system-tokens.md) covers token source files, CSS generation, density, component sizing, and runtime theming.
+- [design-system-styles.md](../libs/design-system/styles/docs/design-system-styles.md) covers shared Sass mixins, functions, breakpoints, base reset, and include path setup.
+- [styling.md](./styling.md) covers styling layers, primitive selection, and styling validation.
 - [design-system-components.md](../libs/design-system/ui/docs/design-system-components.md) covers shared component conventions and the foundational `@design-system/ui` primitives.
 - [design-system-development.md](./design-system-development.md) covers workspace layout, token and component workflows, Storybook, boundary rules, release configuration, and checks.
 

@@ -1,3 +1,5 @@
+@use "index" as ds;
+
 :host {
     display: block;
     font-family: var(--ds-font-family);
@@ -110,8 +112,7 @@
 }
 
 .ds-input__clear:focus-visible {
-    outline: 2px solid var(--ds-color-focus-ring);
-    outline-offset: 1px;
+@include ds.focus-ring(1px, false);
 }
 
 .ds-input__message {

@@ -42,6 +42,7 @@
   --ds-line-height-tight: 1.25;
   --ds-line-height-normal: 1.5;
   --ds-letter-spacing-tight: -0.01em;
+  --ds-letter-spacing-wide: 0.08em;
   --ds-radius-none: 0px;
   --ds-radius-xs: 4px;
   --ds-radius-sm: 6px;
@@ -133,6 +134,7 @@
   --ds-line-height-tight: 1.25;
   --ds-line-height-normal: 1.5;
   --ds-letter-spacing-tight: -0.01em;
+  --ds-letter-spacing-wide: 0.08em;
   --ds-radius-none: 0px;
   --ds-radius-xs: 4px;
   --ds-radius-sm: 6px;
@@ -199,6 +201,7 @@
   --ds-line-height-tight: 1.25;
   --ds-line-height-normal: 1.5;
   --ds-letter-spacing-tight: -0.01em;
+  --ds-letter-spacing-wide: 0.08em;
   --ds-radius-none: 0px;
   --ds-radius-xs: 4px;
   --ds-radius-sm: 6px;
@@ -265,6 +268,7 @@
   --ds-line-height-tight: 1.25;
   --ds-line-height-normal: 1.5;
   --ds-letter-spacing-tight: -0.01em;
+  --ds-letter-spacing-wide: 0.08em;
   --ds-radius-none: 0px;
   --ds-radius-xs: 4px;
   --ds-radius-sm: 6px;
@@ -331,6 +335,7 @@
   --ds-line-height-tight: 1.22;
   --ds-line-height-normal: 1.55;
   --ds-letter-spacing-tight: -0.005em;
+  --ds-letter-spacing-wide: 0.08em;
   --ds-radius-none: 0px;
   --ds-radius-xs: 5px;
   --ds-radius-sm: 7px;
@@ -397,6 +402,7 @@
   --ds-line-height-tight: 1.28;
   --ds-line-height-normal: 1.5;
   --ds-letter-spacing-tight: -0.015em;
+  --ds-letter-spacing-wide: 0.08em;
   --ds-radius-none: 0px;
   --ds-radius-xs: 3px;
   --ds-radius-sm: 5px;
@@ -463,6 +469,7 @@
   --ds-line-height-tight: 1.25;
   --ds-line-height-normal: 1.5;
   --ds-letter-spacing-tight: -0.01em;
+  --ds-letter-spacing-wide: 0.08em;
   --ds-radius-none: 0px;
   --ds-radius-xs: 4px;
   --ds-radius-sm: 6px;
@@ -529,6 +536,7 @@
   --ds-line-height-tight: 1.22;
   --ds-line-height-normal: 1.55;
   --ds-letter-spacing-tight: -0.005em;
+  --ds-letter-spacing-wide: 0.08em;
   --ds-radius-none: 0px;
   --ds-radius-xs: 5px;
   --ds-radius-sm: 7px;
@@ -595,6 +603,7 @@
   --ds-line-height-tight: 1.28;
   --ds-line-height-normal: 1.5;
   --ds-letter-spacing-tight: -0.015em;
+  --ds-letter-spacing-wide: 0.08em;
   --ds-radius-none: 0px;
   --ds-radius-xs: 3px;
   --ds-radius-sm: 5px;

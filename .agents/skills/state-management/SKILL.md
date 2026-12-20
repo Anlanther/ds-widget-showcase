@@ -13,7 +13,7 @@ Read `docs/adr/0010-state-management-with-signals-and-services.md` for the state
 Read `apps/showcase/docs/state-management.md` when working in showcase and `libs/shared-state/docs/widget-contract.md` when the host and a widget remote interact.
 Read `libs/shared-state/docs/widget-channels.md` and `apps/showcase/docs/app-channels.md` when adding cross-widget messaging, app channel selections, or channel persistence.
 Read `docs/adr/0025-keep-open-workbenches-mounted.md` when changing tab or workspace lifecycle; open workbenches and workspaces stay mounted and hidden, so widget local state resets on tab close or reload rather than on tab or workspace switch.
-Reusable components belong to `design-system-component`, widget remote layout and workbench wiring to `widget-manager`, docs and indexes to `doc-manager`, and package READMEs to `readme-manager`.
+Reusable components belong to `ds-manager`, shared SCSS and styling rules to `styling-manager`, widget remote layout and workbench wiring to `widget-manager`, docs and indexes to `doc-manager`, and package READMEs to `readme-manager`.
 Every path is relative to the project root.
 
 ## Index

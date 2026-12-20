@@ -1,0 +1,48 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+    font-family: var(--ds-font-family);
+}
+
+.ds-page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--ds-space-4);
+}
+
+.ds-page-header__heading-group {
+    @include ds.stack(2);
+}
+
+.ds-page-header__heading {
+    @include ds.heading-2xl();
+}
+
+:host([data-level="2"]) .ds-page-header__heading {
+    @include ds.heading-xl();
+}
+
+:host([data-level="3"]) .ds-page-header__heading {
+    @include ds.heading-lg();
+}
+
+.ds-page-header__description {
+    @include ds.muted-text(md);
+    margin: 0;
+    max-width: 62ch;
+}
+
+.ds-page-header__content {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--ds-space-2);
+}
+
+.ds-page-header__content:empty {
+    display: none;
+}

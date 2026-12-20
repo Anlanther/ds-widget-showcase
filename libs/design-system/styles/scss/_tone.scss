@@ -1,0 +1,102 @@
+@use "sass:map";
+
+$tone-tokens: (
+    primary: (
+        subtle: primary-subtle,
+        border: primary-border,
+        color: primary,
+    ),
+    accent: (
+        subtle: accent-subtle,
+        border: accent-subtle,
+        color: accent,
+    ),
+    success: (
+        subtle: success-subtle,
+        border: success-border,
+        color: success,
+    ),
+    warning: (
+        subtle: warning-subtle,
+        border: warning-border,
+        color: warning,
+    ),
+    danger: (
+        subtle: danger-subtle,
+        border: danger-border,
+        color: danger,
+    ),
+    info: (
+        subtle: info-subtle,
+        border: info-border,
+        color: info,
+    ),
+    neutral: (
+        subtle: surface-sunken,
+        border: border,
+        color: text-muted,
+    ),
+);
+
+@function tone-token($tone, $slot) {
+    $entry: map.get($tone-tokens, $tone);
+
+    @if not $entry {
+        @error "Unknown design system tone: #{$tone}";
+    }
+
+    @return map.get($entry, $slot);
+}
+
+@mixin tone-surface($tone: primary, $border: false) {
+    background: var(--ds-color-#{tone-token($tone, subtle)});
+    color: var(--ds-color-#{tone-token($tone, color)});
+
+    @if $border {
+        border-color: var(--ds-color-#{tone-token($tone, border)});
+    }
+}
+
+@mixin tone-variants($selector, $tones: null, $outline: false, $border: false) {
+    $tone-list: $tones;
+
+    @if $tone-list == null {
+        $tone-list: map.keys($tone-tokens);
+    }
+
+    @each $tone in $tone-list {
+        #{$selector}[data-tone="#{$tone}"] {
+            @include tone-surface($tone, $border);
+        }
+    }
+
+    @if $outline {
+        #{$selector}[data-tone="outline"] {
+            background: var(--ds-color-surface);
+            color: var(--ds-color-primary);
+            box-shadow: inset 0 0 0 1px var(--ds-color-primary-border);
+        }
+    }
+}
+
+@mixin host-tone-variants($tones: null, $outline: false, $border: false) {
+    $tone-list: $tones;
+
+    @if $tone-list == null {
+        $tone-list: map.keys($tone-tokens);
+    }
+
+    @each $tone in $tone-list {
+        &[data-tone="#{$tone}"] {
+            @include tone-surface($tone, $border);
+        }
+    }
+
+    @if $outline {
+        &[data-tone="outline"] {
+            background: var(--ds-color-surface);
+            color: var(--ds-color-primary);
+            box-shadow: inset 0 0 0 1px var(--ds-color-primary-border);
+        }
+    }
+}

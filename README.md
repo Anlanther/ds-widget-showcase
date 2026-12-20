@@ -13,6 +13,7 @@ Each app and library has its own `README.md` and `docs/` folder with package-spe
 ```sh
 npm install
 npx nx build design-system-tokens
+npx nx build design-system-styles
 npx nx build design-system-icons
 npx nx build design-system
 npx nx build date-service

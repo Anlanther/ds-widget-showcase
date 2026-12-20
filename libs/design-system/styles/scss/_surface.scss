@@ -1,0 +1,15 @@
+@mixin surface($background: surface, $radius: lg, $shadow: xs, $border: border) {
+    box-sizing: border-box;
+
+    @if $border {
+        border: 1px solid var(--ds-color-#{$border});
+    }
+
+    border-radius: var(--ds-radius-#{$radius});
+    background: var(--ds-color-#{$background});
+    color: var(--ds-color-text);
+
+    @if $shadow {
+        box-shadow: var(--ds-shadow-#{$shadow});
+    }
+}

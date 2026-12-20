@@ -41,9 +41,7 @@
 
         <div class="widget-frame__heading">
             @if (icon()) {
-            <span class="widget-frame__icon" [attr.data-tone]="iconTone()">
-                <ds-icon [name]="icon()!" size="md" />
-            </span>
+            <ds-icon-tile [icon]="icon()!" [tone]="iconTone()" />
             }
             <div class="widget-frame__titles">
                 <h2 class="widget-frame__title">{{ title() }}</h2>
@@ -60,17 +58,20 @@
     </header>
 
     @if (loading()) {
-    <div class="widget-frame__state widget-frame__state--loading">
-        <ds-spinner size="md" [label]="loadingLabel()" />
-        <p class="widget-frame__state-message">{{ loadingLabel() }}</p>
-    </div>
+    <ds-empty-state
+        [fill]="true"
+        [loading]="true"
+        [loadingLabel]="loadingLabel()"
+        [description]="loadingLabel()"
+    />
     } @else if (error()) {
-    <div class="widget-frame__state widget-frame__state--error" role="alert">
-        <span class="widget-frame__state-icon" aria-hidden="true">
-            <ds-icon name="alert-triangle" size="lg" />
-        </span>
-        <h3 class="widget-frame__state-title">{{ errorTitle() }}</h3>
-        <p class="widget-frame__state-message">{{ error() }}</p>
+    <ds-empty-state
+        [fill]="true"
+        icon="alert-triangle"
+        tone="danger"
+        [heading]="errorTitle()"
+        [description]="error()"
+    >
         @if (showRetry()) {
         <ds-button
             variant="secondary"
@@ -81,7 +82,7 @@
             {{ retryLabel() }}
         </ds-button>
         }
-    </div>
+    </ds-empty-state>
     } @else {
     <div class="widget-frame__content">
         <ng-content />

@@ -10,6 +10,12 @@ import {
 } from "@angular/core";
 import { DsBadge, DsButton } from "@design-system/ui";
 import { DsInput, DsSelect } from "@design-system/forms";
+import {
+    DsGridList,
+    DsGridTile,
+    DsInline,
+    DsStack,
+} from "@design-system/layout";
 import type { DsSelectOption, DsSelectValue } from "@design-system/forms";
 import { DsDialog, DsDialogFooter } from "@design-system/overlays";
 import type { WidgetMetadata } from "@shared-state/shared-state";
@@ -72,7 +78,18 @@ function parseWholeNumber(
 
 @Component({
     selector: "app-widget-editor-dialog",
-    imports: [DsDialog, DsDialogFooter, DsInput, DsSelect, DsBadge, DsButton],
+    imports: [
+        DsDialog,
+        DsDialogFooter,
+        DsGridList,
+        DsGridTile,
+        DsInline,
+        DsInput,
+        DsSelect,
+        DsBadge,
+        DsButton,
+        DsStack,
+    ],
     templateUrl: "./widget-editor-dialog.html",
     styleUrl: "./widget-editor-dialog.scss",
 })

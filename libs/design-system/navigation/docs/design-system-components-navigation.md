@@ -59,17 +59,20 @@ Tabs with different `group` values are visually segregated by a divider rendered
 
 ### `ds-nav-list`
 
-`DsNavItem` fields: `id`, `label`, optional `icon`, `description`, `badge`, `badgeVariant`, and `disabled`.
+`DsNavItem` fields: `id`, `label`, optional `icon`, `description`, `badge`, `badgeVariant`, `ariaLabel`, and `disabled`.
 
-| Kind   | Name         | Type                       | Notes                                      |
-| ------ | ------------ | -------------------------- | ------------------------------------------ |
-| Input  | `items`      | `readonly DsNavItem[]`     | Default empty list.                        |
-| Input  | `activeId`   | `string \| null` (two-way) | Active item id; supports `[(activeId)]`.   |
-| Input  | `heading`    | `string`                   | Optional section heading.                  |
-| Input  | `ariaLabel`  | `string`                   | Default `Navigation`.                      |
-| Input  | `variant`    | `pill \| plain`            | Default `pill`.                            |
-| Input  | `size`       | `DsSize`                   | Inherits surrounding density when omitted. |
-| Output | `itemSelect` | `DsNavItem`                | Emitted when an item is selected.          |
+| Kind   | Name         | Type                       | Notes                                                                                           |
+| ------ | ------------ | -------------------------- | ----------------------------------------------------------------------------------------------- |
+| Input  | `items`      | `readonly DsNavItem[]`     | Default empty list.                                                                             |
+| Input  | `activeId`   | `string \| null` (two-way) | Active item id; supports `[(activeId)]`.                                                        |
+| Input  | `heading`    | `string`                   | Optional section heading; hidden when collapsed.                                                |
+| Input  | `ariaLabel`  | `string`                   | Default `Navigation`.                                                                           |
+| Input  | `variant`    | `pill \| plain`            | Default `pill`.                                                                                 |
+| Input  | `collapsed`  | `boolean`                  | Default `false`; hides text and badges, centers icons, adds item titles, and shows a badge dot. |
+| Input  | `size`       | `DsSize`                   | Inherits surrounding density when omitted.                                                      |
+| Output | `itemSelect` | `DsNavItem`                | Emitted when an item is selected.                                                               |
+
+When collapsed, each item uses `ariaLabel` or its `label` as the button accessible name and exposes the label plus badge as a native title tooltip.
 
 ### `ds-list`
 

@@ -11,7 +11,7 @@ Each widget is an independently deployable Angular remote that exposes `./Widget
 Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration.
 Read `docs/adr/0008-share-runtime-singletons-across-remotes.md` and `docs/adr/0009-use-typed-widget-contract-and-shared-state.md` before changing shared runtime, widget contracts, or host-remote communication.
 Read `docs/adr/0024-widget-pubsub-channels-with-typed-messages.md`, `apps/showcase/docs/app-channels.md`, and `libs/shared-state/docs/widget-channels.md` when changing widget messaging or app channel behavior.
-Reusable design system primitives belong to `design-system-component`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and state ownership, persistence, and cross-remote state patterns to `state-management`.
+Reusable design system primitives belong to `ds-manager`, shared SCSS and styling rules to `styling-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and state ownership, persistence, and cross-remote state patterns to `state-management`.
 Every path is relative to the project root.
 
 ## Index
@@ -40,12 +40,14 @@ npx nx g @workspace/widget-plugin:widget-library <name>
 
 - Pass a kebab-case name such as `notes`; widget names never end with `-widget` because all remotes live under `apps/widgets`, and a trailing `-widget` is stripped when provided.
 - The generator creates `apps/widgets/<name>` as an Angular application built with Rspack through `@nx/angular-rspack` and `@nx/rspack/plugin` inferred targets, with `module-federation.config.ts`, `rspack.config.ts`, `src/main.ts`, `src/bootstrap.ts`, `src/widget.ts`, `src/index.html`, `src/styles.scss`, `src/remote/remote-shell.ts`, `src/app/components/`, `src/app/models/`, and `src/app/constants/` files, `README.md`, and `docs/index.md`.
+- Generated remotes configure the `libs/design-system/styles/scss` Sass include path, include the shared base reset in `src/styles.scss`, and generate minimal component SCSS.
 - It also writes `src/app/constants/<name>.metadata.ts`, exposes it as `./Metadata`, registers the remote in `apps/showcase/public/module-federation.manifest.json` on the next free port in the widget range defined in `tools/ports/ports.json`, adds the project to `apps/showcase/project.json` `implicitDependencies`, and ensures `@nx/rspack/plugin` is registered in `nx.json`. Widget dev server ports stay container-internal behind the `local-widget-host` gateway, so the generator does not add them to devcontainer `forwardPorts`. CI needs no edit because `npx nx run-many -t lint` and `-t build` pick up new projects automatically.
 - Use `--port <port>` to override the assigned remote port, `--icon <icon-name>` to change the standalone preview and menu icon, and `--type`, `--description`, `--category`, and `--tags` to set widget metadata.
 - Shared Angular and design system singletons come from `tools/module-federation/shared.ts`; use that helper in new federation configs rather than hand-writing a shared map.
 - Rspack federation overrides for emitting `remoteEntry.js`, module output, workspace resolution, chunk settings, and disabling the dev-server client on remotes live in `tools/module-federation/rspack.ts`.
 - Keep the remote dev-server client disabled; otherwise the remote's dev client executes inside the host page and causes reload loops.
 - Read `tools/widget-plugin/docs/widget-library.md` when changing the generator itself.
+- Widget component styles use `@use "index" as ds;` and `@design-system/styles` helpers together with design-system primitives instead of duplicating global resets, surfaces, tones, typography, focus rings, and empty or status states; read `styling-manager` before changing widget styling.
 
 Every widget keeps this structure under `src/`:
 

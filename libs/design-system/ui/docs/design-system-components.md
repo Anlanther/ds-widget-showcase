@@ -16,6 +16,10 @@ Templates and styles use `templateUrl` and `styleUrl` paths relative to the comp
 - `ds-badge`
 - `ds-avatar`
 - `ds-card`
+- `ds-icon-tile`
+- `ds-empty-state`
+- `ds-banner`
+- `ds-page-header`
 - `ds-progress`
 - `ds-ripple`
 
@@ -26,7 +30,7 @@ Other component families live in separate design system packages so teams can ow
 | `@design-system/navigation` | `ds-tabs`, `ds-tab-bar`, `ds-nav-list`, `ds-list`, `ds-list-item`, `ds-stepper`, `ds-step`                                                                 | [design-system-components-navigation.md](../../navigation/docs/design-system-components-navigation.md) |
 | `@design-system/forms`      | `ds-input`, `ds-toggle`, `ds-checkbox`, `ds-radio-group`, `ds-button-toggle-group`, `ds-chip`, `ds-chip-list`, `ds-slider`, `ds-select`, `ds-autocomplete` | [design-system-components-forms.md](../../forms/docs/design-system-components-forms.md)                |
 | `@design-system/overlays`   | `ds-menu`, `ds-dialog`, `ds-bottom-sheet`, `ds-snackbar`, `[dsTooltip]`, `DsOverlayService`, `DsSnackbarService`                                           | [design-system-components-overlays.md](../../overlays/docs/design-system-components-overlays.md)       |
-| `@design-system/layout`     | `ds-divider`, `ds-toolbar`, `ds-grid-list`, `ds-grid-tile`, `ds-sidenav`, `ds-sidenav-container`                                                           | [design-system-components-layout.md](../../layout/docs/design-system-components-layout.md)             |
+| `@design-system/layout`     | `ds-stack`, `ds-inline`, `ds-divider`, `ds-toolbar`, `ds-grid-list`, `ds-grid-tile`, `ds-sidenav`, `ds-sidenav-container`                                  | [design-system-components-layout.md](../../layout/docs/design-system-components-layout.md)             |
 | `@design-system/data`       | `ds-sort-header`, `ds-table`, `[dsTableCell]`, `ds-paginator`                                                                                              | [design-system-components-data.md](../../data/docs/design-system-components-data.md)                   |
 | `@design-system/disclosure` | `ds-accordion`, `ds-expansion-panel`                                                                                                                       | [design-system-components-disclosure.md](../../disclosure/docs/design-system-components-disclosure.md) |
 | `@design-system/pickers`    | `ds-datepicker`, `ds-timepicker`                                                                                                                           | [design-system-components-pickers.md](../../pickers/docs/design-system-components-pickers.md)          |
@@ -148,11 +152,11 @@ The spinner slows its animation under `prefers-reduced-motion: reduce`.
 | Input  | `subheading`  | `string`                                    | Secondary header text.                                                     |
 | Input  | `icon`        | `string`                                    | Header icon name.                                                          |
 | Input  | `iconTone`    | `DsBadgeVariant`                            | Default `primary`.                                                         |
-| Input  | `interactive` | `boolean`                                   | Makes the card focusable and activatable with click, Enter, or Space.      |
+| Input  | `interactive` | `boolean`                                   | Renders an accessible primary action button overlay over the card.         |
 | Input  | `selected`    | `boolean`                                   | Shows the selected border and ring treatment.                              |
-| Input  | `disabled`    | `boolean`                                   | Disables interaction and dims the card.                                    |
-| Input  | `ariaLabel`   | `string`                                    | Accessible label for interactive cards.                                    |
-| Output | `cardClick`   | `Event`                                     | Emitted on click or keyboard activation when interactive and not disabled. |
+| Input  | `disabled`    | `boolean`                                   | Disables the primary action, dims the card, and sets the button disabled.  |
+| Input  | `ariaLabel`   | `string`                                    | Accessible label for the primary action button; falls back to `heading`.   |
+| Output | `cardClick`   | `Event`                                     | Emitted when the primary action is activated and the card is not disabled. |
 | Output | `focused`     | `FocusEvent`                                | Emitted on focus.                                                          |
 | Output | `blurred`     | `FocusEvent`                                | Emitted on blur.                                                           |
 
@@ -165,6 +169,67 @@ Card projection slots use attribute directives:
     <ds-button dsCardFooter variant="outline">Invite</ds-button>
 </ds-card>
 ```
+
+When `interactive` is true, the card renders a transparent overlay button as its primary action and keeps header action and footer slots above it.
+Keep secondary controls such as favourite, delete, or menu buttons in the header action or footer slots so they remain clickable.
+The primary action button receives focus and handles click and keyboard activation.
+
+### `ds-icon-tile`
+
+Tone-colored square or circular icon container built on `ds-icon`.
+
+| Kind  | Name    | Type                                                                    | Notes                                                              |
+| ----- | ------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Input | `icon`  | `string` (required)                                                     | Icon registry key.                                                 |
+| Input | `tone`  | `neutral \| primary \| success \| warning \| danger \| info \| outline` | Default `primary`; uses shared tone tokens.                        |
+| Input | `scale` | `sm \| md \| lg`                                                        | Default `md`; maps to control height, 1.5x base size, and 2x base. |
+| Input | `size`  | `DsSize`                                                                | Inherits surrounding density when omitted.                         |
+| Input | `label` | `string`                                                                | Adds `role="img"` and an accessible label; hidden otherwise.       |
+
+### `ds-empty-state`
+
+Centered empty, loading, or error state with optional icon tile, heading, description, and projected actions.
+
+| Kind  | Name           | Type                                                                    | Notes                                                                      |
+| ----- | -------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Input | `loading`      | `boolean`                                                               | Default `false`; renders `ds-spinner` instead of the icon tile.            |
+| Input | `loadingLabel` | `string`                                                                | Default `Loading`; accessible label for the spinner.                       |
+| Input | `icon`         | `string`                                                                | Optional icon shown in a large `ds-icon-tile`.                             |
+| Input | `tone`         | `neutral \| primary \| success \| warning \| danger \| info \| outline` | Default `neutral`; controls the icon tile tone.                            |
+| Input | `heading`      | `string`                                                                | Optional heading rendered as `h2`.                                         |
+| Input | `description`  | `string`                                                                | Optional supporting text.                                                  |
+| Input | `framed`       | `boolean`                                                               | Default `false`; adds the dashed border and surface background.            |
+| Input | `fill`         | `boolean`                                                               | Default `false`; stretches to fill a flex parent with scrolling if needed. |
+| Input | `size`         | `DsSize`                                                                | Inherits surrounding density when omitted.                                 |
+
+Projected content renders as the centered action area and is hidden when empty.
+
+### `ds-banner`
+
+Inline status or alert callout with an optional icon, content, and action slot.
+
+| Kind  | Name   | Type                                   | Notes                                                            |
+| ----- | ------ | -------------------------------------- | ---------------------------------------------------------------- |
+| Input | `tone` | `info \| success \| warning \| danger` | Default `info`; uses subtle, border, and foreground tone tokens. |
+| Input | `icon` | `string`                               | Optional leading icon.                                           |
+| Input | `role` | `status \| alert \| note`              | Default `status`.                                                |
+| Input | `size` | `DsSize`                               | Inherits surrounding density when omitted.                       |
+
+Use the `dsBannerAction` directive on projected action controls.
+
+### `ds-page-header`
+
+Page or section heading group with a description and end-aligned projected content.
+
+| Kind  | Name          | Type                | Notes                                             |
+| ----- | ------------- | ------------------- | ------------------------------------------------- |
+| Input | `heading`     | `string` (required) | Rendered as `h1`, `h2`, or `h3` based on `level`. |
+| Input | `headingId`   | `string`            | Optional id for the heading element.              |
+| Input | `description` | `string`            | Optional supporting paragraph.                    |
+| Input | `level`       | `1 \| 2 \| 3`       | Default `1`; selects the heading tag and size.    |
+| Input | `size`        | `DsSize`            | Inherits surrounding density when omitted.        |
+
+Projected content renders on the end side for summaries, badges, and actions.
 
 ### `ds-progress`
 

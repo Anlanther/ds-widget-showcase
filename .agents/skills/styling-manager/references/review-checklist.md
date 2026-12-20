@@ -1,0 +1,64 @@
+# Styling Review Checklist
+
+Use this when reviewing or migrating stylesheets or deciding between a mixin, a primitive, and local CSS.
+
+## Replace duplicated recipes
+
+| Existing pattern | Use instead |
+| --- | --- |
+| Focus outline plus offset and optional focus shadow | `@include ds.focus-ring(...)` or `@include ds.focus-visible(...)` |
+| Border, radius, background, shadow, color surface recipe | `@include ds.surface(...)` |
+| Repeated tone `[data-tone]` blocks | `@include ds.tone-variants(...)` or `@include ds.host-tone-variants(...)`; prefer `ds-icon-tile` in templates |
+| Heading, body, muted, subtle, label, uppercase, truncation declarations | `@include ds.heading-*()`, `ds.muted-text()`, `ds.subtle-text()`, `ds.eyebrow()`, `ds.truncate()` |
+| Hand-written transition lists and `prefers-reduced-motion` overrides | `@include ds.transition(...)` or `@include ds.reduced-motion { ... }` |
+| Media queries with repeated pixel breakpoints | `@include ds.breakpoint-down(...)` or `ds.breakpoint-up(...)` |
+| `calc(var(--ds-size-base) * N)` multipliers | `ds.size(N)` |
+| Button reset plus hover, focus, disabled row states | `@include ds.reset-button()`, `@include ds.interactive-item()`, `@include ds.focus-visible(...)` |
+| Document, box-sizing, form font, and selection resets | `@include ds.base-reset` in the global stylesheet |
+| Centered empty, loading, or error state with title, message, and action | `ds-empty-state` with projected actions |
+| Warning or danger callout with optional icon and action | `ds-banner` with `dsBannerAction` projection |
+| Page or section heading group with description and end content | `ds-page-header` or typography mixins |
+| Icon in a tone-colored tile | `ds-icon-tile` |
+| Flex column or row layout with gap and alignment | `ds-stack` or `ds-inline` |
+| Grid of cards or form fields | `ds-grid-list` and `ds-grid-tile` including numeric gutter steps |
+| Workspace or section navigation list | `ds-nav-list`, using `collapsed` for compact rails |
+| Card with a primary open action and secondary icon buttons | `ds-card` with `interactive`, `ariaLabel`, `disabled`, and `cardClick`; keep secondary actions in the header action or footer slots |
+| Remote or component loading panel | `ds-empty-state` with `loading` or the host surface mixin |
+
+## Keep local styles small
+
+Local SCSS may keep:
+
+- host display, size, positioning, and stacking needed to place the component
+- layout composition that is specific to one screen and not handled by `ds-stack`, `ds-inline`, or `ds-grid-list`
+- CSS custom properties that expose a documented component input or internal sizing hook
+- third-party integration rules when a library has no token-driven API
+
+Local SCSS must not:
+
+- hardcode colors, fonts, radii, shadows, or design spacing
+- use `@import`, `@extend`, `::ng-deep`, or `!important`
+- duplicate tokens, focus rings, surfaces, tone maps, typography recipes, resets, or empty states
+- hide focus states or omit reduced-motion handling for transitions and animations
+
+## Validation matrix
+
+Check affected surfaces at:
+
+- all token libraries in `DS_THEMES`
+- light and dark color schemes
+- `sm` 16px, `md` 24px, and `lg` 32px density
+- keyboard focus and accessible names
+- reduced-motion preference
+- runtime token and density overrides when the change touches tokens or dense layouts
+
+Run:
+
+```sh
+npm run lint:styles
+npx nx run-many -t lint -p <affected-projects>
+npx nx run-many -t build -p <affected-projects>
+npm run test:visual
+```
+
+Only update visual snapshots with `npm run test:visual:update` when the visual difference is intended and reviewed.

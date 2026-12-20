@@ -7,7 +7,7 @@ import {
     output,
     resource,
 } from "@angular/core";
-import { DsButton } from "@design-system/ui";
+import { DsButton, DsEmptyState } from "@design-system/ui";
 import type {
     WidgetAction,
     WidgetActionHandler,
@@ -18,7 +18,7 @@ import { RemoteWidgetLoader } from "../../services/remote-widget-loader";
 
 @Component({
     selector: "app-remote-widget",
-    imports: [NgComponentOutlet, DsButton],
+    imports: [NgComponentOutlet, DsButton, DsEmptyState],
     templateUrl: "./remote-widget.html",
     styleUrl: "./remote-widget.scss",
 })

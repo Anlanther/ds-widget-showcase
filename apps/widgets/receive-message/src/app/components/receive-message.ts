@@ -4,9 +4,12 @@ import {
     DsBadge,
     DsBadgeVariant,
     DsButton,
+    DsCard,
     DsCardIconTone,
+    DsEmptyState,
 } from "@design-system/ui";
 import { DsChipList } from "@design-system/forms";
+import { DsInline } from "@design-system/layout";
 import type { DsChipListValue } from "@design-system/forms";
 import { WidgetFrame, WidgetFrameHeader } from "@widget-frame/widget-frame";
 import {
@@ -35,7 +38,10 @@ import type { ReceivedWidgetMessage } from "../models/receive-message.model";
         DatePipe,
         DsBadge,
         DsButton,
+        DsCard,
         DsChipList,
+        DsEmptyState,
+        DsInline,
         WidgetFrame,
         WidgetFrameHeader,
     ],

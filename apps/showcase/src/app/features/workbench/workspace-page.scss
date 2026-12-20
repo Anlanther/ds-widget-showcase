@@ -1,3 +1,5 @@
+@use "index" as ds;
+
 :host {
     display: flex;
     flex: 1;
@@ -8,8 +10,8 @@
 .workspace-page__main {
     position: relative;
     display: flex;
-    flex-direction: column;
     flex: 1;
+    flex-direction: column;
     gap: var(--ds-space-5);
     min-width: 0;
     min-height: 0;
@@ -27,7 +29,7 @@
     display: none;
 }
 
-@media (max-width: 900px) {
+@include ds.breakpoint-down(lg) {
     :host {
         flex-direction: column;
     }

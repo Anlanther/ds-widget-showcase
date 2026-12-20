@@ -1,0 +1,26 @@
+@use "sass:list";
+
+@mixin transition($properties...) {
+    $value: ();
+
+    @each $property in $properties {
+        $value: list.append(
+            $value,
+            #{$property} var(--ds-motion-duration-fast)
+                var(--ds-motion-easing-standard),
+            $separator: comma
+        );
+    }
+
+    transition: $value;
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+@mixin reduced-motion {
+    @media (prefers-reduced-motion: reduce) {
+        @content;
+    }
+}

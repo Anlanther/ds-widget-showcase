@@ -1,0 +1,65 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+    color: var(--ds-color-text-muted);
+    font-family: var(--ds-font-family);
+}
+
+:host([data-fill="true"]) {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+.ds-empty-state {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ds-space-3);
+    min-width: 0;
+    padding: var(--ds-space-6) var(--ds-space-5);
+    text-align: center;
+}
+
+:host([data-framed="true"]) .ds-empty-state {
+    border: 1px dashed var(--ds-color-border);
+    border-radius: var(--ds-radius-lg);
+    background: var(--ds-color-surface);
+}
+
+:host([data-fill="true"]) .ds-empty-state {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    overflow: auto;
+}
+
+.ds-empty-state ds-spinner {
+    color: var(--ds-color-primary);
+}
+
+.ds-empty-state__heading {
+    @include ds.heading-lg();
+}
+
+.ds-empty-state__description {
+    @include ds.muted-text(sm);
+    margin: 0;
+    max-width: 52ch;
+}
+
+.ds-empty-state__actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ds-space-2);
+}
+
+.ds-empty-state__actions:empty {
+    display: none;
+}

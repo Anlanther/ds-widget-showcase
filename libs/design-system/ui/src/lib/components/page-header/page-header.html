@@ -1,0 +1,20 @@
+<header class="ds-page-header">
+    <div class="ds-page-header__heading-group">
+        @switch (level()) { @case (2) {
+        <h2 class="ds-page-header__heading" [attr.id]="headingId() ?? null">
+            {{ heading() }}
+        </h2>
+        } @case (3) {
+        <h3 class="ds-page-header__heading" [attr.id]="headingId() ?? null">
+            {{ heading() }}
+        </h3>
+        } @default {
+        <h1 class="ds-page-header__heading" [attr.id]="headingId() ?? null">
+            {{ heading() }}
+        </h1>
+        } } @if (description()) {
+        <p class="ds-page-header__description">{{ description() }}</p>
+        }
+    </div>
+    <div class="ds-page-header__content"><ng-content /></div>
+</header>

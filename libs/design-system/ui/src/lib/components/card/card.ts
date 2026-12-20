@@ -6,7 +6,7 @@ import {
     input,
     output,
 } from "@angular/core";
-import { DsSize } from '@design-system/tokens';
+import { DsSize } from "@design-system/tokens";
 import { DsBadgeVariant } from "../badge/badge";
 import { DsIcon } from "../icon/icon";
 
@@ -27,8 +27,8 @@ export class DsCardHeaderAction {}
 @Component({
     selector: "ds-card",
     imports: [DsIcon],
-    templateUrl: './card.html',
-    styleUrl: './card.scss',
+    templateUrl: "./card.html",
+    styleUrl: "./card.scss",
     host: {
         "[attr.data-ds-density]": "size() ?? null",
         "[style.--ds-card-inset]": "paddingCss()",
@@ -81,15 +81,5 @@ export class DsCard {
             return;
         }
         this.cardClick.emit(event);
-    }
-
-    protected onKeydown(event: KeyboardEvent): void {
-        if (!this.interactive() || this.disabled()) {
-            return;
-        }
-        if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            this.cardClick.emit(event);
-        }
     }
 }

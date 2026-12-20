@@ -8,6 +8,7 @@ import {
 } from "@angular/core";
 import { DsButton } from "@design-system/ui";
 import { DsInput, DsSelect } from "@design-system/forms";
+import { DsGridList, DsGridTile, DsStack } from "@design-system/layout";
 import type { DsSelectValue } from "@design-system/forms";
 import { DsDialog, DsDialogFooter } from "@design-system/overlays";
 import {
@@ -29,7 +30,16 @@ interface WorkspaceEditorSource {
 
 @Component({
     selector: "app-workspace-editor-dialog",
-    imports: [DsDialog, DsDialogFooter, DsInput, DsSelect, DsButton],
+    imports: [
+        DsDialog,
+        DsDialogFooter,
+        DsGridList,
+        DsGridTile,
+        DsInput,
+        DsSelect,
+        DsButton,
+        DsStack,
+    ],
     templateUrl: "./workspace-editor-dialog.html",
     styleUrl: "./workspace-editor-dialog.scss",
 })

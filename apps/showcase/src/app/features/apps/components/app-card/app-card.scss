@@ -1,97 +1,31 @@
+@use "index" as ds;
+
 :host {
     display: block;
     height: 100%;
 }
 
-.app-card {
-    position: relative;
-    height: 100%;
-}
-
-.app-card__open {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    padding: 0;
-    border: none;
-    border-radius: var(--ds-radius-lg);
-    background: transparent;
-    cursor: pointer;
-}
-
-.app-card__open:hover:not(:disabled) {
-    box-shadow: 0 0 0 1px var(--ds-color-primary-border);
-}
-
-.app-card__open:disabled {
-    cursor: not-allowed;
-}
-
-.app-card--locked ds-card {
-    opacity: 0.78;
-}
-
-.app-card__open:focus-visible {
-    outline: 2px solid var(--ds-color-focus-ring);
-    outline-offset: 2px;
-    box-shadow: var(--ds-shadow-focus);
-}
-
-.app-card__actions {
-    position: relative;
-    z-index: 2;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--ds-space-1);
-}
-
-.app-card__action {
-    position: relative;
-    z-index: 2;
-}
-
-.app-card__reason {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--ds-space-1);
-    margin: 0;
-    color: var(--ds-color-primary);
-    font-size: var(--ds-font-size-sm);
-    font-weight: var(--ds-font-weight-medium);
-    line-height: var(--ds-line-height-tight);
-}
-
-.app-card__locked {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--ds-space-1);
-    margin: 0;
-    color: var(--ds-color-warning);
-    font-size: var(--ds-font-size-sm);
-    font-weight: var(--ds-font-weight-medium);
-    line-height: var(--ds-line-height-tight);
-}
-
-.app-card__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ds-space-1);
-}
-
 .app-card__footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--ds-space-2);
     width: 100%;
 }
 
 .app-card__meta {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--ds-space-1);
-    color: var(--ds-color-text-subtle);
+    @include ds.subtle-text(xs);
     font-family: var(--ds-font-family-mono);
-    font-size: var(--ds-font-size-xs);
+}
+
+.app-card__reason,
+.app-card__locked {
+    @include ds.body-text(sm);
+    margin: 0;
+    font-weight: var(--ds-font-weight-medium);
     line-height: var(--ds-line-height-tight);
+}
+
+.app-card__reason {
+    color: var(--ds-color-primary);
+}
+
+.app-card__locked {
+    color: var(--ds-color-warning);
 }

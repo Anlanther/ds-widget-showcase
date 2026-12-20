@@ -1,18 +1,25 @@
 <div class="workspace-grid">
-    @if (!hasWidgets()) {
-    <div class="workspace-grid__empty" role="status">
-        @if (loading()) {
-        <h2>Loading widgets</h2>
-        <p>Resolving widget metadata from remote containers.</p>
-        } @else {
-        <h2>No widgets in this workspace</h2>
-        @if (canManageWidgets()) {
-        <p>Use the widget menu to place a widget on the grid.</p>
-        } @else {
-        <p>Workspace admins can add widgets to this workspace.</p>
-        } }
-    </div>
-    }
+    @if (!hasWidgets()) { @if (loading()) {
+    <ds-empty-state
+        class="workspace-grid__empty"
+        [fill]="true"
+        [framed]="true"
+        heading="Loading widgets"
+        description="Resolving widget metadata from remote containers."
+    />
+    } @else {
+    <ds-empty-state
+        class="workspace-grid__empty"
+        [fill]="true"
+        [framed]="true"
+        heading="No widgets in this workspace"
+        [description]="
+            canManageWidgets()
+                ? 'Use the widget menu to place a widget on the grid.'
+                : 'Workspace admins can add widgets to this workspace.'
+        "
+    />
+    } }
 
     <gridster class="workspace-grid__canvas" [options]="gridsterOptions">
         @for (entry of entries(); track entry.widget.metadata.uuid) {
@@ -22,9 +29,12 @@
             (itemResize)="onItemLayoutChange($event)"
         >
             @if (loading()) {
-            <div class="workspace-grid__loading" role="status">
-                Loading widget remote...
-            </div>
+            <ds-empty-state
+                class="workspace-grid__loading"
+                [fill]="true"
+                [loading]="true"
+                description="Loading widget remote..."
+            />
             } @else {
             <app-remote-widget
                 [type]="entry.widget.type"

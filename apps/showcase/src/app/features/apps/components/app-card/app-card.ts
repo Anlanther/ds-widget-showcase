@@ -7,6 +7,7 @@ import {
     DsIcon,
     DsIconButton,
 } from "@design-system/ui";
+import { DsInline } from "@design-system/layout";
 import type { AppCardItem } from "../../models/app-card.model";
 
 @Component({
@@ -18,6 +19,7 @@ import type { AppCardItem } from "../../models/app-card.model";
         DsCardHeaderAction,
         DsIcon,
         DsIconButton,
+        DsInline,
     ],
     templateUrl: "./app-card.html",
     styleUrl: "./app-card.scss",
@@ -31,6 +33,13 @@ export class AppCard {
     readonly favouriteToggle = output<void>();
     readonly removeRequested = output<void>();
 
+    protected readonly openLabel = computed(
+        () =>
+            this.app().locked
+                ? `${this.app().name} is locked`
+                : `Open ${this.app().name}`,
+        { debugName: "appCard.openLabel" },
+    );
     protected readonly favouriteLabel = computed(
         () =>
             `${this.favourite() ? "Remove" : "Add"} ${this.app().name} ${

@@ -1,3 +1,5 @@
+@use "index" as ds;
+
 :host {
     display: contents;
 }
@@ -35,8 +37,7 @@
 }
 
 .ds-dialog:focus-visible {
-    outline: 2px solid var(--ds-color-focus-ring);
-    outline-offset: 2px;
+@include ds.focus-ring(2px, false);
 }
 
 @keyframes ds-dialog-backdrop-in {

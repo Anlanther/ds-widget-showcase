@@ -1,0 +1,6 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-stack-gap, var(--ds-space-3));
+    min-width: 0;
+}

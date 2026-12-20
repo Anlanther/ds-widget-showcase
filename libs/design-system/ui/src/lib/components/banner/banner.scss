@@ -1,0 +1,42 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+    font-family: var(--ds-font-family);
+}
+
+.ds-banner {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-2);
+    padding: var(--ds-space-2) var(--ds-space-3);
+    border: 1px solid transparent;
+    border-radius: var(--ds-radius-md);
+    font-size: var(--ds-font-size-sm);
+    line-height: var(--ds-line-height-tight);
+
+    @include ds.tone-surface($tone: info, $border: true);
+}
+
+@include ds.tone-variants(
+    ".ds-banner",
+    $tones: (info, success, warning, danger),
+    $border: true
+);
+
+.ds-banner__content {
+    flex: 1;
+    min-width: 0;
+}
+
+.ds-banner__actions {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ds-space-1);
+}
+
+.ds-banner__actions:empty {
+    display: none;
+}

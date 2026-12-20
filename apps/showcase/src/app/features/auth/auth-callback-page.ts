@@ -1,13 +1,13 @@
 import { Component, inject, signal } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
-import { DsButton, DsIcon, DsSpinner } from "@design-system/ui";
+import { DsButton, DsEmptyState, DsIcon } from "@design-system/ui";
 import { AuthService } from "../../core/state/auth.service";
 
 type CallbackStatus = "working" | "error";
 
 @Component({
     selector: "app-auth-callback-page",
-    imports: [DsButton, DsIcon, DsSpinner],
+    imports: [DsButton, DsEmptyState, DsIcon],
     templateUrl: "./auth-callback-page.html",
     styleUrl: "./auth-callback-page.scss",
 })

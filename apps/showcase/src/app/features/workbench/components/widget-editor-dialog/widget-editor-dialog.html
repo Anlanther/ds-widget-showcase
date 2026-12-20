@@ -5,7 +5,7 @@
     [description]="dialogDescription()"
     maxWidth="520px"
 >
-    <div class="widget-editor">
+    <ds-stack [gap]="4">
         @if (!isEdit()) {
         <ds-select
             label="Widget type"
@@ -44,37 +44,41 @@
         />
 
         @if (tags().length) {
-        <div class="widget-editor__tags" aria-label="Tag preview">
+        <ds-inline [wrap]="true" [gap]="1" aria-label="Tag preview">
             @for (tag of tags(); track tag) {
             <ds-badge variant="outline" size="sm">{{ tag }}</ds-badge>
             }
-        </div>
+        </ds-inline>
         }
 
-        <div class="widget-editor__size">
-            <ds-input
-                label="Columns"
-                type="number"
-                [min]="minCols"
-                [max]="maxCols"
-                [step]="1"
-                [value]="colsText()"
-                (valueChange)="colsText.set($event)"
-                [error]="colsError()"
-                (submitted)="onSave()"
-            />
-            <ds-input
-                label="Rows"
-                type="number"
-                [min]="minRows"
-                [max]="maxRows"
-                [step]="1"
-                [value]="rowsText()"
-                (valueChange)="rowsText.set($event)"
-                [error]="rowsError()"
-                (submitted)="onSave()"
-            />
-        </div>
+        <ds-grid-list cols="auto" gutter="md">
+            <ds-grid-tile>
+                <ds-input
+                    label="Columns"
+                    type="number"
+                    [min]="minCols"
+                    [max]="maxCols"
+                    [step]="1"
+                    [value]="colsText()"
+                    (valueChange)="colsText.set($event)"
+                    [error]="colsError()"
+                    (submitted)="onSave()"
+                />
+            </ds-grid-tile>
+            <ds-grid-tile>
+                <ds-input
+                    label="Rows"
+                    type="number"
+                    [min]="minRows"
+                    [max]="maxRows"
+                    [step]="1"
+                    [value]="rowsText()"
+                    (valueChange)="rowsText.set($event)"
+                    [error]="rowsError()"
+                    (submitted)="onSave()"
+                />
+            </ds-grid-tile>
+        </ds-grid-list>
 
         <ds-input
             label="UUID"
@@ -82,7 +86,7 @@
             hint="Stable identifier for this widget"
             [readonly]="true"
         />
-    </div>
+    </ds-stack>
 
     <div dsDialogFooter>
         <ds-button variant="ghost" (clicked)="onCancel()">Cancel</ds-button>

@@ -1,3 +1,5 @@
+@use "index" as ds;
+
 :host {
   display: block;
   max-width: 100%;
@@ -95,8 +97,7 @@
 }
 
 .ds-tab__select:focus-visible {
-  outline: 2px solid var(--ds-color-focus-ring);
-  outline-offset: -2px;
+@include ds.focus-ring(-2px, false);
 }
 
 .ds-tab__label {
@@ -129,8 +130,7 @@
 }
 
 .ds-tab__close:focus-visible {
-  outline: 2px solid var(--ds-color-focus-ring);
-  outline-offset: -2px;
+@include ds.focus-ring(-2px, false);
 }
 
 .ds-tabs[data-variant='line'] .ds-tab {

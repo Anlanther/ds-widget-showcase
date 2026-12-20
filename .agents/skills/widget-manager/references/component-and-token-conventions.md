@@ -12,6 +12,9 @@ Use this when writing or reviewing widget component code, SCSS, or token usage.
 - Use `injectWidgetChannel({ appId, workspaceId, widgetId })` from `@shared-state/shared-state` for cross-widget pub/sub messages instead of importing peer widgets or emitting DOM events; subscriptions clean up on destroy.
 - Compose `app-widget-frame`, `widgetFrameHeader`, and `widgetFrameFooter` from `@widget-frame/widget-frame` as the widget shell instead of `ds-card`; see [widget-frame.md](../../../../libs/widget-frame/docs/widget-frame.md).
 - Prefer existing `@design-system/ui`, `@design-system/forms`, `@design-system/layout`, `@design-system/overlays`, `@design-system/navigation`, `@design-system/data`, `@design-system/disclosure`, and `@design-system/pickers` primitives over custom markup.
+- Use `ds-stack`, `ds-inline`, `ds-empty-state`, `ds-banner`, `ds-icon-tile`, `ds-card`, and `ds-nav-list` instead of repeating layout, empty state, warning, tone tile, or list styles.
+- Widget component SCSS uses `@use "index" as ds;` with `@design-system/styles` mixins and functions; keep only layout composition in local SCSS.
+- Global widget `src/styles.scss` includes `@include ds.base-reset;` and does not repeat the document or box-sizing reset.
 - Use signals, `computed()`, `input()`, `model()`, `output()`, and native control flow.
 - Keep interactions accessible with accessible names, focus states, and keyboard behavior.
 - The module exposed as `./Widget` default-exports only the standalone component; the host provides `provideDesignSystem` and passes the shared contract inputs, including `appId`, `widgetId`, `workspaceId`, and `onAction`.
@@ -22,8 +25,9 @@ Use this when writing or reviewing widget component code, SCSS, or token usage.
 
 - Style only with `--ds-*` semantic tokens from `@design-system/tokens`.
 - Never hardcode colors, rgb values, fonts, radii, shadows, or design spacing in widget SCSS or TS.
+- Follow `styling-manager` and its `references/review-checklist.md` for mixin versus primitive selection, lint rules, and visual verification.
 - Widgets must render at `sm` 16px, `md` 24px, and `lg` 32px density.
 - Widgets must respond correctly to every token library in `DS_THEMES` (`indigo-slate`, `amber-sand`, `sage-mist`) and both light and dark color schemes.
 - Read live values from `DsDesignSystemService` or `getDsTheme()` when displaying token values; bind CSS variables for visual styling.
 - The host and remote share one singleton Angular and design system runtime, so the host's `DsDesignSystemService` and root CSS variables drive remote widget rendering without remote-specific theme wiring.
-- Follow `design-system-component` for token override and theme verification rules.
+- Follow `ds-manager` for token override and theme verification rules.

@@ -1,3 +1,5 @@
+@use "index" as ds;
+
 :host {
   display: inline-flex;
   vertical-align: middle;
@@ -39,9 +41,7 @@
 }
 
 .ds-button:focus-visible {
-  outline: 2px solid var(--ds-color-focus-ring);
-  outline-offset: 2px;
-  box-shadow: var(--ds-shadow-focus);
+@include ds.focus-ring(2px, true);
 }
 
 .ds-button:disabled {

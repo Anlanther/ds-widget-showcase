@@ -1,0 +1,30 @@
+{
+    "name": "design-system-styles",
+    "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/design-system/styles",
+    "projectType": "library",
+    "tags": ["scope:design-system", "type:styles"],
+    "targets": {
+        "build": {
+            "executor": "nx:run-commands",
+            "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+            "cache": true,
+            "inputs": ["default"],
+            "options": {
+                "command": "node libs/design-system/styles/scripts/build.mjs"
+            }
+        },
+        "nx-release-publish": {
+            "options": {
+                "packageRoot": "dist/{projectRoot}"
+            }
+        }
+    },
+    "release": {
+        "version": {
+            "manifestRootsToUpdate": ["dist/{projectRoot}"],
+            "currentVersionResolver": "git-tag",
+            "fallbackCurrentVersionResolver": "disk"
+        }
+    }
+}

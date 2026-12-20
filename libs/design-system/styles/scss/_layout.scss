@@ -1,0 +1,51 @@
+@use "motion" as *;
+
+@mixin stack($gap: 3, $align: stretch) {
+    display: flex;
+    flex-direction: column;
+    align-items: $align;
+    gap: var(--ds-space-#{$gap});
+    min-width: 0;
+}
+
+@mixin inline(
+    $gap: 2,
+    $align: center,
+    $justify: flex-start,
+    $wrap: nowrap
+) {
+    display: flex;
+    align-items: $align;
+    justify-content: $justify;
+    flex-wrap: $wrap;
+    gap: var(--ds-space-#{$gap});
+    min-width: 0;
+}
+
+@mixin reset-button {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
+}
+
+@mixin interactive-item($radius: md) {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    border: 1px solid transparent;
+    border-radius: var(--ds-radius-#{$radius});
+    background: transparent;
+    color: var(--ds-color-text-muted);
+    font-family: inherit;
+    font-size: var(--ds-font-size-md);
+    text-align: left;
+    cursor: pointer;
+
+    @include transition(background-color, border-color, color);
+}

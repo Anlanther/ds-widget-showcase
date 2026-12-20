@@ -1,0 +1,58 @@
+@mixin heading($size: lg) {
+    margin: 0;
+    color: var(--ds-color-text);
+    font-size: var(--ds-font-size-#{$size});
+    font-weight: var(--ds-font-weight-semibold);
+    letter-spacing: var(--ds-letter-spacing-tight);
+    line-height: var(--ds-line-height-tight);
+}
+
+@mixin heading-2xl {
+    @include heading(2xl);
+}
+
+@mixin heading-xl {
+    @include heading(xl);
+}
+
+@mixin heading-lg {
+    @include heading(lg);
+}
+
+@mixin heading-md {
+    @include heading(md);
+}
+
+@mixin body-text($size: md, $color: text) {
+    color: var(--ds-color-#{$color});
+    font-size: var(--ds-font-size-#{$size});
+    line-height: var(--ds-line-height-normal);
+}
+
+@mixin muted-text($size: sm) {
+    @include body-text($size, text-muted);
+}
+
+@mixin subtle-text($size: xs) {
+    @include body-text($size, text-subtle);
+}
+
+@mixin label-text {
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-line-height-tight);
+}
+
+@mixin eyebrow($weight: semibold) {
+    color: var(--ds-color-text-subtle);
+    font-size: var(--ds-font-size-xs);
+    font-weight: var(--ds-font-weight-#{$weight});
+    letter-spacing: var(--ds-letter-spacing-wide);
+    line-height: var(--ds-line-height-tight);
+    text-transform: uppercase;
+}
+
+@mixin truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

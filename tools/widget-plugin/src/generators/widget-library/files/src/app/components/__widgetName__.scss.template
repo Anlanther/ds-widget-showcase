@@ -1,3 +1,5 @@
+@use "index" as ds;
+
 :host {
     display: block;
     height: 100%;
@@ -5,7 +7,6 @@
 }
 
 .<%= baseName %>__id {
+    @include ds.muted-text(sm);
     margin: 0;
-    color: var(--ds-color-text-muted);
-    font-size: var(--ds-font-size-sm);
 }

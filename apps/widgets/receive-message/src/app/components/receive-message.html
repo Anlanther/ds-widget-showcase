@@ -30,7 +30,7 @@
         (valueChange)="onSelectionChange($event)"
     />
 
-    <div class="receive-message__toolbar">
+    <ds-inline justify="between" [gap]="2">
         <span class="receive-message__count"
             >{{ messages().length }} received</span
         >
@@ -43,29 +43,36 @@
         >
             Clear
         </ds-button>
-    </div>
+    </ds-inline>
 
     @if (messages().length === 0) {
-    <p class="receive-message__empty">
-        No messages received yet. Send a message on this channel to see it here.
-    </p>
+    <ds-empty-state
+        [fill]="true"
+        [framed]="true"
+        description="No messages received yet. Send a message on this channel to see it here."
+    />
     } @else {
     <ul class="receive-message__list">
         @for (message of messages(); track message.id) {
-        <li class="receive-message__item">
-            <div class="receive-message__item-head">
-                <ds-badge size="sm" [variant]="typeBadgeVariant(message.type)">
-                    {{ typeLabel(message.type) }}
-                </ds-badge>
-                <time [attr.datetime]="message.sentAt"
-                    >{{ message.sentAt | date: "HH:mm:ss" }}</time
-                >
-            </div>
-            <p class="receive-message__text">{{ message.text }}</p>
-            <p class="receive-message__meta">
-                {{ message.sender.appId }} / {{ message.sender.workspaceId }} /
-                {{ message.sender.widgetId }}
-            </p>
+        <li>
+            <ds-card variant="filled" padding="sm">
+                <ds-inline justify="between" [gap]="2">
+                    <ds-badge
+                        size="sm"
+                        [variant]="typeBadgeVariant(message.type)"
+                    >
+                        {{ typeLabel(message.type) }}
+                    </ds-badge>
+                    <time [attr.datetime]="message.sentAt"
+                        >{{ message.sentAt | date: "HH:mm:ss" }}</time
+                    >
+                </ds-inline>
+                <p class="receive-message__text">{{ message.text }}</p>
+                <p class="receive-message__meta">
+                    {{ message.sender.appId }} / {{ message.sender.workspaceId
+                    }} / {{ message.sender.widgetId }}
+                </p>
+            </ds-card>
         </li>
         }
     </ul>

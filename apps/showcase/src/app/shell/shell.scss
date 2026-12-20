@@ -1,3 +1,5 @@
+@use "index" as ds;
+
 :host {
     display: block;
     min-height: 100vh;
@@ -14,16 +16,12 @@
 }
 
 .bar-start {
-    display: flex;
-    align-items: center;
-    gap: var(--ds-space-5);
-    min-width: 0;
+    @include ds.inline(5);
+    flex: none;
 }
 
 .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--ds-space-2);
+    @include ds.inline(2);
     flex: none;
 }
 
@@ -31,8 +29,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: calc(var(--ds-size-base) * 1.5);
-    height: calc(var(--ds-size-base) * 1.5);
+    width: ds.size(1.5);
+    height: ds.size(1.5);
     border-radius: var(--ds-radius-md);
     background: var(--ds-color-primary);
     color: var(--ds-color-on-primary);
@@ -40,17 +38,12 @@
 }
 
 .brand__name {
-    color: var(--ds-color-text);
-    font-size: var(--ds-font-size-lg);
-    font-weight: var(--ds-font-weight-semibold);
-    letter-spacing: var(--ds-letter-spacing-tight);
+    @include ds.heading(lg);
     line-height: 1;
 }
 
 .bar-end {
-    display: flex;
-    align-items: center;
-    gap: var(--ds-space-1);
+    @include ds.inline(1);
 }
 
 .shell__body {
@@ -90,7 +83,7 @@
     overflow-y: auto;
 }
 
-@media (max-width: 900px) {
+@include ds.breakpoint-down(lg) {
     .shell {
         height: auto;
         min-height: 100vh;
@@ -101,7 +94,7 @@
     }
 }
 
-@media (max-width: 720px) {
+@include ds.breakpoint-down(md) {
     .brand__name {
         display: none;
     }

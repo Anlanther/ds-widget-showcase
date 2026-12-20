@@ -1,0 +1,12 @@
+<div class="ds-empty-state">
+    @if (loading()) {
+    <ds-spinner size="md" [label]="loadingLabel()" />
+    } @else if (icon()) {
+    <ds-icon-tile [icon]="icon()!" [tone]="tone()" scale="lg" />
+    } @if (heading()) {
+    <h2 class="ds-empty-state__heading">{{ heading() }}</h2>
+    } @if (description()) {
+    <p class="ds-empty-state__description">{{ description() }}</p>
+    }
+    <div class="ds-empty-state__actions"><ng-content /></div>
+</div>

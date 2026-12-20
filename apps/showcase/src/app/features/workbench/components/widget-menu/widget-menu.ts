@@ -9,7 +9,14 @@ import {
     output,
     signal,
 } from "@angular/core";
-import { DsBadge, DsIcon, DsIconButton } from "@design-system/ui";
+import {
+    DsBadge,
+    DsBanner,
+    DsBannerAction,
+    DsIcon,
+    DsIconButton,
+    DsIconTile,
+} from "@design-system/ui";
 import { DsChipList, DsInput, DsSelect } from "@design-system/forms";
 import type {
     DsChipListValue,
@@ -43,7 +50,17 @@ const KEYBOARD_STEP_LARGE = 48;
 
 @Component({
     selector: "app-widget-menu",
-    imports: [DsBadge, DsChipList, DsIcon, DsIconButton, DsInput, DsSelect],
+    imports: [
+        DsBadge,
+        DsBanner,
+        DsBannerAction,
+        DsChipList,
+        DsIcon,
+        DsIconButton,
+        DsIconTile,
+        DsInput,
+        DsSelect,
+    ],
     templateUrl: "./widget-menu.html",
     styleUrl: "./widget-menu.scss",
     host: {

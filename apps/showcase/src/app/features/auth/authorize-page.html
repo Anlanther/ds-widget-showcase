@@ -18,27 +18,37 @@
         </div>
 
         @if (!hasPendingRequest) {
-        <div class="auth-state" role="alert">
-            <ds-icon name="alert-triangle" size="lg" />
-            <div>
-                <h2>No sign-in request in progress</h2>
-                <p>Start again from the showcase home page.</p>
-            </div>
+        <ds-empty-state
+            [framed]="true"
+            role="alert"
+            icon="alert-triangle"
+            tone="warning"
+            heading="No sign-in request in progress"
+            description="Start again from the showcase home page."
+        >
             <ds-button variant="primary" (clicked)="restart()">
                 Start sign in
             </ds-button>
-        </div>
+        </ds-empty-state>
         } @else { @if (error()) {
-        <p class="auth-error" role="alert">{{ error() }}</p>
+        <ds-banner tone="danger" role="alert">{{ error() }}</ds-banner>
         } @if (personasLoading()) {
-        <p class="auth-state" role="status">Loading mock identities...</p>
+        <ds-empty-state
+            [loading]="true"
+            description="Loading mock identities..."
+        />
         } @else if (personasError()) {
-        <div class="auth-state" role="alert">
-            <p>{{ personasError() }}</p>
+        <ds-empty-state
+            [framed]="true"
+            role="alert"
+            icon="alert-triangle"
+            tone="danger"
+            [description]="personasError() ?? undefined"
+        >
             <ds-button variant="primary" (clicked)="retryPersonas()">
                 Retry
             </ds-button>
-        </div>
+        </ds-empty-state>
         } @else {
         <ul class="persona-list" aria-label="Mock identities">
             @for (persona of personas(); track persona.id) {
@@ -50,9 +60,7 @@
                     [attr.aria-label]="'Continue as ' + persona.name"
                     (click)="continueAs(persona)"
                 >
-                    <span class="persona__icon" aria-hidden="true">
-                        <ds-icon name="user" size="md" />
-                    </span>
+                    <ds-icon-tile icon="user" tone="primary" scale="sm" />
                     <span class="persona__body">
                         <span class="persona__heading">
                             <span class="persona__name"

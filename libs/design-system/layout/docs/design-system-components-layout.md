@@ -7,12 +7,14 @@ See [design-system-components.md](../../ui/docs/design-system-components.md) for
 
 `src/index.ts` re-exports:
 
-- Components: `DsDivider`, `DsToolbar`, `DsGridList`, `DsGridTile`, `DsSidenav`, `DsSidenavContainer`
+- Components: `DsStack`, `DsInline`, `DsDivider`, `DsToolbar`, `DsGridList`, `DsGridTile`, `DsSidenav`, `DsSidenavContainer`
 - Attribute directives: `DsToolbarStart`, `DsToolbarCenter`, `DsToolbarEnd`
-- Types: `DsDividerOrientation`, `DsDividerInset`, `DsToolbarVariant`, `DsGridGutter`, `DsSidenavMode`, `DsSidenavPosition`
+- Types: `DsStackAlign`, `DsSpaceStep`, `DsInlineAlign`, `DsInlineJustify`, `DsDividerOrientation`, `DsDividerInset`, `DsToolbarVariant`, `DsGridGutter`, `DsSidenavMode`, `DsSidenavPosition`
 
 ```ts
 import {
+    DsInline,
+    DsStack,
     DsDivider,
     DsToolbar,
     DsToolbarStart,
@@ -25,6 +27,30 @@ import {
 ```
 
 ## Layout components
+
+### `ds-stack`
+
+Vertical flex layout with token spacing and alignment.
+
+| Kind  | Name    | Type                                   | Notes                                      |
+| ----- | ------- | -------------------------------------- | ------------------------------------------ |
+| Input | `gap`   | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8` | Default `3`; maps to `--ds-space-*`.       |
+| Input | `align` | `stretch \| start \| center \| end`    | Default `stretch`.                         |
+| Input | `size`  | `DsSize`                               | Inherits surrounding density when omitted. |
+
+The host is a flex column with `min-width: 0` and projects default content.
+
+### `ds-inline`
+
+Horizontal flex layout with token spacing, alignment, justification, and optional wrapping.
+
+| Kind  | Name      | Type                                            | Notes                                      |
+| ----- | --------- | ----------------------------------------------- | ------------------------------------------ |
+| Input | `gap`     | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8`          | Default `2`; maps to `--ds-space-*`.       |
+| Input | `align`   | `start \| center \| end \| baseline \| stretch` | Default `center`.                          |
+| Input | `justify` | `start \| center \| end \| between`             | Default `start`.                           |
+| Input | `wrap`    | `boolean`                                       | Default `false`.                           |
+| Input | `size`    | `DsSize`                                        | Inherits surrounding density when omitted. |
 
 ### `ds-divider`
 
@@ -72,14 +98,14 @@ Responsive CSS grid that projects `ds-grid-tile` items.
 
 Exported supporting type: `DsGridGutter = 'none' | 'sm' | 'md' | 'lg'`.
 
-| Kind  | Name          | Type                  | Notes                                                                         |
-| ----- | ------------- | --------------------- | ----------------------------------------------------------------------------- |
-| Input | `cols`        | `number \| 'auto'`    | Default `2`; `auto` fills tracks using `minColWidth`.                         |
-| Input | `gutter`      | `DsGridGutter`        | Default `md`; sets `--ds-grid-gutter` (`none` 0px, `sm`, `md`, `lg` spacing). |
-| Input | `rowHeight`   | `string`              | Default `auto`; sets `--ds-grid-row-height`.                                  |
-| Input | `minColWidth` | `string`              | Default `calc(var(--ds-size-base) * 8)`; used only in `auto` mode.            |
-| Input | `size`        | `DsSize \| undefined` | Inherits surrounding density when omitted; sets `data-ds-density`.            |
-| Input | `ariaLabel`   | `string \| undefined` | Default `undefined`; sets `aria-label` on the list container.                 |
+| Kind  | Name          | Type                  | Notes                                                                                                                           |
+| ----- | ------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Input | `cols`        | `number \| 'auto'`    | Default `2`; `auto` fills tracks using `minColWidth`.                                                                           |
+| Input | `gutter`      | `DsGridGutter`        | Default `md`; sets `--ds-grid-gutter` (`none` 0px, `sm` space-2, `md` space-3, `lg` space-5, or a numeric spacing step 1 to 8). |
+| Input | `rowHeight`   | `string`              | Default `auto`; sets `--ds-grid-row-height`.                                                                                    |
+| Input | `minColWidth` | `string`              | Default `calc(var(--ds-size-base) * 8)`; used only in `auto` mode.                                                              |
+| Input | `size`        | `DsSize \| undefined` | Inherits surrounding density when omitted; sets `data-ds-density`.                                                              |
+| Input | `ariaLabel`   | `string \| undefined` | Default `undefined`; sets `aria-label` on the list container.                                                                   |
 
 The inner container has `role="list"` and projects default content.
 Numeric `cols` values are coerced to integers and clamped to a minimum of `1`, producing `repeat(n, minmax(0, 1fr))`.

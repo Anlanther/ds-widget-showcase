@@ -5,7 +5,7 @@ It uses Nx 24, Angular 22.3, and TypeScript 6.
 
 ## Projects
 
-Nx detects twenty-six projects:
+Nx detects twenty-seven projects:
 
 - `nx-angular-repo` - the workspace root project, defined in `project.json`, which holds workspace-level targets such as `local-registry`.
 - `design-system` - the publishable Angular core and primitives library in `libs/design-system/ui`, published as `@design-system/ui`.
@@ -17,6 +17,7 @@ Nx detects twenty-six projects:
 - `design-system-disclosure` - the Angular disclosure component library in `libs/design-system/disclosure`, published as `@design-system/disclosure`.
 - `design-system-pickers` - the Angular picker component library in `libs/design-system/pickers`, published as `@design-system/pickers`.
 - `design-system-tokens` - the framework-agnostic token library in `libs/design-system/tokens`, published as `@design-system/tokens`, hosting the `indigo-slate`, `amber-sand`, and `sage-mist` token libraries with light and dark palettes.
+- `design-system-styles` - the framework-agnostic Sass helper library in `libs/design-system/styles`, published as `@design-system/styles`.
 - `design-system-icons` - the framework-agnostic icon library in `libs/design-system/icons`, published as `@design-system/icons`.
 - `date-service` - a publishable TypeScript date utility library in `libs/date-service`.
 - `order-service` - the mock async order data service library in `libs/order-service`, published as `@order-service/order-service`.
@@ -37,18 +38,18 @@ Nx detects twenty-six projects:
 ### design-system component libraries
 
 Each Angular component family has its own Nx library, npm package, `project.json`, `ng-package.json`, `src/index.ts`, `README.md`, and `docs/` folder.
-All design system component libraries use the `ds` Angular component prefix, depend on `@design-system/tokens` (and most also on `@design-system/ui`), and build output to `dist/libs/design-system/<package>`.
+All design system component libraries use the `ds` Angular component prefix, depend on `@design-system/tokens` (and most also on `@design-system/ui`), consume `@design-system/styles` through Sass include paths, and build output to `dist/libs/design-system/<package>`.
 
-| Project                    | Location                        | Package                     | Contents                                                |
-| -------------------------- | ------------------------------- | --------------------------- | ------------------------------------------------------- |
-| `design-system`            | `libs/design-system/ui`         | `@design-system/ui`         | Provider, service, density directive, and primitives.   |
-| `design-system-navigation` | `libs/design-system/navigation` | `@design-system/navigation` | Lists, navigation lists, tabs, tab bars, and steppers.  |
-| `design-system-forms`      | `libs/design-system/forms`      | `@design-system/forms`      | Form controls and inputs.                               |
-| `design-system-overlays`   | `libs/design-system/overlays`   | `@design-system/overlays`   | Menus, dialogs, bottom sheets, snackbars, and tooltips. |
-| `design-system-layout`     | `libs/design-system/layout`     | `@design-system/layout`     | Dividers, toolbars, grid lists, and sidenavs.           |
-| `design-system-data`       | `libs/design-system/data`       | `@design-system/data`       | Sort headers, tables, and paginators.                   |
-| `design-system-disclosure` | `libs/design-system/disclosure` | `@design-system/disclosure` | Accordions and expansion panels.                        |
-| `design-system-pickers`    | `libs/design-system/pickers`    | `@design-system/pickers`    | Date and time pickers.                                  |
+| Project                    | Location                        | Package                     | Contents                                                     |
+| -------------------------- | ------------------------------- | --------------------------- | ------------------------------------------------------------ |
+| `design-system`            | `libs/design-system/ui`         | `@design-system/ui`         | Provider, service, density directive, and primitives.        |
+| `design-system-navigation` | `libs/design-system/navigation` | `@design-system/navigation` | Lists, navigation lists, tabs, tab bars, and steppers.       |
+| `design-system-forms`      | `libs/design-system/forms`      | `@design-system/forms`      | Form controls and inputs.                                    |
+| `design-system-overlays`   | `libs/design-system/overlays`   | `@design-system/overlays`   | Menus, dialogs, bottom sheets, snackbars, and tooltips.      |
+| `design-system-layout`     | `libs/design-system/layout`     | `@design-system/layout`     | Stack, inline, dividers, toolbars, grid lists, and sidenavs. |
+| `design-system-data`       | `libs/design-system/data`       | `@design-system/data`       | Sort headers, tables, and paginators.                        |
+| `design-system-disclosure` | `libs/design-system/disclosure` | `@design-system/disclosure` | Accordions and expansion panels.                             |
+| `design-system-pickers`    | `libs/design-system/pickers`    | `@design-system/pickers`    | Date and time pickers.                                       |
 
 Key paths:
 
@@ -59,6 +60,7 @@ Key paths:
 - `libs/design-system/ui/docs/` - shared component conventions and `@design-system/ui` component docs.
 - Each component package's `docs/` folder - package documentation index and component docs.
 - `libs/design-system/tokens/docs/` - token documentation.
+- `libs/design-system/styles/docs/` - shared Sass helper documentation and include path setup.
 - `docs/design-system.md` - overview, package layout, quick start, and showcase application summary.
 - `docs/design-system-development.md` - component and token workflows, Storybook, dependency boundaries, release configuration, and checks.
 
@@ -83,6 +85,20 @@ Key paths:
 Use `npx nx run design-system-tokens:generate` after editing token library or density sources.
 Use `npx nx run design-system-tokens:check-generated` to verify generated artifacts in CI.
 The build uses `@nx/js:tsc` and writes output to `dist/libs/design-system/tokens`.
+
+### design-system-styles
+
+`design-system-styles` is published as `@design-system/styles`.
+It owns the framework-agnostic Sass mixins, functions, breakpoints, and base reset helpers that emit semantic `--ds-*` custom properties.
+
+Key paths:
+
+- `libs/design-system/styles/scss/` - public Sass partials and `_index.scss` entry point.
+- `libs/design-system/styles/scripts/build.mjs` - copies the package manifest and Sass sources into `dist/libs/design-system/styles`.
+- `libs/design-system/styles/docs/design-system-styles.md` - helper reference, include path setup, and styling rules.
+
+Angular packages set `lib.styleIncludePaths` to `../styles/scss` in `ng-package.json`, and apps and widget remotes set `stylePreprocessorOptions.includePaths` to the workspace path in `rspack.config.ts`.
+`@design-system/styles` has no JavaScript runtime entry point and is not added to `tools/module-federation/shared.ts`.
 
 ### design-system-icons
 
@@ -117,7 +133,8 @@ Key paths:
 - `tools/module-federation/shared.ts` - shared singleton Angular, RxJS, and design system runtime config.
 - `tools/module-federation/rspack.ts` - Rspack Module Federation overrides for remotes, hosts, chunking, and dev server client injection.
 
-The `type:widget` ESLint tag allows widget projects to depend on `type:widget`, `type:ui`, `type:tokens`, `type:icons`, and `type:util` projects.
+The `type:widget` ESLint tag allows widget projects to depend on `type:widget`, `type:ui`, `type:tokens`, `type:icons`, `type:styles`, and `type:util` projects.
+Widget Rspack configs include `stylePreprocessorOptions.includePaths` for `libs/design-system/styles/scss`.
 
 Create a widget remote with the local generator:
 
@@ -333,6 +350,7 @@ Build the framework-agnostic design system packages:
 
 ```sh
 npx nx build design-system-tokens
+npx nx build design-system-styles
 npx nx build design-system-icons
 ```
 

@@ -1,0 +1,103 @@
+---
+name: styling-manager
+description: Owns the shared SCSS layer, styling rules, and styling migrations across the design system, showcase, widget remotes, and widget frame. Covers the @design-system/styles package, token-only styling, Sass module usage, mixins versus primitives, style linting, and visual verification. Use when adding, changing, reviewing, or refactoring SCSS, Sass mixins, breakpoints, shared styles, or custom visual styles anywhere in the workspace.
+---
+
+# Styling Manager
+
+Owns visual styling outside components and keeps reusable styling in libraries instead of app code.
+The guiding principle is to use design tokens, shared Sass helpers, and design-system primitives before adding local SCSS.
+
+Read `AGENTS.md`, `.github/instructions/angular-instructions.md`, and `.github/instructions/styling-instructions.md` before changing styles.
+Reusable Angular components belong to `ds-manager`, widget remotes and workbench wiring to `widget-manager`, token values to the token workflow in `ds-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and decision records to `adr-creator`.
+
+## Index
+
+Read only the files a step needs.
+
+| File | Read when |
+| --- | --- |
+| `references/styles-package.md` | Adding or changing helpers in `@design-system/styles`, its exports, include paths, or publishing setup. |
+| `references/review-checklist.md` | Reviewing or migrating existing styles, choosing a primitive or mixin, or verifying visual changes. |
+
+## 1. Choose the right styling layer
+
+Apply this order and stop at the first option that fits:
+
+1. Reuse semantic `--ds-*` tokens from `@design-system/tokens` for all visual values.
+2. Reuse an existing design-system component or layout primitive instead of restyling markup.
+3. Use a shared mixin or function from `@design-system/styles` for repeated declarations or design-system rules.
+4. Add a missing primitive or capability through `ds-manager` when multiple surfaces need the same markup and behavior.
+5. Keep local SCSS only for composition, positioning, and surface-specific layout, and keep it minimal.
+
+Do not recreate focus rings, surfaces, tone maps, typography recipes, empty states, banners, resets, or interactions that already exist in the libraries.
+
+## 2. Use the shared Sass package
+
+Configure `libs/design-system/styles/scss` as a Sass include path when adding a new app, widget remote, or Angular package:
+
+- Rspack apps and widget remotes set `stylePreprocessorOptions.includePaths` in `rspack.config.ts`.
+- Angular packages set `lib.styleIncludePaths` in `ng-package.json`.
+- The widget generator template includes both the include path and the shared base reset.
+
+Load the package with the Sass module system:
+
+```scss
+@use "index" as ds;
+
+.widget {
+    @include ds.surface();
+    @include ds.transition(border-color, box-shadow, background-color);
+}
+
+.widget__title {
+    @include ds.heading-lg();
+    @include ds.truncate();
+}
+```
+
+Use `@use` and `@forward` only.
+Do not use `@import` or `@extend`.
+Mixins and functions must emit `var(--ds-*)` references and never copy token values.
+
+## 3. Add or change shared helpers
+
+Read `references/styles-package.md` before editing `libs/design-system/styles`.
+Add a helper only when it is reused across components or encodes a design-system rule.
+Place component markup, behavior, and shared rendered CSS in a design-system component instead of a large mixin.
+Export new helpers through `scss/_index.scss`, document them in the package docs, and keep names namespace-friendly because consumers call them as `ds.<name>`.
+
+## 4. Apply styles in apps and widgets
+
+- Use global base styles from `ds.base-reset` instead of duplicating document, box-sizing, form font, or selection resets.
+- Use `ds-stack`, `ds-inline`, and `ds-grid-list` from `@design-system/layout` before writing flex or grid layout CSS.
+- Use `ds-empty-state`, `ds-banner`, `ds-icon-tile`, `ds-page-header`, `ds-card`, `ds-badge`, `ds-icon`, and `ds-spinner` from `@design-system/ui` before custom markup.
+- Use `ds-nav-list` for navigation lists, including collapsed mode, instead of reimplementing item states.
+- Use `@design-system/styles` mixins for typography, surfaces, tones, focus, transitions, reduced motion, breakpoints, truncation, button resets, and interactive rows.
+- Keep `!important` and deep selectors out of styles. Fix specificity with component inputs, host bindings, or CSS custom properties.
+
+## 5. Validate
+
+1. Run the style linter and affected builds:
+    ```sh
+    npm run lint:styles
+    npx nx run-many -t lint -p <affected-projects>
+    npx nx run-many -t build -p <affected-projects>
+    ```
+2. When styles affect showcase or widgets, verify the visual matrix in a browser or with the visual suite:
+    ```sh
+    npm run test:visual
+    ```
+    Use `npm run test:visual:update` only when the visual change is intentional.
+3. Verify the affected surfaces at `sm`, `md`, and `lg` density, in every token library, and in light and dark color schemes where relevant.
+4. Verify keyboard focus, reduced motion, and accessible names remain intact.
+5. Update docs and indexes with `doc-manager`, package READMEs with `readme-manager`, and design-system component docs with `ds-manager` when primitives change.
+
+Read `references/review-checklist.md` for the full pre-merge checklist.
+
+## 6. Report
+
+- The styling layer chosen and why.
+- Helpers, primitives, templates, or styles added, changed, or removed, with paths.
+- Validation commands run and any visual, theme, density, or accessibility checks not run.
+- Any visual snapshots updated and why.

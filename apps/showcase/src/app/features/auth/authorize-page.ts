@@ -1,13 +1,20 @@
 import { Component, computed, inject, resource, signal } from "@angular/core";
 import { Router } from "@angular/router";
-import { DsBadge, DsButton, DsIcon } from "@design-system/ui";
+import {
+    DsBadge,
+    DsBanner,
+    DsButton,
+    DsEmptyState,
+    DsIcon,
+    DsIconTile,
+} from "@design-system/ui";
 import { OAuthApi } from "../../core/backend/oauth-api";
 import type { OAuthPersona } from "../../core/backend/oauth.model";
 import { AuthService } from "../../core/state/auth.service";
 
 @Component({
     selector: "app-authorize-page",
-    imports: [DsBadge, DsButton, DsIcon],
+    imports: [DsBadge, DsBanner, DsButton, DsEmptyState, DsIcon, DsIconTile],
     templateUrl: "./authorize-page.html",
     styleUrl: "./authorize-page.scss",
 })

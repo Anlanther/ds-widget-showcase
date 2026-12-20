@@ -1,0 +1,52 @@
+import { request } from "@playwright/test";
+
+const GATEWAY_URL = "http://localhost:4300";
+const WIDGET_CONTAINERS = [
+    "widgets_receive_message",
+    "widgets_send_message",
+    "widgets_message_logger",
+] as const;
+
+export async function waitForWidgetRemotes(timeoutMs = 90000): Promise<void> {
+    const context = await request.newContext();
+    const deadline = Date.now() + timeoutMs;
+
+    try {
+        while (Date.now() < deadline) {
+            try {
+                const manifestResponse = await context.get(
+                    `${GATEWAY_URL}/module-federation.manifest.json`,
+                );
+                if (manifestResponse.ok()) {
+                    const manifest = (await manifestResponse.json()) as Record<
+                        string,
+                        string
+                    >;
+                    const ready = WIDGET_CONTAINERS.every(
+                        (container) => typeof manifest[container] === "string",
+                    );
+                    if (ready) {
+                        const entries = await Promise.all(
+                            WIDGET_CONTAINERS.map((container) =>
+                                context.get(
+                                    `${GATEWAY_URL}/widgets/${container}/remoteEntry.js`,
+                                ),
+                            ),
+                        );
+                        if (entries.every((entry) => entry.ok())) {
+                            return;
+                        }
+                    }
+                }
+            } catch {
+                // Retry until the gateway and widget dev servers are ready.
+            }
+            await new Promise((resolve) => setTimeout(resolve, 1000));
+        }
+        throw new Error(
+            "Widget remotes did not become available in time.",
+        );
+    } finally {
+        await context.dispose();
+    }
+}

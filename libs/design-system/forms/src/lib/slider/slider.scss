@@ -1,3 +1,5 @@
+@use "index" as ds;
+
 :host {
     display: block;
     font-family: var(--ds-font-family);
@@ -123,15 +125,11 @@
 }
 
 .ds-slider__input:focus-visible::-webkit-slider-thumb {
-    outline: 2px solid var(--ds-color-focus-ring);
-    outline-offset: 2px;
-    box-shadow: var(--ds-shadow-focus);
+@include ds.focus-ring(2px, true);
 }
 
 .ds-slider__input:focus-visible::-moz-range-thumb {
-    outline: 2px solid var(--ds-color-focus-ring);
-    outline-offset: 2px;
-    box-shadow: var(--ds-shadow-focus);
+@include ds.focus-ring(2px, true);
 }
 
 .ds-slider__input--range {

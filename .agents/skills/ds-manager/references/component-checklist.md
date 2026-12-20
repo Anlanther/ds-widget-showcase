@@ -43,6 +43,8 @@
 - Signals and `computed()` used for state; `inject()` used for DI.
 - Native control flow and `class`/`style` bindings used instead of `ngClass`/`ngStyle`.
 - Templates and styles kept in `.html` and `.scss` files with relative `templateUrl` and `styleUrl`, except template-free primitives.
+- Component SCSS loads `@use "index" as ds;` from `@design-system/styles` and uses shared mixins and functions for focus rings, surfaces, tones, typography, transitions, reduced motion, breakpoints, and density-relative sizes.
+- Component SCSS does not duplicate focus ring, tone map, surface, typography, reset, or transition recipes.
 - Selectors use the `ds-` prefix and files use kebab-case.
 - No `any`; use `unknown` when needed.
 
@@ -66,6 +68,8 @@
 - Package `README.md` kept current through the `readme-manager` workflow.
 - Tokens regenerated and checked if changed.
 - Lint and build pass for every affected package, widget remote, and `showcase` using the commands in `../SKILL.md`.
+- `npm run lint:styles` passes with no new exceptions.
+- When the component affects showcase or widget visuals, `npm run test:visual` passes and any snapshot updates are reviewed.
 - Verified in Storybook and, when used by a widget, in showcase served with the relevant widget remotes.
 - Verified at all three root sizes, with every token library in light and dark color schemes, and with token and density overrides.
 - Verified interaction, keyboard, accessibility, and reduced-motion behavior.

@@ -19,6 +19,7 @@ import {
     type GridsterItemConfig,
     GridType,
 } from "angular-gridster2";
+import { DsEmptyState } from "@design-system/ui";
 import type { WidgetAction } from "@shared-state/shared-state";
 import { AccessService } from "../../../../core/state/access.service";
 import {
@@ -55,7 +56,7 @@ interface GridsterLayoutEvent {
 
 @Component({
     selector: "app-workspace-grid",
-    imports: [Gridster, GridsterItem, RemoteWidget],
+    imports: [Gridster, GridsterItem, RemoteWidget, DsEmptyState],
     templateUrl: "./workspace-grid.html",
     styleUrl: "./workspace-grid.scss",
 })

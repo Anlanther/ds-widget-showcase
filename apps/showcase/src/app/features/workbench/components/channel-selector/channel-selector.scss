@@ -1,15 +1,14 @@
+@use "index" as ds;
+
 :host {
     display: block;
     flex: none;
 }
 
 .channel-selector {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ds-space-3);
+    @include ds.stack(3);
     padding-bottom: var(--ds-space-4);
     border-bottom: 1px solid var(--ds-color-border);
-    min-width: 0;
 }
 
 .channel-selector--collapsed {
@@ -17,20 +16,13 @@
 }
 
 .channel-selector__title {
+    @include ds.eyebrow();
     margin: 0;
     padding-inline: var(--ds-space-2);
-    color: var(--ds-color-text-subtle);
-    font-size: var(--ds-font-size-xs);
-    font-weight: var(--ds-font-weight-semibold);
-    letter-spacing: 0.08em;
-    line-height: var(--ds-line-height-tight);
-    text-transform: uppercase;
 }
 
 .channel-selector__hint {
+    @include ds.subtle-text(xs);
     margin: 0;
     padding-inline: var(--ds-space-2);
-    color: var(--ds-color-text-subtle);
-    font-size: var(--ds-font-size-xs);
-    line-height: var(--ds-line-height-normal);
 }

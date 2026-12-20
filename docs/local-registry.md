@@ -22,6 +22,7 @@ The registry then serves packages at `http://localhost:4873`.
 The design system is published as separate packages in a fixed Nx release group:
 
 - `design-system-tokens` publishes `@design-system/tokens` from `dist/libs/design-system/tokens`.
+- `design-system-styles` publishes `@design-system/styles` from `dist/libs/design-system/styles`.
 - `design-system-icons` publishes `@design-system/icons` from `dist/libs/design-system/icons`.
 - `design-system` publishes `@design-system/ui` from `dist/libs/design-system/ui`.
 - `design-system-navigation` publishes `@design-system/navigation` from `dist/libs/design-system/navigation`.
@@ -39,7 +40,7 @@ The `nx.json` release configuration defines the `design-system` fixed group and 
 Build the design system packages before publishing:
 
 ```sh
-npx nx run-many -t build -p design-system-tokens,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers
+npx nx run-many -t build -p design-system-tokens,design-system-styles,design-system-icons,design-system,design-system-navigation,design-system-forms,design-system-overlays,design-system-layout,design-system-data,design-system-disclosure,design-system-pickers
 ```
 
 ## Publishing other libraries
