@@ -54,6 +54,7 @@ export interface WorkspaceMetadata {
 export interface WorkspaceConfig extends WorkspaceMetadata {
     readonly id: string;
     readonly widgets: readonly WidgetSeedConfig[];
+    readonly widgetTypes?: readonly string[];
 }
 
 export interface TabConfig {

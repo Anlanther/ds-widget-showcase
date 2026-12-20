@@ -1,0 +1,137 @@
+<app-widget-frame
+    [title]="title()"
+    [subtitle]="subtitle()"
+    [icon]="icon()"
+    [iconTone]="iconTone()"
+    [tags]="tags()"
+    [cols]="cols()"
+    [rows]="rows()"
+    [manageable]="manageable()"
+    (edit)="requestEdit()"
+    (remove)="requestRemove()"
+>
+    @if (badge()) {
+    <ds-badge widgetFrameHeader size="sm" [variant]="badgeVariant()">
+        {{ badge() }}
+    </ds-badge>
+    } @if (!connected()) {
+    <ds-banner tone="warning" icon="alert-triangle" role="status" size="sm">
+        Host commands are unavailable. Open this widget inside showcase to
+        control navigation and notifications.
+    </ds-banner>
+    } @if (status(); as result) {
+    <ds-banner
+        [tone]="result.ok ? 'success' : 'warning'"
+        [icon]="result.ok ? 'check' : 'alert-triangle'"
+        role="status"
+        size="sm"
+    >
+        {{ result.message }}
+    </ds-banner>
+    }
+
+    <section
+        class="showcase-console__section"
+        aria-labelledby="showcase-console-navigate-heading"
+    >
+        <h3
+            id="showcase-console-navigate-heading"
+            class="showcase-console__section-title"
+        >
+            Navigate
+        </h3>
+        <ds-select
+            label="App"
+            placeholder="No apps available"
+            [options]="appOptions()"
+            [value]="selectedAppId()"
+            [disabled]="!connected() || appOptions().length === 0"
+            (valueChange)="onAppSelect($event)"
+        />
+        <ds-select
+            label="Workspace"
+            placeholder="No workspaces available"
+            [options]="workspaceOptions()"
+            [value]="selectedWorkspaceId()"
+            [disabled]="!connected() || workspaceOptions().length === 0"
+            (valueChange)="onWorkspaceSelect($event)"
+        />
+        <ds-button
+            variant="primary"
+            iconStart="code"
+            [fullWidth]="true"
+            [disabled]="!connected() || !selectedApp()"
+            (clicked)="openApp()"
+        >
+            Open app
+        </ds-button>
+    </section>
+
+    <section
+        class="showcase-console__section"
+        aria-labelledby="showcase-console-lock-heading"
+    >
+        <h3
+            id="showcase-console-lock-heading"
+            class="showcase-console__section-title"
+        >
+            Navigation lock
+        </h3>
+        <ds-toggle
+            label="Block navigation"
+            description="Stops tabs, apps, workspaces, and URL changes while enabled."
+            [checked]="navigationLocked()"
+            [disabled]="!connected()"
+            (changed)="onNavigationLockChange($event)"
+        />
+    </section>
+
+    <section
+        class="showcase-console__section"
+        aria-labelledby="showcase-console-notify-heading"
+    >
+        <h3
+            id="showcase-console-notify-heading"
+            class="showcase-console__section-title"
+        >
+            Notifications
+        </h3>
+        <ds-input
+            label="Title (optional)"
+            placeholder="Notification title"
+            [value]="notificationTitle()"
+            [disabled]="!connected()"
+            (valueChange)="notificationTitle.set($event)"
+        />
+        <ds-input
+            label="Message"
+            placeholder="Notification message"
+            [value]="notificationMessage()"
+            [disabled]="!connected()"
+            (valueChange)="notificationMessage.set($event)"
+        />
+        <ds-select
+            label="Variant"
+            [options]="variantOptions"
+            [value]="notificationVariant()"
+            [disabled]="!connected()"
+            (valueChange)="onVariantChange($event)"
+        />
+        <ds-select
+            label="Surface"
+            [options]="surfaceOptions"
+            [value]="notificationSurface()"
+            [disabled]="!connected()"
+            (valueChange)="onSurfaceChange($event)"
+        />
+        <ds-button
+            variant="primary"
+            iconStart="bell"
+            [fullWidth]="true"
+            [disabled]="!connected() || !canSendNotification()"
+            (clicked)="sendNotification()"
+        >
+            Send notification
+        </ds-button>
+    </section>
+</app-widget-frame>

@@ -3,5 +3,6 @@ export const APP_URLS = {
     apps: "/apps",
     myApps: "/my-apps",
     interopApp: "/interopability-test",
+    consoleLab: "/console-lab",
     authorize: "/auth/authorize",
 } as const;

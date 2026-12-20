@@ -4,7 +4,10 @@ Showcase exposes two permanent tabs in the top `ds-tab-bar`: Apps and My Apps.
 Both tabs stay first in the tab bar and have no close button.
 [apps-directory.ts](../src/app/features/apps/apps-directory.ts) owns the search, category, and tag filters and renders every available app as a card with a name, description, tags, category, icon, and footer label.
 Apps are explicit: built-in apps live in [built-in-apps.constants.ts](../src/app/features/apps/constants/built-in-apps.constants.ts) and created apps live in user app state.
-`WidgetCatalog` supplies widget metadata for placement in workspaces, not app cards; `Interopability Test` is the built-in app that places `send-message`, `receive-message`, and `message-logger` together in one workspace.
+Each built-in app declares one or more workspaces with a stable key, label, icon, description, and widget type list.
+`WidgetCatalog` supplies widget metadata for placement in workspaces, not app cards.
+`Interopability Test` places `send-message`, `receive-message`, and `message-logger` together in one workspace.
+`Console Lab` declares `Console` and `Activity` workspaces, automatically placing `showcase-console` in `Console` and the messaging widgets in `Activity`.
 Clicking an app card opens the app in a closable workspace tab, and opening an app whose tab is already open activates that tab.
 Hidden apps are filtered out of the directory and My Apps pages, while locked apps stay visible as disabled cards with a lock reason; see [auth-and-access.md](./auth-and-access.md).
 
@@ -47,8 +50,9 @@ Cards wrap in a responsive auto-fill grid, so a large app list stays scannable i
 [app-card.model.ts](../src/app/features/apps/models/app-card.model.ts) derives each card `slug` from the app name with [kebab-case.ts](../src/app/core/utils/kebab-case.ts), so `Interopability Test` becomes `interopability-test`.
 Built-in cards list every widget type they place in `widgetTypes`, and created app cards leave `widgetTypes` empty.
 [AppsDirectory](../src/app/features/apps/apps-directory.ts) and [MyApps](../src/app/features/apps/my-apps.ts) forward card `open` events through their `openApp` outputs to [shell.ts](../src/app/shell/shell.ts).
-`AppShell.onOpenApp()` opens one closable tab per app keyed with the `app:` prefix from [app-tab.ts](../src/app/shell/utils/app-tab.ts).
-The tab contains one workspace named after the app; built-in apps ensure each configured widget type in that workspace through `WorkbenchStore.ensureWidgetFromDefinition()` once widget catalog metadata is available, while created apps open with an empty workspace.
+`AppShell.onOpenApp()` delegates to `ShellNavigationStore.openApp()`, which opens one closable tab per app keyed with the `app:` prefix from [app-tab.ts](../src/app/shell/utils/app-tab.ts).
+The tab contains one workspace per app definition, with IDs of the form `app:<appId>:<workspaceKey>`; created apps open with a single empty default workspace.
+Built-in apps ensure each configured widget type per workspace through `WorkbenchStore.ensureWidgetFromDefinition()` once widget catalog metadata is available.
 The shell app route lookup does not consult `AccessService`, so a direct URL can still open an app tab; card clicks are blocked for locked apps and hidden apps are omitted from the lists.
 When a tab for that app already exists, the shell activates it instead of adding a duplicate tab.
 

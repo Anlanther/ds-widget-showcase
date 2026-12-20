@@ -1,0 +1,77 @@
+# Host Commands, Navigation Lock, and Notifications
+
+Showcase exposes showcase-level capabilities to all widget remotes through `HostCommandService` from `@shared-state/shared-state`.
+[ShowcaseHostBridge](../src/app/core/host/showcase-host-bridge.ts) implements the host handler and connects while the shell route is active.
+The `showcase-console` widget is the demo surface for the current commands, but any widget can inject the service.
+See [ADR 0029](../../../docs/adr/0029-expose-typed-host-commands-and-navigation-lock.md) and [shared host commands](../../../libs/shared-state/docs/host-commands.md).
+
+## Commands
+
+- `app.open` validates the target app and optional workspace, checks the navigation lock, opens or activates the app tab, and selects the target workspace.
+- `navigation.setLocked` updates `NavigationLockService.locked`.
+- `notification.show` validates the message, variant, and surface, adds bell notifications to `NotificationCenterService`, and shows snackbars through `DsSnackbarService`.
+
+The host advertises apps from built-in app definitions and created apps, merging open tab workspaces and workspace metadata overrides into `HostAppTarget` entries.
+Host command failures return `{ ok: false, reason }` so widgets can display inline feedback.
+
+## Navigation lock
+
+[NavigationLockService](../src/app/core/state/navigation-lock.service.ts) is a root singleton with session-only state reset on logout.
+While locked, showcase blocks:
+
+- top tab bar tab changes and active tab close
+- opening apps from Apps and My Apps
+- switching between Apps and My Apps
+- workspace switches in the workspace sidebar
+- direct URL changes and browser back and forward via URL reconciliation
+- `app.open` commands from every widget
+
+Inactive tab close remains allowed because the visible page does not change.
+Logout remains allowed as an escape hatch and resets the lock and notification state.
+Blocked user navigation shows a warning snackbar with `Navigation is locked by the showcase host.`, and the top bar displays a `Navigation locked` status indicator.
+Blocked `app.open` commands return a failure result instead of showing the user navigation snackbar, so the calling widget can show inline feedback.
+
+State ownership:
+
+- [ShellNavigationStore](../src/app/shell/state/shell-navigation.store.ts) owns open tabs, the active tab, app opening, tab close, URL reconciliation, widget ensuring, and lock checks.
+- [WorkspaceSelectionStore](../src/app/features/workbench/state/workspace-selection/workspace-selection.store.ts) stores selected workspace IDs keyed by tab ID.
+- [WorkspacePage](../src/app/features/workbench/workspace-page.ts) reads its workspace selection from the store and checks the lock before changing workspace.
+
+## Notifications
+
+[NotificationCenterService](../src/app/core/state/notification-center.service.ts) stores session-only notifications newest first, tracks unread count, and provides mark-read, mark-all-read, remove, and clear intents.
+Auth logout clears notification history and resets the navigation lock.
+
+The `ds-tab-bar` end slot renders `app-notification-center` from [notification-center](../src/app/shell/components/notification-center/notification-center.ts).
+The bell button label is `Notifications` with unread count `0`, or `Notifications, N unread` when unread items exist, and shows a badge only when the unread count is greater than zero.
+Opening the bell anchors `NotificationPanel` with `DsOverlayService`, closing on outside interaction or Escape and restoring focus when closed.
+The panel shows notifications newest first with unread state, variant, timestamp, per-item mark-read and remove actions, `Mark all as read`, `Clear`, and an empty state.
+Snackbar notifications use `DsSnackbarService` with the same variant values and a four-second duration.
+
+## Console Lab app
+
+Built-in app definitions now declare per-workspace definitions with workspace keys, labels, icons, descriptions, and widget types.
+[built-in-apps.constants.ts](../src/app/features/apps/constants/built-in-apps.constants.ts) defines `Console Lab` with:
+
+- `Console` workspace: automatically places `showcase-console`.
+- `Activity` workspace: places `send-message`, `receive-message`, and `message-logger`.
+
+`Interopability Test` keeps its existing workspace ID `app:builtin:interopability-test:workspace` while using the same workspace definition model.
+[app-tab.ts](../src/app/shell/utils/app-tab.ts) creates app workspaces with stable IDs `app:<appId>:<workspaceKey>` and exports the workspace ID helper.
+`ShellNavigationStore.ensureAppWidgets()` ensures widgets for every workspace in a tab, not only the first workspace.
+
+## Debugging
+
+The `__showcase` dev bridge exposes `hostBridge`, `navigationLock`, and `notifications` alongside existing services.
+Useful intent methods to break on include `ShowcaseHostBridge.execute`, `NavigationLockService.setLocked`, `NotificationCenterService.push`, `ShellNavigationStore.openApp`, `ShellNavigationStore.selectTab`, and `ShellNavigationStore.closeTab`.
+
+## Related code
+
+- [host-command.model.ts](../../../libs/shared-state/src/lib/host-command.model.ts) - shared host command types.
+- [host-command.service.ts](../../../libs/shared-state/src/lib/host-command.service.ts) - shared host command transport.
+- [showcase-host-bridge.ts](../src/app/core/host/showcase-host-bridge.ts) - showcase command handler and app target computation.
+- [shell-navigation.store.ts](../src/app/shell/state/shell-navigation.store.ts) - shell navigation state and lock enforcement.
+- [workspace-selection.store.ts](../src/app/features/workbench/state/workspace-selection/workspace-selection.store.ts) - per-tab workspace selection.
+- [notification-center.ts](../src/app/shell/components/notification-center/notification-center.ts) - notification bell trigger and overlay host.
+- [notification-panel.ts](../src/app/shell/components/notification-center/notification-panel.ts) - notification list and actions.
+- [showcase-console.md](../../widgets/showcase-console/docs/showcase-console.md) - demo widget documentation.

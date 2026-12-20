@@ -1,0 +1,108 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+    width: min(calc(var(--ds-size-base) * 22), calc(100vw - var(--ds-space-5) * 2));
+    max-height: min(70vh, calc(var(--ds-size-base) * 30));
+    overflow: hidden;
+    border: 1px solid var(--ds-color-border);
+    border-radius: var(--ds-radius-lg);
+    background: var(--ds-color-surface-raised);
+    color: var(--ds-color-text);
+    box-shadow: var(--ds-shadow-md);
+    font-family: var(--ds-font-family);
+}
+
+.notification-panel {
+    display: flex;
+    flex-direction: column;
+    max-height: inherit;
+}
+
+.notification-panel__header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-3);
+    padding: var(--ds-space-3) var(--ds-space-4);
+    border-bottom: 1px solid var(--ds-color-border);
+}
+
+.notification-panel__heading {
+    @include ds.inline(2, center, flex-start, wrap);
+    min-width: 0;
+}
+
+.notification-panel__title {
+    @include ds.heading(md);
+}
+
+.notification-panel__toolbar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ds-space-2);
+    padding: var(--ds-space-2) var(--ds-space-3);
+    border-bottom: 1px solid var(--ds-color-border);
+}
+
+.notification-panel__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-1);
+    min-height: 0;
+    margin: 0;
+    padding: var(--ds-space-2);
+    overflow-y: auto;
+    list-style: none;
+}
+
+.notification-panel__item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--ds-space-3);
+    padding: var(--ds-space-3);
+    border: 1px solid transparent;
+    border-radius: var(--ds-radius-md);
+}
+
+.notification-panel__item--unread {
+    border-color: var(--ds-color-border);
+    background: var(--ds-color-surface-sunken);
+}
+
+.notification-panel__item-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--ds-space-1);
+    min-width: 0;
+}
+
+.notification-panel__item-meta {
+    @include ds.inline(2, center, flex-start, wrap);
+}
+
+.notification-panel__time {
+    @include ds.subtle-text(xs);
+}
+
+.notification-panel__item-title {
+    @include ds.heading(sm);
+    overflow-wrap: anywhere;
+}
+
+.notification-panel__message {
+    @include ds.body-text(sm, text);
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.notification-panel__item-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ds-space-1);
+}

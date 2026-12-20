@@ -1,0 +1,18 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+    height: 100%;
+    min-height: 0;
+}
+
+.showcase-console__section {
+    @include ds.surface($background: surface-muted, $radius: lg, $shadow: null);
+    @include ds.stack(3);
+    padding: var(--ds-space-3);
+}
+
+.showcase-console__section-title {
+    @include ds.eyebrow();
+    margin: 0;
+}

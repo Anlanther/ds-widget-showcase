@@ -1,6 +1,6 @@
 import type { DsCardIconTone } from "@design-system/ui";
 import { toKebabCase } from "../../../core/utils/kebab-case";
-import type { AppCardItem } from "./app-card.model";
+import type { AppCardItem, AppWorkspaceDefinition } from "./app-card.model";
 
 export interface BuiltInApp {
     readonly id: string;
@@ -10,7 +10,7 @@ export interface BuiltInApp {
     readonly tags: readonly string[];
     readonly icon: string;
     readonly iconTone: DsCardIconTone;
-    readonly widgetTypes: readonly string[];
+    readonly workspaces: readonly AppWorkspaceDefinition[];
 }
 
 export function builtInAppToCard(
@@ -30,6 +30,6 @@ export function builtInAppToCard(
         metaIcon: "layers",
         reason,
         created: false,
-        widgetTypes: app.widgetTypes,
+        workspaces: app.workspaces,
     };
 }

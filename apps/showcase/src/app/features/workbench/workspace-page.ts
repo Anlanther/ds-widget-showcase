@@ -3,7 +3,6 @@ import {
     computed,
     inject,
     input,
-    linkedSignal,
     model,
     signal,
 } from "@angular/core";
@@ -19,6 +18,7 @@ import type {
 import { WidgetCatalog } from "../../core/federation/widget-catalog";
 import { appIdForTabId } from "../../core/state/access.model";
 import { AccessService } from "../../core/state/access.service";
+import { NavigationLockService } from "../../core/state/navigation-lock.service";
 import { WidgetEditorDialog } from "./components/widget-editor-dialog/widget-editor-dialog";
 import { WidgetMenu } from "./components/widget-menu/widget-menu";
 import { WorkspaceEditorDialog } from "./components/workspace-editor-dialog/workspace-editor-dialog";
@@ -34,6 +34,7 @@ import type {
 } from "./models/workbench.model";
 import { AppChannelStore } from "./state/app-channel/app-channel.store";
 import { WorkspaceMetadataStore } from "./state/workspace-metadata/workspace-metadata.store";
+import { WorkspaceSelectionStore } from "./state/workspace-selection/workspace-selection.store";
 import { WorkspaceSidebarStore } from "./state/workspace-sidebar/workspace-sidebar.store";
 import { WorkbenchStore } from "./state/workbench/workbench.store";
 
@@ -54,6 +55,8 @@ export class WorkspacePage {
     private readonly store = inject(WorkbenchStore);
     private readonly metadataStore = inject(WorkspaceMetadataStore);
     private readonly sidebar = inject(WorkspaceSidebarStore);
+    private readonly workspaceSelection = inject(WorkspaceSelectionStore);
+    private readonly navigationLock = inject(NavigationLockService);
     private readonly catalog = inject(WidgetCatalog);
     private readonly access = inject(AccessService);
     private readonly channelStore = inject(AppChannelStore);
@@ -75,14 +78,7 @@ export class WorkspacePage {
         undefined,
         { debugName: "workspacePage.editingWidget" },
     );
-    protected readonly selectedWorkspaceId = linkedSignal<
-        TabConfig,
-        string | null
-    >({
-        source: this.tab,
-        computation: () => null,
-        debugName: "workspacePage.selectedWorkspaceId",
-    });
+
     protected readonly workspaces = computed<readonly WorkspaceConfig[]>(
         () => {
             const metadata = this.metadataStore.workspaceMetadata();
@@ -106,10 +102,12 @@ export class WorkspacePage {
     protected readonly activeWorkspace = computed<WorkspaceConfig | undefined>(
         () => {
             const workspaces = this.workspaces();
+            const selectedId = this.workspaceSelection.selectedWorkspaceId(
+                this.tab().id,
+            );
             return (
-                workspaces.find(
-                    (workspace) => workspace.id === this.selectedWorkspaceId(),
-                ) ?? workspaces[0]
+                workspaces.find((workspace) => workspace.id === selectedId) ??
+                workspaces[0]
             );
         },
         { debugName: "workspacePage.activeWorkspace" },
@@ -162,7 +160,14 @@ export class WorkspacePage {
     );
 
     protected onWorkspaceSelect(workspace: WorkspaceConfig): void {
-        this.selectedWorkspaceId.set(workspace.id);
+        if (this.activeWorkspace()?.id === workspace.id) {
+            return;
+        }
+        if (this.navigationLock.locked()) {
+            this.navigationLock.showBlockedFeedback();
+            return;
+        }
+        this.workspaceSelection.selectWorkspace(this.tab().id, workspace.id);
         this.widgetMenuOpen.set(false);
         this.notice.set(`${workspace.label} workspace opened`);
     }

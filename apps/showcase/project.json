@@ -11,7 +11,8 @@
     "implicitDependencies": [
         "widgets-message-logger",
         "widgets-receive-message",
-        "widgets-send-message"
+        "widgets-send-message",
+        "widgets-showcase-console"
     ],
     "targets": {
         "local": {

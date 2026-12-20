@@ -46,6 +46,26 @@
     @include ds.inline(1);
 }
 
+.shell__lock-status {
+    @include ds.inline(1, center, flex-start);
+    padding: var(--ds-space-1) var(--ds-space-2);
+    border: 1px solid var(--ds-color-warning);
+    border-radius: var(--ds-radius-full);
+    background: var(--ds-color-surface-sunken);
+    color: var(--ds-color-text);
+    font-size: var(--ds-font-size-xs);
+}
+
+.shell__lock-status-label {
+    @include ds.truncate();
+}
+
+@include ds.breakpoint-down(md) {
+    .shell__lock-status-label {
+        display: none;
+    }
+}
+
 .shell__body {
     display: flex;
     flex: 1;

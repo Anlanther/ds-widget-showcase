@@ -5,6 +5,7 @@ import {
     model,
     output,
     signal,
+    viewChild,
 } from "@angular/core";
 import { DsButton, DsIconButton } from "@design-system/ui";
 import { DsNavList } from "@design-system/navigation";
@@ -41,6 +42,7 @@ interface SidebarResize {
 })
 export class WorkspaceSidebar {
     private resize: SidebarResize | undefined;
+    private readonly navList = viewChild(DsNavList);
 
     readonly workspaces = input.required<readonly WorkspaceConfig[]>();
     readonly activeWorkspace = input.required<WorkspaceConfig>();
@@ -92,8 +94,14 @@ export class WorkspaceSidebar {
         const workspace = this.workspaces().find(
             (candidate) => candidate.id === item.id,
         );
-        if (workspace) {
-            this.workspaceSelect.emit(workspace);
+        if (!workspace) {
+            return;
+        }
+        const activeId = this.activeWorkspace().id;
+        this.workspaceSelect.emit(workspace);
+        const list = this.navList();
+        if (list && list.activeId() !== activeId) {
+            list.activeId.set(activeId);
         }
     }
 

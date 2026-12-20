@@ -14,6 +14,8 @@ import {
 } from "../auth/oauth-storage";
 import { OAuthApi } from "../backend/oauth-api";
 import { DesignSystemPreferencesService } from "./design-system-preferences.service";
+import { NavigationLockService } from "./navigation-lock.service";
+import { NotificationCenterService } from "./notification-center.service";
 import type { AuthSession } from "./auth.model";
 
 const MOCK_CLIENT_ID = "showcase";
@@ -37,6 +39,8 @@ export class AuthService {
     private readonly preferences = inject(DesignSystemPreferencesService);
     private readonly sharedState = inject(SharedStateService);
     private readonly channels = inject(WidgetChannelService);
+    private readonly navigationLock = inject(NavigationLockService);
+    private readonly notifications = inject(NotificationCenterService);
     private readonly sessionState = signal<AuthSession | null>(null, {
         debugName: "auth.session",
     });
@@ -174,6 +178,8 @@ export class AuthService {
         this.errorState.set(null);
         this.sharedState.clearAllWidgetStates();
         this.channels.resetAppChannels();
+        this.navigationLock.reset();
+        this.notifications.clear();
         this.preferences.reset();
         return this.startAuthorization(returnUrl);
     }

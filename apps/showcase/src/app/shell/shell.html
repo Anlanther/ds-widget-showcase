@@ -23,19 +23,19 @@
         </div>
 
         <div dsTabBarEnd class="bar-end">
+            @if (navigationLocked()) {
+            <span class="shell__lock-status" role="status">
+                <ds-icon name="lock" size="sm" />
+                <span class="shell__lock-status-label">Navigation locked</span>
+            </span>
+            }
             <ds-icon-button
                 icon="help-circle"
                 label="Help and documentation"
                 variant="ghost"
                 (clicked)="setNotice('Help center opened')"
             />
-            <ds-icon-button
-                icon="bell"
-                label="Notifications, 3 unread"
-                variant="ghost"
-                [badge]="3"
-                (clicked)="setNotice('3 unread notifications')"
-            />
+            <app-notification-center />
             <ds-menu
                 [items]="userMenuItems()"
                 [heading]="userMenuHeading()"

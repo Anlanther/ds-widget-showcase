@@ -40,7 +40,7 @@ The auth feature lives in [features/auth](../src/app/features/auth/auth.routes.t
 - `combineAccess()` keeps the most restrictive decision along the chain, ordered `visible`, then `locked`, then `hidden`.
 - `AccessService.appDecision()` always returns visible for `created:` app IDs, and combines app and workspace decisions in `workspaceDecision()` and workspace and widget decisions in `widgetDecision()`.
 - The mock backend defines the personas `admin` (`workspace-admin`, groups `showcase-admins`, `design-system`, `analytics`), `analyst` (`workspace-member`, groups `showcase-members`, `analytics`), and `viewer` (`workspace-viewer`, groups `showcase-viewers`).
-- The mock access rule tables in [mock-oauth.mjs](../../../tools/local-backend/mock-oauth.mjs) still key legacy seeded IDs such as `seed:team`, `foundations`, `studio`, and `analytics`; the current built-in app workspace ID is `app:builtin:interopability-test:workspace`, so that workspace currently resolves visible for every persona.
+- The mock access rule tables in [mock-oauth.mjs](../../../tools/local-backend/mock-oauth.mjs) still key legacy seeded IDs such as `seed:team`, `foundations`, `studio`, and `analytics`; the current built-in app workspace IDs are `app:builtin:interopability-test:workspace`, `app:builtin:console-lab:console`, and `app:builtin:console-lab:activity`, so those workspaces currently resolve visible for every persona.
 
 ## Where access is applied
 

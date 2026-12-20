@@ -22,6 +22,7 @@ Each widget's own state interfaces, defaults, and type guards stay inside that w
 Because `DsDesignSystemService` is a shared singleton, theme, color scheme, density, and runtime token changes made in the host update remote widgets without remote-specific providers.
 Because `SharedStateService` is also a shared singleton from `@shared-state/shared-state`, host-seeded widget state is available to every remote without recreating components.
 `WidgetChannelService` is another shared singleton from the same package, so widgets in every loaded remote publish and subscribe through one channel bus; see [widget-channels.md](../../../libs/shared-state/docs/widget-channels.md).
+`HostCommandService` is a shared singleton from the same package, so any widget remote can execute typed host commands while `ShowcaseHostBridge` connects the showcase shell; see [host-commands.md](./host-commands.md).
 Remote widgets render inside the host document and inherit its root CSS variables and `data-ds-*` attributes, so token-driven widget styles update with the host's top bar controls.
 
 ## Build and dev server configuration
@@ -116,8 +117,8 @@ npx nx run-many -t serve-static -p showcase widgets-send-message
 Run lint and build for the host and the affected remotes:
 
 ```sh
-npx nx run-many -t lint -p widgets-send-message,showcase --skip-nx-cache
-npx nx run-many -t build -p widgets-send-message,showcase --skip-nx-cache
+`npx nx run-many -t lint -p widgets-showcase-console,showcase --skip-nx-cache`
+`npx nx run-many -t build -p widgets-showcase-console,showcase --skip-nx-cache`
 ```
 
 Confirm the host loads metadata and widgets from the manifest and each remote build emits `remoteEntry.js` with its exposed modules.

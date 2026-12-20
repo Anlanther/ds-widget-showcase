@@ -1,0 +1,91 @@
+<div class="notification-panel">
+    <header class="notification-panel__header">
+        <div class="notification-panel__heading">
+            <h2 class="notification-panel__title">Notifications</h2>
+            @if (unreadCount() > 0) {
+            <ds-badge size="sm" variant="primary">
+                {{ unreadCount() }} unread
+            </ds-badge>
+            }
+        </div>
+        <ds-icon-button
+            icon="x"
+            label="Close notifications"
+            size="sm"
+            (clicked)="close()"
+        />
+    </header>
+
+    <div class="notification-panel__toolbar">
+        <ds-button
+            variant="ghost"
+            size="sm"
+            [disabled]="unreadCount() === 0"
+            (clicked)="markAllRead()"
+        >
+            Mark all as read
+        </ds-button>
+        <ds-button
+            variant="ghost"
+            size="sm"
+            [disabled]="notifications().length === 0"
+            (clicked)="clear()"
+        >
+            Clear
+        </ds-button>
+    </div>
+
+    @if (notifications().length === 0) {
+    <ds-empty-state
+        icon="bell"
+        size="sm"
+        heading="No notifications"
+        description="Notifications sent by widgets appear here."
+    />
+    } @else {
+    <ul class="notification-panel__list" aria-label="Notification history">
+        @for (item of notifications(); track item.id) {
+        <li
+            class="notification-panel__item"
+            [class.notification-panel__item--unread]="!item.read"
+        >
+            <div class="notification-panel__item-content">
+                <div class="notification-panel__item-meta">
+                    @if (!item.read) {
+                    <ds-badge size="sm" variant="primary">Unread</ds-badge>
+                    }
+                    <ds-badge size="sm" variant="outline">
+                        {{ item.variant | titlecase }}
+                    </ds-badge>
+                    <span class="notification-panel__time">
+                        {{ item.createdAt | date: "shortTime" }}
+                    </span>
+                </div>
+                @if (item.title) {
+                <h3 class="notification-panel__item-title">
+                    {{ item.title }}
+                </h3>
+                }
+                <p class="notification-panel__message">{{ item.message }}</p>
+            </div>
+            <div class="notification-panel__item-actions">
+                @if (!item.read) {
+                <ds-icon-button
+                    icon="check"
+                    label="Mark notification as read"
+                    size="sm"
+                    (clicked)="markRead(item.id)"
+                />
+                }
+                <ds-icon-button
+                    icon="x"
+                    label="Remove notification"
+                    size="sm"
+                    (clicked)="remove(item.id)"
+                />
+            </div>
+        </li>
+        }
+    </ul>
+    }
+</div>

@@ -28,6 +28,12 @@ The `edit` and `remove` actions are emitted by the widget frame toolbar and let 
 Widgets keep local view state, such as form drafts, filters, and temporary status, inside their own signals.
 Add new action variants to `WidgetAction` when a widget needs the host to navigate, persist, or perform work outside the widget.
 
+## Host commands
+
+Widgets can trigger generic host capabilities through `HostCommandService` and the typed `HostCommand` union in `host-command.model.ts`.
+`HostCommandService` exposes the connected host's `apps` and `navigationLocked` signals and executes commands with typed results.
+See [host-commands.md](./host-commands.md) for the contract, connection lifecycle, and standalone fallback behaviour.
+
 ## Messaging
 
 Widgets exchange typed pub/sub messages through `WidgetChannelService` and `injectWidgetChannel` from this library.

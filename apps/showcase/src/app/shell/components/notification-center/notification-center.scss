@@ -1,0 +1,9 @@
+@use "index" as ds;
+
+:host {
+    display: inline-flex;
+}
+
+.notification-center__anchor {
+    display: inline-flex;
+}

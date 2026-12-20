@@ -70,7 +70,8 @@ Read `references/state-patterns.md` for service, signal, async, persistence, and
 - Keep widget-specific state types, defaults, and guards in the widget; shared widget components and libraries use only generic shared-state contracts or domain-service models.
 - Keep transient widget view state inside the widget component.
 - Pass IDs and readonly context to widgets rather than mutable objects.
-- Send host intents through `onAction` using a `WidgetAction` variant instead of mutating host state or importing host code.
+- Send per-widget host intents through `onAction` using a `WidgetAction` variant instead of mutating host state or importing host code.
+- Use the shared `HostCommandService` and typed `HostCommand` contract for host-level capabilities such as app and workspace navigation, navigation lock, and notifications; the host connects a handler and standalone previews receive failed command results.
 - Use `injectWidgetChannel()` for cross-widget communication; subscribe to specific message types and exclude self-echo unless a widget opts in.
 - Persist or lift widget state only when the product requires it, keyed by widget instance identity.
 

@@ -1,6 +1,16 @@
-import type { DsCardIconTone } from "@design-system/ui";
+import type { DsBadgeVariant, DsCardIconTone } from "@design-system/ui";
 import { toKebabCase } from "../../../core/utils/kebab-case";
 import type { UserApp } from "./user-app.model";
+
+export interface AppWorkspaceDefinition {
+    readonly key: string;
+    readonly label: string;
+    readonly icon: string;
+    readonly description: string;
+    readonly widgetTypes: readonly string[];
+    readonly badge?: string;
+    readonly badgeVariant?: DsBadgeVariant;
+}
 
 export interface AppCardItem {
     readonly id: string;
@@ -15,7 +25,7 @@ export interface AppCardItem {
     readonly metaIcon: string;
     readonly reason?: string;
     readonly created: boolean;
-    readonly widgetTypes?: readonly string[];
+    readonly workspaces?: readonly AppWorkspaceDefinition[];
     readonly locked?: boolean;
     readonly lockReason?: string;
 }

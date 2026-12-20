@@ -18,11 +18,7 @@ test.describe("showcase visual baseline", () => {
         });
     });
 
-    test("apps directory", async ({
-        page,
-        authorizePage,
-        shellPage,
-    }) => {
+    test("apps directory", async ({ page, authorizePage, shellPage }) => {
         await page.goto(APP_URLS.root);
         await authorizePage.signIn();
         await shellPage.expectAppsDirectory();
@@ -50,6 +46,19 @@ test.describe("showcase visual baseline", () => {
         await shellPage.openBuiltInApp();
         await shellPage.expectWidgetsLoaded();
         await expect(page).toHaveScreenshot("interopability-workspace.png", {
+            fullPage: true,
+        });
+    });
+
+    test("console lab workspace", async ({ page, authorizePage }) => {
+        await page.goto(APP_URLS.root);
+        await authorizePage.signIn();
+        await page.goto(APP_URLS.consoleLab);
+        await expect(
+            page.getByRole("heading", { name: "Showcase Console" }).first(),
+        ).toBeVisible();
+        await expect(page.getByText("Loading widget remote...")).toHaveCount(0);
+        await expect(page).toHaveScreenshot("console-lab-workspace.png", {
             fullPage: true,
         });
     });

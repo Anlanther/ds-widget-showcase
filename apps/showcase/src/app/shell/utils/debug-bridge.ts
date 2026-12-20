@@ -5,9 +5,12 @@ import type {
     WidgetChannelService,
 } from "@shared-state/shared-state";
 import type { WidgetCatalog } from "../../core/federation/widget-catalog";
+import type { ShowcaseHostBridge } from "../../core/host/showcase-host-bridge";
 import type { AccessService } from "../../core/state/access.service";
 import type { AuthService } from "../../core/state/auth.service";
 import type { DesignSystemPreferencesService } from "../../core/state/design-system-preferences.service";
+import type { NavigationLockService } from "../../core/state/navigation-lock.service";
+import type { NotificationCenterService } from "../../core/state/notification-center.service";
 import type { UserAppsStore } from "../../features/apps/state/user-apps.store";
 import type { WorkbenchStore } from "../../features/workbench/state/workbench/workbench.store";
 
@@ -21,6 +24,9 @@ export interface ShowcaseDebugBridge {
     readonly catalog: WidgetCatalog;
     readonly designSystem: DsDesignSystemService;
     readonly preferences: DesignSystemPreferencesService;
+    readonly hostBridge: ShowcaseHostBridge;
+    readonly navigationLock: NavigationLockService;
+    readonly notifications: NotificationCenterService;
 }
 
 const DEBUG_BRIDGE_KEY = "__showcase";

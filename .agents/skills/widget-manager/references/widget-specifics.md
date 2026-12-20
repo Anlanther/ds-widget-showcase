@@ -16,8 +16,9 @@ _No shared widget component libraries yet. Record each `libs/widget-kit/<domain>
 
 ## Existing widget remotes
 
-| Widget remote     | Nx project                | Container name            | Port |
-| ----------------- | ------------------------- | ------------------------- | ---- |
-| `receive-message` | `widgets-receive-message` | `widgets_receive_message` | 4201 |
-| `send-message`    | `widgets-send-message`    | `widgets_send_message`    | 4202 |
-| `message-logger`  | `widgets-message-logger`  | `widgets_message_logger`  | 4203 |
+| Widget remote      | Nx project                 | Container name             | Port |
+| ------------------ | -------------------------- | -------------------------- | ---- |
+| `receive-message`  | `widgets-receive-message`  | `widgets_receive_message`  | 4201 |
+| `send-message`     | `widgets-send-message`     | `widgets_send_message`     | 4202 |
+| `message-logger`   | `widgets-message-logger`   | `widgets_message_logger`   | 4203 |
+| `showcase-console` | `widgets-showcase-console` | `widgets_showcase_console` | 4204 |

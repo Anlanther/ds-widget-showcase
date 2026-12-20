@@ -26,29 +26,30 @@ import {
 import { createMockWidgetStates } from "@testing-utils/testing-utils";
 import { filter, map } from "rxjs";
 import { WidgetCatalog } from "../core/federation/widget-catalog";
+import { ShowcaseHostBridge } from "../core/host/showcase-host-bridge";
 import { AccessService } from "../core/state/access.service";
 import { AuthService } from "../core/state/auth.service";
 import { DesignSystemPreferencesService } from "../core/state/design-system-preferences.service";
+import {
+    NAVIGATION_LOCKED_REASON,
+    NavigationLockService,
+} from "../core/state/navigation-lock.service";
+import { NotificationCenterService } from "../core/state/notification-center.service";
 import { AppsDirectory } from "../features/apps/apps-directory";
 import type { AppCardItem } from "../features/apps/models/app-card.model";
-import { createdAppToCard } from "../features/apps/models/app-card.model";
-import type { UserApp } from "../features/apps/models/user-app.model";
 import { MyApps } from "../features/apps/my-apps";
-import { BUILT_IN_APPS } from "../features/apps/constants/built-in-apps.constants";
-import { builtInAppToCard } from "../features/apps/models/built-in-app.model";
 import { UserAppsStore } from "../features/apps/state/user-apps.store";
 import { WORKSPACE_TABS } from "../features/workbench/constants/workspace-tabs.constants";
 import { WorkbenchStore } from "../features/workbench/state/workbench/workbench.store";
 import { WorkspacePage } from "../features/workbench/workspace-page";
+import { NotificationCenter } from "./components/notification-center/notification-center";
 import {
     APPS_TAB_ID,
     MY_APPS_TAB_ID,
     SHELL_TAB_GROUPS,
 } from "./constants/shell-tabs.constants";
-import type { ShellTab } from "./models/shell-tab.model";
-import { appTabId, createAppTab } from "./utils/app-tab";
+import { ShellNavigationStore } from "./state/shell-navigation.store";
 import { installShowcaseDebugBridge } from "./utils/debug-bridge";
-import { parseShellRoute, routePathForTab } from "./utils/shell-routes";
 
 @Component({
     selector: "app-shell",
@@ -61,6 +62,7 @@ import { parseShellRoute, routePathForTab } from "./utils/shell-routes";
         AppsDirectory,
         MyApps,
         WorkspacePage,
+        NotificationCenter,
     ],
     templateUrl: "./shell.html",
     styleUrl: "./shell.scss",
@@ -75,14 +77,12 @@ export class AppShell {
     private readonly store = inject(WorkbenchStore);
     private readonly auth = inject(AuthService);
     private readonly access = inject(AccessService);
+    private readonly navigation = inject(ShellNavigationStore);
+    private readonly navigationLock = inject(NavigationLockService);
+    private readonly hostBridge = inject(ShowcaseHostBridge);
+    private readonly notificationsCenter = inject(NotificationCenterService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly router = inject(Router);
-    private readonly tabs: readonly ShellTab[] = WORKSPACE_TABS;
-    private readonly defaultTabId = this.tabs[0]?.id ?? APPS_TAB_ID;
-    private readonly permanentTabIds = new Set<string>([
-        APPS_TAB_ID,
-        MY_APPS_TAB_ID,
-    ]);
     private readonly routeUrl = toSignal(
         this.router.events.pipe(
             filter(
@@ -104,16 +104,16 @@ export class AppShell {
         () => this.auth.user()?.name ?? "Account",
         { debugName: "shell.userMenuHeading" },
     );
-    protected readonly openTabs = signal<readonly ShellTab[]>(this.tabs, {
-        debugName: "shell.openTabs",
-    });
-    protected readonly activeTabId = signal<string>(this.defaultTabId, {
-        debugName: "shell.activeTabId",
-    });
+    protected readonly openTabs = this.navigation.openTabs;
+    protected readonly activeTabId = this.navigation.activeTabId;
+    protected readonly activeTab = this.navigation.activeTab;
+    protected readonly isAppsActive = this.navigation.isAppsActive;
+    protected readonly isMyAppsActive = this.navigation.isMyAppsActive;
+    protected readonly navigationLocked = this.navigationLock.locked;
     protected readonly notice = signal("", { debugName: "shell.notice" });
 
     constructor() {
-        this.state.seedWidgetStates(createMockWidgetStates(this.tabs));
+        this.state.seedWidgetStates(createMockWidgetStates(WORKSPACE_TABS));
         const cleanupDebugBridge = installShowcaseDebugBridge({
             auth: this.auth,
             access: this.access,
@@ -124,41 +124,42 @@ export class AppShell {
             catalog: this.catalog,
             designSystem: this.designSystem,
             preferences: this.preferences,
+            hostBridge: this.hostBridge,
+            navigationLock: this.navigationLock,
+            notifications: this.notificationsCenter,
         });
         this.destroyRef.onDestroy(cleanupDebugBridge);
         effect(
             () => {
                 const url = this.routeUrl();
                 const createdApps = this.userApps.createdApps();
-                untracked(() => this.applyRoute(url, createdApps));
+                const result = untracked(() =>
+                    this.navigation.applyRoute(url, createdApps),
+                );
+                if (!result.ok) {
+                    untracked(() => {
+                        this.navigation.restoreActivePageUrl();
+                        if (result.reason === NAVIGATION_LOCKED_REASON) {
+                            this.navigationLock.showBlockedFeedback();
+                        }
+                    });
+                }
             },
             { debugName: "shell.applyRoute" },
         );
         effect(
             () => {
                 const catalogData = this.catalog.data();
-                const tabs = this.openTabs();
+                this.openTabs();
                 if (!catalogData) {
                     return;
                 }
-                untracked(() => {
-                    for (const tab of tabs) {
-                        this.ensureAppWidgets(tab);
-                    }
-                });
+                untracked(() => this.navigation.ensureOpenAppWidgets());
             },
             { debugName: "shell.ensureAppWidgets" },
         );
     }
 
-    protected readonly isAppsActive = computed(
-        () => this.activeTabId() === APPS_TAB_ID,
-        { debugName: "shell.isAppsActive" },
-    );
-    protected readonly isMyAppsActive = computed(
-        () => this.activeTabId() === MY_APPS_TAB_ID,
-        { debugName: "shell.isMyAppsActive" },
-    );
     protected readonly tabItems = computed<readonly DsTabItem[]>(
         () => [
             {
@@ -184,10 +185,6 @@ export class AppShell {
             })),
         ],
         { debugName: "shell.tabItems" },
-    );
-    protected readonly activeTab = computed<ShellTab | undefined>(
-        () => this.openTabs().find((tab) => tab.id === this.activeTabId()),
-        { debugName: "shell.activeTab" },
     );
 
     protected readonly sizeMenuItems: readonly DsMenuItem[] = [
@@ -265,40 +262,42 @@ export class AppShell {
         if (!tabId) {
             return;
         }
-        this.activeTabId.set(tabId);
-        this.notice.set("");
-        this.navigateToTab(tabId);
+        const result = this.navigation.selectTab(tabId);
+        if (result.ok) {
+            this.notice.set("");
+            return;
+        }
+        this.handleNavigationFailure(result.reason);
     }
 
     protected onTabClose(tab: DsTabItem): void {
-        if (this.permanentTabIds.has(tab.id)) {
+        const wasActive = this.activeTabId() === tab.id;
+        const result = this.navigation.closeTab(tab.id);
+        if (!result.ok) {
+            this.handleNavigationFailure(result.reason);
             return;
         }
-        const tabs = this.openTabs();
-        const index = tabs.findIndex((item) => item.id === tab.id);
-        if (index < 0) {
-            return;
-        }
-        const remaining = tabs.filter((item) => item.id !== tab.id);
-        this.openTabs.set(remaining);
-        if (this.activeTabId() === tab.id) {
-            const fallback =
-                remaining[Math.min(index, remaining.length - 1)] ?? null;
-            const fallbackId = fallback?.id ?? APPS_TAB_ID;
-            this.activeTabId.set(fallbackId);
+        if (wasActive) {
             this.notice.set("");
-            this.navigateToTab(fallbackId);
         }
     }
 
     protected onOpenApps(): void {
-        this.activeTabId.set(APPS_TAB_ID);
-        this.notice.set("");
-        this.navigateToTab(APPS_TAB_ID);
+        const result = this.navigation.selectTab(APPS_TAB_ID);
+        if (result.ok) {
+            this.notice.set("");
+            return;
+        }
+        this.handleNavigationFailure(result.reason);
     }
 
     protected onOpenApp(card: AppCardItem): void {
-        this.openApp(card, true);
+        const result = this.navigation.openApp(card, { navigate: true });
+        if (result.ok) {
+            this.notice.set("");
+            return;
+        }
+        this.handleNavigationFailure(result.reason);
     }
 
     protected onUserMenuSelect(item: DsMenuItem): void {
@@ -358,133 +357,13 @@ export class AppShell {
         }
     }
 
-    private openApp(card: AppCardItem, navigate: boolean): void {
-        const tabId = appTabId(card.id);
-        const existing = this.openTabs().find((tab) => tab.id === tabId);
-        const tab = existing ?? createAppTab(card);
-        if (!existing) {
-            this.openTabs.update((tabs) => [...tabs, tab]);
+    private handleNavigationFailure(reason: string): void {
+        if (
+            this.navigationLock.locked() ||
+            reason === NAVIGATION_LOCKED_REASON
+        ) {
+            this.navigationLock.showBlockedFeedback();
         }
-        this.ensureAppWidgets(tab);
-        this.activeTabId.set(tabId);
-        this.notice.set("");
-        if (navigate) {
-            this.navigateToTab(tabId);
-        }
-    }
-
-    private ensureAppWidgets(tab: ShellTab): void {
-        const workspace = tab.workspaces[0];
-        if (!workspace || !tab.widgetTypes?.length) {
-            return;
-        }
-        for (const widgetType of tab.widgetTypes) {
-            const definition = this.catalog
-                .definitions()
-                .find((item) => item.type === widgetType);
-            if (definition) {
-                this.store.ensureWidgetFromDefinition(workspace.id, definition);
-            }
-        }
-    }
-
-    private applyRoute(url: string, createdApps: readonly UserApp[]): void {
-        const route = parseShellRoute(url);
-        switch (route.kind) {
-            case "default":
-                this.activateTab(this.defaultTabId);
-                return;
-            case "apps":
-                this.activateTab(APPS_TAB_ID);
-                return;
-            case "my-apps":
-                this.activateTab(MY_APPS_TAB_ID);
-                return;
-            case "workspace":
-                this.activateWorkspaceRoute(route.tabId);
-                return;
-            case "app":
-                this.activateAppRoute(route.slug, createdApps);
-                return;
-            default:
-                this.redirectToDefault();
-        }
-    }
-
-    private activateTab(tabId: string): void {
-        const exists =
-            tabId === APPS_TAB_ID ||
-            tabId === MY_APPS_TAB_ID ||
-            this.openTabs().some((tab) => tab.id === tabId);
-        if (!exists) {
-            this.redirectToDefault();
-            return;
-        }
-        if (this.activeTabId() !== tabId) {
-            this.activeTabId.set(tabId);
-            this.notice.set("");
-        }
-    }
-
-    private activateWorkspaceRoute(tabId: string): void {
-        const tab = this.openTabs().find((item) => item.id === tabId);
-        if (!tab || tab.slug) {
-            this.redirectToDefault();
-            return;
-        }
-        this.activateTab(tabId);
-    }
-
-    private activateAppRoute(
-        slug: string,
-        createdApps: readonly UserApp[],
-    ): void {
-        const openTab = this.openTabs().find((tab) => tab.slug === slug);
-        if (openTab) {
-            this.activateTab(openTab.id);
-            return;
-        }
-        const card = this.findAppCardBySlug(slug, createdApps);
-        if (!card) {
-            this.redirectToDefault();
-            return;
-        }
-        this.openApp(card, false);
-    }
-
-    private findAppCardBySlug(
-        slug: string,
-        createdApps: readonly UserApp[],
-    ): AppCardItem | undefined {
-        const builtInCard = BUILT_IN_APPS.map((app) =>
-            builtInAppToCard(app),
-        ).find((card) => card.slug === slug);
-        if (builtInCard) {
-            return builtInCard;
-        }
-        return createdApps
-            .map(createdAppToCard)
-            .find((card) => card.slug === slug);
-    }
-
-    private navigateToTab(tabId: string): void {
-        const tab = this.openTabs().find((item) => item.id === tabId);
-        this.navigateToPath(routePathForTab(tab, tabId, this.defaultTabId));
-    }
-
-    private navigateToPath(path: string): void {
-        if (this.router.url === path) {
-            return;
-        }
-        void this.router.navigateByUrl(path);
-    }
-
-    private redirectToDefault(): void {
-        if (this.router.url !== "/") {
-            void this.router.navigateByUrl("/", { replaceUrl: true });
-            return;
-        }
-        this.activateTab(this.defaultTabId);
     }
 
     private setDensity(id: string): void {

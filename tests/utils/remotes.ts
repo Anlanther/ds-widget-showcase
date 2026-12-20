@@ -5,6 +5,7 @@ const WIDGET_CONTAINERS = [
     "widgets_receive_message",
     "widgets_send_message",
     "widgets_message_logger",
+    "widgets_showcase_console",
 ] as const;
 
 export async function waitForWidgetRemotes(timeoutMs = 90000): Promise<void> {
@@ -43,9 +44,7 @@ export async function waitForWidgetRemotes(timeoutMs = 90000): Promise<void> {
             }
             await new Promise((resolve) => setTimeout(resolve, 1000));
         }
-        throw new Error(
-            "Widget remotes did not become available in time.",
-        );
+        throw new Error("Widget remotes did not become available in time.");
     } finally {
         await context.dispose();
     }
