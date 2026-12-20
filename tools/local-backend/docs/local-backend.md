@@ -13,9 +13,9 @@ It is the replacement for browser `localStorage` persistence.
 5. [normalizers.mjs](../normalizers.mjs) validates and normalizes preference, workspace, grid state, channel, and user app payloads.
 6. [http.mjs](../http.mjs) provides JSON responses, CORS headers, cookie parsing, session cookies, and bounded JSON body reading.
 7. [mock-oauth.mjs](../mock-oauth.mjs) owns personas, roles, role capabilities, access rules, authorization codes, session validation, and effective access computation.
-8. Authorization and token exchange create an opaque session reference in an HttpOnly `showcase_mock_session` cookie.
+8. Authorization and token exchange create an opaque session reference in an HttpOnly `showcase_mock_session` cookie, and the token response also returns the opaque session reference when the client requests the cross-origin bearer fallback with `X-Showcase-Session-Mode: bearer`.
 9. [state-store.mjs](../state-store.mjs) loads and saves sessions and per-user state with atomic, serialized JSON file writes.
-10. User state endpoints require a valid session cookie and scope data to the authenticated user ID.
+10. User state endpoints require a valid session cookie or `Authorization: Bearer <session>` header and scope data to the authenticated user ID.
 11. Request errors return JSON `{ "error": "..." }` with 400, 401, 403, 404, 413, or 500 status codes.
 
 ## Endpoints
@@ -64,6 +64,8 @@ Removing a widget prunes its grid snapshot keys on the client before the full ma
 ## Options
 
 - `--port=<port>` or `LOCAL_BACKEND_PORT` changes the port from the `localBackend` value in `tools/ports/ports.json`.
+- `LOCAL_BACKEND_ALLOWED_ORIGINS` adds comma-separated origins to the localhost CORS allowlist, for example the GitHub Pages origin used by a deployed Showcase; localhost origins are always allowed.
+- CORS responses include private-network preflight permission so an HTTPS GitHub Pages Showcase can call the local backend.
 - `LOCAL_BACKEND_STATE_FILE` changes the state file path; relative paths resolve from the workspace root.
 - Delete the state file and restart the backend to reset all stored sessions and user state.
 

@@ -11,7 +11,7 @@ It discovers widgets dynamically from `apps/widgets`, so adding a new widget dir
 4. The gateway re-discovers widgets and probes dev server ports on manifest and gateway summary requests, so it can stay running while widget dev servers start, stop, or change.
 5. Requests under `/widgets/<container>/...` are proxied to that widget's dev server on its internal port from the widget port range in [ports.json](../../ports/ports.json).
    This also serves each widget's standalone preview at `http://localhost:4300/widgets/<container>/`, because generated widget entry pages use a relative base href.
-6. The gateway adds CORS headers and returns `502` responses with a clear message until a widget dev server is listening.
+6. The gateway adds CORS and private-network preflight headers and returns `502` responses with a clear message until a widget dev server is listening, so a GitHub Pages Showcase can load local remotes.
 7. The gateway also serves `/` with a JSON summary of every discovered widget, its dev server port, and an `available` flag.
 8. [serve-widgets.mjs](../serve-widgets.mjs) resolves the `serve-widgets` selection and starts the selected widget projects through Nx `serve` with `--excludeTaskDependencies`.
 
@@ -58,6 +58,8 @@ Widget dev servers run in their own command, so cancelling or restarting them do
 The gateway re-discovers widget directories on manifest requests, so adding or removing a widget directory does not require restarting the gateway.
 `serve-widgets` discovers widgets when it starts, so restart it after adding or removing a widget directory or changing the selection.
 Reload the showcase page after starting or stopping widget dev servers so it fetches the updated manifest.
+
+A deployed Showcase on GitHub Pages can point at the default `http://localhost:4300/module-federation.manifest.json` gateway URL while the gateway and selected widget dev servers run locally; see [deployment.md](../../../docs/deployment.md).
 
 Optional flags and environment variables:
 

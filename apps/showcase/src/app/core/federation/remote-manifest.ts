@@ -1,4 +1,5 @@
 import { registerRemotes } from "@module-federation/enhanced/runtime";
+import { getRuntimeConfig } from "../config/runtime-config";
 
 export type RemoteManifest = Readonly<Record<string, string>>;
 
@@ -6,7 +7,11 @@ let manifestPromise: Promise<RemoteManifest> | undefined;
 
 export function loadRemoteManifest(): Promise<RemoteManifest> {
     if (!manifestPromise) {
-        manifestPromise = fetch("/module-federation.manifest.json")
+        const manifestUrl = new URL(
+            getRuntimeConfig().remoteManifestUrl,
+            document.baseURI,
+        );
+        manifestPromise = fetch(manifestUrl)
             .then((response) => {
                 if (!response.ok) {
                     throw new Error(

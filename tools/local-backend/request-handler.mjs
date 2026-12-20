@@ -1,16 +1,15 @@
 import {
     corsHeaders,
     HttpError,
-    parseCookies,
+    requestSessionId,
     respondJson,
-    SESSION_COOKIE_NAME,
 } from "./http.mjs";
 import { createOAuthRoutes } from "./oauth-routes.mjs";
 import { createUserRoutes } from "./user-routes.mjs";
 
 export function createRequestHandler(store, oauth) {
     async function getSession(req) {
-        const sessionId = parseCookies(req)[SESSION_COOKIE_NAME];
+        const sessionId = requestSessionId(req);
         if (!sessionId) {
             return { sessionId: null, session: null };
         }

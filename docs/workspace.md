@@ -129,6 +129,15 @@ Run the root Playwright suite, including the visual baseline:
 npm run test:visual
 ```
 
+Run the built Showcase and Storybook deployment smoke suites after building for the selected environment:
+
+```sh
+npm run test:deploy-showcase
+npm run test:deploy-storybook
+```
+
+See [deployment.md](./deployment.md) for the manual Showcase and Storybook deployment workflows, `github-pages` and `production` environments, tag scheme, and local and live service prerequisites.
+
 Refresh visual snapshots after reviewed intentional changes:
 
 ```sh

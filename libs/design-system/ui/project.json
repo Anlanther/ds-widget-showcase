@@ -76,6 +76,20 @@
                     "quiet": true
                 }
             }
+        },
+        "static-storybook": {
+            "executor": "@nx/web:file-server",
+            "continuous": true,
+            "dependsOn": ["build-storybook"],
+            "readyWhen": {
+                "signal": true
+            },
+            "options": {
+                "staticFilePath": "dist/storybook/design-system",
+                "port": 4500,
+                "watch": false,
+                "buildTarget": ""
+            }
         }
     }
 }

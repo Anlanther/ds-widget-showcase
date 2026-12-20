@@ -1,11 +1,10 @@
 import {
     clearSessionCookie,
     HttpError,
-    parseCookies,
     readJsonBody,
+    requestSessionId,
     respondJson,
     sessionCookie,
-    SESSION_COOKIE_NAME,
     toMessage,
 } from "./http.mjs";
 
@@ -49,11 +48,18 @@ export function createOAuthRoutes({ store, oauth, getSession }) {
                     throw new HttpError(400, toMessage(error));
                 }
                 await store.save();
+                const bearerMode =
+                    req.headers["x-showcase-session-mode"] === "bearer";
                 respondJson(
                     req,
                     res,
                     200,
-                    { expiresAt: result.expiresAt },
+                    {
+                        expiresAt: result.expiresAt,
+                        ...(bearerMode
+                            ? { sessionToken: result.sessionId }
+                            : {}),
+                    },
                     {
                         "set-cookie": sessionCookie(
                             result.sessionId,
@@ -78,7 +84,7 @@ export function createOAuthRoutes({ store, oauth, getSession }) {
             method: "POST",
             path: "/api/oauth/revoke",
             handler: async ({ req, res }) => {
-                const sessionId = parseCookies(req)[SESSION_COOKIE_NAME];
+                const sessionId = requestSessionId(req);
                 const changed = sessionId
                     ? oauth.revokeSession(sessionId)
                     : false;

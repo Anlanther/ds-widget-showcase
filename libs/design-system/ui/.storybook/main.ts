@@ -6,6 +6,7 @@ const workspaceRoot = resolve(
     dirname(fileURLToPath(import.meta.url)),
     "../../../..",
 );
+const basePath = process.env["STORYBOOK_BASE_PATH"] ?? "/";
 
 const config: StorybookConfig = {
     stories: ["../../**/*.@(mdx|stories.@(js|jsx|ts|tsx))"],
@@ -20,6 +21,7 @@ const config: StorybookConfig = {
         const existingAllow = viteConfig.server?.fs?.allow ?? [];
         return {
             ...viteConfig,
+            base: basePath,
             // Vite 8 resolves tsconfig path aliases from its top-level tsconfig.
             tsconfig: viteConfig.tsconfig ?? ".storybook/tsconfig.json",
             server: {

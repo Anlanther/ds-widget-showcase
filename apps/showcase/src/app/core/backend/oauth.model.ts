@@ -23,4 +23,5 @@ export interface OAuthTokenExchangeRequest {
 
 export interface OAuthSessionResult {
     readonly expiresAt: number;
+    readonly sessionToken?: string;
 }

@@ -7,12 +7,14 @@ import { SHOWCASE_PORT } from "../../tools/ports/ports";
 import moduleFederationConfig from "./module-federation.config";
 
 const localWidgetServer = process.env["SHOWCASE_LOCAL_WIDGET_SERVER"];
+const baseHref = process.env["SHOWCASE_BASE_HREF"] ?? "/";
 
 export default createConfig(
     {
         options: {
             root: __dirname,
             outputPath: { base: "../../dist/apps/showcase" },
+            baseHref,
             index: createFederatedIndexConfig(),
             browser: "./src/main.ts",
             tsConfig: "./tsconfig.app.json",

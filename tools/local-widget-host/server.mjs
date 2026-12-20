@@ -9,6 +9,7 @@ const CORS_HEADERS = {
     "access-control-allow-origin": "*",
     "access-control-allow-methods": "GET,HEAD,OPTIONS",
     "access-control-allow-headers": "*",
+    "access-control-allow-private-network": "true",
 };
 
 function parsePort() {

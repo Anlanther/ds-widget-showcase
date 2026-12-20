@@ -1,0 +1,6 @@
+{
+    "remoteManifestUrl": "module-federation.manifest.json",
+    "apiBaseUrl": "",
+    "apiAuthMode": "cookie",
+    "useHashRouting": false
+}

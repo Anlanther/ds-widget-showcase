@@ -97,6 +97,7 @@ npx nx run design-system:build-storybook
 ```
 
 The static output is written to `dist/storybook/design-system`.
+Set `STORYBOOK_BASE_PATH` to build Storybook for a deployment base path, and run `npm run test:deploy-storybook` after building to smoke-test every story; see [deployment.md](./deployment.md).
 
 ## Dependency boundaries
 
@@ -171,6 +172,7 @@ npx nx run-many -t build --skip-nx-cache
 ```
 
 `run-many` runs every project that defines the target when `-p` is omitted, so new projects are covered without editing the workflow.
+Manual Showcase and Storybook deployments use separate `workflow_dispatch` workflows with `github-pages` and `production` environment options that run the same checks plus target and built-artifact tests before publishing; see [deployment.md](./deployment.md).
 
 Useful local commands (run the gateway, showcase, widget dev server, and backend commands in separate terminals):
 

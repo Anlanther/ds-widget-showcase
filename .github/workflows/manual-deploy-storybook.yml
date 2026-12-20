@@ -1,0 +1,26 @@
+name: Manual - Build and deploy Storybook
+
+on:
+    workflow_dispatch:
+        inputs:
+            environment:
+                description: Deployment environment
+                required: true
+                type: choice
+                default: github-pages
+                options:
+                    - github-pages
+                    - production
+
+permissions:
+    contents: write
+
+jobs:
+    deploy:
+        uses: ./.github/workflows/reusable-build-and-deploy.yml
+        with:
+            target: storybook
+            environment: ${{ inputs.environment }}
+            artifact_dir: dist/storybook/design-system
+            build_command: node tools/deploy/build-storybook.mjs --environment "$DEPLOY_ENVIRONMENT"
+            artifact_test_command: npm run test:deploy-storybook

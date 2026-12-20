@@ -12,16 +12,31 @@ export function toMessage(error) {
     return error instanceof Error ? error.message : "Request failed.";
 }
 
+function configuredAllowedOrigins() {
+    return (process.env["LOCAL_BACKEND_ALLOWED_ORIGINS"] ?? "")
+        .split(",")
+        .map((origin) => origin.trim())
+        .filter((origin) => origin.length > 0);
+}
+
+function isAllowedOrigin(origin) {
+    if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+        return true;
+    }
+    return configuredAllowedOrigins().includes(origin);
+}
+
 export function corsHeaders(req) {
     const origin = req.headers.origin;
-    if (!origin) {
+    if (!origin || !isAllowedOrigin(origin)) {
         return {};
     }
     return {
         "access-control-allow-origin": origin,
         "access-control-allow-credentials": "true",
         "access-control-allow-methods": "GET,POST,PUT,OPTIONS",
-        "access-control-allow-headers": "content-type",
+        "access-control-allow-headers": "content-type, authorization, x-showcase-session-mode",
+        "access-control-allow-private-network": "true",
         vary: "Origin",
     };
 }
@@ -58,6 +73,17 @@ export async function readJsonBody(req) {
     } catch {
         throw new HttpError(400, "Request body must be valid JSON.");
     }
+}
+
+export function requestSessionId(req) {
+    const authorization = req.headers.authorization;
+    if (typeof authorization === "string") {
+        const match = authorization.match(/^Bearer\s+(.+)$/i);
+        if (match) {
+            return match[1].trim();
+        }
+    }
+    return parseCookies(req)[SESSION_COOKIE_NAME] ?? null;
 }
 
 export function parseCookies(req) {

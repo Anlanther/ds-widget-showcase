@@ -7,10 +7,13 @@ For widget conventions, see the `widget-manager` skill; for creating remotes, se
 
 ## Startup and remote registration
 
-[main.ts](../src/main.ts) fetches [module-federation.manifest.json](../public/module-federation.manifest.json) through [remote-manifest.ts](../src/app/core/federation/remote-manifest.ts), registers each entry with `registerRemotes` from `@module-federation/enhanced/runtime`, and then imports [bootstrap.ts](../src/bootstrap.ts) to start Angular.
+[main.ts](../src/main.ts) loads [runtime-config.json](../public/runtime-config.json) through [runtime-config.ts](../src/app/core/config/runtime-config.ts), fetches the configured manifest through [remote-manifest.ts](../src/app/core/federation/remote-manifest.ts), registers each entry with `registerRemotes` from `@module-federation/enhanced/runtime`, and then imports [bootstrap.ts](../src/bootstrap.ts) to start Angular.
 The manifest maps container names such as `widgets_send_message` to that environment's `remoteEntry.js` URL.
 The development manifest points at `http://localhost:<port>/remoteEntry.js` for each widget port.
-Replace manifest URLs per environment when deploying the host and remotes separately.
+Runtime configuration supplies `remoteManifestUrl`, `apiBaseUrl`, `apiAuthMode`, and `useHashRouting`, with defaults for same-origin local development.
+A GitHub Pages build uses the generated runtime configuration to point at the local widget gateway and backend with bearer auth and hash routing, while a production build uses live HTTPS endpoints with cookie auth by default and hash routing until production supports SPA history fallback; see [deployment.md](../../../docs/deployment.md).
+If the manifest fails to load, Showcase logs the error and still bootstraps without remotes so the shell renders instead of a blank page.
+[rspack.config.ts](../rspack.config.ts) reads `SHOWCASE_BASE_HREF` for Pages builds, and the Showcase entry defines `globalThis.ngDevMode` when missing so a production host can load development widget remotes from local dev servers.
 
 ## Shared runtime
 
@@ -72,6 +75,8 @@ See [local-widget-host.md](../../../tools/local-widget-host/docs/local-widget-ho
 The local backend in [tools/local-backend](../../../tools/local-backend/docs/local-backend.md) stores OAuth sessions and user state on port `4400`.
 [proxy.local.config.cjs](../proxy.local.config.cjs) proxies `/api` requests to `SHOWCASE_LOCAL_BACKEND`, defaulting to `http://localhost:4400`.
 `npx nx run local-backend:serve` starts the mock backend and writes state to `tmp/local-backend/state.json`.
+A deployed Showcase build calls the local backend and local widget gateway directly from the browser, with the API base URL and manifest URL coming from runtime configuration.
+Cross-origin requests use the bearer session fallback with an in-memory session reference, and `LOCAL_BACKEND_ALLOWED_ORIGINS` must include the GitHub Pages origin.
 
 ## Run locally
 
@@ -134,7 +139,8 @@ For core grid state persistence, action broadcast, and relay behaviour, see [tes
 
 ## Related code
 
-- [main.ts](../src/main.ts) - fetches the manifest, registers remotes, and starts the host.
+- [main.ts](../src/main.ts) - loads runtime configuration, fetches the manifest, registers remotes, and starts the host.
+- [runtime-config.ts](../src/app/core/config/runtime-config.ts) and [api-base-url.interceptor.ts](../src/app/core/config/api-base-url.interceptor.ts) - runtime manifest and API endpoint configuration.
 - [remote-manifest.ts](../src/app/core/federation/remote-manifest.ts) - cached manifest fetch and remote registration helper.
 - [bootstrap.ts](../src/bootstrap.ts) - bootstraps the Angular host application.
 - [module-federation.manifest.json](../public/module-federation.manifest.json) - remote container URLs for the active environment.

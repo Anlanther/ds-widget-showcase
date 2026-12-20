@@ -9,6 +9,8 @@ import type {
     WorkspaceCapabilities,
 } from "../state/access.model";
 import type { AuthSession, UserProfile } from "../state/auth.model";
+import { getRuntimeConfig } from "../config/runtime-config";
+import { clearSessionToken, writeSessionToken } from "./session-token";
 import type {
     OAuthAuthorizationRequest,
     OAuthPersona,
@@ -168,7 +170,14 @@ export class OAuthApi {
         ) {
             throw new Error("The token response was invalid.");
         }
-        return { expiresAt: response["expiresAt"] };
+        const sessionToken =
+            typeof response["sessionToken"] === "string"
+                ? response["sessionToken"]
+                : undefined;
+        if (getRuntimeConfig().apiAuthMode === "bearer") {
+            writeSessionToken(sessionToken);
+        }
+        return { expiresAt: response["expiresAt"], sessionToken };
     }
 
     async validateSession(): Promise<AuthSession | null> {
@@ -179,6 +188,7 @@ export class OAuthApi {
             );
         } catch (error: unknown) {
             if (error instanceof HttpErrorResponse && error.status === 401) {
+                clearSessionToken();
                 return null;
             }
             throw toRequestError(error);
@@ -190,6 +200,10 @@ export class OAuthApi {
     }
 
     async revokeSession(): Promise<void> {
-        await unwrap(this.http.post<unknown>("/api/oauth/revoke", {}));
+        try {
+            await unwrap(this.http.post<unknown>("/api/oauth/revoke", {}));
+        } finally {
+            clearSessionToken();
+        }
     }
 }

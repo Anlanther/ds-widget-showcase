@@ -1,0 +1,144 @@
+name: Reusable - Build and deploy
+
+on:
+    workflow_call:
+        inputs:
+            target:
+                description: Target name, for example showcase or storybook.
+                required: true
+                type: string
+            environment:
+                description: Deployment environment, github-pages or production.
+                required: true
+                type: string
+            artifact_dir:
+                description: Directory containing the built static site.
+                required: true
+                type: string
+            build_command:
+                description: Commands that produce the deployable artifact.
+                required: true
+                type: string
+            test_command:
+                description: Optional commands that run before the artifact build.
+                required: false
+                type: string
+                default: ""
+            artifact_test_command:
+                description: Commands that verify the built artifact before publishing.
+                required: true
+                type: string
+
+jobs:
+    verify-and-build:
+        runs-on: ubuntu-latest
+        timeout-minutes: 60
+        env:
+            DEPLOY_ENVIRONMENT: ${{ inputs.environment }}
+            PAGES_PUBLIC_ORIGIN: ${{ vars.PAGES_PUBLIC_ORIGIN }}
+            SHOWCASE_REMOTE_MANIFEST_URL: ${{ vars.SHOWCASE_REMOTE_MANIFEST_URL }}
+            SHOWCASE_API_BASE_URL: ${{ vars.SHOWCASE_API_BASE_URL }}
+            SHOWCASE_API_AUTH_MODE: ${{ vars.SHOWCASE_API_AUTH_MODE }}
+            SHOWCASE_USE_HASH_ROUTING: ${{ vars.SHOWCASE_USE_HASH_ROUTING }}
+            PRODUCTION_SHOWCASE_URL: ${{ vars.PRODUCTION_SHOWCASE_URL }}
+            PRODUCTION_STORYBOOK_URL: ${{ vars.PRODUCTION_STORYBOOK_URL }}
+            PRODUCTION_SHOWCASE_BASE_PATH: ${{ vars.PRODUCTION_SHOWCASE_BASE_PATH }}
+            PRODUCTION_STORYBOOK_BASE_PATH: ${{ vars.PRODUCTION_STORYBOOK_BASE_PATH }}
+            PRODUCTION_SHOWCASE_REMOTE_MANIFEST_URL: ${{ vars.PRODUCTION_SHOWCASE_REMOTE_MANIFEST_URL }}
+            PRODUCTION_SHOWCASE_API_BASE_URL: ${{ vars.PRODUCTION_SHOWCASE_API_BASE_URL }}
+            PRODUCTION_SHOWCASE_API_AUTH_MODE: ${{ vars.PRODUCTION_SHOWCASE_API_AUTH_MODE }}
+            PRODUCTION_SHOWCASE_USE_HASH_ROUTING: ${{ vars.PRODUCTION_SHOWCASE_USE_HASH_ROUTING }}
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+                  cache: npm
+            - run: npm ci
+            - name: Resolve deployment environment
+              run: node tools/deploy/resolve-environment.mjs --environment "$DEPLOY_ENVIRONMENT" --target "${{ inputs.target }}" --github-env
+            - name: Check generated tokens
+              run: npx nx run design-system-tokens:check-generated
+            - name: Lint
+              run: npx nx run-many -t lint
+            - name: Lint styles
+              run: npm run lint:styles
+            - name: Build workspace
+              run: npx nx run-many -t build --skip-nx-cache
+            - name: Install Playwright Chromium
+              run: npx playwright install --with-deps chromium
+            - name: Run target tests
+              if: inputs.test_command != ''
+              shell: bash
+              run: ${{ inputs.test_command }}
+            - name: Build deployable artifact
+              shell: bash
+              run: ${{ inputs.build_command }}
+            - name: Test deployable artifact
+              shell: bash
+              run: ${{ inputs.artifact_test_command }}
+            - name: Upload deployment artifact
+              uses: actions/upload-artifact@v4
+              with:
+                  name: deploy-${{ inputs.environment }}-${{ inputs.target }}
+                  path: ${{ inputs.artifact_dir }}
+                  if-no-files-found: error
+                  retention-days: 1
+
+    publish-github-pages:
+        if: inputs.environment == 'github-pages'
+        needs: verify-and-build
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        concurrency:
+            group: github-pages-publish
+            cancel-in-progress: false
+        env:
+            DEPLOY_ENVIRONMENT: github-pages
+            PAGES_PUBLIC_ORIGIN: ${{ vars.PAGES_PUBLIC_ORIGIN }}
+            SHOWCASE_REMOTE_MANIFEST_URL: ${{ vars.SHOWCASE_REMOTE_MANIFEST_URL }}
+            SHOWCASE_API_BASE_URL: ${{ vars.SHOWCASE_API_BASE_URL }}
+            SHOWCASE_API_AUTH_MODE: ${{ vars.SHOWCASE_API_AUTH_MODE }}
+            SHOWCASE_USE_HASH_ROUTING: ${{ vars.SHOWCASE_USE_HASH_ROUTING }}
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+            - name: Download deployment artifact
+              uses: actions/download-artifact@v4
+              with:
+                  name: deploy-${{ inputs.environment }}-${{ inputs.target }}
+                  path: pages-artifact
+            - name: Publish to gh-pages and create tag
+              run: node tools/deploy/publish-github-pages.mjs --target "${{ inputs.target }}" --source pages-artifact
+
+    publish-production:
+        if: inputs.environment == 'production'
+        needs: verify-and-build
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        environment: production
+        concurrency:
+            group: production-publish-${{ inputs.target }}
+            cancel-in-progress: false
+        env:
+            DEPLOY_ENVIRONMENT: production
+            PRODUCTION_SHOWCASE_URL: ${{ vars.PRODUCTION_SHOWCASE_URL }}
+            PRODUCTION_STORYBOOK_URL: ${{ vars.PRODUCTION_STORYBOOK_URL }}
+            PRODUCTION_SHOWCASE_BASE_PATH: ${{ vars.PRODUCTION_SHOWCASE_BASE_PATH }}
+            PRODUCTION_STORYBOOK_BASE_PATH: ${{ vars.PRODUCTION_STORYBOOK_BASE_PATH }}
+            PRODUCTION_SHOWCASE_REMOTE_MANIFEST_URL: ${{ vars.PRODUCTION_SHOWCASE_REMOTE_MANIFEST_URL }}
+            PRODUCTION_SHOWCASE_API_BASE_URL: ${{ vars.PRODUCTION_SHOWCASE_API_BASE_URL }}
+            PRODUCTION_SHOWCASE_API_AUTH_MODE: ${{ vars.PRODUCTION_SHOWCASE_API_AUTH_MODE }}
+            PRODUCTION_SHOWCASE_USE_HASH_ROUTING: ${{ vars.PRODUCTION_SHOWCASE_USE_HASH_ROUTING }}
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+            - name: Download deployment artifact
+              uses: actions/download-artifact@v4
+              with:
+                  name: deploy-${{ inputs.environment }}-${{ inputs.target }}
+                  path: pages-artifact
+            - name: Publish to production and create tag
+              run: node tools/deploy/publish-production.mjs --target "${{ inputs.target }}" --source pages-artifact

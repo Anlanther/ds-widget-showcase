@@ -29,8 +29,8 @@ interface CardArgs {
     disabled?: boolean;
     ariaLabel?: string;
     body: string;
-    action?: string;
-    footer?: string;
+    headerActionBadge?: string;
+    footerButton?: string;
 }
 
 const meta: Meta<CardArgs> = {
@@ -74,19 +74,19 @@ const meta: Meta<CardArgs> = {
             ],
         },
         body: { control: "text" },
-        action: { control: "text" },
-        footer: { control: "text" },
+        headerActionBadge: { control: "text" },
+        footerButton: { control: "text" },
     },
-    render: ({ body, action, footer, ...args }) => ({
-        props: { ...args, body, action, footer },
+    render: ({ body, headerActionBadge, footerButton, ...args }) => ({
+        props: { ...args, body, headerActionBadge, footerButton },
         template: `
       <ds-card ${argsToTemplate(args)}>
-        @if (action) {
-          <ds-badge dsCardHeaderAction variant="info">{{ action }}</ds-badge>
+        @if (headerActionBadge) {
+          <ds-badge dsCardHeaderAction variant="info">{{ headerActionBadge }}</ds-badge>
         }
         <p>{{ body }}</p>
-        @if (footer) {
-          <ds-button dsCardFooter variant="outline">{{ footer }}</ds-button>
+        @if (footerButton) {
+          <ds-button dsCardFooter variant="outline">{{ footerButton }}</ds-button>
         }
       </ds-card>
     `,
@@ -97,7 +97,7 @@ export default meta;
 type Story = StoryObj<CardArgs>;
 
 export const Default: Story = {
-    args: { action: "4", footer: "Invite" },
+    args: { headerActionBadge: "4", footerButton: "Invite" },
 };
 
 export const Elevated: Story = {
@@ -116,10 +116,10 @@ export const Interactive: Story = {
     args: {
         interactive: true,
         ariaLabel: "Collaborators card",
-        footer: "Open",
+        footerButton: "Open",
     },
 };
 
 export const Selected: Story = {
-    args: { interactive: true, selected: true, footer: "Open" },
+    args: { interactive: true, selected: true, footerButton: "Open" },
 };
