@@ -18,6 +18,9 @@ apps/widgets/core-grid/
     components/core-grid-server-grid/core-grid-server-grid.{ts,html,scss}
     state/core-grid.store.ts
     state/core-grid-grid-session.ts
+    state/core-grid-bulk-edit.ts
+    state/core-grid-columns.ts
+    state/order-edit.mapper.ts
     state/order-query.mapper.ts
     models/core-grid.model.ts
     constants/core-grid.constants.ts
@@ -25,15 +28,18 @@ apps/widgets/core-grid/
     constants/core-grid.metadata.ts
 ```
 
-The widget shell in [core-grid.ts](../src/app/core-grid.ts) keeps the host contract inputs, frame chrome, mode switch toolbar, Save and Revert actions, widget channel and host action adaptation, and renders one grid component at a time.
+The widget shell in [core-grid.ts](../src/app/core-grid.ts) keeps the host contract inputs, frame chrome, mode switch toolbar, Edit mode action with Cancel and Send controls, widget channel and host action adaptation, and renders one grid component at a time.
 The editable grid presentation lives in [core-grid-editable-grid.ts](../src/app/components/core-grid-editable-grid/core-grid-editable-grid.ts): the edit bar, validation and save banners, and the editable `<ag-grid-angular>` with its modules, pagination configuration, and theme.
 The server grid presentation lives in [core-grid-server-grid.ts](../src/app/components/core-grid-server-grid/core-grid-server-grid.ts): the query error banner, the Infinite Row Model `<ag-grid-angular>`, and the external `ds-paginator`.
 Both child components inject the component-provided `CoreGridStore` and `CoreGridGridSession`, which are listed in `CoreGrid`'s `providers` array so each widget placement gets its own isolated state and lifetime, and they receive the grid action context as an input.
 Substantial widget-local state lives in the component-provided [CoreGridStore](../src/app/state/core-grid.store.ts).
 Core Grid has a single state domain, so the store and its state helpers live directly under `src/app/state/` without a nested domain folder.
-`CoreGridStore` owns the mode, editable orders `resource()`, `GridEditController`, `GridInfiniteQueryController`, bulk edit drafts and validation, column specs, placement grid keys, and initial grid state.
+`CoreGridStore` owns the mode, editable orders `resource()`, `GridEditController`, `GridInfiniteQueryController`, bulk edit drafts, column specs and placement grid keys, and initial grid state.
+It derives the symbol header toggle state from the current column specs instead of keeping a duplicate signal and indexes specs by column id for validation.
 Imperative AG Grid access lives in the component-provided [CoreGridGridSession](../src/app/state/core-grid-grid-session.ts), which binds the grid APIs, `GridStateController` instances, row transactions, column definition and visibility application, and density refresh.
-Pure AG Grid filter, sort, and page query translation lives in [order-query.mapper.ts](../src/app/state/order-query.mapper.ts).
+Pure bulk edit validation and default values live in [core-grid-bulk-edit.ts](../src/app/state/core-grid-bulk-edit.ts).
+Editable column gating, edit-mode highlight classes, symbol header toggling, and column definition resolution live in [core-grid-columns.ts](../src/app/state/core-grid-columns.ts).
+Grid edit changes map to `OrderService` updates in [order-edit.mapper.ts](../src/app/state/order-edit.mapper.ts), and AG Grid filter, sort, and page query translation lives in [order-query.mapper.ts](../src/app/state/order-query.mapper.ts).
 Per-grid AG Grid modules, server column definitions, the default column definition, row ID getter, and overlay selector live in [core-grid.grid.constants.ts](../src/app/constants/core-grid.grid.constants.ts).
 Grid ids, order status values and options, order column specs, column ids, and bulk column options live in [core-grid.constants.ts](../src/app/constants/core-grid.constants.ts).
 Widget state interfaces and bulk edit plan types live in [core-grid.model.ts](../src/app/models/core-grid.model.ts).
@@ -62,8 +68,11 @@ The server grid overrides editable to false and uses the date filter on the crea
 
 ## Editing and validation
 
-The widget shell toolbar provides Save with a pending count and Revert in addition to the mode switch.
-The editable grid edit bar provides the Simulate save failure toggle, bulk column selector, bulk value input, Apply to loaded rows button, and the column definition and visibility toggles.
+The widget shell toolbar provides Edit in addition to the mode switch.
+Clicking Edit switches the editable grid into edit mode, reveals Cancel and Send with a pending count, and highlights editable status, quantity, and limit price columns through shared editable cell and header classes.
+Cancel reverts pending changes and leaves edit mode; Send saves pending changes and leaves edit mode on success.
+Cell editing and bulk editing are unavailable outside edit mode, and switching away from the editable grid leaves edit mode.
+The editable grid edit bar provides the Simulate save failure toggle, bulk column selector, bulk value input and Apply to loaded rows button while editing, plus the always-available column definition and visibility toggles.
 The editable grid wires `(cellValueChanged)` through `CoreGridGridSession` into `CoreGridStore`, which records single-cell edits in `GridEditController`.
 `[invalidEditValueMode]="'block'"` keeps invalid inline edits open with `ag-cell-editing-error` and `aria-invalid="true"`.
 The inline status editor uses AG Grid's provided select editor from the spec's option values.
@@ -106,7 +115,7 @@ Widget-local Playwright coverage lives in [tests/core-grid.spec.ts](../tests/cor
 Its [playwright.config.ts](../playwright.config.ts) starts only the local widget gateway and the Core Grid dev server.
 The suite covers:
 
-- Standalone preview editing: pagination, invalid bulk input, bulk edit, simulated save failure revert, successful save reload, status editor options, inline invalid quantity blocking, Revert, and empty AG Grid diagnostics.
+- Standalone preview editing: pagination, edit mode activation with column highlighting, invalid bulk input, bulk edit, simulated save failure revert, successful send reload, status editor options, inline invalid quantity blocking, Cancel, and empty AG Grid diagnostics.
 - Server grid: page navigation, descending sort across the full dataset, filtering a row from page two, clearing the filter, and changing page size.
 
 Showcase E2E coverage lives in [tests/core-grid.spec.ts](../../../../tests/core-grid.spec.ts) and runs with `npx playwright test tests/core-grid.spec.ts`:

@@ -80,6 +80,14 @@ export class CoreGrid {
             },
             { debugName: "coreGrid.densitySync" },
         );
+        effect(
+            () => {
+                const editMode = this.store.editMode();
+                void editMode;
+                this.grid.refreshEditMode();
+            },
+            { debugName: "coreGrid.editModeSync" },
+        );
     }
 
     protected requestEdit(): void {

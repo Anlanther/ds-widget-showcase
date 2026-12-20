@@ -38,28 +38,36 @@
                 Server-paged grid
             </ds-button>
             <span class="core-grid__spacer"></span>
-            @if (store.mode() === 'editable') {
+            @if (store.mode() === 'editable') { @if (store.editMode()) {
             <ds-button
                 size="sm"
-                variant="secondary"
+                variant="ghost"
+                [disabled]="store.editController.saving()"
+                (clicked)="store.cancelEdit()"
+            >
+                Cancel
+            </ds-button>
+            <ds-button
+                size="sm"
+                variant="primary"
                 [disabled]="
                         !store.editController.dirty() ||
                         store.editController.saving()
                     "
                 [loading]="store.editController.saving()"
-                (clicked)="store.editController.save()"
+                (clicked)="store.sendEdit()"
             >
-                Save ({{ store.editController.pendingCount() }})
+                Send ({{ store.editController.pendingCount() }})
             </ds-button>
+            } @else {
             <ds-button
                 size="sm"
-                variant="ghost"
-                [disabled]="!store.editController.dirty()"
-                (clicked)="store.revertEdits()"
+                variant="secondary"
+                (clicked)="store.startEdit()"
             >
-                Revert
+                Edit
             </ds-button>
-            }
+            } }
         </div>
 
         @if (store.mode() === 'editable') {

@@ -12,10 +12,9 @@ import {
     applyGridColumnDefinitions,
     applyGridColumnViewChanges,
     refreshGridForDensity,
-    resolveGridColumns,
     type GridEditBulkRecord,
 } from "@widget-kit/grid";
-import { CORE_GRID_EDITABLE_GRID_ID } from "../constants/core-grid.constants";
+
 import type { CoreGridMode } from "../models/core-grid.model";
 import { CoreGridStore } from "./core-grid.store";
 
@@ -66,6 +65,15 @@ export class CoreGridGridSession {
         if (this.serverGridApi) {
             refreshGridForDensity(this.serverGridApi);
         }
+    }
+
+    refreshEditMode(): void {
+        const api = this.editableGridApi;
+        if (!api) {
+            return;
+        }
+        api.refreshCells({ force: true });
+        api.refreshHeader();
     }
 
     onEditableGridReady(event: GridReadyEvent<Order>): void {
@@ -162,7 +170,7 @@ export class CoreGridGridSession {
         const specs = this.store.toggleSymbolHeaderSpecs();
         applyGridColumnDefinitions(
             api,
-            resolveGridColumns(specs, { gridId: CORE_GRID_EDITABLE_GRID_ID }),
+            this.store.resolveEditableColumnDefs(specs),
         );
         this.editableStateController?.flush(api.getState());
     }

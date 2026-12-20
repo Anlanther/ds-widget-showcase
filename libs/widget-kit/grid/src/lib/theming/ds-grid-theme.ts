@@ -129,12 +129,38 @@ const dsGridPaginationPart = createPart({
 });
 
 /**
+ * Class names for highlighting columns that are currently available to edit.
+ * Grids apply these through `cellClassRules` and `headerClass`.
+ */
+export const DS_GRID_EDITABLE_CELL_CLASS = "ds-grid-editable-cell";
+export const DS_GRID_EDITABLE_HEADER_CLASS = "ds-grid-editable-header";
+
+const dsGridEditableCellsPart = createPart({
+    feature: "dsGridEditableCells",
+    css: `
+        .ag-header-cell.${DS_GRID_EDITABLE_HEADER_CLASS} {
+            background: var(--ds-color-primary-subtle);
+            color: var(--ds-color-primary);
+            box-shadow: inset 0 -2px 0 var(--ds-color-primary-border);
+        }
+        .ag-row .ag-cell.${DS_GRID_EDITABLE_CELL_CLASS} {
+            background: var(--ds-color-primary-subtle);
+            box-shadow: inset 0 0 0 1px var(--ds-color-primary-border);
+        }
+        .ag-row .ag-cell.${DS_GRID_EDITABLE_CELL_CLASS}:hover {
+            background: var(--ds-color-primary-border);
+        }
+    `,
+});
+
+/**
  * Design-system aligned AG Grid theme.
  * Values reference design-system CSS custom properties so token library,
  * light/dark, and density changes apply without rebuilding the theme.
  */
 export const dsGridTheme = themeQuartz
     .withPart(dsGridPaginationPart)
+    .withPart(dsGridEditableCellsPart)
     .withParams({
         accentColor: "var(--ds-color-primary)",
         backgroundColor: "var(--ds-color-surface)",

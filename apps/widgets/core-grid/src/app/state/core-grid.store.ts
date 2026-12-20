@@ -14,22 +14,15 @@ import {
     HostCommandService,
     gridStateKey,
 } from "@shared-state/shared-state";
-import {
-    OrderService,
-    type Order,
-    type OrderStatus,
-    type OrderUpdate,
-} from "@order-service/order-service";
+import { OrderService, type Order } from "@order-service/order-service";
 import {
     GridEditController,
     GridInfiniteQueryController,
     initialGridStateFromSnapshot,
-    resolveGridColumns,
     restoreGridColumnSpecs,
     validateGridValue,
     type GridColumnSpec,
     type GridEditBulkRecord,
-    type GridEditChange,
     type GridEditRecord,
     type GridPage,
     type GridQuery,
@@ -38,7 +31,6 @@ import {
     CORE_GRID_COLUMN_IDS,
     CORE_GRID_EDITABLE_GRID_ID,
     CORE_GRID_ORDER_COLUMN_SPECS,
-    CORE_GRID_ORDER_STATUS_VALUES,
     CORE_GRID_SERVER_GRID_ID,
 } from "../constants/core-grid.constants";
 import type {
@@ -47,7 +39,17 @@ import type {
     CoreGridHostContext,
     CoreGridMode,
 } from "../models/core-grid.model";
+import {
+    defaultBulkColumnValue,
+    resolveCoreGridBulkEditPlan,
+} from "./core-grid-bulk-edit";
+import {
+    isSymbolHeaderTicker,
+    resolveCoreGridEditableColumnDefs,
+    toggleSymbolHeaderSpecs,
+} from "./core-grid-columns";
 import { toOrderPageQuery } from "./order-query.mapper";
+import { toOrderUpdates } from "./order-edit.mapper";
 
 @Injectable()
 export class CoreGridStore {
@@ -61,6 +63,9 @@ export class CoreGridStore {
 
     private readonly modeState = signal<CoreGridMode>("editable", {
         debugName: "coreGridStore.mode",
+    });
+    private readonly editModeState = signal(false, {
+        debugName: "coreGridStore.editMode",
     });
     private readonly simulateSaveFailureState = signal(false, {
         debugName: "coreGridStore.simulateSaveFailure",
@@ -77,9 +82,6 @@ export class CoreGridStore {
     private readonly bulkErrorState = signal<string | null>(null, {
         debugName: "coreGridStore.bulkError",
     });
-    private readonly symbolHeaderTickerState = signal(false, {
-        debugName: "coreGridStore.symbolHeaderTicker",
-    });
     private readonly instrumentHiddenState = signal(false, {
         debugName: "coreGridStore.instrumentHidden",
     });
@@ -90,14 +92,25 @@ export class CoreGridStore {
     });
 
     readonly mode = this.modeState.asReadonly();
+    readonly editMode = this.editModeState.asReadonly();
     readonly simulateSaveFailure = this.simulateSaveFailureState.asReadonly();
     readonly editMessage = this.editMessageState.asReadonly();
     readonly bulkColumn = this.bulkColumnState.asReadonly();
     readonly bulkValue = this.bulkValueState.asReadonly();
     readonly bulkError = this.bulkErrorState.asReadonly();
-    readonly symbolHeaderTicker = this.symbolHeaderTickerState.asReadonly();
     readonly instrumentHidden = this.instrumentHiddenState.asReadonly();
+    readonly symbolHeaderTicker = computed(
+        () => isSymbolHeaderTicker(this.editableColumnSpecsState()),
+        { debugName: "coreGridStore.symbolHeaderTicker" },
+    );
     readonly editableColumnSpecs = this.editableColumnSpecsState.asReadonly();
+    private readonly editableColumnSpecsById = computed(
+        () =>
+            new Map(
+                this.editableColumnSpecsState().map((spec) => [spec.id, spec]),
+            ),
+        { debugName: "coreGridStore.editableColumnSpecsById" },
+    );
 
     private readonly ordersResource = resource({
         loader: () => firstValueFrom(this.orders.listOrders()),
@@ -152,10 +165,7 @@ export class CoreGridStore {
         { debugName: "coreGridStore.initialEditableColumnSpecs" },
     );
     readonly editableColumnDefs = computed(
-        () =>
-            resolveGridColumns(this.initialEditableColumnSpecs(), {
-                gridId: CORE_GRID_EDITABLE_GRID_ID,
-            }),
+        () => this.resolveEditableColumnDefs(this.initialEditableColumnSpecs()),
         { debugName: "coreGridStore.editableColumnDefs" },
     );
     readonly editableInitialState = computed(
@@ -181,11 +191,12 @@ export class CoreGridStore {
     });
 
     readonly editController = new GridEditController<Order>({
-        saveChanges: (changes) => this.saveOrderChanges(changes),
+        saveChanges: (changes) =>
+            this.orders.saveOrders(toOrderUpdates(changes), {
+                simulateFailure: this.simulateSaveFailureState(),
+            }),
         validate: (change) => {
-            const spec = this.editableColumnSpecsState().find(
-                (candidate) => candidate.id === change.colId,
-            );
+            const spec = this.editableColumnSpecsById().get(change.colId);
             if (!spec?.editor?.validators?.length) {
                 return null;
             }
@@ -199,6 +210,7 @@ export class CoreGridStore {
         },
         onRevert: (rows) => this.revertRowsHandler?.(rows),
         onSaved: () => {
+            this.editModeState.set(false);
             this.editMessageState.set("Changes saved.");
             this.ordersResource.reload();
             this.serverQuery.refresh();
@@ -227,7 +239,33 @@ export class CoreGridStore {
         }
         this.editMessageState.set(null);
         this.bulkErrorState.set(null);
+        this.editModeState.set(false);
         this.modeState.set(next);
+    }
+
+    startEdit(): void {
+        if (this.modeState() !== "editable" || this.editModeState()) {
+            return;
+        }
+        this.editMessageState.set(null);
+        this.editModeState.set(true);
+    }
+
+    cancelEdit(): void {
+        if (!this.editModeState()) {
+            return;
+        }
+        const hadChanges = this.editController.dirty();
+        this.editController.revert();
+        this.editModeState.set(false);
+        this.editMessageState.set(hadChanges ? "Changes discarded." : null);
+    }
+
+    sendEdit(): void {
+        if (!this.editModeState()) {
+            return;
+        }
+        this.editController.save();
     }
 
     setSimulateSaveFailure(value: boolean): void {
@@ -241,7 +279,7 @@ export class CoreGridStore {
     selectBulkColumn(value: unknown): void {
         if (value === "status" || value === "quantity") {
             this.bulkColumnState.set(value);
-            this.bulkValueState.set(value === "status" ? "filled" : "100");
+            this.bulkValueState.set(defaultBulkColumnValue(value));
             this.bulkErrorState.set(null);
         }
     }
@@ -255,27 +293,12 @@ export class CoreGridStore {
     }
 
     prepareBulkEdit(): CoreGridBulkEditPlan | null {
-        const columnId = this.bulkColumnState();
-        const raw = this.bulkValueState().trim();
-        if (columnId === "status") {
-            if (!CORE_GRID_ORDER_STATUS_VALUES.includes(raw as OrderStatus)) {
-                this.bulkErrorState.set(
-                    `Status must be one of: ${CORE_GRID_ORDER_STATUS_VALUES.join(", ")}.`,
-                );
-                return null;
-            }
-            this.bulkErrorState.set(null);
-            return { columnId, field: "status", value: raw as OrderStatus };
-        }
-        const quantity = Number(raw);
-        if (!Number.isFinite(quantity) || quantity < 1 || quantity > 1_000_000) {
-            this.bulkErrorState.set(
-                "Quantity must be between 1 and 1,000,000.",
-            );
-            return null;
-        }
-        this.bulkErrorState.set(null);
-        return { columnId, field: "quantity", value: quantity };
+        const result = resolveCoreGridBulkEditPlan(
+            this.bulkColumnState(),
+            this.bulkValueState(),
+        );
+        this.bulkErrorState.set(result.error);
+        return result.plan;
     }
 
     recordEdit(record: GridEditRecord<Order>): void {
@@ -286,28 +309,22 @@ export class CoreGridStore {
         this.editController.recordBulkEdit(records);
     }
 
-    revertEdits(): void {
-        this.editController.revert();
-        this.editMessageState.set("Changes reverted.");
+    resolveEditableColumnDefs(specs: readonly GridColumnSpec<Order>[]) {
+        return resolveCoreGridEditableColumnDefs(specs, () =>
+            this.editModeState(),
+        );
     }
 
     restoreEditableColumns(instrumentHidden: boolean): void {
-        const specs = this.initialEditableColumnSpecs();
-        this.editableColumnSpecsState.set(specs);
-        this.symbolHeaderTickerState.set(
-            specs.find((spec) => spec.id === "instrumentSymbol")?.header ===
-                "Ticker",
-        );
+        this.editableColumnSpecsState.set(this.initialEditableColumnSpecs());
         this.instrumentHiddenState.set(instrumentHidden);
     }
 
     toggleSymbolHeaderSpecs(): readonly GridColumnSpec<Order>[] {
-        const next = !this.symbolHeaderTickerState();
-        this.symbolHeaderTickerState.set(next);
-        const specs = this.editableColumnSpecsState().map((spec) =>
-            spec.id === "instrumentSymbol"
-                ? { ...spec, header: next ? "Ticker" : "Symbol" }
-                : spec,
+        const next = !this.symbolHeaderTicker();
+        const specs = toggleSymbolHeaderSpecs(
+            this.editableColumnSpecsState(),
+            next,
         );
         this.editableColumnSpecsState.set(specs);
         return specs;
@@ -338,40 +355,6 @@ export class CoreGridStore {
             );
         }
         return this.hostContext;
-    }
-
-    private saveOrderChanges(
-        changes: readonly GridEditChange<Order>[],
-    ): ReturnType<OrderService["saveOrders"]> {
-        const updates = new Map<string, OrderUpdate>();
-        for (const change of changes) {
-            const current = updates.get(change.rowId) ?? {
-                id: change.rowId,
-            };
-            if (change.colId === "status") {
-                updates.set(change.rowId, {
-                    ...current,
-                    status: change.newValue as OrderStatus,
-                });
-            } else if (change.colId === "quantity") {
-                updates.set(change.rowId, {
-                    ...current,
-                    quantity: Number(change.newValue),
-                });
-            } else if (change.colId === "limitPrice") {
-                const value = change.newValue;
-                updates.set(change.rowId, {
-                    ...current,
-                    limitPrice:
-                        value === null || value === undefined || value === ""
-                            ? null
-                            : Number(value),
-                });
-            }
-        }
-        return this.orders.saveOrders(Array.from(updates.values()), {
-            simulateFailure: this.simulateSaveFailureState(),
-        });
     }
 
     private notifySaveError(message: string): void {

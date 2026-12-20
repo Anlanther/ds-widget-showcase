@@ -20,7 +20,7 @@ function collectDiagnostics(page: Page): string[] {
 test.describe("core grid widget", () => {
     test.describe.configure({ timeout: 120000 });
 
-    test("edits cells with validation, bulk save, and failure revert", async ({
+    test("edits cells in edit mode with validation, bulk send, and failure revert", async ({
         page,
     }) => {
         const diagnostics = collectDiagnostics(page);
@@ -38,9 +38,39 @@ test.describe("core grid widget", () => {
             page.locator(".ag-paging-panel .ag-paging-page-number-current"),
         ).toHaveText("1");
 
-        const saveButton = page.getByRole("button", { name: /Save \(/ });
-        await expect(saveButton).toBeDisabled();
-        await expect(saveButton).toContainText("Save (0)");
+        const editButton = page.getByRole("button", {
+            name: "Edit",
+            exact: true,
+        });
+        const cancelButton = page.getByRole("button", {
+            name: "Cancel",
+            exact: true,
+        });
+        const sendButton = page.getByRole("button", { name: /Send \(/ });
+        const quantityCell = page.locator(
+            '.ag-row[row-index="0"] [col-id="quantity"]',
+        );
+        const statusCell = page.locator(
+            '.ag-row[row-index="0"] [col-id="status"]',
+        );
+        const referenceCell = page.locator(
+            '.ag-row[row-index="0"] [col-id="reference"]',
+        );
+
+        await expect(editButton).toBeVisible();
+        await expect(sendButton).toHaveCount(0);
+        await expect(quantityCell).not.toHaveClass(/ds-grid-editable-cell/);
+        await quantityCell.dblclick();
+        await expect(page.locator(".ag-cell-inline-editing")).toHaveCount(0);
+
+        await editButton.click();
+        await expect(cancelButton).toBeVisible();
+        await expect(sendButton).toBeVisible();
+        await expect(sendButton).toBeDisabled();
+        await expect(sendButton).toContainText("Send (0)");
+        await expect(quantityCell).toHaveClass(/ds-grid-editable-cell/);
+        await expect(statusCell).toHaveClass(/ds-grid-editable-cell/);
+        await expect(referenceCell).not.toHaveClass(/ds-grid-editable-cell/);
 
         await page.getByRole("combobox", { name: "Bulk column" }).click();
         await page.getByRole("option", { name: "Quantity" }).click();
@@ -51,47 +81,41 @@ test.describe("core grid widget", () => {
         await expect(
             page.getByText("Quantity must be between 1 and 1,000,000."),
         ).toBeVisible();
-        await expect(saveButton).toBeDisabled();
+        await expect(sendButton).toBeDisabled();
 
         await page.getByLabel("New value").fill("777");
         await page
             .getByRole("button", { name: "Apply to loaded rows" })
             .click();
-        await expect(saveButton).toBeEnabled();
-        await expect(saveButton).toContainText("Save (8)");
+        await expect(sendButton).toBeEnabled();
+        await expect(sendButton).toContainText("Send (8)");
 
         await page.getByText("Simulate save failure").click();
-        await saveButton.click();
+        await sendButton.click();
         await expect(
             page.getByText("Order service rejected the update."),
         ).toBeVisible({ timeout: 10000 });
-        await expect(saveButton).toBeDisabled();
-        await expect(
-            page.locator('.ag-row[row-index="0"] [col-id="quantity"]'),
-        ).toHaveText("500");
+        await expect(sendButton).toBeDisabled();
+        await expect(quantityCell).toHaveText("500");
 
         await page.getByText("Simulate save failure").click();
         await page
             .getByRole("button", { name: "Apply to loaded rows" })
             .click();
-        await saveButton.click();
+        await sendButton.click();
         await expect(page.getByText("Changes saved.")).toBeVisible({
             timeout: 10000,
         });
-        await expect(saveButton).toBeDisabled();
+        await expect(sendButton).toHaveCount(0);
+        await expect(editButton).toBeVisible();
         await expect
             .poll(
-                async () =>
-                    page
-                        .locator('.ag-row[row-index="0"] [col-id="quantity"]')
-                        .innerText(),
+                async () => quantityCell.innerText(),
                 { timeout: 10000 },
             )
             .toBe("777");
 
-        const statusCell = page.locator(
-            '.ag-row[row-index="0"] [col-id="status"]',
-        );
+        await editButton.click();
         await statusCell.dblclick();
         const statusEditor = page.locator(
             ".ag-cell-inline-editing .ag-picker-field-wrapper",
@@ -108,20 +132,20 @@ test.describe("core grid widget", () => {
             "rejected",
         ]);
         await page.getByRole("option", { name: "filled", exact: true }).click();
-        await expect(saveButton).toContainText("Save (1)");
-        await page.getByRole("button", { name: "Revert" }).click();
-        await expect(saveButton).toBeDisabled();
+        await expect(sendButton).toContainText("Send (1)");
+        await cancelButton.click();
+        await expect(sendButton).toHaveCount(0);
+        await expect(editButton).toBeVisible();
         await expect(statusCell).toContainText("Open");
+        await expect(statusCell).not.toHaveClass(/ds-grid-editable-cell/);
 
-        const quantityCell = page.locator(
-            '.ag-row[row-index="0"] [col-id="quantity"]',
-        );
+        await editButton.click();
         await quantityCell.dblclick();
         const quantityEditor = page.locator(".ag-cell-inline-editing input");
         await expect(quantityEditor).toBeVisible();
         await quantityEditor.fill("0");
         await page.keyboard.press("Enter");
-        await expect(saveButton).toBeDisabled();
+        await expect(sendButton).toBeDisabled();
         await expect(quantityCell).toHaveClass(/ag-cell-editing-error/);
         await expect(quantityEditor).toHaveAttribute("aria-invalid", "true");
         await page.keyboard.press("Escape");

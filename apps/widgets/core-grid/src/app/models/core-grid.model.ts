@@ -18,3 +18,8 @@ export interface CoreGridBulkEditPlan {
     readonly field: CoreGridBulkColumn;
     readonly value: OrderStatus | number;
 }
+
+export interface CoreGridBulkEditResolution {
+    readonly plan: CoreGridBulkEditPlan | null;
+    readonly error: string | null;
+}

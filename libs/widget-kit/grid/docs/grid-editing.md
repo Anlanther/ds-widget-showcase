@@ -6,6 +6,8 @@ The widget owns the grid and toolbar; the controller owns pending changes, valid
 ## Column editing setup
 
 Mark editable columns in the spec with `editable` and/or `editor`.
+A widget may gate editability behind an explicit edit mode by resolving those specs with an `editable` callback that reads edit-mode state, and highlight them with `DS_GRID_EDITABLE_CELL_CLASS` in `cellClassRules` and `DS_GRID_EDITABLE_HEADER_CLASS` in `headerClass`.
+Call `api.refreshCells({ force: true })` and `api.refreshHeader()` when the mode changes so the highlight updates without replacing column definitions.
 
 ```ts
 const SPECS = [

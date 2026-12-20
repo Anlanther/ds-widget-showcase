@@ -5,7 +5,8 @@ The toolkit exports `dsGridTheme`, `createDsGridTheme()`, `refreshGridForDensity
 
 ## Design-system theme
 
-`dsGridTheme` is `themeQuartz` extended with the toolkit pagination part and `withParams()` values that reference `--ds-*` custom properties.
+`dsGridTheme` is `themeQuartz` extended with the toolkit pagination and editable-cell parts plus `withParams()` values that reference `--ds-*` custom properties.
+Widgets opt into the editable-cell part by applying `DS_GRID_EDITABLE_CELL_CLASS` through `cellClassRules` and `DS_GRID_EDITABLE_HEADER_CLASS` through `headerClass` on columns that are editable in the current interaction mode.
 Themed values cover:
 
 - Accent, background, text, muted text, borders, and border radius.
@@ -61,6 +62,7 @@ The theme's `dsGridPaginationPart` uses AG Grid's `createPart({ feature, css })`
 It matches `ds-paginator` with a 32px panel height, 4px vertical padding, range text on the left, and page size plus numbered pages on the right.
 Page-size and page-number controls use the 16px control height, select border and radius, and button radii; navigation buttons use the 24px circular icon-button size, so the panel height and alignment match `ds-paginator`.
 It also aligns hover, focus ring, disabled opacity, and the current-page primary subtle treatment with `ds-paginator`.
+The `dsGridEditableCellsPart` highlights editable headers and cells with `--ds-color-primary-subtle`, `--ds-color-primary`, and `--ds-color-primary-border`, including a stronger hover background.
 Do not add `::ng-deep` or `!important` overrides in widget SCSS; extend the shared theme part or theme parameters instead.
 
 `dsGridPaginationConfig` bundles the panels, page size list, number formatter, and locale text for convenience.

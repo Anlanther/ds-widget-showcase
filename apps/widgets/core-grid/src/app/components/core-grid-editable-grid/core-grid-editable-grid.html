@@ -4,6 +4,7 @@
         [checked]="store.simulateSaveFailure()"
         (checkedChange)="store.setSimulateSaveFailure($event)"
     />
+    @if (store.editMode()) {
     <ds-select
         label="Bulk column"
         size="sm"
@@ -20,6 +21,7 @@
     <ds-button size="sm" variant="secondary" (clicked)="grid.applyBulkEdit()">
         Apply to loaded rows
     </ds-button>
+    }
     <ds-button
         size="sm"
         variant="ghost"
