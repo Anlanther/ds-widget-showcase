@@ -1,4 +1,4 @@
-import { applicationConfig, type Preview } from "@storybook/angular";
+import { applicationConfig, type Preview } from "@storybook/angular-vite";
 import { provideDesignSystem } from "../src/index";
 
 const preview: Preview = {

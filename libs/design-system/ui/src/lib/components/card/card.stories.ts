@@ -3,7 +3,7 @@ import {
     moduleMetadata,
     type Meta,
     type StoryObj,
-} from "@storybook/angular";
+} from "@storybook/angular-vite";
 import { DsBadge } from "../badge/badge";
 import { DsButton } from "../button/button";
 import {

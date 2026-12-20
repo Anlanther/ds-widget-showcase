@@ -3,7 +3,7 @@ import {
     moduleMetadata,
     type Meta,
     type StoryObj,
-} from "@storybook/angular";
+} from "@storybook/angular-vite";
 import { DsIconButton } from "@design-system/ui";
 import { DsTabItem, DsTabs } from "../tabs/tabs";
 import { DsTabBar } from "./tab-bar";

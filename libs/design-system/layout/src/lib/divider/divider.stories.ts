@@ -2,7 +2,7 @@ import {
   argsToTemplate,
   type Meta,
   type StoryObj,
-} from '@storybook/angular';
+} from '@storybook/angular-vite';
 import { DsDivider } from './divider';
 
 const meta: Meta<DsDivider> = {

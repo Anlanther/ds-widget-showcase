@@ -79,6 +79,7 @@ Do not hand-edit generated token libraries or static CSS.
 
 Components are previewed through colocated `*.stories.ts` files in Storybook.
 Storybook configuration lives in `libs/design-system/ui/.storybook` and discovers stories from every design system component package.
+Storybook bundles with Vite through `@storybook/angular-vite`, and the `@design-system/styles` Sass include path is configured through `stylePreprocessorOptions.includePaths` on the `storybook` and `build-storybook` targets.
 The preview registers `provideDesignSystem({ density: "md" })` and includes the static token stylesheet with all token libraries.
 Start the component catalog on port `4500`:
 

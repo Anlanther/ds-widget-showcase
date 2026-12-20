@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/angular";
+import type { Meta, StoryObj } from "@storybook/angular-vite";
 import { DsAccordion } from "../accordion/accordion";
 import { DsExpansionPanel } from "./expansion-panel";
 

@@ -2,7 +2,7 @@ import {
   argsToTemplate,
   type Meta,
   type StoryObj,
-} from '@storybook/angular';
+} from '@storybook/angular-vite';
 import { DsButton } from './button';
 
 type ButtonArgs = DsButton & { content: string };

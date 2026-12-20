@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/angular";
+import type { Meta, StoryObj } from "@storybook/angular-vite";
 import { DsButton } from "../button/button";
 import { DsIconButton } from "../icon-button/icon-button";
 import { DsRipple } from "./ripple";
