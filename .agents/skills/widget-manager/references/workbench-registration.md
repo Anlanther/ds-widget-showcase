@@ -13,3 +13,5 @@ Use this when a widget remote should appear in the showcase workbench.
 6. Do not add static imports of the widget component in `workbench.ts`; `RemoteWidget` loads `./Widget` through `RemoteWidgetLoader` with `loadRemote` and a `resource()`, then renders it with `NgComponentOutlet`.
 7. Keep the widget component on the shared contract in `@shared-state/shared-state`: `title`, `subtitle`, `icon`, `iconTone`, `badge`, `badgeVariant`, `tags`, `cols`, `rows`, `manageable`, `appId`, `widgetId`, `workspaceId`, and `onAction`, and render `app-widget-frame` from `@widget-frame/widget-frame` instead of `ds-card`. Read host state from `SharedStateService`, use `injectWidgetChannel()` for typed pub/sub messages, and send host intents with `onAction` instead of mutating host state.
 8. Remove unused kinds, mappings, and imports.
+
+Shared widget components in `@widget-kit/<domain>` do not add manifest entries, metadata exposes, or widget kinds; only widget remotes register in the workbench.

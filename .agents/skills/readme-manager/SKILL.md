@@ -84,6 +84,7 @@ Order: title, summary, docs pointer (if any), run instructions, preserved unrela
 Remove content contradicting those parts and fold redundant quick-start text into `## Run`.
 Do not add tables of contents, changelogs, or feature lists.
 Use plain dashes and put each sentence on its own line.
+Use `mermaid` code blocks for any diagrams instead of ASCII or text art.
 
 ## Step 6: Validate
 

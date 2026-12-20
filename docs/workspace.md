@@ -118,6 +118,7 @@ Each showcase widget is an independently deployable Angular Module Federation re
 Each remote exposes `./Widget` from `src/widget.ts` and `./Metadata` from `src/app/constants/<widget-name>.metadata.ts`, builds `remoteEntry.js` to `dist/apps/widgets/<widget-name>/browser`, and keeps its component, models, and constants under `src/app/components/`, `src/app/models/`, and `src/app/constants/`.
 Widgets use the shared contract inputs from `@shared-state/shared-state` (`widgetId`, `workspaceId`, `onAction`, and widget frame chrome inputs), render `app-widget-frame` from `@widget-frame/widget-frame` instead of `ds-card`, read host-supplied state from `SharedStateService`, own transient view state in signals, and use `linkedSignal()` for state that resets when host state changes.
 Each widget keeps its state interfaces, defaults, and type guards in its own `src/app/models/` and `src/app/constants/` folders so widget projects stay decoupled.
+Components needed identically by multiple widgets belong in `libs/widget-kit/<domain>` through the `widget-kit-manager` skill, never in another widget; see [shared-widget-components.md](./shared-widget-components.md).
 The standalone preview in `src/remote/remote-shell.ts` passes `widgetId="preview"` and `workspaceId="preview"`.
 Remotes share singleton Angular, RxJS, `@shared-state/shared-state`, and design system runtimes through `tools/module-federation/shared.ts` and use `@module-federation/enhanced/rspack` via `tools/module-federation/rspack.ts`.
 Builds and dev servers use Rspack 2 through `@nx/angular-rspack` `createConfig` and `@nx/rspack/plugin` inferred targets; the plugin is registered in `nx.json`.
@@ -133,7 +134,8 @@ Key paths:
 - `tools/module-federation/shared.ts` - shared singleton Angular, RxJS, and design system runtime config.
 - `tools/module-federation/rspack.ts` - Rspack Module Federation overrides for remotes, hosts, chunking, and dev server client injection.
 
-The `type:widget` ESLint tag allows widget projects to depend on `type:widget`, `type:ui`, `type:tokens`, `type:icons`, `type:styles`, and `type:util` projects.
+Widget remotes use `scope:widgets` and `type:widget-remote`, while shared widget libraries such as `libs/widget-frame` and `libs/widget-kit/<domain>` use `scope:widgets` and `type:widget-lib`.
+Neither tag permits dependencies on a `type:widget-remote` or `type:app` project; see [dependency boundaries](./design-system-development.md#dependency-boundaries) for the canonical tag table.
 Widget Rspack configs include `stylePreprocessorOptions.includePaths` for `libs/design-system/styles/scss`.
 
 Create a widget remote with the local generator:
@@ -237,6 +239,7 @@ The library builds with the `@nx/angular:package` executor and writes output to 
 `widget-frame` is the shared widget shell component library in `libs/widget-frame`, published as `@widget-frame/widget-frame`.
 It owns `app-widget-frame`, the widget toolbar header, widget-level header and footer projection slots, loading and error states, and the stretchable content layout used by every widget remote instead of `ds-card`.
 It is a shared widget library rather than a design system component; see [ADR 0026](./adr/0026-use-shared-widget-frame-for-widget-shells.md).
+Shared widget content that is not shell chrome belongs in `libs/widget-kit/<domain>` packages; see [shared-widget-components.md](./shared-widget-components.md) and [ADR 0028](./adr/0028-place-shared-widget-components-in-widget-kit-libraries.md).
 
 Key paths:
 
@@ -340,9 +343,10 @@ Library builds use the `@nx/angular:package` executor and write output to `dist/
 
 - `nx.json` configures build caching, eslint target inference, Storybook plugin targets, `@nx/rspack/plugin` inferred Rspack build and serve targets, release versioning, a fixed release group for the design system packages, and `scss` style defaults for generated Angular projects.
 - `tools/ports` holds the shared workspace port registry, widget port allocation helpers, the Nx graph launcher, and the `ports:check` and `ports:sync-devcontainer` targets; see [port-registry.md](../tools/ports/docs/port-registry.md).
-- `eslint.config.mjs` configures `@nx/enforce-module-boundaries` with constraints for `type:tokens`, `type:icons`, `type:ui`, `type:widget`, and `type:app`.
-- `.github/instructions/` holds the project's coding guidelines, including Angular, Nx, React, Flutter, and Python instructions.
-- `.agents/skills/` holds local agent skills for design system components, widgets, state management, docs, README, E2E test setup, skill authoring, and instruction authoring.
+- `eslint.config.mjs` configures `@nx/enforce-module-boundaries` with the tag constraints listed in [dependency boundaries](./design-system-development.md#dependency-boundaries).
+- `.github/instructions/` holds the project's Angular, Nx, and styling coding guidelines.
+- `.agents/skills/` holds local agent skills for design system components, widgets, shared widget components, state management, docs, README, E2E test setup, skill authoring, and instruction authoring.
+- `.github/skills` is a symlink to `.agents/skills`; search `.agents/skills` to avoid duplicate matches.
 
 ## Common commands
 

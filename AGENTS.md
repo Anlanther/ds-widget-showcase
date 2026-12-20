@@ -6,6 +6,7 @@ These are common instructions for agents used in all of Anlanther's projects.
 
 - Never use the em dash "–". Use plain dash "-" instead.
 - When writing or substantially editing long Markdown files, put each full sentence on its own line.
+- Render diagrams in Markdown documents as `mermaid` code blocks instead of ASCII or text art.
 - Preserve normal Markdown structure, but avoid wrapping multiple sentences onto one physical line.
 - When writing commit messages, NEVER auto-add your agent name as co-author.
 - Never manually modify CHANGELOG.md files or any files that are marked as auto-generated.
@@ -51,6 +52,8 @@ These are common instructions for agents used in all of Anlanther's projects.
 
 - Prefer the dedicated tools over shell commands: use `read_file`, `grep`, `find_path`, `list_directory`, `edit_file`, and `write_file`.
 - When a terminal search is necessary, use `rg` (ripgrep) with a path and glob filter, for example `rg -n "pattern" apps/showcase -g '*.ts'`; `rg` is installed in devcontainers.
+- Use `**/`-rooted globs for nested files in `find_path` and `grep`, and switch to `rg` with an explicit path after one no-match result instead of retrying similar patterns.
+- If a shell or build tool is unavailable, report which validation commands could not run instead of retrying the tool or delegating the same command.
 - Do not `cat` large files or run unbounded `find`, `ls -R`, or recursive `grep` in the terminal; their output is truncated and wastes context.
 - Create parent directories with `create_directory` before writing a file into a new directory.
 - Do not re-read the same file or document in one thread; rely on outlines, search, and already-loaded context.

@@ -4,6 +4,7 @@ You write scalable, well-bounded, and maintainable applications and libraries us
 ## Workspace Structure
 
 - Keep applications thin and put reusable code in `libs/`; import shared code from apps rather than duplicating it.
+- Put shared code in libraries, never in an application; applications are deployable units and must not be depended on by other projects.
 - Generate projects with Nx generators (`nx g @nx/...`) instead of hand-scaffolding so layout, tags, and tooling stay consistent.
 - Organize libs by domain and type (for example `libs/<domain>/feature`, `libs/<domain>/data-access`, `libs/<domain>/ui`, `libs/<domain>/util`) and keep each domain boundary meaningful.
 - Import from a lib only through its public entry point (`index.ts`); do not reach into another lib's internal files.

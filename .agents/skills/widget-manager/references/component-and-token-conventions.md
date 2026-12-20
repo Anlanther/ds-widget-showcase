@@ -20,6 +20,11 @@ Use this when writing or reviewing widget component code, SCSS, or token usage.
 - The module exposed as `./Widget` default-exports only the standalone component; the host provides `provideDesignSystem` and passes the shared contract inputs, including `appId`, `widgetId`, `workspaceId`, and `onAction`.
 - Do not declare design system providers inside the exposed widget component and never import from `apps/showcase`; the standalone preview provides its own design system in `src/bootstrap.ts`.
 - The module exposed as `./Metadata` default-exports the widget's `WidgetMetadata`; keep widget-local models, constants, and metadata values inside `src/app/`.
+- Use `@widget-kit/<domain>` components for content shared by multiple widgets through `widget-kit-manager`; keep only widget-specific wrappers, host contract mapping, and adapters in the widget.
+- Never import from another widget remote or from `apps/showcase`; shared components belong in `@widget-kit/<domain>`, `@design-system/*`, `@shared-state/shared-state`, or a service library.
+- Pass widget identity and context to shared widget components through explicit inputs, and adapt their outputs to `onAction`, frame inputs, and channel identity in the widget.
+- Keep API calls in domain services; a data-aware shared component injects the service and follows `state-management` and `mock-services-manager` instead of calling `HttpClient` directly.
+- Do not duplicate shared component markup or styles in the widget; read `widget-kit-manager` and [shared-widget-components.md](../../../../docs/shared-widget-components.md).
 
 ## Tokens and themes
 

@@ -4,7 +4,7 @@
     "sourceRoot": "libs/widget-frame/src",
     "prefix": "app",
     "projectType": "library",
-    "tags": ["scope:widgets", "type:widget"],
+    "tags": ["scope:widgets", "type:widget-lib"],
     "targets": {
         "build": {
             "executor": "@nx/angular:package",

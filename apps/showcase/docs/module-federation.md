@@ -15,8 +15,9 @@ Replace manifest URLs per environment when deploying the host and remotes separa
 ## Shared runtime
 
 [tools/module-federation/shared.ts](../../../tools/module-federation/shared.ts) defines `createSharedConfig()`, which the host and every widget remote pass to their federation config.
-It marks Angular, RxJS, `tslib`, `@shared-state/shared-state`, `@widget-frame/widget-frame`, and every `@design-system/*` package as shared singletons with `loaded-first` sharing, so the host and loaded remotes use the same instances.
+It marks Angular, RxJS, `tslib`, `@shared-state/shared-state`, `@widget-frame/widget-frame`, every `@design-system/*` package, and every `@widget-kit/*` package as shared singletons with `loaded-first` sharing, so the host and loaded remotes use the same instances.
 Generic shared state services, widget pub/sub channels, and widget contracts belong in `@shared-state/shared-state`, not in `apps/showcase`, so the host and remotes resolve the same module identity.
+Shared widget components live in `@widget-kit/<domain>` libraries that are shared as singleton modules; they are not remotes and need no manifest entry, metadata expose, or remote loading state.
 Each widget's own state interfaces, defaults, and type guards stay inside that widget remote.
 Because `DsDesignSystemService` is a shared singleton, theme, color scheme, density, and runtime token changes made in the host update remote widgets without remote-specific providers.
 Because `SharedStateService` is also a shared singleton from `@shared-state/shared-state`, host-seeded widget state is available to every remote without recreating components.

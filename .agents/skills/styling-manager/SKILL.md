@@ -1,6 +1,6 @@
 ---
 name: styling-manager
-description: Owns the shared SCSS layer, styling rules, and styling migrations across the design system, showcase, widget remotes, and widget frame. Covers the @design-system/styles package, token-only styling, Sass module usage, mixins versus primitives, style linting, and visual verification. Use when adding, changing, reviewing, or refactoring SCSS, Sass mixins, breakpoints, shared styles, or custom visual styles anywhere in the workspace.
+description: Owns the shared SCSS layer, styling rules, and styling migrations across the design system, showcase, widget remotes, widget frame, and widget-kit libraries. Covers the @design-system/styles package, token-only styling, Sass module usage, mixins versus primitives, style linting, and visual verification. Use when adding, changing, reviewing, or refactoring SCSS, Sass mixins, breakpoints, shared styles, or custom visual styles anywhere in the workspace.
 ---
 
 # Styling Manager
@@ -9,16 +9,16 @@ Owns visual styling outside components and keeps reusable styling in libraries i
 The guiding principle is to use design tokens, shared Sass helpers, and design-system primitives before adding local SCSS.
 
 Read `AGENTS.md`, `.github/instructions/angular-instructions.md`, and `.github/instructions/styling-instructions.md` before changing styles.
-Reusable Angular components belong to `ds-manager`, widget remotes and workbench wiring to `widget-manager`, token values to the token workflow in `ds-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and decision records to `adr-creator`.
+Reusable Angular components belong to `ds-manager`, shared widget components to `widget-kit-manager`, widget remotes and workbench wiring to `widget-manager`, token values to the token workflow in `ds-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and decision records to `adr-creator`.
 
 ## Index
 
 Read only the files a step needs.
 
-| File | Read when |
-| --- | --- |
-| `references/styles-package.md` | Adding or changing helpers in `@design-system/styles`, its exports, include paths, or publishing setup. |
-| `references/review-checklist.md` | Reviewing or migrating existing styles, choosing a primitive or mixin, or verifying visual changes. |
+| File                             | Read when                                                                                               |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `references/styles-package.md`   | Adding or changing helpers in `@design-system/styles`, its exports, include paths, or publishing setup. |
+| `references/review-checklist.md` | Reviewing or migrating existing styles, choosing a primitive or mixin, or verifying visual changes.     |
 
 ## 1. Choose the right styling layer
 
@@ -27,7 +27,7 @@ Apply this order and stop at the first option that fits:
 1. Reuse semantic `--ds-*` tokens from `@design-system/tokens` for all visual values.
 2. Reuse an existing design-system component or layout primitive instead of restyling markup.
 3. Use a shared mixin or function from `@design-system/styles` for repeated declarations or design-system rules.
-4. Add a missing primitive or capability through `ds-manager` when multiple surfaces need the same markup and behavior.
+4. Add a missing primitive or capability through `ds-manager` for generic design-system behavior, or `widget-kit-manager` for domain-aware shared widget components, when multiple surfaces need the same markup and behavior.
 5. Keep local SCSS only for composition, positioning, and surface-specific layout, and keep it minimal.
 
 Do not recreate focus rings, surfaces, tone maps, typography recipes, empty states, banners, resets, or interactions that already exist in the libraries.
@@ -67,13 +67,14 @@ Add a helper only when it is reused across components or encodes a design-system
 Place component markup, behavior, and shared rendered CSS in a design-system component instead of a large mixin.
 Export new helpers through `scss/_index.scss`, document them in the package docs, and keep names namespace-friendly because consumers call them as `ds.<name>`.
 
-## 4. Apply styles in apps and widgets
+## 4. Apply styles in apps, widgets, and shared widget components
 
 - Use global base styles from `ds.base-reset` instead of duplicating document, box-sizing, form font, or selection resets.
 - Use `ds-stack`, `ds-inline`, and `ds-grid-list` from `@design-system/layout` before writing flex or grid layout CSS.
 - Use `ds-empty-state`, `ds-banner`, `ds-icon-tile`, `ds-page-header`, `ds-card`, `ds-badge`, `ds-icon`, and `ds-spinner` from `@design-system/ui` before custom markup.
 - Use `ds-nav-list` for navigation lists, including collapsed mode, instead of reimplementing item states.
 - Use `@design-system/styles` mixins for typography, surfaces, tones, focus, transitions, reduced motion, breakpoints, truncation, button resets, and interactive rows.
+- Shared widget components in `libs/widget-kit` use the same token-only rules, `@use "index" as ds;` helpers, and minimal composition SCSS, with `styleIncludePaths` configured in `ng-package.json`.
 - Keep `!important` and deep selectors out of styles. Fix specificity with component inputs, host bindings, or CSS custom properties.
 
 ## 5. Validate
@@ -91,7 +92,7 @@ Export new helpers through `scss/_index.scss`, document them in the package docs
     Use `npm run test:visual:update` only when the visual change is intentional.
 3. Verify the affected surfaces at `sm`, `md`, and `lg` density, in every token library, and in light and dark color schemes where relevant.
 4. Verify keyboard focus, reduced motion, and accessible names remain intact.
-5. Update docs and indexes with `doc-manager`, package READMEs with `readme-manager`, and design-system component docs with `ds-manager` when primitives change.
+5. Update docs and indexes with `doc-manager`, package READMEs with `readme-manager`, design-system component docs with `ds-manager` when primitives change, and shared widget component docs when widget-kit components change.
 
 Read `references/review-checklist.md` for the full pre-merge checklist.
 

@@ -5,15 +5,16 @@ The current showcase ownership map lives in `apps/showcase/docs/state-management
 
 ## Ownership quick reference
 
-| State                                 | Owner                  | Location                                            | Pattern                                            |
-| ------------------------------------- | ---------------------- | --------------------------------------------------- | -------------------------------------------------- |
-| Form drafts, expanded panels, filters | Component              | Inside the component                                | `signal()` and `computed()`                        |
-| State reset by an input change        | Component              | Inside the component                                | `linkedSignal()` with the input as `source`        |
-| Feature or route state                | Feature service        | `features/<feature>/state/<domain>/<name>.store.ts` | Route-provided service with private signals        |
-| App-wide state                        | Root service           | `core/state/`                                       | `@Service()` singleton with readonly signals       |
-| Cross-remote state                    | `libs/shared-state`    | `libs/shared-state`                                 | Shared singleton service in `createSharedConfig()` |
-| Server data                           | Repository or resource | `services/` or `libs/shared-state`                  | `resource()` or cache with invalidation            |
-| Navigation selection                  | Router                 | Routes                                              | URL params or query params                         |
+| State                                 | Owner                  | Location                                            | Pattern                                                                               |
+| ------------------------------------- | ---------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Form drafts, expanded panels, filters | Component              | Inside the component                                | `signal()` and `computed()`                                                           |
+| State reset by an input change        | Component              | Inside the component                                | `linkedSignal()` with the input as `source`                                           |
+| Feature or route state                | Feature service        | `features/<feature>/state/<domain>/<name>.store.ts` | Route-provided service with private signals                                           |
+| App-wide state                        | Root service           | `core/state/`                                       | `@Service()` singleton with readonly signals                                          |
+| Cross-remote state                    | `libs/shared-state`    | `libs/shared-state`                                 | Shared singleton service in `createSharedConfig()`                                    |
+| Server data                           | Repository or resource | `services/` or `libs/shared-state`                  | `resource()` or cache with invalidation                                               |
+| Shared domain data and API calls      | Domain service         | `libs/<domain>-service`                             | `@Service()` singleton with signals and cold Observables; `rxResource()` in consumers |
+| Navigation selection                  | Router                 | Routes                                              | URL params or query params                                                            |
 
 Use `state/` as the folder name, not `store/`.
 Group files under `state/` into domain subdirectories with their persistence and pure helper modules, for example `state/workbench/`, `state/app-channel/`, and `state/workspace-metadata/`.
@@ -129,6 +130,27 @@ Keep failed loader results uncached so retry can succeed.
 Use `DestroyRef` or cancellation for timers, subscriptions, and imperative async work.
 Use RxJS operators for debouncing and serializing writes instead of Promise chains or manual timers.
 
+## Shared widget component state
+
+A shared widget component in `@widget-kit/<domain>` keeps only component-local UI state or data loading over a domain service.
+See [shared-widget-components.md](../../../../docs/shared-widget-components.md) for placement, package layout, and promotion rules.
+Keep transport, fixtures, and shared domain state in `libs/<domain>-service` and register the service in `createSharedConfig()`.
+A shared singleton service holds state shared by every widget instance that injects it; keep per-widget mutable state in the widget, or key or provider-scope the service when isolation is required.
+
+```ts
+export class QuotePanel {
+    readonly instrumentId = input.required<string>();
+    private readonly instruments = inject(InstrumentService);
+    protected readonly quote = rxResource({
+        params: () => this.instrumentId(),
+        stream: ({ params }) => this.instruments.getQuote(params),
+    });
+}
+```
+
+The component template uses `quote.isLoading()`, `quote.error()`, and `quote.reload()` for loading, error, and retry states.
+Pass IDs, context, and channel identity into shared components through inputs, and adapt their outputs to `onAction` in the widget.
+
 ## Widget messaging
 
 Use `WidgetChannelService` and `injectWidgetChannel()` from `@shared-state/shared-state` for cross-widget pub/sub instead of importing peer widgets or using an untyped event bus.
@@ -216,6 +238,9 @@ Keep only the transient PKCE OAuth request in `sessionStorage`; do not use `loca
 - Unvalidated backend payloads or unguarded browser globals.
 - State services placed in `apps/showcase` that remote widgets need to share instead of `libs/shared-state`.
 - Widget-specific state types, defaults, or widget kind maps placed in `libs/shared-state` or another widget.
+- Shared widget components importing from `apps/showcase` or another widget remote.
+- Per-widget mutable state stored in a shared singleton service.
+- Shared widget components injecting `HttpClient` directly instead of a domain service.
 - Application state stored in `localStorage`.
 - Auth tokens or secrets stored in browser storage or global state.
 - Debug bridges or service instances exposed on `globalThis` outside `isDevMode()`.
@@ -226,6 +251,8 @@ Keep only the transient PKCE OAuth request in `sessionStorage`; do not use `loca
 - Derived state uses `computed()` or `linkedSignal()`.
 - Async state uses `resource()` or explicit cancellation and error handling.
 - Cross-remote state lives in `libs/shared-state` and is listed in `createSharedConfig()`.
+- Shared widget components use domain services or inputs for data and keep transport out of component classes.
+- Shared widget components and domain services are registered in `createSharedConfig()` when they hold runtime state or Angular services.
 - Widgets keep the `@shared-state/shared-state` contract inputs and emit actions for host intents.
 - Each widget owns its state interfaces, defaults, and type guards in its own `src/app/models/` and `src/app/constants/`.
 - Persistence validates backend responses and saves through intent methods.

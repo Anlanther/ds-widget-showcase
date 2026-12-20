@@ -39,6 +39,7 @@ See [widget-channels.md](./widget-channels.md) for the channel model, private an
 - Put generic contracts and runtime state services shared across host and remotes in this library and add the package to `createSharedConfig()` in `tools/module-federation/shared.ts`.
 - Keep widget-level catalog metadata values in each remote's `<widget-name>.metadata.ts` file and expose them through `./Metadata`; see [widget-metadata.md](./widget-metadata.md).
 - Keep each widget's state interfaces, defaults, and type guards inside that widget remote so widget projects stay decoupled.
+- Keep shared widget components in `@widget-kit/<domain>` generic: pass `appId`, `widgetId`, `workspaceId`, or a channel client through inputs from the widget, and do not add widget-specific types, defaults, or state to this library.
 - Keep host shell state in `apps/showcase`, feature state in feature services, and transient widget state in the widget component.
 - Pass widget state through `SharedStateService` with the typed `WidgetStateSnapshot<TState>` contract described in [widget-state.md](./widget-state.md).
 - Pass IDs and read-only context to widgets rather than mutable objects.

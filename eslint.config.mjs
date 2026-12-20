@@ -54,9 +54,20 @@ export default [
                             ],
                         },
                         {
-                            sourceTag: "type:widget",
+                            sourceTag: "type:widget-lib",
                             onlyDependOnLibsWithTags: [
-                                "type:widget",
+                                "type:widget-lib",
+                                "type:ui",
+                                "type:tokens",
+                                "type:icons",
+                                "type:styles",
+                                "type:util",
+                            ],
+                        },
+                        {
+                            sourceTag: "type:widget-remote",
+                            onlyDependOnLibsWithTags: [
+                                "type:widget-lib",
                                 "type:ui",
                                 "type:tokens",
                                 "type:icons",
@@ -68,7 +79,7 @@ export default [
                             sourceTag: "type:app",
                             onlyDependOnLibsWithTags: [
                                 "type:app",
-                                "type:widget",
+                                "type:widget-lib",
                                 "type:ui",
                                 "type:tokens",
                                 "type:icons",

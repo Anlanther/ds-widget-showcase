@@ -32,6 +32,8 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Prefer inline templates for small components
 - Prefer Signal Forms (`@angular/forms/signals`) for new forms. They are stable in Angular v22+ and provide signal-based state, type-safe field access, and schema-based validation
 - When not using Signal Forms, prefer Reactive forms instead of Template-driven ones
+- Put components shared by multiple widgets in `@widget-kit/<domain>` through `widget-kit-manager`; never import one widget remote from another or from a shared library
+- Keep host context at the widget boundary: pass IDs and data to shared widget components through inputs and adapt their outputs to `onAction`
 - Do NOT use `ngClass`, use `class` bindings instead
 - Do NOT use `ngStyle`, use `style` bindings instead
 - Do NOT import `CommonModule`, import only the directives and pipes the template uses, such as `AsyncPipe` or `DatePipe`
@@ -49,6 +51,7 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Do NOT use `mutate` on signals, use `update` or `set` instead
 - Keep generic cross-remote state services and widget host contracts in `@shared-state/shared-state`; use the `state-management` skill for state ownership and persistence rules
 - Keep each widget's state interfaces, defaults, and type guards in its own `apps/widgets/<widget-name>/src/app/models/` and `constants/` folders; do not add widget-specific state types to `shared-state` or another widget
+- Keep shared domain API calls and state in `libs/<domain>-service`; shared widget components inject domain services instead of `HttpClient`
 
 ## Async and RxJS
 

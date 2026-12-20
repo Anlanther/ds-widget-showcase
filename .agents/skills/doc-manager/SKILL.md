@@ -85,6 +85,7 @@ In a monorepo, choose the package or root docs folder from Step 1 before applyin
 ## Step 6: Write or edit content
 
 Match existing tone and formatting; keep one purpose per document; use only verified facts; preserve unrelated content; update affected cross-references.
+Write architecture, flow, and dependency diagrams as `mermaid` code blocks, not ASCII or text art, and convert existing ASCII or text diagrams you encounter into Mermaid when editing the document.
 
 ## Step 7: Refresh index and links
 
@@ -103,8 +104,9 @@ Match existing tone and formatting; keep one purpose per document; use only veri
 4. Every non-excluded file is indexed exactly once with a summary and `Read when` trigger; deleted files are removed from the index and inbound links.
 5. All links resolve and none point at the index itself.
 6. No em dashes were introduced.
-7. Monorepo rules in `references/monorepo.md` hold: every library and app has `docs/index.md`, root `docs/` contains no package-specific docs, and the root index links every package index.
-8. Re-running on an unchanged repo produces no diff.
+7. Diagrams use `mermaid` code blocks rather than ASCII or text art.
+8. Monorepo rules in `references/monorepo.md` hold: every library and app has `docs/index.md`, root `docs/` contains no package-specific docs, and the root index links every package index.
+9. Re-running on an unchanged repo produces no diff.
 
 ## Step 9: Report
 

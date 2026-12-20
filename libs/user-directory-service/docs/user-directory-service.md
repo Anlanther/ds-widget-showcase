@@ -1,7 +1,7 @@
 # User Directory Service
 
-`user-directory-service` (`@user-directory-service/user-directory-service`) provides shared Angular services for user and team directory lookups in widgets.
-The service imports and optionally injects `HttpClient` from `@angular/common/http`, so widgets can consume the mock data without registering an HTTP provider.
+`user-directory-service` (`@user-directory-service/user-directory-service`) provides shared Angular services for user and team directory lookups in widgets and shared widget components.
+The service imports and optionally injects `HttpClient` from `@angular/common/http`, so widgets and shared widget components can consume the mock data without registering an HTTP provider.
 Its methods return cold RxJS `Observable`s that emit local fixture data after a random 1 to 3 second delay until backend endpoints are wired.
 
 ## Public API
@@ -68,7 +68,8 @@ readonly users = toSignal(this.directory.listUsers(), {
 });
 ```
 
-The service is listed as a workspace singleton in `createSharedConfig()` in `tools/module-federation/shared.ts`, so the showcase host and widget remotes share one service instance and one in-memory mock directory state.
+The service is listed as a workspace singleton in `createSharedConfig()` in `tools/module-federation/shared.ts`, so the showcase host, widget remotes, and shared widget components share one service instance and one in-memory mock directory state.
+Shared widget components in `@widget-kit/*` inject `UserDirectoryService` the same way and keep transport out of component classes.
 
 ## Validation
 

@@ -9,13 +9,14 @@ This skill owns reusable components and component libraries under `libs/design-s
 Components must be configurable, density-aware, token-driven, accessible, and correct with every token library in both light and dark color schemes.
 Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration.
 Read the design-system ADRs listed under `## ADR` in `docs/index.md` (0002-0006) before changing package boundaries, dependency direction, tokens, or release configuration.
-Docs and indexes belong to `doc-manager`, package READMEs to `readme-manager`, showcase workbench widgets and their Module Federation remotes to `widget-manager`, and the `@design-system/styles` Sass layer and styling migrations to `styling-manager`.
+Docs and indexes belong to `doc-manager`, package READMEs to `readme-manager`, showcase workbench widgets and their Module Federation remotes to `widget-manager`, shared widget components used by multiple widgets to `widget-kit-manager`, and the `@design-system/styles` Sass layer and styling migrations to `styling-manager`.
 Component SCSS uses `@use "index" as ds;` with the shared mixins and functions from `@design-system/styles` instead of repeating focus, tone, surface, typography, transition, or reset recipes.
 Paths are relative to the project root unless they point under `references/`.
 
 ## 1. Decide placement
 
 - Keep app-specific workflows, data fetching, routing, business copy, and feature composition in an app or feature library.
+- Put components used by multiple widgets that carry domain models, API calls, or workbench-adjacent behavior in `libs/widget-kit/<domain>` through `widget-kit-manager`, not in a design system package.
 - Put token values in `libs/design-system/tokens` (`themes/<token-library>.json` and `density.json`) and icon definitions in `libs/design-system/icons`, not in an Angular component package.
 - Put reusable Angular components in the matching Angular domain library under `libs/design-system/<domain>`, published as `@design-system/<domain>`:
     - `@design-system/ui` (`libs/design-system/ui`) for the provider, service, density directive, and foundational primitives `ds-icon`, `ds-icon-button`, `ds-spinner`, `ds-button`, `ds-badge`, `ds-avatar`, `ds-card`, `ds-icon-tile`, `ds-empty-state`, `ds-banner`, `ds-page-header`, `ds-progress`, and `ds-ripple`.

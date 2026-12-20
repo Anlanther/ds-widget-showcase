@@ -2,6 +2,8 @@
 
 `@widget-frame/widget-frame` provides the shared `app-widget-frame` shell used by every showcase widget remote instead of `ds-card`.
 The library is not part of `@design-system/*` because the frame encodes workbench chrome such as Gridster drag handles, widget tags, grid size display, and widget management actions; see [ADR 0026](../../../docs/adr/0026-use-shared-widget-frame-for-widget-shells.md).
+Shared widget content that is not shell chrome belongs in `@widget-kit/<domain>` libraries; see [ADR 0028](../../../docs/adr/0028-place-shared-widget-components-in-widget-kit-libraries.md) and [shared-widget-components.md](../../../docs/shared-widget-components.md).
+Widget-kit components do not import the frame; each widget renders `app-widget-frame` around shared content.
 
 ## Public API
 

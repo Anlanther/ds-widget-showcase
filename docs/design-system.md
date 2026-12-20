@@ -3,6 +3,7 @@
 The design system is split into framework-agnostic token and icon packages plus multiple Angular component packages grouped by domain.
 Tokens and icons have no Angular dependency, so non-Angular consumers and tooling can use the same contract.
 Each Angular component family has its own Nx library, package, build target, and release entry so separate teams can contribute and ship without sharing one large component library.
+The design system is product-agnostic; components that carry widget-domain models, API calls, or workbench behavior belong in `@widget-kit/<domain>` or `@widget-frame/widget-frame`, not in these packages; see [shared-widget-components.md](./shared-widget-components.md).
 
 ## Packages
 
@@ -22,29 +23,25 @@ Each Angular component family has its own Nx library, package, build target, and
 
 Dependency direction is enforced with Nx tags and `@nx/enforce-module-boundaries`.
 
-```text
-@design-system/tokens                @design-system/icons
-        ^                                       ^
-        |                                       |
-        +----------- @design-system/ui ---------+
-                     ^        ^         ^
-                     |        |         |
-              navigation   data   disclosure
-                     ^
-                     |
-             @design-system/overlays
-               ^                 ^
-               |                 |
-       @design-system/forms   @design-system/pickers
-                     ^
-                     |
-                applications
+```mermaid
+graph TD
+  apps["applications"] --> forms["@design-system/forms"]
+  apps --> pickers["@design-system/pickers"]
+  forms --> overlays["@design-system/overlays"]
+  pickers --> overlays
+  overlays --> navigation["@design-system/navigation"]
+  navigation --> ui["@design-system/ui"]
+  data["@design-system/data"] --> ui
+  disclosure["@design-system/disclosure"] --> ui
+  ui --> tokens["@design-system/tokens"]
+  ui --> icons["@design-system/icons"]
 ```
 
 `@design-system/layout` depends only on `@design-system/tokens`.
 All other component packages depend on `@design-system/ui`, which re-exports the token and icon packages.
 `@design-system/styles` is framework-agnostic and consumed through Sass include paths rather than TypeScript imports, so it does not alter the runtime dependency graph or Module Federation shared config.
 `@design-system/pickers` also depends on `@date-service/date-service` for date parsing, arithmetic, and formatting.
+Widget composition layers such as `@widget-kit/<domain>` and `@widget-frame/widget-frame` consume these packages without changing the design system dependency direction.
 
 ## Quick start
 
@@ -109,6 +106,7 @@ import { DsTabs, DsNavList } from "@design-system/navigation";
 - [styling.md](./styling.md) covers styling layers, primitive selection, and styling validation.
 - [design-system-components.md](../libs/design-system/ui/docs/design-system-components.md) covers shared component conventions and the foundational `@design-system/ui` primitives.
 - [design-system-development.md](./design-system-development.md) covers workspace layout, token and component workflows, Storybook, boundary rules, release configuration, and checks.
+- [shared-widget-components.md](./shared-widget-components.md) covers placement, dependency rules, library layout, service integration, and promotion for components shared by multiple widgets.
 
 ## Showcase application
 

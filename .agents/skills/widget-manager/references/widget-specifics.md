@@ -10,6 +10,10 @@ Add widget-specific behavior, host mock state, or conventions that do not genera
 
 _No widget-specific documents yet._
 
+## Shared widget component libraries
+
+_No shared widget component libraries yet. Record each `libs/widget-kit/<domain>` package, its exported components, and its consuming widgets here when one is created._
+
 ## Existing widget remotes
 
 | Widget remote     | Nx project                | Container name            | Port |

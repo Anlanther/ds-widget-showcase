@@ -4,9 +4,14 @@
 
 1. App-specific composition or business behavior: keep it in an app or feature library.
    Showcase workbench widgets live in `apps/widgets/<widget-name>` as Module Federation remotes and belong to `widget-manager`.
-2. Token values or icon definitions: place them in `libs/design-system/tokens` (theme values in `themes/<token-library>.json`, shared dimensions in `density.json`) or `libs/design-system/icons`.
-3. Reusable Angular component: place it in the matching domain library under `libs/design-system/<domain>`.
+   Components used identically by multiple widgets that carry widget-domain, API, or workbench-adjacent behavior live in `libs/widget-kit/<domain>` as `@widget-kit/<domain>` packages and belong to `widget-kit-manager`; never import one widget from another.
+2. Host-coupled widget shell chrome: place it in `libs/widget-frame` (`@widget-frame/widget-frame`).
+3. Shared domain models and API access: place them in `libs/<domain>-service`.
+4. Token values or icon definitions: place them in `libs/design-system/tokens` (theme values in `themes/<token-library>.json`, shared dimensions in `density.json`) or `libs/design-system/icons`.
+5. Reusable generic Angular component: place it in the matching domain library under `libs/design-system/<domain>`.
    If no domain matches, create a new Angular library for the family.
+
+Read [shared-widget-components.md](../../../../docs/shared-widget-components.md) for shared widget component placement, package layout, API-backed patterns, and promotion.
 
 ## Component libraries
 
@@ -66,6 +71,8 @@ Storybook picks up `*.stories.ts` files from every package under `libs/design-sy
 ## Keep out of the design system
 
 - App-specific workflows, API models, store state, and routing.
+- Components shared by multiple widgets with domain models, API calls, or workbench-adjacent behavior; place them in `libs/widget-kit/<domain>` through `widget-kit-manager`.
+- Host-coupled widget shell chrome; use `libs/widget-frame` through `widget-manager`.
 - Business-specific presets or confirmation flows.
 - Components that cannot be reused outside one product area.
 - Showcase workbench widgets and remote-only composition; put them in `apps/widgets` and use `widget-manager`.

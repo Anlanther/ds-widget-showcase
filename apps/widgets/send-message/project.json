@@ -4,7 +4,7 @@
     "sourceRoot": "apps/widgets/send-message/src",
     "prefix": "app",
     "projectType": "application",
-    "tags": ["scope:widgets", "type:widget"],
+    "tags": ["scope:widgets", "type:widget-remote"],
     "targets": {
         "serve": {
             "dependsOn": ["showcase:serve"]

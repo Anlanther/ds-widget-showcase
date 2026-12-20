@@ -22,6 +22,7 @@ This document covers working on the design system packages and the workspace gua
 - Components are previewed through colocated `*.stories.ts` files in Storybook.
 - `apps/widgets/<widget-name>` is an independently deployable Module Federation remote application that composes design system components and `app-widget-frame` from `libs/widget-frame`, and exposes `./Widget` and `./Metadata`.
 - `libs/widget-frame` is the shared `@widget-frame/widget-frame` shell library used by every widget remote instead of `ds-card`.
+- Shared widget component libraries for domain-aware components used by multiple widgets live under `libs/widget-kit/<domain>` as `@widget-kit/<domain>` packages; see [shared-widget-components.md](./shared-widget-components.md).
 - `tools/module-federation` contains the shared singleton runtime config in `shared.ts` and Rspack federation overrides in `rspack.ts` used by the host and widget remotes.
 - `tools/widget-plugin` is the local Nx plugin with the `widget-library` generator used to create widget remotes.
 - `apps/showcase` is the Module Federation host application used to verify the design system end to end.
@@ -63,7 +64,7 @@ Do not hand-edit generated token libraries or static CSS.
     - Picker components: `libs/design-system/pickers/src/index.ts`.
 - Component packages import foundational symbols from `@design-system/ui`, and form/picker packages may import overlay infrastructure from `@design-system/overlays`.
 - Create a new component package when a family needs independent ownership or build boundaries; do not add secondary entry points to an existing package.
-- Add every new `@design-system/<domain>` package to `createSharedConfig()` in `tools/module-federation/shared.ts` so the showcase host and widget remotes share one singleton instance.
+- Add every new `@design-system/<domain>` and `@widget-kit/<domain>` package to `createSharedConfig()` in `tools/module-federation/shared.ts` so the showcase host and widget remotes share one singleton instance.
 - Add or update the component's `*.stories.ts` file so Storybook covers its key states and variants.
 - Verify component changes used by remote widgets by serving showcase with the relevant widget remotes; serving showcase alone renders the host shell but the widget menu reports unavailable remotes and widget slots report remote load errors.
 - Add unit and interaction test coverage before relying on a component in many applications.
@@ -98,15 +99,17 @@ The static output is written to `dist/storybook/design-system`.
 ## Dependency boundaries
 
 Nx project tags enforce the dependency graph through `@nx/enforce-module-boundaries` in `eslint.config.mjs`.
+This table is the canonical tag reference; other workspace docs and skills link here instead of repeating the allowed tag lists.
 
-| Source tag    | Allowed dependency tags                                                                       |
-| ------------- | --------------------------------------------------------------------------------------------- |
-| `type:tokens` | `type:tokens`                                                                                 |
-| `type:icons`  | `type:icons`                                                                                  |
-| `type:styles` | `type:styles`                                                                                 |
-| `type:ui`     | `type:ui`, `type:tokens`, `type:icons`, `type:styles`, `type:util`                            |
-| `type:widget` | `type:widget`, `type:ui`, `type:tokens`, `type:icons`, `type:styles`, `type:util`             |
-| `type:app`    | `type:app`, `type:widget`, `type:ui`, `type:tokens`, `type:icons`, `type:styles`, `type:util` |
+| Source tag           | Allowed dependency tags                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------- |
+| `type:tokens`        | `type:tokens`                                                                                     |
+| `type:icons`         | `type:icons`                                                                                      |
+| `type:styles`        | `type:styles`                                                                                     |
+| `type:ui`            | `type:ui`, `type:tokens`, `type:icons`, `type:styles`, `type:util`                                |
+| `type:widget-lib`    | `type:widget-lib`, `type:ui`, `type:tokens`, `type:icons`, `type:styles`, `type:util`             |
+| `type:widget-remote` | `type:widget-lib`, `type:ui`, `type:tokens`, `type:icons`, `type:styles`, `type:util`             |
+| `type:app`           | `type:app`, `type:widget-lib`, `type:ui`, `type:tokens`, `type:icons`, `type:styles`, `type:util` |
 
 The workspace uses `scope:design-system`, `scope:widgets`, and `scope:showcase` tags in addition to the type tags.
 Do not add Angular or UI imports to tokens, styles, or icons.
@@ -131,6 +134,7 @@ Do not add app imports to the design system packages.
 
 The fixed relationship keeps token, icon, and Angular component package versions aligned when releasing.
 Each design system project has an `nx-release-publish` target and release manifest configuration.
+Widget-kit packages and `libs/widget-frame` are workspace libraries and are not part of the `design-system` release group; add release configuration and `docs/local-registry.md` updates only when publishing is explicitly decided.
 
 Build outputs:
 
@@ -150,6 +154,7 @@ The tokens build copies `tokens.css`, `density.json`, and the `themes/` token li
 Each component package declares its `@design-system/*` dependencies and lists them in `allowedNonPeerDependencies` in its `ng-package.json`.
 The form and picker packages declare `@angular/forms` alongside `@angular/common` and `@angular/core` as peer dependencies.
 Widget remote builds write `remoteEntry.js` and assets to `dist/apps/widgets/<widget-name>/browser`, and the showcase host build writes to `dist/apps/showcase/browser`.
+Widget-kit packages build to `dist/libs/widget-kit/<domain>`, and `libs/widget-frame` builds to `dist/libs/widget-frame`.
 See [local-registry.md](./local-registry.md) for local publishing details.
 
 ## Checks and CI

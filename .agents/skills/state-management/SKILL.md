@@ -13,7 +13,7 @@ Read `docs/adr/0010-state-management-with-signals-and-services.md` for the state
 Read `apps/showcase/docs/state-management.md` when working in showcase and `libs/shared-state/docs/widget-contract.md` when the host and a widget remote interact.
 Read `libs/shared-state/docs/widget-channels.md` and `apps/showcase/docs/app-channels.md` when adding cross-widget messaging, app channel selections, or channel persistence.
 Read `docs/adr/0025-keep-open-workbenches-mounted.md` when changing tab or workspace lifecycle; open workbenches and workspaces stay mounted and hidden, so widget local state resets on tab close or reload rather than on tab or workspace switch.
-Reusable components belong to `ds-manager`, shared SCSS and styling rules to `styling-manager`, widget remote layout and workbench wiring to `widget-manager`, docs and indexes to `doc-manager`, and package READMEs to `readme-manager`.
+Reusable components belong to `ds-manager`, shared widget components to `widget-kit-manager`, shared SCSS and styling rules to `styling-manager`, widget remote layout and workbench wiring to `widget-manager`, docs and indexes to `doc-manager`, and package READMEs to `readme-manager`.
 Every path is relative to the project root.
 
 ## Index
@@ -35,6 +35,8 @@ Choose the narrowest owner before writing code:
 - State shared across the showcase host and widget remotes: add generic services and contracts to `libs/shared-state` and register the package in `createSharedConfig()` in `tools/module-federation/shared.ts`.
 - Widget pub/sub messaging: use the shared `WidgetChannelService` and typed message catalog in `libs/shared-state`; keep app channel selections in the route-scoped `AppChannelStore` and sync them into the shared service.
 - Widget-specific state: keep each widget's state interfaces, defaults, and type guards in that widget's `apps/widgets/<widget-name>/src/app/models/` and `constants/` folders.
+- Shared widget component data: keep domain models, API calls, and shared domain state in `libs/<domain>-service`, register the service in `createSharedConfig()`, and let shared components use `rxResource()` or receive data through inputs.
+- Shared widget component UI state: keep transient state in the component instance and per-widget mutable state in the widget; use a shared singleton service only for intentionally shared data.
 - Server data and async loading: `resource()` or a repository or cache service in `services/`; do not copy server data into long-lived widget signals.
 - Navigation state that should be shareable or survive reload: router URL params or query params rather than duplicated signals.
 
@@ -64,6 +66,8 @@ Read `references/state-patterns.md` for service, signal, async, persistence, and
 - Widgets declare the shared contract inputs from `@shared-state/shared-state`, including `appId`, `widgetId`, `workspaceId`, and `onAction`.
 - Supply widget data and initial state from the host through `SharedStateService` using the generic `WidgetStateSnapshot<TState>` contract in `@shared-state/shared-state`.
 - Define each widget's state interface, default state, and type guards in the widget remote itself; do not add widget-specific state types, defaults, or widget kind maps to `libs/shared-state` or another widget.
+- Pass widget identity and context to shared widget components through explicit inputs and adapt their outputs to `onAction`; shared components never import `apps/showcase` or another widget remote.
+- Keep widget-specific state types, defaults, and guards in the widget; shared widget components and libraries use only generic shared-state contracts or domain-service models.
 - Keep transient widget view state inside the widget component.
 - Pass IDs and readonly context to widgets rather than mutable objects.
 - Send host intents through `onAction` using a `WidgetAction` variant instead of mutating host state or importing host code.
