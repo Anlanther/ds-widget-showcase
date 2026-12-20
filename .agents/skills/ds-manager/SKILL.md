@@ -19,7 +19,7 @@ Paths are relative to the project root unless they point under `references/`.
 - Put components used by multiple widgets that carry domain models, API calls, or workbench-adjacent behavior in `libs/widget-kit/<domain>` through `widget-kit-manager`, not in a design system package.
 - Put token values in `libs/design-system/tokens` (`themes/<token-library>.json` and `density.json`) and icon definitions in `libs/design-system/icons`, not in an Angular component package.
 - Put reusable Angular components in the matching Angular domain library under `libs/design-system/<domain>`, published as `@design-system/<domain>`:
-    - `@design-system/ui` (`libs/design-system/ui`) for the provider, service, density directive, and foundational primitives `ds-icon`, `ds-icon-button`, `ds-spinner`, `ds-button`, `ds-badge`, `ds-avatar`, `ds-card`, `ds-icon-tile`, `ds-empty-state`, `ds-banner`, `ds-page-header`, `ds-progress`, and `ds-ripple`.
+    - `@design-system/ui` (`libs/design-system/ui`) for the provider, service, density directive, and foundational primitives `ds-icon`, `ds-icon-button`, `ds-spinner`, `ds-button`, `ds-badge`, `ds-avatar`, `ds-card`, `ds-header`, `ds-icon-tile`, `ds-empty-state`, `ds-banner`, `ds-page-header`, `ds-progress`, and `ds-ripple`.
     - `@design-system/navigation` (`libs/design-system/navigation`) for lists, navigation lists, tabs, tab bars, and steppers.
     - `@design-system/forms` (`libs/design-system/forms`) for form controls and `ControlValueAccessor` components.
     - `@design-system/overlays` (`libs/design-system/overlays`) for dialogs, bottom sheets, menus, snackbars, tooltips, and shared overlay infrastructure.
@@ -28,6 +28,7 @@ Paths are relative to the project root unless they point under `references/`.
     - `@design-system/data` (`libs/design-system/data`) for sort headers, tables, cell template directives, and paginators.
     - `@design-system/disclosure` (`libs/design-system/disclosure`) for accordions and expansion panels.
     - `@design-system/pickers` (`libs/design-system/pickers`) for date and time pickers.
+    - `@design-system/tree` (`libs/design-system/tree`) for the draggable tree with CRUD editing and node start and end slot directives.
 - Nx project names match `design-system-<domain>`, except the `@design-system/ui` package whose Nx project is `design-system`.
 - The default token library is `indigo-slate`; `amber-sand` and `sage-mist` also ship today.
   Treat `DS_THEMES` and `DS_THEME_IDS` as the source of truth instead of hardcoding the list.
@@ -37,7 +38,7 @@ Paths are relative to the project root unless they point under `references/`.
   Widgets live under `apps/widgets/<widget-name>` as Module Federation remotes and belong to `widget-manager`.
 - Do not create one Nx library per component unless that single component has a distinct owner, release cadence, or heavy optional dependency.
   Group components that share ownership, dependencies, and release cadence in one domain package.
-- Keep dependencies acyclic: `@design-system/ui` depends on `@design-system/tokens` and `@design-system/icons`; navigation, data, disclosure, and overlays depend on `@design-system/ui`; forms and pickers may also depend on `@design-system/overlays`; `@design-system/layout` depends only on `@design-system/tokens`.
+- Keep dependencies acyclic: `@design-system/ui` depends on `@design-system/tokens` and `@design-system/icons`; navigation, data, disclosure, overlays, and tree depend on `@design-system/ui`; forms and pickers may also depend on `@design-system/overlays`; tree also depends on `@design-system/forms` for its inline rename input; `@design-system/layout` depends only on `@design-system/tokens`.
   Angular packages consume `@design-system/styles` through `lib.styleIncludePaths` in `ng-package.json`, and apps and widgets consume it through `stylePreprocessorOptions.includePaths` in `rspack.config.ts`.
   `@design-system/styles` is framework-agnostic, has no JavaScript runtime entry point, and is not added to `createSharedConfig()`.
   Never deep-import another package's source files.

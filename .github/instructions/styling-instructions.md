@@ -4,7 +4,7 @@ Applies to SCSS, Sass helpers, and visual styling in apps, widgets, and librarie
 
 - Style with semantic `--ds-*` tokens from `@design-system/tokens`.
 - Do not hardcode colors, rgb or hsl values, font families, radii, shadows, or design spacing.
-- Use design-system components and primitives before custom markup, including `ds-card`, `ds-empty-state`, `ds-banner`, `ds-icon-tile`, `ds-page-header`, `ds-stack`, `ds-inline`, `ds-grid-list`, `ds-nav-list`, `ds-badge`, `ds-icon`, and `ds-button`.
+- Use design-system components and primitives before custom markup, including `ds-card`, `ds-header`, `ds-empty-state`, `ds-banner`, `ds-icon-tile`, `ds-page-header`, `ds-stack`, `ds-inline`, `ds-grid-list`, `ds-nav-list`, `ds-badge`, `ds-icon`, and `ds-button`.
 - Load shared Sass helpers with `@use "index" as ds;` and use them for focus rings, typography, surfaces, tones, transitions, reduced motion, breakpoints, density-relative sizes, button resets, and interactive rows.
 - Configure the `libs/design-system/styles/scss` Sass include path when creating an app, widget remote, or Angular package: set `stylePreprocessorOptions.includePaths` in `rspack.config.ts` and `lib.styleIncludePaths` in `ng-package.json`.
 - Include `@include ds.base-reset;` in global app and widget stylesheets instead of duplicating resets.

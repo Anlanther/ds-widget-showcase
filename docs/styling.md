@@ -55,6 +55,7 @@ Do not add the styles package to `tools/module-federation/shared.ts` because it 
 | Empty, loading, or error state            | `ds-empty-state` from `@design-system/ui`                                                              |
 | Warning, danger, info, or success callout | `ds-banner` from `@design-system/ui`                                                                   |
 | Tone-colored icon tile                    | `ds-icon-tile` from `@design-system/ui`                                                                |
+| Card, dialog, sheet, or widget heading    | `ds-header` with `dsHeaderAction` from `@design-system/ui`                                             |
 | Page or section heading group             | `ds-page-header` from `@design-system/ui`                                                              |
 | Clickable card with secondary actions     | `ds-card` with `interactive`, `ariaLabel`, `disabled`, `cardClick`, and `headerAction` or footer slots |
 | Navigation list, including compact rails  | `ds-nav-list` from `@design-system/navigation`                                                         |

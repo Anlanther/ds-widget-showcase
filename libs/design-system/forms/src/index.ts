@@ -8,3 +8,6 @@ export * from "./lib/chips/chip-list";
 export * from "./lib/slider/slider";
 export * from "./lib/select/select";
 export * from "./lib/autocomplete/autocomplete";
+export * from "./lib/checkbox-tree/checkbox-tree";
+export * from "./lib/checkbox-tree/checkbox-tree-summary";
+export * from "./lib/checkbox-tree/checkbox-tree.types";

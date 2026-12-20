@@ -8,7 +8,7 @@ import {
 } from "@angular/core";
 import { DsSize } from "@design-system/tokens";
 import { DsBadgeVariant } from "../badge/badge";
-import { DsIcon } from "../icon/icon";
+import { DsHeader, DsHeaderAction } from "../header/header";
 
 export type DsCardVariant = "default" | "outlined" | "elevated" | "filled";
 export type DsCardPadding = "none" | "sm" | "md" | "lg";
@@ -26,7 +26,7 @@ export class DsCardHeaderAction {}
 
 @Component({
     selector: "ds-card",
-    imports: [DsIcon],
+    imports: [DsHeader, DsHeaderAction],
     templateUrl: "./card.html",
     styleUrl: "./card.scss",
     host: {

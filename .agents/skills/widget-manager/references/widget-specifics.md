@@ -28,6 +28,16 @@ See `libs/widget-kit/grid/docs/index.md` and ADR 0006.
 | `message-logger`   | `widgets-message-logger`   | `widgets_message_logger`   | 4203 |
 | `showcase-console` | `widgets-showcase-console` | `widgets_showcase_console` | 4204 |
 | `core-grid`        | `widgets-core-grid`        | `widgets_core_grid`        | 4205 |
+| `core-filter`      | `widgets-core-filter`      | `widgets_core_filter`      | 4206 |
+
+### Core Filter
+
+- Filter form widget at `apps/widgets/core-filter` with widget type `core-filter`, Nx project `widgets-core-filter`, container `widgets_core_filter`, and display name `Core Filter`.
+- `CoreFilter` is the widget shell; the country, date, industry, company, and rating filter child components live under `src/app/components/`.
+- State is a component-provided `CoreFilterStore` in `src/app/state/core-filter.store.ts` bound to host state with `linkedSignal()`, normalized through guards in `src/app/models/`, with pure filter helpers in `core-filter-state.ts` and `core-filter-broadcast.ts`.
+- The company autocomplete uses a reactive `FormControl` to clear the input after each selection and `minLength` 1 on autocompletes so suggestions do not reopen on refocus.
+- Broadcast filters publishes a `message.info` summary through `injectWidgetChannel()` and emits a `notify` host action.
+- Widget-local Playwright coverage lives in `apps/widgets/core-filter/tests/core-filter.spec.ts` and runs with `npx nx run widgets-core-filter:e2e`.
 
 ### Core Grid
 

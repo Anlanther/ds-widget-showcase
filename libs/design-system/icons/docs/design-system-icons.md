@@ -36,7 +36,7 @@ export const brand: DsIconDefinition = {
 - `paths` is required and read-only.
 - `viewBox` is optional; `ds-icon` defaults it to `0 0 24 24`.
 - `filled` defaults to stroked rendering; set it to `true` for icons that fill with the current text color instead of stroking.
-- Every built-in icon is a 24x24 stroked definition except `star-filled`, which sets `filled: true`.
+- Every built-in icon is a 24x24 stroked definition except `drag-handle` and `star-filled`, which set `filled: true`.
 
 ## Built-in icons
 
@@ -45,11 +45,11 @@ The built-in registry defines the following names:
 ```text
 activity, alert-triangle, bell, calendar, chart, check, chevron-down,
 chevron-left, chevron-right, chevron-up, chevrons-left, chevrons-right,
-circle, clock, code, database, download, edit, eye, folder, grid, heart,
-help-circle, home, inbox, info, layers, lock, mail, menu, minus, moon,
-more-horizontal, palette, plus, refresh, search, settings, shield, sliders,
-sparkles, star, star-filled, sun, tag, target, trash, trend-down, trend-up,
-user, users, x, zap
+circle, clock, code, database, download, drag-handle, edit, eye, folder,
+grid, heart, help-circle, home, inbox, info, layers, lock, mail, menu,
+minus, moon, more-horizontal, palette, plus, refresh, search, settings,
+shield, sliders, sparkles, star, star-filled, sun, tag, target, trash,
+trend-down, trend-up, user, users, x, zap
 ```
 
 `src/lib/icons.ts` is the canonical source for these names.

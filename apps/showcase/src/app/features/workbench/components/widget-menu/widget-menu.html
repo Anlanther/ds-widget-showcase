@@ -1,17 +1,14 @@
 <header class="widget-menu__header">
-    <button
-        type="button"
-        class="widget-menu__drag-handle"
-        aria-label="Move widget menu"
+    <ds-drag-handle
+        label="Move widget menu"
         title="Drag or use arrow keys to move"
+        [active]="dragging()"
         (pointerdown)="onDragStart($event)"
         (pointermove)="onDragMove($event)"
         (pointerup)="onDragEnd($event)"
         (pointercancel)="onDragEnd($event)"
         (keydown)="onDragKeydown($event)"
-    >
-        <ds-icon name="grid" size="sm" />
-    </button>
+    />
 
     <div class="widget-menu__heading">
         <span class="widget-menu__title">Widgets</span>

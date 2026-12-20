@@ -1,0 +1,46 @@
+@use "index" as ds;
+
+:host {
+    display: inline-flex;
+    flex: none;
+    vertical-align: middle;
+    font-family: var(--ds-font-family);
+}
+
+.ds-drag-handle {
+    @include ds.reset-button();
+    @include ds.transition(background-color, color);
+    @include ds.focus-visible(1px, false);
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-control-height);
+    height: var(--ds-control-height);
+    border-radius: var(--ds-radius-sm);
+    color: var(--ds-color-text-muted);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+
+.ds-drag-handle:hover:not(:disabled) {
+    background: var(--ds-color-surface-sunken);
+    color: var(--ds-color-text);
+}
+
+.ds-drag-handle:active:not(:disabled) {
+    cursor: grabbing;
+}
+
+.ds-drag-handle:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+:host([data-active="true"]) .ds-drag-handle {
+    background: var(--ds-color-surface-sunken);
+    color: var(--ds-color-text);
+    cursor: grabbing;
+}

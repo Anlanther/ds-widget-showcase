@@ -50,7 +50,8 @@
                     "design-system-layout",
                     "design-system-data",
                     "design-system-disclosure",
-                    "design-system-pickers"
+                    "design-system-pickers",
+                    "design-system-tree"
                 ],
                 "projectsRelationship": "fixed"
             }

@@ -21,32 +21,28 @@
         }
 
         <header class="ds-bottom-sheet__header">
-            <div class="ds-bottom-sheet__titles">
-                @if (heading()) {
-                    <h2 class="ds-bottom-sheet__heading" [id]="headingId">
-                        {{ heading() }}
-                    </h2>
-                }
-                @if (subheading()) {
-                    <p class="ds-bottom-sheet__subheading" [id]="subheadingId">
-                        {{ subheading() }}
-                    </p>
-                }
-            </div>
-
-            <div class="ds-bottom-sheet__header-actions">
+            <ds-header
+                [heading]="heading()"
+                [headingId]="headingId"
+                [subtitle]="subheading()"
+                [subtitleId]="subheadingId"
+                [gap]="4"
+            >
                 @if (headerAction()) {
-                    <ng-content select="[dsBottomSheetHeaderAction]" />
+                    <div dsHeaderAction class="ds-bottom-sheet__header-actions">
+                        <ng-content select="[dsBottomSheetHeaderAction]" />
+                    </div>
                 }
                 @if (showClose()) {
                     <ds-icon-button
+                        dsHeaderAction
                         icon="x"
                         [label]="closeLabel()"
                         shape="circle"
                         (clicked)="close('close')"
                     />
                 }
-            </div>
+            </ds-header>
         </header>
 
         <div class="ds-bottom-sheet__body">

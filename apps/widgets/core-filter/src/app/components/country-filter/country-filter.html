@@ -1,0 +1,9 @@
+<ds-select
+    label="Countries"
+    placeholder="Select countries"
+    [multiple]="true"
+    [clearable]="true"
+    [options]="options"
+    [value]="value()"
+    (valueChange)="onValueChange($event)"
+/>

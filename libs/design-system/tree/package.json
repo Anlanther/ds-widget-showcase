@@ -1,0 +1,15 @@
+{
+    "name": "@design-system/tree",
+    "version": "0.0.1",
+    "description": "Standalone Angular tree component for the design system with drag-and-drop reordering, CRUD editing, and configurable node slots.",
+    "peerDependencies": {
+        "@angular/common": "^22.0.0",
+        "@angular/core": "^22.0.0"
+    },
+    "dependencies": {
+        "@design-system/forms": "0.0.1",
+        "@design-system/tokens": "0.0.1",
+        "@design-system/ui": "0.0.1"
+    },
+    "sideEffects": false
+}

@@ -13,7 +13,11 @@ import {
     viewChild,
 } from "@angular/core";
 import { DsSize } from "@design-system/tokens";
-import { DsIconButton } from "@design-system/ui";
+import {
+    DsHeader,
+    DsHeaderAction,
+    DsIconButton,
+} from "@design-system/ui";
 import { DsOverlayRef, DsOverlayService } from "../overlay/overlay";
 
 export type DsDialogRole = "dialog" | "alertdialog";
@@ -38,7 +42,7 @@ let nextDialogId = 0;
 
 @Component({
     selector: "ds-dialog",
-    imports: [DsIconButton],
+    imports: [DsHeader, DsHeaderAction, DsIconButton],
     templateUrl: "./dialog.html",
     styleUrl: "./dialog.scss",
     host: {

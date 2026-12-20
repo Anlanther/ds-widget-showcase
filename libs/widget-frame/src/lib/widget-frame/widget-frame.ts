@@ -10,10 +10,11 @@ import {
     DsBadge,
     DsButton,
     DsCardIconTone,
+    DsDragHandle,
     DsEmptyState,
-    DsIcon,
+    DsHeader,
+    DsHeaderAction,
     DsIconButton,
-    DsIconTile,
 } from "@design-system/ui";
 
 @Directive({
@@ -31,10 +32,11 @@ export class WidgetFrameFooter {}
     imports: [
         DsBadge,
         DsButton,
+        DsDragHandle,
         DsEmptyState,
-        DsIcon,
+        DsHeader,
+        DsHeaderAction,
         DsIconButton,
-        DsIconTile,
     ],
     templateUrl: "./widget-frame.html",
     styleUrl: "./widget-frame.scss",

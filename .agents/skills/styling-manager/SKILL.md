@@ -71,7 +71,7 @@ Export new helpers through `scss/_index.scss`, document them in the package docs
 
 - Use global base styles from `ds.base-reset` instead of duplicating document, box-sizing, form font, or selection resets.
 - Use `ds-stack`, `ds-inline`, and `ds-grid-list` from `@design-system/layout` before writing flex or grid layout CSS.
-- Use `ds-empty-state`, `ds-banner`, `ds-icon-tile`, `ds-page-header`, `ds-card`, `ds-badge`, `ds-icon`, and `ds-spinner` from `@design-system/ui` before custom markup.
+- Use `ds-empty-state`, `ds-banner`, `ds-icon-tile`, `ds-page-header`, `ds-card`, `ds-header`, `ds-badge`, `ds-icon`, and `ds-spinner` from `@design-system/ui` before custom markup.
 - Use `ds-nav-list` for navigation lists, including collapsed mode, instead of reimplementing item states.
 - Use `@design-system/styles` mixins for typography, surfaces, tones, focus, transitions, reduced motion, breakpoints, truncation, button resets, and interactive rows.
 - Shared widget components in `libs/widget-kit` use the same token-only rules, `@use "index" as ds;` helpers, and minimal composition SCSS, with `styleIncludePaths` configured in `ng-package.json`.

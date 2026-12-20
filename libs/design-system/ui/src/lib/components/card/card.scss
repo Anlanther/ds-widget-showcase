@@ -67,41 +67,7 @@
 }
 
 .ds-card__header {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--ds-space-3);
     min-width: 0;
-}
-
-.ds-card__icon {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: ds.size(1.5);
-    height: ds.size(1.5);
-    border-radius: var(--ds-radius-md);
-
-    @include ds.tone-surface($tone: primary);
-}
-
-@include ds.tone-variants(".ds-card__icon", $outline: true);
-
-.ds-card__titles {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: var(--ds-space-1);
-    min-width: 0;
-}
-
-.ds-card__heading {
-    @include ds.heading-lg();
-}
-
-.ds-card__subheading {
-    @include ds.muted-text(sm);
-    margin: 0;
 }
 
 .ds-card__header-action {

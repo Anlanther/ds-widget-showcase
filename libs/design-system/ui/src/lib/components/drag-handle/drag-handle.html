@@ -1,0 +1,16 @@
+@if (interactive()) {
+    <button
+        #buttonEl
+        type="button"
+        class="ds-drag-handle"
+        [attr.aria-label]="label()"
+        [attr.title]="title() ?? null"
+        [disabled]="disabled()"
+    >
+        <ds-icon name="drag-handle" size="sm" />
+    </button>
+} @else {
+    <span class="ds-drag-handle" aria-hidden="true">
+        <ds-icon name="drag-handle" size="sm" />
+    </span>
+}

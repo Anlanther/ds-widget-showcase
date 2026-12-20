@@ -7,13 +7,10 @@
         @if (hasToolbar()) {
         <div class="widget-frame__toolbar">
             @if (manageable()) {
-            <button
-                type="button"
+            <ds-drag-handle
                 class="widget-drag-handle"
-                [attr.aria-label]="'Move ' + title()"
-            >
-                <ds-icon name="grid" size="sm" />
-            </button>
+                [label]="'Move ' + title()"
+            />
             } @if (tags().length > 0) {
             <div class="widget-frame__tags">
                 @for (tag of tags(); track tag) {
@@ -39,22 +36,20 @@
         </div>
         }
 
-        <div class="widget-frame__heading">
-            @if (icon()) {
-            <ds-icon-tile [icon]="icon()!" [tone]="iconTone()" />
-            }
-            <div class="widget-frame__titles">
-                <h2 class="widget-frame__title">{{ title() }}</h2>
-                @if (subtitle()) {
-                <p class="widget-frame__subtitle">{{ subtitle() }}</p>
-                }
-            </div>
+        <ds-header
+            [heading]="title()"
+            [subtitle]="subtitle()"
+            [icon]="icon()"
+            [iconTone]="iconTone()"
+            [gap]="2"
+            [truncate]="true"
+        >
             @if (hasHeaderContent()) {
-            <div class="widget-frame__header-content">
+            <div dsHeaderAction class="widget-frame__header-content">
                 <ng-content select="[widgetFrameHeader]" />
             </div>
             }
-        </div>
+        </ds-header>
     </header>
 
     @if (loading()) {

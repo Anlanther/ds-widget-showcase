@@ -1,0 +1,124 @@
+<app-widget-frame
+    [title]="title()"
+    [subtitle]="subtitle()"
+    [icon]="icon()"
+    [iconTone]="iconTone()"
+    [tags]="tags()"
+    [cols]="cols()"
+    [rows]="rows()"
+    [manageable]="manageable()"
+    (edit)="requestEdit()"
+    (remove)="requestRemove()"
+>
+    @if (badge()) {
+        <ds-badge
+            widgetFrameHeader
+            size="sm"
+            [variant]="badgeVariant()"
+            [dot]="badgeVariant() === 'success'"
+        >
+            {{ badge() }}
+        </ds-badge>
+    }
+
+    <ds-stack class="core-filter__layout" [gap]="3">
+        <ds-inline
+            class="core-filter__toolbar"
+            align="end"
+            [gap]="2"
+            [wrap]="true"
+        >
+            <ds-select
+                class="core-filter__add-filter"
+                [label]="copy.addFilterLabel"
+                [placeholder]="addFilterPlaceholder()"
+                [options]="store.inactiveFilterOptions()"
+                [value]="selectedFilterKey()"
+                [disabled]="store.inactiveFilterOptions().length === 0"
+                (valueChange)="onAddFilter($event)"
+            />
+            @if (store.activeFilterCount() > 0) {
+                <ds-button
+                    size="sm"
+                    variant="ghost"
+                    iconStart="trash"
+                    (clicked)="store.clearFilters()"
+                >
+                    {{ copy.clearAllLabel }}
+                </ds-button>
+            }
+        </ds-inline>
+
+        @if (store.activeFilterEntries().length === 0) {
+            <ds-empty-state
+                icon="sliders"
+                [fill]="true"
+                [framed]="true"
+                [heading]="copy.noFiltersHeading"
+                [description]="copy.noFiltersDescription"
+            />
+        } @else {
+            <ds-accordion [multi]="true">
+                @for (filter of store.activeFilterEntries(); track filter.key) {
+                    <ds-expansion-panel
+                        variant="flat"
+                        [title]="filter.config.displayName"
+                        [expanded]="filter.config.expanded ?? false"
+                    >
+                        <ds-icon-button
+                            dsExpansionPanelAction
+                            icon="x"
+                            size="sm"
+                            [label]="removeFilterLabel(filter.config.displayName)"
+                            (clicked)="store.removeFilter(filter.key)"
+                        />
+                        @switch (filter.key) {
+                            @case ("country") {
+                                <app-core-country-filter
+                                    [value]="filter.value"
+                                    (valueChange)="store.updateCountry($event)"
+                                />
+                            }
+                            @case ("date") {
+                                <app-core-date-filter
+                                    [value]="filter.value"
+                                    (valueChange)="store.updateDate($event)"
+                                />
+                            }
+                            @case ("industry") {
+                                <app-core-industry-filter
+                                    [value]="filter.value"
+                                    (valueChange)="store.updateIndustry($event)"
+                                />
+                            }
+                            @case ("company") {
+                                <app-core-company-filter
+                                    [value]="filter.value"
+                                    (valueChange)="store.updateCompany($event)"
+                                />
+                            }
+                            @case ("rating") {
+                                <app-core-rating-filter
+                                    [value]="filter.value"
+                                    (valueChange)="store.updateRating($event)"
+                                />
+                            }
+                        }
+                    </ds-expansion-panel>
+                }
+            </ds-accordion>
+        }
+    </ds-stack>
+
+    <span widgetFrameFooter class="core-filter__summary">
+        {{ store.filterCountLabel() }}
+    </span>
+    <ds-button
+        widgetFrameFooter
+        variant="secondary"
+        [disabled]="!store.canBroadcast()"
+        (clicked)="broadcastFilters()"
+    >
+        {{ copy.broadcastLabel }}
+    </ds-button>
+</app-widget-frame>

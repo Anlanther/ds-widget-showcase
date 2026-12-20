@@ -60,5 +60,5 @@ The drag handle keeps the `widget-drag-handle` class expected by Gridster's `dra
 ## Styling
 
 All styles consume semantic `--ds-*` tokens through `@design-system/styles` mixins and shared `--ds-*` custom properties from the shared design system runtime, so themes, dark mode, and density changes apply to remote widgets without frame-specific providers.
-The frame composes `ds-icon-tile` for the header icon, `ds-empty-state` for loading and error states, and shared mixins for the surface, typography, transitions, focus ring, and drag handle.
+The frame composes `ds-header` for the header heading, subtitle, icon tile, and widget header slot, `ds-drag-handle` for the toolbar drag handle, `ds-empty-state` for loading and error states, and shared mixins for the surface, typography, transitions, and focus ring.
 The frame consumes `@design-system/styles` through `lib.styleIncludePaths` in `ng-package.json`.

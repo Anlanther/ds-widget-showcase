@@ -1,0 +1,35 @@
+<div class="ds-checkbox-tree-summary">
+    @if (groups().length === 0) {
+        <p class="ds-checkbox-tree-summary__empty">{{ emptyText() }}</p>
+    } @else {
+        <ul class="ds-checkbox-tree-summary__groups">
+            @for (group of groups(); track group.rootId) {
+                <li class="ds-checkbox-tree-summary__group">
+                    <div class="ds-checkbox-tree-summary__header">
+                        <span class="ds-checkbox-tree-summary__title">{{
+                            group.rootName
+                        }}</span>
+                        <ds-button
+                            variant="ghost"
+                            [size]="size()"
+                            [pressed]="isExpanded(group.rootId)"
+                            [ariaLabel]="toggleLabel(group)"
+                            (clicked)="toggleGroup(group.rootId)"
+                        >
+                            {{
+                                isExpanded(group.rootId)
+                                    ? hideLabel()
+                                    : viewLabel()
+                            }}
+                        </ds-button>
+                    </div>
+                    @if (isExpanded(group.rootId)) {
+                        <p class="ds-checkbox-tree-summary__items">
+                            {{ itemNames(group.items) }}
+                        </p>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</div>

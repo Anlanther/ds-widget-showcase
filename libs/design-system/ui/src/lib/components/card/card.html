@@ -17,23 +17,19 @@
     ></button>
     } @if (hasHeader()) {
     <header class="ds-card__header">
-        @if (icon()) {
-        <span class="ds-card__icon" [attr.data-tone]="iconTone()">
-            <ds-icon [name]="icon()!" size="md" />
-        </span>
-        }
-        <div class="ds-card__titles">
-            @if (heading()) {
-            <h2 class="ds-card__heading">{{ heading() }}</h2>
-            } @if (subheading()) {
-            <p class="ds-card__subheading">{{ subheading() }}</p>
+        <ds-header
+            [heading]="heading()"
+            [subtitle]="subheading()"
+            [icon]="icon()"
+            [iconTone]="iconTone()"
+            [gap]="3"
+        >
+            @if (headerAction()) {
+            <div dsHeaderAction class="ds-card__header-action">
+                <ng-content select="[dsCardHeaderAction]" />
+            </div>
             }
-        </div>
-        @if (headerAction()) {
-        <div class="ds-card__header-action">
-            <ng-content select="[dsCardHeaderAction]" />
-        </div>
-        }
+        </ds-header>
     </header>
     }
 

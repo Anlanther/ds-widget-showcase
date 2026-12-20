@@ -88,7 +88,7 @@ Workspace metadata edits save the full workspace metadata map to `/api/me/worksp
 
 ## Grid and dialog behavior
 
-- Widget drag starts only from the `.widget-drag-handle` button inside the widget frame header because `draggable.ignoreContent` is enabled, keeping widget controls and inputs interactive.
+- Widget drag starts only from the `.widget-drag-handle` drag handle inside the widget frame header because `draggable.ignoreContent` is enabled, keeping widget controls and inputs interactive.
 - Resize handles are enabled on the east, south, and southeast edges; gridster resize callbacks write the updated layout into `WorkbenchStore`.
 - Drag, resize, edit, remove, and add interactions are available only to the `workspace-admin` role; other roles see the grid read-only.
 - The grid uses fixed row height and vertical scrolling inside the workspace area, packs items upward, and pushes neighbors during drag and resize.

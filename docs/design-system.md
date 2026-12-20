@@ -12,7 +12,7 @@ The design system is product-agnostic; components that carry widget-domain model
 | `@design-system/tokens`     | `libs/design-system/tokens`     | Named token libraries (`indigo-slate`, `amber-sand`, `sage-mist`) with light and dark palettes, shared density scales, generated defaults and static CSS, token types, runtime CSS generation. |
 | `@design-system/styles`     | `libs/design-system/styles`     | Framework-agnostic SCSS mixins, functions, breakpoints, and base reset helpers that emit semantic `--ds-*` custom properties.                                                                  |
 | `@design-system/icons`      | `libs/design-system/icons`      | Icon definition types, built-in SVG icon registry, and fallback icon name.                                                                                                                     |
-| `@design-system/ui`         | `libs/design-system/ui`         | Angular provider, service, density directive, and foundational standalone primitives including `ds-icon-tile`, `ds-empty-state`, `ds-banner`, and `ds-page-header`.                            |
+| `@design-system/ui`         | `libs/design-system/ui`         | Angular provider, service, density directive, and foundational standalone primitives including `ds-header`, `ds-icon-tile`, `ds-empty-state`, `ds-banner`, and `ds-page-header`.                            |
 | `@design-system/navigation` | `libs/design-system/navigation` | Navigation lists with collapsed mode, tabs, tab bars, lists, and steppers.                                                                                                                     |
 | `@design-system/forms`      | `libs/design-system/forms`      | Form controls, inputs, and `ControlValueAccessor` components.                                                                                                                                  |
 | `@design-system/overlays`   | `libs/design-system/overlays`   | Menus, dialogs, bottom sheets, snackbars, tooltips, and shared overlay infrastructure.                                                                                                         |
@@ -20,6 +20,7 @@ The design system is product-agnostic; components that carry widget-domain model
 | `@design-system/data`       | `libs/design-system/data`       | Sort headers, tables, cell template directives, and paginators.                                                                                                                                |
 | `@design-system/disclosure` | `libs/design-system/disclosure` | Accordions and expansion panels.                                                                                                                                                               |
 | `@design-system/pickers`    | `libs/design-system/pickers`    | Date and time pickers.                                                                                                                                                                         |
+| `@design-system/tree`       | `libs/design-system/tree`       | Draggable tree with CRUD editing and configurable node start and end slots.                                                                                                                   |
 
 Dependency direction is enforced with Nx tags and `@nx/enforce-module-boundaries`.
 The graph shows the component-family dependencies; every component package also depends directly on `@design-system/tokens`.
@@ -33,12 +34,15 @@ graph TD
   apps --> layout["@design-system/layout"]
   apps --> data["@design-system/data"]
   apps --> disclosure["@design-system/disclosure"]
+  apps --> tree["@design-system/tree"]
   apps --> ui["@design-system/ui"]
   forms --> overlays
   pickers --> overlays
   pickers --> date["@date-service/date-service"]
   forms --> ui
   pickers --> ui
+  tree --> forms
+  tree --> ui
   overlays --> ui
   navigation --> ui
   data --> ui
@@ -50,7 +54,7 @@ graph TD
 
 `@design-system/layout` depends only on `@design-system/tokens`.
 `@design-system/ui` depends on `@design-system/tokens` and `@design-system/icons` and re-exports both packages.
-Every component package except `@design-system/layout` and `@design-system/ui` depends on `@design-system/ui` and directly on `@design-system/tokens`; `@design-system/forms` and `@design-system/pickers` also depend on `@design-system/overlays`.
+Every component package except `@design-system/layout` and `@design-system/ui` depends on `@design-system/ui` and directly on `@design-system/tokens`; `@design-system/forms` and `@design-system/pickers` also depend on `@design-system/overlays`, and `@design-system/tree` depends on `@design-system/forms` for its inline rename input.
 `@design-system/styles` is framework-agnostic and consumed through Sass include paths rather than TypeScript imports, so it does not alter the runtime dependency graph or Module Federation shared config.
 `@design-system/pickers` also depends on `@date-service/date-service` for date parsing, arithmetic, and formatting.
 Widget composition layers such as `@widget-kit/<domain>` and `@widget-frame/widget-frame` consume these packages without changing the design system dependency direction.
@@ -108,6 +112,7 @@ import { DsMenu, DsMenuItem } from "@design-system/overlays";
 import { DsTable, DsPaginator } from "@design-system/data";
 import { DsAccordion } from "@design-system/disclosure";
 import { DsDatepicker } from "@design-system/pickers";
+import { DsTree } from "@design-system/tree";
 import { DsTabs, DsNavList } from "@design-system/navigation";
 ```
 

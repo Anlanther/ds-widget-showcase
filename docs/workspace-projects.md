@@ -18,6 +18,7 @@ All design system component libraries use the `ds` Angular component prefix, dep
 | `design-system-data`       | `libs/design-system/data`       | `@design-system/data`       | Sort headers, tables, and paginators.                        |
 | `design-system-disclosure` | `libs/design-system/disclosure` | `@design-system/disclosure` | Accordions and expansion panels.                             |
 | `design-system-pickers`    | `libs/design-system/pickers`    | `@design-system/pickers`    | Date and time pickers.                                       |
+| `design-system-tree`       | `libs/design-system/tree`       | `@design-system/tree`       | Draggable tree with CRUD editing and node slot templates.    |
 
 Key paths:
 
@@ -93,6 +94,7 @@ Remotes share singleton Angular, RxJS, `@shared-state/shared-state`, `@widget-fr
 Builds and dev servers use Rspack 2 through `@nx/angular-rspack` `createConfig` and `@nx/rspack/plugin` inferred targets; the plugin is registered in `nx.json`.
 Rspack configs use `createFederatedIndexConfig()` for `index`, which removes the generated `styles.js` classic script from the standalone index to avoid executing duplicate Module Federation runtime code and `import.meta` errors.
 The `core-grid` widget demonstrates the shared AG Grid toolkit with two grid presentations and distinct per-grid module arrays; see [core-grid.md](../apps/widgets/core-grid/docs/core-grid.md).
+The `core-filter` widget composes country, date, industry, company, and rating filters with design system select, autocomplete, chip, toggle, datepicker, and expansion panel components, binds host state through a component-provided store, and broadcasts a filter summary on the widget channel; see [core-filter.md](../apps/widgets/core-filter/docs/core-filter.md).
 Widget remotes use `resource()` from `@angular/core` instead of `rxResource()` for async loading state because Module Federation does not share the internal Angular `rxjs-interop` chunks; host code may continue using `rxResource()`.
 
 Key paths:

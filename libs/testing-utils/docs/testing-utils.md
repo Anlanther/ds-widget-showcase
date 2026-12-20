@@ -3,7 +3,7 @@
 `@testing-utils/testing-utils` owns the generic mock widget state helpers shared by showcase.
 Mock fixtures live under [mock-data](../src/lib/mock-data/) as opaque payloads that simulate host-supplied state without importing widget state types.
 Each widget owns its state interface and default state, so mock fixtures can change independently of widget projects.
-The current messaging widget set does not seed host mock state, so `WIDGET_MOCK_STATES` in `widget-state.mock.ts` is empty until a widget needs fixtures.
+`WIDGET_MOCK_STATES` in `widget-state.mock.ts` registers the `core-filter` widget fixture from [core-filter.mock.ts](../src/lib/mock-data/core-filter.mock.ts), which seeds country and rating filters when a seeded workspace places a `core-filter` widget; other widget types fall back to their own defaults.
 
 ## Public API
 

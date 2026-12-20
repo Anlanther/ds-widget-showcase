@@ -1,0 +1,39 @@
+import { Component } from "@angular/core";
+import { CoreFilter } from "../app/core-filter";
+import CORE_FILTER_METADATA from "../app/constants/core-filter.metadata";
+
+@Component({
+    selector: "app-remote-root",
+    imports: [CoreFilter],
+    template: `
+        <main class="remote-shell">
+            <app-core-filter
+                widgetId="preview"
+                workspaceId="preview"
+                appId="preview"
+                title="Core Filter"
+                subtitle="Standalone remote preview"
+                icon="sliders"
+                [tags]="metadata.tags"
+                [cols]="metadata.defaultCols"
+                [rows]="metadata.defaultRows"
+            />
+        </main>
+    `,
+    styles: `
+        :host {
+            display: block;
+            min-height: 100vh;
+            padding: var(--ds-space-6);
+            background: var(--ds-color-background);
+        }
+
+        .remote-shell {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+    `,
+})
+export class RemoteShell {
+    protected readonly metadata = CORE_FILTER_METADATA;
+}

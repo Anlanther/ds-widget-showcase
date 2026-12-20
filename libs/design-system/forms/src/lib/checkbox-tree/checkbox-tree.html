@@ -1,0 +1,161 @@
+<div
+    class="ds-checkbox-tree"
+    [class.ds-checkbox-tree--invalid]="isInvalid()"
+    [class.ds-checkbox-tree--disabled]="isDisabled()"
+    (focusout)="onFocusOut($event)"
+>
+    @if (label()) {
+        <span class="ds-checkbox-tree__label" [id]="labelId()">
+            {{ label() }}
+            @if (required()) {
+                <span class="ds-checkbox-tree__required" aria-hidden="true"
+                    >*</span
+                >
+            }
+        </span>
+    }
+
+    @if (showFilter()) {
+        <ds-input
+            class="ds-checkbox-tree__filter"
+            [label]="filterLabel()"
+            [placeholder]="filterPlaceholder()"
+            prefixIcon="search"
+            [clearable]="true"
+            [size]="size()"
+            [disabled]="isDisabled()"
+            [value]="query()"
+            (valueChange)="onQueryChange($event)"
+        />
+    }
+
+    <div
+        class="ds-checkbox-tree__panel"
+        [style.max-height]="maxHeight() ?? null"
+    >
+        @if (visibleNodes().length === 0) {
+            <div class="ds-checkbox-tree__empty">{{ emptyMessage() }}</div>
+        } @else {
+            <ul
+                class="ds-checkbox-tree__tree"
+                role="tree"
+                aria-multiselectable="true"
+                [attr.aria-label]="
+                    label() ? null : (ariaLabel() ?? 'Options')
+                "
+                [attr.aria-labelledby]="label() ? labelId() : null"
+                [attr.aria-describedby]="describedBy()"
+                [attr.aria-invalid]="isInvalid() ? 'true' : null"
+                [attr.aria-disabled]="isDisabled() ? 'true' : null"
+            >
+                @for (node of visibleNodes(); track node.id) {
+                    <li
+                        class="ds-checkbox-tree__item"
+                        role="treeitem"
+                        [id]="nodeElementId(node.id)"
+                        [attr.aria-level]="node.level + 1"
+                        [attr.aria-posinset]="node.position"
+                        [attr.aria-setsize]="node.setSize"
+                        [attr.aria-expanded]="
+                            node.isLeaf ? null : node.isExpanded
+                        "
+                        [attr.aria-checked]="
+                            node.isChecked
+                                ? 'true'
+                                : node.isIndeterminate
+                                  ? 'mixed'
+                                  : 'false'
+                        "
+                        [attr.aria-disabled]="
+                            isDisabled() || node.isDisabled ? 'true' : null
+                        "
+                        [attr.tabindex]="tabIndex(node)"
+                        [style.--ds-tree-level]="node.level"
+                        (focus)="onRowFocus($event, node.id)"
+                        (keydown)="onNodeKeydown($event, node)"
+                    >
+                        <div class="ds-checkbox-tree__row">
+                            @if (node.isLeaf) {
+                                <span
+                                    class="ds-checkbox-tree__spacer"
+                                    aria-hidden="true"
+                                ></span>
+                            } @else {
+                                <span
+                                    class="ds-checkbox-tree__toggle"
+                                    aria-hidden="true"
+                                    (click)="onToggleExpanded($event, node)"
+                                >
+                                    <ds-icon
+                                        [name]="
+                                            node.isExpanded
+                                                ? 'chevron-down'
+                                                : 'chevron-right'
+                                        "
+                                        size="sm"
+                                    />
+                                </span>
+                            }
+
+                            <span
+                                class="ds-checkbox-tree__select"
+                                [class.ds-checkbox-tree__select--disabled]="
+                                    isDisabled() || node.isDisabled
+                                "
+                                (click)="onToggleSelected($event, node)"
+                            >
+                                <span
+                                    class="ds-checkbox-tree__checkbox"
+                                    [class.ds-checkbox-tree__checkbox--checked]="
+                                        node.isChecked
+                                    "
+                                    [class.ds-checkbox-tree__checkbox--indeterminate]="
+                                        node.isIndeterminate
+                                    "
+                                    aria-hidden="true"
+                                >
+                                    @if (node.isIndeterminate) {
+                                        <span
+                                            class="ds-checkbox-tree__dash"
+                                        ></span>
+                                    } @else if (node.isChecked) {
+                                        <ds-icon name="check" size="sm" />
+                                    }
+                                </span>
+                                <span class="ds-checkbox-tree__name">{{
+                                    node.name
+                                }}</span>
+                                @if (showCounts() && !node.isLeaf) {
+                                    <span class="ds-checkbox-tree__count"
+                                        >({{ node.selectedCount }}/{{
+                                            node.totalCount
+                                        }})</span
+                                    >
+                                }
+                            </span>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+
+    @if (error()) {
+        <p
+            class="ds-checkbox-tree__message ds-checkbox-tree__message--error"
+            [id]="errorId()"
+        >
+            {{ error() }}
+        </p>
+    } @else if (hint()) {
+        <p class="ds-checkbox-tree__message" [id]="hintId()">{{ hint() }}</p>
+    }
+
+    @if (showSummary()) {
+        <ds-checkbox-tree-summary
+            class="ds-checkbox-tree__summary"
+            [selection]="selection()"
+            [size]="size()"
+        />
+    }
+</div>

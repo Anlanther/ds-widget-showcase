@@ -37,7 +37,9 @@ export class ShellPage {
             this.page.getByText("Loading widget remote..."),
         ).toHaveCount(0);
         await expect(
-            this.page.locator("app-widget-frame .widget-frame__title"),
+            this.page
+                .locator("app-widget-frame")
+                .getByRole("heading", { level: 2 }),
         ).toHaveCount(3);
     }
 }

@@ -1,0 +1,45 @@
+<div class="ds-header">
+    @if (icon()) {
+    <ds-icon-tile
+        [icon]="icon()!"
+        [tone]="iconTone()"
+        [scale]="iconScale()"
+    />
+    } @if (heading() || subtitle()) {
+    <div class="ds-header__titles">
+        @if (heading()) { @switch (level()) { @case (1) {
+        <h1 class="ds-header__heading" [attr.id]="headingId() ?? null">
+            {{ heading() }}
+        </h1>
+        } @case (3) {
+        <h3 class="ds-header__heading" [attr.id]="headingId() ?? null">
+            {{ heading() }}
+        </h3>
+        } @case (4) {
+        <h4 class="ds-header__heading" [attr.id]="headingId() ?? null">
+            {{ heading() }}
+        </h4>
+        } @case (5) {
+        <h5 class="ds-header__heading" [attr.id]="headingId() ?? null">
+            {{ heading() }}
+        </h5>
+        } @case (6) {
+        <h6 class="ds-header__heading" [attr.id]="headingId() ?? null">
+            {{ heading() }}
+        </h6>
+        } @default {
+        <h2 class="ds-header__heading" [attr.id]="headingId() ?? null">
+            {{ heading() }}
+        </h2>
+        } } } @if (subtitle()) {
+        <p class="ds-header__subtitle" [attr.id]="subtitleId() ?? null">
+            {{ subtitle() }}
+        </p>
+        }
+    </div>
+    } @if (hasAction()) {
+    <div class="ds-header__action">
+        <ng-content select="[dsHeaderAction]" />
+    </div>
+    }
+</div>

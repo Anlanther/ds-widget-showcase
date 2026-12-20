@@ -1,0 +1,9 @@
+<ds-inline aria-label="Rating" [gap]="4" [wrap]="true">
+    @for (option of options; track option.key) {
+        <ds-toggle
+            [label]="option.label"
+            [checked]="value()[option.key]"
+            (changed)="setRating(option.key, $event)"
+        />
+    }
+</ds-inline>

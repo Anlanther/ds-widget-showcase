@@ -13,7 +13,11 @@ import {
     viewChild,
 } from "@angular/core";
 import { DsSize } from "@design-system/tokens";
-import { DsIconButton } from "@design-system/ui";
+import {
+    DsHeader,
+    DsHeaderAction,
+    DsIconButton,
+} from "@design-system/ui";
 import { DsOverlayRef, DsOverlayService } from "../overlay/overlay";
 
 export type DsBottomSheetDismissReason =
@@ -37,7 +41,7 @@ let nextSheetId = 0;
 
 @Component({
     selector: "ds-bottom-sheet",
-    imports: [DsIconButton],
+    imports: [DsHeader, DsHeaderAction, DsIconButton],
     templateUrl: "./bottom-sheet.html",
     styleUrl: "./bottom-sheet.scss",
     host: {

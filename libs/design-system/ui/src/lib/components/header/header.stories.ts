@@ -1,0 +1,225 @@
+import {
+    moduleMetadata,
+    type Meta,
+    type StoryObj,
+} from "@storybook/angular-vite";
+import { DsBadge, type DsBadgeVariant } from "../badge/badge";
+import { DsButton } from "../button/button";
+import type { DsIconTileScale } from "../icon-tile/icon-tile";
+import {
+    DsHeader,
+    DsHeaderAction,
+    type DsHeaderAlign,
+    type DsHeaderGap,
+    type DsHeaderHeadingSize,
+    type DsHeaderLevel,
+    type DsHeaderSubtitleSize,
+} from "./header";
+
+interface HeaderArgs {
+    heading?: string;
+    headingId?: string;
+    subtitle?: string;
+    subtitleId?: string;
+    level?: DsHeaderLevel;
+    headingSize?: DsHeaderHeadingSize;
+    subtitleSize?: DsHeaderSubtitleSize;
+    icon?: string;
+    iconTone?: DsBadgeVariant;
+    iconScale?: DsIconTileScale;
+    gap?: DsHeaderGap;
+    align?: DsHeaderAlign;
+    truncate?: boolean;
+    size?: "sm" | "md" | "lg";
+    showBadge?: boolean;
+    showButton?: boolean;
+}
+
+const meta: Meta<HeaderArgs> = {
+    title: "Components/Header",
+    decorators: [
+        moduleMetadata({
+            imports: [DsHeader, DsHeaderAction, DsBadge, DsButton],
+        }),
+    ],
+    args: {
+        heading: "Collaborators",
+        subtitle: "People with access to this workspace",
+        level: 2,
+        headingSize: "lg",
+        subtitleSize: "sm",
+        icon: "users",
+        iconTone: "primary",
+        iconScale: "md",
+        gap: 3,
+        align: "start",
+        truncate: false,
+        size: "md",
+        showBadge: true,
+        showButton: false,
+    },
+    argTypes: {
+        level: { control: "select", options: [1, 2, 3, 4, 5, 6] },
+        headingSize: {
+            control: "select",
+            options: ["sm", "md", "lg", "xl", "2xl"],
+        },
+        subtitleSize: {
+            control: "select",
+            options: ["xs", "sm", "md", "lg"],
+        },
+        iconTone: {
+            control: "select",
+            options: [
+                "neutral",
+                "primary",
+                "success",
+                "warning",
+                "danger",
+                "info",
+                "outline",
+            ],
+        },
+        iconScale: { control: "select", options: ["sm", "md", "lg"] },
+        gap: { control: "select", options: [1, 2, 3, 4, 5, 6, 7, 8] },
+        align: { control: "select", options: ["start", "center"] },
+        size: { control: "select", options: ["sm", "md", "lg"] },
+    },
+    render: ({
+        showBadge,
+        showButton,
+        heading,
+        headingId,
+        subtitle,
+        subtitleId,
+        level,
+        headingSize,
+        subtitleSize,
+        icon,
+        iconTone,
+        iconScale,
+        gap,
+        align,
+        truncate,
+        size,
+    }) => ({
+        props: {
+            heading,
+            headingId,
+            subtitle,
+            subtitleId,
+            level,
+            headingSize,
+            subtitleSize,
+            icon,
+            iconTone,
+            iconScale,
+            gap,
+            align,
+            truncate,
+            size,
+            showBadge,
+            showButton,
+        },
+        template: `
+            <ds-header
+                [heading]="heading"
+                [headingId]="headingId"
+                [subtitle]="subtitle"
+                [subtitleId]="subtitleId"
+                [level]="level"
+                [headingSize]="headingSize"
+                [subtitleSize]="subtitleSize"
+                [icon]="icon"
+                [iconTone]="iconTone"
+                [iconScale]="iconScale"
+                [gap]="gap"
+                [align]="align"
+                [truncate]="truncate"
+                [size]="size"
+            >
+                @if (showBadge) {
+                    <ds-badge dsHeaderAction variant="info">4</ds-badge>
+                }
+                @if (showButton) {
+                    <ds-button dsHeaderAction variant="outline" size="sm">
+                        Edit
+                    </ds-button>
+                }
+            </ds-header>
+        `,
+    }),
+};
+
+export default meta;
+type Story = StoryObj<HeaderArgs>;
+
+export const Default: Story = {};
+
+export const HeadingStyles: Story = {
+    args: {
+        heading: "Navigation lock",
+        subtitle: "Stops tabs, apps, workspaces, and URL changes while enabled.",
+        headingSize: "xl",
+        subtitleSize: "md",
+        icon: "lock",
+        iconTone: "warning",
+        showBadge: false,
+        showButton: true,
+    },
+};
+
+export const Centered: Story = {
+    args: {
+        heading: "Send Message",
+        subtitle: "Broadcast a message to the current app channel",
+        icon: "mail",
+        align: "center",
+        showBadge: false,
+    },
+};
+
+export const Truncated: Story = {
+    args: {
+        heading: "Interoperability workspace with a long heading that truncates",
+        subtitle:
+            "This subtitle also truncates when the header is constrained by its container",
+        truncate: true,
+        showBadge: false,
+    },
+    render: (args) => ({
+        props: { ...args },
+        template: `
+            <div style="width: 280px; border: 1px solid var(--ds-color-border); padding: var(--ds-space-3);">
+                <ds-header
+                    [heading]="heading"
+                    [headingId]="headingId"
+                    [subtitle]="subtitle"
+                    [subtitleId]="subtitleId"
+                    [level]="level"
+                    [headingSize]="headingSize"
+                    [subtitleSize]="subtitleSize"
+                    [icon]="icon"
+                    [iconTone]="iconTone"
+                    [iconScale]="iconScale"
+                    [gap]="gap"
+                    [align]="align"
+                    [truncate]="truncate"
+                    [size]="size"
+                >
+                    @if (showBadge) {
+                        <ds-badge dsHeaderAction variant="info">4</ds-badge>
+                    }
+                </ds-header>
+            </div>
+        `,
+    }),
+};
+
+export const DensitySmall: Story = {
+    args: { size: "sm", showBadge: false },
+};
+
+export const DensityLarge: Story = {
+    args: { size: "lg", showBadge: false },
+};

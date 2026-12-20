@@ -1,0 +1,9 @@
+<ds-autocomplete
+    label="Industry"
+    placeholder="Search industries"
+    [minLength]="1"
+    [clearable]="true"
+    [options]="options"
+    [value]="value()"
+    (valueChange)="onValueChange($event)"
+/>

@@ -5,7 +5,7 @@ It uses Nx 24, Angular 22.3, and TypeScript 6.
 
 ## Projects
 
-Nx detects thirty projects:
+Nx detects thirty-two projects:
 
 - `nx-angular-repo` - the workspace root project, defined in `project.json`, which holds workspace-level targets such as `local-registry`.
 - `design-system` - the publishable Angular core and primitives library in `libs/design-system/ui`, published as `@design-system/ui`.
@@ -16,6 +16,7 @@ Nx detects thirty projects:
 - `design-system-data` - the Angular data component library in `libs/design-system/data`, published as `@design-system/data`.
 - `design-system-disclosure` - the Angular disclosure component library in `libs/design-system/disclosure`, published as `@design-system/disclosure`.
 - `design-system-pickers` - the Angular picker component library in `libs/design-system/pickers`, published as `@design-system/pickers`.
+- `design-system-tree` - the Angular tree component library in `libs/design-system/tree`, published as `@design-system/tree`.
 - `design-system-tokens` - the framework-agnostic token library in `libs/design-system/tokens`, published as `@design-system/tokens`, hosting the `indigo-slate`, `amber-sand`, and `sage-mist` token libraries with light and dark palettes.
 - `design-system-styles` - the framework-agnostic Sass helper library in `libs/design-system/styles`, published as `@design-system/styles`.
 - `design-system-icons` - the framework-agnostic icon library in `libs/design-system/icons`, published as `@design-system/icons`.
@@ -32,6 +33,7 @@ Nx detects thirty projects:
 - `widgets-message-logger` - the message logger showcase widget Module Federation remote in `apps/widgets/message-logger`.
 - `widgets-showcase-console` - the showcase console showcase widget Module Federation remote in `apps/widgets/showcase-console`.
 - `widgets-core-grid` - the core grid showcase widget Module Federation remote in `apps/widgets/core-grid`.
+- `widgets-core-filter` - the core filter showcase filter form Module Federation remote in `apps/widgets/core-filter`.
 - `ports` - the workspace port registry tooling in `tools/ports`.
 - `widget-plugin` - the local Nx plugin in `tools/widget-plugin` with the `@workspace/widget-plugin:widget-library` generator.
 - `local-backend` - the local mock OAuth and user state backend in `tools/local-backend` that serves `/api` on port `4400`.
@@ -70,6 +72,7 @@ npx nx build design-system-layout
 npx nx build design-system-data
 npx nx build design-system-disclosure
 npx nx build design-system-pickers
+npx nx build design-system-tree
 ```
 
 Build the date service library:
@@ -119,6 +122,7 @@ npx nx build widgets-send-message
 Run widget-local Playwright tests:
 
 ```sh
+npx nx run widgets-core-filter:e2e
 npx nx run widgets-core-grid:e2e
 npx nx run widgets-showcase-console:e2e
 ```

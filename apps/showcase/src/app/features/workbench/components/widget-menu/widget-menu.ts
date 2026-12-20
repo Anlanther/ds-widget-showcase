@@ -13,6 +13,7 @@ import {
     DsBadge,
     DsBanner,
     DsBannerAction,
+    DsDragHandle,
     DsIcon,
     DsIconButton,
     DsIconTile,
@@ -55,6 +56,7 @@ const KEYBOARD_STEP_LARGE = 48;
         DsBanner,
         DsBannerAction,
         DsChipList,
+        DsDragHandle,
         DsIcon,
         DsIconButton,
         DsIconTile,
@@ -271,7 +273,15 @@ export class WidgetMenu {
             return;
         }
         event.preventDefault();
-        handle.focus({ preventScroll: true });
+        const button =
+            event.target instanceof Element
+                ? event.target.closest("button")
+                : null;
+        if (button instanceof HTMLElement) {
+            button.focus({ preventScroll: true });
+        } else {
+            handle.focus({ preventScroll: true });
+        }
         handle.setPointerCapture(event.pointerId);
         this.drag = {
             pointerId: event.pointerId,

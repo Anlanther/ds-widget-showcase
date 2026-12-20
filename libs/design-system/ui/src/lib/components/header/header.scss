@@ -1,0 +1,73 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+    min-width: 0;
+    font-family: var(--ds-font-family);
+}
+
+.ds-header {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ds-header-gap, var(--ds-space-3));
+    min-width: 0;
+}
+
+:host([data-align="center"]) .ds-header {
+    align-items: center;
+}
+
+.ds-header__titles {
+    @include ds.stack(1);
+    flex: 1;
+}
+
+.ds-header__heading {
+    @include ds.heading-lg();
+}
+
+:host([data-heading-size="sm"]) .ds-header__heading {
+    @include ds.heading(sm);
+}
+
+:host([data-heading-size="md"]) .ds-header__heading {
+    @include ds.heading(md);
+}
+
+:host([data-heading-size="xl"]) .ds-header__heading {
+    @include ds.heading(xl);
+}
+
+:host([data-heading-size="2xl"]) .ds-header__heading {
+    @include ds.heading(2xl);
+}
+
+.ds-header__subtitle {
+    @include ds.muted-text(sm);
+    margin: 0;
+}
+
+:host([data-subtitle-size="xs"]) .ds-header__subtitle {
+    @include ds.muted-text(xs);
+}
+
+:host([data-subtitle-size="md"]) .ds-header__subtitle {
+    @include ds.muted-text(md);
+}
+
+:host([data-subtitle-size="lg"]) .ds-header__subtitle {
+    @include ds.muted-text(lg);
+}
+
+:host([data-truncate="true"]) .ds-header__heading,
+:host([data-truncate="true"]) .ds-header__subtitle {
+    @include ds.truncate();
+}
+
+.ds-header__action {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ds-space-2);
+    margin-inline-start: auto;
+}

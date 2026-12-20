@@ -15,6 +15,7 @@ This document covers working on the design system packages and the workspace gua
 - `libs/design-system/data` is the Angular `@design-system/data` package for data components.
 - `libs/design-system/disclosure` is the Angular `@design-system/disclosure` package for accordions and expansion panels.
 - `libs/design-system/pickers` is the Angular `@design-system/pickers` package for date and time pickers.
+- `libs/design-system/tree` is the Angular `@design-system/tree` package for the draggable CRUD tree and its node slot directives.
 - `libs/design-system/ui/src/lib/core` contains the provider, service, config, and density directive.
 - `libs/design-system/ui/src/lib/components` contains the foundational primitives.
 - `libs/design-system/ui/.storybook` contains Storybook configuration, preview providers, and preview styles.
@@ -62,7 +63,8 @@ Do not hand-edit generated token libraries or static CSS.
     - Data components: `libs/design-system/data/src/index.ts`.
     - Disclosure components: `libs/design-system/disclosure/src/index.ts`.
     - Picker components: `libs/design-system/pickers/src/index.ts`.
-- Component packages import foundational symbols from `@design-system/ui`, and form/picker packages may import overlay infrastructure from `@design-system/overlays`.
+    - Tree components: `libs/design-system/tree/src/index.ts`.
+- Component packages import foundational symbols from `@design-system/ui`, form and picker packages may import overlay infrastructure from `@design-system/overlays`, and the tree package imports `DsInput` from `@design-system/forms` for inline rename editing.
 - Create a new component package when a family needs independent ownership or build boundaries; do not add secondary entry points to an existing package.
 - Add every new `@design-system/<domain>`, `@widget-kit/<domain>`, service, shared-state, or widget-frame package that the host and remotes both import to `createSharedConfig()` in `tools/module-federation/shared.ts` so the showcase host and widget remotes share one singleton instance.
 - Add or update the component's `*.stories.ts` file so Storybook covers its key states and variants.
@@ -134,6 +136,7 @@ Do not add app imports to the design system packages.
 - `design-system-data`
 - `design-system-disclosure`
 - `design-system-pickers`
+- `design-system-tree`
 
 The fixed relationship keeps token, icon, and Angular component package versions aligned when releasing.
 Each design system project has an `nx-release-publish` target and release manifest configuration.
@@ -152,6 +155,7 @@ Build outputs:
 - `dist/libs/design-system/data` for `@design-system/data`.
 - `dist/libs/design-system/disclosure` for `@design-system/disclosure`.
 - `dist/libs/design-system/pickers` for `@design-system/pickers`.
+- `dist/libs/design-system/tree` for `@design-system/tree`.
 
 The tokens build copies `tokens.css`, `density.json`, and the `themes/` token library sources into the package output.
 Each component package declares its `@design-system/*` dependencies and lists them in `allowedNonPeerDependencies` in its `ng-package.json`.
@@ -186,6 +190,7 @@ npx nx run local-widget-host:serve
 npx nx run showcase:local
 npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-message
 npx nx run-many -t serve -p showcase widgets-send-message
+npx nx run widgets-core-filter:e2e
 npx nx run widgets-core-grid:e2e
 npx nx run widgets-showcase-console:e2e
 npm run graph
@@ -195,5 +200,5 @@ The workspace has no unit test targets configured yet.
 Storybook stories provide the interactive component preview, and Playwright covers the host and widget-remote flows.
 The root Playwright suite, run with `npm run test:visual`, resets the Playwright state file and runs all specs under `tests/`: the visual baseline for the authorize page, Apps, My Apps, the Interopability workspace, and the Console Lab workspace, plus the core grid workspace and showcase console specs.
 `npm run test:visual:update` refreshes reviewed intentional visual snapshots.
-Widget-local Playwright tests run with `npx nx run widgets-core-grid:e2e` and `npx nx run widgets-showcase-console:e2e`.
+Widget-local Playwright tests run with `npx nx run widgets-core-filter:e2e`, `npx nx run widgets-core-grid:e2e`, and `npx nx run widgets-showcase-console:e2e`.
 Add unit, accessibility, and end-to-end tests before treating component contracts as stable across many applications.

@@ -18,6 +18,7 @@ Use this when reviewing or migrating stylesheets or deciding between a mixin, a 
 | Centered empty, loading, or error state with title, message, and action | `ds-empty-state` with projected actions |
 | Warning or danger callout with optional icon and action | `ds-banner` with `dsBannerAction` projection |
 | Page or section heading group with description and end content | `ds-page-header` or typography mixins |
+| Card, dialog, sheet, or widget heading with icon, subtitle, and actions | `ds-header` with `dsHeaderAction` projection |
 | Icon in a tone-colored tile | `ds-icon-tile` |
 | Flex column or row layout with gap and alignment | `ds-stack` or `ds-inline` |
 | Grid of cards or form fields | `ds-grid-list` and `ds-grid-tile` including numeric gutter steps |

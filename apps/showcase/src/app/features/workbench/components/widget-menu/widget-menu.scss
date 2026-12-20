@@ -29,31 +29,6 @@
     background: var(--ds-color-surface-raised);
 }
 
-.widget-menu__drag-handle {
-    @include ds.reset-button();
-    @include ds.transition(background-color, color);
-    @include ds.focus-visible(1px, false);
-    box-sizing: border-box;
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: var(--ds-control-height);
-    height: var(--ds-control-height);
-    border-radius: var(--ds-radius-sm);
-    color: var(--ds-color-text-muted);
-    cursor: grab;
-    touch-action: none;
-
-    &:hover {
-        background: var(--ds-color-surface-sunken);
-        color: var(--ds-color-text);
-    }
-}
-
-:host(.widget-menu--dragging) .widget-menu__drag-handle {
-    cursor: grabbing;
-}
 
 .widget-menu__heading {
     display: flex;
