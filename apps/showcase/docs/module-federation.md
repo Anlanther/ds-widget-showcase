@@ -40,7 +40,7 @@ The host build writes to `dist/apps/showcase/browser` and each remote build writ
 [remote-widget-loader.ts](../src/app/features/workbench/services/remote-widget-loader.ts) resolves a widget type to its discovered container, loads and caches the remote component promise per type, and removes failed entries so a retry can succeed.
 [remote-widget.ts](../src/app/features/workbench/components/remote-widget/remote-widget.ts) models loading, resolved, and error states with `resource()` and renders the loaded component with `NgComponentOutlet`.
 It passes the shared contract inputs from `@shared-state/shared-state`: `appId` from the active workbench tab, `widgetId` from `metadata.uuid`, `workspaceId`, the widget frame chrome inputs mapped from metadata and widget config (`tags`, `cols`, `rows`, and `manageable` included), and the `onAction` callback input.
-[shell.ts](../src/app/shell/shell.ts) seeds widget state into `SharedStateService` from per-widget mock data in the [testing-utils](../../../libs/testing-utils/src/lib/mock-data/) library when fixtures exist, and [workspace-page.ts](../src/app/features/workbench/workspace-page.ts) renders the grids through [workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts) and the floating [widget menu](../src/app/features/workbench/components/widget-menu/widget-menu.ts).
+[shell.ts](../src/app/shell/shell.ts) calls `createMockWidgetStates(WORKSPACE_TABS)` to seed widget state into `SharedStateService` from per-widget mock data in the [testing-utils](../../../libs/testing-utils/src/lib/mock-data/) library when fixtures exist; `WORKSPACE_TABS` and the mock state map are currently empty, so no state is seeded at present, and [workspace-page.ts](../src/app/features/workbench/workspace-page.ts) renders the grids through [workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts) and the floating [widget menu](../src/app/features/workbench/components/widget-menu/widget-menu.ts).
 Widget metadata, menu, grid, and layout behavior is documented in [workspace-widgets.md](./workspace-widgets.md).
 Widget actions are emitted through the `RemoteWidget` `action` output; `WorkspaceGrid` maps frame `edit` and `remove` actions to its layout management outputs, and `WorkspacePage` handles `notify` actions.
 The remote widget template shows a loading status while the resource resolves and an alert with a retry action if loading fails.
@@ -134,7 +134,7 @@ Confirm the host loads metadata and widgets from the manifest and each remote bu
 - [local-backend](../../../tools/local-backend/docs/local-backend.md) - local mock OAuth and user state backend.
 - [remote-widget.ts](../src/app/features/workbench/components/remote-widget/remote-widget.ts) - loads remote components and renders them with their inputs.
 - [workbench.model.ts](../src/app/features/workbench/models/workbench.model.ts) - tab, workspace, widget instance, and editor types.
-- [shell.ts](../src/app/shell/shell.ts) - application shell, top bar, grouped tabs, and widget state seeding.
+- [shell.ts](../src/app/shell/shell.ts) - application shell, top bar, grouped tabs, URL sync, and widget state seeding.
 - [workspace-page.ts](../src/app/features/workbench/workspace-page.ts) - active workspace tab page and widget host.
 - [widget-catalog.ts](../src/app/core/federation/widget-catalog.ts) - runtime widget metadata discovery across manifest remotes.
 - [widget-remote.constants.ts](../src/app/core/federation/widget-remote.constants.ts) - `Widget` and `Metadata` expose names.

@@ -17,8 +17,8 @@ Use the narrowest layer that fits the change:
 ## Choose the default token library and density
 
 `provideDesignSystem` configures the showcase globally.
-The current application default is `indigo-slate` with `md` density, and [app.config.ts](../src/app/app.config.ts) restores the stored token library, color scheme, and density through `provideDesignSystem({ theme, colorScheme, density })`.
-Preference storage and runtime updates are described in [state-management.md](./state-management.md).
+The current application default is `indigo-slate` with light mode and `md` density from `provideDesignSystem()` in [app.config.ts](../src/app/app.config.ts); stored per-user preferences are loaded separately by `AuthService` through `DesignSystemPreferencesService.load()` after session validation.
+Preference storage and runtime updates are described in [top-bar-controls.md](./top-bar-controls.md) and [state-management.md](./state-management.md).
 
 ```ts
 import { provideDesignSystem } from "@design-system/ui";
@@ -51,7 +51,7 @@ Valid `theme` values come from `DS_THEMES` and currently include `indigo-slate`,
 
 ## Switch or override at runtime
 
-The showcase top bar exposes a palette menu that calls `DsDesignSystemService.setTheme()` for the selected token library and a sun/moon toggle that calls `DsDesignSystemService.setColorScheme()` for light and dark mode.
+The showcase user menu in the top bar exposes token library items that route through `DesignSystemPreferencesService.setTheme()` and a light/dark toggle item that routes through `DesignSystemPreferencesService.setColorScheme()`; the preference service updates `DsDesignSystemService` and persists the change.
 For the complete top bar interaction flow, see [top-bar-controls.md](./top-bar-controls.md).
 Use the service directly when a widget or feature needs runtime control.
 
@@ -85,12 +85,8 @@ export class ExampleComponent {
 }
 ```
 
-`setTheme()` switches the active token library, keeps the current color scheme, updates `data-ds-theme` on the document root, and clears runtime token and density overrides.
-`setColorScheme()` switches between `light` and `dark`, updates `data-ds-color-scheme` on the document root, and refreshes the active token values.
-`setThemeTokens()` merges overrides into the active token library and color scheme and writes a runtime override stylesheet.
-`setDensity()` updates the root density, and `setDensityScale()` overrides one density scale.
-`reset()` returns to the default token library, color scheme, and density and removes runtime overrides.
-The service exposes read-only `theme`, `colorScheme`, `tokens`, `densityScales`, `icons`, and `density` signals.
+`setThemeTokens()` merges overrides into the active token library and color scheme and writes a runtime override stylesheet, `setDensity()` updates the root density, `setDensityScale()` overrides one density scale, and `reset()` returns to the defaults and removes runtime overrides.
+The service exposes read-only `theme`, `colorScheme`, `tokens`, `densityScales`, `icons`, and `density` signals; switching behavior and persistence for theme and color scheme are documented in [top-bar-controls.md](./top-bar-controls.md).
 
 ## Scope tokens to a subtree
 
@@ -101,9 +97,10 @@ Setting `data-ds-theme` or `data-ds-color-scheme` on any subtree applies those t
 ```html
 <section data-ds-theme="sage-mist">
     <app-remote-widget
-        kind="tokens"
+        [type]="'send-message'"
         [widget]="widget"
         workspaceId="workspace-id"
+        appId="builtin:interopability-test"
     />
 </section>
 ```
@@ -113,9 +110,10 @@ Density scoping uses the `[dsDensity]` directive.
 ```html
 <div [dsDensity]="'sm'">
     <app-remote-widget
-        kind="surfaces"
+        [type]="'receive-message'"
         [widget]="widget"
         workspaceId="workspace-id"
+        appId="builtin:interopability-test"
     />
 </div>
 ```
@@ -190,28 +188,13 @@ export class ExampleWidget {
 }
 ```
 
-Widget `constants/` folders hold widget options, messages, default state, and option lists; host-supplied mock data lives in the [testing-utils](../../../libs/testing-utils/src/lib/mock-data/) library.
-They are not a place to store design token values.
-Widget `models/` folders hold each widget's own state interfaces, types, and type guards, keeping widget projects decoupled.
-Each widget is packaged as its own Module Federation remote under `apps/widgets/<widget-name>` with `src/app/components/`, `src/app/models/`, and `src/app/constants/` folders.
+Widget `constants/` and `models/` folders are not a place to store design token values; that folder layout, widget metadata, and Module Federation packaging are owned by the `widget-manager` skill.
 Widgets are rendered by the host at runtime with shared singleton Angular, `@shared-state/shared-state`, and design system modules, so the host's `DsDesignSystemService` and CSS variables drive remote widget rendering.
 Widget components use the shared contract inputs from `@shared-state/shared-state`, documented in [widget-contract.md](../../../libs/shared-state/docs/widget-contract.md).
 
 ## Validation
 
-Run lint and build for the showcase host and the affected widget remotes:
-
-```sh
-npx nx run-many -t lint -p widgets-<widget-name>,showcase --skip-nx-cache
-npx nx run-many -t build -p widgets-<widget-name>,showcase --skip-nx-cache
-```
-
-Serve the host with the affected remotes:
-
-```sh
-npx nx run-many -t serve -p showcase widgets-<widget-name>
-```
-
+Run lint, build, and serve validation for the host and affected widget remotes as described in [module-federation.md](./module-federation.md) and the `widget-manager` skill.
 In the running showcase, verify every affected widget at `sm`, `md`, and `lg` density, in both light and dark mode, and across all token libraries.
 Confirm that colors, typography, radii, shadows, and motion update when the token library or color scheme changes.
 Also verify that keyboard focus and accessible names remain intact.

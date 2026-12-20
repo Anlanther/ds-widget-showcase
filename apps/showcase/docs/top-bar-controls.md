@@ -1,18 +1,25 @@
 # Top Bar Controls
 
-The showcase top `ds-tab-bar` exposes right-aligned utility controls: a token library palette menu, a light/dark mode toggle, help and notification actions, and a component size menu.
-This document covers the light/dark toggle and the density menu end to end.
+The showcase top `ds-tab-bar` exposes right-aligned utility controls: help and notification actions and a user menu.
+The user menu contains the token library selection, the light/dark mode toggle, the component size options, and log out.
 For token library configuration and token source files, see [widget-design-tokens.md](./widget-design-tokens.md).
+
+## User menu
+
+The `user` icon opens a `ds-menu` with the signed-in user's name as its heading, falling back to `Account`.
+The menu is built from the `userMenuItems` computed in [shell.ts](../src/app/shell/shell.ts) and uses `selectionMode="none"` because it mixes three groups of options plus a destructive action.
+The menu triggers `onUserMenuSelect(item)` for item selection and shows a check icon on the active token library and density items.
+Selecting `Log out` calls `AuthService.logout(router.url)` and navigates to the returned authorize route; see [auth-and-access.md](./auth-and-access.md).
 
 ## Light and dark mode toggle
 
-The toggle is a `ds-icon-button` in [shell.html](../src/app/shell/shell.html) placed between the token library palette menu and the help action.
-It shows a moon icon in light mode and a sun icon in dark mode.
-Its accessible label swaps between `Switch to dark mode` and `Switch to light mode`, so screen reader users hear the next action.
+The user menu contains a light/dark toggle item that shows a moon icon with `Switch to dark mode` in light mode and a sun icon with `Switch to light mode` in dark mode.
+The item description repeats the current mode.
+Selecting it calls `toggleColorScheme()` in [shell.ts](../src/app/shell/shell.ts).
 
 ### Click flow
 
-1. Clicking the button calls `toggleColorScheme()` in [shell.ts](../src/app/shell/shell.ts).
+1. Selecting the toggle item calls `toggleColorScheme()` through `onUserMenuSelect()`.
 2. `isDarkMode` is a computed signal over `DsDesignSystemService.colorScheme()`, and `toggleColorScheme()` selects the opposite `DsColorScheme`.
 3. The handler calls `DesignSystemPreferencesService.setColorScheme(nextScheme)`, which updates `DsDesignSystemService` and saves the preferences to the backend.
 4. The handler sets the workspace notice to `Dark mode enabled` or `Light mode enabled`.
@@ -48,10 +55,10 @@ When the backend is unavailable, the controls still update in memory and the ser
 `setColorScheme()` keeps the current token library and only swaps the scheme.
 Switching a token library clears runtime token and density overrides, while switching color schemes keeps runtime token overrides and merges them over the selected scheme's base tokens.
 
-## Density and component size menu
+## Density and component size options
 
-The user icon in the top bar opens a `ds-menu` with the heading `Component size` and single selection enabled.
-The menu binds `selectedId` to the `density()` signal exposed by `DsDesignSystemService` and exposes these options:
+The user menu includes a `Component size` group built from `sizeMenuItems` in [shell.ts](../src/app/shell/shell.ts).
+It reads the active `density()` signal exposed by `DsDesignSystemService`, shows a check icon on the current density item, and exposes these options:
 
 | Menu item | Id  | Base size | Selection notice                    |
 | --------- | --- | --------- | ----------------------------------- |
@@ -59,10 +66,8 @@ The menu binds `selectedId` to the `density()` signal exposed by `DsDesignSystem
 | Normal    | md  | 24px      | Component size set to Normal (24px) |
 | Large     | lg  | 32px      | Component size set to Large (32px)  |
 
-`selectedIdChange` calls `onDensityChange(id)` and `itemSelect` calls `onSizeSelected(item)` in [shell.ts](../src/app/shell/shell.ts).
-Both handlers route through the same density validation helper, which calls `DesignSystemPreferencesService.setDensity(id)` so the change is applied and persisted.
-The `itemSelect` handler also writes the notice shown in the workspace header.
-The menu items themselves are defined in `sizeMenuItems` in [shell.ts](../src/app/shell/shell.ts).
+`onUserMenuSelect()` routes `density:<id>` items through the density validation helper, which calls `DesignSystemPreferencesService.setDensity(id)` so the change is applied and persisted.
+The handler also writes the notice shown in the workspace header.
 
 ### Root density application
 
@@ -101,13 +106,14 @@ Runtime density scale values can be overridden through `provideDesignSystem({ de
 
 ## Related code
 
-- [shell.html](../src/app/shell/shell.html) - top bar buttons, toggle bindings, and size menu bindings.
-- [shell.ts](../src/app/shell/shell.ts) - toggle state, density menu handlers, and notices.
+- [shell.html](../src/app/shell/shell.html) - top bar help and notification buttons and the user menu bindings.
+- [shell.ts](../src/app/shell/shell.ts) - user menu items, toggle state, density and theme handlers, logout, and notices.
 - [app.config.ts](../src/app/app.config.ts) - initial theme, color scheme, and density configuration.
 - [design-system-preferences.ts](../src/app/core/state/design-system-preferences.ts) - validated preference payload parsing.
 - [design-system-preferences.service.ts](../src/app/core/state/design-system-preferences.service.ts) - runtime preference updates and backend persistence.
 - [design-system.service.ts](../../../libs/design-system/ui/src/lib/core/design-system.service.ts) - color scheme, density, and token state.
 - [state-management.md](./state-management.md) - state ownership and preference persistence overview.
+- [auth-and-access.md](./auth-and-access.md) - session state and logout behavior.
 - [density.directive.ts](../../../libs/design-system/ui/src/lib/core/density.directive.ts) - subtree density scoping.
 - [shared.ts](../../../tools/module-federation/shared.ts) - shared singleton runtime config for showcase and widget remotes.
 - [tokens.css](../../../libs/design-system/tokens/tokens.css) and [density.json](../../../libs/design-system/tokens/density.json) - generated density and scheme token values.

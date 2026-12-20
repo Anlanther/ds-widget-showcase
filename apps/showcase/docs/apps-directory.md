@@ -6,6 +6,7 @@ Both tabs stay first in the tab bar and have no close button.
 Apps are explicit: built-in apps live in [built-in-apps.constants.ts](../src/app/features/apps/constants/built-in-apps.constants.ts) and created apps live in user app state.
 `WidgetCatalog` supplies widget metadata for placement in workspaces, not app cards; `Interopability Test` is the built-in app that places `send-message`, `receive-message`, and `message-logger` together in one workspace.
 Clicking an app card opens the app in a closable workspace tab, and opening an app whose tab is already open activates that tab.
+Hidden apps are filtered out of the directory and My Apps pages, while locked apps stay visible as disabled cards with a lock reason; see [auth-and-access.md](./auth-and-access.md).
 
 ## Showcase feature layout
 
@@ -15,11 +16,11 @@ The shell composes `features/apps` and `features/workbench` as peer features, so
 
 ## Tab bar behavior
 
-[shell.ts](../src/app/shell/shell.ts) keeps the closable workspace tabs in an `openTabs` signal seeded from [workspace-tabs.constants.ts](../src/app/features/workbench/constants/workspace-tabs.constants.ts).
+[shell.ts](../src/app/shell/shell.ts) keeps the closable workspace tabs in an `openTabs` signal initialized from [workspace-tabs.constants.ts](../src/app/features/workbench/constants/workspace-tabs.constants.ts), which is currently an empty `WORKSPACE_TABS` list, so tabs are opened from app cards rather than seeded at startup.
 `APPS_TAB_ID` and `MY_APPS_TAB_ID` in [shell-tabs.constants.ts](../src/app/shell/constants/shell-tabs.constants.ts) identify the permanent Apps and My Apps tabs, which are always first in `tabItems` and have no close button.
-App tabs are mapped with `closable: true`.
-The three page types are visually segregated in the tab bar with `DsTabItem.group`: Apps uses the `apps` group, My Apps uses the `personal` group, and workspace tabs use the `workspaces` group.
-`ds-tabs` renders a divider between adjacent tabs whose group differs, so the directory, personal, and workspace tabs stay distinct.
+App tabs are mapped with `closable: true`, and the default tab falls back to Apps when `WORKSPACE_TABS` is empty, so `/` activates the Apps directory.
+The tabs are visually segregated in the tab bar with `DsTabItem.group`: Apps and My Apps use the shared `fixed` group, and workspace tabs use the `workspaces` group.
+`ds-tabs` renders a divider between adjacent tabs whose group differs, so the permanent directory tabs stay distinct from workspace tabs.
 Closing a workspace tab removes it from `openTabs`; when the closed tab was active, `onTabClose()` activates the next remaining tab, or the previous tab when closing the last one, and falls back to the Apps tab when no workspace tabs remain.
 Open workspace tabs stay mounted and hidden rather than being destroyed when another tab is active, so their widgets keep their state and app channel subscriptions; closing a tab destroys its workspace page.
 The Apps and My Apps pages render without the workspace sidebar and their main region scrolls independently of the grid views.
@@ -34,9 +35,11 @@ The page shows empty app and empty filter-result states.
 
 ## Card layout
 
-Each app renders through the shared [app-card.ts](../src/app/features/apps/components/app-card/app-card.ts) component inside a `ds-card` with the app icon and icon tone, the app name as heading, and the app description as subheading.
+Each app renders through the shared [app-card.ts](../src/app/features/apps/components/app-card/app-card.ts) component inside an interactive `ds-card` with the app icon and icon tone, the app name as heading, and the app description as subheading.
+The card click emits `open` and its accessible label is `Open <app name>`, or `<app name> is locked` when the card is locked.
 The category appears in the card header action next to a favourite star toggle, tags appear as outline badges in the card body, and the footer label and icon describe the app kind.
-An overlay open button covers each card and emits `open` with an accessible `Open <app name>` label, while the favourite and delete controls stay above the overlay so they remain independently clickable and do not open the app.
+Locked cards disable the card and show the lock reason, suggested cards show a reason line, and removable created apps show a delete action in the footer.
+The favourite and delete controls sit inside the card chrome and remain independently clickable without opening the app.
 Cards wrap in a responsive auto-fill grid, so a large app list stays scannable in dense and large density modes and in every token library and color scheme.
 
 ## Opening apps and routes
@@ -46,6 +49,7 @@ Built-in cards list every widget type they place in `widgetTypes`, and created a
 [AppsDirectory](../src/app/features/apps/apps-directory.ts) and [MyApps](../src/app/features/apps/my-apps.ts) forward card `open` events through their `openApp` outputs to [shell.ts](../src/app/shell/shell.ts).
 `AppShell.onOpenApp()` opens one closable tab per app keyed with the `app:` prefix from [app-tab.ts](../src/app/shell/utils/app-tab.ts).
 The tab contains one workspace named after the app; built-in apps ensure each configured widget type in that workspace through `WorkbenchStore.ensureWidgetFromDefinition()` once widget catalog metadata is available, while created apps open with an empty workspace.
+The shell app route lookup does not consult `AccessService`, so a direct URL can still open an app tab; card clicks are blocked for locked apps and hidden apps are omitted from the lists.
 When a tab for that app already exists, the shell activates it instead of adding a duplicate tab.
 
 [shell-routes.ts](../src/app/shell/utils/shell-routes.ts) parses the browser URL and maps tabs back to canonical paths.
@@ -98,4 +102,5 @@ The Favourites empty state links back to the Apps tab through the `openDirectory
 - [shell-tabs.constants.ts](../src/app/shell/constants/shell-tabs.constants.ts) - permanent tab IDs and tab group values.
 - [workspace-page.ts](../src/app/features/workbench/workspace-page.ts) - active workspace tab page, workspace selection, and widget handlers.
 - [tabs.ts](../../../libs/design-system/navigation/src/lib/tabs/tabs.ts) - `closable`, `group` divider, and `tabClose` support.
+- [auth-and-access.md](./auth-and-access.md) - app access filtering, locked cards, and session capabilities.
 - [state-management.md](./state-management.md) - state ownership and local filter state.

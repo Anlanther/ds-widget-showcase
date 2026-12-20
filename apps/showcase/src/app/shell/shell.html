@@ -23,27 +23,6 @@
         </div>
 
         <div dsTabBarEnd class="bar-end">
-            <ds-menu
-                [items]="themeMenuItems"
-                heading="Token library"
-                selectionMode="single"
-                [selectedId]="themeId()"
-                (selectedIdChange)="onThemeChange($event)"
-                (itemSelect)="onThemeSelected($event)"
-                triggerIcon="palette"
-                triggerLabel="Token library"
-                triggerVariant="ghost"
-                triggerShape="circle"
-                placement="bottom-end"
-                ariaLabel="Token library"
-                [minWidth]="'272px'"
-            />
-            <ds-icon-button
-                [icon]="colorSchemeToggleIcon()"
-                [label]="colorSchemeToggleLabel()"
-                variant="ghost"
-                (clicked)="toggleColorScheme()"
-            />
             <ds-icon-button
                 icon="help-circle"
                 label="Help and documentation"
@@ -58,19 +37,17 @@
                 (clicked)="setNotice('3 unread notifications')"
             />
             <ds-menu
-                [items]="sizeMenuItems"
-                heading="Component size"
-                selectionMode="single"
-                [selectedId]="density()"
-                (selectedIdChange)="onDensityChange($event)"
-                (itemSelect)="onSizeSelected($event)"
+                [items]="userMenuItems()"
+                [heading]="userMenuHeading()"
+                selectionMode="none"
                 triggerIcon="user"
                 triggerLabel="Account and display settings"
                 triggerVariant="ghost"
                 triggerShape="circle"
                 placement="bottom-end"
-                ariaLabel="Display settings"
-                [minWidth]="'248px'"
+                ariaLabel="User menu"
+                [minWidth]="'288px'"
+                (itemSelect)="onUserMenuSelect($event)"
             />
         </div>
     </ds-tab-bar>

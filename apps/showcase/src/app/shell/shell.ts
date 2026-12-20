@@ -100,14 +100,9 @@ export class AppShell {
         () => this.designSystem.colorScheme() === "dark",
         { debugName: "shell.isDarkMode" },
     );
-    protected readonly colorSchemeToggleIcon = computed(
-        () => (this.isDarkMode() ? "sun" : "moon"),
-        { debugName: "shell.colorSchemeToggleIcon" },
-    );
-    protected readonly colorSchemeToggleLabel = computed(
-        () =>
-            this.isDarkMode() ? "Switch to light mode" : "Switch to dark mode",
-        { debugName: "shell.colorSchemeToggleLabel" },
+    protected readonly userMenuHeading = computed(
+        () => this.auth.user()?.name ?? "Account",
+        { debugName: "shell.userMenuHeading" },
     );
     protected readonly openTabs = signal<readonly ShellTab[]>(this.tabs, {
         debugName: "shell.openTabs",
@@ -225,6 +220,47 @@ export class AppShell {
         }),
     );
 
+    protected readonly userMenuItems = computed<readonly DsMenuItem[]>(
+        () => {
+            const themeId = this.themeId();
+            const density = this.density();
+            const darkMode = this.isDarkMode();
+            return [
+                ...this.themeMenuItems.map((item) => ({
+                    ...item,
+                    id: `theme:${item.id}`,
+                    icon: item.id === themeId ? "check" : "palette",
+                })),
+                {
+                    id: "toggle-color-scheme",
+                    label: darkMode
+                        ? "Switch to light mode"
+                        : "Switch to dark mode",
+                    description: darkMode
+                        ? "Dark mode is on"
+                        : "Light mode is on",
+                    icon: darkMode ? "sun" : "moon",
+                    separatorBefore: true,
+                },
+                ...this.sizeMenuItems.map((item, index) => ({
+                    ...item,
+                    id: `density:${item.id}`,
+                    icon: item.id === density ? "check" : "sliders",
+                    separatorBefore: index === 0,
+                })),
+                {
+                    id: "logout",
+                    label: "Log out",
+                    description: "Return to the authorize page",
+                    icon: "x",
+                    danger: true,
+                    separatorBefore: true,
+                },
+            ];
+        },
+        { debugName: "shell.userMenuItems" },
+    );
+
     protected onTabChange(tabId: string | null): void {
         if (!tabId) {
             return;
@@ -265,23 +301,38 @@ export class AppShell {
         this.openApp(card, true);
     }
 
-    protected onDensityChange(id: string | null): void {
-        this.setDensity(id);
-    }
-
-    protected onSizeSelected(item: DsMenuItem): void {
-        this.setDensity(item.id);
-        this.notice.set(`Component size set to ${item.label} (${item.meta})`);
-    }
-
-    protected onThemeChange(id: string | null): void {
-        if (id && isDsThemeId(id)) {
-            this.preferences.setTheme(id);
+    protected onUserMenuSelect(item: DsMenuItem): void {
+        if (item.id.startsWith("theme:")) {
+            const themeId = item.id.slice("theme:".length);
+            if (isDsThemeId(themeId)) {
+                this.preferences.setTheme(themeId);
+                const theme = DS_THEMES.find((option) => option.id === themeId);
+                this.notice.set(
+                    `Token library set to ${theme?.label ?? themeId}`,
+                );
+            }
+            return;
         }
-    }
-
-    protected onThemeSelected(item: DsMenuItem): void {
-        this.notice.set(`Token library set to ${item.label}`);
+        if (item.id === "toggle-color-scheme") {
+            this.toggleColorScheme();
+            return;
+        }
+        if (item.id.startsWith("density:")) {
+            const densityId = item.id.slice("density:".length);
+            this.setDensity(densityId);
+            const size = this.sizeMenuItems.find(
+                (option) => option.id === densityId,
+            );
+            if (size) {
+                this.notice.set(
+                    `Component size set to ${size.label} (${size.meta})`,
+                );
+            }
+            return;
+        }
+        if (item.id === "logout") {
+            void this.logout();
+        }
     }
 
     protected toggleColorScheme(): void {
@@ -290,6 +341,11 @@ export class AppShell {
         this.notice.set(
             nextScheme === "dark" ? "Dark mode enabled" : "Light mode enabled",
         );
+    }
+
+    private async logout(): Promise<void> {
+        const target = await this.auth.logout(this.router.url);
+        await this.router.navigateByUrl(target);
     }
 
     protected setNotice(message: string): void {
@@ -431,7 +487,7 @@ export class AppShell {
         this.activateTab(this.defaultTabId);
     }
 
-    private setDensity(id: string | null): void {
+    private setDensity(id: string): void {
         if (id === "sm" || id === "md" || id === "lg") {
             this.preferences.setDensity(id);
         }

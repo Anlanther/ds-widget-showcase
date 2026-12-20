@@ -1,0 +1,67 @@
+# Authentication and Access
+
+Showcase signs in through a simulated OAuth Authorization Code flow with PKCE and consumes backend-computed access decisions.
+The auth feature lives in [features/auth](../src/app/features/auth/auth.routes.ts) and the core auth, backend, and state modules under `core/`.
+[ADR 0019](../../../docs/adr/0019-simulate-oauth-and-group-based-access.md) records the access model, and [ADR 0022](../../../docs/adr/0022-role-gate-workspace-management-and-persist-workspace-metadata.md) adds workspace roles and capabilities.
+
+## OAuth flow
+
+- [auth.routes.ts](../src/app/features/auth/auth.routes.ts) exposes the public `/auth/authorize` and `/auth/callback` routes, while the shell wildcard route in [app.routes.ts](../src/app/app.routes.ts) is protected by `authGuard`.
+- [auth.guard.ts](../src/app/core/auth/auth.guard.ts) calls `AuthService.initialize()` to validate the existing session through `GET /api/oauth/session`.
+- When no session exists, the guard returns `AuthService.startAuthorization(router.url)` and redirects to `/auth/authorize`.
+- [pkce.ts](../src/app/core/auth/pkce.ts) generates the state, verifier, and SHA-256 challenge, and [oauth-storage.ts](../src/app/core/auth/oauth-storage.ts) stores the pending request under `showcase-oauth-pending` in `sessionStorage` with a sanitized same-origin `returnUrl`.
+- [authorize-page.ts](../src/app/features/auth/authorize-page.ts) loads mock personas from `GET /api/oauth/personas` with `resource()`.
+- Choosing a persona calls `AuthService.authorizeWithPersona()`, which posts to `/api/oauth/authorize` and navigates to `/auth/callback` with `code` and `state`.
+- [auth-callback-page.ts](../src/app/features/auth/auth-callback-page.ts) calls `AuthService.completeAuthorization()`, which posts the code and PKCE verifier to `/api/oauth/token`, clears the pending request, validates the session through `GET /api/oauth/session`, loads design system preferences, and redirects to the saved return URL.
+- [oauth-api.ts](../src/app/core/backend/oauth-api.ts) wraps the OAuth endpoints and validates every response before the client uses it.
+- The mock backend in [mock-oauth.mjs](../../../tools/local-backend/mock-oauth.mjs) keeps the opaque session server-side and sets the HttpOnly `showcase_mock_session` cookie; the client never stores tokens in browser storage or signals.
+- Only the transient pending PKCE request lives in `sessionStorage`, and mock authorization codes expire after 2 minutes while sessions expire after 8 hours.
+
+## Session state
+
+- [auth.service.ts](../src/app/core/state/auth.service.ts) is the root singleton that owns `session`, `status`, `error`, `user`, `groups`, and `isAuthenticated` signals.
+- `initialize()` deduplicates concurrent session validation and loads design system preferences before the shell route matches, so saved theme settings apply before the first shell render.
+- `logout(returnUrl)` revokes the session through `POST /api/oauth/revoke` on a best-effort basis, clears the pending request and session, clears `SharedStateService` widget states, resets `WidgetChannelService` app channels, resets design system preferences, and starts a new authorization flow.
+- The user menu in [shell.html](../src/app/shell/shell.html) has a `Log out` item that calls `AuthService.logout(router.url)` and navigates to the returned `/auth/authorize` route.
+- [auth.model.ts](../src/app/core/state/auth.model.ts) defines `AuthSession` and `UserProfile`; sessions carry `user`, `role`, `groups`, `capabilities`, `access`, and `expiresAt`.
+
+## Roles and capabilities
+
+- [access.model.ts](../src/app/core/state/access.model.ts) defines the roles `workspace-admin`, `workspace-member`, and `workspace-viewer`.
+- `WorkspaceCapabilities` contains `manageWidgets`, `editWorkspaceMetadata`, and `switchAppChannel`.
+- Only `workspace-admin` receives all three capabilities as `true`; `workspace-member` and `workspace-viewer` receive `false` for all three in the mock backend.
+- [access.service.ts](../src/app/core/state/access.service.ts) exposes readonly `role`, `canManageWidgets`, `canEditWorkspaceMetadata`, and `canSwitchAppChannel` signals derived from the session, so components never check role or group names.
+- The local backend rejects `PUT /api/me/workspace-widgets`, `PUT /api/me/workspace-metadata`, and `PUT /api/me/app-channels` without the matching capability with HTTP `403`.
+
+## Effective access decisions
+
+- An `AccessDecision` is `visible`, `locked`, or `hidden`, and `EffectiveAccess` maps app IDs, workspace IDs, and workspace widget types to decisions.
+- The backend evaluates persona groups against its rules and omits resources that resolve to `visible`, so any unlisted resource defaults to visible.
+- `combineAccess()` keeps the most restrictive decision along the chain, ordered `visible`, then `locked`, then `hidden`.
+- `AccessService.appDecision()` always returns visible for `created:` app IDs, and combines app and workspace decisions in `workspaceDecision()` and workspace and widget decisions in `widgetDecision()`.
+- The mock backend defines the personas `admin` (`workspace-admin`, groups `showcase-admins`, `design-system`, `analytics`), `analyst` (`workspace-member`, groups `showcase-members`, `analytics`), and `viewer` (`workspace-viewer`, groups `showcase-viewers`).
+- The mock access rule tables in [mock-oauth.mjs](../../../tools/local-backend/mock-oauth.mjs) still key legacy seeded IDs such as `seed:team`, `foundations`, `studio`, and `analytics`; the current built-in app workspace ID is `app:builtin:interopability-test:workspace`, so that workspace currently resolves visible for every persona.
+
+## Where access is applied
+
+- The Apps directory and My Apps filter hidden apps out of their lists and suggestions, and [app-access.ts](../src/app/features/apps/state/app-access.ts) decorates locked cards with `locked` and `lockReason`.
+- Locked app cards render disabled with the lock reason, and card open handlers ignore locked cards; created apps always resolve visible.
+- The shell's app route lookup in [shell.ts](../src/app/shell/shell.ts) does not consult `AccessService`, so typing or navigating directly to an app slug still opens the app tab even when its card decision is locked or hidden.
+- [workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts) omits hidden widget instances, renders locked widget instances with `manageable` false, and disables drag and resize for locked widgets.
+- [workspace-page.ts](../src/app/features/workbench/workspace-page.ts) omits hidden widgets from the widget menu, and [widget-menu.ts](../src/app/features/workbench/components/widget-menu/widget-menu.ts) shows locked widgets disabled with their reason.
+- The workspace sidebar currently lists every workspace without filtering or disabling by `workspaceDecision()`, although workspace decisions still feed `widgetDecision()`.
+- UI filtering is a UX layer only; capability checks and user-scoped sessions in the local backend remain the write boundary.
+
+## Related code
+
+- [authorize-page.html](../src/app/features/auth/authorize-page.html) - persona picker, loading, error, and pending-request states.
+- [auth-callback-page.html](../src/app/features/auth/auth-callback-page.html) - callback progress and error states.
+- [oauth-api.ts](../src/app/core/backend/oauth-api.ts) - OAuth HTTP client and payload validation.
+- [oauth.model.ts](../src/app/core/backend/oauth.model.ts) - OAuth persona and request/response types.
+- [oauth-storage.ts](../src/app/core/auth/oauth-storage.ts) - pending OAuth request storage and return URL sanitizing.
+- [pkce.ts](../src/app/core/auth/pkce.ts) - URL-safe random values and PKCE code challenge generation.
+- [local-backend.md](../../../tools/local-backend/docs/local-backend.md) - mock backend personas, endpoints, capabilities, and session behavior.
+- [state-management.md](./state-management.md) - state ownership, persistence, and debugging.
+- [apps-directory.md](./apps-directory.md) - app cards, access filtering, and locked cards.
+- [workspace-widgets.md](./workspace-widgets.md) - role-gated widget management and workspace behavior.
+- [app-channels.md](./app-channels.md) - channel selection and the `switchAppChannel` capability.
