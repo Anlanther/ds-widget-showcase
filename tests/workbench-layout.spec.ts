@@ -73,6 +73,57 @@ const EXPECTED_FIT = {
     gridClipsOverflow: true,
 };
 
+async function mockWidgetSave(page: Page): Promise<void> {
+    await page.route("**/api/me/workspace-widgets", async (route) => {
+        if (route.request().method() === "PUT") {
+            await route.fulfill({
+                status: 200,
+                contentType: "application/json",
+                body: "{}",
+            });
+            return;
+        }
+        await route.continue();
+    });
+}
+
+async function openOrdersWorkspace(
+    page: Page,
+    authorizePage: { signIn(): Promise<void> },
+): Promise<void> {
+    await page.goto(APP_URLS.root);
+    await authorizePage.signIn();
+    await page.getByRole("button", { name: "Open Orders" }).click();
+    await expect(page.locator("app-core-grid .ag-row").first()).toBeVisible({
+        timeout: 15000,
+    });
+}
+
+async function resizeFirstWidgetToBottom(page: Page): Promise<void> {
+    const gridster = page.locator(`${ACTIVE_GRID} gridster`);
+    const item = gridster.locator("gridster-item").first();
+    const handle = item.locator(".handle-s");
+    await handle.scrollIntoViewIfNeeded();
+
+    const handleBox = await handle.boundingBox();
+    const gridBox = await gridster.boundingBox();
+    if (!handleBox || !gridBox) {
+        throw new Error("Unable to measure the grid or resize handle.");
+    }
+
+    await page.mouse.move(
+        handleBox.x + handleBox.width / 2,
+        handleBox.y + handleBox.height / 2,
+    );
+    await page.mouse.down();
+    await page.mouse.move(
+        handleBox.x + handleBox.width / 2,
+        gridBox.y + gridBox.height - 2,
+        { steps: 12 },
+    );
+    await page.mouse.up();
+}
+
 async function openInteropabilityWorkspace(
     page: Page,
     authorizePage: { signIn(): Promise<void> },
@@ -151,54 +202,43 @@ test.describe("workbench layout", () => {
         page,
         authorizePage,
     }) => {
-        await page.route("**/api/me/workspace-widgets", async (route) => {
-            if (route.request().method() === "PUT") {
-                await route.fulfill({
-                    status: 200,
-                    contentType: "application/json",
-                    body: "{}",
-                });
-                return;
-            }
-            await route.continue();
-        });
-
-        await page.goto(APP_URLS.root);
-        await authorizePage.signIn();
-        await page.getByRole("button", { name: "Open Orders" }).click();
-        await expect(page.locator("app-core-grid .ag-row").first()).toBeVisible({
-            timeout: 15000,
-        });
-
-        const gridster = page.locator(`${ACTIVE_GRID} gridster`);
-        const item = gridster.locator("gridster-item").first();
-        const handle = item.locator(".handle-s");
-        await handle.scrollIntoViewIfNeeded();
-
-        const handleBox = await handle.boundingBox();
-        const gridBox = await gridster.boundingBox();
-        if (!handleBox || !gridBox) {
-            throw new Error("Unable to measure the grid or resize handle.");
-        }
-
-        await page.mouse.move(
-            handleBox.x + handleBox.width / 2,
-            handleBox.y + handleBox.height / 2,
-        );
-        await page.mouse.down();
-        await page.mouse.move(
-            handleBox.x + handleBox.width / 2,
-            gridBox.y + gridBox.height - 2,
-            { steps: 12 },
-        );
-        await page.mouse.up();
+        await mockWidgetSave(page);
+        await openOrdersWorkspace(page, authorizePage);
+        await resizeFirstWidgetToBottom(page);
 
         await expect
             .poll(async () => {
                 const metrics = await readLayoutMetrics(page);
                 return {
                     gridFitsContainer:
-                        metrics.gridScrollHeight <= metrics.gridClientHeight + 1,
+                        metrics.gridScrollHeight <=
+                        metrics.gridClientHeight + 1,
+                    itemReachesBottom:
+                        Math.abs(metrics.itemBottom - metrics.gridBottom) < 2,
+                };
+            })
+            .toEqual({
+                gridFitsContainer: true,
+                itemReachesBottom: true,
+            });
+    });
+
+    test("resizes a widget to the full workspace height on a tall viewport", async ({
+        page,
+        authorizePage,
+    }) => {
+        await page.setViewportSize({ width: 1440, height: 1600 });
+        await mockWidgetSave(page);
+        await openOrdersWorkspace(page, authorizePage);
+        await resizeFirstWidgetToBottom(page);
+
+        await expect
+            .poll(async () => {
+                const metrics = await readLayoutMetrics(page);
+                return {
+                    gridFitsContainer:
+                        metrics.gridScrollHeight <=
+                        metrics.gridClientHeight + 1,
                     itemReachesBottom:
                         Math.abs(metrics.itemBottom - metrics.gridBottom) < 2,
                 };

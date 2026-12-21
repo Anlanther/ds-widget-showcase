@@ -93,7 +93,8 @@ Workspace metadata edits save the full workspace metadata map to `/api/me/worksp
 - Resize handles are enabled on the east, south, and southeast edges; gridster resize callbacks write the updated layout into `WorkbenchStore`.
 - Drag, resize, edit, remove, and add interactions are available only to the `workspace-admin` role; other roles see the grid read-only.
 - The grid uses `GridType.Fit` with a minimum row count derived from the measured grid height and the target row pitch, packs items upward, and pushes neighbors during drag and resize.
-- Grid rows fit the fixed viewport-height workspace instead of scrolling, so dragging a widget to the available bottom fills the workspace without an overflow scrollbar, and persisted layouts store only row counts rather than pixel heights.
+- Widget rows can grow up to the grid's `64` row bound rather than a fixed 12-row widget cap, so widgets can be resized to fill the full workspace height regardless of viewport height.
+- Grid rows fit the fixed viewport-height workspace instead of scrolling, so dragging a widget to the available bottom fills the workspace without an overflow scrollbar at short and tall viewport heights, and persisted layouts store only row counts rather than pixel heights.
 - The shell stays exactly viewport height at every breakpoint, workspace pages and grids stay constrained with `min-height: 0`, and the sidebar scrolls internally on short screens instead of expanding the workspace.
 - `WidgetEditorDialog` provides widget type options from `WidgetCatalog`, metadata fields, and column and row inputs for add and edit modes; edit mode keeps and shows the UUID read-only, and the current workspace page opens the dialog for edits while widget menu additions bypass the dialog.
 - Each widget frame toolbar shows its tags and current grid size, plus Edit and Remove actions for workspace admins.
