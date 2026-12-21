@@ -12,13 +12,13 @@ It has no Angular dependency and depends only on `tslib`.
 
 ## Public API
 
-| Export                  | Kind     | Purpose                                                                                     |
-| ----------------------- | -------- | ------------------------------------------------------------------------------------------- |
-| `DsIconDefinition`      | Interface | One icon definition: SVG path data plus optional `viewBox` and `filled` properties.         |
-| `DsIconRegistry`        | Type     | Read-only map from icon name to `DsIconDefinition`.                                         |
-| `DsBuiltInIconName`     | Type     | Union of the names defined in the built-in registry.                                        |
-| `DS_DEFAULT_ICONS`      | Constant | Deep-frozen built-in `DsIconRegistry` used as the default icon set.                         |
-| `DS_FALLBACK_ICON_NAME` | Constant | Name of the fallback icon, currently `circle`, resolved when a requested icon is unknown.   |
+| Export                  | Kind      | Purpose                                                                                   |
+| ----------------------- | --------- | ----------------------------------------------------------------------------------------- |
+| `DsIconDefinition`      | Interface | One icon definition: SVG path data plus optional `viewBox` and `filled` properties.       |
+| `DsIconRegistry`        | Type      | Read-only map from icon name to `DsIconDefinition`.                                       |
+| `DsBuiltInIconName`     | Type      | Union of the names defined in the built-in registry.                                      |
+| `DS_DEFAULT_ICONS`      | Constant  | Deep-frozen built-in `DsIconRegistry` used as the default icon set.                       |
+| `DS_FALLBACK_ICON_NAME` | Constant  | Name of the fallback icon, currently `circle`, resolved when a requested icon is unknown. |
 
 ## Icon definitions
 
@@ -45,11 +45,11 @@ The built-in registry defines the following names:
 ```text
 activity, alert-triangle, bell, calendar, chart, check, chevron-down,
 chevron-left, chevron-right, chevron-up, chevrons-left, chevrons-right,
-circle, clock, code, database, download, drag-handle, edit, eye, folder,
-grid, heart, help-circle, home, inbox, info, layers, lock, mail, menu,
-minus, moon, more-horizontal, palette, plus, refresh, search, settings,
+circle, clock, code, database, download, drag-handle, edit, eye, file,
+folder, grid, heart, help-circle, home, inbox, info, layers, lock, mail,
+menu, minus, moon, more-horizontal, palette, plus, refresh, search, settings,
 shield, sliders, sparkles, star, star-filled, sun, tag, target, trash,
-trend-down, trend-up, user, users, x, zap
+trend-down, trend-up, upload, user, users, x, zap
 ```
 
 `src/lib/icons.ts` is the canonical source for these names.

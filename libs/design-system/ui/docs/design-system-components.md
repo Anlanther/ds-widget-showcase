@@ -27,17 +27,17 @@ Templates and styles use `templateUrl` and `styleUrl` paths relative to the comp
 
 Other component families live in separate design system packages so teams can own, build, and release them independently:
 
-| Package                     | Contents                                                                                                                                                   | Documentation                                                                                          |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `@design-system/navigation` | `ds-tabs`, `ds-tab-bar`, `ds-nav-list`, `ds-list`, `ds-list-item`, `ds-stepper`, `ds-step`                                                                 | [design-system-components-navigation.md](../../navigation/docs/design-system-components-navigation.md) |
-| `@design-system/forms`      | `ds-input`, `ds-toggle`, `ds-checkbox`, `ds-checkbox-tree`, `ds-checkbox-tree-summary`, `ds-radio-group`, `ds-button-toggle-group`, `ds-chip`, `ds-chip-list`, `ds-slider`, `ds-select`, `ds-autocomplete` | [design-system-components-forms.md](../../forms/docs/design-system-components-forms.md)                |
-| `@design-system/overlays`   | `ds-menu`, `ds-dialog`, `ds-bottom-sheet`, `ds-snackbar`, `[dsTooltip]`, `DsOverlayService`, `DsSnackbarService`                                           | [design-system-components-overlays.md](../../overlays/docs/design-system-components-overlays.md)       |
-| `@design-system/layout`     | `ds-stack`, `ds-inline`, `ds-divider`, `ds-toolbar`, `ds-grid-list`, `ds-grid-tile`, `ds-sidenav`, `ds-sidenav-container`                                  | [design-system-components-layout.md](../../layout/docs/design-system-components-layout.md)             |
-| `@design-system/data`       | `ds-sort-header`, `ds-table`, `[dsTableCell]`, `ds-paginator`                                                                                              | [design-system-components-data.md](../../data/docs/design-system-components-data.md)                   |
-| `@design-system/disclosure` | `ds-accordion`, `ds-expansion-panel`                                                                                                                       | [design-system-components-disclosure.md](../../disclosure/docs/design-system-components-disclosure.md) |
-| `@design-system/pickers`    | `ds-datepicker`, `ds-timepicker`                                                                                                                           | [design-system-components-pickers.md](../../pickers/docs/design-system-components-pickers.md)          |
-| `@design-system/pipes`      | `dsDate`                                                                                                                                                   | [design-system-components-pipes.md](../../pipes/docs/design-system-components-pipes.md)                |
-| `@design-system/tree`       | `ds-tree`, `[dsTreeStart]`, `[dsTreeEnd]`                                                                                                                  | [design-system-components-tree.md](../../tree/docs/design-system-components-tree.md)                   |
+| Package                     | Contents                                                                                                                                                                                                                     | Documentation                                                                                          |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `@design-system/navigation` | `ds-tabs`, `ds-tab-bar`, `ds-nav-list`, `ds-list`, `ds-list-item`, `ds-stepper`, `ds-step`                                                                                                                                   | [design-system-components-navigation.md](../../navigation/docs/design-system-components-navigation.md) |
+| `@design-system/forms`      | `ds-input`, `ds-toggle`, `ds-checkbox`, `ds-checkbox-tree`, `ds-checkbox-tree-summary`, `ds-radio-group`, `ds-button-toggle-group`, `ds-chip`, `ds-chip-list`, `ds-slider`, `ds-select`, `ds-autocomplete`, `ds-file-upload` | [design-system-components-forms.md](../../forms/docs/design-system-components-forms.md)                |
+| `@design-system/overlays`   | `ds-menu`, `ds-dialog`, `ds-bottom-sheet`, `ds-snackbar`, `[dsTooltip]`, `DsOverlayService`, `DsSnackbarService`                                                                                                             | [design-system-components-overlays.md](../../overlays/docs/design-system-components-overlays.md)       |
+| `@design-system/layout`     | `ds-stack`, `ds-inline`, `ds-divider`, `ds-toolbar`, `ds-grid-list`, `ds-grid-tile`, `ds-sidenav`, `ds-sidenav-container`                                                                                                    | [design-system-components-layout.md](../../layout/docs/design-system-components-layout.md)             |
+| `@design-system/data`       | `ds-sort-header`, `ds-table`, `[dsTableCell]`, `ds-paginator`                                                                                                                                                                | [design-system-components-data.md](../../data/docs/design-system-components-data.md)                   |
+| `@design-system/disclosure` | `ds-accordion`, `ds-expansion-panel`                                                                                                                                                                                         | [design-system-components-disclosure.md](../../disclosure/docs/design-system-components-disclosure.md) |
+| `@design-system/pickers`    | `ds-datepicker`, `ds-timepicker`                                                                                                                                                                                             | [design-system-components-pickers.md](../../pickers/docs/design-system-components-pickers.md)          |
+| `@design-system/pipes`      | `dsDate`                                                                                                                                                                                                                     | [design-system-components-pipes.md](../../pipes/docs/design-system-components-pipes.md)                |
+| `@design-system/tree`       | `ds-tree`, `[dsTreeStart]`, `[dsTreeEnd]`                                                                                                                                                                                    | [design-system-components-tree.md](../../tree/docs/design-system-components-tree.md)                   |
 
 ```ts
 import { DsButton, DsCard } from "@design-system/ui";
@@ -127,13 +127,13 @@ The spinner slows its animation under `prefers-reduced-motion: reduce`.
 Shared drag handle rendered with the built-in 6-dot `drag-handle` icon.
 When `label` is provided the component renders a keyboard-focusable `<button>` with that accessible label; when `label` is omitted it renders an `aria-hidden` decorative handle for rows or containers that are already draggable.
 
-| Kind  | Name       | Type              | Notes                                                                                 |
-| ----- | ---------- | ----------------- | ------------------------------------------------------------------------------------- |
+| Kind  | Name       | Type                  | Notes                                                                             |
+| ----- | ---------- | --------------------- | --------------------------------------------------------------------------------- |
 | Input | `label`    | `string \| undefined` | Accessible label; setting it switches from decorative to interactive button mode. |
 | Input | `title`    | `string \| undefined` | Native tooltip on the interactive button.                                         |
-| Input | `disabled` | `boolean`         | Default `false`; disables the interactive button.                                     |
-| Input | `active`   | `boolean`         | Default `false`; shows the grabbing cursor and active surface while dragging.         |
-| Input | `size`     | `DsSize`          | Inherits surrounding density when omitted.                                            |
+| Input | `disabled` | `boolean`             | Default `false`; disables the interactive button.                                 |
+| Input | `active`   | `boolean`             | Default `false`; shows the grabbing cursor and active surface while dragging.     |
+| Input | `size`     | `DsSize`              | Inherits surrounding density when omitted.                                        |
 
 The component exposes a `focus(options?)` method for returning focus to its interactive button programmatically.
 
@@ -201,22 +201,22 @@ The card header composes `ds-header` for the icon tile, heading, subheading, and
 
 Compact heading block with an optional leading icon tile, heading, subtitle, and trailing action slot.
 
-| Kind  | Name           | Type                                    | Notes                                                               |
-| ----- | -------------- | --------------------------------------- | ------------------------------------------------------------------- |
-| Input | `heading`      | `string`                                | Optional heading rendered as `h1` through `h6` based on `level`.     |
-| Input | `headingId`    | `string`                                | Optional id for the heading element.                                |
-| Input | `subtitle`     | `string`                                | Optional supporting text.                                           |
-| Input | `subtitleId`   | `string`                                | Optional id for the subtitle element.                               |
-| Input | `level`        | `1 \| 2 \| 3 \| 4 \| 5 \| 6`            | Default `2`; selects the heading element.                           |
-| Input | `headingSize`  | `sm \| md \| lg \| xl \| 2xl`            | Default `lg`; maps to heading typography mixins.                    |
-| Input | `subtitleSize` | `xs \| sm \| md \| lg`                   | Default `sm`; maps to muted body text sizes.                         |
-| Input | `icon`         | `string`                                | Optional leading `ds-icon-tile` icon name.                          |
-| Input | `iconTone`     | `DsBadgeVariant`                        | Default `primary`; icon tile tone.                                  |
-| Input | `iconScale`    | `sm \| md \| lg`                         | Default `md`; icon tile scale.                                      |
-| Input | `gap`          | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8` | Default `3`; space between the icon, titles, and actions.           |
-| Input | `align`        | `start \| center`                       | Default `start`; vertical alignment of the row items.               |
-| Input | `truncate`     | `boolean`                               | Default `false`; truncates the heading and subtitle to one line.     |
-| Input | `size`         | `DsSize`                                | Inherits surrounding density when omitted.                          |
+| Kind  | Name           | Type                                   | Notes                                                            |
+| ----- | -------------- | -------------------------------------- | ---------------------------------------------------------------- |
+| Input | `heading`      | `string`                               | Optional heading rendered as `h1` through `h6` based on `level`. |
+| Input | `headingId`    | `string`                               | Optional id for the heading element.                             |
+| Input | `subtitle`     | `string`                               | Optional supporting text.                                        |
+| Input | `subtitleId`   | `string`                               | Optional id for the subtitle element.                            |
+| Input | `level`        | `1 \| 2 \| 3 \| 4 \| 5 \| 6`           | Default `2`; selects the heading element.                        |
+| Input | `headingSize`  | `sm \| md \| lg \| xl \| 2xl`          | Default `lg`; maps to heading typography mixins.                 |
+| Input | `subtitleSize` | `xs \| sm \| md \| lg`                 | Default `sm`; maps to muted body text sizes.                     |
+| Input | `icon`         | `string`                               | Optional leading `ds-icon-tile` icon name.                       |
+| Input | `iconTone`     | `DsBadgeVariant`                       | Default `primary`; icon tile tone.                               |
+| Input | `iconScale`    | `sm \| md \| lg`                       | Default `md`; icon tile scale.                                   |
+| Input | `gap`          | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8` | Default `3`; space between the icon, titles, and actions.        |
+| Input | `align`        | `start \| center`                      | Default `start`; vertical alignment of the row items.            |
+| Input | `truncate`     | `boolean`                              | Default `false`; truncates the heading and subtitle to one line. |
+| Input | `size`         | `DsSize`                               | Inherits surrounding density when omitted.                       |
 
 Use the `dsHeaderAction` directive on projected trailing controls, badges, or status content.
 `ds-card`, `ds-dialog`, `ds-bottom-sheet`, and `app-widget-frame` compose `ds-header` for their headers.

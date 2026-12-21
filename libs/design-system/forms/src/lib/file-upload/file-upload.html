@@ -1,0 +1,106 @@
+<div class="ds-file-upload" [class.ds-file-upload--invalid]="isInvalid()">
+    @if (label()) {
+        <label class="ds-file-upload__label" [for]="inputId()" [id]="labelId()">
+            {{ label() }}
+            @if (required()) {
+                <span class="ds-file-upload__required" aria-hidden="true">*</span>
+            }
+        </label>
+    }
+
+    <div
+        class="ds-file-upload__dropzone"
+        [class.ds-file-upload__dropzone--dragging]="isDragging()"
+        [class.ds-file-upload__dropzone--disabled]="isDisabled() || readonly()"
+        [class.ds-file-upload__dropzone--loading]="loading()"
+        (dragenter)="onDragEnter($event)"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave()"
+        (drop)="onDrop($event)"
+    >
+        <input
+            #inputEl
+            class="ds-file-upload__input"
+            type="file"
+            [id]="inputId()"
+            [attr.name]="name() || null"
+            [attr.accept]="accept() || null"
+            [multiple]="multiple()"
+            [attr.aria-label]="label() ? null : (ariaLabel() ?? dropLabel())"
+            [attr.aria-invalid]="isInvalid() ? 'true' : null"
+            [attr.aria-describedby]="describedBy()"
+            [disabled]="!isInteractive()"
+            [required]="required()"
+            (change)="onFileInputChange($event)"
+            (focus)="onFocus($event)"
+            (blur)="onBlur($event)"
+        />
+
+        @if (loading()) {
+            <ds-spinner
+                class="ds-file-upload__icon"
+                size="md"
+                [label]="loadingLabel()"
+            />
+        } @else {
+            <ds-icon
+                class="ds-file-upload__icon"
+                name="upload"
+                size="lg"
+                aria-hidden="true"
+            />
+        }
+
+        <span class="ds-file-upload__drop-label">
+            {{ loading() ? loadingLabel() : dropLabel() }}
+        </span>
+
+        @if (!loading()) {
+            <span class="ds-file-upload__browse">{{ browseLabel() }}</span>
+        }
+
+        @if (dropHint()) {
+            <span class="ds-file-upload__drop-hint">{{ dropHint() }}</span>
+        }
+    </div>
+
+    @if (value().length > 0) {
+        <ul class="ds-file-upload__list" [attr.aria-label]="fileListLabel()">
+            @for (file of value(); track file) {
+                <li class="ds-file-upload__item">
+                    <ds-icon
+                        class="ds-file-upload__file-icon"
+                        name="file"
+                        size="sm"
+                        aria-hidden="true"
+                    />
+                    <span class="ds-file-upload__file-name">{{ file.name }}</span>
+                    <span class="ds-file-upload__file-size">{{
+                        formatSize(file.size)
+                    }}</span>
+                    @if (isInteractive()) {
+                        <button
+                            type="button"
+                            class="ds-file-upload__remove"
+                            [attr.aria-label]="removeLabel() + ' ' + file.name"
+                            (click)="removeFile(file)"
+                        >
+                            <ds-icon name="x" size="sm" aria-hidden="true" />
+                        </button>
+                    }
+                </li>
+            }
+        </ul>
+    }
+
+    @if (displayError()) {
+        <p
+            class="ds-file-upload__message ds-file-upload__message--error"
+            [id]="errorId()"
+        >
+            {{ displayError() }}
+        </p>
+    } @else if (hint()) {
+        <p class="ds-file-upload__message" [id]="hintId()">{{ hint() }}</p>
+    }
+</div>

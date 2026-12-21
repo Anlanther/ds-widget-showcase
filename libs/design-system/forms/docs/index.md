@@ -5,6 +5,6 @@ Keep this file up to date whenever documents are added, renamed, or removed.
 
 ## Root
 
-| Document                                                               | Summary | Read when |
-| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | --- |
-| [design-system-components-forms.md](./design-system-components-forms.md) | `@design-system/forms` input, toggle, checkbox, checkbox tree, radio, button toggle, chips, slider, select, and autocomplete components. | Using or changing `@design-system/forms` input, toggle, choice, checkbox tree, chips, slider, select, or autocomplete components. |
+| Document                                                                 | Summary                                                                                                                                               | Read when                                                                                                                                      |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| [design-system-components-forms.md](./design-system-components-forms.md) | `@design-system/forms` input, toggle, checkbox, checkbox tree, radio, button toggle, chips, slider, select, autocomplete, and file upload components. | Using or changing `@design-system/forms` input, toggle, choice, checkbox tree, chips, slider, select, autocomplete, or file upload components. |
