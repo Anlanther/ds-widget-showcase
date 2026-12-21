@@ -28,7 +28,7 @@ apps/widgets/core-grid/
     constants/core-grid.metadata.ts
 ```
 
-The widget shell in [core-grid.ts](../src/app/core-grid.ts) keeps the host contract inputs, frame chrome, mode switch toolbar, Edit mode action with Cancel and Send controls, widget channel and host action adaptation, and renders one grid component at a time.
+The widget shell in [core-grid.ts](../src/app/core-grid.ts) keeps the host contract inputs, frame chrome, mode switch toolbar, Edit mode action with Cancel and Send controls, interop channel and host action adaptation, and renders one grid component at a time.
 The editable grid presentation lives in [core-grid-editable-grid.ts](../src/app/components/core-grid-editable-grid/core-grid-editable-grid.ts): the edit bar, validation and save banners, and the editable `<ag-grid-angular>` with its modules, pagination configuration, and theme.
 The server grid presentation lives in [core-grid-server-grid.ts](../src/app/components/core-grid-server-grid/core-grid-server-grid.ts): the query error banner, the Infinite Row Model `<ag-grid-angular>`, and the external `ds-paginator`.
 Both child components inject the component-provided `CoreGridStore` and `CoreGridGridSession`, which are listed in `CoreGrid`'s `providers` array so each widget placement gets its own isolated state and lifetime, and they receive the grid action context as an input.
@@ -107,7 +107,7 @@ Saved view state and persisted column definitions are passed to AG Grid through 
 Removing the widget from a workspace prunes its grid state through showcase's `GridStateStore`.
 
 Action cells use the shared Broadcast button renderer.
-Clicking Broadcast publishes `message.info` on the widget channel with the row reference and emits a `notify` widget action.
+Clicking Broadcast publishes an `InteropMessageType.Info` message through `injectInterop()` with the row reference and emits a `notify` widget action.
 
 ## Tests
 

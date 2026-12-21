@@ -9,11 +9,8 @@ import {
 } from "@angular/core";
 import { firstValueFrom, throwError } from "rxjs";
 import type { Observable } from "rxjs";
-import {
-    GridStateService,
-    HostCommandService,
-    gridStateKey,
-} from "@shared-state/shared-state";
+import { HostCommandService, HostCommandType } from "@interop/interop";
+import { GridStateService, gridStateKey } from "@shared-state/shared-state";
 import { OrderService, type Order } from "@order-service/order-service";
 import {
     GridEditController,
@@ -121,14 +118,17 @@ export class CoreGridStore {
         { debugName: "coreGridStore.editableRows" },
     );
     readonly ordersLoading = this.ordersResource.isLoading;
-    readonly ordersError = computed(() => {
-        const error = this.ordersResource.error();
-        return error
-            ? error instanceof Error
-                ? error.message
-                : "Orders could not be loaded."
-            : null;
-    }, { debugName: "coreGridStore.ordersError" });
+    readonly ordersError = computed(
+        () => {
+            const error = this.ordersResource.error();
+            return error
+                ? error instanceof Error
+                    ? error.message
+                    : "Orders could not be loaded."
+                : null;
+        },
+        { debugName: "coreGridStore.ordersError" },
+    );
 
     readonly editableGridKey = computed(
         () =>
@@ -360,7 +360,7 @@ export class CoreGridStore {
     private notifySaveError(message: string): void {
         this.editMessageState.set(null);
         const result = this.hostCommands.execute({
-            type: "notification.show",
+            type: HostCommandType.NotificationShow,
             notification: {
                 title: "Grid save failed",
                 message,

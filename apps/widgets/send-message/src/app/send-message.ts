@@ -8,22 +8,21 @@ import {
 import { DsInput, DsSelect } from "@design-system/forms";
 import type { DsSelectValue } from "@design-system/forms";
 import {
+    INTEROP_MESSAGE_CATALOG,
+    appChannelSelectionLabel,
+    createInteropMessage,
+    injectInterop,
+    isInteropMessageType,
+} from "@interop/interop";
+import type { InteropMessageType } from "@interop/interop";
+import type { WidgetActionHandler } from "@shared-state/shared-state";
+import {
     WidgetFrame,
     WidgetFrameFooter,
     WidgetFrameHeader,
 } from "@widget-frame/widget-frame";
 import {
-    appChannelSelectionLabel,
-    injectWidgetChannel,
-    isWidgetMessageType,
-} from "@shared-state/shared-state";
-import type {
-    WidgetActionHandler,
-    WidgetMessageType,
-} from "@shared-state/shared-state";
-import {
     SEND_MESSAGE_DEFAULT_STATE,
-    SEND_MESSAGE_TYPE_LABELS,
     SEND_MESSAGE_TYPE_OPTIONS,
 } from "./constants/send-message.constants";
 
@@ -57,13 +56,13 @@ export class SendMessage {
     readonly appId = input.required<string>();
     readonly onAction = input<WidgetActionHandler | undefined>(undefined);
 
-    private readonly channel = injectWidgetChannel({
+    private readonly interop = injectInterop({
         appId: this.appId,
         workspaceId: this.workspaceId,
         widgetId: this.widgetId,
     });
 
-    protected readonly messageType = signal<WidgetMessageType>(
+    protected readonly messageType = signal<InteropMessageType>(
         SEND_MESSAGE_DEFAULT_STATE.type,
         { debugName: "sendMessage.messageType" },
     );
@@ -78,7 +77,7 @@ export class SendMessage {
     });
     protected readonly typeOptions = SEND_MESSAGE_TYPE_OPTIONS;
     protected readonly channelLabel = computed(
-        () => appChannelSelectionLabel(this.channel.selection()),
+        () => appChannelSelectionLabel(this.interop.selection()),
         { debugName: "sendMessage.channelLabel" },
     );
     protected readonly canSend = computed(
@@ -99,7 +98,7 @@ export class SendMessage {
     }
 
     protected onTypeChange(value: DsSelectValue): void {
-        if (typeof value === "string" && isWidgetMessageType(value)) {
+        if (typeof value === "string" && isInteropMessageType(value)) {
             this.messageType.set(value);
         }
     }
@@ -110,36 +109,14 @@ export class SendMessage {
             return;
         }
         const type = this.messageType();
-        this.publish(type, text);
+        const label = INTEROP_MESSAGE_CATALOG[type].label;
+        this.interop.publish(createInteropMessage(type, { text }));
         this.draftText.set("");
         this.sentCount.update((count) => count + 1);
-        this.lastSent.set(`${SEND_MESSAGE_TYPE_LABELS[type]}: ${text}`);
+        this.lastSent.set(`${label}: ${text}`);
         this.onAction()?.({
             type: "notify",
-            message: `Sent ${SEND_MESSAGE_TYPE_LABELS[type]} message`,
+            message: `Sent ${label} message`,
         });
-    }
-
-    private publish(type: WidgetMessageType, text: string): void {
-        switch (type) {
-            case "message.info":
-                this.channel.publish({
-                    type: "message.info",
-                    payload: { text },
-                });
-                break;
-            case "message.warning":
-                this.channel.publish({
-                    type: "message.warning",
-                    payload: { text },
-                });
-                break;
-            case "message.alert":
-                this.channel.publish({
-                    type: "message.alert",
-                    payload: { text },
-                });
-                break;
-        }
     }
 }

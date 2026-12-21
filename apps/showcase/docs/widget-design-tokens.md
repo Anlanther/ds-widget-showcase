@@ -189,7 +189,7 @@ export class ExampleWidget {
 ```
 
 Widget `constants/` and `models/` folders are not a place to store design token values; that folder layout, widget metadata, and Module Federation packaging are owned by the `widget-manager` skill.
-Widgets are rendered by the host at runtime with shared singleton Angular, `@shared-state/shared-state`, and design system modules, so the host's `DsDesignSystemService` and CSS variables drive remote widget rendering.
+Widgets are rendered by the host at runtime with shared singleton Angular, `@interop/interop`, `@shared-state/shared-state`, and design system modules, so the host's `DsDesignSystemService` and CSS variables drive remote widget rendering.
 Widget components use the shared contract inputs from `@shared-state/shared-state`, documented in [widget-contract.md](../../../libs/shared-state/docs/widget-contract.md).
 
 ## Validation

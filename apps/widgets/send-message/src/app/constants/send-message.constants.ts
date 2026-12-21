@@ -1,37 +1,23 @@
 import type { DsSelectOption } from "@design-system/forms";
-import type { WidgetMessageType } from "@shared-state/shared-state";
+import {
+    INTEROP_MESSAGE_CATALOG,
+    INTEROP_MESSAGE_TYPES,
+    InteropMessageType,
+} from "@interop/interop";
 import type { SendMessageState } from "../models/send-message.model";
 
 export const SEND_MESSAGE_DEFAULT_STATE: SendMessageState = {
-    type: "message.info",
+    type: InteropMessageType.Info,
     text: "",
 };
 
-export const SEND_MESSAGE_TYPE_OPTIONS: readonly DsSelectOption[] = [
-    {
-        value: "message.info",
-        label: "Info",
-        description: "General information for subscribers.",
-        icon: "info",
-    },
-    {
-        value: "message.warning",
-        label: "Warning",
-        description: "Something subscribers should review.",
-        icon: "alert-triangle",
-    },
-    {
-        value: "message.alert",
-        label: "Alert",
-        description: "Urgent message for subscribers.",
-        icon: "bell",
-    },
-];
-
-export const SEND_MESSAGE_TYPE_LABELS: Readonly<
-    Record<WidgetMessageType, string>
-> = {
-    "message.info": "Info",
-    "message.warning": "Warning",
-    "message.alert": "Alert",
-};
+export const SEND_MESSAGE_TYPE_OPTIONS: readonly DsSelectOption[] =
+    INTEROP_MESSAGE_TYPES.map((type) => {
+        const definition = INTEROP_MESSAGE_CATALOG[type];
+        return {
+            value: type,
+            label: definition.label,
+            description: definition.description,
+            icon: definition.icon,
+        };
+    });

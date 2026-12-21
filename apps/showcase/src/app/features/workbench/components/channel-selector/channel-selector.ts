@@ -4,8 +4,8 @@ import { DsSelect } from "@design-system/forms";
 import type { DsSelectValue } from "@design-system/forms";
 import { DsMenu } from "@design-system/overlays";
 import type { DsMenuItem } from "@design-system/overlays";
-import { appChannelSelectionLabel } from "@shared-state/shared-state";
-import type { AppChannelSelection } from "@shared-state/shared-state";
+import { appChannelSelectionLabel } from "@interop/interop";
+import type { AppChannelSelection } from "@interop/interop";
 import {
     APP_CHANNEL_MENU_ITEMS,
     APP_CHANNEL_SELECT_OPTIONS,

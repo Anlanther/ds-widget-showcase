@@ -16,6 +16,7 @@ These are common instructions for agents used in all of Anlanther's projects.
 
 - When making technical decisions, do not give much weight to development cost. Instead, prefer quality, simplicity, robustness, scalability, and long term maintainability.
 - Route all date and time logic in `apps/`, `libs/`, `tools/`, `tests/`, and `reference-components/` through `DateService` from `@date-service/date-service`; see `.github/instructions/dates-instructions.md`. Do not use native Date APIs, `Intl.DateTimeFormat`, direct Luxon, or `DatePipe` in TypeScript.
+- Route all cross-widget messaging, app channels, and widget-to-host commands through `@interop/interop`; follow `.github/instructions/interop-instructions.md` and load the `interop-manager` skill for interop work.
 
 ## Testing and Engineering Quality
 

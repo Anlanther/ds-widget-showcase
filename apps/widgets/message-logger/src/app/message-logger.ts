@@ -9,21 +9,18 @@ import {
     DsEmptyState,
 } from "@design-system/ui";
 import { DsInline } from "@design-system/layout";
-import { WidgetFrame, WidgetFrameHeader } from "@widget-frame/widget-frame";
 import {
+    INTEROP_MESSAGE_CATALOG,
     appChannelSelectionLabel,
-    injectWidgetChannel,
-} from "@shared-state/shared-state";
+    injectInterop,
+} from "@interop/interop";
 import type {
-    WidgetActionHandler,
-    WidgetMessageEnvelope,
-    WidgetMessageType,
-} from "@shared-state/shared-state";
-import {
-    MESSAGE_LOGGER_HISTORY_LIMIT,
-    MESSAGE_LOGGER_TYPE_LABELS,
-    MESSAGE_LOGGER_TYPE_VARIANTS,
-} from "./constants/message-logger.constants";
+    InteropMessageEnvelope,
+    InteropMessageType,
+} from "@interop/interop";
+import type { WidgetActionHandler } from "@shared-state/shared-state";
+import { WidgetFrame, WidgetFrameHeader } from "@widget-frame/widget-frame";
+import { MESSAGE_LOGGER_HISTORY_LIMIT } from "./constants/message-logger.constants";
 import type { LoggedWidgetMessage } from "./models/message-logger.model";
 
 @Component({
@@ -57,7 +54,7 @@ export class MessageLogger {
     readonly appId = input.required<string>();
     readonly onAction = input<WidgetActionHandler | undefined>(undefined);
 
-    private readonly channel = injectWidgetChannel({
+    private readonly interop = injectInterop({
         appId: this.appId,
         workspaceId: this.workspaceId,
         widgetId: this.widgetId,
@@ -68,13 +65,13 @@ export class MessageLogger {
         debugName: "messageLogger.entries",
     });
     protected readonly channelLabel = computed(
-        () => appChannelSelectionLabel(this.channel.selection()),
+        () => appChannelSelectionLabel(this.interop.selection()),
         { debugName: "messageLogger.channelLabel" },
     );
     protected readonly historyLimit = MESSAGE_LOGGER_HISTORY_LIMIT;
 
     constructor() {
-        this.channel.subscribeAll((message) => this.log(message));
+        this.interop.subscribeAll((message) => this.log(message));
     }
 
     protected requestEdit(): void {
@@ -85,19 +82,19 @@ export class MessageLogger {
         this.onAction()?.({ type: "remove" });
     }
 
-    protected typeLabel(type: WidgetMessageType): string {
-        return MESSAGE_LOGGER_TYPE_LABELS[type];
+    protected typeLabel(type: InteropMessageType): string {
+        return INTEROP_MESSAGE_CATALOG[type].label;
     }
 
-    protected typeBadgeVariant(type: WidgetMessageType): DsBadgeVariant {
-        return MESSAGE_LOGGER_TYPE_VARIANTS[type];
+    protected typeBadgeVariant(type: InteropMessageType): DsBadgeVariant {
+        return INTEROP_MESSAGE_CATALOG[type].severity;
     }
 
     protected clear(): void {
         this.entries.set([]);
     }
 
-    private log(message: WidgetMessageEnvelope): void {
+    private log(message: InteropMessageEnvelope): void {
         const entry: LoggedWidgetMessage = {
             id: this.nextLogId++,
             type: message.type,

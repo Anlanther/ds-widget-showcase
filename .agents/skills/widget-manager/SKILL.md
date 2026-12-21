@@ -10,8 +10,8 @@ Each widget is an independently deployable Angular remote that exposes `./Widget
 
 Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration and `.github/instructions/dates-instructions.md` when touching date or time behavior.
 Read `docs/adr/0004-widget-remotes-and-shared-runtime.md` and `docs/adr/0005-widget-contract-messaging-and-host-commands.md` before changing shared runtime, widget contracts, or host-remote communication.
-Read `docs/adr/0005-widget-contract-messaging-and-host-commands.md`, `apps/showcase/docs/app-channels.md`, and `libs/shared-state/docs/widget-channels.md` when changing widget messaging or app channel behavior.
-Reusable design system primitives belong to `ds-manager`, shared widget components used by multiple widgets to `widget-kit-manager` and `libs/widget-kit/<domain>`, shared SCSS and styling rules to `styling-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and state ownership, persistence, and cross-remote state patterns to `state-management`.
+Read `docs/adr/0005-widget-contract-messaging-and-host-commands.md`, `docs/adr/0015-interop-library-and-message-catalog.md`, `apps/showcase/docs/app-channels.md`, `libs/interop/docs/channels-and-messaging.md`, and `libs/interop/docs/message-catalog.md` when changing widget messaging or app channel behavior.
+Reusable design system primitives belong to `ds-manager`, shared widget components used by multiple widgets to `widget-kit-manager` and `libs/widget-kit/<domain>`, shared SCSS and styling rules to `styling-manager`, interop messaging, channels, and host commands to `interop-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and state ownership, persistence, and cross-remote state patterns to `state-management`.
 Every path is relative to the project root.
 
 ## Index
@@ -78,7 +78,7 @@ app/constants/<thing>.constants.ts
 - When a second widget needs the same child component, promote it through `widget-kit-manager` instead of copying it or importing another widget.
 - Put domain interfaces, widget state interfaces, types, and type guards in `src/app/models/`, one file per concept.
 - Put options, messages, default state, and key lists in `src/app/constants/`, one file per concern; host mock data for each widget remote lives in `libs/testing-utils/src/lib/mock-data/`.
-- Keep each widget's state interfaces, defaults, type guards, and catalog metadata values inside that widget remote so widget projects stay decoupled; never add widget-specific state types, defaults, values, or widget kind maps to `@shared-state/shared-state` or another widget.
+- Keep each widget's state interfaces, defaults, type guards, and catalog metadata values inside that widget remote so widget projects stay decoupled; never add widget-specific state types, defaults, values, or widget kind maps to `@shared-state/shared-state`, `@interop/interop`, or another widget.
 - From the main component in `src/app/`, import models with `./models/...`, constants with `./constants/...`, and state with `./state/...`; from child components in `src/app/components/<child>/`, use `../../models/...`, `../../constants/...`, and `../../state/...`; from files in `src/app/state/`, use `../models/...` and `../constants/...`.
 - Keep component files free of inline interfaces and large static data.
 - Render every widget template with `app-widget-frame` from `@widget-frame/widget-frame` instead of `ds-card`, and pass the frame chrome inputs from the shared widget contract.
@@ -86,7 +86,7 @@ app/constants/<thing>.constants.ts
 ## 3. Implement the widget
 
 Open `references/component-and-token-conventions.md` for shared contract inputs, primitives, accessibility, and token/theme requirements.
-Widgets declare `appId` with `widgetId` and `workspaceId`; use `injectWidgetChannel()` for typed pub/sub instead of importing peer widgets or using DOM events.
+Widgets declare `appId` with `widgetId` and `workspaceId`; use `injectInterop()` and the `@interop/interop` message catalog for typed pub/sub instead of importing peer widgets or using DOM events.
 Keep all date and time logic in `DateService` from `@date-service/date-service`; format templates with `dsDate` from `@design-system/pipes` or template-only Angular `DatePipe`, and never use native Date APIs or direct Luxon in widget code.
 Keep styles token-driven so they respond to the host's design system service and CSS variables after federation loading.
 
@@ -99,7 +99,7 @@ Read [ADR 0006](../../../docs/adr/0006-shared-widget-libraries-and-grid-toolkit.
 - Use `resolveGridColumns()` with shared rule packs plus widget-local `columnRules` for column formatting, editors, validators, status badges, tooltips, and action cells. Use `applyGridColumnDefinitions()` and `applyGridColumnViewChanges()` for column definition and view edits, and flush `GridStateController` after programmatic changes.
 - Use `GridEditController` and `GridInfiniteQueryController` for editing and server-paged grids; keep domain API calls in `libs/<domain>-service` and apply server filters and sorts to the full dataset before slicing.
 - Key persisted grid state with `gridStateKey({ appId, workspaceId, widgetId, gridId })`, restore definitions with `restoreGridColumnSpecs()`, and pass sanitized state to `[initialState]`. Removing the widget from a workspace prunes its snapshots through showcase.
-- Grid action cells publish through `injectWidgetChannel()` and adapt `GridCellActionEvent` to the widget's `onAction` when a host notification is needed.
+- Grid action cells publish through `injectInterop()` and the message catalog, and adapt `GridCellActionEvent` to the widget's `onAction` when a host notification is needed.
 - Use `dsGridTheme` (or `createDsGridTheme()`), `refreshGridForDensity()` on density changes, and the themed pagination configuration aligned with `ds-paginator`; keep widget SCSS to grid host sizing with a definite height.
 - Enable `enableGridDevValidations()` in development and keep AG Grid console errors and warnings out of tests.
 - Widget remotes use `resource()` from `@angular/core` instead of `rxResource()` for async loading state; Module Federation does not share the internal Angular `rxjs-interop` chunks.

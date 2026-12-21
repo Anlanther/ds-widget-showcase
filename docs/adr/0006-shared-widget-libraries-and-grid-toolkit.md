@@ -4,6 +4,8 @@
 
 Accepted
 
+The channel client API referenced here was later extracted and renamed to `injectInterop()` in [ADR 0015](./0015-interop-library-and-message-catalog.md); the grid toolkit decisions remain in effect.
+
 ## Date
 
 2026-12-20

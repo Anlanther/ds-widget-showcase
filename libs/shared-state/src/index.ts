@@ -4,8 +4,3 @@ export * from "./lib/widget-state";
 export * from "./lib/shared-state.service";
 export * from "./lib/grid-state.model";
 export * from "./lib/grid-state.service";
-export * from "./lib/widget-channel.model";
-export * from "./lib/widget-channel.service";
-export * from "./lib/widget-channel-client";
-export * from "./lib/host-command.model";
-export * from "./lib/host-command.service";

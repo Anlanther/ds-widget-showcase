@@ -9,11 +9,8 @@ import {
     untracked,
 } from "@angular/core";
 import type { Signal } from "@angular/core";
-import {
-    PRIVATE_APP_CHANNEL,
-    WidgetChannelService,
-} from "@shared-state/shared-state";
-import type { AppChannelSelection } from "@shared-state/shared-state";
+import { InteropService, PRIVATE_APP_CHANNEL } from "@interop/interop";
+import type { AppChannelSelection } from "@interop/interop";
 import { AccessService } from "../../../../core/state/access.service";
 import { AppChannelPersistence } from "./app-channel.persistence";
 
@@ -31,7 +28,7 @@ function toErrorMessage(error: unknown): string {
 @Injectable()
 export class AppChannelStore {
     private readonly persistence = inject(AppChannelPersistence);
-    private readonly channelService = inject(WidgetChannelService);
+    private readonly channelService = inject(InteropService);
     private readonly access = inject(AccessService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly persisted = resource({

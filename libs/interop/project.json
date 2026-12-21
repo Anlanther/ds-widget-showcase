@@ -1,0 +1,31 @@
+{
+    "name": "interop",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/interop/src",
+    "prefix": "interop",
+    "projectType": "library",
+    "tags": ["type:util"],
+    "targets": {
+        "build": {
+            "executor": "@nx/angular:package",
+            "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+            "defaultConfiguration": "production",
+            "options": {
+                "project": "libs/interop/ng-package.json",
+                "tsConfig": "libs/interop/tsconfig.lib.json"
+            },
+            "configurations": {
+                "production": {
+                    "tsConfig": "libs/interop/tsconfig.lib.prod.json"
+                },
+                "development": {}
+            }
+        },
+        "check-docs": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "node libs/interop/scripts/check-message-docs.mjs"
+            }
+        }
+    }
+}

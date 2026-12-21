@@ -68,7 +68,7 @@ Do not hand-edit generated token libraries or static CSS.
     - Tree components: `libs/design-system/tree/src/index.ts`.
 - Component packages import foundational symbols from `@design-system/ui`, form and picker packages may import overlay infrastructure from `@design-system/overlays`, and the tree package imports `DsInput` from `@design-system/forms` for inline rename editing.
 - Create a new component package when a family needs independent ownership or build boundaries; do not add secondary entry points to an existing package.
-- Add every new `@design-system/<domain>`, `@widget-kit/<domain>`, service, shared-state, or widget-frame package that the host and remotes both import to `createSharedConfig()` in `tools/module-federation/shared.ts` so the showcase host and widget remotes share one singleton instance.
+- Add every new `@design-system/<domain>`, `@widget-kit/<domain>`, service, interop, shared-state, or widget-frame package that the host and remotes both import to `createSharedConfig()` in `tools/module-federation/shared.ts` so the showcase host and widget remotes share one singleton instance.
 - Add or update the component's `*.stories.ts` file so Storybook covers its key states and variants.
 - Route all date parsing, arithmetic, comparison, timestamps, and formatting through `DateService` from `@date-service/date-service`; use `dsDate` from `@design-system/pipes` or template-only Angular `DatePipe` in templates, and never native Date APIs in TypeScript.
 - Verify component changes used by remote widgets by serving showcase with the relevant widget remotes; with the local backend running, serving showcase alone renders the host shell but the widget menu reports unavailable remotes and widget slots report remote load errors.
@@ -144,7 +144,7 @@ Do not add app imports to the design system packages.
 
 The fixed relationship keeps token, icon, and Angular component package versions aligned when releasing.
 Each design system project has an `nx-release-publish` target and release manifest configuration.
-Workspace libraries such as widget-kit packages, `libs/widget-frame`, `libs/shared-state`, and `libs/testing-utils` are not part of the `design-system` release group; add release configuration and `docs/local-registry.md` updates only when publishing is explicitly decided.
+Workspace libraries such as widget-kit packages, `libs/widget-frame`, `libs/interop`, `libs/shared-state`, and `libs/testing-utils` are not part of the `design-system` release group; add release configuration and `docs/local-registry.md` updates only when publishing is explicitly decided.
 
 Build outputs:
 

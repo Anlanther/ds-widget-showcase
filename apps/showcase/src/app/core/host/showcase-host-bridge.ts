@@ -1,6 +1,6 @@
 import { DestroyRef, Injectable, computed, inject } from "@angular/core";
 import { DsSnackbarService } from "@design-system/overlays";
-import { HostCommandService } from "@shared-state/shared-state";
+import { HostCommandService, HostCommandType } from "@interop/interop";
 import type {
     HostAppTarget,
     HostCommand,
@@ -9,7 +9,7 @@ import type {
     HostNotificationRequest,
     HostNotificationSurface,
     HostNotificationVariant,
-} from "@shared-state/shared-state";
+} from "@interop/interop";
 import { ShellNavigationStore } from "../../shell/state/shell-navigation.store";
 import { appTabId, createAppTab } from "../../shell/utils/app-tab";
 import { BUILT_IN_APPS } from "../../features/apps/constants/built-in-apps.constants";
@@ -86,12 +86,12 @@ export class ShowcaseHostBridge implements HostCommandHandler {
 
     execute(command: HostCommand): HostCommandResult {
         switch (command.type) {
-            case "app.open":
+            case HostCommandType.AppOpen:
                 return this.openApp(command.appId, command.workspaceId);
-            case "navigation.setLocked":
+            case HostCommandType.NavigationSetLocked:
                 this.navigationLock.setLocked(command.locked);
                 return { ok: true };
-            case "notification.show":
+            case HostCommandType.NotificationShow:
                 return this.showNotification(command.notification);
         }
     }

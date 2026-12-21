@@ -19,10 +19,8 @@ import {
 } from "@design-system/ui";
 import { DsTabBar, DsTabItem, DsTabs } from "@design-system/navigation";
 import { DsMenu, DsMenuItem } from "@design-system/overlays";
-import {
-    SharedStateService,
-    WidgetChannelService,
-} from "@shared-state/shared-state";
+import { InteropService } from "@interop/interop";
+import { SharedStateService } from "@shared-state/shared-state";
 import { createMockWidgetStates } from "@testing-utils/testing-utils";
 import { filter, map } from "rxjs";
 import { WidgetCatalog } from "../core/federation/widget-catalog";
@@ -73,7 +71,7 @@ export class AppShell {
     private readonly preferences = inject(DesignSystemPreferencesService);
     private readonly gridStateStore = inject(GridStateStore);
     private readonly state = inject(SharedStateService);
-    private readonly channels = inject(WidgetChannelService);
+    private readonly channels = inject(InteropService);
     private readonly catalog = inject(WidgetCatalog);
     private readonly userApps = inject(UserAppsStore);
     private readonly store = inject(WorkbenchStore);

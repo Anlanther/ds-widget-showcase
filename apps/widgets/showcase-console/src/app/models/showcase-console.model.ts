@@ -1,4 +1,4 @@
-import type { HostNotificationSurface } from "@shared-state/shared-state";
+import type { HostNotificationSurface } from "@interop/interop";
 
 export interface ShowcaseConsoleStatus {
     readonly ok: boolean;

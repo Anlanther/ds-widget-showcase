@@ -5,7 +5,7 @@ It uses Nx 24, Angular 22.3, and TypeScript 6.
 
 ## Projects
 
-Nx detects thirty-three projects:
+Nx detects thirty-four projects:
 
 - `nx-angular-repo` - the workspace root project, defined in `project.json`, which holds workspace-level targets such as `local-registry`.
 - `design-system` - the publishable Angular core and primitives library in `libs/design-system/ui`, published as `@design-system/ui`.
@@ -25,6 +25,7 @@ Nx detects thirty-three projects:
 - `order-service` - the mock async order data service library in `libs/order-service`, published as `@order-service/order-service`.
 - `instrument-service` - the mock async instrument reference and market data service library in `libs/instrument-service`, published as `@instrument-service/instrument-service`.
 - `user-directory-service` - the mock async user and team directory service library in `libs/user-directory-service`, published as `@user-directory-service/user-directory-service`.
+- `interop` - the typed widget messaging, app channel, and host command library in `libs/interop`, packaged as `@interop/interop`.
 - `shared-state` - the shared widget contract and cross-remote state library in `libs/shared-state`, packaged as `@shared-state/shared-state`.
 - `widget-frame` - the shared widget shell component library in `libs/widget-frame`, packaged as `@widget-frame/widget-frame`.
 - `widget-kit-grid` - the composable AG Grid toolkit library in `libs/widget-kit/grid`, packaged as `@widget-kit/grid`.
@@ -48,8 +49,8 @@ See [workspace-projects.md](./workspace-projects.md) for per-project details, ke
 - `nx.json` configures build caching, eslint target inference, Storybook plugin targets, `@nx/rspack/plugin` inferred Rspack build and serve targets, release versioning, a fixed release group for the design system packages, and `scss` style defaults for generated Angular projects.
 - `tools/ports` holds the shared workspace port registry, widget port allocation helpers, the Nx graph launcher, and the `ports:check` and `ports:sync-devcontainer` targets; see [port-registry.md](../tools/ports/docs/port-registry.md).
 - `eslint.config.mjs` configures `@nx/enforce-module-boundaries` with the tag constraints listed in [dependency boundaries](./design-system-development.md#dependency-boundaries).
-- `.github/instructions/` holds the project's Angular, Nx, styling, and date handling guidelines.
-- `.agents/skills/` holds the repository agent skills: `adr-creator`, `ag-dev`, `agent-efficiency-audit`, `doc-manager`, `ds-manager`, `instructions-writer`, `mock-services-manager`, `readme-manager`, `setup-e2e-tests`, `skill-writer`, `state-management`, `styling-manager`, `widget-kit-manager`, and `widget-manager`.
+- `.github/instructions/` holds the project's Angular, Nx, styling, date, and interop handling guidelines.
+- `.agents/skills/` holds the repository agent skills: `adr-creator`, `ag-dev`, `agent-efficiency-audit`, `doc-manager`, `ds-manager`, `instructions-writer`, `interop-manager`, `mock-services-manager`, `readme-manager`, `setup-e2e-tests`, `skill-writer`, `state-management`, `styling-manager`, `widget-kit-manager`, and `widget-manager`.
 - `.github/skills` is a symlink to `.agents/skills`; search `.agents/skills` to avoid duplicate matches.
 
 ## Common commands
@@ -90,6 +91,13 @@ Build the mock service libraries:
 npx nx build order-service
 npx nx build instrument-service
 npx nx build user-directory-service
+```
+
+Build the interop library:
+
+```sh
+npx nx build interop
+npx nx run interop:check-docs
 ```
 
 Build the shared showcase state library:

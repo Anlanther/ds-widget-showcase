@@ -1,12 +1,12 @@
 import type {
-    WidgetMessageSender,
-    WidgetMessageType,
-} from "@shared-state/shared-state";
+    InteropMessageSender,
+    InteropMessageType,
+} from "@interop/interop";
 
 export interface LoggedWidgetMessage {
     readonly id: number;
-    readonly type: WidgetMessageType;
+    readonly type: InteropMessageType;
     readonly text: string;
-    readonly sender: WidgetMessageSender;
+    readonly sender: InteropMessageSender;
     readonly sentAt: number;
 }

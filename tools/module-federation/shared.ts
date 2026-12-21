@@ -72,6 +72,7 @@ export function createSharedConfig(extra: SharedConfig = {}): SharedConfig {
         "@design-system/pipes": workspaceLibrary,
         "@design-system/tree": workspaceLibrary,
         "@date-service/date-service": workspaceLibrary,
+        "@interop/interop": workspaceLibrary,
         "@shared-state/shared-state": workspaceLibrary,
         "@widget-frame/widget-frame": workspaceLibrary,
         "@widget-kit/grid": workspaceLibrary,

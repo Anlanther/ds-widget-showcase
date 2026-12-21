@@ -10,7 +10,7 @@ The current showcase ownership map lives in `apps/showcase/docs/state-management
 | Form drafts, expanded panels, filters | Component                   | Inside the component                                                         | `signal()` and `computed()`                                                                                           |
 | State reset by an input change        | Component                   | Inside the component                                                         | `linkedSignal()` with the input as `source`                                                                           |
 | Feature or route state                | Feature service             | `features/<feature>/state/<domain>/<name>.store.ts`                          | Route-provided service with private signals                                                                           |
-| Complex widget-local state            | Component-provided service  | `apps/widgets/<widget>/src/app/state/<name>.store.ts`                        | `@Injectable()` store in the widget component `providers`, private signals and intent methods                        |
+| Complex widget-local state            | Component-provided service  | `apps/widgets/<widget>/src/app/state/<name>.store.ts`                        | `@Injectable()` store in the widget component `providers`, private signals and intent methods                         |
 | App-wide state                        | Root service                | `core/state/`                                                                | `@Service()` singleton with readonly signals                                                                          |
 | Cross-remote state                    | `libs/shared-state`         | `libs/shared-state`                                                          | Shared singleton service in `createSharedConfig()`                                                                    |
 | Persisted grid view state             | Shared service + host store | `libs/shared-state`, `apps/showcase/src/app/core/state/`, `@widget-kit/grid` | `GridStateService` + `GridStateController`, keys from `gridStateKey()`; host loads before mount and prunes on removal |
@@ -116,14 +116,18 @@ Each widget owns its state interface, default state, and type guards under its o
 
 ```ts
 // Widget-owned state in apps/widgets/send-message/src/app/models/send-message.model.ts
+import type { InteropMessageType } from "@interop/interop";
+
 export interface SendMessageState {
-    readonly type: WidgetMessageType;
+    readonly type: InteropMessageType;
     readonly text: string;
 }
 
 // Widget-owned default in apps/widgets/send-message/src/app/constants/send-message.constants.ts
+import { InteropMessageType } from "@interop/interop";
+
 export const SEND_MESSAGE_DEFAULT_STATE: SendMessageState = {
-    type: "message.info",
+    type: InteropMessageType.Info,
     text: "",
 };
 
@@ -191,25 +195,35 @@ Pass IDs, context, and channel identity into shared components through inputs, a
 
 ## Widget messaging
 
-Use `WidgetChannelService` and `injectWidgetChannel()` from `@shared-state/shared-state` for cross-widget pub/sub instead of importing peer widgets or using an untyped event bus.
-App channel selections live in the route-scoped `AppChannelStore`, persist through `/api/me/app-channels`, and sync into `WidgetChannelService`.
+Use `InteropService`, `injectInterop()`, and the typed message catalog in `@interop/interop` for cross-widget pub/sub instead of importing peer widgets or using an untyped event bus.
+App channel selections live in the route-scoped `AppChannelStore`, persist through `/api/me/app-channels`, and sync into `InteropService`.
 Private selections resolve to `private:<appId>`; shared colour selections resolve to `shared:<color>`.
 
 ```ts
-private readonly channel = injectWidgetChannel({
+import {
+    InteropMessageType,
+    createInteropMessage,
+    injectInterop,
+} from "@interop/interop";
+
+private readonly interop = injectInterop({
     appId: this.appId,
     workspaceId: this.workspaceId,
     widgetId: this.widgetId,
 });
 
 constructor() {
-    this.channel.subscribe("message.info", (message) => {
-        // message.payload is typed for message.info
+    this.interop.subscribe(InteropMessageType.Info, (message) => {
+        // message.payload is typed as InfoMessagePayload
     });
 }
+
+this.interop.publish(
+    createInteropMessage(InteropMessageType.Info, { text: "Hello" }),
+);
 ```
 
-Read `libs/shared-state/docs/widget-channels.md` for the message catalog, routing, cleanup, and host channel flow.
+Read `libs/interop/docs/channels-and-messaging.md` and `libs/interop/docs/message-catalog.md` for the message catalog, routing, cleanup, and host channel flow.
 
 ## Widget actions
 
@@ -304,7 +318,7 @@ Keep only the transient PKCE OAuth request in `sessionStorage`; do not use `loca
 - Unvalidated backend payloads or unguarded browser globals.
 - Native `Date.now()` or `new Date()` timestamps and comparisons in state stores or services instead of `DateService`.
 - State services placed in `apps/showcase` that remote widgets need to share instead of `libs/shared-state`.
-- Widget-specific state types, defaults, or widget kind maps placed in `libs/shared-state` or another widget.
+- Widget-specific state types, defaults, or widget kind maps placed in `libs/shared-state`, `libs/interop`, or another widget.
 - Shared widget components importing from `apps/showcase` or another widget remote.
 - Per-widget mutable state stored in a shared singleton service.
 - A widget-local state service declared as a root `@Service()` singleton instead of being provided by the widget component.

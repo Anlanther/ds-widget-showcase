@@ -33,9 +33,7 @@
             "@design-system/pickers": [
                 "./libs/design-system/pickers/src/index.ts"
             ],
-            "@design-system/pipes": [
-                "./libs/design-system/pipes/src/index.ts"
-            ],
+            "@design-system/pipes": ["./libs/design-system/pipes/src/index.ts"],
             "@design-system/tree": ["./libs/design-system/tree/src/index.ts"],
             "@design-system/tokens": [
                 "./libs/design-system/tokens/src/index.ts"
@@ -51,6 +49,7 @@
             "@user-directory-service/user-directory-service": [
                 "./libs/user-directory-service/src/index.ts"
             ],
+            "@interop/interop": ["./libs/interop/src/index.ts"],
             "@shared-state/shared-state": ["./libs/shared-state/src/index.ts"],
             "@widget-frame/widget-frame": ["./libs/widget-frame/src/index.ts"],
             "@widget-kit/grid": ["./libs/widget-kit/grid/src/index.ts"],

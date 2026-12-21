@@ -6,15 +6,10 @@ import {
     model,
     signal,
 } from "@angular/core";
-import {
-    SharedStateService,
-    appChannelSelectionLabel,
-} from "@shared-state/shared-state";
-import type {
-    AppChannelSelection,
-    WidgetAction,
-    WidgetMetadata,
-} from "@shared-state/shared-state";
+import { appChannelSelectionLabel } from "@interop/interop";
+import type { AppChannelSelection } from "@interop/interop";
+import { SharedStateService } from "@shared-state/shared-state";
+import type { WidgetAction, WidgetMetadata } from "@shared-state/shared-state";
 import { WidgetCatalog } from "../../core/federation/widget-catalog";
 import { appIdForTabId } from "../../core/state/access.model";
 import { AccessService } from "../../core/state/access.service";

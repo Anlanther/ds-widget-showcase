@@ -1,9 +1,7 @@
 import { isDevMode } from "@angular/core";
 import type { DsDesignSystemService } from "@design-system/ui";
-import type {
-    SharedStateService,
-    WidgetChannelService,
-} from "@shared-state/shared-state";
+import type { InteropService } from "@interop/interop";
+import type { SharedStateService } from "@shared-state/shared-state";
 import type { WidgetCatalog } from "../../core/federation/widget-catalog";
 import type { ShowcaseHostBridge } from "../../core/host/showcase-host-bridge";
 import type { AccessService } from "../../core/state/access.service";
@@ -21,7 +19,7 @@ export interface ShowcaseDebugBridge {
     readonly workbench: WorkbenchStore;
     readonly userApps: UserAppsStore;
     readonly sharedState: SharedStateService;
-    readonly channels: WidgetChannelService;
+    readonly channels: InteropService;
     readonly catalog: WidgetCatalog;
     readonly designSystem: DsDesignSystemService;
     readonly preferences: DesignSystemPreferencesService;

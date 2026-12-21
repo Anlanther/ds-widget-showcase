@@ -9,7 +9,7 @@ The architecture decision is recorded in [ADR 0006](../../../../docs/adr/0006-sh
 ## Package placement
 
 The library lives in `libs/widget-kit/grid`, builds to `dist/libs/widget-kit/grid`, and is imported through the `@widget-kit/grid` path alias.
-It has Nx tags `scope:widgets` and `type:widget-lib`, so it can depend on design system packages, `@shared-state/shared-state`, service libraries, and other widget-kit libraries, but never on showcase or a widget remote.
+It has Nx tags `scope:widgets` and `type:widget-lib`, so it can depend on design system packages, `@interop/interop`, `@shared-state/shared-state`, service libraries, and other widget-kit libraries, but never on showcase or a widget remote.
 `@widget-kit/grid` is registered as a shared singleton in `createSharedConfig()` in [shared.ts](../../../../tools/module-federation/shared.ts), along with `ag-grid-angular` and `ag-grid-community`.
 `@widget-kit/grid` does not render an `app-widget-frame`; each widget keeps rendering the frame around its grid content.
 
@@ -134,11 +134,8 @@ import {
     dsGridTheme,
     resolveGridColumns,
 } from "@widget-kit/grid";
-import {
-    GridStateService,
-    gridStateKey,
-    injectWidgetChannel,
-} from "@shared-state/shared-state";
+import { injectInterop } from "@interop/interop";
+import { GridStateService, gridStateKey } from "@shared-state/shared-state";
 import { WidgetFrame } from "@widget-frame/widget-frame";
 
 const SPECS = [
@@ -173,7 +170,7 @@ export class OrdersGrid {
     protected readonly columnDefs = resolveGridColumns(SPECS);
     protected readonly rows = signal([]);
     private readonly gridState = inject(GridStateService);
-    private readonly channel = injectWidgetChannel({
+    private readonly interop = injectInterop({
         appId: "orders",
         workspaceId: "desk",
         widgetId: "orders-1",
@@ -198,8 +195,8 @@ The example shows the composition shape; a real widget supplies its required inp
 
 ## Shared widget context and async rules
 
-Grids receive their identity through the standard widget contract inputs (`appId`, `workspaceId`, `widgetId`) and adapt grid actions to `injectWidgetChannel()` and `onAction` in the widget.
-The toolkit never reads widget inputs or injects `SharedStateService` or `injectWidgetChannel()` itself.
+Grids receive their identity through the standard widget contract inputs (`appId`, `workspaceId`, `widgetId`) and adapt grid actions to `injectInterop()` and `onAction` in the widget.
+The toolkit never reads widget inputs or injects `SharedStateService` or `injectInterop()` itself.
 
 Widget remotes use `resource()` from `@angular/core` for Promise-based loading instead of `rxResource()` from `@angular/core/rxjs-interop`.
 Module Federation shares `@angular/core` but not the internal chunks imported by `@angular/core/rxjs-interop`, so `rxResource()` inside a remote uses a second copy of Angular's injection-context state and throws in the host.

@@ -17,7 +17,7 @@ import {
     WORKSPACE_SIDEBAR_MIN_WIDTH,
     clampWorkspaceSidebarWidth,
 } from "../../constants/workspace-sidebar.constants";
-import type { AppChannelSelection } from "@shared-state/shared-state";
+import type { AppChannelSelection } from "@interop/interop";
 import type { WorkspaceConfig } from "../../models/workbench.model";
 import { ChannelSelector } from "../channel-selector/channel-selector";
 

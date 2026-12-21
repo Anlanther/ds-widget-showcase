@@ -50,13 +50,13 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Expose shared state through services as readonly signals and mutate it through methods
 - Keep state transformations pure and predictable
 - Do NOT use `mutate` on signals, use `update` or `set` instead
-- Keep generic cross-remote state services and widget host contracts in `@shared-state/shared-state`; use the `state-management` skill for state ownership and persistence rules
-- Keep each widget's state interfaces, defaults, and type guards in its own `apps/widgets/<widget-name>/src/app/models/` and `constants/` folders; do not add widget-specific state types to `shared-state` or another widget
+- Keep widget host contracts, widget metadata, shared widget state, and grid state in `@shared-state/shared-state`, and keep cross-widget messaging, app channels, and host commands in `@interop/interop`; use the `state-management` and `interop-manager` skills for ownership, persistence, and interop rules
+- Keep each widget's state interfaces, defaults, and type guards in its own `apps/widgets/<widget-name>/src/app/models/` and `constants/` folders; do not add widget-specific state types to `shared-state`, `interop`, or another widget
 - Keep shared domain API calls and state in `libs/<domain>-service`; shared widget components inject domain services instead of `HttpClient`
 - Grid widgets own `<ag-grid-angular>` directly and compose `@widget-kit/grid` controllers, rules, cells, theme, and helpers; do not add a grid wrapper component or general grid directive
 - Register AG Grid modules per grid with `[modules]`; include `EventApiModule` when using `GridStateController`, `LocaleModule` when binding `dsGridLocaleText`, and only the features that grid uses; never register a global module bundle or Enterprise modules by default
 - Key persisted grid state with `gridStateKey({ appId, workspaceId, widgetId, gridId })`, pass sanitized state to `[initialState]`, flush after programmatic column edits, and keep AG Grid types out of `@shared-state/shared-state`
-- Grid action cells map to `injectWidgetChannel()` for cross-widget messages and `onAction` for host intents
+- Grid action cells map to `injectInterop()` with typed catalog messages for cross-widget messages and `onAction` for host intents
 
 ## Dates and Time
 

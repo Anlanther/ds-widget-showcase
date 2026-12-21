@@ -2,7 +2,7 @@
 
 This guide covers where components shared by multiple widgets live and how to keep widgets decoupled from each other and from the host.
 It applies the decision recorded in [ADR 0006](./adr/0006-shared-widget-libraries-and-grid-toolkit.md).
-For agent-facing rules, see the `widget-kit-manager`, `widget-manager`, `ds-manager`, `state-management`, `mock-services-manager`, and `styling-manager` skills.
+For agent-facing rules, see the `widget-kit-manager`, `widget-manager`, `ds-manager`, `state-management`, `interop-manager`, `mock-services-manager`, and `styling-manager` skills.
 
 ## Placement
 
@@ -14,12 +14,13 @@ Choose the first location that fits:
 | Component used identically by multiple widgets with domain or workbench-adjacent behavior | `libs/widget-kit/<domain>`               | `@widget-kit/<domain>`                |
 | Widget shell chrome tied to the host contract                                             | `libs/widget-frame`                      | `@widget-frame/widget-frame`          |
 | Shared domain models and API calls                                                        | `libs/<domain>-service`                  | `@<domain>-service/<domain>-service>` |
-| Generic host-remote contracts, channels, or cross-widget state                            | `libs/shared-state`                      | `@shared-state/shared-state`          |
+| Cross-widget messaging, app channels, or host commands                                    | `libs/interop`                           | `@interop/interop`                    |
+| Widget contracts, metadata, shared widget state, and grid state                           | `libs/shared-state`                      | `@shared-state/shared-state`          |
 | Child component used by only one widget                                                   | `apps/widgets/<name>/src/app/components` | widget local                          |
 | Host-only composition                                                                     | `apps/showcase`                          | host                                  |
 
 - Do not import one widget remote from another.
-- Do not put shared widget components in `apps/showcase`, `@shared-state/shared-state`, or another widget.
+- Do not put shared widget components in `apps/showcase`, `@interop/interop`, `@shared-state/shared-state`, or another widget.
 - Keep components that carry domain models, API calls, or workbench-adjacent behavior out of `@design-system/*`.
 
 ## Dependency direction
@@ -30,8 +31,10 @@ graph TD
   widgets --> kit["@widget-kit/#lt;domain#gt;"]
   widgets --> service["@#lt;domain#gt;-service (models + API calls)"]
   widgets --> frame["@widget-frame/widget-frame (widget shell and host chrome)"]
+  widgets --> interop["@interop/interop (messaging and host commands)"]
   widgets --> state["@shared-state/shared-state (contracts and shared runtime state)"]
   widgets --> ds["@design-system/* (generic UI, tokens, styles)"]
+  showcase --> interop
   kit --> service
   kit --> state
   kit --> ds
@@ -39,7 +42,7 @@ graph TD
 
 Widget-kit libraries may depend on design system packages, `@shared-state/shared-state`, service libraries, other widget-kit libraries, and framework-agnostic util libraries.
 Widget-kit libraries must not depend on `apps/showcase`, widget remotes, or `@widget-frame/widget-frame`.
-Service libraries and `@shared-state/shared-state` must not depend on design system UI components, widget-kit, widget remotes, or showcase; `@shared-state/shared-state` only imports the design system badge and card tone types for its widget metadata and contract types.
+Service libraries, `@interop/interop`, and `@shared-state/shared-state` must not depend on design system UI components, widget-kit, widget remotes, or showcase; `@shared-state/shared-state` only imports the design system badge and card tone types for its widget metadata and contract types.
 Dependency direction is enforced by the `type:widget-remote` and `type:widget-lib` tags in `eslint.config.mjs`; see the canonical tag table in [design-system-development.md](./design-system-development.md#dependency-boundaries).
 
 ## Creating a widget-kit library
@@ -83,7 +86,7 @@ Do not add a grid wrapper component or a general grid directive to the toolkit.
 - **Editing** - `GridEditController` owns cell and column-scoped bulk edits, validation, atomic save, error handling, and failure revert; the widget owns the toolbar and save call.
 - **Server queries** - `GridInfiniteQueryController` wires the Community Infinite Row Model to an external `ds-paginator`, and `translateAgGridFilterModel()` converts AG Grid filters to a backend-neutral contract; full-dataset filtering and sorting belong in the domain service. Register `LocaleModule` when binding the shared locale labels.
 - **Theme and pagination** - `dsGridTheme` is an AG Grid Theming API theme built from `--ds-*` variables with a `createPart()` pagination theme part that matches `ds-paginator`; widgets refresh row metrics with `refreshGridForDensity()` when density changes.
-- **Cells and actions** - shared status, boolean, action, tooltip, and overlay components are registered by the built-in rules; widgets adapt action events to `injectWidgetChannel()` and `onAction`.
+- **Cells and actions** - shared status, boolean, action, tooltip, and overlay components are registered by the built-in rules; widgets adapt action events to `injectInterop()` and `onAction`.
 - **Enterprise** - AG Grid Enterprise stays opt-in per grid and widget; `AG_GRID_LICENSE_KEY` is supplied at build time through `createFederationOverrides()` and never committed.
 
 See [grid toolkit docs](../libs/widget-kit/grid/docs/index.md) for the package documentation and [ADR 0006](./adr/0006-shared-widget-libraries-and-grid-toolkit.md) for the decision.
@@ -93,7 +96,7 @@ See [grid toolkit docs](../libs/widget-kit/grid/docs/index.md) for the package d
 - Shared widget components take IDs, context, and data through inputs and report through outputs or `model()`.
 - Widgets adapt shared component outputs to `onAction`, frame inputs, and channel identity.
 - Shared widget components do not inject `SharedStateService` or depend on `WidgetHostInputs` unless they are explicitly designed to accept identity inputs from the widget.
-- Cross-widget communication uses the typed channels in `@shared-state/shared-state`; shared components never add widget-specific contracts or defaults there.
+- Cross-widget communication uses the typed channels and clients in `@interop/interop`; shared components never add widget-specific contracts or defaults there.
 - Each widget renders `app-widget-frame` around shared content; widget-kit components do not import `@widget-frame/widget-frame`.
 
 ## Promoting a widget-local component

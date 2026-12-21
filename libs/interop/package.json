@@ -1,0 +1,12 @@
+{
+    "name": "@interop/interop",
+    "version": "0.0.1",
+    "description": "Typed widget messaging, app channels, and host commands shared by the showcase host and widget remotes.",
+    "peerDependencies": {
+        "@angular/core": "^22.0.0"
+    },
+    "dependencies": {
+        "@date-service/date-service": "0.0.1"
+    },
+    "sideEffects": false
+}

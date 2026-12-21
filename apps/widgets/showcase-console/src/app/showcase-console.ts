@@ -15,14 +15,14 @@ import {
 } from "@design-system/ui";
 import { DsInput, DsSelect, DsToggle } from "@design-system/forms";
 import type { DsSelectOption, DsSelectValue } from "@design-system/forms";
-import { HostCommandService } from "@shared-state/shared-state";
+import { HostCommandService, HostCommandType } from "@interop/interop";
 import type {
     HostAppTarget,
     HostCommandResult,
     HostNotificationSurface,
     HostNotificationVariant,
-    WidgetActionHandler,
-} from "@shared-state/shared-state";
+} from "@interop/interop";
+import type { WidgetActionHandler } from "@shared-state/shared-state";
 import { WidgetFrame, WidgetFrameHeader } from "@widget-frame/widget-frame";
 import {
     SHOWCASE_CONSOLE_DEFAULT_SURFACE,
@@ -177,7 +177,7 @@ export class ShowcaseConsole {
 
     protected onNavigationLockChange(locked: boolean): void {
         const result = this.host.execute({
-            type: "navigation.setLocked",
+            type: HostCommandType.NavigationSetLocked,
             locked,
         });
         this.report(
@@ -205,7 +205,7 @@ export class ShowcaseConsole {
         }
         const workspaceId = this.selectedWorkspaceId() ?? undefined;
         const result = this.host.execute({
-            type: "app.open",
+            type: HostCommandType.AppOpen,
             appId: app.appId,
             workspaceId,
         });
@@ -227,7 +227,7 @@ export class ShowcaseConsole {
         }
         const title = this.notificationTitle().trim() || undefined;
         const result = this.host.execute({
-            type: "notification.show",
+            type: HostCommandType.NotificationShow,
             notification: {
                 title,
                 message,

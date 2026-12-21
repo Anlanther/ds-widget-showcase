@@ -1,6 +1,6 @@
-import type { WidgetMessageType } from "@shared-state/shared-state";
+import type { InteropMessageType } from "@interop/interop";
 
 export interface SendMessageState {
-    readonly type: WidgetMessageType;
+    readonly type: InteropMessageType;
     readonly text: string;
 }

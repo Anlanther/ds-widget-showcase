@@ -91,12 +91,12 @@ Widgets use the shared contract inputs from `@shared-state/shared-state` (`appId
 Each widget keeps its state interfaces, defaults, and type guards in its own `src/app/models/` and `src/app/constants/` folders so widget projects stay decoupled.
 Components needed identically by multiple widgets belong in `libs/widget-kit/<domain>` through the `widget-kit-manager` skill, never in another widget; see [shared-widget-components.md](./shared-widget-components.md).
 The standalone preview in `src/remote/remote-shell.ts` passes `appId`, `widgetId`, and `workspaceId` of `"preview"`.
-Remotes share singleton Angular, RxJS, `@shared-state/shared-state`, `@widget-frame/widget-frame`, `@widget-kit/grid`, `ag-grid-angular`, `ag-grid-community`, `@order-service/order-service`, `@instrument-service/instrument-service`, `@user-directory-service/user-directory-service`, and design system runtimes through `tools/module-federation/shared.ts` and use `@module-federation/enhanced/rspack` via `tools/module-federation/rspack.ts`.
+Remotes share singleton Angular, RxJS, `@interop/interop`, `@shared-state/shared-state`, `@widget-frame/widget-frame`, `@widget-kit/grid`, `ag-grid-angular`, `ag-grid-community`, `@order-service/order-service`, `@instrument-service/instrument-service`, `@user-directory-service/user-directory-service`, and design system runtimes through `tools/module-federation/shared.ts` and use `@module-federation/enhanced/rspack` via `tools/module-federation/rspack.ts`.
 `createFederationOverrides()` also defines `process.env.AG_GRID_LICENSE_KEY` from the build environment so future Enterprise licence usage can read it without committing a key; see [grid.md](../libs/widget-kit/grid/docs/grid.md#enterprise-licensing).
 Builds and dev servers use Rspack 2 through `@nx/angular-rspack` `createConfig` and `@nx/rspack/plugin` inferred targets; the plugin is registered in `nx.json`.
 Rspack configs use `createFederatedIndexConfig()` for `index`, which removes the generated `styles.js` classic script from the standalone index to avoid executing duplicate Module Federation runtime code and `import.meta` errors.
 The `core-grid` widget demonstrates the shared AG Grid toolkit with two grid presentations and distinct per-grid module arrays; see [core-grid.md](../apps/widgets/core-grid/docs/core-grid.md).
-The `core-filter` widget composes country, date, industry, company, and rating filters with design system select, autocomplete, chip, toggle, datepicker, and expansion panel components, binds host state through a component-provided store, and broadcasts a filter summary on the widget channel; see [core-filter.md](../apps/widgets/core-filter/docs/core-filter.md).
+The `core-filter` widget composes country, date, industry, company, and rating filters with design system select, autocomplete, chip, toggle, datepicker, and expansion panel components, binds host state through a component-provided store, and broadcasts a filter summary on the app channel through `injectInterop()`; see [core-filter.md](../apps/widgets/core-filter/docs/core-filter.md).
 Widget remotes use `resource()` from `@angular/core` instead of `rxResource()` for async loading state because Module Federation does not share the internal Angular `rxjs-interop` chunks; host code may continue using `rxResource()`.
 
 Key paths:
@@ -109,7 +109,7 @@ Key paths:
 - `apps/widgets/<widget-name>/src/app/models/` - widget domain interfaces, types, and guards.
 - `apps/widgets/<widget-name>/src/app/constants/` - widget options, messages, defaults, keys, and the widget-level `WidgetMetadata` file.
 - `apps/widgets/<widget-name>/src/app/state/` - widget-local state services and helpers for complex widgets.
-- `tools/module-federation/shared.ts` - shared singleton Angular, RxJS, AG Grid, widget-frame, widget-kit, shared-state, service, and design system runtime config.
+- `tools/module-federation/shared.ts` - shared singleton Angular, RxJS, AG Grid, widget-frame, widget-kit, interop, shared-state, service, and design system runtime config.
 - `tools/module-federation/rspack.ts` - Rspack Module Federation overrides for remotes, hosts, chunking, dev server client injection, the federated index transformer, and the `AG_GRID_LICENSE_KEY` build-time define.
 
 Widget remotes use `scope:widgets` and `type:widget-remote`, while shared widget libraries such as `libs/widget-frame` and `libs/widget-kit/<domain>` use `scope:widgets` and `type:widget-lib`.
@@ -201,10 +201,30 @@ Key paths:
 - `tools/local-widget-host/project.json` - `serve` and `serve-widgets` targets.
 - `tools/local-widget-host/docs/local-widget-host.md` - behavior, commands, flags, and devcontainer requirements.
 
+## interop
+
+`interop` is the typed interop library in `libs/interop`, packaged as `@interop/interop`.
+It owns all cross-widget messaging and widget-to-host command contracts and runtime: app channel selections, message type enums and per-type payload interfaces, the exhaustive message catalog, `InteropService`, `injectInterop`, `HostCommandService`, and channel wire-format helpers.
+Showcase host adapters, route-scoped channel persistence, the channel selector, `ShowcaseHostBridge`, navigation lock, and notifications remain in `apps/showcase`.
+Runtime services from this package are shared as singletons through `tools/module-federation/shared.ts`.
+
+Key paths:
+
+- `libs/interop/src/lib/channels/channel.model.ts` and `channel-wire.ts` - `AppChannelSelection`, `SHARED_CHANNEL_COLORS`, key resolution, labels, guards, and map parsing and serialization.
+- `libs/interop/src/lib/messages/message-type.ts`, `message-payloads.ts`, `message-catalog.ts`, and `message.model.ts` - `InteropMessageType` enum, per-type payload interfaces, `INTEROP_MESSAGE_CATALOG`, `InteropMessage`, `InteropMessageEnvelope`, guards, and `createInteropMessage()`.
+- `libs/interop/src/lib/runtime/interop.service.ts` and `interop-client.ts` - `InteropService` routing registry and `injectInterop()` client with `subscribeMany()` and `subscribeAll()`.
+- `libs/interop/src/lib/host-command/host-command.model.ts` and `host-command.service.ts` - `HostCommandType` enum, payload interfaces, command union, and `HostCommandService` connection lifecycle and results.
+- `libs/interop/src/index.ts` - public API entry point.
+- `libs/interop/docs/index.md` - package documentation index for channels and messaging, the message catalog, and host commands.
+- `libs/interop/scripts/check-message-docs.mjs` and the `interop:check-docs` target - verifies every message and host command type is documented.
+- `tsconfig.base.json` - defines the `@interop/interop` path alias to `libs/interop/src/index.ts`.
+
+The library builds with the `@nx/angular:package` executor and writes output to `dist/libs/interop`.
+
 ## shared-state
 
 `shared-state` is the shared contract and cross-remote state library in `libs/shared-state`, packaged as `@shared-state/shared-state`.
-It owns the widget host input contract, widget instance identity, widget actions, widget-level catalog metadata contract, typed app channels and widget messaging, typed host commands, generic persisted grid state contracts, and the state conventions shared by the showcase host and widget remotes.
+It owns the widget host input contract, widget instance identity, widget actions, widget-level catalog metadata contract, generic persisted grid state contracts, and the state conventions shared by the showcase host and widget remotes.
 Runtime state services added here are shared as singletons through `tools/module-federation/shared.ts`.
 
 Key paths:
@@ -213,11 +233,9 @@ Key paths:
 - `libs/shared-state/src/lib/widget-metadata.ts` - `WidgetMetadata` contract and `isWidgetMetadata` validation guard.
 - `libs/shared-state/src/lib/shared-state.service.ts` - `SharedStateService` shared singleton store for host-supplied widget state.
 - `libs/shared-state/src/lib/widget-state.ts` - generic `WidgetStateSnapshot<TState>` contract; widget state interfaces and defaults live with each widget remote.
-- `libs/shared-state/src/lib/widget-channel.model.ts`, `widget-channel.service.ts`, and `widget-channel-client.ts` - typed message catalog, pub/sub channel service, and `injectWidgetChannel()` client binding.
-- `libs/shared-state/src/lib/host-command.model.ts` and `host-command.service.ts` - typed host commands and `HostCommandService` connection lifecycle and results.
 - `libs/shared-state/src/lib/grid-state.model.ts` and `grid-state.service.ts` - `GridStateService`, snapshot envelopes, `gridStateKey()`, and widget-placement pruning helpers.
 - `libs/shared-state/src/index.ts` - public API entry point.
-- `libs/shared-state/docs/index.md` - package documentation index for widget contracts, state, metadata, channels, host commands, and grid state.
+- `libs/shared-state/docs/index.md` - package documentation index for widget contracts, state, metadata, and grid state.
 - `tsconfig.base.json` - defines the `@shared-state/shared-state` path alias to `libs/shared-state/src/index.ts`.
 
 The library builds with the `@nx/angular:package` executor and writes output to `dist/libs/shared-state`.

@@ -1,13 +1,7 @@
 import type { DsSelectOption } from "@design-system/forms";
 import type { DsMenuItem } from "@design-system/overlays";
-import {
-    SHARED_CHANNEL_COLORS,
-    isSharedChannelColor,
-} from "@shared-state/shared-state";
-import type {
-    AppChannelSelection,
-    SharedChannelColor,
-} from "@shared-state/shared-state";
+import { SHARED_CHANNEL_COLORS, isSharedChannelColor } from "@interop/interop";
+import type { AppChannelSelection, SharedChannelColor } from "@interop/interop";
 
 export const APP_CHANNEL_COLOR_LABELS: Readonly<
     Record<SharedChannelColor, string>

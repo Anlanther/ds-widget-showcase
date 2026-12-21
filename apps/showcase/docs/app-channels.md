@@ -6,7 +6,7 @@ Every app has one active pub/sub channel that all widgets placed in that app con
 
 ## Channel behavior
 
-The shared channel model, message catalog, delivery rules, and runtime service API live in [widget-channels.md](../../../libs/shared-state/docs/widget-channels.md).
+The shared channel model, message catalog, delivery rules, and runtime service API live in [channels-and-messaging.md](../../../libs/interop/docs/channels-and-messaging.md) and the [message catalog](../../../libs/interop/docs/message-catalog.md).
 Showcase-specific behavior:
 
 - Private is the default selection and resolves to `private:<appId>`, so two apps on private channels never share a channel key.
@@ -16,7 +16,7 @@ Showcase-specific behavior:
 ## Switching app channels
 
 - [app-channel.store.ts](../src/app/features/workbench/state/app-channel/app-channel.store.ts) is a route-scoped store provided in [app.routes.ts](../src/app/app.routes.ts).
-- It loads per-user selections through [app-channel.persistence.ts](../src/app/features/workbench/state/app-channel/app-channel.persistence.ts) from `GET /api/me/app-channels`, saves through `PUT /api/me/app-channels`, and syncs effective selections into `WidgetChannelService`.
+- It loads per-user selections through [app-channel.persistence.ts](../src/app/features/workbench/state/app-channel/app-channel.persistence.ts) from `GET /api/me/app-channels`, saves through `PUT /api/me/app-channels`, and syncs effective selections into `InteropService`.
 - Only the `workspace-admin` role receives the `switchAppChannel` capability in the session response; see [auth-and-access.md](./auth-and-access.md).
 - [access.service.ts](../src/app/core/state/access.service.ts) exposes `canSwitchAppChannel`, and the backend rejects writes without the capability with `403`.
 - [channel-selector.ts](../src/app/features/workbench/components/channel-selector/channel-selector.ts) renders the selector in the workspace sidebar for the active app.
@@ -33,9 +33,9 @@ Closing an app tab destroys its page, unsubscribes its widgets, and resets their
 
 ## Messaging widgets
 
-The workspace ships three messaging widgets that replace the previous widget set:
+The workspace ships three messaging widgets:
 
-- [send-message](../../widgets/send-message/docs/send-message.md) selects `message.info`, `message.warning`, or `message.alert`, enters text, and publishes the typed message.
+- [send-message](../../widgets/send-message/docs/send-message.md) selects `InteropMessageType.Info`, `InteropMessageType.Warning`, or `InteropMessageType.Alert`, enters text, and publishes the typed message.
 - [receive-message](../../widgets/receive-message/docs/receive-message.md) subscribes only to the selected message types and lists received messages with sender identity.
 - [message-logger](../../widgets/message-logger/docs/message-logger.md) subscribes to every message type and logs all messages received on the app channel.
 
@@ -45,7 +45,9 @@ The built-in `Interopability Test` app places Send Message, Receive Message, and
 
 - [ADR 0005](../../../docs/adr/0005-widget-contract-messaging-and-host-commands.md) records the typed pub/sub channel and persistence decisions.
 - [ADR 0009](../../../docs/adr/0009-showcase-shell-and-workbench.md) records the keep-alive mounting decision.
-- [widget-channels.md](../../../libs/shared-state/docs/widget-channels.md) documents the shared channel contracts and service.
+- [ADR 0015](../../../docs/adr/0015-interop-library-and-message-catalog.md) records the interop library extraction and message catalog decisions.
+- [channels-and-messaging.md](../../../libs/interop/docs/channels-and-messaging.md) documents the shared channel contracts and service.
+- [message-catalog.md](../../../libs/interop/docs/message-catalog.md) documents every message type and payload shape.
 - [auth-and-access.md](./auth-and-access.md) documents session capabilities and access decisions.
 - [state-management.md](./state-management.md) documents state ownership and backend persistence.
 - [workspace-widgets.md](./workspace-widgets.md) documents the workspace grid, sidebar, and keep-alive mounting.

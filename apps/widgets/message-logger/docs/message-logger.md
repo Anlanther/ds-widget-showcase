@@ -6,7 +6,7 @@ It is an independent Module Federation remote under `apps/widgets/message-logger
 ## Behavior
 
 - Declares the shared widget contract inputs including `appId`, `widgetId`, `workspaceId`, and widget frame chrome inputs.
-- Creates a channel client with `injectWidgetChannel()` and calls `subscribeAll()` to receive every catalog message type.
+- Creates an interop client with `injectInterop()` and calls `subscribeAll()` to receive every catalog message type.
 - Shows the current app channel using `appChannelSelectionLabel()`.
 - Displays logged entries newest first with type badge, text, timestamp, and sender app, workspace, and widget identity.
 - Keeps up to 100 logged messages locally and provides a clear action.
@@ -16,5 +16,6 @@ It is an independent Module Federation remote under `apps/widgets/message-logger
 
 - [message-logger.ts](../src/app/message-logger.ts) - subscription setup, logging history, and display helpers.
 - [message-logger.html](../src/app/message-logger.html) - widget frame, toolbar, empty state, and log list.
-- [message-logger.constants.ts](../src/app/constants/message-logger.constants.ts) - labels, badge variants, and history limit.
-- [widget-channels.md](../../../../libs/shared-state/docs/widget-channels.md) - shared channel contract and service.
+- [message-logger.constants.ts](../src/app/constants/message-logger.constants.ts) - history limit.
+- [message-catalog.md](../../../../libs/interop/docs/message-catalog.md) - every message type, payload shape, and catalog metadata.
+- [channels-and-messaging.md](../../../../libs/interop/docs/channels-and-messaging.md) - shared channel contract, client, and service.

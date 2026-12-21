@@ -54,23 +54,22 @@ The action column is non-sortable, non-editable, unfiltered, and has a minimum w
 
 ## Broadcasting grid actions to other widgets
 
-The toolkit does not hardcode widget channel identity.
-The widget injects its channel context with `injectWidgetChannel({ appId, workspaceId, widgetId })` and publishes a typed message from the action callback:
+The toolkit does not hardcode widget interop identity.
+The widget injects its interop context with `injectInterop({ appId, workspaceId, widgetId })` and publishes a typed message from the action callback:
 
 ```ts
 private onCellAction(event: GridCellActionEvent<Order>): void {
     const reference = event.data?.reference ?? event.rowId;
     const message = `Grid action "${event.actionId}" on ${reference}`;
-    this.channel.publish({
-        type: "message.info",
-        payload: { text: message },
-    });
+    this.interop.publish(
+        createInteropMessage(InteropMessageType.Info, { text: message }),
+    );
     this.onAction()?.({ type: "notify", message });
 }
 ```
 
-This keeps cross-widget messaging on the app-scoped `WidgetChannelService` contract and lets any widget map its grid actions to the appropriate typed message.
-See [widget-channels.md](../../../../libs/shared-state/docs/widget-channels.md) for channel routing and message types.
+This keeps cross-widget messaging on the app-scoped `InteropService` contract and lets any widget map its grid actions to the appropriate typed message.
+See [channels-and-messaging.md](../../../../libs/interop/docs/channels-and-messaging.md) for channel routing and [message-catalog.md](../../../../libs/interop/docs/message-catalog.md) for message types.
 
 ## Tooltips
 

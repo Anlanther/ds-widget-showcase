@@ -21,7 +21,7 @@ The auth feature lives in [features/auth](../src/app/features/auth/auth.routes.t
 
 - [auth.service.ts](../src/app/core/state/auth.service.ts) is the root singleton that owns `session`, `status`, `error`, `user`, `groups`, and `isAuthenticated` signals.
 - `initialize()` deduplicates concurrent session validation and loads design system preferences before the shell route matches, so saved theme settings apply before the first shell render.
-- `logout(returnUrl)` revokes the session through `POST /api/oauth/revoke` on a best-effort basis, clears the pending request and session, clears `SharedStateService` widget states, resets `WidgetChannelService` app channels, resets design system preferences, and starts a new authorization flow.
+- `logout(returnUrl)` revokes the session through `POST /api/oauth/revoke` on a best-effort basis, clears the pending request and session, clears `SharedStateService` widget states, resets `InteropService` app channels, resets design system preferences, and starts a new authorization flow.
 - The user menu in [shell.html](../src/app/shell/shell.html) has a `Log out` item that calls `AuthService.logout(router.url)` and navigates to the returned `/auth/authorize` route.
 - [auth.model.ts](../src/app/core/state/auth.model.ts) defines `AuthSession` and `UserProfile`; sessions carry `user`, `role`, `groups`, `capabilities`, `access`, and `expiresAt`.
 

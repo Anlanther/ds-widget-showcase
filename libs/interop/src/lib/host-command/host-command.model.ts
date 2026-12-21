@@ -28,20 +28,38 @@ export interface HostNotificationRequest {
     readonly surface: HostNotificationSurface;
 }
 
-export type HostCommand =
-    | {
-          readonly type: "app.open";
-          readonly appId: string;
-          readonly workspaceId?: string;
-      }
-    | {
-          readonly type: "navigation.setLocked";
-          readonly locked: boolean;
-      }
-    | {
-          readonly type: "notification.show";
-          readonly notification: HostNotificationRequest;
-      };
+export enum HostCommandType {
+    AppOpen = "app.open",
+    NavigationSetLocked = "navigation.setLocked",
+    NotificationShow = "notification.show",
+}
+
+export interface HostAppOpenPayload {
+    readonly appId: string;
+    readonly workspaceId?: string;
+}
+
+export interface HostNavigationSetLockedPayload {
+    readonly locked: boolean;
+}
+
+export interface HostNotificationShowPayload {
+    readonly notification: HostNotificationRequest;
+}
+
+export interface HostCommandPayloadMap {
+    readonly [HostCommandType.AppOpen]: HostAppOpenPayload;
+    readonly [HostCommandType.NavigationSetLocked]: HostNavigationSetLockedPayload;
+    readonly [HostCommandType.NotificationShow]: HostNotificationShowPayload;
+}
+
+export type HostCommand<
+    TType extends HostCommandType = HostCommandType,
+> = {
+    readonly [TKey in TType]: {
+        readonly type: TKey;
+    } & HostCommandPayloadMap[TKey];
+}[TType];
 
 export type HostCommandResult =
     | { readonly ok: true }

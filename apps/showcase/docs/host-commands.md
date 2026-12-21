@@ -1,15 +1,15 @@
 # Host Commands, Navigation Lock, and Notifications
 
-Showcase exposes showcase-level capabilities to all widget remotes through `HostCommandService` from `@shared-state/shared-state`.
+Showcase exposes showcase-level capabilities to all widget remotes through `HostCommandService` from `@interop/interop`.
 [ShowcaseHostBridge](../src/app/core/host/showcase-host-bridge.ts) implements the host handler and connects while the shell route is active.
 The `showcase-console` widget is the demo surface for the current commands, but any widget can inject the service.
-See [ADR 0005](../../../docs/adr/0005-widget-contract-messaging-and-host-commands.md) and [shared host commands](../../../libs/shared-state/docs/host-commands.md).
+See [ADR 0005](../../../docs/adr/0005-widget-contract-messaging-and-host-commands.md), [ADR 0015](../../../docs/adr/0015-interop-library-and-message-catalog.md), and [shared host commands](../../../libs/interop/docs/host-commands.md).
 
 ## Commands
 
-- `app.open` validates the target app and optional workspace, checks the navigation lock, opens or activates the app tab, and selects the target workspace.
-- `navigation.setLocked` updates `NavigationLockService.locked`.
-- `notification.show` validates the message, variant, and surface, adds bell notifications to `NotificationCenterService`, and shows snackbars through `DsSnackbarService`.
+- `HostCommandType.AppOpen` (`app.open`) validates the target app and optional workspace, checks the navigation lock, opens or activates the app tab, and selects the target workspace.
+- `HostCommandType.NavigationSetLocked` (`navigation.setLocked`) updates `NavigationLockService.locked`.
+- `HostCommandType.NotificationShow` (`notification.show`) validates the message, variant, and surface, adds bell notifications to `NotificationCenterService`, and shows snackbars through `DsSnackbarService`.
 
 The host advertises apps from built-in app definitions and created apps, merging open tab workspaces and workspace metadata overrides into `HostAppTarget` entries.
 Host command failures return `{ ok: false, reason }` so widgets can display inline feedback.
@@ -67,8 +67,9 @@ Useful intent methods to break on include `ShowcaseHostBridge.execute`, `Navigat
 
 ## Related code
 
-- [host-command.model.ts](../../../libs/shared-state/src/lib/host-command.model.ts) - shared host command types.
-- [host-command.service.ts](../../../libs/shared-state/src/lib/host-command.service.ts) - shared host command transport.
+- [host-command.model.ts](../../../libs/interop/src/lib/host-command/host-command.model.ts) - shared host command enum, payload types, and handler contract.
+- [host-command.service.ts](../../../libs/interop/src/lib/host-command/host-command.service.ts) - shared host command transport.
+- [host-commands.md](../../../libs/interop/docs/host-commands.md) - shared host command contract documentation.
 - [showcase-host-bridge.ts](../src/app/core/host/showcase-host-bridge.ts) - showcase command handler and app target computation.
 - [shell-navigation.store.ts](../src/app/shell/state/shell-navigation.store.ts) - shell navigation state and lock enforcement.
 - [workspace-selection.store.ts](../src/app/features/workbench/state/workspace-selection/workspace-selection.store.ts) - per-tab workspace selection.

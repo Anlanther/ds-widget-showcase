@@ -1,4 +1,4 @@
-import type { HostNotificationVariant } from "@shared-state/shared-state";
+import type { HostNotificationVariant } from "@interop/interop";
 
 export interface ShowcaseNotification {
     readonly id: string;

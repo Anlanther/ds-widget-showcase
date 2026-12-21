@@ -2,10 +2,8 @@ import { Service, computed, inject, signal } from "@angular/core";
 import { Router } from "@angular/router";
 import type { UrlTree } from "@angular/router";
 import { DateService } from "@date-service/date-service";
-import {
-    SharedStateService,
-    WidgetChannelService,
-} from "@shared-state/shared-state";
+import { InteropService } from "@interop/interop";
+import { SharedStateService } from "@shared-state/shared-state";
 import { createCodeChallenge, randomUrlSafe } from "../auth/pkce";
 import {
     clearPendingOAuthRequest,
@@ -42,7 +40,7 @@ export class AuthService {
     private readonly preferences = inject(DesignSystemPreferencesService);
     private readonly gridState = inject(GridStateStore);
     private readonly sharedState = inject(SharedStateService);
-    private readonly channels = inject(WidgetChannelService);
+    private readonly channels = inject(InteropService);
     private readonly navigationLock = inject(NavigationLockService);
     private readonly notifications = inject(NotificationCenterService);
     private readonly sessionState = signal<AuthSession | null>(null, {

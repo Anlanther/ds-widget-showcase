@@ -30,7 +30,7 @@ apps/widgets/core-filter/
     constants/core-filter.metadata.ts
 ```
 
-The widget shell in [core-filter.ts](../src/app/core-filter.ts) keeps the host contract inputs, frame chrome, add-filter select, Clear all action, accordion of active filters, footer summary, Broadcast filters action, widget channel publishing, and host action adaptation.
+The widget shell in [core-filter.ts](../src/app/core-filter.ts) keeps the host contract inputs, frame chrome, add-filter select, Clear all action, accordion of active filters, footer summary, Broadcast filters action, interop channel publishing, and host action adaptation.
 It renders `app-widget-frame` from `@widget-frame/widget-frame` with the badge in the header slot and the summary and Broadcast action in the footer slot.
 
 ## Filters
@@ -69,8 +69,8 @@ The host mock fixture lives in [core-filter.mock.ts](../../../../libs/testing-ut
 ## Broadcast
 
 The footer Broadcast filters button is enabled when at least one active filter has a value.
-Clicking it publishes a `message.info` message whose text is the semicolon-separated filter summary on the app channel through `injectWidgetChannel()`, then emits a `notify` host action with the same text.
-Broadcast changes use the shared channel contract instead of widget-specific message types.
+Clicking it publishes an `InteropMessageType.Info` message whose text is the semicolon-separated filter summary on the app channel through `injectInterop()`, then emits a `notify` host action with the same text.
+Broadcast changes use the shared interop catalog instead of widget-specific message types.
 
 ## Styling
 

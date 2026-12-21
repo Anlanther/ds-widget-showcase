@@ -6,7 +6,11 @@ import {
     DsCardIconTone,
     DsDesignSystemService,
 } from "@design-system/ui";
-import { injectWidgetChannel } from "@shared-state/shared-state";
+import {
+    InteropMessageType,
+    createInteropMessage,
+    injectInterop,
+} from "@interop/interop";
 import type { WidgetActionHandler } from "@shared-state/shared-state";
 import { WidgetFrame, WidgetFrameHeader } from "@widget-frame/widget-frame";
 import type { Order } from "@order-service/order-service";
@@ -52,7 +56,7 @@ export class CoreGrid {
     readonly appId = input.required<string>();
     readonly onAction = input<WidgetActionHandler | undefined>(undefined);
 
-    private readonly channel = injectWidgetChannel({
+    private readonly interop = injectInterop({
         appId: this.appId,
         workspaceId: this.workspaceId,
         widgetId: this.widgetId,
@@ -101,10 +105,9 @@ export class CoreGrid {
     private onCellAction(event: GridCellActionEvent<Order>): void {
         const reference = event.data?.reference ?? event.rowId ?? "unknown row";
         const message = `Grid action "${event.actionId}" on ${reference}`;
-        this.channel.publish({
-            type: "message.info",
-            payload: { text: message },
-        });
+        this.interop.publish(
+            createInteropMessage(InteropMessageType.Info, { text: message }),
+        );
         this.onAction()?.({ type: "notify", message });
     }
 }

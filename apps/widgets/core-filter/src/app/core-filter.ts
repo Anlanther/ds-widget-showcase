@@ -16,9 +16,11 @@ import {
 } from "@design-system/disclosure";
 import { DsInline, DsStack } from "@design-system/layout";
 import {
-    SharedStateService,
-    injectWidgetChannel,
-} from "@shared-state/shared-state";
+    InteropMessageType,
+    createInteropMessage,
+    injectInterop,
+} from "@interop/interop";
+import { SharedStateService } from "@shared-state/shared-state";
 import type { WidgetActionHandler } from "@shared-state/shared-state";
 import {
     WidgetFrame,
@@ -78,7 +80,7 @@ export class CoreFilter {
     readonly onAction = input<WidgetActionHandler | undefined>(undefined);
 
     private readonly sharedState = inject(SharedStateService);
-    private readonly channel = injectWidgetChannel({
+    private readonly interop = injectInterop({
         appId: this.appId,
         workspaceId: this.workspaceId,
         widgetId: this.widgetId,
@@ -130,10 +132,9 @@ export class CoreFilter {
         if (!text) {
             return;
         }
-        this.channel.publish({
-            type: "message.info",
-            payload: { text },
-        });
+        this.interop.publish(
+            createInteropMessage(InteropMessageType.Info, { text }),
+        );
         this.onAction()?.({ type: "notify", message: text });
     }
 }

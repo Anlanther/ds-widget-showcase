@@ -3,33 +3,33 @@ import type { Signal } from "@angular/core";
 import { DateService } from "@date-service/date-service";
 import {
     PRIVATE_APP_CHANNEL,
-    isWidgetMessageType,
     resolveAppChannelKey,
-} from "./widget-channel.model";
+} from "../channels/channel.model";
+import type { AppChannelSelection } from "../channels/channel.model";
+import { isInteropMessageType } from "../messages/message-type";
+import type { InteropMessageType } from "../messages/message-type";
 import type {
-    AppChannelSelection,
-    WidgetMessage,
-    WidgetMessageEnvelope,
-    WidgetMessageSender,
-    WidgetMessageSubscription,
-    WidgetMessageType,
-    WidgetSubscriptionOptions,
-} from "./widget-channel.model";
+    InteropMessage,
+    InteropMessageEnvelope,
+    InteropMessageSender,
+    InteropSubscription,
+    InteropSubscriptionOptions,
+} from "../messages/message.model";
 
-export type WidgetChannelContextResolver = () => WidgetMessageSender;
+export type InteropContextResolver = () => InteropMessageSender;
 
 interface SubscriptionRecord {
     readonly id: number;
-    readonly resolveSender: WidgetChannelContextResolver;
-    readonly type: WidgetMessageType;
-    readonly handler: (message: WidgetMessageEnvelope) => void;
+    readonly resolveSender: InteropContextResolver;
+    readonly type: InteropMessageType;
+    readonly handler: (message: InteropMessageEnvelope) => void;
     readonly includeSelf: boolean;
     active: boolean;
 }
 
 function sameWidgetInstance(
-    first: WidgetMessageSender,
-    second: WidgetMessageSender,
+    first: InteropMessageSender,
+    second: InteropMessageSender,
 ): boolean {
     return (
         first.appId === second.appId &&
@@ -44,10 +44,10 @@ function sameWidgetInstance(
  * switching an app's channel reroutes existing subscriptions immediately.
  */
 @Service()
-export class WidgetChannelService {
+export class InteropService {
     private readonly selections = signal<
         ReadonlyMap<string, AppChannelSelection>
-    >(new Map(), { debugName: "widgetChannel.selections" });
+    >(new Map(), { debugName: "interop.selections" });
     private readonly subscriptions = new Map<number, SubscriptionRecord>();
     private nextSubscriptionId = 1;
 
@@ -101,7 +101,7 @@ export class WidgetChannelService {
      */
     selectAppChannel(appId: Signal<string>): Signal<AppChannelSelection> {
         return computed(() => this.appChannel(appId()), {
-            debugName: "widgetChannel.selectedAppChannel",
+            debugName: "interop.selectedAppChannel",
         });
     }
 
@@ -115,11 +115,11 @@ export class WidgetChannelService {
     /**
      * Broadcasts a typed message on the sender app's current channel.
      */
-    publish<TType extends WidgetMessageType>(
-        sender: WidgetMessageSender,
-        message: WidgetMessage<TType>,
+    publish<TType extends InteropMessageType>(
+        sender: InteropMessageSender,
+        message: InteropMessage<TType>,
     ): void {
-        if (!isWidgetMessageType(message.type)) {
+        if (!isInteropMessageType(message.type)) {
             return;
         }
         const channelKey = this.channelKeyForApp(sender.appId);
@@ -127,13 +127,13 @@ export class WidgetChannelService {
             ...message,
             sender: { ...sender },
             sentAt: DateService.nowMillis(),
-        } as WidgetMessageEnvelope;
+        } as InteropMessageEnvelope;
 
         for (const record of Array.from(this.subscriptions.values())) {
             if (!record.active || record.type !== message.type) {
                 continue;
             }
-            let subscriber: WidgetMessageSender;
+            let subscriber: InteropMessageSender;
             try {
                 subscriber = record.resolveSender();
             } catch {
@@ -149,7 +149,7 @@ export class WidgetChannelService {
                 record.handler(envelope);
             } catch (error: unknown) {
                 console.error(
-                    `[widget-channel] Subscriber for "${message.type}" failed.`,
+                    `[interop] Subscriber for "${message.type}" failed.`,
                     error,
                 );
             }
@@ -160,18 +160,18 @@ export class WidgetChannelService {
      * Registers a subscription. The resolver is evaluated lazily so widget
      * components can subscribe before their input signals are populated.
      */
-    subscribe<TType extends WidgetMessageType>(
-        resolveSender: WidgetChannelContextResolver,
+    subscribe<TType extends InteropMessageType>(
+        resolveSender: InteropContextResolver,
         type: TType,
-        handler: (message: WidgetMessageEnvelope<TType>) => void,
-        options: WidgetSubscriptionOptions = {},
-    ): WidgetMessageSubscription {
+        handler: (message: InteropMessageEnvelope<TType>) => void,
+        options: InteropSubscriptionOptions = {},
+    ): InteropSubscription {
         const id = this.nextSubscriptionId++;
         const record: SubscriptionRecord = {
             id,
             resolveSender,
             type,
-            handler: handler as (message: WidgetMessageEnvelope) => void,
+            handler: handler as (message: InteropMessageEnvelope) => void,
             includeSelf: options.includeSelf ?? false,
             active: true,
         };

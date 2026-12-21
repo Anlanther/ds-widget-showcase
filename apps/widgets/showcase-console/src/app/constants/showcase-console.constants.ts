@@ -2,7 +2,7 @@ import type { DsSelectOption } from "@design-system/forms";
 import type {
     HostNotificationSurface,
     HostNotificationVariant,
-} from "@shared-state/shared-state";
+} from "@interop/interop";
 
 export const SHOWCASE_CONSOLE_NOTIFICATION_VARIANTS: readonly HostNotificationVariant[] =
     ["neutral", "info", "success", "warning", "danger"];

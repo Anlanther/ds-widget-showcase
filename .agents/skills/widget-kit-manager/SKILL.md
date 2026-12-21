@@ -10,7 +10,7 @@ The guiding principle is to share code through libraries, never by importing one
 
 Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration and `.github/instructions/dates-instructions.md` when touching date or time behavior.
 Read `docs/adr/0006-shared-widget-libraries-and-grid-toolkit.md` and `docs/shared-widget-components.md` before placing, creating, or moving shared widget components.
-Shared domain services belong to `mock-services-manager` and `state-management`, generic design system primitives to `ds-manager`, widget remotes and workbench wiring to `widget-manager`, shared SCSS and styling rules to `styling-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and decision records to `adr-creator`.
+Shared domain services belong to `mock-services-manager` and `state-management`, interop messaging, channels, and host commands to `interop-manager`, generic design system primitives to `ds-manager`, widget remotes and workbench wiring to `widget-manager`, shared SCSS and styling rules to `styling-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and decision records to `adr-creator`.
 Every path is relative to the project root.
 
 ## 1. Decide placement
@@ -21,11 +21,12 @@ Choose the first option that fits:
 2. Component needed identically by two or more widgets with domain or workbench-adjacent behavior: `libs/widget-kit/<domain>`.
 3. Widget shell chrome tied to `WidgetChromeInputs` or `WidgetAction`: `@widget-frame/widget-frame` through `widget-manager`.
 4. Domain models and API calls: `libs/<domain>-service` through `mock-services-manager`.
-5. Generic host-remote contracts, channels, or cross-widget state: `@shared-state/shared-state` through `state-management`.
-6. Single-widget child component: keep it in its own folder under `apps/widgets/<widget-name>/src/app/components/<child>/`; the main widget component stays at `apps/widgets/<widget-name>/src/app/<widget-name>.{ts,html,scss}`.
+5. Cross-widget messaging, app channels, or host commands: `libs/interop` through `interop-manager`.
+6. Widget contracts, metadata, shared widget state, or grid state: `@shared-state/shared-state` through `state-management`.
+7. Single-widget child component: keep it in its own folder under `apps/widgets/<widget-name>/src/app/components/<child>/`; the main widget component stays at `apps/widgets/<widget-name>/src/app/<widget-name>.{ts,html,scss}`.
 
 Do not create a widget-kit package before a second consumer exists or the shared behavior is an explicit requirement.
-Do not import one widget remote from another, and do not put shared widget components in `apps/showcase`, `@shared-state/shared-state`, or `@design-system/*`.
+Do not import one widget remote from another, and do not put shared widget components in `apps/showcase`, `@interop/interop`, `@shared-state/shared-state`, or `@design-system/*`.
 
 ## 2. Create a library when needed
 
@@ -52,7 +53,7 @@ Do not add release or publishing configuration unless publishing is explicitly d
 - When the component needs API data, inject a domain service from `libs/<domain>-service` or an internal service; never inject `HttpClient` directly.
 - When an async flow is part of shared behavior, expose loading, error, and retry states. Prefer domain-service Observables or `resource()` with `firstValueFrom` for components that render inside widget remotes; avoid `rxResource()` there because Module Federation does not share the internal Angular `rxjs-interop` chunks. Host code may use `rxResource()`.
 - Keep per-widget mutable state in the widget or component instance; shared singleton service state is for intentionally shared data.
-- Use `injectWidgetChannel` or generic shared-state contracts only when the widget supplies identity; do not add widget-specific types or defaults to a shared library.
+- Use `injectInterop` from `@interop/interop` or generic `@shared-state/shared-state` contracts only when the widget supplies identity; do not add widget-specific types or defaults to a shared library.
 - Use `DateService` from `@date-service/date-service` for all date and time logic and `dsDate` from `@design-system/pipes` for template date formatting; never use native Date APIs or direct Luxon, and keep Angular `DatePipe` to templates only.
 
 ## 3a. Composable toolkits in widget-kit

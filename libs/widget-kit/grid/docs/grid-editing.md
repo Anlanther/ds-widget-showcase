@@ -159,6 +159,6 @@ A bulk edit updates pending counts, uses the same validation and atomic save pat
 
 ## Error reporting and refresh
 
-Render `saveError` in a danger banner or notify the host with `HostCommandService` (`notification.show`) and fall back to `onAction({ type: "notify" })` when no host is connected.
+Render `saveError` in a danger banner or notify the host with `HostCommandService` using `HostCommandType.NotificationShow` (`notification.show`) and fall back to `onAction({ type: "notify" })` when no host is connected.
 After a successful save, reload grid row data from the domain service and refresh server queries so the grid reflects committed server state.
 Keep the grid and toolbar under widget control; the toolkit does not inject toolbar UI.

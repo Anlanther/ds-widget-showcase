@@ -28,24 +28,18 @@ The `edit` and `remove` actions are emitted by the widget frame toolbar and let 
 Widgets keep local view state, such as form drafts, filters, and temporary status, inside their own signals.
 Add new action variants to `WidgetAction` when a widget needs the host to navigate, persist, or perform work outside the widget.
 
-## Host commands
+## Interop messaging and host commands
 
-Widgets can trigger generic host capabilities through `HostCommandService` and the typed `HostCommand` union in `host-command.model.ts`.
-`HostCommandService` exposes the connected host's `apps` and `navigationLocked` signals and executes commands with typed results.
-See [host-commands.md](./host-commands.md) for the contract, connection lifecycle, and standalone fallback behaviour.
-
-## Messaging
-
-Widgets exchange typed pub/sub messages through `WidgetChannelService` and `injectWidgetChannel` from this library.
-Message contracts and envelopes live in `widget-channel.model.ts`, the runtime bus lives in `widget-channel.service.ts`, and widget components bind their identity inputs to a scoped client with `injectWidgetChannel()`.
-See [widget-channels.md](./widget-channels.md) for the channel model, private and shared colour routing, message types, and host channel persistence.
+Widget-to-widget pub/sub messaging and widget-to-host command capabilities live in `@interop/interop`.
+Message types, payload shapes, channel selections, `InteropService`, `injectInterop`, and `HostCommandService` are documented in the [interop message catalog](../../interop/docs/message-catalog.md), [channels and messaging](../../interop/docs/channels-and-messaging.md), and [host commands](../../interop/docs/host-commands.md).
+`WidgetAction` and `onAction` remain the per-widget frame and notice intent path in this library.
 
 ## State guidelines
 
-- Put generic contracts and runtime state services shared across host and remotes in this library and add the package to `createSharedConfig()` in `tools/module-federation/shared.ts`.
+- Put widget contract, metadata, shared widget state, and grid state contracts in this library, and cross-widget messaging or host command contracts and runtime in `@interop/interop`; add any shared runtime package to `createSharedConfig()` in `tools/module-federation/shared.ts`.
 - Keep widget-level catalog metadata values in each remote's `<widget-name>.metadata.ts` file and expose them through `./Metadata`; see [widget-metadata.md](./widget-metadata.md).
 - Keep each widget's state interfaces, defaults, and type guards inside that widget remote so widget projects stay decoupled.
-- Keep shared widget components in `@widget-kit/<domain>` generic: pass `appId`, `widgetId`, `workspaceId`, or a channel client through inputs from the widget, and do not add widget-specific types, defaults, or state to this library.
+- Keep shared widget components in `@widget-kit/<domain>` generic: pass `appId`, `widgetId`, `workspaceId`, or an interop client through inputs from the widget, and do not add widget-specific types, defaults, or state to this library.
 - Keep host shell state in `apps/showcase`, feature state in feature services, and transient widget state in the widget component.
 - Pass widget state through `SharedStateService` with the typed `WidgetStateSnapshot<TState>` contract described in [widget-state.md](./widget-state.md).
 - Pass IDs and read-only context to widgets rather than mutable objects.

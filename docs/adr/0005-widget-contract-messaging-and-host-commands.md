@@ -4,6 +4,8 @@
 
 Accepted
 
+The messaging and host-command contracts and runtime were later moved to `@interop/interop` and the message catalog shape was updated in [ADR 0015](./0015-interop-library-and-message-catalog.md); the behavioral decisions in this record remain in effect.
+
 ## Date
 
 2026-12-20
@@ -121,16 +123,16 @@ The user decided that the host capability should not be named for the console wi
 - [widget-contract.md](../../libs/shared-state/docs/widget-contract.md)
 - [widget-state.md](../../libs/shared-state/docs/widget-state.md)
 - [widget-metadata.md](../../libs/shared-state/docs/widget-metadata.md)
-- [widget-channels.md](../../libs/shared-state/docs/widget-channels.md)
-- [host-commands.md](../../libs/shared-state/docs/host-commands.md)
+- [channels-and-messaging.md](../../libs/interop/docs/channels-and-messaging.md)
+- [host-commands.md](../../libs/interop/docs/host-commands.md)
 - [host-commands.md](../../apps/showcase/docs/host-commands.md)
 - [state-management.md](../../apps/showcase/docs/state-management.md)
 - [app-channels.md](../../apps/showcase/docs/app-channels.md)
 - [showcase-console.md](../../apps/widgets/showcase-console/docs/showcase-console.md)
-- `libs/shared-state/src/lib/host-command.model.ts`
-- `libs/shared-state/src/lib/host-command.service.ts`
-- `libs/shared-state/src/lib/widget-channel.model.ts`
-- `libs/shared-state/src/lib/widget-channel.service.ts`
+- `libs/interop/src/lib/host-command/host-command.model.ts`
+- `libs/interop/src/lib/host-command/host-command.service.ts`
+- `libs/interop/src/lib/channels/channel.model.ts`
+- `libs/interop/src/lib/runtime/interop.service.ts`
 - `apps/showcase/src/app/core/host/showcase-host-bridge.ts`
 - `apps/showcase/src/app/core/state/navigation-lock.service.ts`
 - `apps/showcase/src/app/core/state/notification-center.service.ts`

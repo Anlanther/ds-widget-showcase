@@ -6,10 +6,10 @@ It is an independent Module Federation remote under `apps/widgets/send-message` 
 ## Behavior
 
 - Declares the shared widget contract inputs including `appId`, `widgetId`, `workspaceId`, and widget frame chrome inputs.
-- Creates a channel client with `injectWidgetChannel()`.
+- Creates an interop client with `injectInterop()`.
 - Shows the current app channel using `appChannelSelectionLabel()`.
-- Lets the user choose `message.info`, `message.warning`, or `message.alert`, enter message text, and send.
-- Publishes `{ type, payload: { text } }` on the app channel and clears the draft.
+- Lets the user choose `InteropMessageType.Info`, `InteropMessageType.Warning`, or `InteropMessageType.Alert` from the message catalog, enter message text, and send.
+- Publishes `createInteropMessage(type, { text })` on the app channel and clears the draft.
 - Emits a `notify` host action after sending and records the last sent label and sent count locally.
 - Disables sending while the trimmed message text is empty.
 
@@ -17,5 +17,6 @@ It is an independent Module Federation remote under `apps/widgets/send-message` 
 
 - [send-message.ts](../src/app/send-message.ts) - component state, publishing, and notification.
 - [send-message.html](../src/app/send-message.html) - widget frame, type select, input, and footer actions.
-- [send-message.constants.ts](../src/app/constants/send-message.constants.ts) - default state, type options, and labels.
-- [widget-channels.md](../../../../libs/shared-state/docs/widget-channels.md) - shared channel contract and service.
+- [send-message.constants.ts](../src/app/constants/send-message.constants.ts) - default state and type options derived from `INTEROP_MESSAGE_CATALOG`.
+- [message-catalog.md](../../../../libs/interop/docs/message-catalog.md) - every message type, payload shape, and catalog metadata.
+- [channels-and-messaging.md](../../../../libs/interop/docs/channels-and-messaging.md) - shared channel contract, client, and service.

@@ -11,24 +11,24 @@ import {
 import { DsChipList } from "@design-system/forms";
 import { DsInline } from "@design-system/layout";
 import type { DsChipListValue } from "@design-system/forms";
-import { WidgetFrame, WidgetFrameHeader } from "@widget-frame/widget-frame";
 import {
-    WIDGET_MESSAGE_TYPES,
+    INTEROP_MESSAGE_CATALOG,
+    INTEROP_MESSAGE_TYPES,
     appChannelSelectionLabel,
-    injectWidgetChannel,
-} from "@shared-state/shared-state";
+    injectInterop,
+    isInteropMessageType,
+} from "@interop/interop";
 import type {
-    WidgetActionHandler,
-    WidgetMessageEnvelope,
-    WidgetMessageSubscription,
-    WidgetMessageType,
-} from "@shared-state/shared-state";
+    InteropMessageEnvelope,
+    InteropMessageType,
+    InteropSubscription,
+} from "@interop/interop";
+import type { WidgetActionHandler } from "@shared-state/shared-state";
+import { WidgetFrame, WidgetFrameHeader } from "@widget-frame/widget-frame";
 import {
     RECEIVE_MESSAGE_DEFAULT_STATE,
     RECEIVE_MESSAGE_HISTORY_LIMIT,
-    RECEIVE_MESSAGE_TYPE_LABELS,
     RECEIVE_MESSAGE_TYPE_OPTIONS,
-    RECEIVE_MESSAGE_TYPE_VARIANTS,
 } from "./constants/receive-message.constants";
 import type { ReceivedWidgetMessage } from "./models/receive-message.model";
 
@@ -64,16 +64,16 @@ export class ReceiveMessage {
     readonly appId = input.required<string>();
     readonly onAction = input<WidgetActionHandler | undefined>(undefined);
 
-    private readonly channel = injectWidgetChannel({
+    private readonly interop = injectInterop({
         appId: this.appId,
         workspaceId: this.workspaceId,
         widgetId: this.widgetId,
     });
-    private subscriptions: WidgetMessageSubscription[] = [];
+    private subscription: InteropSubscription | undefined;
     private nextMessageId = 1;
 
     protected readonly typeOptions = RECEIVE_MESSAGE_TYPE_OPTIONS;
-    protected readonly selectedTypes = signal<readonly string[]>(
+    protected readonly selectedTypes = signal<readonly InteropMessageType[]>(
         [...RECEIVE_MESSAGE_DEFAULT_STATE.subscribedTypes],
         { debugName: "receiveMessage.selectedTypes" },
     );
@@ -81,7 +81,7 @@ export class ReceiveMessage {
         debugName: "receiveMessage.messages",
     });
     protected readonly channelLabel = computed(
-        () => appChannelSelectionLabel(this.channel.selection()),
+        () => appChannelSelectionLabel(this.interop.selection()),
         { debugName: "receiveMessage.channelLabel" },
     );
     protected readonly selectionSummary = computed(() => {
@@ -104,12 +104,10 @@ export class ReceiveMessage {
     }
 
     protected onSelectionChange(value: DsChipListValue): void {
-        let next: readonly string[];
+        let next: readonly InteropMessageType[];
         if (Array.isArray(value)) {
-            next = value.filter(
-                (item): item is string => typeof item === "string",
-            );
-        } else if (typeof value === "string") {
+            next = value.filter(isInteropMessageType);
+        } else if (typeof value === "string" && isInteropMessageType(value)) {
             next = [value];
         } else {
             next = [];
@@ -118,36 +116,33 @@ export class ReceiveMessage {
         this.syncSubscriptions(next);
     }
 
-    protected typeLabel(type: WidgetMessageType): string {
-        return RECEIVE_MESSAGE_TYPE_LABELS[type];
+    protected typeLabel(type: InteropMessageType): string {
+        return INTEROP_MESSAGE_CATALOG[type].label;
     }
 
-    protected typeBadgeVariant(type: WidgetMessageType): DsBadgeVariant {
-        return RECEIVE_MESSAGE_TYPE_VARIANTS[type];
+    protected typeBadgeVariant(type: InteropMessageType): DsBadgeVariant {
+        return INTEROP_MESSAGE_CATALOG[type].severity;
     }
 
     protected clear(): void {
         this.messages.set([]);
     }
 
-    private syncSubscriptions(selected: readonly string[]): void {
-        for (const subscription of this.subscriptions) {
-            subscription.unsubscribe();
+    private syncSubscriptions(selected: readonly InteropMessageType[]): void {
+        this.subscription?.unsubscribe();
+        this.subscription = undefined;
+        const types = INTEROP_MESSAGE_TYPES.filter((type) =>
+            selected.includes(type),
+        );
+        if (types.length === 0) {
+            return;
         }
-        this.subscriptions = [];
-        for (const type of WIDGET_MESSAGE_TYPES) {
-            if (!selected.includes(type)) {
-                continue;
-            }
-            this.subscriptions.push(
-                this.channel.subscribe(type, (message) =>
-                    this.receive(message),
-                ),
-            );
-        }
+        this.subscription = this.interop.subscribeMany(types, (message) =>
+            this.receive(message),
+        );
     }
 
-    private receive(message: WidgetMessageEnvelope): void {
+    private receive(message: InteropMessageEnvelope): void {
         const entry: ReceivedWidgetMessage = {
             id: this.nextMessageId++,
             type: message.type,
