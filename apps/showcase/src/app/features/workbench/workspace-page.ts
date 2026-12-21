@@ -13,7 +13,7 @@ import type { WidgetAction, WidgetMetadata } from "@shared-state/shared-state";
 import { WidgetCatalog } from "../../core/federation/widget-catalog";
 import { appIdForTabId } from "../../core/state/access.model";
 import { AccessService } from "../../core/state/access.service";
-import { GridStateStore } from "../../core/state/grid-state.store";
+import { WidgetStateStore } from "../../core/state/widget-state.store";
 import { NavigationLockService } from "../../core/state/navigation-lock.service";
 import { WidgetEditorDialog } from "./components/widget-editor-dialog/widget-editor-dialog";
 import { WidgetMenu } from "./components/widget-menu/widget-menu";
@@ -56,7 +56,7 @@ export class WorkspacePage {
     private readonly catalog = inject(WidgetCatalog);
     private readonly access = inject(AccessService);
     private readonly channelStore = inject(AppChannelStore);
-    private readonly gridStateStore = inject(GridStateStore);
+    private readonly widgetStateStore = inject(WidgetStateStore);
 
     readonly tab = input.required<TabConfig>();
     readonly visible = input(true);
@@ -327,7 +327,7 @@ export class WorkspacePage {
             widgetId: widget.metadata.uuid,
             workspaceId: workspace.id,
         });
-        this.gridStateStore.removeWidget({
+        this.widgetStateStore.removeWidget({
             appId: this.appId(),
             workspaceId: workspace.id,
             widgetId: widget.metadata.uuid,

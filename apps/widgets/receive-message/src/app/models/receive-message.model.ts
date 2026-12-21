@@ -13,4 +13,5 @@ export interface ReceivedWidgetMessage {
 
 export interface ReceiveMessageState {
     readonly subscribedTypes: readonly InteropMessageType[];
+    readonly messages: readonly ReceivedWidgetMessage[];
 }

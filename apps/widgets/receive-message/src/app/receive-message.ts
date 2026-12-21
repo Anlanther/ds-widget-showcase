@@ -1,4 +1,4 @@
-import { Component, computed, input, signal } from "@angular/core";
+import { Component, computed, effect, inject, input } from "@angular/core";
 import { DsDatePipe } from "@design-system/pipes";
 import {
     DsBadge,
@@ -22,15 +22,14 @@ import type {
     InteropMessageType,
     InteropSubscription,
 } from "@interop/interop";
-import { widgetHostIdentity } from "@shared-state/shared-state";
+import { widgetHostIdentity, widgetStateKey } from "@shared-state/shared-state";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
 import { WidgetFrame, WidgetFrameHeader } from "@widget-frame/widget-frame";
 import {
-    RECEIVE_MESSAGE_DEFAULT_STATE,
-    RECEIVE_MESSAGE_HISTORY_LIMIT,
+    RECEIVE_MESSAGE_STATE_KEY,
     RECEIVE_MESSAGE_TYPE_OPTIONS,
 } from "./constants/receive-message.constants";
-import type { ReceivedWidgetMessage } from "./models/receive-message.model";
+import { ReceiveMessageStore } from "./state/receive-message.store";
 
 @Component({
     selector: "app-receive-message",
@@ -45,6 +44,7 @@ import type { ReceivedWidgetMessage } from "./models/receive-message.model";
         WidgetFrame,
         WidgetFrameHeader,
     ],
+    providers: [ReceiveMessageStore],
     templateUrl: "./receive-message.html",
     styleUrl: "./receive-message.scss",
 })
@@ -53,17 +53,12 @@ export class ReceiveMessage {
 
     private readonly identity = widgetHostIdentity(this.host);
     private readonly interop = injectInterop(this.identity);
+    private readonly store = inject(ReceiveMessageStore);
     private subscription: InteropSubscription | undefined;
-    private nextMessageId = 1;
 
     protected readonly typeOptions = RECEIVE_MESSAGE_TYPE_OPTIONS;
-    protected readonly selectedTypes = signal<readonly InteropMessageType[]>(
-        [...RECEIVE_MESSAGE_DEFAULT_STATE.subscribedTypes],
-        { debugName: "receiveMessage.selectedTypes" },
-    );
-    protected readonly messages = signal<readonly ReceivedWidgetMessage[]>([], {
-        debugName: "receiveMessage.messages",
-    });
+    protected readonly selectedTypes = this.store.selectedTypes;
+    protected readonly messages = this.store.messages;
     protected readonly channelLabel = computed(
         () => appChannelSelectionLabel(this.interop.selection()),
         { debugName: "receiveMessage.channelLabel" },
@@ -76,7 +71,21 @@ export class ReceiveMessage {
     });
 
     constructor() {
-        this.syncSubscriptions(this.selectedTypes());
+        this.store.bindKey(() =>
+            widgetStateKey({
+                appId: this.identity.appId(),
+                workspaceId: this.identity.workspaceId(),
+                widgetId: this.identity.widgetId(),
+                key: RECEIVE_MESSAGE_STATE_KEY,
+            }),
+        );
+        effect(
+            () => {
+                const selected = this.selectedTypes();
+                this.syncSubscriptions(selected);
+            },
+            { debugName: "receiveMessage.subscriptions" },
+        );
     }
 
     protected requestEdit(): void {
@@ -96,8 +105,7 @@ export class ReceiveMessage {
         } else {
             next = [];
         }
-        this.selectedTypes.set(next);
-        this.syncSubscriptions(next);
+        this.store.setSelectedTypes(next);
     }
 
     protected typeLabel(type: InteropMessageType): string {
@@ -109,7 +117,7 @@ export class ReceiveMessage {
     }
 
     protected clear(): void {
-        this.messages.set([]);
+        this.store.clear();
     }
 
     private syncSubscriptions(selected: readonly InteropMessageType[]): void {
@@ -127,15 +135,6 @@ export class ReceiveMessage {
     }
 
     private receive(message: InteropMessageEnvelope): void {
-        const entry: ReceivedWidgetMessage = {
-            id: this.nextMessageId++,
-            type: message.type,
-            text: message.payload.text,
-            sender: { ...message.sender },
-            sentAt: message.sentAt,
-        };
-        this.messages.update((current) =>
-            [entry, ...current].slice(0, RECEIVE_MESSAGE_HISTORY_LIMIT),
-        );
+        this.store.receive(message);
     }
 }

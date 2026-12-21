@@ -3,7 +3,7 @@ import { ConsolePage } from "./pages/console-page";
 import { APP_URLS } from "./models/url.model";
 import { waitForWidgetRemotes } from "./utils/remotes";
 
-interface GridStateSnapshotPayload {
+interface WidgetStateSnapshotPayload {
     readonly view?: {
         readonly columnVisibility?: {
             readonly hiddenColIds?: readonly string[];
@@ -105,9 +105,12 @@ test.describe("core grid workspace", () => {
             .poll(
                 async () => {
                     const states = (await page.evaluate(async () => {
-                        const response = await fetch("/api/me/grid-state");
+                        const response = await fetch("/api/me/widget-state");
                         return response.json();
-                    })) as Record<string, { state?: GridStateSnapshotPayload }>;
+                    })) as Record<
+                        string,
+                        { state?: WidgetStateSnapshotPayload }
+                    >;
                     const editable = Object.entries(states).filter(([key]) =>
                         key.endsWith(":orders-editable"),
                     );
@@ -199,7 +202,7 @@ test.describe("core grid workspace", () => {
             .poll(
                 async () => {
                     const states = (await page.evaluate(async () => {
-                        const response = await fetch("/api/me/grid-state");
+                        const response = await fetch("/api/me/widget-state");
                         return response.json();
                     })) as Record<string, unknown>;
                     return Object.keys(states).filter(

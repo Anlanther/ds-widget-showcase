@@ -19,7 +19,7 @@ Start the local backend, local widget gateway, showcase, and selected widget dev
 npx nx run local-backend:serve
 npx nx run local-widget-host:serve
 npx nx run showcase:local
-npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-message,core-grid,message-logger,showcase-console
+npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-message,core-grid,message-logger,showcase-console,core-filter
 ```
 
 `local-backend` stores OAuth sessions and user state in `tmp/local-backend/state.json` and serves `/api` on port `4400`.

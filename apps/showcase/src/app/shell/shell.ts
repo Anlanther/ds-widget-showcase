@@ -28,7 +28,7 @@ import { ShowcaseHostBridge } from "../core/host/showcase-host-bridge";
 import { AccessService } from "../core/state/access.service";
 import { AuthService } from "../core/state/auth.service";
 import { DesignSystemPreferencesService } from "../core/state/design-system-preferences.service";
-import { GridStateStore } from "../core/state/grid-state.store";
+import { WidgetStateStore } from "../core/state/widget-state.store";
 import {
     NAVIGATION_LOCKED_REASON,
     NavigationLockService,
@@ -69,7 +69,7 @@ import { installShowcaseDebugBridge } from "./utils/debug-bridge";
 export class AppShell {
     private readonly designSystem = inject(DsDesignSystemService);
     private readonly preferences = inject(DesignSystemPreferencesService);
-    private readonly gridStateStore = inject(GridStateStore);
+    private readonly widgetStateStore = inject(WidgetStateStore);
     private readonly state = inject(SharedStateService);
     private readonly channels = inject(InteropService);
     private readonly catalog = inject(WidgetCatalog);
@@ -124,7 +124,7 @@ export class AppShell {
             catalog: this.catalog,
             designSystem: this.designSystem,
             preferences: this.preferences,
-            gridState: this.gridStateStore,
+            widgetState: this.widgetStateStore,
             hostBridge: this.hostBridge,
             navigationLock: this.navigationLock,
             notifications: this.notificationsCenter,

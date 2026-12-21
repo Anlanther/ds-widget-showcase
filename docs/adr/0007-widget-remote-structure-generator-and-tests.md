@@ -4,6 +4,8 @@
 
 Accepted
 
+The widget generator now also scaffolds a component-provided persisted state store and state model, constants, and parser per [ADR 0017](./0017-generic-widget-state-persistence.md); the folder layout, generator, and test placement decisions in this record remain in effect.
+
 ## Date
 
 2026-12-20

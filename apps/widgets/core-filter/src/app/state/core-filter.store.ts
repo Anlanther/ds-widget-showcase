@@ -1,7 +1,14 @@
-import { Injectable, computed, linkedSignal } from "@angular/core";
+import { Injectable, computed, inject } from "@angular/core";
 import type { Signal } from "@angular/core";
 import type { DsSelectOption } from "@design-system/forms";
-import { CORE_FILTER_DEFAULT_STATE } from "../constants/core-filter.constants";
+import {
+    PersistedWidgetState,
+    WidgetStateService,
+} from "@shared-state/shared-state";
+import {
+    CORE_FILTER_DEFAULT_STATE,
+    CORE_FILTER_STATE_SCHEMA_VERSION,
+} from "../constants/core-filter.constants";
 import {
     CORE_FILTER_CONFIGS,
     CORE_FILTER_DEFAULT_FACTORIES,
@@ -14,6 +21,10 @@ import type {
     CoreRatingValue,
     CoreSavedFilters,
 } from "../models/core-filter-option.model";
+import {
+    isCoreFilterWidgetState,
+    parseCoreFilterWidgetState,
+} from "../models/core-filter-widget.model";
 import type { CoreFilterWidgetState } from "../models/core-filter-widget.model";
 import {
     buildCoreFilterBroadcast,
@@ -27,18 +38,34 @@ import {
 
 @Injectable()
 export class CoreFilterStore {
-    private connectedHostState: Signal<CoreFilterWidgetState | undefined> | undefined;
-    private readonly filterState = linkedSignal<
-        CoreFilterWidgetState | undefined,
-        CoreSavedFilters
-    >({
-        source: () => this.connectedHostState?.() ?? undefined,
-        computation: (state) =>
-            normalizeCoreSavedFilters(state ?? CORE_FILTER_DEFAULT_STATE),
-        debugName: "coreFilterStore.filters",
-    });
+    private readonly widgetState = inject(WidgetStateService);
+    private connectedHostState:
+        Signal<CoreFilterWidgetState | undefined> | undefined;
+    private persistedStateKey: (() => string) | undefined;
 
-    readonly activeFilters = this.filterState.asReadonly();
+    private readonly persisted =
+        new PersistedWidgetState<CoreFilterWidgetState>({
+            service: this.widgetState,
+            key: () => this.currentKey(),
+            schemaVersion: CORE_FILTER_STATE_SCHEMA_VERSION,
+            parse: parseCoreFilterWidgetState,
+            fallback: () => {
+                const seed = this.connectedHostState?.();
+                return {
+                    activeFilters: normalizeCoreSavedFilters(
+                        isCoreFilterWidgetState(seed)
+                            ? seed
+                            : CORE_FILTER_DEFAULT_STATE,
+                    ),
+                };
+            },
+            debugName: "coreFilterStore.persisted",
+        });
+
+    readonly activeFilters = computed<CoreSavedFilters>(
+        () => this.persisted.state().activeFilters,
+        { debugName: "coreFilterStore.filters" },
+    );
     readonly activeFilterEntries = computed<readonly CoreActiveFilterEntry[]>(
         () => {
             const filters = this.activeFilters();
@@ -86,22 +113,28 @@ export class CoreFilterStore {
         () => this.activeFilterEntries().length,
         { debugName: "coreFilterStore.activeFilterCount" },
     );
-    readonly inactiveFilterOptions = computed<readonly DsSelectOption[]>(() => {
-        const active = this.activeFilters();
-        return CORE_FILTER_KEYS.filter(
-            (key) => active[key] === undefined,
-        ).map((key) => ({
-            value: key,
-            label: CORE_FILTER_CONFIGS[key].displayName,
-        }));
-    }, { debugName: "coreFilterStore.inactiveFilterOptions" });
-    readonly filterCountLabel = computed(() => {
-        const count = this.activeFilterCount();
-        if (count === 0) {
-            return "No active filters";
-        }
-        return `${count} active ${count === 1 ? "filter" : "filters"}`;
-    }, { debugName: "coreFilterStore.filterCountLabel" });
+    readonly inactiveFilterOptions = computed<readonly DsSelectOption[]>(
+        () => {
+            const active = this.activeFilters();
+            return CORE_FILTER_KEYS.filter(
+                (key) => active[key] === undefined,
+            ).map((key) => ({
+                value: key,
+                label: CORE_FILTER_CONFIGS[key].displayName,
+            }));
+        },
+        { debugName: "coreFilterStore.inactiveFilterOptions" },
+    );
+    readonly filterCountLabel = computed(
+        () => {
+            const count = this.activeFilterCount();
+            if (count === 0) {
+                return "No active filters";
+            }
+            return `${count} active ${count === 1 ? "filter" : "filters"}`;
+        },
+        { debugName: "coreFilterStore.filterCountLabel" },
+    );
     readonly broadcastPayload = computed(
         () => buildCoreFilterBroadcast(this.activeFilters()),
         { debugName: "coreFilterStore.broadcastPayload" },
@@ -110,37 +143,40 @@ export class CoreFilterStore {
         () => formatCoreFilterBroadcast(this.broadcastPayload()),
         { debugName: "coreFilterStore.broadcastText" },
     );
-    readonly canBroadcast = computed(
-        () => this.broadcastPayload().length > 0,
-        { debugName: "coreFilterStore.canBroadcast" },
-    );
+    readonly canBroadcast = computed(() => this.broadcastPayload().length > 0, {
+        debugName: "coreFilterStore.canBroadcast",
+    });
 
-    bindHostState(hostState: Signal<CoreFilterWidgetState | undefined>): void {
+    bindHostState(
+        hostState: Signal<CoreFilterWidgetState | undefined>,
+        key: () => string,
+    ): void {
         this.connectedHostState = hostState;
+        this.persistedStateKey = key;
     }
 
     addFilter(key: CoreFilterKey): void {
-        const current = this.filterState();
+        const current = this.activeFilters();
         if (current[key] !== undefined) {
             return;
         }
         const value = CORE_FILTER_DEFAULT_FACTORIES[key]();
-        this.filterState.set(withCoreFilterValue(current, key, value));
+        this.setFilters(withCoreFilterValue(current, key, value));
     }
 
     removeFilter(key: CoreFilterKey): void {
-        const current = this.filterState();
+        const current = this.activeFilters();
         if (current[key] === undefined) {
             return;
         }
-        this.filterState.set(withoutCoreFilter(current, key));
+        this.setFilters(withoutCoreFilter(current, key));
     }
 
     clearFilters(): void {
-        if (Object.keys(this.filterState()).length === 0) {
+        if (Object.keys(this.activeFilters()).length === 0) {
             return;
         }
-        this.filterState.set({});
+        this.setFilters({});
     }
 
     updateCountry(value: readonly string[]): void {
@@ -167,10 +203,23 @@ export class CoreFilterStore {
         key: K,
         value: CoreFilterValueMap[K],
     ): void {
-        const current = this.filterState();
+        const current = this.activeFilters();
         if (current[key] === undefined) {
             return;
         }
-        this.filterState.set(withCoreFilterValue(current, key, value));
+        this.setFilters(withCoreFilterValue(current, key, value));
+    }
+
+    private setFilters(filters: CoreSavedFilters): void {
+        this.persisted.update(() => ({ activeFilters: filters }));
+    }
+
+    private currentKey(): string {
+        if (!this.persistedStateKey) {
+            throw new Error(
+                "CoreFilterStore.bindHostState() must be called before reading persisted state.",
+            );
+        }
+        return this.persistedStateKey();
     }
 }

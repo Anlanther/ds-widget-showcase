@@ -5,7 +5,7 @@ Use these rules whenever a task touches cross-widget messaging, app channels, me
 - Route all cross-widget messaging, app channels, message catalog access, and widget-to-host commands through `@interop/interop`.
 - Use `InteropMessageType`, `createInteropMessage`, `INTEROP_MESSAGE_CATALOG`, `INTEROP_MESSAGE_TYPES`, `isInteropMessageType`, `injectInterop`, and `InteropService` for widget messaging.
 - Use `HostCommandType`, `HostCommandService`, and the typed `HostCommand` union for widget-to-host commands.
-- Keep widget contracts, `WidgetAction` and `onAction`, widget metadata, shared widget state, and grid state in `@shared-state/shared-state`.
+- Keep widget contracts, `WidgetAction` and `onAction`, widget metadata, non-persisted seed state, and generic persisted widget state contracts and services in `@shared-state/shared-state`.
 - Keep showcase host adapters in `apps/showcase`: `AppChannelStore`, `AppChannelPersistence`, the channel selector, `ShowcaseHostBridge`, `NavigationLockService`, `NotificationCenterService`, and notification UI.
 - Keep only pure host-agnostic helpers such as `parseAppChannelMap()` and `serializeAppChannelMap()` in `libs/interop`.
 - Add a message type by updating the `InteropMessageType` enum, `INTEROP_MESSAGE_TYPES`, its payload interface and map entry, `INTEROP_MESSAGE_CATALOG` metadata, and `libs/interop/docs/message-catalog.md`; then run `npx nx run interop:check-docs`.

@@ -39,7 +39,7 @@ npx nx g @workspace/widget-plugin:widget-library <name>
 ```
 
 - Pass a kebab-case name such as `notes`; widget names never end with `-widget` because all remotes live under `apps/widgets`, and a trailing `-widget` is stripped when provided.
-- The generator creates `apps/widgets/<name>` as an Angular application built with Rspack through `@nx/angular-rspack` and `@nx/rspack/plugin` inferred targets, with `module-federation.config.ts`, `rspack.config.ts`, `src/main.ts`, `src/bootstrap.ts`, `src/widget.ts`, `src/index.html`, `src/styles.scss`, `src/remote/remote-shell.ts`, `src/app/<name>.{ts,html,scss}`, `src/app/models/`, and `src/app/constants/` files, `README.md`, and `docs/index.md`; `src/app/components/` stays reserved for child components.
+- The generator creates `apps/widgets/<name>` as an Angular application built with Rspack through `@nx/angular-rspack` and `@nx/rspack/plugin` inferred targets, with `module-federation.config.ts`, `rspack.config.ts`, `src/main.ts`, `src/bootstrap.ts`, `src/widget.ts`, `src/index.html`, `src/styles.scss`, `src/remote/remote-shell.ts`, `src/app/<name>.{ts,html,scss}`, `src/app/models/`, `src/app/constants/`, and a persisted-state `src/app/state/<name>.store.ts` using `PersistedWidgetState<T>` and `WidgetStateService`, plus `README.md` and `docs/index.md`; `src/app/components/` stays reserved for child components.
 - Generated remotes configure the `libs/design-system/styles/scss` Sass include path, include the shared base reset in `src/styles.scss`, and generate minimal component SCSS.
 - It also writes `src/app/constants/<name>.metadata.ts`, exposes it as `./Metadata`, registers the remote in `apps/showcase/public/module-federation.manifest.json` on the next free port in the widget range defined in `tools/ports/ports.json`, adds the project to `apps/showcase/project.json` `implicitDependencies`, and ensures `@nx/rspack/plugin` is registered in `nx.json`. Widget dev server ports stay container-internal behind the `local-widget-host` gateway, so the generator does not add them to devcontainer `forwardPorts`. CI needs no edit because `npx nx run-many -t lint` and `-t build` pick up new projects automatically.
 - Generated `project.json` files use tags `scope:widgets` and `type:widget-remote`; remotes may depend on `type:widget-lib` libraries such as `@widget-kit/*` and `@widget-frame/widget-frame`, but never on another `type:widget-remote` or on `type:app`.
@@ -62,7 +62,7 @@ styles.scss
 remote/remote-shell.ts
 app/<name>.{ts,html,scss}
 app/components/<child>/<child>.{ts,html,scss}
-app/state/<name>.store.ts          # optional, when the widget has substantial local state
+- `app/state/<name>.store.ts          # component-provided store; generated widgets include persisted state
 app/models/<thing>.model.ts
 app/constants/<thing>.constants.ts
 ```
@@ -70,15 +70,17 @@ app/constants/<thing>.constants.ts
 - `main.ts` imports `bootstrap.ts`; `bootstrap.ts` boots the standalone remote preview with `provideDesignSystem`.
 - `widget.ts` default-exports the widget component and is the module exposed as `./Widget`.
 - `src/app/constants/<name>.metadata.ts` default-exports the widget's `WidgetMetadata` and is exposed as `./Metadata`; keep widget-level catalog metadata here, not in showcase workspace tabs.
+- Generated widgets include a working persisted state slice in `src/app/models/<name>.model.ts`, `src/app/constants/<name>.constants.ts`, and `src/app/state/<name>.store.ts`; keep widget-owned state types, defaults, schema versions, parsers, and local state keys inside the widget.
 - `module-federation.config.ts` is the typed Module Federation plugin config; `rspack.config.ts` builds it with `createConfig` from `@nx/angular-rspack` and `createFederationOverrides`.
 - Generated dev server ports come from `devServer.port` in `rspack.config.ts`; `serve` depends on `showcase:serve` and `serve-static` serves `dist/apps/widgets/<name>/browser`.
 - Keep the main widget component at `src/app/<name>.{ts,html,scss}` in the standard Angular app location; put each widget-local child component in its own folder under `src/app/components/<child>/` with `<child>.{ts,html,scss}` files so the widget stays composable.
 - Keep widget-local Playwright tests in `apps/widgets/<name>/tests/` with an app-local `apps/widgets/<name>/playwright.config.ts` and an `e2e` target in `project.json`; target the standalone preview through the local widget gateway and start only the gateway and that widget dev server. Reserve root `tests/` for showcase-level E2E flows that involve the host, apps, workspaces, or multiple widgets.
-- Keep widget-local state files directly in `src/app/state/`: name the widget store `<name>.store.ts` and companion binding services and pure helpers with descriptive prefixed names such as `<name>-grid-session.ts` or `<domain>-query.mapper.ts`; create a `state/<domain>/` subfolder only when the widget owns multiple independent state domains, and keep simple widget state in the component.
+- Keep widget-local state files directly in `src/app/state/`: name the widget store `<name>.store.ts` and companion binding services and pure helpers with descriptive prefixed names such as `<name>-grid-session.ts` or `<domain>-query.mapper.ts`; create a `state/<domain>/` subfolder only when the widget owns multiple independent state domains, and keep simple transient widget state in the component.
+- Persist widget-owned state through `PersistedWidgetState<TState>` and the shared `WidgetStateService` with `widgetStateKey({ appId, workspaceId, widgetId, key })`; keep defaults, schema versions, parsers, migrations, and local keys inside the widget and never call `/api` endpoints directly.
 - When a second widget needs the same child component, promote it through `widget-kit-manager` instead of copying it or importing another widget.
-- Put domain interfaces, widget state interfaces, types, and type guards in `src/app/models/`, one file per concept.
-- Put options, messages, default state, and key lists in `src/app/constants/`, one file per concern; host mock data for each widget remote lives in `libs/testing-utils/src/lib/mock-data/`.
-- Keep each widget's state interfaces, defaults, type guards, and catalog metadata values inside that widget remote so widget projects stay decoupled; never add widget-specific state types, defaults, values, or widget kind maps to `@shared-state/shared-state`, `@interop/interop`, or another widget.
+- Put domain interfaces, widget state interfaces, parsers, and type guards in `src/app/models/`, one file per concept.
+- Put options, messages, default state, schema versions, persisted state keys, and key lists in `src/app/constants/`, one file per concern; host mock seed data for each widget remote lives in `libs/testing-utils/src/lib/mock-data/`.
+- Keep each widget's state interfaces, defaults, schema versions, parsers, local keys, and catalog metadata values inside that widget remote so widget projects stay decoupled; never add widget-specific state types, defaults, parsers, values, or widget kind maps to `@shared-state/shared-state`, `@interop/interop`, or another widget.
 - From the main component in `src/app/`, import models with `./models/...`, constants with `./constants/...`, and state with `./state/...`; from child components in `src/app/components/<child>/`, use `../../models/...`, `../../constants/...`, and `../../state/...`; from files in `src/app/state/`, use `../models/...` and `../constants/...`.
 - Keep component files free of inline interfaces and large static data.
 - Render every widget template with `app-widget-frame` from `@widget-frame/widget-frame` instead of `ds-card`, and pass the frame chrome fields from `host()`.
@@ -98,7 +100,7 @@ Read [ADR 0006](../../../docs/adr/0006-shared-widget-libraries-and-grid-toolkit.
 - Register AG Grid modules per grid with `[modules]` and only the modules that grid uses; do not register a global module bundle or Enterprise modules by default. Register `EventApiModule` when using `GridStateController`, `LocaleModule` when binding `dsGridLocaleText`, and `PaginationPageNumbersModule` when using the `pageNumbers` panel.
 - Use `resolveGridColumns()` with shared rule packs plus widget-local `columnRules` for column formatting, editors, validators, status badges, tooltips, and action cells. Use `applyGridColumnDefinitions()` and `applyGridColumnViewChanges()` for column definition and view edits, and flush `GridStateController` after programmatic changes.
 - Use `GridEditController` and `GridInfiniteQueryController` for editing and server-paged grids; keep domain API calls in `libs/<domain>-service` and apply server filters and sorts to the full dataset before slicing.
-- Key persisted grid state with `gridStateKey({ appId, workspaceId, widgetId, gridId })`, restore definitions with `restoreGridColumnSpecs()`, and pass sanitized state to `[initialState]`. Removing the widget from a workspace prunes its snapshots through showcase.
+- Key persisted grid state with `gridStateKey({ appId, workspaceId, widgetId, gridId })` from `@widget-kit/grid`, restore definitions with `restoreGridColumnSpecs()`, pass sanitized state to `[initialState]`, and pass the generic `WidgetStateService` to `GridStateController`. Removing the widget from a workspace prunes its snapshots through showcase's `WidgetStateStore`.
 - Grid action cells publish through `injectInterop()` and the message catalog, and adapt `GridCellActionEvent` to `host().onAction` when a host notification is needed.
 - Use `dsGridTheme` (or `createDsGridTheme()`), `refreshGridForDensity()` on density changes, and the themed pagination configuration aligned with `ds-paginator`; keep widget SCSS to grid host sizing with a definite height.
 - Enable `enableGridDevValidations()` in development and keep AG Grid console errors and warnings out of tests.
@@ -136,7 +138,8 @@ The workbench loads widgets remotely through `RemoteWidgetLoader` with `loadRemo
     ```
 
     Verify in the served showcase host at `http://localhost:4200` and in the standalone remote preview at `http://localhost:4300/widgets/<container>/` (use the container name from the manifest):
-    - the widget renders with its host-supplied state through the Module Federation remote
+    - the widget renders with its host seed or persisted state through the Module Federation remote
+    - persisted state restores after reload and widget remount
     - interactions and outputs work
     - layouts hold at `sm`, `md`, and `lg`
     - switching all token libraries and light/dark mode updates colors, typography, radii, and shadows inside remote widgets

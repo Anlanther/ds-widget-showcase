@@ -1,7 +1,7 @@
 import { Service, computed, signal } from "@angular/core";
 import type { Signal } from "@angular/core";
 import type { WidgetInstanceInputs } from "./widget-contract";
-import type { WidgetStateSnapshot } from "./widget-state";
+import type { WidgetStateSeed } from "./widget-state";
 
 function widgetStateKey({
     widgetId,
@@ -24,7 +24,7 @@ export class SharedStateService {
     /**
      * Seeds state for multiple widget instances, typically from host mock data.
      */
-    seedWidgetStates(snapshots: readonly WidgetStateSnapshot<unknown>[]): void {
+    seedWidgetStates(snapshots: readonly WidgetStateSeed<unknown>[]): void {
         this.widgetStates.update((current) => {
             const next = new Map(current);
             for (const snapshot of snapshots) {

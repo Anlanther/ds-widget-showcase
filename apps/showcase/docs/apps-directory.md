@@ -8,7 +8,7 @@ Each built-in app declares one or more workspaces with a stable key, label, icon
 `WidgetCatalog` supplies widget metadata for placement in workspaces, not app cards.
 `Interopability Test` places `send-message`, `receive-message`, and `message-logger` together in one workspace.
 `Console Lab` declares `Console` and `Activity` workspaces, automatically placing `showcase-console` in `Console` and the messaging widgets in `Activity`.
-`Orders` declares an `Orders` workspace that automatically places `core-grid`, demonstrating the shared AG Grid toolkit with persisted grid state.
+`Orders` declares an `Orders` workspace that automatically places `core-grid`, demonstrating the shared AG Grid toolkit with persisted widget state.
 Clicking an app card opens the app in a closable workspace tab, and opening an app whose tab is already open activates that tab.
 Hidden apps are filtered out of the directory and My Apps pages, while locked apps stay visible as disabled cards with a lock reason; see [auth-and-access.md](./auth-and-access.md).
 

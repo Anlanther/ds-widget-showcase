@@ -56,15 +56,18 @@ The empty state uses `ds-empty-state` from the design system, and the filter pan
 
 Widget state is the `CoreFilterWidgetState` interface in [core-filter-widget.model.ts](../src/app/models/core-filter-widget.model.ts), with its default in [core-filter.constants.ts](../src/app/constants/core-filter.constants.ts).
 `CoreFilterWidgetState` carries an `activeFilters` map typed by `CoreFilterValueMap` in [core-filter-option.model.ts](../src/app/models/core-filter-option.model.ts).
-Type guards validate host state before it is normalized into cloned filter values.
+Type guards validate persisted and host seed state before it is normalized into cloned filter values.
+`CORE_FILTER_STATE_SCHEMA_VERSION` is `1`, and `CORE_FILTER_STATE_KEY` is `filters`.
 
 `CoreFilterStore` in [core-filter.store.ts](../src/app/state/core-filter.store.ts) is provided by the `CoreFilter` component so each widget placement owns isolated state.
-The widget reads host state with `SharedStateService.selectWidgetState<CoreFilterWidgetState>()` and passes that signal to `CoreFilterStore.bindHostState()`, which uses `linkedSignal()` so local filter edits reset when host state changes.
-The store exposes readonly computed values for active filter entries, inactive filter options, count labels, and broadcast payloads, and mutates filters only through intent methods.
+The widget binds the `SharedStateService.selectWidgetState<CoreFilterWidgetState>()` seed signal and the placement state key to `CoreFilterStore.bindHostState()`.
+The store uses `PersistedWidgetState<CoreFilterWidgetState>`: valid saved state in `/api/me/widget-state` wins, then the host mock seed, then `CORE_FILTER_DEFAULT_STATE`.
+The store exposes readonly computed values for active filter entries, inactive filter options, count labels, and broadcast payloads, and mutates filters only through intent methods that save the updated state.
+Clear all saves `{ activeFilters: {} }`, so an emptied filter set survives reload rather than falling back to the mock seed.
 
-Pure helpers live in [core-filter-state.ts](../src/app/state/core-filter-state.ts) for host-state normalization and immutable filter updates, and in [core-filter-broadcast.ts](../src/app/state/core-filter-broadcast.ts) for mapping filters to broadcast payloads and summary text.
+Pure helpers live in [core-filter-state.ts](../src/app/state/core-filter-state.ts) for state normalization and immutable filter updates, and in [core-filter-broadcast.ts](../src/app/state/core-filter-broadcast.ts) for mapping filters to broadcast payloads and summary text.
 
-The host mock fixture lives in [core-filter.mock.ts](../../../../libs/testing-utils/src/lib/mock-data/core-filter.mock.ts) under the `core-filter` type and seeds country and rating filters when a seeded workspace places this widget.
+The host mock fixture lives in [core-filter.mock.ts](../../../../libs/testing-utils/src/lib/mock-data/core-filter.mock.ts) under the `core-filter` type and seeds country and rating filters when no persisted filter state exists and a seeded workspace places this widget.
 
 ## Broadcast
 

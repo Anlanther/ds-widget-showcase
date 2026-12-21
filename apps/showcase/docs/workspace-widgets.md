@@ -19,7 +19,7 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 - Added and seeded widget instances start from their widget metadata, then editable instance metadata stays independent per workspace widget.
 - `metadata.name` and `metadata.description` map to the `title` and `subtitle` fields of the `host` object passed to remote widgets.
 - `metadata.tags`, `layout.cols`, `layout.rows`, and the role-and-lock-derived `manageable` flag map to the frame toolbar fields of the `host` object.
-- `metadata.uuid` is the widget instance identity passed as `host().widgetId` to remote widgets and used as the shared state key.
+- `metadata.uuid` is the widget instance identity passed as `host().widgetId` to remote widgets and used as the shared and persisted widget state key.
 - `WidgetLayout` stores the gridster `x`, `y`, `cols`, and `rows` for the widget instance.
 - Seeded entries in [workspace-tabs.constants.ts](../src/app/features/workbench/constants/workspace-tabs.constants.ts) can contain only the instance `uuid`, widget `type`, optional badge, and optional mock `preset`; their metadata, icon, and default size come from the widget remote metadata. `WORKSPACE_TABS` is currently empty, so app tabs are opened from app cards and their widgets are ensured from built-in app definitions.
 - [widget-grid.constants.ts](../src/app/features/workbench/constants/widget-grid.constants.ts) defines the 12-column grid bounds, target row height, margin, computed minimum rows for the available grid height, and size limits shared by the grid and dialog.
@@ -69,8 +69,8 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 [widget-layout.ts](../src/app/features/workbench/state/workbench/widget-layout.ts) contains pure helpers that clamp sizes, find the first free grid position, and generate widget UUIDs, while the store debounces and serializes backend saves with RxJS operators.
 
 Widget instances are added directly from the floating widget menu, `WidgetEditorDialog` is wired for edits in the current workspace page while still supporting an add mode, and opening a built-in app tab ensures its configured widget types in every workspace definition through `ensureWidgetFromDefinition()`.
-Removing a widget deletes it from the store, clears its entry in `SharedStateService`, and calls `GridStateStore.removeWidget({ appId, workspaceId, widgetId })` so every saved grid snapshot for that placement is pruned.
-Removing one placement leaves grid state for other placements of the same widget type in the same or other workspaces untouched, because grid keys include the widget instance UUID.
+Removing a widget deletes it from the store, clears its entry in `SharedStateService`, and calls `WidgetStateStore.removeWidget({ appId, workspaceId, widgetId })` so every saved widget state slice, including grid snapshots, for that placement is pruned.
+Removing one placement leaves widget state for other placements of the same widget type in the same or other workspaces untouched, because state keys include the widget instance UUID.
 Every widget edit saves the full workspace widget map to `/api/me/workspace-widgets` through a serialized, debounced write queue, so edits survive tab switches and reloads for the signed-in user.
 The store exposes `loading`, `loadError`, and `saveError` signals for debugging and retry decisions.
 Workspace metadata edits save the full workspace metadata map to `/api/me/workspace-metadata` through a serialized write queue and survive reloads for the signed-in user.

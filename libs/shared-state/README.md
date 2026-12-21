@@ -1,6 +1,6 @@
 # shared-state
 
-Shared widget contracts, cross-remote state, widget metadata, and persisted grid state conventions for showcase applications.
+Shared widget contracts, cross-remote state, widget metadata, generic persisted widget state, and grid state conventions for showcase applications.
 Published as `@shared-state/shared-state`.
 
 ## Documentation

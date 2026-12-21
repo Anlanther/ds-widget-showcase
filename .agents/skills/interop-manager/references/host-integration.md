@@ -5,12 +5,12 @@ The guiding rule is that interop contracts and runtime are shared, while showcas
 
 ## Ownership boundary
 
-| Concern | Owner |
-| --- | --- |
-| `InteropService`, `injectInterop`, message catalog, channel model, channel wire helpers, `HostCommandService` | `libs/interop` |
-| `AppChannelStore`, `AppChannelPersistence`, channel selector and option constants | `apps/showcase` |
-| `ShowcaseHostBridge`, `NavigationLockService`, `NotificationCenterService`, notification UI | `apps/showcase` |
-| `WidgetAction`, `onAction`, widget contract, metadata, shared widget state, grid state | `libs/shared-state` |
+| Concern                                                                                                                       | Owner               |
+| ----------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `InteropService`, `injectInterop`, message catalog, channel model, channel wire helpers, `HostCommandService`                 | `libs/interop`      |
+| `AppChannelStore`, `AppChannelPersistence`, channel selector and option constants                                             | `apps/showcase`     |
+| `ShowcaseHostBridge`, `NavigationLockService`, `NotificationCenterService`, notification UI                                   | `apps/showcase`     |
+| `WidgetAction`, `onAction`, widget contract, metadata, non-persisted shared widget seed state, generic persisted widget state | `libs/shared-state` |
 
 Keep pure helpers in `interop` only when they operate on the interop contracts without importing showcase services.
 Do not move showcase stores, routes, capability checks, notification UI, or backend endpoint paths into `libs/interop`.

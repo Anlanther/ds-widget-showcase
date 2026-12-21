@@ -15,7 +15,7 @@ Choose the first location that fits:
 | Widget shell chrome tied to the host contract                                             | `libs/widget-frame`                      | `@widget-frame/widget-frame`          |
 | Shared domain models and API calls                                                        | `libs/<domain>-service`                  | `@<domain>-service/<domain>-service>` |
 | Cross-widget messaging, app channels, or host commands                                    | `libs/interop`                           | `@interop/interop`                    |
-| Widget contracts, metadata, shared widget state, and grid state                           | `libs/shared-state`                      | `@shared-state/shared-state`          |
+| Widget contracts, metadata, shared widget seed state, and persisted widget state          | `libs/shared-state`                      | `@shared-state/shared-state`          |
 | Child component used by only one widget                                                   | `apps/widgets/<name>/src/app/components` | widget local                          |
 | Host-only composition                                                                     | `apps/showcase`                          | host                                  |
 
@@ -82,7 +82,7 @@ It is a composable toolkit, not a shared grid component: it exports controllers,
 Do not add a grid wrapper component or a general grid directive to the toolkit.
 
 - **Column rules** - widgets declare serializable `GridColumnSpec` values and pass shared rule packs plus per-grid `columnRules` to `resolveGridColumns()`, so rules apply in bulk across selected columns and widgets while single-widget rules stay beside the widget.
-- **State** - `GridStateController` binds a widget-owned grid to `gridStateKey({ appId, workspaceId, widgetId, gridId })` and `GridStateService`; showcase loads state before widgets mount and prunes a placement's snapshots when the widget is removed. Register `EventApiModule` on grids using the controller.
+- **State** - `GridStateController` binds a widget-owned grid to `gridStateKey({ appId, workspaceId, widgetId, gridId })` and the generic `WidgetStateService`; showcase loads state before widgets mount and prunes a placement's snapshots when the widget is removed. Register `EventApiModule` on grids using the controller.
 - **Editing** - `GridEditController` owns cell and column-scoped bulk edits, validation, atomic save, error handling, and failure revert; the widget owns the toolbar and save call.
 - **Server queries** - `GridInfiniteQueryController` wires the Community Infinite Row Model to an external `ds-paginator`, and `translateAgGridFilterModel()` converts AG Grid filters to a backend-neutral contract; full-dataset filtering and sorting belong in the domain service. Register `LocaleModule` when binding the shared locale labels.
 - **Theme and pagination** - `dsGridTheme` is an AG Grid Theming API theme built from `--ds-*` variables with a `createPart()` pagination theme part that matches `ds-paginator`; widgets refresh row metrics with `refreshGridForDensity()` when density changes.
@@ -95,7 +95,7 @@ See [grid toolkit docs](../libs/widget-kit/grid/docs/index.md) for the package d
 
 - Shared widget components take IDs, context, and data through inputs and report through outputs or `model()`.
 - Widgets adapt shared component outputs to `onAction`, frame inputs, and channel identity.
-- Shared widget components do not inject `SharedStateService` or depend on `WidgetHostInputs` unless they are explicitly designed to accept identity inputs from the widget.
+- Shared widget components do not inject `SharedStateService`, `WidgetStateService`, or depend on `WidgetHostInputs` unless they are explicitly designed to accept identity inputs from the widget.
 - Cross-widget communication uses the typed channels and clients in `@interop/interop`; shared components never add widget-specific contracts or defaults there.
 - Each widget renders `app-widget-frame` around shared content; widget-kit components do not import `@widget-frame/widget-frame`.
 

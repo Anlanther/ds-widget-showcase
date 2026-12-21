@@ -29,7 +29,7 @@ Nx detects thirty-four projects:
 - `shared-state` - the shared widget contract and cross-remote state library in `libs/shared-state`, packaged as `@shared-state/shared-state`.
 - `widget-frame` - the shared widget shell component library in `libs/widget-frame`, packaged as `@widget-frame/widget-frame`.
 - `widget-kit-grid` - the composable AG Grid toolkit library in `libs/widget-kit/grid`, packaged as `@widget-kit/grid`.
-- `testing-utils` - the generic mock widget state helper library in `libs/testing-utils`, packaged as `@testing-utils/testing-utils`.
+- `testing-utils` - the generic mock widget seed state helper library in `libs/testing-utils`, packaged as `@testing-utils/testing-utils`.
 - `widgets-send-message` - the send message showcase widget Module Federation remote in `apps/widgets/send-message`.
 - `widgets-receive-message` - the receive message showcase widget Module Federation remote in `apps/widgets/receive-message`.
 - `widgets-message-logger` - the message logger showcase widget Module Federation remote in `apps/widgets/message-logger`.

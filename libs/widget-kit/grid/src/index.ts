@@ -12,6 +12,7 @@ export * from "./lib/cells/action-cell";
 export * from "./lib/cells/grid-tooltip";
 export * from "./lib/cells/grid-overlays";
 
+export * from "./lib/state/grid-state.keys";
 export * from "./lib/state/grid-state.payload";
 export * from "./lib/state/grid-state.controller";
 

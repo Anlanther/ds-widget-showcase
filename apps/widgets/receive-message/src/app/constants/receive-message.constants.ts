@@ -7,7 +7,12 @@ import type { ReceiveMessageState } from "../models/receive-message.model";
 
 export const RECEIVE_MESSAGE_DEFAULT_STATE: ReceiveMessageState = {
     subscribedTypes: [...INTEROP_MESSAGE_TYPES],
+    messages: [],
 };
+
+export const RECEIVE_MESSAGE_STATE_SCHEMA_VERSION = 1;
+
+export const RECEIVE_MESSAGE_STATE_KEY = "state";
 
 export const RECEIVE_MESSAGE_TYPE_OPTIONS: readonly DsChipOption[] =
     INTEROP_MESSAGE_TYPES.map((type) => {

@@ -21,6 +21,7 @@ import {
 import {
     SharedStateService,
     widgetHostIdentity,
+    widgetStateKey,
 } from "@shared-state/shared-state";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
 import {
@@ -33,7 +34,10 @@ import { CoreCountryFilter } from "./components/country-filter/country-filter";
 import { CoreDateFilter } from "./components/date-filter/date-filter";
 import { CoreIndustryFilter } from "./components/industry-filter/industry-filter";
 import { CoreRatingFilter } from "./components/rating-filter/rating-filter";
-import { CORE_FILTER_COPY } from "./constants/core-filter.constants";
+import {
+    CORE_FILTER_COPY,
+    CORE_FILTER_STATE_KEY,
+} from "./constants/core-filter.constants";
 import { isCoreFilterKey } from "./constants/core-filter-keys.constants";
 import type { CoreFilterWidgetState } from "./models/core-filter-widget.model";
 import { CoreFilterStore } from "./state/core-filter.store";
@@ -90,6 +94,13 @@ export class CoreFilter {
                 this.identity.widgetId,
                 this.identity.workspaceId,
             ),
+            () =>
+                widgetStateKey({
+                    appId: this.identity.appId(),
+                    workspaceId: this.identity.workspaceId(),
+                    widgetId: this.identity.widgetId(),
+                    key: CORE_FILTER_STATE_KEY,
+                }),
         );
     }
 

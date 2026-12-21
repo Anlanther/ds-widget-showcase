@@ -12,7 +12,7 @@ The auth feature lives in [features/auth](../src/app/features/auth/auth.routes.t
 - [pkce.ts](../src/app/core/auth/pkce.ts) generates the state, verifier, and SHA-256 challenge, and [oauth-storage.ts](../src/app/core/auth/oauth-storage.ts) stores the pending request under `showcase-oauth-pending` in `sessionStorage` with a sanitized same-origin `returnUrl`.
 - [authorize-page.ts](../src/app/features/auth/authorize-page.ts) loads mock personas from `GET /api/oauth/personas` with `resource()`.
 - Choosing a persona calls `AuthService.authorizeWithPersona()`, which posts to `/api/oauth/authorize` and navigates to `/auth/callback` with `code` and `state`.
-- [auth-callback-page.ts](../src/app/features/auth/auth-callback-page.ts) calls `AuthService.completeAuthorization()`, which posts the code and PKCE verifier to `/api/oauth/token`, clears the pending request, validates the session through `GET /api/oauth/session`, loads design system preferences, and redirects to the saved return URL.
+- [auth-callback-page.ts](../src/app/features/auth/auth-callback-page.ts) calls `AuthService.completeAuthorization()`, which posts the code and PKCE verifier to `/api/oauth/token`, clears the pending request, validates the session through `GET /api/oauth/session`, loads design system preferences and persisted widget state, and redirects to the saved return URL.
 - [oauth-api.ts](../src/app/core/backend/oauth-api.ts) wraps the OAuth endpoints and validates every response before the client uses it.
 - The mock backend in [mock-oauth.mjs](../../../tools/local-backend/mock-oauth.mjs) keeps the opaque session server-side and sets the HttpOnly `showcase_mock_session` cookie; the client never stores tokens in browser storage or signals.
 - Only the transient pending PKCE request lives in `sessionStorage`, and mock authorization codes expire after 2 minutes while sessions expire after 8 hours.
@@ -21,7 +21,7 @@ The auth feature lives in [features/auth](../src/app/features/auth/auth.routes.t
 
 - [auth.service.ts](../src/app/core/state/auth.service.ts) is the root singleton that owns `session`, `status`, `error`, `user`, `groups`, and `isAuthenticated` signals.
 - `initialize()` deduplicates concurrent session validation and loads design system preferences before the shell route matches, so saved theme settings apply before the first shell render.
-- `logout(returnUrl)` revokes the session through `POST /api/oauth/revoke` on a best-effort basis, clears the pending request and session, clears `SharedStateService` widget states, resets `InteropService` app channels, resets design system preferences, and starts a new authorization flow.
+- `logout(returnUrl)` revokes the session through `POST /api/oauth/revoke` on a best-effort basis, clears the pending request and session, clears `SharedStateService` widget seeds, resets persisted widget state through `WidgetStateStore`, resets `InteropService` app channels, resets design system preferences, and starts a new authorization flow.
 - The user menu in [shell.html](../src/app/shell/shell.html) has a `Log out` item that calls `AuthService.logout(router.url)` and navigates to the returned `/auth/authorize` route.
 - [auth.model.ts](../src/app/core/state/auth.model.ts) defines `AuthSession` and `UserProfile`; sessions carry `user`, `role`, `groups`, `capabilities`, `access`, and `expiresAt`.
 

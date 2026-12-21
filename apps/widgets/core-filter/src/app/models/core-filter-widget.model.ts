@@ -1,9 +1,20 @@
+import { CORE_FILTER_STATE_SCHEMA_VERSION } from "../constants/core-filter.constants";
 import { CORE_FILTER_KEYS } from "../constants/core-filter-keys.constants";
 import { isCoreFilterValue } from "./core-filter-option.model";
 import type { CoreSavedFilters } from "./core-filter-option.model";
 
 export interface CoreFilterWidgetState {
     readonly activeFilters: CoreSavedFilters;
+}
+
+export function parseCoreFilterWidgetState(
+    value: unknown,
+    schemaVersion: number,
+): CoreFilterWidgetState | undefined {
+    if (schemaVersion !== CORE_FILTER_STATE_SCHEMA_VERSION) {
+        return undefined;
+    }
+    return isCoreFilterWidgetState(value) ? value : undefined;
 }
 
 export function isCoreFilterWidgetState(

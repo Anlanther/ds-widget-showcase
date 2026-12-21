@@ -1,22 +1,46 @@
-import { Component, input, signal } from "@angular/core";
-import { DsBadge } from "@design-system/ui";
+import { Component, inject, input } from "@angular/core";
+import { DsBadge, DsButton } from "@design-system/ui";
+import {
+    widgetHostIdentity,
+    widgetStateKey,
+} from "@shared-state/shared-state";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
 import {
     WidgetFrame,
     WidgetFrameHeader,
 } from "@widget-frame/widget-frame";
-import { <%= constantName %>_DEFAULT_STATE } from "./constants/<%= baseName %>.constants";
+import { <%= constantName %>_STATE_KEY } from "./constants/<%= baseName %>.constants";
+import { <%= widgetClassName %>Store } from "./state/<%= baseName %>.store";
 
 @Component({
     selector: "app-<%= widgetName %>",
-    imports: [WidgetFrame, WidgetFrameHeader, DsBadge],
+    imports: [WidgetFrame, WidgetFrameHeader, DsBadge, DsButton],
+    providers: [<%= widgetClassName %>Store],
     templateUrl: "./<%= widgetName %>.html",
     styleUrl: "./<%= widgetName %>.scss",
 })
 export class <%= widgetClassName %> {
     readonly host = input.required<WidgetHostInputs>();
 
-    protected readonly state = signal(<%= constantName %>_DEFAULT_STATE);
+    private readonly identity = widgetHostIdentity(this.host);
+    private readonly store = inject(<%= widgetClassName %>Store);
+
+    protected readonly state = this.store.state;
+
+    constructor() {
+        this.store.bindKey(() =>
+            widgetStateKey({
+                appId: this.identity.appId(),
+                workspaceId: this.identity.workspaceId(),
+                widgetId: this.identity.widgetId(),
+                key: <%= constantName %>_STATE_KEY,
+            }),
+        );
+    }
+
+    protected increment(): void {
+        this.store.increment();
+    }
 
     protected requestEdit(): void {
         this.host().onAction({ type: "edit" });

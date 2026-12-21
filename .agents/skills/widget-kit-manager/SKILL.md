@@ -22,7 +22,7 @@ Choose the first option that fits:
 3. Widget shell chrome tied to `WidgetChromeInputs` or `WidgetAction`: `@widget-frame/widget-frame` through `widget-manager`.
 4. Domain models and API calls: `libs/<domain>-service` through `mock-services-manager`.
 5. Cross-widget messaging, app channels, or host commands: `libs/interop` through `interop-manager`.
-6. Widget contracts, metadata, shared widget state, or grid state: `@shared-state/shared-state` through `state-management`.
+6. Widget contracts, metadata, non-persisted seed state, or generic persisted widget state: `@shared-state/shared-state` through `state-management`.
 7. Single-widget child component: keep it in its own folder under `apps/widgets/<widget-name>/src/app/components/<child>/`; the main widget component stays at `apps/widgets/<widget-name>/src/app/<widget-name>.{ts,html,scss}`.
 
 Do not create a widget-kit package before a second consumer exists or the shared behavior is an explicit requirement.
@@ -68,7 +68,7 @@ The exemplar is `@widget-kit/grid` in `libs/widget-kit/grid`:
 - The toolkit owns serializable column specs and shared rule packs, `GridStateController`, `GridEditController`, `GridInfiniteQueryController`, filter translation, shared cells and overlays, the design-system AG Grid theme and pagination theme part, and locale and pagination configuration.
 - Date and datetime column formatting and date filter value handling use `DateService`; AG Grid `DateFilterModule` and `agDateColumnFilter` remain filter configuration names.
 - Grids using `GridStateController` register `EventApiModule`; grids binding `dsGridLocaleText` or pagination locale text register `LocaleModule`; client grids using the `pageNumbers` panel register `PaginationPageNumbersModule`.
-- Grid state keys come from `gridStateKey({ appId, workspaceId, widgetId, gridId })` and are owned by showcase through `GridStateService` and `GridStateStore`.
+- Grid state keys come from `gridStateKey({ appId, workspaceId, widgetId, gridId })` in `@widget-kit/grid`, while storage is owned by showcase through `WidgetStateService` and `WidgetStateStore`.
 - AG Grid Enterprise stays opt-in per grid; `AG_GRID_LICENSE_KEY` is supplied at build time through `createFederationOverrides()` and never committed.
 - Read `libs/widget-kit/grid/docs/index.md` and [ADR 0006](../../../docs/adr/0006-shared-widget-libraries-and-grid-toolkit.md) before changing grid APIs.
 

@@ -6,7 +6,7 @@
     min-height: 0;
 }
 
-.<%= baseName %>__id {
+.<%= baseName %>__state {
     @include ds.muted-text(sm);
-    margin: 0;
+    margin: 0 0 var(--ds-space-2);
 }

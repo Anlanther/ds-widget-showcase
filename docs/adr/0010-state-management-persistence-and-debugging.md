@@ -4,6 +4,8 @@
 
 Accepted
 
+The grid-specific persistence and debugging details in this record were later generalized into the generic persisted widget state store in [ADR 0017](./0017-generic-widget-state-persistence.md); the signals-and-services, widget-local state, backend persistence, and debugging decisions remain in effect.
+
 ## Date
 
 2026-12-20
@@ -64,13 +66,13 @@ A user asked how to debug showcase state without a Redux DevTools extension: NgR
 
 - Add `tools/local-backend` as a local Node HTTP mock backend listening on port `4400` by default and serving JSON endpoints under `/api`, persisting backend state to `tmp/local-backend/state.json`, overridable with `LOCAL_BACKEND_STATE_FILE`, with atomic file replacement through a serialized write chain.
 - Persist these records per authenticated user in the backend:
-  - Design system preferences under `/api/me/preferences`.
-  - Workspace widget metadata, placement, and size under `/api/me/workspace-widgets`.
-  - Favourite app IDs and created apps under `/api/me/apps`.
-  - Workspace metadata overrides under `/api/me/workspace-metadata`.
-  - Per-user app channel selections under `/api/me/app-channels`.
-  - Per-placement grid state snapshots under `/api/me/grid-state`.
-  - OAuth sessions and authorization codes in backend state and memory following [ADR 0011](./0011-authentication-access-and-roles.md).
+    - Design system preferences under `/api/me/preferences`.
+    - Workspace widget metadata, placement, and size under `/api/me/workspace-widgets`.
+    - Favourite app IDs and created apps under `/api/me/apps`.
+    - Workspace metadata overrides under `/api/me/workspace-metadata`.
+    - Per-user app channel selections under `/api/me/app-channels`.
+    - Per-placement grid state snapshots under `/api/me/grid-state`.
+    - OAuth sessions and authorization codes in backend state and memory following [ADR 0011](./0011-authentication-access-and-roles.md).
 - Derive the user from the session cookie on user state endpoints rather than accepting an owner ID from the client, and validate request payloads for preferences, workspace widgets, user apps, workspace metadata, app channels, and grid state before storing them.
 - Validate every app channel selection in the backend and reject workspace widget, workspace metadata, and app channel writes without the required capability with HTTP `403` per [ADR 0011](./0011-authentication-access-and-roles.md).
 - Remove all `localStorage` reads and writes and delete the unused `shell-session.storage.ts` helper; keep the pending PKCE OAuth request in `sessionStorage` only between the authorize and callback steps because it is transient flow state rather than persisted application state.

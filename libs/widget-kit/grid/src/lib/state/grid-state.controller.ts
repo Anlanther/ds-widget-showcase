@@ -5,7 +5,7 @@ import type {
     GridState,
     StateUpdatedEvent,
 } from "ag-grid-community";
-import type { GridStateService } from "@shared-state/shared-state";
+import type { WidgetStateService } from "@shared-state/shared-state";
 import type { GridColumnSpec } from "../columns/grid-column.model";
 import {
     buildGridStateSnapshot,
@@ -28,7 +28,7 @@ const USER_COLUMN_RESIZE_SOURCES: ReadonlySet<string> = new Set([
 export interface GridStateControllerOptions<TData = unknown> {
     readonly api: GridApi<TData>;
     readonly key: string;
-    readonly gridStateService: GridStateService;
+    readonly widgetStateService: WidgetStateService;
     readonly getColumnDefinitions?: () =>
         readonly GridColumnSpec<TData>[] | undefined;
     readonly debounceMs?: number;
@@ -200,7 +200,7 @@ export class GridStateController<TData = unknown> {
             return;
         }
         this.lastWrittenSerialized = serialized;
-        this.options.gridStateService.update(
+        this.options.widgetStateService.update(
             this.options.key,
             buildGridStateSnapshot(payload),
         );

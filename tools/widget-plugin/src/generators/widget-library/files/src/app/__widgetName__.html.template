@@ -21,5 +21,6 @@
         </ds-badge>
     }
 
-    <p class="<%= baseName %>__id">{{ state().id }}</p>
+    <p class="<%= baseName %>__state">Saved count: {{ state().count }}</p>
+    <ds-button size="sm" (clicked)="increment()">Increment</ds-button>
 </app-widget-frame>

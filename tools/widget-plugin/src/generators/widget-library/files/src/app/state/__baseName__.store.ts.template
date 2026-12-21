@@ -1,0 +1,61 @@
+import { Injectable, inject } from "@angular/core";
+import {
+    PersistedWidgetState,
+    WidgetStateService,
+} from "@shared-state/shared-state";
+import {
+    <%= constantName %>_DEFAULT_STATE,
+    <%= constantName %>_STATE_SCHEMA_VERSION,
+} from "../constants/<%= baseName %>.constants";
+import type { <%= baseClassName %>State } from "../models/<%= baseName %>.model";
+
+function parse<%= baseClassName %>State(
+    value: unknown,
+    schemaVersion: number,
+): <%= baseClassName %>State | undefined {
+    if (schemaVersion !== <%= constantName %>_STATE_SCHEMA_VERSION) {
+        return undefined;
+    }
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+        return undefined;
+    }
+    const count = (value as Record<string, unknown>)["count"];
+    if (typeof count !== "number" || !Number.isFinite(count)) {
+        return undefined;
+    }
+    return { count };
+}
+
+@Injectable()
+export class <%= widgetClassName %>Store {
+    private readonly widgetState = inject(WidgetStateService);
+    private persistedStateKey: (() => string) | undefined;
+
+    private readonly persisted = new PersistedWidgetState<<%= baseClassName %>State>({
+        service: this.widgetState,
+        key: () => this.currentKey(),
+        schemaVersion: <%= constantName %>_STATE_SCHEMA_VERSION,
+        parse: parse<%= baseClassName %>State,
+        fallback: () => <%= constantName %>_DEFAULT_STATE,
+        debugName: "<%= widgetName %>Store.persisted",
+    });
+
+    readonly state = this.persisted.state;
+
+    bindKey(key: () => string): void {
+        this.persistedStateKey = key;
+    }
+
+    increment(): void {
+        this.persisted.update((state) => ({ ...state, count: state.count + 1 }));
+    }
+
+    private currentKey(): string {
+        if (!this.persistedStateKey) {
+            throw new Error(
+                "<%= widgetClassName %>Store.bindKey() must be called before reading persisted state.",
+            );
+        }
+        return this.persistedStateKey();
+    }
+}

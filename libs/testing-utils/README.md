@@ -1,6 +1,6 @@
 # testing-utils
 
-Mock widget state data and test helpers shared across showcase tests.
+Mock widget seed state fixtures and test helpers shared across showcase tests.
 Published as `@testing-utils/testing-utils`.
 
 ## Documentation

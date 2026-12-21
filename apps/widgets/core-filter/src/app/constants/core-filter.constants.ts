@@ -4,6 +4,10 @@ export const CORE_FILTER_DEFAULT_STATE: CoreFilterWidgetState = {
     activeFilters: {},
 };
 
+export const CORE_FILTER_STATE_SCHEMA_VERSION = 1;
+
+export const CORE_FILTER_STATE_KEY = "filters";
+
 export const CORE_FILTER_COPY = {
     addFilterLabel: "Add filter",
     addFilterPlaceholder: "Choose a filter",

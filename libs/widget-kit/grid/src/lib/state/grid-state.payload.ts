@@ -1,5 +1,5 @@
 import type { GridState } from "ag-grid-community";
-import type { GridStateSnapshot } from "@shared-state/shared-state";
+import type { WidgetStateSnapshot } from "@shared-state/shared-state";
 import type { GridColumnSpec } from "../columns/grid-column.model";
 import { validateGridColumnSpecs } from "../columns/grid-column-spec.validation";
 
@@ -293,7 +293,7 @@ export function serializeGridColumnSpecs<TData>(
  */
 export function restoreGridColumnSpecs<TData>(
     baseSpecs: readonly GridColumnSpec<TData>[],
-    snapshot: GridStateSnapshot | undefined,
+    snapshot: WidgetStateSnapshot | undefined,
 ): readonly GridColumnSpec<TData>[] {
     const saved = parseGridStateSnapshot(snapshot)?.columnDefinitions;
     if (!saved || saved.length === 0) {
@@ -319,7 +319,7 @@ export function restoreGridColumnSpecs<TData>(
 
 export function buildGridStateSnapshot(
     payload: PersistedGridStatePayload,
-): GridStateSnapshot {
+): WidgetStateSnapshot {
     const state: Record<string, unknown> = {};
     if (payload.view) {
         state["view"] = selectPersistedGridState(payload.view);
@@ -334,7 +334,7 @@ export function buildGridStateSnapshot(
 }
 
 export function parseGridStateSnapshot(
-    snapshot: GridStateSnapshot | undefined,
+    snapshot: WidgetStateSnapshot | undefined,
 ): PersistedGridStatePayload | undefined {
     if (!snapshot || !isRecord(snapshot.state)) {
         return undefined;
@@ -357,7 +357,7 @@ export function parseGridStateSnapshot(
 }
 
 export function initialGridStateFromSnapshot(
-    snapshot: GridStateSnapshot | undefined,
+    snapshot: WidgetStateSnapshot | undefined,
     columnIds?: ReadonlySet<string>,
 ): GridState | undefined {
     const payload = parseGridStateSnapshot(snapshot);

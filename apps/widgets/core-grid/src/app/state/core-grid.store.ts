@@ -11,12 +11,13 @@ import type { Signal } from "@angular/core";
 import { firstValueFrom, throwError } from "rxjs";
 import type { Observable } from "rxjs";
 import { HostCommandService, HostCommandType } from "@interop/interop";
-import { GridStateService, gridStateKey } from "@shared-state/shared-state";
+import { WidgetStateService } from "@shared-state/shared-state";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
 import { OrderService, type Order } from "@order-service/order-service";
 import {
     GridEditController,
     GridInfiniteQueryController,
+    gridStateKey,
     initialGridStateFromSnapshot,
     restoreGridColumnSpecs,
     validateGridValue,
@@ -52,7 +53,7 @@ import { toOrderUpdates } from "./order-edit.mapper";
 @Injectable()
 export class CoreGridStore {
     private readonly orders = inject(OrderService);
-    private readonly gridStateService = inject(GridStateService);
+    private readonly widgetStateService = inject(WidgetStateService);
     private readonly hostCommands = inject(HostCommandService);
     private readonly destroyRef = inject(DestroyRef);
 
@@ -160,7 +161,7 @@ export class CoreGridStore {
     >(
         () => {
             const snapshot = untracked(() =>
-                this.gridStateService.stateFor(this.editableGridKey()),
+                this.widgetStateService.stateFor(this.editableGridKey()),
             );
             return restoreGridColumnSpecs(
                 CORE_GRID_ORDER_COLUMN_SPECS,
@@ -176,7 +177,7 @@ export class CoreGridStore {
     readonly editableInitialState = computed(
         () =>
             initialGridStateFromSnapshot(
-                this.gridStateService.stateFor(this.editableGridKey()),
+                this.widgetStateService.stateFor(this.editableGridKey()),
                 CORE_GRID_COLUMN_IDS,
             ),
         { debugName: "coreGridStore.editableInitialState" },
@@ -184,7 +185,7 @@ export class CoreGridStore {
     readonly serverInitialState = computed(
         () =>
             initialGridStateFromSnapshot(
-                this.gridStateService.stateFor(this.serverGridKey()),
+                this.widgetStateService.stateFor(this.serverGridKey()),
                 CORE_GRID_COLUMN_IDS,
             ),
         { debugName: "coreGridStore.serverInitialState" },

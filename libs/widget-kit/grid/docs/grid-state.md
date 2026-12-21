@@ -1,32 +1,33 @@
 # Grid State
 
-Grid view state and edited column definitions persist per widget placement through `GridStateService` in `@shared-state/shared-state`, showcase's `GridStateStore`, and `GridStateController` in `@widget-kit/grid`.
+Grid view state and edited column definitions persist per widget placement through the generic `WidgetStateService` in `@shared-state/shared-state`, showcase's `WidgetStateStore`, and `GridStateController` in `@widget-kit/grid`.
 The host loads saved snapshots before workspace widgets mount, and each widget passes sanitized saved view state to AG Grid through `initialState`.
 
 ## Identity and storage
 
-Use `gridStateKey({ appId, workspaceId, widgetId, gridId })` to key each grid.
+Use `gridStateKey({ appId, workspaceId, widgetId, gridId })` from `@widget-kit/grid` to key each grid.
 `widgetId` is the host-provided widget instance UUID, so multiple placements of the same widget type in the same or different workspaces stay isolated.
-The key encodes each segment with `encodeURIComponent` and joins them with `:`.
+`gridStateKey()` delegates to generic `widgetStateKey({ appId, workspaceId, widgetId, key: gridId })`, so the encoded key keeps the existing four-segment shape and legacy grid snapshots continue to resolve.
 `gridWidgetStatePrefix({ appId, workspaceId, widgetId })` identifies every grid belonging to one placement for pruning.
 
-`GridStateService` is a shared singleton from `@shared-state/shared-state`.
-It owns an in-memory `ReadonlyMap<string, GridStateSnapshot>` and is registered in `createSharedConfig()` so showcase and every widget remote resolve the same instance.
+`WidgetStateService` is a shared singleton from `@shared-state/shared-state`.
+It owns an in-memory `ReadonlyMap<string, WidgetStateSnapshot>` and is registered in `createSharedConfig()` so showcase and every widget remote resolve the same instance.
 The snapshot envelope is generic and contains no AG Grid types:
 
 ```ts
-export interface GridStateSnapshot {
+export interface WidgetStateSnapshot {
     readonly schemaVersion: number;
     readonly state: unknown;
 }
 ```
 
-`GridStateStore` in showcase connects a persistence handler to `GridStateService`, loads `/api/me/grid-state` after session validation, hydrates the shared service before widgets mount, and saves serialized snapshots to the local backend through a debounced queue.
-Standalone remote previews use `GridStateService` without a persistence handler, so grid state remains session-only there.
+`WidgetStateStore` in showcase connects a persistence handler to `WidgetStateService`, loads `/api/me/widget-state` after session validation, hydrates the shared service before widgets mount, and saves serialized snapshots to the local backend through a debounced queue.
+Standalone remote previews use `WidgetStateService` without a persistence handler, so grid state remains session-only there.
+See [widget-state-persistence.md](../../../shared-state/docs/widget-state-persistence.md) for the generic contract.
 
 ## Persisted payload
 
-`@widget-kit/grid` owns the payload inside `GridStateSnapshot.state`:
+`@widget-kit/grid` owns the payload inside `WidgetStateSnapshot.state`:
 
 ```ts
 interface PersistedGridStatePayload {
@@ -59,7 +60,7 @@ Create a `GridStateController` when the grid is ready:
 ```ts
 protected initialState = computed(() =>
     initialGridStateFromSnapshot(
-        this.gridStateService.stateFor(this.gridKey()),
+        this.widgetStateService.stateFor(this.gridKey()),
         CORE_GRID_COLUMN_IDS,
     ),
 );
@@ -69,7 +70,7 @@ protected onGridReady(event: GridReadyEvent<Order>): void {
     this.stateController = new GridStateController<Order>({
         api: event.api,
         key: this.gridKey(),
-        gridStateService: this.gridStateService,
+        widgetStateService: this.widgetStateService,
         getColumnDefinitions: () => this.currentColumnSpecs,
     });
 }
@@ -96,8 +97,8 @@ Call `stateController.dispose()` before destroying the grid, such as when a widg
 
 ## Initial state behaviour
 
-The showcase host loads grid state in `AuthService` after session validation and preferences, before the shell route renders workspace widgets.
-Widgets read saved snapshots through `gridStateService.stateFor(key)` in a computed signal and pass the sanitized value to `[initialState]`.
+The showcase host loads widget state in `AuthService` after session validation and preferences, before the shell route renders workspace widgets.
+Widgets read saved snapshots through `widgetStateService.stateFor(key)` in a computed signal and pass the sanitized value to `[initialState]`.
 AG Grid reads `initialState` once during grid initialization, so the computed value must be available at the first template render.
 If a widget supports persisted column definition edits, restore column specs before resolving `columnDefs` for the initial render:
 
@@ -115,15 +116,16 @@ Filter and sort changes continue to persist through `stateUpdated`.
 
 ## Pruning and reset
 
-Showcase calls `GridStateStore.removeWidget({ appId, workspaceId, widgetId })` when a workspace widget is removed.
-`GridStateService.removeWidgetStates()` deletes every snapshot whose key starts with the widget prefix and queues a persistence write, so removing one placement clears only that placement's grid state.
-`GridStateStore.reset()` and `GridStateService.reset()` clear grid state on logout without writing, and the next session loads fresh snapshots.
+Showcase calls `WidgetStateStore.removeWidget({ appId, workspaceId, widgetId })` when a workspace widget is removed.
+`WidgetStateService.removeWidgetStates()` deletes every snapshot whose key starts with the widget prefix and queues a persistence write, so removing one placement clears only that placement's grid state.
+`WidgetStateStore.reset()` and `WidgetStateService.reset()` clear widget state on logout without writing, and the next session loads fresh snapshots.
 
-Use `GridStateService.snapshotsForWidget({ appId, workspaceId, widgetId })` for diagnostics.
-The showcase debug bridge exposes `gridState` in development mode for inspecting the shared store and host store signals.
+Use `WidgetStateService.snapshotsForWidget({ appId, workspaceId, widgetId })` for diagnostics.
+The showcase debug bridge exposes `widgetState` in development mode for inspecting the shared store and host store signals.
 
 ## Backend contract
 
-Showcase's `GridStatePersistence` reads and writes `GET` and `PUT /api/me/grid-state`.
-The local backend stores the map on each user's `gridState` field, validates snapshot envelopes, and bounds key length, snapshot shape, entry count, and total payload size.
+Showcase's `WidgetStatePersistence` reads and writes `GET` and `PUT /api/me/widget-state`.
+The local backend stores the map on each user's `widgetState` field, validates snapshot envelopes, and bounds key length, snapshot shape, entry count, and total payload size.
+Legacy `gridState` entries are migrated into `widgetState` during user-state normalization.
 See [local-backend.md](../../../../tools/local-backend/docs/local-backend.md) for endpoint and limit details and [state-management.md](../../../../apps/showcase/docs/state-management.md) for showcase ownership.

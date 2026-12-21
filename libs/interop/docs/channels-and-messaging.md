@@ -88,7 +88,7 @@ Static and dynamic subscription needs are covered by the typed client methods, a
 ## Messaging widgets
 
 - `send-message` selects a message type, enters text, and publishes the typed message on the current app channel.
-- `receive-message` subscribes to the selected message types with `subscribeMany()` and shows received messages with sender identity and timestamp.
+- `receive-message` subscribes to the selected message types with `subscribeMany()`, shows received messages with sender identity and timestamp, and persists its subscriptions and message history through the generic widget state store.
 - `message-logger` subscribes to every message type with `subscribeAll()` and logs all messages received on the current channel.
 
 See [message catalog](./message-catalog.md) for every message type and its payload shape, and [host commands](./host-commands.md) for widget-to-host capabilities.

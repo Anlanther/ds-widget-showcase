@@ -15,7 +15,7 @@ Its public entry point is [src/index.ts](../src/index.ts), which exports the con
 
 Every remote widget declares `readonly host = input.required<WidgetHostInputs>()` and reads frame chrome, identity, and `onAction` from `host()`.
 The host passes the contract as `{ host: inputs }` through `NgComponentOutlet`.
-Widget data and initial state come from `SharedStateService` instead of a `preset` input; see [widget-state.md](./widget-state.md).
+Widget data and host seed state come from `SharedStateService`, while widget-owned persisted state uses `WidgetStateService` and `PersistedWidgetState<TState>`; see [widget-state.md](./widget-state.md) and [widget-state-persistence.md](./widget-state-persistence.md).
 The standalone remote preview in `src/remote/remote-shell.ts` passes one `host` object with `widgetId`, `workspaceId`, and `appId` set to `preview`, the widget's metadata tags and default grid size as frame chrome, explicit `iconTone` and `badgeVariant` defaults, `manageable: false`, and a no-op `onAction`.
 
 ## Actions
@@ -38,11 +38,11 @@ Message types, payload shapes, channel selections, `InteropService`, `injectInte
 
 ## State guidelines
 
-- Put widget contract, metadata, shared widget state, and grid state contracts in this library, and cross-widget messaging or host command contracts and runtime in `@interop/interop`; add any shared runtime package to `createSharedConfig()` in `tools/module-federation/shared.ts`.
+- Put widget contracts, metadata, non-persisted seed state, and generic persisted widget state contracts and services in this library, and keep grid payloads and controllers in `@widget-kit/grid`; put cross-widget messaging or host command contracts and runtime in `@interop/interop`, and add any shared runtime package to `createSharedConfig()` in `tools/module-federation/shared.ts`.
 - Keep widget-level catalog metadata values in each remote's `<widget-name>.metadata.ts` file and expose them through `./Metadata`; see [widget-metadata.md](./widget-metadata.md).
 - Keep each widget's state interfaces, defaults, and type guards inside that widget remote so widget projects stay decoupled.
 - Keep shared widget components in `@widget-kit/<domain>` generic: pass `appId`, `widgetId`, `workspaceId`, or an interop client through inputs from the widget, and do not add widget-specific types, defaults, or state to this library.
 - Keep host shell state in `apps/showcase`, feature state in feature services, and transient widget state in the widget component.
-- Pass widget state through `SharedStateService` with the typed `WidgetStateSnapshot<TState>` contract described in [widget-state.md](./widget-state.md).
+- Pass non-persisted host seed state through `SharedStateService` with the typed `WidgetStateSeed<TState>` contract described in [widget-state.md](./widget-state.md), and persist widget-owned state through `WidgetStateService` with widget-owned schemas.
 - Pass IDs and read-only context to widgets rather than mutable objects.
 - Do not import from `apps/showcase` or another application in a widget remote.

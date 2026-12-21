@@ -34,7 +34,7 @@ See `libs/widget-kit/grid/docs/index.md` and ADR 0006.
 
 - Filter form widget at `apps/widgets/core-filter` with widget type `core-filter`, Nx project `widgets-core-filter`, container `widgets_core_filter`, and display name `Core Filter`.
 - `CoreFilter` is the widget shell; the country, date, industry, company, and rating filter child components live under `src/app/components/`.
-- State is a component-provided `CoreFilterStore` in `src/app/state/core-filter.store.ts` bound to host state with `linkedSignal()`, normalized through guards in `src/app/models/`, with pure filter helpers in `core-filter-state.ts` and `core-filter-broadcast.ts`.
+- State is a component-provided `CoreFilterStore` in `src/app/state/core-filter.store.ts` using `PersistedWidgetState<CoreFilterWidgetState>` under local key `filters`, with the host mock seed and default as fallback, schema version `1`, guards and parser in `src/app/models/`, and pure filter helpers in `core-filter-state.ts` and `core-filter-broadcast.ts`.
 - The company autocomplete uses a reactive `FormControl` to clear the input after each selection and `minLength` 1 on autocompletes so suggestions do not reopen on refocus.
 - Broadcast filters publishes an `InteropMessageType.Info` summary through `injectInterop()` and emits a `notify` host action.
 - Date filtering uses `DsDatepicker` from `@design-system/pickers`, whose date parsing and formatting goes through `DateService`.
@@ -44,10 +44,16 @@ See `libs/widget-kit/grid/docs/index.md` and ADR 0006.
 
 - Demonstrates two grid presentations in one widget: an editable client-side grid with themed built-in pagination, and a Community server-paged grid using the Infinite Row Model and external `ds-paginator`.
 - `CoreGrid` is the widget shell; `CoreGridEditableGrid` lives in `src/app/components/core-grid-editable-grid/` and `CoreGridServerGrid` lives in `src/app/components/core-grid-server-grid/`; they own the two grid presentations, inject the shared component-provided store and grid session, and receive the grid action context as an input.
-- State lives in `src/app/state/core-grid.store.ts` as the component-provided `CoreGridStore`, with imperative AG Grid binding in `src/app/state/core-grid-grid-session.ts` as the component-provided `CoreGridGridSession`; keep both in the widget component's `providers` array so placements stay isolated.
+- State lives in `src/app/state/core-grid.store.ts` as the component-provided `CoreGridStore`, with imperative AG Grid binding in `src/app/state/core-grid-grid-session.ts` as the component-provided `CoreGridGridSession`; keep both in the widget component's `providers` array so placements stay isolated. Both use the generic `WidgetStateService`; `gridStateKey()` now comes from `@widget-kit/grid`.
 - Pure state helpers stay alongside the store: bulk edit validation in `core-grid-bulk-edit.ts`, editable column gating, highlights, and header toggles in `core-grid-columns.ts`, and edit-to-update mapping in `order-edit.mapper.ts`.
-- State keys use grid ids `orders-editable` and `orders-server`; saved column definitions and view state are restored before mount, and removing the widget prunes both keys for that placement.
+- State keys use grid ids `orders-editable` and `orders-server`; saved column order, definitions, and view state are restored before mount through the generic widget state map, and removing the widget prunes every slice for that placement through `WidgetStateStore`.
 - Uses `resource()` from `@angular/core` with `firstValueFrom(this.orders.listOrders())`; do not switch it to `rxResource()`.
 - The Broadcast action cell publishes an `InteropMessageType.Info` message through `injectInterop()` and emits a `notify` widget action.
 - Date and datetime column formatting and date filter values go through `DateService` in the grid rules and order service.
 - Widget-local Playwright coverage lives in `apps/widgets/core-grid/tests/core-grid.spec.ts` and runs with `npx nx run widgets-core-grid:e2e`; workspace E2E coverage lives in `tests/core-grid.spec.ts`. Keep AG Grid console errors and warnings treated as test failures.
+
+### Receive Message
+
+- State is a component-provided `ReceiveMessageStore` in `src/app/state/receive-message.store.ts` using `PersistedWidgetState<ReceiveMessageState>` under local key `state`, with parser and ID helper in `src/app/state/receive-message-state.ts`.
+- Persisted state carries `subscribedTypes` and up to 40 received messages; changes save through `WidgetStateService`, clear saves an empty list, and messages received while the widget is unmounted are not captured retroactively.
+- The widget syncs interop subscriptions from the persisted selected types and restores message history after reload.

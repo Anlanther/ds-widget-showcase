@@ -87,7 +87,8 @@ The build uses `@nx/js:tsc` and writes output to `dist/libs/design-system/icons`
 
 Each showcase widget is an independently deployable Angular Module Federation remote under `apps/widgets/<widget-name>` with Nx project name `widgets-<widget-name>`.
 Each remote exposes `./Widget` from `src/widget.ts` and `./Metadata` from `src/app/constants/<widget-name>.metadata.ts`, builds `remoteEntry.js` to `dist/apps/widgets/<widget-name>/browser`, and keeps its main component at `src/app/<widget-name>.{ts,html,scss}`, child components under `src/app/components/`, models under `src/app/models/`, constants under `src/app/constants/`, and state services and helpers under `src/app/state/` for complex widgets.
-Widgets use the single `host` input typed as `WidgetHostInputs` from `@shared-state/shared-state` (`appId`, `widgetId`, `workspaceId`, `onAction`, and widget frame chrome fields), render `app-widget-frame` from `@widget-frame/widget-frame` instead of `ds-card`, read host-supplied state from `SharedStateService`, own transient view state in signals, and use `linkedSignal()` for state that resets when host state changes.
+Widgets use the single `host` input typed as `WidgetHostInputs` from `@shared-state/shared-state` (`appId`, `widgetId`, `workspaceId`, `onAction`, and widget frame chrome fields), render `app-widget-frame` from `@widget-frame/widget-frame` instead of `ds-card`, persist widget-owned state through `PersistedWidgetState<T>` and `WidgetStateService`, and keep non-persisted host seed state in `SharedStateService` as a fallback.
+Widgets own transient view state in signals and use `linkedSignal()` for state that resets when its source changes.
 Each widget keeps its state interfaces, defaults, and type guards in its own `src/app/models/` and `src/app/constants/` folders so widget projects stay decoupled.
 Components needed identically by multiple widgets belong in `libs/widget-kit/<domain>` through the `widget-kit-manager` skill, never in another widget; see [shared-widget-components.md](./shared-widget-components.md).
 The standalone preview in `src/remote/remote-shell.ts` passes one `host` object with `appId`, `widgetId`, and `workspaceId` of `"preview"` plus frame defaults and a no-op `onAction`.
@@ -128,12 +129,12 @@ npx nx g @workspace/widget-plugin:widget-library notes
 `npx nx run showcase:local` starts only showcase on port `4200`, proxies `/api` to the local backend, and points its manifest proxy at the local widget gateway; run the backend with `npx nx run local-backend:serve`, the gateway with `npx nx run local-widget-host:serve`, and selected widget dev servers with `npx nx run local-widget-host:serve-widgets --widgets=<names>`.
 `apps/showcase/src/main.ts` fetches `apps/showcase/public/module-federation.manifest.json` through `src/app/core/federation/remote-manifest.ts` and registers the remotes with `@module-federation/enhanced/runtime` before bootstrapping.
 `WidgetCatalog` discovers widget metadata from each manifest remote's `./Metadata` expose at runtime, and the workbench resolves widget types through that catalog, loads `./Widget` through `RemoteWidgetLoader`, models loading with `resource()`, and renders it through `NgComponentOutlet`.
-The host passes the shared host contract from `@shared-state/shared-state` as the single `host` input, can seed widget state from `@testing-utils/testing-utils` when fixtures exist, and handles widget actions in `WorkspacePage`.
+The host passes the shared host contract from `@shared-state/shared-state` as the single `host` input, can seed non-persisted widget state from `@testing-utils/testing-utils` when fixtures exist, hydrates persisted widget state through `WidgetStateStore`, and handles widget actions in `WorkspacePage`.
 The app signs in through a simulated OAuth PKCE flow backed by the local backend, then shows permanent Apps and My Apps tabs, closable app tabs opened from app cards at kebab-case app routes, and a user menu with token library, light and dark mode, component size, and logout controls.
 Built-in apps declare workspaces and initial widgets: `Interopability Test` hosts the messaging widgets, `Console Lab` demonstrates host commands, navigation lock, notifications, and app channels, and `Orders` hosts `core-grid`.
 Each workspace renders a resizable, collapsible sidebar beside an angular-gridster2 grid with drag and resize, a floating widget menu, editor dialogs, and keep-alive tabs and workspaces so widgets keep local state and channel subscriptions while hidden.
 Roles and capabilities gate workspace management, workspace metadata editing, and app channel switching, while effective access decisions mark apps and widgets visible, locked, or hidden.
-OAuth sessions, design system preferences, workspace widgets, workspace metadata, user apps, app channel selections, and grid state snapshots are stored in the local backend and loaded through `HttpClient` instead of `localStorage`; only the transient PKCE request lives in `sessionStorage`.
+OAuth sessions, design system preferences, workspace widgets, workspace metadata, user apps, app channel selections, and generic widget state snapshots are stored in the local backend and loaded through `HttpClient` instead of `localStorage`; only the transient PKCE request lives in `sessionStorage`.
 Source is organized into app-wide infrastructure under `src/app/core/` (`auth/`, `backend/`, `federation/`, `host/`, `state/`, `utils/`), the application shell under `src/app/shell/`, and peer feature areas under `src/app/features/apps/`, `src/app/features/auth/`, and `src/app/features/workbench/` with `components/`, `constants/`, `models/`, `services/`, and `state/` folders where needed.
 Shared feature state lives in `src/app/features/<feature>/state/` with the `.store.ts` suffix, shell navigation state lives in `src/app/shell/state/shell-navigation.store.ts`, and component-local state stays in the component.
 
@@ -152,7 +153,7 @@ Key paths:
 - `apps/showcase/src/app/core/state/auth.service.ts` and `access.service.ts` - session validation, sign-in and logout, and effective access state.
 - `apps/showcase/src/app/core/host/showcase-host-bridge.ts` - host command handler for app opening, navigation lock, and notifications.
 - `apps/showcase/src/app/core/state/design-system-preferences.ts` and `design-system-preferences.service.ts` - validated design system preferences loaded from and saved to `/api/me/preferences`.
-- `apps/showcase/src/app/core/state/grid-state.persistence.ts` and `grid-state.store.ts` - `/api/me/grid-state` persistence helper and host store that connects, hydrates, saves, resets, and prunes grid state.
+- `apps/showcase/src/app/core/state/widget-state.persistence.ts` and `widget-state.store.ts` - `/api/me/widget-state` persistence helper and host store that connects, hydrates, saves, resets, and prunes widget state.
 - `apps/showcase/src/app/core/state/navigation-lock.service.ts` and `notification-center.service.ts` - session navigation lock and notification center state.
 - `apps/showcase/src/app/shell/shell.ts` and `shell/state/shell-navigation.store.ts` - application shell, top-bar controls, grouped tabs, app opening, URL reconciliation, and navigation lock checks.
 - `apps/showcase/src/app/shell/utils/shell-routes.ts`, `app-tab.ts`, and `debug-bridge.ts` - route parsing and canonical paths, app tab workspace IDs, and the dev-only `__showcase` console bridge.
@@ -179,11 +180,11 @@ Key paths:
 - `tools/local-backend/server.mjs` - startup entry point and port parsing.
 - `tools/local-backend/request-handler.mjs` - CORS, route matching, session lookup, and error handling.
 - `tools/local-backend/oauth-routes.mjs` - health and OAuth routes.
-- `tools/local-backend/user-routes.mjs` - authenticated user state routes, including `/api/me/grid-state`, and capability checks.
-- `tools/local-backend/normalizers.mjs` - payload validation and normalization for preferences, workspace widgets, workspace metadata, app channels, grid state, user apps, and grid snapshot limits.
+- `tools/local-backend/user-routes.mjs` - authenticated user state routes, including `/api/me/widget-state`, and capability checks.
+- `tools/local-backend/normalizers.mjs` - payload validation and normalization for preferences, workspace widgets, workspace metadata, app channels, widget state, user apps, and widget snapshot limits.
 - `tools/local-backend/http.mjs` - JSON responses, CORS headers, cookies, and body reading.
 - `tools/local-backend/mock-oauth.mjs` - personas, access rules, PKCE checks, authorization codes, and sessions.
-- `tools/local-backend/state-store.mjs` - atomic serialized JSON state persistence with per-user state including grid snapshots.
+- `tools/local-backend/state-store.mjs` - atomic serialized JSON state persistence with per-user state including widget state snapshots and legacy grid state migration.
 - `tools/local-backend/project.json` - `serve` target.
 - `tools/local-backend/docs/local-backend.md` - endpoints, state file, commands, options, and devcontainer requirements.
 
@@ -224,7 +225,7 @@ The library builds with the `@nx/angular:package` executor and writes output to 
 ## shared-state
 
 `shared-state` is the shared contract and cross-remote state library in `libs/shared-state`, packaged as `@shared-state/shared-state`.
-It owns the widget host input contract, widget instance identity, widget actions, widget-level catalog metadata contract, generic persisted grid state contracts, and the state conventions shared by the showcase host and widget remotes.
+It owns the widget host input contract, widget instance identity, widget actions, widget-level catalog metadata contract, generic persisted widget state contracts and services, non-persisted host seed state, and the state conventions shared by the showcase host and widget remotes.
 Runtime state services added here are shared as singletons through `tools/module-federation/shared.ts`.
 
 Key paths:
@@ -232,11 +233,11 @@ Key paths:
 - `libs/shared-state/src/lib/widget-contract.ts` - `WidgetChromeInputs`, `WidgetInstanceInputs`, `WidgetAction`, `WidgetActionHandler`, and `WidgetHostInputs`.
 - `libs/shared-state/src/lib/widget-host-identity.ts` - `widgetHostIdentity()` helper deriving `appId`, `workspaceId`, and `widgetId` signals from the host input for shared state and interop.
 - `libs/shared-state/src/lib/widget-metadata.ts` - `WidgetMetadata` contract and `isWidgetMetadata` validation guard.
-- `libs/shared-state/src/lib/shared-state.service.ts` - `SharedStateService` shared singleton store for host-supplied widget state.
-- `libs/shared-state/src/lib/widget-state.ts` - generic `WidgetStateSnapshot<TState>` contract; widget state interfaces and defaults live with each widget remote.
-- `libs/shared-state/src/lib/grid-state.model.ts` and `grid-state.service.ts` - `GridStateService`, snapshot envelopes, `gridStateKey()`, and widget-placement pruning helpers.
+- `libs/shared-state/src/lib/shared-state.service.ts` - `SharedStateService` shared singleton store for non-persisted host-supplied widget seed state.
+- `libs/shared-state/src/lib/widget-state.ts` - `WidgetStateSeed<TState>` host seed contract; widget state interfaces and defaults live with each widget remote.
+- `libs/shared-state/src/lib/widget-state.model.ts`, `widget-state.service.ts`, and `persisted-widget-state.ts` - generic persisted widget state keys, `WidgetStateSnapshot`, `WidgetStateService`, and `PersistedWidgetState<T>`.
 - `libs/shared-state/src/index.ts` - public API entry point.
-- `libs/shared-state/docs/index.md` - package documentation index for widget contracts, state, metadata, and grid state.
+- `libs/shared-state/docs/index.md` - package documentation index for widget contracts, seed state, persisted state, and metadata.
 - `tsconfig.base.json` - defines the `@shared-state/shared-state` path alias to `libs/shared-state/src/index.ts`.
 
 The library builds with the `@nx/angular:package` executor and writes output to `dist/libs/shared-state`.
@@ -269,7 +270,7 @@ AG Grid Enterprise is not installed; Enterprise adoption, licence key placement 
 Key paths:
 
 - `libs/widget-kit/grid/src/lib/columns/` - column specs, built-in rules, validation, resolution, and column definition/view helpers.
-- `libs/widget-kit/grid/src/lib/state/` - persisted payload helpers and `GridStateController`.
+- `libs/widget-kit/grid/src/lib/state/` - grid state keys, persisted payload helpers, and `GridStateController` over generic widget state.
 - `libs/widget-kit/grid/src/lib/editing/` - `GridEditController` for cell and column-scoped bulk edits with validation, atomic save, error handling, and revert.
 - `libs/widget-kit/grid/src/lib/data/` - query models, AG Grid filter translation, `GridInfiniteQueryController`, and the prepared Enterprise Server-Side Row Model datasource.
 - `libs/widget-kit/grid/src/lib/cells/` - shared status, boolean, action, tooltip, and overlay components.
@@ -282,11 +283,11 @@ Library builds use the `@nx/angular:package` executor and write output to `dist/
 ## testing-utils
 
 `testing-utils` is the generic mock widget state helper library in `libs/testing-utils`, packaged as `@testing-utils/testing-utils`.
-It owns opaque mock widget state helpers and the host mock-seeding helper used by showcase; the fixture map is currently empty, so widgets fall back to their own defaults.
+It owns opaque mock widget seed helpers and the host mock-seeding helper used by showcase; fixtures are non-persisted fallback seeds used only when no valid persisted widget state exists, and the fixture map currently seeds the core-filter fixture.
 
 Key paths:
 
-- `libs/testing-utils/src/lib/mock-data/widget-state.mock.ts` - `resolveWidgetMockState`, `createMockWidgetStates`, workspace source types, and the currently empty `WIDGET_MOCK_STATES` fixture map.
+- `libs/testing-utils/src/lib/mock-data/widget-state.mock.ts` - `resolveWidgetMockState`, `createMockWidgetStates`, workspace source types, and the `WIDGET_MOCK_STATES` fixture map.
 - `libs/testing-utils/src/index.ts` - public API entry point.
 - `libs/testing-utils/docs/testing-utils.md` - mock state helper behavior and showcase seeding.
 - `tsconfig.base.json` - defines the `@testing-utils/testing-utils` path alias to `libs/testing-utils/src/index.ts`.

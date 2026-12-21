@@ -5,6 +5,7 @@
 Accepted
 
 The channel client API referenced here was later extracted and renamed to `injectInterop()` in [ADR 0015](./0015-interop-library-and-message-catalog.md); the grid toolkit decisions remain in effect.
+The grid-state persistence details using `GridStateService`, `GridStateStore`, and `/api/me/grid-state` were later generalized into the generic widget state store in [ADR 0017](./0017-generic-widget-state-persistence.md), while the grid payload, sanitization, and controller decisions remain in effect.
 
 ## Date
 
@@ -141,7 +142,8 @@ A wrapper component, a general grid directive, and one bundled grid module were 
 - [widget-library.md](../../tools/widget-plugin/docs/widget-library.md)
 - [order-service.md](../../libs/order-service/docs/order-service.md)
 - [Grid toolkit docs](../../libs/widget-kit/grid/docs/index.md)
-- [Grid state docs](../../libs/shared-state/docs/grid-state.md)
+- [Grid state docs](../../libs/widget-kit/grid/docs/grid-state.md)
+- [Persisted widget state docs](../../libs/shared-state/docs/widget-state-persistence.md)
 - [Core Grid widget docs](../../apps/widgets/core-grid/docs/core-grid.md)
 - [widget-kit-manager skill](../../.agents/skills/widget-kit-manager/SKILL.md)
 - [widget-manager skill](../../.agents/skills/widget-manager/SKILL.md)

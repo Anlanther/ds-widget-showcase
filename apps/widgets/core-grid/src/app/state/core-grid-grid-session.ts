@@ -6,7 +6,7 @@ import type {
     StateUpdatedEvent,
 } from "ag-grid-community";
 import type { Order } from "@order-service/order-service";
-import { GridStateService } from "@shared-state/shared-state";
+import { WidgetStateService } from "@shared-state/shared-state";
 import {
     GridStateController,
     applyGridColumnDefinitions,
@@ -21,7 +21,7 @@ import { CoreGridStore } from "./core-grid.store";
 @Injectable()
 export class CoreGridGridSession {
     private readonly store = inject(CoreGridStore);
-    private readonly gridStateService = inject(GridStateService);
+    private readonly widgetStateService = inject(WidgetStateService);
     private readonly destroyRef = inject(DestroyRef);
 
     private editableGridApi: GridApi<Order> | undefined;
@@ -84,7 +84,7 @@ export class CoreGridGridSession {
         this.editableStateController = new GridStateController<Order>({
             api: event.api,
             key: this.store.editableGridKey(),
-            gridStateService: this.gridStateService,
+            widgetStateService: this.widgetStateService,
             getColumnDefinitions: () => this.store.editableColumnSpecs(),
         });
     }
@@ -193,7 +193,7 @@ export class CoreGridGridSession {
         this.serverStateController = new GridStateController<Order>({
             api: event.api,
             key: this.store.serverGridKey(),
-            gridStateService: this.gridStateService,
+            widgetStateService: this.widgetStateService,
         });
     }
 

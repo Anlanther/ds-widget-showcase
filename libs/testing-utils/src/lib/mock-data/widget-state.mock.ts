@@ -1,4 +1,4 @@
-import type { WidgetStateSnapshot } from "@shared-state/shared-state";
+import type { WidgetStateSeed } from "@shared-state/shared-state";
 import { CORE_FILTER_MOCK_STATES } from "./core-filter.mock";
 
 const DEFAULT_MOCK_PRESET = "default";
@@ -20,10 +20,9 @@ export interface MockWorkspaceTabSource {
 
 type WidgetMockPresetStates = Readonly<Record<string, unknown>>;
 
-const WIDGET_MOCK_STATES: Readonly<Record<string, WidgetMockPresetStates>> =
-    {
-        "core-filter": CORE_FILTER_MOCK_STATES,
-    };
+const WIDGET_MOCK_STATES: Readonly<Record<string, WidgetMockPresetStates>> = {
+    "core-filter": CORE_FILTER_MOCK_STATES,
+};
 
 /**
  * Resolves the mock state payload for a widget type and optional preset.
@@ -51,7 +50,7 @@ export function resolveWidgetMockState(
  */
 export function createMockWidgetStates(
     tabs: readonly MockWorkspaceTabSource[],
-): readonly WidgetStateSnapshot<unknown>[] {
+): readonly WidgetStateSeed<unknown>[] {
     return tabs.flatMap((tab) =>
         tab.workspaces.flatMap((workspace) =>
             workspace.widgets.flatMap((widget) => {

@@ -10,11 +10,11 @@ It is the replacement for browser `localStorage` persistence.
 2. [request-handler.mjs](../request-handler.mjs) resolves CORS preflight, matches routes, validates sessions with [mock-oauth.mjs](../mock-oauth.mjs), and converts errors into JSON responses.
 3. [oauth-routes.mjs](../oauth-routes.mjs) owns `/api/health` and the `/api/oauth/*` routes, including session cookies.
 4. [user-routes.mjs](../user-routes.mjs) owns the `/api/me/*` routes, capability checks, and user-state persistence.
-5. [normalizers.mjs](../normalizers.mjs) validates and normalizes preference, workspace, grid state, channel, and user app payloads.
+5. [normalizers.mjs](../normalizers.mjs) validates and normalizes preference, workspace, widget state, channel, and user app payloads.
 6. [http.mjs](../http.mjs) provides JSON responses, CORS headers, cookie parsing, session cookies, and bounded JSON body reading.
 7. [mock-oauth.mjs](../mock-oauth.mjs) owns personas, roles, role capabilities, access rules, authorization codes, session validation, and effective access computation.
 8. Authorization and token exchange create an opaque session reference in an HttpOnly `showcase_mock_session` cookie, and the token response also returns the opaque session reference when the client requests the cross-origin bearer fallback with `X-Showcase-Session-Mode: bearer`.
-9. [state-store.mjs](../state-store.mjs) loads and saves sessions and per-user state with atomic, serialized JSON file writes.
+9. [state-store.mjs](../state-store.mjs) loads and saves sessions and per-user state with atomic, serialized JSON file writes, and migrates legacy `gridState` entries into `widgetState` during user-state normalization.
 10. User state endpoints require a valid session cookie or `Authorization: Bearer <session>` header and scope data to the authenticated user ID.
 11. Request errors return JSON `{ "error": "..." }` with 400, 401, 403, 404, 413, or 500 status codes.
 
@@ -36,8 +36,8 @@ It is the replacement for browser `localStorage` persistence.
 | PUT    | `/api/me/workspace-metadata` | Save workspace metadata; requires `editWorkspaceMetadata`                           |
 | GET    | `/api/me/app-channels`       | Read the signed-in user's per-app channel selections                                |
 | PUT    | `/api/me/app-channels`       | Save per-app channel selections; requires `switchAppChannel`                        |
-| GET    | `/api/me/grid-state`         | Read the signed-in user's persisted grid state snapshot map                         |
-| PUT    | `/api/me/grid-state`         | Save the grid state snapshot map                                                    |
+| GET    | `/api/me/widget-state`       | Read the signed-in user's persisted widget state snapshot map                       |
+| PUT    | `/api/me/widget-state`       | Save the widget state snapshot map                                                  |
 | GET    | `/api/me/apps`               | Read favourite app IDs and created apps                                             |
 | PUT    | `/api/me/apps`               | Save favourite app IDs and created apps                                             |
 
@@ -57,9 +57,11 @@ Each mock persona has a workspace role.
 The session response includes the role and computed capabilities so the client does not check group or role names in components.
 Only the `workspace-admin` role grants `manageWidgets`, `editWorkspaceMetadata`, and `switchAppChannel`, and the workspace widget, workspace metadata, and app channel write endpoints reject other roles with `403`.
 App channel payloads map each app ID to `{ "kind": "private" }` or `{ "kind": "shared", "color": "red" | "amber" | "green" | "blue" | "violet" }`; the runtime channel key always resolves private selections to `private:<appId>`.
-Grid state payloads map encoded grid keys to `{ "schemaVersion": number, "state": object }` snapshots; each user's state includes a `gridState` object.
-`normalizeGridState` rejects keys longer than 512 characters, snapshots whose `schemaVersion` is not a finite number or whose `state` is not an object, snapshot entries over 200,000 UTF-8 bytes, and payloads over 2,000,000 UTF-8 bytes with `400` or `413` responses.
-Removing a widget prunes its grid snapshot keys on the client before the full map is saved; the backend stores the map as sent.
+Widget state payloads map encoded widget state keys to `{ "schemaVersion": number, "state": object }` snapshots; each user's state includes a `widgetState` object.
+`normalizeWidgetState` rejects keys longer than 512 characters, snapshots whose `schemaVersion` is not a finite number or whose `state` is not an object, snapshot entries over 200,000 UTF-8 bytes, and payloads over 2,000,000 UTF-8 bytes with `400` or `413` responses.
+Widget state writes require an authenticated session but no workspace capability; each widget owns and validates its state schema, and the backend stores opaque snapshots.
+Legacy `gridState` entries are copied into `widgetState` during user-state normalization; existing grid keys keep the same encoded four-segment shape.
+Removing a widget prunes all of its widget state keys on the client before the full map is saved; the backend stores the map as sent.
 
 ## Options
 

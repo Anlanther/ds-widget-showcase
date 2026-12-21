@@ -9,8 +9,8 @@ This skill owns application state ownership, structure, and implementation conve
 Keep state with the smallest owner that needs it and use signals for reactive state instead of a global store.
 
 Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first; read `.github/instructions/dates-instructions.md` when touching timestamps or date state.
-Read `docs/adr/0010-state-management-persistence-and-debugging.md` for the state-management, widget-local state service, backend persistence, and debugging decisions, and `docs/adr/0009-showcase-shell-and-workbench.md` for workbench layout and lifecycle state.
-Read `apps/showcase/docs/state-management.md` when working in showcase and `libs/shared-state/docs/widget-contract.md` when the host and a widget remote interact.
+Read `docs/adr/0010-state-management-persistence-and-debugging.md` for the state-management, widget-local state service, backend persistence, and debugging decisions, `docs/adr/0017-generic-widget-state-persistence.md` for generic persisted widget state, and `docs/adr/0009-showcase-shell-and-workbench.md` for workbench layout and lifecycle state.
+Read `apps/showcase/docs/state-management.md` when working in showcase, `libs/shared-state/docs/widget-state-persistence.md` when persisting widget state, and `libs/shared-state/docs/widget-contract.md` when the host and a widget remote interact.
 Read `libs/interop/docs/channels-and-messaging.md`, `libs/interop/docs/message-catalog.md`, and `apps/showcase/docs/app-channels.md` when adding cross-widget messaging, app channel selections, or channel persistence.
 Read `docs/adr/0009-showcase-shell-and-workbench.md` when changing tab or workspace lifecycle; open workbenches and workspaces stay mounted and hidden, so widget local state resets on tab close or reload rather than on tab or workspace switch.
 Reusable components belong to `ds-manager`, shared widget components to `widget-kit-manager`, shared SCSS and styling rules to `styling-manager`, widget remote layout and workbench wiring to `widget-manager`, interop messaging, channels, and host commands to `interop-manager`, docs and indexes to `doc-manager`, and package READMEs to `readme-manager`.
@@ -33,11 +33,12 @@ Choose the narrowest owner before writing code:
 - Feature state shared by siblings or outliving a component: feature service provided on the route, placed in `src/app/features/<feature>/state/<domain>/<name>.store.ts`, grouped by state domain with related persistence and pure helper modules in the same subdirectory.
 - Complex widget-local state in one widget remote: component-provided state service using `@Injectable()` directly in `apps/widgets/<widget-name>/src/app/state/<name>.store.ts`, listed in the widget component's `providers` array so each placement gets isolated state and lifetime; keep companion binding services and pure state helpers in the same `state/` folder, add a `state/<domain>/` subfolder only when the widget owns multiple independent state domains, and keep simple widget state in the component.
 - Host-wide state: singleton service using `@Service()` and `inject()`, placed in `src/app/core/state/`.
-- State shared across the showcase host and widget remotes: add widget contracts, metadata, shared widget state, and grid state to `libs/shared-state`, add messaging, app channels, and host commands to `libs/interop`, and register shared runtime packages in `createSharedConfig()` in `tools/module-federation/shared.ts`.
+- State shared across the showcase host and widget remotes: add widget contracts, metadata, non-persisted seed state, and generic persisted widget state contracts and services to `libs/shared-state`, add messaging, app channels, and host commands to `libs/interop`, and register shared runtime packages in `createSharedConfig()` in `tools/module-federation/shared.ts`.
 - Widget pub/sub messaging: use `InteropService`, `injectInterop()`, `InteropMessageType`, and the typed catalog in `libs/interop`; keep app channel selections in the route-scoped `AppChannelStore` and sync them into `InteropService`.
-- Widget-specific state: keep each widget's state interfaces, defaults, and type guards in that widget's `apps/widgets/<widget-name>/src/app/models/` and `constants/` folders.
+- Widget-specific state: keep each widget's state interfaces, defaults, schema versions, parsers, and keys in that widget's `apps/widgets/<widget-name>/src/app/models/`, `constants/`, and `state/` folders.
 - Shared widget component data: keep domain models, API calls, and shared domain state in `libs/<domain>-service`, register the service in `createSharedConfig()`, and let shared components subscribe to service Observables, use `resource()` with `firstValueFrom`, or receive data through inputs. Avoid `rxResource()` in code that renders inside widget remotes because Module Federation does not share the internal Angular `rxjs-interop` chunks.
-- Persisted grid view state: use the generic `GridStateService` in `libs/shared-state` with host `GridStateStore` and the `GridStateController` from `@widget-kit/grid`; do not add AG Grid types to `@shared-state/shared-state` or keep grid state in showcase.
+- Persisted widget-owned state: use `PersistedWidgetState<TState>` and the shared `WidgetStateService` in `libs/shared-state` with `widgetStateKey({ appId, workspaceId, widgetId, key })`; showcase `WidgetStateStore` loads and saves the per-user map through `/api/me/widget-state`, prunes all slices for a widget instance on removal, and resets on logout.
+- Persisted grid view state: use `gridStateKey({ appId, workspaceId, widgetId, gridId })` and the `GridStateController` from `@widget-kit/grid` over the generic `WidgetStateService`; do not add AG Grid types to `@shared-state/shared-state` or keep grid state in showcase.
 - Shared widget component UI state: keep transient state in the component instance and per-widget mutable state in the widget; use a shared singleton service only for intentionally shared data.
 - Widget grid bindings: keep AG Grid APIs, `GridStateController` instances, and transactions in a companion component-provided binding service; keep state, signals, resources, and controllers in the widget's state store.
 - Server data and async loading: `resource()` or a repository or cache service in `services/`; do not copy server data into long-lived widget signals.
@@ -69,8 +70,9 @@ Read `references/state-patterns.md` for service, signal, async, persistence, and
 ## 3. Respect the host-widget boundary
 
 - Widgets declare the single `host` input from `@shared-state/shared-state` as `input.required<WidgetHostInputs>()`, which includes `appId`, `widgetId`, `workspaceId`, and `onAction`, and derive identity signals with `widgetHostIdentity(this.host)`.
-- Supply widget data and initial state from the host through `SharedStateService` using the generic `WidgetStateSnapshot<TState>` contract in `@shared-state/shared-state`.
-- Define each widget's state interface, default state, and type guards in the widget remote itself; do not add widget-specific state types, defaults, or widget kind maps to `libs/shared-state` or another widget.
+- Supply non-persisted host seed state through `SharedStateService` using the generic `WidgetStateSeed<TState>` contract in `@shared-state/shared-state`; persisted state takes precedence over the host seed, which takes precedence over the widget default.
+- Define each widget's state interface, default state, schema version, parser, and local state key in the widget remote itself; do not add widget-specific state types, defaults, parsers, or widget kind maps to `libs/shared-state` or another widget.
+- Persist widget-owned state through `PersistedWidgetState<TState>`; pass a parser that checks the saved schema version and falls back safely when saved data is invalid or unsupported.
 - Pass widget identity and context to shared widget components through explicit inputs and adapt their outputs to `host().onAction`; shared components never import `apps/showcase` or another widget remote.
 - Keep widget-specific state types, defaults, and guards in the widget; shared widget components and libraries use only generic shared-state contracts or domain-service models.
 - Keep transient widget view state inside the widget component.
@@ -78,8 +80,8 @@ Read `references/state-patterns.md` for service, signal, async, persistence, and
 - Send per-widget host intents through `host().onAction` using a `WidgetAction` variant instead of mutating host state or importing host code.
 - Use `HostCommandService` and the typed `HostCommandType` and `HostCommand` contract from `@interop/interop` for host-level capabilities such as app and workspace navigation, navigation lock, and notifications; the host connects a handler and standalone previews receive failed command results.
 - Use `injectInterop()` from `@interop/interop` for cross-widget communication; subscribe to specific message types with the message catalog and exclude self-echo unless a widget opts in.
-- Persist or lift widget state only when the product requires it, keyed by widget instance identity.
-- Grid view state uses `gridStateKey({ appId, workspaceId, widgetId, gridId })` and `GridStateService`; showcase loads it before widgets mount, prunes a placement on widget removal, and resets it on logout. Do not persist pagination, scroll, focus, selection, or find state.
+- Persist widget state only when the product requires it, keyed by `widgetStateKey({ appId, workspaceId, widgetId, key })` and a widget-local state key; keep transient UI state local.
+- Grid view state uses `gridStateKey({ appId, workspaceId, widgetId, gridId })` and `GridStateController` over `WidgetStateService`; showcase loads it before widgets mount, prunes a placement on widget removal, and resets it on logout. Do not persist pagination, scroll, focus, selection, or find state.
 - Widget grids register `EventApiModule` when using `GridStateController` and `LocaleModule` when binding grid locale labels.
 
 ## 4. Persist state through the backend
@@ -88,8 +90,8 @@ Read `references/state-patterns.md` for service, signal, async, persistence, and
 - Keep response parsing, validation, serialization, and error handling in a dedicated persistence helper or service.
 - Load persisted state with `rxResource()` for Observable loaders or `resource()` for Promise loaders, and expose loading and error signals.
 - Route runtime changes through intent methods that update local state and queue serialized backend writes; components never call persistence services directly.
-- Load per-user preferences and persisted grid state after session validation and before the first shell render, and reset them on logout.
-- Load and prune grid snapshots through `GridStateService` and the host `GridStateStore`; do not write grid snapshots directly from components.
+- Load per-user preferences and persisted widget state after session validation and before the first shell render, and reset them on logout.
+- Load and prune persisted widget state through `WidgetStateService` and the host `WidgetStateStore`; widgets update typed slices through `PersistedWidgetState<TState>` and never call `/api` endpoints directly.
 - Load persisted state with `rxResource()` in the host or `resource()` in widget remotes, mutate through intent methods, and debounce or serialize saves with RxJS operators.
 - Persist per-user app channel selections through `/api/me/app-channels`, gate writes with the `switchAppChannel` capability, and sync runtime routing into `InteropService`.
 - Keep only the transient PKCE OAuth request in `sessionStorage` between authorize and callback.
@@ -105,7 +107,7 @@ Read `references/state-patterns.md` for service, signal, async, persistence, and
 ## 6. Update docs and validate
 
 1. Update the owning docs with `doc-manager` when ownership, contracts, files, or behavior change.
-   Grid state behavior is documented in `libs/shared-state/docs/grid-state.md`, `libs/widget-kit/grid/docs/grid-state.md`, and `apps/showcase/docs/state-management.md`.
+   Persisted widget state is documented in `libs/shared-state/docs/widget-state-persistence.md`, grid state in `libs/widget-kit/grid/docs/grid-state.md`, and showcase wiring in `apps/showcase/docs/state-management.md`.
 2. Lint and build the affected projects:
 
     ```sh
@@ -113,7 +115,7 @@ Read `references/state-patterns.md` for service, signal, async, persistence, and
     npx nx run-many -t build -p showcase,shared-state,design-system,testing-utils,widgets-<widget-name> --skip-nx-cache
     ```
 
-3. For runtime state changes, start the local backend and serve the host and affected remotes, then verify state transitions, host state resets, backend persistence across reload, remote loading and retry, and widget actions. For grid state, also verify per-placement isolation and pruning on widget removal with `tests/core-grid.spec.ts`.
+3. For runtime state changes, start the local backend and serve the host and affected remotes, then verify state transitions, host state resets, backend persistence across reload and widget remount, remote loading and retry, and widget actions. Verify per-placement isolation and pruning on widget removal for persisted widget state, including `tests/core-grid.spec.ts`.
 4. Run Playwright specs that cover the affected state flow when present (for example `tests/core-grid.spec.ts`), and note any validation you did not run.
 
 ## 7. Report

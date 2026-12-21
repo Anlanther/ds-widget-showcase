@@ -27,7 +27,7 @@ function defaultUserState() {
         workspaceWidgets: {},
         workspaceMetadata: {},
         appChannels: {},
-        gridState: {},
+        widgetState: {},
         userApps: {
             favouriteAppIds: [],
             createdApps: [],
@@ -52,9 +52,16 @@ function normalizeUserState(value) {
     const appChannels = isRecord(value["appChannels"])
         ? { ...value["appChannels"] }
         : defaults.appChannels;
-    const gridState = isRecord(value["gridState"])
-        ? { ...value["gridState"] }
-        : defaults.gridState;
+    const widgetState = isRecord(value["widgetState"])
+        ? { ...value["widgetState"] }
+        : {};
+    if (isRecord(value["gridState"])) {
+        for (const [key, entry] of Object.entries(value["gridState"])) {
+            if (!(key in widgetState)) {
+                widgetState[key] = entry;
+            }
+        }
+    }
     const rawApps = isRecord(value["userApps"]) ? value["userApps"] : {};
     const favouriteAppIds = Array.isArray(rawApps["favouriteAppIds"])
         ? rawApps["favouriteAppIds"].filter(isNonEmptyString)
@@ -67,7 +74,7 @@ function normalizeUserState(value) {
         workspaceWidgets,
         workspaceMetadata,
         appChannels,
-        gridState,
+        widgetState,
         userApps: { favouriteAppIds, createdApps },
     };
 }

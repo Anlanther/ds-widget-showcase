@@ -117,7 +117,7 @@ Register the modules that shared toolkit features depend on:
 `src/index.ts` exports the following groups:
 
 - Columns: `GridColumnSpec`, `GridColumnRule`, `GridColumnOption`, `GridEditorSpec`, `GridValidatorSpec`, `BUILT_IN_GRID_COLUMN_RULES`, `resolveGridColumns`, `validateGridValue`, `validateGridColumnSpecs`, `applyGridColumnViewChanges`, and `applyGridColumnDefinitions`.
-- State: `GridStateController`, `PERSISTED_GRID_STATE_KEYS`, `selectPersistedGridState`, `sanitizePersistedGridState`, `buildGridStateSnapshot`, `parseGridStateSnapshot`, `serializeGridColumnSpecs`, `restoreGridColumnSpecs`, and `initialGridStateFromSnapshot`.
+- State: `GridStateController`, `gridStateKey`, `gridWidgetStatePrefix`, `PERSISTED_GRID_STATE_KEYS`, `selectPersistedGridState`, `sanitizePersistedGridState`, `buildGridStateSnapshot`, `parseGridStateSnapshot`, `serializeGridColumnSpecs`, `restoreGridColumnSpecs`, and `initialGridStateFromSnapshot`.
 - Editing: `GridEditController` and its edit record and bulk record types.
 - Data: `GridQuery`, `GridPage`, `GridFilter`, `translateAgGridFilterModel`, `GridInfiniteQueryController`, and `createServerSideDatasource`.
 - Cells and overlays: `WkStatusCellRenderer`, `WkBooleanCellRenderer`, `WkActionCellRenderer`, `WkGridTooltip`, `WkGridLoadingOverlay`, `WkGridNoRowsOverlay`, and `WkGridNoMatchingRowsOverlay`.
@@ -132,10 +132,11 @@ import { AgGridAngular } from "ag-grid-angular";
 import {
     GridStateController,
     dsGridTheme,
+    gridStateKey,
     resolveGridColumns,
 } from "@widget-kit/grid";
 import { injectInterop } from "@interop/interop";
-import { GridStateService, gridStateKey } from "@shared-state/shared-state";
+import { WidgetStateService } from "@shared-state/shared-state";
 import { WidgetFrame } from "@widget-frame/widget-frame";
 
 const SPECS = [
@@ -169,7 +170,7 @@ export class OrdersGrid {
     protected readonly theme = dsGridTheme;
     protected readonly columnDefs = resolveGridColumns(SPECS);
     protected readonly rows = signal([]);
-    private readonly gridState = inject(GridStateService);
+    private readonly widgetState = inject(WidgetStateService);
     private readonly interop = injectInterop({
         appId: "orders",
         workspaceId: "desk",
@@ -178,7 +179,7 @@ export class OrdersGrid {
     private stateController: GridStateController | undefined;
     protected readonly initialState = computed(() =>
         initialGridStateFromSnapshot(
-            this.gridState.stateFor(
+            this.widgetState.stateFor(
                 gridStateKey({
                     appId: "orders",
                     workspaceId: "desk",

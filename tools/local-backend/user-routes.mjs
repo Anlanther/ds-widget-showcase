@@ -1,10 +1,10 @@
 import { HttpError, readJsonBody, respondJson } from "./http.mjs";
 import {
     normalizeAppChannels,
-    normalizeGridState,
     normalizePreferences,
     normalizeUserApps,
     normalizeWorkspaceMetadataMap,
+    normalizeWidgetState,
     normalizeWorkspaceWidgets,
 } from "./normalizers.mjs";
 import { getUserState } from "./state-store.mjs";
@@ -40,9 +40,9 @@ const RESOURCES = [
             "Switching app channels requires the workspace-admin role.",
     },
     {
-        field: "gridState",
-        path: "/api/me/grid-state",
-        normalize: normalizeGridState,
+        field: "widgetState",
+        path: "/api/me/widget-state",
+        normalize: normalizeWidgetState,
     },
     {
         field: "userApps",

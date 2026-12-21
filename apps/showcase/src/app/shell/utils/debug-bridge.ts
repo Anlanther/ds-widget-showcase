@@ -7,7 +7,7 @@ import type { ShowcaseHostBridge } from "../../core/host/showcase-host-bridge";
 import type { AccessService } from "../../core/state/access.service";
 import type { AuthService } from "../../core/state/auth.service";
 import type { DesignSystemPreferencesService } from "../../core/state/design-system-preferences.service";
-import type { GridStateStore } from "../../core/state/grid-state.store";
+import type { WidgetStateStore } from "../../core/state/widget-state.store";
 import type { NavigationLockService } from "../../core/state/navigation-lock.service";
 import type { NotificationCenterService } from "../../core/state/notification-center.service";
 import type { UserAppsStore } from "../../features/apps/state/user-apps.store";
@@ -23,7 +23,7 @@ export interface ShowcaseDebugBridge {
     readonly catalog: WidgetCatalog;
     readonly designSystem: DsDesignSystemService;
     readonly preferences: DesignSystemPreferencesService;
-    readonly gridState: GridStateStore;
+    readonly widgetState: WidgetStateStore;
     readonly hostBridge: ShowcaseHostBridge;
     readonly navigationLock: NavigationLockService;
     readonly notifications: NotificationCenterService;

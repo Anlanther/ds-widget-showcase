@@ -36,7 +36,7 @@ Closing an app tab destroys its page, unsubscribes its widgets, and resets their
 The workspace ships three messaging widgets:
 
 - [send-message](../../widgets/send-message/docs/send-message.md) selects `InteropMessageType.Info`, `InteropMessageType.Warning`, or `InteropMessageType.Alert`, enters text, and publishes the typed message.
-- [receive-message](../../widgets/receive-message/docs/receive-message.md) subscribes only to the selected message types and lists received messages with sender identity.
+- [receive-message](../../widgets/receive-message/docs/receive-message.md) subscribes only to the selected message types, lists received messages with sender identity, and persists its subscriptions and up to 40 received messages through the generic widget state store.
 - [message-logger](../../widgets/message-logger/docs/message-logger.md) subscribes to every message type and logs all messages received on the app channel.
 
 The built-in `Interopability Test` app places Send Message, Receive Message, and Message Logger together in one workspace so they can share an app channel.

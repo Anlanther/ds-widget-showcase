@@ -1,6 +1,6 @@
 # Anlanther's Agent Instructions
 
-These are common instructions for agents used in all of Anlanther's projects.
+These are common instructions for agents used in this project.
 
 ## Writing and Formatting
 

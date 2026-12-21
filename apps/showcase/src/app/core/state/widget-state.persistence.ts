@@ -1,6 +1,6 @@
 import { HttpClient } from "@angular/common/http";
 import { Service, inject } from "@angular/core";
-import type { GridStateSnapshot } from "@shared-state/shared-state";
+import type { WidgetStateSnapshot } from "@shared-state/shared-state";
 import { map } from "rxjs";
 import type { Observable } from "rxjs";
 
@@ -8,7 +8,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function parseSnapshot(value: unknown): GridStateSnapshot | undefined {
+function parseSnapshot(value: unknown): WidgetStateSnapshot | undefined {
     if (!isRecord(value)) {
         return undefined;
     }
@@ -24,10 +24,10 @@ function parseSnapshot(value: unknown): GridStateSnapshot | undefined {
     return { schemaVersion, state };
 }
 
-export function parseGridStates(
+export function parseWidgetStates(
     value: unknown,
-): ReadonlyMap<string, GridStateSnapshot> {
-    const result = new Map<string, GridStateSnapshot>();
+): ReadonlyMap<string, WidgetStateSnapshot> {
+    const result = new Map<string, WidgetStateSnapshot>();
     if (!isRecord(value)) {
         return result;
     }
@@ -43,10 +43,10 @@ export function parseGridStates(
     return result;
 }
 
-export function serializeGridStates(
-    states: ReadonlyMap<string, GridStateSnapshot>,
-): Record<string, GridStateSnapshot> {
-    const result: Record<string, GridStateSnapshot> = {};
+export function serializeWidgetStates(
+    states: ReadonlyMap<string, WidgetStateSnapshot>,
+): Record<string, WidgetStateSnapshot> {
+    const result: Record<string, WidgetStateSnapshot> = {};
     for (const [key, snapshot] of states) {
         result[key] = snapshot;
     }
@@ -54,18 +54,18 @@ export function serializeGridStates(
 }
 
 @Service()
-export class GridStatePersistence {
+export class WidgetStatePersistence {
     private readonly http = inject(HttpClient);
 
-    load(): Observable<ReadonlyMap<string, GridStateSnapshot>> {
+    load(): Observable<ReadonlyMap<string, WidgetStateSnapshot>> {
         return this.http
-            .get<unknown>("/api/me/grid-state")
-            .pipe(map((payload) => parseGridStates(payload)));
+            .get<unknown>("/api/me/widget-state")
+            .pipe(map((payload) => parseWidgetStates(payload)));
     }
 
-    save(states: ReadonlyMap<string, GridStateSnapshot>): Observable<void> {
+    save(states: ReadonlyMap<string, WidgetStateSnapshot>): Observable<void> {
         return this.http
-            .put<unknown>("/api/me/grid-state", serializeGridStates(states))
+            .put<unknown>("/api/me/widget-state", serializeWidgetStates(states))
             .pipe(map(() => undefined));
     }
 }

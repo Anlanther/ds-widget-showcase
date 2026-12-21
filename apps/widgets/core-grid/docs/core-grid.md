@@ -101,10 +101,10 @@ The grid's own pagination panel is suppressed on the server grid and used on the
 
 ## State persistence and actions
 
-Both grids create placement-scoped keys with `gridStateKey({ appId, workspaceId, widgetId, gridId })` in `CoreGridStore` from the `host` input signal.
-Saved view state and persisted column definitions are passed to AG Grid through `[initialState]` and restored column specs.
-`CoreGridGridSession` owns the `GridStateController` instances, persists tracked view changes with debounce, and flushes synchronously on mode switches and destruction.
-Removing the widget from a workspace prunes its grid state through showcase's `GridStateStore`.
+Both grids create placement-scoped keys with `gridStateKey({ appId, workspaceId, widgetId, gridId })` from `@widget-kit/grid` in `CoreGridStore` from the `host` input signal.
+Saved view state and persisted column definitions are read from the generic `WidgetStateService` through `/api/me/widget-state` and passed to AG Grid through `[initialState]` and restored column specs.
+`CoreGridGridSession` owns the `GridStateController` instances, injects `WidgetStateService`, persists tracked view changes including column order with debounce, and flushes synchronously on mode switches and destruction.
+Removing the widget from a workspace prunes its widget and grid state through showcase's `WidgetStateStore`.
 
 Action cells use the shared Broadcast button renderer.
 Clicking Broadcast publishes an `InteropMessageType.Info` message through `injectInterop()` with the row reference and emits a `notify` widget action.
@@ -121,4 +121,4 @@ The suite covers:
 Showcase E2E coverage lives in [tests/core-grid.spec.ts](../../../../tests/core-grid.spec.ts) and runs with `npx playwright test tests/core-grid.spec.ts`:
 
 - Orders app test verifies the built-in app opens with a Core Grid placement.
-- Host test covers adding two Core Grid placements, column visibility and header definition edits, per-placement isolation, backend grid-state payload without pagination, reload restoration, action broadcast to the message logger, widget removal, and grid state pruning.
+- Host test covers adding two Core Grid placements, column visibility and header definition edits, per-placement isolation, backend widget-state payload without pagination, reload restoration, action broadcast to the message logger, widget removal, and widget state pruning.
