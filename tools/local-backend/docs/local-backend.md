@@ -40,6 +40,7 @@ It is the replacement for browser `localStorage` persistence.
 | PUT    | `/api/me/widget-state`       | Save the widget state snapshot map                                                  |
 | GET    | `/api/me/apps`               | Read favourite app IDs and created apps                                             |
 | PUT    | `/api/me/apps`               | Save favourite app IDs and created apps                                             |
+| POST   | `/api/dev/reset`             | Clear all sessions and user state and save the empty state file                     |
 
 ## Commands
 
@@ -69,7 +70,7 @@ Removing a widget prunes all of its widget state keys on the client before the f
 - `LOCAL_BACKEND_ALLOWED_ORIGINS` adds comma-separated origins to the localhost CORS allowlist, for example the GitHub Pages origin used by a deployed Showcase; localhost origins are always allowed.
 - CORS responses include private-network preflight permission so an HTTPS GitHub Pages Showcase can call the local backend.
 - `LOCAL_BACKEND_STATE_FILE` changes the state file path; relative paths resolve from the workspace root.
-- Delete the state file and restart the backend to reset all stored sessions and user state.
+- Delete the state file and restart the backend, or send `POST /api/dev/reset`, to reset all stored sessions and user state.
 
 ## Devcontainer
 

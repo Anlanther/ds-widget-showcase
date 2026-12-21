@@ -26,7 +26,10 @@ test.describe("core grid widget", () => {
         const diagnostics = collectDiagnostics(page);
         await page.goto(CORE_GRID_URL);
         await expect(
-            page.getByRole("heading", { name: "Core Grid Widget" }).first(),
+            page
+                .getByTestId("core-grid-root")
+                .getByRole("heading", { name: "Core Grid Widget" })
+                .first(),
         ).toBeVisible();
         await expect(page.locator(".ag-row").first()).toBeVisible({
             timeout: 15000,
@@ -38,15 +41,11 @@ test.describe("core grid widget", () => {
             page.locator(".ag-paging-panel .ag-paging-page-number-current"),
         ).toHaveText("1");
 
-        const editButton = page.getByRole("button", {
-            name: "Edit",
-            exact: true,
-        });
-        const cancelButton = page.getByRole("button", {
-            name: "Cancel",
-            exact: true,
-        });
-        const sendButton = page.getByRole("button", { name: /Send \(/ });
+        const editButton = page.getByTestId("core-grid-edit").locator("button");
+        const cancelButton = page
+            .getByTestId("core-grid-cancel")
+            .locator("button");
+        const sendButton = page.getByTestId("core-grid-send").locator("button");
         const quantityCell = page.locator(
             '.ag-row[row-index="0"] [col-id="quantity"]',
         );
@@ -72,25 +71,36 @@ test.describe("core grid widget", () => {
         await expect(statusCell).toHaveClass(/ds-grid-editable-cell/);
         await expect(referenceCell).not.toHaveClass(/ds-grid-editable-cell/);
 
-        await page.getByRole("combobox", { name: "Bulk column" }).click();
-        await page.getByRole("option", { name: "Quantity" }).click();
-        await page.getByLabel("New value").fill("0");
         await page
-            .getByRole("button", { name: "Apply to loaded rows" })
+            .getByTestId("core-grid-bulk-column")
+            .getByRole("combobox")
+            .click();
+        await page.getByRole("option", { name: "Quantity" }).click();
+        await page
+            .getByTestId("core-grid-new-value")
+            .locator("input")
+            .fill("0");
+        await page
+            .getByTestId("core-grid-apply-bulk")
+            .locator("button")
             .click();
         await expect(
             page.getByText("Quantity must be between 1 and 1,000,000."),
         ).toBeVisible();
         await expect(sendButton).toBeDisabled();
 
-        await page.getByLabel("New value").fill("777");
         await page
-            .getByRole("button", { name: "Apply to loaded rows" })
+            .getByTestId("core-grid-new-value")
+            .locator("input")
+            .fill("777");
+        await page
+            .getByTestId("core-grid-apply-bulk")
+            .locator("button")
             .click();
         await expect(sendButton).toBeEnabled();
         await expect(sendButton).toContainText("Send (8)");
 
-        await page.getByText("Simulate save failure").click();
+        await page.getByTestId("core-grid-simulate-failure").click();
         await sendButton.click();
         await expect(
             page.getByText("Order service rejected the update."),
@@ -98,9 +108,10 @@ test.describe("core grid widget", () => {
         await expect(sendButton).toBeDisabled();
         await expect(quantityCell).toHaveText("500");
 
-        await page.getByText("Simulate save failure").click();
+        await page.getByTestId("core-grid-simulate-failure").click();
         await page
-            .getByRole("button", { name: "Apply to loaded rows" })
+            .getByTestId("core-grid-apply-bulk")
+            .locator("button")
             .click();
         await sendButton.click();
         await expect(page.getByText("Changes saved.")).toBeVisible({
@@ -109,10 +120,7 @@ test.describe("core grid widget", () => {
         await expect(sendButton).toHaveCount(0);
         await expect(editButton).toBeVisible();
         await expect
-            .poll(
-                async () => quantityCell.innerText(),
-                { timeout: 10000 },
-            )
+            .poll(async () => quantityCell.innerText(), { timeout: 10000 })
             .toBe("777");
 
         await editButton.click();
@@ -162,8 +170,13 @@ test.describe("core grid widget", () => {
         await expect(page.locator(".ag-row").first()).toBeVisible({
             timeout: 15000,
         });
-        await page.getByRole("button", { name: "Server-paged grid" }).click();
-        const paginator = page.getByRole("navigation", { name: "Pagination" });
+        await page
+            .getByTestId("core-grid-mode-server")
+            .locator("button")
+            .click();
+        const paginator = page
+            .getByTestId("core-grid-paginator")
+            .getByRole("navigation", { name: "Pagination" });
         await expect(paginator).toBeVisible();
         await expect(paginator).toContainText("1 - 5 of 8");
         await expect(page.locator(".ag-row")).toHaveCount(5);

@@ -8,7 +8,7 @@ description: Creates, moves, and refactors shared widget components under libs/w
 This skill owns shared widget component libraries under `libs/widget-kit` and the promotion of widget-local components into them.
 The guiding principle is to share code through libraries, never by importing one widget from another, and to keep transport and host context at the boundaries.
 
-Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration and `.github/instructions/dates-instructions.md` when touching date or time behavior.
+Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration, `.github/instructions/dates-instructions.md` when touching date or time behavior, and `.github/instructions/test-ids-instructions.md` when adding or changing `data-test` attributes.
 Read `docs/adr/0006-shared-widget-libraries-and-grid-toolkit.md` and `docs/shared-widget-components.md` before placing, creating, or moving shared widget components.
 Shared domain services belong to `mock-services-manager` and `state-management`, interop messaging, channels, and host commands to `interop-manager`, generic design system primitives to `ds-manager`, widget remotes and workbench wiring to `widget-manager`, shared SCSS and styling rules to `styling-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and decision records to `adr-creator`.
 Every path is relative to the project root.
@@ -53,6 +53,7 @@ Do not add release or publishing configuration unless publishing is explicitly d
 - When the component needs API data, inject a domain service from `libs/<domain>-service` or an internal service; never inject `HttpClient` directly.
 - When an async flow is part of shared behavior, expose loading, error, and retry states. Prefer domain-service Observables or `resource()` with `firstValueFrom` for components that render inside widget remotes; avoid `rxResource()` there because Module Federation does not share the internal Angular `rxjs-interop` chunks. Host code may use `rxResource()`.
 - Keep per-widget mutable state in the widget or component instance; shared singleton service state is for intentionally shared data.
+- Add stable `data-test` attributes to interactive and asserted elements following `.github/instructions/test-ids-instructions.md`, and accept or forward test attributes through component hosts where shared components render the target element.
 - Use `injectInterop` from `@interop/interop` or generic `@shared-state/shared-state` contracts only when the widget supplies identity; do not add widget-specific types or defaults to a shared library.
 - Use `DateService` from `@date-service/date-service` for all date and time logic and `dsDate` from `@design-system/pipes` for template date formatting; never use native Date APIs or direct Luxon, and keep Angular `DatePipe` to templates only.
 

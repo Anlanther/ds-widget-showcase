@@ -29,9 +29,9 @@ test.describe("core grid workspace", () => {
     }) => {
         await page.goto(APP_URLS.root);
         await authorizePage.signIn();
-        await page.getByRole("button", { name: "Open Orders" }).click();
-        await expect(page.getByRole("tab", { name: "Orders" })).toBeVisible();
-        const coreGrid = page.locator("app-core-grid");
+        await page.getByTestId("app-card-orders").click();
+        await expect(page.getByTestId("shell-tab-orders")).toBeVisible();
+        const coreGrid = page.getByTestId("core-grid-root");
         await expect(coreGrid).toHaveCount(1);
         await expect(coreGrid.locator(".ag-row").first()).toBeVisible({
             timeout: 15000,
@@ -46,25 +46,15 @@ test.describe("core grid workspace", () => {
         await page.goto(APP_URLS.root);
         await authorizePage.signIn();
         await consolePage.openConsoleLab();
-        await page
-            .locator(".ds-nav-list__item")
-            .filter({ hasText: "Activity" })
-            .first()
-            .click();
+        await page.getByTestId("wsidebar-nav-activity").click();
 
         const addCoreGrid = async (): Promise<void> => {
-            await page.getByRole("button", { name: "Widgets" }).click();
-            await page
-                .getByRole("button", {
-                    name: "Add Core Grid widget to the workspace",
-                })
-                .click();
-            await page
-                .getByRole("button", { name: "Close widget menu" })
-                .click();
+            await page.getByTestId("wsidebar-widgets-toggle").click();
+            await page.getByTestId("wmenu-add-core-grid").click();
+            await page.getByTestId("wmenu-close").click();
         };
         await addCoreGrid();
-        const coreGrids = page.locator("app-core-grid");
+        const coreGrids = page.getByTestId("core-grid-root");
         await expect(coreGrids).toHaveCount(1);
         await expect(coreGrids.first().locator(".ag-row").first()).toBeVisible({
             timeout: 15000,
@@ -79,7 +69,8 @@ test.describe("core grid workspace", () => {
         });
 
         await firstGrid
-            .getByRole("button", { name: "Hide instrument column" })
+            .getByTestId("core-grid-toggle-visibility")
+            .locator("button")
             .click();
         await expect(
             firstGrid.locator(".ag-header-cell-text", {
@@ -87,7 +78,8 @@ test.describe("core grid workspace", () => {
             }),
         ).toHaveCount(0);
         await firstGrid
-            .getByRole("button", { name: 'Use "Ticker" header' })
+            .getByTestId("core-grid-toggle-header")
+            .locator("button")
             .click();
         await expect(
             firstGrid.locator(".ag-header-cell-text", { hasText: "Ticker" }),
@@ -139,19 +131,16 @@ test.describe("core grid workspace", () => {
 
         await page.reload();
         await expect(coreGrids).toHaveCount(2);
-        await page
-            .locator(".ds-nav-list__item")
-            .filter({ hasText: "Activity" })
-            .first()
-            .click();
+        await page.getByTestId("wsidebar-nav-activity").click();
         await expect(coreGrids.nth(0).locator(".ag-row").first()).toBeVisible({
             timeout: 15000,
         });
         await expect(
-            coreGrids.nth(0).getByRole("button", {
-                name: 'Use "Symbol" header',
-            }),
-        ).toBeVisible();
+            coreGrids
+                .nth(0)
+                .getByTestId("core-grid-toggle-header")
+                .locator("button"),
+        ).toContainText('Use "Symbol" header');
         await expect(
             coreGrids
                 .nth(0)
@@ -183,18 +172,20 @@ test.describe("core grid workspace", () => {
             .click();
         await expect(
             page
-                .locator("app-message-logger")
+                .getByTestId("msglog-root")
                 .getByText('Grid action "broadcast" on ORD-2026-1001'),
         ).toBeVisible();
 
         await coreGrids
             .nth(0)
-            .getByRole("button", { name: "Remove Core Grid" })
+            .getByTestId("wframe-remove")
+            .locator("button")
             .click();
         await expect(coreGrids).toHaveCount(1);
         await coreGrids
             .nth(0)
-            .getByRole("button", { name: "Remove Core Grid" })
+            .getByTestId("wframe-remove")
+            .locator("button")
             .click();
         await expect(coreGrids).toHaveCount(0);
 

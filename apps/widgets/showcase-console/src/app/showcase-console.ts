@@ -42,6 +42,9 @@ import type { ShowcaseConsoleStatus } from "./models/showcase-console.model";
     ],
     templateUrl: "./showcase-console.html",
     styleUrl: "./showcase-console.scss",
+    host: {
+        "data-test": "sconsole-root",
+    },
 })
 export class ShowcaseConsole {
     private readonly hostCommands = inject(HostCommandService);

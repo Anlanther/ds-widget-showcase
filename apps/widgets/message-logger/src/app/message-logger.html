@@ -1,4 +1,5 @@
 <app-widget-frame
+    data-test="wframe-root"
     [title]="host().title"
     [subtitle]="host().subtitle"
     [icon]="host().icon"
@@ -16,19 +17,20 @@
     </ds-badge>
     }
 
-    <div class="message-logger__channel">
+    <div class="message-logger__channel" data-test="msglog-channel">
         <span class="message-logger__channel-label">Channel</span>
         <ds-badge size="sm" variant="outline">{{ channelLabel() }}</ds-badge>
     </div>
 
     <ds-inline justify="between" [gap]="2">
-        <span class="message-logger__count">
+        <span class="message-logger__count" data-test="msglog-count">
             {{ entries().length }} logged (last {{ historyLimit }})
         </span>
         <ds-button
             variant="ghost"
             size="sm"
             iconStart="refresh"
+            data-test="msglog-clear"
             [disabled]="entries().length === 0"
             (clicked)="clear()"
         >
@@ -38,14 +40,15 @@
 
     @if (entries().length === 0) {
     <ds-empty-state
+        data-test="msglog-empty"
         [fill]="true"
         [framed]="true"
         description="No messages logged yet. Messages on this channel will appear here."
     />
     } @else {
-    <ol class="message-logger__list">
+    <ol class="message-logger__list" data-test="msglog-list">
         @for (entry of entries(); track entry.id) {
-        <li>
+        <li [attr.data-test]="'msglog-item-' + entry.id">
             <ds-card variant="filled" padding="sm">
                 <ds-inline justify="between" [gap]="2">
                     <ds-badge

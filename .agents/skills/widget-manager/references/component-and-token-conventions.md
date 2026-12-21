@@ -19,6 +19,8 @@ Use this when writing or reviewing widget component code, SCSS, or token usage.
 - Use signals, `computed()`, `input()`, `model()`, `output()`, and native control flow.
 - Route all date and time logic through `DateService` from `@date-service/date-service`; use `dsDate` from `@design-system/pipes` for template date formatting, and allow Angular `DatePipe` only in templates, never for TypeScript date logic.
 - Keep interactions accessible with accessible names, focus states, and keyboard behavior.
+- Add stable `data-test` attributes to every interactive or asserted element, following `.github/instructions/test-ids-instructions.md` with the widget scope from the scope table.
+- Set the widget root component test ID through component `host` metadata as `<scope>-root`, and annotate `app-widget-frame` with `data-test="wframe-root"`; use stable model IDs or metadata types for dynamic list keys, never indexes or visible copy.
 - The module exposed as `./Widget` default-exports only the standalone component; the host provides `provideDesignSystem` and passes the shared host contract through the single `host` input, including `appId`, `widgetId`, `workspaceId`, and `onAction`.
 - Do not declare design system providers inside the exposed widget component and never import from `apps/showcase`; the standalone preview provides its own design system in `src/bootstrap.ts`.
 - The module exposed as `./Metadata` default-exports the widget's `WidgetMetadata`; keep widget-local models, constants, and metadata values inside `src/app/`.

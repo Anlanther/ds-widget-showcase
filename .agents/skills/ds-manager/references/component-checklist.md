@@ -51,6 +51,8 @@
 
 ## Accessibility and forms
 
+- Test attributes follow `.github/instructions/test-ids-instructions.md`; components that render an interactive target either expose a `testId` input for list items or forward a `data-test` attribute to the target element.
+
 - Semantic HTML and appropriate ARIA roles and state.
 - Accessible names for controls and icon-only buttons.
 - Complete keyboard behavior and visible focus.

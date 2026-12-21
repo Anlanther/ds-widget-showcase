@@ -37,6 +37,9 @@ import type { LoggedWidgetMessage } from "./models/message-logger.model";
     ],
     templateUrl: "./message-logger.html",
     styleUrl: "./message-logger.scss",
+    host: {
+        "data-test": "msglog-root",
+    },
 })
 export class MessageLogger {
     readonly host = input.required<WidgetHostInputs>();

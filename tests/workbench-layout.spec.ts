@@ -3,7 +3,7 @@ import { expect, test } from "./fixtures/app-fixture";
 import { APP_URLS } from "./models/url.model";
 import { waitForWidgetRemotes } from "./utils/remotes";
 
-const ACTIVE_GRID = "app-workspace-grid:not([hidden])";
+const ACTIVE_GRID = '[data-test="wsgrid-root"]:not([hidden])';
 const GRID_MARGIN = 16;
 
 interface LayoutMetrics {
@@ -23,12 +23,14 @@ interface LayoutMetrics {
 
 async function readLayoutMetrics(page: Page): Promise<LayoutMetrics> {
     return page.evaluate((gridSelector) => {
-        const shell = document.querySelector<HTMLElement>(".shell");
+        const shell = document.querySelector<HTMLElement>(
+            '[data-test="shell-root"]',
+        );
         const gridster = document.querySelector<HTMLElement>(
-            `${gridSelector} gridster`,
+            `${gridSelector} [data-test="wsgrid-gridster"]`,
         );
         const item = document.querySelector<HTMLElement>(
-            `${gridSelector} gridster-item`,
+            `${gridSelector} [data-test="wsgrid-item"]`,
         );
         if (!shell || !gridster || !item) {
             throw new Error("Workspace layout elements are not rendered.");
@@ -93,15 +95,19 @@ async function openOrdersWorkspace(
 ): Promise<void> {
     await page.goto(APP_URLS.root);
     await authorizePage.signIn();
-    await page.getByRole("button", { name: "Open Orders" }).click();
-    await expect(page.locator("app-core-grid .ag-row").first()).toBeVisible({
+    await page.getByTestId("app-card-orders").click();
+    await expect(
+        page.getByTestId("core-grid-root").locator(".ag-row").first(),
+    ).toBeVisible({
         timeout: 15000,
     });
 }
 
 async function resizeFirstWidgetToBottom(page: Page): Promise<void> {
-    const gridster = page.locator(`${ACTIVE_GRID} gridster`);
-    const item = gridster.locator("gridster-item").first();
+    const gridster = page.locator(
+        `${ACTIVE_GRID} [data-test="wsgrid-gridster"]`,
+    );
+    const item = gridster.locator('[data-test="wsgrid-item"]').first();
     const handle = item.locator(".handle-s");
     await handle.scrollIntoViewIfNeeded();
 
@@ -130,13 +136,14 @@ async function openInteropabilityWorkspace(
 ): Promise<void> {
     await page.goto(APP_URLS.root);
     await authorizePage.signIn();
-    await page
-        .getByRole("button", { name: "Open Interopability Test" })
-        .click();
+    await page.getByTestId("app-card-interopability-test").click();
     await expect(
-        page.getByRole("heading", { name: "Send Message" }).first(),
+        page
+            .locator('[data-test="sendmsg-root"]:visible')
+            .getByRole("heading", { name: "Send Message" })
+            .first(),
     ).toBeVisible();
-    await expect(page.getByText("Loading widget remote...")).toHaveCount(0);
+    await expect(page.getByTestId("widget-loading")).toHaveCount(0);
 }
 
 test.describe("workbench layout", () => {
@@ -156,9 +163,7 @@ test.describe("workbench layout", () => {
             ((before.itemWidth + GRID_MARGIN) * 12) /
             (before.gridWidth + GRID_MARGIN);
 
-        await page
-            .getByRole("button", { name: "Collapse workspace sidebar" })
-            .click();
+        await page.getByTestId("wsidebar-toggle").locator("button").click();
 
         await expect
             .poll(async () => {

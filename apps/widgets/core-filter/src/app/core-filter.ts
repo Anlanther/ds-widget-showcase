@@ -67,6 +67,9 @@ import { CoreFilterStore } from "./state/core-filter.store";
     providers: [CoreFilterStore],
     templateUrl: "./core-filter.html",
     styleUrl: "./core-filter.scss",
+    host: {
+        "data-test": "cfilter-root",
+    },
 })
 export class CoreFilter {
     readonly host = input.required<WidgetHostInputs>();

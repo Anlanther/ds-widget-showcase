@@ -1,10 +1,11 @@
 @if (store.serverQuery.error()) {
-<ds-banner tone="danger" role="alert">
+<ds-banner tone="danger" role="alert" data-test="core-grid-server-error">
     {{ store.serverQuery.error() }}
     <ds-button
         dsBannerAction
         size="sm"
         variant="secondary"
+        data-test="core-grid-server-retry"
         (clicked)="store.serverQuery.refresh()"
     >
         Retry
@@ -12,8 +13,9 @@
 </ds-banner>
 }
 
-<div class="core-grid__grid">
+<div class="core-grid__grid" data-test="core-grid-server-grid">
     <ag-grid-angular
+        data-test="core-grid-server-ag"
         class="core-grid__ag"
         [modules]="serverGridModules"
         [theme]="gridTheme"
@@ -40,6 +42,7 @@
 </div>
 
 <ds-paginator
+    data-test="core-grid-paginator"
     [length]="store.serverQuery.total()"
     [pageIndex]="store.serverQuery.pageIndex()"
     [pageSize]="store.serverQuery.pageSize()"

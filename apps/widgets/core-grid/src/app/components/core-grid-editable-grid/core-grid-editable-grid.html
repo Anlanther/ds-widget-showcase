@@ -1,11 +1,13 @@
-<div class="core-grid__edit-bar">
+<div class="core-grid__edit-bar" data-test="core-grid-edit-bar">
     <ds-checkbox
+        data-test="core-grid-simulate-failure"
         label="Simulate save failure"
         [checked]="store.simulateSaveFailure()"
         (checkedChange)="store.setSimulateSaveFailure($event)"
     />
     @if (store.editMode()) {
     <ds-select
+        data-test="core-grid-bulk-column"
         label="Bulk column"
         size="sm"
         [options]="bulkColumnOptions"
@@ -13,18 +15,25 @@
         (valueChange)="store.selectBulkColumn($event)"
     />
     <ds-input
+        data-test="core-grid-new-value"
         label="New value"
         size="sm"
         [value]="store.bulkValue()"
         (valueChange)="store.setBulkValue($event)"
     />
-    <ds-button size="sm" variant="secondary" (clicked)="grid.applyBulkEdit()">
+    <ds-button
+        size="sm"
+        variant="secondary"
+        data-test="core-grid-apply-bulk"
+        (clicked)="grid.applyBulkEdit()"
+    >
         Apply to loaded rows
     </ds-button>
     }
     <ds-button
         size="sm"
         variant="ghost"
+        data-test="core-grid-toggle-header"
         (clicked)="grid.toggleColumnDefinition()"
     >
         {{ store.symbolHeaderTicker() ? 'Use "Symbol" header' : 'Use "Ticker"
@@ -33,6 +42,7 @@
     <ds-button
         size="sm"
         variant="ghost"
+        data-test="core-grid-toggle-visibility"
         (clicked)="grid.toggleColumnVisibility()"
     >
         {{ store.instrumentHidden() ? "Show instrument column" : "Hide
@@ -41,20 +51,25 @@
 </div>
 
 @if (store.editController.saveError()) {
-<ds-banner tone="danger" role="alert">
+<ds-banner tone="danger" role="alert" data-test="core-grid-save-error">
     {{ store.editController.saveError() }}
 </ds-banner>
 } @if (store.bulkError()) {
-<ds-banner tone="warning" role="status"> {{ store.bulkError() }} </ds-banner>
+<ds-banner tone="warning" role="status" data-test="core-grid-bulk-error">
+    {{ store.bulkError() }}
+</ds-banner>
 } @if (store.editMessage()) {
-<ds-banner tone="success" role="status"> {{ store.editMessage() }} </ds-banner>
+<ds-banner tone="success" role="status" data-test="core-grid-edit-message">
+    {{ store.editMessage() }}
+</ds-banner>
 } @if (store.ordersError()) {
-<ds-banner tone="danger" role="alert">
+<ds-banner tone="danger" role="alert" data-test="core-grid-orders-error">
     {{ store.ordersError() }}
     <ds-button
         dsBannerAction
         size="sm"
         variant="secondary"
+        data-test="core-grid-orders-retry"
         (clicked)="store.retryOrders()"
     >
         Retry
@@ -62,8 +77,9 @@
 </ds-banner>
 }
 
-<div class="core-grid__grid">
+<div class="core-grid__grid" data-test="core-grid-editable-grid">
     <ag-grid-angular
+        data-test="core-grid-editable-ag"
         class="core-grid__ag"
         [modules]="editableGridModules"
         [theme]="gridTheme"

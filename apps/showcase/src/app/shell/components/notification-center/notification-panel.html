@@ -1,4 +1,4 @@
-<div class="notification-panel">
+<div class="notification-panel" data-test="notif-panel">
     <header class="notification-panel__header">
         <div class="notification-panel__heading">
             <h2 class="notification-panel__title">Notifications</h2>
@@ -12,6 +12,7 @@
             icon="x"
             label="Close notifications"
             size="sm"
+            data-test="notif-close"
             (clicked)="close()"
         />
     </header>
@@ -20,6 +21,7 @@
         <ds-button
             variant="ghost"
             size="sm"
+            data-test="notif-mark-all-read"
             [disabled]="unreadCount() === 0"
             (clicked)="markAllRead()"
         >
@@ -28,6 +30,7 @@
         <ds-button
             variant="ghost"
             size="sm"
+            data-test="notif-clear"
             [disabled]="notifications().length === 0"
             (clicked)="clear()"
         >
@@ -47,6 +50,7 @@
         @for (item of notifications(); track item.id) {
         <li
             class="notification-panel__item"
+            [attr.data-test]="'notif-item-' + item.id"
             [class.notification-panel__item--unread]="!item.read"
         >
             <div class="notification-panel__item-content">
@@ -62,9 +66,7 @@
                     </span>
                 </div>
                 @if (item.title) {
-                <h3 class="notification-panel__item-title">
-                    {{ item.title }}
-                </h3>
+                <h3 class="notification-panel__item-title">{{ item.title }}</h3>
                 }
                 <p class="notification-panel__message">{{ item.message }}</p>
             </div>
@@ -74,6 +76,7 @@
                     icon="check"
                     label="Mark notification as read"
                     size="sm"
+                    [attr.data-test]="'notif-read-' + item.id"
                     (clicked)="markRead(item.id)"
                 />
                 }
@@ -81,6 +84,7 @@
                     icon="x"
                     label="Remove notification"
                     size="sm"
+                    [attr.data-test]="'notif-remove-' + item.id"
                     (clicked)="remove(item.id)"
                 />
             </div>

@@ -8,6 +8,7 @@
     <ds-stack [gap]="4">
         @if (!isEdit()) {
         <ds-select
+            data-test="wgedit-kind"
             label="Widget type"
             [options]="kindOptions()"
             [value]="kind()"
@@ -17,6 +18,7 @@
         }
 
         <ds-input
+            data-test="wgedit-name"
             label="Name"
             [value]="name()"
             (valueChange)="name.set($event)"
@@ -27,6 +29,7 @@
         />
 
         <ds-input
+            data-test="wgedit-description"
             label="Description"
             [value]="description()"
             (valueChange)="description.set($event)"
@@ -35,6 +38,7 @@
         />
 
         <ds-input
+            data-test="wgedit-tags"
             label="Tags"
             hint="Separate tags with commas"
             [value]="tagsText()"
@@ -54,6 +58,7 @@
         <ds-grid-list cols="auto" gutter="md">
             <ds-grid-tile>
                 <ds-input
+                    data-test="wgedit-cols"
                     label="Columns"
                     type="number"
                     [min]="minCols"
@@ -67,6 +72,7 @@
             </ds-grid-tile>
             <ds-grid-tile>
                 <ds-input
+                    data-test="wgedit-rows"
                     label="Rows"
                     type="number"
                     [min]="minRows"
@@ -89,9 +95,16 @@
     </ds-stack>
 
     <div dsDialogFooter>
-        <ds-button variant="ghost" (clicked)="onCancel()">Cancel</ds-button>
+        <ds-button
+            variant="ghost"
+            data-test="wgedit-cancel"
+            (clicked)="onCancel()"
+        >
+            Cancel
+        </ds-button>
         <ds-button
             variant="primary"
+            data-test="wgedit-save"
             [iconStart]="isEdit() ? 'check' : 'plus'"
             (clicked)="onSave()"
         >

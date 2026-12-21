@@ -24,6 +24,7 @@
             class="ds-tab__select"
             role="tab"
             [disabled]="tab.disabled"
+            [attr.data-test]="tab.testId ?? null"
             [attr.aria-selected]="tab.id === activeId()"
             [attr.tabindex]="tab.id === activeId() ? 0 : -1"
             (click)="select(tab)"

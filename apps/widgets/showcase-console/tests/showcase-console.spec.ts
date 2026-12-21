@@ -10,14 +10,13 @@ test.describe("showcase console widget", () => {
         await page.goto(SHOWCASE_CONSOLE_URL);
         await expect(
             page
+                .getByTestId("sconsole-root")
                 .getByRole("heading", { name: "Showcase Console Widget" })
                 .first(),
         ).toBeVisible();
+        await expect(page.getByTestId("sconsole-disconnected")).toBeVisible();
         await expect(
-            page.getByText("Host commands are unavailable"),
-        ).toBeVisible();
-        await expect(
-            page.getByRole("button", { name: "Open app" }),
+            page.getByTestId("sconsole-open-app").locator("button"),
         ).toBeDisabled();
     });
 });

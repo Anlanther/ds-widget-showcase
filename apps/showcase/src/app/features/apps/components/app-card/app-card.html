@@ -1,4 +1,5 @@
 <ds-card
+    [attr.data-test]="'app-card-' + app().slug"
     variant="outlined"
     [interactive]="true"
     [disabled]="app().locked ?? false"
@@ -12,6 +13,7 @@
     <ds-inline dsCardHeaderAction [gap]="1" class="app-card__actions">
         <ds-badge variant="outline" size="sm" [label]="app().category" />
         <ds-icon-button
+            [attr.data-test]="'app-card-favourite-' + app().slug"
             [icon]="favourite() ? 'star-filled' : 'star'"
             [label]="favouriteLabel()"
             [pressed]="favourite()"
@@ -41,13 +43,19 @@
     </ds-inline>
     }
 
-    <ds-inline dsCardFooter class="app-card__footer" [gap]="2" justify="between">
+    <ds-inline
+        dsCardFooter
+        class="app-card__footer"
+        [gap]="2"
+        justify="between"
+    >
         <ds-inline class="app-card__meta" [gap]="1">
             <ds-icon [name]="app().metaIcon" size="xs" />
             {{ app().meta }}
         </ds-inline>
         @if (removable()) {
         <ds-icon-button
+            [attr.data-test]="'app-card-remove-' + app().slug"
             icon="trash"
             size="sm"
             [label]="'Delete ' + app().name"

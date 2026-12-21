@@ -1,5 +1,9 @@
-<main class="auth-page">
-    <section class="auth-panel" aria-labelledby="authorize-title">
+<main class="auth-page" data-test="auth-page">
+    <section
+        class="auth-panel"
+        aria-labelledby="authorize-title"
+        data-test="auth-panel"
+    >
         <div class="auth-brand">
             <span class="auth-brand__mark">
                 <ds-icon name="sparkles" size="md" />
@@ -9,7 +13,9 @@
 
         <div class="auth-heading">
             <ds-badge variant="primary" size="sm">Mock OAuth</ds-badge>
-            <h1 id="authorize-title">Sign in to Showcase</h1>
+            <h1 id="authorize-title" data-test="auth-heading">
+                Sign in to Showcase
+            </h1>
             <p>
                 Choose a demo identity to authorize this session. Each persona
                 carries different groups that control visible, locked, and
@@ -19,6 +25,7 @@
 
         @if (!hasPendingRequest) {
         <ds-empty-state
+            data-test="auth-no-request"
             [framed]="true"
             role="alert"
             icon="alert-triangle"
@@ -26,7 +33,11 @@
             heading="No sign-in request in progress"
             description="Start again from the showcase home page."
         >
-            <ds-button variant="primary" (clicked)="restart()">
+            <ds-button
+                variant="primary"
+                data-test="auth-restart"
+                (clicked)="restart()"
+            >
                 Start sign in
             </ds-button>
         </ds-empty-state>
@@ -45,7 +56,11 @@
             tone="danger"
             [description]="personasError() ?? undefined"
         >
-            <ds-button variant="primary" (clicked)="retryPersonas()">
+            <ds-button
+                variant="primary"
+                data-test="auth-retry"
+                (clicked)="retryPersonas()"
+            >
                 Retry
             </ds-button>
         </ds-empty-state>
@@ -56,6 +71,7 @@
                 <button
                     type="button"
                     class="persona"
+                    [attr.data-test]="'auth-persona-' + persona.id"
                     [disabled]="authorizingPersonaId() !== null"
                     [attr.aria-label]="'Continue as ' + persona.name"
                     (click)="continueAs(persona)"

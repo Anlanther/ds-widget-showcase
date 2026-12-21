@@ -78,6 +78,7 @@ export class WorkspaceSidebar {
                 badge: workspace.badge,
                 badgeVariant: workspace.badgeVariant,
                 ariaLabel: workspace.label,
+                testId: `wsidebar-nav-${workspace.id.split(":").pop() ?? workspace.id}`,
             })),
         { debugName: "workspaceSidebar.navItems" },
     );

@@ -1,7 +1,8 @@
-<div class="workspace-grid">
+<div class="workspace-grid" data-test="wsgrid-container">
     @if (!hasWidgets()) { @if (loading()) {
     <ds-empty-state
         class="workspace-grid__empty"
+        data-test="wsgrid-empty-loading"
         [fill]="true"
         [framed]="true"
         heading="Loading widgets"
@@ -10,6 +11,7 @@
     } @else {
     <ds-empty-state
         class="workspace-grid__empty"
+        data-test="wsgrid-empty"
         [fill]="true"
         [framed]="true"
         heading="No widgets in this workspace"
@@ -21,9 +23,14 @@
     />
     } }
 
-    <gridster class="workspace-grid__canvas" [options]="gridsterOptions()">
+    <gridster
+        class="workspace-grid__canvas"
+        data-test="wsgrid-gridster"
+        [options]="gridsterOptions()"
+    >
         @for (entry of entries(); track entry.widget.metadata.uuid) {
         <gridster-item
+            data-test="wsgrid-item"
             [item]="entry.item"
             (itemChange)="onItemLayoutChange($event)"
             (itemResize)="onItemLayoutChange($event)"
@@ -31,6 +38,7 @@
             @if (loading()) {
             <ds-empty-state
                 class="workspace-grid__loading"
+                data-test="wsgrid-widget-loading"
                 [fill]="true"
                 [loading]="true"
                 description="Loading widget remote..."

@@ -18,7 +18,8 @@ export default defineConfig({
             "html",
             {
                 open: "never",
-                outputFolder: "../../../playwright-report/widgets-showcase-console",
+                outputFolder:
+                    "../../../playwright-report/widgets-showcase-console",
             },
         ],
     ],
@@ -27,6 +28,7 @@ export default defineConfig({
         viewport: { width: 1440, height: 900 },
         trace: "retain-on-failure",
         screenshot: "only-on-failure",
+        testIdAttribute: "data-test",
     },
     webServer: [
         {
@@ -37,7 +39,8 @@ export default defineConfig({
             timeout: 120000,
         },
         {
-            command: "npx nx run local-widget-host:serve-widgets --widgets=showcase-console",
+            command:
+                "npx nx run local-widget-host:serve-widgets --widgets=showcase-console",
             url: "http://localhost:4204/remoteEntry.js",
             reuseExistingServer,
             env: nxEnv,

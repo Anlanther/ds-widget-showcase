@@ -1,5 +1,6 @@
 @if (loadedComponent.isLoading()) {
 <ds-empty-state
+    data-test="widget-loading"
     [framed]="true"
     [loading]="true"
     [heading]="widget().metadata.name"
@@ -12,18 +13,25 @@
 />
 } @else if (loadedComponent.error()) {
 <ds-empty-state
+    data-test="widget-loading-error"
     [framed]="true"
     icon="alert-triangle"
     tone="danger"
     [heading]="widget().metadata.name"
     [description]="'The ' + type() + ' widget remote could not be loaded.'"
 >
-    <ds-button variant="secondary" size="sm" (clicked)="retry()">
+    <ds-button
+        variant="secondary"
+        size="sm"
+        data-test="widget-retry"
+        (clicked)="retry()"
+    >
         Retry
     </ds-button>
 </ds-empty-state>
 } @else {
 <ds-empty-state
+    data-test="widget-loading"
     [framed]="true"
     [loading]="true"
     [heading]="widget().metadata.name"

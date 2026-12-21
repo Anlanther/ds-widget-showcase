@@ -55,9 +55,12 @@ test.describe("showcase visual baseline", () => {
         await authorizePage.signIn();
         await page.goto(APP_URLS.consoleLab);
         await expect(
-            page.getByRole("heading", { name: "Showcase Console" }).first(),
+            page
+                .getByTestId("sconsole-root")
+                .getByRole("heading", { name: "Showcase Console" })
+                .first(),
         ).toBeVisible();
-        await expect(page.getByText("Loading widget remote...")).toHaveCount(0);
+        await expect(page.getByTestId("widget-loading")).toHaveCount(0);
         await expect(page).toHaveScreenshot("console-lab-workspace.png", {
             fullPage: true,
         });

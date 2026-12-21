@@ -1,5 +1,6 @@
-<ds-stack [gap]="2">
+<ds-stack [gap]="2" data-test="cfilter-company">
     <ds-autocomplete
+        data-test="cfilter-company-input"
         label="Companies"
         placeholder="Search companies"
         [minLength]="1"
@@ -8,17 +9,18 @@
         (optionSelected)="addCompany($event)"
     />
     @if (value().length > 0) {
-        <ds-inline aria-label="Selected companies" [gap]="1" [wrap]="true">
-            @for (company of value(); track company) {
-                <ds-chip
-                    [label]="company"
-                    [interactive]="false"
-                    [selectable]="false"
-                    [removable]="true"
-                    removeLabel="Remove company"
-                    (removed)="removeCompany(company)"
-                />
-            }
-        </ds-inline>
+    <ds-inline aria-label="Selected companies" [gap]="1" [wrap]="true">
+        @for (company of value(); track company) {
+        <ds-chip
+            [attr.data-test]="'cfilter-company-' + company.toLowerCase().replace(' ', '-')"
+            [label]="company"
+            [interactive]="false"
+            [selectable]="false"
+            [removable]="true"
+            removeLabel="Remove company"
+            (removed)="removeCompany(company)"
+        />
+        }
+    </ds-inline>
     }
 </ds-stack>

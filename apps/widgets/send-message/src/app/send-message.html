@@ -1,4 +1,5 @@
 <app-widget-frame
+    data-test="wframe-root"
     [title]="host().title"
     [subtitle]="host().subtitle"
     [icon]="host().icon"
@@ -16,12 +17,13 @@
     </ds-badge>
     }
 
-    <div class="send-message__channel">
+    <div class="send-message__channel" data-test="sendmsg-channel">
         <span class="send-message__channel-label">Channel</span>
         <ds-badge size="sm" variant="outline">{{ channelLabel() }}</ds-badge>
     </div>
 
     <ds-select
+        data-test="sendmsg-type"
         label="Message type"
         [options]="typeOptions"
         [value]="messageType()"
@@ -29,18 +31,20 @@
     />
 
     <ds-input
+        data-test="sendmsg-text"
         label="Message"
         placeholder="Type a message to broadcast"
         [value]="draftText()"
         (valueChange)="draftText.set($event)"
     />
 
-    <span widgetFrameFooter class="send-message__note">
+    <span widgetFrameFooter class="send-message__note" data-test="sendmsg-note">
         {{ headingNote() }}
     </span>
     <ds-button
         widgetFrameFooter
         variant="primary"
+        data-test="sendmsg-send"
         iconStart="mail"
         [disabled]="!canSend()"
         (clicked)="send()"

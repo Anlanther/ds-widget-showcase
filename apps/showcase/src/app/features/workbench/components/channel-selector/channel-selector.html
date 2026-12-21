@@ -1,7 +1,11 @@
 @if (collapsed()) {
-<section class="channel-selector channel-selector--collapsed" aria-label="App channel">
+<section
+    class="channel-selector channel-selector--collapsed"
+    aria-label="App channel"
+>
     @if (canSwitch()) {
     <ds-menu
+        data-test="channel-select"
         [items]="menuItems"
         heading="App channel"
         selectionMode="single"
@@ -16,6 +20,7 @@
     />
     } @else {
     <ds-icon-button
+        data-test="channel-disabled"
         [icon]="triggerIcon()"
         [label]="triggerLabel()"
         shape="square"
@@ -28,12 +33,13 @@
     <h2 class="channel-selector__title">Channel</h2>
     <ds-select
         ariaLabel="App channel"
+        data-test="channel-select"
         [options]="selectOptions"
         [value]="selectValue()"
         [disabled]="!canSwitch()"
         (valueChange)="onSelectChange($event)"
     />
-    <p class="channel-selector__hint">
+    <p class="channel-selector__hint" data-test="channel-hint">
         @if (canSwitch()) { Widgets in this app talk on this channel. Colour
         channels connect apps that pick the same colour. } @else { Only
         workspace admins can switch the app channel. }

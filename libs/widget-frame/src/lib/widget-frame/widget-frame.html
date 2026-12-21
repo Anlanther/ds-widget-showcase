@@ -1,9 +1,10 @@
 <section
     class="widget-frame"
+    data-test="wframe-shell"
     [attr.aria-label]="title()"
     [attr.aria-busy]="loading() ? 'true' : null"
 >
-    <header class="widget-frame__header">
+    <header class="widget-frame__header" data-test="wframe-header">
         @if (hasToolbar()) {
         <div class="widget-frame__toolbar">
             @if (manageable()) {
@@ -23,12 +24,14 @@
             <ds-icon-button
                 icon="edit"
                 size="sm"
+                data-test="wframe-edit"
                 [label]="'Edit ' + title()"
                 (clicked)="onEdit()"
             />
             <ds-icon-button
                 icon="trash"
                 size="sm"
+                data-test="wframe-remove"
                 [label]="'Remove ' + title()"
                 (clicked)="onRemove()"
             />
@@ -54,6 +57,7 @@
 
     @if (loading()) {
     <ds-empty-state
+        data-test="wframe-loading"
         [fill]="true"
         [loading]="true"
         [loadingLabel]="loadingLabel()"
@@ -61,6 +65,7 @@
     />
     } @else if (error()) {
     <ds-empty-state
+        data-test="wframe-error"
         [fill]="true"
         icon="alert-triangle"
         tone="danger"
@@ -72,6 +77,7 @@
             variant="secondary"
             size="sm"
             iconStart="refresh"
+            data-test="wframe-retry"
             (clicked)="onRetry()"
         >
             {{ retryLabel() }}
@@ -79,12 +85,12 @@
         }
     </ds-empty-state>
     } @else {
-    <div class="widget-frame__content">
+    <div class="widget-frame__content" data-test="wframe-content">
         <ng-content />
     </div>
 
     @if (hasFooter()) {
-    <footer class="widget-frame__footer">
+    <footer class="widget-frame__footer" data-test="wframe-footer">
         <ng-content select="[widgetFrameFooter]" />
     </footer>
     } }

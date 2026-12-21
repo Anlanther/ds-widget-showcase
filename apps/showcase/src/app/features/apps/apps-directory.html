@@ -1,5 +1,10 @@
-<section class="apps-directory" aria-labelledby="apps-directory-title">
+<section
+    class="apps-directory"
+    aria-labelledby="apps-directory-title"
+    data-test="apps-directory"
+>
     <ds-page-header
+        data-test="apps-heading"
         heading="App directory"
         headingId="apps-directory-title"
         description="Browse and discover every app available in this showcase. Use search, categories, and tags to narrow down a large catalog."
@@ -9,6 +14,7 @@
             [pill]="true"
             role="status"
             aria-live="polite"
+            data-test="apps-summary"
         >
             {{ summary() }}
         </ds-badge>
@@ -22,6 +28,7 @@
         <ds-inline [wrap]="true" [gap]="2" align="end">
             <ds-input
                 class="apps-directory__search"
+                data-test="apps-search"
                 type="search"
                 ariaLabel="Search apps"
                 placeholder="Search by name, description, category, or tag"
@@ -34,6 +41,7 @@
             @if (tagOptions().length > 0) {
             <ds-select
                 class="apps-directory__tag-filter"
+                data-test="apps-tag-filter"
                 ariaLabel="Filter apps by tag"
                 placeholder="Filter by tag"
                 [multiple]="true"
@@ -46,6 +54,7 @@
             <ds-button
                 variant="outline"
                 iconStart="x"
+                data-test="apps-clear-filters"
                 (clicked)="clearFilters()"
             >
                 Clear filters
@@ -56,6 +65,7 @@
         @if (categoryOptions().length > 1) {
         <ds-chip-list
             ariaLabel="Filter apps by category"
+            data-test="apps-category-filter"
             selectionMode="single"
             [options]="categoryOptions()"
             [value]="categoryFilter()"
@@ -66,6 +76,7 @@
 
     @if (apps().length === 0) {
     <ds-empty-state
+        data-test="apps-empty"
         [framed]="true"
         role="status"
         icon="grid"
@@ -74,18 +85,30 @@
     />
     } @else if (filteredApps().length === 0) {
     <ds-empty-state
+        data-test="apps-empty-filtered"
         [framed]="true"
         role="status"
         icon="search"
         heading="No matching apps"
         description="Try a different search term or clear the active filters."
     >
-        <ds-button variant="outline" iconStart="x" (clicked)="clearFilters()">
+        <ds-button
+            variant="outline"
+            iconStart="x"
+            data-test="apps-empty-clear-filters"
+            (clicked)="clearFilters()"
+        >
             Clear filters
         </ds-button>
     </ds-empty-state>
     } @else {
-    <ds-grid-list cols="auto" [gutter]="4" minColWidth="280px" ariaLabel="Apps">
+    <ds-grid-list
+        cols="auto"
+        [gutter]="4"
+        minColWidth="280px"
+        ariaLabel="Apps"
+        data-test="apps-grid"
+    >
         @for (card of visibleAppCards(); track card.id) {
         <ds-grid-tile>
             <app-app-card

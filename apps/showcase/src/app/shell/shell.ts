@@ -168,12 +168,14 @@ export class AppShell {
                 label: "Apps",
                 icon: "grid",
                 group: SHELL_TAB_GROUPS.fixed,
+                testId: `shell-tab-${APPS_TAB_ID}`,
             },
             {
                 id: MY_APPS_TAB_ID,
                 label: "My Apps",
                 icon: "user",
                 group: SHELL_TAB_GROUPS.fixed,
+                testId: `shell-tab-${MY_APPS_TAB_ID}`,
             },
             ...this.openTabs().map((tab) => ({
                 id: tab.id,
@@ -183,6 +185,7 @@ export class AppShell {
                 badgeVariant: tab.badgeVariant,
                 closable: true,
                 group: SHELL_TAB_GROUPS.workspaces,
+                testId: `shell-tab-${tab.slug ?? tab.id}`,
             })),
         ],
         { debugName: "shell.tabItems" },

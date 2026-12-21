@@ -34,6 +34,9 @@ enableGridDevValidations();
     providers: [CoreGridStore, CoreGridGridSession],
     templateUrl: "./core-grid.html",
     styleUrl: "./core-grid.scss",
+    host: {
+        "data-test": "core-grid-root",
+    },
 })
 export class CoreGrid {
     readonly host = input.required<WidgetHostInputs>();

@@ -39,34 +39,27 @@ test.describe("showcase deployment artifact", () => {
 
             await page.goto(SHOWCASE_DEPLOY_URL);
             await expect(page).toHaveURL(/#\/auth\/authorize/);
-            await expect(
-                page.getByRole("heading", { name: "Sign in to Showcase" }),
-            ).toBeVisible();
-            await expect(
-                page.getByRole("button", { name: "Continue as Avery Admin" }),
-            ).toBeVisible();
+            await expect(page.getByTestId("auth-heading")).toBeVisible();
+            await expect(page.getByTestId("auth-persona-admin")).toBeVisible();
             expect(manifestRequests.length).toBeGreaterThan(0);
 
-            await page
-                .getByRole("button", { name: "Continue as Avery Admin" })
-                .click();
+            await page.getByTestId("auth-persona-admin").click();
             await expect(page).not.toHaveURL(/#\/auth\//);
-            await expect(
-                page.getByRole("heading", { name: "App directory" }),
-            ).toBeVisible();
+            await expect(page.getByTestId("apps-heading")).toBeVisible();
 
-            await page
-                .getByRole("button", { name: "Open Interopability Test" })
-                .click();
+            await page.getByTestId("app-card-interopability-test").click();
             await expect(
-                page.getByRole("heading", { name: "Send Message" }).first(),
+                page
+                    .locator('[data-test="sendmsg-root"]:visible')
+                    .getByRole("heading", { name: "Send Message" })
+                    .first(),
             ).toBeVisible({ timeout: 30000 });
-            await expect(page.locator("app-widget-frame")).toHaveCount(3, {
+            await expect(page.getByTestId("wframe-root")).toHaveCount(3, {
                 timeout: 30000,
             });
-            await expect(
-                page.getByText("Loading widget remote..."),
-            ).toHaveCount(0, { timeout: 30000 });
+            await expect(page.getByTestId("widget-loading")).toHaveCount(0, {
+                timeout: 30000,
+            });
             expect(pageErrors).toEqual([]);
         });
     });
@@ -107,9 +100,7 @@ test.describe("showcase deployment artifact", () => {
                 expect(runtimeConfig.apiBaseUrl).toMatch(/^https:\/\//);
                 expect(runtimeConfig.apiBaseUrl).not.toContain("localhost");
             }
-            if (
-                process.env["DEPLOY_SHOWCASE_API_BASE_URL"] !== undefined
-            ) {
+            if (process.env["DEPLOY_SHOWCASE_API_BASE_URL"] !== undefined) {
                 expect(runtimeConfig.apiBaseUrl).toBe(
                     process.env["DEPLOY_SHOWCASE_API_BASE_URL"],
                 );
@@ -118,8 +109,8 @@ test.describe("showcase deployment artifact", () => {
                 process.env["DEPLOY_SHOWCASE_API_AUTH_MODE"] ?? "cookie",
             );
             expect(runtimeConfig.useHashRouting).toBe(
-                (process.env["DEPLOY_SHOWCASE_USE_HASH_ROUTING"] ??
-                    "true") === "true",
+                (process.env["DEPLOY_SHOWCASE_USE_HASH_ROUTING"] ?? "true") ===
+                    "true",
             );
 
             const expectedManifestUrl = new URL(
@@ -135,14 +126,17 @@ test.describe("showcase deployment artifact", () => {
             const pageErrors: string[] = [];
             page.on("pageerror", (error) => pageErrors.push(error.message));
 
-            await page.route("**/module-federation.manifest.json", async (route) => {
-                manifestRequests.push(route.request().url());
-                await route.fulfill({
-                    status: 200,
-                    headers: corsHeaders,
-                    body: "{}",
-                });
-            });
+            await page.route(
+                "**/module-federation.manifest.json",
+                async (route) => {
+                    manifestRequests.push(route.request().url());
+                    await route.fulfill({
+                        status: 200,
+                        headers: corsHeaders,
+                        body: "{}",
+                    });
+                },
+            );
             await page.route("**/api/oauth/session", async (route) => {
                 await route.fulfill({
                     status: 401,
@@ -168,12 +162,8 @@ test.describe("showcase deployment artifact", () => {
 
             await page.goto(SHOWCASE_DEPLOY_URL);
             await expect(page).toHaveURL(/\/auth\/authorize/);
-            await expect(
-                page.getByRole("heading", { name: "Sign in to Showcase" }),
-            ).toBeVisible();
-            await expect(
-                page.getByRole("button", { name: "Continue as Avery Admin" }),
-            ).toBeVisible();
+            await expect(page.getByTestId("auth-heading")).toBeVisible();
+            await expect(page.getByTestId("auth-persona-admin")).toBeVisible();
             expect(manifestRequests).toContain(expectedManifestUrl);
             expect(pageErrors).toEqual([]);
         });

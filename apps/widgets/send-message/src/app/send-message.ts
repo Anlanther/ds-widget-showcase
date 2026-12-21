@@ -35,6 +35,9 @@ import {
     ],
     templateUrl: "./send-message.html",
     styleUrl: "./send-message.scss",
+    host: {
+        "data-test": "sendmsg-root",
+    },
 })
 export class SendMessage {
     readonly host = input.required<WidgetHostInputs>();

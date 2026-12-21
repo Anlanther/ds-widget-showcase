@@ -1,5 +1,9 @@
-<main class="auth-page">
-    <section class="auth-panel" aria-live="polite">
+<main class="auth-page" data-test="auth-callback-page">
+    <section
+        class="auth-panel"
+        aria-live="polite"
+        data-test="auth-callback-panel"
+    >
         <div class="auth-brand">
             <span class="auth-brand__mark">
                 <ds-icon name="sparkles" size="md" />
@@ -23,7 +27,11 @@
             heading="Sign in could not be completed"
             [description]="error() ?? undefined"
         >
-            <ds-button variant="primary" (clicked)="restart()">
+            <ds-button
+                variant="primary"
+                data-test="auth-callback-restart"
+                (clicked)="restart()"
+            >
                 Return to sign in
             </ds-button>
         </ds-empty-state>

@@ -1,22 +1,25 @@
 import {
     Component,
+    DestroyRef,
     ElementRef,
+    TemplateRef,
     computed,
+    effect,
     inject,
     input,
     model,
     output,
     signal,
     viewChild,
-    viewChildren,
 } from "@angular/core";
-import { DsSize } from '@design-system/tokens';
+import { DsSize } from "@design-system/tokens";
 import {
     DsButtonVariant,
     DsIcon,
     DsIconButton,
     DsIconButtonShape,
-} from '@design-system/ui';
+} from "@design-system/ui";
+import { DsOverlayRef, DsOverlayService } from "../overlay/overlay";
 
 export type DsMenuPlacement =
     "bottom-start" | "bottom-end" | "top-start" | "top-end";
@@ -39,21 +42,21 @@ let nextMenuId = 0;
 @Component({
     selector: "ds-menu",
     imports: [DsIconButton, DsIcon],
-    templateUrl: './menu.html',
-    styleUrl: './menu.scss',
+    templateUrl: "./menu.html",
+    styleUrl: "./menu.scss",
     host: {
         "[attr.data-ds-density]": "size() ?? null",
         "[style.--ds-menu-min-width]": "minWidth() ?? null",
-        "(document:pointerdown)": "onDocumentPointerdown($event)",
-        "(document:keydown)": "onDocumentKeydown($event)",
     },
 })
 export class DsMenu {
+    private readonly overlayService = inject(DsOverlayService);
     private readonly elementRef = inject(ElementRef<HTMLElement>);
     private readonly trigger = viewChild(DsIconButton);
-    private readonly itemButtons =
-        viewChildren<ElementRef<HTMLButtonElement>>("itemButton");
+    private readonly templateRef =
+        viewChild<TemplateRef<unknown>>("overlayTemplate");
     private readonly fallbackId = `ds-menu-${++nextMenuId}`;
+    private overlayRef: DsOverlayRef | null = null;
 
     readonly items = input<readonly DsMenuItem[]>([]);
     readonly heading = input<string | undefined>(undefined);
@@ -84,6 +87,23 @@ export class DsMenu {
         this.isCheckable() ? "menuitemradio" : "menuitem",
     );
 
+    constructor() {
+        effect(() => {
+            const open = this.open();
+            const template = this.templateRef();
+            if (open && template && !this.overlayRef) {
+                this.openOverlay(template);
+            } else if (!open && this.overlayRef) {
+                this.overlayRef.close("programmatic");
+            }
+        });
+
+        inject(DestroyRef).onDestroy(() => {
+            this.overlayRef?.close("programmatic");
+            this.overlayRef = null;
+        });
+    }
+
     toggleFromTrigger(): void {
         if (this.open()) {
             this.close(true);
@@ -93,13 +113,17 @@ export class DsMenu {
     }
 
     close(restoreFocus: boolean): void {
-        if (!this.open()) {
+        if (!this.open() && !this.overlayRef) {
             return;
         }
-        this.open.set(false);
-        this.closed.emit();
         if (restoreFocus) {
             this.trigger()?.focus();
+        }
+        if (this.overlayRef) {
+            this.overlayRef.close("programmatic");
+        } else {
+            this.open.set(false);
+            this.closed.emit();
         }
     }
 
@@ -157,23 +181,45 @@ export class DsMenu {
         }
     }
 
-    protected onDocumentPointerdown(event: PointerEvent): void {
-        if (!this.open()) {
-            return;
-        }
-        const target = event.target;
-        if (
-            target instanceof Node &&
-            !this.elementRef.nativeElement.contains(target)
-        ) {
-            this.close(false);
-        }
-    }
+    private openOverlay(template: TemplateRef<unknown>): void {
+        let ref: DsOverlayRef | null = null;
+        ref = this.overlayService.openTemplate({
+            template,
+            anchor: this.elementRef.nativeElement,
+            placement: this.placement(),
+            modal: false,
+            interactive: true,
+            lockScroll: false,
+            trapFocus: false,
+            focusOnOpen: false,
+            restoreFocus: false,
+            closeOnEscape: true,
+            closeOnOutsidePointer: true,
+            zIndex: "dropdown",
+            density: this.size() ?? undefined,
+            onClose: (reason) => {
+                if (this.overlayRef !== ref) {
+                    return;
+                }
+                this.overlayRef = null;
+                if (this.open()) {
+                    this.open.set(false);
+                }
+                this.closed.emit();
+                if (reason === "escape") {
+                    this.trigger()?.focus();
+                }
+            },
+        });
+        this.overlayRef = ref;
+        this.opened.emit();
 
-    protected onDocumentKeydown(event: KeyboardEvent): void {
-        if (this.open() && event.key === "Escape") {
-            this.close(true);
-        }
+        const targetIndex = this.activeIndex();
+        setTimeout(() => {
+            if (this.open()) {
+                this.focusItem(targetIndex);
+            }
+        }, 0);
     }
 
     private openMenu(focus: "first" | "last" | "selected"): void {
@@ -203,12 +249,6 @@ export class DsMenu {
 
         this.activeIndex.set(targetIndex);
         this.open.set(true);
-        this.opened.emit();
-        setTimeout(() => {
-            if (this.open()) {
-                this.focusItem(targetIndex);
-            }
-        }, 0);
     }
 
     private enabledIndexes(): number[] {
@@ -239,10 +279,20 @@ export class DsMenu {
     }
 
     private focusItem(index: number): void {
-        const button = this.itemButtons()[index]?.nativeElement;
+        const button = this.itemButtons()[index];
         if (button && !button.disabled) {
             this.activeIndex.set(index);
             button.focus();
         }
+    }
+
+    private itemButtons(): HTMLButtonElement[] {
+        const element = this.overlayRef?.element;
+        if (!element) {
+            return [];
+        }
+        return Array.from(
+            element.querySelectorAll<HTMLButtonElement>(".ds-menu__item"),
+        );
     }
 }

@@ -23,6 +23,7 @@ export interface DsTabItem {
     readonly disabled?: boolean;
     readonly closable?: boolean;
     readonly group?: string;
+    readonly testId?: string;
 }
 
 @Component({

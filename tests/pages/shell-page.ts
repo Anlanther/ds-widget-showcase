@@ -5,40 +5,35 @@ export class ShellPage {
     constructor(readonly page: Page) {}
 
     async expectAppsDirectory(): Promise<void> {
+        await expect(this.page.getByTestId("apps-heading")).toBeVisible();
         await expect(
-            this.page.getByRole("heading", { name: "App directory" }),
-        ).toBeVisible();
-        await expect(
-            this.page.getByRole("button", { name: /^Open / }).first(),
+            this.page.getByTestId("app-card-interopability-test"),
         ).toBeVisible();
     }
 
     async openMyApps(): Promise<void> {
         await this.page.goto(APP_URLS.myApps);
-        await expect(
-            this.page.getByRole("heading", { name: "Your apps" }),
-        ).toBeVisible();
+        await expect(this.page.getByTestId("my-apps-heading")).toBeVisible();
     }
 
     async openBuiltInApp(): Promise<void> {
         await this.page.goto(APP_URLS.apps);
         await this.expectAppsDirectory();
-        await this.page
-            .getByRole("button", { name: "Open Interopability Test" })
-            .click();
+        await this.page.getByTestId("app-card-interopability-test").click();
         await expect(
-            this.page.getByRole("heading", { name: "Send Message" }).first(),
+            this.page
+                .getByTestId("sendmsg-root")
+                .getByRole("heading", { name: "Send Message" })
+                .first(),
         ).toBeVisible();
     }
 
     async expectWidgetsLoaded(): Promise<void> {
-        await expect(this.page.locator("app-widget-frame")).toHaveCount(3);
-        await expect(
-            this.page.getByText("Loading widget remote..."),
-        ).toHaveCount(0);
+        await expect(this.page.getByTestId("wframe-root")).toHaveCount(3);
+        await expect(this.page.getByTestId("widget-loading")).toHaveCount(0);
         await expect(
             this.page
-                .locator("app-widget-frame")
+                .getByTestId("wframe-root")
                 .getByRole("heading", { level: 2 }),
         ).toHaveCount(3);
     }

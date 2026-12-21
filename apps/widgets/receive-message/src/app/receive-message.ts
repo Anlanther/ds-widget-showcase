@@ -47,6 +47,9 @@ import { ReceiveMessageStore } from "./state/receive-message.store";
     providers: [ReceiveMessageStore],
     templateUrl: "./receive-message.html",
     styleUrl: "./receive-message.scss",
+    host: {
+        "data-test": "recvmsg-root",
+    },
 })
 export class ReceiveMessage {
     readonly host = input.required<WidgetHostInputs>();

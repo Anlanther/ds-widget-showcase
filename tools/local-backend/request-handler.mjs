@@ -29,6 +29,14 @@ export function createRequestHandler(store, oauth) {
     }
 
     const routes = [
+        {
+            method: "POST",
+            path: "/api/dev/reset",
+            handler: async ({ req, res }) => {
+                await store.reset();
+                respondJson(req, res, 200, { ok: true });
+            },
+        },
         ...createOAuthRoutes({ store, oauth, getSession }),
         ...createUserRoutes({ store, requireSession }),
     ];

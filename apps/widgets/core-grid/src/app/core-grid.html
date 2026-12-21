@@ -1,4 +1,5 @@
 <app-widget-frame
+    data-test="wframe-root"
     [title]="host().title"
     [subtitle]="host().subtitle"
     [icon]="host().icon"
@@ -21,10 +22,11 @@
     </ds-badge>
     }
 
-    <div class="core-grid__layout">
-        <div class="core-grid__toolbar">
+    <div class="core-grid__layout" data-test="core-grid-layout">
+        <div class="core-grid__toolbar" data-test="core-grid-toolbar">
             <ds-button
                 size="sm"
+                data-test="core-grid-mode-editable"
                 [variant]="store.mode() === 'editable' ? 'primary' : 'ghost'"
                 (clicked)="grid.setMode('editable')"
             >
@@ -32,6 +34,7 @@
             </ds-button>
             <ds-button
                 size="sm"
+                data-test="core-grid-mode-server"
                 [variant]="store.mode() === 'server' ? 'primary' : 'ghost'"
                 (clicked)="grid.setMode('server')"
             >
@@ -42,6 +45,7 @@
             <ds-button
                 size="sm"
                 variant="ghost"
+                data-test="core-grid-cancel"
                 [disabled]="store.editController.saving()"
                 (clicked)="store.cancelEdit()"
             >
@@ -50,6 +54,7 @@
             <ds-button
                 size="sm"
                 variant="primary"
+                data-test="core-grid-send"
                 [disabled]="
                         !store.editController.dirty() ||
                         store.editController.saving()
@@ -63,6 +68,7 @@
             <ds-button
                 size="sm"
                 variant="secondary"
+                data-test="core-grid-edit"
                 (clicked)="store.startEdit()"
             >
                 Edit
@@ -71,9 +77,15 @@
         </div>
 
         @if (store.mode() === 'editable') {
-        <app-core-grid-editable-grid [gridContext]="gridContext" />
+        <app-core-grid-editable-grid
+            data-test="core-grid-editable"
+            [gridContext]="gridContext"
+        />
         } @else {
-        <app-core-grid-server-grid [gridContext]="gridContext" />
+        <app-core-grid-server-grid
+            data-test="core-grid-server"
+            [gridContext]="gridContext"
+        />
         }
     </div>
 </app-widget-frame>

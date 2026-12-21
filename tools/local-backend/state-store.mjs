@@ -175,10 +175,21 @@ export function createStateStore() {
         return write;
     }
 
+    function reset() {
+        for (const sessionId of Object.keys(state.sessions)) {
+            delete state.sessions[sessionId];
+        }
+        for (const userId of Object.keys(state.users)) {
+            delete state.users[userId];
+        }
+        return save();
+    }
+
     return {
         filePath,
         load,
         save,
+        reset,
         getState: () => state,
     };
 }

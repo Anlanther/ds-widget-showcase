@@ -1,4 +1,5 @@
 <ds-dialog
+    data-test="my-apps-create-dialog"
     [open]="open()"
     (openChange)="onOpenChange($event)"
     heading="Create app"
@@ -7,6 +8,7 @@
 >
     <ds-stack [gap]="4">
         <ds-input
+            data-test="my-apps-create-name"
             label="Name"
             [value]="name()"
             (valueChange)="name.set($event)"
@@ -17,6 +19,7 @@
         />
 
         <ds-input
+            data-test="my-apps-create-description"
             label="Description"
             [value]="description()"
             (valueChange)="description.set($event)"
@@ -25,6 +28,7 @@
         />
 
         <ds-input
+            data-test="my-apps-create-category"
             label="Category"
             hint="Used to match suggestions"
             [value]="category()"
@@ -34,6 +38,7 @@
         />
 
         <ds-input
+            data-test="my-apps-create-tags"
             label="Tags"
             hint="Separate tags with commas"
             [value]="tagsText()"
@@ -71,8 +76,19 @@
     </ds-stack>
 
     <div dsDialogFooter>
-        <ds-button variant="ghost" (clicked)="onCancel()">Cancel</ds-button>
-        <ds-button variant="primary" iconStart="plus" (clicked)="onSave()">
+        <ds-button
+            variant="ghost"
+            data-test="my-apps-create-cancel"
+            (clicked)="onCancel()"
+        >
+            Cancel
+        </ds-button>
+        <ds-button
+            variant="primary"
+            iconStart="plus"
+            data-test="my-apps-create-submit"
+            (clicked)="onSave()"
+        >
             Create app
         </ds-button>
     </div>

@@ -35,24 +35,26 @@ test.describe("persisted widget state", () => {
     }) => {
         await page.goto(APP_URLS.root);
         await authorizePage.signIn();
-        await page
-            .getByRole("button", { name: "Open Interopability Test" })
-            .click();
+        await page.getByTestId("app-card-interopability-test").click();
         await expect(
-            page.getByRole("heading", { name: "Send Message" }).first(),
+            page
+                .locator('[data-test="sendmsg-root"]:visible')
+                .getByRole("heading", { name: "Send Message" })
+                .first(),
         ).toBeVisible();
-        await expect(page.getByText("Loading widget remote...")).toHaveCount(0);
+        await expect(page.getByTestId("widget-loading")).toHaveCount(0);
 
         const messageText = `Persisted message ${randomUUID()}`;
-        const sendWidget = page.locator("app-send-message:visible");
-        const receiveWidget = page.locator("app-receive-message:visible");
+        const sendWidget = page.locator('[data-test="sendmsg-root"]:visible');
+        const receiveWidget = page.locator(
+            '[data-test="recvmsg-root"]:visible',
+        );
 
         await sendWidget
-            .getByRole("textbox", { name: "Message", exact: true })
+            .getByTestId("sendmsg-text")
+            .locator("input")
             .fill(messageText);
-        await sendWidget
-            .getByRole("button", { name: "Send", exact: true })
-            .click();
+        await sendWidget.getByTestId("sendmsg-send").locator("button").click();
         await expect(receiveWidget.getByText(messageText)).toBeVisible();
 
         await expect
@@ -72,18 +74,26 @@ test.describe("persisted widget state", () => {
 
         await page.reload();
         await expect(
-            page.getByRole("heading", { name: "Send Message" }).first(),
+            page
+                .locator('[data-test="sendmsg-root"]:visible')
+                .getByRole("heading", { name: "Send Message" })
+                .first(),
         ).toBeVisible();
         await expect(
-            page.locator("app-receive-message:visible").getByText(messageText),
+            page
+                .locator('[data-test="recvmsg-root"]:visible')
+                .getByText(messageText),
         ).toBeVisible();
 
         await page
-            .locator("app-receive-message:visible")
-            .getByRole("button", { name: "Clear" })
+            .locator('[data-test="recvmsg-root"]:visible')
+            .getByTestId("recvmsg-clear")
+            .locator("button")
             .click();
         await expect(
-            page.locator("app-receive-message:visible").getByText(messageText),
+            page
+                .locator('[data-test="recvmsg-root"]:visible')
+                .getByText(messageText),
         ).toHaveCount(0);
 
         await expect
@@ -103,7 +113,9 @@ test.describe("persisted widget state", () => {
 
         await page.reload();
         await expect(
-            page.locator("app-receive-message:visible").getByText(messageText),
+            page
+                .locator('[data-test="recvmsg-root"]:visible')
+                .getByText(messageText),
         ).toHaveCount(0);
     });
 
@@ -113,38 +125,39 @@ test.describe("persisted widget state", () => {
     }) => {
         await page.goto(APP_URLS.root);
         await authorizePage.signIn();
-        await page.getByRole("button", { name: "Open Orders" }).click();
-        await expect(page.getByRole("tab", { name: "Orders" })).toBeVisible();
+        await page.getByTestId("app-card-orders").click();
+        await expect(page.getByTestId("shell-tab-orders")).toBeVisible();
         await expect(
-            page.getByRole("heading", { name: "Core Grid" }).first(),
+            page
+                .getByTestId("core-grid-root")
+                .getByRole("heading", { name: "Core Grid" })
+                .first(),
         ).toBeVisible();
-        await expect(page.getByText("Loading widget remote...")).toHaveCount(0);
+        await expect(page.getByTestId("widget-loading")).toHaveCount(0);
 
-        await page.getByRole("button", { name: "Widgets" }).click();
-        await page
-            .getByRole("button", {
-                name: "Add Core Filter widget to the workspace",
-            })
-            .click();
-        await page
-            .getByRole("button", { name: "Close widget menu" })
-            .click();
+        await page.getByTestId("wsidebar-widgets-toggle").click();
+        await page.getByTestId("wmenu-add-core-filter").click();
+        await page.getByTestId("wmenu-close").click();
 
-        const filterWidget = page.locator("app-core-filter:visible");
+        const filterWidget = page.locator('[data-test="cfilter-root"]:visible');
         await expect(filterWidget).toHaveCount(1);
         await expect(
             filterWidget.getByRole("heading", { name: "Core Filter" }).first(),
         ).toBeVisible();
 
         await filterWidget
-            .getByRole("combobox", { name: "Add filter" })
+            .getByTestId("cfilter-add")
+            .getByRole("combobox")
             .click();
         await page.getByRole("option", { name: "Country" }).click();
+        await expect(
+            filterWidget
+                .getByTestId("cfilter-panel-country")
+                .getByRole("button", { name: "Country", exact: true }),
+        ).toHaveAttribute("aria-expanded", "true");
         await filterWidget
-            .getByRole("button", { name: "Country", exact: true })
-            .click();
-        await filterWidget
-            .getByRole("combobox", { name: "Countries" })
+            .getByTestId("cfilter-country")
+            .getByRole("combobox")
             .click();
         await page.getByRole("option", { name: "Canada" }).click();
         await page.keyboard.press("Escape");
@@ -164,17 +177,23 @@ test.describe("persisted widget state", () => {
 
         await page.reload();
         await expect(
-            page.getByRole("heading", { name: "Core Grid" }).first(),
+            page
+                .getByTestId("core-grid-root")
+                .getByRole("heading", { name: "Core Grid" })
+                .first(),
         ).toBeVisible();
         await expect(
-            page.locator("app-core-filter:visible").getByRole("combobox", {
-                name: "Countries",
-            }),
+            page
+                .locator('[data-test="cfilter-root"]:visible')
+                .getByTestId("cfilter-country")
+                .getByRole("combobox"),
         ).toContainText("Canada");
 
-        await page.locator("app-core-filter:visible").getByRole("button", {
-            name: "Clear all",
-        }).click();
+        await page
+            .locator('[data-test="cfilter-root"]:visible')
+            .getByTestId("cfilter-clear-all")
+            .locator("button")
+            .click();
         await expect
             .poll(
                 async () => {
@@ -189,10 +208,13 @@ test.describe("persisted widget state", () => {
             .toEqual({});
 
         await page
-            .locator("app-core-filter:visible")
-            .getByRole("button", { name: "Remove Core Filter" })
+            .locator('[data-test="cfilter-root"]:visible')
+            .getByTestId("wframe-remove")
+            .locator("button")
             .click();
-        await expect(page.locator("app-core-filter:visible")).toHaveCount(0);
+        await expect(
+            page.locator('[data-test="cfilter-root"]:visible'),
+        ).toHaveCount(0);
         await expect
             .poll(
                 async () => {

@@ -1,5 +1,6 @@
 @if (activeWorkspace(); as workspace) {
 <app-workspace-sidebar
+    data-test="wsidebar-root"
     [workspaces]="workspaces()"
     [activeWorkspace]="workspace"
     [collapsed]="sidebarCollapsed()"
@@ -21,6 +22,7 @@
     @for (gridWorkspace of workspaces(); track gridWorkspace.id) {
     <app-workspace-grid
         class="workspace-page__grid"
+        data-test="wsgrid-root"
         [hidden]="gridWorkspace.id !== workspace.id"
         [attr.inert]="gridWorkspace.id !== workspace.id ? '' : null"
         [active]="visible() && gridWorkspace.id === workspace.id"
@@ -34,6 +36,7 @@
     />
     } @if (widgetMenuOpen()) {
     <app-widget-menu
+        data-test="wmenu-root"
         [widgets]="widgetMenuWidgets()"
         [placedCounts]="placedWidgetCounts()"
         [loading]="widgetCatalogLoading()"
@@ -46,6 +49,7 @@
     }
 
     <app-widget-editor-dialog
+        data-test="wgedit-dialog"
         [open]="editorOpen()"
         [widget]="editingWidget()"
         [workspaceName]="workspace.label"
@@ -54,6 +58,7 @@
     />
 
     <app-workspace-editor-dialog
+        data-test="wsedit-dialog"
         [open]="workspaceEditorOpen()"
         [workspace]="workspace"
         (openChange)="onWorkspaceEditorOpenChange($event)"

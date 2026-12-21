@@ -12,8 +12,6 @@
 
 .ds-menu__panel {
     box-sizing: border-box;
-    position: absolute;
-    z-index: var(--ds-z-dropdown);
     display: flex;
     flex-direction: column;
     gap: 1px;
@@ -28,30 +26,6 @@
     animation: ds-menu-in var(--ds-motion-duration-fast)
         var(--ds-motion-easing-standard);
     transform-origin: top right;
-}
-
-.ds-menu__panel[data-placement="bottom-start"] {
-    top: calc(100% + var(--ds-space-2));
-    left: 0;
-    transform-origin: top left;
-}
-
-.ds-menu__panel[data-placement="bottom-end"] {
-    top: calc(100% + var(--ds-space-2));
-    right: 0;
-    transform-origin: top right;
-}
-
-.ds-menu__panel[data-placement="top-start"] {
-    bottom: calc(100% + var(--ds-space-2));
-    left: 0;
-    transform-origin: bottom left;
-}
-
-.ds-menu__panel[data-placement="top-end"] {
-    bottom: calc(100% + var(--ds-space-2));
-    right: 0;
-    transform-origin: bottom right;
 }
 
 @keyframes ds-menu-in {

@@ -1,4 +1,5 @@
 <app-widget-frame
+    data-test="wframe-root"
     [title]="host().title"
     [subtitle]="host().subtitle"
     [icon]="host().icon"
@@ -16,12 +17,13 @@
     </ds-badge>
     }
 
-    <div class="receive-message__channel">
+    <div class="receive-message__channel" data-test="recvmsg-channel">
         <span class="receive-message__channel-label">Channel</span>
         <ds-badge size="sm" variant="outline">{{ channelLabel() }}</ds-badge>
     </div>
 
     <ds-chip-list
+        data-test="recvmsg-types"
         label="Subscribed message types"
         [options]="typeOptions"
         [value]="selectedTypes()"
@@ -31,13 +33,14 @@
     />
 
     <ds-inline justify="between" [gap]="2">
-        <span class="receive-message__count"
+        <span class="receive-message__count" data-test="recvmsg-count"
             >{{ messages().length }} received</span
         >
         <ds-button
             variant="ghost"
             size="sm"
             iconStart="refresh"
+            data-test="recvmsg-clear"
             [disabled]="messages().length === 0"
             (clicked)="clear()"
         >
@@ -47,14 +50,15 @@
 
     @if (messages().length === 0) {
     <ds-empty-state
+        data-test="recvmsg-empty"
         [fill]="true"
         [framed]="true"
         description="No messages received yet. Send a message on this channel to see it here."
     />
     } @else {
-    <ul class="receive-message__list">
+    <ul class="receive-message__list" data-test="recvmsg-list">
         @for (message of messages(); track message.id) {
-        <li>
+        <li [attr.data-test]="'recvmsg-item-' + message.id">
             <ds-card variant="filled" padding="sm">
                 <ds-inline justify="between" [gap]="2">
                     <ds-badge

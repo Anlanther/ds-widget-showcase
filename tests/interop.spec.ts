@@ -14,20 +14,25 @@ async function openInteropabilityApp(
 ): Promise<void> {
     await page.goto(APP_URLS.root);
     await authorizePage.signIn();
-    await page
-        .getByRole("button", { name: "Open Interopability Test" })
-        .click();
+    await page.getByTestId("app-card-interopability-test").click();
     await expect(
-        page.getByRole("heading", { name: "Send Message" }).first(),
+        page
+            .locator('[data-test="sendmsg-root"]:visible')
+            .getByRole("heading", { name: "Send Message" })
+            .first(),
     ).toBeVisible();
-    await expect(page.getByText("Loading widget remote...")).toHaveCount(0);
+    await expect(page.getByTestId("widget-loading")).toHaveCount(0);
 }
 
 async function selectChannel(
     page: import("@playwright/test").Page,
     label: string,
 ): Promise<void> {
-    await page.getByRole("combobox", { name: "App channel" }).click();
+    await page
+        .locator('[data-test="shell-workspace-panel"]:not([hidden])')
+        .getByTestId("channel-select")
+        .getByRole("combobox")
+        .click();
     await page.getByRole("option", { name: new RegExp(`^${label}`) }).click();
 }
 
@@ -44,9 +49,11 @@ test.describe("interop messaging", () => {
     }) => {
         await openInteropabilityApp(page, authorizePage);
 
-        const sendWidget = page.locator("app-send-message:visible");
-        const receiveWidget = page.locator("app-receive-message:visible");
-        const loggerWidget = page.locator("app-message-logger:visible");
+        const sendWidget = page.locator('[data-test="sendmsg-root"]:visible');
+        const receiveWidget = page.locator(
+            '[data-test="recvmsg-root"]:visible',
+        );
+        const loggerWidget = page.locator('[data-test="msglog-root"]:visible');
         const messages = [
             { type: "Info", text: "Info broadcast" },
             { type: "Warning", text: "Warning broadcast" },
@@ -55,16 +62,19 @@ test.describe("interop messaging", () => {
 
         for (const message of messages) {
             await sendWidget
-                .getByRole("combobox", { name: "Message type" })
+                .getByTestId("sendmsg-type")
+                .getByRole("combobox")
                 .click();
             await page
                 .getByRole("option", { name: new RegExp(`^${message.type}`) })
                 .click();
             await sendWidget
-                .getByRole("textbox", { name: "Message", exact: true })
+                .getByTestId("sendmsg-text")
+                .locator("input")
                 .fill(message.text);
             await sendWidget
-                .getByRole("button", { name: "Send", exact: true })
+                .getByTestId("sendmsg-send")
+                .locator("button")
                 .click();
 
             await expect(receiveWidget.getByText(message.text)).toBeVisible();
@@ -78,9 +88,7 @@ test.describe("interop messaging", () => {
     }) => {
         await page.goto(APP_URLS.root);
         await authorizePage.signIn();
-        await expect(
-            page.getByRole("heading", { name: "App directory" }),
-        ).toBeVisible();
+        await expect(page.getByTestId("apps-heading")).toBeVisible();
 
         const result = await page.evaluate((): SelfEchoResult => {
             const bridge = (globalThis as unknown as Record<string, unknown>)[
@@ -170,37 +178,37 @@ test.describe("interop messaging", () => {
     }) => {
         await openInteropabilityApp(page, authorizePage);
 
-        const interopSend = page.locator("app-send-message:visible");
+        const interopSend = page.locator('[data-test="sendmsg-root"]:visible');
         await interopSend
-            .getByRole("textbox", { name: "Message", exact: true })
+            .getByTestId("sendmsg-text")
+            .locator("input")
             .fill("Private message");
-        await interopSend
-            .getByRole("button", { name: "Send", exact: true })
-            .click();
+        await interopSend.getByTestId("sendmsg-send").locator("button").click();
         await expect(
             page
-                .locator("app-receive-message:visible")
+                .locator('[data-test="recvmsg-root"]:visible')
                 .getByText("Private message"),
         ).toBeVisible();
         await expect(
             page
-                .locator("app-message-logger:visible")
+                .locator('[data-test="msglog-root"]:visible')
                 .getByText("Private message"),
         ).toBeVisible();
 
-        await page.getByRole("tab", { name: "Apps", exact: true }).click();
-        await page.getByRole("button", { name: "Open Console Lab" }).click();
+        await page.getByTestId("shell-tab-apps").click();
+        await page.getByTestId("app-card-console-lab").click();
         await expect(
-            page.getByRole("heading", { name: "Showcase Console" }).first(),
+            page
+                .getByTestId("sconsole-root")
+                .getByRole("heading", { name: "Showcase Console" })
+                .first(),
         ).toBeVisible();
-        await page
-            .locator(".ds-nav-list__item")
-            .filter({ hasText: "Activity" })
-            .first()
-            .click();
+        await page.getByTestId("wsidebar-nav-activity").click();
 
-        const consoleReceive = page.locator("app-receive-message:visible");
-        const consoleLogger = page.locator("app-message-logger:visible");
+        const consoleReceive = page.locator(
+            '[data-test="recvmsg-root"]:visible',
+        );
+        const consoleLogger = page.locator('[data-test="msglog-root"]:visible');
         await expect(
             consoleReceive.getByText(
                 "No messages received yet. Send a message on this channel to see it here.",
@@ -216,37 +224,32 @@ test.describe("interop messaging", () => {
             consoleReceive.getByText("Green", { exact: true }),
         ).toBeVisible();
 
-        await page.getByRole("tab", { name: "Interopability Test" }).click();
+        await page.getByTestId("shell-tab-interopability-test").click();
         await selectChannel(page, "Green");
         await expect(
             page
-                .locator("app-send-message:visible")
+                .locator('[data-test="sendmsg-root"]:visible')
                 .getByText("Green", { exact: true }),
         ).toBeVisible();
 
-        const sharedSend = page.locator("app-send-message:visible");
+        const sharedSend = page.locator('[data-test="sendmsg-root"]:visible');
         await sharedSend
-            .getByRole("textbox", { name: "Message", exact: true })
+            .getByTestId("sendmsg-text")
+            .locator("input")
             .fill("Shared message");
-        await sharedSend
-            .getByRole("button", { name: "Send", exact: true })
-            .click();
+        await sharedSend.getByTestId("sendmsg-send").locator("button").click();
 
-        await page.getByRole("tab", { name: "Console Lab" }).click();
-        await page
-            .locator(".ds-nav-list__item")
-            .filter({ hasText: "Activity" })
-            .first()
-            .click();
+        await page.getByTestId("shell-tab-console-lab").click();
+        await page.getByTestId("wsidebar-nav-activity").click();
 
         await expect(
             page
-                .locator("app-receive-message:visible")
+                .locator('[data-test="recvmsg-root"]:visible')
                 .getByText("Shared message"),
         ).toBeVisible();
         await expect(
             page
-                .locator("app-message-logger:visible")
+                .locator('[data-test="msglog-root"]:visible')
                 .getByText("Shared message"),
         ).toBeVisible();
     });

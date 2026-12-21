@@ -1,6 +1,7 @@
-<div class="workspace-sidebar">
+<div class="workspace-sidebar" data-test="wsidebar-root">
     <header class="workspace-sidebar__header">
         <ds-icon-button
+            data-test="wsidebar-toggle"
             [icon]="collapsed() ? 'chevrons-right' : 'chevrons-left'"
             [label]="
                 collapsed()
@@ -21,6 +22,7 @@
         <div class="workspace-sidebar__actions">
             @if (collapsed()) {
             <ds-icon-button
+                data-test="wsidebar-widgets-toggle"
                 icon="grid"
                 label="Open widget menu"
                 shape="square"
@@ -29,6 +31,7 @@
                 (clicked)="onWidgetMenuToggle()"
             />
             <ds-icon-button
+                data-test="wsidebar-edit"
                 icon="edit"
                 label="Edit workspace"
                 shape="square"
@@ -39,6 +42,7 @@
             <ds-button
                 variant="secondary"
                 iconStart="grid"
+                data-test="wsidebar-widgets-toggle"
                 [fullWidth]="true"
                 [pressed]="widgetMenuOpen()"
                 [disabled]="!canManageWidgets()"
@@ -49,6 +53,7 @@
             <ds-button
                 variant="ghost"
                 iconStart="edit"
+                data-test="wsidebar-edit"
                 [fullWidth]="true"
                 [disabled]="!canEditWorkspaceMetadata()"
                 (clicked)="onEditWorkspace()"
@@ -61,6 +66,7 @@
     }
 
     <app-channel-selector
+        data-test="channel-root"
         [selection]="channel()"
         [collapsed]="collapsed()"
         [canSwitch]="canSwitchAppChannel()"
@@ -69,6 +75,7 @@
 
     <ds-nav-list
         class="workspace-sidebar__nav"
+        data-test="wsidebar-nav"
         [items]="navItems()"
         [activeId]="activeWorkspace().id"
         [collapsed]="collapsed()"
@@ -84,6 +91,7 @@
     role="separator"
     aria-orientation="vertical"
     aria-label="Resize workspace sidebar"
+    data-test="wsidebar-resize"
     [attr.aria-valuemin]="minWidth"
     [attr.aria-valuemax]="maxWidth"
     [attr.aria-valuenow]="width()"

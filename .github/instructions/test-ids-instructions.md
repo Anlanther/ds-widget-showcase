@@ -1,0 +1,64 @@
+Add stable `data-test` attributes to showcase and widget templates so Playwright locators are short, unique, and independent of visible text.
+
+## Attribute and value format
+
+Use one attribute, `data-test`, with values in lowercase kebab-case:
+
+```html
+data-test="<scope>-<target>"</target></scope>
+```
+
+- `<scope>` identifies the owning shell area, showcase feature, shared shell, or widget. It is globally distinct and at most 10 characters long.
+- `<target>` identifies the element purpose or stable item key, such as `heading`, `empty-state`, `open-button`, `save-button`, `input-title`, `row-<stable-id>`, `tab-<stable-id>`, or `option-<stable-id>`.
+- Values are stable strings. Never include indexes, counts, visible text, or localized copy.
+- List items append a stable model ID or enum key in kebab-case, for example `app-card-orders` or `wmenu-add-core-grid`.
+- A component template uses unique values for its own elements. When the same component or widget renders multiple times, scope tests with an ancestor test ID instead of making every nested value globally unique.
+
+## Scope table
+
+Use the existing scope for an owner. Add a new short alias to this table when an owner needs one and keep it at most 10 characters.
+
+| Scope       | Owner                                              |
+| ----------- | -------------------------------------------------- |
+| `shell`     | Showcase shell, tabs, user menu, help, lock status |
+| `notif`     | Notification center and notification panel         |
+| `auth`      | Authorize and auth callback pages                  |
+| `apps`      | Apps directory                                     |
+| `my-apps`   | My Apps page                                       |
+| `app-card`  | App card component                                 |
+| `workspace` | Workspace page                                     |
+| `wmenu`     | Widget menu                                        |
+| `wsidebar`  | Workspace sidebar                                  |
+| `wsgrid`    | Workspace grid and Gridster host                   |
+| `wsedit`    | Workspace editor dialog                            |
+| `wgedit`    | Widget editor dialog                               |
+| `channel`   | Channel selector                                   |
+| `widget`    | Remote widget wrapper                              |
+| `wframe`    | Shared widget frame                                |
+| `core-grid` | Core Grid widget                                   |
+| `cfilter`   | Core Filter widget                                 |
+| `sendmsg`   | Send Message widget                                |
+| `recvmsg`   | Receive Message widget                             |
+| `msglog`    | Message Logger widget                              |
+| `sconsole`  | Showcase Console widget                            |
+
+## Placement rules
+
+- Put `data-test` on the interactive or asserted element, not an unrelated wrapper.
+- For a design system component, place `data-test` on the component host. When the test must interact with an inner native control, scope from that host, for example `page.getByTestId("sconsole-message").locator("input")`.
+- Keep `role`, `aria-label`, and visible text intact. `data-test` is additive and does not replace accessibility names.
+- Widget components set their root test ID through the component host metadata, using `<scope>-root`, and annotate the shared frame with `data-test="wframe-root"`.
+- `ds-tabs` and `ds-nav-list` items accept an optional `testId`; set it from the owner so dynamic tabs and navigation entries render `data-test` on their interactive buttons.
+- Dynamic keys use stable model IDs, slugs, or metadata types, never array indexes.
+
+## Playwright usage
+
+Playwright configs set `testIdAttribute: "data-test"` in `use`, so tests use `getByTestId` directly:
+
+```ts
+await page.getByTestId("apps-directory").getByTestId("app-card-orders").click();
+await page.getByTestId("wmenu-add-core-grid").click();
+await page.getByTestId("sconsole-message").locator("input").fill("Hello");
+```
+
+Prefer `getByTestId` for application and widget elements. Keep role locators for overlay options and third-party internals that do not expose a `data-test` attribute.

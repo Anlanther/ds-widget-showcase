@@ -33,10 +33,10 @@ Follow the steps in order. Ask for user input only where explicitly told to (Ste
 2. If the project is a monorepo (multiple `package.json` files), ask the user which
    app/package the E2E tests belong to, and run all commands with `cd` into that directory.
 3. Record:
-   - The **package root** where `node_modules`, `package.json`, and `playwright.config.ts` will live.
-   - The **dev server** (start command + URL). Read it from the `start`/`dev` script and its port.
-   - The **language** (TypeScript preferred; match the repo).
-   - The **test scripts** already present in `package.json`.
+    - The **package root** where `node_modules`, `package.json`, and `playwright.config.ts` will live.
+    - The **dev server** (start command + URL). Read it from the `start`/`dev` script and its port.
+    - The **language** (TypeScript preferred; match the repo).
+    - The **test scripts** already present in `package.json`.
 
 ## Step 1: Ensure Playwright is installed and configured
 
@@ -49,9 +49,9 @@ Run these from the package root:
    due to network restrictions, tell the user and continue - tests won't run but scaffolding can proceed.
 3. If `playwright.config.ts` does **not** exist, create it from `templates/playwright.config.ts`.
    Edit it so that:
-   - `testDir` is `./tests`.
-   - `webServer.command` matches the project's dev server and `webServer.url` matches its port.
-   - Only the `chromium` project is included unless the user asks for more browsers.
+    - `testDir` is `./tests`.
+    - `webServer.command` matches the project's dev server and `webServer.url` matches its port.
+    - Only the `chromium` project is included unless the user asks for more browsers.
 4. If a `playwright.config.ts` already exists, do not overwrite it; adapt only the parts that are missing
    (e.g. add a `webServer` block if absent) and tell the user what you changed.
 5. Add npm scripts if missing: `"test:e2e": "playwright test"` and `"test:e2e:ui": "playwright test --ui"`.
@@ -64,8 +64,9 @@ Ask the user (this is the required prompt) using a short numbered list:
 2. **What are the main features / user flows?** (e.g. "create an item", "search", "log in")
 3. **Which entry page(s) should tests start from?** (e.g. a landing page, a dashboard, a login page -
    include the URL/path if it differs from the dev server root)
-4. **What should tests select on?** (Are there stable `data-testid` attributes, roles, or
-   visible text? Prefer roles/test ids; note any mock API or DB the app depends on.)
+4. **What should tests select on?** (Are there stable `data-test` attributes, roles, or
+   visible text? Prefer `data-test` and `getByTestId` following
+   `.github/instructions/test-ids-instructions.md`; note any mock API or DB the app depends on.)
 5. **Do you already have a sample/mock data format** (JSON fixtures, API responses) tests can reuse?
 
 Wait for the answers before generating tests. If the user already provided this information
@@ -89,16 +90,16 @@ and adapt every value (base URL, class names, routes) to this project.
 2. `tests/models/selectors.model.ts` - an enum of selectors for elements that must be stable or appear
    in multiple page objects (only add ones you actually use).
 3. `tests/utils/util-functions.ts` - from `templates/util-functions.ts`. Include:
-   - an API mock helper (fulfill/fail a route) if the app makes network calls, and
-   - a `getMock…()` helper that builds test data objects with optional overrides.
-     Drop helpers that don't apply; add app-specific ones if useful.
+    - an API mock helper (fulfill/fail a route) if the app makes network calls, and
+    - a `getMock…()` helper that builds test data objects with optional overrides.
+      Drop helpers that don't apply; add app-specific ones if useful.
 4. `tests/utils/mocks/` - add JSON/TS fixture files only if the user provided data formats in Step 2,
    or derive minimal fixtures from what the app expects.
 5. `tests/pages/*.ts` - one page-object class per page, built from `templates/page-object.ts`.
-   - Store `readonly page: Page` and declare locators as `private readonly`.
-   - Assign locators in the constructor using role/placeholder/label/test-id locators (avoid brittle CSS when possible).
-   - Expose one method per user action/assertion, and wrap each **public** method body in `test.step('<human readable step>', async () => { ... })`.
-   - Assertions live in the page object (using `expect` from `@playwright/test`), so specs read as flows.
+    - Store `readonly page: Page` and declare locators as `private readonly`.
+    - Assign locators in the constructor using `getByTestId` for application widgets and role/placeholder/label locators for overlays or third-party controls (avoid brittle CSS when possible).
+    - Expose one method per user action/assertion, and wrap each **public** method body in `test.step('<human readable step>', async () => { ... })`.
+    - Assertions live in the page object (using `expect` from `@playwright/test`), so specs read as flows.
 6. `tests/pages/components/*.ts` - same rules as pages, one class per reusable component.
 7. `tests/fixtures/app-fixture.ts` - from `templates/app-fixture.ts`. Extend Playwright's `base` test,
    declare one fixture per page/component class, and instantiate each with `new X(page)`.
@@ -143,7 +144,7 @@ From the package root (add `cd <package-root>` first in any command run from the
 1. Run `npx tsc --noEmit -p tsconfig.json` only if tests are included there; otherwise rely on Playwright's compile.
 2. List tests without opening a browser: `npx playwright test --list`. This must succeed - if it fails, fix import/type errors before continuing.
 3. Optionally run a single fast smoke spec: `npx playwright test tests/<smoke>.spec.ts --project=chromium`.
-   - If the dev server can't start or browsers aren't installed, report the failure clearly and skip; do not claim the suite passed.
+    - If the dev server can't start or browsers aren't installed, report the failure clearly and skip; do not claim the suite passed.
 
 ## Step 9: Set up a CI workflow
 
@@ -155,20 +156,20 @@ Create a GitHub Actions workflow so the suite runs on every pull request.
    `apps/web/playwright-report/`).
 2. Create `.github/workflows/playwright.yml` in the repo root from `templates/playwright.yml`
    (the `templates/` directory of this skill). Adjust:
-   - `branches` under `pull_request` to the project's default/protected branch (usually `main`).
-   - `cache-dependency-path` to the discovered lockfile (e.g. `yarn.lock`/`pnpm-lock.yaml`); if the
-     project uses yarn/pnpm, switch `cache`, `npm ci`, and subsequent commands accordingly.
-   - Node version to match the project (`.nvmrc`, `engines`, or Dockerfile).
+    - `branches` under `pull_request` to the project's default/protected branch (usually `main`).
+    - `cache-dependency-path` to the discovered lockfile (e.g. `yarn.lock`/`pnpm-lock.yaml`); if the
+      project uses yarn/pnpm, switch `cache`, `npm ci`, and subsequent commands accordingly.
+    - Node version to match the project (`.nvmrc`, `engines`, or Dockerfile).
 3. If a Playwright workflow already exists, do not overwrite it - merge in any missing pieces
    (browser cache, artifact uploads, `concurrency`) and tell the user what you changed.
 4. Keep the template's defaults unless the user asks otherwise:
-   - Runs on `pull_request` only, with `concurrency` + `cancel-in-progress` to cancel stale runs.
-   - Caches Playwright browsers keyed on the installed Playwright version.
-   - Installs only Chromium with `--with-deps` (Linux CI is the only place to use `--with-deps`).
-   - Sets `CI=true` and `HEADLESS=true` so the config runs headless (see `playwright.config.ts`,
-     which reads `HEADLESS`).
-   - Uploads `playwright-report/` and `test-results/` artifacts with `if: ${{ !cancelled() }}` so
-     reports are kept even when tests fail.
+    - Runs on `pull_request` only, with `concurrency` + `cancel-in-progress` to cancel stale runs.
+    - Caches Playwright browsers keyed on the installed Playwright version.
+    - Installs only Chromium with `--with-deps` (Linux CI is the only place to use `--with-deps`).
+    - Sets `CI=true` and `HEADLESS=true` so the config runs headless (see `playwright.config.ts`,
+      which reads `HEADLESS`).
+    - Uploads `playwright-report/` and `test-results/` artifacts with `if: ${{ !cancelled() }}` so
+      reports are kept even when tests fail.
 5. Make sure the artifact/report paths match this project's `playwright.config.ts` `reporter`
    (`html` writes `playwright-report/`) and `outputDir` (default `test-results/`).
 

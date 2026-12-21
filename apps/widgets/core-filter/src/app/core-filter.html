@@ -1,4 +1,5 @@
 <app-widget-frame
+    data-test="wframe-root"
     [title]="host().title"
     [subtitle]="host().subtitle"
     [icon]="host().icon"
@@ -11,25 +12,27 @@
     (remove)="requestRemove()"
 >
     @if (host().badge) {
-        <ds-badge
-            widgetFrameHeader
-            size="sm"
-            [variant]="host().badgeVariant"
-            [dot]="host().badgeVariant === 'success'"
-        >
-            {{ host().badge }}
-        </ds-badge>
+    <ds-badge
+        widgetFrameHeader
+        size="sm"
+        [variant]="host().badgeVariant"
+        [dot]="host().badgeVariant === 'success'"
+    >
+        {{ host().badge }}
+    </ds-badge>
     }
 
-    <ds-stack class="core-filter__layout" [gap]="3">
+    <ds-stack class="core-filter__layout" data-test="cfilter-layout" [gap]="3">
         <ds-inline
             class="core-filter__toolbar"
+            data-test="cfilter-toolbar"
             align="end"
             [gap]="2"
             [wrap]="true"
         >
             <ds-select
                 class="core-filter__add-filter"
+                data-test="cfilter-add"
                 [label]="copy.addFilterLabel"
                 [placeholder]="addFilterPlaceholder()"
                 [options]="store.inactiveFilterOptions()"
@@ -38,84 +41,87 @@
                 (valueChange)="onAddFilter($event)"
             />
             @if (store.activeFilterCount() > 0) {
-                <ds-button
-                    size="sm"
-                    variant="ghost"
-                    iconStart="trash"
-                    (clicked)="store.clearFilters()"
-                >
-                    {{ copy.clearAllLabel }}
-                </ds-button>
+            <ds-button
+                size="sm"
+                variant="ghost"
+                iconStart="trash"
+                data-test="cfilter-clear-all"
+                (clicked)="store.clearFilters()"
+            >
+                {{ copy.clearAllLabel }}
+            </ds-button>
             }
         </ds-inline>
 
         @if (store.activeFilterEntries().length === 0) {
-            <ds-empty-state
-                icon="sliders"
-                [fill]="true"
-                [framed]="true"
-                [heading]="copy.noFiltersHeading"
-                [description]="copy.noFiltersDescription"
-            />
+        <ds-empty-state
+            data-test="cfilter-empty"
+            icon="sliders"
+            [fill]="true"
+            [framed]="true"
+            [heading]="copy.noFiltersHeading"
+            [description]="copy.noFiltersDescription"
+        />
         } @else {
-            <ds-accordion [multi]="true">
-                @for (filter of store.activeFilterEntries(); track filter.key) {
-                    <ds-expansion-panel
-                        variant="flat"
-                        [title]="filter.config.displayName"
-                        [expanded]="filter.config.expanded ?? false"
-                    >
-                        <ds-icon-button
-                            dsExpansionPanelAction
-                            icon="x"
-                            size="sm"
-                            [label]="removeFilterLabel(filter.config.displayName)"
-                            (clicked)="store.removeFilter(filter.key)"
-                        />
-                        @switch (filter.key) {
-                            @case ("country") {
-                                <app-core-country-filter
-                                    [value]="filter.value"
-                                    (valueChange)="store.updateCountry($event)"
-                                />
-                            }
-                            @case ("date") {
-                                <app-core-date-filter
-                                    [value]="filter.value"
-                                    (valueChange)="store.updateDate($event)"
-                                />
-                            }
-                            @case ("industry") {
-                                <app-core-industry-filter
-                                    [value]="filter.value"
-                                    (valueChange)="store.updateIndustry($event)"
-                                />
-                            }
-                            @case ("company") {
-                                <app-core-company-filter
-                                    [value]="filter.value"
-                                    (valueChange)="store.updateCompany($event)"
-                                />
-                            }
-                            @case ("rating") {
-                                <app-core-rating-filter
-                                    [value]="filter.value"
-                                    (valueChange)="store.updateRating($event)"
-                                />
-                            }
-                        }
-                    </ds-expansion-panel>
-                }
-            </ds-accordion>
+        <ds-accordion [multi]="true" data-test="cfilter-accordion">
+            @for (filter of store.activeFilterEntries(); track filter.key) {
+            <ds-expansion-panel
+                [attr.data-test]="'cfilter-panel-' + filter.key"
+                variant="flat"
+                [title]="filter.config.displayName"
+                [expanded]="filter.config.expanded ?? false"
+            >
+                <ds-icon-button
+                    dsExpansionPanelAction
+                    icon="x"
+                    size="sm"
+                    [attr.data-test]="'cfilter-remove-' + filter.key"
+                    [label]="removeFilterLabel(filter.config.displayName)"
+                    (clicked)="store.removeFilter(filter.key)"
+                />
+                @switch (filter.key) { @case ("country") {
+                <app-core-country-filter
+                    [value]="filter.value"
+                    (valueChange)="store.updateCountry($event)"
+                />
+                } @case ("date") {
+                <app-core-date-filter
+                    [value]="filter.value"
+                    (valueChange)="store.updateDate($event)"
+                />
+                } @case ("industry") {
+                <app-core-industry-filter
+                    [value]="filter.value"
+                    (valueChange)="store.updateIndustry($event)"
+                />
+                } @case ("company") {
+                <app-core-company-filter
+                    [value]="filter.value"
+                    (valueChange)="store.updateCompany($event)"
+                />
+                } @case ("rating") {
+                <app-core-rating-filter
+                    [value]="filter.value"
+                    (valueChange)="store.updateRating($event)"
+                />
+                } }
+            </ds-expansion-panel>
+            }
+        </ds-accordion>
         }
     </ds-stack>
 
-    <span widgetFrameFooter class="core-filter__summary">
+    <span
+        widgetFrameFooter
+        class="core-filter__summary"
+        data-test="cfilter-summary"
+    >
         {{ store.filterCountLabel() }}
     </span>
     <ds-button
         widgetFrameFooter
         variant="secondary"
+        data-test="cfilter-broadcast"
         [disabled]="!store.canBroadcast()"
         (clicked)="broadcastFilters()"
     >

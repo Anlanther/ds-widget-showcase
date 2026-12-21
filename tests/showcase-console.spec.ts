@@ -17,13 +17,9 @@ test.describe("showcase console", () => {
         await authorizePage.signIn();
         await consolePage.openConsoleLab();
 
-        await expect(page.locator("app-widget-frame")).toHaveCount(4);
-        await expect(
-            page.getByRole("button", { name: /^Console/ }).first(),
-        ).toBeVisible();
-        await expect(
-            page.getByRole("button", { name: /^Activity/ }).first(),
-        ).toBeVisible();
+        await expect(page.getByTestId("wframe-root")).toHaveCount(4);
+        await expect(page.getByTestId("wsidebar-nav-console")).toBeVisible();
+        await expect(page.getByTestId("wsidebar-nav-activity")).toBeVisible();
     });
 
     test("opens an app on a selected workspace", async ({
@@ -39,24 +35,28 @@ test.describe("showcase console", () => {
         await consolePage.openApp();
         await expect(page).toHaveURL(/\/interopability-test$/);
         await expect(
-            page.getByRole("heading", { name: "Send Message" }).first(),
+            page
+                .locator('[data-test="sendmsg-root"]:visible')
+                .getByRole("heading", { name: "Send Message" })
+                .first(),
         ).toBeVisible();
 
-        await page.getByRole("tab", { name: "Console Lab" }).click();
+        await page.getByTestId("shell-tab-console-lab").click();
         await consolePage.selectApp("Console Lab");
         await consolePage.selectWorkspace("Activity");
         await consolePage.openApp();
 
         await expect(page).toHaveURL(/\/console-lab$/);
         await expect(
-            page.getByRole("heading", { name: "Send Message" }).first(),
-        ).toBeVisible();
-        await expect(
             page
-                .locator(".ds-nav-list__item")
-                .filter({ hasText: "Activity" })
+                .locator('[data-test="sendmsg-root"]:visible')
+                .getByRole("heading", { name: "Send Message" })
                 .first(),
-        ).toHaveAttribute("aria-current", "page");
+        ).toBeVisible();
+        await expect(page.getByTestId("wsidebar-nav-activity")).toHaveAttribute(
+            "aria-current",
+            "page",
+        );
     });
 
     test("triggers bell and snackbar notifications", async ({
@@ -68,11 +68,9 @@ test.describe("showcase console", () => {
         await authorizePage.signIn();
         await consolePage.openConsoleLab();
 
-        const bell = page.getByRole("button", {
-            name: "Notifications",
-            exact: true,
-        });
+        const bell = page.getByTestId("notif-bell").locator("button");
         await expect(bell).toBeVisible();
+        await expect(bell).toHaveAttribute("aria-label", "Notifications");
 
         await consolePage.sendNotification({
             title: "Build complete",
@@ -81,27 +79,25 @@ test.describe("showcase console", () => {
         await expect(
             page.getByText("Bell and snackbar message").first(),
         ).toBeVisible();
-        const unreadBell = page.getByRole("button", {
-            name: "Notifications, 1 unread",
-            exact: true,
-        });
-        await expect(unreadBell).toBeVisible();
+        await expect(bell).toHaveAttribute(
+            "aria-label",
+            "Notifications, 1 unread",
+        );
 
-        await unreadBell.click();
-        const panel = page.getByRole("dialog", { name: "Notifications" });
+        await bell.click();
+        const panel = page.getByTestId("notif-panel");
         await expect(panel).toBeVisible();
         await expect(panel.getByText("Build complete")).toBeVisible();
         await expect(
             panel.getByText("Bell and snackbar message"),
         ).toBeVisible();
 
-        await panel.getByRole("button", { name: "Mark all as read" }).click();
-        await expect(
-            page.getByRole("button", { name: "Notifications", exact: true }),
-        ).toBeVisible();
         await panel
-            .getByRole("button", { name: "Close notifications" })
+            .getByTestId("notif-mark-all-read")
+            .locator("button")
             .click();
+        await expect(bell).toHaveAttribute("aria-label", "Notifications");
+        await panel.getByTestId("notif-close").locator("button").click();
         await expect(panel).toBeHidden();
 
         await consolePage.sendNotification({
@@ -111,9 +107,7 @@ test.describe("showcase console", () => {
         await expect(
             page.getByText("Snackbar only message").first(),
         ).toBeVisible();
-        await expect(
-            page.getByRole("button", { name: "Notifications", exact: true }),
-        ).toBeVisible();
+        await expect(bell).toHaveAttribute("aria-label", "Notifications");
     });
 
     test("blocks navigation while locked and resumes after unlock", async ({
@@ -128,7 +122,7 @@ test.describe("showcase console", () => {
         await consolePage.setNavigationLock(true);
         await expect(consolePage.lockStatus).toBeVisible();
 
-        await page.getByRole("tab", { name: "Apps", exact: true }).click();
+        await page.getByTestId("shell-tab-apps").click();
         await expect(
             page
                 .getByText("Navigation is locked by the showcase host.")
@@ -136,20 +130,16 @@ test.describe("showcase console", () => {
         ).toBeVisible();
         await expect(page).toHaveURL(/\/console-lab$/);
 
-        await page
-            .locator(".ds-nav-list__item")
-            .filter({ hasText: "Activity" })
-            .first()
-            .click();
+        await page.getByTestId("wsidebar-nav-activity").click();
         await expect(
-            page.getByRole("heading", { name: "Showcase Console" }).first(),
+            page.getByTestId("sconsole-root").getByRole("heading", {
+                name: "Showcase Console",
+            }),
         ).toBeVisible();
-        await expect(
-            page
-                .locator(".ds-nav-list__item")
-                .filter({ hasText: "Console" })
-                .first(),
-        ).toHaveAttribute("aria-current", "page");
+        await expect(page.getByTestId("wsidebar-nav-console")).toHaveAttribute(
+            "aria-current",
+            "page",
+        );
 
         await page.goBack();
         await expect(page).toHaveURL(/\/console-lab$/);
@@ -159,7 +149,7 @@ test.describe("showcase console", () => {
         await consolePage.openApp();
         await expect(page).toHaveURL(/\/console-lab$/);
         await expect(
-            consolePage.widget.locator("ds-banner").filter({
+            consolePage.widget.getByTestId("sconsole-status").filter({
                 hasText: "Navigation is locked",
             }),
         ).toBeVisible();
@@ -167,14 +157,15 @@ test.describe("showcase console", () => {
         await consolePage.setNavigationLock(false);
         await expect(consolePage.lockStatus).toBeHidden();
         await consolePage.openApp();
+        await expect(page.getByTestId("wsidebar-nav-activity")).toHaveAttribute(
+            "aria-current",
+            "page",
+        );
         await expect(
             page
-                .locator(".ds-nav-list__item")
-                .filter({ hasText: "Activity" })
+                .locator('[data-test="sendmsg-root"]:visible')
+                .getByRole("heading", { name: "Send Message" })
                 .first(),
-        ).toHaveAttribute("aria-current", "page");
-        await expect(
-            page.getByRole("heading", { name: "Send Message" }).first(),
         ).toBeVisible();
     });
 });

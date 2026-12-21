@@ -13,6 +13,7 @@ export interface DsNavItem {
     readonly badgeVariant?: DsBadgeVariant;
     readonly ariaLabel?: string;
     readonly disabled?: boolean;
+    readonly testId?: string;
 }
 
 @Component({

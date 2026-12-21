@@ -4,19 +4,13 @@ export class AuthorizePage {
     constructor(readonly page: Page) {}
 
     async expectLoaded(): Promise<void> {
-        await expect(
-            this.page.getByRole("heading", { name: "Sign in to Showcase" }),
-        ).toBeVisible();
-        await expect(
-            this.page.getByRole("button", { name: /^Continue as / }).first(),
-        ).toBeVisible();
+        await expect(this.page.getByTestId("auth-heading")).toBeVisible();
+        await expect(this.page.getByTestId("auth-persona-admin")).toBeVisible();
     }
 
     async signIn(): Promise<void> {
         await this.expectLoaded();
-        await this.page
-            .getByRole("button", { name: "Continue as Avery Admin" })
-            .click();
+        await this.page.getByTestId("auth-persona-admin").click();
         await expect(this.page).not.toHaveURL(/\/auth\//);
     }
 }
