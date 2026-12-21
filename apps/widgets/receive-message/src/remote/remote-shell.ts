@@ -1,4 +1,5 @@
 import { Component } from "@angular/core";
+import type { WidgetHostInputs } from "@shared-state/shared-state";
 import { ReceiveMessage } from "../app/receive-message";
 import RECEIVE_MESSAGE_WIDGET_METADATA from "../app/constants/receive-message.metadata";
 
@@ -7,17 +8,7 @@ import RECEIVE_MESSAGE_WIDGET_METADATA from "../app/constants/receive-message.me
     imports: [ReceiveMessage],
     template: `
         <main class="remote-shell">
-            <app-receive-message
-                widgetId="preview"
-                workspaceId="preview"
-                appId="preview"
-                title="Receive Message Widget"
-                subtitle="Standalone remote preview"
-                icon="inbox"
-                [tags]="metadata.tags"
-                [cols]="metadata.defaultCols"
-                [rows]="metadata.defaultRows"
-            />
+            <app-receive-message [host]="host" />
         </main>
     `,
     styles: `
@@ -36,4 +27,19 @@ import RECEIVE_MESSAGE_WIDGET_METADATA from "../app/constants/receive-message.me
 })
 export class RemoteShell {
     protected readonly metadata = RECEIVE_MESSAGE_WIDGET_METADATA;
+    protected readonly host: WidgetHostInputs = {
+        widgetId: "preview",
+        workspaceId: "preview",
+        appId: "preview",
+        title: "Receive Message Widget",
+        subtitle: "Standalone remote preview",
+        icon: "inbox",
+        iconTone: "primary",
+        badgeVariant: "neutral",
+        tags: this.metadata.tags,
+        cols: this.metadata.defaultCols,
+        rows: this.metadata.defaultRows,
+        manageable: false,
+        onAction: () => undefined,
+    };
 }

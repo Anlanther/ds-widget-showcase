@@ -6,13 +6,7 @@ import {
     linkedSignal,
     signal,
 } from "@angular/core";
-import {
-    DsBadge,
-    DsBadgeVariant,
-    DsBanner,
-    DsButton,
-    DsCardIconTone,
-} from "@design-system/ui";
+import { DsBadge, DsBanner, DsButton } from "@design-system/ui";
 import { DsInput, DsSelect, DsToggle } from "@design-system/forms";
 import type { DsSelectOption, DsSelectValue } from "@design-system/forms";
 import { HostCommandService, HostCommandType } from "@interop/interop";
@@ -22,7 +16,7 @@ import type {
     HostNotificationSurface,
     HostNotificationVariant,
 } from "@interop/interop";
-import type { WidgetActionHandler } from "@shared-state/shared-state";
+import type { WidgetHostInputs } from "@shared-state/shared-state";
 import { WidgetFrame, WidgetFrameHeader } from "@widget-frame/widget-frame";
 import {
     SHOWCASE_CONSOLE_DEFAULT_SURFACE,
@@ -50,26 +44,13 @@ import type { ShowcaseConsoleStatus } from "./models/showcase-console.model";
     styleUrl: "./showcase-console.scss",
 })
 export class ShowcaseConsole {
-    private readonly host = inject(HostCommandService);
+    private readonly hostCommands = inject(HostCommandService);
 
-    readonly title = input.required<string>();
-    readonly subtitle = input<string | undefined>(undefined);
-    readonly icon = input<string | undefined>(undefined);
-    readonly iconTone = input<DsCardIconTone>("primary");
-    readonly badge = input<string | undefined>(undefined);
-    readonly badgeVariant = input<DsBadgeVariant>("neutral");
-    readonly tags = input<readonly string[]>([]);
-    readonly cols = input<number | undefined>(undefined);
-    readonly rows = input<number | undefined>(undefined);
-    readonly manageable = input<boolean>(false);
-    readonly widgetId = input.required<string>();
-    readonly workspaceId = input.required<string>();
-    readonly appId = input.required<string>();
-    readonly onAction = input<WidgetActionHandler | undefined>(undefined);
+    readonly host = input.required<WidgetHostInputs>();
 
-    protected readonly connected = this.host.connected;
-    protected readonly apps = this.host.apps;
-    protected readonly navigationLocked = this.host.navigationLocked;
+    protected readonly connected = this.hostCommands.connected;
+    protected readonly apps = this.hostCommands.apps;
+    protected readonly navigationLocked = this.hostCommands.navigationLocked;
     protected readonly variantOptions = SHOWCASE_CONSOLE_VARIANT_OPTIONS;
     protected readonly surfaceOptions = SHOWCASE_CONSOLE_SURFACE_OPTIONS;
 
@@ -155,11 +136,11 @@ export class ShowcaseConsole {
     );
 
     protected requestEdit(): void {
-        this.onAction()?.({ type: "edit" });
+        this.host().onAction({ type: "edit" });
     }
 
     protected requestRemove(): void {
-        this.onAction()?.({ type: "remove" });
+        this.host().onAction({ type: "remove" });
     }
 
     protected onAppSelect(value: DsSelectValue): void {
@@ -176,7 +157,7 @@ export class ShowcaseConsole {
     }
 
     protected onNavigationLockChange(locked: boolean): void {
-        const result = this.host.execute({
+        const result = this.hostCommands.execute({
             type: HostCommandType.NavigationSetLocked,
             locked,
         });
@@ -204,7 +185,7 @@ export class ShowcaseConsole {
             return;
         }
         const workspaceId = this.selectedWorkspaceId() ?? undefined;
-        const result = this.host.execute({
+        const result = this.hostCommands.execute({
             type: HostCommandType.AppOpen,
             appId: app.appId,
             workspaceId,
@@ -226,7 +207,7 @@ export class ShowcaseConsole {
             return;
         }
         const title = this.notificationTitle().trim() || undefined;
-        const result = this.host.execute({
+        const result = this.hostCommands.execute({
             type: HostCommandType.NotificationShow,
             notification: {
                 title,

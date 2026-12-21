@@ -89,7 +89,7 @@ export class CoreGrid {
 }
 ```
 
-Keep the host contract inputs, template bindings, and host action and channel adaptation in the widget component, and pass host identity signals and `onAction` into the store for placement-scoped keys and host intents.
+Keep the host `input`, template bindings, and host action and channel adaptation in the widget component, and pass the host signal or identity signals and `onAction` into the store for placement-scoped keys and host intents.
 Keep imperative AG Grid API access, `GridStateController` instances, and transactions in a companion component-provided binding service so the store owns state and intents rather than grid option wiring.
 Do not register a widget-local state service with `@Service()` or in showcase or `@shared-state/shared-state`; `@Service()` is for intentionally shared app-wide singletons.
 
@@ -191,7 +191,7 @@ export class QuotePanel {
 ```
 
 The component template uses `quote.isLoading()`, `quote.error()`, and `quote.reload()` for loading, error, and retry states.
-Pass IDs, context, and channel identity into shared components through inputs, and adapt their outputs to `onAction` in the widget.
+Pass IDs, context, and channel identity into shared components through inputs, and adapt their outputs to `host().onAction` in the widget.
 
 ## Widget messaging
 
@@ -246,7 +246,7 @@ Add new action variants to `WidgetAction` when a widget needs the host to naviga
 ## Persisted grid state
 
 Grid view state and edited column definitions are generic host-remote persisted state, not widget-specific host state.
-Widgets create placement-scoped keys from their contract inputs and a stable local grid id, restore sanitized state before the grid mounts, and persist through the toolkit controller:
+Widgets create placement-scoped keys from their host input and a stable local grid id, restore sanitized state before the grid mounts, and persist through the toolkit controller:
 
 ```ts
 // Host: showcase GridStateStore loads /api/me/grid-state during session initialization
@@ -338,7 +338,7 @@ Keep only the transient PKCE OAuth request in `sessionStorage`; do not use `loca
 - Persisted grid state uses placement-scoped keys, loads before widgets mount, excludes pagination, and is pruned when a widget is removed.
 - Shared widget components use domain services or inputs for data and keep transport out of component classes.
 - Shared widget components and domain services are registered in `createSharedConfig()` when they hold runtime state or Angular services.
-- Widgets keep the `@shared-state/shared-state` contract inputs and emit actions for host intents.
+- Widgets keep the single `@shared-state/shared-state` host input and emit actions for host intents.
 - Each widget owns its state interfaces, defaults, and type guards in its own `src/app/models/` and `src/app/constants/`.
 - Complex widget-local state lives in a component-provided state service under the widget's `src/app/state/` folder, with grid bindings kept separate from it.
 - Persistence validates backend responses and saves through intent methods.

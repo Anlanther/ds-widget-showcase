@@ -5,7 +5,6 @@ import {
     DsBadgeVariant,
     DsButton,
     DsCard,
-    DsCardIconTone,
     DsEmptyState,
 } from "@design-system/ui";
 import { DsInline } from "@design-system/layout";
@@ -18,7 +17,8 @@ import type {
     InteropMessageEnvelope,
     InteropMessageType,
 } from "@interop/interop";
-import type { WidgetActionHandler } from "@shared-state/shared-state";
+import { widgetHostIdentity } from "@shared-state/shared-state";
+import type { WidgetHostInputs } from "@shared-state/shared-state";
 import { WidgetFrame, WidgetFrameHeader } from "@widget-frame/widget-frame";
 import { MESSAGE_LOGGER_HISTORY_LIMIT } from "./constants/message-logger.constants";
 import type { LoggedWidgetMessage } from "./models/message-logger.model";
@@ -39,26 +39,10 @@ import type { LoggedWidgetMessage } from "./models/message-logger.model";
     styleUrl: "./message-logger.scss",
 })
 export class MessageLogger {
-    readonly title = input.required<string>();
-    readonly subtitle = input<string | undefined>(undefined);
-    readonly icon = input<string | undefined>(undefined);
-    readonly iconTone = input<DsCardIconTone>("primary");
-    readonly badge = input<string | undefined>(undefined);
-    readonly badgeVariant = input<DsBadgeVariant>("neutral");
-    readonly tags = input<readonly string[]>([]);
-    readonly cols = input<number | undefined>(undefined);
-    readonly rows = input<number | undefined>(undefined);
-    readonly manageable = input<boolean>(false);
-    readonly widgetId = input.required<string>();
-    readonly workspaceId = input.required<string>();
-    readonly appId = input.required<string>();
-    readonly onAction = input<WidgetActionHandler | undefined>(undefined);
+    readonly host = input.required<WidgetHostInputs>();
 
-    private readonly interop = injectInterop({
-        appId: this.appId,
-        workspaceId: this.workspaceId,
-        widgetId: this.widgetId,
-    });
+    private readonly identity = widgetHostIdentity(this.host);
+    private readonly interop = injectInterop(this.identity);
     private nextLogId = 1;
 
     protected readonly entries = signal<readonly LoggedWidgetMessage[]>([], {
@@ -75,11 +59,11 @@ export class MessageLogger {
     }
 
     protected requestEdit(): void {
-        this.onAction()?.({ type: "edit" });
+        this.host().onAction({ type: "edit" });
     }
 
     protected requestRemove(): void {
-        this.onAction()?.({ type: "remove" });
+        this.host().onAction({ type: "remove" });
     }
 
     protected typeLabel(type: InteropMessageType): string {

@@ -6,7 +6,7 @@ Any widget can use the same capabilities by injecting `HostCommandService` from 
 
 ## Behavior
 
-- Declares the shared widget contract inputs including `appId`, `widgetId`, `workspaceId`, frame chrome inputs, and `onAction`.
+- Declares the single `host` input typed as `WidgetHostInputs`, including `appId`, `widgetId`, `workspaceId`, frame chrome fields, and `onAction`.
 - Injects `HostCommandService` and exposes its `connected`, `apps`, and `navigationLocked` signals.
 - Keeps selected app, selected workspace, notification drafts, and inline operation status in local signals.
 - Navigate section lists host app targets and their workspaces, then runs `HostCommandType.AppOpen` (`app.open`) with the selected workspace.

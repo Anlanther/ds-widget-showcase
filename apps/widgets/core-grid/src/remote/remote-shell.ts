@@ -1,4 +1,5 @@
 import { Component } from "@angular/core";
+import type { WidgetHostInputs } from "@shared-state/shared-state";
 import { CoreGrid } from "../app/core-grid";
 import CORE_GRID_WIDGET_METADATA from "../app/constants/core-grid.metadata";
 
@@ -7,17 +8,7 @@ import CORE_GRID_WIDGET_METADATA from "../app/constants/core-grid.metadata";
     imports: [CoreGrid],
     template: `
         <main class="remote-shell">
-            <app-core-grid
-                widgetId="preview"
-                workspaceId="preview"
-                appId="preview"
-                title="Core Grid Widget"
-                subtitle="Standalone remote preview"
-                icon="grid"
-                [tags]="metadata.tags"
-                [cols]="metadata.defaultCols"
-                [rows]="metadata.defaultRows"
-            />
+            <app-core-grid [host]="host" />
         </main>
     `,
     styles: `
@@ -36,4 +27,19 @@ import CORE_GRID_WIDGET_METADATA from "../app/constants/core-grid.metadata";
 })
 export class RemoteShell {
     protected readonly metadata = CORE_GRID_WIDGET_METADATA;
+    protected readonly host: WidgetHostInputs = {
+        widgetId: "preview",
+        workspaceId: "preview",
+        appId: "preview",
+        title: "Core Grid Widget",
+        subtitle: "Standalone remote preview",
+        icon: "grid",
+        iconTone: "primary",
+        badgeVariant: "neutral",
+        tags: this.metadata.tags,
+        cols: this.metadata.defaultCols,
+        rows: this.metadata.defaultRows,
+        manageable: false,
+        onAction: () => undefined,
+    };
 }

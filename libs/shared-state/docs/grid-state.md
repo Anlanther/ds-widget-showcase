@@ -39,17 +39,18 @@ Showcase's `GridStateStore` connects a handler that pushes snapshot maps into a 
 `WorkspacePage.onRemoveWidget()` calls `GridStateStore.removeWidget({ appId, workspaceId, widgetId })`, which calls `GridStateService.removeWidgetStates()` so removing a widget prunes every grid snapshot for that placement.
 
 Standalone remote previews do not connect a persistence handler, so `update()` still updates the in-memory map for the session while saves remain session-only.
-Widgets create `gridStateKey()` keys from their standard host inputs (`appId`, `workspaceId`, `widgetId`) plus a stable local `gridId`.
+Widgets create `gridStateKey()` keys from their `host` input fields (`appId`, `workspaceId`, `widgetId`) plus a stable local `gridId`.
 
 ## Usage
 
 ```ts
 import { GridStateService, gridStateKey } from "@shared-state/shared-state";
 
+const host = this.host();
 const key = gridStateKey({
-    appId: this.appId(),
-    workspaceId: this.workspaceId(),
-    widgetId: this.widgetId(),
+    appId: host.appId,
+    workspaceId: host.workspaceId,
+    widgetId: host.widgetId,
     gridId: "orders-editable",
 });
 

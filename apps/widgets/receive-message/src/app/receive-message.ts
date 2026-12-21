@@ -5,7 +5,6 @@ import {
     DsBadgeVariant,
     DsButton,
     DsCard,
-    DsCardIconTone,
     DsEmptyState,
 } from "@design-system/ui";
 import { DsChipList } from "@design-system/forms";
@@ -23,7 +22,8 @@ import type {
     InteropMessageType,
     InteropSubscription,
 } from "@interop/interop";
-import type { WidgetActionHandler } from "@shared-state/shared-state";
+import { widgetHostIdentity } from "@shared-state/shared-state";
+import type { WidgetHostInputs } from "@shared-state/shared-state";
 import { WidgetFrame, WidgetFrameHeader } from "@widget-frame/widget-frame";
 import {
     RECEIVE_MESSAGE_DEFAULT_STATE,
@@ -49,26 +49,10 @@ import type { ReceivedWidgetMessage } from "./models/receive-message.model";
     styleUrl: "./receive-message.scss",
 })
 export class ReceiveMessage {
-    readonly title = input.required<string>();
-    readonly subtitle = input<string | undefined>(undefined);
-    readonly icon = input<string | undefined>(undefined);
-    readonly iconTone = input<DsCardIconTone>("primary");
-    readonly badge = input<string | undefined>(undefined);
-    readonly badgeVariant = input<DsBadgeVariant>("neutral");
-    readonly tags = input<readonly string[]>([]);
-    readonly cols = input<number | undefined>(undefined);
-    readonly rows = input<number | undefined>(undefined);
-    readonly manageable = input<boolean>(false);
-    readonly widgetId = input.required<string>();
-    readonly workspaceId = input.required<string>();
-    readonly appId = input.required<string>();
-    readonly onAction = input<WidgetActionHandler | undefined>(undefined);
+    readonly host = input.required<WidgetHostInputs>();
 
-    private readonly interop = injectInterop({
-        appId: this.appId,
-        workspaceId: this.workspaceId,
-        widgetId: this.widgetId,
-    });
+    private readonly identity = widgetHostIdentity(this.host);
+    private readonly interop = injectInterop(this.identity);
     private subscription: InteropSubscription | undefined;
     private nextMessageId = 1;
 
@@ -96,11 +80,11 @@ export class ReceiveMessage {
     }
 
     protected requestEdit(): void {
-        this.onAction()?.({ type: "edit" });
+        this.host().onAction({ type: "edit" });
     }
 
     protected requestRemove(): void {
-        this.onAction()?.({ type: "remove" });
+        this.host().onAction({ type: "remove" });
     }
 
     protected onSelectionChange(value: DsChipListValue): void {

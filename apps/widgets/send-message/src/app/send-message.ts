@@ -1,10 +1,5 @@
 import { Component, computed, input, signal } from "@angular/core";
-import {
-    DsBadge,
-    DsBadgeVariant,
-    DsButton,
-    DsCardIconTone,
-} from "@design-system/ui";
+import { DsBadge, DsButton } from "@design-system/ui";
 import { DsInput, DsSelect } from "@design-system/forms";
 import type { DsSelectValue } from "@design-system/forms";
 import {
@@ -15,7 +10,8 @@ import {
     isInteropMessageType,
 } from "@interop/interop";
 import type { InteropMessageType } from "@interop/interop";
-import type { WidgetActionHandler } from "@shared-state/shared-state";
+import { widgetHostIdentity } from "@shared-state/shared-state";
+import type { WidgetHostInputs } from "@shared-state/shared-state";
 import {
     WidgetFrame,
     WidgetFrameFooter,
@@ -41,26 +37,10 @@ import {
     styleUrl: "./send-message.scss",
 })
 export class SendMessage {
-    readonly title = input.required<string>();
-    readonly subtitle = input<string | undefined>(undefined);
-    readonly icon = input<string | undefined>(undefined);
-    readonly iconTone = input<DsCardIconTone>("primary");
-    readonly badge = input<string | undefined>(undefined);
-    readonly badgeVariant = input<DsBadgeVariant>("neutral");
-    readonly tags = input<readonly string[]>([]);
-    readonly cols = input<number | undefined>(undefined);
-    readonly rows = input<number | undefined>(undefined);
-    readonly manageable = input<boolean>(false);
-    readonly widgetId = input.required<string>();
-    readonly workspaceId = input.required<string>();
-    readonly appId = input.required<string>();
-    readonly onAction = input<WidgetActionHandler | undefined>(undefined);
+    readonly host = input.required<WidgetHostInputs>();
 
-    private readonly interop = injectInterop({
-        appId: this.appId,
-        workspaceId: this.workspaceId,
-        widgetId: this.widgetId,
-    });
+    private readonly identity = widgetHostIdentity(this.host);
+    private readonly interop = injectInterop(this.identity);
 
     protected readonly messageType = signal<InteropMessageType>(
         SEND_MESSAGE_DEFAULT_STATE.type,
@@ -90,11 +70,11 @@ export class SendMessage {
     });
 
     protected requestEdit(): void {
-        this.onAction()?.({ type: "edit" });
+        this.host().onAction({ type: "edit" });
     }
 
     protected requestRemove(): void {
-        this.onAction()?.({ type: "remove" });
+        this.host().onAction({ type: "remove" });
     }
 
     protected onTypeChange(value: DsSelectValue): void {
@@ -114,7 +94,7 @@ export class SendMessage {
         this.draftText.set("");
         this.sentCount.update((count) => count + 1);
         this.lastSent.set(`${label}: ${text}`);
-        this.onAction()?.({
+        this.host().onAction({
             type: "notify",
             message: `Sent ${label} message`,
         });

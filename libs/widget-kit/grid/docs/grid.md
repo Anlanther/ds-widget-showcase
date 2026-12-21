@@ -195,7 +195,7 @@ The example shows the composition shape; a real widget supplies its required inp
 
 ## Shared widget context and async rules
 
-Grids receive their identity through the standard widget contract inputs (`appId`, `workspaceId`, `widgetId`) and adapt grid actions to `injectInterop()` and `onAction` in the widget.
+Grids receive their identity through the widget's `host` input (`appId`, `workspaceId`, `widgetId`) and adapt grid actions to `injectInterop()` and `host().onAction` in the widget.
 The toolkit never reads widget inputs or injects `SharedStateService` or `injectInterop()` itself.
 
 Widget remotes use `resource()` from `@angular/core` for Promise-based loading instead of `rxResource()` from `@angular/core/rxjs-interop`.

@@ -5,8 +5,8 @@ It is an independent Module Federation remote under `apps/widgets/send-message` 
 
 ## Behavior
 
-- Declares the shared widget contract inputs including `appId`, `widgetId`, `workspaceId`, and widget frame chrome inputs.
-- Creates an interop client with `injectInterop()`.
+- Declares the single `host` input typed as `WidgetHostInputs`, including `appId`, `widgetId`, `workspaceId`, `onAction`, and widget frame chrome fields.
+- Creates an interop client with `injectInterop(widgetHostIdentity(this.host))`.
 - Shows the current app channel using `appChannelSelectionLabel()`.
 - Lets the user choose `InteropMessageType.Info`, `InteropMessageType.Warning`, or `InteropMessageType.Alert` from the message catalog, enter message text, and send.
 - Publishes `createInteropMessage(type, { text })` on the app channel and clears the draft.

@@ -1,17 +1,12 @@
 import { Component, effect, inject, input } from "@angular/core";
-import {
-    DsBadge,
-    DsBadgeVariant,
-    DsButton,
-    DsCardIconTone,
-    DsDesignSystemService,
-} from "@design-system/ui";
+import { DsBadge, DsButton, DsDesignSystemService } from "@design-system/ui";
 import {
     InteropMessageType,
     createInteropMessage,
     injectInterop,
 } from "@interop/interop";
-import type { WidgetActionHandler } from "@shared-state/shared-state";
+import { widgetHostIdentity } from "@shared-state/shared-state";
+import type { WidgetHostInputs } from "@shared-state/shared-state";
 import { WidgetFrame, WidgetFrameHeader } from "@widget-frame/widget-frame";
 import type { Order } from "@order-service/order-service";
 import {
@@ -41,26 +36,10 @@ enableGridDevValidations();
     styleUrl: "./core-grid.scss",
 })
 export class CoreGrid {
-    readonly title = input.required<string>();
-    readonly subtitle = input<string | undefined>(undefined);
-    readonly icon = input<string | undefined>(undefined);
-    readonly iconTone = input<DsCardIconTone>("primary");
-    readonly badge = input<string | undefined>(undefined);
-    readonly badgeVariant = input<DsBadgeVariant>("neutral");
-    readonly tags = input<readonly string[]>([]);
-    readonly cols = input<number | undefined>(undefined);
-    readonly rows = input<number | undefined>(undefined);
-    readonly manageable = input<boolean>(false);
-    readonly widgetId = input.required<string>();
-    readonly workspaceId = input.required<string>();
-    readonly appId = input.required<string>();
-    readonly onAction = input<WidgetActionHandler | undefined>(undefined);
+    readonly host = input.required<WidgetHostInputs>();
 
-    private readonly interop = injectInterop({
-        appId: this.appId,
-        workspaceId: this.workspaceId,
-        widgetId: this.widgetId,
-    });
+    private readonly identity = widgetHostIdentity(this.host);
+    private readonly interop = injectInterop(this.identity);
     private readonly designSystem = inject(DsDesignSystemService);
     protected readonly store = inject(CoreGridStore);
     protected readonly grid = inject(CoreGridGridSession);
@@ -70,12 +49,7 @@ export class CoreGrid {
     };
 
     constructor() {
-        this.store.connectHost({
-            appId: this.appId,
-            workspaceId: this.workspaceId,
-            widgetId: this.widgetId,
-            onAction: this.onAction,
-        });
+        this.store.connectHost(this.host);
         effect(
             () => {
                 const density = this.designSystem.density();
@@ -95,11 +69,11 @@ export class CoreGrid {
     }
 
     protected requestEdit(): void {
-        this.onAction()?.({ type: "edit" });
+        this.host().onAction({ type: "edit" });
     }
 
     protected requestRemove(): void {
-        this.onAction()?.({ type: "remove" });
+        this.host().onAction({ type: "remove" });
     }
 
     private onCellAction(event: GridCellActionEvent<Order>): void {
@@ -108,6 +82,6 @@ export class CoreGrid {
         this.interop.publish(
             createInteropMessage(InteropMessageType.Info, { text: message }),
         );
-        this.onAction()?.({ type: "notify", message });
+        this.host().onAction({ type: "notify", message });
     }
 }

@@ -5,8 +5,8 @@ It is an independent Module Federation remote under `apps/widgets/message-logger
 
 ## Behavior
 
-- Declares the shared widget contract inputs including `appId`, `widgetId`, `workspaceId`, and widget frame chrome inputs.
-- Creates an interop client with `injectInterop()` and calls `subscribeAll()` to receive every catalog message type.
+- Declares the single `host` input typed as `WidgetHostInputs`, including `appId`, `widgetId`, `workspaceId`, `onAction`, and widget frame chrome fields.
+- Creates an interop client with `injectInterop(widgetHostIdentity(this.host))` and calls `subscribeAll()` to receive every catalog message type.
 - Shows the current app channel using `appChannelSelectionLabel()`.
 - Displays logged entries newest first with type badge, text, timestamp, and sender app, workspace, and widget identity.
 - Keeps up to 100 logged messages locally and provides a clear action.

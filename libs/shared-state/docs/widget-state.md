@@ -24,12 +24,12 @@ Showcase passes each workspace widget instance's `metadata.uuid` as `widgetId`, 
 
 ## Widget flow
 
-Each widget injects `SharedStateService` and calls `selectWidgetState<TState>(this.widgetId, this.workspaceId)` using the state type from its own `src/app/models/`.
+Each widget injects `SharedStateService` and calls `selectWidgetState<TState>(identity.widgetId, identity.workspaceId)` with the signals from `widgetHostIdentity(this.host)`, using the state type from its own `src/app/models/`.
 That returns a reactive `Signal` for the instance state.
 Widgets fall back to their own default state from `src/app/constants/` when host state is absent, which keeps standalone remote previews usable.
 Widgets own transient interactions such as filters and draft overrides with `linkedSignal()` sourced from the host state signal.
 Local state resets when host state changes or when the widget unmounts.
-Widgets still send host intents through `onAction` with `WidgetAction`.
+Widgets still send host intents through `host().onAction` with `WidgetAction`.
 
 ## Adding widget state
 

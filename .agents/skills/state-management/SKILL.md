@@ -68,14 +68,14 @@ Read `references/state-patterns.md` for service, signal, async, persistence, and
 
 ## 3. Respect the host-widget boundary
 
-- Widgets declare the shared contract inputs from `@shared-state/shared-state`, including `appId`, `widgetId`, `workspaceId`, and `onAction`.
+- Widgets declare the single `host` input from `@shared-state/shared-state` as `input.required<WidgetHostInputs>()`, which includes `appId`, `widgetId`, `workspaceId`, and `onAction`, and derive identity signals with `widgetHostIdentity(this.host)`.
 - Supply widget data and initial state from the host through `SharedStateService` using the generic `WidgetStateSnapshot<TState>` contract in `@shared-state/shared-state`.
 - Define each widget's state interface, default state, and type guards in the widget remote itself; do not add widget-specific state types, defaults, or widget kind maps to `libs/shared-state` or another widget.
-- Pass widget identity and context to shared widget components through explicit inputs and adapt their outputs to `onAction`; shared components never import `apps/showcase` or another widget remote.
+- Pass widget identity and context to shared widget components through explicit inputs and adapt their outputs to `host().onAction`; shared components never import `apps/showcase` or another widget remote.
 - Keep widget-specific state types, defaults, and guards in the widget; shared widget components and libraries use only generic shared-state contracts or domain-service models.
 - Keep transient widget view state inside the widget component.
 - Pass IDs and readonly context to widgets rather than mutable objects.
-- Send per-widget host intents through `onAction` using a `WidgetAction` variant instead of mutating host state or importing host code.
+- Send per-widget host intents through `host().onAction` using a `WidgetAction` variant instead of mutating host state or importing host code.
 - Use `HostCommandService` and the typed `HostCommandType` and `HostCommand` contract from `@interop/interop` for host-level capabilities such as app and workspace navigation, navigation lock, and notifications; the host connects a handler and standalone previews receive failed command results.
 - Use `injectInterop()` from `@interop/interop` for cross-widget communication; subscribe to specific message types with the message catalog and exclude self-echo unless a widget opts in.
 - Persist or lift widget state only when the product requires it, keyed by widget instance identity.

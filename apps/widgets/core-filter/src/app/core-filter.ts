@@ -1,9 +1,7 @@
 import { Component, computed, inject, input, signal } from "@angular/core";
 import {
     DsBadge,
-    DsBadgeVariant,
     DsButton,
-    DsCardIconTone,
     DsEmptyState,
     DsIconButton,
 } from "@design-system/ui";
@@ -20,8 +18,11 @@ import {
     createInteropMessage,
     injectInterop,
 } from "@interop/interop";
-import { SharedStateService } from "@shared-state/shared-state";
-import type { WidgetActionHandler } from "@shared-state/shared-state";
+import {
+    SharedStateService,
+    widgetHostIdentity,
+} from "@shared-state/shared-state";
+import type { WidgetHostInputs } from "@shared-state/shared-state";
 import {
     WidgetFrame,
     WidgetFrameFooter,
@@ -64,27 +65,11 @@ import { CoreFilterStore } from "./state/core-filter.store";
     styleUrl: "./core-filter.scss",
 })
 export class CoreFilter {
-    readonly title = input.required<string>();
-    readonly subtitle = input<string | undefined>(undefined);
-    readonly icon = input<string | undefined>(undefined);
-    readonly iconTone = input<DsCardIconTone>("primary");
-    readonly badge = input<string | undefined>(undefined);
-    readonly badgeVariant = input<DsBadgeVariant>("neutral");
-    readonly tags = input<readonly string[]>([]);
-    readonly cols = input<number | undefined>(undefined);
-    readonly rows = input<number | undefined>(undefined);
-    readonly manageable = input<boolean>(false);
-    readonly widgetId = input.required<string>();
-    readonly workspaceId = input.required<string>();
-    readonly appId = input.required<string>();
-    readonly onAction = input<WidgetActionHandler | undefined>(undefined);
+    readonly host = input.required<WidgetHostInputs>();
 
+    private readonly identity = widgetHostIdentity(this.host);
     private readonly sharedState = inject(SharedStateService);
-    private readonly interop = injectInterop({
-        appId: this.appId,
-        workspaceId: this.workspaceId,
-        widgetId: this.widgetId,
-    });
+    private readonly interop = injectInterop(this.identity);
 
     protected readonly store = inject(CoreFilterStore);
     protected readonly copy = CORE_FILTER_COPY;
@@ -102,18 +87,18 @@ export class CoreFilter {
     constructor() {
         this.store.bindHostState(
             this.sharedState.selectWidgetState<CoreFilterWidgetState>(
-                this.widgetId,
-                this.workspaceId,
+                this.identity.widgetId,
+                this.identity.workspaceId,
             ),
         );
     }
 
     protected requestEdit(): void {
-        this.onAction()?.({ type: "edit" });
+        this.host().onAction({ type: "edit" });
     }
 
     protected requestRemove(): void {
-        this.onAction()?.({ type: "remove" });
+        this.host().onAction({ type: "remove" });
     }
 
     protected onAddFilter(value: DsSelectValue): void {
@@ -135,6 +120,6 @@ export class CoreFilter {
         this.interop.publish(
             createInteropMessage(InteropMessageType.Info, { text }),
         );
-        this.onAction()?.({ type: "notify", message: text });
+        this.host().onAction({ type: "notify", message: text });
     }
 }

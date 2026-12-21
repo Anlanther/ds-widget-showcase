@@ -28,7 +28,7 @@ apps/widgets/core-grid/
     constants/core-grid.metadata.ts
 ```
 
-The widget shell in [core-grid.ts](../src/app/core-grid.ts) keeps the host contract inputs, frame chrome, mode switch toolbar, Edit mode action with Cancel and Send controls, interop channel and host action adaptation, and renders one grid component at a time.
+The widget shell in [core-grid.ts](../src/app/core-grid.ts) keeps the single `host` input, frame chrome, mode switch toolbar, Edit mode action with Cancel and Send controls, interop channel and host action adaptation, and renders one grid component at a time.
 The editable grid presentation lives in [core-grid-editable-grid.ts](../src/app/components/core-grid-editable-grid/core-grid-editable-grid.ts): the edit bar, validation and save banners, and the editable `<ag-grid-angular>` with its modules, pagination configuration, and theme.
 The server grid presentation lives in [core-grid-server-grid.ts](../src/app/components/core-grid-server-grid/core-grid-server-grid.ts): the query error banner, the Infinite Row Model `<ag-grid-angular>`, and the external `ds-paginator`.
 Both child components inject the component-provided `CoreGridStore` and `CoreGridGridSession`, which are listed in `CoreGrid`'s `providers` array so each widget placement gets its own isolated state and lifetime, and they receive the grid action context as an input.
@@ -101,7 +101,7 @@ The grid's own pagination panel is suppressed on the server grid and used on the
 
 ## State persistence and actions
 
-Both grids create placement-scoped keys with `gridStateKey({ appId, workspaceId, widgetId, gridId })` in `CoreGridStore` from the host identity signals.
+Both grids create placement-scoped keys with `gridStateKey({ appId, workspaceId, widgetId, gridId })` in `CoreGridStore` from the `host` input signal.
 Saved view state and persisted column definitions are passed to AG Grid through `[initialState]` and restored column specs.
 `CoreGridGridSession` owns the `GridStateController` instances, persists tracked view changes with debounce, and flushes synchronously on mode switches and destruction.
 Removing the widget from a workspace prunes its grid state through showcase's `GridStateStore`.

@@ -1,18 +1,18 @@
 <app-widget-frame
-    [title]="title()"
-    [subtitle]="subtitle()"
-    [icon]="icon()"
-    [iconTone]="iconTone()"
-    [tags]="tags()"
-    [cols]="cols()"
-    [rows]="rows()"
-    [manageable]="manageable()"
+    [title]="host().title"
+    [subtitle]="host().subtitle"
+    [icon]="host().icon"
+    [iconTone]="host().iconTone"
+    [tags]="host().tags"
+    [cols]="host().cols"
+    [rows]="host().rows"
+    [manageable]="host().manageable"
     (edit)="requestEdit()"
     (remove)="requestRemove()"
 >
-    @if (badge()) {
-    <ds-badge widgetFrameHeader size="sm" [variant]="badgeVariant()">
-        {{ badge() }}
+    @if (host().badge) {
+    <ds-badge widgetFrameHeader size="sm" [variant]="host().badgeVariant">
+        {{ host().badge }}
     </ds-badge>
     }
 

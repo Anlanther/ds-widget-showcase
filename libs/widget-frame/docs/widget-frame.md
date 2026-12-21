@@ -52,8 +52,8 @@ Content projection is intended for widget templates only:
 
 ## Host integration
 
-Every widget declares the shared frame chrome inputs from `@shared-state/shared-state` (`title`, `subtitle`, `icon`, `iconTone`, `badge`, `badgeVariant`, `tags`, `cols`, `rows`, and `manageable`) and passes them to the frame.
-The widget forwards frame `edit` and `remove` outputs through `onAction()` as `edit` and `remove` `WidgetAction` intents, which `WorkspaceGrid` maps to its `editWidget` and `removeWidget` outputs.
+Every widget declares the single `host` input from `@shared-state/shared-state` and maps its frame chrome fields (`title`, `subtitle`, `icon`, `iconTone`, `badge`, `badgeVariant`, `tags`, `cols`, `rows`, and `manageable`) to the frame.
+The widget forwards frame `edit` and `remove` outputs through `host().onAction` as `edit` and `remove` `WidgetAction` intents, which `WorkspaceGrid` maps to its `editWidget` and `removeWidget` outputs.
 The host sets `manageable` only when widget management is allowed and the widget is not locked.
 The drag handle keeps the `widget-drag-handle` class expected by Gridster's `dragHandleClass` option.
 

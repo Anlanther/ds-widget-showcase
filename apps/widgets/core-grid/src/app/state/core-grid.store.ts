@@ -7,10 +7,12 @@ import {
     signal,
     untracked,
 } from "@angular/core";
+import type { Signal } from "@angular/core";
 import { firstValueFrom, throwError } from "rxjs";
 import type { Observable } from "rxjs";
 import { HostCommandService, HostCommandType } from "@interop/interop";
 import { GridStateService, gridStateKey } from "@shared-state/shared-state";
+import type { WidgetHostInputs } from "@shared-state/shared-state";
 import { OrderService, type Order } from "@order-service/order-service";
 import {
     GridEditController,
@@ -33,7 +35,6 @@ import {
 import type {
     CoreGridBulkColumn,
     CoreGridBulkEditPlan,
-    CoreGridHostContext,
     CoreGridMode,
 } from "../models/core-grid.model";
 import {
@@ -55,7 +56,7 @@ export class CoreGridStore {
     private readonly hostCommands = inject(HostCommandService);
     private readonly destroyRef = inject(DestroyRef);
 
-    private hostContext: CoreGridHostContext | undefined;
+    private hostInputs: Signal<WidgetHostInputs> | undefined;
     private revertRowsHandler: ((rows: readonly Order[]) => void) | undefined;
 
     private readonly modeState = signal<CoreGridMode>("editable", {
@@ -131,23 +132,27 @@ export class CoreGridStore {
     );
 
     readonly editableGridKey = computed(
-        () =>
-            gridStateKey({
-                appId: this.host.appId(),
-                workspaceId: this.host.workspaceId(),
-                widgetId: this.host.widgetId(),
+        () => {
+            const host = this.host();
+            return gridStateKey({
+                appId: host.appId,
+                workspaceId: host.workspaceId,
+                widgetId: host.widgetId,
                 gridId: CORE_GRID_EDITABLE_GRID_ID,
-            }),
+            });
+        },
         { debugName: "coreGridStore.editableGridKey" },
     );
     readonly serverGridKey = computed(
-        () =>
-            gridStateKey({
-                appId: this.host.appId(),
-                workspaceId: this.host.workspaceId(),
-                widgetId: this.host.widgetId(),
+        () => {
+            const host = this.host();
+            return gridStateKey({
+                appId: host.appId,
+                workspaceId: host.workspaceId,
+                widgetId: host.widgetId,
                 gridId: CORE_GRID_SERVER_GRID_ID,
-            }),
+            });
+        },
         { debugName: "coreGridStore.serverGridKey" },
     );
     private readonly initialEditableColumnSpecs = computed<
@@ -225,8 +230,8 @@ export class CoreGridStore {
         });
     }
 
-    connectHost(context: CoreGridHostContext): void {
-        this.hostContext = context;
+    connectHost(host: Signal<WidgetHostInputs>): void {
+        this.hostInputs = host;
     }
 
     registerRowReverter(handler: (rows: readonly Order[]) => void): void {
@@ -348,13 +353,13 @@ export class CoreGridStore {
         this.ordersResource.reload();
     }
 
-    private get host(): CoreGridHostContext {
-        if (!this.hostContext) {
+    private get host(): Signal<WidgetHostInputs> {
+        if (!this.hostInputs) {
             throw new Error(
                 "CoreGridStore.connectHost() must be called before reading widget placement state.",
             );
         }
-        return this.hostContext;
+        return this.hostInputs;
     }
 
     private notifySaveError(message: string): void {
@@ -369,7 +374,7 @@ export class CoreGridStore {
             },
         });
         if (!result.ok) {
-            this.host.onAction()?.({ type: "notify", message });
+            this.host().onAction({ type: "notify", message });
         }
     }
 

@@ -5,6 +5,7 @@
 Accepted
 
 The messaging and host-command contracts and runtime were later moved to `@interop/interop` and the message catalog shape was updated in [ADR 0015](./0015-interop-library-and-message-catalog.md); the behavioral decisions in this record remain in effect.
+The requirement that every remote widget declare the host contract as separate inputs was later superseded by [ADR 0016](./0016-single-widget-host-input-object.md); the remaining contract, state, messaging, and host command decisions stay in effect.
 
 ## Date
 

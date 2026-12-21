@@ -59,7 +59,7 @@ export class RemoteWidget {
                 manageable: this.manageable(),
                 onAction: this.forwardAction,
             };
-            return { ...inputs };
+            return { host: inputs };
         },
         { debugName: "remoteWidget.componentInputs" },
     );
