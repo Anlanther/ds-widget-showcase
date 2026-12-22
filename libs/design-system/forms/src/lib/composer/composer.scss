@@ -1,0 +1,70 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+    min-width: 0;
+    font-family: var(--ds-font-family);
+}
+
+.ds-composer {
+    min-width: 0;
+}
+
+.ds-composer__field {
+    @include ds.transition(border-color, box-shadow, background-color);
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-end;
+    gap: var(--ds-space-2);
+    min-width: 0;
+    padding: var(--ds-space-2);
+    border: 1px solid var(--ds-color-border-strong);
+    border-radius: var(--ds-radius-lg);
+    background: var(--ds-color-surface);
+}
+
+.ds-composer__field:focus-within {
+    border-color: var(--ds-color-focus-ring);
+    box-shadow: var(--ds-shadow-focus);
+}
+
+:host([data-disabled="true"]) .ds-composer__field {
+    background: var(--ds-color-surface-muted);
+    opacity: 0.7;
+}
+
+.ds-composer__textarea {
+    @include ds.form-text-size();
+    box-sizing: border-box;
+    flex: 1;
+    min-width: 0;
+    min-height: var(--ds-control-height);
+    max-height: 40dvh;
+    padding: var(--ds-space-1) var(--ds-space-2);
+    border: none;
+    background: transparent;
+    color: var(--ds-color-text);
+    font-family: inherit;
+    font-size: var(--ds-font-size-md);
+    line-height: var(--ds-line-height-normal);
+    outline: none;
+    resize: none;
+}
+
+.ds-composer__textarea::placeholder {
+    color: var(--ds-color-text-subtle);
+}
+
+.ds-composer__textarea:disabled {
+    cursor: not-allowed;
+}
+
+.ds-composer__actions {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--ds-space-1);
+    max-width: 50%;
+}

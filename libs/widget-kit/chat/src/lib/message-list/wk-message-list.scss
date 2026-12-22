@@ -1,0 +1,79 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    font-family: var(--ds-font-family);
+}
+
+.wk-message-list {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+}
+
+.wk-message-list__scroll {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--ds-space-4);
+    min-width: 0;
+    min-height: 0;
+    padding: var(--ds-space-2);
+    overflow-y: auto;
+    outline: none;
+}
+
+.wk-message-list__scroll:focus-visible {
+    @include ds.focus-ring(-2px, false);
+}
+
+.wk-message-list__item {
+    display: flex;
+    min-width: 0;
+}
+
+.wk-message-list__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-2);
+    min-width: 0;
+}
+
+.wk-message-list__typing {
+    display: flex;
+    align-items: center;
+    min-height: var(--ds-space-5);
+}
+
+.wk-message-list__status {
+    display: flex;
+}
+
+.wk-message-list__sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-space-2);
+    min-width: 0;
+}
+
+.wk-message-list__tool-result {
+    @include ds.body-text(sm);
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.wk-message-list__empty {
+    @include ds.muted-text(sm);
+    margin: var(--ds-space-4) 0;
+    text-align: center;
+}
+
+.wk-message-list__sr {
+    @include ds.visually-hidden();
+}

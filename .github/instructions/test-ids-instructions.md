@@ -42,7 +42,9 @@ Use the existing scope for an owner. Add a new short alias to this table when an
 | `sendmsg`   | Send Message widget                                |
 | `recvmsg`   | Receive Message widget                             |
 | `msglog`    | Message Logger widget                              |
-| `sconsole`  | Showcase Console widget                            |
+| `sconsole`   | Showcase Console widget                            |
+| `core-chat`  | Core Chat widget                                   |
+| `wkchat`     | Shared widget-kit chat components                  |
 
 ## Placement rules
 

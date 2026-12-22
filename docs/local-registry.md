@@ -55,12 +55,14 @@ npx nx build date-service
 ```
 
 `order-service` publishes `@order-service/order-service` from `dist/libs/order-service`.
+`chat-service` publishes `@chat-service/chat-service` from `dist/libs/chat-service`.
 `instrument-service` publishes `@instrument-service/instrument-service` from `dist/libs/instrument-service`.
 `user-directory-service` publishes `@user-directory-service/user-directory-service` from `dist/libs/user-directory-service`.
 Build them with:
 
 ```sh
 npx nx build order-service
+npx nx build chat-service
 npx nx build instrument-service
 npx nx build user-directory-service
 ```

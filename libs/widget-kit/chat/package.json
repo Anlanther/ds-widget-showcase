@@ -1,0 +1,24 @@
+{
+    "name": "@widget-kit/chat",
+    "version": "0.0.1",
+    "description": "Shared chat thread, message actions, markdown rendering, conversation list, and transport contract for AI chat widgets.",
+    "peerDependencies": {
+        "@angular/core": "^22.0.0",
+        "@design-system/disclosure": "0.0.1",
+        "@design-system/forms": "0.0.1",
+        "@design-system/layout": "0.0.1",
+        "@design-system/navigation": "0.0.1",
+        "@design-system/pipes": "0.0.1",
+        "@design-system/tokens": "0.0.1",
+        "@design-system/ui": "0.0.1",
+        "dompurify": "^3.5.2",
+        "highlight.js": "^11.13.0",
+        "marked": "^18.4.4",
+        "rxjs": "~7.8.0"
+    },
+    "dependencies": {
+        "@chat-service/chat-service": "0.0.1",
+        "@date-service/date-service": "0.0.1"
+    },
+    "sideEffects": false
+}

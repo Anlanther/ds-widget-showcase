@@ -29,6 +29,7 @@ See `libs/widget-kit/grid/docs/index.md` and ADR 0006.
 | `showcase-console` | `widgets-showcase-console` | `widgets_showcase_console` | 4204 |
 | `core-grid`        | `widgets-core-grid`        | `widgets_core_grid`        | 4205 |
 | `core-filter`      | `widgets-core-filter`      | `widgets_core_filter`      | 4206 |
+| `core-chat`        | `widgets-core-chat`        | `widgets_core_chat`        | 4207 |
 
 ### Core Filter
 

@@ -38,6 +38,7 @@ Components that implement `ControlValueAccessor` work with both two-way model bi
 - `checkbox-tree/checkbox-tree-summary`: `DsCheckboxTreeSummary`
 - `checkbox-tree/checkbox-tree.types`: `DsTreeNode`, `DsCheckboxTreeSelectedItem`, `DsCheckboxTreeSelection`, `DsCheckboxTreeChange`, `DsCheckboxTreeSummaryGroup`
 - `file-upload/file-upload`: `DsFileUpload`, `DsFileUploadRejection`, `DsFileUploadRejectReason`
+- `composer/composer`: `DsComposer`
 
 ```ts
 import { DsInput, DsToggle, DsSelect } from "@design-system/forms";
@@ -563,3 +564,30 @@ Files are checked in order for `accept` match, `maxSize`, and remaining `maxFile
 An `error` input takes precedence over the generated rejection message.
 Removing a file notifies the form control, emits `removed` and `changed`, clears any generated rejection message, and returns focus to the file input.
 The selected file list shows each name and formatted size, truncates long names, and renders remove buttons only while the control is interactive.
+
+### `ds-composer`
+
+Chat and comment composer that implements `ControlValueAccessor` for the draft text and owns the send/stop and attach controls.
+The textarea auto-grows up to `40dvh` and applies `ds.form-text-size` for mobile text entry.
+
+| Kind   | Name              | Type                  | Notes                                                                                      |
+| ------ | ----------------- | --------------------- | ------------------------------------------------------------------------------------------ |
+| Input  | `value`           | `string` (two-way)    | Default `""`; draft text and forms value.                                                  |
+| Input  | `placeholder`     | `string`              | Default `Write a message`.                                                                 |
+| Input  | `ariaLabel`       | `string`              | Default `Message`; accessible label for the textarea.                                      |
+| Input  | `attachLabel`     | `string`              | Default `Attach files`; accessible label for the attach button.                            |
+| Input  | `sendLabel`       | `string`              | Default `Send`.                                                                            |
+| Input  | `stopLabel`       | `string`              | Default `Stop generating`.                                                                 |
+| Input  | `streaming`       | `boolean`             | Default `false`; replaces send with stop and makes Enter a no-op that preserves the draft. |
+| Input  | `disabled`        | `boolean`             | Default `false`; combined with the form disabled state.                                    |
+| Input  | `readonly`        | `boolean`             | Default `false`; disables submit, attach, and editing.                                     |
+| Input  | `showAttach`      | `boolean`             | Default `true`; shows the attach button.                                                   |
+| Input  | `clearOnSubmit`   | `boolean`             | Default `true`; clears and calls `onChange("")` after submit.                              |
+| Input  | `maxlength`       | `number \| undefined` | Default `undefined`; native max length.                                                    |
+| Input  | `rows`            | `number`              | Default `1`; initial textarea rows.                                                        |
+| Input  | `size`            | `DsSize \| undefined` | Default `undefined`; inherits surrounding density when omitted.                            |
+| Output | `submitted`       | `string`              | Emitted with trimmed text on send click or Enter without Shift.                            |
+| Output | `stopped`         | `void`                | Emitted when the stop button is activated.                                                 |
+| Output | `attachRequested` | `void`                | Emitted when the attach button is activated.                                               |
+| Output | `focused`         | `FocusEvent`          | Emitted on focus.                                                                          |
+| Output | `blurred`         | `FocusEvent`          | Emitted on blur.                                                                           |

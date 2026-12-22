@@ -1,0 +1,18 @@
+@if (attachments().length > 0) {
+<ul class="wk-attachment-list" [attr.aria-label]="ariaLabel()">
+    @for (attachment of attachments(); track attachment.id) {
+    <li class="wk-attachment-list__item">
+        <ds-chip
+            icon="file"
+            size="sm"
+            [label]="labelFor(attachment)"
+            [selectable]="false"
+            [removable]="removable()"
+            [removeLabel]="removeLabel()"
+            (activated)="preview(attachment)"
+            (removed)="remove(attachment.id)"
+        />
+    </li>
+    }
+</ul>
+}

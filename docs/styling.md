@@ -60,6 +60,13 @@ Do not add the styles package to `tools/module-federation/shared.ts` because it 
 | Clickable card with secondary actions     | `ds-card` with `interactive`, `ariaLabel`, `disabled`, `cardClick`, and `headerAction` or footer slots |
 | Navigation list, including compact rails  | `ds-nav-list` from `@design-system/navigation`                                                         |
 
+## Markdown and prose
+
+Markdown and prose styles live with the renderer that owns them, currently `wk-markdown` in `libs/widget-kit/chat`.
+Use semantic tokens and `@design-system/styles` mixins; do not add global markdown CSS to apps or themes.
+`wk-markdown` uses `ViewEncapsulation.None` with `.wk-markdown-host` and `.wk-markdown` prefixed selectors so dynamically decorated code block chrome can inherit tokens.
+Code block chrome and copy controls use touch targets and hover gating from the shared helpers.
+
 ## AG Grid theming
 
 Widget grids use AG Grid's Theming API through `dsGridTheme` and `createDsGridTheme()` from `@widget-kit/grid`, not legacy CSS themes.

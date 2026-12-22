@@ -12,6 +12,7 @@ Applies to SCSS, Sass helpers, and visual styling in apps, widgets, and librarie
 - Include `@include ds.base-reset;` in global app and widget stylesheets instead of duplicating resets.
 - Use `@use` and `@forward` only; do not use `@import` or `@extend`.
 - Keep local component SCSS to composition, positioning, and screen-specific layout.
+- Markdown and prose styles belong with the renderer that owns them, such as `wk-markdown` in `libs/widget-kit/chat`, using semantic tokens and `@design-system/styles` mixins; do not add global markdown CSS to apps or themes, and scope decorated DOM under a prefixed class when `ViewEncapsulation.None` is required.
 - Style AG Grid through the Theming API: use `dsGridTheme` or `createDsGridTheme()` from `@widget-kit/grid` with `--ds-*` variables, and add reusable grid styling as a `createPart()` theme part in `libs/widget-kit/grid/src/lib/theming/ds-grid-theme.ts`.
 - Keep AG Grid's pagination panel aligned with `ds-paginator` through the shared theme part and locale config; register `LocaleModule` when binding `dsGridLocaleText` and `PaginationPageNumbersModule` for the `pageNumbers` panel.
 - Call `refreshGridForDensity(api)` when design-system density changes, and give grid hosts a definite height in flex layouts using `flex: 1 1 auto`, `align-self: stretch`, and `min-height: 0` rather than percentage height.

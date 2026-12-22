@@ -1,13 +1,14 @@
 ---
 name: ds-manager
-description: Creates, moves, and refactors reusable components in the design system libraries under libs/design-system. Covers library placement, API design, density and token requirements, responsive and touch behavior, new library scaffolding, Storybook stories, and validation. Use when adding, changing, moving, or removing a design system component or component library.
+description: Creates, moves, and refactors reusable components in the design system libraries under libs/design-system. Always reads docs/design-system.md first for the package map and dependency direction. Covers library placement, API design, density and token requirements, responsive and touch behavior, new library scaffolding, Storybook stories, and validation. Use when adding, changing, moving, or removing a design system component or component library.
 ---
 
 # Design System Manager
 
 This skill owns reusable components and component libraries under `libs/design-system`.
 Components must be configurable, density-aware, token-driven, responsive, touch friendly, accessible, and correct with every token library in both light and dark color schemes.
-Read `AGENTS.md`, `.github/instructions/angular-instructions.md`, and `.github/instructions/mobile-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration and `.github/instructions/test-ids-instructions.md` when adding test attributes or `testId` inputs.
+Read `AGENTS.md`, `docs/design-system.md`, `.github/instructions/angular-instructions.md`, and `.github/instructions/mobile-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration and `.github/instructions/test-ids-instructions.md` when adding test attributes or `testId` inputs.
+Before proposing placement or writing files, quote the relevant rows and dependency rules from `docs/design-system.md`; never infer package layout or dependency direction from memory.
 Read the design-system ADRs listed under `## ADR` in `docs/index.md` (0002-0006) before changing package boundaries, dependency direction, tokens, or release configuration.
 Docs and indexes belong to `doc-manager`, package READMEs to `readme-manager`, showcase workbench widgets and their Module Federation remotes to `widget-manager`, shared widget components used by multiple widgets to `widget-kit-manager`, and the `@design-system/styles` Sass layer and styling migrations to `styling-manager`.
 Component SCSS uses `@use "index" as ds;` with the shared mixins and functions from `@design-system/styles` instead of repeating focus, tone, surface, typography, transition, or reset recipes.
@@ -20,9 +21,9 @@ All date and time logic follows `.github/instructions/dates-instructions.md`; sh
 - Put components used by multiple widgets that carry domain models, API calls, or workbench-adjacent behavior in `libs/widget-kit/<domain>` through `widget-kit-manager`, not in a design system package.
 - Put token values in `libs/design-system/tokens` (`themes/<token-library>.json` and `density.json`) and icon definitions in `libs/design-system/icons`, not in an Angular component package.
 - Put reusable Angular components in the matching Angular domain library under `libs/design-system/<domain>`, published as `@design-system/<domain>`:
-    - `@design-system/ui` (`libs/design-system/ui`) for the provider, service, density directive, and foundational primitives `ds-icon`, `ds-icon-button`, `ds-spinner`, `ds-button`, `ds-badge`, `ds-avatar`, `ds-card`, `ds-header`, `ds-icon-tile`, `ds-empty-state`, `ds-banner`, `ds-page-header`, `ds-progress`, and `ds-ripple`.
+    - `@design-system/ui` (`libs/design-system/ui`) for the provider, service, density directive, and foundational primitives `ds-icon`, `ds-icon-button`, `ds-spinner`, `ds-button`, `ds-badge`, `ds-avatar`, `ds-card`, `ds-header`, `ds-icon-tile`, `ds-empty-state`, `ds-banner`, `ds-page-header`, `ds-progress`, `ds-ripple`, `ds-message-bubble`, and `ds-typing-indicator`.
     - `@design-system/navigation` (`libs/design-system/navigation`) for lists, navigation lists, tabs, tab bars, and steppers.
-    - `@design-system/forms` (`libs/design-system/forms`) for form controls and `ControlValueAccessor` components.
+    - `@design-system/forms` (`libs/design-system/forms`) for form controls, `ControlValueAccessor` components, and `ds-composer`.
     - `@design-system/overlays` (`libs/design-system/overlays`) for dialogs, bottom sheets, menus, snackbars, tooltips, and shared overlay infrastructure.
     - `@design-system/layout` (`libs/design-system/layout`) for pure layout primitives `ds-stack`, `ds-inline`, `ds-divider`, `ds-toolbar`, `ds-grid-list`, `ds-grid-tile`, and `ds-sidenav`.
     - `@design-system/styles` (`libs/design-system/styles`) for framework-agnostic Sass mixins, functions, breakpoints, and base styles; it is not an Angular component library and is owned by `styling-manager`.
@@ -36,6 +37,7 @@ All date and time logic follows `.github/instructions/dates-instructions.md`; sh
   Treat `DS_THEMES` and `DS_THEME_IDS` as the source of truth instead of hardcoding the list.
 - Do not add secondary entry points to an existing component library.
   Create a new Angular library under `libs/design-system/<domain>` for a new component family.
+- Chat-specific composites such as the message list, message actions, markdown rendering, conversation list, and attachment list belong in `@widget-kit/chat`, not in design-system packages; the design system only owns generic primitives such as `ds-message-bubble`, `ds-typing-indicator`, `ds-composer`, `ds-chip`, `ds-avatar`, `ds-banner`, and `ds-expansion-panel`.
 - Do not add showcase workbench widgets to the design system.
   Widgets live under `apps/widgets/<widget-name>` as Module Federation remotes and belong to `widget-manager`.
 - Do not create one Nx library per component unless that single component has a distinct owner, release cadence, or heavy optional dependency.

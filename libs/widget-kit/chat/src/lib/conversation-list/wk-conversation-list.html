@@ -1,0 +1,29 @@
+<div class="wk-conversation-list">
+    <div class="wk-conversation-list__header">
+        <h2 class="wk-conversation-list__heading">{{ heading() }}</h2>
+        @if (showCreate()) {
+        <ds-button
+            variant="secondary"
+            size="sm"
+            iconStart="plus"
+            [fullWidth]="true"
+            (clicked)="create()"
+        >
+            {{ newLabel() }}
+        </ds-button>
+        }
+    </div>
+    <div class="wk-conversation-list__body">
+        @if (conversations().length > 0) {
+        <ds-nav-list
+            [items]="items()"
+            [activeId]="activeId()"
+            (activeIdChange)="activeId.set($event)"
+            [ariaLabel]="ariaLabel()"
+            (itemSelect)="onSelect($event)"
+        />
+        } @else {
+        <p class="wk-conversation-list__empty">{{ emptyLabel() }}</p>
+        }
+    </div>
+</div>

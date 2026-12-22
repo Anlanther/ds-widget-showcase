@@ -79,6 +79,7 @@ Export new helpers through `scss/_index.scss`, document them in the package docs
   Put reusable AG Grid styling in a `createPart()` theme part in `libs/widget-kit/grid/src/lib/theming/ds-grid-theme.ts`; the pagination part aligns AG Grid's panel with `ds-paginator`.
   Call `refreshGridForDensity(api)` when design-system density changes, register `LocaleModule` when binding `dsGridLocaleText`, and give the grid host a definite height in flex layouts through `flex: 1 1 auto`, `align-self: stretch`, and `min-height: 0` rather than percentage height.
 - Keep `!important` and deep selectors out of styles. Fix specificity with component inputs, host bindings, or CSS custom properties.
+- Markdown and prose styles live with the renderer that owns them, such as `wk-markdown` in `libs/widget-kit/chat`; style them with semantic tokens and `@design-system/styles` mixins, scope dynamically decorated code block DOM under a prefixed class when `ViewEncapsulation.None` is required, and never add global markdown CSS to apps or themes.
 - Use `ds.pointer-coarse`, `ds.hover-capable`, `ds.touch-target`, `ds.touch-target-square`, `ds.touch-hit-area`, and `ds.form-text-size` instead of raw media queries or fixed mobile sizes.
 - Use `100dvh` with an `@supports` fallback and the safe-area helpers from `_viewport.scss` for full-height or bottom-anchored surfaces.
 

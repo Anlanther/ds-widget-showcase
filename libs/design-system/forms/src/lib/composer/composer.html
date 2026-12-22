@@ -1,0 +1,49 @@
+<div class="ds-composer">
+    <div class="ds-composer__field">
+        <textarea
+            #textareaEl
+            class="ds-composer__textarea"
+            [attr.rows]="rows()"
+            [attr.placeholder]="placeholder()"
+            [attr.aria-label]="ariaLabel()"
+            [attr.maxlength]="maxlength() ?? null"
+            [disabled]="isDisabled()"
+            [readonly]="readonly()"
+            [value]="value()"
+            (input)="onInput($event)"
+            (keydown)="onKeydown($event)"
+            (focus)="onFocus($event)"
+            (blur)="onBlur($event)"
+        ></textarea>
+        <div class="ds-composer__actions">
+            @if (showAttach()) {
+            <ds-icon-button
+                icon="paperclip"
+                size="sm"
+                [label]="attachLabel()"
+                [disabled]="isDisabled() || readonly()"
+                (clicked)="requestAttach()"
+            />
+            }
+            <ng-content select="[dsComposerActions]" />
+            @if (streaming()) {
+            <ds-icon-button
+                icon="square"
+                variant="secondary"
+                size="sm"
+                [label]="stopLabel()"
+                (clicked)="stop()"
+            />
+            } @else {
+            <ds-icon-button
+                icon="send"
+                variant="primary"
+                size="sm"
+                [label]="sendLabel()"
+                [disabled]="!canSubmit()"
+                (clicked)="submit()"
+            />
+            }
+        </div>
+    </div>
+</div>

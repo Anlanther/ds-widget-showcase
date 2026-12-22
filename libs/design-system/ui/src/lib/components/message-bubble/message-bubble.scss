@@ -1,0 +1,104 @@
+@use "index" as ds;
+
+:host {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    font-family: var(--ds-font-family);
+}
+
+:host([data-align="end"]) {
+    justify-content: flex-end;
+}
+
+.ds-message-bubble {
+    display: flex;
+    gap: var(--ds-space-2);
+    max-width: min(100%, 72ch);
+    min-width: 0;
+}
+
+:host([data-align="end"]) .ds-message-bubble {
+    flex-direction: row-reverse;
+}
+
+.ds-message-bubble__avatar {
+    display: flex;
+    flex: none;
+    align-items: flex-start;
+}
+
+.ds-message-bubble__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-2);
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    padding: var(--ds-space-3) var(--ds-space-4);
+    border: 1px solid var(--ds-color-border);
+    border-radius: var(--ds-radius-lg);
+    background: var(--ds-color-surface);
+    color: var(--ds-color-text);
+}
+
+:host([data-role="user"]) .ds-message-bubble__body {
+    border-color: var(--ds-color-primary-border);
+    border-bottom-right-radius: var(--ds-radius-xs);
+    background: var(--ds-color-primary-subtle);
+}
+
+:host([data-role="assistant"]) .ds-message-bubble__body {
+    border-bottom-left-radius: var(--ds-radius-xs);
+    background: var(--ds-color-surface-raised);
+}
+
+:host([data-role="system"]) .ds-message-bubble__body,
+:host([data-role="tool"]) .ds-message-bubble__body {
+    border-style: dashed;
+    background: var(--ds-color-surface-muted);
+}
+
+:host([data-status="interrupted"]) .ds-message-bubble__body {
+    border-color: var(--ds-color-warning-border);
+    background: var(--ds-color-warning-subtle);
+}
+
+:host([data-status="error"]) .ds-message-bubble__body {
+    border-color: var(--ds-color-danger-border);
+    background: var(--ds-color-danger-subtle);
+}
+
+.ds-message-bubble__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--ds-space-2);
+    min-width: 0;
+}
+
+.ds-message-bubble__label {
+    @include ds.label-text();
+    color: var(--ds-color-text);
+    font-size: var(--ds-font-size-sm);
+}
+
+.ds-message-bubble__meta {
+    @include ds.subtle-text(xs);
+}
+
+.ds-message-bubble__content {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: var(--ds-font-size-md);
+    line-height: var(--ds-line-height-normal);
+}
+
+.ds-message-bubble__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-space-1);
+    padding-top: var(--ds-space-2);
+    border-top: 1px solid var(--ds-color-border);
+}

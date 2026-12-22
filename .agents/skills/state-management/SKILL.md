@@ -63,6 +63,7 @@ Never import from `apps/showcase` in a widget remote.
 - Use `effect()` only for side effects, never to derive one state value from another.
 - Use `set()` or `update()` with immutable copies; never mutate signal values or exposed collections in place.
 - Clean up timers, subscriptions, and async work with `DestroyRef` or cancellation.
+- Streaming state in a component-provided widget store owns the single subscription, cancels on stop, error, done, and destroy, keeps partial replies marked interrupted, and ignores events after cancellation; see `apps/widgets/chat/src/app/state/chat.store.ts`.
 - Key state that survives unmount by stable instance identity, such as `widgetId` and `workspaceId`.
 - Create timestamps with `DateService.nowMillis()` for numeric epoch fields and `DateService.nowISO()` for UTC ISO fields, and compare or sort dates with `DateService`; never use `Date.now()` or `new Date()` in stores or services.
 

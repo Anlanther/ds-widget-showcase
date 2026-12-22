@@ -72,10 +72,12 @@ export function createSharedConfig(extra: SharedConfig = {}): SharedConfig {
         "@design-system/pipes": workspaceLibrary,
         "@design-system/tree": workspaceLibrary,
         "@date-service/date-service": workspaceLibrary,
+        "@chat-service/chat-service": workspaceLibrary,
         "@interop/interop": workspaceLibrary,
         "@shared-state/shared-state": workspaceLibrary,
         "@widget-frame/widget-frame": workspaceLibrary,
         "@widget-kit/grid": workspaceLibrary,
+        "@widget-kit/chat": workspaceLibrary,
         "ag-grid-angular": {
             singleton: true,
             requiredVersion: "36.3.0",

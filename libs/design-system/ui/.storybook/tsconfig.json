@@ -10,6 +10,11 @@
         "../../**/*.stories.jsx",
         "../../**/*.stories.tsx",
         "../../**/*.stories.mdx",
+        "../../../widget-kit/**/*.stories.ts",
+        "../../../widget-kit/**/*.stories.js",
+        "../../../widget-kit/**/*.stories.jsx",
+        "../../../widget-kit/**/*.stories.tsx",
+        "../../../widget-kit/**/*.stories.mdx",
         "*.js",
         "*.ts"
     ]

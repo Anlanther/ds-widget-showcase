@@ -1,0 +1,123 @@
+<app-widget-frame
+    data-test="wframe-root"
+    [title]="host().title"
+    [subtitle]="host().subtitle"
+    [icon]="host().icon"
+    [iconTone]="host().iconTone"
+    [tags]="host().tags"
+    [cols]="host().cols"
+    [rows]="host().rows"
+    [manageable]="host().manageable"
+    (edit)="requestEdit()"
+    (remove)="requestRemove()"
+>
+    <div class="core-chat" data-test="core-chat">
+        <div class="core-chat__layout">
+        <aside class="core-chat__history" data-test="core-chat-history">
+            <wk-conversation-list
+                testId="core-chat-conversations"
+                newLabel="New chat"
+                heading="Conversations"
+                [conversations]="summaries()"
+                [activeId]="store.activeId()"
+                (activeIdChange)="onSelectConversation($event)"
+                (created)="newConversation()"
+            />
+        </aside>
+
+        <section class="core-chat__thread">
+            @if (hasMessages()) {
+            <div class="core-chat__messages">
+                <wk-message-list
+                    testId="core-chat-messages"
+                    assistantName="Assistant"
+                    userName="You"
+                    logLabel="Chat with the assistant"
+                    (feedbackSelected)="onFeedback($event)"
+                    (regenerateRequested)="onRegenerate($event)"
+                    (retryRequested)="onRetry($event)"
+                    (attachmentPreviewed)="openPreview($event)"
+                    [messages]="messages()"
+                />
+            </div>
+            } @else {
+            <div class="core-chat__welcome" data-test="core-chat-welcome">
+                <ds-empty-state
+                    icon="sparkles"
+                    tone="primary"
+                    heading="How can I help?"
+                    description="Ask anything. Replies stream from the local mock endpoint."
+                    [fill]="true"
+                >
+                    <div class="core-chat__starters">
+                        @for (starter of starters; track starter) {
+                        <ds-chip
+                            size="sm"
+                            [label]="starter"
+                            [selectable]="false"
+                            (activated)="sendStarter(starter)"
+                        />
+                        }
+                    </div>
+                </ds-empty-state>
+            </div>
+            }
+
+            <div class="core-chat__composer" data-test="core-chat-composer">
+                @if (draftAttachments().length > 0) {
+                <wk-attachment-list
+                    testId="core-chat-draft-attachments"
+                    [attachments]="draftAttachments()"
+                    [removable]="true"
+                    (removed)="removeAttachment($event)"
+                    (previewed)="openPreview($event)"
+                />
+                }
+                <ds-composer
+                    data-test="core-chat-composer-input"
+                    placeholder="Message the assistant"
+                    ariaLabel="Message the assistant"
+                    sendLabel="Send message"
+                    stopLabel="Stop generating"
+                    attachLabel="Attach files"
+                    [value]="draft()"
+                    [streaming]="store.streaming()"
+                    (valueChange)="draft.set($event)"
+                    (submitted)="send($event)"
+                    (stopped)="stop()"
+                    (attachRequested)="requestAttach()"
+                />
+                <input
+                    #fileInput
+                    data-test="core-chat-file-input"
+                    class="core-chat__file-input"
+                    type="file"
+                    multiple
+                    hidden
+                    (change)="onFiles($event)"
+                />
+            </div>
+        </section>
+        </div>
+    </div>
+
+    <ds-dialog
+        [open]="previewOpen()"
+        (openChange)="previewOpen.set($event)"
+        [heading]="previewed()?.name ?? 'Attachment'"
+        size="md"
+    >
+        @if (previewed(); as attachment) { @if (attachment.url) {
+        <img
+            class="core-chat__preview-image"
+            [src]="attachment.url"
+            [alt]="attachment.name"
+        />
+        } @else {
+        <p class="core-chat__preview-note">
+            {{ attachment.name }} ({{ formatBytes(attachment.size) }}) has no
+            inline preview.
+        </p>
+        } }
+    </ds-dialog>
+</app-widget-frame>

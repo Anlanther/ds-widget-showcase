@@ -1,0 +1,41 @@
+@use "index" as ds;
+
+:host {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    font-family: var(--ds-font-family);
+}
+
+.wk-conversation-list {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--ds-space-2);
+    min-width: 0;
+    min-height: 0;
+}
+
+.wk-conversation-list__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-2);
+    min-width: 0;
+}
+
+.wk-conversation-list__heading {
+    @include ds.heading(md);
+}
+
+.wk-conversation-list__body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.wk-conversation-list__empty {
+    @include ds.muted-text(sm);
+    margin: 0;
+    padding: var(--ds-space-2);
+}

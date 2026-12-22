@@ -1,0 +1,30 @@
+@if (showCopy()) {
+<ds-icon-button
+    icon="copy"
+    size="sm"
+    [label]="copiedState() ? copiedLabel() : copyLabel()"
+    (clicked)="copy()"
+/>
+} @if (showFeedback()) {
+<ds-icon-button
+    icon="thumbs-up"
+    size="sm"
+    [label]="thumbsUpLabel()"
+    [pressed]="feedback() === 'up'"
+    (clicked)="selectFeedback('up')"
+/>
+<ds-icon-button
+    icon="thumbs-down"
+    size="sm"
+    [label]="thumbsDownLabel()"
+    [pressed]="feedback() === 'down'"
+    (clicked)="selectFeedback('down')"
+/>
+} @if (showRegenerate()) {
+<ds-icon-button
+    icon="refresh"
+    size="sm"
+    [label]="regenerateLabel()"
+    (clicked)="regenerate()"
+/>
+}

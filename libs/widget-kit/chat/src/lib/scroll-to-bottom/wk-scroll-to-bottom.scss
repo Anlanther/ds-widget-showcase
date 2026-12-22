@@ -1,0 +1,12 @@
+:host {
+    position: absolute;
+    bottom: var(--ds-space-3);
+    left: 50%;
+    z-index: var(--ds-z-index-dropdown);
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.wk-scroll-to-bottom {
+    pointer-events: auto;
+}

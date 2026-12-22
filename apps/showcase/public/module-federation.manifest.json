@@ -4,5 +4,6 @@
     "widgets_message_logger": "http://localhost:4203/remoteEntry.js",
     "widgets_showcase_console": "http://localhost:4204/remoteEntry.js",
     "widgets_core_grid": "http://localhost:4205/remoteEntry.js",
-    "widgets_core_filter": "http://localhost:4206/remoteEntry.js"
+    "widgets_core_filter": "http://localhost:4206/remoteEntry.js",
+    "widgets_core_chat": "http://localhost:4207/remoteEntry.js"
 }

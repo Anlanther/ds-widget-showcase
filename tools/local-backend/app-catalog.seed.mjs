@@ -102,6 +102,32 @@ export function createSeedCatalog() {
                 createdAt: now,
                 updatedAt: now,
             },
+            {
+                id: "builtin:ai-chat",
+                slug: "ai-chat",
+                name: "AI Chat",
+                description:
+                    "Stream a conversation with a local mock assistant.",
+                category: "Assistant",
+                tags: ["ai", "chat", "streaming", "markdown"],
+                icon: "sparkles",
+                iconTone: "primary",
+                origin: "builtin",
+                workspaces: [
+                    {
+                        key: "assistant",
+                        label: "Assistant",
+                        icon: "sparkles",
+                        description:
+                            "Streaming mock assistant with conversation history and attachments.",
+                        widgetTypes: ["core-chat"],
+                        createdAt: now,
+                        updatedAt: now,
+                    },
+                ],
+                createdAt: now,
+                updatedAt: now,
+            },
         ],
     };
 }

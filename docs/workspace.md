@@ -5,7 +5,7 @@ It uses Nx 24, Angular 22.3, and TypeScript 6.
 
 ## Projects
 
-Nx detects thirty-four projects:
+Nx detects thirty-seven projects:
 
 - `nx-angular-repo` - the workspace root project, defined in `project.json`, which holds workspace-level targets such as `local-registry`.
 - `design-system` - the publishable Angular core and primitives library in `libs/design-system/ui`, published as `@design-system/ui`.
@@ -23,12 +23,14 @@ Nx detects thirty-four projects:
 - `design-system-icons` - the framework-agnostic icon library in `libs/design-system/icons`, published as `@design-system/icons`.
 - `date-service` - a publishable TypeScript date utility library in `libs/date-service`, published as `@date-service/date-service`; all workspace date and time logic goes through it.
 - `order-service` - the mock async order data service library in `libs/order-service`, published as `@order-service/order-service`.
+- `chat-service` - the mock streaming chat service library in `libs/chat-service`, published as `@chat-service/chat-service`.
 - `instrument-service` - the mock async instrument reference and market data service library in `libs/instrument-service`, published as `@instrument-service/instrument-service`.
 - `user-directory-service` - the mock async user and team directory service library in `libs/user-directory-service`, published as `@user-directory-service/user-directory-service`.
 - `interop` - the typed widget messaging, app channel, and host command library in `libs/interop`, packaged as `@interop/interop`.
 - `shared-state` - the shared widget contract and cross-remote state library in `libs/shared-state`, packaged as `@shared-state/shared-state`.
 - `widget-frame` - the shared widget shell component library in `libs/widget-frame`, packaged as `@widget-frame/widget-frame`.
 - `widget-kit-grid` - the composable AG Grid toolkit library in `libs/widget-kit/grid`, packaged as `@widget-kit/grid`.
+- `widget-kit-chat` - the shared chat component library in `libs/widget-kit/chat`, packaged as `@widget-kit/chat`.
 - `testing-utils` - the generic mock widget seed state helper library in `libs/testing-utils`, packaged as `@testing-utils/testing-utils`.
 - `widgets-send-message` - the send message showcase widget Module Federation remote in `apps/widgets/send-message`.
 - `widgets-receive-message` - the receive message showcase widget Module Federation remote in `apps/widgets/receive-message`.
@@ -36,6 +38,7 @@ Nx detects thirty-four projects:
 - `widgets-showcase-console` - the showcase console showcase widget Module Federation remote in `apps/widgets/showcase-console`.
 - `widgets-core-grid` - the core grid showcase widget Module Federation remote in `apps/widgets/core-grid`.
 - `widgets-core-filter` - the core filter showcase filter form Module Federation remote in `apps/widgets/core-filter`.
+- `widgets-core-chat` - the Core Chat showcase assistant widget Module Federation remote in `apps/widgets/core-chat`.
 - `ports` - the workspace port registry tooling in `tools/ports`.
 - `widget-plugin` - the local Nx plugin in `tools/widget-plugin` with the `@workspace/widget-plugin:widget-library` generator.
 - `local-backend` - the local mock OAuth and user state backend in `tools/local-backend` that serves `/api` on port `4400`.
@@ -89,6 +92,7 @@ Build the mock service libraries:
 
 ```sh
 npx nx build order-service
+npx nx build chat-service
 npx nx build instrument-service
 npx nx build user-directory-service
 ```
@@ -116,6 +120,12 @@ Build the shared grid toolkit library:
 
 ```sh
 npx nx build widget-kit-grid
+```
+
+Build the shared chat library:
+
+```sh
+npx nx build widget-kit-chat
 ```
 
 Build the testing utilities library:

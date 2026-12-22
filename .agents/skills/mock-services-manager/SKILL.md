@@ -23,6 +23,7 @@ The guiding rule is that every mock service behaves like a slow remote API: cold
 - Consumers use `rxResource` in the host for loading, error, and retry state, `resource()` from `@angular/core` with `firstValueFrom` inside widget remotes, or `toSignal` in an injection context for one-shot data. Widget remotes must not use `rxResource` because Module Federation does not share the internal Angular `rxjs-interop` chunks.
 - Paged query methods filter and sort the full fixture or dataset before slicing the requested page and return both `rows` and `total`; never filter or sort only the loaded page.
 - Save methods validate all updates and mutate state atomically; when a simulated failure option is provided, throw before mutating so callers can revert without partial writes.
+- `libs/chat-service` is the documented streaming exception: `streamReply(request)` emits a cold Observable of `ChatStreamEvent` values with a 400 to 800 ms think delay, a 20 to 90 ms delta cadence, a 1 to 3 second total duration, and cancellation on unsubscribe. It does not use `mock-response.ts` or the per-response delay; keep its constants in `src/lib/internal/mock-chat.ts` and keep total duration within `MIN_STREAM_TOTAL_MS` and `MAX_STREAM_TOTAL_MS` (1000 and 3000) while preserving the delta cadence.
 - These are not mock service libraries and do not use the delay rule: `libs/testing-utils` widget mock data (owned by the `state-management` skill) and `tools/local-backend` (a persisted HTTP backend owned by its package docs).
 
 ## Steps
@@ -60,7 +61,7 @@ Then verify the delay rule holds across mock services:
 rg -n "MIN_MOCK_DELAY_MS|MAX_MOCK_DELAY_MS|DEFAULT_MOCK_DELAY_MS|timer\\(|setTimeout" libs/*-service/src
 ```
 
-Confirm every mock service uses `MIN_MOCK_DELAY_MS` of `1000` and `MAX_MOCK_DELAY_MS` of `3000`, and no fixed short delay remains.
+Confirm every request/response mock service uses `MIN_MOCK_DELAY_MS` of `1000` and `MAX_MOCK_DELAY_MS` of `3000`, and no fixed short delay remains; `libs/chat-service` is the documented streaming exception and must keep its `MIN_STREAM_TOTAL_MS` and `MAX_STREAM_TOTAL_MS` bounds and delta cadence instead.
 Include any consuming `widget-kit-<domain>` and `widgets-<name>` projects in lint and build validation when service APIs or state change.
 Run any existing unit tests for the touched libraries if they exist.
 Verify no native date usage remains in mock services:

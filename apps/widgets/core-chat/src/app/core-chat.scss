@@ -1,0 +1,106 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+    height: 100%;
+    min-height: 0;
+}
+
+.core-chat {
+    container: core-chat / inline-size;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+}
+
+.core-chat__layout {
+    display: grid;
+    grid-template-columns: minmax(180px, 220px) minmax(0, 1fr);
+    gap: var(--ds-space-3);
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+}
+
+.core-chat__history {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    padding-right: var(--ds-space-3);
+    overflow: hidden;
+    border-right: 1px solid var(--ds-color-border);
+}
+
+.core-chat__thread {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-2);
+    min-width: 0;
+    min-height: 0;
+}
+
+.core-chat__messages {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.core-chat__welcome {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.core-chat__starters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--ds-space-2);
+}
+
+.core-chat__composer {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: var(--ds-space-2);
+    min-width: 0;
+}
+
+.core-chat__file-input {
+    display: none;
+}
+
+.core-chat__preview-image {
+    display: block;
+    max-width: 100%;
+    max-height: 60dvh;
+    margin: 0 auto;
+    border-radius: var(--ds-radius-md);
+    object-fit: contain;
+}
+
+.core-chat__preview-note {
+    @include ds.muted-text(md);
+    margin: 0;
+}
+
+@container core-chat (max-width: 560px) {
+    .core-chat__layout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .core-chat__history {
+        max-height: 180px;
+        padding-right: 0;
+        padding-bottom: var(--ds-space-2);
+        border-right: none;
+        border-bottom: 1px solid var(--ds-color-border);
+    }
+}

@@ -1,0 +1,18 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.wk-attachment-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.wk-attachment-list__item {
+    max-width: 100%;
+    min-width: 0;
+}

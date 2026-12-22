@@ -1,0 +1,26 @@
+<div class="ds-message-bubble">
+    @if (hasAvatar()) {
+    <div class="ds-message-bubble__avatar">
+        <ng-content select="[dsMessageBubbleAvatar]" />
+    </div>
+    }
+    <div class="ds-message-bubble__body">
+        @if (label() || meta()) {
+        <div class="ds-message-bubble__header">
+            @if (label()) {
+            <span class="ds-message-bubble__label">{{ label() }}</span>
+            } @if (meta()) {
+            <span class="ds-message-bubble__meta">{{ meta() }}</span>
+            }
+        </div>
+        }
+        <div class="ds-message-bubble__content">
+            <ng-content />
+        </div>
+        @if (hasActions()) {
+        <div class="ds-message-bubble__actions">
+            <ng-content select="[dsMessageBubbleActions]" />
+        </div>
+        }
+    </div>
+</div>

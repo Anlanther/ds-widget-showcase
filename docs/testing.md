@@ -41,6 +41,8 @@ data-test="<scope>-<target>"</target></scope>
 | `recvmsg`   | Receive Message widget                             |
 | `msglog`    | Message Logger widget                              |
 | `sconsole`  | Showcase Console widget                            |
+| `core-chat` | Core Chat widget                                   |
+| `wkchat`    | Shared widget-kit chat components                  |
 
 Add a new short alias to the table when a new owner needs one, keeping it at most 10 characters.
 

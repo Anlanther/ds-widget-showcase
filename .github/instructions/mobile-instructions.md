@@ -18,6 +18,7 @@ Applies to UI components, overlays, forms, widgets, showcase, and any styling or
 - Keep overlay panels viewport-capped and internally scrollable, clamp menus within the viewport, and present dialogs as bottom sheets below `sm`.
 - Provide pointer-based drag or explicit move controls for touch when desktop uses HTML5 drag-and-drop, and never rely on hover-only affordances.
 - Keep essential controls visible at narrow widths; wrap or stack toolbars, paginators, and action rows instead of hiding them behind overflow or hover.
+- Keep chat and thread actions such as copy, feedback, regenerate, send, stop, and scroll-to-latest visible on coarse pointers; never reveal them only on hover.
 - Set viewport meta with `viewport-fit=cover` and `interactive-widget=resizes-content` only when safe-area padding is applied, and never set `maximum-scale=1` or `user-scalable=no`.
 
 ## Verification

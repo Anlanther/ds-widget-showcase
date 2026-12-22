@@ -4,12 +4,13 @@ Showcase exposes two permanent tabs in the top `ds-tab-bar`: Apps and My Apps.
 Both tabs stay first in the tab bar and have no close button.
 [apps-directory.ts](../src/app/features/apps/apps-directory.ts) owns the search, category, and tag filters and renders every available app as a card with a name, description, tags, category, icon, and footer label.
 Apps and workspaces are shared backend catalog data owned by [tools/local-backend](../../../tools/local-backend/docs/local-backend.md) and loaded through [app-catalog.store.ts](../src/app/features/apps/state/app-catalog/app-catalog.store.ts); see [ADR 0019](../../../docs/adr/0019-admin-managed-app-and-workspace-catalog.md).
-The backend seeds built-in apps from [app-catalog.seed.mjs](../../../tools/local-backend/app-catalog.seed.mjs) with IDs `builtin:interopability-test`, `builtin:console-lab`, and `builtin:orders`, and admins create managed apps with IDs `managed:<uuid>`.
+The backend seeds built-in apps from [app-catalog.seed.mjs](../../../tools/local-backend/app-catalog.seed.mjs) with IDs `builtin:interopability-test`, `builtin:console-lab`, `builtin:orders`, and `builtin:ai-chat`, and admins create managed apps with IDs `managed:<uuid>`.
 Each catalog app owns one or more workspaces with a stable key, label, icon, description, optional badge, and widget type list.
 `WidgetCatalog` supplies widget metadata for placement in workspaces, not app cards.
 The seeded `Interopability Test` app places `send-message`, `receive-message`, and `message-logger` together in one workspace.
 The seeded `Console Lab` app declares `Console` and `Activity` workspaces, automatically placing `showcase-console` in `Console` and the messaging widgets in `Activity`.
 The seeded `Orders` app declares an `Orders` workspace that automatically places `core-grid`, demonstrating the shared AG Grid toolkit with persisted widget state.
+The seeded `AI Chat` app declares an `Assistant` workspace that automatically places `core-chat`, demonstrating the mock streaming assistant and shared chat components.
 Clicking an app card opens the app in a closable workspace tab, and opening an app whose tab is already open activates that tab.
 Hidden apps are filtered out by `GET /api/apps` and filtered again in the Apps and My Apps pages, while locked apps stay visible as disabled cards with a lock reason; see [auth-and-access.md](./auth-and-access.md).
 

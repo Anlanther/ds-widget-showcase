@@ -1,0 +1,25 @@
+{
+    "name": "widget-kit-chat",
+    "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/widget-kit/chat/src",
+    "prefix": "wk",
+    "projectType": "library",
+    "tags": ["scope:widgets", "type:widget-lib"],
+    "targets": {
+        "build": {
+            "executor": "@nx/angular:package",
+            "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+            "defaultConfiguration": "production",
+            "options": {
+                "project": "libs/widget-kit/chat/ng-package.json",
+                "tsConfig": "libs/widget-kit/chat/tsconfig.lib.json"
+            },
+            "configurations": {
+                "production": {
+                    "tsConfig": "libs/widget-kit/chat/tsconfig.lib.prod.json"
+                },
+                "development": {}
+            }
+        }
+    }
+}

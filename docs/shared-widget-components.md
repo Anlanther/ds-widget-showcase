@@ -91,6 +91,20 @@ Do not add a grid wrapper component or a general grid directive to the toolkit.
 
 See [grid toolkit docs](../libs/widget-kit/grid/docs/index.md) for the package documentation and [ADR 0006](./adr/0006-shared-widget-libraries-and-grid-toolkit.md) for the decision.
 
+## Chat widget library
+
+`@widget-kit/chat` in `libs/widget-kit/chat` owns chat-specific composition that is shared by AI chat widgets.
+The design system owns generic primitives: `ds-message-bubble`, `ds-typing-indicator`, and `ds-composer`, alongside `ds-chip`, `ds-avatar`, `ds-banner`, `ds-divider`, `ds-expansion-panel`, and `ds-nav-list`.
+`@widget-kit/chat` owns the message list with scroll anchoring and log semantics, message actions, markdown rendering and sanitization, code block chrome, conversation and attachment lists, date dividers, and the scroll-to-bottom pill.
+
+- `ChatTransport` and `WK_CHAT_TRANSPORT` are the consumer-owned streaming boundary.
+- Chat request and event models come from `@chat-service/chat-service`; the mock `ChatService` satisfies `ChatTransport` structurally.
+- Markdown dependencies (`marked`, `DOMPurify`, `highlight.js`) are declared by `@widget-kit/chat`; other widget-kit libraries do not own markdown rendering.
+- `@widget-kit/chat` is registered in `createSharedConfig()` and may depend on design system packages, `@chat-service/chat-service`, and `@date-service/date-service`.
+- Markdown and prose styles live in `wk-markdown.scss` and consume semantic tokens; no global markdown CSS is added.
+
+See [chat.md](../libs/widget-kit/chat/docs/chat.md).
+
 ## Keeping the host boundary clean
 
 - Shared widget components take IDs, context, and data through inputs and report through outputs or `model()`.

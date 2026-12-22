@@ -24,6 +24,8 @@ Templates and styles use `templateUrl` and `styleUrl` paths relative to the comp
 - `ds-page-header`
 - `ds-progress`
 - `ds-ripple`
+- `ds-message-bubble`
+- `ds-typing-indicator`
 
 Other component families live in separate design system packages so teams can own, build, and release them independently:
 
@@ -316,3 +318,31 @@ Attribute directive `[dsRipple]` that renders a pointer-triggered ripple animati
 The directive spawns a ripple on `pointerdown`, and from the center on Enter or Space.
 It skips ripples when disabled, when the host is disabled, or when `prefers-reduced-motion: reduce` is active.
 It reads `--ds-motion-duration-normal` and `--ds-motion-easing-standard` from the host for animation timing.
+
+### `ds-message-bubble`
+
+Message surface for chat, comments, and thread views, with role-based tone, start or end alignment, status treatment, and avatar and action slots.
+
+| Kind  | Name        | Type                                            | Notes                                                                                     |
+| ----- | ----------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Input | `role`      | `user \| assistant \| system \| tool`           | Default `assistant`; selects bubble tone and border radius.                              |
+| Input | `alignment` | `auto \| start \| end`                          | Default `auto`; `auto` aligns `user` to the end and other roles to the start.            |
+| Input | `status`    | `complete \| streaming \| interrupted \| error` | Default `complete`; streaming sets `aria-busy`, interrupted and error use warning/danger. |
+| Input | `label`     | `string`                                        | Optional sender label in the header.                                                      |
+| Input | `meta`      | `string`                                        | Optional subtle header metadata.                                                          |
+| Input | `size`      | `DsSize`                                        | Inherits surrounding density when omitted.                                                |
+
+Projected default content renders in the bubble body.
+Use `[dsMessageBubbleAvatar]` for a leading avatar slot and `[dsMessageBubbleActions]` for the action row below the content.
+
+### `ds-typing-indicator`
+
+Inline status indicator for typing and streaming states.
+
+| Kind  | Name      | Type            | Notes                                                         |
+| ----- | --------- | --------------- | ------------------------------------------------------------- |
+| Input | `variant` | `dots \| caret` | Default `dots`; caret is used inline while text is streaming. |
+| Input | `label`   | `string`        | Default `Assistant is typing`; exposed as `aria-label`.       |
+| Input | `size`    | `DsSize`        | Inherits surrounding density when omitted.                    |
+
+The host uses `role="status"` and the animation is disabled under `prefers-reduced-motion: reduce`.

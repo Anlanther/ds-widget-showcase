@@ -1,0 +1,164 @@
+<div class="wk-message-list">
+    <div
+        #scroll
+        class="wk-message-list__scroll"
+        role="log"
+        aria-live="polite"
+        aria-relevant="additions"
+        tabindex="0"
+        [attr.aria-label]="logLabel()"
+        [attr.aria-busy]="messages().length > 0 && hasStreaming() ? 'true' : null"
+        (scroll)="onScroll()"
+    >
+        @for (message of messages(); track message.id; let index = $index) {
+        @if (showDateDivider(index)) {
+        <wk-date-divider [timestamp]="message.createdAt" />
+        }
+        <article
+            class="wk-message-list__item"
+            [attr.data-test]="'wkchat-message-' + message.id"
+        >
+            <ds-message-bubble
+                [role]="message.role"
+                [status]="status(message)"
+                [label]="roleLabel(message)"
+            >
+                @if (message.role === "assistant") {
+                <ds-avatar
+                    dsMessageBubbleAvatar
+                    [name]="assistantName()"
+                    icon="sparkles"
+                    tone="primary"
+                    size="sm"
+                />
+                }
+
+                <div class="wk-message-list__body">
+                    @if (message.reasoning) {
+                    <ds-expansion-panel
+                        title="Reasoning"
+                        icon="sparkles"
+                        variant="flat"
+                        size="sm"
+                    >
+                        <wk-markdown [content]="message.reasoning ?? ''" />
+                    </ds-expansion-panel>
+                    } @if (message.toolCalls && message.toolCalls.length > 0) {
+                    @for (tool of message.toolCalls; track tool.id) {
+                    <ds-expansion-panel
+                        [title]="toolTitle(tool)"
+                        [subtitle]="toolSubtitle(tool)"
+                        icon="zap"
+                        variant="flat"
+                        size="sm"
+                    >
+                        <p class="wk-message-list__tool-result">
+                            {{ tool.result ?? "Running..." }}
+                        </p>
+                    </ds-expansion-panel>
+                    } } @if (message.attachments && message.attachments.length >
+                    0) {
+                    <wk-attachment-list
+                        [attachments]="message.attachments ?? []"
+                        [removable]="false"
+                        (previewed)="onAttachmentPreview($event)"
+                    />
+                    } @if (message.content) {
+                    <wk-markdown
+                        [content]="message.content"
+                        [streaming]="message.status === 'streaming'"
+                    />
+                    } @if (message.status === "streaming") {
+                    <div class="wk-message-list__typing">
+                        @if (!message.content) {
+                        <ds-typing-indicator
+                            variant="dots"
+                            [label]="typingLabel()"
+                        />
+                        } @else {
+                        <ds-typing-indicator
+                            variant="caret"
+                            [label]="typingLabel()"
+                        />
+                        }
+                    </div>
+                    } @if (message.status === "interrupted") {
+                    <div class="wk-message-list__status">
+                        <ds-badge
+                            variant="warning"
+                            icon="minus"
+                            size="sm"
+                            label="Interrupted"
+                        />
+                    </div>
+                    } @if (message.status === "error") {
+                    <ds-banner
+                        tone="danger"
+                        role="alert"
+                        icon="alert-triangle"
+                        size="sm"
+                    >
+                        {{ message.error ?? "The reply failed." }}
+                        <ds-button
+                            dsBannerAction
+                            variant="secondary"
+                            size="sm"
+                            iconStart="refresh"
+                            (clicked)="onRetry(message.id)"
+                        >
+                            {{ retryLabel() }}
+                        </ds-button>
+                    </ds-banner>
+                    } @if (message.sources && message.sources.length > 0) {
+                    <div
+                        class="wk-message-list__sources"
+                        aria-label="Sources"
+                    >
+                        @for (source of message.sources; track source.id) {
+                        <ds-chip
+                            icon="file"
+                            size="sm"
+                            [label]="source.title"
+                            [interactive]="false"
+                            [selectable]="false"
+                        />
+                        }
+                    </div>
+                    }
+                </div>
+
+                @if (showActions() && message.role === "assistant" &&
+                message.status !== "streaming" && message.content) {
+                <wk-message-actions
+                    dsMessageBubbleActions
+                    [messageId]="message.id"
+                    [content]="message.content"
+                    [feedback]="message.feedback"
+                    [testId]="'wkchat-actions-' + message.id"
+                    (feedbackSelected)="onFeedback(message.id, $event)"
+                    (regenerateRequested)="onRegenerate(message.id)"
+                />
+                }
+            </ds-message-bubble>
+        </article>
+        } @if (messages().length === 0) {
+        <p class="wk-message-list__empty">{{ emptyLabel() }}</p>
+        }
+    </div>
+
+    @if (!atBottom()) {
+    <wk-scroll-to-bottom
+        testId="wkchat-scroll-bottom"
+        [unread]="unread()"
+        (jumped)="jumpToLatest()"
+    />
+    }
+
+    <span
+        class="wk-message-list__sr"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        >{{ announcement() }}</span
+    >
+</div>

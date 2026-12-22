@@ -25,6 +25,7 @@ These are common instructions for agents used in this project.
 
 - When doing bug fixes, always start with reproducing the bug in an E2E setting as closely aligned with how an end use. This makes sure you find the real problem so your fix will actually solve it.
 - When end-to-end testing a product, be picky about the UI you see and be obsessed with pixel perfection. If something clearly looks off, even if it is not directly related to what you are doing, try to get it fixed along
+- For design system component, package, token, placement, or story work, read `docs/design-system.md` first; it is the authoritative package map and dependency graph, and placement decisions must cite it. Update `docs/design-system.md` whenever package responsibilities or the dependency graph change.
 - Apply that same high standard to engineering excellence: lint, test failures, and test flakiness. If you see one, even if it is not caused by what you are working on right now, still get it fixed.
 - When changing responsive behavior, overlays, forms, or workbench layout, run `npm run test:visual`; it includes the mobile portrait and landscape coverage in `tests/mobile.spec.ts`.
 

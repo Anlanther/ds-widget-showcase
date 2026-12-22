@@ -22,3 +22,5 @@ export * from "./lib/components/icon-tile/icon-tile";
 export * from "./lib/components/empty-state/empty-state";
 export * from "./lib/components/banner/banner";
 export * from "./lib/components/page-header/page-header";
+export * from "./lib/components/message-bubble/message-bubble";
+export * from "./lib/components/typing-indicator/typing-indicator";

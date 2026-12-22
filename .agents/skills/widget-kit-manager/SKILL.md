@@ -9,7 +9,7 @@ This skill owns shared widget component libraries under `libs/widget-kit` and th
 The guiding principle is to share code through libraries, never by importing one widget from another, and to keep transport and host context at the boundaries.
 
 Read `AGENTS.md`, `.github/instructions/angular-instructions.md`, and `.github/instructions/mobile-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration, `.github/instructions/dates-instructions.md` when touching date or time behavior, and `.github/instructions/test-ids-instructions.md` when adding or changing `data-test` attributes.
-Read `docs/adr/0006-shared-widget-libraries-and-grid-toolkit.md` and `docs/shared-widget-components.md` before placing, creating, or moving shared widget components.
+Read `docs/adr/0006-shared-widget-libraries-and-grid-toolkit.md`, `docs/shared-widget-components.md`, and `docs/design-system.md` before placing, creating, or moving shared widget components.
 Shared domain services belong to `mock-services-manager` and `state-management`, interop messaging, channels, and host commands to `interop-manager`, generic design system primitives to `ds-manager`, widget remotes and workbench wiring to `widget-manager`, shared SCSS and styling rules to `styling-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and decision records to `adr-creator`.
 Every path is relative to the project root.
 
@@ -74,6 +74,13 @@ The exemplar is `@widget-kit/grid` in `libs/widget-kit/grid`:
 - Grid state keys come from `gridStateKey({ appId, workspaceId, widgetId, gridId })` in `@widget-kit/grid`, while storage is owned by showcase through `WidgetStateService` and `WidgetStateStore`.
 - AG Grid Enterprise stays opt-in per grid; `AG_GRID_LICENSE_KEY` is supplied at build time through `createFederationOverrides()` and never committed.
 - Read `libs/widget-kit/grid/docs/index.md` and [ADR 0006](../../../docs/adr/0006-shared-widget-libraries-and-grid-toolkit.md) before changing grid APIs.
+
+The second exemplar is `@widget-kit/chat` in `libs/widget-kit/chat`:
+
+- Design system generic primitives (`ds-message-bubble`, `ds-typing-indicator`, `ds-composer`) compose into chat-specific components such as `wk-message-list`, `wk-message-actions`, `wk-markdown`, `wk-conversation-list`, and `wk-attachment-list`.
+- `ChatTransport` and `WK_CHAT_TRANSPORT` are the consumer-owned streaming boundary; `@widget-kit/chat` depends on chat models from `@chat-service/chat-service` and on `@date-service/date-service`, and never calls `HttpClient` directly.
+- Markdown rendering, sanitization, lazy syntax highlighting, and markdown SCSS stay in `wk-markdown`; do not add global markdown CSS or provider SDK types.
+- Read `libs/widget-kit/chat/docs/chat.md` before changing chat APIs.
 
 ## 4. Promote a widget-local component
 

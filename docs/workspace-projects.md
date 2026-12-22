@@ -11,9 +11,9 @@ All design system component libraries use the `ds` Angular component prefix, dep
 
 | Project                    | Location                        | Package                     | Contents                                                     |
 | -------------------------- | ------------------------------- | --------------------------- | ------------------------------------------------------------ |
-| `design-system`            | `libs/design-system/ui`         | `@design-system/ui`         | Provider, service, density directive, and primitives.        |
+| `design-system`            | `libs/design-system/ui`         | `@design-system/ui`         | Provider, service, density directive, and primitives including message bubble and typing indicator. |
 | `design-system-navigation` | `libs/design-system/navigation` | `@design-system/navigation` | Lists, navigation lists, tabs, tab bars, and steppers.       |
-| `design-system-forms`      | `libs/design-system/forms`      | `@design-system/forms`      | Form controls and inputs.                                    |
+| `design-system-forms`      | `libs/design-system/forms`      | `@design-system/forms`      | Form controls, inputs, and the composer.                     |
 | `design-system-overlays`   | `libs/design-system/overlays`   | `@design-system/overlays`   | Menus, dialogs, bottom sheets, snackbars, and tooltips.      |
 | `design-system-layout`     | `libs/design-system/layout`     | `@design-system/layout`     | Stack, inline, dividers, toolbars, grid lists, and sidenavs. |
 | `design-system-data`       | `libs/design-system/data`       | `@design-system/data`       | Sort headers, tables, and paginators.                        |
@@ -93,12 +93,13 @@ Widgets own transient view state in signals and use `linkedSignal()` for state t
 Each widget keeps its state interfaces, defaults, and type guards in its own `src/app/models/` and `src/app/constants/` folders so widget projects stay decoupled.
 Components needed identically by multiple widgets belong in `libs/widget-kit/<domain>` through the `widget-kit-manager` skill, never in another widget; see [shared-widget-components.md](./shared-widget-components.md).
 The standalone preview in `src/remote/remote-shell.ts` passes one `host` object with `appId`, `widgetId`, and `workspaceId` of `"preview"` plus frame defaults and a no-op `onAction`.
-Remotes share singleton Angular, RxJS, `@interop/interop`, `@shared-state/shared-state`, `@widget-frame/widget-frame`, `@widget-kit/grid`, `ag-grid-angular`, `ag-grid-community`, `@order-service/order-service`, `@instrument-service/instrument-service`, `@user-directory-service/user-directory-service`, and design system runtimes through `tools/module-federation/shared.ts` and use `@module-federation/enhanced/rspack` via `tools/module-federation/rspack.ts`.
+Remotes share singleton Angular, RxJS, `@interop/interop`, `@shared-state/shared-state`, `@widget-frame/widget-frame`, `@widget-kit/grid`, `@widget-kit/chat`, `ag-grid-angular`, `ag-grid-community`, `@chat-service/chat-service`, `@order-service/order-service`, `@instrument-service/instrument-service`, `@user-directory-service/user-directory-service`, and design system runtimes through `tools/module-federation/shared.ts` and use `@module-federation/enhanced/rspack` via `tools/module-federation/rspack.ts`.
 `createFederationOverrides()` also defines `process.env.AG_GRID_LICENSE_KEY` from the build environment so future Enterprise licence usage can read it without committing a key; see [grid.md](../libs/widget-kit/grid/docs/grid.md#enterprise-licensing).
 Builds and dev servers use Rspack 2 through `@nx/angular-rspack` `createConfig` and `@nx/rspack/plugin` inferred targets; the plugin is registered in `nx.json`.
 Rspack configs use `createFederatedIndexConfig()` for `index`, which removes the generated `styles.js` classic script from the standalone index to avoid executing duplicate Module Federation runtime code and `import.meta` errors.
 The `core-grid` widget demonstrates the shared AG Grid toolkit with two grid presentations and distinct per-grid module arrays; see [core-grid.md](../apps/widgets/core-grid/docs/core-grid.md).
 The `core-filter` widget composes country, date, industry, company, and rating filters with design system select, autocomplete, chip, toggle, datepicker, and expansion panel components, binds host state through a component-provided store, and broadcasts a filter summary on the app channel through `injectInterop()`; see [core-filter.md](../apps/widgets/core-filter/docs/core-filter.md).
+The `core-chat` widget streams mock assistant replies through `@chat-service/chat-service`, composes `@widget-kit/chat`, and keeps conversation state in a component-provided store that implements `ChatTransport`; see [core-chat.md](../apps/widgets/core-chat/docs/core-chat.md).
 Widget remotes use `resource()` from `@angular/core` instead of `rxResource()` for async loading state because Module Federation does not share the internal Angular `rxjs-interop` chunks; host code may continue using `rxResource()`.
 
 Key paths:
@@ -132,7 +133,7 @@ npx nx g @workspace/widget-plugin:widget-library notes
 `WidgetCatalog` discovers widget metadata from each manifest remote's `./Metadata` expose at runtime, and the workbench resolves widget types through that catalog, loads `./Widget` through `RemoteWidgetLoader`, models loading with `resource()`, and renders it through `NgComponentOutlet`.
 The host passes the shared host contract from `@shared-state/shared-state` as the single `host` input, can seed non-persisted widget state from `@testing-utils/testing-utils` when fixtures exist, hydrates persisted widget state through `WidgetStateStore`, and handles widget actions in `WorkspacePage`.
 The app signs in through a simulated OAuth PKCE flow backed by the local backend, then shows permanent Apps and My Apps tabs, closable app tabs opened from app cards at kebab-case app routes, and a user menu with token library, light and dark mode, component size, and logout controls.
-The local backend seeds built-in apps into the shared app catalog with workspaces and initial widget placements: `Interopability Test` hosts the messaging widgets, `Console Lab` demonstrates host commands, navigation lock, notifications, and app channels, and `Orders` hosts `core-grid`.
+The local backend seeds built-in apps into the shared app catalog with workspaces and initial widget placements: `Interopability Test` hosts the messaging widgets, `Console Lab` demonstrates host commands, navigation lock, notifications, and app channels, `Orders` hosts `core-grid`, and `AI Chat` hosts the streaming `core-chat` assistant widget.
 Each workspace renders a resizable, collapsible sidebar beside an angular-gridster2 grid with drag and resize, a floating widget menu, editor dialogs, and keep-alive tabs and workspaces so widgets keep local state and channel subscriptions while hidden.
 Below `lg`, the workbench uses a drawer sidebar, a fixed-height stacked widget feed with full-width cards and move up and down controls, a docked widget menu, and safe-area shell padding for mobile viewports.
 Roles and capabilities gate widget management, app and workspace catalog management, and app channel switching, while effective access decisions mark apps and widgets visible, locked, or hidden.
@@ -287,6 +288,27 @@ Key paths:
 
 Library builds use the `@nx/angular:package` executor and write output to `dist/libs/widget-kit/grid`.
 
+## widget-kit-chat
+
+`widget-kit-chat` is the shared chat component library in `libs/widget-kit/chat`, packaged as `@widget-kit/chat`.
+It provides the `ChatTransport` contract, chat display models, message list with log semantics and scroll anchoring, message actions, sanitized markdown rendering with lazy syntax highlighting, conversation and attachment lists, date dividers, and the scroll-to-bottom pill.
+The design system owns generic chat primitives (`ds-message-bubble`, `ds-typing-indicator`, `ds-composer`), while chat behaviour and markdown live here.
+The library is registered in `createSharedConfig()` and depends on `@chat-service/chat-service` and `@date-service/date-service`.
+Markdown rendering uses `marked`, `DOMPurify`, and the lazily loaded `highlight.js` common bundle, declared as peer dependencies.
+See [chat.md](../libs/widget-kit/chat/docs/chat.md).
+
+Key paths:
+
+- `libs/widget-kit/chat/src/lib/chat-transport.ts` - `ChatTransport`, `WK_CHAT_TRANSPORT`, and `provideWkChatTransport`.
+- `libs/widget-kit/chat/src/lib/chat-models.ts` - `WkChatMessage`, `WkConversationSummary`, `WkMessageFeedback`, and event types.
+- `libs/widget-kit/chat/src/lib/message-list/` and `message-actions/` - thread rendering, scrolling, actions, and announcements.
+- `libs/widget-kit/chat/src/lib/markdown/` - `WkMarkdownService`, `WkCodeHighlighter`, `wk-markdown`, helpers, and SCSS.
+- `libs/widget-kit/chat/src/lib/conversation-list/`, `attachment-list/`, `date-divider/`, and `scroll-to-bottom/` - shared chat composites.
+- `libs/widget-kit/chat/docs/` - chat docs index and component conventions.
+- `tsconfig.base.json` - defines the `@widget-kit/chat` path alias to `libs/widget-kit/chat/src/index.ts`.
+
+Library builds use the `@nx/angular:package` executor and write output to `dist/libs/widget-kit/chat`.
+
 ## testing-utils
 
 `testing-utils` is the generic mock widget state helper library in `libs/testing-utils`, packaged as `@testing-utils/testing-utils`.
@@ -344,6 +366,25 @@ Key paths:
 - `tsconfig.base.json` - defines the `@order-service/order-service` path alias to `libs/order-service/src/index.ts`.
 
 Library builds use the `@nx/angular:package` executor and write output to `dist/libs/order-service`.
+
+## chat-service
+
+`chat-service` is published as the `@chat-service/chat-service` npm package.
+It provides shared chat transport models and a mock `ChatService` whose `streamReply(request)` returns a cold Observable of `ChatStreamEvent` values.
+`streamReply` is the documented streaming exception to the 1 to 3 second request/response mock rule: a 400 to 800 millisecond think delay precedes a 20 to 90 millisecond delta cadence while the total reply stays inside 1 to 3 seconds, and unsubscribing cancels the stream.
+Fixture keywords `code`, `tools`, `source`, and `error` select deterministic reply sequences, and the service is registered as a singleton in `tools/module-federation/shared.ts`.
+See [chat-service.md](../libs/chat-service/docs/chat-service.md).
+
+Key paths:
+
+- `libs/chat-service/src/index.ts` - public API entry point.
+- `libs/chat-service/src/lib/chat-service.ts` - `ChatService` streaming method, request counter, and `resetChat()`.
+- `libs/chat-service/src/lib/chat-service.types.ts` - chat roles, attachments, sources, tool calls, requests, and stream events.
+- `libs/chat-service/src/lib/internal/mock-chat.ts` - streaming delay bounds, fixture plans, and reply builders.
+- `libs/chat-service/docs/chat-service.md` - API overview, fixture keywords, delay exception, and widget usage.
+- `tsconfig.base.json` - defines the `@chat-service/chat-service` path alias to `libs/chat-service/src/index.ts`.
+
+Library builds use the `@nx/angular:package` executor and write output to `dist/libs/chat-service`.
 
 ## instrument-service
 

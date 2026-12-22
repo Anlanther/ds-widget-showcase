@@ -1,6 +1,6 @@
 ---
 name: widget-manager
-description: Creates, moves, and edits showcase workbench widgets, each packaged as an independently deployable Module Federation remote under apps/widgets and rendered by showcase through the shared Angular runtime. Covers the per-widget remote layout with models and constants, module federation config, token-driven styling across token libraries and densities, workbench registration, compact mobile layout, validation, and widget-specific conventions. Use when creating, editing, moving, or refactoring a widget in apps/widgets or apps/showcase/src/app/features/workbench. Shared components used by multiple widgets belong to widget-kit-manager and libs/widget-kit; never import a component from another widget.
+description: Creates, moves, renames, and edits showcase workbench widgets, each packaged as an independently deployable Module Federation remote under apps/widgets and rendered by showcase through the shared Angular runtime. Covers the per-widget remote layout with models and constants, module federation config, token-driven styling across token libraries and densities, workbench registration, compact mobile layout, validation, and widget-specific conventions. Use when creating, editing, moving, renaming, or refactoring a widget in apps/widgets or apps/showcase/src/app/features/workbench. Shared components used by multiple widgets belong to widget-kit-manager and libs/widget-kit; never import a component from another widget.
 ---
 
 # Widget Manager
@@ -21,13 +21,14 @@ Read only the files a step needs.
 | File                                            | Read when                                                                     |
 | ----------------------------------------------- | ----------------------------------------------------------------------------- |
 | `references/component-and-token-conventions.md` | Writing or reviewing widget component code, SCSS, or token/theme usage.       |
+| `references/renaming-a-widget.md`               | Renaming an existing widget remote, its widget type, test IDs, or docs.       |
 | `references/workbench-registration.md`          | Wiring a widget into the showcase workbench and remote manifest.              |
 | `references/widget-specifics.md`                | Starting any widget task; check for existing per-widget notes before editing. |
 
 ## 1. Identify the widget
 
 1. Check `references/widget-specifics.md` for notes about the target widget or feature.
-2. If the widget already exists, work in `apps/widgets/<name>` and keep its exposed default export and remote container name stable.
+2. If the widget already exists, work in `apps/widgets/<name>` and keep its exposed default export and remote container name stable unless the task is an explicit rename; for renames, follow `references/renaming-a-widget.md`.
 3. If it is new, create the remote in Step 2 and record notable behavior in `references/widget-specifics.md`.
 
 ## 2. Create the widget remote

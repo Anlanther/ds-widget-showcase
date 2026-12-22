@@ -9,7 +9,10 @@ const workspaceRoot = resolve(
 const basePath = process.env["STORYBOOK_BASE_PATH"] ?? "/";
 
 const config: StorybookConfig = {
-    stories: ["../../**/*.@(mdx|stories.@(js|jsx|ts|tsx))"],
+    stories: [
+        "../../**/*.@(mdx|stories.@(js|jsx|ts|tsx))",
+        "../../../widget-kit/**/*.@(mdx|stories.@(js|jsx|ts|tsx))",
+    ],
     addons: [],
     framework: {
         name: "@storybook/angular-vite",
