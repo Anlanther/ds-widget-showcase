@@ -1,6 +1,9 @@
 import type { GridState } from "ag-grid-community";
 import type { WidgetStateSnapshot } from "@shared-state/shared-state";
-import type { GridColumnSpec } from "../columns/grid-column.model";
+import {
+    isGridTooltipContent,
+    type GridColumnSpec,
+} from "../columns/grid-column.model";
 import { validateGridColumnSpecs } from "../columns/grid-column-spec.validation";
 
 export const GRID_STATE_SCHEMA_VERSION = 1;
@@ -248,7 +251,11 @@ function serializableColumnSpec<TData>(
     if (spec.action) {
         result["action"] = spec.action;
     }
-    if (spec.tooltip === true || typeof spec.tooltip === "string") {
+    if (
+        spec.tooltip === true ||
+        typeof spec.tooltip === "string" ||
+        isGridTooltipContent(spec.tooltip)
+    ) {
         result["tooltip"] = spec.tooltip;
     }
     if (spec.width !== undefined) {

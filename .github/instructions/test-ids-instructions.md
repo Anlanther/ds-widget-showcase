@@ -35,6 +35,7 @@ Use the existing scope for an owner. Add a new short alias to this table when an
 | `channel`   | Channel selector                                   |
 | `widget`    | Remote widget wrapper                              |
 | `wframe`    | Shared widget frame                                |
+| `wgrid`     | Shared widget-kit grid cells, tooltips, overlays  |
 | `core-grid` | Core Grid widget                                   |
 | `cfilter`   | Core Filter widget                                 |
 | `sendmsg`   | Send Message widget                                |

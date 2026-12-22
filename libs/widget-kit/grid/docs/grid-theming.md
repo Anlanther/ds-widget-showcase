@@ -16,6 +16,7 @@ Themed values cover:
 - Validation, focus, tooltip, menu, popup, and panel colours and shadows.
 - Pagination panel height, spacing, cell horizontal padding, list item height, icons, and buttons.
 
+The tooltip theme parameters style AG Grid's built-in tooltip component; `WkGridTooltip` styles its own surface with `--ds-*` tokens and the shared surface mixin.
 Because the values are CSS variables, `DsDesignSystemService` token library changes and light or dark mode changes update grids immediately without providing a new theme object.
 The same applies to remote widgets rendered inside the host document.
 

@@ -116,7 +116,7 @@ Register the modules that shared toolkit features depend on:
 
 `src/index.ts` exports the following groups:
 
-- Columns: `GridColumnSpec`, `GridColumnRule`, `GridColumnOption`, `GridEditorSpec`, `GridValidatorSpec`, `BUILT_IN_GRID_COLUMN_RULES`, `resolveGridColumns`, `validateGridValue`, `validateGridColumnSpecs`, `applyGridColumnViewChanges`, and `applyGridColumnDefinitions`.
+- Columns: `GridColumnSpec`, `GridColumnRule`, `GridColumnOption`, `GridEditorSpec`, `GridValidatorSpec`, `GridTooltipContent`, `GridTooltipDetail`, `GridTooltipBadge`, `isGridTooltipContent`, `BUILT_IN_GRID_COLUMN_RULES`, `resolveGridColumns`, `validateGridValue`, `validateGridColumnSpecs`, `applyGridColumnViewChanges`, and `applyGridColumnDefinitions`.
 - State: `GridStateController`, `gridStateKey`, `gridWidgetStatePrefix`, `PERSISTED_GRID_STATE_KEYS`, `selectPersistedGridState`, `sanitizePersistedGridState`, `buildGridStateSnapshot`, `parseGridStateSnapshot`, `serializeGridColumnSpecs`, `restoreGridColumnSpecs`, and `initialGridStateFromSnapshot`.
 - Editing: `GridEditController` and its edit record and bulk record types.
 - Data: `GridQuery`, `GridPage`, `GridFilter`, `translateAgGridFilterModel`, `GridInfiniteQueryController`, and `createServerSideDatasource`.

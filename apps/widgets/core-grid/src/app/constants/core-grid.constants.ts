@@ -1,3 +1,4 @@
+import { DateService } from "@date-service/date-service";
 import type { OrderStatus } from "@order-service/order-service";
 import type { GridColumnOption, GridColumnSpec } from "@widget-kit/grid";
 import type { Order } from "@order-service/order-service";
@@ -37,20 +38,55 @@ export const CORE_GRID_ORDER_COLUMN_SPECS: readonly GridColumnSpec<Order>[] = [
         header: "Reference",
         kinds: "text",
         width: 150,
-        tooltip: (params) =>
-            params.data
-                ? `${params.data.reference} · ${params.data.instrumentName}`
-                : undefined,
+        tooltip: (params) => {
+            const order = params.data;
+            if (!order) {
+                return undefined;
+            }
+            const side = CORE_GRID_SIDE_OPTIONS.find(
+                (option) => option.value === order.side,
+            );
+            const status = CORE_GRID_STATUS_OPTIONS.find(
+                (option) => option.value === order.status,
+            );
+            return {
+                title: order.reference,
+                description: order.instrumentName,
+                details: [
+                    { label: "Symbol", value: order.instrumentSymbol },
+                    {
+                        label: "Side",
+                        value: side?.label ?? order.side,
+                        ...(side?.tone ? { tone: side.tone } : {}),
+                    },
+                    {
+                        label: "Status",
+                        value: status?.label ?? order.status,
+                        ...(status?.tone ? { tone: status.tone } : {}),
+                    },
+                ],
+            };
+        },
     },
     {
         id: "instrumentSymbol",
         header: "Symbol",
         kinds: "text",
         width: 100,
-        tooltip: (params) =>
-            params.data
-                ? `${params.data.instrumentSymbol} · ${params.data.instrumentName}`
-                : undefined,
+        tooltip: (params) => {
+            const order = params.data;
+            if (!order) {
+                return undefined;
+            }
+            return {
+                title: order.instrumentSymbol,
+                description: order.instrumentName,
+                details: [
+                    { label: "Reference", value: order.reference },
+                    { label: "Quantity", value: String(order.quantity) },
+                ],
+            };
+        },
     },
     {
         id: "instrumentName",
@@ -116,10 +152,23 @@ export const CORE_GRID_ORDER_COLUMN_SPECS: readonly GridColumnSpec<Order>[] = [
         header: "Created",
         kinds: "datetime",
         width: 175,
-        tooltip: (params) =>
-            params.data?.createdAt
-                ? `Created ${params.data.createdAt}`
-                : undefined,
+        tooltip: (params) => {
+            const order = params.data;
+            if (!order?.createdAt) {
+                return undefined;
+            }
+            return {
+                title: "Created",
+                description: DateService.toLocaleString(order.createdAt, {
+                    year: "numeric",
+                    month: "numeric",
+                    day: "numeric",
+                    hour: "numeric",
+                    minute: "numeric",
+                    second: "numeric",
+                }),
+            };
+        },
     },
     {
         id: "actions",

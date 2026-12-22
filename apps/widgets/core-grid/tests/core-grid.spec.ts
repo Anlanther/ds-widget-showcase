@@ -249,4 +249,84 @@ test.describe("core grid widget", () => {
 
         await expect.poll(() => diagnostics).toEqual([]);
     });
+
+    test("renders readable text and structured tooltips on grid cells", async ({
+        page,
+    }) => {
+        const diagnostics = collectDiagnostics(page);
+        await page.goto(CORE_GRID_URL);
+        await expect(page.locator(".ag-row").first()).toBeVisible({
+            timeout: 15000,
+        });
+
+        const tooltip = page.getByTestId("wgrid-tooltip");
+        const instrumentCell = page.locator(
+            '.ag-row[row-index="0"] [col-id="instrumentName"]',
+        );
+        await instrumentCell.hover();
+        await expect(tooltip).toBeVisible();
+        await expect(tooltip).toContainText("Acme Corporation");
+
+        const styles = await tooltip.evaluate((element) => {
+            const style = getComputedStyle(element);
+            return {
+                backgroundColor: style.backgroundColor,
+                paddingTop: style.paddingTop,
+                borderTopWidth: style.borderTopWidth,
+                boxShadow: style.boxShadow,
+            };
+        });
+        expect(styles.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+        expect(styles.paddingTop).not.toBe("0px");
+        expect(styles.borderTopWidth).not.toBe("0px");
+        expect(styles.boxShadow).not.toBe("none");
+
+        await page.mouse.move(0, 0);
+        await expect(page.locator("wk-grid-tooltip")).toHaveCount(0, {
+            timeout: 5000,
+        });
+
+        const referenceCell = page.locator(
+            '.ag-row[row-index="0"] [col-id="reference"]',
+        );
+        await referenceCell.hover();
+        await expect(tooltip).toBeVisible();
+        await expect(tooltip.locator(".wk-grid-tooltip__title")).toHaveText(
+            "ORD-2026-1001",
+        );
+        await expect(
+            tooltip.locator(".wk-grid-tooltip__description"),
+        ).toHaveText("Acme Corporation");
+        await expect(tooltip).toContainText("Symbol");
+        await expect(tooltip).toContainText("ACME");
+        await expect(
+            tooltip.locator("ds-badge").filter({ hasText: "Buy" }),
+        ).toBeVisible();
+        await expect(
+            tooltip.locator("ds-badge").filter({ hasText: "Open" }),
+        ).toBeVisible();
+
+        await page.mouse.move(0, 0);
+        await expect(page.locator("wk-grid-tooltip")).toHaveCount(0, {
+            timeout: 5000,
+        });
+
+        await page
+            .getByTestId("core-grid-mode-server")
+            .locator("button")
+            .click();
+        await expect(page.locator(".ag-row").first()).toBeVisible({
+            timeout: 15000,
+        });
+        await page
+            .locator('.ag-row[row-index="0"] [col-id="reference"]')
+            .hover();
+        await expect(tooltip).toBeVisible();
+        await expect(tooltip.locator(".wk-grid-tooltip__title")).toHaveText(
+            "ORD-2026-1001",
+        );
+        await expect(tooltip).toContainText("ACME");
+
+        await expect.poll(() => diagnostics).toEqual([]);
+    });
 });

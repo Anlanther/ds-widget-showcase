@@ -299,18 +299,19 @@ export function resolveGridColumns<TData = unknown>(
             };
         }
         if (spec.tooltip !== undefined) {
-            if (spec.tooltip === true) {
+            const tooltip = spec.tooltip;
+            if (tooltip === true) {
                 colDef.tooltip = true;
-            } else if (typeof spec.tooltip === "string") {
-                colDef.tooltip = spec.tooltip;
-            } else {
+            } else if (typeof tooltip === "string") {
+                colDef.tooltip = tooltip;
+            } else if (typeof tooltip === "function") {
                 colDef.tooltip = (params) =>
-                    spec.tooltip && typeof spec.tooltip === "function"
-                        ? spec.tooltip({
-                              data: params.data,
-                              value: params.value,
-                          })
-                        : undefined;
+                    tooltip({
+                        data: params.data,
+                        value: params.value,
+                    });
+            } else {
+                colDef.tooltip = () => tooltip;
             }
         }
         if (spec.valueFormatter) {

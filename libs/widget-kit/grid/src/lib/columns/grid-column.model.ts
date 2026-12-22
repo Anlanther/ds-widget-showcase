@@ -47,6 +47,42 @@ export interface GridCellActionSpec {
     readonly icon?: string;
 }
 
+export interface GridTooltipDetail {
+    readonly label: string;
+    readonly value: string;
+    readonly tone?: DsBadgeVariant;
+}
+
+export interface GridTooltipBadge {
+    readonly label: string;
+    readonly tone?: DsBadgeVariant;
+}
+
+export interface GridTooltipContent {
+    readonly title?: string;
+    readonly description?: string;
+    readonly badge?: GridTooltipBadge;
+    readonly details?: readonly GridTooltipDetail[];
+    readonly footnote?: string;
+}
+
+const GRID_TOOLTIP_CONTENT_KEYS = [
+    "title",
+    "description",
+    "badge",
+    "details",
+    "footnote",
+] as const;
+
+export function isGridTooltipContent(
+    value: unknown,
+): value is GridTooltipContent {
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+        return false;
+    }
+    return GRID_TOOLTIP_CONTENT_KEYS.some((key) => key in value);
+}
+
 export interface GridColumnSpec<TData = unknown> {
     readonly id: string;
     readonly field?: string;
@@ -66,10 +102,11 @@ export interface GridColumnSpec<TData = unknown> {
     readonly tooltip?:
         | true
         | string
+        | GridTooltipContent
         | ((params: {
               readonly data?: TData;
               readonly value?: unknown;
-          }) => string | undefined);
+          }) => string | GridTooltipContent | undefined);
     readonly width?: number;
     readonly minWidth?: number;
     readonly flex?: number;

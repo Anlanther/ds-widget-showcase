@@ -1,0 +1,48 @@
+<div
+    class="wk-grid-tooltip"
+    data-test="wgrid-tooltip"
+    [attr.data-tone]="isError() ? 'danger' : null"
+>
+    @if (content(); as content) {
+        @if (content.title || content.badge) {
+            <div class="wk-grid-tooltip__header">
+                @if (content.title) {
+                    <span class="wk-grid-tooltip__title">{{ content.title }}</span>
+                }
+                @if (content.badge; as badge) {
+                    <ds-badge size="sm" [variant]="badge.tone ?? 'neutral'">
+                        {{ badge.label }}
+                    </ds-badge>
+                }
+            </div>
+        }
+        @if (content.description) {
+            <p class="wk-grid-tooltip__description">{{ content.description }}</p>
+        }
+        @if (content.details && content.details.length > 0) {
+            <dl class="wk-grid-tooltip__details">
+                @for (detail of content.details; track $index) {
+                    <div class="wk-grid-tooltip__detail">
+                        <dt class="wk-grid-tooltip__detail-label">
+                            {{ detail.label }}
+                        </dt>
+                        <dd class="wk-grid-tooltip__detail-value">
+                            @if (detail.tone) {
+                                <ds-badge size="sm" [variant]="detail.tone">
+                                    {{ detail.value }}
+                                </ds-badge>
+                            } @else {
+                                {{ detail.value }}
+                            }
+                        </dd>
+                    </div>
+                }
+            </dl>
+        }
+        @if (content.footnote) {
+            <p class="wk-grid-tooltip__footnote">{{ content.footnote }}</p>
+        }
+    } @else {
+        <span class="wk-grid-tooltip__text">{{ text() }}</span>
+    }
+</div>

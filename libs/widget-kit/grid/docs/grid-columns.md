@@ -17,7 +17,7 @@ A `GridColumnSpec<TData>` contains:
 - `editor` - editor kind and validators.
 - `options` - value and label options for status or select columns.
 - `action` - action descriptor for action cells.
-- `tooltip` - `true`, a static string, or a callback receiving `{ data, value }`.
+- `tooltip` - `true`, a static string, a static `GridTooltipContent` object, or a callback receiving `{ data, value }` and returning a string, `GridTooltipContent`, or undefined.
 - Layout and presentation overrides: `width`, `minWidth`, `flex`, `align`, `filter`, `sortable`, `hide`, `pinned`, `valueFormatter`, `cellRenderer`, `cellRendererParams`, and `colDef`.
 
 Keep callbacks such as `tooltip`, `editable`, `valueFormatter`, and `cellRenderer` in the widget's base specs.
@@ -96,7 +96,7 @@ Call `GridStateController.flush(api.getState())` after a definition change when 
 
 ## Persisting column definitions
 
-`serializeGridColumnSpecs(specs)` keeps the serializable fields (`id`, `field`, `header`, kinds, currency, boolean editable, bulk editable, editor descriptors, options, action, static tooltips, sizes, flex, align, filter, sortable, hide, and pinned) and drops callbacks and renderers.
+`serializeGridColumnSpecs(specs)` keeps the serializable fields (`id`, `field`, `header`, kinds, currency, boolean editable, bulk editable, editor descriptors, options, action, static string and structured tooltips, sizes, flex, align, filter, sortable, hide, and pinned) and drops callbacks and renderers.
 `restoreGridColumnSpecs(baseSpecs, snapshot)` reads saved definitions, merges each saved spec over the matching current base spec so callbacks survive reload, ignores unknown ids, and appends new base columns so saved state survives adding columns.
 If restored specs fail validation, the helper returns the base specs unchanged.
 

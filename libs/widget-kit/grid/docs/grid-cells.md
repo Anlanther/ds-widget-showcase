@@ -73,10 +73,48 @@ See [channels-and-messaging.md](../../../../libs/interop/docs/channels-and-messa
 
 ## Tooltips
 
-`tooltip` on a `GridColumnSpec` accepts `true` (show the formatted cell value), a static string, or a callback returning a string or undefined.
+`tooltip` on a `GridColumnSpec` accepts `true` (show the formatted cell value), a static string, a `GridTooltipContent` object, or a callback returning a string, a `GridTooltipContent` object, or undefined.
 When a tooltip is defined, set `tooltipComponent: WkGridTooltip` on `defaultColDef` or per column and register `TooltipModule`.
-`WkGridTooltip` renders the tooltip text with widget-kit tokens and wraps text at a readable width.
+`WkGridTooltip` renders plain text and structured tooltip content with widget-kit tokens, a design-system raised surface, border, shadow, readable wrapping, and a viewport-capped width.
 Use `[tooltipShowDelay]` on the grid to tune the delay.
+
+`GridTooltipContent` supports:
+
+- `title` - heading text shown at the top of the tooltip.
+- `description` - supporting text below the title.
+- `badge` - label and optional `DsBadgeVariant` tone shown beside the title.
+- `details` - label, value, and optional `DsBadgeVariant` tone pairs rendered as a description list.
+- `footnote` - muted supporting text at the bottom.
+
+Keep structured tooltip content plain data; do not put HTML in tooltip values.
+AG Grid validation and formula error tooltips use the column tooltip component and location.
+`WkGridTooltip` applies the danger surface tone when `params.location` is `cellEditor` or `cellFormula`.
+`dsGridTheme` tooltip parameters style AG Grid's built-in tooltip component; `WkGridTooltip` styles its own surface with `--ds-*` tokens.
+
+A plain string tooltip uses `tooltip: true`, a fixed string, or a callback returning a string.
+A structured tooltip returns `GridTooltipContent` from the column spec or callback:
+
+```ts
+{
+    id: "reference",
+    header: "Reference",
+    tooltip: ({ data }) =>
+        data
+            ? {
+                  title: data.reference,
+                  description: data.instrumentName,
+                  details: [
+                      { label: "Symbol", value: data.instrumentSymbol },
+                      { label: "Side", value: data.side, tone: "info" },
+                  ],
+              }
+            : undefined,
+}
+```
+
+AG Grid renders tooltips inside the grid popup layer, whose root wrapper has `overflow: hidden`.
+Keep rich content concise and viewport-capped, and verify tooltips near grid edges when adding taller content.
+For interactive rich content, enable `tooltipInteraction` on the grid and verify keyboard, focus, and touch behavior.
 
 ## Loading, empty, and no-matching overlays
 

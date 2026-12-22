@@ -61,7 +61,7 @@ Column specs live in [core-grid.constants.ts](../src/app/constants/core-grid.con
 They cover reference, symbol, instrument, side, status, quantity, limit price, created date, and actions.
 Status and side columns use options with labels and badge tones.
 Status, quantity, and limit price are editable with validators; status and quantity are also bulk editable.
-Reference, symbol, instrument, and created columns define tooltips.
+Reference and symbol columns return structured `GridTooltipContent` with title, description, side and status badges, and detail rows; the instrument column uses a plain value tooltip; the created column formats its date through `DateService`.
 
 The widget resolves specs with `resolveGridColumns()`, so built-in rules supply formatters, filters, alignment, status and boolean renderers, and the action cell without repeating per-column setup in the components.
 The server grid overrides editable to false and uses the date filter on the created column so the filter model maps to the backend date filter.
@@ -117,6 +117,7 @@ The suite covers:
 
 - Standalone preview editing: pagination, edit mode activation with column highlighting, invalid bulk input, bulk edit, simulated save failure revert, successful send reload, status editor options, inline invalid quantity blocking, Cancel, and empty AG Grid diagnostics.
 - Server grid: page navigation, descending sort across the full dataset, filtering a row from page two, clearing the filter, and changing page size.
+- Tooltips: styled plain tooltip surface, structured content title, description, badges and detail rows, and server-paged grid parity.
 
 Showcase E2E coverage lives in [tests/core-grid.spec.ts](../../../../tests/core-grid.spec.ts) and runs with `npx playwright test tests/core-grid.spec.ts`:
 
