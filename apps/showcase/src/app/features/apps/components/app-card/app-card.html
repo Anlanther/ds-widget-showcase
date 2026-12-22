@@ -53,14 +53,26 @@
             <ds-icon [name]="app().metaIcon" size="xs" />
             {{ app().meta }}
         </ds-inline>
-        @if (removable()) {
-        <ds-icon-button
-            [attr.data-test]="'app-card-remove-' + app().slug"
-            icon="trash"
-            size="sm"
-            [label]="'Delete ' + app().name"
-            (clicked)="removeRequested.emit()"
-        />
+        @if (editable() || removable()) {
+        <ds-inline [gap]="1" class="app-card__footer-actions">
+            @if (editable()) {
+            <ds-icon-button
+                [attr.data-test]="'app-card-edit-' + app().slug"
+                icon="edit"
+                size="sm"
+                [label]="'Edit ' + app().name"
+                (clicked)="editRequested.emit()"
+            />
+            } @if (removable()) {
+            <ds-icon-button
+                [attr.data-test]="'app-card-remove-' + app().slug"
+                icon="trash"
+                size="sm"
+                [label]="'Delete ' + app().name"
+                (clicked)="removeRequested.emit()"
+            />
+            }
+        </ds-inline>
         }
     </ds-inline>
 </ds-card>

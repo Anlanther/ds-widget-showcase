@@ -29,39 +29,48 @@ The auth feature lives in [features/auth](../src/app/features/auth/auth.routes.t
 ## Roles and capabilities
 
 - [access.model.ts](../src/app/core/state/access.model.ts) defines the roles `workspace-admin`, `workspace-member`, and `workspace-viewer`.
-- `WorkspaceCapabilities` contains `manageWidgets`, `editWorkspaceMetadata`, and `switchAppChannel`.
-- Only `workspace-admin` receives all three capabilities as `true`; `workspace-member` and `workspace-viewer` receive `false` for all three in the mock backend.
-- [access.service.ts](../src/app/core/state/access.service.ts) exposes readonly `role`, `canManageWidgets`, `canEditWorkspaceMetadata`, and `canSwitchAppChannel` signals derived from the session, so components never check role or group names.
-- The local backend rejects `PUT /api/me/workspace-widgets`, `PUT /api/me/workspace-metadata`, and `PUT /api/me/app-channels` without the matching capability with HTTP `403`.
+- `WorkspaceCapabilities` contains `manageWidgets`, `manageWorkspaces`, `manageApps`, and `switchAppChannel`.
+- Only `workspace-admin` receives all four capabilities as `true`; `workspace-member` and `workspace-viewer` receive `false` for all four in the mock backend.
+- [access.service.ts](../src/app/core/state/access.service.ts) exposes readonly `role`, `canManageWidgets`, `canManageWorkspaces`, `canManageApps`, and `canSwitchAppChannel` signals derived from the session, so components never check role or group names.
+- The session response returns the role and computed capabilities, and [oauth-api.ts](../src/app/core/backend/oauth-api.ts) validates them before creating `AuthSession`.
+- The local backend enforces capabilities with HTTP `403`: `PUT /api/me/workspace-widgets` requires `manageWidgets`, app catalog writes under `/api/apps` require `manageApps`, workspace catalog writes under `/api/apps/:appId/workspaces` require `manageWorkspaces`, and `PUT /api/me/app-channels` requires `switchAppChannel`.
+- Per-user favourites at `/api/me/apps` and widget state at `/api/me/widget-state` require an authenticated session but no workspace capability.
+- Catalog endpoints return `401` when unauthenticated, `403` when the capability is missing, `404` for an unknown app or workspace, `400` for invalid payloads or IDs, and `409` when deleting the last workspace of an app.
 
 ## Effective access decisions
 
 - An `AccessDecision` is `visible`, `locked`, or `hidden`, and `EffectiveAccess` maps app IDs, workspace IDs, and workspace widget types to decisions.
 - The backend evaluates persona groups against its rules and omits resources that resolve to `visible`, so any unlisted resource defaults to visible.
 - `combineAccess()` keeps the most restrictive decision along the chain, ordered `visible`, then `locked`, then `hidden`.
-- `AccessService.appDecision()` always returns visible for `created:` app IDs, and combines app and workspace decisions in `workspaceDecision()` and workspace and widget decisions in `widgetDecision()`.
+- `AccessService.appDecision()` always returns visible for legacy `created:` app IDs from migrated created apps, returns session decisions for catalog app IDs, and combines app and workspace decisions in `workspaceDecision()` and workspace and widget decisions in `widgetDecision()`.
+- `GET /api/apps` omits apps and workspaces that resolve to `hidden` for the session and returns locked items for client decoration.
 - The mock backend defines the personas `admin` (`workspace-admin`, groups `showcase-admins`, `design-system`, `analytics`), `analyst` (`workspace-member`, groups `showcase-members`, `analytics`), and `viewer` (`workspace-viewer`, groups `showcase-viewers`).
-- The mock access rule tables in [mock-oauth.mjs](../../../tools/local-backend/mock-oauth.mjs) still key legacy seeded IDs such as `seed:team`, `foundations`, `studio`, and `analytics`; the current built-in app workspace IDs are `app:builtin:interopability-test:workspace`, `app:builtin:console-lab:console`, and `app:builtin:console-lab:activity`, so those workspaces currently resolve visible for every persona.
+- The mock access rule tables in [mock-oauth.mjs](../../../tools/local-backend/mock-oauth.mjs) still key legacy seeded IDs such as `seed:team`, `foundations`, `studio`, and `analytics`; the current seeded catalog app workspace IDs are `app:builtin:interopability-test:workspace`, `app:builtin:console-lab:console`, and `app:builtin:console-lab:activity`, so those workspaces currently resolve visible for every persona.
 
 ## Where access is applied
 
 - The Apps directory and My Apps filter hidden apps out of their lists and suggestions, and [app-access.ts](../src/app/features/apps/state/app-access.ts) decorates locked cards with `locked` and `lockReason`.
-- Locked app cards render disabled with the lock reason, and card open handlers ignore locked cards; created apps always resolve visible.
-- The shell's app route lookup in [shell.ts](../src/app/shell/shell.ts) does not consult `AccessService`, so typing or navigating directly to an app slug still opens the app tab even when its card decision is locked or hidden.
+- Locked app cards render disabled with the lock reason, and card open handlers ignore locked cards; legacy `created:` apps always resolve visible.
+- The Apps directory gates `New app`, app edit, and app delete controls with `canManageApps()`, and the workspace page and sidebar gate workspace add, edit, and delete controls with `canManageWorkspaces()`.
+- The workspace sidebar renders the catalog workspaces returned for the session, which omits hidden workspaces, and its `Actions` section appears only when the role has `manageWidgets` or `manageWorkspaces`.
+- The shell's app route lookup in [shell.ts](../src/app/shell/shell.ts) does not consult `AccessService`, so typing or navigating directly to an app slug still opens the app tab when its card decision is locked; hidden apps are not returned by `GET /api/apps` and are not addressable from the catalog.
 - [workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts) omits hidden widget instances, renders locked widget instances with `manageable` false, and disables drag and resize for locked widgets.
 - [workspace-page.ts](../src/app/features/workbench/workspace-page.ts) omits hidden widgets from the widget menu, and [widget-menu.ts](../src/app/features/workbench/components/widget-menu/widget-menu.ts) shows locked widgets disabled with their reason.
-- The workspace sidebar currently lists every workspace without filtering or disabling by `workspaceDecision()`, although workspace decisions still feed `widgetDecision()`.
-- UI filtering is a UX layer only; capability checks and user-scoped sessions in the local backend remain the write boundary.
+- UI filtering and capability-gated controls are a UX layer only; capability checks, catalog validation, hidden filtering, and user-scoped sessions in the local backend remain the write boundary.
 
 ## Related code
 
 - [authorize-page.html](../src/app/features/auth/authorize-page.html) - persona picker, loading, error, and pending-request states.
 - [auth-callback-page.html](../src/app/features/auth/auth-callback-page.html) - callback progress and error states.
+- [app-catalog.store.ts](../src/app/features/apps/state/app-catalog/app-catalog.store.ts) - route-scoped shared app and workspace catalog state and admin intent methods.
+- [app-catalog.persistence.ts](../src/app/features/apps/state/app-catalog/app-catalog.persistence.ts) - validated `/api/apps` reads and writes.
 - [oauth-api.ts](../src/app/core/backend/oauth-api.ts) - OAuth HTTP client and payload validation.
+- [catalog-routes.mjs](../../../tools/local-backend/catalog-routes.mjs) - catalog endpoints, capability checks, visibility filtering, and deletion cleanup.
 - [oauth.model.ts](../src/app/core/backend/oauth.model.ts) - OAuth persona and request/response types.
 - [oauth-storage.ts](../src/app/core/auth/oauth-storage.ts) - pending OAuth request storage and return URL sanitizing.
 - [pkce.ts](../src/app/core/auth/pkce.ts) - URL-safe random values and PKCE code challenge generation.
-- [local-backend.md](../../../tools/local-backend/docs/local-backend.md) - mock backend personas, endpoints, capabilities, and session behavior.
+- [local-backend.md](../../../tools/local-backend/docs/local-backend.md) - mock backend personas, endpoints, capabilities, catalog behavior, and session behavior.
+- [ADR 0019](../../../docs/adr/0019-admin-managed-app-and-workspace-catalog.md) - shared app and workspace catalog and admin capability decision.
 - [state-management.md](./state-management.md) - state ownership, persistence, and debugging.
 - [apps-directory.md](./apps-directory.md) - app cards, access filtering, and locked cards.
 - [workspace-widgets.md](./workspace-widgets.md) - role-gated widget management and workspace behavior.

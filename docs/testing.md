@@ -25,6 +25,7 @@ data-test="<scope>-<target>"</target></scope>
 | `apps`      | Apps directory                                     |
 | `my-apps`   | My Apps page                                       |
 | `app-card`  | App card component                                 |
+| `appedit`   | App editor dialog                                  |
 | `workspace` | Workspace page                                     |
 | `wmenu`     | Widget menu                                        |
 | `wsidebar`  | Workspace sidebar                                  |
@@ -46,6 +47,7 @@ Add a new short alias to the table when a new owner needs one, keeping it at mos
 ## Placement
 
 - Put `data-test` on the interactive or asserted element.
+- Do not assert visibility on `data-test` hosts that use `display: contents`, such as `ds-dialog`; locate open dialogs by role and heading instead.
 - For design system components, place `data-test` on the component host; scope to an inner native control when needed.
 - Widget root components set `data-test="<scope>-root"` in component host metadata and annotate `app-widget-frame` with `data-test="wframe-root"`.
 - `ds-tabs` and `ds-nav-list` accept a `testId` on each tab or nav item so dynamic entries render `data-test` on the interactive button.

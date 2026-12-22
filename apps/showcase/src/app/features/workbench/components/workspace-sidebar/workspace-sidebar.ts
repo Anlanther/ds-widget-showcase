@@ -52,14 +52,16 @@ export class WorkspaceSidebar {
     readonly showCollapse = input(true);
     readonly drawer = input(false);
     readonly canManageWidgets = input(false);
-    readonly canEditWorkspaceMetadata = input(false);
+    readonly canManageWorkspaces = input(false);
     readonly canSwitchAppChannel = input(false);
     readonly channel = input.required<AppChannelSelection>();
     readonly widgetMenuOpen = input(false);
 
     readonly workspaceSelect = output<WorkspaceConfig>();
     readonly widgetMenuToggle = output<void>();
+    readonly addWorkspace = output<void>();
     readonly editWorkspace = output<void>();
+    readonly deleteWorkspace = output<void>();
     readonly channelSelect = output<AppChannelSelection>();
 
     protected readonly minWidth = WORKSPACE_SIDEBAR_MIN_WIDTH;
@@ -68,8 +70,13 @@ export class WorkspaceSidebar {
         debugName: "workspaceSidebar.resizing",
     });
     protected readonly showActions = computed(
-        () => this.canManageWidgets() || this.canEditWorkspaceMetadata(),
+        () => this.canManageWidgets() || this.canManageWorkspaces(),
         { debugName: "workspaceSidebar.showActions" },
+    );
+    protected readonly canDeleteWorkspace = computed(
+        () =>
+            this.canManageWorkspaces() && this.workspaces().length > 1,
+        { debugName: "workspaceSidebar.canDeleteWorkspace" },
     );
     protected readonly navItems = computed<readonly DsNavItem[]>(
         () =>
@@ -116,11 +123,25 @@ export class WorkspaceSidebar {
         this.widgetMenuToggle.emit();
     }
 
+    protected onAddWorkspace(): void {
+        if (!this.canManageWorkspaces()) {
+            return;
+        }
+        this.addWorkspace.emit();
+    }
+
     protected onEditWorkspace(): void {
-        if (!this.canEditWorkspaceMetadata()) {
+        if (!this.canManageWorkspaces()) {
             return;
         }
         this.editWorkspace.emit();
+    }
+
+    protected onDeleteWorkspace(): void {
+        if (!this.canDeleteWorkspace()) {
+            return;
+        }
+        this.deleteWorkspace.emit();
     }
 
     protected onResizeStart(event: PointerEvent): void {

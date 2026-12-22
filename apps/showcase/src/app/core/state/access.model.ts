@@ -8,13 +8,15 @@ export type UserRole = (typeof USER_ROLES)[number];
 
 export interface WorkspaceCapabilities {
     readonly manageWidgets: boolean;
-    readonly editWorkspaceMetadata: boolean;
+    readonly manageWorkspaces: boolean;
+    readonly manageApps: boolean;
     readonly switchAppChannel: boolean;
 }
 
 export const NO_WORKSPACE_CAPABILITIES: WorkspaceCapabilities = {
     manageWidgets: false,
-    editWorkspaceMetadata: false,
+    manageWorkspaces: false,
+    manageApps: false,
     switchAppChannel: false,
 };
 

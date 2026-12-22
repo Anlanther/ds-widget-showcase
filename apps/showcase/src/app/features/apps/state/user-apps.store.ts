@@ -1,8 +1,4 @@
 import { Injectable, computed, inject, resource, signal } from "@angular/core";
-import { DateService } from "@date-service/date-service";
-import { CREATE_APP_DEFAULT_CATEGORY } from "../constants/create-app.constants";
-import type { CreateAppValue, UserApp } from "../models/user-app.model";
-import { createUserAppId } from "../models/user-app.model";
 import {
     UserAppsPersistence,
     type UserAppsSnapshot,
@@ -15,8 +11,8 @@ function toErrorMessage(error: unknown): string {
 }
 
 /**
- * Route-scoped feature state for user-specific app preferences and created apps.
- * Favourites and created apps load from the backend and mutate through intent methods.
+ * Route-scoped feature state for per-user app favourites.
+ * Favourites load from the backend and mutate through intent methods.
  */
 @Injectable()
 export class UserAppsStore {
@@ -29,10 +25,6 @@ export class UserAppsStore {
         null,
         { debugName: "userApps.favouriteOverrides" },
     );
-    private readonly createdOverrides = signal<readonly UserApp[] | null>(
-        null,
-        { debugName: "userApps.createdOverrides" },
-    );
     private readonly saveErrorState = signal<string | null>(null, {
         debugName: "userApps.saveError",
     });
@@ -44,13 +36,6 @@ export class UserAppsStore {
             this.persisted.value()?.favouriteAppIds ??
             [],
         { debugName: "userApps.favouriteAppIds" },
-    );
-    readonly createdApps = computed(
-        () =>
-            this.createdOverrides() ??
-            this.persisted.value()?.createdApps ??
-            [],
-        { debugName: "userApps.createdApps" },
     );
     readonly loading = this.persisted.isLoading;
     readonly loadError = this.persisted.error;
@@ -66,57 +51,17 @@ export class UserAppsStore {
             ? current.filter((id) => id !== appId)
             : [...current, appId];
         this.favouriteOverrides.set(next);
-        this.persist({
-            favouriteAppIds: next,
-            createdApps: this.createdApps(),
-        });
+        this.persist({ favouriteAppIds: next });
     }
 
-    createApp(value: CreateAppValue): UserApp | undefined {
-        const name = value.name.trim();
-        if (!name) {
-            return undefined;
+    removeFavourite(appId: string): void {
+        const current = this.favouriteAppIds();
+        if (!current.includes(appId)) {
+            return;
         }
-        const app: UserApp = {
-            id: createUserAppId(),
-            name,
-            description: value.description.trim(),
-            category: value.category.trim() || CREATE_APP_DEFAULT_CATEGORY,
-            tags: [...value.tags],
-            icon: value.icon,
-            iconTone: value.iconTone,
-            createdAt: DateService.nowISO(),
-        };
-        const next = [app, ...this.createdApps()];
-        this.createdOverrides.set(next);
-        this.persist({
-            favouriteAppIds: this.favouriteAppIds(),
-            createdApps: next,
-        });
-        return app;
-    }
-
-    removeCreatedApp(appId: string): UserApp | undefined {
-        const current = this.createdApps();
-        const removed = current.find((app) => app.id === appId);
-        if (!removed) {
-            return undefined;
-        }
-        const nextApps = current.filter((app) => app.id !== appId);
-        this.createdOverrides.set(nextApps);
-
-        const favourites = this.favouriteAppIds();
-        const nextFavourites = favourites.includes(appId)
-            ? favourites.filter((id) => id !== appId)
-            : favourites;
-        if (nextFavourites !== favourites) {
-            this.favouriteOverrides.set(nextFavourites);
-        }
-        this.persist({
-            favouriteAppIds: nextFavourites,
-            createdApps: nextApps,
-        });
-        return removed;
+        const next = current.filter((id) => id !== appId);
+        this.favouriteOverrides.set(next);
+        this.persist({ favouriteAppIds: next });
     }
 
     private persist(snapshot: UserAppsSnapshot): void {

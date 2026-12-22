@@ -1,6 +1,19 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { DateService } from "../date-service.mjs";
+import { createSeedCatalog } from "./app-catalog.seed.mjs";
+import {
+    appWorkspaceId,
+    createDefaultWorkspace,
+    isIconTone,
+    isNonEmptyString,
+    isRecord,
+    normalizeStoredApp,
+    normalizeWorkspaceInput,
+    toKebabCase,
+    uniqueSlug,
+} from "./catalog.mjs";
 
 const workspaceRoot = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
@@ -13,24 +26,14 @@ const DEFAULT_STATE_FILE = path.join(
     "state.json",
 );
 
-function isRecord(value) {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isNonEmptyString(value) {
-    return typeof value === "string" && value.trim().length > 0;
-}
-
 function defaultUserState() {
     return {
         preferences: {},
         workspaceWidgets: {},
-        workspaceMetadata: {},
         appChannels: {},
         widgetState: {},
         userApps: {
             favouriteAppIds: [],
-            createdApps: [],
         },
     };
 }
@@ -38,7 +41,11 @@ function defaultUserState() {
 function normalizeUserState(value) {
     const defaults = defaultUserState();
     if (!isRecord(value)) {
-        return defaults;
+        return {
+            state: defaults,
+            legacyCreatedApps: [],
+            legacyWorkspaceMetadata: {},
+        };
     }
     const preferences = isRecord(value["preferences"])
         ? { ...value["preferences"] }
@@ -46,9 +53,6 @@ function normalizeUserState(value) {
     const workspaceWidgets = isRecord(value["workspaceWidgets"])
         ? { ...value["workspaceWidgets"] }
         : defaults.workspaceWidgets;
-    const workspaceMetadata = isRecord(value["workspaceMetadata"])
-        ? { ...value["workspaceMetadata"] }
-        : defaults.workspaceMetadata;
     const appChannels = isRecord(value["appChannels"])
         ? { ...value["appChannels"] }
         : defaults.appChannels;
@@ -66,16 +70,22 @@ function normalizeUserState(value) {
     const favouriteAppIds = Array.isArray(rawApps["favouriteAppIds"])
         ? rawApps["favouriteAppIds"].filter(isNonEmptyString)
         : defaults.userApps.favouriteAppIds;
-    const createdApps = Array.isArray(rawApps["createdApps"])
+    const legacyCreatedApps = Array.isArray(rawApps["createdApps"])
         ? rawApps["createdApps"].filter(isRecord)
-        : defaults.userApps.createdApps;
+        : [];
+    const legacyWorkspaceMetadata = isRecord(value["workspaceMetadata"])
+        ? { ...value["workspaceMetadata"] }
+        : {};
     return {
-        preferences,
-        workspaceWidgets,
-        workspaceMetadata,
-        appChannels,
-        widgetState,
-        userApps: { favouriteAppIds, createdApps },
+        state: {
+            preferences,
+            workspaceWidgets,
+            appChannels,
+            widgetState,
+            userApps: { favouriteAppIds },
+        },
+        legacyCreatedApps,
+        legacyWorkspaceMetadata,
     };
 }
 
@@ -105,21 +115,159 @@ function normalizeSessions(value) {
 }
 
 function normalizeState(value) {
-    if (!isRecord(value)) {
-        return { sessions: {}, users: {} };
+    let changed = false;
+    const rawCatalog =
+        isRecord(value) && isRecord(value["catalog"]) ? value["catalog"] : null;
+    let catalog;
+    if (rawCatalog && rawCatalog["seeded"] === true) {
+        const apps = [];
+        const rawApps = Array.isArray(rawCatalog["apps"])
+            ? rawCatalog["apps"]
+            : [];
+        for (const rawApp of rawApps) {
+            const app = normalizeStoredApp(rawApp);
+            if (app) {
+                apps.push(app);
+            } else {
+                changed = true;
+            }
+        }
+        catalog = { seeded: true, apps };
+    } else {
+        catalog = createSeedCatalog();
+        changed = true;
     }
     const users = {};
-    if (isRecord(value["users"])) {
-        for (const [userId, userState] of Object.entries(value["users"])) {
-            if (isNonEmptyString(userId)) {
-                users[userId] = normalizeUserState(userState);
+    const legacyUsers = [];
+    if (isRecord(value) && isRecord(value["users"])) {
+        for (const [userId, rawUserState] of Object.entries(value["users"])) {
+            if (!isNonEmptyString(userId)) {
+                continue;
+            }
+            const migrated = normalizeUserState(rawUserState);
+            users[userId] = migrated.state;
+            if (
+                migrated.legacyCreatedApps.length > 0 ||
+                Object.keys(migrated.legacyWorkspaceMetadata).length > 0
+            ) {
+                changed = true;
+                legacyUsers.push({
+                    userId,
+                    createdApps: migrated.legacyCreatedApps,
+                    workspaceMetadata: migrated.legacyWorkspaceMetadata,
+                });
             }
         }
     }
     return {
-        sessions: normalizeSessions(value["sessions"]),
-        users,
+        state: {
+            sessions: normalizeSessions(
+                isRecord(value) ? value["sessions"] : undefined,
+            ),
+            users,
+            catalog,
+        },
+        legacyUsers,
+        changed,
     };
+}
+
+function migrateLegacyCatalogData(state, legacyUsers) {
+    if (legacyUsers.length === 0) {
+        return;
+    }
+    const now = DateService.nowISO();
+    const existingIds = new Set(state.catalog.apps.map((app) => app.id));
+    const existingSlugs = new Set(state.catalog.apps.map((app) => app.slug));
+    for (const legacyUser of legacyUsers) {
+        for (const rawApp of legacyUser.createdApps) {
+            const id = rawApp["id"];
+            const name = rawApp["name"];
+            if (
+                !isNonEmptyString(id) ||
+                existingIds.has(id) ||
+                !isNonEmptyString(name)
+            ) {
+                continue;
+            }
+            const icon = isNonEmptyString(rawApp["icon"])
+                ? rawApp["icon"].trim()
+                : "grid";
+            const iconTone = isIconTone(rawApp["iconTone"])
+                ? rawApp["iconTone"]
+                : "primary";
+            const description =
+                typeof rawApp["description"] === "string"
+                    ? rawApp["description"].trim()
+                    : "";
+            const category = isNonEmptyString(rawApp["category"])
+                ? rawApp["category"].trim()
+                : "Personal";
+            const tags = Array.isArray(rawApp["tags"])
+                ? rawApp["tags"].filter(isNonEmptyString)
+                : [];
+            const createdAt = isNonEmptyString(rawApp["createdAt"])
+                ? rawApp["createdAt"]
+                : now;
+            const slug = uniqueSlug(toKebabCase(name), existingSlugs);
+            existingSlugs.add(slug);
+            existingIds.add(id);
+            state.catalog.apps.push({
+                id,
+                slug,
+                name: name.trim(),
+                description,
+                category,
+                tags,
+                icon,
+                iconTone,
+                origin: "managed",
+                workspaces: [
+                    createDefaultWorkspace(
+                        name.trim(),
+                        icon,
+                        description,
+                        createdAt,
+                    ),
+                ],
+                createdAt,
+                updatedAt: createdAt,
+            });
+        }
+    }
+    for (const legacyUser of legacyUsers) {
+        for (const [workspaceId, rawMetadata] of Object.entries(
+            legacyUser.workspaceMetadata,
+        )) {
+            let metadata;
+            try {
+                metadata = normalizeWorkspaceInput(rawMetadata);
+            } catch {
+                continue;
+            }
+            for (const app of state.catalog.apps) {
+                const workspace = app.workspaces.find(
+                    (item) =>
+                        appWorkspaceId(app.id, item.key) === workspaceId,
+                );
+                if (!workspace) {
+                    continue;
+                }
+                workspace.label = metadata.label;
+                workspace.icon = metadata.icon;
+                workspace.description = metadata.description;
+                delete workspace.badge;
+                delete workspace.badgeVariant;
+                if (metadata.badge) {
+                    workspace.badge = metadata.badge;
+                    workspace.badgeVariant = metadata.badgeVariant ?? "neutral";
+                }
+                workspace.updatedAt = now;
+                app.updatedAt = now;
+                break;
+            }
+        }
+    }
 }
 
 function resolveStateFilePath() {
@@ -141,21 +289,35 @@ export function getUserState(state, userId) {
 
 export function createStateStore() {
     const filePath = resolveStateFilePath();
-    let state = { sessions: {}, users: {} };
+    let state = { sessions: {}, users: {}, catalog: createSeedCatalog() };
     let writeChain = Promise.resolve();
     let writeSequence = 0;
 
     async function load() {
+        let loadedFromFile = false;
         try {
             const raw = await readFile(filePath, "utf8");
-            state = normalizeState(JSON.parse(raw));
+            const parsed = JSON.parse(raw);
+            loadedFromFile = true;
+            const normalized = normalizeState(parsed);
+            migrateLegacyCatalogData(normalized.state, normalized.legacyUsers);
+            state = normalized.state;
+            if (normalized.changed) {
+                await save();
+            }
         } catch (error) {
             if (error?.code !== "ENOENT") {
                 console.warn(
                     `[local-backend] Could not read state from ${filePath}; starting empty: ${error instanceof Error ? error.message : String(error)}`,
                 );
             }
-            state = { sessions: {}, users: {} };
+            if (!loadedFromFile) {
+                state = {
+                    sessions: {},
+                    users: {},
+                    catalog: createSeedCatalog(),
+                };
+            }
         }
         return state;
     }
@@ -182,6 +344,7 @@ export function createStateStore() {
         for (const userId of Object.keys(state.users)) {
             delete state.users[userId];
         }
+        state.catalog = createSeedCatalog();
         return save();
     }
 

@@ -4,7 +4,7 @@
 It uses AG Grid directly in the widget components rather than a wrapper or directive, with one editable client-side grid and one Community server-paged grid.
 The widget metadata is defined in [core-grid.metadata.ts](../src/app/constants/core-grid.metadata.ts) and exposed as `./Metadata`.
 The widget shell is exposed as `./Widget` from `src/widget.ts`, and the standalone preview renders it through `src/remote/remote-shell.ts`.
-The built-in `Orders` app declares an `Orders` workspace that automatically places `core-grid`, so the app opens with the grid mounted.
+The shared app catalog seeds the `Orders` app with an `Orders` workspace that automatically places `core-grid`, so the app opens with the grid mounted.
 
 ## Layout
 
@@ -121,5 +121,5 @@ The suite covers:
 
 Showcase E2E coverage lives in [tests/core-grid.spec.ts](../../../../tests/core-grid.spec.ts) and runs with `npx playwright test tests/core-grid.spec.ts`:
 
-- Orders app test verifies the built-in app opens with a Core Grid placement.
+- Orders app test verifies the seeded catalog app opens with a Core Grid placement.
 - Host test covers adding two Core Grid placements, column visibility and header definition edits, per-placement isolation, backend widget-state payload without pagination, reload restoration, action broadcast to the message logger, widget removal, and widget state pruning.

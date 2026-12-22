@@ -1,6 +1,5 @@
 import type { DsBadgeVariant, DsCardIconTone } from "@design-system/ui";
-import { toKebabCase } from "../../../core/utils/kebab-case";
-import type { UserApp } from "./user-app.model";
+import type { CatalogApp, CatalogAppOrigin } from "./catalog-app.model";
 
 export interface AppWorkspaceDefinition {
     readonly key: string;
@@ -24,24 +23,29 @@ export interface AppCardItem {
     readonly meta: string;
     readonly metaIcon: string;
     readonly reason?: string;
-    readonly created: boolean;
+    readonly origin: CatalogAppOrigin;
     readonly workspaces?: readonly AppWorkspaceDefinition[];
     readonly locked?: boolean;
     readonly lockReason?: string;
 }
 
-export function createdAppToCard(app: UserApp): AppCardItem {
+export function catalogAppToCard(
+    app: CatalogApp,
+    reason?: string,
+): AppCardItem {
     return {
         id: app.id,
         name: app.name,
-        slug: toKebabCase(app.name),
-        description: app.description || "Personal app created by you.",
+        slug: app.slug,
+        description: app.description,
         category: app.category,
         tags: app.tags,
         icon: app.icon,
         iconTone: app.iconTone,
-        meta: "Created app",
-        metaIcon: "sparkles",
-        created: true,
+        meta: app.origin === "builtin" ? "Built-in app" : "Managed app",
+        metaIcon: app.origin === "builtin" ? "layers" : "sparkles",
+        reason,
+        origin: app.origin,
+        workspaces: app.workspaces,
     };
 }

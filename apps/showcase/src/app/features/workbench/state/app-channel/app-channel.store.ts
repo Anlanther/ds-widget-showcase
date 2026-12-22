@@ -39,14 +39,25 @@ export class AppChannelStore {
         new Map(),
         { debugName: "appChannel.edited" },
     );
+    private readonly removedApps = signal<ReadonlySet<string>>(new Set(), {
+        debugName: "appChannel.removedApps",
+    });
     private readonly saveErrorState = signal<string | null>(null, {
         debugName: "appChannel.saveError",
     });
     private readonly channels = computed(
         () => {
-            const merged = new Map(this.persisted.value() ?? []);
+            const removed = this.removedApps();
+            const merged = new Map<string, AppChannelSelection>();
+            for (const [appId, selection] of this.persisted.value() ?? []) {
+                if (!removed.has(appId)) {
+                    merged.set(appId, selection);
+                }
+            }
             for (const [appId, selection] of this.edited()) {
-                merged.set(appId, selection);
+                if (!removed.has(appId)) {
+                    merged.set(appId, selection);
+                }
             }
             return merged;
         },
@@ -81,6 +92,31 @@ export class AppChannelStore {
         return computed(() => this.channelForApp(appId()), {
             debugName: "appChannel.selectedChannel",
         });
+    }
+
+    removeApp(appId: string): void {
+        let changed = false;
+        this.edited.update((current) => {
+            if (!current.has(appId)) {
+                return current;
+            }
+            changed = true;
+            const next = new Map(current);
+            next.delete(appId);
+            return next;
+        });
+        this.removedApps.update((current) => {
+            if (current.has(appId)) {
+                return current;
+            }
+            changed = true;
+            const next = new Set(current);
+            next.add(appId);
+            return next;
+        });
+        if (changed) {
+            this.persist(this.channels());
+        }
     }
 
     setAppChannel(appId: string, selection: AppChannelSelection): boolean {

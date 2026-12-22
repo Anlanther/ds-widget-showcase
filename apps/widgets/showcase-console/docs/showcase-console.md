@@ -17,7 +17,7 @@ Any widget can use the same capabilities by injecting `HostCommandService` from 
 
 ## Placement
 
-`Console Lab` is a built-in app with two workspaces:
+The shared app catalog seeds `Console Lab` with two workspaces:
 
 - `Console` automatically places `showcase-console`.
 - `Activity` places `send-message`, `receive-message`, and `message-logger`.

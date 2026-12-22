@@ -50,6 +50,21 @@ export class WorkspaceEditorDialog {
 
     protected readonly iconOptions = WORKSPACE_ICON_OPTIONS;
     protected readonly badgeVariantOptions = WORKSPACE_BADGE_VARIANT_OPTIONS;
+    protected readonly isEditing = computed(
+        () => this.workspace() !== undefined,
+        { debugName: "workspaceEditorDialog.isEditing" },
+    );
+    protected readonly heading = computed(
+        () => (this.isEditing() ? "Edit workspace" : "Add workspace"),
+        { debugName: "workspaceEditorDialog.heading" },
+    );
+    protected readonly dialogDescription = computed(
+        () =>
+            this.isEditing()
+                ? "Update the workspace name, icon, description, and badge shown in the sidebar."
+                : "Add a workspace to this app. It starts empty and appears in the sidebar for every user.",
+        { debugName: "workspaceEditorDialog.dialogDescription" },
+    );
 
     private readonly source = computed<WorkspaceEditorSource>(
         () => ({

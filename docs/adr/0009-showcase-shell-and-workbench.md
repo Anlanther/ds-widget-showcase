@@ -6,6 +6,8 @@ Accepted
 
 Gridster row sizing and scrolling are superseded by [ADR 0013: Viewport-Fit Workbench Grid Layout](./0013-viewport-fit-workbench-grid-layout.md).
 
+The per-user workspace metadata override decision is superseded by [ADR 0019: Admin-Managed App and Workspace Catalog](./0019-admin-managed-app-and-workspace-catalog.md); workspace metadata and workspace add, edit, and delete actions now live in the shared backend app catalog.
+
 ## Date
 
 2026-12-20

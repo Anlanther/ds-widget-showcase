@@ -26,6 +26,7 @@ Use the existing scope for an owner. Add a new short alias to this table when an
 | `apps`      | Apps directory                                     |
 | `my-apps`   | My Apps page                                       |
 | `app-card`  | App card component                                 |
+| `appedit`   | App editor dialog                                  |
 | `workspace` | Workspace page                                     |
 | `wmenu`     | Widget menu                                        |
 | `wsidebar`  | Workspace sidebar                                  |
@@ -46,6 +47,7 @@ Use the existing scope for an owner. Add a new short alias to this table when an
 ## Placement rules
 
 - Put `data-test` on the interactive or asserted element, not an unrelated wrapper.
+- Do not assert visibility on a `data-test` host that uses `display: contents`, such as `ds-dialog` or dialog wrapper components; locate the open dialog by role with its heading, for example `getByRole("dialog", { name: "Create app" })`, or target elements inside it.
 - For a design system component, place `data-test` on the component host. When the test must interact with an inner native control, scope from that host, for example `page.getByTestId("sconsole-message").locator("input")`.
 - Keep `role`, `aria-label`, and visible text intact. `data-test` is additive and does not replace accessibility names.
 - Widget components set their root test ID through the component host metadata, using `<scope>-root`, and annotate the shared frame with `data-test="wframe-root"`.

@@ -1,14 +1,14 @@
 <ds-dialog
-    data-test="my-apps-create-dialog"
+    data-test="appedit-dialog"
     [open]="open()"
     (openChange)="onOpenChange($event)"
-    heading="Create app"
-    description="Apps you create appear in your personal tab and stay in this browser."
+    [heading]="heading()"
+    [description]="description()"
     maxWidth="520px"
 >
     <ds-stack [gap]="4">
         <ds-input
-            data-test="my-apps-create-name"
+            data-test="appedit-name"
             label="Name"
             [value]="name()"
             (valueChange)="name.set($event)"
@@ -19,16 +19,16 @@
         />
 
         <ds-input
-            data-test="my-apps-create-description"
+            data-test="appedit-description"
             label="Description"
-            [value]="description()"
-            (valueChange)="description.set($event)"
+            [value]="descriptionText()"
+            (valueChange)="descriptionText.set($event)"
             (submitted)="onSave()"
             autocomplete="off"
         />
 
         <ds-input
-            data-test="my-apps-create-category"
+            data-test="appedit-category"
             label="Category"
             hint="Used to match suggestions"
             [value]="category()"
@@ -38,7 +38,7 @@
         />
 
         <ds-input
-            data-test="my-apps-create-tags"
+            data-test="appedit-tags"
             label="Tags"
             hint="Separate tags with commas"
             [value]="tagsText()"
@@ -58,6 +58,7 @@
         <ds-grid-list cols="auto" gutter="md">
             <ds-grid-tile>
                 <ds-select
+                    data-test="appedit-icon"
                     label="Icon"
                     [options]="iconOptions"
                     [value]="icon()"
@@ -66,6 +67,7 @@
             </ds-grid-tile>
             <ds-grid-tile>
                 <ds-select
+                    data-test="appedit-icon-tone"
                     label="Icon tone"
                     [options]="iconToneOptions"
                     [value]="iconTone()"
@@ -78,18 +80,18 @@
     <div dsDialogFooter>
         <ds-button
             variant="ghost"
-            data-test="my-apps-create-cancel"
+            data-test="appedit-cancel"
             (clicked)="onCancel()"
         >
             Cancel
         </ds-button>
         <ds-button
             variant="primary"
-            iconStart="plus"
-            data-test="my-apps-create-submit"
+            [iconStart]="isEditing() ? 'check' : 'plus'"
+            data-test="appedit-submit"
             (clicked)="onSave()"
         >
-            Create app
+            {{ isEditing() ? "Save changes" : "Create app" }}
         </ds-button>
     </div>
 </ds-dialog>

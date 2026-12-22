@@ -27,10 +27,12 @@ import type { AppCardItem } from "../../models/app-card.model";
 export class AppCard {
     readonly app = input.required<AppCardItem>();
     readonly favourite = input<boolean>(false);
+    readonly editable = input<boolean>(false);
     readonly removable = input<boolean>(false);
 
     readonly open = output<void>();
     readonly favouriteToggle = output<void>();
+    readonly editRequested = output<void>();
     readonly removeRequested = output<void>();
 
     protected readonly openLabel = computed(

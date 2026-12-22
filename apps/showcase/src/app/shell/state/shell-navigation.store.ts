@@ -5,11 +5,8 @@ import {
     NAVIGATION_LOCKED_REASON,
     NavigationLockService,
 } from "../../core/state/navigation-lock.service";
-import { BUILT_IN_APPS } from "../../features/apps/constants/built-in-apps.constants";
 import type { AppCardItem } from "../../features/apps/models/app-card.model";
-import { createdAppToCard } from "../../features/apps/models/app-card.model";
-import type { UserApp } from "../../features/apps/models/user-app.model";
-import { builtInAppToCard } from "../../features/apps/models/built-in-app.model";
+import { AppCatalogStore } from "../../features/apps/state/app-catalog/app-catalog.store";
 
 import { WORKSPACE_TABS } from "../../features/workbench/constants/workspace-tabs.constants";
 import { WorkbenchStore } from "../../features/workbench/state/workbench/workbench.store";
@@ -22,6 +19,45 @@ import type { ShellRoute } from "../utils/shell-routes";
 
 export type ShellNavigationResult =
     { readonly ok: true } | { readonly ok: false; readonly reason: string };
+
+function sameWorkspaces(
+    first: ShellTab["workspaces"],
+    second: ShellTab["workspaces"],
+): boolean {
+    if (first.length !== second.length) {
+        return false;
+    }
+    return first.every((workspace, index) => {
+        const other = second[index];
+        return (
+            other !== undefined &&
+            workspace.id === other.id &&
+            workspace.key === other.key &&
+            workspace.label === other.label &&
+            workspace.icon === other.icon &&
+            workspace.description === other.description &&
+            workspace.badge === other.badge &&
+            workspace.badgeVariant === other.badgeVariant &&
+            workspace.widgetTypes?.length === other.widgetTypes?.length &&
+            (workspace.widgetTypes ?? []).every(
+                (widgetType, widgetIndex) =>
+                    widgetType === other.widgetTypes?.[widgetIndex],
+            )
+        );
+    });
+}
+
+function sameTab(first: ShellTab, second: ShellTab): boolean {
+    return (
+        first.id === second.id &&
+        first.label === second.label &&
+        first.icon === second.icon &&
+        first.badge === second.badge &&
+        first.badgeVariant === second.badgeVariant &&
+        first.slug === second.slug &&
+        sameWorkspaces(first.workspaces, second.workspaces)
+    );
+}
 
 export interface OpenAppOptions {
     readonly navigate?: boolean;
@@ -37,6 +73,7 @@ export interface OpenAppOptions {
 export class ShellNavigationStore {
     private readonly router = inject(Router);
     private readonly catalog = inject(WidgetCatalog);
+    private readonly appCatalog = inject(AppCatalogStore);
     private readonly store = inject(WorkbenchStore);
 
     private readonly workspaceSelection = inject(WorkspaceSelectionStore);
@@ -121,10 +158,7 @@ export class ShellNavigationStore {
         return this.openAppInternal(card, options);
     }
 
-    applyRoute(
-        url: string,
-        createdApps: readonly UserApp[],
-    ): ShellNavigationResult {
+    applyRoute(url: string): ShellNavigationResult {
         const route = parseShellRoute(url);
         if (this.navigationLock.locked()) {
             return this.isRouteForActivePage(route)
@@ -145,11 +179,57 @@ export class ShellNavigationStore {
                 this.activateWorkspaceRoute(route.tabId);
                 return { ok: true };
             case "app":
-                this.activateAppRoute(route.slug, createdApps);
+                this.activateAppRoute(route.slug);
                 return { ok: true };
             default:
                 this.redirectToDefault();
                 return { ok: true };
+        }
+    }
+
+    reconcileCatalog(): void {
+        if (!this.appCatalog.loaded()) {
+            return;
+        }
+        const cards = new Map(
+            this.appCatalog.cards().map((card) => [card.id, card]),
+        );
+        let changed = false;
+        let removedActiveIndex = -1;
+        const nextTabs: ShellTab[] = [];
+        const currentTabs = this.openTabs();
+        currentTabs.forEach((tab, index) => {
+            if (!tab.id.startsWith("app:")) {
+                nextTabs.push(tab);
+                return;
+            }
+            const appId = tab.id.slice("app:".length);
+            const card = cards.get(appId);
+            if (!card) {
+                changed = true;
+                this.workspaceSelection.clearTab(tab.id);
+                if (this.activeTabId() === tab.id) {
+                    removedActiveIndex = index;
+                }
+                return;
+            }
+            const updated = createAppTab(card);
+            if (!sameTab(tab, updated)) {
+                changed = true;
+            }
+            nextTabs.push(updated);
+        });
+        if (!changed) {
+            return;
+        }
+        this.openTabsState.set(nextTabs);
+        if (removedActiveIndex >= 0) {
+            const fallback =
+                nextTabs[Math.min(removedActiveIndex, nextTabs.length - 1)] ??
+                null;
+            const fallbackId = fallback?.id ?? APPS_TAB_ID;
+            this.activeTabIdState.set(fallbackId);
+            this.navigateToTab(fallbackId);
         }
     }
 
@@ -278,10 +358,7 @@ export class ShellNavigationStore {
         }
     }
 
-    private activateAppRoute(
-        slug: string,
-        createdApps: readonly UserApp[],
-    ): void {
+    private activateAppRoute(slug: string): void {
         const openTab = this.openTabs().find((tab) => tab.slug === slug);
         if (openTab) {
             if (this.activeTabId() !== openTab.id) {
@@ -289,27 +366,14 @@ export class ShellNavigationStore {
             }
             return;
         }
-        const card = this.findAppCardBySlug(slug, createdApps);
+        const card = this.appCatalog
+            .cards()
+            .find((candidate) => candidate.slug === slug);
         if (!card) {
             this.redirectToDefault();
             return;
         }
         this.openAppInternal(card, { navigate: false });
-    }
-
-    private findAppCardBySlug(
-        slug: string,
-        createdApps: readonly UserApp[],
-    ): AppCardItem | undefined {
-        const builtInCard = BUILT_IN_APPS.map((app) =>
-            builtInAppToCard(app),
-        ).find((card) => card.slug === slug);
-        if (builtInCard) {
-            return builtInCard;
-        }
-        return createdApps
-            .map(createdAppToCard)
-            .find((card) => card.slug === slug);
     }
 
     private navigateToTab(tabId: string): void {

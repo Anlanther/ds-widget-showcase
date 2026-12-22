@@ -3,7 +3,7 @@
         data-test="my-apps-heading"
         heading="Your apps"
         headingId="my-apps-title"
-        description="Favourite apps, suggestions based on your interests, and apps you have created all live here."
+        description="Favourite apps and suggestions based on your interests live here."
     >
         <ds-badge
             variant="outline"
@@ -14,14 +14,6 @@
         >
             {{ summary() }}
         </ds-badge>
-        <ds-button
-            variant="primary"
-            iconStart="plus"
-            data-test="my-apps-create"
-            (clicked)="openCreateDialog()"
-        >
-            Create app
-        </ds-button>
     </ds-page-header>
 
     <section
@@ -72,10 +64,8 @@
                 <app-app-card
                     [app]="card"
                     [favourite]="true"
-                    [removable]="card.created"
                     (open)="open(card)"
                     (favouriteToggle)="toggleFavourite(card)"
-                    (removeRequested)="removeApp(card)"
                 />
             </ds-grid-tile>
             }
@@ -98,7 +88,7 @@
                 />
             </ds-inline>
             <p class="my-apps__section-description">
-                Recommendations based on your favourites and created apps.
+                Recommendations based on your favourites.
             </p>
         </header>
 
@@ -130,69 +120,4 @@
         </ds-grid-list>
         }
     </section>
-
-    <section
-        class="my-apps__section"
-        aria-labelledby="my-apps-created-title"
-        data-test="my-apps-created"
-    >
-        <header class="my-apps__section-header">
-            <ds-inline [gap]="2" class="my-apps__section-heading">
-                <h2 id="my-apps-created-title">Created by you</h2>
-                <ds-badge
-                    variant="outline"
-                    size="sm"
-                    [label]="createdCards().length.toString()"
-                />
-            </ds-inline>
-            <p class="my-apps__section-description">
-                Personal apps you built in this showcase.
-            </p>
-        </header>
-
-        @if (createdCards().length === 0) {
-        <ds-empty-state
-            [framed]="true"
-            role="status"
-            icon="grid"
-            heading="No apps created yet"
-            description="Create a personal app to organize your own tools and ideas."
-        >
-            <ds-button
-                variant="primary"
-                iconStart="plus"
-                data-test="my-apps-created-create"
-                (clicked)="openCreateDialog()"
-            >
-                Create app
-            </ds-button>
-        </ds-empty-state>
-        } @else {
-        <ds-grid-list
-            cols="auto"
-            [gutter]="4"
-            minColWidth="280px"
-            ariaLabel="Apps created by you"
-        >
-            @for (card of createdCards(); track card.id) {
-            <ds-grid-tile>
-                <app-app-card
-                    [app]="card"
-                    [favourite]="favouriteAppIds().has(card.id)"
-                    [removable]="true"
-                    (open)="open(card)"
-                    (favouriteToggle)="toggleFavourite(card)"
-                    (removeRequested)="removeApp(card)"
-                />
-            </ds-grid-tile>
-            }
-        </ds-grid-list>
-        }
-    </section>
-
-    <app-create-app-dialog
-        [open]="dialogOpen()"
-        (openChange)="onDialogOpenChange($event)"
-        (created)="onAppCreated($event)"
-    />
 </section>

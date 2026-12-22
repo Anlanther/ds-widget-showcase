@@ -9,8 +9,12 @@ export class AuthorizePage {
     }
 
     async signIn(): Promise<void> {
+        await this.signInAs("admin");
+    }
+
+    async signInAs(personaId: string): Promise<void> {
         await this.expectLoaded();
-        await this.page.getByTestId("auth-persona-admin").click();
+        await this.page.getByTestId(`auth-persona-${personaId}`).click();
         await expect(this.page).not.toHaveURL(/\/auth\//);
     }
 }

@@ -12,12 +12,7 @@ import type {
 } from "@interop/interop";
 import { ShellNavigationStore } from "../../shell/state/shell-navigation.store";
 import { appTabId, createAppTab } from "../../shell/utils/app-tab";
-import { BUILT_IN_APPS } from "../../features/apps/constants/built-in-apps.constants";
-import type { AppCardItem } from "../../features/apps/models/app-card.model";
-import { createdAppToCard } from "../../features/apps/models/app-card.model";
-import { builtInAppToCard } from "../../features/apps/models/built-in-app.model";
-import { UserAppsStore } from "../../features/apps/state/user-apps.store";
-import { WorkspaceMetadataStore } from "../../features/workbench/state/workspace-metadata/workspace-metadata.store";
+import { AppCatalogStore } from "../../features/apps/state/app-catalog/app-catalog.store";
 import {
     NAVIGATION_LOCKED_REASON,
     NavigationLockService,
@@ -48,20 +43,14 @@ export class ShowcaseHostBridge implements HostCommandHandler {
     private readonly destroyRef = inject(DestroyRef);
     private readonly hostCommands = inject(HostCommandService);
     private readonly navigation = inject(ShellNavigationStore);
-    private readonly userApps = inject(UserAppsStore);
-    private readonly workspaceMetadata = inject(WorkspaceMetadataStore);
+    private readonly appCatalog = inject(AppCatalogStore);
     private readonly navigationLock = inject(NavigationLockService);
     private readonly notifications = inject(NotificationCenterService);
     private readonly snackbar = inject(DsSnackbarService);
-    private readonly appCards = computed<readonly AppCardItem[]>(() => [
-        ...BUILT_IN_APPS.map((app) => builtInAppToCard(app)),
-        ...this.userApps.createdApps().map(createdAppToCard),
-    ]);
 
     readonly apps = computed<readonly HostAppTarget[]>(() => {
         const openTabs = this.navigation.openTabs();
-        const metadata = this.workspaceMetadata.workspaceMetadata();
-        return this.appCards().map((card) => {
+        return this.appCatalog.cards().map((card) => {
             const tabId = appTabId(card.id);
             const openTab = openTabs.find((tab) => tab.id === tabId);
             const workspaces =
@@ -72,7 +61,7 @@ export class ShowcaseHostBridge implements HostCommandHandler {
                 icon: card.icon,
                 workspaces: workspaces.map((workspace) => ({
                     id: workspace.id,
-                    label: metadata.get(workspace.id)?.label ?? workspace.label,
+                    label: workspace.label,
                 })),
             };
         });
@@ -100,7 +89,7 @@ export class ShowcaseHostBridge implements HostCommandHandler {
         if (this.navigationLock.locked()) {
             return { ok: false, reason: NAVIGATION_LOCKED_REASON };
         }
-        const card = this.appCards().find((item) => item.id === appId);
+        const card = this.appCatalog.cards().find((item) => item.id === appId);
         if (!card) {
             return { ok: false, reason: `App "${appId}" was not found.` };
         }

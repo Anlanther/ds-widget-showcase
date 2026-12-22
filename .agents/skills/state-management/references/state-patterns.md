@@ -10,6 +10,7 @@ The current showcase ownership map lives in `apps/showcase/docs/state-management
 | Form drafts, expanded panels, filters | Component                   | Inside the component                                                              | `signal()` and `computed()`                                                                                                   |
 | State reset by an input change        | Component                   | Inside the component                                                              | `linkedSignal()` with the input as `source`                                                                                   |
 | Feature or route state                | Feature service             | `features/<feature>/state/<domain>/<name>.store.ts`                               | Route-provided service with private signals                                                                                   |
+| Shared backend catalog                | Feature service             | `features/<feature>/state/<domain>/<name>.store.ts`                               | Backend-owned records loaded with `rxResource()`; intent methods mutate through a persistence facade and apply server responses |
 | Complex widget-local state            | Component-provided service  | `apps/widgets/<widget>/src/app/state/<name>.store.ts`                             | `@Injectable()` store in the widget component `providers`, private signals and intent methods                                 |
 | App-wide state                        | Root service                | `core/state/`                                                                     | `@Service()` singleton with readonly signals                                                                                  |
 | Cross-remote state                    | `libs/shared-state`         | `libs/shared-state`                                                               | Shared singleton service in `createSharedConfig()`                                                                            |
@@ -20,7 +21,8 @@ The current showcase ownership map lives in `apps/showcase/docs/state-management
 | Navigation selection                  | Router                      | Routes                                                                            | URL params or query params                                                                                                    |
 
 Use `state/` as the folder name, not `store/`.
-In showcase features, group files under `state/` into domain subdirectories with their persistence and pure helper modules, for example `state/workbench/`, `state/app-channel/`, and `state/workspace-metadata/`.
+In showcase features, group files under `state/` into domain subdirectories with their persistence and pure helper modules, for example `state/workbench/`, `state/app-channel/`, and `state/app-catalog/`.
+Keep shared backend catalog data that every signed-in user reads in its own store, separate from per-user state such as favourites or widget layouts.
 In widget remotes, keep a single widget state domain directly in `src/app/state/` and add a `state/<domain>/` subfolder only when the widget owns multiple independent state domains.
 Do not create an empty `state/` folder until a feature or widget state store exists.
 
@@ -59,6 +61,47 @@ export class GoalStore {
 
 Provide feature state on the route when its lifetime should match the route.
 Use `@Service()` only for app-wide singletons.
+
+## Shared backend catalog
+
+Backend-owned shared records such as the app and workspace catalog load into a route-scoped store through a dedicated persistence facade.
+The store exposes the server records as readonly signals, exposes loading and save errors, and mutates them only through intent methods that call the facade and apply validated server responses.
+Serialize catalog mutations with `concatMap` or an equivalent queue so edits apply in submission order.
+
+```ts
+// CatalogMutation is this store's private mutation union; AppCatalogPersistence owns HTTP validation.
+@Injectable()
+export class AppCatalogStore {
+    private readonly persistence = inject(AppCatalogPersistence);
+    private readonly persisted = rxResource({
+        stream: () => this.persistence.load(),
+        debugName: "appCatalog.persisted",
+    });
+    private readonly appsOverride = signal<readonly CatalogApp[] | null>(null, {
+        debugName: "appCatalog.appsOverride",
+    });
+    private readonly mutations = new Subject<CatalogMutation>();
+
+    readonly apps = computed(
+        () => this.appsOverride() ?? this.persisted.value() ?? [],
+        { debugName: "appCatalog.apps" },
+    );
+    readonly loaded = computed(
+        () => this.appsOverride() !== null || this.persisted.value() !== undefined,
+        { debugName: "appCatalog.loaded" },
+    );
+
+    createApp(value: AppEditorValue): void {
+        this.mutations.next({ kind: "createApp", value });
+    }
+}
+```
+
+- Seed built-in catalog records in the backend, such as `tools/local-backend/app-catalog.seed.mjs`, instead of defining apps or workspaces in showcase constants.
+- Check `AccessService` capability signals such as `canManageApps` and `canManageWorkspaces` before offering mutations in components, and enforce the same capabilities in the backend with `403` responses.
+- Keep per-user state such as favourites in a separate store that references catalog IDs; do not copy shared catalog records into per-user snapshots.
+- When a catalog record is deleted, prune dependent per-user state through backend cascade cleanup and shell reconciliation, including favourites, widget state, channel selections, and open tabs.
+- Migrate legacy per-user catalog-like data into the shared catalog on backend state load, and preserve stable IDs so existing references remain valid.
 
 ## Widget-local state service
 
@@ -333,6 +376,10 @@ Keep only the transient PKCE OAuth request in `sessionStorage`; do not use `loca
 - Storing AG Grid state or widget-specific grid types in showcase or `@shared-state/shared-state` instead of using `WidgetStateService` and `GridStateController`.
 - Widget state written directly to `/api` endpoints from a widget, auto-persisting every local signal, or storing widget schemas in the host or shared library.
 - Application state stored in `localStorage`.
+- Static app or workspace definitions in showcase constants when the backend owns the shared catalog.
+- Mixing shared catalog records into per-user snapshots such as favourites or created-app lists.
+- Gating admin app or workspace UI by role or group names instead of `AccessService` capability signals.
+- Deleting a catalog record without pruning dependent per-user state or keeping its stable ID mutable.
 - Auth tokens or secrets stored in browser storage or global state.
 - Debug bridges or service instances exposed on `globalThis` outside `isDevMode()`.
 
@@ -346,6 +393,7 @@ Keep only the transient PKCE OAuth request in `sessionStorage`; do not use `loca
 - Grid state uses `GridStateController` and placement-scoped grid keys and excludes pagination.
 - Shared widget components use domain services or inputs for data and keep transport out of component classes.
 - Shared widget components and domain services are registered in `createSharedConfig()` when they hold runtime state or Angular services.
+- Shared backend catalog data lives in its own route-scoped store, mutations are capability-gated on the client and enforced by the backend with `403`, and dependent per-user state is pruned on deletion.
 - Widgets keep the single `@shared-state/shared-state` host input and emit actions for host intents.
 - Each widget owns its state interfaces, defaults, and type guards in its own `src/app/models/` and `src/app/constants/`.
 - Complex widget-local state lives in a component-provided state service under the widget's `src/app/state/` folder, with grid bindings kept separate from it.

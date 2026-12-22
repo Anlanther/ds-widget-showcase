@@ -9,6 +9,8 @@ The guiding rule is that interop contracts and runtime are shared, while showcas
 | ----------------------------------------------------------------------------------------------------------------------------- | ------------------- |
 | `InteropService`, `injectInterop`, message catalog, channel model, channel wire helpers, `HostCommandService`                 | `libs/interop`      |
 | `AppChannelStore`, `AppChannelPersistence`, channel selector and option constants                                             | `apps/showcase`     |
+| `AppCatalogStore`, `AppCatalogPersistence`, shell catalog reconciliation                                                      | `apps/showcase`     |
+| Shared app and workspace catalog records and `/api/apps` routes                                                               | `tools/local-backend` |
 | `ShowcaseHostBridge`, `NavigationLockService`, `NotificationCenterService`, notification UI                                   | `apps/showcase`     |
 | `WidgetAction`, `onAction`, widget contract, metadata, non-persisted shared widget seed state, generic persisted widget state | `libs/shared-state` |
 
@@ -22,6 +24,8 @@ Do not move showcase stores, routes, capability checks, notification UI, or back
 - Switching requires the `switchAppChannel` capability through `AccessService`; the backend also rejects unauthorized writes with `403`.
 - On route teardown and logout, call `InteropService.resetAppChannels()`.
 - Private selections resolve to `private:<appId>` and shared colours resolve to `shared:<color>` through the interop channel model.
+- `ShowcaseHostBridge.apps()` derives `HostAppTarget` entries from `AppCatalogStore.cards()` and merges workspaces from open tabs or `createAppTab(card)`, so catalog changes update targets reactively and `app.open` resolves cards from the catalog.
+- Deleting an app removes its app target and dependent channel selection: the shell reconciles catalog changes, calls `AppChannelStore.removeApp()` for deleted app IDs, and the backend prunes `appChannels` for every user.
 
 ## Connecting a host command handler
 

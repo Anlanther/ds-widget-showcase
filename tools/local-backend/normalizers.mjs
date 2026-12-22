@@ -223,30 +223,11 @@ export function normalizeAppChannels(value) {
     return result;
 }
 
-function isCreatedApp(value) {
-    if (!isRecord(value)) {
-        return false;
-    }
-    return (
-        isNonEmptyString(value["id"]) &&
-        isNonEmptyString(value["name"]) &&
-        typeof value["description"] === "string" &&
-        isNonEmptyString(value["category"]) &&
-        Array.isArray(value["tags"]) &&
-        value["tags"].every(isNonEmptyString) &&
-        isNonEmptyString(value["icon"]) &&
-        typeof value["iconTone"] === "string" &&
-        ICON_TONES.has(value["iconTone"]) &&
-        isNonEmptyString(value["createdAt"])
-    );
-}
-
 export function normalizeUserApps(value) {
     if (!isRecord(value)) {
         throw new HttpError(400, "User apps payload must be an object.");
     }
     const favouriteAppIds = value["favouriteAppIds"];
-    const createdApps = value["createdApps"];
     if (
         !Array.isArray(favouriteAppIds) ||
         !favouriteAppIds.every(isNonEmptyString)
@@ -256,11 +237,7 @@ export function normalizeUserApps(value) {
             "Favourite app IDs must be an array of non-empty strings.",
         );
     }
-    if (!Array.isArray(createdApps) || !createdApps.every(isCreatedApp)) {
-        throw new HttpError(400, "Created apps contain invalid data.");
-    }
     return {
         favouriteAppIds: [...new Set(favouriteAppIds)],
-        createdApps,
     };
 }

@@ -4,6 +4,8 @@
 
 Accepted
 
+The capability list and workspace metadata permissions were later changed by [ADR 0019](./0019-admin-managed-app-and-workspace-catalog.md): `editWorkspaceMetadata` is replaced by `manageWorkspaces`, `manageApps` was added, and app and workspace catalog writes require those capabilities.
+
 ## Date
 
 2026-12-20

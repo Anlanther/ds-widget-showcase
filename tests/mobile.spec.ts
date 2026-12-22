@@ -144,8 +144,8 @@ test.describe("showcase mobile portrait", () => {
         await page.emulateMedia({ reducedMotion: "reduce" });
         await page.goto(APP_URLS.root);
         await authorizePage.signIn();
-        await shellPage.openMyApps();
-        await page.getByTestId("my-apps-create").click();
+        await shellPage.expectAppsDirectory();
+        await page.getByTestId("apps-create").click();
 
         const dialog = page.locator(".ds-dialog");
         await expect(dialog).toBeVisible();

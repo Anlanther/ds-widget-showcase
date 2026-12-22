@@ -93,7 +93,8 @@ function isWorkspaceCapabilities(
     return (
         isRecord(value) &&
         typeof value["manageWidgets"] === "boolean" &&
-        typeof value["editWorkspaceMetadata"] === "boolean" &&
+        typeof value["manageWorkspaces"] === "boolean" &&
+        typeof value["manageApps"] === "boolean" &&
         typeof value["switchAppChannel"] === "boolean"
     );
 }

@@ -6,7 +6,7 @@ The full list of message types and payload shapes lives in the [message catalog]
 
 ## Channel model
 
-- Each app (workbench tab) has a stable app ID from `appIdForTabId(tab.id)`: `seed:<tabId>` for seeded tabs, `builtin:<slug>` for built-in apps, and `created:<uuid>` for created apps.
+- Each app (workbench tab) has a stable app ID from `appIdForTabId(tab.id)`: `seed:<tabId>` for legacy seeded tabs, `builtin:<slug>` for seeded built-in catalog apps, `managed:<uuid>` for admin-created catalog apps, and legacy `created:<uuid>` for migrated created apps.
 - `AppChannelSelection` is `{ kind: "private" }` or `{ kind: "shared", color }`, where `color` is one of `red`, `amber`, `green`, `blue`, or `violet`.
 - Private is the default selection and always resolves to `private:<appId>`, so two apps on private channels never share a channel key.
 - Shared colour selections resolve to `shared:<color>` and match across every app that selected that colour.

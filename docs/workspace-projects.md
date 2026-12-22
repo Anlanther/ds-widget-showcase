@@ -132,11 +132,11 @@ npx nx g @workspace/widget-plugin:widget-library notes
 `WidgetCatalog` discovers widget metadata from each manifest remote's `./Metadata` expose at runtime, and the workbench resolves widget types through that catalog, loads `./Widget` through `RemoteWidgetLoader`, models loading with `resource()`, and renders it through `NgComponentOutlet`.
 The host passes the shared host contract from `@shared-state/shared-state` as the single `host` input, can seed non-persisted widget state from `@testing-utils/testing-utils` when fixtures exist, hydrates persisted widget state through `WidgetStateStore`, and handles widget actions in `WorkspacePage`.
 The app signs in through a simulated OAuth PKCE flow backed by the local backend, then shows permanent Apps and My Apps tabs, closable app tabs opened from app cards at kebab-case app routes, and a user menu with token library, light and dark mode, component size, and logout controls.
-Built-in apps declare workspaces and initial widgets: `Interopability Test` hosts the messaging widgets, `Console Lab` demonstrates host commands, navigation lock, notifications, and app channels, and `Orders` hosts `core-grid`.
+The local backend seeds built-in apps into the shared app catalog with workspaces and initial widget placements: `Interopability Test` hosts the messaging widgets, `Console Lab` demonstrates host commands, navigation lock, notifications, and app channels, and `Orders` hosts `core-grid`.
 Each workspace renders a resizable, collapsible sidebar beside an angular-gridster2 grid with drag and resize, a floating widget menu, editor dialogs, and keep-alive tabs and workspaces so widgets keep local state and channel subscriptions while hidden.
 Below `lg`, the workbench uses a drawer sidebar, a fixed-height stacked widget feed with full-width cards and move up and down controls, a docked widget menu, and safe-area shell padding for mobile viewports.
-Roles and capabilities gate workspace management, workspace metadata editing, and app channel switching, while effective access decisions mark apps and widgets visible, locked, or hidden.
-OAuth sessions, design system preferences, workspace widgets, workspace metadata, user apps, app channel selections, and generic widget state snapshots are stored in the local backend and loaded through `HttpClient` instead of `localStorage`; only the transient PKCE request lives in `sessionStorage`.
+Roles and capabilities gate widget management, app and workspace catalog management, and app channel switching, while effective access decisions mark apps and widgets visible, locked, or hidden.
+OAuth sessions, the shared app and workspace catalog, design system preferences, workspace widgets, favourite app IDs, app channel selections, and generic widget state snapshots are stored in the local backend and loaded through `HttpClient` instead of `localStorage`; only the transient PKCE request lives in `sessionStorage`.
 Source is organized into app-wide infrastructure under `src/app/core/` (`auth/`, `backend/`, `federation/`, `host/`, `state/`, `utils/`), the application shell under `src/app/shell/`, and peer feature areas under `src/app/features/apps/`, `src/app/features/auth/`, and `src/app/features/workbench/` with `components/`, `constants/`, `models/`, `services/`, and `state/` folders where needed.
 Shared feature state lives in `src/app/features/<feature>/state/` with the `.store.ts` suffix, shell navigation state lives in `src/app/shell/state/shell-navigation.store.ts`, and component-local state stays in the component.
 
@@ -161,10 +161,10 @@ Key paths:
 - `apps/showcase/src/app/shell/shell.ts` and `shell/state/shell-navigation.store.ts` - application shell, top-bar controls, grouped tabs, app opening, URL reconciliation, and navigation lock checks.
 - `apps/showcase/src/app/shell/utils/shell-routes.ts`, `app-tab.ts`, and `debug-bridge.ts` - route parsing and canonical paths, app tab workspace IDs, and the dev-only `__showcase` console bridge.
 - `apps/showcase/src/app/shell/components/notification-center/` - notification bell trigger, panel, and unread state UI.
-- `apps/showcase/src/app/features/apps/` - Apps directory, My Apps, app cards, create app dialog, built-in app definitions, and user app store and persistence.
+- `apps/showcase/src/app/features/apps/` - Apps directory, My Apps, app cards, app editor dialog, catalog model, app catalog store and persistence, and user app favourites store and persistence.
 - `apps/showcase/src/app/features/workbench/workspace-page.ts` - active workspace tab page, workspace selection, and widget handlers.
 - `apps/showcase/src/app/features/workbench/components/` - workspace sidebar, channel selector, workspace grid, remote widget, widget menu, and widget and workspace editor dialogs.
-- `apps/showcase/src/app/features/workbench/state/` - workbench, widget layout, workspace metadata, workspace selection, workspace sidebar, and app channel stores and persistence.
+- `apps/showcase/src/app/features/workbench/state/` - workbench, widget layout, workspace selection, workspace sidebar, and app channel stores and persistence.
 - `apps/showcase/src/app/features/workbench/constants/workspace-tabs.constants.ts` - seeded tabs, workspaces, and seed widget references; currently empty.
 - `apps/showcase/src/app/features/workbench/models/workbench.model.ts` - tab, workspace, widget instance, editor, and seed types.
 - `apps/showcase/proxy.local.config.cjs` and `apps/showcase/rspack.config.ts` - local manifest and `/api` proxy used by `showcase:local`.
@@ -175,22 +175,25 @@ The application build uses Rspack through `@nx/angular-rspack` and `@nx/rspack/p
 
 ## local-backend
 
-`local-backend` is the local Node HTTP mock backend in `tools/local-backend` for OAuth sessions and persisted user state.
-It serves JSON endpoints under `/api` on port `4400`, stores state in `tmp/local-backend/state.json`, sets an HttpOnly session cookie, and scopes user state to the authenticated persona.
+`local-backend` is the local Node HTTP mock backend in `tools/local-backend` for OAuth sessions, the shared app and workspace catalog, and persisted user state.
+It serves JSON endpoints under `/api` on port `4400`, stores state in `tmp/local-backend/state.json`, sets an HttpOnly session cookie, scopes user state to the authenticated persona, and seeds the shared catalog from built-in app records.
 `npx nx run local-backend:serve` starts the backend; `showcase:local` proxies `/api` to it.
 
 Key paths:
 
 - `tools/local-backend/server.mjs` - startup entry point and port parsing.
-- `tools/local-backend/request-handler.mjs` - CORS, route matching, session lookup, and error handling.
+- `tools/local-backend/request-handler.mjs` - CORS, route matching with path parameters, session lookup, and error handling.
 - `tools/local-backend/oauth-routes.mjs` - health and OAuth routes.
-- `tools/local-backend/user-routes.mjs` - authenticated user state routes, including `/api/me/widget-state`, and capability checks.
-- `tools/local-backend/normalizers.mjs` - payload validation and normalization for preferences, workspace widgets, workspace metadata, app channels, widget state, user apps, and widget snapshot limits.
+- `tools/local-backend/catalog-routes.mjs` - shared app and workspace catalog routes, capability checks, visibility filtering, and deletion cleanup.
+- `tools/local-backend/catalog.mjs` - catalog validators, slug and workspace-key helpers, and default workspace creation.
+- `tools/local-backend/app-catalog.seed.mjs` - seeded built-in app and workspace catalog records.
+- `tools/local-backend/user-routes.mjs` - authenticated user state routes, including `/api/me/widget-state` and `/api/me/apps` favourites, and capability checks.
+- `tools/local-backend/normalizers.mjs` - payload validation and normalization for preferences, workspace widgets, app channels, widget state, user app favourites, and widget snapshot limits.
 - `tools/local-backend/http.mjs` - JSON responses, CORS headers, cookies, and body reading.
-- `tools/local-backend/mock-oauth.mjs` - personas, access rules, PKCE checks, authorization codes, and sessions.
-- `tools/local-backend/state-store.mjs` - atomic serialized JSON state persistence with per-user state including widget state snapshots and legacy grid state migration.
+- `tools/local-backend/mock-oauth.mjs` - personas, access rules, role capabilities, PKCE checks, authorization codes, and sessions.
+- `tools/local-backend/state-store.mjs` - atomic serialized JSON state persistence with shared catalog seeding and legacy migration plus per-user state including widget state snapshots and legacy grid state migration.
 - `tools/local-backend/project.json` - `serve` target.
-- `tools/local-backend/docs/local-backend.md` - endpoints, state file, commands, options, and devcontainer requirements.
+- `tools/local-backend/docs/local-backend.md` - endpoints, shared app catalog, state file, commands, options, and devcontainer requirements.
 
 ## local-widget-host
 

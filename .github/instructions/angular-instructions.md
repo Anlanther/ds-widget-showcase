@@ -58,7 +58,9 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Keep grid state keyed with `gridStateKey({ appId, workspaceId, widgetId, gridId })` from `@widget-kit/grid`, pass sanitized state to `[initialState]`, flush after programmatic column edits, and keep AG Grid types out of `@shared-state/shared-state`
 - Keep shared domain API calls and state in `libs/<domain>-service`; shared widget components inject domain services instead of `HttpClient`
 - Grid widgets own `<ag-grid-angular>` directly and compose `@widget-kit/grid` controllers, rules, cells, theme, and helpers; do not add a grid wrapper component or general grid directive
-- Register AG Grid modules per grid with `[modules]`; include `EventApiModule` when using `GridStateController`, `LocaleModule` when binding `dsGridLocaleText`, and only the features that grid uses; never register a global module bundle or Enterprise modules by default
+- Register AG Grid modules per grid with `[modules]`; include `EventApiModule` when using `GridStateController`, `LocaleModule` when binding `dsGridLocaleText`, and only the features that grid uses; never register a global module bundle or Enterprise modules by default.
+- Keep shared app and workspace catalog data in the route-scoped `AppCatalogStore` and per-user state such as favourites in separate stores; mutate catalog records only through store intent methods and persistence facades, and never edit catalog arrays in place.
+- Gate admin app and workspace UI with `AccessService` capability signals such as `canManageApps` and `canManageWorkspaces`; never check role or group names in components or stores, and rely on backend `403` responses for enforcement.
 
 - Grid action cells map to `injectInterop()` with typed catalog messages for cross-widget messages and `onAction` for host intents
 

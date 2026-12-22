@@ -146,8 +146,8 @@ It demonstrates the design system at work:
 
 - The top `ds-tab-bar` holds the brand, the permanent Apps and My Apps tabs, closable app tabs in visually separated groups, and right-aligned help, notification center, and user menu actions.
 - The user menu switches the token library, light and dark mode, and component density, and logs out; preferences persist per user in the local backend.
-- The Apps directory filters built-in apps and opens them as route-addressable closable tabs at kebab-case routes such as `/interopability-test`, `/console-lab`, and `/orders`; My Apps also lists favourites, suggestions, and created apps.
-- Built-in apps declare workspaces and initial widgets: `Interopability Test` hosts the messaging widgets, `Console Lab` demonstrates host commands, navigation lock, notifications, and app channels, and `Orders` hosts `core-grid`.
+- The Apps directory lists apps from the shared backend catalog and opens them as route-addressable closable tabs at kebab-case routes such as `/interopability-test`, `/console-lab`, and `/orders`; My Apps lists favourites and suggestions.
+- Admins can create, edit, and delete apps and workspaces through the shared catalog, and the catalog seeds built-in apps with workspaces and initial widgets: `Interopability Test` hosts the messaging widgets, `Console Lab` demonstrates host commands, navigation lock, notifications, and app channels, and `Orders` hosts `core-grid`.
 - Each workspace renders a resizable, collapsible sidebar beside an angular-gridster2 grid with drag and resize, a floating widget menu, editor dialogs, and keep-alive tabs and workspaces so widgets keep local state and channel subscriptions.
 - Below `lg`, the workspace switches to a compact layout with a drawer sidebar, a fixed-height stacked widget feed, reorder controls, a docked widget menu, and safe-area shell padding for phones.
 - A simulated OAuth PKCE sign-in flow backed by the local backend drives roles, capabilities, and visible, locked, or hidden access for apps and widgets.

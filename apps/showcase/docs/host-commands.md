@@ -11,7 +11,8 @@ See [ADR 0005](../../../docs/adr/0005-widget-contract-messaging-and-host-command
 - `HostCommandType.NavigationSetLocked` (`navigation.setLocked`) updates `NavigationLockService.locked`.
 - `HostCommandType.NotificationShow` (`notification.show`) validates the message, variant, and surface, adds bell notifications to `NotificationCenterService`, and shows snackbars through `DsSnackbarService`.
 
-The host advertises apps from built-in app definitions and created apps, merging open tab workspaces and workspace metadata overrides into `HostAppTarget` entries.
+The host advertises apps from the shared backend catalog through `AppCatalogStore.cards()`, merging open tab workspaces or `createAppTab(card)` workspaces into `HostAppTarget` entries.
+Catalog edits and deletions update host targets reactively, and `app.open` resolves cards from the catalog, so a deleted app returns `{ ok: false, reason }`.
 Host command failures return `{ ok: false, reason }` so widgets can display inline feedback.
 
 ## Navigation lock
@@ -50,13 +51,14 @@ Snackbar notifications use `DsSnackbarService` with the same variant values and 
 
 ## Console Lab app
 
-Built-in app definitions now declare per-workspace definitions with workspace keys, labels, icons, descriptions, and widget types.
-[built-in-apps.constants.ts](../src/app/features/apps/constants/built-in-apps.constants.ts) defines `Console Lab` with:
+The shared app catalog seeds per-workspace definitions with workspace keys, labels, icons, descriptions, and widget types.
+[app-catalog.seed.mjs](../../../tools/local-backend/app-catalog.seed.mjs) seeds `Console Lab` with:
 
 - `Console` workspace: automatically places `showcase-console`.
 - `Activity` workspace: places `send-message`, `receive-message`, and `message-logger`.
 
-`Interopability Test` keeps its existing workspace ID `app:builtin:interopability-test:workspace` while using the same workspace definition model.
+The seeded `Interopability Test` app keeps its existing workspace ID `app:builtin:interopability-test:workspace` while using the same catalog workspace model.
+Admins can add, edit, or delete workspaces in the catalog, and host app targets reflect the updated catalog workspaces.
 [app-tab.ts](../src/app/shell/utils/app-tab.ts) creates app workspaces with stable IDs `app:<appId>:<workspaceKey>` and exports the workspace ID helper.
 `ShellNavigationStore.ensureAppWidgets()` ensures widgets for every workspace in a tab, not only the first workspace.
 
@@ -70,7 +72,9 @@ Useful intent methods to break on include `ShowcaseHostBridge.execute`, `Navigat
 - [host-command.model.ts](../../../libs/interop/src/lib/host-command/host-command.model.ts) - shared host command enum, payload types, and handler contract.
 - [host-command.service.ts](../../../libs/interop/src/lib/host-command/host-command.service.ts) - shared host command transport.
 - [host-commands.md](../../../libs/interop/docs/host-commands.md) - shared host command contract documentation.
-- [showcase-host-bridge.ts](../src/app/core/host/showcase-host-bridge.ts) - showcase command handler and app target computation.
+- [showcase-host-bridge.ts](../src/app/core/host/showcase-host-bridge.ts) - showcase command handler and catalog-backed app target computation.
+- [app-catalog.store.ts](../src/app/features/apps/state/app-catalog/app-catalog.store.ts) - shared app and workspace catalog state used for host targets and app opening.
+- [app-catalog.seed.mjs](../../../tools/local-backend/app-catalog.seed.mjs) - seeded built-in catalog apps and workspaces.
 - [shell-navigation.store.ts](../src/app/shell/state/shell-navigation.store.ts) - shell navigation state and lock enforcement.
 - [workspace-selection.store.ts](../src/app/features/workbench/state/workspace-selection/workspace-selection.store.ts) - per-tab workspace selection.
 - [notification-center.ts](../src/app/shell/components/notification-center/notification-center.ts) - notification bell trigger and overlay host.

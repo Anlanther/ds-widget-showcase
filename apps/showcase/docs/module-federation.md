@@ -73,9 +73,9 @@ The gateway re-discovers widget directories and probes their dev server ports on
 Reload the showcase page after changing which widget dev servers are running.
 See [local-widget-host.md](../../../tools/local-widget-host/docs/local-widget-host.md) for flags and environment options.
 
-The local backend in [tools/local-backend](../../../tools/local-backend/docs/local-backend.md) stores OAuth sessions and user state on port `4400`.
+The local backend in [tools/local-backend](../../../tools/local-backend/docs/local-backend.md) stores OAuth sessions, the shared app and workspace catalog, and per-user state on port `4400`.
 [proxy.local.config.cjs](../proxy.local.config.cjs) proxies `/api` requests to `SHOWCASE_LOCAL_BACKEND`, defaulting to `http://localhost:4400`.
-`npx nx run local-backend:serve` starts the mock backend and writes state to `tmp/local-backend/state.json`.
+`npx nx run local-backend:serve` starts the mock backend and writes state to `tmp/local-backend/state.json`, seeding the shared catalog when the state file is created or reset.
 A deployed Showcase build calls the local backend and local widget gateway directly from the browser, with the API base URL and manifest URL coming from runtime configuration.
 Cross-origin requests use the bearer session fallback with an in-memory session reference, and `LOCAL_BACKEND_ALLOWED_ORIGINS` must include the GitHub Pages origin.
 
@@ -149,7 +149,7 @@ For core grid state persistence, action broadcast, and relay behaviour, see [tes
 - [rspack.config.ts](../rspack.config.ts) - host Rspack build and dev server configuration, including local widget host proxy mode.
 - [proxy.local.config.cjs](../proxy.local.config.cjs) - local manifest proxy configuration used by `showcase:local`.
 - [local-widget-host](../../../tools/local-widget-host/docs/local-widget-host.md) - local widget gateway and selected widget dev server runner.
-- [local-backend](../../../tools/local-backend/docs/local-backend.md) - local mock OAuth and user state backend.
+- [local-backend](../../../tools/local-backend/docs/local-backend.md) - local mock OAuth, shared app and workspace catalog, and per-user state backend.
 - [remote-widget.ts](../src/app/features/workbench/components/remote-widget/remote-widget.ts) - loads remote components and renders them with their inputs.
 - [workbench.model.ts](../src/app/features/workbench/models/workbench.model.ts) - tab, workspace, widget instance, and editor types.
 - [shell.ts](../src/app/shell/shell.ts) - application shell, top bar, grouped tabs, URL sync, and widget state seeding.

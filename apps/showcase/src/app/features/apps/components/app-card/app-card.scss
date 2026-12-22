@@ -9,6 +9,10 @@
     width: 100%;
 }
 
+.app-card__footer-actions {
+    flex: none;
+}
+
 .app-card__meta {
     @include ds.subtle-text(xs);
     font-family: var(--ds-font-family-mono);

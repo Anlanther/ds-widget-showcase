@@ -36,7 +36,7 @@ export function corsHeaders(req) {
     return {
         "access-control-allow-origin": origin,
         "access-control-allow-credentials": "true",
-        "access-control-allow-methods": "GET,POST,PUT,OPTIONS",
+        "access-control-allow-methods": "GET,POST,PUT,DELETE,OPTIONS",
         "access-control-allow-headers": "content-type, authorization, x-showcase-session-mode",
         "access-control-allow-private-network": "true",
         vary: "Origin",

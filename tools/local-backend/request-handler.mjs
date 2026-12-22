@@ -4,8 +4,37 @@ import {
     requestSessionId,
     respondJson,
 } from "./http.mjs";
+import { createCatalogRoutes } from "./catalog-routes.mjs";
 import { createOAuthRoutes } from "./oauth-routes.mjs";
 import { createUserRoutes } from "./user-routes.mjs";
+
+function matchPath(pattern, pathname) {
+    const patternSegments = pattern.split("/").filter(Boolean);
+    const pathSegments = pathname.split("/").filter(Boolean);
+    if (patternSegments.length !== pathSegments.length) {
+        return null;
+    }
+    const params = {};
+    for (let index = 0; index < patternSegments.length; index += 1) {
+        const patternSegment = patternSegments[index];
+        const pathSegment = pathSegments[index];
+        if (patternSegment.startsWith(":")) {
+            if (!pathSegment) {
+                return null;
+            }
+            try {
+                params[patternSegment.slice(1)] = decodeURIComponent(pathSegment);
+            } catch {
+                return null;
+            }
+            continue;
+        }
+        if (patternSegment !== pathSegment) {
+            return null;
+        }
+    }
+    return params;
+}
 
 export function createRequestHandler(store, oauth) {
     async function getSession(req) {
@@ -38,6 +67,7 @@ export function createRequestHandler(store, oauth) {
             },
         },
         ...createOAuthRoutes({ store, oauth, getSession }),
+        ...createCatalogRoutes({ store, requireSession }),
         ...createUserRoutes({ store, requireSession }),
     ];
 
@@ -51,13 +81,23 @@ export function createRequestHandler(store, oauth) {
         const { pathname } = new URL(req.url ?? "/", "http://localhost");
         const method = req.method ?? "GET";
         const state = store.getState();
-        const match = routes.find(
-            (entry) => entry.method === method && entry.path === pathname,
-        );
+        let match;
+        let params = {};
+        for (const entry of routes) {
+            if (entry.method !== method) {
+                continue;
+            }
+            const matched = matchPath(entry.path, pathname);
+            if (matched) {
+                match = entry;
+                params = matched;
+                break;
+            }
+        }
         if (!match) {
             throw new HttpError(404, "Not found.");
         }
-        await match.handler({ req, res, state });
+        await match.handler({ req, res, state, params });
     }
 
     return async function handleRequest(req, res) {

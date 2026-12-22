@@ -8,17 +8,20 @@ const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 const WORKSPACE_ROLE_CAPABILITIES = {
     "workspace-admin": {
         manageWidgets: true,
-        editWorkspaceMetadata: true,
+        manageWorkspaces: true,
+        manageApps: true,
         switchAppChannel: true,
     },
     "workspace-member": {
         manageWidgets: false,
-        editWorkspaceMetadata: false,
+        manageWorkspaces: false,
+        manageApps: false,
         switchAppChannel: false,
     },
     "workspace-viewer": {
         manageWidgets: false,
-        editWorkspaceMetadata: false,
+        manageWorkspaces: false,
+        manageApps: false,
         switchAppChannel: false,
     },
 };

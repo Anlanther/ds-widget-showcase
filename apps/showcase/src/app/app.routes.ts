@@ -2,9 +2,9 @@ import type { Route } from "@angular/router";
 import { authGuard } from "./core/auth/auth.guard";
 import { ShowcaseHostBridge } from "./core/host/showcase-host-bridge";
 import { authRoutes } from "./features/auth/auth.routes";
+import { AppCatalogStore } from "./features/apps/state/app-catalog/app-catalog.store";
 import { UserAppsStore } from "./features/apps/state/user-apps.store";
 import { AppChannelStore } from "./features/workbench/state/app-channel/app-channel.store";
-import { WorkspaceMetadataStore } from "./features/workbench/state/workspace-metadata/workspace-metadata.store";
 import { WorkspaceSelectionStore } from "./features/workbench/state/workspace-selection/workspace-selection.store";
 import { WorkspaceSidebarStore } from "./features/workbench/state/workspace-sidebar/workspace-sidebar.store";
 import { WorkbenchStore } from "./features/workbench/state/workbench/workbench.store";
@@ -17,10 +17,10 @@ export const appRoutes: Route[] = [
         canMatch: [authGuard],
         providers: [
             WorkbenchStore,
-            WorkspaceMetadataStore,
             WorkspaceSidebarStore,
             WorkspaceSelectionStore,
             AppChannelStore,
+            AppCatalogStore,
             UserAppsStore,
             ShellNavigationStore,
             ShowcaseHostBridge,

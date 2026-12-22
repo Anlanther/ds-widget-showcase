@@ -18,7 +18,28 @@
         >
             {{ summary() }}
         </ds-badge>
+        @if (canManageApps()) {
+        <ds-button
+            variant="primary"
+            iconStart="plus"
+            data-test="apps-create"
+            [disabled]="catalogLoading()"
+            (clicked)="openCreateDialog()"
+        >
+            New app
+        </ds-button>
+        }
     </ds-page-header>
+
+    @if (catalogLoadError()) {
+    <ds-banner tone="danger" role="alert" data-test="apps-load-error">
+        {{ catalogLoadError() }}
+    </ds-banner>
+    } @if (catalogSaveError()) {
+    <ds-banner tone="danger" role="alert" data-test="apps-save-error">
+        {{ catalogSaveError() }}
+    </ds-banner>
+    }
 
     <div
         class="apps-directory__toolbar"
@@ -80,8 +101,12 @@
         [framed]="true"
         role="status"
         icon="grid"
-        heading="No apps available"
-        description="Start an app remote to register it in the directory."
+        [heading]="catalogLoading() ? 'Loading apps' : 'No apps available'"
+        [description]="
+            catalogLoading()
+                ? 'Fetching the shared app catalog.'
+                : 'An admin can create the first app from this directory.'
+        "
     />
     } @else if (filteredApps().length === 0) {
     <ds-empty-state
@@ -114,11 +139,53 @@
             <app-app-card
                 [app]="card"
                 [favourite]="favouriteAppIds().has(card.id)"
+                [editable]="canManageApps()"
+                [removable]="canManageApps()"
                 (open)="open(card)"
                 (favouriteToggle)="toggleFavourite(card)"
+                (editRequested)="openEditDialog(card)"
+                (removeRequested)="requestDeleteApp(card)"
             />
         </ds-grid-tile>
         }
     </ds-grid-list>
     }
+
+    <app-app-editor-dialog
+        [open]="editorOpen()"
+        [app]="editingApp()"
+        (openChange)="onEditorOpenChange($event)"
+        (saved)="onAppSaved($event)"
+    />
+
+    <ds-dialog
+        data-test="apps-delete-dialog"
+        [open]="deletingApp() !== undefined"
+        (openChange)="onDeleteDialogOpenChange($event)"
+        heading="Delete app"
+        [description]="
+            'Delete ' +
+            (deletingApp()?.name ?? 'this app') +
+            '? Its workspaces and related favourites and widget state are removed.'
+        "
+        maxWidth="440px"
+    >
+        <div dsDialogFooter>
+            <ds-button
+                variant="ghost"
+                data-test="apps-delete-cancel"
+                (clicked)="onDeleteDialogOpenChange(false)"
+            >
+                Cancel
+            </ds-button>
+            <ds-button
+                variant="danger"
+                iconStart="trash"
+                data-test="apps-delete-confirm"
+                (clicked)="confirmDeleteApp()"
+            >
+                Delete app
+            </ds-button>
+        </div>
+    </ds-dialog>
 </section>

@@ -1,22 +1,13 @@
-import { Component, computed, inject, output, signal } from "@angular/core";
-import { DateService } from "@date-service/date-service";
-import {
-    DsBadge,
-    DsButton,
-    DsEmptyState,
-    DsPageHeader,
-} from "@design-system/ui";
+import { Component, computed, inject, output } from "@angular/core";
+import { DsBadge, DsButton, DsEmptyState, DsPageHeader } from "@design-system/ui";
 import { DsGridList, DsGridTile, DsInline } from "@design-system/layout";
 import { AccessService } from "../../core/state/access.service";
 import { AppCard } from "./components/app-card/app-card";
-import { CreateAppDialog } from "./components/create-app-dialog/create-app-dialog";
-import { BUILT_IN_APPS } from "./constants/built-in-apps.constants";
 import type { AppCardItem } from "./models/app-card.model";
-import { createdAppToCard } from "./models/app-card.model";
-import type { BuiltInApp } from "./models/built-in-app.model";
-import { builtInAppToCard } from "./models/built-in-app.model";
-import type { CreateAppValue } from "./models/user-app.model";
+import { catalogAppToCard } from "./models/app-card.model";
+import type { CatalogApp } from "./models/catalog-app.model";
 import { decorateAppCard } from "./state/app-access";
+import { AppCatalogStore } from "./state/app-catalog/app-catalog.store";
 import { buildSuggestedAppCards } from "./state/suggested-apps";
 import { UserAppsStore } from "./state/user-apps.store";
 
@@ -31,61 +22,52 @@ import { UserAppsStore } from "./state/user-apps.store";
         DsInline,
         DsPageHeader,
         AppCard,
-        CreateAppDialog,
     ],
     templateUrl: "./my-apps.html",
     styleUrl: "./my-apps.scss",
 })
 export class MyApps {
     private readonly userApps = inject(UserAppsStore);
+    private readonly appCatalog = inject(AppCatalogStore);
     private readonly access = inject(AccessService);
 
     readonly openDirectory = output<void>();
     readonly openApp = output<AppCardItem>();
 
-    protected readonly dialogOpen = signal(false, {
-        debugName: "myApps.dialogOpen",
-    });
-
-    private readonly builtInApps = computed<readonly BuiltInApp[]>(
+    private readonly visibleApps = computed<readonly CatalogApp[]>(
         () =>
-            BUILT_IN_APPS.filter(
-                (app) => this.access.appDecision(app.id).level !== "hidden",
-            ),
-        { debugName: "myApps.builtInApps" },
+            this.appCatalog
+                .apps()
+                .filter(
+                    (app) => this.access.appDecision(app.id).level !== "hidden",
+                ),
+        { debugName: "myApps.visibleApps" },
     );
     protected readonly favouriteAppIds = computed<ReadonlySet<string>>(
         () => new Set(this.userApps.favouriteAppIds()),
         { debugName: "myApps.favouriteAppIds" },
     );
-    protected readonly createdCards = computed<readonly AppCardItem[]>(
-        () =>
-            [...this.userApps.createdApps()]
-                .sort(
-                    (first, second) =>
-                        DateService.compare(second.createdAt, first.createdAt) ||
-                        first.name.localeCompare(second.name),
-                )
-                .map(createdAppToCard),
-        { debugName: "myApps.createdCards" },
+    private readonly decoratedCards = computed<ReadonlyMap<string, AppCardItem>>(
+        () => {
+            const cards = new Map<string, AppCardItem>();
+            for (const app of this.visibleApps()) {
+                const card = decorateAppCard(
+                    catalogAppToCard(app),
+                    this.access.appDecision(app.id),
+                );
+                if (card) {
+                    cards.set(card.id, card);
+                }
+            }
+            return cards;
+        },
+        { debugName: "myApps.decoratedCards" },
     );
     protected readonly favouriteCards = computed<readonly AppCardItem[]>(
         () => {
-            const builtInCards = new Map(
-                this.builtInApps().flatMap((app) => {
-                    const card = decorateAppCard(
-                        builtInAppToCard(app),
-                        this.access.appDecision(app.id),
-                    );
-                    return card ? [[card.id, card] as const] : [];
-                }),
-            );
-            const createdCards = new Map(
-                this.createdCards().map((card) => [card.id, card]),
-            );
             const cards: AppCardItem[] = [];
             for (const id of this.userApps.favouriteAppIds()) {
-                const card = builtInCards.get(id) ?? createdCards.get(id);
+                const card = this.decoratedCards().get(id);
                 if (card) {
                     cards.push(card);
                 }
@@ -99,9 +81,8 @@ export class MyApps {
     protected readonly suggestedCards = computed<readonly AppCardItem[]>(
         () =>
             buildSuggestedAppCards(
-                this.builtInApps(),
+                this.visibleApps(),
                 this.favouriteAppIds(),
-                this.userApps.createdApps(),
             ).flatMap((card) => {
                 const decorated = decorateAppCard(
                     card,
@@ -113,35 +94,22 @@ export class MyApps {
     );
     protected readonly suggestedEmptyMessage = computed(
         () =>
-            this.builtInApps().length === 0
-                ? "No built-in apps are available."
+            this.visibleApps().length === 0
+                ? "No apps are available in the catalog."
                 : "You have already favourited every available app.",
         { debugName: "myApps.suggestedEmptyMessage" },
     );
     protected readonly summary = computed(
         () => {
             const favourites = this.favouriteCards().length;
-            const created = this.createdCards().length;
+            const total = this.visibleApps().length;
             const favouriteLabel =
                 favourites === 1 ? "favourite" : "favourites";
-            const createdLabel = created === 1 ? "app" : "apps";
-            return `${favourites} ${favouriteLabel} · ${created} created ${createdLabel}`;
+            const appLabel = total === 1 ? "app" : "apps";
+            return `${favourites} ${favouriteLabel} · ${total} ${appLabel} available`;
         },
         { debugName: "myApps.summary" },
     );
-
-    protected openCreateDialog(): void {
-        this.dialogOpen.set(true);
-    }
-
-    protected onDialogOpenChange(open: boolean): void {
-        this.dialogOpen.set(open);
-    }
-
-    protected onAppCreated(value: CreateAppValue): void {
-        this.userApps.createApp(value);
-        this.dialogOpen.set(false);
-    }
 
     protected open(card: AppCardItem): void {
         if (card.locked) {
@@ -152,9 +120,5 @@ export class MyApps {
 
     protected toggleFavourite(card: AppCardItem): void {
         this.userApps.toggleFavourite(card.id);
-    }
-
-    protected removeApp(card: AppCardItem): void {
-        this.userApps.removeCreatedApp(card.id);
     }
 }

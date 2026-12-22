@@ -3,7 +3,6 @@ import {
     normalizeAppChannels,
     normalizePreferences,
     normalizeUserApps,
-    normalizeWorkspaceMetadataMap,
     normalizeWidgetState,
     normalizeWorkspaceWidgets,
 } from "./normalizers.mjs";
@@ -23,14 +22,7 @@ const RESOURCES = [
         deniedMessage:
             "Managing workspace widgets requires the workspace-admin role.",
     },
-    {
-        field: "workspaceMetadata",
-        path: "/api/me/workspace-metadata",
-        normalize: normalizeWorkspaceMetadataMap,
-        capability: "editWorkspaceMetadata",
-        deniedMessage:
-            "Editing workspace metadata requires the workspace-admin role.",
-    },
+
     {
         field: "appChannels",
         path: "/api/me/app-channels",

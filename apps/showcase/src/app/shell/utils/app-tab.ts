@@ -37,6 +37,7 @@ function toWorkspaceConfig(
 ): WorkspaceConfig {
     const workspace: WorkspaceConfig = {
         id: appWorkspaceId(tabId, definition.key),
+        key: definition.key,
         label: definition.label,
         icon: definition.icon,
         description: definition.description,

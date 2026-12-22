@@ -82,17 +82,32 @@ export class WorkbenchStore {
     >(new Map(), {
         debugName: "workbench.editedWidgets",
     });
+    private readonly removedWorkspaces = signal<ReadonlySet<string>>(
+        new Set(),
+        { debugName: "workbench.removedWorkspaces" },
+    );
     private readonly saveErrorState = signal<string | null>(null, {
         debugName: "workbench.saveError",
     });
     private readonly widgets = computed(
         () => {
-            const merged = new Map(this.persistedWidgets.value() ?? []);
+            const removed = this.removedWorkspaces();
+            const merged = new Map<string, readonly WorkspaceWidget[]>();
+            for (const [
+                workspaceId,
+                workspaceWidgets,
+            ] of this.persistedWidgets.value() ?? []) {
+                if (!removed.has(workspaceId)) {
+                    merged.set(workspaceId, workspaceWidgets);
+                }
+            }
             for (const [
                 workspaceId,
                 workspaceWidgets,
             ] of this.editedWidgets()) {
-                merged.set(workspaceId, workspaceWidgets);
+                if (!removed.has(workspaceId)) {
+                    merged.set(workspaceId, workspaceWidgets);
+                }
             }
             return merged;
         },
@@ -139,6 +154,25 @@ export class WorkbenchStore {
     ): Signal<readonly WorkspaceWidget[]> {
         return computed(() => this.widgets().get(workspaceId()) ?? [], {
             debugName: "workbench.workspaceWidgets",
+        });
+    }
+
+    removeWorkspace(workspaceId: string): void {
+        this.editedWidgets.update((current) => {
+            if (!current.has(workspaceId)) {
+                return current;
+            }
+            const next = new Map(current);
+            next.delete(workspaceId);
+            return next;
+        });
+        this.removedWorkspaces.update((current) => {
+            if (current.has(workspaceId)) {
+                return current;
+            }
+            const next = new Set(current);
+            next.add(workspaceId);
+            return next;
         });
     }
 

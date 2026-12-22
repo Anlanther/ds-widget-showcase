@@ -31,12 +31,28 @@
                 (clicked)="onWidgetMenuToggle()"
             />
             <ds-icon-button
+                data-test="wsidebar-add"
+                icon="plus"
+                label="Add workspace"
+                shape="square"
+                [disabled]="!canManageWorkspaces()"
+                (clicked)="onAddWorkspace()"
+            />
+            <ds-icon-button
                 data-test="wsidebar-edit"
                 icon="edit"
                 label="Edit workspace"
                 shape="square"
-                [disabled]="!canEditWorkspaceMetadata()"
+                [disabled]="!canManageWorkspaces()"
                 (clicked)="onEditWorkspace()"
+            />
+            <ds-icon-button
+                data-test="wsidebar-delete"
+                icon="trash"
+                label="Delete workspace"
+                shape="square"
+                [disabled]="!canDeleteWorkspace()"
+                (clicked)="onDeleteWorkspace()"
             />
             } @else {
             <ds-button
@@ -52,13 +68,33 @@
             </ds-button>
             <ds-button
                 variant="ghost"
+                iconStart="plus"
+                data-test="wsidebar-add"
+                [fullWidth]="true"
+                [disabled]="!canManageWorkspaces()"
+                (clicked)="onAddWorkspace()"
+            >
+                Add workspace
+            </ds-button>
+            <ds-button
+                variant="ghost"
                 iconStart="edit"
                 data-test="wsidebar-edit"
                 [fullWidth]="true"
-                [disabled]="!canEditWorkspaceMetadata()"
+                [disabled]="!canManageWorkspaces()"
                 (clicked)="onEditWorkspace()"
             >
                 Edit workspace
+            </ds-button>
+            <ds-button
+                variant="ghost"
+                iconStart="trash"
+                data-test="wsidebar-delete"
+                [fullWidth]="true"
+                [disabled]="!canDeleteWorkspace()"
+                (clicked)="onDeleteWorkspace()"
+            >
+                Delete workspace
             </ds-button>
             }
         </div>

@@ -37,8 +37,10 @@ import { NotificationCenterService } from "../core/state/notification-center.ser
 import { AppsDirectory } from "../features/apps/apps-directory";
 import type { AppCardItem } from "../features/apps/models/app-card.model";
 import { MyApps } from "../features/apps/my-apps";
+import { AppCatalogStore } from "../features/apps/state/app-catalog/app-catalog.store";
 import { UserAppsStore } from "../features/apps/state/user-apps.store";
 import { WORKSPACE_TABS } from "../features/workbench/constants/workspace-tabs.constants";
+import { AppChannelStore } from "../features/workbench/state/app-channel/app-channel.store";
 import { WorkbenchStore } from "../features/workbench/state/workbench/workbench.store";
 import { WorkspacePage } from "../features/workbench/workspace-page";
 import { NotificationCenter } from "./components/notification-center/notification-center";
@@ -48,6 +50,7 @@ import {
     SHELL_TAB_GROUPS,
 } from "./constants/shell-tabs.constants";
 import { ShellNavigationStore } from "./state/shell-navigation.store";
+import { appTabId, appWorkspaceId } from "./utils/app-tab";
 import { installShowcaseDebugBridge } from "./utils/debug-bridge";
 
 @Component({
@@ -73,7 +76,9 @@ export class AppShell {
     private readonly state = inject(SharedStateService);
     private readonly channels = inject(InteropService);
     private readonly catalog = inject(WidgetCatalog);
+    private readonly appCatalog = inject(AppCatalogStore);
     private readonly userApps = inject(UserAppsStore);
+    private readonly appChannels = inject(AppChannelStore);
     private readonly store = inject(WorkbenchStore);
     private readonly auth = inject(AuthService);
     private readonly access = inject(AccessService);
@@ -118,6 +123,7 @@ export class AppShell {
             auth: this.auth,
             access: this.access,
             workbench: this.store,
+            appCatalog: this.appCatalog,
             userApps: this.userApps,
             sharedState: this.state,
             channels: this.channels,
@@ -133,9 +139,11 @@ export class AppShell {
         effect(
             () => {
                 const url = this.routeUrl();
-                const createdApps = this.userApps.createdApps();
+                if (!this.appCatalog.loaded()) {
+                    return;
+                }
                 const result = untracked(() =>
-                    this.navigation.applyRoute(url, createdApps),
+                    this.navigation.applyRoute(url),
                 );
                 if (!result.ok) {
                     untracked(() => {
@@ -147,6 +155,61 @@ export class AppShell {
                 }
             },
             { debugName: "shell.applyRoute" },
+        );
+        effect(
+            () => {
+                if (!this.appCatalog.loaded()) {
+                    return;
+                }
+                this.appCatalog.apps();
+                untracked(() => this.navigation.reconcileCatalog());
+            },
+            { debugName: "shell.reconcileCatalog" },
+        );
+        let catalogTrackingInitialized = false;
+        let knownAppIds = new Set<string>();
+        let knownWorkspaceIds = new Set<string>();
+        effect(
+            () => {
+                if (!this.appCatalog.loaded()) {
+                    return;
+                }
+                const apps = this.appCatalog.apps();
+                untracked(() => {
+                    const nextAppIds = new Set(
+                        apps.map((app) => app.id),
+                    );
+                    const nextWorkspaceIds = new Set<string>();
+                    for (const app of apps) {
+                        for (const workspace of app.workspaces) {
+                            nextWorkspaceIds.add(
+                                appWorkspaceId(
+                                    appTabId(app.id),
+                                    workspace.key,
+                                ),
+                            );
+                        }
+                    }
+                    if (catalogTrackingInitialized) {
+                        for (const workspaceId of knownWorkspaceIds) {
+                            if (nextWorkspaceIds.has(workspaceId)) {
+                                continue;
+                            }
+                            this.store.removeWorkspace(workspaceId);
+                            this.widgetStateStore.removeWorkspace(workspaceId);
+                        }
+                        for (const appId of knownAppIds) {
+                            if (!nextAppIds.has(appId)) {
+                                this.appChannels.removeApp(appId);
+                            }
+                        }
+                    }
+                    knownAppIds = nextAppIds;
+                    knownWorkspaceIds = nextWorkspaceIds;
+                    catalogTrackingInitialized = true;
+                });
+            },
+            { debugName: "shell.reconcileCatalogCleanup" },
         );
         effect(
             () => {

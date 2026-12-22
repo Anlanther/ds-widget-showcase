@@ -9,12 +9,15 @@ import {
 } from "@angular/core";
 import {
     DsBadge,
+    DsBanner,
+    DsButton,
     DsIcon,
     DsIconButton,
     DsMediaQueryService,
     dsBreakpointDownQuery,
 } from "@design-system/ui";
 import { DsSidenav, DsSidenavContainer } from "@design-system/layout";
+import { DsDialog, DsDialogFooter } from "@design-system/overlays";
 import { appChannelSelectionLabel } from "@interop/interop";
 import type { AppChannelSelection } from "@interop/interop";
 import { SharedStateService } from "@shared-state/shared-state";
@@ -37,8 +40,8 @@ import type {
     WorkspaceMetadata,
     WorkspaceWidget,
 } from "./models/workbench.model";
+import { AppCatalogStore } from "../apps/state/app-catalog/app-catalog.store";
 import { AppChannelStore } from "./state/app-channel/app-channel.store";
-import { WorkspaceMetadataStore } from "./state/workspace-metadata/workspace-metadata.store";
 import { WorkspaceSelectionStore } from "./state/workspace-selection/workspace-selection.store";
 import { WorkspaceSidebarStore } from "./state/workspace-sidebar/workspace-sidebar.store";
 import { WorkbenchStore } from "./state/workbench/workbench.store";
@@ -47,6 +50,10 @@ import { WorkbenchStore } from "./state/workbench/workbench.store";
     selector: "app-workspace-page",
     imports: [
         DsBadge,
+        DsBanner,
+        DsButton,
+        DsDialog,
+        DsDialogFooter,
         DsIcon,
         DsIconButton,
         DsSidenav,
@@ -63,7 +70,7 @@ import { WorkbenchStore } from "./state/workbench/workbench.store";
 export class WorkspacePage {
     private readonly state = inject(SharedStateService);
     private readonly store = inject(WorkbenchStore);
-    private readonly metadataStore = inject(WorkspaceMetadataStore);
+    private readonly appCatalog = inject(AppCatalogStore);
     private readonly sidebar = inject(WorkspaceSidebarStore);
     private readonly workspaceSelection = inject(WorkspaceSelectionStore);
     private readonly navigationLock = inject(NavigationLockService);
@@ -83,6 +90,13 @@ export class WorkspacePage {
     protected readonly workspaceEditorOpen = signal(false, {
         debugName: "workspacePage.workspaceEditorOpen",
     });
+    protected readonly workspaceEditorIsCreate = signal(false, {
+        debugName: "workspacePage.workspaceEditorIsCreate",
+    });
+    protected readonly deletingWorkspace = signal(
+        undefined as WorkspaceConfig | undefined,
+        { debugName: "workspacePage.deletingWorkspace" },
+    );
     protected readonly widgetMenuOpen = signal(false, {
         debugName: "workspacePage.widgetMenuOpen",
     });
@@ -98,23 +112,7 @@ export class WorkspacePage {
     );
 
     protected readonly workspaces = computed<readonly WorkspaceConfig[]>(
-        () => {
-            const metadata = this.metadataStore.workspaceMetadata();
-            return this.tab().workspaces.map((workspace) => {
-                const override = metadata.get(workspace.id);
-                if (!override) {
-                    return workspace;
-                }
-                return {
-                    ...workspace,
-                    label: override.label,
-                    icon: override.icon,
-                    description: override.description,
-                    badge: override.badge,
-                    badgeVariant: override.badgeVariant,
-                };
-            });
-        },
+        () => this.tab().workspaces,
         { debugName: "workspacePage.workspaces" },
     );
     protected readonly activeWorkspace = computed<WorkspaceConfig | undefined>(
@@ -133,9 +131,10 @@ export class WorkspacePage {
     protected readonly sidebarCollapsed = this.sidebar.collapsed;
     protected readonly sidebarWidth = this.sidebar.width;
     protected readonly canManageWidgets = this.access.canManageWidgets;
-    protected readonly canEditWorkspaceMetadata =
-        this.access.canEditWorkspaceMetadata;
+    protected readonly canManageWorkspaces =
+        this.access.canManageWorkspaces;
     protected readonly canSwitchAppChannel = this.access.canSwitchAppChannel;
+    protected readonly catalogSaveError = this.appCatalog.saveError;
     private readonly activeWorkspaceId = computed(
         () => this.activeWorkspace()?.id ?? "",
         { debugName: "workspacePage.activeWorkspaceId" },
@@ -243,32 +242,84 @@ export class WorkspacePage {
         this.widgetMenuOpen.set(false);
     }
 
-    protected openWorkspaceEditor(): void {
-        if (!this.canEditWorkspaceMetadata()) {
+    protected openAddWorkspace(): void {
+        if (!this.canManageWorkspaces()) {
             return;
         }
         this.drawerOpen.set(false);
+        this.workspaceEditorIsCreate.set(true);
+        this.workspaceEditorOpen.set(true);
+    }
+
+    protected openWorkspaceEditor(): void {
+        if (!this.canManageWorkspaces()) {
+            return;
+        }
+        this.drawerOpen.set(false);
+        this.workspaceEditorIsCreate.set(false);
         this.workspaceEditorOpen.set(true);
     }
 
     protected onWorkspaceEditorOpenChange(open: boolean): void {
         this.workspaceEditorOpen.set(open);
+        if (!open) {
+            this.workspaceEditorIsCreate.set(false);
+        }
     }
 
     protected onWorkspaceSaved(metadata: WorkspaceMetadata): void {
-        const workspace = this.activeWorkspace();
-        if (!workspace) {
+        if (!this.canManageWorkspaces()) {
             this.workspaceEditorOpen.set(false);
+            this.workspaceEditorIsCreate.set(false);
             return;
         }
-        const updated = this.metadataStore.updateWorkspaceMetadata(
-            workspace.id,
-            metadata,
-        );
-        if (updated) {
-            this.notice.set(`Updated ${updated.label} workspace`);
+        const workspace = this.activeWorkspace();
+        const appId = this.appId();
+        if (this.workspaceEditorIsCreate()) {
+            this.appCatalog.createWorkspace(appId, metadata);
+            this.notice.set(`Added ${metadata.label} workspace`);
+        } else if (workspace) {
+            this.appCatalog.updateWorkspace(
+                appId,
+                workspace.key,
+                metadata,
+            );
+            this.notice.set(`Updated ${metadata.label} workspace`);
         }
         this.workspaceEditorOpen.set(false);
+        this.workspaceEditorIsCreate.set(false);
+    }
+
+    protected requestDeleteWorkspace(): void {
+        if (!this.canManageWorkspaces()) {
+            return;
+        }
+        const workspace = this.activeWorkspace();
+        if (!workspace || this.workspaces().length <= 1) {
+            return;
+        }
+        this.deletingWorkspace.set(workspace);
+    }
+
+    protected onDeleteWorkspaceOpenChange(open: boolean): void {
+        if (!open) {
+            this.deletingWorkspace.set(undefined);
+        }
+    }
+
+    protected confirmDeleteWorkspace(): void {
+        const workspace = this.deletingWorkspace();
+        if (
+            !workspace ||
+            !this.canManageWorkspaces() ||
+            this.workspaces().length <= 1
+        ) {
+            this.deletingWorkspace.set(undefined);
+            return;
+        }
+        this.appCatalog.deleteWorkspace(this.appId(), workspace.key);
+        this.notice.set(`Deleted ${workspace.label} workspace`);
+        this.deletingWorkspace.set(undefined);
     }
 
     protected onWidgetAction(action: WidgetAction): void {

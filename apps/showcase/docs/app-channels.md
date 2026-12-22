@@ -1,7 +1,7 @@
 # App Channels and Messaging Widgets
 
 Each workbench tab is an app with a stable app ID from `appIdForTabId(tab.id)` in [access.model.ts](../src/app/core/state/access.model.ts).
-The app ID is `builtin:<slug>` for built-in apps and `created:<uuid>` for created apps, with `seed:<tabId>` still supported for legacy seeded tabs; `WORKSPACE_TABS` is currently empty.
+The app ID is `builtin:<slug>` for seeded built-in catalog apps and `managed:<uuid>` for admin-created catalog apps, with legacy `created:<uuid>` IDs preserved for migrated created apps and `seed:<tabId>` still supported for legacy seeded tabs; `WORKSPACE_TABS` is currently empty.
 Every app has one active pub/sub channel that all widgets placed in that app connect to.
 
 ## Channel behavior
@@ -17,6 +17,7 @@ Showcase-specific behavior:
 
 - [app-channel.store.ts](../src/app/features/workbench/state/app-channel/app-channel.store.ts) is a route-scoped store provided in [app.routes.ts](../src/app/app.routes.ts).
 - It loads per-user selections through [app-channel.persistence.ts](../src/app/features/workbench/state/app-channel/app-channel.persistence.ts) from `GET /api/me/app-channels`, saves through `PUT /api/me/app-channels`, and syncs effective selections into `InteropService`.
+- Deleting an app from the shared catalog removes its channel selection through the shell catalog reconciliation (`AppChannelStore.removeApp()`), drops its runtime routing, and the backend prunes `appChannels` for that app ID for every user.
 - Only the `workspace-admin` role receives the `switchAppChannel` capability in the session response; see [auth-and-access.md](./auth-and-access.md).
 - [access.service.ts](../src/app/core/state/access.service.ts) exposes `canSwitchAppChannel`, and the backend rejects writes without the capability with `403`.
 - [channel-selector.ts](../src/app/features/workbench/components/channel-selector/channel-selector.ts) renders the selector in the workspace sidebar for the active app.
@@ -39,13 +40,14 @@ The workspace ships three messaging widgets:
 - [receive-message](../../widgets/receive-message/docs/receive-message.md) subscribes only to the selected message types, lists received messages with sender identity, and persists its subscriptions and up to 40 received messages through the generic widget state store.
 - [message-logger](../../widgets/message-logger/docs/message-logger.md) subscribes to every message type and logs all messages received on the app channel.
 
-The built-in `Interopability Test` app places Send Message, Receive Message, and Message Logger together in one workspace so they can share an app channel.
+The seeded `Interopability Test` catalog app places Send Message, Receive Message, and Message Logger together in one workspace so they can share an app channel.
 
 ## Related decisions and code
 
 - [ADR 0005](../../../docs/adr/0005-widget-contract-messaging-and-host-commands.md) records the typed pub/sub channel and persistence decisions.
 - [ADR 0009](../../../docs/adr/0009-showcase-shell-and-workbench.md) records the keep-alive mounting decision.
 - [ADR 0015](../../../docs/adr/0015-interop-library-and-message-catalog.md) records the interop library extraction and message catalog decisions.
+- [ADR 0019](../../../docs/adr/0019-admin-managed-app-and-workspace-catalog.md) records the shared app catalog, app ID model, and deletion cleanup decisions.
 - [channels-and-messaging.md](../../../libs/interop/docs/channels-and-messaging.md) documents the shared channel contracts and service.
 - [message-catalog.md](../../../libs/interop/docs/message-catalog.md) documents every message type and payload shape.
 - [auth-and-access.md](./auth-and-access.md) documents session capabilities and access decisions.

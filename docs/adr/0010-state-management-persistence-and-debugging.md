@@ -6,6 +6,8 @@ Accepted
 
 The grid-specific persistence and debugging details in this record were later generalized into the generic persisted widget state store in [ADR 0017](./0017-generic-widget-state-persistence.md); the signals-and-services, widget-local state, backend persistence, and debugging decisions remain in effect.
 
+Per-user created apps and workspace metadata overrides were later moved into the shared backend app catalog in [ADR 0019](./0019-admin-managed-app-and-workspace-catalog.md); `/api/me/apps` now stores favourite app IDs only, `/api/me/workspace-metadata` no longer exists, and per-user widget instances, widget state, channels, favourites, and preferences remain per user.
+
 ## Date
 
 2026-12-20

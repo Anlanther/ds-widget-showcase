@@ -6,52 +6,39 @@ import {
     SUGGESTED_APP_TAG_WEIGHT,
 } from "../constants/suggested-apps.constants";
 import type { AppCardItem } from "../models/app-card.model";
-import type { BuiltInApp } from "../models/built-in-app.model";
-import { builtInAppToCard } from "../models/built-in-app.model";
-import type { UserApp } from "../models/user-app.model";
+import { catalogAppToCard } from "../models/app-card.model";
+import type { CatalogApp } from "../models/catalog-app.model";
 
 interface InterestProfile {
     readonly categories: ReadonlySet<string>;
     readonly tags: ReadonlySet<string>;
 }
 
-interface ScoredBuiltInApp {
-    readonly app: BuiltInApp;
+interface ScoredApp {
+    readonly app: CatalogApp;
     readonly score: number;
     readonly reason?: string;
 }
 
 function collectInterestProfile(
-    builtInApps: readonly BuiltInApp[],
+    apps: readonly CatalogApp[],
     favouriteAppIds: ReadonlySet<string>,
-    createdApps: readonly UserApp[],
 ): InterestProfile {
     const categories = new Set<string>();
     const tags = new Set<string>();
-    const addInterest = (
-        category: string,
-        appTags: readonly string[],
-    ): void => {
-        categories.add(category.toLowerCase());
-        for (const tag of appTags) {
+    for (const app of apps) {
+        if (!favouriteAppIds.has(app.id)) {
+            continue;
+        }
+        categories.add(app.category.toLowerCase());
+        for (const tag of app.tags) {
             tags.add(tag.toLowerCase());
         }
-    };
-    for (const app of builtInApps) {
-        if (favouriteAppIds.has(app.id)) {
-            addInterest(app.category, app.tags);
-        }
-    }
-    for (const app of createdApps) {
-        addInterest(app.category, app.tags);
     }
     return { categories, tags };
 }
 
-function scoreBuiltInApp(
-    app: BuiltInApp,
-    profile: InterestProfile,
-): ScoredBuiltInApp {
+function scoreApp(app: CatalogApp, profile: InterestProfile): ScoredApp {
     let score = 0;
     let reason: string | undefined;
     if (profile.categories.has(app.category.toLowerCase())) {
@@ -78,20 +65,13 @@ function scoreBuiltInApp(
 }
 
 export function buildSuggestedAppCards(
-    builtInApps: readonly BuiltInApp[],
+    apps: readonly CatalogApp[],
     favouriteAppIds: ReadonlySet<string>,
-    createdApps: readonly UserApp[],
 ): readonly AppCardItem[] {
-    const candidates = builtInApps.filter(
-        (app) => !favouriteAppIds.has(app.id),
-    );
-    const profile = collectInterestProfile(
-        builtInApps,
-        favouriteAppIds,
-        createdApps,
-    );
+    const candidates = apps.filter((app) => !favouriteAppIds.has(app.id));
+    const profile = collectInterestProfile(apps, favouriteAppIds);
     const hasInterests = profile.categories.size > 0 || profile.tags.size > 0;
-    const scored = candidates.map((app) => scoreBuiltInApp(app, profile));
+    const scored = candidates.map((app) => scoreApp(app, profile));
     scored.sort(
         (first, second) =>
             second.score - first.score ||
@@ -100,7 +80,7 @@ export function buildSuggestedAppCards(
     return scored
         .slice(0, SUGGESTED_APP_LIMIT)
         .map(({ app, reason }) =>
-            builtInAppToCard(
+            catalogAppToCard(
                 app,
                 hasInterests
                     ? (reason ?? SUGGESTED_APP_FALLBACK_REASON)

@@ -10,12 +10,14 @@ import type { DesignSystemPreferencesService } from "../../core/state/design-sys
 import type { WidgetStateStore } from "../../core/state/widget-state.store";
 import type { NavigationLockService } from "../../core/state/navigation-lock.service";
 import type { NotificationCenterService } from "../../core/state/notification-center.service";
+import type { AppCatalogStore } from "../../features/apps/state/app-catalog/app-catalog.store";
 import type { UserAppsStore } from "../../features/apps/state/user-apps.store";
 import type { WorkbenchStore } from "../../features/workbench/state/workbench/workbench.store";
 
 export interface ShowcaseDebugBridge {
     readonly auth: AuthService;
     readonly access: AccessService;
+    readonly appCatalog: AppCatalogStore;
     readonly workbench: WorkbenchStore;
     readonly userApps: UserAppsStore;
     readonly sharedState: SharedStateService;

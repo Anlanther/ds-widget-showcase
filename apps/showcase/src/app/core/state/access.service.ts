@@ -27,9 +27,13 @@ export class AccessService {
         () => this.capabilities().manageWidgets,
         { debugName: "access.canManageWidgets" },
     );
-    readonly canEditWorkspaceMetadata = computed(
-        () => this.capabilities().editWorkspaceMetadata,
-        { debugName: "access.canEditWorkspaceMetadata" },
+    readonly canManageWorkspaces = computed(
+        () => this.capabilities().manageWorkspaces,
+        { debugName: "access.canManageWorkspaces" },
+    );
+    readonly canManageApps = computed(
+        () => this.capabilities().manageApps,
+        { debugName: "access.canManageApps" },
     );
     readonly canSwitchAppChannel = computed(
         () => this.capabilities().switchAppChannel,

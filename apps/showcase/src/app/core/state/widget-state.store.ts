@@ -116,6 +116,19 @@ export class WidgetStateStore {
     }
 
     /**
+     * Removes all persisted widget state slices belonging to a deleted workspace.
+     */
+    removeWorkspace(workspaceId: string): void {
+        const encoded = encodeURIComponent(workspaceId);
+        const keys = [...this.shared.states().keys()].filter(
+            (key) => key.split(":")[1] === encoded,
+        );
+        for (const key of keys) {
+            this.shared.removeState(key);
+        }
+    }
+
+    /**
      * Clears session widget state on logout.
      */
     reset(): void {

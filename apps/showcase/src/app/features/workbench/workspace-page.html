@@ -28,13 +28,15 @@
         [width]="sidebarWidth()"
         (widthChange)="onSidebarWidthChange($event)"
         [canManageWidgets]="canManageWidgets()"
-        [canEditWorkspaceMetadata]="canEditWorkspaceMetadata()"
+        [canManageWorkspaces]="canManageWorkspaces()"
         [canSwitchAppChannel]="canSwitchAppChannel()"
         [channel]="appChannel()"
         [widgetMenuOpen]="widgetMenuOpen()"
         (workspaceSelect)="onWorkspaceSelect($event)"
         (widgetMenuToggle)="toggleWidgetMenu()"
+        (addWorkspace)="openAddWorkspace()"
         (editWorkspace)="openWorkspaceEditor()"
+        (deleteWorkspace)="requestDeleteWorkspace()"
         (channelSelect)="onChannelSelect($event)"
     />
     }
@@ -43,6 +45,12 @@
         class="workspace-page__main"
         [class.workspace-page__main--compact]="compact()"
     >
+        @if (catalogSaveError()) {
+        <ds-banner tone="danger" role="alert" data-test="workspace-catalog-error">
+            {{ catalogSaveError() }}
+        </ds-banner>
+        }
+
         @for (gridWorkspace of workspaces(); track gridWorkspace.id) {
         <app-workspace-grid
             class="workspace-page__grid"
@@ -86,10 +94,41 @@
         <app-workspace-editor-dialog
             data-test="wsedit-dialog"
             [open]="workspaceEditorOpen()"
-            [workspace]="workspace"
+            [workspace]="workspaceEditorIsCreate() ? undefined : workspace"
             (openChange)="onWorkspaceEditorOpenChange($event)"
             (saved)="onWorkspaceSaved($event)"
         />
+
+        <ds-dialog
+            data-test="workspace-delete-dialog"
+            [open]="deletingWorkspace() !== undefined"
+            (openChange)="onDeleteWorkspaceOpenChange($event)"
+            heading="Delete workspace"
+            [description]="
+                'Delete ' +
+                (deletingWorkspace()?.label ?? 'this workspace') +
+                '? Its widget placements and saved widget state are removed.'
+            "
+            maxWidth="440px"
+        >
+            <div dsDialogFooter>
+                <ds-button
+                    variant="ghost"
+                    data-test="workspace-delete-cancel"
+                    (clicked)="onDeleteWorkspaceOpenChange(false)"
+                >
+                    Cancel
+                </ds-button>
+                <ds-button
+                    variant="danger"
+                    iconStart="trash"
+                    data-test="workspace-delete-confirm"
+                    (clicked)="confirmDeleteWorkspace()"
+                >
+                    Delete workspace
+                </ds-button>
+            </div>
+        </ds-dialog>
     </main>
 
     @if (compact() && drawerOpen()) {
@@ -122,15 +161,15 @@
                     [showCollapse]="false"
                     [drawer]="true"
                     [canManageWidgets]="canManageWidgets()"
-                    [canEditWorkspaceMetadata]="
-                        canEditWorkspaceMetadata()
-                    "
+                    [canManageWorkspaces]="canManageWorkspaces()"
                     [canSwitchAppChannel]="canSwitchAppChannel()"
                     [channel]="appChannel()"
                     [widgetMenuOpen]="widgetMenuOpen()"
                     (workspaceSelect)="onWorkspaceSelect($event)"
                     (widgetMenuToggle)="toggleWidgetMenu()"
+                    (addWorkspace)="openAddWorkspace()"
                     (editWorkspace)="openWorkspaceEditor()"
+                    (deleteWorkspace)="requestDeleteWorkspace()"
                     (channelSelect)="onChannelSelect($event)"
                 />
             </div>
