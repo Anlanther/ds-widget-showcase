@@ -10,7 +10,7 @@ The design system is product-agnostic; components that carry widget-domain model
 | Package                     | Location                        | Responsibility                                                                                                                                                                                 |
 | --------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@design-system/tokens`     | `libs/design-system/tokens`     | Named token libraries (`indigo-slate`, `amber-sand`, `sage-mist`) with light and dark palettes, shared density scales, generated defaults and static CSS, token types, runtime CSS generation. |
-| `@design-system/styles`     | `libs/design-system/styles`     | Framework-agnostic SCSS mixins, functions, breakpoints, and base reset helpers that emit semantic `--ds-*` custom properties.                                                                  |
+| `@design-system/styles`     | `libs/design-system/styles`     | Framework-agnostic SCSS mixins, functions, breakpoints, touch, safe-area, and base reset helpers that emit semantic `--ds-*` custom properties.                                               |
 | `@design-system/icons`      | `libs/design-system/icons`      | Icon definition types, built-in SVG icon registry, and fallback icon name.                                                                                                                     |
 | `@design-system/ui`         | `libs/design-system/ui`         | Angular provider, service, density directive, and foundational standalone primitives including `ds-header`, `ds-icon-tile`, `ds-empty-state`, `ds-banner`, and `ds-page-header`.                            |
 | `@design-system/navigation` | `libs/design-system/navigation` | Navigation lists with collapsed mode, tabs, tab bars, lists, and steppers.                                                                                                                     |
@@ -61,6 +61,16 @@ Every component package except `@design-system/layout`, `@design-system/ui`, and
 `@design-system/styles` is framework-agnostic and consumed through Sass include paths rather than TypeScript imports, so it does not alter the runtime dependency graph or Module Federation shared config.
 `@design-system/pickers` and `@design-system/pipes` also depend on `@date-service/date-service` for date parsing, arithmetic, formatting, and template date formatting.
 Widget composition layers such as `@widget-kit/<domain>` and `@widget-frame/widget-frame` consume these packages without changing the design system dependency direction.
+
+## Mobile and touch
+
+Components support mobile and coarse-pointer input through shared tokens, Sass helpers, and responsive utilities; see [ADR 0018](./adr/0018-mobile-and-touch-support.md) and [mobile-instructions.md](../.github/instructions/mobile-instructions.md).
+
+- Density token scales define `--ds-touch-target-min` (`44px`) and `--ds-form-font-size-min` (`16px`) so touch targets and text-entry sizes stay consistent across themes and densities.
+- `@design-system/styles` provides `pointer-coarse`, `hover-capable`, `touch-target`, `touch-target-square`, `touch-hit-area`, `form-text-size`, and safe-area helpers.
+- `@design-system/tokens` exports `DS_BREAKPOINTS`, `dsBreakpointDownQuery`, and `dsBreakpointUpQuery`; `@design-system/ui` exposes `DsMediaQueryService` for signal-based responsive logic.
+- Overlays stay viewport-capped and scrollable, dialogs become bottom sheets below `sm`, and hover-only styling is gated behind `hover: hover`.
+- Showcase switches to a compact workbench below `lg` with a drawer sidebar, stacked full-width widgets, a docked widget menu, and move up and down reorder controls.
 
 ## Quick start
 
@@ -139,6 +149,7 @@ It demonstrates the design system at work:
 - The Apps directory filters built-in apps and opens them as route-addressable closable tabs at kebab-case routes such as `/interopability-test`, `/console-lab`, and `/orders`; My Apps also lists favourites, suggestions, and created apps.
 - Built-in apps declare workspaces and initial widgets: `Interopability Test` hosts the messaging widgets, `Console Lab` demonstrates host commands, navigation lock, notifications, and app channels, and `Orders` hosts `core-grid`.
 - Each workspace renders a resizable, collapsible sidebar beside an angular-gridster2 grid with drag and resize, a floating widget menu, editor dialogs, and keep-alive tabs and workspaces so widgets keep local state and channel subscriptions.
+- Below `lg`, the workspace switches to a compact layout with a drawer sidebar, a fixed-height stacked widget feed, reorder controls, a docked widget menu, and safe-area shell padding for phones.
 - A simulated OAuth PKCE sign-in flow backed by the local backend drives roles, capabilities, and visible, locked, or hidden access for apps and widgets.
 - Every widget consumes semantic tokens and updates immediately when the token library, color scheme, or density changes, including widgets loaded from widget remotes.
 - Each widget is an independently deployable Module Federation remote under `apps/widgets/<widget-name>` that exposes `./Widget` and widget-level `./Metadata`; showcase loads remotes and metadata at runtime through `apps/showcase/public/module-federation.manifest.json` and the shared Angular, design system, and widget-library runtime in `tools/module-federation/shared.ts`.

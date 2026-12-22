@@ -2,8 +2,15 @@
 
 :host {
     display: block;
-    width: min(calc(var(--ds-size-base) * 22), calc(100vw - var(--ds-space-5) * 2));
+    width: min(
+        calc(var(--ds-size-base) * 22),
+        calc(100vw - var(--ds-space-5) * 2)
+    );
     max-height: min(70vh, calc(var(--ds-size-base) * 30));
+
+    @supports (height: 100dvh) {
+        max-height: min(70dvh, calc(var(--ds-size-base) * 30));
+    }
     overflow: hidden;
     border: 1px solid var(--ds-color-border);
     border-radius: var(--ds-radius-lg);

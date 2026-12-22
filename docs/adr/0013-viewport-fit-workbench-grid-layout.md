@@ -4,6 +4,8 @@
 
 Accepted
 
+The mobile stacking and narrow-width no-scrollbar consequences are superseded by [ADR 0018: Mobile and Touch Support](./0018-mobile-and-touch-support.md) for compact viewports below `lg`.
+
 ## Date
 
 2026-12-21

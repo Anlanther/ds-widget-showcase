@@ -1,3 +1,5 @@
+@use "index" as ds;
+
 :host {
     display: block;
     font-family: var(--ds-font-family);
@@ -62,4 +64,10 @@
 .ds-toolbar__center:empty,
 .ds-toolbar__end:empty {
     display: none;
+}
+
+@include ds.breakpoint-down(md) {
+    .ds-toolbar {
+        flex-wrap: wrap;
+    }
 }

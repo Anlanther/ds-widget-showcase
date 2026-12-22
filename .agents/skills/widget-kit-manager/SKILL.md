@@ -8,7 +8,7 @@ description: Creates, moves, and refactors shared widget components under libs/w
 This skill owns shared widget component libraries under `libs/widget-kit` and the promotion of widget-local components into them.
 The guiding principle is to share code through libraries, never by importing one widget from another, and to keep transport and host context at the boundaries.
 
-Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration, `.github/instructions/dates-instructions.md` when touching date or time behavior, and `.github/instructions/test-ids-instructions.md` when adding or changing `data-test` attributes.
+Read `AGENTS.md`, `.github/instructions/angular-instructions.md`, and `.github/instructions/mobile-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration, `.github/instructions/dates-instructions.md` when touching date or time behavior, and `.github/instructions/test-ids-instructions.md` when adding or changing `data-test` attributes.
 Read `docs/adr/0006-shared-widget-libraries-and-grid-toolkit.md` and `docs/shared-widget-components.md` before placing, creating, or moving shared widget components.
 Shared domain services belong to `mock-services-manager` and `state-management`, interop messaging, channels, and host commands to `interop-manager`, generic design system primitives to `ds-manager`, widget remotes and workbench wiring to `widget-manager`, shared SCSS and styling rules to `styling-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and decision records to `adr-creator`.
 Every path is relative to the project root.
@@ -50,6 +50,8 @@ Do not add release or publishing configuration unless publishing is explicitly d
 - Accept IDs, context, and data through inputs and emit outputs; do not inject widget state services or depend on `WidgetHostInputs`.
 - Let each widget adapt shared outputs to `onAction`, frame inputs, and channel identity.
 - Use `@design-system/*` primitives and `@design-system/styles` mixins; keep local SCSS to composition and verify density, token libraries, light and dark schemes, accessibility, focus, and reduced motion.
+- Keep shared components responsive inside narrow containers and in the compact stacked widget feed: avoid fixed widths, wrap toolbars and action rows, keep touch targets and form text sizes from the design system, gate hover styling, and do not rely on hover-only actions.
+- Keep tables, lists, and grids usable on coarse pointers and narrow widths; verify viewport containment, scrolling, and touch target sizes with mobile emulation.
 - When the component needs API data, inject a domain service from `libs/<domain>-service` or an internal service; never inject `HttpClient` directly.
 - When an async flow is part of shared behavior, expose loading, error, and retry states. Prefer domain-service Observables or `resource()` with `firstValueFrom` for components that render inside widget remotes; avoid `rxResource()` there because Module Federation does not share the internal Angular `rxjs-interop` chunks. Host code may use `rxResource()`.
 - Keep per-widget mutable state in the widget or component instance; shared singleton service state is for intentionally shared data.
@@ -95,8 +97,9 @@ The exemplar is `@widget-kit/grid` in `libs/widget-kit/grid`:
 2. Confirm `@nx/enforce-module-boundaries` reports no imports of showcase or widget remotes in the new library and no widget-to-widget imports.
 3. Serve showcase with each consuming widget remote and verify the shared component in the host and in standalone previews at `sm`, `md`, and `lg` density, in every token library, and in both color schemes.
 4. Verify loading, error, retry, empty, keyboard focus, accessible names, and reduced motion states.
-5. For grid changes, run `tests/core-grid.spec.ts`, keep AG Grid development validations enabled in development, treat AG Grid console errors and warnings as failures, and verify edited definitions and pagination against `ds-paginator`.
-6. Update docs with `doc-manager`, package README with `readme-manager`, and the widget-kit references when conventions change.
+5. Verify coarse-pointer portrait and landscape mobile behavior in narrow containers, including 44px touch targets, 16px form text, viewport-contained overlays, and no horizontal overflow.
+6. For grid changes, run `tests/core-grid.spec.ts`, keep AG Grid development validations enabled in development, treat AG Grid console errors and warnings as failures, and verify edited definitions and pagination against `ds-paginator`.
+7. Update docs with `doc-manager`, package README with `readme-manager`, and the widget-kit references when conventions change.
 
 ## 6. Report
 

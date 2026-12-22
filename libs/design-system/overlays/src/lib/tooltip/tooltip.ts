@@ -20,8 +20,8 @@ let nextTooltipId = 0;
 @Directive({
     selector: "[dsTooltip]",
     host: {
-        "(pointerenter)": "onPointerEnter()",
-        "(pointerleave)": "onPointerLeave()",
+        "(pointerenter)": "onPointerEnter($event)",
+        "(pointerleave)": "onPointerLeave($event)",
         "(pointerdown)": "hideNow()",
         "(focusin)": "onFocusIn()",
         "(focusout)": "onFocusOut()",
@@ -57,12 +57,18 @@ export class DsTooltip {
         });
     }
 
-    protected onPointerEnter(): void {
+    protected onPointerEnter(event: PointerEvent): void {
+        if (event.pointerType === "touch") {
+            return;
+        }
         this.hovered.set(true);
         this.scheduleShow();
     }
 
-    protected onPointerLeave(): void {
+    protected onPointerLeave(event: PointerEvent): void {
+        if (event.pointerType === "touch") {
+            return;
+        }
         this.hovered.set(false);
         if (!this.focused()) {
             this.scheduleHide();

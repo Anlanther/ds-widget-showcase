@@ -11,6 +11,7 @@
     align-items: center;
     gap: var(--ds-space-1);
     min-height: calc(var(--ds-control-height) - var(--ds-space-1) * 2);
+    @include ds.touch-target;
     padding: 0;
     border: none;
     border-radius: var(--ds-radius-xs);
@@ -23,12 +24,14 @@
     cursor: pointer;
 }
 
-.ds-sort-header:hover:not(:disabled) {
-    color: var(--ds-color-primary);
+@include ds.hover-capable {
+    .ds-sort-header:hover:not(:disabled) {
+        color: var(--ds-color-primary);
+    }
 }
 
 .ds-sort-header:focus-visible {
-@include ds.focus-ring(2px, true);
+    @include ds.focus-ring(2px, true);
 }
 
 .ds-sort-header:disabled {

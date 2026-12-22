@@ -1,0 +1,40 @@
+@use "breakpoints" as *;
+
+@mixin touch-target {
+    @include pointer-coarse {
+        min-height: var(--ds-touch-target-min);
+    }
+}
+
+@mixin touch-target-square {
+    @include pointer-coarse {
+        min-width: var(--ds-touch-target-min);
+        min-height: var(--ds-touch-target-min);
+    }
+}
+
+@mixin form-text-size {
+    @include pointer-coarse {
+        font-size: var(--ds-form-font-size-min);
+    }
+
+    @include breakpoint-down(sm) {
+        font-size: var(--ds-form-font-size-min);
+    }
+}
+
+@mixin touch-hit-area {
+    @include pointer-coarse {
+        position: relative;
+
+        &::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: var(--ds-touch-target-min);
+            height: var(--ds-touch-target-min);
+            transform: translate(-50%, -50%);
+        }
+    }
+}

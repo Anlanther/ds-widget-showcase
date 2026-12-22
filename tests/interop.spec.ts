@@ -28,11 +28,12 @@ async function selectChannel(
     page: import("@playwright/test").Page,
     label: string,
 ): Promise<void> {
-    await page
+    const combobox = page
         .locator('[data-test="shell-workspace-panel"]:not([hidden])')
         .getByTestId("channel-select")
-        .getByRole("combobox")
-        .click();
+        .getByRole("combobox");
+    await expect(combobox).toBeVisible();
+    await combobox.click();
     await page.getByRole("option", { name: new RegExp(`^${label}`) }).click();
 }
 

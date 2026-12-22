@@ -26,6 +26,18 @@
 - Supports `[dsDensity]` subtree scoping and explicit `size` overrides where appropriate.
 - Uses density CSS custom properties and avoids hardcoded dimensions that break when density changes.
 
+## Mobile and touch
+
+- Interactive controls reach at least `--ds-touch-target-min` (44px) on coarse pointers through `ds.touch-target`, `ds.touch-target-square`, or `ds.touch-hit-area`.
+- Text-entry controls use `ds.form-text-size` so inputs and native selects render at least `--ds-form-font-size-min` (16px) on coarse pointers and below `sm`.
+- Pointer and hover media use `ds.pointer-coarse` and `ds.hover-capable`; active and focus states remain visible on touch devices.
+- Responsive structure uses `ds.breakpoint-down`, `ds.breakpoint-up`, `DS_BREAKPOINTS`, `dsBreakpointDownQuery`, `dsBreakpointUpQuery`, and `DsMediaQueryService` instead of direct viewport reads or duplicated breakpoints.
+- Overlay panels are viewport-capped and scrollable, menus clamp inside the viewport, and dialogs present as bottom sheets below `sm`.
+- Full-height and bottom-anchored surfaces use `100dvh` with an `@supports` fallback and the safe-area helpers.
+- Touch drag uses pointer events or explicit move controls when desktop uses HTML5 drag-and-drop, and no essential action depends on hover.
+- Essential controls remain reachable without horizontal page overflow at 320px width, and toolbars or action rows wrap or stack.
+- Mobile Storybook viewports cover the component, and coarse-pointer emulation verifies targets, form text size, and viewport containment.
+
 ## Design tokens
 
 - All visual styling uses semantic `--ds-*` CSS custom properties from `@design-system/tokens`.
@@ -76,4 +88,5 @@
 - Verified in Storybook and, when used by a widget, in showcase served with the relevant widget remotes.
 - Verified at all three root sizes, with every token library in light and dark color schemes, and with token and density overrides.
 - Verified interaction, keyboard, accessibility, and reduced-motion behavior.
+- Verified mobile portrait and landscape behavior with coarse-pointer emulation, 44px touch targets, 16px text-entry text, viewport-contained overlays, and no horizontal overflow.
 - Tests added for component complexity when test targets exist.

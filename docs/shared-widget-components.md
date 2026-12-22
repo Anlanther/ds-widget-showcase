@@ -108,6 +108,13 @@ See [grid toolkit docs](../libs/widget-kit/grid/docs/index.md) for the package d
 5. When near-identical components differ only by labels or content, keep one configurable component with inputs and slots instead of forking.
 6. Register any new shared runtime library or service in `createSharedConfig()`, and update docs, indexes, and READMEs.
 
+## Responsive and touch behavior
+
+- Shared widget components render in the compact stacked feed below `lg`, so let content fill the available width and avoid fixed desktop widths or fixed-height assumptions.
+- Wrap or scroll toolbars, filters, action rows, tables, and lists at narrow widths instead of hiding essential controls behind hover or overflow.
+- Use design system primitives and mixins for touch targets, form text sizes, hover gating, safe areas, and breakpoints; follow [mobile-instructions.md](../.github/instructions/mobile-instructions.md).
+- Keep shared tables, lists, and grids usable on coarse pointers, with viewport-contained overlays and internal scrolling.
+
 ## Validation
 
 ```sh
@@ -119,6 +126,7 @@ npx nx run-many -t build -p widget-kit-<domain>,widgets-<name>,showcase --skip-n
 Confirm `@nx/enforce-module-boundaries` reports no imports of showcase or widget remotes in the new library and no widget-to-widget imports.
 Serve showcase with each consuming widget remote and verify the shared component in the host and in standalone previews at `sm`, `md`, and `lg` density, in every token library, and in both color schemes.
 Verify loading, error, retry, empty, keyboard focus, accessible names, and reduced motion states.
+Verify coarse-pointer portrait and landscape mobile behavior in narrow containers, including 44px touch targets, 16px text-entry text, viewport-contained overlays, and no horizontal overflow.
 
 ## Release and versioning
 

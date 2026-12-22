@@ -1,11 +1,20 @@
 import {
     Component,
     computed,
+    effect,
     inject,
     input,
     model,
     signal,
 } from "@angular/core";
+import {
+    DsBadge,
+    DsIcon,
+    DsIconButton,
+    DsMediaQueryService,
+    dsBreakpointDownQuery,
+} from "@design-system/ui";
+import { DsSidenav, DsSidenavContainer } from "@design-system/layout";
 import { appChannelSelectionLabel } from "@interop/interop";
 import type { AppChannelSelection } from "@interop/interop";
 import { SharedStateService } from "@shared-state/shared-state";
@@ -37,6 +46,11 @@ import { WorkbenchStore } from "./state/workbench/workbench.store";
 @Component({
     selector: "app-workspace-page",
     imports: [
+        DsBadge,
+        DsIcon,
+        DsIconButton,
+        DsSidenav,
+        DsSidenavContainer,
         WorkspaceSidebar,
         WorkspaceGrid,
         WidgetEditorDialog,
@@ -57,6 +71,7 @@ export class WorkspacePage {
     private readonly access = inject(AccessService);
     private readonly channelStore = inject(AppChannelStore);
     private readonly widgetStateStore = inject(WidgetStateStore);
+    private readonly mediaQueries = inject(DsMediaQueryService);
 
     readonly tab = input.required<TabConfig>();
     readonly visible = input(true);
@@ -71,6 +86,12 @@ export class WorkspacePage {
     protected readonly widgetMenuOpen = signal(false, {
         debugName: "workspacePage.widgetMenuOpen",
     });
+    protected readonly drawerOpen = signal(false, {
+        debugName: "workspacePage.drawerOpen",
+    });
+    protected readonly compact = this.mediaQueries.matches(
+        dsBreakpointDownQuery("lg"),
+    );
     protected readonly editingWidget = signal<WorkspaceWidget | undefined>(
         undefined,
         { debugName: "workspacePage.editingWidget" },
@@ -156,8 +177,29 @@ export class WorkspacePage {
         { debugName: "workspacePage.placedWidgetCounts" },
     );
 
+    constructor() {
+        effect(() => {
+            if (!this.compact()) {
+                this.drawerOpen.set(false);
+            }
+        });
+    }
+
+    protected openDrawer(): void {
+        this.drawerOpen.set(true);
+    }
+
+    protected closeDrawer(): void {
+        this.drawerOpen.set(false);
+    }
+
+    protected onDrawerOpenChange(open: boolean): void {
+        this.drawerOpen.set(open);
+    }
+
     protected onWorkspaceSelect(workspace: WorkspaceConfig): void {
         if (this.activeWorkspace()?.id === workspace.id) {
+            this.drawerOpen.set(false);
             return;
         }
         if (this.navigationLock.locked()) {
@@ -166,6 +208,7 @@ export class WorkspacePage {
         }
         this.workspaceSelection.selectWorkspace(this.tab().id, workspace.id);
         this.widgetMenuOpen.set(false);
+        this.drawerOpen.set(false);
         this.notice.set(`${workspace.label} workspace opened`);
     }
 
@@ -192,6 +235,7 @@ export class WorkspacePage {
         if (!this.canManageWidgets()) {
             return;
         }
+        this.drawerOpen.set(false);
         this.widgetMenuOpen.update((open) => !open);
     }
 
@@ -203,6 +247,7 @@ export class WorkspacePage {
         if (!this.canEditWorkspaceMetadata()) {
             return;
         }
+        this.drawerOpen.set(false);
         this.workspaceEditorOpen.set(true);
     }
 

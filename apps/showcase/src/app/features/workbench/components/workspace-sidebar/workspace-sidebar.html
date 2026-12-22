@@ -1,4 +1,5 @@
 <div class="workspace-sidebar" data-test="wsidebar-root">
+    @if (showCollapse()) {
     <header class="workspace-sidebar__header">
         <ds-icon-button
             data-test="wsidebar-toggle"
@@ -13,8 +14,7 @@
             (clicked)="toggleCollapsed()"
         />
     </header>
-
-    @if (showActions()) {
+    } @if (showActions()) {
     <section class="workspace-sidebar__section" aria-label="Workspace actions">
         @if (!collapsed()) {
         <h2 class="workspace-sidebar__section-title">Actions</h2>
@@ -85,7 +85,7 @@
     />
 </div>
 
-@if (!collapsed()) {
+@if (!collapsed() && showCollapse()) {
 <div
     class="workspace-sidebar__resize"
     role="separator"

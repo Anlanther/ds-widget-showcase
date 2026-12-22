@@ -54,6 +54,15 @@ import { DsTree } from "@design-system/tree";
 Components that accept `size` inherit the surrounding density when it is omitted.
 Explicit `size="sm" | "md" | "lg"` values apply a local density scale for that component.
 
+## Responsive and touch utilities
+
+- `DsMediaQueryService` exposes cached signal-based `matches(query)` results for component logic that must switch rendering structure, using the breakpoint query helpers from `@design-system/tokens`.
+- Interactive components apply `--ds-touch-target-min` hit areas under `pointer: coarse`, and text-entry controls use `--ds-form-font-size-min` on coarse pointers and below `sm`.
+- Hover-only styling is gated behind `hover: hover` so touch taps do not leave sticky hover states.
+- `ds-button` and `ds-icon-button` apply touch target minimums on coarse pointers, and `ds-drag-handle` uses the shared square touch target.
+- Interactive `ds-card` keeps its overlay primary action across the card while header action and footer controls stay above it; card, button, icon-button, drag-handle, and badge hover styles are gated behind `hover: hover`.
+- The base reset applies `text-size-adjust: 100%` so mobile browsers do not inflate text unexpectedly.
+
 ## Components
 
 ### `ds-icon`

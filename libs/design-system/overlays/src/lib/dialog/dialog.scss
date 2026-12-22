@@ -19,8 +19,12 @@
     display: flex;
     flex-direction: column;
     width: calc(100vw - var(--ds-space-8) * 2);
-    max-width: calc(var(--ds-size-base) * 26);
+    max-width: var(--ds-dialog-max-width, calc(var(--ds-size-base) * 26));
     max-height: calc(100vh - var(--ds-space-8) * 2);
+
+    @supports (height: 100dvh) {
+        max-height: calc(100dvh - var(--ds-space-8) * 2);
+    }
     border: 1px solid var(--ds-color-border);
     border-radius: var(--ds-radius-lg);
     background: var(--ds-color-surface-raised);
@@ -37,7 +41,7 @@
 }
 
 .ds-dialog:focus-visible {
-@include ds.focus-ring(2px, false);
+    @include ds.focus-ring(2px, false);
 }
 
 @keyframes ds-dialog-backdrop-in {
@@ -95,4 +99,47 @@
     gap: var(--ds-space-2);
     padding: var(--ds-space-4) var(--ds-card-padding);
     border-top: 1px solid var(--ds-color-border);
+}
+
+@include ds.breakpoint-down(sm) {
+    .ds-dialog {
+        top: auto;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        max-width: none;
+        max-height: calc(100vh - var(--ds-space-6));
+
+        @supports (height: 100dvh) {
+            max-height: calc(100dvh - var(--ds-space-6));
+        }
+        border-bottom: none;
+        border-radius: var(--ds-radius-lg) var(--ds-radius-lg) 0 0;
+        transform: none;
+        animation: ds-dialog-sheet-in var(--ds-motion-duration-normal)
+            var(--ds-motion-easing-standard);
+    }
+
+    .ds-dialog__footer {
+        @include ds.safe-area-padding-bottom(var(--ds-space-4));
+    }
+}
+
+@keyframes ds-dialog-sheet-in {
+    from {
+        opacity: 0;
+        transform: translateY(100%);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ds-dialog__backdrop,
+    .ds-dialog {
+        animation: none;
+    }
 }

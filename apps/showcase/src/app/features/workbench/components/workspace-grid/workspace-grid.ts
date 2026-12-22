@@ -21,7 +21,7 @@ import {
     type GridsterItemConfig,
     GridType,
 } from "angular-gridster2";
-import { DsEmptyState } from "@design-system/ui";
+import { DsEmptyState, DsIconButton } from "@design-system/ui";
 import type { WidgetAction } from "@shared-state/shared-state";
 import { AccessService } from "../../../../core/state/access.service";
 import {
@@ -33,8 +33,10 @@ import {
     WIDGET_MIN_COLS,
     WIDGET_MIN_ROWS,
     widgetGridMinRowsForHeight,
+    widgetStackHeightForRows,
 } from "../../constants/widget-grid.constants";
 import type { WorkspaceWidget } from "../../models/workbench.model";
+import { findAvailableLayout } from "../../state/workbench/widget-layout";
 import { WorkbenchStore } from "../../state/workbench/workbench.store";
 import { RemoteWidget } from "../remote-widget/remote-widget";
 
@@ -57,7 +59,7 @@ interface GridsterLayoutEvent {
 
 @Component({
     selector: "app-workspace-grid",
-    imports: [Gridster, GridsterItem, RemoteWidget, DsEmptyState],
+    imports: [Gridster, GridsterItem, RemoteWidget, DsEmptyState, DsIconButton],
     templateUrl: "./workspace-grid.html",
     styleUrl: "./workspace-grid.scss",
 })
@@ -75,6 +77,7 @@ export class WorkspaceGrid {
     readonly workspaceId = input.required<string>();
     readonly active = input<boolean>(true);
     readonly loading = input<boolean>(false);
+    readonly compact = input<boolean>(false);
     readonly canManageWidgets = input<boolean>(false);
     readonly editWidget = output<WorkspaceWidget>();
     readonly removeWidget = output<WorkspaceWidget>();
@@ -155,6 +158,15 @@ export class WorkspaceGrid {
     protected readonly hasWidgets = computed(() => this.entries().length > 0, {
         debugName: "workspaceGrid.hasWidgets",
     });
+    protected readonly sortedEntries = computed<readonly GridsterWidgetEntry[]>(
+        () =>
+            [...this.entries()].sort(
+                (first, second) =>
+                    first.widget.layout.y - second.widget.layout.y ||
+                    first.widget.layout.x - second.widget.layout.x,
+            ),
+        { debugName: "workspaceGrid.sortedEntries" },
+    );
 
     constructor() {
         let resizeFrame: number | null = null;
@@ -284,5 +296,79 @@ export class WorkspaceGrid {
             cols: event.item.cols,
             rows: event.item.rows,
         });
+    }
+
+    protected stackHeight(widget: WorkspaceWidget): number {
+        return widgetStackHeightForRows(widget.layout.rows);
+    }
+
+    protected entryIndex(entry: GridsterWidgetEntry): number {
+        return this.sortedEntries().indexOf(entry);
+    }
+
+    protected moveStackWidget(
+        widget: WorkspaceWidget,
+        direction: -1 | 1,
+    ): void {
+        if (!this.canManageWidgets()) {
+            return;
+        }
+        const ordered = this.sortedEntries().map((entry) => entry.widget);
+        const index = ordered.findIndex(
+            (item) => item.metadata.uuid === widget.metadata.uuid,
+        );
+        const targetIndex = index + direction;
+        if (index < 0 || targetIndex < 0 || targetIndex >= ordered.length) {
+            return;
+        }
+        const neighbor = ordered[targetIndex];
+        const otherLayouts = ordered
+            .filter(
+                (item) =>
+                    item.metadata.uuid !== widget.metadata.uuid &&
+                    item.metadata.uuid !== neighbor.metadata.uuid,
+            )
+            .map((item) => item.layout);
+        let movedLayout;
+        let neighborLayout;
+        if (direction === 1) {
+            neighborLayout = findAvailableLayout(
+                otherLayouts,
+                neighbor.layout,
+                widget.layout,
+            );
+            movedLayout = findAvailableLayout(
+                [...otherLayouts, neighborLayout],
+                widget.layout,
+                {
+                    x: neighborLayout.x,
+                    y: neighborLayout.y + neighborLayout.rows,
+                },
+            );
+        } else {
+            movedLayout = findAvailableLayout(
+                otherLayouts,
+                widget.layout,
+                neighbor.layout,
+            );
+            neighborLayout = findAvailableLayout(
+                [...otherLayouts, movedLayout],
+                neighbor.layout,
+                {
+                    x: movedLayout.x,
+                    y: movedLayout.y + movedLayout.rows,
+                },
+            );
+        }
+        this.store.updateLayout(
+            this.workspaceId(),
+            widget.metadata.uuid,
+            movedLayout,
+        );
+        this.store.updateLayout(
+            this.workspaceId(),
+            neighbor.metadata.uuid,
+            neighborLayout,
+        );
     }
 }

@@ -73,3 +73,4 @@ Accessibility and interaction:
 - The optional leading icon and the trailing `chevron-down` icon are marked `aria-hidden="true"`.
 - The trailing chevron receives an expanded class while `expanded` is `true`.
 - The panel section reflects state through `data-variant`, `data-expanded`, and `data-disabled` attributes.
+- The header trigger uses a touch-sized hit area on coarse pointers, and hover styling is gated behind `hover: hover` so taps do not leave sticky hover states.

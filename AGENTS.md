@@ -18,12 +18,14 @@ These are common instructions for agents used in this project.
 - Route all date and time logic in `apps/`, `libs/`, `tools/`, `tests/`, and `reference-components/` through `DateService` from `@date-service/date-service`; see `.github/instructions/dates-instructions.md`. Do not use native Date APIs, `Intl.DateTimeFormat`, direct Luxon, or `DatePipe` in TypeScript.
 - Route all cross-widget messaging, app channels, and widget-to-host commands through `@interop/interop`; follow `.github/instructions/interop-instructions.md` and load the `interop-manager` skill for interop work.
 - Add stable `data-test` attributes to showcase and widget templates; follow `.github/instructions/test-ids-instructions.md` for scope IDs, placement, and Playwright `getByTestId` usage.
+- Keep every user-facing surface mobile friendly; follow `.github/instructions/mobile-instructions.md` and ADR 0018 for touch targets, responsive overlays, hover gating, safe areas, breakpoints, and compact layouts.
 
 ## Testing and Engineering Quality
 
 - When doing bug fixes, always start with reproducing the bug in an E2E setting as closely aligned with how an end use. This makes sure you find the real problem so your fix will actually solve it.
 - When end-to-end testing a product, be picky about the UI you see and be obsessed with pixel perfection. If something clearly looks off, even if it is not directly related to what you are doing, try to get it fixed along
 - Apply that same high standard to engineering excellence: lint, test failures, and test flakiness. If you see one, even if it is not caused by what you are working on right now, still get it fixed.
+- When changing responsive behavior, overlays, forms, or workbench layout, run `npm run test:visual`; it includes the mobile portrait and landscape coverage in `tests/mobile.spec.ts`.
 
 ## Devcontainer and Networked Commands
 
@@ -46,7 +48,7 @@ These are common instructions for agents used in this project.
 - Before editing code in an app or library, read that package's `README.md`, then its `docs/index.md`, then only the documents whose `Read when` entry matches the task.
 - For cross-package or workspace-level work, read the root `README.md`, then the root `docs/index.md`, then only the documents whose `Read when` entry matches the task.
 - Use the docs index instead of scanning the repo; do not open documents whose `Read when` entry does not match the task.
-- When the project has task-specific instructions under `.github/instructions/`, read the matching file before editing: `angular-instructions.md` for Angular code changes, `nx-instructions.md` for Nx project configuration, generators, CI, or workspace configuration changes, `dates-instructions.md` for any date or time work, and `test-ids-instructions.md` for adding or using `data-test` attributes.
+- When the project has task-specific instructions under `.github/instructions/`, read the matching file before editing: `angular-instructions.md` for Angular code changes, `nx-instructions.md` for Nx project configuration, generators, CI, or workspace configuration changes, `dates-instructions.md` for any date or time work, `test-ids-instructions.md` for adding or using `data-test` attributes, and `mobile-instructions.md` for responsive, touch, overlay, or compact layout changes.
 - Before editing code or docs, load every matching skill with the `skill` tool and read its `references/` files only when its `Read when` table says they apply; do not read `.agents/skills/*/SKILL.md` directly when the `skill` tool is available.
 - Load `doc-manager` before changing docs or docs indexes and `readme-manager` before changing READMEs when those skills exist.
 - Update the nearest `docs/index.md` whenever documents are added, renamed, removed, or changed in purpose.

@@ -17,6 +17,7 @@
         class="ds-menu__panel"
         role="menu"
         [id]="panelId"
+        [style.--ds-menu-min-width]="minWidth() ?? null"
         [attr.aria-label]="ariaLabel()"
         (keydown)="onPanelKeydown($event)"
     >
@@ -27,6 +28,7 @@
         <div class="ds-menu__separator" role="separator"></div>
         }
         <button
+            #itemButton
             type="button"
             class="ds-menu__item"
             [attr.role]="itemRole()"

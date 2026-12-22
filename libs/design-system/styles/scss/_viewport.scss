@@ -1,0 +1,11 @@
+@mixin safe-area-offset($side: bottom, $base: 0px) {
+    #{$side}: calc(#{$base} + env(safe-area-inset-#{$side}, 0px));
+}
+
+@mixin safe-area-padding-bottom($base: 0px) {
+    padding-bottom: calc(#{$base} + env(safe-area-inset-bottom, 0px));
+}
+
+@mixin safe-area-padding-top($base: 0px) {
+    padding-top: calc(#{$base} + env(safe-area-inset-top, 0px));
+}

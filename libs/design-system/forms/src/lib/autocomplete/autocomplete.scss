@@ -32,14 +32,17 @@
     align-items: center;
     gap: var(--ds-space-2);
     min-height: var(--ds-control-height);
+    @include ds.touch-target;
     padding: 0 var(--ds-control-padding-x);
     border: 1px solid var(--ds-color-border-strong);
     border-radius: var(--ds-radius-md);
     background: var(--ds-color-surface);
     color: var(--ds-color-text);
     transition:
-        border-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard),
-        box-shadow var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
+        border-color var(--ds-motion-duration-fast)
+            var(--ds-motion-easing-standard),
+        box-shadow var(--ds-motion-duration-fast)
+            var(--ds-motion-easing-standard);
 }
 
 .ds-autocomplete__control:focus-within,
@@ -55,7 +58,8 @@
 .ds-autocomplete--invalid .ds-autocomplete__control:focus-within,
 .ds-autocomplete--invalid .ds-autocomplete__control--open {
     border-color: var(--ds-color-danger);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-color-danger) 20%, transparent);
+    box-shadow: 0 0 0 3px
+        color-mix(in srgb, var(--ds-color-danger) 20%, transparent);
 }
 
 .ds-autocomplete__control--disabled {
@@ -67,6 +71,7 @@
     flex: 1;
     min-width: 0;
     height: calc(var(--ds-control-height) - 2px);
+    @include ds.touch-target;
     padding: 0;
     border: none;
     outline: none;
@@ -75,6 +80,8 @@
     font-family: inherit;
     font-size: var(--ds-font-size-md);
     line-height: 1.2;
+
+    @include ds.form-text-size;
 }
 
 .ds-autocomplete__input::placeholder {
@@ -96,7 +103,8 @@
 }
 
 .ds-autocomplete__chevron {
-    transition: transform var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
+    transition: transform var(--ds-motion-duration-fast)
+        var(--ds-motion-easing-standard);
 }
 
 .ds-autocomplete__clear {
@@ -106,6 +114,7 @@
     justify-content: center;
     width: calc(var(--ds-control-height) - 2px);
     height: calc(var(--ds-control-height) - 2px);
+    @include ds.touch-target-square;
     padding: 0;
     flex: none;
     border: none;
@@ -115,13 +124,15 @@
     cursor: pointer;
 }
 
-.ds-autocomplete__clear:hover {
-    background: var(--ds-color-surface-sunken);
-    color: var(--ds-color-text);
+@include ds.hover-capable {
+    .ds-autocomplete__clear:hover {
+        background: var(--ds-color-surface-sunken);
+        color: var(--ds-color-text);
+    }
 }
 
 .ds-autocomplete__clear:focus-visible {
-@include ds.focus-ring(1px, false);
+    @include ds.focus-ring(1px, false);
 }
 
 .ds-autocomplete__message {
@@ -141,7 +152,18 @@
     flex-direction: column;
     gap: 1px;
     min-width: 100%;
-    max-height: calc(var(--ds-size-base) * 12);
+    max-width: calc(100vw - var(--ds-space-5) * 2);
+    max-height: min(
+        calc(var(--ds-size-base) * 12),
+        calc(100vh - var(--ds-space-5) * 2)
+    );
+
+    @supports (height: 100dvh) {
+        max-height: min(
+            calc(var(--ds-size-base) * 12),
+            calc(100dvh - var(--ds-space-5) * 2)
+        );
+    }
     padding: var(--ds-space-1);
     border: 1px solid var(--ds-color-border);
     border-radius: var(--ds-radius-lg);
@@ -188,6 +210,7 @@
     align-items: center;
     gap: var(--ds-space-3);
     min-height: var(--ds-control-height);
+    @include ds.touch-target;
     padding: var(--ds-control-padding-y) var(--ds-space-3);
     border-radius: var(--ds-radius-md);
     cursor: pointer;

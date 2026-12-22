@@ -17,6 +17,15 @@
     max-height: none;
 }
 
+:host(.widget-menu--docked) {
+    position: absolute;
+    inset: 0;
+    z-index: var(--ds-z-overlay);
+    width: auto;
+    max-height: none;
+    border-radius: var(--ds-radius-lg);
+}
+
 .widget-menu__header {
     display: flex;
     flex: none;
@@ -28,7 +37,6 @@
     border-bottom: 1px solid var(--ds-color-border);
     background: var(--ds-color-surface-raised);
 }
-
 
 .widget-menu__heading {
     display: flex;
@@ -44,6 +52,7 @@
 
 .widget-menu__body {
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
     min-height: 0;
     overflow: hidden;
@@ -64,6 +73,7 @@
 
 .widget-menu__results {
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
     gap: var(--ds-space-4);
     min-height: 0;

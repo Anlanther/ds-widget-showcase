@@ -1,3 +1,5 @@
+@use "index" as ds;
+
 :host {
     display: block;
     font-family: var(--ds-font-family);
@@ -77,8 +79,10 @@
     background: var(--ds-color-surface-muted);
 }
 
-.ds-table[data-hoverable="true"] .ds-table__body .ds-table__row:hover {
-    background: var(--ds-color-surface-sunken);
+@include ds.hover-capable {
+    .ds-table[data-hoverable="true"] .ds-table__body .ds-table__row:hover {
+        background: var(--ds-color-surface-sunken);
+    }
 }
 
 .ds-table[data-sticky="true"] .ds-table__header-cell {

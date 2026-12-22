@@ -62,6 +62,17 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 - Hidden widgets are omitted from the menu, locked widgets are disabled with their reason, and selecting an available widget adds a new instance using its metadata defaults and default grid size.
 - The menu shows loading, unavailable remote, empty, and filtered-empty states with retry or clear actions.
 
+## Compact mobile workbench
+
+- Below the `lg` breakpoint (900px), `WorkspacePage` switches to compact mode using `DsMediaQueryService` and `dsBreakpointDownQuery("lg")`.
+- In compact mode a workspace bar shows a navigation button and the active workspace, and the workspace sidebar renders inside an overlay drawer built from `ds-sidenav-container` in `over` mode.
+- `WorkspaceGrid` renders widgets as a vertically scrolling full-width stack inside the workspace grid area instead of Gridster, ordered by layout `y` then `x`.
+- Each stacked card derives its height from the saved row count through `widgetStackHeightForRows()` and keeps the persisted 12-column layout unchanged, so desktop Gridster behavior and stored layouts stay compatible.
+- Workspace admins can reorder stacked widgets with move up and move down buttons; `WorkspaceGrid` swaps layouts through `findAvailableLayout` so the pair stays non-overlapping while other widgets keep their positions.
+- The widget menu renders docked to the workspace main area in compact mode, hiding drag and collapse controls, and dialogs use the responsive `ds-dialog` bottom-sheet presentation below `sm`.
+- Above `lg`, the existing resizable sidebar, Gridster 12-column viewport-fit grid, drag handles, and resize handles remain unchanged.
+- This mode supersedes the narrow-width no-scrollbar consequence of [ADR 0013](../../../docs/adr/0013-viewport-fit-workbench-grid-layout.md) for compact viewports; see [ADR 0018](../../../docs/adr/0018-mobile-and-touch-support.md).
+
 ## State and lifetime
 
 [workbench.store.ts](../src/app/features/workbench/state/workbench/workbench.store.ts) is a feature-scoped `WorkbenchStore` provided on the shell route in [app.routes.ts](../src/app/app.routes.ts).
@@ -82,10 +93,11 @@ Workspace metadata edits save the full workspace metadata map to `/api/me/worksp
 - `WorkspacePage` receives a `visible` input from the shell and combines it with the selected workspace ID to drive `WorkspaceGrid`'s `active` input.
 - Switching tabs or workspaces toggles visibility instead of destroying widgets, so widgets stay mounted, keep local state, and stay subscribed to the app channel.
 - [workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts) observes its host size with `ResizeObserver`, coalesces recalculation with `requestAnimationFrame`, and calls `gridster.api.resize()` so sidebar collapse, sidebar drag-resize, and viewport changes update column widths and item positions.
+- In compact mode [workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts) renders the stacked widget feed, exposes move up and down actions through `findAvailableLayout`, and skips Gridster; the layout test for compact viewports runs at 800px wide.
 - [workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts) also recalculates Gridster when a hidden grid becomes active so layout, drag, resize, and hit testing remain aligned.
 - Closing an app tab destroys its workspace page, unsubscribes its widgets, and resets widget local state.
 - Hidden workbench pages cannot overwrite the active workbench notice.
-- See [app-channels.md](./app-channels.md) and [ADR 0009](../../../docs/adr/0009-showcase-shell-and-workbench.md).
+- See [app-channels.md](./app-channels.md), [ADR 0009](../../../docs/adr/0009-showcase-shell-and-workbench.md), [ADR 0013](../../../docs/adr/0013-viewport-fit-workbench-grid-layout.md), and [ADR 0018](../../../docs/adr/0018-mobile-and-touch-support.md).
 
 ## Grid and dialog behavior
 

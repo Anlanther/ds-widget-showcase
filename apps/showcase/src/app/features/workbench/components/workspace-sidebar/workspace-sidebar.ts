@@ -35,6 +35,7 @@ interface SidebarResize {
     host: {
         "[class.workspace-sidebar-host--collapsed]": "collapsed()",
         "[class.workspace-sidebar-host--resizing]": "resizing()",
+        "[class.workspace-sidebar-host--drawer]": "drawer()",
         "[style.--workspace-sidebar-width]":
             "collapsed() ? null : width() + 'px'",
         "[attr.data-collapsed]": "collapsed() ? 'true' : null",
@@ -48,6 +49,8 @@ export class WorkspaceSidebar {
     readonly activeWorkspace = input.required<WorkspaceConfig>();
     readonly collapsed = model(false);
     readonly width = model(WORKSPACE_SIDEBAR_DEFAULT_WIDTH);
+    readonly showCollapse = input(true);
+    readonly drawer = input(false);
     readonly canManageWidgets = input(false);
     readonly canEditWorkspaceMetadata = input(false);
     readonly canSwitchAppChannel = input(false);

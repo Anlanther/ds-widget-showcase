@@ -12,13 +12,16 @@
     align-items: center;
     max-width: 100%;
     min-height: calc(var(--ds-icon-size-lg) + var(--ds-space-1) * 2);
+    @include ds.touch-target;
     border: 1px solid var(--ds-color-border);
     border-radius: var(--ds-radius-full);
     background: var(--ds-color-surface);
     color: var(--ds-color-text);
     transition:
-        background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard),
-        border-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard),
+        background-color var(--ds-motion-duration-fast)
+            var(--ds-motion-easing-standard),
+        border-color var(--ds-motion-duration-fast)
+            var(--ds-motion-easing-standard),
         color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
 }
 
@@ -51,6 +54,7 @@
     gap: var(--ds-space-1);
     min-width: 0;
     min-height: calc(var(--ds-icon-size-lg) + var(--ds-space-1) * 2 - 2px);
+    @include ds.touch-target;
     padding: 0 var(--ds-space-3);
     border-radius: var(--ds-radius-full) 0 0 var(--ds-radius-full);
     outline: none;
@@ -64,16 +68,18 @@
     user-select: none;
 }
 
-.ds-chip__main--interactive:hover {
-    background: var(--ds-color-surface-sunken);
-}
+@include ds.hover-capable {
+    .ds-chip__main--interactive:hover {
+        background: var(--ds-color-surface-sunken);
+    }
 
-:host([data-selected="true"]) .ds-chip__main--interactive:hover {
-    background: var(--ds-color-primary-subtle);
+    :host([data-selected="true"]) .ds-chip__main--interactive:hover {
+        background: var(--ds-color-primary-subtle);
+    }
 }
 
 .ds-chip__main--interactive:focus-visible {
-@include ds.focus-ring(2px, true);
+    @include ds.focus-ring(2px, true);
 }
 
 .ds-chip__label {
@@ -89,6 +95,7 @@
     justify-content: center;
     align-self: stretch;
     width: calc(var(--ds-icon-size-lg) + var(--ds-space-2));
+    @include ds.touch-target-square;
     padding: 0;
     flex: none;
     border: none;
@@ -98,12 +105,14 @@
     cursor: pointer;
 }
 
-.ds-chip__remove:hover:not(:disabled) {
-    background: var(--ds-color-surface-sunken);
+@include ds.hover-capable {
+    .ds-chip__remove:hover:not(:disabled) {
+        background: var(--ds-color-surface-sunken);
+    }
 }
 
 .ds-chip__remove:focus-visible {
-@include ds.focus-ring(-2px, false);
+    @include ds.focus-ring(-2px, false);
 }
 
 .ds-chip__remove:disabled {

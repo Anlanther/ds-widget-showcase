@@ -1,13 +1,13 @@
 ---
 name: ds-manager
-description: Creates, moves, and refactors reusable components in the design system libraries under libs/design-system. Covers library placement, API design, density and token requirements, new library scaffolding, Storybook stories, and validation. Use when adding, changing, moving, or removing a design system component or component library.
+description: Creates, moves, and refactors reusable components in the design system libraries under libs/design-system. Covers library placement, API design, density and token requirements, responsive and touch behavior, new library scaffolding, Storybook stories, and validation. Use when adding, changing, moving, or removing a design system component or component library.
 ---
 
 # Design System Manager
 
 This skill owns reusable components and component libraries under `libs/design-system`.
-Components must be configurable, density-aware, token-driven, accessible, and correct with every token library in both light and dark color schemes.
-Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration and `.github/instructions/test-ids-instructions.md` when adding test attributes or `testId` inputs.
+Components must be configurable, density-aware, token-driven, responsive, touch friendly, accessible, and correct with every token library in both light and dark color schemes.
+Read `AGENTS.md`, `.github/instructions/angular-instructions.md`, and `.github/instructions/mobile-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration and `.github/instructions/test-ids-instructions.md` when adding test attributes or `testId` inputs.
 Read the design-system ADRs listed under `## ADR` in `docs/index.md` (0002-0006) before changing package boundaries, dependency direction, tokens, or release configuration.
 Docs and indexes belong to `doc-manager`, package READMEs to `readme-manager`, showcase workbench widgets and their Module Federation remotes to `widget-manager`, shared widget components used by multiple widgets to `widget-kit-manager`, and the `@design-system/styles` Sass layer and styling migrations to `styling-manager`.
 Component SCSS uses `@use "index" as ds;` with the shared mixins and functions from `@design-system/styles` instead of repeating focus, tone, surface, typography, transition, or reset recipes.
@@ -72,6 +72,18 @@ Every app configures its component size at the top level, and every component mu
 - Use density CSS custom properties such as `--ds-control-height`, `--ds-space-*`, `--ds-font-size-*`, `--ds-icon-size-*`, `--ds-card-padding`, and `--ds-tab-bar-height` instead of hardcoded dimensions that break when the root size changes.
 - Use `@design-system/styles` mixins and functions for focus rings, surfaces, tones, typography, transitions, reduced motion, breakpoints, density-relative sizes, and button or interactive row resets instead of repeating declarations.
 - Verify every component at all three sizes before considering it complete.
+
+### Mobile and touch
+
+- Use `--ds-touch-target-min` and `ds.touch-target`, `ds.touch-target-square`, or `ds.touch-hit-area` so interactive controls have at least a 44px hit area on coarse pointers.
+- Apply `ds.form-text-size` to text-entry controls so inputs and native selects render at least `--ds-form-font-size-min` (16px) on coarse pointers and below `sm`.
+- Use `ds.pointer-coarse` and `ds.hover-capable` instead of raw pointer or hover media queries, and keep active and focus states outside hover-only blocks.
+- Use `ds.breakpoint-down` and `ds.breakpoint-up` in SCSS, and `DS_BREAKPOINTS`, `dsBreakpointDownQuery`, `dsBreakpointUpQuery`, and `DsMediaQueryService` in TypeScript instead of reading viewport dimensions directly.
+- Keep overlay panels viewport-capped and scrollable, clamp menus inside the viewport, and present dialogs as bottom sheets below `sm`.
+- Use `100dvh` with an `@supports` fallback and the safe-area helpers for full-height or bottom-anchored surfaces.
+- Provide pointer-based drag or explicit move controls for touch when desktop behavior uses HTML5 drag-and-drop, and avoid hover-only actions.
+- Ensure essential controls remain reachable and layouts do not overflow horizontally at narrow widths; wrap or stack toolbars and action rows instead of hiding controls.
+- Add Storybook coverage at mobile width and verify interactive components with coarse-pointer emulation; follow `references/component-checklist.md`.
 
 ### Date and time
 
@@ -138,6 +150,7 @@ Each named token library defines light and dark palettes, and libraries may chan
     - every token library in `DS_THEMES` and both light and dark color schemes render correctly, including inside remote widgets
     - token and density overrides work through `provideDesignSystem({ tokens, densityScales })` or the `DsDesignSystemService` setters
     - reduced motion and keyboard and accessibility states are intact
+    - the component works at phone portrait and landscape viewports with coarse-pointer emulation, keeps 44px touch targets and 16px text-entry text, stays inside the viewport, and has no horizontal overflow
 
 4. Update docs with the `doc-manager` skill: update the owning package component doc and its `docs/index.md`, update package tables and project lists when a package is added or moved, and update the root `docs/index.md`.
    Shared component conventions live in `libs/design-system/ui/docs/design-system-components.md`.
@@ -150,5 +163,5 @@ Use `references/component-checklist.md` as the final completion checklist.
 
 - The chosen package and placement rationale.
 - Files added, moved, or changed, including exports, stories, and docs.
-- The public API and the density, token, and state behavior implemented.
+- The public API and the density, token, responsive, touch, and state behavior implemented.
 - Validation commands run and any visual or interactive checks not run.

@@ -49,6 +49,7 @@
     align-items: flex-start;
     gap: var(--ds-space-2);
     min-width: 0;
+    @include ds.touch-target;
     cursor: pointer;
 }
 
@@ -68,7 +69,16 @@
     justify-content: center;
     width: var(--ds-icon-size-lg);
     height: var(--ds-icon-size-lg);
-    margin-top: max(2px, calc((var(--ds-font-size-md) * var(--ds-line-height-normal) - var(--ds-icon-size-lg)) / 2));
+    margin-top: max(
+        2px,
+        calc(
+            (
+                    var(--ds-font-size-md) *
+                        var(--ds-line-height-normal) - var(--ds-icon-size-lg)
+                ) /
+                2
+        )
+    );
     flex: none;
     border: 1px solid var(--ds-color-border-strong);
     border-radius: var(--ds-radius-full);
@@ -81,7 +91,8 @@
     border-radius: var(--ds-radius-full);
     background: var(--ds-color-primary);
     transform: scale(0);
-    transition: transform var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
+    transition: transform var(--ds-motion-duration-fast)
+        var(--ds-motion-easing-standard);
 }
 
 .ds-radio__input:checked + .ds-radio__visual {
@@ -93,7 +104,7 @@
 }
 
 .ds-radio__input:focus-visible + .ds-radio__visual {
-@include ds.focus-ring(2px, true);
+    @include ds.focus-ring(2px, true);
 }
 
 .ds-radio--disabled {

@@ -45,6 +45,8 @@ The category appears in the card header action next to a favourite star toggle, 
 Locked cards disable the card and show the lock reason, suggested cards show a reason line, and removable created apps show a delete action in the footer.
 The favourite and delete controls sit inside the card chrome and remain independently clickable without opening the app.
 Cards wrap in a responsive auto-fill grid, so a large app list stays scannable in dense and large density modes and in every token library and color scheme.
+On mobile, cards fill the available width, the toolbar stacks below `md`, and card actions such as favourite, delete, and open use touch-sized hit areas from the design system.
+The search and tag filters stack below `md` so the toolbar does not scroll horizontally.
 
 ## Opening apps and routes
 

@@ -24,7 +24,7 @@ All design system component libraries use the `ds` Angular component prefix, dep
 
 Key paths:
 
-- `libs/design-system/ui/src/lib/core/` - design system provider, service, config, density directive.
+- `libs/design-system/ui/src/lib/core/` - design system provider, service, config, density directive, and `DsMediaQueryService`.
 - `libs/design-system/ui/src/lib/components/` - foundational standalone components, each split into `.ts`, `.html`, `.scss`, and `.stories.ts` files.
 - `libs/design-system/ui/.storybook/` - Storybook configuration, preview providers, and preview styles for every design system package.
 - `tsconfig.base.json` - defines the `@design-system/*` path aliases.
@@ -51,6 +51,7 @@ Key paths:
 - `libs/design-system/tokens/src/lib/generated/themes.ts` - generated token library definitions and default token objects.
 - `libs/design-system/tokens/tokens.css` - generated static CSS custom properties for every token library, color scheme, and density.
 - `libs/design-system/tokens/src/lib/css.ts` - runtime CSS generation for token overrides.
+- `libs/design-system/tokens/src/lib/breakpoints.ts` - shared `DS_BREAKPOINTS` values and breakpoint media query helpers.
 - `libs/design-system/tokens/docs/design-system-tokens.md` - token source, generation, static CSS, runtime theming, and density behavior.
 
 Use `npx nx run design-system-tokens:generate` after editing token library or density sources.
@@ -64,7 +65,7 @@ It owns the framework-agnostic Sass mixins, functions, breakpoints, and base res
 
 Key paths:
 
-- `libs/design-system/styles/scss/` - public Sass partials and `_index.scss` entry point.
+- `libs/design-system/styles/scss/` - public Sass partials including `_breakpoints.scss`, `_interaction.scss`, and `_viewport.scss`, plus the `_index.scss` entry point.
 - `libs/design-system/styles/scripts/build.mjs` - copies the package manifest and Sass sources into `dist/libs/design-system/styles`.
 - `libs/design-system/styles/docs/design-system-styles.md` - helper reference, include path setup, and styling rules.
 
@@ -133,6 +134,7 @@ The host passes the shared host contract from `@shared-state/shared-state` as th
 The app signs in through a simulated OAuth PKCE flow backed by the local backend, then shows permanent Apps and My Apps tabs, closable app tabs opened from app cards at kebab-case app routes, and a user menu with token library, light and dark mode, component size, and logout controls.
 Built-in apps declare workspaces and initial widgets: `Interopability Test` hosts the messaging widgets, `Console Lab` demonstrates host commands, navigation lock, notifications, and app channels, and `Orders` hosts `core-grid`.
 Each workspace renders a resizable, collapsible sidebar beside an angular-gridster2 grid with drag and resize, a floating widget menu, editor dialogs, and keep-alive tabs and workspaces so widgets keep local state and channel subscriptions while hidden.
+Below `lg`, the workbench uses a drawer sidebar, a fixed-height stacked widget feed with full-width cards and move up and down controls, a docked widget menu, and safe-area shell padding for mobile viewports.
 Roles and capabilities gate workspace management, workspace metadata editing, and app channel switching, while effective access decisions mark apps and widgets visible, locked, or hidden.
 OAuth sessions, design system preferences, workspace widgets, workspace metadata, user apps, app channel selections, and generic widget state snapshots are stored in the local backend and loaded through `HttpClient` instead of `localStorage`; only the transient PKCE request lives in `sessionStorage`.
 Source is organized into app-wide infrastructure under `src/app/core/` (`auth/`, `backend/`, `federation/`, `host/`, `state/`, `utils/`), the application shell under `src/app/shell/`, and peer feature areas under `src/app/features/apps/`, `src/app/features/auth/`, and `src/app/features/workbench/` with `components/`, `constants/`, `models/`, `services/`, and `state/` folders where needed.
@@ -140,6 +142,7 @@ Shared feature state lives in `src/app/features/<feature>/state/` with the `.sto
 
 Key paths:
 
+- `apps/showcase/src/index.html` - viewport meta with `viewport-fit=cover` and `interactive-widget=resizes-content`.
 - `apps/showcase/src/main.ts` - fetches the remote manifest and registers remotes.
 - `apps/showcase/src/bootstrap.ts` - bootstraps the Angular host application.
 - `apps/showcase/public/module-federation.manifest.json` - remote container URLs for development; replace URLs per environment when deploying.
@@ -166,6 +169,7 @@ Key paths:
 - `apps/showcase/src/app/features/workbench/models/workbench.model.ts` - tab, workspace, widget instance, editor, and seed types.
 - `apps/showcase/proxy.local.config.cjs` and `apps/showcase/rspack.config.ts` - local manifest and `/api` proxy used by `showcase:local`.
 - `apps/showcase/docs/index.md` - package docs index, including state management, Module Federation host setup, top bar controls, auth, host commands, and workspace behavior.
+- `tests/mobile.spec.ts` - Playwright coverage for phone portrait and landscape shell, compact workbench, dialogs, and menus.
 
 The application build uses Rspack through `@nx/angular-rspack` and `@nx/rspack/plugin` inferred targets, and writes output to `dist/apps/showcase/browser`.
 

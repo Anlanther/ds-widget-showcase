@@ -1,6 +1,6 @@
 ---
 name: styling-manager
-description: Owns the shared SCSS layer, styling rules, and styling migrations across the design system, showcase, widget remotes, widget frame, and widget-kit libraries. Covers the @design-system/styles package, token-only styling, Sass module usage, mixins versus primitives, style linting, and visual verification. Use when adding, changing, reviewing, or refactoring SCSS, Sass mixins, breakpoints, shared styles, or custom visual styles anywhere in the workspace.
+description: Owns the shared SCSS layer, styling rules, and styling migrations across the design system, showcase, widget remotes, widget frame, and widget-kit libraries. Covers the @design-system/styles package, token-only styling, Sass module usage, mixins versus primitives, mobile and touch helpers, style linting, and visual verification. Use when adding, changing, reviewing, or refactoring SCSS, Sass mixins, breakpoints, touch or hover rules, shared styles, or custom visual styles anywhere in the workspace.
 ---
 
 # Styling Manager
@@ -8,7 +8,7 @@ description: Owns the shared SCSS layer, styling rules, and styling migrations a
 Owns visual styling outside components and keeps reusable styling in libraries instead of app code.
 The guiding principle is to use design tokens, shared Sass helpers, and design-system primitives before adding local SCSS.
 
-Read `AGENTS.md`, `.github/instructions/angular-instructions.md`, and `.github/instructions/styling-instructions.md` before changing styles.
+Read `AGENTS.md`, `.github/instructions/angular-instructions.md`, `.github/instructions/styling-instructions.md`, and `.github/instructions/mobile-instructions.md` before changing styles.
 Reusable Angular components belong to `ds-manager`, shared widget components to `widget-kit-manager`, widget remotes and workbench wiring to `widget-manager`, token values to the token workflow in `ds-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and decision records to `adr-creator`.
 
 ## Index
@@ -73,12 +73,14 @@ Export new helpers through `scss/_index.scss`, document them in the package docs
 - Use `ds-stack`, `ds-inline`, and `ds-grid-list` from `@design-system/layout` before writing flex or grid layout CSS.
 - Use `ds-empty-state`, `ds-banner`, `ds-icon-tile`, `ds-page-header`, `ds-card`, `ds-header`, `ds-badge`, `ds-icon`, and `ds-spinner` from `@design-system/ui` before custom markup.
 - Use `ds-nav-list` for navigation lists, including collapsed mode, instead of reimplementing item states.
-- Use `@design-system/styles` mixins for typography, surfaces, tones, focus, transitions, reduced motion, breakpoints, truncation, button resets, and interactive rows.
+- Use `@design-system/styles` mixins for typography, surfaces, tones, focus, transitions, reduced motion, breakpoints, truncation, button resets, interactive rows, touch targets, form text sizes, pointer and hover media, and safe areas.
 - Shared widget components in `libs/widget-kit` use the same token-only rules, `@use "index" as ds;` helpers, and minimal composition SCSS, with `styleIncludePaths` configured in `ng-package.json`.
 - Widget grids style AG Grid through the Theming API (`dsGridTheme` or `createDsGridTheme()` from `@widget-kit/grid`) with `--ds-*` variables, not legacy themes or widget-level overrides.
   Put reusable AG Grid styling in a `createPart()` theme part in `libs/widget-kit/grid/src/lib/theming/ds-grid-theme.ts`; the pagination part aligns AG Grid's panel with `ds-paginator`.
   Call `refreshGridForDensity(api)` when design-system density changes, register `LocaleModule` when binding `dsGridLocaleText`, and give the grid host a definite height in flex layouts through `flex: 1 1 auto`, `align-self: stretch`, and `min-height: 0` rather than percentage height.
 - Keep `!important` and deep selectors out of styles. Fix specificity with component inputs, host bindings, or CSS custom properties.
+- Use `ds.pointer-coarse`, `ds.hover-capable`, `ds.touch-target`, `ds.touch-target-square`, `ds.touch-hit-area`, and `ds.form-text-size` instead of raw media queries or fixed mobile sizes.
+- Use `100dvh` with an `@supports` fallback and the safe-area helpers from `_viewport.scss` for full-height or bottom-anchored surfaces.
 
 ## 5. Validate
 
@@ -95,7 +97,8 @@ Export new helpers through `scss/_index.scss`, document them in the package docs
     Use `npm run test:visual:update` only when the visual change is intentional.
 3. Verify the affected surfaces at `sm`, `md`, and `lg` density, in every token library, and in light and dark color schemes where relevant.
 4. Verify keyboard focus, reduced motion, and accessible names remain intact.
-5. Update docs and indexes with `doc-manager`, package READMEs with `readme-manager`, design-system component docs with `ds-manager` when primitives change, and shared widget component docs when widget-kit components change.
+5. Verify coarse-pointer mobile behavior where interactions or overlays change, including 44px touch targets, 16px form text, viewport-contained overlays, and no horizontal overflow at 320px width.
+6. Update docs and indexes with `doc-manager`, package READMEs with `readme-manager`, design-system component docs with `ds-manager` when primitives change, and shared widget component docs when widget-kit components change.
 
 Read `references/review-checklist.md` for the full pre-merge checklist.
 
@@ -103,5 +106,5 @@ Read `references/review-checklist.md` for the full pre-merge checklist.
 
 - The styling layer chosen and why.
 - Helpers, primitives, templates, or styles added, changed, or removed, with paths.
-- Validation commands run and any visual, theme, density, or accessibility checks not run.
+- Validation commands run and any visual, theme, density, mobile, or accessibility checks not run.
 - Any visual snapshots updated and why.

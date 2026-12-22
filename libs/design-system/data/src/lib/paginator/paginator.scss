@@ -50,6 +50,7 @@
 .ds-paginator__select {
     box-sizing: border-box;
     height: calc(var(--ds-control-height) - var(--ds-space-1) * 2);
+    @include ds.touch-target;
     padding: 0 var(--ds-space-2);
     border: 1px solid var(--ds-color-border-strong);
     border-radius: var(--ds-radius-sm);
@@ -58,10 +59,12 @@
     font-family: inherit;
     font-size: inherit;
     cursor: pointer;
+
+    @include ds.form-text-size;
 }
 
 .ds-paginator__select:focus-visible {
-@include ds.focus-ring(2px, true);
+    @include ds.focus-ring(2px, true);
 }
 
 .ds-paginator__select:disabled {
@@ -82,6 +85,7 @@
     justify-content: center;
     min-width: calc(var(--ds-control-height) - var(--ds-space-1) * 2);
     height: calc(var(--ds-control-height) - var(--ds-space-1) * 2);
+    @include ds.touch-target-square;
     padding: 0 var(--ds-space-2);
     border: 1px solid transparent;
     border-radius: var(--ds-radius-md);
@@ -94,17 +98,18 @@
     transition:
         background-color var(--ds-motion-duration-fast)
             var(--ds-motion-easing-standard),
-        color var(--ds-motion-duration-fast)
-            var(--ds-motion-easing-standard);
+        color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
 }
 
-.ds-paginator__page-button:hover:not(:disabled) {
-    background: var(--ds-color-surface-sunken);
-    color: var(--ds-color-text);
+@include ds.hover-capable {
+    .ds-paginator__page-button:hover:not(:disabled) {
+        background: var(--ds-color-surface-sunken);
+        color: var(--ds-color-text);
+    }
 }
 
 .ds-paginator__page-button:focus-visible {
-@include ds.focus-ring(2px, true);
+    @include ds.focus-ring(2px, true);
 }
 
 .ds-paginator__page-button:disabled {
@@ -130,5 +135,13 @@
 @media (prefers-reduced-motion: reduce) {
     .ds-paginator__page-button {
         transition: none;
+    }
+}
+
+@include ds.breakpoint-down(sm) {
+    .ds-paginator__controls {
+        width: 100%;
+        margin-inline-start: 0;
+        justify-content: space-between;
     }
 }

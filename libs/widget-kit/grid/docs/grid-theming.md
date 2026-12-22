@@ -62,6 +62,7 @@ The theme's `dsGridPaginationPart` uses AG Grid's `createPart({ feature, css })`
 It matches `ds-paginator` with a 32px panel height, 4px vertical padding, range text on the left, and page size plus numbered pages on the right.
 Page-size and page-number controls use the 16px control height, select border and radius, and button radii; navigation buttons use the 24px circular icon-button size, so the panel height and alignment match `ds-paginator`.
 It also aligns hover, focus ring, disabled opacity, and the current-page primary subtle treatment with `ds-paginator`.
+On coarse pointers, the pagination part lets the panel grow to `auto` height and expands pagination buttons and the page-size selector to `--ds-touch-target-min`.
 The `dsGridEditableCellsPart` highlights editable headers and cells with `--ds-color-primary-subtle`, `--ds-color-primary`, and `--ds-color-primary-border`, including a stronger hover background.
 Do not add `::ng-deep` or `!important` overrides in widget SCSS; extend the shared theme part or theme parameters instead.
 
@@ -72,5 +73,5 @@ Do not add `::ng-deep` or `!important` overrides in widget SCSS; extend the shar
 - Keep token values in `dsGridTheme` or `createDsGridTheme()` overrides using `--ds-*` variables.
 - Add reusable AG Grid styling to the theme part in `libs/widget-kit/grid/src/lib/theming/ds-grid-theme.ts` so every grid using the theme gets it.
 - Keep widget SCSS to grid host sizing and layout. The grid host must receive a definite height; inside a flex container use `flex: 1 1 auto`, `align-self: stretch`, and `min-height: 0` rather than a percentage height over an auto-height parent.
-- Verify theme changes across token libraries, light and dark schemes, and `sm`, `md`, and `lg` density.
+- Verify theme changes across token libraries, light and dark schemes, `sm`, `md`, and `lg` density, and coarse-pointer mobile viewports when pagination or interactive controls are affected.
 - Use `npm run lint:styles`, affected Nx builds and lint, and Playwright tests to verify grid styling and pagination behaviour.

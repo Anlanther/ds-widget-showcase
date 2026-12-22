@@ -34,7 +34,9 @@ export const GENERATED_DENSITY_SCALES: DsDensityScales = {
     "iconSizeLg": "16px",
     "iconSizeXl": "20px",
     "cardPadding": "8px",
-    "tabBarHeight": "40px"
+    "tabBarHeight": "40px",
+    "touchTargetMin": "44px",
+    "formFontSizeMin": "16px"
   },
   "md": {
     "sizeBase": "24px",
@@ -61,7 +63,9 @@ export const GENERATED_DENSITY_SCALES: DsDensityScales = {
     "iconSizeLg": "20px",
     "iconSizeXl": "24px",
     "cardPadding": "16px",
-    "tabBarHeight": "56px"
+    "tabBarHeight": "56px",
+    "touchTargetMin": "44px",
+    "formFontSizeMin": "16px"
   },
   "lg": {
     "sizeBase": "32px",
@@ -88,7 +92,9 @@ export const GENERATED_DENSITY_SCALES: DsDensityScales = {
     "iconSizeLg": "24px",
     "iconSizeXl": "28px",
     "cardPadding": "24px",
-    "tabBarHeight": "72px"
+    "tabBarHeight": "72px",
+    "touchTargetMin": "44px",
+    "formFontSizeMin": "16px"
   }
 };
 

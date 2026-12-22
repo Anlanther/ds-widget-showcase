@@ -14,7 +14,7 @@
         [attr.aria-labelledby]="heading() ? headingId : null"
         [attr.aria-label]="heading() ? null : (ariaLabel() ?? 'Dialog')"
         [attr.aria-describedby]="description() ? descriptionId : null"
-        [style.max-width]="maxWidth() ?? null"
+        [style.--ds-dialog-max-width]="maxWidth() ?? null"
     >
         <header class="ds-dialog__header">
             <ds-header
@@ -27,18 +27,17 @@
                 [gap]="4"
             >
                 @if (headerAction()) {
-                    <div dsHeaderAction class="ds-dialog__header-actions">
-                        <ng-content select="[dsDialogHeaderAction]" />
-                    </div>
-                }
-                @if (showClose()) {
-                    <ds-icon-button
-                        dsHeaderAction
-                        icon="x"
-                        [label]="closeLabel()"
-                        shape="circle"
-                        (clicked)="close('close')"
-                    />
+                <div dsHeaderAction class="ds-dialog__header-actions">
+                    <ng-content select="[dsDialogHeaderAction]" />
+                </div>
+                } @if (showClose()) {
+                <ds-icon-button
+                    dsHeaderAction
+                    icon="x"
+                    [label]="closeLabel()"
+                    shape="circle"
+                    (clicked)="close('close')"
+                />
                 }
             </ds-header>
         </header>
@@ -48,9 +47,9 @@
         </div>
 
         @if (footer()) {
-            <footer class="ds-dialog__footer">
-                <ng-content select="[dsDialogFooter]" />
-            </footer>
+        <footer class="ds-dialog__footer">
+            <ng-content select="[dsDialogFooter]" />
+        </footer>
         }
     </div>
 </ng-template>

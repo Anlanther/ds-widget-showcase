@@ -56,6 +56,7 @@ Every widget declares the single `host` input from `@shared-state/shared-state` 
 The widget forwards frame `edit` and `remove` outputs through `host().onAction` as `edit` and `remove` `WidgetAction` intents, which `WorkspaceGrid` maps to its `editWidget` and `removeWidget` outputs.
 The host sets `manageable` only when widget management is allowed and the widget is not locked.
 The drag handle keeps the `widget-drag-handle` class expected by Gridster's `dragHandleClass` option.
+In the compact showcase workbench, the frame fills a full-width stacked item; the frame header toolbar wraps and uses shared touch target sizing, and the frame content scrolls internally.
 
 ## Styling
 

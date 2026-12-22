@@ -1,0 +1,241 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures/app-fixture";
+import { APP_URLS } from "./models/url.model";
+import { waitForWidgetRemotes } from "./utils/remotes";
+
+async function expectNoHorizontalOverflow(page: Page): Promise<void> {
+    const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(1);
+}
+
+async function openInteropabilityWorkspace(
+    page: Page,
+    authorizePage: { signIn(): Promise<void> },
+): Promise<void> {
+    await page.goto(APP_URLS.root);
+    await authorizePage.signIn();
+    await page.getByTestId("app-card-interopability-test").click();
+    await expect(page.getByTestId("wframe-root")).toHaveCount(3);
+}
+
+function activeGrid(page: Page) {
+    return page.locator('[data-test="wsgrid-root"]:not([hidden])');
+}
+
+test.describe("showcase mobile portrait", () => {
+    test.use({
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        isMobile: true,
+    });
+    test.describe.configure({ mode: "serial", timeout: 120000 });
+
+    test.beforeAll(async () => {
+        await waitForWidgetRemotes();
+    });
+
+    test("authorize page and shell fit the viewport with touch-sized controls", async ({
+        page,
+        authorizePage,
+        shellPage,
+    }) => {
+        await page.goto(APP_URLS.root);
+        await expect(page).toHaveURL(/\/auth\/authorize/);
+        await authorizePage.expectLoaded();
+        await expectNoHorizontalOverflow(page);
+
+        const personaBox = await page
+            .getByTestId("auth-persona-admin")
+            .boundingBox();
+        expect(personaBox?.height).toBeGreaterThanOrEqual(44);
+
+        await authorizePage.signIn();
+        await shellPage.expectAppsDirectory();
+        await expectNoHorizontalOverflow(page);
+
+        const accountButton = page.getByRole("button", {
+            name: "Account and display settings",
+        });
+        await expect(accountButton).toBeVisible();
+        await expect(
+            page.getByRole("button", { name: "Help and documentation" }),
+        ).toBeVisible();
+        await expect(
+            page.getByRole("button", { name: /Notifications/ }),
+        ).toBeVisible();
+        const accountBox = await accountButton.boundingBox();
+        expect(accountBox?.width).toBeGreaterThanOrEqual(44);
+        expect(accountBox?.height).toBeGreaterThanOrEqual(44);
+    });
+
+    test("workbench uses a fixed-height compact stack and drawer navigation", async ({
+        page,
+        authorizePage,
+    }) => {
+        await openInteropabilityWorkspace(page, authorizePage);
+        const grid = activeGrid(page);
+
+        await expect(grid.locator("gridster")).toHaveCount(0);
+        const stack = grid.getByTestId("wsgrid-stack");
+        await expect(stack).toBeVisible();
+        await expect(page.getByTestId("workspace-compact-bar")).toBeVisible();
+        await expectNoHorizontalOverflow(page);
+
+        const metrics = await stack.evaluate((element) => ({
+            clientHeight: element.clientHeight,
+            overflowY: getComputedStyle(element).overflowY,
+        }));
+        expect(metrics.overflowY).toBe("auto");
+        expect(metrics.clientHeight).toBeGreaterThan(100);
+
+        await expect(
+            page.getByRole("button", { name: /Move .* down/ }),
+        ).toHaveCount(3);
+
+        const stackItems = grid.getByTestId("wsgrid-stack-item");
+        const firstHeading = await stackItems
+            .nth(0)
+            .getByRole("heading", { level: 2 })
+            .textContent();
+        const secondHeading = await stackItems
+            .nth(1)
+            .getByRole("heading", { level: 2 })
+            .textContent();
+        await stackItems
+            .nth(0)
+            .getByRole("button", { name: /Move .* down/ })
+            .click();
+        await expect
+            .poll(async () =>
+                (
+                    await stackItems
+                        .nth(0)
+                        .getByRole("heading", { level: 2 })
+                        .textContent()
+                )?.trim(),
+            )
+            .toBe(secondHeading?.trim());
+        expect(firstHeading?.trim()).not.toBe(secondHeading?.trim());
+
+        await page.getByTestId("workspace-drawer-open").click();
+        const drawer = page.getByTestId("workspace-drawer");
+        await expect(drawer).toBeVisible();
+        await expect(
+            drawer.getByRole("heading", { name: "Workspaces" }),
+        ).toBeVisible();
+
+        await drawer.getByRole("button", { name: "Widgets" }).click();
+        const menu = page.getByTestId("wmenu-root");
+        await expect(menu).toBeVisible();
+        await expect(menu).toHaveClass(/widget-menu--docked/);
+        await expect(drawer).toHaveCount(0);
+
+        await page.getByTestId("wmenu-close").click();
+        await expect(menu).toHaveCount(0);
+    });
+
+    test("dialogs become bottom sheets and inputs avoid mobile zoom", async ({
+        page,
+        authorizePage,
+        shellPage,
+    }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.goto(APP_URLS.root);
+        await authorizePage.signIn();
+        await shellPage.openMyApps();
+        await page.getByTestId("my-apps-create").click();
+
+        const dialog = page.locator(".ds-dialog");
+        await expect(dialog).toBeVisible();
+        await expectNoHorizontalOverflow(page);
+
+        const metrics = await dialog.evaluate((element) => {
+            const rect = element.getBoundingClientRect();
+            const input = element.querySelector("input");
+            return {
+                bottom: rect.bottom,
+                width: rect.width,
+                viewportWidth: window.innerWidth,
+                viewportHeight: window.innerHeight,
+                inputFontSize: input
+                    ? Number.parseFloat(getComputedStyle(input).fontSize)
+                    : 0,
+            };
+        });
+        expect(metrics.width).toBeGreaterThanOrEqual(metrics.viewportWidth - 1);
+        expect(
+            Math.abs(metrics.bottom - metrics.viewportHeight),
+        ).toBeLessThanOrEqual(1);
+        expect(metrics.inputFontSize).toBeGreaterThanOrEqual(16);
+    });
+
+    test("user menu stays within the viewport", async ({
+        page,
+        authorizePage,
+    }) => {
+        await page.goto(APP_URLS.root);
+        await authorizePage.signIn();
+        await page
+            .getByRole("button", { name: "Account and display settings" })
+            .click();
+
+        const menu = page.getByRole("menu");
+        await expect(menu).toBeVisible();
+        const metrics = await menu.evaluate((element) => {
+            const rect = element.getBoundingClientRect();
+            return {
+                top: rect.top,
+                left: rect.left,
+                right: rect.right,
+                bottom: rect.bottom,
+                viewportWidth: window.innerWidth,
+                viewportHeight: window.innerHeight,
+            };
+        });
+        expect(metrics.left).toBeGreaterThanOrEqual(0);
+        expect(metrics.top).toBeGreaterThanOrEqual(0);
+        expect(metrics.right).toBeLessThanOrEqual(metrics.viewportWidth + 1);
+        expect(metrics.bottom).toBeLessThanOrEqual(metrics.viewportHeight + 1);
+    });
+});
+
+test.describe("showcase mobile landscape", () => {
+    test.use({
+        viewport: { width: 844, height: 390 },
+        hasTouch: true,
+        isMobile: true,
+    });
+    test.describe.configure({ mode: "serial", timeout: 120000 });
+
+    test.beforeAll(async () => {
+        await waitForWidgetRemotes();
+    });
+
+    test("compact workspace keeps the shell fixed to the viewport", async ({
+        page,
+        authorizePage,
+    }) => {
+        await openInteropabilityWorkspace(page, authorizePage);
+        await expect(
+            activeGrid(page).getByTestId("wsgrid-stack"),
+        ).toBeVisible();
+        await expectNoHorizontalOverflow(page);
+
+        const metrics = await page.evaluate(() => ({
+            viewportHeight: window.innerHeight,
+            documentHeight: document.documentElement.scrollHeight,
+            shellHeight:
+                document
+                    .querySelector<HTMLElement>(".shell")
+                    ?.getBoundingClientRect().height ?? 0,
+        }));
+        expect(metrics.documentHeight).toBeLessThanOrEqual(
+            metrics.viewportHeight + 1,
+        );
+        expect(
+            Math.abs(metrics.shellHeight - metrics.viewportHeight),
+        ).toBeLessThanOrEqual(1);
+    });
+});

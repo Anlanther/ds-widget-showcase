@@ -27,7 +27,9 @@ It references `--ds-*` custom properties from `@design-system/tokens` at runtime
 | `_layout.scss`      | `stack($gap, $align)`, `inline($gap, $align, $justify, $wrap)`, `reset-button`, `interactive-item($radius)`                                                                                    |
 | `_motion.scss`      | `transition($properties...)`, `reduced-motion`                                                                                                                                                 |
 | `_density.scss`     | `size($multiplier)`                                                                                                                                                                            |
-| `_breakpoints.scss` | `$breakpoints`, `breakpoint-down($name)`, `breakpoint-up($name)`                                                                                                                               |
+| `_breakpoints.scss` | `$breakpoints`, `breakpoint-down($name)`, `breakpoint-up($name)`, `pointer-coarse`, `hover-capable`                                                                                             |
+| `_interaction.scss` | `touch-target`, `touch-target-square`, `touch-hit-area`, `form-text-size`                                                                                                                       |
+| `_viewport.scss`    | `safe-area-offset($side, $base)`, `safe-area-padding-bottom($base)`, `safe-area-padding-top($base)`                                                                                              |
 | `_a11y.scss`        | `visually-hidden`                                                                                                                                                                              |
 | `_base.scss`        | `base-reset`                                                                                                                                                                                   |
 
@@ -49,7 +51,7 @@ For published consumers, resolve `@design-system/styles/scss` through the `sass`
 5. Follow the Sass module system and avoid global `@extend` or deprecated `@import`.
 6. Update `libs/design-system/styles/docs/design-system-styles.md` and the package reference tables.
 7. Run `npx nx build design-system-styles`, `npm run lint:styles`, and build the affected consumers.
-8. Verify the affected components in every token library, light and dark scheme, and `sm`/`md`/`lg` density.
+8. Verify the affected components in every token library, light and dark scheme, `sm`/`md`/`lg` density, and coarse-pointer mobile viewports where the helper affects interaction, form text, or viewport layout.
 
 ## Lint rules
 

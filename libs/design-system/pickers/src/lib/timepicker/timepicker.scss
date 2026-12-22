@@ -31,13 +31,16 @@
     display: flex;
     align-items: center;
     min-height: var(--ds-control-height);
+    @include ds.touch-target;
     border: 1px solid var(--ds-color-border-strong);
     border-radius: var(--ds-radius-md);
     background: var(--ds-color-surface);
     color: var(--ds-color-text);
     transition:
-        border-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard),
-        box-shadow var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
+        border-color var(--ds-motion-duration-fast)
+            var(--ds-motion-easing-standard),
+        box-shadow var(--ds-motion-duration-fast)
+            var(--ds-motion-easing-standard);
 }
 
 .ds-timepicker__control:focus-within,
@@ -53,7 +56,8 @@
 .ds-timepicker--invalid .ds-timepicker__control:focus-within,
 .ds-timepicker--invalid .ds-timepicker__control--open {
     border-color: var(--ds-color-danger);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-color-danger) 20%, transparent);
+    box-shadow: 0 0 0 3px
+        color-mix(in srgb, var(--ds-color-danger) 20%, transparent);
 }
 
 .ds-timepicker__control--disabled {
@@ -68,6 +72,7 @@
     flex: 1;
     min-width: 0;
     min-height: calc(var(--ds-control-height) - 2px);
+    @include ds.touch-target;
     padding: 0 var(--ds-space-1) 0 var(--ds-control-padding-x);
     border: none;
     background: transparent;
@@ -112,6 +117,7 @@
     justify-content: center;
     width: calc(var(--ds-control-height) - 4px);
     height: calc(var(--ds-control-height) - 4px);
+    @include ds.touch-target-square;
     margin-inline-end: var(--ds-space-1);
     padding: 0;
     flex: none;
@@ -122,13 +128,15 @@
     cursor: pointer;
 }
 
-.ds-timepicker__clear:hover {
-    background: var(--ds-color-surface-sunken);
-    color: var(--ds-color-text);
+@include ds.hover-capable {
+    .ds-timepicker__clear:hover {
+        background: var(--ds-color-surface-sunken);
+        color: var(--ds-color-text);
+    }
 }
 
 .ds-timepicker__clear:focus-visible {
-@include ds.focus-ring(1px, false);
+    @include ds.focus-ring(1px, false);
 }
 
 .ds-timepicker__message {
@@ -147,8 +155,18 @@
     display: flex;
     flex-direction: column;
     gap: var(--ds-space-4);
-    min-width: calc(var(--ds-size-base) * 11);
+    min-width: min(
+        calc(var(--ds-size-base) * 11),
+        calc(100vw - var(--ds-space-5) * 2)
+    );
+    max-width: calc(100vw - var(--ds-space-5) * 2);
+    max-height: calc(100vh - var(--ds-space-5) * 2);
+
+    @supports (height: 100dvh) {
+        max-height: calc(100dvh - var(--ds-space-5) * 2);
+    }
     padding: var(--ds-space-4);
+    overflow-y: auto;
     border: 1px solid var(--ds-color-border);
     border-radius: var(--ds-radius-lg);
     background: var(--ds-color-surface-raised);
@@ -178,6 +196,7 @@
 
 .ds-timepicker__fields {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-end;
     gap: var(--ds-space-3);
 }
@@ -199,6 +218,7 @@
 .ds-timepicker__select {
     box-sizing: border-box;
     height: calc(var(--ds-control-height) - var(--ds-space-1) * 2);
+    @include ds.touch-target;
     padding: 0 var(--ds-space-2);
     border: 1px solid var(--ds-color-border-strong);
     border-radius: var(--ds-radius-sm);
@@ -208,10 +228,12 @@
     font-size: var(--ds-font-size-md);
     font-variant-numeric: tabular-nums;
     cursor: pointer;
+
+    @include ds.form-text-size;
 }
 
 .ds-timepicker__select:focus-visible {
-@include ds.focus-ring(2px, true);
+    @include ds.focus-ring(2px, true);
 }
 
 .ds-timepicker__footer {

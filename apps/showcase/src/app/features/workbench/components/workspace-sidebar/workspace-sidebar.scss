@@ -132,3 +132,18 @@
         display: none;
     }
 }
+
+:host(.workspace-sidebar-host--drawer),
+:host(.workspace-sidebar-host--drawer.workspace-sidebar-host--collapsed) {
+    flex: 1 1 auto;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    border-right: none;
+    border-bottom: none;
+    transition: none;
+}
+
+:host(.workspace-sidebar-host--drawer) .workspace-sidebar {
+    padding: var(--ds-space-3) var(--ds-space-4);
+}

@@ -29,6 +29,13 @@ import {
 } from "@design-system/data";
 ```
 
+## Mobile and touch behavior
+
+- `ds-sort-header` uses a touch-sized hit area on coarse pointers, and its hover styling is gated behind `hover: hover`.
+- `ds-table` gates row hover styling behind `hover: hover` so taps do not leave sticky hover rows.
+- `ds-paginator` uses touch-sized page and navigation buttons on coarse pointers, and below `sm` its controls fill the available width with space-between alignment instead of overflowing.
+- `ds-icon-button` navigation controls in the paginator inherit the shared square touch target.
+
 ## Components
 
 ### `ds-sort-header`

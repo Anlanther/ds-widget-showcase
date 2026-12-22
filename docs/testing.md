@@ -62,3 +62,9 @@ await page.getByTestId("sconsole-message").locator("input").fill("Hello");
 ```
 
 Prefer `getByTestId` for application and widget elements. Keep role locators for overlay options and third-party DOM such as AG Grid and Gridster internals.
+
+## Mobile coverage
+
+`tests/mobile.spec.ts` runs the showcase flows at phone portrait (`390 × 844`) and landscape (`844 × 390`) viewports with touch and mobile emulation.
+It uses `data-test` attributes for the compact workspace bar, stacked widget grid, workspace drawer, widget menu, and existing app, auth, and dialog elements.
+Compact workspace assertions in `tests/workbench-layout.spec.ts` use the `wsgrid-stack` test ID, while desktop Gridster assertions continue to use `wsgrid-gridster` and `wsgrid-item`.

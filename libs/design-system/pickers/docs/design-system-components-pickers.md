@@ -21,6 +21,14 @@ All date parsing, arithmetic, formatting, and comparison in the picker component
 import { DsDatepicker, DsTimepicker } from "@design-system/pickers";
 ```
 
+## Mobile and touch behavior
+
+- Datepicker and timepicker triggers and footer actions use touch-sized hit areas on coarse pointers.
+- Datepicker day buttons expand to the touch target minimum on coarse pointers, and the calendar panel scrolls internally when needed.
+- Timepicker hour, minute, and second selects use `ds.form-text-size`, so they render at least `--ds-form-font-size-min` (`16px`) on coarse pointers and below `sm`.
+- Both picker panels are capped to the viewport with a `dvh` fallback, reposition with the overlay service on `visualViewport` changes, and keep focus trapping and focus restoration on touch devices.
+- Hover styling for day cells and picker actions is gated behind `hover: hover`, while selected and active states remain visible on touch.
+
 ## Components
 
 ### `ds-datepicker`

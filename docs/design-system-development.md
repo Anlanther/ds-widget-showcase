@@ -5,7 +5,7 @@ This document covers working on the design system packages and the workspace gua
 ## Project layout
 
 - `libs/design-system/tokens` is the framework-agnostic `@design-system/tokens` package with named token libraries and light/dark palettes in `themes/`.
-- `libs/design-system/styles` is the framework-agnostic Sass `@design-system/styles` package with shared mixins, functions, breakpoints, and base reset; it is consumed through Sass include paths and has no JavaScript runtime entry point.
+- `libs/design-system/styles` is the framework-agnostic Sass `@design-system/styles` package with shared mixins, functions, breakpoints, touch and safe-area helpers, and base reset; it is consumed through Sass include paths and has no JavaScript runtime entry point.
 - `libs/design-system/icons` is the framework-agnostic `@design-system/icons` package.
 - `libs/design-system/ui` is the Angular `@design-system/ui` package for the provider, service, density directive, and foundational primitives.
 - `libs/design-system/navigation` is the Angular `@design-system/navigation` package for navigation lists, tabs, tab bars, lists, and steppers.
@@ -17,7 +17,7 @@ This document covers working on the design system packages and the workspace gua
 - `libs/design-system/pickers` is the Angular `@design-system/pickers` package for date and time pickers.
 - `libs/design-system/pipes` is the Angular `@design-system/pipes` package for shared standalone pipes, including `dsDate` date formatting.
 - `libs/design-system/tree` is the Angular `@design-system/tree` package for the draggable CRUD tree and its node slot directives.
-- `libs/design-system/ui/src/lib/core` contains the provider, service, config, and density directive.
+- `libs/design-system/ui/src/lib/core` contains the provider, service, config, density directive, and media query service.
 - `libs/design-system/ui/src/lib/components` contains the foundational primitives.
 - `libs/design-system/ui/.storybook` contains Storybook configuration, preview providers, and preview styles.
 - Each component package has its own `project.json`, `package.json`, `ng-package.json`, TypeScript configs, `src/index.ts`, `README.md`, and `docs/` folder.
@@ -53,6 +53,7 @@ Do not hand-edit generated token libraries or static CSS.
 - Keep templates and styles in separate `.html` and `.scss` files with relative `templateUrl` and `styleUrl`.
 - Use existing semantic CSS custom properties instead of hardcoded colours and dimensions.
 - Load shared Sass helpers with `@use "index" as ds;` and add `lib.styleIncludePaths: ["../styles/scss"]` to `ng-package.json` when a component package uses `@design-system/styles`.
+- Support mobile and touch input in every component: apply touch target and form text size helpers, gate hover styling, use shared breakpoints and `DsMediaQueryService` for responsive structure, keep overlays viewport-capped, and verify coarse-pointer viewports; see [mobile-instructions.md](../.github/instructions/mobile-instructions.md).
 - Import token types from `@design-system/tokens` and icon types from `@design-system/icons`.
 - Consume semantic token CSS custom properties only; components must render correctly with every token library in `DS_THEMES` and with both light and dark schemes.
 - Add the component to the owning package's public API file:
@@ -88,7 +89,7 @@ See [design-system-icons.md](../libs/design-system/icons/docs/design-system-icon
 Components are previewed through colocated `*.stories.ts` files in Storybook.
 Storybook configuration lives in `libs/design-system/ui/.storybook` and discovers stories from every design system component package.
 Storybook bundles with Vite through `@storybook/angular-vite`, and the `@design-system/styles` Sass include path is configured through `stylePreprocessorOptions.includePaths` on the `storybook` and `build-storybook` targets.
-The preview registers `provideDesignSystem({ density: "md" })` and includes the static token stylesheet with all token libraries.
+The preview registers `provideDesignSystem({ density: "md" })` and includes the static token stylesheet with all token libraries, with mobile viewport presets for checking compact layouts.
 Start the component catalog on port `4500`:
 
 ```sh
@@ -206,4 +207,5 @@ Storybook stories provide the interactive component preview, and Playwright cove
 The root Playwright suite, run with `npm run test:visual`, resets the Playwright state file and runs all specs under `tests/`: the visual baseline for the authorize page, Apps, My Apps, the Interopability workspace, and the Console Lab workspace, plus the core grid workspace and showcase console specs.
 `npm run test:visual:update` refreshes reviewed intentional visual snapshots.
 Widget-local Playwright tests run with `npx nx run widgets-core-filter:e2e`, `npx nx run widgets-core-grid:e2e`, and `npx nx run widgets-showcase-console:e2e`.
-Add unit, accessibility, and end-to-end tests before treating component contracts as stable across many applications.
+The root suite includes `tests/mobile.spec.ts`, which covers phone portrait and landscape flows with touch emulation.
+Add unit, accessibility, mobile, and end-to-end tests before treating component contracts as stable across many applications.

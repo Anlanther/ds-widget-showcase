@@ -76,6 +76,7 @@
     align-items: center;
     gap: var(--ds-space-1);
     min-height: var(--ds-control-height);
+    @include ds.touch-target;
     padding-block: var(--ds-control-padding-y);
     padding-inline-end: var(--ds-space-2);
     padding-inline-start: calc(
@@ -85,8 +86,10 @@
     @include ds.transition(background-color);
 }
 
-.ds-checkbox-tree__row:hover {
-    background: var(--ds-color-surface-sunken);
+@include ds.hover-capable {
+    .ds-checkbox-tree__row:hover {
+        background: var(--ds-color-surface-sunken);
+    }
 }
 
 .ds-checkbox-tree__toggle,
@@ -96,6 +99,7 @@
     justify-content: center;
     width: var(--ds-control-height);
     height: var(--ds-control-height);
+    @include ds.touch-target-square;
     flex: none;
 }
 
@@ -106,9 +110,11 @@
     @include ds.transition(background-color, color);
 }
 
-.ds-checkbox-tree__toggle:hover {
-    background: var(--ds-color-surface);
-    color: var(--ds-color-text);
+@include ds.hover-capable {
+    .ds-checkbox-tree__toggle:hover {
+        background: var(--ds-color-surface);
+        color: var(--ds-color-text);
+    }
 }
 
 .ds-checkbox-tree--disabled .ds-checkbox-tree__toggle {
@@ -123,6 +129,7 @@
     flex: 1;
     min-width: 0;
     min-height: calc(var(--ds-control-height) - var(--ds-space-1) * 2);
+    @include ds.touch-target;
     color: inherit;
     font-size: var(--ds-font-size-md);
     cursor: pointer;

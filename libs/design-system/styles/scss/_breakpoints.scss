@@ -17,3 +17,15 @@ $breakpoints: (
         @content;
     }
 }
+
+@mixin pointer-coarse {
+    @media (pointer: coarse) {
+        @content;
+    }
+}
+
+@mixin hover-capable {
+    @media (hover: hover) {
+        @content;
+    }
+}

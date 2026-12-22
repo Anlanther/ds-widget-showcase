@@ -18,6 +18,7 @@
     justify-content: center;
     width: var(--ds-control-height);
     height: var(--ds-control-height);
+    @include ds.touch-target-square;
     border-radius: var(--ds-radius-sm);
     color: var(--ds-color-text-muted);
     cursor: grab;
@@ -25,9 +26,11 @@
     user-select: none;
 }
 
-.ds-drag-handle:hover:not(:disabled) {
-    background: var(--ds-color-surface-sunken);
-    color: var(--ds-color-text);
+@include ds.hover-capable {
+    .ds-drag-handle:hover:not(:disabled) {
+        background: var(--ds-color-surface-sunken);
+        color: var(--ds-color-text);
+    }
 }
 
 .ds-drag-handle:active:not(:disabled) {

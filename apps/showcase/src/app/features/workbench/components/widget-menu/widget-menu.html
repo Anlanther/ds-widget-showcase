@@ -1,4 +1,5 @@
 <header class="widget-menu__header" data-test="wmenu-header">
+    @if (!docked()) {
     <ds-drag-handle
         label="Move widget menu"
         title="Drag or use arrow keys to move"
@@ -9,12 +10,14 @@
         (pointercancel)="onDragEnd($event)"
         (keydown)="onDragKeydown($event)"
     />
+    }
 
     <div class="widget-menu__heading">
         <span class="widget-menu__title">Widgets</span>
         <ds-badge size="sm" variant="neutral">{{ widgets().length }}</ds-badge>
     </div>
 
+    @if (!docked()) {
     <ds-icon-button
         data-test="wmenu-collapse-toggle"
         [icon]="collapsed() ? 'chevron-down' : 'chevron-up'"
@@ -24,6 +27,7 @@
         controls="widget-menu-body"
         (clicked)="toggleCollapsed()"
     />
+    }
 
     <ds-icon-button
         icon="x"
@@ -34,7 +38,7 @@
     />
 </header>
 
-@if (!collapsed()) {
+@if (docked() || !collapsed()) {
 <div class="widget-menu__body" id="widget-menu-body" data-test="wmenu-body">
     <div class="widget-menu__controls">
         <ds-input

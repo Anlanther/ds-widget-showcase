@@ -4,6 +4,13 @@ The showcase top `ds-tab-bar` exposes right-aligned utility controls: help and n
 The user menu contains the token library selection, the light/dark mode toggle, the component size options, and log out.
 For token library configuration and token source files, see [widget-design-tokens.md](./widget-design-tokens.md).
 
+## Compact and mobile behavior
+
+- The shell uses `100dvh` height and applies top and bottom safe-area padding plus inline safe-area insets for notch and home-indicator clearance.
+- The tab strip shrinks with `flex: 1 1 auto` and `min-width: 0` so tabs scroll horizontally instead of pushing utility actions off screen.
+- `ds-tab-bar` reduces its gap and inline padding below `sm`, while the brand name and lock status label hide below `md` to preserve space for tabs and utility controls.
+- Utility buttons use touch-sized hit areas on coarse pointers, and the user menu is portaled with viewport-capped width and height so it stays on screen.
+
 ## User menu
 
 The `user` icon opens a `ds-menu` with the signed-in user's name as its heading, falling back to `Account`.

@@ -21,6 +21,11 @@
     flex-direction: column;
     width: min(100%, calc(var(--ds-size-base) * 30));
     max-height: min(90vh, calc(var(--ds-size-base) * 24));
+
+    @supports (height: 100dvh) {
+        max-height: min(90dvh, calc(var(--ds-size-base) * 24));
+    }
+    @include ds.safe-area-padding-bottom(0px);
     margin-inline: auto;
     border: 1px solid var(--ds-color-border);
     border-bottom: none;
@@ -38,7 +43,7 @@
 }
 
 .ds-bottom-sheet:focus-visible {
-@include ds.focus-ring(-2px, false);
+    @include ds.focus-ring(-2px, false);
 }
 
 @keyframes ds-sheet-backdrop-in {

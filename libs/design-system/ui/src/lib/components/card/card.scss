@@ -40,9 +40,11 @@
         var(--ds-shadow-sm);
 }
 
-.ds-card--interactive:hover:not(.ds-card--disabled) {
-    border-color: var(--ds-color-primary-border);
-    box-shadow: var(--ds-shadow-sm);
+@include ds.hover-capable {
+    .ds-card--interactive:hover:not(.ds-card--disabled) {
+        border-color: var(--ds-color-primary-border);
+        box-shadow: var(--ds-shadow-sm);
+    }
 }
 
 .ds-card--disabled {

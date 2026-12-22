@@ -40,6 +40,8 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Use `dsDate` from `@design-system/pipes` for template date formatting backed by `DateService`; follow `.github/instructions/dates-instructions.md` for all date and time handling
 - When using external templates/styles, use paths relative to the component TS file.
 - For SCSS and visual styling, follow `.github/instructions/styling-instructions.md`.
+- Use `DsMediaQueryService` from `@design-system/ui` with `DS_BREAKPOINTS` and the breakpoint query helpers from `@design-system/tokens` for responsive component logic; do not read `window.innerWidth` or duplicate breakpoint media queries in TypeScript.
+- Provide pointer-based drag or explicit move controls for touch when an interaction uses HTML5 drag-and-drop, and do not rely on hover-only affordances; follow `.github/instructions/mobile-instructions.md`.
 
 ## State Management
 

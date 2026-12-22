@@ -4,4 +4,4 @@ The canonical agent instructions for this project live in [`AGENTS.md`](../AGENT
 Read that file first and follow it for all work in this repository.
 
 Additional, task-specific instructions live in [`.github/instructions/`](./instructions/).
-Consult the relevant file there when the current task touches the matching technology or concern, for example `angular-instructions.md` when working on an Angular project, `nx-instructions.md` for Nx configuration, `styling-instructions.md` for SCSS or visual styling, `dates-instructions.md` for date or time handling, and `test-ids-instructions.md` for adding or using `data-test` attributes.
+Consult the relevant file there when the current task touches the matching technology or concern, for example `angular-instructions.md` when working on an Angular project, `nx-instructions.md` for Nx configuration, `styling-instructions.md` for SCSS or visual styling, `dates-instructions.md` for date or time handling, `test-ids-instructions.md` for adding or using `data-test` attributes, and `mobile-instructions.md` for responsive, touch, overlay, or compact layout changes.

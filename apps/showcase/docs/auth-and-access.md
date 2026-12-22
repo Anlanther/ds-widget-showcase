@@ -16,6 +16,7 @@ The auth feature lives in [features/auth](../src/app/features/auth/auth.routes.t
 - [oauth-api.ts](../src/app/core/backend/oauth-api.ts) wraps the OAuth endpoints and validates every response before the client uses it.
 - The mock backend in [mock-oauth.mjs](../../../tools/local-backend/mock-oauth.mjs) keeps the opaque session server-side and sets the HttpOnly `showcase_mock_session` cookie; the client never stores tokens in browser storage or signals.
 - Only the transient pending PKCE request lives in `sessionStorage`, and mock authorization codes expire after 2 minutes while sessions expire after 8 hours.
+- The authorize and callback pages use `100dvh` with a `100vh` fallback and apply safe-area padding on all sides, with reduced padding below `sm`, so panels stay usable on notched phones and landscape viewports.
 
 ## Session state
 

@@ -58,6 +58,7 @@
     justify-content: center;
     gap: var(--ds-space-2);
     min-height: calc(var(--ds-control-height) - var(--ds-space-1) * 2 - 2px);
+    @include ds.touch-target;
     padding: 0 var(--ds-control-padding-x);
     flex: 1;
     border: 1px solid transparent;
@@ -71,18 +72,22 @@
     white-space: nowrap;
     cursor: pointer;
     transition:
-        background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard),
+        background-color var(--ds-motion-duration-fast)
+            var(--ds-motion-easing-standard),
         color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard),
-        box-shadow var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
+        box-shadow var(--ds-motion-duration-fast)
+            var(--ds-motion-easing-standard);
 }
 
-.ds-button-toggle__button:hover:not(:disabled) {
-    background: var(--ds-color-surface);
-    color: var(--ds-color-text);
+@include ds.hover-capable {
+    .ds-button-toggle__button:hover:not(:disabled) {
+        background: var(--ds-color-surface);
+        color: var(--ds-color-text);
+    }
 }
 
 .ds-button-toggle__button:focus-visible {
-@include ds.focus-ring(-2px, true);
+    @include ds.focus-ring(-2px, true);
 }
 
 .ds-button-toggle__button:disabled {

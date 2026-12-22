@@ -22,6 +22,14 @@ import {
 } from "@design-system/navigation";
 ```
 
+## Mobile and touch behavior
+
+- Tabs, close buttons, navigation items, list items, and step headers use touch-sized hit areas on coarse pointers.
+- The tabs strip scrolls horizontally, and the active tab scrolls into view with nearest block and inline alignment.
+- `ds-tab-bar` reduces its gap and inline padding below `sm` while keeping projected actions reachable.
+- `ds-stepper` makes its horizontal step navigation scrollable below `md` instead of overflowing the layout.
+- Hover styling is gated behind `hover: hover`, while active, selected, and focus states remain visible on touch.
+
 ## Components
 
 ### `ds-tabs`

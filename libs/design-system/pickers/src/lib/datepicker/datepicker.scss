@@ -31,13 +31,16 @@
     display: flex;
     align-items: center;
     min-height: var(--ds-control-height);
+    @include ds.touch-target;
     border: 1px solid var(--ds-color-border-strong);
     border-radius: var(--ds-radius-md);
     background: var(--ds-color-surface);
     color: var(--ds-color-text);
     transition:
-        border-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard),
-        box-shadow var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
+        border-color var(--ds-motion-duration-fast)
+            var(--ds-motion-easing-standard),
+        box-shadow var(--ds-motion-duration-fast)
+            var(--ds-motion-easing-standard);
 }
 
 .ds-datepicker__control:focus-within,
@@ -53,7 +56,8 @@
 .ds-datepicker--invalid .ds-datepicker__control:focus-within,
 .ds-datepicker--invalid .ds-datepicker__control--open {
     border-color: var(--ds-color-danger);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-color-danger) 20%, transparent);
+    box-shadow: 0 0 0 3px
+        color-mix(in srgb, var(--ds-color-danger) 20%, transparent);
 }
 
 .ds-datepicker__control--disabled {
@@ -68,6 +72,7 @@
     flex: 1;
     min-width: 0;
     min-height: calc(var(--ds-control-height) - 2px);
+    @include ds.touch-target;
     padding: 0 var(--ds-space-1) 0 var(--ds-control-padding-x);
     border: none;
     background: transparent;
@@ -112,6 +117,7 @@
     justify-content: center;
     width: calc(var(--ds-control-height) - 4px);
     height: calc(var(--ds-control-height) - 4px);
+    @include ds.touch-target-square;
     margin-inline-end: var(--ds-space-1);
     padding: 0;
     flex: none;
@@ -122,13 +128,15 @@
     cursor: pointer;
 }
 
-.ds-datepicker__clear:hover {
-    background: var(--ds-color-surface-sunken);
-    color: var(--ds-color-text);
+@include ds.hover-capable {
+    .ds-datepicker__clear:hover {
+        background: var(--ds-color-surface-sunken);
+        color: var(--ds-color-text);
+    }
 }
 
 .ds-datepicker__clear:focus-visible {
-@include ds.focus-ring(1px, false);
+    @include ds.focus-ring(1px, false);
 }
 
 .ds-datepicker__message {
@@ -147,8 +155,18 @@
     display: flex;
     flex-direction: column;
     gap: var(--ds-space-3);
-    min-width: calc(var(--ds-size-base) * 13);
+    min-width: min(
+        calc(var(--ds-size-base) * 13),
+        calc(100vw - var(--ds-space-5) * 2)
+    );
+    max-width: calc(100vw - var(--ds-space-5) * 2);
+    max-height: calc(100vh - var(--ds-space-5) * 2);
+
+    @supports (height: 100dvh) {
+        max-height: calc(100dvh - var(--ds-space-5) * 2);
+    }
     padding: var(--ds-space-4);
+    overflow-y: auto;
     border: 1px solid var(--ds-color-border);
     border-radius: var(--ds-radius-lg);
     background: var(--ds-color-surface-raised);
@@ -229,6 +247,12 @@
     justify-content: center;
     width: calc(var(--ds-size-base) * 1.25);
     height: calc(var(--ds-size-base) * 1.25);
+    @include ds.pointer-coarse {
+        width: 100%;
+        max-width: var(--ds-touch-target-min);
+        height: auto;
+        aspect-ratio: 1 / 1;
+    }
     padding: 0;
     border: 1px solid transparent;
     border-radius: var(--ds-radius-full);
@@ -241,16 +265,17 @@
     transition:
         background-color var(--ds-motion-duration-fast)
             var(--ds-motion-easing-standard),
-        color var(--ds-motion-duration-fast)
-            var(--ds-motion-easing-standard);
+        color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
 }
 
-.ds-datepicker__day:hover:not(:disabled) {
-    background: var(--ds-color-surface-sunken);
+@include ds.hover-capable {
+    .ds-datepicker__day:hover:not(:disabled) {
+        background: var(--ds-color-surface-sunken);
+    }
 }
 
 .ds-datepicker__day:focus-visible {
-@include ds.focus-ring(1px, true);
+    @include ds.focus-ring(1px, true);
 }
 
 .ds-datepicker__day:disabled {
@@ -280,8 +305,10 @@
     font-weight: var(--ds-font-weight-semibold);
 }
 
-.ds-datepicker__day--selected:hover:not(:disabled) {
-    background: var(--ds-color-primary-hover);
+@include ds.hover-capable {
+    .ds-datepicker__day--selected:hover:not(:disabled) {
+        background: var(--ds-color-primary-hover);
+    }
 }
 
 .ds-datepicker__footer {

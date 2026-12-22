@@ -122,6 +122,21 @@ role/label and add a `TODO: verify selector` comment; flag these to the user at 
 
 Start from `templates/spec.ts` for the spec skeleton; adapt its locators, page objects, and steps to this project.
 
+For responsive UI, add a mobile spec that configures phone portrait and landscape viewports with touch emulation:
+
+```ts
+test.describe("mobile", () => {
+    test.use({
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        isMobile: true,
+    });
+});
+```
+
+Repeat with `844x390` for landscape, and use `getByTestId` for compact layout assertions.
+Assert that `document.documentElement.scrollWidth - window.innerWidth` is at most 1, interactive targets are at least 44px, text inputs are at least 16px, and overlays stay inside the viewport.
+
 ## Step 6: Handle API/backend dependencies
 
 - If the app talks to a backend that may not run in the test environment, use the route-mocking

@@ -22,3 +22,15 @@ export const WIDGET_MIN_COLS = 2;
 export const WIDGET_MIN_ROWS = 2;
 export const WIDGET_MAX_COLS = WIDGET_GRID_COLUMNS;
 export const WIDGET_MAX_ROWS = WIDGET_GRID_MAX_ROWS;
+export const WIDGET_STACK_MIN_HEIGHT = 320;
+export const WIDGET_STACK_MAX_HEIGHT = 760;
+export const WIDGET_STACK_ROW_HEIGHT = 88;
+
+export function widgetStackHeightForRows(rows: number): number {
+    const safeRows = Number.isFinite(rows) && rows > 0 ? rows : WIDGET_MIN_ROWS;
+    const height = safeRows * WIDGET_STACK_ROW_HEIGHT - WIDGET_GRID_MARGIN;
+    return Math.min(
+        WIDGET_STACK_MAX_HEIGHT,
+        Math.max(WIDGET_STACK_MIN_HEIGHT, height),
+    );
+}

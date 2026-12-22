@@ -88,6 +88,8 @@
   --ds-icon-size-xl: 24px;
   --ds-card-padding: 16px;
   --ds-tab-bar-height: 56px;
+  --ds-touch-target-min: 44px;
+  --ds-form-font-size-min: 16px;
 }
 
 [data-ds-color-scheme='dark'] {
@@ -652,6 +654,8 @@
   --ds-icon-size-xl: 20px;
   --ds-card-padding: 8px;
   --ds-tab-bar-height: 40px;
+  --ds-touch-target-min: 44px;
+  --ds-form-font-size-min: 16px;
 }
 
 [data-ds-density='md'] {
@@ -680,6 +684,8 @@
   --ds-icon-size-xl: 24px;
   --ds-card-padding: 16px;
   --ds-tab-bar-height: 56px;
+  --ds-touch-target-min: 44px;
+  --ds-form-font-size-min: 16px;
 }
 
 [data-ds-density='lg'] {
@@ -708,4 +714,6 @@
   --ds-icon-size-xl: 28px;
   --ds-card-padding: 24px;
   --ds-tab-bar-height: 72px;
+  --ds-touch-target-min: 44px;
+  --ds-form-font-size-min: 16px;
 }

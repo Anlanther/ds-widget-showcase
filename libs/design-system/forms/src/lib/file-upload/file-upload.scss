@@ -46,11 +46,13 @@
     @include ds.transition(border-color, background-color, box-shadow);
 }
 
-.ds-file-upload__dropzone:not(.ds-file-upload__dropzone--disabled):not(
-        .ds-file-upload__dropzone--loading
-    ):hover {
-    border-color: var(--ds-color-primary);
-    background: var(--ds-color-surface-muted);
+@include ds.hover-capable {
+    .ds-file-upload__dropzone:not(.ds-file-upload__dropzone--disabled):not(
+            .ds-file-upload__dropzone--loading
+        ):hover {
+        border-color: var(--ds-color-primary);
+        background: var(--ds-color-surface-muted);
+    }
 }
 
 .ds-file-upload__dropzone:focus-within {
@@ -186,15 +188,18 @@
     flex: none;
     width: var(--ds-icon-size-md);
     height: var(--ds-icon-size-md);
+    @include ds.touch-target-square;
     border-radius: var(--ds-radius-full);
     color: var(--ds-color-text-muted);
 
     @include ds.transition(background-color, color);
 }
 
-.ds-file-upload__remove:hover {
-    background: var(--ds-color-surface-sunken);
-    color: var(--ds-color-text);
+@include ds.hover-capable {
+    .ds-file-upload__remove:hover {
+        background: var(--ds-color-surface-sunken);
+        color: var(--ds-color-text);
+    }
 }
 
 .ds-file-upload__remove:focus-visible {

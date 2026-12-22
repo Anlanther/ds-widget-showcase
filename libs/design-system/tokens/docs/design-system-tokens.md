@@ -62,7 +62,7 @@ The override stylesheet is removed again when `reset()`, a default `configure()`
 - `shadow` - elevation and focus ring shadows.
 - `motion` - durations and easing.
 - `zIndex` - stacking order for dropdowns, overlays, modals, and toasts.
-- `densityScales` - shared spacing, control sizes, font sizes, icon sizes, card padding, and tab bar height for `sm`, `md`, and `lg`.
+- `densityScales` - shared spacing, control sizes, font sizes, icon sizes, card padding, tab bar height, `touchTargetMin` (`44px`), and `formFontSizeMin` (`16px`) for `sm`, `md`, and `lg`.
 
 CSS variable names are derived from token keys:
 
@@ -72,7 +72,13 @@ CSS variable names are derived from token keys:
 - Shadows become `--ds-shadow-*`.
 - Motion becomes `--ds-motion-*`.
 - Z-index becomes `--ds-z-*`.
-- Density scales become `--ds-*`, for example `--ds-size-base`, `--ds-control-height`, `--ds-space-4`, `--ds-font-size-md`, `--ds-icon-size-md`, `--ds-card-padding`, and `--ds-tab-bar-height`.
+- Density scales become `--ds-*`, for example `--ds-size-base`, `--ds-control-height`, `--ds-space-4`, `--ds-font-size-md`, `--ds-icon-size-md`, `--ds-card-padding`, `--ds-tab-bar-height`, `--ds-touch-target-min`, and `--ds-form-font-size-min`.
+
+## Breakpoints
+
+The styles package owns the Sass breakpoint map (`sm` 520px, `md` 720px, `lg` 900px) in `libs/design-system/styles/scss/_breakpoints.scss`.
+The tokens package exports `DS_BREAKPOINTS`, `dsBreakpointDownQuery`, and `dsBreakpointUpQuery` from `@design-system/tokens` with the same values so TypeScript component logic uses one breakpoint definition.
+`DsMediaQueryService` from `@design-system/ui` caches signal-based `matchMedia` results for responsive component logic.
 
 ## Configuring the design system
 
@@ -135,6 +141,9 @@ The three presets map to the requested base sizes:
 | `sm`    | 16px      | 16px           | Compact layouts     |
 | `md`    | 24px      | 24px           | Default layouts     |
 | `lg`    | 32px      | 32px           | Comfortable layouts |
+
+All three scales share `touchTargetMin` 44px and `formFontSizeMin` 16px.
+Components use the coarse-pointer touch target and form text mixins so mobile sizing stays independent of the selected density preset.
 
 Density can be configured at three levels:
 

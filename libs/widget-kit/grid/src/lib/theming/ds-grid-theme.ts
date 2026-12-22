@@ -125,6 +125,21 @@ const dsGridPaginationPart = createPart({
             outline: 2px solid var(--ds-color-focus-ring);
             outline-offset: 2px;
         }
+        @media (pointer: coarse) {
+            .ag-paging-panel {
+                height: auto;
+                min-height: var(--ag-pagination-panel-height);
+            }
+            .ag-paging-button,
+            .ag-paging-page-number {
+                min-width: var(--ds-touch-target-min);
+                min-height: var(--ds-touch-target-min);
+            }
+            .ag-paging-page-size .ag-picker-field-wrapper {
+                min-height: var(--ds-touch-target-min);
+                height: var(--ds-touch-target-min);
+            }
+        }
     `,
 });
 

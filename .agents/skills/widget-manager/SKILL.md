@@ -1,6 +1,6 @@
 ---
 name: widget-manager
-description: Creates, moves, and edits showcase workbench widgets, each packaged as an independently deployable Module Federation remote under apps/widgets and rendered by showcase through the shared Angular runtime. Covers the per-widget remote layout with models and constants, module federation config, token-driven styling across token libraries and densities, workbench registration, validation, and widget-specific conventions. Use when creating, editing, moving, or refactoring a widget in apps/widgets or apps/showcase/src/app/features/workbench. Shared components used by multiple widgets belong to widget-kit-manager and libs/widget-kit; never import a component from another widget.
+description: Creates, moves, and edits showcase workbench widgets, each packaged as an independently deployable Module Federation remote under apps/widgets and rendered by showcase through the shared Angular runtime. Covers the per-widget remote layout with models and constants, module federation config, token-driven styling across token libraries and densities, workbench registration, compact mobile layout, validation, and widget-specific conventions. Use when creating, editing, moving, or refactoring a widget in apps/widgets or apps/showcase/src/app/features/workbench. Shared components used by multiple widgets belong to widget-kit-manager and libs/widget-kit; never import a component from another widget.
 ---
 
 # Widget Manager
@@ -8,7 +8,7 @@ description: Creates, moves, and edits showcase workbench widgets, each packaged
 This skill owns showcase workbench widgets and their Module Federation remotes under `apps/widgets`.
 Each widget is an independently deployable Angular remote that exposes `./Widget` and `./Metadata`, and showcase loads it at runtime through `apps/showcase/public/module-federation.manifest.json` using shared singleton Angular and design system runtimes.
 
-Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration, `.github/instructions/dates-instructions.md` when touching date or time behavior, and `.github/instructions/test-ids-instructions.md` when adding or changing `data-test` attributes.
+Read `AGENTS.md`, `.github/instructions/angular-instructions.md`, and `.github/instructions/mobile-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration, `.github/instructions/dates-instructions.md` when touching date or time behavior, and `.github/instructions/test-ids-instructions.md` when adding or changing `data-test` attributes.
 Read `docs/adr/0004-widget-remotes-and-shared-runtime.md` and `docs/adr/0005-widget-contract-messaging-and-host-commands.md` before changing shared runtime, widget contracts, or host-remote communication.
 Read `docs/adr/0005-widget-contract-messaging-and-host-commands.md`, `docs/adr/0015-interop-library-and-message-catalog.md`, `apps/showcase/docs/app-channels.md`, `libs/interop/docs/channels-and-messaging.md`, and `libs/interop/docs/message-catalog.md` when changing widget messaging or app channel behavior.
 Reusable design system primitives belong to `ds-manager`, shared widget components used by multiple widgets to `widget-kit-manager` and `libs/widget-kit/<domain>`, shared SCSS and styling rules to `styling-manager`, interop messaging, channels, and host commands to `interop-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and state ownership, persistence, and cross-remote state patterns to `state-management`.
@@ -91,6 +91,8 @@ Open `references/component-and-token-conventions.md` for the single `host` input
 Widgets declare the single `host` input and derive `appId`, `widgetId`, and `workspaceId` signals with `widgetHostIdentity(this.host)`; use `injectInterop()` and the `@interop/interop` message catalog for typed pub/sub instead of importing peer widgets or using DOM events.
 Keep all date and time logic in `DateService` from `@date-service/date-service`; format templates with `dsDate` from `@design-system/pipes` or template-only Angular `DatePipe`, and never use native Date APIs or direct Luxon in widget code.
 Keep styles token-driven so they respond to the host's design system service and CSS variables after federation loading.
+Widgets render inside the compact stacked feed below `lg` as full-width cards, so do not assume a fixed desktop width or hide essential controls behind hover or horizontal overflow.
+Touch-sized controls and form text come from the design system; keep widget toolbars, filters, grids, and action rows wrapped or scrollable at narrow widths, and verify the widget in the compact stacked layout.
 
 ### Widget grids
 
@@ -144,6 +146,7 @@ The workbench loads widgets remotely through `RemoteWidgetLoader` with `loadRemo
     - layouts hold at `sm`, `md`, and `lg`
     - switching all token libraries and light/dark mode updates colors, typography, radii, and shadows inside remote widgets
     - keyboard focus and accessible names are intact
+    - the widget works in the compact stacked feed at portrait and landscape mobile widths, has touch-sized controls, stays inside the viewport, and has no horizontal overflow
     - the remote build emits `dist/apps/widgets/<name>/browser/remoteEntry.js`
 
 3. Run widget-local Playwright tests with `npx nx run widgets-<name>:e2e`, and for grid widgets verify that filtering, sorting, and pagination apply to the full server dataset, saved state is per widget placement, and removing a widget prunes its grid state through `npx playwright test tests/core-grid.spec.ts`.
@@ -155,4 +158,4 @@ The workbench loads widgets remotely through `RemoteWidgetLoader` with `loadRemo
 - Widget remotes and files added, moved, or changed.
 - Models and constants extracted.
 - Shared runtime config, manifest, or workbench registrations updated.
-- Validation performed and any visual checks not run.
+- Validation performed and any visual or mobile checks not run.

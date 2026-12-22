@@ -126,7 +126,7 @@ All created and updated nodes preserve any extra fields on the existing node obj
 
 ### Drag-and-drop behavior
 
-Draggable rows use native HTML5 drag events with `draggable="true"` and the shared `ds-drag-handle` primitive when `draggable` is enabled.
+Draggable rows use pointer events with `pointerdown`, `pointermove`, `pointerup`, and `pointercancel` alongside the shared `ds-drag-handle` primitive when `draggable` is enabled, so touch and pen dragging work as well as mouse dragging.
 Dragging over another node shows an insertion line before or after the row, or an inside highlight when the pointer is over the middle third of the row.
 When `dropInside` is `false`, only before and after positions are offered.
 Dropping a node inside another node appends it as the last child and expands the target.
@@ -154,4 +154,6 @@ Dragging is blocked from interactive targets such as buttons and inputs.
 The tree uses `role="tree"`, `role="treeitem"`, `aria-level`, `aria-posinset`, `aria-setsize`, `aria-expanded`, `aria-selected`, `aria-disabled`, and a roving `tabindex`.
 Icon-only actions expose labels composed from the label inputs and the node label.
 The tree inherits the surrounding density and accepts `size="sm" | "md" | "lg"` for a local density override; row height, spacing, icons, and action buttons scale with the density tokens.
+Rows and expand toggles use touch-sized hit areas on coarse pointers, and drag handles use the shared square touch target.
+Hover styling is gated behind `hover: hover`, while selected, focused, and drag states remain visible on touch.
 All styling uses semantic `--ds-*` tokens, shared focus and truncate mixins, reduced-motion transitions, and works with every token library in light and dark color schemes.

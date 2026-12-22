@@ -26,6 +26,13 @@ import {
 } from "@design-system/layout";
 ```
 
+## Mobile and touch behavior
+
+- `ds-toolbar` wraps its start, center, and end areas below `md` so actions remain reachable instead of overflowing.
+- `ds-grid-list` uses `min(100%, <minColWidth>)` for `auto` tracks, so tiles shrink to the container width on narrow screens.
+- `ds-sidenav-container` in `over` mode uses a token-width aside and a full-area backdrop button, which suit compact drawer navigation.
+- Styling relies on shared breakpoints and touch helpers rather than viewport-specific overrides.
+
 ## Layout components
 
 ### `ds-stack`

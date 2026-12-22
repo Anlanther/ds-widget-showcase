@@ -50,6 +50,10 @@
     position: relative;
     height: var(--ds-icon-size-lg);
     min-width: 0;
+
+    @include ds.pointer-coarse {
+        height: var(--ds-touch-target-min);
+    }
 }
 
 .ds-slider__track::before {
@@ -105,9 +109,7 @@
     appearance: none;
     width: calc(var(--ds-size-base) * 0.5);
     height: calc(var(--ds-size-base) * 0.5);
-    margin-top: calc(
-        (var(--ds-icon-size-lg) - var(--ds-size-base) * 0.5) / 2
-    );
+    margin-top: calc((var(--ds-icon-size-lg) - var(--ds-size-base) * 0.5) / 2);
     border: 2px solid var(--ds-slider-active);
     border-radius: var(--ds-radius-full);
     background: var(--ds-color-surface);
@@ -125,11 +127,11 @@
 }
 
 .ds-slider__input:focus-visible::-webkit-slider-thumb {
-@include ds.focus-ring(2px, true);
+    @include ds.focus-ring(2px, true);
 }
 
 .ds-slider__input:focus-visible::-moz-range-thumb {
-@include ds.focus-ring(2px, true);
+    @include ds.focus-ring(2px, true);
 }
 
 .ds-slider__input--range {
@@ -147,6 +149,29 @@
 .ds-slider__input:disabled {
     cursor: not-allowed;
     opacity: 0.55;
+}
+
+@include ds.pointer-coarse {
+    .ds-slider__input::-webkit-slider-runnable-track {
+        height: var(--ds-touch-target-min);
+    }
+
+    .ds-slider__input::-moz-range-track {
+        height: var(--ds-touch-target-min);
+    }
+
+    .ds-slider__input::-webkit-slider-thumb {
+        width: calc(var(--ds-size-base) * 0.9);
+        height: calc(var(--ds-size-base) * 0.9);
+        margin-top: calc(
+            (var(--ds-touch-target-min) - var(--ds-size-base) * 0.9) / 2
+        );
+    }
+
+    .ds-slider__input::-moz-range-thumb {
+        width: calc(var(--ds-size-base) * 0.9);
+        height: calc(var(--ds-size-base) * 0.9);
+    }
 }
 
 .ds-slider__message {

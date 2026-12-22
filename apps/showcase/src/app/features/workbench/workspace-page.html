@@ -1,68 +1,141 @@
-@if (activeWorkspace(); as workspace) {
-<app-workspace-sidebar
-    data-test="wsidebar-root"
-    [workspaces]="workspaces()"
-    [activeWorkspace]="workspace"
-    [collapsed]="sidebarCollapsed()"
-    (collapsedChange)="onSidebarCollapsedChange($event)"
-    [width]="sidebarWidth()"
-    (widthChange)="onSidebarWidthChange($event)"
-    [canManageWidgets]="canManageWidgets()"
-    [canEditWorkspaceMetadata]="canEditWorkspaceMetadata()"
-    [canSwitchAppChannel]="canSwitchAppChannel()"
-    [channel]="appChannel()"
-    [widgetMenuOpen]="widgetMenuOpen()"
-    (workspaceSelect)="onWorkspaceSelect($event)"
-    (widgetMenuToggle)="toggleWidgetMenu()"
-    (editWorkspace)="openWorkspaceEditor()"
-    (channelSelect)="onChannelSelect($event)"
-/>
-
-<main class="workspace-page__main">
-    @for (gridWorkspace of workspaces(); track gridWorkspace.id) {
-    <app-workspace-grid
-        class="workspace-page__grid"
-        data-test="wsgrid-root"
-        [hidden]="gridWorkspace.id !== workspace.id"
-        [attr.inert]="gridWorkspace.id !== workspace.id ? '' : null"
-        [active]="visible() && gridWorkspace.id === workspace.id"
-        [appId]="appId()"
-        [workspaceId]="gridWorkspace.id"
-        [loading]="widgetCatalogLoading()"
-        [canManageWidgets]="canManageWidgets()"
-        (editWidget)="openEditWidget($event)"
-        (removeWidget)="onRemoveWidget($event)"
-        (widgetAction)="onWidgetAction($event)"
+@if (activeWorkspace(); as workspace) { @if (compact()) {
+<header class="workspace-page__compact-bar" data-test="workspace-compact-bar">
+    <ds-icon-button
+        data-test="workspace-drawer-open"
+        icon="menu"
+        label="Open workspace navigation"
+        (clicked)="openDrawer()"
     />
-    } @if (widgetMenuOpen()) {
-    <app-widget-menu
-        data-test="wmenu-root"
-        [widgets]="widgetMenuWidgets()"
-        [placedCounts]="placedWidgetCounts()"
-        [loading]="widgetCatalogLoading()"
-        [hasError]="widgetCatalogHasError()"
-        [failedRemotes]="widgetCatalogFailedRemotes().length"
-        (addWidget)="onMenuAddWidget($event)"
-        (retry)="onWidgetCatalogRetry()"
-        (close)="closeWidgetMenu()"
+    <ds-icon
+        class="workspace-page__compact-icon"
+        [name]="workspace.icon"
+        size="sm"
+    />
+    <h2 class="workspace-page__compact-title">{{ workspace.label }}</h2>
+    @if (workspace.badge) {
+    <ds-badge variant="outline" size="sm">{{ workspace.badge }}</ds-badge>
+    }
+</header>
+}
+<div class="workspace-page__body">
+    @if (!compact()) {
+    <app-workspace-sidebar
+        data-test="wsidebar-root"
+        [workspaces]="workspaces()"
+        [activeWorkspace]="workspace"
+        [collapsed]="sidebarCollapsed()"
+        (collapsedChange)="onSidebarCollapsedChange($event)"
+        [width]="sidebarWidth()"
+        (widthChange)="onSidebarWidthChange($event)"
+        [canManageWidgets]="canManageWidgets()"
+        [canEditWorkspaceMetadata]="canEditWorkspaceMetadata()"
+        [canSwitchAppChannel]="canSwitchAppChannel()"
+        [channel]="appChannel()"
+        [widgetMenuOpen]="widgetMenuOpen()"
+        (workspaceSelect)="onWorkspaceSelect($event)"
+        (widgetMenuToggle)="toggleWidgetMenu()"
+        (editWorkspace)="openWorkspaceEditor()"
+        (channelSelect)="onChannelSelect($event)"
     />
     }
 
-    <app-widget-editor-dialog
-        data-test="wgedit-dialog"
-        [open]="editorOpen()"
-        [widget]="editingWidget()"
-        [workspaceName]="workspace.label"
-        (openChange)="onEditorOpenChange($event)"
-        (saved)="onEditorSaved($event)"
-    />
+    <main
+        class="workspace-page__main"
+        [class.workspace-page__main--compact]="compact()"
+    >
+        @for (gridWorkspace of workspaces(); track gridWorkspace.id) {
+        <app-workspace-grid
+            class="workspace-page__grid"
+            data-test="wsgrid-root"
+            [hidden]="gridWorkspace.id !== workspace.id"
+            [attr.inert]="gridWorkspace.id !== workspace.id ? '' : null"
+            [active]="visible() && gridWorkspace.id === workspace.id"
+            [compact]="compact()"
+            [appId]="appId()"
+            [workspaceId]="gridWorkspace.id"
+            [loading]="widgetCatalogLoading()"
+            [canManageWidgets]="canManageWidgets()"
+            (editWidget)="openEditWidget($event)"
+            (removeWidget)="onRemoveWidget($event)"
+            (widgetAction)="onWidgetAction($event)"
+        />
+        } @if (widgetMenuOpen()) {
+        <app-widget-menu
+            data-test="wmenu-root"
+            [widgets]="widgetMenuWidgets()"
+            [placedCounts]="placedWidgetCounts()"
+            [loading]="widgetCatalogLoading()"
+            [docked]="compact()"
+            [hasError]="widgetCatalogHasError()"
+            [failedRemotes]="widgetCatalogFailedRemotes().length"
+            (addWidget)="onMenuAddWidget($event)"
+            (retry)="onWidgetCatalogRetry()"
+            (close)="closeWidgetMenu()"
+        />
+        }
 
-    <app-workspace-editor-dialog
-        data-test="wsedit-dialog"
-        [open]="workspaceEditorOpen()"
-        [workspace]="workspace"
-        (openChange)="onWorkspaceEditorOpenChange($event)"
-        (saved)="onWorkspaceSaved($event)"
-    />
-</main>
+        <app-widget-editor-dialog
+            data-test="wgedit-dialog"
+            [open]="editorOpen()"
+            [widget]="editingWidget()"
+            [workspaceName]="workspace.label"
+            (openChange)="onEditorOpenChange($event)"
+            (saved)="onEditorSaved($event)"
+        />
+
+        <app-workspace-editor-dialog
+            data-test="wsedit-dialog"
+            [open]="workspaceEditorOpen()"
+            [workspace]="workspace"
+            (openChange)="onWorkspaceEditorOpenChange($event)"
+            (saved)="onWorkspaceSaved($event)"
+        />
+    </main>
+
+    @if (compact() && drawerOpen()) {
+    <ds-sidenav-container
+        class="workspace-page__drawer"
+        data-test="workspace-drawer"
+        [mode]="'over'"
+        [opened]="drawerOpen()"
+        [width]="'min(320px, 85vw)'"
+        ariaLabel="Workspace navigation"
+        closeLabel="Close workspace navigation"
+        (openedChange)="onDrawerOpenChange($event)"
+    >
+        <ds-sidenav>
+            <div class="workspace-page__drawer-content">
+                <header class="workspace-page__drawer-header">
+                    <h2 class="workspace-page__drawer-title">Workspaces</h2>
+                    <ds-icon-button
+                        data-test="workspace-drawer-close"
+                        icon="x"
+                        label="Close workspace navigation"
+                        (clicked)="closeDrawer()"
+                    />
+                </header>
+                <app-workspace-sidebar
+                    data-test="wsidebar-drawer-root"
+                    [workspaces]="workspaces()"
+                    [activeWorkspace]="workspace"
+                    [collapsed]="false"
+                    [showCollapse]="false"
+                    [drawer]="true"
+                    [canManageWidgets]="canManageWidgets()"
+                    [canEditWorkspaceMetadata]="
+                        canEditWorkspaceMetadata()
+                    "
+                    [canSwitchAppChannel]="canSwitchAppChannel()"
+                    [channel]="appChannel()"
+                    [widgetMenuOpen]="widgetMenuOpen()"
+                    (workspaceSelect)="onWorkspaceSelect($event)"
+                    (widgetMenuToggle)="toggleWidgetMenu()"
+                    (editWorkspace)="openWorkspaceEditor()"
+                    (channelSelect)="onChannelSelect($event)"
+                />
+            </div>
+        </ds-sidenav>
+    </ds-sidenav-container>
+    }
+</div>
 }

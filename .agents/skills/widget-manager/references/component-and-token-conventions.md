@@ -19,6 +19,7 @@ Use this when writing or reviewing widget component code, SCSS, or token usage.
 - Use signals, `computed()`, `input()`, `model()`, `output()`, and native control flow.
 - Route all date and time logic through `DateService` from `@date-service/date-service`; use `dsDate` from `@design-system/pipes` for template date formatting, and allow Angular `DatePipe` only in templates, never for TypeScript date logic.
 - Keep interactions accessible with accessible names, focus states, and keyboard behavior.
+- Keep widgets usable in the compact stacked mobile layout below `lg`: avoid fixed desktop widths, wrap or scroll toolbars and action rows, keep essential controls visible, and follow `.github/instructions/mobile-instructions.md` for touch targets, hover gating, safe areas, and breakpoints.
 - Add stable `data-test` attributes to every interactive or asserted element, following `.github/instructions/test-ids-instructions.md` with the widget scope from the scope table.
 - Set the widget root component test ID through component `host` metadata as `<scope>-root`, and annotate `app-widget-frame` with `data-test="wframe-root"`; use stable model IDs or metadata types for dynamic list keys, never indexes or visible copy.
 - The module exposed as `./Widget` default-exports only the standalone component; the host provides `provideDesignSystem` and passes the shared host contract through the single `host` input, including `appId`, `widgetId`, `workspaceId`, and `onAction`.
@@ -37,6 +38,7 @@ Use this when writing or reviewing widget component code, SCSS, or token usage.
 - Follow `styling-manager` and its `references/review-checklist.md` for mixin versus primitive selection, lint rules, and visual verification.
 - Widgets must render at `sm` 16px, `md` 24px, and `lg` 32px density.
 - Widgets must respond correctly to every token library in `DS_THEMES` (`indigo-slate`, `amber-sand`, `sage-mist`) and both light and dark color schemes.
+- Widgets must work on coarse-pointer portrait and landscape mobile viewports with touch-sized controls, 16px text-entry text, viewport-contained overlays, and no horizontal overflow.
 - Read live values from `DsDesignSystemService` or `getDsTheme()` when displaying token values; bind CSS variables for visual styling.
 - The host and remote share one singleton Angular and design system runtime, so the host's `DsDesignSystemService` and root CSS variables drive remote widget rendering without remote-specific theme wiring.
 - Follow `ds-manager` for token override and theme verification rules.

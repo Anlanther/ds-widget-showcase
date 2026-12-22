@@ -232,9 +232,14 @@ export class DsOverlayService {
                 const update = () => ref.updatePosition();
                 view.addEventListener("resize", update);
                 view.addEventListener("scroll", update, true);
+                const visualViewport = view.visualViewport;
+                visualViewport?.addEventListener("resize", update);
+                visualViewport?.addEventListener("scroll", update);
                 ref.addCleanup(() => {
                     view.removeEventListener("resize", update);
                     view.removeEventListener("scroll", update, true);
+                    visualViewport?.removeEventListener("resize", update);
+                    visualViewport?.removeEventListener("scroll", update);
                 });
             }
         }

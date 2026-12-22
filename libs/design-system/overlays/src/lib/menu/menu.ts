@@ -46,12 +46,11 @@ let nextMenuId = 0;
     styleUrl: "./menu.scss",
     host: {
         "[attr.data-ds-density]": "size() ?? null",
-        "[style.--ds-menu-min-width]": "minWidth() ?? null",
     },
 })
 export class DsMenu {
+    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly overlayService = inject(DsOverlayService);
-    private readonly elementRef = inject(ElementRef<HTMLElement>);
     private readonly trigger = viewChild(DsIconButton);
     private readonly templateRef =
         viewChild<TemplateRef<unknown>>("overlayTemplate");
@@ -92,7 +91,7 @@ export class DsMenu {
             const open = this.open();
             const template = this.templateRef();
             if (open && template && !this.overlayRef) {
-                this.openOverlay(template);
+                this.showOverlay(template);
             } else if (!open && this.overlayRef) {
                 this.overlayRef.close("programmatic");
             }
@@ -113,17 +112,14 @@ export class DsMenu {
     }
 
     close(restoreFocus: boolean): void {
-        if (!this.open() && !this.overlayRef) {
+        if (!this.open()) {
             return;
         }
+        this.open.set(false);
+        this.closed.emit();
+        this.overlayRef?.close("programmatic");
         if (restoreFocus) {
             this.trigger()?.focus();
-        }
-        if (this.overlayRef) {
-            this.overlayRef.close("programmatic");
-        } else {
-            this.open.set(false);
-            this.closed.emit();
         }
     }
 
@@ -181,47 +177,6 @@ export class DsMenu {
         }
     }
 
-    private openOverlay(template: TemplateRef<unknown>): void {
-        let ref: DsOverlayRef | null = null;
-        ref = this.overlayService.openTemplate({
-            template,
-            anchor: this.elementRef.nativeElement,
-            placement: this.placement(),
-            modal: false,
-            interactive: true,
-            lockScroll: false,
-            trapFocus: false,
-            focusOnOpen: false,
-            restoreFocus: false,
-            closeOnEscape: true,
-            closeOnOutsidePointer: true,
-            zIndex: "dropdown",
-            density: this.size() ?? undefined,
-            onClose: (reason) => {
-                if (this.overlayRef !== ref) {
-                    return;
-                }
-                this.overlayRef = null;
-                if (this.open()) {
-                    this.open.set(false);
-                }
-                this.closed.emit();
-                if (reason === "escape") {
-                    this.trigger()?.focus();
-                }
-            },
-        });
-        this.overlayRef = ref;
-        this.opened.emit();
-
-        const targetIndex = this.activeIndex();
-        setTimeout(() => {
-            if (this.open()) {
-                this.focusItem(targetIndex);
-            }
-        }, 0);
-    }
-
     private openMenu(focus: "first" | "last" | "selected"): void {
         const items = this.items();
         const enabledIndexes = this.enabledIndexes();
@@ -249,6 +204,51 @@ export class DsMenu {
 
         this.activeIndex.set(targetIndex);
         this.open.set(true);
+        this.opened.emit();
+    }
+
+    private showOverlay(template: TemplateRef<unknown>): void {
+        let ref: DsOverlayRef | null = null;
+        ref = this.overlayService.openTemplate({
+            template,
+            anchor: this.host.nativeElement,
+            placement: this.placement(),
+            modal: false,
+            interactive: true,
+            lockScroll: false,
+            trapFocus: false,
+            focusOnOpen: false,
+            restoreFocus: false,
+            closeOnEscape: false,
+            closeOnOutsidePointer: true,
+            density: this.size() ?? undefined,
+            onClose: () => {
+                if (this.overlayRef !== ref) {
+                    return;
+                }
+                this.overlayRef = null;
+                if (this.open()) {
+                    this.open.set(false);
+                    this.closed.emit();
+                }
+            },
+        });
+        this.overlayRef = ref;
+        setTimeout(() => {
+            if (this.open()) {
+                this.focusItem(this.activeIndex());
+            }
+        }, 0);
+    }
+
+    private itemButtons(): HTMLButtonElement[] {
+        const element = this.overlayRef?.element;
+        if (!element) {
+            return [];
+        }
+        return Array.from(
+            element.querySelectorAll<HTMLButtonElement>(".ds-menu__item"),
+        );
     }
 
     private enabledIndexes(): number[] {
@@ -284,15 +284,5 @@ export class DsMenu {
             this.activeIndex.set(index);
             button.focus();
         }
-    }
-
-    private itemButtons(): HTMLButtonElement[] {
-        const element = this.overlayRef?.element;
-        if (!element) {
-            return [];
-        }
-        return Array.from(
-            element.querySelectorAll<HTMLButtonElement>(".ds-menu__item"),
-        );
     }
 }

@@ -7,4 +7,4 @@ Keep this file up to date whenever documents are added, renamed, or removed.
 
 | Document                                                                         | Summary | Read when |
 | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | --- |
-| [design-system-components-overlays.md](./design-system-components-overlays.md)     | `@design-system/overlays` menu, dialog, bottom sheet, snackbar, tooltip, and overlay infrastructure. | Using or changing `@design-system/overlays` menus, dialogs, sheets, snackbars, tooltips, or overlay infrastructure. |
+| [design-system-components-overlays.md](./design-system-components-overlays.md)     | `@design-system/overlays` menu, dialog, bottom sheet, snackbar, tooltip, and overlay infrastructure, including mobile bottom sheets, viewport-capped panels, and safe-area behavior. | Using or changing `@design-system/overlays` menus, dialogs, sheets, snackbars, tooltips, overlay infrastructure, or their mobile behavior. |

@@ -12,6 +12,14 @@ Each `(two-way)` row is an Angular `model()` input and also exposes a matching `
 All inputs in this package are optional or have defaults, so no table row carries a `(required)` marker.
 Components that implement `ControlValueAccessor` work with both two-way model bindings and Angular reactive or template-driven forms.
 
+## Mobile and touch behavior
+
+- Form controls apply coarse-pointer touch targets through `--ds-touch-target-min`, and buttons such as clear, remove, and add actions use touch-sized hit areas.
+- Text-entry controls and the select and autocomplete search fields use `ds.form-text-size`, so they render at least `--ds-form-font-size-min` (`16px`) on coarse pointers and below `sm` to prevent mobile zoom.
+- `ds-select` and `ds-autocomplete` panels cap their height to the viewport with a `dvh` fallback and scroll internally when options exceed the available space.
+- Hover styling on chips, button toggles, checkbox trees, and file upload actions is gated behind `hover: hover`, while selected, checked, and active states remain visible on touch.
+- Checkbox tree rows and expand toggles, chips, radio options, sliders, and file upload actions expose touch-sized hit areas on coarse pointers.
+
 ## Public symbols
 
 `src/index.ts` re-exports every symbol from these modules:

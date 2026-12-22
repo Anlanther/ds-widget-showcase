@@ -74,14 +74,23 @@ Keep widget SCSS to grid host sizing and layout.
 The grid host needs a definite height; in an auto-height flex parent use `display: block`, `flex: 1 1 auto`, `align-self: stretch`, `min-width: 0`, and `min-height: 0` instead of `height: 100%`.
 Verify grid styling in the browser or with Playwright because AG Grid virtualisation and theme parts require a real layout engine.
 
+## Mobile and touch styling
+
+- Use `--ds-touch-target-min` (`44px`) for coarse-pointer hit areas and apply `ds.touch-target`, `ds.touch-target-square`, or `ds.touch-hit-area` instead of hardcoded sizes.
+- Apply `ds.form-text-size` to text-entry controls so inputs and native selects render at least `--ds-form-font-size-min` (`16px`) on coarse pointers and below `sm`, avoiding iOS auto-zoom.
+- Use `ds.pointer-coarse` and `ds.hover-capable` instead of raw pointer or hover media queries; keep hover-only styling inside `hover-capable` and keep active states outside it.
+- Use the safe-area helpers in `_viewport.scss` and `100dvh` with an `@supports` fallback for screens that need full-height layout or bottom-anchored surfaces.
+- Use `DS_BREAKPOINTS`, `dsBreakpointDownQuery`, `dsBreakpointUpQuery`, and `DsMediaQueryService` from `@design-system/ui` when TypeScript needs the same breakpoints as SCSS.
+- Below `sm`, `ds-dialog` presents as a bottom sheet with internal scrolling and safe-area footer padding. Showcase uses its compact workbench below `lg` with a drawer sidebar, stacked full-width widgets, a docked widget menu, and move up and down reorder controls.
+
 ## Guardrails and validation
 
 - `npm run lint:styles` runs stylelint with rules for token-only values, no `@import` or `@extend`, no `!important` or deep selectors, and no duplicate declarations or selectors.
-- `npm run test:visual` runs the root Playwright suite, including the visual baseline for the authorize page, Apps, My Apps, the Interopability workspace, and the Console Lab workspace, plus the specs for core grid state persistence, showcase console notifications, and navigation lock.
+- `npm run test:visual` runs the root Playwright suite, including the visual baseline for the authorize page, Apps, My Apps, the Interopability workspace, and the Console Lab workspace, plus the specs for core grid state persistence, showcase console notifications, navigation lock, mobile portrait and landscape workflows, and compact workbench layout.
 - `npx nx run widgets-core-grid:e2e` covers cell editing, bulk save, failure revert, server paging, sorting, filtering, pagination, and AG Grid diagnostics in the Core Grid standalone preview, while `npx nx run widgets-showcase-console:e2e` covers the Console Lab standalone preview disconnected state.
 - `npm run test:visual:update` regenerates visual snapshots after reviewed intentional changes.
 - CI runs `npm run lint:styles` alongside Nx lint and builds.
-- Verify styling changes across token libraries, light and dark schemes, `sm`/`md`/`lg` density, keyboard focus, and reduced motion.
+- Verify styling changes across token libraries, light and dark schemes, `sm`/`md`/`lg` density, keyboard focus, reduced motion, and coarse-pointer mobile viewports where interactive controls or overlays change.
 
 ## Adding a helper or primitive
 

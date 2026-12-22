@@ -43,6 +43,7 @@
     align-items: center;
     gap: var(--ds-space-2);
     min-width: 0;
+    @include ds.touch-target;
     padding: var(--ds-space-1);
     border: none;
     border-radius: var(--ds-radius-md);
@@ -53,8 +54,10 @@
     cursor: pointer;
 }
 
-.ds-stepper__header:hover:not(:disabled) {
-    background: var(--ds-color-surface-sunken);
+@include ds.hover-capable {
+    .ds-stepper__header:hover:not(:disabled) {
+        background: var(--ds-color-surface-sunken);
+    }
 }
 
 .ds-stepper__header:focus-visible {
@@ -169,5 +172,11 @@
 @media (prefers-reduced-motion: reduce) {
     .ds-stepper__header {
         transition: none;
+    }
+}
+
+@include ds.breakpoint-down(md) {
+    .ds-stepper__nav {
+        overflow-x: auto;
     }
 }

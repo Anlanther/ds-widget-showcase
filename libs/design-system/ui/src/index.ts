@@ -5,6 +5,7 @@ export * from "./lib/core/design-system.config";
 export * from "./lib/core/design-system.service";
 export * from "./lib/core/design-system.provider";
 export * from "./lib/core/density.directive";
+export * from "./lib/core/media-query.service";
 
 export * from "./lib/components/icon/icon";
 export * from "./lib/components/spinner/spinner";

@@ -195,8 +195,81 @@ test.describe("workbench layout", () => {
         await expect
             .poll(async () => layoutFitsViewport(await readLayoutMetrics(page)))
             .toEqual(EXPECTED_FIT);
+    });
 
+    test("uses a fixed-viewport compact stack below the lg breakpoint", async ({
+        page,
+        authorizePage,
+    }) => {
+        await openInteropabilityWorkspace(page, authorizePage);
         await page.setViewportSize({ width: 800, height: 900 });
+        await expect(page.getByTestId("workspace-compact-bar")).toBeVisible();
+
+        await expect
+            .poll(async () => {
+                const metrics = await page.evaluate((gridSelector) => {
+                    const shell = document.querySelector<HTMLElement>(".shell");
+                    const grid =
+                        document.querySelector<HTMLElement>(gridSelector);
+                    const stack = document.querySelector<HTMLElement>(
+                        `${gridSelector} [data-test="wsgrid-stack"]`,
+                    );
+                    const bar = document.querySelector<HTMLElement>(
+                        ".workspace-page__compact-bar",
+                    );
+                    if (!shell || !grid || !stack || !bar) {
+                        throw new Error(
+                            "Compact workspace layout elements are not rendered.",
+                        );
+                    }
+                    const shellRect = shell.getBoundingClientRect();
+                    const stackRect = stack.getBoundingClientRect();
+                    return {
+                        viewportWidth: window.innerWidth,
+                        viewportHeight: window.innerHeight,
+                        documentWidth: document.documentElement.scrollWidth,
+                        documentHeight: document.documentElement.scrollHeight,
+                        shellHeight: shellRect.height,
+                        stackClientHeight: stack.clientHeight,
+                        stackBottom: stackRect.bottom,
+                        stackOverflowY: getComputedStyle(stack).overflowY,
+                        hasGridster: Boolean(grid.querySelector("gridster")),
+                        hasDrawerTrigger: Boolean(
+                            bar.querySelector(
+                                '[aria-label="Open workspace navigation"]',
+                            ),
+                        ),
+                    };
+                }, ACTIVE_GRID);
+                return {
+                    horizontalDocumentFits:
+                        metrics.documentWidth <= metrics.viewportWidth,
+                    verticalDocumentFits:
+                        metrics.documentHeight <= metrics.viewportHeight,
+                    shellFitsViewport:
+                        Math.abs(metrics.shellHeight - metrics.viewportHeight) <
+                        1,
+                    stackRendered:
+                        !metrics.hasGridster &&
+                        metrics.stackClientHeight > 0 &&
+                        metrics.stackBottom <= metrics.viewportHeight + 1,
+                    stackScrolls: metrics.stackOverflowY === "auto",
+                    drawerTrigger: metrics.hasDrawerTrigger,
+                };
+            })
+            .toEqual({
+                horizontalDocumentFits: true,
+                verticalDocumentFits: true,
+                shellFitsViewport: true,
+                stackRendered: true,
+                stackScrolls: true,
+                drawerTrigger: true,
+            });
+
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await expect(
+            page.locator(`${ACTIVE_GRID} [data-test="wsgrid-gridster"]`),
+        ).toBeVisible();
 
         await expect
             .poll(async () => layoutFitsViewport(await readLayoutMetrics(page)))

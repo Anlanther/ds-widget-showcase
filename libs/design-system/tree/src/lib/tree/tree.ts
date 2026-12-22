@@ -146,6 +146,10 @@ export class DsTree {
             onDragStart: (nodeId) => this.focusedId.set(nodeId),
             onMove: (itemId, targetId, position) =>
                 this.moveNode(itemId, targetId, position),
+            findNode: (nodeId) =>
+                this.visibleNodes().find((node) => node.id === nodeId),
+            elementFromPoint: (x, y) =>
+                this.host.nativeElement.ownerDocument.elementFromPoint(x, y),
         });
         this.keyboard = new DsTreeKeyboardController({
             nodes: () => this.nodes(),
@@ -352,10 +356,7 @@ export class DsTree {
         this.selectNode(node);
     }
 
-    protected onToggleExpanded(
-        event: MouseEvent,
-        node: DsTreeViewNode,
-    ): void {
+    protected onToggleExpanded(event: MouseEvent, node: DsTreeViewNode): void {
         event.stopPropagation();
         if (this.isDisabled() || node.isLeaf) {
             return;

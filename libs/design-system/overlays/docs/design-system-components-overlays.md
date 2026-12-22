@@ -87,7 +87,7 @@ The snackbar supporting types `DsSnackbarVariant`, `DsSnackbarPosition`, and `Ds
 Each overlay gets a fixed-position `div.ds-overlay-pane` appended to `document.body` with `z-index: var(--ds-z-<zIndex>)` and a resolved `data-ds-density` attribute when available.
 Modal panes use `inset: 0` and `pointer-events: auto`; non-modal panes use `top: 0` and `left: 0` with pointer events based on `interactive`.
 Anchored overlays call `positionOverlay`, which flips top/bottom or left/right when the preferred side overflows the viewport, clamps the result within a `--ds-space-2` margin, and applies `matchAnchorWidth` as `min-width`.
-Anchored overlays reposition on window `resize` and `scroll` and expose `updatePosition()` on the returned ref.
+Anchored overlays reposition on window `resize`, window `scroll`, and `visualViewport` `resize` and `scroll`, and expose `updatePosition()` on the returned ref.
 
 ### Closing, focus, and dismissal
 
@@ -111,7 +111,8 @@ The service also listens for document `keydown` and `pointerdown` in the capture
 
 ### `ds-menu`
 
-`DsMenu` renders an icon-button trigger and an inline menu panel with optional heading, separators, item metadata, and selection state.
+`DsMenu` renders an icon-button trigger and a menu panel portaled through `DsOverlayService` with optional heading, separators, item metadata, and selection state.
+The panel caps its minimum and maximum width to the viewport, caps its height with scrolling, and sizes items to the touch target minimum on coarse pointers.
 
 Supporting types:
 
@@ -119,26 +120,26 @@ Supporting types:
 - `DsMenuSelectionMode` - `"none" | "single"`.
 - `DsMenuItem` - readonly interface with `id: string`, `label: string`, optional `description?: string`, `meta?: string`, `icon?: string`, `disabled?: boolean`, `danger?: boolean`, and `separatorBefore?: boolean`.
 
-| Kind   | Name             | Type                            | Notes                                                                             |
-| ------ | ---------------- | ------------------------------- | --------------------------------------------------------------------------------- |
-| Input  | `items`          | `readonly DsMenuItem[]`         | Default empty array.                                                              |
-| Input  | `heading`        | `string \| undefined`           | Optional menu heading rendered with `role="presentation"`.                        |
-| Input  | `placement`      | `DsMenuPlacement`               | Default `"bottom-end"`; applied as `data-placement` on the panel.                 |
-| Input  | `selectionMode`  | `DsMenuSelectionMode`           | Default `"none"`; `"single"` uses `menuitemradio` semantics.                      |
-| Input  | `closeOnSelect`  | `boolean`                       | Default `true`; closes after a non-disabled item is selected.                     |
-| Input  | `size`           | `DsSize \| undefined`           | Sets host `data-ds-density`; inherits surrounding density when omitted.           |
-| Input  | `ariaLabel`      | `string`                        | Default `"Menu"`; applied as `aria-label` on the menu panel.                      |
-| Input  | `minWidth`       | `string \| undefined`           | Optional CSS `min-width` applied through the `--ds-menu-min-width` host variable. |
-| Input  | `triggerIcon`    | `string`                        | Default `"more-horizontal"`.                                                      |
-| Input  | `triggerLabel`   | `string`                        | Default `"Open menu"`.                                                            |
-| Input  | `triggerVariant` | `DsButtonVariant`               | Default `"ghost"`.                                                                |
-| Input  | `triggerShape`   | `DsIconButtonShape`             | Default `"circle"`; `"circle" \| "square"`.                                       |
-| Input  | `triggerBadge`   | `string \| number \| undefined` | Optional badge passed to the trigger.                                             |
-| Input  | `open`           | `boolean` (two-way)             | Default `false`; supports `[(open)]`.                                             |
-| Input  | `selectedId`     | `string \| null` (two-way)      | Default `null`; supports `[(selectedId)]`.                                        |
-| Output | `opened`         | `void`                          | Emitted when the menu opens.                                                      |
-| Output | `closed`         | `void`                          | Emitted when the menu closes.                                                     |
-| Output | `itemSelect`     | `DsMenuItem`                    | Emitted when a non-disabled item is selected.                                     |
+| Kind   | Name             | Type                            | Notes                                                                              |
+| ------ | ---------------- | ------------------------------- | ---------------------------------------------------------------------------------- |
+| Input  | `items`          | `readonly DsMenuItem[]`         | Default empty array.                                                               |
+| Input  | `heading`        | `string \| undefined`           | Optional menu heading rendered with `role="presentation"`.                         |
+| Input  | `placement`      | `DsMenuPlacement`               | Default `"bottom-end"`; passed to anchored overlay positioning.                    |
+| Input  | `selectionMode`  | `DsMenuSelectionMode`           | Default `"none"`; `"single"` uses `menuitemradio` semantics.                       |
+| Input  | `closeOnSelect`  | `boolean`                       | Default `true`; closes after a non-disabled item is selected.                      |
+| Input  | `size`           | `DsSize \| undefined`           | Sets host `data-ds-density`; inherits surrounding density when omitted.            |
+| Input  | `ariaLabel`      | `string`                        | Default `"Menu"`; applied as `aria-label` on the menu panel.                       |
+| Input  | `minWidth`       | `string \| undefined`           | Optional CSS `min-width` applied through the `--ds-menu-min-width` panel variable. |
+| Input  | `triggerIcon`    | `string`                        | Default `"more-horizontal"`.                                                       |
+| Input  | `triggerLabel`   | `string`                        | Default `"Open menu"`.                                                             |
+| Input  | `triggerVariant` | `DsButtonVariant`               | Default `"ghost"`.                                                                 |
+| Input  | `triggerShape`   | `DsIconButtonShape`             | Default `"circle"`; `"circle" \| "square"`.                                        |
+| Input  | `triggerBadge`   | `string \| number \| undefined` | Optional badge passed to the trigger.                                              |
+| Input  | `open`           | `boolean` (two-way)             | Default `false`; supports `[(open)]`.                                              |
+| Input  | `selectedId`     | `string \| null` (two-way)      | Default `null`; supports `[(selectedId)]`.                                         |
+| Output | `opened`         | `void`                          | Emitted when the menu opens.                                                       |
+| Output | `closed`         | `void`                          | Emitted when the menu closes.                                                      |
+| Output | `itemSelect`     | `DsMenuItem`                    | Emitted when a non-disabled item is selected.                                      |
 
 Public methods:
 
@@ -154,10 +155,9 @@ Accessibility and keyboard behavior:
 - Items use `role="menuitem"` or `role="menuitemradio"` in `"single"` selection mode, with `aria-checked` set in checkable mode.
 - Disabled items use the native `disabled` attribute and cannot be selected; item focus is managed with roving `tabindex`.
 - Arrow Down and Arrow Up move focus across enabled items with wrapping, and Home and End jump to the first or last enabled item.
-- Escape prevents default, stops propagation, closes the menu, and restores focus to the trigger.
+- Escape on the panel prevents default, stops propagation, closes the menu, and restores focus to the trigger.
 - Tab closes the menu without restoring focus.
-- Outside `pointerdown` events close the menu without restoring focus.
-- A document-level Escape listener also closes an open menu and restores focus.
+- Outside `pointerdown` events close the menu through the overlay service without restoring focus.
 - In `"single"` mode, selecting an item sets `selectedId` and renders a check icon for the selected item.
 
 ### `ds-dialog`
@@ -177,7 +177,7 @@ Supporting types and projection directives:
 | Input  | `heading`         | `string \| undefined`   | Optional heading used as the accessible name via `aria-labelledby`.                             |
 | Input  | `description`     | `string \| undefined`   | Optional description linked with `aria-describedby`.                                            |
 | Input  | `size`            | `DsSize \| undefined`   | Sets density for the host and overlay; inherits when omitted.                                   |
-| Input  | `maxWidth`        | `string \| undefined`   | Optional CSS `max-width` applied to the dialog surface.                                         |
+| Input  | `maxWidth`        | `string \| undefined`   | Optional CSS `max-width` applied to the dialog surface through `--ds-dialog-max-width`.         |
 | Input  | `role`            | `DsDialogRole`          | Default `"dialog"`; applied as the dialog role.                                                 |
 | Input  | `showClose`       | `boolean`               | Default `true`; renders the header close button.                                                |
 | Input  | `closeLabel`      | `string`                | Default `"Close dialog"`; accessible label for the close button.                                |
@@ -205,6 +205,7 @@ Accessibility and keyboard behavior:
 - The backdrop is `aria-hidden="true"` and clicking it dismisses with reason `"backdrop"` only when `closeOnBackdrop` is true.
 - The close button dismisses with reason `"close"`.
 - Modal defaults from the overlay service trap Tab focus, lock body scroll, and restore focus on close.
+- Below the `sm` breakpoint the dialog presents as a full-width bottom sheet with `dvh` max-height, internal scrolling, safe-area footer padding, and reduced-motion support.
 - Setting `open` to false closes the overlay with reason `"programmatic"`, and component destruction also closes it programmatically.
 
 ### `ds-bottom-sheet`
@@ -247,6 +248,7 @@ Accessibility and keyboard behavior:
 
 - The sheet is opened as a modal overlay with `zIndex: "modal"`, `closeOnEscape` from the input, and `closeOnOutsidePointer: false`.
 - The sheet surface sets `role="dialog"`, `aria-modal="true"`, `tabindex="-1"`, and `data-ds-overlay-focus`, so initial focus targets the sheet surface.
+- The sheet uses a `dvh` max-height with a `vh` fallback and adds bottom safe-area padding.
 - The surface uses `aria-labelledby` when `heading` is set, otherwise `aria-label` from `ariaLabel` or `"Panel"`, and `aria-describedby` when `subheading` is set.
 - The backdrop is `aria-hidden="true"` and clicking it dismisses with reason `"backdrop"` only when `closeOnBackdrop` is true.
 - The close button dismisses with reason `"close"`.
@@ -291,6 +293,7 @@ Accessibility and keyboard behavior:
 - The internal panel host sets `role="alert"` when `ariaLive` resolves to `"assertive"`, otherwise `role="status"`, and applies `aria-live`.
 - The panel maps variants to icons: `"success"` uses `check`, `"warning"` and `"danger"` use `alert-triangle`, `"info"` uses `info`, and the default uses `bell`; the icon is `aria-hidden="true"`.
 - The optional action is a native button, and the optional dismiss control is a native button with `aria-label` from `closeLabel`.
+- Bottom-anchored snackbar positions offset with `env(safe-area-inset-bottom)`, and top-anchored positions offset with `env(safe-area-inset-top)`, through the shared safe-area helpers.
 - Escape closes the top overlay with reason `"escape"` through `DsOverlayService`.
 - The auto-dismiss timer closes the overlay with reason `"timeout"` when `duration` is greater than `0`.
 - When the action is clicked, the component emits `action` and closes with reason `"action"`.
@@ -318,6 +321,7 @@ Projection slots: none.
 Accessibility and keyboard behavior:
 
 - The directive opens the tooltip after `showDelay` on host `pointerenter` or `focusin` when not disabled and the tooltip text is non-empty.
+- Touch pointer enter and leave events are ignored so tapping does not leave a stuck hover tooltip.
 - On host `pointerleave` or `focusout`, the tooltip hides after `hideDelay` only when the host is neither hovered nor focused.
 - On host `pointerdown`, timers are cleared and an open tooltip hides immediately.
 - While open, the host sets `aria-describedby` to the tooltip panel id.

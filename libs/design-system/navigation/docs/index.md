@@ -7,4 +7,4 @@ Keep this file up to date whenever documents are added, renamed, or removed.
 
 | Document                                                                     | Summary | Read when |
 | ---------------------------------------------------------------------------- | ---------------------------------------------------------------- | --- |
-| [design-system-components-navigation.md](./design-system-components-navigation.md) | `@design-system/navigation` tabs, tab bar, nav list, list, and stepper component APIs and behavior. | Using or changing `@design-system/navigation` tabs, tab bar, lists, nav lists, or steppers. |
+| [design-system-components-navigation.md](./design-system-components-navigation.md) | `@design-system/navigation` tabs, tab bar, nav list, list, and stepper component APIs, behavior, and mobile and touch behavior. | Using or changing `@design-system/navigation` tabs, tab bar, lists, nav lists, steppers, or their mobile and touch behavior. |

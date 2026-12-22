@@ -48,6 +48,7 @@
     flex: 1;
     min-width: 0;
     min-height: calc(var(--ds-control-height) + var(--ds-space-3) * 2);
+    @include ds.touch-target;
     padding: var(--ds-space-3) var(--ds-space-4);
     border: none;
     background: transparent;
@@ -59,12 +60,14 @@
         var(--ds-motion-easing-standard);
 }
 
-.ds-expansion-panel__trigger:hover:not(:disabled) {
-    background: var(--ds-color-surface-sunken);
+@include ds.hover-capable {
+    .ds-expansion-panel__trigger:hover:not(:disabled) {
+        background: var(--ds-color-surface-sunken);
+    }
 }
 
 .ds-expansion-panel__trigger:focus-visible {
-@include ds.focus-ring(-2px, true);
+    @include ds.focus-ring(-2px, true);
 }
 
 .ds-expansion-panel__trigger:disabled {

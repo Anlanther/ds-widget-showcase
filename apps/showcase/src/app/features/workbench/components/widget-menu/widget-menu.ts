@@ -73,6 +73,7 @@ const KEYBOARD_STEP_LARGE = 48;
         "[style.visibility]": "placed() ? null : 'hidden'",
         "[class.widget-menu--dragging]": "dragging()",
         "[class.widget-menu--collapsed]": "collapsed()",
+        "[class.widget-menu--docked]": "docked()",
     },
 })
 export class WidgetMenu {
@@ -85,6 +86,7 @@ export class WidgetMenu {
     readonly widgets = input<readonly WidgetMenuWidget[]>([]);
     readonly placedCounts = input<Readonly<Record<string, number>>>({});
     readonly loading = input<boolean>(false);
+    readonly docked = input<boolean>(false);
     readonly hasError = input<boolean>(false);
     readonly failedRemotes = input<number>(0);
 

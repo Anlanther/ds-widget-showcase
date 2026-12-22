@@ -14,9 +14,11 @@ All helpers emit semantic `--ds-*` custom properties from `@design-system/tokens
 - `scss/_layout.scss` provides stack, inline, button reset, and interactive item mixins.
 - `scss/_motion.scss` provides token-driven transitions with reduced-motion handling.
 - `scss/_density.scss` provides the `size($multiplier)` function.
-- `scss/_breakpoints.scss` provides the shared breakpoint map and media query mixins.
+- `scss/_breakpoints.scss` provides the shared breakpoint map, breakpoint mixins, and `pointer-coarse` and `hover-capable` media mixins.
+- `scss/_interaction.scss` provides touch target, touch hit-area, and mobile form text mixins.
+- `scss/_viewport.scss` provides safe-area offset and padding mixins.
 - `scss/_a11y.scss` provides visually hidden helpers.
-- `scss/_base.scss` provides the shared global base reset.
+- `scss/_base.scss` provides the shared global base reset, including `text-size-adjust`.
 
 The package has no JavaScript runtime entry point and is not registered in Module Federation shared config.
 
@@ -70,8 +72,12 @@ Global application stylesheets include the shared base reset instead of repeatin
 | `transition($properties...)`, `reduced-motion`                                                           | Token-driven transition declarations with automatic reduced-motion fallback, and a reduced-motion wrapper.                                             |
 | `size($multiplier)`                                                                                      | Density-relative dimension calculation based on `--ds-size-base`.                                                                                      |
 | `breakpoint-down($name)`, `breakpoint-up($name)`                                                         | Shared media query mixins for `sm` 520px, `md` 720px, and `lg` 900px breakpoints.                                                                      |
+| `pointer-coarse`, `hover-capable`                                                                        | Shared media query mixins for touch pointers and hover-capable pointers.                                                                               |
+| `touch-target`, `touch-target-square`, `touch-hit-area`                                                  | Coarse-pointer minimum height, square minimum size, and centered invisible hit area using `--ds-touch-target-min`.                                     |
+| `form-text-size`                                                                                         | Minimum text-entry font size using `--ds-form-font-size-min` on coarse pointers and below `sm`.                                                        |
+| `safe-area-offset($side, $base)`, `safe-area-padding-bottom($base)`, `safe-area-padding-top($base)`      | Safe-area-aware offsets and padding using `env(safe-area-inset-*)`.                                                                                    |
 | `visually-hidden`                                                                                        | Accessible visually hidden content helper.                                                                                                             |
-| `base-reset`                                                                                             | Shared global reset for documents, box sizing, form control fonts, and selection colors.                                                               |
+| `base-reset`                                                                                             | Shared global reset for documents, box sizing, form control fonts, text-size adjustment, and selection colors.                                         |
 
 ## Rules
 
@@ -80,6 +86,8 @@ Global application stylesheets include the shared base reset instead of repeatin
 - Use mixins for small repeated declarations and design-system components or primitives for shared markup and output CSS.
 - Add a new mixin only when it is reused or encodes a design-system rule; otherwise keep the style local to the component or feature.
 - Do not hardcode colors, fonts, radii, shadows, or design spacing. Extend `@design-system/tokens` when a new shared value is required.
+- Use `pointer-coarse` and `hover-capable` instead of raw pointer or hover media queries, and use the touch target and form text mixins instead of fixed mobile dimensions.
+- Use the safe-area helpers and `100dvh` with an `@supports` fallback for full-height or bottom-anchored surfaces.
 
 ## Validation
 
@@ -92,4 +100,4 @@ npx nx run-many -t lint
 npx nx run-many -t build --skip-nx-cache
 ```
 
-When changing helpers used by components, verify the affected component in Storybook and in showcase with the relevant widget remotes at `sm`, `md`, and `lg` density, in every token library, and in light and dark color schemes.
+When changing helpers used by components, verify the affected component in Storybook and in showcase with the relevant widget remotes at `sm`, `md`, and `lg` density, in every token library, and in light and dark color schemes. For mobile or touch changes, also verify Storybook mobile viewports and the mobile Playwright specs on coarse-pointer emulation.

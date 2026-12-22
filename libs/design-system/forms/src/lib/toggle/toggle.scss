@@ -19,6 +19,7 @@
     gap: var(--ds-space-1);
     min-width: 0;
     cursor: pointer;
+    @include ds.touch-target;
 }
 
 .ds-toggle__label {
@@ -46,6 +47,7 @@
     border: 1px solid transparent;
     border-radius: var(--ds-radius-full);
     background: var(--ds-color-border-strong);
+    @include ds.touch-hit-area;
     cursor: pointer;
     transition:
         background-color var(--ds-motion-duration-fast)
@@ -59,7 +61,7 @@
 }
 
 .ds-toggle__switch:focus-visible {
-@include ds.focus-ring(2px, true);
+    @include ds.focus-ring(2px, true);
 }
 
 .ds-toggle__switch:disabled {

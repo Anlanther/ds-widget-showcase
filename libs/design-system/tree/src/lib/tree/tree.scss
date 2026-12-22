@@ -53,6 +53,7 @@
     align-items: center;
     gap: var(--ds-space-1);
     min-height: var(--ds-control-height);
+    @include ds.touch-target;
     padding-block: var(--ds-control-padding-y);
     padding-inline-end: var(--ds-space-2);
     padding-inline-start: calc(
@@ -62,12 +63,13 @@
     @include ds.transition(background-color, box-shadow, color);
 }
 
-.ds-tree__row:hover {
-    background: var(--ds-color-surface-sunken);
+@include ds.hover-capable {
+    .ds-tree__row:hover {
+        background: var(--ds-color-surface-sunken);
+    }
 }
 
-.ds-tree__row--selected,
-.ds-tree__row--selected:hover {
+.ds-tree__row--selected {
     background: var(--ds-color-primary-subtle);
 }
 
@@ -94,7 +96,6 @@
     outline-offset: -2px;
 }
 
-
 .ds-tree__toggle {
     display: inline-flex;
     align-items: center;
@@ -102,24 +103,29 @@
     flex: none;
     width: var(--ds-control-height);
     height: var(--ds-control-height);
+    @include ds.touch-target-square;
     border-radius: var(--ds-radius-sm);
     color: var(--ds-color-text-muted);
     cursor: pointer;
     @include ds.transition(background-color, color);
 }
 
-.ds-tree__toggle:hover {
-    background: var(--ds-color-surface);
-    color: var(--ds-color-text);
+@include ds.hover-capable {
+    .ds-tree__toggle:hover {
+        background: var(--ds-color-surface);
+        color: var(--ds-color-text);
+    }
 }
 
 .ds-tree__toggle--spacer {
     cursor: default;
 }
 
-.ds-tree__toggle--spacer:hover {
-    background: transparent;
-    color: var(--ds-color-text-muted);
+@include ds.hover-capable {
+    .ds-tree__toggle--spacer:hover {
+        background: transparent;
+        color: var(--ds-color-text-muted);
+    }
 }
 
 .ds-tree__start,

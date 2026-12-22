@@ -127,6 +127,10 @@ export interface DsDensityTokens {
     iconSizeXl: string;
     cardPadding: string;
     tabBarHeight: string;
+    /** Minimum hit area for interactive controls on coarse pointers. */
+    touchTargetMin: string;
+    /** Minimum font size for text-entry controls to avoid mobile auto-zoom. */
+    formFontSizeMin: string;
 }
 
 export type DsDensityScales = Record<DsDensity, DsDensityTokens>;

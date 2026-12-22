@@ -3,6 +3,7 @@ import {
     ElementRef,
     Injector,
     afterNextRender,
+    afterRenderEffect,
     inject,
     input,
     model,
@@ -52,6 +53,20 @@ export class DsTabs {
 
     readonly tabChange = output<DsTabItem>();
     readonly tabClose = output<DsTabItem>();
+
+    constructor() {
+        afterRenderEffect(() => {
+            const activeId = this.activeId();
+            if (!activeId) {
+                return;
+            }
+            const index = this.tabs().findIndex((tab) => tab.id === activeId);
+            this.tabButtons()[index]?.nativeElement.scrollIntoView({
+                block: "nearest",
+                inline: "nearest",
+            });
+        });
+    }
 
     protected select(tab: DsTabItem): void {
         if (tab.disabled) {

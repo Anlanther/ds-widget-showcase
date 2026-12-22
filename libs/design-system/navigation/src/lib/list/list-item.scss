@@ -12,6 +12,7 @@
     gap: var(--ds-space-3);
     min-width: 0;
     min-height: var(--ds-control-height);
+    @include ds.touch-target;
     padding: var(--ds-list-item-padding-block, var(--ds-control-padding-y))
         calc(var(--ds-space-3) + var(--ds-list-inline-inset, 0px));
     border-bottom: var(--ds-list-item-border, 0);
@@ -22,8 +23,7 @@
     transition:
         background-color var(--ds-motion-duration-fast)
             var(--ds-motion-easing-standard),
-        color var(--ds-motion-duration-fast)
-            var(--ds-motion-easing-standard);
+        color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
 }
 
 :host:last-child .ds-list-item__container {
@@ -34,12 +34,14 @@
     cursor: pointer;
 }
 
-.ds-list-item__container--interactive:hover {
-    background: var(--ds-color-surface-sunken);
+@include ds.hover-capable {
+    .ds-list-item__container--interactive:hover {
+        background: var(--ds-color-surface-sunken);
+    }
 }
 
 .ds-list-item__container:focus-visible {
-@include ds.focus-ring(-2px, true);
+    @include ds.focus-ring(-2px, true);
 }
 
 .ds-list-item__container--selected {
