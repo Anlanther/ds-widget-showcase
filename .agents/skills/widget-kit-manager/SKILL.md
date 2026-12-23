@@ -82,6 +82,16 @@ The second exemplar is `@widget-kit/chat` in `libs/widget-kit/chat`:
 - Markdown rendering, sanitization, lazy syntax highlighting, and markdown SCSS stay in `wk-markdown`; do not add global markdown CSS or provider SDK types.
 - Read `libs/widget-kit/chat/docs/chat.md` before changing chat APIs.
 
+The third exemplar is `@widget-kit/chart` in `libs/widget-kit/chart`:
+
+- Unlike `@widget-kit/grid`, the chart toolkit intentionally exposes a shared `WkChart` component (`wk-chart`) so widgets inherit Highcharts lifecycle, resize, theme updates, loading, accessibility, and cleanup; do not add a second chart wrapper.
+- `WkChart` imports Highcharts v13 ESM and registers `accessibility` and `no-data-to-display` modules once; keep shared module registration in `chart-modules.ts` and share the exact specifiers and package in `createSharedConfig()`.
+- `createDsChartPalette()`, `createDsChartTheme()`, and `resolveChartOptions()` own design-system chart styling and common rules; widgets pass domain `WkChartOptions` only.
+- Keep Highcharts credits enabled by default through `WK_CHART_LICENSE_ACTIVE` and `provideWkChartConfig()`; never disable credits without a license.
+- `chartStateKey()` and `ChartStateController` persist series visibility, pie point visibility, and x-axis zoom through the generic `WidgetStateService`; never add chart state types to `@shared-state/shared-state`.
+- `createDsChartDateTimeLabelFormatter()` routes datetime axis formatting through `DateService`.
+- Read `libs/widget-kit/chart/docs/index.md` and [ADR 0021](../../../docs/adr/0021-highcharts-chart-toolkit.md) before changing chart APIs.
+
 ## 4. Promote a widget-local component
 
 1. Confirm the component is reusable by a second widget and choose its layer using Step 1.
@@ -106,7 +116,8 @@ The second exemplar is `@widget-kit/chat` in `libs/widget-kit/chat`:
 4. Verify loading, error, retry, empty, keyboard focus, accessible names, and reduced motion states.
 5. Verify coarse-pointer portrait and landscape mobile behavior in narrow containers, including 44px touch targets, 16px form text, viewport-contained overlays, and no horizontal overflow.
 6. For grid changes, run `tests/core-grid.spec.ts`, keep AG Grid development validations enabled in development, treat AG Grid console errors and warnings as failures, and verify edited definitions and pagination against `ds-paginator`.
-7. Update docs with `doc-manager`, package README with `readme-manager`, and the widget-kit references when conventions change.
+7. For chart changes, run `npx nx run widgets-core-chart:e2e` and affected chart specs, verify chart modes, theme and density updates, persisted state, credits, and mobile sizing, and treat Highcharts console errors and warnings as failures.
+8. Update docs with `doc-manager`, package README with `readme-manager`, and the widget-kit references when conventions change.
 
 ## 6. Report
 

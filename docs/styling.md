@@ -81,6 +81,14 @@ Keep widget SCSS to grid host sizing and layout.
 The grid host needs a definite height; in an auto-height flex parent use `display: block`, `flex: 1 1 auto`, `align-self: stretch`, `min-width: 0`, and `min-height: 0` instead of `height: 100%`.
 Verify grid styling in the browser or with Playwright because AG Grid virtualisation and theme parts require a real layout engine.
 
+## Chart theming
+
+Widget charts use Highcharts through `WkChart` and `createDsChartTheme()` from `@widget-kit/chart`, not widget-level chart colors or SVG overrides.
+The shared palette derives series and neutral colors from active semantic tokens, and `WkChart` rebuilds the theme and updates the live chart when tokens, color scheme, density, or density scales change.
+Keep widget SCSS to chart host sizing and layout; give chart hosts a definite height and never use `::ng-deep` or `!important` to restyle Highcharts SVG.
+Highcharts credits stay enabled by default; change `WK_CHART_LICENSE_ACTIVE` or use `provideWkChartConfig()` only when a license is in place.
+See [charts.md](./charts.md) and the `chart-manager` skill for chart theming rules.
+
 ## Mobile and touch styling
 
 - Use `--ds-touch-target-min` (`44px`) for coarse-pointer hit areas and apply `ds.touch-target`, `ds.touch-target-square`, or `ds.touch-hit-area` instead of hardcoded sizes.
@@ -94,7 +102,9 @@ Verify grid styling in the browser or with Playwright because AG Grid virtualisa
 
 - `npm run lint:styles` runs stylelint with rules for token-only values, no `@import` or `@extend`, no `!important` or deep selectors, and no duplicate declarations or selectors.
 - `npm run test:visual` runs the root Playwright suite, including the visual baseline for the authorize page, Apps, My Apps, the Interopability workspace, and the Console Lab workspace, plus the specs for core grid state persistence, showcase console notifications, navigation lock, mobile portrait and landscape workflows, and compact workbench layout.
-- `npx nx run widgets-core-grid:e2e` covers cell editing, bulk save, failure revert, server paging, sorting, filtering, pagination, and AG Grid diagnostics in the Core Grid standalone preview, while `npx nx run widgets-showcase-console:e2e` covers the Console Lab standalone preview disconnected state.
+- `npx nx run widgets-core-grid:e2e` covers cell editing, bulk save, failure revert, server paging, sorting, filtering, pagination, and AG Grid diagnostics in the Core Grid standalone preview.
+- `npx nx run widgets-core-chart:e2e` covers Highcharts mode rendering, point selection, pie legend state restoration, credits visibility, and Highcharts diagnostics in the Core Chart standalone preview.
+- `npx nx run widgets-showcase-console:e2e` covers the Console Lab standalone preview disconnected state.
 - `npm run test:visual:update` regenerates visual snapshots after reviewed intentional changes.
 - CI runs `npm run lint:styles` alongside Nx lint and builds.
 - Verify styling changes across token libraries, light and dark schemes, `sm`/`md`/`lg` density, keyboard focus, reduced motion, and coarse-pointer mobile viewports where interactive controls or overlays change.

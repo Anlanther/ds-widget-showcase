@@ -5,7 +5,7 @@ It uses Nx 24, Angular 22.3, and TypeScript 6.
 
 ## Projects
 
-Nx detects thirty-seven projects:
+Nx detects thirty-nine projects:
 
 - `nx-angular-repo` - the workspace root project, defined in `project.json`, which holds workspace-level targets such as `local-registry`.
 - `design-system` - the publishable Angular core and primitives library in `libs/design-system/ui`, published as `@design-system/ui`.
@@ -30,6 +30,7 @@ Nx detects thirty-seven projects:
 - `shared-state` - the shared widget contract and cross-remote state library in `libs/shared-state`, packaged as `@shared-state/shared-state`.
 - `widget-frame` - the shared widget shell component library in `libs/widget-frame`, packaged as `@widget-frame/widget-frame`.
 - `widget-kit-grid` - the composable AG Grid toolkit library in `libs/widget-kit/grid`, packaged as `@widget-kit/grid`.
+- `widget-kit-chart` - the shared Highcharts chart toolkit library in `libs/widget-kit/chart`, packaged as `@widget-kit/chart`.
 - `widget-kit-chat` - the shared chat component library in `libs/widget-kit/chat`, packaged as `@widget-kit/chat`.
 - `testing-utils` - the generic mock widget seed state helper library in `libs/testing-utils`, packaged as `@testing-utils/testing-utils`.
 - `widgets-send-message` - the send message showcase widget Module Federation remote in `apps/widgets/send-message`.
@@ -37,6 +38,7 @@ Nx detects thirty-seven projects:
 - `widgets-message-logger` - the message logger showcase widget Module Federation remote in `apps/widgets/message-logger`.
 - `widgets-showcase-console` - the showcase console showcase widget Module Federation remote in `apps/widgets/showcase-console`.
 - `widgets-core-grid` - the core grid showcase widget Module Federation remote in `apps/widgets/core-grid`.
+- `widgets-core-chart` - the Core Chart showcase widget Module Federation remote in `apps/widgets/core-chart`.
 - `widgets-core-filter` - the core filter showcase filter form Module Federation remote in `apps/widgets/core-filter`.
 - `widgets-core-chat` - the Core Chat showcase assistant widget Module Federation remote in `apps/widgets/core-chat`.
 - `ports` - the workspace port registry tooling in `tools/ports`.
@@ -52,8 +54,8 @@ See [workspace-projects.md](./workspace-projects.md) for per-project details, ke
 - `nx.json` configures build caching, eslint target inference, Storybook plugin targets, `@nx/rspack/plugin` inferred Rspack build and serve targets, release versioning, a fixed release group for the design system packages, and `scss` style defaults for generated Angular projects.
 - `tools/ports` holds the shared workspace port registry, widget port allocation helpers, the Nx graph launcher, and the `ports:check` and `ports:sync-devcontainer` targets; see [port-registry.md](../tools/ports/docs/port-registry.md).
 - `eslint.config.mjs` configures `@nx/enforce-module-boundaries` with the tag constraints listed in [dependency boundaries](./design-system-development.md#dependency-boundaries).
-- `.github/instructions/` holds the project's Angular, Nx, styling, date, and interop handling guidelines.
-- `.agents/skills/` holds the repository agent skills: `adr-creator`, `ag-dev`, `agent-efficiency-audit`, `doc-manager`, `ds-manager`, `instructions-writer`, `interop-manager`, `mock-services-manager`, `readme-manager`, `setup-e2e-tests`, `skill-writer`, `state-management`, `styling-manager`, `widget-kit-manager`, and `widget-manager`.
+- `.github/instructions/` holds the project's Angular, Nx, styling, charts, date, and interop handling guidelines.
+- `.agents/skills/` holds the repository agent skills: `adr-creator`, `ag-dev`, `agent-efficiency-audit`, `chart-manager`, `doc-manager`, `ds-manager`, `instructions-writer`, `interop-manager`, `mock-services-manager`, `readme-manager`, `setup-e2e-tests`, `skill-writer`, `state-management`, `styling-manager`, `widget-kit-manager`, and `widget-manager`.
 - `.github/skills` is a symlink to `.agents/skills`; search `.agents/skills` to avoid duplicate matches.
 
 ## Common commands
@@ -122,6 +124,12 @@ Build the shared grid toolkit library:
 npx nx build widget-kit-grid
 ```
 
+Build the shared chart toolkit library:
+
+```sh
+npx nx build widget-kit-chart
+```
+
 Build the shared chat library:
 
 ```sh
@@ -145,6 +153,7 @@ Run widget-local Playwright tests:
 ```sh
 npx nx run widgets-core-filter:e2e
 npx nx run widgets-core-grid:e2e
+npx nx run widgets-core-chart:e2e
 npx nx run widgets-showcase-console:e2e
 ```
 

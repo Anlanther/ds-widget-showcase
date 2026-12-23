@@ -81,9 +81,9 @@ export function createSeedCatalog() {
                 slug: "orders",
                 name: "Orders",
                 description:
-                    "Inspect, edit, and page order data in a shared grid workspace.",
+                    "Inspect, edit, and chart order data in a shared workspace.",
                 category: "Trading",
-                tags: ["orders", "grid", "data", "editing"],
+                tags: ["orders", "grid", "charts", "data", "editing"],
                 icon: "grid",
                 iconTone: "primary",
                 origin: "builtin",
@@ -93,8 +93,8 @@ export function createSeedCatalog() {
                         label: "Orders",
                         icon: "grid",
                         description:
-                            "Editable and server-paged order grids with persisted column state.",
-                        widgetTypes: ["core-grid"],
+                            "Editable and server-paged order grids with persisted column state beside order charts.",
+                        widgetTypes: ["core-grid", "core-chart"],
                         createdAt: now,
                         updatedAt: now,
                     },

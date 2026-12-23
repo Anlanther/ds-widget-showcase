@@ -198,14 +198,15 @@ npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-messag
 npx nx run-many -t serve -p showcase widgets-send-message
 npx nx run widgets-core-filter:e2e
 npx nx run widgets-core-grid:e2e
+npx nx run widgets-core-chart:e2e
 npx nx run widgets-showcase-console:e2e
 npm run graph
 ```
 
 The workspace has no unit test targets configured yet.
 Storybook stories provide the interactive component preview, and Playwright covers the host and widget-remote flows.
-The root Playwright suite, run with `npm run test:visual`, resets the Playwright state file and runs all specs under `tests/`: the visual baseline for the authorize page, Apps, My Apps, the Interopability workspace, and the Console Lab workspace, plus the core grid workspace and showcase console specs.
+The root Playwright suite, run with `npm run test:visual`, resets the Playwright state file and runs all specs under `tests/`: the visual baseline for the authorize page, Apps, My Apps, the Interopability workspace, and the Console Lab workspace, plus the core grid, core chart, and showcase console specs.
 `npm run test:visual:update` refreshes reviewed intentional visual snapshots.
-Widget-local Playwright tests run with `npx nx run widgets-core-filter:e2e`, `npx nx run widgets-core-grid:e2e`, and `npx nx run widgets-showcase-console:e2e`.
+Widget-local Playwright tests run with `npx nx run widgets-core-filter:e2e`, `npx nx run widgets-core-grid:e2e`, `npx nx run widgets-core-chart:e2e`, and `npx nx run widgets-showcase-console:e2e`.
 The root suite includes `tests/mobile.spec.ts`, which covers phone portrait and landscape flows with touch emulation.
 Add unit, accessibility, mobile, and end-to-end tests before treating component contracts as stable across many applications.

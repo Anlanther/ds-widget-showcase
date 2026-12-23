@@ -88,6 +88,7 @@ Do not add a grid wrapper component or a general grid directive to the toolkit.
 - **Theme and pagination** - `dsGridTheme` is an AG Grid Theming API theme built from `--ds-*` variables with a `createPart()` pagination theme part that matches `ds-paginator`; widgets refresh row metrics with `refreshGridForDensity()` when density changes.
 - **Cells and actions** - shared status, boolean, action, tooltip, and overlay components are registered by the built-in rules; widgets adapt action events to `injectInterop()` and `onAction`.
 - **Enterprise** - AG Grid Enterprise stays opt-in per grid and widget; `AG_GRID_LICENSE_KEY` is supplied at build time through `createFederationOverrides()` and never committed.
+- **Charts** - widgets render `<wk-chart>` from `@widget-kit/chart`; do not import Highcharts directly in widgets or add another chart wrapper. See [charts.md](./charts.md) and load the `chart-manager` skill for chart work.
 
 See [grid toolkit docs](../libs/widget-kit/grid/docs/index.md) for the package documentation and [ADR 0006](./adr/0006-shared-widget-libraries-and-grid-toolkit.md) for the decision.
 
@@ -104,6 +105,19 @@ The design system owns generic primitives: `ds-message-bubble`, `ds-typing-indic
 - Markdown and prose styles live in `wk-markdown.scss` and consume semantic tokens; no global markdown CSS is added.
 
 See [chat.md](../libs/widget-kit/chat/docs/chat.md).
+
+## Chart toolkit
+
+`@widget-kit/chart` in `libs/widget-kit/chart` is the shared Highcharts toolkit for widget charts and follows the same placement and dependency rules as other widget-kit packages.
+Unlike `@widget-kit/grid`, the chart toolkit intentionally exposes a shared `WkChart` component (`wk-chart`) so widgets inherit Highcharts lifecycle, resize, theme refresh, loading, accessibility, and cleanup from one place.
+
+- **Component** - widgets render `<wk-chart>` with domain `WkChartOptions`, a loading signal, and a `chartInstance` output instead of constructing Highcharts directly.
+- **Theme and rules** - `createDsChartPalette()` and `createDsChartTheme()` derive palette, typography, density, radii, axes, tooltips, legends, credits, data labels, no-data text, responsive rules, and reduced motion from design-system tokens; `resolveChartOptions()` merges shared rules beneath widget options.
+- **Highcharts modules** - the toolkit imports Highcharts v13 ESM and registers `accessibility` and `no-data-to-display`; extra modules stay opt-in per widget. The package and Highcharts specifiers are shared singletons.
+- **Licensing** - credits stay enabled by default through `WK_CHART_LICENSE_ACTIVE` and `provideWkChartConfig()`; no license is held, so credits are hidden only when a license is configured.
+- **Dates and state** - `createDsChartDateTimeLabelFormatter()` formats datetime axes through `DateService`, and `chartStateKey()` with `ChartStateController` persists series and pie point visibility plus x-axis zoom over generic `WidgetStateService`.
+
+See [chart toolkit docs](../libs/widget-kit/chart/docs/index.md), [charts.md](./charts.md), and [ADR 0021](./adr/0021-highcharts-chart-toolkit.md) for the decision.
 
 ## Keeping the host boundary clean
 

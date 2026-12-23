@@ -8,9 +8,13 @@ const WIDGET_CONTAINERS = [
     "widgets_message_logger",
     "widgets_showcase_console",
     "widgets_core_grid",
+    "widgets_core_chart",
 ] as const;
 
-export async function waitForWidgetRemotes(timeoutMs = 90000): Promise<void> {
+export async function waitForWidgetRemotes(
+    containers: readonly string[] = WIDGET_CONTAINERS,
+    timeoutMs = 90000,
+): Promise<void> {
     const context = await request.newContext();
     const deadline = DateService.nowMillis() + timeoutMs;
 
@@ -25,12 +29,12 @@ export async function waitForWidgetRemotes(timeoutMs = 90000): Promise<void> {
                         string,
                         string
                     >;
-                    const ready = WIDGET_CONTAINERS.every(
+                    const ready = containers.every(
                         (container) => typeof manifest[container] === "string",
                     );
                     if (ready) {
                         const entries = await Promise.all(
-                            WIDGET_CONTAINERS.map((container) =>
+                            containers.map((container) =>
                                 context.get(
                                     `${GATEWAY_URL}/widgets/${container}/remoteEntry.js`,
                                 ),

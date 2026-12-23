@@ -110,6 +110,19 @@ Read [ADR 0006](../../../docs/adr/0006-shared-widget-libraries-and-grid-toolkit.
 - Widget remotes use `resource()` from `@angular/core` instead of `rxResource()` for async loading state; Module Federation does not share the internal Angular `rxjs-interop` chunks.
 - Enterprise modules and the licence key stay opt-in per grid or widget; `AG_GRID_LICENSE_KEY` is defined at build time through `createFederationOverrides()` and never committed.
 
+### Widget charts
+
+Read [ADR 0021](../../../docs/adr/0021-highcharts-chart-toolkit.md), `docs/charts.md`, and `libs/widget-kit/chart/docs/index.md` before adding or changing a chart.
+
+- Render charts with `<wk-chart>` from `@widget-kit/chart`; keep chart options in a pure builder and do not import Highcharts runtime modules directly in widget code.
+- Provide a chart title or accessibility description, give the host a definite height, and keep widget SCSS to sizing and layout.
+- Load chart data with `resource()` and `firstValueFrom(...)`; pass the loading signal to `[loading]` and keep error, retry, and empty states explicit.
+- Persist the selected mode with `PersistedWidgetState<T>` and chart interaction state with `chartStateKey()` and `ChartStateController`; use one chart id per chart or mode and dispose controllers with the view.
+- Format datetime axes through `createDsChartDateTimeLabelFormatter()` and `DateService`.
+- Keep Highcharts credits enabled by default; change `WK_CHART_LICENSE_ACTIVE` or use `provideWkChartConfig()` only when a license is in place.
+- Publish chart point actions through `injectInterop()` and the message catalog, and emit host notices through `host().onAction`.
+- Use `widget-kit/chart` theme rules instead of widget-level chart colors; load the `chart-manager` skill for chart-specific work.
+
 ## 4. Register in the workbench
 
 Open `references/workbench-registration.md` when adding or changing a widget's showcase entry.
@@ -151,6 +164,7 @@ The workbench loads widgets remotely through `RemoteWidgetLoader` with `loadRemo
     - the remote build emits `dist/apps/widgets/<name>/browser/remoteEntry.js`
 
 3. Run widget-local Playwright tests with `npx nx run widgets-<name>:e2e`, and for grid widgets verify that filtering, sorting, and pagination apply to the full server dataset, saved state is per widget placement, and removing a widget prunes its grid state through `npx playwright test tests/core-grid.spec.ts`.
+   For chart widgets verify chart titles and SVG rendering, mode switching, point or legend interactions, persisted chart state, and empty Highcharts console diagnostics; treat Highcharts warnings and errors as failures.
 4. Update docs via `doc-manager` and the widget README via `readme-manager` when behavior or showcase coverage changes.
 5. Confirm every widget has its own remote under `apps/widgets/<name>` with `src/app/<name>.{ts,html,scss}`, `src/app/models/`, `src/app/constants/`, optional child components in `src/app/components/<child>/`, and remote entry files, and no widget files remain in `apps/showcase/src/app/features/workbench/widgets`.
 

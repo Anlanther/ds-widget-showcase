@@ -18,7 +18,7 @@ If the manifest fails to load, Showcase logs the error and still bootstraps with
 ## Shared runtime
 
 [tools/module-federation/shared.ts](../../../tools/module-federation/shared.ts) defines `createSharedConfig()`, which the host and every widget remote pass to their federation config.
-It marks Angular, RxJS, `tslib`, `@interop/interop`, `@shared-state/shared-state`, `@widget-frame/widget-frame`, `@widget-kit/grid`, `ag-grid-angular`, `ag-grid-community`, every `@design-system/*` package, and every `@widget-kit/*` package as shared singletons with `loaded-first` sharing, so the host and loaded remotes use the same instances.
+It marks Angular, RxJS, `tslib`, `@interop/interop`, `@shared-state/shared-state`, `@widget-frame/widget-frame`, `@widget-kit/grid`, `@widget-kit/chart`, `ag-grid-angular`, `ag-grid-community`, `highcharts` and its used ESM module specifiers, every `@design-system/*` package, and every `@widget-kit/*` package as shared singletons with `loaded-first` sharing, so the host and loaded remotes use the same instances.
 `ag-grid-enterprise` is not installed; when it is added, register it in the same shared map alongside `ag-grid-angular` and `ag-grid-community` and keep Enterprise modules opt-in per grid.
 Cross-widget messaging, app channels, and host commands belong in `@interop/interop`, while widget contracts, metadata, generic persisted widget state contracts and services, and non-persisted shared state belong in `@shared-state/shared-state`, not in `apps/showcase`, so the host and remotes resolve the same module identity.
 Shared widget components live in `@widget-kit/<domain>` libraries that are shared as singleton modules; they are not remotes and need no manifest entry, metadata expose, or remote loading state.
@@ -29,6 +29,7 @@ Because `SharedStateService` is also a shared singleton from `@shared-state/shar
 `HostCommandService` is a shared singleton from `@interop/interop`, so any widget remote can execute typed host commands while `ShowcaseHostBridge` connects the showcase shell; see [shared host commands](../../../libs/interop/docs/host-commands.md) and [showcase host commands](./host-commands.md).
 Remote widgets render inside the host document and inherit its root CSS variables and `data-ds-*` attributes, so token-driven widget styles update with the host's top bar controls.
 `@widget-kit/grid` and AG Grid packages are shared singletons, so grid theming, column rules, cell renderers, and grid state controllers resolve one module identity across host and remotes.
+`@widget-kit/chart` and Highcharts are shared singletons, so chart theme, palette CSS, module registration, and chart state controllers resolve one module identity across host and remotes.
 Widget remotes use `resource()` from `@angular/core` instead of `rxResource()` from `@angular/core/rxjs-interop` for their async loading state; Module Federation does not share the internal Angular chunks used by `rxjs-interop`, so `rxResource()` inside a remote can throw outside an injection context in the host. The host application may continue using `rxResource()`.
 
 ## Build and dev server configuration

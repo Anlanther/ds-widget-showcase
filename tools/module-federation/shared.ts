@@ -78,6 +78,7 @@ export function createSharedConfig(extra: SharedConfig = {}): SharedConfig {
         "@widget-frame/widget-frame": workspaceLibrary,
         "@widget-kit/grid": workspaceLibrary,
         "@widget-kit/chat": workspaceLibrary,
+        "@widget-kit/chart": workspaceLibrary,
         "ag-grid-angular": {
             singleton: true,
             requiredVersion: "36.3.0",
@@ -85,6 +86,22 @@ export function createSharedConfig(extra: SharedConfig = {}): SharedConfig {
         "ag-grid-community": {
             singleton: true,
             requiredVersion: "36.3.0",
+        },
+        highcharts: {
+            singleton: true,
+            requiredVersion: "13.1.1",
+        },
+        "highcharts/esm/highcharts": {
+            singleton: true,
+            requiredVersion: "13.1.1",
+        },
+        "highcharts/esm/modules/accessibility": {
+            singleton: true,
+            requiredVersion: "13.1.1",
+        },
+        "highcharts/esm/modules/no-data-to-display": {
+            singleton: true,
+            requiredVersion: "13.1.1",
         },
         "@order-service/order-service": workspaceLibrary,
         "@instrument-service/instrument-service": workspaceLibrary,

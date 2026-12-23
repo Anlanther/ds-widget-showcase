@@ -1,0 +1,89 @@
+<app-widget-frame
+    data-test="wframe-root"
+    [title]="host().title"
+    [subtitle]="host().subtitle"
+    [icon]="host().icon"
+    [iconTone]="host().iconTone"
+    [tags]="host().tags"
+    [cols]="host().cols"
+    [rows]="host().rows"
+    [manageable]="host().manageable"
+    (edit)="requestEdit()"
+    (remove)="requestRemove()"
+>
+    @if (host().badge) {
+    <ds-badge
+        widgetFrameHeader
+        size="sm"
+        [variant]="host().badgeVariant"
+        [dot]="host().badgeVariant === 'success'"
+    >
+        {{ host().badge }}
+    </ds-badge>
+    }
+
+    <div class="core-chart__layout" data-test="core-chart-layout">
+        <div class="core-chart__toolbar" data-test="core-chart-toolbar">
+            @for (mode of modes; track mode) {
+            <ds-button
+                size="sm"
+                [attr.data-test]="'core-chart-mode-' + mode"
+                [variant]="store.mode() === mode ? 'primary' : 'ghost'"
+                (clicked)="store.setMode(mode)"
+            >
+                {{ modeLabels[mode] }}
+            </ds-button>
+            }
+        </div>
+
+        @if (store.error(); as error) {
+        <ds-banner
+            tone="danger"
+            role="alert"
+            icon="alert-triangle"
+            data-test="core-chart-error"
+        >
+            {{ error }}
+            <ds-button
+                dsBannerAction
+                size="sm"
+                variant="secondary"
+                data-test="core-chart-retry"
+                (clicked)="store.reload()"
+            >
+                Retry
+            </ds-button>
+        </ds-banner>
+        } @if (selectedPoint(); as selection) {
+        <p class="core-chart__selection" data-test="core-chart-selection">
+            Selected {{ selection.pointName }} ({{ selection.seriesName }}): {{
+            selection.value }}
+        </p>
+        }
+
+        <div class="core-chart__chart" data-test="core-chart-chart">
+            @switch (store.mode()) { @case ("order-flow") {
+            <app-core-chart-view
+                class="core-chart__view"
+                [mode]="'order-flow'"
+                [chartKey]="chartKeys()['order-flow']"
+                (pointSelected)="onPointSelected($event)"
+            />
+            } @case ("quote-volume") {
+            <app-core-chart-view
+                class="core-chart__view"
+                [mode]="'quote-volume'"
+                [chartKey]="chartKeys()['quote-volume']"
+                (pointSelected)="onPointSelected($event)"
+            />
+            } @case ("order-mix") {
+            <app-core-chart-view
+                class="core-chart__view"
+                [mode]="'order-mix'"
+                [chartKey]="chartKeys()['order-mix']"
+                (pointSelected)="onPointSelected($event)"
+            />
+            } }
+        </div>
+    </div>
+</app-widget-frame>

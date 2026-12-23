@@ -1,0 +1,15 @@
+{
+    "name": "@widget-kit/chart",
+    "version": "0.0.1",
+    "description": "Design-system themed Highcharts toolkit for showcase widgets: chart theme, common option rules, WkChart component, date axis formatting, licensing config, and persisted chart state.",
+    "peerDependencies": {
+        "@angular/core": "^22.0.0",
+        "@design-system/tokens": "0.0.1",
+        "@design-system/ui": "0.0.1",
+        "@shared-state/shared-state": "0.0.1",
+        "highcharts": "13.1.1"
+    },
+    "dependencies": {
+        "@date-service/date-service": "0.0.1"
+    }
+}

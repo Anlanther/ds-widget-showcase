@@ -9,7 +9,7 @@ Each catalog app owns one or more workspaces with a stable key, label, icon, des
 `WidgetCatalog` supplies widget metadata for placement in workspaces, not app cards.
 The seeded `Interopability Test` app places `send-message`, `receive-message`, and `message-logger` together in one workspace.
 The seeded `Console Lab` app declares `Console` and `Activity` workspaces, automatically placing `showcase-console` in `Console` and the messaging widgets in `Activity`.
-The seeded `Orders` app declares an `Orders` workspace that automatically places `core-grid`, demonstrating the shared AG Grid toolkit with persisted widget state.
+The seeded `Orders` app declares an `Orders` workspace that automatically places `core-grid` and `core-chart`, demonstrating the shared AG Grid toolkit beside the shared Highcharts toolkit with persisted widget state.
 The seeded `AI Chat` app declares an `Assistant` workspace that automatically places `core-chat`, demonstrating the mock streaming assistant and shared chat components.
 Clicking an app card opens the app in a closable workspace tab, and opening an app whose tab is already open activates that tab.
 Hidden apps are filtered out by `GET /api/apps` and filtered again in the Apps and My Apps pages, while locked apps stay visible as disabled cards with a lock reason; see [auth-and-access.md](./auth-and-access.md).

@@ -12,12 +12,15 @@ _No widget-specific documents yet._
 
 ## Shared widget component libraries
 
-| Library           | Package            | Location               | Consumed by | Purpose                                                                                                                                                                                                                                                              |
-| ----------------- | ------------------ | ---------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `widget-kit-grid` | `@widget-kit/grid` | `libs/widget-kit/grid` | `core-grid` | Composable AG Grid toolkit: column specs and shared rule packs, state and editing controllers, server query and filter translation, shared cells and overlays, design-system theme and pagination part, locale/config helpers. Not a wrapper component or directive. |
+| Library            | Package             | Location                | Consumed by  | Purpose                                                                                                                                                                                                                                                              |
+| ------------------ | ------------------- | ----------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `widget-kit-grid`  | `@widget-kit/grid`  | `libs/widget-kit/grid`  | `core-grid`  | Composable AG Grid toolkit: column specs and shared rule packs, state and editing controllers, server query and filter translation, shared cells and overlays, design-system theme and pagination part, locale/config helpers. Not a wrapper component or directive. |
+| `widget-kit-chart` | `@widget-kit/chart` | `libs/widget-kit/chart` | `core-chart` | Shared Highcharts toolkit: `WkChart` component, design-system chart palette and theme, common option rules, DateService date axes, credits config, and persisted chart state.                                                                                        |
 
 Use `<ag-grid-angular>` directly in widget code, register only the modules each grid needs per grid (`EventApiModule` for `GridStateController`, `LocaleModule` for `dsGridLocaleText`, `PaginationPageNumbersModule` for `pageNumbers`), and keep `AG_GRID_LICENSE_KEY` out of the repository.
 See `libs/widget-kit/grid/docs/index.md` and ADR 0006.
+Use `<wk-chart>` from `@widget-kit/chart` for charts; keep Highcharts credits enabled by default and load the `chart-manager` skill for chart work.
+See `libs/widget-kit/chart/docs/index.md` and ADR 0021.
 
 ## Existing widget remotes
 
@@ -30,6 +33,7 @@ See `libs/widget-kit/grid/docs/index.md` and ADR 0006.
 | `core-grid`        | `widgets-core-grid`        | `widgets_core_grid`        | 4205 |
 | `core-filter`      | `widgets-core-filter`      | `widgets_core_filter`      | 4206 |
 | `core-chat`        | `widgets-core-chat`        | `widgets_core_chat`        | 4207 |
+| `core-chart`       | `widgets-core-chart`       | `widgets_core_chart`       | 4208 |
 
 ### Core Filter
 
@@ -52,6 +56,16 @@ See `libs/widget-kit/grid/docs/index.md` and ADR 0006.
 - The Broadcast action cell publishes an `InteropMessageType.Info` message through `injectInterop()` and emits a `notify` widget action.
 - Date and datetime column formatting and date filter values go through `DateService` in the grid rules and order service.
 - Widget-local Playwright coverage lives in `apps/widgets/core-grid/tests/core-grid.spec.ts` and runs with `npx nx run widgets-core-grid:e2e`; workspace E2E coverage lives in `tests/core-grid.spec.ts`. Keep AG Grid console errors and warnings treated as test failures.
+- The seeded Orders workspace places `core-chart` beside `core-grid`.
+
+### Core Chart
+
+- Highcharts chart widget at `apps/widgets/core-chart` with widget type `core-chart`, Nx project `widgets-core-chart`, container `widgets_core_chart`, and display name `Core Chart` on port `4208`.
+- Modes: Order flow area chart, Quote volume column chart, and Order mix donut chart built from `OrderService` and `InstrumentService` data.
+- `CoreChartStore` is component-provided and uses `resource()` from `@angular/core` with `firstValueFrom(forkJoin(...))`; mode persists with `PersistedWidgetState<CoreChartState>` under local key `state`.
+- `CoreChartView` renders `<wk-chart>` per mode and owns `ChartStateController` with `chartStateKey()` chart ids `orders-flow`, `quote-volume`, and `order-mix`.
+- Chart point clicks publish an `InteropMessageType.Info` message through `injectInterop()`, emit a host `notify` action, and update a transient selected-point readout.
+- Widget-local Playwright coverage lives in `apps/widgets/core-chart/tests/core-chart.spec.ts` and runs with `npx nx run widgets-core-chart:e2e`; showcase coverage lives in `tests/core-chart.spec.ts`. Keep Highcharts console errors and warnings treated as test failures.
 
 ### Receive Message
 

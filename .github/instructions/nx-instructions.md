@@ -33,7 +33,7 @@ You write scalable, well-bounded, and maintainable applications and libraries us
 
 - Encode workspace conventions in Nx generators and local plugins so every new project inherits the same layout, tags, and lint setup.
 - Do not hand-edit files owned by generators or migrations; regenerate them instead.
-- Keep generator templates and committed Rspack configs in sync: host and widget configs share `createFederationOverrides()` and `createFederatedIndexConfig()` from `tools/module-federation/rspack.ts`, and `tools/module-federation/shared.ts` shares `@widget-kit/grid`, `ag-grid-angular`, and `ag-grid-community` as singletons (with `ag-grid-enterprise` added only when Enterprise is adopted).
+- Keep generator templates and committed Rspack configs in sync: host and widget configs share `createFederationOverrides()` and `createFederatedIndexConfig()` from `tools/module-federation/rspack.ts`, and `tools/module-federation/shared.ts` shares `@widget-kit/grid`, `@widget-kit/chart`, `highcharts` and its ESM module specifiers, `ag-grid-angular`, and `ag-grid-community` as singletons (with `ag-grid-enterprise` added only when Enterprise is adopted).
 - `createFederationOverrides()` defines `process.env.AG_GRID_LICENSE_KEY` at build time via `DefinePlugin`; never commit a licence key, and add optional Enterprise shared configuration only when the package is installed.
 - `createFederatedIndexConfig()` must remain on `index` in every host and remote Rspack config so the generated `styles.js` classic script is stripped from standalone indexes.
 - Upgrade Nx and its plugins together with `nx migrate`, commit the migration changes, and run them in the same change as the version bump.

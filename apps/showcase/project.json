@@ -9,6 +9,7 @@
         "type:app"
     ],
     "implicitDependencies": [
+        "widgets-core-chart",
         "widgets-core-chat",
         "widgets-core-filter",
         "widgets-core-grid",

@@ -16,6 +16,8 @@ Applies to SCSS, Sass helpers, and visual styling in apps, widgets, and librarie
 - Style AG Grid through the Theming API: use `dsGridTheme` or `createDsGridTheme()` from `@widget-kit/grid` with `--ds-*` variables, and add reusable grid styling as a `createPart()` theme part in `libs/widget-kit/grid/src/lib/theming/ds-grid-theme.ts`.
 - Keep AG Grid's pagination panel aligned with `ds-paginator` through the shared theme part and locale config; register `LocaleModule` when binding `dsGridLocaleText` and `PaginationPageNumbersModule` for the `pageNumbers` panel.
 - Call `refreshGridForDensity(api)` when design-system density changes, and give grid hosts a definite height in flex layouts using `flex: 1 1 auto`, `align-self: stretch`, and `min-height: 0` rather than percentage height.
+- Style charts through `@widget-kit/chart` (`WkChart`, `createDsChartTheme()`, and `resolveChartOptions()`) with design-system tokens instead of hardcoding chart colors, fonts, radii, or spacing; keep widget SCSS to chart host sizing with a definite height and do not override Highcharts SVG styles with `::ng-deep` or `!important`.
+- Keep Highcharts credits enabled by default; change `WK_CHART_LICENSE_ACTIVE` or use `provideWkChartConfig()` only when a license is in place.
 - Do not use `::ng-deep` or `!important`; fix specificity with component inputs, host bindings, or CSS custom properties, including for AG Grid.
 - Add a shared mixin only when it is reused or encodes a design-system rule; add shared markup and behavior as a generic design-system component through `ds-manager`, or as a domain-aware shared widget component in `libs/widget-kit/<domain>` through `widget-kit-manager`.
 - Run `npm run lint:styles` and build affected projects after styling changes.

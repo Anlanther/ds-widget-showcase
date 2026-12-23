@@ -55,6 +55,7 @@
             "@widget-frame/widget-frame": ["./libs/widget-frame/src/index.ts"],
             "@widget-kit/grid": ["./libs/widget-kit/grid/src/index.ts"],
             "@widget-kit/chat": ["./libs/widget-kit/chat/src/index.ts"],
+            "@widget-kit/chart": ["./libs/widget-kit/chart/src/index.ts"],
             "@testing-utils/testing-utils": [
                 "./libs/testing-utils/src/index.ts"
             ],

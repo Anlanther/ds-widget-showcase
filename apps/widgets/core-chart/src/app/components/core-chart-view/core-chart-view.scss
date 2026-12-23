@@ -1,0 +1,14 @@
+:host {
+    display: flex;
+    flex: 1 1 auto;
+    align-self: stretch;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 0;
+}
+
+.core-chart-view__chart {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    min-block-size: 0;
+}

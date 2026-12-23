@@ -9,18 +9,18 @@ Each Angular component family has its own Nx library, npm package, `project.json
 All design system component libraries use the `ds` Angular component prefix, depend on `@design-system/tokens` (and most also on `@design-system/ui`), consume `@design-system/styles` through Sass include paths, and write build output to `dist/libs/design-system/<package>`.
 `@design-system/pipes` is the exception: it depends on `@date-service/date-service` for date formatting and has no token, style, or component dependencies.
 
-| Project                    | Location                        | Package                     | Contents                                                     |
-| -------------------------- | ------------------------------- | --------------------------- | ------------------------------------------------------------ |
+| Project                    | Location                        | Package                     | Contents                                                                                            |
+| -------------------------- | ------------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------- |
 | `design-system`            | `libs/design-system/ui`         | `@design-system/ui`         | Provider, service, density directive, and primitives including message bubble and typing indicator. |
-| `design-system-navigation` | `libs/design-system/navigation` | `@design-system/navigation` | Lists, navigation lists, tabs, tab bars, and steppers.       |
-| `design-system-forms`      | `libs/design-system/forms`      | `@design-system/forms`      | Form controls, inputs, and the composer.                     |
-| `design-system-overlays`   | `libs/design-system/overlays`   | `@design-system/overlays`   | Menus, dialogs, bottom sheets, snackbars, and tooltips.      |
-| `design-system-layout`     | `libs/design-system/layout`     | `@design-system/layout`     | Stack, inline, dividers, toolbars, grid lists, and sidenavs. |
-| `design-system-data`       | `libs/design-system/data`       | `@design-system/data`       | Sort headers, tables, and paginators.                        |
-| `design-system-disclosure` | `libs/design-system/disclosure` | `@design-system/disclosure` | Accordions and expansion panels.                             |
-| `design-system-pickers`    | `libs/design-system/pickers`    | `@design-system/pickers`    | Date and time pickers.                                       |
-| `design-system-pipes`      | `libs/design-system/pipes`      | `@design-system/pipes`      | Shared pipes including `dsDate` date formatting.             |
-| `design-system-tree`       | `libs/design-system/tree`       | `@design-system/tree`       | Draggable tree with CRUD editing and node slot templates.    |
+| `design-system-navigation` | `libs/design-system/navigation` | `@design-system/navigation` | Lists, navigation lists, tabs, tab bars, and steppers.                                              |
+| `design-system-forms`      | `libs/design-system/forms`      | `@design-system/forms`      | Form controls, inputs, and the composer.                                                            |
+| `design-system-overlays`   | `libs/design-system/overlays`   | `@design-system/overlays`   | Menus, dialogs, bottom sheets, snackbars, and tooltips.                                             |
+| `design-system-layout`     | `libs/design-system/layout`     | `@design-system/layout`     | Stack, inline, dividers, toolbars, grid lists, and sidenavs.                                        |
+| `design-system-data`       | `libs/design-system/data`       | `@design-system/data`       | Sort headers, tables, and paginators.                                                               |
+| `design-system-disclosure` | `libs/design-system/disclosure` | `@design-system/disclosure` | Accordions and expansion panels.                                                                    |
+| `design-system-pickers`    | `libs/design-system/pickers`    | `@design-system/pickers`    | Date and time pickers.                                                                              |
+| `design-system-pipes`      | `libs/design-system/pipes`      | `@design-system/pipes`      | Shared pipes including `dsDate` date formatting.                                                    |
+| `design-system-tree`       | `libs/design-system/tree`       | `@design-system/tree`       | Draggable tree with CRUD editing and node slot templates.                                           |
 
 Key paths:
 
@@ -93,11 +93,12 @@ Widgets own transient view state in signals and use `linkedSignal()` for state t
 Each widget keeps its state interfaces, defaults, and type guards in its own `src/app/models/` and `src/app/constants/` folders so widget projects stay decoupled.
 Components needed identically by multiple widgets belong in `libs/widget-kit/<domain>` through the `widget-kit-manager` skill, never in another widget; see [shared-widget-components.md](./shared-widget-components.md).
 The standalone preview in `src/remote/remote-shell.ts` passes one `host` object with `appId`, `widgetId`, and `workspaceId` of `"preview"` plus frame defaults and a no-op `onAction`.
-Remotes share singleton Angular, RxJS, `@interop/interop`, `@shared-state/shared-state`, `@widget-frame/widget-frame`, `@widget-kit/grid`, `@widget-kit/chat`, `ag-grid-angular`, `ag-grid-community`, `@chat-service/chat-service`, `@order-service/order-service`, `@instrument-service/instrument-service`, `@user-directory-service/user-directory-service`, and design system runtimes through `tools/module-federation/shared.ts` and use `@module-federation/enhanced/rspack` via `tools/module-federation/rspack.ts`.
+Remotes share singleton Angular, RxJS, `@interop/interop`, `@shared-state/shared-state`, `@widget-frame/widget-frame`, `@widget-kit/grid`, `@widget-kit/chart`, `@widget-kit/chat`, `ag-grid-angular`, `ag-grid-community`, `highcharts` and its ESM module specifiers, `@chat-service/chat-service`, `@order-service/order-service`, `@instrument-service/instrument-service`, `@user-directory-service/user-directory-service`, and design system runtimes through `tools/module-federation/shared.ts` and use `@module-federation/enhanced/rspack` via `tools/module-federation/rspack.ts`.
 `createFederationOverrides()` also defines `process.env.AG_GRID_LICENSE_KEY` from the build environment so future Enterprise licence usage can read it without committing a key; see [grid.md](../libs/widget-kit/grid/docs/grid.md#enterprise-licensing).
 Builds and dev servers use Rspack 2 through `@nx/angular-rspack` `createConfig` and `@nx/rspack/plugin` inferred targets; the plugin is registered in `nx.json`.
 Rspack configs use `createFederatedIndexConfig()` for `index`, which removes the generated `styles.js` classic script from the standalone index to avoid executing duplicate Module Federation runtime code and `import.meta` errors.
 The `core-grid` widget demonstrates the shared AG Grid toolkit with two grid presentations and distinct per-grid module arrays; see [core-grid.md](../apps/widgets/core-grid/docs/core-grid.md).
+The `core-chart` widget demonstrates the shared Highcharts toolkit with order flow, quote volume, and order mix modes, design-system theming, persisted chart state, and interop point selection; see [core-chart.md](../apps/widgets/core-chart/docs/core-chart.md).
 The `core-filter` widget composes country, date, industry, company, and rating filters with design system select, autocomplete, chip, toggle, datepicker, and expansion panel components, binds host state through a component-provided store, and broadcasts a filter summary on the app channel through `injectInterop()`; see [core-filter.md](../apps/widgets/core-filter/docs/core-filter.md).
 The `core-chat` widget streams mock assistant replies through `@chat-service/chat-service`, composes `@widget-kit/chat`, and keeps conversation state in a component-provided store that implements `ChatTransport`; see [core-chat.md](../apps/widgets/core-chat/docs/core-chat.md).
 Widget remotes use `resource()` from `@angular/core` instead of `rxResource()` for async loading state because Module Federation does not share the internal Angular `rxjs-interop` chunks; host code may continue using `rxResource()`.
@@ -112,7 +113,7 @@ Key paths:
 - `apps/widgets/<widget-name>/src/app/models/` - widget domain interfaces, types, and guards.
 - `apps/widgets/<widget-name>/src/app/constants/` - widget options, messages, defaults, keys, and the widget-level `WidgetMetadata` file.
 - `apps/widgets/<widget-name>/src/app/state/` - widget-local state services and helpers for complex widgets.
-- `tools/module-federation/shared.ts` - shared singleton Angular, RxJS, AG Grid, widget-frame, widget-kit, interop, shared-state, service, and design system runtime config.
+- `tools/module-federation/shared.ts` - shared singleton Angular, RxJS, AG Grid, Highcharts, widget-frame, widget-kit, interop, shared-state, service, and design system runtime config.
 - `tools/module-federation/rspack.ts` - Rspack Module Federation overrides for remotes, hosts, chunking, dev server client injection, the federated index transformer, and the `AG_GRID_LICENSE_KEY` build-time define.
 
 Widget remotes use `scope:widgets` and `type:widget-remote`, while shared widget libraries such as `libs/widget-frame` and `libs/widget-kit/<domain>` use `scope:widgets` and `type:widget-lib`.
@@ -133,7 +134,7 @@ npx nx g @workspace/widget-plugin:widget-library notes
 `WidgetCatalog` discovers widget metadata from each manifest remote's `./Metadata` expose at runtime, and the workbench resolves widget types through that catalog, loads `./Widget` through `RemoteWidgetLoader`, models loading with `resource()`, and renders it through `NgComponentOutlet`.
 The host passes the shared host contract from `@shared-state/shared-state` as the single `host` input, can seed non-persisted widget state from `@testing-utils/testing-utils` when fixtures exist, hydrates persisted widget state through `WidgetStateStore`, and handles widget actions in `WorkspacePage`.
 The app signs in through a simulated OAuth PKCE flow backed by the local backend, then shows permanent Apps and My Apps tabs, closable app tabs opened from app cards at kebab-case app routes, and a user menu with token library, light and dark mode, component size, and logout controls.
-The local backend seeds built-in apps into the shared app catalog with workspaces and initial widget placements: `Interopability Test` hosts the messaging widgets, `Console Lab` demonstrates host commands, navigation lock, notifications, and app channels, `Orders` hosts `core-grid`, and `AI Chat` hosts the streaming `core-chat` assistant widget.
+The local backend seeds built-in apps into the shared app catalog with workspaces and initial widget placements: `Interopability Test` hosts the messaging widgets, `Console Lab` demonstrates host commands, navigation lock, notifications, and app channels, `Orders` hosts `core-grid` and `core-chart`, and `AI Chat` hosts the streaming `core-chat` assistant widget.
 Each workspace renders a resizable, collapsible sidebar beside an angular-gridster2 grid with drag and resize, a floating widget menu, editor dialogs, and keep-alive tabs and workspaces so widgets keep local state and channel subscriptions while hidden.
 Below `lg`, the workbench uses a drawer sidebar, a fixed-height stacked widget feed with full-width cards and move up and down controls, a docked widget menu, and safe-area shell padding for mobile viewports.
 Roles and capabilities gate widget management, app and workspace catalog management, and app channel switching, while effective access decisions mark apps and widgets visible, locked, or hidden.
@@ -287,6 +288,26 @@ Key paths:
 - `tsconfig.base.json` - defines the `@widget-kit/grid` path alias to `libs/widget-kit/grid/src/index.ts`.
 
 Library builds use the `@nx/angular:package` executor and write output to `dist/libs/widget-kit/grid`.
+
+## widget-kit-chart
+
+`widget-kit-chart` is the shared Highcharts toolkit library in `libs/widget-kit/chart`, packaged as `@widget-kit/chart`.
+It provides the `WkChart` component, design-system chart palette and theme rules, common option resolution, DateService datetime axis formatting, credits and licensing configuration, and persisted chart state keys and controller.
+The library is registered in `createSharedConfig()` alongside `highcharts` and its ESM module specifiers as singletons and depends on `@design-system/ui`, `@design-system/tokens`, `@shared-state/shared-state`, `highcharts`, and `@date-service/date-service`.
+See [charts.md](./charts.md) and [ADR 0021](./adr/0021-highcharts-chart-toolkit.md).
+
+Key paths:
+
+- `libs/widget-kit/chart/src/lib/chart/` - `WkChart`, chart module registration, and component SCSS.
+- `libs/widget-kit/chart/src/lib/theme/` - chart palette, theme rules, and exported chart types.
+- `libs/widget-kit/chart/src/lib/options/` - `resolveChartOptions()` common rule merging.
+- `libs/widget-kit/chart/src/lib/format/` - `createDsChartDateTimeLabelFormatter()`.
+- `libs/widget-kit/chart/src/lib/config/` - credits configuration and `WK_CHART_LICENSE_ACTIVE`.
+- `libs/widget-kit/chart/src/lib/state/` - chart state keys, payload helpers, and `ChartStateController`.
+- `libs/widget-kit/chart/docs/` - chart, theming, and state documents.
+- `tsconfig.base.json` - defines the `@widget-kit/chart` path alias to `libs/widget-kit/chart/src/index.ts`.
+
+Library builds use the `@nx/angular:package` executor and write output to `dist/libs/widget-kit/chart`.
 
 ## widget-kit-chat
 

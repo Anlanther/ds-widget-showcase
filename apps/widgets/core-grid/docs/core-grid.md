@@ -4,7 +4,7 @@
 It uses AG Grid directly in the widget components rather than a wrapper or directive, with one editable client-side grid and one Community server-paged grid.
 The widget metadata is defined in [core-grid.metadata.ts](../src/app/constants/core-grid.metadata.ts) and exposed as `./Metadata`.
 The widget shell is exposed as `./Widget` from `src/widget.ts`, and the standalone preview renders it through `src/remote/remote-shell.ts`.
-The shared app catalog seeds the `Orders` app with an `Orders` workspace that automatically places `core-grid`, so the app opens with the grid mounted.
+The shared app catalog seeds the `Orders` app with an `Orders` workspace that automatically places `core-grid` and `core-chart`, so the app opens with the grid and chart mounted.
 
 ## Layout
 

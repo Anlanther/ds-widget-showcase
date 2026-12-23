@@ -18,30 +18,32 @@ data-test="<scope>-<target>"</target></scope>
 
 Use the existing scope for an owner. Add a new short alias to this table when an owner needs one and keep it at most 10 characters.
 
-| Scope       | Owner                                              |
-| ----------- | -------------------------------------------------- |
-| `shell`     | Showcase shell, tabs, user menu, help, lock status |
-| `notif`     | Notification center and notification panel         |
-| `auth`      | Authorize and auth callback pages                  |
-| `apps`      | Apps directory                                     |
-| `my-apps`   | My Apps page                                       |
-| `app-card`  | App card component                                 |
-| `appedit`   | App editor dialog                                  |
-| `workspace` | Workspace page                                     |
-| `wmenu`     | Widget menu                                        |
-| `wsidebar`  | Workspace sidebar                                  |
-| `wsgrid`    | Workspace grid and Gridster host                   |
-| `wsedit`    | Workspace editor dialog                            |
-| `wgedit`    | Widget editor dialog                               |
-| `channel`   | Channel selector                                   |
-| `widget`    | Remote widget wrapper                              |
-| `wframe`    | Shared widget frame                                |
-| `wgrid`     | Shared widget-kit grid cells, tooltips, overlays  |
-| `core-grid` | Core Grid widget                                   |
-| `cfilter`   | Core Filter widget                                 |
-| `sendmsg`   | Send Message widget                                |
-| `recvmsg`   | Receive Message widget                             |
-| `msglog`    | Message Logger widget                              |
+| Scope        | Owner                                              |
+| ------------ | -------------------------------------------------- |
+| `shell`      | Showcase shell, tabs, user menu, help, lock status |
+| `notif`      | Notification center and notification panel         |
+| `auth`       | Authorize and auth callback pages                  |
+| `apps`       | Apps directory                                     |
+| `my-apps`    | My Apps page                                       |
+| `app-card`   | App card component                                 |
+| `appedit`    | App editor dialog                                  |
+| `workspace`  | Workspace page                                     |
+| `wmenu`      | Widget menu                                        |
+| `wsidebar`   | Workspace sidebar                                  |
+| `wsgrid`     | Workspace grid and Gridster host                   |
+| `wsedit`     | Workspace editor dialog                            |
+| `wgedit`     | Widget editor dialog                               |
+| `channel`    | Channel selector                                   |
+| `widget`     | Remote widget wrapper                              |
+| `wframe`     | Shared widget frame                                |
+| `wgrid`      | Shared widget-kit grid cells, tooltips, overlays   |
+| `wkchart`    | Shared widget-kit chart component                  |
+| `core-grid`  | Core Grid widget                                   |
+| `core-chart` | Core Chart widget                                  |
+| `cfilter`    | Core Filter widget                                 |
+| `sendmsg`    | Send Message widget                                |
+| `recvmsg`    | Receive Message widget                             |
+| `msglog`     | Message Logger widget                              |
 | `sconsole`   | Showcase Console widget                            |
 | `core-chat`  | Core Chat widget                                   |
 | `wkchat`     | Shared widget-kit chat components                  |

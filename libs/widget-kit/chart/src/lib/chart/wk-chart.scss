@@ -1,0 +1,29 @@
+:host {
+    position: relative;
+    display: block;
+    flex: 1 1 auto;
+    align-self: stretch;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 160px;
+    color: var(--ds-color-text);
+    font-family: var(--ds-font-family);
+}
+
+.wk-chart__canvas {
+    position: absolute;
+    inset: 0;
+    min-inline-size: 0;
+    min-block-size: 0;
+}
+
+.wk-chart__loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-color-surface);
+    color: var(--ds-color-text-muted);
+}
