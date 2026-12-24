@@ -1,0 +1,43 @@
+<ds-sidenav-container
+    class="workspace-page__drawer"
+    data-test="workspace-drawer"
+    [mode]="'over'"
+    [opened]="open()"
+    [width]="'min(320px, 85vw)'"
+    ariaLabel="Workspace navigation"
+    closeLabel="Close workspace navigation"
+    (openedChange)="onOpenChange($event)"
+>
+    <ds-sidenav>
+        <div class="workspace-page__drawer-content">
+            <header class="workspace-page__drawer-header">
+                <h2 class="workspace-page__drawer-title">Workspaces</h2>
+                <ds-icon-button
+                    data-test="workspace-drawer-close"
+                    icon="x"
+                    label="Close workspace navigation"
+                    (clicked)="open.set(false)"
+                />
+            </header>
+            <app-workspace-sidebar
+                data-test="wsidebar-drawer-root"
+                [workspaces]="workspaces()"
+                [activeWorkspace]="activeWorkspace()"
+                [collapsed]="false"
+                [showCollapse]="false"
+                [drawer]="true"
+                [canManageWidgets]="canManageWidgets()"
+                [canManageWorkspaces]="canManageWorkspaces()"
+                [canSwitchAppChannel]="canSwitchAppChannel()"
+                [channel]="channel()"
+                [widgetMenuOpen]="widgetMenuOpen()"
+                (workspaceSelect)="workspaceSelect.emit($event)"
+                (widgetMenuToggle)="widgetMenuToggle.emit()"
+                (addWorkspace)="addWorkspace.emit()"
+                (editWorkspace)="editWorkspace.emit()"
+                (deleteWorkspace)="deleteWorkspace.emit()"
+                (channelSelect)="channelSelect.emit($event)"
+            />
+        </div>
+    </ds-sidenav>
+</ds-sidenav-container>

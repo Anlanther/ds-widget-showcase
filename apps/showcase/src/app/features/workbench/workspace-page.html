@@ -1,21 +1,8 @@
 @if (activeWorkspace(); as workspace) { @if (compact()) {
-<header class="workspace-page__compact-bar" data-test="workspace-compact-bar">
-    <ds-icon-button
-        data-test="workspace-drawer-open"
-        icon="menu"
-        label="Open workspace navigation"
-        (clicked)="openDrawer()"
-    />
-    <ds-icon
-        class="workspace-page__compact-icon"
-        [name]="workspace.icon"
-        size="sm"
-    />
-    <h2 class="workspace-page__compact-title">{{ workspace.label }}</h2>
-    @if (workspace.badge) {
-    <ds-badge variant="outline" size="sm">{{ workspace.badge }}</ds-badge>
-    }
-</header>
+<app-workspace-compact-bar
+    [workspace]="workspace"
+    (openDrawer)="drawerOpen.set(true)"
+/>
 }
 <div class="workspace-page__body">
     @if (!compact()) {
@@ -23,10 +10,10 @@
         data-test="wsidebar-root"
         [workspaces]="workspaces()"
         [activeWorkspace]="workspace"
-        [collapsed]="sidebarCollapsed()"
-        (collapsedChange)="onSidebarCollapsedChange($event)"
-        [width]="sidebarWidth()"
-        (widthChange)="onSidebarWidthChange($event)"
+        [collapsed]="sidebar.collapsed()"
+        (collapsedChange)="sidebar.setCollapsed($event)"
+        [width]="sidebar.width()"
+        (widthChange)="sidebar.setWidth($event)"
         [canManageWidgets]="canManageWidgets()"
         [canManageWorkspaces]="canManageWorkspaces()"
         [canSwitchAppChannel]="canSwitchAppChannel()"
@@ -34,9 +21,9 @@
         [widgetMenuOpen]="widgetMenuOpen()"
         (workspaceSelect)="onWorkspaceSelect($event)"
         (widgetMenuToggle)="toggleWidgetMenu()"
-        (addWorkspace)="openAddWorkspace()"
-        (editWorkspace)="openWorkspaceEditor()"
-        (deleteWorkspace)="requestDeleteWorkspace()"
+        (addWorkspace)="openWorkspaceEditor()"
+        (editWorkspace)="openWorkspaceEditor(workspace)"
+        (deleteWorkspace)="requestDeleteWorkspace(workspace)"
         (channelSelect)="onChannelSelect($event)"
     />
     }
@@ -46,12 +33,14 @@
         [class.workspace-page__main--compact]="compact()"
     >
         @if (catalogSaveError()) {
-        <ds-banner tone="danger" role="alert" data-test="workspace-catalog-error">
+        <ds-banner
+            tone="danger"
+            role="alert"
+            data-test="workspace-catalog-error"
+        >
             {{ catalogSaveError() }}
         </ds-banner>
-        }
-
-        @for (gridWorkspace of workspaces(); track gridWorkspace.id) {
+        } @for (gridWorkspace of workspaces(); track gridWorkspace.id) {
         <app-workspace-grid
             class="workspace-page__grid"
             data-test="wsgrid-root"
@@ -70,111 +59,56 @@
         } @if (widgetMenuOpen()) {
         <app-widget-menu
             data-test="wmenu-root"
-            [widgets]="widgetMenuWidgets()"
-            [placedCounts]="placedWidgetCounts()"
-            [loading]="widgetCatalogLoading()"
+            [appId]="appId()"
+            [workspaceId]="workspace.id"
+            [workspaceLabel]="workspace.label"
             [docked]="compact()"
-            [hasError]="widgetCatalogHasError()"
-            [failedRemotes]="widgetCatalogFailedRemotes().length"
-            (addWidget)="onMenuAddWidget($event)"
-            (retry)="onWidgetCatalogRetry()"
-            (close)="closeWidgetMenu()"
+            (notice)="notice.set($event)"
+            (close)="widgetMenuOpen.set(false)"
         />
         }
 
         <app-widget-editor-dialog
             data-test="wgedit-dialog"
-            [open]="editorOpen()"
+            [open]="editingWidget() !== undefined"
             [widget]="editingWidget()"
             [workspaceName]="workspace.label"
-            (openChange)="onEditorOpenChange($event)"
-            (saved)="onEditorSaved($event)"
+            (openChange)="onWidgetEditorOpenChange($event)"
+            (saved)="onWidgetEditorSaved($event)"
         />
 
         <app-workspace-editor-dialog
             data-test="wsedit-dialog"
             [open]="workspaceEditorOpen()"
-            [workspace]="workspaceEditorIsCreate() ? undefined : workspace"
+            [workspace]="editingWorkspace()"
             (openChange)="onWorkspaceEditorOpenChange($event)"
             (saved)="onWorkspaceSaved($event)"
         />
 
-        <ds-dialog
-            data-test="workspace-delete-dialog"
-            [open]="deletingWorkspace() !== undefined"
-            (openChange)="onDeleteWorkspaceOpenChange($event)"
-            heading="Delete workspace"
-            [description]="
-                'Delete ' +
-                (deletingWorkspace()?.label ?? 'this workspace') +
-                '? Its widget placements and saved widget state are removed.'
-            "
-            maxWidth="440px"
-        >
-            <div dsDialogFooter>
-                <ds-button
-                    variant="ghost"
-                    data-test="workspace-delete-cancel"
-                    (clicked)="onDeleteWorkspaceOpenChange(false)"
-                >
-                    Cancel
-                </ds-button>
-                <ds-button
-                    variant="danger"
-                    iconStart="trash"
-                    data-test="workspace-delete-confirm"
-                    (clicked)="confirmDeleteWorkspace()"
-                >
-                    Delete workspace
-                </ds-button>
-            </div>
-        </ds-dialog>
+        <app-workspace-delete-dialog
+            [workspace]="deletingWorkspace()"
+            (dismiss)="deletingWorkspace.set(undefined)"
+            (confirmed)="confirmDeleteWorkspace()"
+        />
     </main>
 
     @if (compact() && drawerOpen()) {
-    <ds-sidenav-container
-        class="workspace-page__drawer"
-        data-test="workspace-drawer"
-        [mode]="'over'"
-        [opened]="drawerOpen()"
-        [width]="'min(320px, 85vw)'"
-        ariaLabel="Workspace navigation"
-        closeLabel="Close workspace navigation"
-        (openedChange)="onDrawerOpenChange($event)"
-    >
-        <ds-sidenav>
-            <div class="workspace-page__drawer-content">
-                <header class="workspace-page__drawer-header">
-                    <h2 class="workspace-page__drawer-title">Workspaces</h2>
-                    <ds-icon-button
-                        data-test="workspace-drawer-close"
-                        icon="x"
-                        label="Close workspace navigation"
-                        (clicked)="closeDrawer()"
-                    />
-                </header>
-                <app-workspace-sidebar
-                    data-test="wsidebar-drawer-root"
-                    [workspaces]="workspaces()"
-                    [activeWorkspace]="workspace"
-                    [collapsed]="false"
-                    [showCollapse]="false"
-                    [drawer]="true"
-                    [canManageWidgets]="canManageWidgets()"
-                    [canManageWorkspaces]="canManageWorkspaces()"
-                    [canSwitchAppChannel]="canSwitchAppChannel()"
-                    [channel]="appChannel()"
-                    [widgetMenuOpen]="widgetMenuOpen()"
-                    (workspaceSelect)="onWorkspaceSelect($event)"
-                    (widgetMenuToggle)="toggleWidgetMenu()"
-                    (addWorkspace)="openAddWorkspace()"
-                    (editWorkspace)="openWorkspaceEditor()"
-                    (deleteWorkspace)="requestDeleteWorkspace()"
-                    (channelSelect)="onChannelSelect($event)"
-                />
-            </div>
-        </ds-sidenav>
-    </ds-sidenav-container>
+    <app-workspace-drawer
+        [(open)]="drawerOpen"
+        [workspaces]="workspaces()"
+        [activeWorkspace]="workspace"
+        [canManageWidgets]="canManageWidgets()"
+        [canManageWorkspaces]="canManageWorkspaces()"
+        [canSwitchAppChannel]="canSwitchAppChannel()"
+        [channel]="appChannel()"
+        [widgetMenuOpen]="widgetMenuOpen()"
+        (workspaceSelect)="onWorkspaceSelect($event)"
+        (widgetMenuToggle)="toggleWidgetMenu()"
+        (addWorkspace)="openWorkspaceEditor()"
+        (editWorkspace)="openWorkspaceEditor(workspace)"
+        (deleteWorkspace)="requestDeleteWorkspace(workspace)"
+        (channelSelect)="onChannelSelect($event)"
+    />
     }
 </div>
 }

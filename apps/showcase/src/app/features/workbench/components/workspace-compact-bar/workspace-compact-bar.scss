@@ -1,0 +1,29 @@
+@use "index" as ds;
+
+:host {
+    display: contents;
+}
+
+.workspace-page__compact-bar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ds-space-3);
+    min-width: 0;
+    padding: var(--ds-space-2) var(--ds-space-4);
+    border-bottom: 1px solid var(--ds-color-border);
+    background: var(--ds-color-surface);
+}
+
+.workspace-page__compact-icon {
+    flex: none;
+    color: var(--ds-color-text-muted);
+}
+
+.workspace-page__compact-title {
+    @include ds.heading(md);
+    @include ds.truncate();
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+}

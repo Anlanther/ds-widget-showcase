@@ -1,0 +1,26 @@
+<ds-dialog
+    data-test="workspace-delete-dialog"
+    [open]="workspace() !== undefined"
+    (openChange)="onOpenChange($event)"
+    heading="Delete workspace"
+    [description]="description()"
+    maxWidth="440px"
+>
+    <div dsDialogFooter>
+        <ds-button
+            variant="ghost"
+            data-test="workspace-delete-cancel"
+            (clicked)="dismiss.emit()"
+        >
+            Cancel
+        </ds-button>
+        <ds-button
+            variant="danger"
+            iconStart="trash"
+            data-test="workspace-delete-confirm"
+            (clicked)="confirmed.emit()"
+        >
+            Delete workspace
+        </ds-button>
+    </div>
+</ds-dialog>

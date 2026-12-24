@@ -25,7 +25,10 @@ import type {
     DsSelectOption,
     DsSelectValue,
 } from "@design-system/forms";
+import { WidgetCatalog } from "../../../../core/federation/widget-catalog";
+import { AccessService } from "../../../../core/state/access.service";
 import type { WidgetMenuWidget } from "../../models/widget-menu.model";
+import { WorkbenchStore } from "../../state/workbench/workbench.store";
 
 interface WidgetMenuPoint {
     readonly x: number;
@@ -79,20 +82,54 @@ const KEYBOARD_STEP_LARGE = 48;
 export class WidgetMenu {
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly destroyRef = inject(DestroyRef);
+    private readonly catalog = inject(WidgetCatalog);
+    private readonly access = inject(AccessService);
+    private readonly store = inject(WorkbenchStore);
     private parent: HTMLElement | null = null;
     private resizeObserver: ResizeObserver | undefined;
     private drag: WidgetMenuDrag | undefined;
 
-    readonly widgets = input<readonly WidgetMenuWidget[]>([]);
-    readonly placedCounts = input<Readonly<Record<string, number>>>({});
-    readonly loading = input<boolean>(false);
+    readonly appId = input.required<string>();
+    readonly workspaceId = input.required<string>();
+    readonly workspaceLabel = input.required<string>();
     readonly docked = input<boolean>(false);
-    readonly hasError = input<boolean>(false);
-    readonly failedRemotes = input<number>(0);
 
-    readonly addWidget = output<WidgetMenuWidget["metadata"]>();
-    readonly retry = output<void>();
     readonly close = output<void>();
+    readonly notice = output<string>();
+
+    private readonly workspaceWidgets = this.store.selectWorkspaceWidgets(
+        this.workspaceId,
+    );
+    protected readonly widgets = computed<readonly WidgetMenuWidget[]>(
+        () =>
+            this.catalog.definitions().flatMap((metadata) => {
+                const access = this.access.widgetDecision(
+                    this.appId(),
+                    this.workspaceId(),
+                    metadata.type,
+                );
+                return access.level === "hidden" ? [] : [{ metadata, access }];
+            }),
+        { debugName: "widgetMenu.widgets" },
+    );
+    protected readonly placedCounts = computed<
+        Readonly<Record<string, number>>
+    >(
+        () => {
+            const counts: Record<string, number> = {};
+            for (const widget of this.workspaceWidgets()) {
+                counts[widget.type] = (counts[widget.type] ?? 0) + 1;
+            }
+            return counts;
+        },
+        { debugName: "widgetMenu.placedCounts" },
+    );
+    protected readonly loading = this.catalog.loading;
+    protected readonly hasError = this.catalog.hasError;
+    protected readonly failedRemotes = computed(
+        () => this.catalog.failures().length,
+        { debugName: "widgetMenu.failedRemotes" },
+    );
 
     protected readonly collapsed = signal(false, {
         debugName: "widgetMenu.collapsed",
@@ -260,10 +297,26 @@ export class WidgetMenu {
     }
 
     protected add(entry: WidgetMenuWidget): void {
-        if (entry.access.level !== "visible") {
+        if (
+            entry.access.level !== "visible" ||
+            !this.access.canManageWidgets()
+        ) {
             return;
         }
-        this.addWidget.emit(entry.metadata);
+        const created = this.store.addWidgetFromDefinition(
+            this.workspaceId(),
+            entry.metadata,
+        );
+        if (!created) {
+            return;
+        }
+        this.notice.emit(
+            `Added ${created.metadata.name} to ${this.workspaceLabel()}`,
+        );
+    }
+
+    protected retry(): void {
+        this.catalog.reload();
     }
 
     protected onDragStart(event: PointerEvent): void {

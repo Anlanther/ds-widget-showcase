@@ -1,13 +1,16 @@
 # Workspace Widgets
 
 Showcase renders every workspace's widgets on an angular-gridster2 grid with drag and resize support.
-[workspace-page.ts](../src/app/features/workbench/workspace-page.ts) renders the active workspace tab with the workspace sidebar, grid, widget menu, and editor dialogs.
+[workspace-page.ts](../src/app/features/workbench/workspace-page.ts) renders the active workspace tab and composes the workspace navigation, grids, widget menu, and editor dialogs.
 [workspace-sidebar.ts](../src/app/features/workbench/components/workspace-sidebar/workspace-sidebar.ts) owns the adjustable, collapsible workspace sidebar and its action section.
+[workspace-compact-bar.ts](../src/app/features/workbench/components/workspace-compact-bar/workspace-compact-bar.ts) renders the compact workspace header with the active workspace and drawer trigger.
+[workspace-drawer.ts](../src/app/features/workbench/components/workspace-drawer/workspace-drawer.ts) wraps the workspace sidebar in the compact overlay drawer with its header and close control.
 [workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts) owns the gridster canvas, layout callbacks, remote widget rendering, and mapping frame toolbar actions to widget management outputs.
 [remote-widget.ts](../src/app/features/workbench/components/remote-widget/remote-widget.ts) passes the shared host contract as the single `host` input, including the widget frame chrome fields `tags`, `cols`, `rows`, and `manageable`, to each remote widget, and every widget renders the shared `app-widget-frame` from [@widget-frame/widget-frame](../../../libs/widget-frame/docs/widget-frame.md).
-[widget-menu.ts](../src/app/features/workbench/components/widget-menu/widget-menu.ts) owns the floating, movable widget menu opened from the workspace sidebar.
+[widget-menu.ts](../src/app/features/workbench/components/widget-menu/widget-menu.ts) owns the floating, movable widget menu opened from the workspace sidebar, including widget metadata, access filtering, placed counts, retry, and widget additions.
 [widget-editor-dialog.ts](../src/app/features/workbench/components/widget-editor-dialog/widget-editor-dialog.ts) owns the add and edit dialog for widget metadata and size.
 [workspace-editor-dialog.ts](../src/app/features/workbench/components/workspace-editor-dialog/workspace-editor-dialog.ts) owns the add and edit dialog for workspace catalog metadata.
+[workspace-delete-dialog.ts](../src/app/features/workbench/components/workspace-delete-dialog/workspace-delete-dialog.ts) owns the workspace deletion confirmation dialog.
 
 ## Widget metadata and layout
 
@@ -61,16 +64,16 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 - The widget menu can be collapsed from its header while staying open, and it floats over the active workspace inside the main workspace area.
 - Users can drag it by its header handle with pointer events or move it with arrow keys when the handle has focus.
 - The panel position is clamped to the workspace bounds and re-clamped when the workspace or panel resizes.
-- The menu indexes discovered widgets by `name`, `description`, `type`, `category`, and `tags`.
+- The menu indexes discovered widgets from `WidgetCatalog` by `name`, `description`, `type`, `category`, and `tags`.
 - Search matches across all metadata fields, category chips filter by widget category, and the tag selector narrows by metadata tags.
 - Widgets are grouped by `category` and show their icon, type, description, tags, locked state, and how many instances are placed in the active workspace.
-- Hidden widgets are omitted from the menu, locked widgets are disabled with their reason, and selecting an available widget adds a new instance using its metadata defaults and default grid size.
-- The menu shows loading, unavailable remote, empty, and filtered-empty states with retry or clear actions.
+- Hidden widgets are omitted from the menu, locked widgets are disabled with their reason, and selecting an available widget adds a new instance through `WorkbenchStore.addWidgetFromDefinition()` using its metadata defaults and default grid size.
+- The menu shows loading, unavailable remote, empty, and filtered-empty states, and retry reloads `WidgetCatalog`.
 
 ## Compact mobile workbench
 
 - Below the `lg` breakpoint (900px), `WorkspacePage` switches to compact mode using `DsMediaQueryService` and `dsBreakpointDownQuery("lg")`.
-- In compact mode a workspace bar shows a navigation button and the active workspace, and the workspace sidebar renders inside an overlay drawer built from `ds-sidenav-container` in `over` mode.
+- In compact mode `WorkspaceCompactBar` shows a navigation button and the active workspace, and `WorkspaceDrawer` renders the workspace sidebar inside an overlay drawer built from `ds-sidenav-container` in `over` mode.
 - `WorkspaceGrid` renders widgets as a vertically scrolling full-width stack inside the workspace grid area instead of Gridster, ordered by layout `y` then `x`.
 - Each stacked card derives its height from the saved row count through `widgetStackHeightForRows()` and keeps the persisted 12-column layout unchanged, so desktop Gridster behavior and stored layouts stay compatible.
 - Workspace admins can reorder stacked widgets with move up and move down buttons; `WorkspaceGrid` swaps layouts through `findAvailableLayout` so the pair stays non-overlapping while other widgets keep their positions.

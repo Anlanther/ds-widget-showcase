@@ -92,7 +92,7 @@
             icon="refresh"
             label="Retry loading widget metadata"
             size="sm"
-            (clicked)="retry.emit()"
+            (clicked)="retry()"
         />
     </ds-banner>
     }
@@ -109,7 +109,7 @@
                 icon="refresh"
                 label="Retry loading widget metadata"
                 size="sm"
-                (clicked)="retry.emit()"
+                (clicked)="retry()"
             />
         </div>
         } @else if (groups().length === 0) {

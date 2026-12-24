@@ -55,7 +55,7 @@ The auth feature lives in [features/auth](../src/app/features/auth/auth.routes.t
 - The workspace sidebar renders the catalog workspaces returned for the session, which omits hidden workspaces, and its `Actions` section appears only when the role has `manageWidgets` or `manageWorkspaces`.
 - The shell's app route lookup in [shell.ts](../src/app/shell/shell.ts) does not consult `AccessService`, so typing or navigating directly to an app slug still opens the app tab when its card decision is locked; hidden apps are not returned by `GET /api/apps` and are not addressable from the catalog.
 - [workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts) omits hidden widget instances, renders locked widget instances with `manageable` false, and disables drag and resize for locked widgets.
-- [workspace-page.ts](../src/app/features/workbench/workspace-page.ts) omits hidden widgets from the widget menu, and [widget-menu.ts](../src/app/features/workbench/components/widget-menu/widget-menu.ts) shows locked widgets disabled with their reason.
+- [widget-menu.ts](../src/app/features/workbench/components/widget-menu/widget-menu.ts) omits hidden widgets from the widget menu and shows locked widgets disabled with their reason.
 - UI filtering and capability-gated controls are a UX layer only; capability checks, catalog validation, hidden filtering, and user-scoped sessions in the local backend remain the write boundary.
 
 ## Related code

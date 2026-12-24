@@ -1,0 +1,17 @@
+<header class="workspace-page__compact-bar" data-test="workspace-compact-bar">
+    <ds-icon-button
+        data-test="workspace-drawer-open"
+        icon="menu"
+        label="Open workspace navigation"
+        (clicked)="openDrawer.emit()"
+    />
+    <ds-icon
+        class="workspace-page__compact-icon"
+        [name]="workspace().icon"
+        size="sm"
+    />
+    <h2 class="workspace-page__compact-title">{{ workspace().label }}</h2>
+    @if (workspace().badge) {
+    <ds-badge variant="outline" size="sm">{{ workspace().badge }}</ds-badge>
+    }
+</header>
