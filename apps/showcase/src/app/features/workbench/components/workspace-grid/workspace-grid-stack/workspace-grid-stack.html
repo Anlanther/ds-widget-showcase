@@ -1,0 +1,36 @@
+<div class="workspace-grid-stack" data-test="wsgrid-stack">
+    @for (view of orderedViews(); track view.widget.metadata.uuid; let index =
+    $index) {
+    <div class="workspace-grid-stack__item" data-test="wsgrid-stack-item">
+        <div
+            class="workspace-grid-stack__frame"
+            [style.height.px]="stackHeight(view.widget.layout.rows)"
+        >
+            <app-workspace-widget-slot
+                [widget]="view.widget"
+                [appId]="appId()"
+                [workspaceId]="workspaceId()"
+                [loading]="loading()"
+                [manageable]="canManageWidgets() && !view.locked"
+                (action)="widgetAction.emit($event)"
+            />
+        </div>
+        @if (canManageWidgets() && !view.locked) {
+        <div class="workspace-grid-stack__actions">
+            <ds-icon-button
+                icon="chevron-up"
+                [label]="'Move ' + view.widget.metadata.name + ' up'"
+                [disabled]="index === 0"
+                (clicked)="move(index, -1)"
+            />
+            <ds-icon-button
+                icon="chevron-down"
+                [label]="'Move ' + view.widget.metadata.name + ' down'"
+                [disabled]="index === orderedViews().length - 1"
+                (clicked)="move(index, 1)"
+            />
+        </div>
+        }
+    </div>
+    }
+</div>

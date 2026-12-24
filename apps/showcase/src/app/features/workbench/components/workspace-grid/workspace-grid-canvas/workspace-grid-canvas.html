@@ -1,0 +1,23 @@
+<gridster
+    class="workspace-grid-canvas"
+    data-test="wsgrid-gridster"
+    [options]="options()"
+>
+    @for (entry of entries(); track entry.widget.metadata.uuid) {
+    <gridster-item
+        data-test="wsgrid-item"
+        [item]="entry.item"
+        (itemChange)="onItemLayoutChange($event)"
+        (itemResize)="onItemLayoutChange($event)"
+    >
+        <app-workspace-widget-slot
+            [widget]="entry.widget"
+            [appId]="appId()"
+            [workspaceId]="workspaceId()"
+            [loading]="loading()"
+            [manageable]="canManageWidgets() && !entry.locked"
+            (action)="widgetAction.emit($event)"
+        />
+    </gridster-item>
+    }
+</gridster>

@@ -1,0 +1,18 @@
+@if (loading()) {
+<ds-empty-state
+    class="workspace-widget-slot__loading"
+    data-test="wsgrid-widget-loading"
+    [fill]="true"
+    [loading]="true"
+    description="Loading widget remote..."
+/>
+} @else {
+<app-remote-widget
+    [type]="widget().type"
+    [widget]="widget()"
+    [workspaceId]="workspaceId()"
+    [appId]="appId()"
+    [manageable]="manageable()"
+    (action)="onAction($event)"
+/>
+}

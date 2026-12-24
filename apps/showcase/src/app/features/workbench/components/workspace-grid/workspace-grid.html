@@ -22,86 +22,25 @@
         "
     />
     } } @if (compact()) {
-    <div class="workspace-grid__stack" data-test="wsgrid-stack">
-        @for (entry of sortedEntries(); track entry.widget.metadata.uuid) {
-        <div class="workspace-grid__stack-item" data-test="wsgrid-stack-item">
-            <div
-                class="workspace-grid__stack-frame"
-                [style.height.px]="stackHeight(entry.widget)"
-            >
-                @if (loading()) {
-                <ds-empty-state
-                    class="workspace-grid__loading"
-                    data-test="wsgrid-widget-loading"
-                    [fill]="true"
-                    [loading]="true"
-                    description="Loading widget remote..."
-                />
-                } @else {
-                <app-remote-widget
-                    [type]="entry.widget.type"
-                    [widget]="entry.widget"
-                    [workspaceId]="workspaceId()"
-                    [appId]="appId()"
-                    [manageable]="canManageWidgets() && !entry.locked"
-                    (action)="onWidgetAction(entry.widget, $event)"
-                />
-                }
-            </div>
-            @if (canManageWidgets() && !entry.locked) {
-            <div class="workspace-grid__stack-actions">
-                <ds-icon-button
-                    icon="chevron-up"
-                    [label]="'Move ' + entry.widget.metadata.name + ' up'"
-                    [disabled]="entryIndex(entry) === 0"
-                    (clicked)="moveStackWidget(entry.widget, -1)"
-                />
-                <ds-icon-button
-                    icon="chevron-down"
-                    [label]="'Move ' + entry.widget.metadata.name + ' down'"
-                    [disabled]="
-                        entryIndex(entry) === sortedEntries().length - 1
-                    "
-                    (clicked)="moveStackWidget(entry.widget, 1)"
-                />
-            </div>
-            }
-        </div>
-        }
-    </div>
+    <app-workspace-grid-stack
+        [appId]="appId()"
+        [workspaceId]="workspaceId()"
+        [loading]="loading()"
+        [canManageWidgets]="canManageWidgets()"
+        [views]="widgetViews()"
+        (widgetAction)="onWidgetAction($event)"
+        (reorder)="onStackReorder($event)"
+    />
     } @else {
-    <gridster
-        class="workspace-grid__canvas"
-        data-test="wsgrid-gridster"
-        [options]="gridsterOptions()"
-    >
-        @for (entry of entries(); track entry.widget.metadata.uuid) {
-        <gridster-item
-            data-test="wsgrid-item"
-            [item]="entry.item"
-            (itemChange)="onItemLayoutChange($event)"
-            (itemResize)="onItemLayoutChange($event)"
-        >
-            @if (loading()) {
-            <ds-empty-state
-                class="workspace-grid__loading"
-                data-test="wsgrid-widget-loading"
-                [fill]="true"
-                [loading]="true"
-                description="Loading widget remote..."
-            />
-            } @else {
-            <app-remote-widget
-                [type]="entry.widget.type"
-                [widget]="entry.widget"
-                [workspaceId]="workspaceId()"
-                [appId]="appId()"
-                [manageable]="canManageWidgets() && !entry.locked"
-                (action)="onWidgetAction(entry.widget, $event)"
-            />
-            }
-        </gridster-item>
-        }
-    </gridster>
+    <app-workspace-grid-canvas
+        [appId]="appId()"
+        [workspaceId]="workspaceId()"
+        [active]="active()"
+        [loading]="loading()"
+        [canManageWidgets]="canManageWidgets()"
+        [views]="widgetViews()"
+        (widgetAction)="onWidgetAction($event)"
+        (layoutChange)="onLayoutChange($event)"
+    />
     }
 </div>

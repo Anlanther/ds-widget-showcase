@@ -1,0 +1,36 @@
+:host {
+    display: block;
+    height: 100%;
+    min-height: 0;
+}
+
+.workspace-grid-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-4);
+    height: 100%;
+    min-height: 0;
+    padding: var(--ds-space-1);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.workspace-grid-stack__item {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: var(--ds-space-2);
+    width: 100%;
+    min-width: 0;
+}
+
+.workspace-grid-stack__frame {
+    position: relative;
+    min-width: 0;
+}
+
+.workspace-grid-stack__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--ds-space-2);
+}
