@@ -6,5 +6,8 @@
     "widgets_core_grid": "http://localhost:4205/remoteEntry.js",
     "widgets_core_filter": "http://localhost:4206/remoteEntry.js",
     "widgets_core_chat": "http://localhost:4207/remoteEntry.js",
-    "widgets_core_chart": "http://localhost:4208/remoteEntry.js"
+    "widgets_core_chart": "http://localhost:4208/remoteEntry.js",
+    "widgets_security_search": "http://localhost:4209/remoteEntry.js",
+    "widgets_credit_ratings": "http://localhost:4210/remoteEntry.js",
+    "widgets_portfolio_exposure": "http://localhost:4211/remoteEntry.js"
 }

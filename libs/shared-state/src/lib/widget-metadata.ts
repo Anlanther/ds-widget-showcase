@@ -14,6 +14,10 @@ export interface WidgetMetadata {
     readonly iconTone: DsCardIconTone;
     readonly defaultCols: number;
     readonly defaultRows: number;
+    /** Versioned interop message wire values this widget publishes. */
+    readonly publishes?: readonly string[];
+    /** Versioned interop message wire values this widget subscribes to. */
+    readonly subscribes?: readonly string[];
 }
 
 const WIDGET_ICON_TONES: ReadonlySet<string> = new Set([
@@ -34,6 +38,13 @@ function isPositiveInteger(value: unknown): value is number {
     return typeof value === "number" && Number.isInteger(value) && value > 0;
 }
 
+function isOptionalStringArray(value: unknown): value is readonly string[] {
+    return (
+        value === undefined ||
+        (Array.isArray(value) && value.every(isNonEmptyString))
+    );
+}
+
 export function isWidgetMetadata(value: unknown): value is WidgetMetadata {
     if (typeof value !== "object" || value === null) {
         return false;
@@ -50,6 +61,8 @@ export function isWidgetMetadata(value: unknown): value is WidgetMetadata {
         typeof candidate["iconTone"] === "string" &&
         WIDGET_ICON_TONES.has(candidate["iconTone"]) &&
         isPositiveInteger(candidate["defaultCols"]) &&
-        isPositiveInteger(candidate["defaultRows"])
+        isPositiveInteger(candidate["defaultRows"]) &&
+        isOptionalStringArray(candidate["publishes"]) &&
+        isOptionalStringArray(candidate["subscribes"])
     );
 }

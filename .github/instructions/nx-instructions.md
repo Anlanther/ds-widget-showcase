@@ -10,6 +10,9 @@ You write scalable, well-bounded, and maintainable applications and libraries us
 - Import from a lib only through its public entry point (`index.ts`); do not reach into another lib's internal files.
 - Do not allow circular dependencies between libs; when two libs need each other, extract the shared code into a third lib they both depend on.
 - Enforce module boundaries with the `@nx/enforce-module-boundaries` ESLint rule, using type and scope tags to restrict which libs may import which.
+- Give every widget remote and domain-owned service library exactly one `project:<id>` and one `domain:<id>` tag, keep ownership records in `configuration/projects/<project-id>.json`, and run `npx nx run projects:check` after changing tags, widgets, apps or compositions.
+- Run `npx nx run projects:sync-codeowners` after changing the project registry and commit the generated `.github/CODEOWNERS`; keep `projects:check`, `ports:check` and `interop:check-docs` in CI.
+- The widget generator still writes flat `apps/widgets/<name>` remotes and edits the host manifest and `implicitDependencies` in Phase 1; do not hand-edit generated host files, and switch the generator to require `--project` with the nested layout in Phase 2.
 - Route date and time behavior through `DateService` from `@date-service/date-service` (see `.github/instructions/dates-instructions.md`); declare the dependency in publishable libraries, register shared runtime packages in `createSharedConfig()`, and let Node `.mjs` tooling import `tools/date-service.mjs` after `npx nx run date-service:node-build`.
 
 ## Scale and Splitting

@@ -1,4 +1,25 @@
 import { DateService } from "../date-service.mjs";
+import { loadConfiguredAppSeeds } from "../projects/app-seeds.mjs";
+
+function configuredSeedApps(now) {
+    const { apps, errors } = loadConfiguredAppSeeds();
+    if (errors.length > 0) {
+        throw new Error(
+            `Configured app seeds are invalid:\n- ${errors.join("\n- ")}`,
+        );
+    }
+    return apps.map((app) => ({
+        ...app,
+        origin: "builtin",
+        workspaces: app.workspaces.map((workspace) => ({
+            ...workspace,
+            createdAt: now,
+            updatedAt: now,
+        })),
+        createdAt: now,
+        updatedAt: now,
+    }));
+}
 
 /** Returns the initial shared app catalog seeded from the showcase built-in apps. */
 export function createSeedCatalog() {
@@ -128,6 +149,7 @@ export function createSeedCatalog() {
                 createdAt: now,
                 updatedAt: now,
             },
+            ...configuredSeedApps(now),
         ],
     };
 }

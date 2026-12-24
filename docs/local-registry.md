@@ -57,6 +57,8 @@ npx nx build date-service
 `order-service` publishes `@order-service/order-service` from `dist/libs/order-service`.
 `chat-service` publishes `@chat-service/chat-service` from `dist/libs/chat-service`.
 `instrument-service` publishes `@instrument-service/instrument-service` from `dist/libs/instrument-service`.
+`research-service` publishes `@research-service/research-service` from `dist/libs/research-service`.
+`portfolio-service` publishes `@portfolio-service/portfolio-service` from `dist/libs/portfolio-service`.
 `user-directory-service` publishes `@user-directory-service/user-directory-service` from `dist/libs/user-directory-service`.
 Build them with:
 
@@ -64,5 +66,7 @@ Build them with:
 npx nx build order-service
 npx nx build chat-service
 npx nx build instrument-service
+npx nx build research-service
+npx nx build portfolio-service
 npx nx build user-directory-service
 ```

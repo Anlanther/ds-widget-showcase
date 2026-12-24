@@ -41,7 +41,7 @@ Change all of these together:
 ## 5. Update documentation
 
 - Widget docs: `README.md`, `docs/index.md`, and `docs/<new>.md`.
-- Root docs: `docs/index.md` link, `docs/workspace.md` project entry, `docs/workspace-projects.md` widget paragraph and seed description, `docs/design-system.md` seed description, and `docs/testing.md` scope table.
+- Root docs: `docs/index.md` link, `docs/workspace.md` project entry, `docs/workspace-projects/applications-and-widgets.md` widget paragraph and seed description, `docs/design-system.md` seed description, and `docs/testing.md` scope table.
 - Showcase docs: `apps/showcase/docs/apps-directory.md` if the seeded widget type changed.
 - Shared library docs that run widget validation commands, such as `libs/widget-kit/<domain>/docs/<domain>.md`.
 - ADRs that reference the widget path or name, without rewriting historical decisions.

@@ -7,9 +7,9 @@ import {
     appChannelSelectionLabel,
     createInteropMessage,
     injectInterop,
-    isInteropMessageType,
+    isTextInteropMessageType,
 } from "@interop/interop";
-import type { InteropMessageType } from "@interop/interop";
+import type { TextInteropMessageType } from "@interop/interop";
 import { widgetHostIdentity } from "@shared-state/shared-state";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
 import {
@@ -45,7 +45,7 @@ export class SendMessage {
     private readonly identity = widgetHostIdentity(this.host);
     private readonly interop = injectInterop(this.identity);
 
-    protected readonly messageType = signal<InteropMessageType>(
+    protected readonly messageType = signal<TextInteropMessageType>(
         SEND_MESSAGE_DEFAULT_STATE.type,
         { debugName: "sendMessage.messageType" },
     );
@@ -81,7 +81,7 @@ export class SendMessage {
     }
 
     protected onTypeChange(value: DsSelectValue): void {
-        if (typeof value === "string" && isInteropMessageType(value)) {
+        if (typeof value === "string" && isTextInteropMessageType(value)) {
             this.messageType.set(value);
         }
     }

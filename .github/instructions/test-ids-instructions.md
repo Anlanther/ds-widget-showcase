@@ -47,6 +47,9 @@ Use the existing scope for an owner. Add a new short alias to this table when an
 | `sconsole`   | Showcase Console widget                            |
 | `core-chat`  | Core Chat widget                                   |
 | `wkchat`     | Shared widget-kit chat components                  |
+| `secsearch`  | Security Search research widget                    |
+| `credrat`    | Credit Ratings research widget                     |
+| `pfexpo`     | Portfolio Exposure widget                          |
 
 ## Placement rules
 

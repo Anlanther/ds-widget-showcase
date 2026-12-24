@@ -45,6 +45,9 @@ data-test="<scope>-<target>"</target></scope>
 | `sconsole`   | Showcase Console widget                            |
 | `core-chat`  | Core Chat widget                                   |
 | `wkchat`     | Shared widget-kit chat components                  |
+| `secsearch`  | Security Search research widget                    |
+| `credrat`    | Credit Ratings research widget                     |
+| `pfexpo`     | Portfolio Exposure widget                          |
 
 Add a new short alias to the table when a new owner needs one, keeping it at most 10 characters.
 
@@ -68,6 +71,24 @@ await page.getByTestId("sconsole-message").locator("input").fill("Hello");
 ```
 
 Prefer `getByTestId` for application and widget elements. Keep role locators for overlay options and third-party DOM such as AG Grid and Gridster internals.
+
+## Research workspace pilot coverage
+
+`tests/research-workspace.spec.ts` covers the cross-domain research pilot using the shared `tests/fixtures/app-fixture.ts` reset, which calls `POST /api/dev/reset` before each test and restores the seeded app catalog, pilot composition and access rules.
+It uses personas `admin`, `analyst` and `viewer` through `AuthorizePage.signInAs`:
+
+- `analyst` opens the private Portfolio Desk app first, then opens the Research Workspace app, selects `instrument-001` in Security Search, and asserts that Credit Ratings resolves `AA-` and Portfolio Exposure resolves `2.4%` while the Portfolio Desk placement stays on its no-selection state.
+- `admin` reads `GET /api/compositions/research-workspace`, gets `409` for a stale `expectedRevision`, succeeds with the current revision, and gets `400` for a composition referencing an unknown widget type.
+- `viewer` is denied the hidden `builtin:portfolio-desk` app, gets a locked read-only `app:builtin:research-workspace:research` workspace, sees neither `credit-ratings` nor `portfolio-exposure`, selects an instrument without leaking rating or exposure data, and gets `403` when attempting to write a composition.
+
+Run the spec and the registry checks with:
+
+```sh
+npx nx run projects:check
+npx nx run interop:check-docs
+npx nx run ports:check
+npm run test:visual -- tests/research-workspace.spec.ts tests/interop.spec.ts
+```
 
 ## Mobile coverage
 

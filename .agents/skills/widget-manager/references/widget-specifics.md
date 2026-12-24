@@ -8,7 +8,8 @@ Add widget-specific behavior, host mock state, or conventions that do not genera
 
 ## Documents
 
-_No widget-specific documents yet._
+- [Widget remote notes](#existing-widget-remotes) in this file for the research pilot and existing examples.
+- `docs/domain-ownership.md` for project records, ownership tags and CODEOWNERS.
 
 ## Shared widget component libraries
 
@@ -24,16 +25,19 @@ See `libs/widget-kit/chart/docs/index.md` and ADR 0021.
 
 ## Existing widget remotes
 
-| Widget remote      | Nx project                 | Container name             | Port |
-| ------------------ | -------------------------- | -------------------------- | ---- |
-| `receive-message`  | `widgets-receive-message`  | `widgets_receive_message`  | 4201 |
-| `send-message`     | `widgets-send-message`     | `widgets_send_message`     | 4202 |
-| `message-logger`   | `widgets-message-logger`   | `widgets_message_logger`   | 4203 |
-| `showcase-console` | `widgets-showcase-console` | `widgets_showcase_console` | 4204 |
-| `core-grid`        | `widgets-core-grid`        | `widgets_core_grid`        | 4205 |
-| `core-filter`      | `widgets-core-filter`      | `widgets_core_filter`      | 4206 |
-| `core-chat`        | `widgets-core-chat`        | `widgets_core_chat`        | 4207 |
-| `core-chart`       | `widgets-core-chart`       | `widgets_core_chart`       | 4208 |
+| Widget remote        | Nx project                   | Container name               | Port |
+| -------------------- | ---------------------------- | ---------------------------- | ---- |
+| `receive-message`    | `widgets-receive-message`    | `widgets_receive_message`    | 4201 |
+| `send-message`       | `widgets-send-message`       | `widgets_send_message`       | 4202 |
+| `message-logger`     | `widgets-message-logger`     | `widgets_message_logger`     | 4203 |
+| `showcase-console`   | `widgets-showcase-console`   | `widgets_showcase_console`   | 4204 |
+| `core-grid`          | `widgets-core-grid`          | `widgets_core_grid`          | 4205 |
+| `core-filter`        | `widgets-core-filter`        | `widgets_core_filter`        | 4206 |
+| `core-chat`          | `widgets-core-chat`          | `widgets_core_chat`          | 4207 |
+| `core-chart`         | `widgets-core-chart`         | `widgets_core_chart`         | 4208 |
+| `security-search`    | `widgets-security-search`    | `widgets_security_search`    | 4209 |
+| `credit-ratings`     | `widgets-credit-ratings`     | `widgets_credit_ratings`     | 4210 |
+| `portfolio-exposure` | `widgets-portfolio-exposure` | `widgets_portfolio_exposure` | 4211 |
 
 ### Core Filter
 
@@ -66,6 +70,15 @@ See `libs/widget-kit/chart/docs/index.md` and ADR 0021.
 - `CoreChartView` renders `<wk-chart>` per mode and owns `ChartStateController` with `chartStateKey()` chart ids `orders-flow`, `quote-volume`, and `order-mix`.
 - Chart point clicks publish an `InteropMessageType.Info` message through `injectInterop()`, emit a host `notify` action, and update a transient selected-point readout.
 - Widget-local Playwright coverage lives in `apps/widgets/core-chart/tests/core-chart.spec.ts` and runs with `npx nx run widgets-core-chart:e2e`; showcase coverage lives in `tests/core-chart.spec.ts`. Keep Highcharts console errors and warnings treated as test failures.
+
+### Research pilot widgets
+
+- `security-search` (`issuer-research`, `investment-research`, port `4209`) loads active mock instruments from `InstrumentService` with `resource()` and publishes `research.instrument-selected.v1` payload `{ scheme: "showcase-fixture", instrumentId }` through `injectInterop(widgetHostIdentity(this.host))`; it declares `publishes: ["research.instrument-selected.v1"]` and `subscribes: []`.
+- `credit-ratings` (`issuer-research`, `investment-research`, port `4210`) subscribes to `research.instrument-selected.v1`, validates the payload, and resolves the identifier through `ResearchService`; it declares `publishes: []` and `subscribes: ["research.instrument-selected.v1"]`.
+- `portfolio-exposure` (`portfolio-exposure`, `portfolio-management`, port `4211`) subscribes to the same message and resolves exposure through `PortfolioService`; it declares `publishes: []` and `subscribes: ["research.instrument-selected.v1"]`.
+- All three keep selection and resolved data in transient component signals so a newly mounted subscriber shows its explicit no-selection state until the next event, never replay or publish holdings, ratings, exposures or entitlements, and stay isolated by placement.
+- The seeded `Research Workspace` app composes all three in workspace `research`; the private `Portfolio Desk` app composes only `portfolio-exposure`; mock access rules hide `credit-ratings`, `portfolio-exposure` and `Portfolio Desk` from `showcase-viewers`.
+- Showcase coverage lives in `tests/research-workspace.spec.ts`; scope IDs are `secsearch`, `credrat` and `pfexpo`.
 
 ### Receive Message
 

@@ -1,6 +1,6 @@
-import type { InteropMessageType } from "@interop/interop";
+import type { TextInteropMessageType } from "@interop/interop";
 
 export interface SendMessageState {
-    readonly type: InteropMessageType;
+    readonly type: TextInteropMessageType;
     readonly text: string;
 }

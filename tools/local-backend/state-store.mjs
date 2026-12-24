@@ -4,6 +4,10 @@ import { fileURLToPath } from "node:url";
 import { DateService } from "../date-service.mjs";
 import { createSeedCatalog } from "./app-catalog.seed.mjs";
 import {
+    createSeedCompositions,
+    normalizeStoredCompositions,
+} from "./compositions.mjs";
+import {
     appWorkspaceId,
     createDefaultWorkspace,
     isIconTone,
@@ -159,6 +163,12 @@ function normalizeState(value) {
             }
         }
     }
+    const normalizedCompositions = normalizeStoredCompositions(
+        isRecord(value) ? value["compositions"] : undefined,
+    );
+    if (normalizedCompositions.changed) {
+        changed = true;
+    }
     return {
         state: {
             sessions: normalizeSessions(
@@ -166,6 +176,7 @@ function normalizeState(value) {
             ),
             users,
             catalog,
+            compositions: normalizedCompositions.compositions,
         },
         legacyUsers,
         changed,
@@ -247,8 +258,7 @@ function migrateLegacyCatalogData(state, legacyUsers) {
             }
             for (const app of state.catalog.apps) {
                 const workspace = app.workspaces.find(
-                    (item) =>
-                        appWorkspaceId(app.id, item.key) === workspaceId,
+                    (item) => appWorkspaceId(app.id, item.key) === workspaceId,
                 );
                 if (!workspace) {
                     continue;
@@ -289,7 +299,12 @@ export function getUserState(state, userId) {
 
 export function createStateStore() {
     const filePath = resolveStateFilePath();
-    let state = { sessions: {}, users: {}, catalog: createSeedCatalog() };
+    let state = {
+        sessions: {},
+        users: {},
+        catalog: createSeedCatalog(),
+        compositions: createSeedCompositions(),
+    };
     let writeChain = Promise.resolve();
     let writeSequence = 0;
 
@@ -316,6 +331,7 @@ export function createStateStore() {
                     sessions: {},
                     users: {},
                     catalog: createSeedCatalog(),
+                    compositions: createSeedCompositions(),
                 };
             }
         }
@@ -345,6 +361,7 @@ export function createStateStore() {
             delete state.users[userId];
         }
         state.catalog = createSeedCatalog();
+        state.compositions = createSeedCompositions();
         return save();
     }
 

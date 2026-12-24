@@ -50,6 +50,7 @@ The host build writes to `dist/apps/showcase/browser` and each remote build writ
 
 [workbench.model.ts](../src/app/features/workbench/models/workbench.model.ts) defines the tab, workspace, widget instance metadata, layout, and editor types; widget types are plain strings discovered at runtime.
 [widget-catalog.ts](../src/app/core/federation/widget-catalog.ts) loads metadata from every manifest container through each remote's `./Metadata` expose with `loadRemote`, validates it with `isWidgetMetadata`, caches the catalog in a `resource()`, and reports per-remote failures without blocking available widgets.
+The local backend reads the same metadata files without executing remote code to build a data-only candidate catalogue used for composition validation; the runtime manifest and `./Metadata` expose remain development and preview discovery, not a deployed release catalogue.
 [widget-remote.constants.ts](../src/app/core/federation/widget-remote.constants.ts) defines the `Widget` and `Metadata` expose names.
 [remote-widget-loader.ts](../src/app/features/workbench/services/remote-widget-loader.ts) resolves a widget type to its discovered container, loads and caches the remote component promise per type, and removes failed entries so a retry can succeed.
 [remote-widget.ts](../src/app/features/workbench/components/remote-widget/remote-widget.ts) models loading, resolved, and error states with `resource()` and renders the loaded component with `NgComponentOutlet`.
@@ -74,9 +75,9 @@ The gateway re-discovers widget directories and probes their dev server ports on
 Reload the showcase page after changing which widget dev servers are running.
 See [local-widget-host.md](../../../tools/local-widget-host/docs/local-widget-host.md) for flags and environment options.
 
-The local backend in [tools/local-backend](../../../tools/local-backend/docs/local-backend.md) stores OAuth sessions, the shared app and workspace catalog, and per-user state on port `4400`.
+The local backend in [tools/local-backend](../../../tools/local-backend/docs/local-backend.md) stores OAuth sessions, the shared app and workspace catalog, shared composition definitions, and per-user state on port `4400`.
 [proxy.local.config.cjs](../proxy.local.config.cjs) proxies `/api` requests to `SHOWCASE_LOCAL_BACKEND`, defaulting to `http://localhost:4400`.
-`npx nx run local-backend:serve` starts the mock backend and writes state to `tmp/local-backend/state.json`, seeding the shared catalog when the state file is created or reset.
+`npx nx run local-backend:serve` starts the mock backend and writes state to `tmp/local-backend/state.json`, seeding the shared catalog and composition fixtures when the state file is created or reset.
 A deployed Showcase build calls the local backend and local widget gateway directly from the browser, with the API base URL and manifest URL coming from runtime configuration.
 Cross-origin requests use the bearer session fallback with an in-memory session reference, and `LOCAL_BACKEND_ALLOWED_ORIGINS` must include the GitHub Pages origin.
 

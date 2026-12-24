@@ -61,7 +61,7 @@ Mirror `libs/widget-frame` for the package layout and build setup:
 - An entry in `createSharedConfig()` in `tools/module-federation/shared.ts` for `@widget-kit/<domain>` so the host and remotes share one module identity and one service instance.
 - `wk-` selectors and `Wk` class names.
 
-Add the package to the root `docs/index.md` Packages group and the workspace project reference in `docs/workspace-projects.md` when it is created.
+Add the package to the root `docs/index.md` Packages group and the shared-library reference in `docs/workspace-projects/shared-libraries.md` when it is created.
 Do not add release or publishing configuration unless publishing is explicitly decided; widget-kit packages start as workspace libraries like `libs/widget-frame`.
 
 ## API-backed shared components

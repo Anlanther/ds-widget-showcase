@@ -10,6 +10,8 @@ export const MESSAGE_LOGGER_WIDGET_METADATA: WidgetMetadata = {
     iconTone: "success",
     defaultCols: 5,
     defaultRows: 5,
+    publishes: [],
+    subscribes: ["message.info", "message.warning", "message.alert"],
 };
 
 export default MESSAGE_LOGGER_WIDGET_METADATA;

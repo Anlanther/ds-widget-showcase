@@ -14,8 +14,10 @@ The showcase host loads these objects at runtime, so adding a widget remote does
 - `tags` provide search and filter keys.
 - `icon` and `iconTone` control menu and widget frame chrome.
 - `defaultCols` and `defaultRows` set the initial grid size; the host clamps values to its grid bounds.
+- `publishes` and `subscribes` optionally list versioned interop message wire values the widget publishes or subscribes to, so composition validation can check publisher and subscriber links without loading the remote.
 
-`isWidgetMetadata()` validates required strings, tag entries, icon tone values, and positive integer default sizes.
+`isWidgetMetadata()` validates required strings, tag entries, icon tone values, positive integer default sizes, and optional `publishes` and `subscribes` string arrays.
+`npx nx run projects:check` validates that declared capability values match wire values in the interop message catalog and that each widget metadata module can be read without executing the remote.
 Remotes should define metadata with `satisfies WidgetMetadata` or an explicit `WidgetMetadata` annotation and use `import type` so the metadata module stays free of runtime dependencies.
 
 ## Remote definition
@@ -35,6 +37,8 @@ export const NOTES_WIDGET_METADATA: WidgetMetadata = {
     iconTone: "primary",
     defaultCols: 4,
     defaultRows: 4,
+    publishes: [],
+    subscribes: [],
 };
 
 export default NOTES_WIDGET_METADATA;

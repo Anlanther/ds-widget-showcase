@@ -1,0 +1,83 @@
+<app-widget-frame
+    data-test="wframe-root"
+    [title]="host().title"
+    [subtitle]="host().subtitle"
+    [icon]="host().icon"
+    [iconTone]="host().iconTone"
+    [tags]="host().tags"
+    [cols]="host().cols"
+    [rows]="host().rows"
+    [manageable]="host().manageable"
+    (edit)="requestEdit()"
+    (remove)="requestRemove()"
+>
+    <ds-input
+        type="search"
+        data-test="secsearch-query"
+        label="Search securities"
+        placeholder="Search by symbol, name, sector, or exchange"
+        prefixIcon="search"
+        [clearable]="true"
+        [value]="query()"
+        (valueChange)="query.set($event)"
+    />
+
+    <p class="security-search__selection" data-test="secsearch-selected">
+        {{ selectionSummary() }}
+    </p>
+
+    @if (instrumentsResource.isLoading()) {
+    <ds-empty-state
+        data-test="secsearch-loading"
+        [framed]="true"
+        [loading]="true"
+        heading="Securities"
+        description="Loading mock securities..."
+    />
+    } @else if (errorMessage()) {
+    <ds-empty-state
+        data-test="secsearch-error"
+        [framed]="true"
+        icon="alert-triangle"
+        tone="danger"
+        heading="Securities unavailable"
+        [description]="errorMessage() ?? ''"
+    >
+        <ds-button
+            variant="secondary"
+            size="sm"
+            data-test="secsearch-retry"
+            (clicked)="reload()"
+        >
+            Retry
+        </ds-button>
+    </ds-empty-state>
+    } @else if (filteredInstruments().length === 0) {
+    <ds-empty-state
+        data-test="secsearch-empty"
+        [fill]="true"
+        [framed]="true"
+        heading="No matching securities"
+        description="Try a different symbol, name, sector, or exchange."
+    />
+    } @else {
+    <ul class="security-search__list" data-test="secsearch-list">
+        @for (instrument of filteredInstruments(); track instrument.id) {
+        <li class="security-search__item">
+            <ds-button
+                variant="secondary"
+                size="sm"
+                [attr.data-test]="'secsearch-select-' + instrument.id"
+                [attr.aria-label]="'Select ' + instrument.name"
+                (clicked)="select(instrument)"
+            >
+                <span class="security-search__symbol"
+                    >{{ instrument.symbol }}</span
+                >
+                <span class="security-search__name">{{ instrument.name }}</span>
+            </ds-button>
+        </li>
+        }
+    </ul>
+    }
+</app-widget-frame>

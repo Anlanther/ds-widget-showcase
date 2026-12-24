@@ -12,6 +12,8 @@ Showcase-specific behavior:
 - Private is the default selection and resolves to `private:<appId>`, so two apps on private channels never share a channel key.
 - Shared channels are `red`, `amber`, `green`, `blue`, and `violet`, resolved to `shared:<color>` so apps that choose the same colour communicate.
 - An app has exactly one active channel at a time, and the channel applies to every workspace in the app, so widgets in different workspaces of one app resolve to the same key.
+- The research pilot uses one research workspace per private app; explicit workspace-level private routing is deferred until several independent research contexts must share one app, as recorded in [ADR 0023](../../../docs/adr/0023-versioned-interop-contracts-and-capability-metadata.md).
+- Private app channels keep the `Research Workspace` app and the private `Portfolio Desk` app isolated even when both place the `portfolio-exposure` widget.
 
 ## Switching app channels
 
@@ -41,6 +43,8 @@ The workspace ships three messaging widgets:
 - [message-logger](../../widgets/message-logger/docs/message-logger.md) subscribes to every message type and logs all messages received on the app channel.
 
 The seeded `Interopability Test` catalog app places Send Message, Receive Message, and Message Logger together in one workspace so they can share an app channel.
+The seeded `Research Workspace` catalog app places `security-search`, `credit-ratings`, and `portfolio-exposure` together on its private channel to demonstrate the versioned `research.instrument-selected.v1` contract.
+`security-search` publishes the contract and the two subscribers resolve the identifier through `@research-service/research-service` and `@portfolio-service/portfolio-service`.
 
 ## Related decisions and code
 

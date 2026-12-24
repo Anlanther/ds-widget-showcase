@@ -11,6 +11,8 @@ export const RECEIVE_MESSAGE_WIDGET_METADATA: WidgetMetadata = {
     iconTone: "info",
     defaultCols: 4,
     defaultRows: 5,
+    publishes: [],
+    subscribes: ["message.info", "message.warning", "message.alert"],
 };
 
 export default RECEIVE_MESSAGE_WIDGET_METADATA;

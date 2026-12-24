@@ -1,0 +1,79 @@
+<app-widget-frame
+    data-test="wframe-root"
+    [title]="host().title"
+    [subtitle]="host().subtitle"
+    [icon]="host().icon"
+    [iconTone]="host().iconTone"
+    [tags]="host().tags"
+    [cols]="host().cols"
+    [rows]="host().rows"
+    [manageable]="host().manageable"
+    (edit)="requestEdit()"
+    (remove)="requestRemove()"
+>
+    @if (!selectedInstrumentId()) {
+    <ds-empty-state
+        data-test="pfexpo-empty"
+        [fill]="true"
+        [framed]="true"
+        icon="layers"
+        heading="No instrument selected"
+        [description]="noSelectionMessage"
+    />
+    } @else if (exposureResource.isLoading()) {
+    <ds-empty-state
+        data-test="pfexpo-loading"
+        [framed]="true"
+        [loading]="true"
+        heading="Portfolio exposure"
+        description="Resolving exposure for the selected instrument..."
+    />
+    } @else if (errorMessage()) {
+    <ds-empty-state
+        data-test="pfexpo-error"
+        [framed]="true"
+        icon="alert-triangle"
+        tone="danger"
+        heading="Portfolio exposure unavailable"
+        [description]="errorMessage() ?? ''"
+    >
+        <ds-button
+            variant="secondary"
+            size="sm"
+            data-test="pfexpo-retry"
+            (clicked)="reload()"
+        >
+            Retry
+        </ds-button>
+    </ds-empty-state>
+    } @else if (exposure(); as exposure) {
+    <ds-card data-test="pfexpo-exposure" variant="filled" padding="sm">
+        <ds-inline justify="between" [gap]="2">
+            <span
+                class="portfolio-exposure__instrument"
+                data-test="pfexpo-instrument"
+            >
+                {{ exposure.instrumentName }}
+            </span>
+            <span class="portfolio-exposure__weight" data-test="pfexpo-weight">
+                {{ exposure.weightPercent }}%
+            </span>
+        </ds-inline>
+        <p class="portfolio-exposure__portfolio" data-test="pfexpo-portfolio">
+            {{ exposure.portfolioName }}
+        </p>
+        <p class="portfolio-exposure__value" data-test="pfexpo-value">
+            Market value {{ exposure.marketValue }} {{ exposure.currency }}
+        </p>
+    </ds-card>
+    } @else {
+    <ds-empty-state
+        data-test="pfexpo-missing"
+        [fill]="true"
+        [framed]="true"
+        icon="info"
+        heading="No portfolio exposure"
+        description="No portfolio exposure is available for the selected instrument."
+    />
+    }
+</app-widget-frame>

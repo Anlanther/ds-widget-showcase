@@ -61,6 +61,10 @@ const MOCK_APP_ACCESS_RULES = {
         lockedFor: ["showcase-viewers"],
         reason: "Team workspaces require the showcase-members group.",
     },
+    "builtin:portfolio-desk": {
+        hiddenFor: ["showcase-viewers"],
+        reason: "Portfolio Desk is restricted to portfolio roles.",
+    },
 };
 
 const MOCK_WORKSPACE_ACCESS_RULES = {
@@ -76,6 +80,10 @@ const MOCK_WORKSPACE_ACCESS_RULES = {
     analytics: {
         lockedFor: ["showcase-viewers"],
         reason: "Analytics requires the analytics group.",
+    },
+    "app:builtin:research-workspace:research": {
+        lockedFor: ["showcase-viewers"],
+        reason: "Research workspace is read-only for viewers.",
     },
 };
 
@@ -100,6 +108,16 @@ const MOCK_WIDGET_ACCESS_RULES = {
         "receive-message": {
             lockedFor: ["showcase-viewers"],
             reason: "Receive message is locked for viewers.",
+        },
+    },
+    "app:builtin:research-workspace:research": {
+        "credit-ratings": {
+            hiddenFor: ["showcase-viewers"],
+            reason: "Credit ratings require research access.",
+        },
+        "portfolio-exposure": {
+            hiddenFor: ["showcase-viewers"],
+            reason: "Portfolio exposure requires portfolio access.",
         },
     },
 };

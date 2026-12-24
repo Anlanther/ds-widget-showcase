@@ -11,16 +11,19 @@ The full list of message types and payload shapes lives in the [message catalog]
 - Private is the default selection and always resolves to `private:<appId>`, so two apps on private channels never share a channel key.
 - Shared colour selections resolve to `shared:<color>` and match across every app that selected that colour.
 - An app has exactly one active channel at a time; switching to a colour leaves the app's private channel, and switching back to private isolates it again.
-- The app channel covers every workspace in the app, so widgets in different workspaces resolve to the same channel key.
+- The app channel covers every workspace in the app, so widgets in different workspaces resolve to the same channel key; the research pilot keeps one research workspace per private app and defers workspace-level private routing until multiple independent research contexts must share an app.
 - `parseAppChannelMap()` and `serializeAppChannelMap()` convert persisted `Record<string, AppChannelSelection>` payloads to and from `ReadonlyMap` values.
 
 ## Messages
 
-- `InteropMessageType` is a string enum with `InteropMessageType.Info` (`message.info`), `InteropMessageType.Warning` (`message.warning`), and `InteropMessageType.Alert` (`message.alert`).
-- Every message type has its own payload interface in `InteropMessagePayloadMap`.
+- `InteropMessageType` is a string enum with `InteropMessageType.Info` (`message.info`), `InteropMessageType.Warning` (`message.warning`), `InteropMessageType.Alert` (`message.alert`), and `InteropMessageType.ResearchInstrumentSelected` (`research.instrument-selected.v1`).
+- Every message type has its own payload interface in `InteropMessagePayloadMap`; structured payloads such as `ResearchInstrumentSelectedPayload` also export runtime validation.
 - `InteropMessage` is the typed outbound contract, and `InteropMessageEnvelope` adds `sender` (`{ appId, workspaceId, widgetId }`) and `sentAt`.
-- `createInteropMessage(type, payload)` builds a correlated message without a type switch.
+- `createInteropMessage(type, payload)` builds a correlated message without a type switch, and `interopMessageText()` returns a display summary for every catalog type.
+- `INTEROP_TEXT_MESSAGE_TYPES` and `isTextInteropMessageType()` restrict generic text-message widgets to text payload types.
 - `INTEROP_MESSAGE_CATALOG` supplies display metadata for every message type, and the [message catalog](./message-catalog.md) documents them.
+- Widget metadata declares versioned `publishes` and `subscribes` capabilities so composition validation can check required message links before saving a workflow.
+- Never publish holdings, ratings, exposures, or entitlements on the bus; publish identifiers and let each subscriber resolve data through its own domain service and access checks.
 - Keep cross-widget message contracts in `InteropMessageType` and `InteropMessagePayloadMap`; widget-internal interactions stay in local signals and do not use the bus.
 
 ## Runtime service

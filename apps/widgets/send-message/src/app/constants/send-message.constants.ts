@@ -1,7 +1,7 @@
 import type { DsSelectOption } from "@design-system/forms";
 import {
     INTEROP_MESSAGE_CATALOG,
-    INTEROP_MESSAGE_TYPES,
+    INTEROP_TEXT_MESSAGE_TYPES,
     InteropMessageType,
 } from "@interop/interop";
 import type { SendMessageState } from "../models/send-message.model";
@@ -12,7 +12,7 @@ export const SEND_MESSAGE_DEFAULT_STATE: SendMessageState = {
 };
 
 export const SEND_MESSAGE_TYPE_OPTIONS: readonly DsSelectOption[] =
-    INTEROP_MESSAGE_TYPES.map((type) => {
+    INTEROP_TEXT_MESSAGE_TYPES.map((type) => {
         const definition = INTEROP_MESSAGE_CATALOG[type];
         return {
             value: type,

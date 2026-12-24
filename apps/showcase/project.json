@@ -4,17 +4,17 @@
     "projectType": "application",
     "prefix": "app",
     "sourceRoot": "apps/showcase/src",
-    "tags": [
-        "scope:showcase",
-        "type:app"
-    ],
+    "tags": ["scope:showcase", "type:app"],
     "implicitDependencies": [
         "widgets-core-chart",
         "widgets-core-chat",
         "widgets-core-filter",
         "widgets-core-grid",
+        "widgets-credit-ratings",
         "widgets-message-logger",
+        "widgets-portfolio-exposure",
         "widgets-receive-message",
+        "widgets-security-search",
         "widgets-send-message",
         "widgets-showcase-console"
     ],
@@ -34,9 +34,7 @@
         "serve-static": {
             "executor": "@nx/web:file-server",
             "continuous": true,
-            "dependsOn": [
-                "build"
-            ],
+            "dependsOn": ["build"],
             "readyWhen": {
                 "signal": true
             },

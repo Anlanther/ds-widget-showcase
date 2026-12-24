@@ -10,6 +10,8 @@ export const CORE_CHAT_WIDGET_METADATA: WidgetMetadata = {
     iconTone: "primary",
     defaultCols: 8,
     defaultRows: 10,
+    publishes: [],
+    subscribes: [],
 };
 
 export default CORE_CHAT_WIDGET_METADATA;

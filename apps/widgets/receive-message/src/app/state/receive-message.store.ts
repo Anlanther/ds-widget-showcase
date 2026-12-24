@@ -3,6 +3,7 @@ import {
     PersistedWidgetState,
     WidgetStateService,
 } from "@shared-state/shared-state";
+import { interopMessageText } from "@interop/interop";
 import type {
     InteropMessageEnvelope,
     InteropMessageType,
@@ -59,7 +60,7 @@ export class ReceiveMessageStore {
         const entry: ReceivedWidgetMessage = {
             id: nextReceiveMessageId(current.messages),
             type: message.type,
-            text: message.payload.text,
+            text: interopMessageText(message),
             sender: { ...message.sender },
             sentAt: message.sentAt,
         };

@@ -1,0 +1,36 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+    height: 100%;
+    min-height: 0;
+}
+
+.security-search__selection {
+    @include ds.muted-text(xs);
+    @include ds.truncate();
+    margin: 0;
+}
+
+.security-search__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-y: auto;
+}
+
+.security-search__item {
+    display: flex;
+}
+
+.security-search__symbol {
+    font-weight: 600;
+    margin-right: var(--ds-space-2);
+}
+
+.security-search__name {
+    @include ds.truncate();
+}

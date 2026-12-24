@@ -105,6 +105,8 @@ export function createSharedConfig(extra: SharedConfig = {}): SharedConfig {
         },
         "@order-service/order-service": workspaceLibrary,
         "@instrument-service/instrument-service": workspaceLibrary,
+        "@research-service/research-service": workspaceLibrary,
+        "@portfolio-service/portfolio-service": workspaceLibrary,
         "@user-directory-service/user-directory-service": workspaceLibrary,
         ...extra,
     };

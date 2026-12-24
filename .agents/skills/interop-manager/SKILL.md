@@ -19,10 +19,10 @@ Every path is relative to the project root.
 
 Read only the files a step needs.
 
-| File | Read when |
-| --- | --- |
-| `references/adding-a-message-type.md` | Adding or changing a message type, payload interface, catalog metadata, or catalog documentation. |
-| `references/host-integration.md` | Wiring or changing showcase channel persistence, host command handlers, or the boundary between interop and showcase host logic. |
+| File                                  | Read when                                                                                                                        |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `references/adding-a-message-type.md` | Adding or changing a message type, payload interface, catalog metadata, or catalog documentation.                                |
+| `references/host-integration.md`      | Wiring or changing showcase channel persistence, host command handlers, or the boundary between interop and showcase host logic. |
 
 ## 1. Classify the change and check the boundary
 
@@ -37,7 +37,12 @@ Read only the files a step needs.
 
 - Message types use the `InteropMessageType` string enum, one payload interface per type, `InteropMessagePayloadMap`, `InteropMessage`, and `InteropMessageEnvelope`.
 - Host commands use the `HostCommandType` string enum, per-command payload interfaces, `HostCommandPayloadMap`, and `HostCommand` union.
-- Keep existing wire values stable unless a deliberate migration is documented; add new enum members instead of repurposing values.
+- Keep existing wire values stable unless a deliberate migration is documented; add versioned wire values such as `research.instrument-selected.v1` instead of repurposing existing values.
+- Export and call a runtime payload validator for structured payloads, such as `isResearchInstrumentSelectedPayload()`, at subscriber boundaries.
+- Keep text-payload selectors on `INTEROP_TEXT_MESSAGE_TYPES` and `isTextInteropMessageType()`, and extend `interopMessageText()` for every new payload so generic subscribers can display it.
+- Never publish holdings, ratings, exposures, or entitlements; publish identifiers and let each subscriber resolve data through its own domain service and access checks.
+- Declare widget `publishes` and `subscribes` versioned wire values in widget metadata; composition validation checks required links against that metadata, and `npx nx run projects:check` verifies the values against the enum.
+- Keep the pilot on app-level private routing `private:<appId>`; add workspace-level private routing before several independent research contexts share one app.
 - Keep `INTEROP_MESSAGE_CATALOG` exhaustive with `type`, `label`, `description`, `icon`, and one of the semantic severities `info`, `warning`, or `danger`.
 - Do not import `@design-system/*` into `libs/interop`; catalog metadata stays design-system-agnostic.
 - Keep `InteropService` as the root `@Service()` singleton owning app channel selections, publish-time routing, subscriptions, self-echo default exclusion, and error isolation.
@@ -58,7 +63,7 @@ Read only the files a step needs.
 - Document every message type in `libs/interop/docs/message-catalog.md` with its enum member, wire value, payload interface, payload shape, catalog metadata, and usage.
 - Document every host command type in `libs/interop/docs/host-commands.md`.
 - Update `libs/interop/docs/index.md` and `libs/interop/README.md` when files, behavior, or commands change.
-- Update the root `docs/index.md`, `docs/workspace-projects.md`, `docs/workspace.md`, showcase docs, widget docs, widget-kit grid docs, and tooling docs when package placement, API names, or links change.
+- Update the root `docs/index.md`, `docs/workspace-projects/shared-libraries.md`, `docs/workspace.md`, showcase docs, widget docs, widget-kit grid docs, and tooling docs when package placement, API names, or links change.
 - Update `.github/instructions/interop-instructions.md`, `AGENTS.md`, and related skills when conventions or boundaries change.
 - Record a new decision with `adr-creator` instead of contradicting ADR 0015 silently.
 
@@ -69,6 +74,7 @@ Read only the files a step needs.
     ```sh
     npx nx build interop
     npx nx run interop:check-docs
+    npx nx run projects:check
     ```
 
 2. Lint and build affected projects:

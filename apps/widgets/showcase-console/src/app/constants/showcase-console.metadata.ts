@@ -11,6 +11,8 @@ export const SHOWCASE_CONSOLE_WIDGET_METADATA: WidgetMetadata = {
     iconTone: "primary",
     defaultCols: 4,
     defaultRows: 8,
+    publishes: [],
+    subscribes: [],
 };
 
 export default SHOWCASE_CONSOLE_WIDGET_METADATA;

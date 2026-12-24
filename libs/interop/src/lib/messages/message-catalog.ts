@@ -36,4 +36,12 @@ export const INTEROP_MESSAGE_CATALOG: {
         icon: "bell",
         severity: "danger",
     },
+    [InteropMessageType.ResearchInstrumentSelected]: {
+        type: InteropMessageType.ResearchInstrumentSelected,
+        label: "Instrument selected",
+        description:
+            "Selects a research instrument identifier for subscribers to resolve.",
+        icon: "search",
+        severity: "info",
+    },
 };

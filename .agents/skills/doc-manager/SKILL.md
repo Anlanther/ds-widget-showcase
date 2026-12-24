@@ -24,9 +24,10 @@ In a monorepo:
 
 - Package-specific docs live in that package's `docs/` folder, for example `libs/design-system/ui/docs/index.md`.
   They never live in the root `docs/` folder.
-- Root `docs/` holds only repo-wide content: cross-package architecture, repo conventions, release process, and shared tooling.
+- Root `docs/` holds only repo-wide content: cross-package architecture, repo conventions, release process, ownership records, and shared tooling.
 - Every library and app has its own `docs/index.md`, even when it is empty.
 - The root `docs/index.md` links each package `docs/index.md` under a `## Packages` group instead of listing package documents inline.
+- Index new ownership, release and configuration documents from `docs/index.md` and keep moved package docs linked from the root index; see `docs/domain-ownership.md` for the current ownership docs.
 - If package-specific documents already sit in root `docs/`, move them into the correct package `docs/` folder, update inbound links, and refresh both indexes.
   This migration is part of the monorepo rule, not an unsolicited rename.
 
@@ -35,9 +36,9 @@ In a monorepo:
 1. Find the repo root (`.git`, `README.md`, or primary manifest).
 2. Detect whether the repo is a monorepo using the signals in `references/monorepo.md`, and follow that file when it is.
 3. Choose the docs folder for the content:
-   - Repo-wide content (cross-package architecture, repo conventions, release process, shared tooling): the root docs folder.
-   - Content specific to one library or app: that package's `<package>/docs/` folder (for example `libs/design-system/ui/docs/`), never root docs.
-   - In a monorepo, locate a package root by its own manifest (for example `libs/design-system/ui/project.json`) so nested packages get their own docs folder.
+    - Repo-wide content (cross-package architecture, repo conventions, release process, shared tooling): the root docs folder.
+    - Content specific to one library or app: that package's `<package>/docs/` folder (for example `libs/design-system/ui/docs/`), never root docs.
+    - In a monorepo, locate a package root by its own manifest (for example `libs/design-system/ui/project.json`) so nested packages get their own docs folder.
 4. Within the chosen docs root, find the docs directory in priority order: `docs/`, `doc/`, `documentation/`.
    Use the existing name, or create `docs/`.
 5. Find the index inside it: `index.md`, then `INDEX.md`, then `README.md`.

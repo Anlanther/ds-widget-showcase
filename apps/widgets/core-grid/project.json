@@ -4,7 +4,12 @@
     "sourceRoot": "apps/widgets/core-grid/src",
     "prefix": "app",
     "projectType": "application",
-    "tags": ["scope:widgets", "type:widget-remote"],
+    "tags": [
+        "scope:widgets",
+        "type:widget-remote",
+        "project:showcase-examples",
+        "domain:core"
+    ],
     "targets": {
         "e2e": {
             "executor": "nx:run-commands",

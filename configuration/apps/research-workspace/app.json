@@ -1,0 +1,23 @@
+{
+    "id": "builtin:research-workspace",
+    "slug": "research-workspace",
+    "name": "Research Workspace",
+    "description": "Cross-domain research workspace combining issuer research and portfolio exposure widgets.",
+    "category": "Research",
+    "tags": ["research", "instruments", "ratings", "exposure", "pilot"],
+    "icon": "search",
+    "iconTone": "primary",
+    "workspaces": [
+        {
+            "key": "research",
+            "label": "Research",
+            "icon": "search",
+            "description": "Search securities and resolve credit ratings and portfolio exposure for the selected instrument.",
+            "widgetTypes": [
+                "security-search",
+                "credit-ratings",
+                "portfolio-exposure"
+            ]
+        }
+    ]
+}

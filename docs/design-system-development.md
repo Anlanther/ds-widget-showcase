@@ -121,6 +121,7 @@ This table is the canonical tag reference; other workspace docs and skills link 
 | `type:app`           | `type:app`, `type:widget-lib`, `type:ui`, `type:tokens`, `type:icons`, `type:styles`, `type:util` |
 
 The workspace uses `scope:design-system`, `scope:widgets`, `scope:showcase`, and `scope:workspace` tags in addition to the type tags.
+Widget remotes and domain-owned service libraries also carry one `project:<id>` and one `domain:<id>` tag validated by `npx nx run projects:check`; these tags classify ownership and are intentionally not import constraints, so declared public libraries remain importable across domains while remotes still cannot import another remote or the host; see [domain-ownership.md](./domain-ownership.md).
 Do not add Angular or UI imports to tokens, styles, or icons.
 Do not add app imports to the design system packages.
 `type:styles` libraries expose Sass files consumed through `stylePreprocessorOptions.includePaths` or `lib.styleIncludePaths`; ESLint module boundaries do not inspect those Sass imports, so keep Sass entry points documented and linted.
@@ -176,6 +177,9 @@ The GitHub Actions workflow `.github/workflows/ci.yml` runs:
 
 ```sh
 npx nx run design-system-tokens:check-generated
+npx nx run projects:check
+npx nx run ports:check
+npx nx run interop:check-docs
 npx nx run-many -t lint
 npm run lint:styles
 npx nx run-many -t build --skip-nx-cache

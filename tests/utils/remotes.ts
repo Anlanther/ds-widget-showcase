@@ -9,6 +9,9 @@ const WIDGET_CONTAINERS = [
     "widgets_showcase_console",
     "widgets_core_grid",
     "widgets_core_chart",
+    "widgets_security_search",
+    "widgets_credit_ratings",
+    "widgets_portfolio_exposure",
 ] as const;
 
 export async function waitForWidgetRemotes(

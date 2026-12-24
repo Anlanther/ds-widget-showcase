@@ -11,6 +11,8 @@ export const CORE_CHART_WIDGET_METADATA: WidgetMetadata = {
     iconTone: "primary",
     defaultCols: 4,
     defaultRows: 5,
+    publishes: ["message.info"],
+    subscribes: [],
 };
 
 export default CORE_CHART_WIDGET_METADATA;

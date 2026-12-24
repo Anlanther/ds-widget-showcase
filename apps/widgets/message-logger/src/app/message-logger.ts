@@ -12,6 +12,7 @@ import {
     INTEROP_MESSAGE_CATALOG,
     appChannelSelectionLabel,
     injectInterop,
+    interopMessageText,
 } from "@interop/interop";
 import type {
     InteropMessageEnvelope,
@@ -85,7 +86,7 @@ export class MessageLogger {
         const entry: LoggedWidgetMessage = {
             id: this.nextLogId++,
             type: message.type,
-            text: message.payload.text,
+            text: interopMessageText(message),
             sender: { ...message.sender },
             sentAt: message.sentAt,
         };

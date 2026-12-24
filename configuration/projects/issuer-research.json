@@ -1,0 +1,15 @@
+{
+    "schemaVersion": 1,
+    "projectId": "issuer-research",
+    "domainId": "investment-research",
+    "description": "Synthetic issuer research pilot widgets and services.",
+    "maintainers": ["team-investment-research"],
+    "reviewers": ["team-investment-research"],
+    "supportedEnvironments": ["preview", "development"],
+    "releaseApprovers": {
+        "preview": ["team-investment-research"],
+        "development": ["team-investment-research"]
+    },
+    "integrationSuites": ["tests/research-workspace.spec.ts"],
+    "supportRunbook": "docs/domain-ownership.md"
+}

@@ -1,0 +1,19 @@
+{
+    "schemaVersion": 1,
+    "projectId": "showcase-examples",
+    "domainId": "core",
+    "description": "Core-owned development example widgets and generic showcase samples.",
+    "maintainers": ["team-core"],
+    "reviewers": ["team-core"],
+    "supportedEnvironments": ["preview", "development"],
+    "releaseApprovers": {
+        "preview": ["team-core"],
+        "development": ["team-core"]
+    },
+    "integrationSuites": [
+        "tests/interop.spec.ts",
+        "tests/workbench-layout.spec.ts",
+        "tests/widget-state.spec.ts"
+    ],
+    "supportRunbook": "docs/domain-ownership.md"
+}

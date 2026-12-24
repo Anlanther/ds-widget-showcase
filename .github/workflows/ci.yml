@@ -16,6 +16,12 @@ jobs:
             - run: npm ci
             - name: Check generated tokens
               run: npx nx run design-system-tokens:check-generated
+            - name: Check project registry and CODEOWNERS
+              run: npx nx run projects:check
+            - name: Check port registry
+              run: npx nx run ports:check
+            - name: Check interop catalog docs
+              run: npx nx run interop:check-docs
             - name: Lint
               run: npx nx run-many -t lint
             - name: Lint styles

@@ -5,7 +5,7 @@ It uses Nx 24, Angular 22.3, and TypeScript 6.
 
 ## Projects
 
-Nx detects thirty-nine projects:
+Nx detects forty-five projects:
 
 - `nx-angular-repo` - the workspace root project, defined in `project.json`, which holds workspace-level targets such as `local-registry`.
 - `design-system` - the publishable Angular core and primitives library in `libs/design-system/ui`, published as `@design-system/ui`.
@@ -25,6 +25,8 @@ Nx detects thirty-nine projects:
 - `order-service` - the mock async order data service library in `libs/order-service`, published as `@order-service/order-service`.
 - `chat-service` - the mock streaming chat service library in `libs/chat-service`, published as `@chat-service/chat-service`.
 - `instrument-service` - the mock async instrument reference and market data service library in `libs/instrument-service`, published as `@instrument-service/instrument-service`.
+- `research-service` - the issuer-research domain mock async credit ratings service library in `libs/research-service`, published as `@research-service/research-service` and tagged `project:issuer-research` and `domain:investment-research`.
+- `portfolio-service` - the portfolio-exposure domain mock async exposure service library in `libs/portfolio-service`, published as `@portfolio-service/portfolio-service` and tagged `project:portfolio-exposure` and `domain:portfolio-management`.
 - `user-directory-service` - the mock async user and team directory service library in `libs/user-directory-service`, published as `@user-directory-service/user-directory-service`.
 - `interop` - the typed widget messaging, app channel, and host command library in `libs/interop`, packaged as `@interop/interop`.
 - `shared-state` - the shared widget contract and cross-remote state library in `libs/shared-state`, packaged as `@shared-state/shared-state`.
@@ -41,6 +43,10 @@ Nx detects thirty-nine projects:
 - `widgets-core-chart` - the Core Chart showcase widget Module Federation remote in `apps/widgets/core-chart`.
 - `widgets-core-filter` - the core filter showcase filter form Module Federation remote in `apps/widgets/core-filter`.
 - `widgets-core-chat` - the Core Chat showcase assistant widget Module Federation remote in `apps/widgets/core-chat`.
+- `widgets-security-search` - the Security Search research widget Module Federation remote in `apps/widgets/security-search`, owned by `issuer-research`.
+- `widgets-credit-ratings` - the Credit Ratings research widget Module Federation remote in `apps/widgets/credit-ratings`, owned by `issuer-research`.
+- `widgets-portfolio-exposure` - the Portfolio Exposure widget Module Federation remote in `apps/widgets/portfolio-exposure`, owned by `portfolio-exposure`.
+- `projects` - the project registry, ownership tag and CODEOWNERS validation tooling in `tools/projects`.
 - `ports` - the workspace port registry tooling in `tools/ports`.
 - `widget-plugin` - the local Nx plugin in `tools/widget-plugin` with the `@workspace/widget-plugin:widget-library` generator.
 - `local-backend` - the local mock OAuth and user state backend in `tools/local-backend` that serves `/api` on port `4400`.
@@ -53,7 +59,11 @@ See [workspace-projects.md](./workspace-projects.md) for per-project details, ke
 
 - `nx.json` configures build caching, eslint target inference, Storybook plugin targets, `@nx/rspack/plugin` inferred Rspack build and serve targets, release versioning, a fixed release group for the design system packages, and `scss` style defaults for generated Angular projects.
 - `tools/ports` holds the shared workspace port registry, widget port allocation helpers, the Nx graph launcher, and the `ports:check` and `ports:sync-devcontainer` targets; see [port-registry.md](../tools/ports/docs/port-registry.md).
-- `eslint.config.mjs` configures `@nx/enforce-module-boundaries` with the tag constraints listed in [dependency boundaries](./design-system-development.md#dependency-boundaries).
+- `tools/projects` validates the project registry, ownership tags, widget metadata capabilities, composition fixtures and generated CODEOWNERS through `projects:check` and `projects:sync-codeowners`; see [domain-ownership.md](./domain-ownership.md).
+- `configuration/projects/` holds one reviewed ownership record per project, and `configuration/apps/<workflow-id>/` holds reviewed pilot app and shared composition seeds.
+- `eslint.config.mjs` configures `@nx/enforce-module-boundaries` with the tag constraints listed in [dependency boundaries](./design-system-development.md#dependency-boundaries); `project:` and `domain:` tags classify ownership and do not constrain imports.
+- Widget remotes carry one `project:<id>` and one `domain:<id>` tag alongside `scope:widgets` and `type:widget-remote`; all eight original remotes belong to `showcase-examples` under `core`.
+- `.github/workflows/ci.yml` runs `projects:check`, `ports:check`, `interop:check-docs`, token generation checks, lint, style lint and build.
 - `.github/instructions/` holds the project's Angular, Nx, styling, charts, date, and interop handling guidelines.
 - `.agents/skills/` holds the repository agent skills: `adr-creator`, `ag-dev`, `agent-efficiency-audit`, `chart-manager`, `doc-manager`, `ds-manager`, `instructions-writer`, `interop-manager`, `mock-services-manager`, `readme-manager`, `setup-e2e-tests`, `skill-writer`, `state-management`, `styling-manager`, `widget-kit-manager`, and `widget-manager`.
 - `.github/skills` is a symlink to `.agents/skills`; search `.agents/skills` to avoid duplicate matches.
@@ -96,6 +106,8 @@ Build the mock service libraries:
 npx nx build order-service
 npx nx build chat-service
 npx nx build instrument-service
+npx nx build research-service
+npx nx build portfolio-service
 npx nx build user-directory-service
 ```
 
@@ -284,6 +296,19 @@ Validate workspace port assignments and devcontainer forwarding:
 
 ```sh
 npx nx run ports:check
+```
+
+Validate the project registry, ownership tags, widget capability metadata, composition fixtures and CODEOWNERS:
+
+```sh
+npx nx run projects:check
+npx nx run projects:sync-codeowners
+```
+
+Check interop message catalog documentation:
+
+```sh
+npx nx run interop:check-docs
 ```
 
 Generate a new Angular library:

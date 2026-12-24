@@ -10,6 +10,8 @@ export const SEND_MESSAGE_WIDGET_METADATA: WidgetMetadata = {
     iconTone: "primary",
     defaultCols: 4,
     defaultRows: 5,
+    publishes: ["message.info", "message.warning", "message.alert"],
+    subscribes: [],
 };
 
 export default SEND_MESSAGE_WIDGET_METADATA;

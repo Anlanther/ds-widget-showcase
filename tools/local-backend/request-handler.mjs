@@ -5,6 +5,7 @@ import {
     respondJson,
 } from "./http.mjs";
 import { createCatalogRoutes } from "./catalog-routes.mjs";
+import { createCompositionRoutes } from "./composition-routes.mjs";
 import { createOAuthRoutes } from "./oauth-routes.mjs";
 import { createUserRoutes } from "./user-routes.mjs";
 
@@ -23,7 +24,8 @@ function matchPath(pattern, pathname) {
                 return null;
             }
             try {
-                params[patternSegment.slice(1)] = decodeURIComponent(pathSegment);
+                params[patternSegment.slice(1)] =
+                    decodeURIComponent(pathSegment);
             } catch {
                 return null;
             }
@@ -68,6 +70,7 @@ export function createRequestHandler(store, oauth) {
         },
         ...createOAuthRoutes({ store, oauth, getSession }),
         ...createCatalogRoutes({ store, requireSession }),
+        ...createCompositionRoutes({ store, requireSession }),
         ...createUserRoutes({ store, requireSession }),
     ];
 

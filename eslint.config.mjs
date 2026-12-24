@@ -30,6 +30,11 @@ export default [
                 {
                     enforceBuildableLibDependency: true,
                     allow: ["^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$"],
+                    // project:<id> and domain:<id> tags classify ownership and are
+                    // validated by tools/projects/check-projects.mjs. They are
+                    // intentionally not dependency constraints, so declared public
+                    // libraries remain importable across domains while widget
+                    // remotes still cannot import another remote or the host.
                     depConstraints: [
                         {
                             sourceTag: "type:tokens",
