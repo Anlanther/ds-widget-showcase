@@ -27,7 +27,7 @@ Prefer splitting over letting a document become a catch-all, but do not split a 
 Fits when the topic is distinct from everything in the index and no existing document reasonably includes it.
 Name the file for its content (`deployment.md`, `authentication.md`), not the moment (`notes.md`, `new.md`, `misc.md`).
 Place it in the most relevant docs subdirectory, or at the docs root if no grouping fits.
-In a monorepo, package-specific documents go in that package's `docs/` folder and repo-wide ones in the root `docs/` folder.
+In a monorepo, package-specific documents go in that package's `docs/` folder, group-level documents go in the owning non-project group `docs/` folder, and repo-wide documents go in the root `docs/` folder.
 
 ## Option D: Delete obsolete documents
 

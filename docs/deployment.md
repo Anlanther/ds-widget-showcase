@@ -5,17 +5,17 @@ Each deployment runs verification and artifact tests before publishing and creat
 
 ## Environments and targets
 
-| Environment | Target | Workflow | Endpoint | Tag stream |
-| --- | --- | --- | --- | --- |
-| `github-pages` | Showcase | `manual-deploy-showcase.yml` | `https://<owner>.github.io/<repository>/showcase/` | `deploy/github-pages/showcase/...` |
-| `github-pages` | Storybook | `manual-deploy-storybook.yml` | `https://<owner>.github.io/<repository>/storybook/` | `deploy/github-pages/storybook/...` |
-| `production` | Showcase | `manual-deploy-showcase.yml` | `PRODUCTION_SHOWCASE_URL`, placeholder `https://showcase.example.com/` | `deploy/production/showcase/...` |
-| `production` | Storybook | `manual-deploy-storybook.yml` | `PRODUCTION_STORYBOOK_URL`, placeholder `https://storybook.example.com/` | `deploy/production/storybook/...` |
+| Environment    | Target    | Workflow                      | Endpoint                                                                 | Tag stream                          |
+| -------------- | --------- | ----------------------------- | ------------------------------------------------------------------------ | ----------------------------------- |
+| `github-pages` | Showcase  | `manual-deploy-showcase.yml`  | `https://<owner>.github.io/<repository>/showcase/`                       | `deploy/github-pages/showcase/...`  |
+| `github-pages` | Storybook | `manual-deploy-storybook.yml` | `https://<owner>.github.io/<repository>/storybook/`                      | `deploy/github-pages/storybook/...` |
+| `production`   | Showcase  | `manual-deploy-showcase.yml`  | `PRODUCTION_SHOWCASE_URL`, placeholder `https://showcase.example.com/`   | `deploy/production/showcase/...`    |
+| `production`   | Storybook | `manual-deploy-storybook.yml` | `PRODUCTION_STORYBOOK_URL`, placeholder `https://storybook.example.com/` | `deploy/production/storybook/...`   |
 
 A future `widgets` target can reuse the same workflow family and environment model.
 GitHub Pages targets share one `gh-pages` site with separate target directories, while production targets have their own independent endpoints.
 
-Both manual workflows call [the shared deployment workflow](../.github/workflows/_deploy.yml) and expose an `environment` choice input with `github-pages` and `production`.
+Both manual workflows call [the shared deployment workflow](../.github/workflows/reusable-build-and-deploy.yml) and expose an `environment` choice input with `github-pages` and `production`.
 The input defaults to `github-pages`.
 
 ## Triggering a deployment
@@ -44,10 +44,10 @@ The shared workflow runs:
 
 - Base paths are `/<repository>/showcase/` and `/<repository>/storybook/`.
 - Showcase runtime configuration points at local services:
-  - `remoteManifestUrl`: `http://localhost:4300/module-federation.manifest.json`
-  - `apiBaseUrl`: `http://localhost:4400`
-  - `apiAuthMode`: `bearer`
-  - `useHashRouting`: `true`
+    - `remoteManifestUrl`: `http://localhost:4300/module-federation.manifest.json`
+    - `apiBaseUrl`: `http://localhost:4400`
+    - `apiAuthMode`: `bearer`
+    - `useHashRouting`: `true`
 - Repository variables `SHOWCASE_REMOTE_MANIFEST_URL`, `SHOWCASE_API_BASE_URL`, `SHOWCASE_API_AUTH_MODE`, `SHOWCASE_USE_HASH_ROUTING`, and `PAGES_PUBLIC_ORIGIN` override the defaults when needed.
 - Use `SHOWCASE_API_BASE_URL=same-origin` to resolve an empty same-origin API base.
 
@@ -67,16 +67,16 @@ Cross-origin sessions use an in-memory bearer session reference instead of a cro
 
 Production URLs, live service endpoints, and the hosting adapter are not chosen yet, so placeholders are provided and all values are overridable with repository variables.
 
-| Variable | Placeholder default | Purpose |
-| --- | --- | --- |
-| `PRODUCTION_SHOWCASE_URL` | `https://showcase.example.com/` | Showcase production endpoint |
-| `PRODUCTION_STORYBOOK_URL` | `https://storybook.example.com/` | Storybook production endpoint |
-| `PRODUCTION_SHOWCASE_BASE_PATH` | Derived from endpoint path, normally `/` | Optional Showcase base path override |
-| `PRODUCTION_STORYBOOK_BASE_PATH` | Derived from endpoint path, normally `/` | Optional Storybook base path override |
-| `PRODUCTION_SHOWCASE_REMOTE_MANIFEST_URL` | `https://widgets.example.com/module-federation.manifest.json` | Live widget manifest URL |
-| `PRODUCTION_SHOWCASE_API_BASE_URL` | `https://api.example.com` | Live API base URL; use `same-origin` for an empty API base |
-| `PRODUCTION_SHOWCASE_API_AUTH_MODE` | `cookie` | Production API auth mode placeholder |
-| `PRODUCTION_SHOWCASE_USE_HASH_ROUTING` | `true` | Production hash routing; production has no SPA history fallback yet |
+| Variable                                  | Placeholder default                                           | Purpose                                                             |
+| ----------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `PRODUCTION_SHOWCASE_URL`                 | `https://showcase.example.com/`                               | Showcase production endpoint                                        |
+| `PRODUCTION_STORYBOOK_URL`                | `https://storybook.example.com/`                              | Storybook production endpoint                                       |
+| `PRODUCTION_SHOWCASE_BASE_PATH`           | Derived from endpoint path, normally `/`                      | Optional Showcase base path override                                |
+| `PRODUCTION_STORYBOOK_BASE_PATH`          | Derived from endpoint path, normally `/`                      | Optional Storybook base path override                               |
+| `PRODUCTION_SHOWCASE_REMOTE_MANIFEST_URL` | `https://widgets.example.com/module-federation.manifest.json` | Live widget manifest URL                                            |
+| `PRODUCTION_SHOWCASE_API_BASE_URL`        | `https://api.example.com`                                     | Live API base URL; use `same-origin` for an empty API base          |
+| `PRODUCTION_SHOWCASE_API_AUTH_MODE`       | `cookie`                                                      | Production API auth mode placeholder                                |
+| `PRODUCTION_SHOWCASE_USE_HASH_ROUTING`    | `true`                                                        | Production hash routing; production has no SPA history fallback yet |
 
 Production validation requires HTTPS URLs, rejects localhost endpoints, and requires Showcase and Storybook endpoints to be distinct.
 Production Showcase defaults to `apiAuthMode: "cookie"` and hash routing because production hosting currently has no SPA history fallback.

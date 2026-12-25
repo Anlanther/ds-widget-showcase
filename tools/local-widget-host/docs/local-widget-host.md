@@ -70,6 +70,7 @@ Showcase loads widget components and metadata from the gateway URLs at `http://l
 `curl http://localhost:4300/` lists the discovered widget names, ownership metadata and whether each dev server is available.
 The command uses Nx `serve` with `--excludeTaskDependencies` so it starts only the selected widget dev servers and does not start showcase.
 
+Run `npm run stop:local` to stop the gateway, showcase, backend and widget dev servers before rerunning Playwright after widget inventory or composition changes.
 Widget dev servers run in their own command, so cancelling or restarting them does not cancel the gateway or showcase jobs.
 The gateway re-discovers widget directories on manifest requests, so adding or removing a widget directory does not require restarting the gateway.
 `serve-widgets` discovers widgets when it starts, so restart it after adding or removing a widget directory or changing the selection.

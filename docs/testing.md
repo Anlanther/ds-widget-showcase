@@ -72,6 +72,21 @@ await page.getByTestId("sconsole-message").locator("input").fill("Hello");
 
 Prefer `getByTestId` for application and widget elements. Keep role locators for overlay options and third-party DOM such as AG Grid and Gridster internals.
 
+## Local server lifecycle
+
+`npm run test:visual` starts the backend, gateway, showcase and widget dev servers through Playwright `webServer`, and reuses existing processes when `CI` is not set.
+Run `npm run stop:local` before `npm run test:visual` whenever backend code, seeds, compositions or widget inventory changed so Playwright does not reuse stale servers.
+`npm run stop:local` stops the fixed showcase, gateway and backend ports from `tools/ports/ports.json` plus every widget dev server port from the shared widget inventory.
+
+Use `npm run test:visual:update` for changed-only snapshot updates.
+For a targeted update, run:
+
+```sh
+node tests/visual/reset-state.mjs && npx playwright test tests/visual/showcase.visual.spec.ts --update-snapshots=changed
+```
+
+Adding or moving a widget remote changes `apps/showcase/public/module-federation.manifest.json`; seeding a new catalog app changes the `apps-directory` visual baseline.
+
 ## Research workspace pilot coverage
 
 `tests/research-workspace.spec.ts` covers the cross-domain research pilot using the shared `tests/fixtures/app-fixture.ts` reset, which calls `POST /api/dev/reset` before each test and restores the seeded app catalog, pilot composition and access rules.

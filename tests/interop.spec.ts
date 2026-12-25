@@ -41,7 +41,11 @@ test.describe("interop messaging", () => {
     test.describe.configure({ timeout: 120000 });
 
     test.beforeAll(async () => {
-        await waitForWidgetRemotes();
+        await waitForWidgetRemotes([
+            "widgets_send_message",
+            "widgets_receive_message",
+            "widgets_message_logger",
+        ]);
     });
 
     test("delivers info, warning, and alert messages to subscribers", async ({

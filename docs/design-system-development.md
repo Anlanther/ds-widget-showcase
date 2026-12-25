@@ -182,6 +182,7 @@ npx nx run design-system-tokens:check-generated
 npx nx run projects:check
 npx nx run ports:check
 npx nx run interop:check-docs
+npm run docs:check
 npm run test:tools
 npx nx run-many -t lint
 npm run lint:styles
@@ -191,34 +192,11 @@ npx nx run-many -t build --skip-nx-cache
 `run-many` runs every project that defines the target when `-p` is omitted, so new projects are covered without editing the workflow.
 Manual Showcase and Storybook deployments use separate `workflow_dispatch` workflows with `github-pages` and `production` environment options that run the same checks plus target and built-artifact tests before publishing; see [deployment.md](./deployment.md).
 
-Useful local commands (run the gateway, showcase, widget dev server, and backend commands in separate terminals):
+Use [workspace-commands.md](./workspace-commands.md) for local build, serve, test, lint, validation and generation commands.
+Run the gateway, showcase, widget dev server and backend commands in separate terminals.
 
-```sh
-npm run lint:styles
-npx nx run-many -t lint
-npx nx run-many -t build --skip-nx-cache
-npm run test:tools
-npm run test:visual
-npx nx run local-backend:serve
-npx nx run local-widget-host:serve
-npx nx run showcase:local
-npx nx run local-widget-host:sync-manifest
-npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-message
-npx nx run local-widget-host:serve-widgets --projects=issuer-research
-npx nx run local-widget-host:serve-widgets --widgets=core/send-message
-npx nx run-many -t serve -p showcase widgets-send-message
-npx nx run widgets-core-filter:e2e
-npx nx run widgets-core-grid:e2e
-npx nx run widgets-core-chart:e2e
-npx nx run widgets-showcase-console:e2e
-npx nx g @workspace/widget-plugin:widget-library notes --project issuer-research
-npm run graph
-```
-
-The workspace has no unit test targets for Angular components yet; Node tooling tests run through `npm run test:tools` and the `test` targets on `local-widget-host`, `projects` and `widget-plugin`.
-Storybook stories provide the interactive component preview, and Playwright covers the host and widget-remote flows.
-The root Playwright suite, run with `npm run test:visual`, resets the Playwright state file and runs all specs under `tests/`: the visual baseline for the authorize page, Apps, My Apps, the Interopability workspace, and the Console Lab workspace, plus the core grid, core chart, and showcase console specs.
-`npm run test:visual:update` refreshes reviewed intentional visual snapshots.
-Widget-local Playwright tests run with `npx nx run widgets-core-filter:e2e`, `npx nx run widgets-core-grid:e2e`, `npx nx run widgets-core-chart:e2e`, and `npx nx run widgets-showcase-console:e2e`.
-The root suite includes `tests/mobile.spec.ts`, which covers phone portrait and landscape flows with touch emulation.
-Add unit, accessibility, mobile, and end-to-end tests before treating component contracts as stable across many applications.
+The workspace has no unit test targets for Angular components yet.
+Node tooling tests run through `npm run test:tools` and the `test` targets on `local-widget-host`, `projects`, `widget-plugin` and `docs`.
+Storybook stories provide interactive component previews, and Playwright covers host and widget-remote flows.
+The root Playwright suite runs all specs under `tests/`, including mobile portrait and landscape coverage in `tests/mobile.spec.ts`.
+Add unit, accessibility, mobile and end-to-end tests before treating component contracts as stable across many applications.

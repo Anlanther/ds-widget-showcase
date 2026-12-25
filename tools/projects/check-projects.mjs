@@ -1,15 +1,18 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { DOMAIN_ID_SET } from "./domains.mjs";
-import { loadConfiguredAppSeeds } from "./app-seeds.mjs";
-import { loadWorkspaceInventory } from "./widget-inventory.mjs";
+import { checkCompositions } from "./composition-checks.mjs";
+import { checkOwnership } from "./ownership-checks.mjs";
 import {
     buildCodeownersContent,
     readProjectRegistry,
     validateCodeowners,
 } from "./project-registry.mjs";
-import { validateCompositionDefinition } from "./composition.mjs";
+import {
+    checkSharedPackageCoverage,
+    checkWidgetMetadata,
+} from "./widget-metadata-checks.mjs";
+import { loadWorkspaceInventory } from "./widget-inventory.mjs";
 
 const workspaceRoot = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
@@ -25,156 +28,17 @@ errors.push(...inventory.errors);
 const { registry, errors: registryErrors } = readProjectRegistry(workspaceRoot);
 errors.push(...registryErrors);
 
-const { apps: configuredApps, errors: appSeedErrors } =
-    loadConfiguredAppSeeds(workspaceRoot);
-errors.push(...appSeedErrors);
-
-const widgetKitRoot = path.join(workspaceRoot, "libs", "widget-kit");
-const registeredSharedPackagePaths = new Set(
-    Array.from(registry.values()).flatMap((record) =>
-        (record.sharedPackages ?? []).map(
-            (sharedPackage) => sharedPackage.path,
-        ),
+errors.push(...checkOwnership(inventory, registry));
+errors.push(
+    ...checkWidgetMetadata(
+        inventory.widgets,
+        new Set(inventory.messageWireValues),
     ),
 );
-if (fs.existsSync(widgetKitRoot)) {
-    for (const entry of fs
-        .readdirSync(widgetKitRoot, { withFileTypes: true })
-        .filter((candidate) => candidate.isDirectory())
-        .sort((first, second) => first.name.localeCompare(second.name))) {
-        const relativePath = `libs/widget-kit/${entry.name}`;
-        if (
-            fs.existsSync(
-                path.join(widgetKitRoot, entry.name, "project.json"),
-            ) &&
-            !registeredSharedPackagePaths.has(relativePath)
-        ) {
-            errors.push(
-                `${relativePath}: widget-kit package must be recorded in a project record sharedPackages entry.`,
-            );
-        }
-    }
-}
+errors.push(...checkSharedPackageCoverage(workspaceRoot, registry));
 
-const knownMessages = new Set(inventory.messageWireValues);
-
-for (const project of inventory.projects) {
-    const hasOwnershipTags =
-        project.projectTags.length > 0 || project.domainTags.length > 0;
-    const isWidgetRemote = project.tags.includes("type:widget-remote");
-    if (hasOwnershipTags || isWidgetRemote) {
-        if (project.projectTags.length !== 1) {
-            errors.push(
-                `${project.directory}: expected exactly one project:<id> tag, found ${project.projectTags.length}.`,
-            );
-        }
-        if (project.domainTags.length !== 1) {
-            errors.push(
-                `${project.directory}: expected exactly one domain:<id> tag, found ${project.domainTags.length}.`,
-            );
-        }
-        if (project.projectId) {
-            const record = registry.get(project.projectId);
-            if (!record) {
-                errors.push(
-                    `${project.directory}: project tag "${project.projectId}" is not registered in configuration/projects.`,
-                );
-            } else if (
-                project.domainId &&
-                record.domainId !== project.domainId
-            ) {
-                errors.push(
-                    `${project.directory}: domain tag "${project.domainId}" does not match registry domain "${record.domainId}" for project "${record.projectId}".`,
-                );
-            }
-        }
-        if (project.domainId && !DOMAIN_ID_SET.has(project.domainId)) {
-            errors.push(
-                `${project.directory}: domain tag "${project.domainId}" is not in the provisional domain taxonomy.`,
-            );
-        }
-    }
-}
-
-for (const widget of inventory.widgets) {
-    const metadata = widget.metadata;
-    if (!widget.projectId) {
-        errors.push(
-            `${widget.directory}: widget remote is missing a project:<id> tag.`,
-        );
-    }
-    if (!widget.domainId) {
-        errors.push(
-            `${widget.directory}: widget remote is missing a domain:<id> tag.`,
-        );
-    }
-    if (!widget.tags.includes("scope:widgets")) {
-        errors.push(
-            `${widget.directory}: widget remote must carry scope:widgets.`,
-        );
-    }
-    for (const field of ["type", "name", "description", "category"]) {
-        if (
-            typeof metadata[field] !== "string" ||
-            metadata[field].trim().length === 0
-        ) {
-            errors.push(
-                `${widget.directory}: widget metadata ${field} must be a non-empty string.`,
-            );
-        }
-    }
-    if (!Array.isArray(metadata.tags)) {
-        errors.push(
-            `${widget.directory}: widget metadata tags must be an array.`,
-        );
-    }
-    for (const message of [...metadata.publishes, ...metadata.subscribes]) {
-        if (knownMessages.size > 0 && !knownMessages.has(message)) {
-            errors.push(
-                `${widget.directory}: widget metadata references unknown interop message "${message}".`,
-            );
-        }
-    }
-}
-
-const appsRoot = path.join(workspaceRoot, "configuration", "apps");
-const compositionFiles = fs.existsSync(appsRoot)
-    ? fs
-          .readdirSync(appsRoot, { withFileTypes: true })
-          .filter((entry) => entry.isDirectory())
-          .map((entry) => path.join(appsRoot, entry.name, "composition.json"))
-          .filter((filePath) => fs.existsSync(filePath))
-          .sort()
-    : [];
-
-for (const compositionFile of compositionFiles) {
-    const folderName = path.basename(path.dirname(compositionFile));
-    let definition;
-    try {
-        definition = JSON.parse(fs.readFileSync(compositionFile, "utf8"));
-    } catch (error) {
-        errors.push(
-            `configuration/apps/${folderName}/composition.json is not valid JSON: ${error instanceof Error ? error.message : String(error)}`,
-        );
-        continue;
-    }
-    const compositionErrors = validateCompositionDefinition(definition, {
-        apps: configuredApps,
-        catalogue: inventory.widgets.map((widget) => ({
-            widgetType: widget.metadata.type,
-            publishes: widget.metadata.publishes,
-            subscribes: widget.metadata.subscribes,
-            projectId: widget.projectId,
-        })),
-        registry,
-        workflowId: folderName,
-    });
-    for (const error of compositionErrors) {
-        errors.push(
-            `configuration/apps/${folderName}/composition.json: ${error}`,
-        );
-    }
-}
+const compositionResult = checkCompositions(workspaceRoot, inventory, registry);
+errors.push(...compositionResult.errors);
 
 if (writeCodeowners && errors.length === 0) {
     const content = buildCodeownersContent({
@@ -206,5 +70,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-    `[projects] Project registry, ownership tags, widget catalogue and CODEOWNERS are consistent: ${registry.size} project${registry.size === 1 ? "" : "s"}, ${inventory.widgets.length} widget remote${inventory.widgets.length === 1 ? "" : "s"}, ${compositionFiles.length} composition${compositionFiles.length === 1 ? "" : "s"}.`,
+    `[projects] Project registry, ownership tags, widget catalogue and CODEOWNERS are consistent: ${registry.size} project${registry.size === 1 ? "" : "s"}, ${inventory.widgets.length} widget remote${inventory.widgets.length === 1 ? "" : "s"}, ${compositionResult.count} composition${compositionResult.count === 1 ? "" : "s"}.`,
 );

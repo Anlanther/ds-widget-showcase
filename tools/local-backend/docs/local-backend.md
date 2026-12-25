@@ -9,15 +9,15 @@ It is the replacement for browser `localStorage` persistence.
 1. [server.mjs](../server.mjs) boots the server and listens on the configured port.
 2. [request-handler.mjs](../request-handler.mjs) resolves CORS preflight, matches static and `:param` routes, validates sessions with [mock-oauth.mjs](../mock-oauth.mjs), and converts errors into JSON responses.
 3. [oauth-routes.mjs](../oauth-routes.mjs) owns `/api/health` and the `/api/oauth/*` routes, including session cookies.
-4. [catalog-routes.mjs](../catalog-routes.mjs) owns the `/api/apps` app and workspace catalog routes, capability checks, session visibility filtering, and cascade cleanup of per-user state.
+4. [catalog-routes.mjs](../catalog-routes.mjs), [catalog-app-routes.mjs](../catalog-app-routes.mjs), [catalog-workspace-routes.mjs](../catalog-workspace-routes.mjs) and [catalog-route-helpers.mjs](../catalog-route-helpers.mjs) own the `/api/apps` and workspace catalog routes, capability checks, visibility filtering and cascade cleanup.
 5. [composition-routes.mjs](../composition-routes.mjs) owns access-filtered `/api/compositions` reads and revision-checked writes, while [compositions.mjs](../compositions.mjs) seeds and normalizes shared composition fixtures from `configuration/apps/<workflow-id>/composition.json`.
 6. [user-routes.mjs](../user-routes.mjs) owns the `/api/me/*` routes, capability checks, and user-state persistence.
 7. [catalog.mjs](../catalog.mjs) validates and normalizes app and workspace payloads, generates unique immutable slugs and workspace keys, and creates default workspaces for new apps.
 8. [normalizers.mjs](../normalizers.mjs) validates and normalizes preference, workspace widget, widget state, app channel, and user app favourite payloads.
 9. [http.mjs](../http.mjs) provides JSON responses, CORS headers, cookie parsing, session cookies, and bounded JSON body reading.
-10. [mock-oauth.mjs](../mock-oauth.mjs) owns personas, roles, role capabilities, access rules, authorization codes, session validation, and effective access computation.
+10. [mock-oauth.mjs](../mock-oauth.mjs), [mock-identity.mjs](../mock-identity.mjs) and [access-rules.mjs](../access-rules.mjs) own OAuth codes, session validation, personas and role capabilities, and effective access computation.
 11. Authorization and token exchange create an opaque session reference in an HttpOnly `showcase_mock_session` cookie, and the token response also returns the opaque session reference when the client requests the cross-origin bearer fallback with `X-Showcase-Session-Mode: bearer`.
-12. [state-store.mjs](../state-store.mjs) loads and saves sessions, the shared catalog, shared compositions, and per-user state with atomic, serialized JSON file writes; it seeds the catalog from [app-catalog.seed.mjs](../app-catalog.seed.mjs), seeds compositions from [compositions.mjs](../compositions.mjs), migrates legacy `gridState` entries into `widgetState`, and migrates legacy per-user created apps and workspace metadata into the catalog during state normalization.
+12. [state-store.mjs](../state-store.mjs), [state-normalization.mjs](../state-normalization.mjs) and [legacy-state-migration.mjs](../legacy-state-migration.mjs) load and save sessions, the shared catalog, shared compositions and per-user state with atomic serialized JSON writes, seed catalog and compositions, and migrate legacy grid state, created apps and workspace metadata.
 13. Composition writes validate against the current app catalog, the project registry and a data-only widget metadata catalogue read from widget metadata files without executing remote code.
 14. User state endpoints require a valid session cookie or `Authorization: Bearer <session>` header and scope data to the authenticated user ID.
 15. Catalog endpoints require an authenticated session and filter hidden apps and workspaces from `GET /api/apps`; mutation endpoints require the matching capability and return HTTP `403` otherwise.
@@ -64,12 +64,14 @@ npx nx run local-backend:serve
 ```
 
 Showcase local development proxies `/api` to this server through [proxy.local.config.cjs](../../../apps/showcase/proxy.local.config.cjs).
+Playwright reuses running local servers when `CI` is not set; run `npm run stop:local` after changing backend code, seeds or compositions before running `npm run test:visual`.
 
 ## Shared app catalog
 
 - Backend state stores the catalog at `catalog` as `{ seeded, apps }`, with each app owning its nested `workspaces`, `widgetTypes`, and timestamps.
 - Seeded built-in apps have IDs `builtin:interopability-test`, `builtin:console-lab`, `builtin:orders`, and `builtin:ai-chat`, `origin: "builtin"`, and the workspace keys and initial widget placements defined in [app-catalog.seed.mjs](../app-catalog.seed.mjs).
-- Reviewed app seeds under `configuration/apps/<workflow-id>/app.json` add `builtin:research-workspace` and `builtin:portfolio-desk` with their workspace `widgetTypes`, and are loaded into the same seeded catalog with timestamps and `origin: "builtin"`.
+- Reviewed app seeds under `configuration/apps/<workflow-id>/app.json` are loaded into the same seeded catalog with timestamps and `origin: "builtin"`.
+  See [recipes.md](./recipes.md) for the seed format and reset workflow.
 - Admin-created apps have IDs `managed:<uuid>` and `origin: "managed"`, and `POST /api/apps` automatically creates a default workspace with key `workspace` copied from the app name, icon, and description.
 - App slugs are generated once from the app name with `uniqueSlug()` and stay immutable; workspace keys are generated once from the workspace label with `uniqueWorkspaceKey()` and stay immutable.
 - App slugs and workspace keys are unique in their scope with numeric suffixes such as `-2` on collisions, and existing workspace keys and widget placements are preserved across metadata edits.
@@ -87,7 +89,8 @@ Showcase local development proxies `/api` to this server through [proxy.local.co
 - Fixtures are read from `configuration/apps/<workflow-id>/composition.json` and seeded with revision `1`; `POST /api/dev/reset` and state normalization re-read fixtures deterministically.
 - `GET /api/compositions` and `GET /api/compositions/:workflowId` omit definitions for hidden apps and hidden workspaces, and return `404` for hidden or unknown workflows.
 - `PUT /api/compositions/:workflowId` requires `manageApps`, a matching `expectedRevision`, and a valid definition, rejects stale writes with `409`, unauthorized writers with `403`, and invalid payloads or references with `400` without partial changes.
-- Validation checks app and workspace references against the catalog, widget types against the data-only widget metadata catalogue, owning projects against `configuration/projects`, placement IDs and 12-column layout bounds, and required message links against widget `publishes` and `subscribes` metadata.
+- Validation checks app and workspace references, widget types, owning projects, placement IDs, 12-column layout bounds and required message links.
+  See [recipes.md](./recipes.md) for fixture authoring rules.
 
 ## Roles and capabilities
 
@@ -97,7 +100,7 @@ Only the `workspace-admin` role grants `manageWidgets`, `manageWorkspaces`, `man
 The backend rejects workspace widget writes without `manageWidgets`, app catalog writes without `manageApps`, workspace catalog writes without `manageWorkspaces`, and app channel writes without `switchAppChannel` with HTTP `403`.
 Favourite app writes at `/api/me/apps` require an authenticated session but no workspace capability.
 App channel payloads map each app ID to `{ "kind": "private" }` or `{ "kind": "shared", "color": "red" | "amber" | "green" | "blue" | "violet" }`; the runtime channel key always resolves private selections to `private:<appId>`.
-Pilot access rules hide `builtin:portfolio-desk` from `showcase-viewers`, lock the `app:builtin:research-workspace:research` workspace for `showcase-viewers`, and hide the `credit-ratings` and `portfolio-exposure` widgets inside that workspace from `showcase-viewers`; legacy rules still key legacy demo IDs.
+Access rules use app IDs, full workspace IDs and nested widget type keys; see [recipes.md](./recipes.md) for the key formats and the pilot rules.
 Widget state payloads map encoded widget state keys to `{ "schemaVersion": number, "state": object }` snapshots; each user's state includes a `widgetState` object.
 `normalizeWidgetState` rejects keys longer than 512 characters, snapshots whose `schemaVersion` is not a finite number or whose `state` is not an object, snapshot entries over 200,000 UTF-8 bytes, and payloads over 2,000,000 UTF-8 bytes with `400` or `413` responses.
 Widget state writes require an authenticated session but no workspace capability; each widget owns and validates its state schema, and the backend stores opaque snapshots.

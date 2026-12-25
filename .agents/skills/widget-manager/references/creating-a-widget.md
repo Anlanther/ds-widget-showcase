@@ -1,0 +1,92 @@
+# Creating a Widget Remote
+
+Read this when generating a new widget or checking generated remote structure and configuration.
+
+## Generator behavior
+
+- Run `NX_TUI=false NX_DAEMON=false npx nx g @workspace/widget-plugin:widget-library <name> --project <project-id>`.
+- Run generators sequentially because port allocation reads the shared widget inventory.
+- `--project` is required and must identify a registered project.
+- The generator validates the project registry and shared widget inventory, derives the domain from the project record, and creates the remote under `apps/widgets/<domain>/<name>`.
+- Pass a kebab-case name such as `notes`.
+- A trailing `-widget` is stripped when provided.
+- Do not reuse a widget name, Nx project name, container, widget type or port that already exists in the shared inventory.
+- The generator rejects duplicate project, widget type, container and port entries.
+- It never edits `apps/showcase/public/module-federation.manifest.json`, `apps/showcase/project.json` `implicitDependencies` or any other host file.
+- Run `npx nx run local-widget-host:sync-manifest` after generation.
+- Run `npx nx run projects:sync-codeowners` after adding the remote.
+- The checked-in development manifest is generated from the inventory and is not the deployed catalogue.
+- Use `--port <port>` to override the assigned remote port.
+- Use `--icon <icon-name>` to change the standalone preview and menu icon.
+- Use `--type`, `--description`, `--category`, and `--tags` to set widget metadata.
+
+## Generated structure
+
+Every widget keeps this structure under `src/`:
+
+```text
+main.ts
+bootstrap.ts
+widget.ts
+index.html
+styles.scss
+remote/remote-shell.ts
+app/<name>.{ts,html,scss}
+app/components/<child>/<child>.{ts,html,scss}
+app/state/<name>.store.ts
+app/models/<thing>.model.ts
+app/constants/<thing>.constants.ts
+app/constants/<name>.metadata.ts
+```
+
+- `main.ts` imports `bootstrap.ts`.
+- `bootstrap.ts` boots the standalone remote preview with `provideDesignSystem`.
+- `widget.ts` default-exports the widget component and is exposed as `./Widget`.
+- `src/app/constants/<name>.metadata.ts` default-exports `WidgetMetadata` and is exposed as `./Metadata`.
+- Keep widget-level catalog metadata in that metadata file, not in showcase workspace tabs.
+- Declare optional `publishes` and `subscribes` versioned interop wire values when the widget uses cross-widget messages.
+- The generated widget includes a working persisted state slice in `model`, `constants` and `store` files.
+- Keep widget-owned state types, defaults, schema versions, parsers and local state keys inside the widget.
+- Delete or replace the generated persisted-state scaffold when the widget intentionally keeps only transient placement state.
+- `module-federation.config.ts` is the typed Module Federation plugin config.
+- `rspack.config.ts` builds it with `createConfig` from `@nx/angular-rspack` and `createFederationOverrides`.
+- Generated dev server ports come from `devServer.port` in `rspack.config.ts`.
+- `serve` depends on `showcase:serve`, and `serve-static` serves the stable build output `dist/apps/widgets/<name>/browser` regardless of the nested source path.
+- Keep the main widget component at `src/app/<name>.{ts,html,scss}` in the standard Angular app location.
+- Put each widget-local child component in its own folder under `src/app/components/<child>/` with `<child>.{ts,html,scss}` files.
+- Keep widget-local Playwright tests in `apps/widgets/<domain>/<name>/tests/` with an app-local `playwright.config.ts` and an `e2e` target in `project.json`.
+- Target widget-local tests through the local widget gateway and start only the gateway and that widget dev server.
+- Reserve root `tests/` for showcase-level E2E flows that involve the host, apps, workspaces or multiple widgets.
+
+## State and models
+
+- Keep widget-local state files directly in `src/app/state/`.
+- Name the widget store `<name>.store.ts` and companion services and pure helpers with descriptive prefixed names such as `<name>-grid-session.ts` or `<domain>-query.mapper.ts`.
+- Create a `state/<domain>/` subfolder only when the widget owns multiple independent state domains.
+- Keep simple transient widget state in the component.
+- Persist widget-owned state through `PersistedWidgetState<TState>` and the shared `WidgetStateService` with `widgetStateKey({ appId, workspaceId, widgetId, key })`.
+- Keep defaults, schema versions, parsers, migrations and local keys inside the widget and never call `/api` endpoints directly.
+- Put domain interfaces, widget state interfaces, parsers and type guards in `src/app/models/`, one file per concept.
+- Put options, messages, default state, schema versions, persisted state keys and key lists in `src/app/constants/`, one file per concern.
+- Host mock seed data for each widget remote lives in `libs/testing-utils/src/lib/mock-data/`.
+- Keep widget-specific state types, defaults, parsers, values and widget kind maps out of `@shared-state/shared-state`, `@interop/interop` and other widgets.
+- From the main component in `src/app/`, import models with `./models/...`, constants with `./constants/...`, and state with `./state/...`.
+- From child components in `src/app/components/<child>/`, use `../../models/...`, `../../constants/...` and `../../state/...`.
+- From files in `src/app/state/`, use `../models/...` and `../constants/...`.
+- Keep component files free of inline interfaces and large static data.
+- Render every widget template with `app-widget-frame` from `@widget-frame/widget-frame` instead of `ds-card`, and pass the frame chrome fields from `host()`.
+- When a second widget needs the same child component, promote it through `widget-kit-manager` instead of copying it or importing another widget.
+
+## Federation and styles
+
+- Generated `project.json` files use tags `scope:widgets`, `type:widget-remote`, one `project:<id>` and one `domain:<id>` backed by `configuration/projects/<project-id>.json`.
+- Remotes may depend on `type:widget-lib` libraries such as `@widget-kit/*` and `@widget-frame/widget-frame`.
+- Remotes may depend on declared public `type:util` libraries across domains.
+- Remotes never depend on another `type:widget-remote` or on `type:app`.
+- Shared Angular and design system singletons come from `tools/module-federation/shared.ts`.
+- Use that helper in new federation configs rather than hand-writing a shared map.
+- Rspack federation overrides live in `tools/module-federation/rspack.ts`.
+- Every remote rspack config uses `index: createFederatedIndexConfig()` so the standalone index does not execute the duplicate `styles.js` classic script.
+- Keep the remote dev-server client disabled to avoid reload loops inside the host page.
+- Read `tools/widget-plugin/docs/widget-library.md` when changing the generator itself.
+- Read `docs/widget-onboarding.md` for the full onboarding checklist.

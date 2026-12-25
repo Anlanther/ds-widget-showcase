@@ -16,48 +16,13 @@ import type { ShellTab } from "../models/shell-tab.model";
 import { appTabId, createAppTab } from "../utils/app-tab";
 import { parseShellRoute, routePathForTab } from "../utils/shell-routes";
 import type { ShellRoute } from "../utils/shell-routes";
+import {
+    isRouteForActivePage,
+    reconcileShellTabs,
+} from "./shell-navigation-reconcile";
 
 export type ShellNavigationResult =
     { readonly ok: true } | { readonly ok: false; readonly reason: string };
-
-function sameWorkspaces(
-    first: ShellTab["workspaces"],
-    second: ShellTab["workspaces"],
-): boolean {
-    if (first.length !== second.length) {
-        return false;
-    }
-    return first.every((workspace, index) => {
-        const other = second[index];
-        return (
-            other !== undefined &&
-            workspace.id === other.id &&
-            workspace.key === other.key &&
-            workspace.label === other.label &&
-            workspace.icon === other.icon &&
-            workspace.description === other.description &&
-            workspace.badge === other.badge &&
-            workspace.badgeVariant === other.badgeVariant &&
-            workspace.widgetTypes?.length === other.widgetTypes?.length &&
-            (workspace.widgetTypes ?? []).every(
-                (widgetType, widgetIndex) =>
-                    widgetType === other.widgetTypes?.[widgetIndex],
-            )
-        );
-    });
-}
-
-function sameTab(first: ShellTab, second: ShellTab): boolean {
-    return (
-        first.id === second.id &&
-        first.label === second.label &&
-        first.icon === second.icon &&
-        first.badge === second.badge &&
-        first.badgeVariant === second.badgeVariant &&
-        first.slug === second.slug &&
-        sameWorkspaces(first.workspaces, second.workspaces)
-    );
-}
 
 export interface OpenAppOptions {
     readonly navigate?: boolean;
@@ -194,39 +159,26 @@ export class ShellNavigationStore {
         const cards = new Map(
             this.appCatalog.cards().map((card) => [card.id, card]),
         );
-        let changed = false;
-        let removedActiveIndex = -1;
-        const nextTabs: ShellTab[] = [];
-        const currentTabs = this.openTabs();
-        currentTabs.forEach((tab, index) => {
-            if (!tab.id.startsWith("app:")) {
-                nextTabs.push(tab);
-                return;
-            }
-            const appId = tab.id.slice("app:".length);
-            const card = cards.get(appId);
-            if (!card) {
-                changed = true;
-                this.workspaceSelection.clearTab(tab.id);
-                if (this.activeTabId() === tab.id) {
-                    removedActiveIndex = index;
-                }
-                return;
-            }
-            const updated = createAppTab(card);
-            if (!sameTab(tab, updated)) {
-                changed = true;
-            }
-            nextTabs.push(updated);
-        });
-        if (!changed) {
+        const result = reconcileShellTabs(
+            this.openTabs(),
+            cards,
+            this.activeTabId(),
+        );
+        if (!result.changed) {
             return;
         }
-        this.openTabsState.set(nextTabs);
-        if (removedActiveIndex >= 0) {
+        for (const tabId of result.removedTabIds) {
+            this.workspaceSelection.clearTab(tabId);
+        }
+        this.openTabsState.set(result.nextTabs);
+        if (result.removedActiveIndex >= 0) {
             const fallback =
-                nextTabs[Math.min(removedActiveIndex, nextTabs.length - 1)] ??
-                null;
+                result.nextTabs[
+                    Math.min(
+                        result.removedActiveIndex,
+                        result.nextTabs.length - 1,
+                    )
+                ] ?? null;
             const fallbackId = fallback?.id ?? APPS_TAB_ID;
             this.activeTabIdState.set(fallbackId);
             this.navigateToTab(fallbackId);
@@ -306,31 +258,14 @@ export class ShellNavigationStore {
     }
 
     private isRouteForActivePage(route: ShellRoute): boolean {
-        const activeTabId = this.activeTabId();
-        switch (route.kind) {
-            case "default":
-                return activeTabId === this.defaultTabId;
-            case "apps":
-                return activeTabId === APPS_TAB_ID;
-            case "my-apps":
-                return activeTabId === MY_APPS_TAB_ID;
-            case "workspace": {
-                const tab = this.openTabs().find(
-                    (candidate) => candidate.id === route.tabId,
-                );
-                return (
-                    activeTabId === route.tabId && Boolean(tab) && !tab?.slug
-                );
-            }
-            case "app": {
-                const tab = this.openTabs().find(
-                    (candidate) => candidate.slug === route.slug,
-                );
-                return Boolean(tab) && tab?.id === activeTabId;
-            }
-            default:
-                return false;
-        }
+        return isRouteForActivePage({
+            route,
+            activeTabId: this.activeTabId(),
+            openTabs: this.openTabs(),
+            defaultTabId: this.defaultTabId,
+            appsTabId: APPS_TAB_ID,
+            myAppsTabId: MY_APPS_TAB_ID,
+        });
     }
 
     private activateExistingTab(tabId: string): void {

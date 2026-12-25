@@ -2,20 +2,9 @@ import { request } from "@playwright/test";
 import { DateService } from "../../libs/date-service/src/index";
 
 const GATEWAY_URL = "http://localhost:4300";
-const WIDGET_CONTAINERS = [
-    "widgets_receive_message",
-    "widgets_send_message",
-    "widgets_message_logger",
-    "widgets_showcase_console",
-    "widgets_core_grid",
-    "widgets_core_chart",
-    "widgets_security_search",
-    "widgets_credit_ratings",
-    "widgets_portfolio_exposure",
-] as const;
 
 export async function waitForWidgetRemotes(
-    containers: readonly string[] = WIDGET_CONTAINERS,
+    containers?: readonly string[],
     timeoutMs = 90000,
 ): Promise<void> {
     const context = await request.newContext();
@@ -32,12 +21,16 @@ export async function waitForWidgetRemotes(
                         string,
                         string
                     >;
-                    const ready = containers.every(
-                        (container) => typeof manifest[container] === "string",
-                    );
+                    const expected = containers ?? Object.keys(manifest);
+                    const ready =
+                        expected.length > 0 &&
+                        expected.every(
+                            (container) =>
+                                typeof manifest[container] === "string",
+                        );
                     if (ready) {
                         const entries = await Promise.all(
-                            containers.map((container) =>
+                            expected.map((container) =>
                                 context.get(
                                     `${GATEWAY_URL}/widgets/${container}/remoteEntry.js`,
                                 ),

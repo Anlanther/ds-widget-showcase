@@ -35,24 +35,12 @@ Shared singleton wiring for `DsDesignSystemService`, `SharedStateService`, `Widg
 
 ## File placement
 
-The `state/` folder convention and ownership classification rules are defined in the state-management skill.
-Showcase-specific placement:
-
-Shell navigation state lives in the route-provided `ShellNavigationStore`, shell UI controls live in `shell.ts`, workspace page UI state lives in `workspace-page.ts`, and workspace widget instances live in the route-provided `WorkbenchStore`.
-Shared app and workspace catalog data lives in the route-provided `AppCatalogStore` under `features/apps/state/app-catalog/`, which loads `/api/apps`, applies validated mutation responses, and owns workspace catalog intent methods; workspace metadata is part of each catalog workspace rather than a per-user overlay.
-Selected workspace IDs live in the route-provided `WorkspaceSelectionStore`, and the workspace sidebar collapse and width state live in the route-provided `WorkspaceSidebarStore`.
-The route-provided `ShowcaseHostBridge` connects to `HostCommandService` for the shell session, derives host app targets from `AppCatalogStore.cards()`, and the root `NavigationLockService` and `NotificationCenterService` reset on logout.
-The root `WidgetStateStore` connects persistence to the shared `WidgetStateService`, loads snapshots through `/api/me/widget-state`, and resets or prunes them when the session ends, a widget is removed, or a catalog workspace is removed.
-Persisted widget snapshots live in `@shared-state/shared-state`; widget-specific state types, defaults, parsers, schema versions, and keys live inside each widget remote.
-Per-user app channel selections live in the route-provided `AppChannelStore`, which syncs runtime routing into `InteropService`.
-Shared composition definitions, revisions and fixture seeds stay in the backend state `compositions` record and `configuration/apps`; they are separate from per-user `workspaceWidgets`, `widgetState`, `appChannels`, favourites and preferences, and release records never live in the preferences snapshot.
+The `state/` folder convention and ownership classification live in the state-management skill.
+Route-provided stores own session state, root stores own shared persistence, and widget stores are component-provided.
+Shared composition definitions and release records stay in backend records and `configuration/apps`, separate from per-user `workspaceWidgets`, `widgetState`, `appChannels`, favourites and preferences.
 Composition updates require `expectedRevision` and reject stale writes with `409`; placement IDs remain stable through ownership and path moves.
-`ShellNavigationStore` syncs open and active tabs with the browser URL through `parseShellRoute()` and `routePathForTab()`, and the single wildcard route keeps the shell alive so app tabs survive navigation.
-`WORKSPACE_TABS` is currently empty, so the shell starts on the Apps tab and app tabs are created from app cards.
-Opening an app ensures its configured widget types per catalog workspace through `WorkbenchStore.ensureWidgetFromDefinition()` once widget catalog metadata is available, so app tab widgets share the route-scoped store.
-`AppShell` waits for `AppCatalogStore.loaded()` before applying routes and reconciling tabs; `ShellNavigationStore.reconcileCatalog()` updates or closes open app tabs on catalog changes, and the shell cleanup effect calls `WorkbenchStore.removeWorkspace()`, `WidgetStateStore.removeWorkspace()`, and `AppChannelStore.removeApp()` for catalog records that disappear.
-The route-provided `UserAppsStore` keeps only favourite app IDs for the workbench session and loads them from the backend on reload.
-Extract shell state to `features/workbench/state/workbench/workbench.store.ts` when another component or route needs to read or update it.
+`AppShell` waits for `AppCatalogStore.loaded()` before reconciling tabs, and the shell cleanup effect removes workspace widgets, widget state and app channels for catalog records that disappear.
+Persisted widget snapshots live in `@shared-state/shared-state`; widget-specific state types, defaults, parsers, schema versions and keys live inside each widget remote.
 See [workspace-widgets.md](./workspace-widgets.md) for the widget grid and metadata state flow.
 
 ## Widget contract
@@ -73,14 +61,13 @@ Showcase-specific wiring:
 
 ## Remote loading state
 
-Remote widget component loading and widget catalog metadata discovery both use `resource()` with retry and failure handling; the loading flow and failure behavior are documented in [module-federation.md](./module-federation.md) under Workbench loading.
-Widget remotes also use `resource()` for their own async loading state instead of `rxResource()` because Module Federation does not share the internal Angular `rxjs-interop` chunks; host code may continue using `rxResource()`.
+Remote component loading and catalog discovery use `resource()` with retry and failure handling; see [module-federation.md](./module-federation.md) under Workbench loading.
+Widget remotes use `resource()` instead of `rxResource()` because Module Federation does not share the internal Angular `rxjs-interop` chunks; host code may use `rxResource()`.
 
 ## State lifetime
 
 Open tabs and workspace grids stay mounted and hidden, so widget local state and channel subscriptions survive tab and workspace switches and reset on tab close or reload; persisted widget state restores on reload and when a widget mounts again; the keep-alive behavior is documented in [workspace-widgets.md](./workspace-widgets.md) and [app-channels.md](./app-channels.md).
-Widgets with substantial local state provide a component-scoped state store in the widget component's `providers` array, so each placement gets an isolated store that is destroyed with the component, as described in [ADR 0010](../../../docs/adr/0010-state-management-persistence-and-debugging.md).
-A widget's state files live directly under `src/app/state/` unless the widget owns multiple independent state domains, as standardized in [ADR 0007](../../../docs/adr/0007-widget-remote-structure-generator-and-tests.md).
+
 Route-provided stores live for the shell route session: `AppCatalogStore`, `WorkbenchStore`, and `AppChannelStore` load from the backend and save edits, while `WorkspaceSidebarStore`, `WorkspaceSelectionStore`, `ShellNavigationStore`, and `ShowcaseHostBridge` keep session state until reload or logout.
 Widget state is loaded by `WidgetStateStore` from `/api/me/widget-state` during session initialization, before workspace widgets mount, and is saved per widget placement through the shared `WidgetStateService`.
 Widget state snapshots survive reloads, isolate multiple placements of the same widget across apps, workspaces, and widget UUIDs, and are pruned for a placement when that widget is removed.

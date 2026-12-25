@@ -4,7 +4,7 @@ These are common instructions for agents used in this project.
 
 ## Writing and Formatting
 
-- Never use the em dash "–". Use plain dash "-" instead.
+- Never use em dash or en dash characters. Use a plain dash "-" instead.
 - When writing or substantially editing long Markdown files, put each full sentence on its own line.
 - Render diagrams in Markdown documents as `mermaid` code blocks instead of ASCII or text art.
 - Preserve normal Markdown structure, but avoid wrapping multiple sentences onto one physical line.
@@ -18,7 +18,7 @@ These are common instructions for agents used in this project.
 - Route all date and time logic in `apps/`, `libs/`, `tools/`, `tests/`, and `reference-components/` through `DateService` from `@date-service/date-service`; see `.github/instructions/dates-instructions.md`. Do not use native Date APIs, `Intl.DateTimeFormat`, direct Luxon, or `DatePipe` in TypeScript.
 - Route all cross-widget messaging, app channels, and widget-to-host commands through `@interop/interop`; follow `.github/instructions/interop-instructions.md` and load the `interop-manager` skill for interop work.
 - Give every widget remote exactly one `project:<id>` and one `domain:<id>` Nx tag backed by a record in `configuration/projects/<project-id>.json`, keep the widget under the matching `apps/widgets/<domain>/<widget>` path, update the record on ownership changes, regenerate `.github/CODEOWNERS`, and validate with `npx nx run projects:check`; see `docs/domain-ownership.md`. Domain and project tags are ownership labels, never permission or placement rules.
-- Generate widget remotes with `npx nx g @workspace/widget-plugin:widget-library <name> --project <project-id>`; require a registered project, keep Nx names (`widgets-<name>`), container names, widget types, ports, placement IDs and stable build output paths (`dist/apps/widgets/<name>/browser`) unchanged across path moves and maintainer transfers, and never edit `apps/showcase/public/module-federation.manifest.json` or `apps/showcase/project.json` `implicitDependencies` by hand. The widget inventory rejects duplicate Nx project, widget type, container or port entries and accepts flat paths only for migration; run `npx nx run local-widget-host:sync-manifest` for local preview manifests and `npx nx run ports:check` after moves; see ADR 0025.
+- Generate widget remotes one at a time with `NX_TUI=false NX_DAEMON=false npx nx g @workspace/widget-plugin:widget-library <name> --project <project-id>`; require a registered project, keep Nx names (`widgets-<name>`), container names, widget types, ports, placement IDs and stable build output paths (`dist/apps/widgets/<name>/browser`) unchanged across path moves and maintainer transfers, and never edit `apps/showcase/public/module-federation.manifest.json` or `apps/showcase/project.json` `implicitDependencies` by hand. The widget inventory rejects duplicate Nx project, widget type, container or port entries and accepts flat paths only for migration; run `npx nx run local-widget-host:sync-manifest` for local preview manifests and `npx nx run ports:check` after moves; see ADR 0025 and `docs/widget-onboarding.md`.
 - Record every shared `libs/widget-kit/<family>` package in the owning project's `sharedPackages` registry entry with maintainers, reviewers, supported consumers, compatibility window and consumer validation commands, register its runtime in `createSharedConfig()`, and validate with `npx nx run projects:check`; see `docs/shared-widget-components.md`. Never import one widget remote from another or require a host change for a shared component.
 - Publish only versioned identifiers and validated payloads on interop channels; never publish holdings, ratings, exposures, or entitlements, and declare each widget's `publishes` and `subscribes` capability metadata in its metadata file.
 - Keep shared composition definitions in backend records and `configuration/apps/<workflow-id>/composition.json` with stable placement IDs, required versioned message links, and revision-checked writes; keep per-user placements, widget state, channels and preferences separate from composition and release records.
@@ -34,6 +34,7 @@ These are common instructions for agents used in this project.
 - For design system component, package, token, placement, or story work, read `docs/design-system.md` first; it is the authoritative package map and dependency graph, and placement decisions must cite it. Update `docs/design-system.md` whenever package responsibilities or the dependency graph change.
 - Apply that same high standard to engineering excellence: lint, test failures, and test flakiness. If you see one, even if it is not caused by what you are working on right now, still get it fixed.
 - When changing responsive behavior, overlays, forms, or workbench layout, run `npm run test:visual`; it includes the mobile portrait and landscape coverage in `tests/mobile.spec.ts`.
+- Run `npm run stop:local` before `npm run test:visual` when backend code, seeds, compositions or widget inventory changed so Playwright does not reuse stale servers.
 - Treat the seeded research workspace as the cross-domain pilot regression: run `npx nx run projects:check`, `npx nx run interop:check-docs`, `npx nx run ports:check`, and `npm run test:visual -- tests/research-workspace.spec.ts` when changing ownership records, interop contracts, seeded apps, compositions, or pilot widgets.
 
 ## Devcontainer and Networked Commands
@@ -55,12 +56,14 @@ These are common instructions for agents used in this project.
 ## Project Discovery and Documentation
 
 - Before editing code in an app or library, read that package's `README.md`, then its `docs/index.md`, then only the documents whose `Read when` entry matches the task; widget packages are nested at `apps/widgets/<domain>/<widget>` and keep their own `README.md` and `docs/index.md`.
-- For cross-package or workspace-level work, read the root `README.md`, then the root `docs/index.md`, then only the documents whose `Read when` entry matches the task.
+- When a task spans packages in one group or needs group conventions, also read the nearest group `docs/index.md`; non-project group folders have no `README.md` and are discovered through the docs index hierarchy.
+- For cross-package or workspace-level work, read the root `README.md`, then the root `docs/index.md`, then the matching group or package `docs/index.md` and only the documents whose `Read when` entry matches the task.
 - Use the docs index instead of scanning the repo; do not open documents whose `Read when` entry does not match the task.
 - When the project has task-specific instructions under `.github/instructions/`, read the matching file before editing: `angular-instructions.md` for Angular code changes, `nx-instructions.md` for Nx project configuration, generators, CI, shared package registry or workspace configuration changes, `dates-instructions.md` for any date or time work, `test-ids-instructions.md` for adding or using `data-test` attributes, and `mobile-instructions.md` for responsive, touch, overlay, or compact layout changes.
 - Before editing code or docs, load every matching skill with the `skill` tool and read its `references/` files only when its `Read when` table says they apply; do not read `.agents/skills/*/SKILL.md` directly when the `skill` tool is available.
 - Load `doc-manager` before changing docs or docs indexes and `readme-manager` before changing READMEs when those skills exist.
-- Update the nearest `docs/index.md` whenever documents are added, renamed, removed, or changed in purpose.
+- Update the nearest `docs/index.md` whenever documents are added, renamed, removed, or changed in purpose, and update the nearest parent group index when a package or child group moves.
+- Run `npm run docs:check` after changing docs, indexes, README pointers, ADR rows or Markdown links; see `tools/docs-check/docs/check-docs.md`.
 
 ## Working Efficiently
 
@@ -73,3 +76,5 @@ These are common instructions for agents used in this project.
 - Do not re-read the same file or document in one thread; rely on outlines, search, and already-loaded context.
 - Prefer repository docs and code over external `fetch`; do not fetch web pages unless the task requires external information.
 - Run Nx commands non-interactively in agent terminals with `NX_TUI=false` or `--output-style=stream`; set `NX_DAEMON=false` when the daemon cannot create sockets.
+- Prefer targeted project lint, build and test commands before broad checks, and inspect only the failing tail of long output after a failure.
+- When editing repeated fixture or import blocks, anchor on unique surrounding context or rewrite the small file, then verify the insertion point before continuing.

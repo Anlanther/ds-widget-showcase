@@ -2,6 +2,19 @@
 
 Part of the [Workspace Projects](../workspace-projects.md) reference.
 
+## docs-check
+
+`docs` is the documentation integrity tooling in `tools/docs-check`; its docs live at `tools/docs-check/docs/index.md`, while `tools/docs/index.md` is the tooling group docs hub.
+It validates docs index hierarchies, local Markdown links, ADR index rows, package README pointers, project docs coverage and Markdown dash style through `npm run docs:check` and `npx nx run docs:check`.
+
+Key paths:
+
+- `tools/docs-check/check-docs.mjs` - dependency-free documentation checker using file and line diagnostics.
+- `tools/docs-check/check-docs.test.mjs` - tests for index hierarchies, group hubs, missing links, duplicates, ADR rows, README pointers, project coverage and dash detection.
+- `tools/docs-check/project.json` - `check` and `test` targets under the `docs` Nx project name.
+- `tools/docs-check/docs/check-docs.md` - validation rules, behavior and commands.
+- `tools/docs/index.md` - tooling group docs hub linking every tooling package docs index.
+
 ## local-backend
 
 `local-backend` is the local Node HTTP mock backend in `tools/local-backend` for OAuth sessions, the shared app and workspace catalog, shared composition definitions, and persisted user state.
@@ -13,18 +26,19 @@ Key paths:
 - `tools/local-backend/server.mjs` - startup entry point and port parsing.
 - `tools/local-backend/request-handler.mjs` - CORS, route matching with path parameters, session lookup, and error handling.
 - `tools/local-backend/oauth-routes.mjs` - health and OAuth routes.
-- `tools/local-backend/catalog-routes.mjs` - shared app and workspace catalog routes, capability checks, visibility filtering, and deletion cleanup.
+- `tools/local-backend/catalog-routes.mjs` - route composition facade for the shared app and workspace catalog routes.
+- `tools/local-backend/catalog-route-helpers.mjs`, `catalog-app-routes.mjs` and `catalog-workspace-routes.mjs` - capability checks, visibility filtering, lookup and cleanup helpers plus app and workspace route handlers.
 - `tools/local-backend/catalog.mjs` - catalog validators, slug and workspace-key helpers, and default workspace creation.
 - `tools/local-backend/app-catalog.seed.mjs` - seeded built-in app and workspace catalog records.
 - `tools/local-backend/composition-routes.mjs` - access-filtered `/api/compositions` reads and revision-checked writes.
 - `tools/local-backend/compositions.mjs` - shared composition fixture loading, seeding, and normalization from `configuration/apps/<workflow-id>/composition.json`.
 - `tools/local-backend/user-routes.mjs` - authenticated user state routes, including `/api/me/widget-state` and `/api/me/apps` favourites, and capability checks.
-- `tools/local-backend/normalizers.mjs` - payload validation and normalization for preferences, workspace widgets, app channels, widget state, user app favourites, and widget snapshot limits.
+- `tools/local-backend/normalizers.mjs` - public facade plus focused preference, workspace, widget-state and user normalizer modules.
 - `tools/local-backend/http.mjs` - JSON responses, CORS headers, cookies, and body reading.
-- `tools/local-backend/mock-oauth.mjs` - personas, access rules, role capabilities, PKCE checks, authorization codes, and sessions.
-- `tools/local-backend/state-store.mjs` - atomic serialized JSON state persistence with shared catalog and composition seeding and legacy migration plus per-user state including widget state snapshots and legacy grid state migration.
+- `tools/local-backend/mock-oauth.mjs`, `mock-identity.mjs` and `access-rules.mjs` - OAuth flow, personas and capabilities, and access rules.
+- `tools/local-backend/state-store.mjs`, `state-normalization.mjs` and `legacy-state-migration.mjs` - atomic serialized JSON state persistence, normalization and legacy migration.
 - `tools/local-backend/project.json` - `serve` target, which depends on `date-service:node-build`.
-- `tools/local-backend/docs/local-backend.md` - endpoints, shared app catalog, shared compositions, state file, commands, options, and devcontainer requirements.
+- `tools/local-backend/docs/local-backend.md` and `recipes.md` - endpoints, shared app catalog, shared compositions, state file, fixture recipes, access rules, commands, options and devcontainer requirements.
 - `configuration/apps/<workflow-id>/app.json` and `composition.json` - reviewed app seeds loaded into the shared catalog and shared composition fixture definitions.
 
 ## local-widget-host
@@ -69,11 +83,13 @@ See [domain-ownership.md](../domain-ownership.md).
 
 Key paths:
 
-- `tools/projects/check-projects.mjs` - validation entry point, shared package coverage check, and CODEOWNERS write flag.
-- `tools/projects/project-registry.mjs` - registry reading, shared package validation, CODEOWNERS generation, and CODEOWNERS validation.
-- `tools/projects/widget-inventory.mjs` - flat and nested widget inventory, duplicate validation, metadata capabilities, and message wire-value collection.
+- `tools/projects/check-projects.mjs` - validation entry point, error aggregation, and CODEOWNERS write flag.
+- `tools/projects/ownership-checks.mjs`, `widget-metadata-checks.mjs` and `composition-checks.mjs` - focused validation modules used by the entry point.
+- `tools/projects/project-registry.mjs`, `project-record-validation.mjs`, `shared-package-validation.mjs`, `team-validation.mjs` and `codeowners.mjs` - registry reading, record and shared-package validation, and CODEOWNERS generation.
+- `tools/projects/widget-inventory.mjs`, `widget-inventory-scan.mjs`, `widget-metadata.mjs`, `widget-config-readers.mjs` and `interop-wire-values.mjs` - flat and nested inventory facade, scanning, metadata AST parsing, config readers and message wire-value collection.
 - `tools/projects/app-seeds.mjs` - configured app seed loading and validation.
-- `tools/projects/composition.mjs` - shared composition definition validation.
+- `tools/projects/composition.mjs` and focused `composition-*-validation.mjs` modules - shared composition definition validation orchestration and workspace, placement and link validators.
+- `tools/projects/validation-primitives.mjs` - shared record, string, integer and registry guards.
 - `tools/projects/domains.mjs` - domain identifier set.
 - `tools/projects/project.json` - `check`, `sync-codeowners`, and `test` targets.
 - `configuration/projects/` - one reviewed ownership record per project including shared package records.

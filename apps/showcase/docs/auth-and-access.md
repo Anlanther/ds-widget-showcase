@@ -44,9 +44,9 @@ The auth feature lives in [features/auth](../src/app/features/auth/auth.routes.t
 - `combineAccess()` keeps the most restrictive decision along the chain, ordered `visible`, then `locked`, then `hidden`.
 - `AccessService.appDecision()` always returns visible for legacy `created:` app IDs from migrated created apps, returns session decisions for catalog app IDs, and combines app and workspace decisions in `workspaceDecision()` and workspace and widget decisions in `widgetDecision()`.
 - `GET /api/apps` omits apps and workspaces that resolve to `hidden` for the session and returns locked items for client decoration.
-- The mock backend defines the personas `admin` (`workspace-admin`, groups `showcase-admins`, `design-system`, `analytics`), `analyst` (`workspace-member`, groups `showcase-members`, `analytics`), and `viewer` (`workspace-viewer`, groups `showcase-viewers`).
+- The mock backend defines the personas `admin` (`workspace-admin`, groups `showcase-admins`, `design-system`, `analytics`), `analyst` (`workspace-member`, groups `showcase-members`, `analytics`), and `viewer` (`workspace-viewer`, groups `showcase-viewers`) in [mock-identity.mjs](../../../tools/local-backend/mock-identity.mjs).
 - Domain and project ownership tags are not permission rules and grant no data access; access comes from backend capabilities and access rules only.
-- The mock access rule tables in [mock-oauth.mjs](../../../tools/local-backend/mock-oauth.mjs) still key legacy seeded IDs such as `seed:team`, `foundations`, `studio`, and `analytics` for older demos.
+- The mock access rule tables in [access-rules.mjs](../../../tools/local-backend/access-rules.mjs) still key legacy seeded IDs such as `seed:team`, `foundations`, `studio`, and `analytics` for older demos.
 - The research pilot adds explicit rules keyed by catalog IDs: the `builtin:portfolio-desk` app is hidden for `showcase-viewers`, the `app:builtin:research-workspace:research` workspace is locked (read-only) for `showcase-viewers`, and the `credit-ratings` and `portfolio-exposure` widgets inside that workspace are hidden for `showcase-viewers` so restricted data is never rendered or published to that persona.
 - Existing seeded catalog apps and workspaces without explicit rules still resolve visible for every persona, including `builtin:interopability-test`, `builtin:console-lab`, `builtin:orders`, `builtin:ai-chat`, and the `Research Workspace` app itself.
 
@@ -69,7 +69,7 @@ The auth feature lives in [features/auth](../src/app/features/auth/auth.routes.t
 - [app-catalog.store.ts](../src/app/features/apps/state/app-catalog/app-catalog.store.ts) - route-scoped shared app and workspace catalog state and admin intent methods.
 - [app-catalog.persistence.ts](../src/app/features/apps/state/app-catalog/app-catalog.persistence.ts) - validated `/api/apps` reads and writes.
 - [oauth-api.ts](../src/app/core/backend/oauth-api.ts) - OAuth HTTP client and payload validation.
-- [catalog-routes.mjs](../../../tools/local-backend/catalog-routes.mjs) - catalog endpoints, capability checks, visibility filtering, and deletion cleanup.
+- [catalog-routes.mjs](../../../tools/local-backend/catalog-routes.mjs) - catalog route composition facade over app and workspace route handlers and shared helpers.
 - [oauth.model.ts](../src/app/core/backend/oauth.model.ts) - OAuth persona and request/response types.
 - [oauth-storage.ts](../src/app/core/auth/oauth-storage.ts) - pending OAuth request storage and return URL sanitizing.
 - [pkce.ts](../src/app/core/auth/pkce.ts) - URL-safe random values and PKCE code challenge generation.

@@ -1,6 +1,6 @@
 ---
 name: doc-manager
-description: Creates, edits, indexes, and prunes project documentation. Maintains docs folders and their index.md files for projects and monorepo packages, decides whether content belongs in an existing document, a split, or a new one, and removes documents that a change makes obsolete. Use when asked to write, add, update, split, delete, audit, or summarise project documentation, or to build or repair a docs index.
+description: Creates, edits, indexes, and prunes project, package and monorepo group documentation. Maintains docs folders and index.md files for the repo, packages and non-project group folders, decides whether content belongs in an existing document, a split, or a new one, and removes documents that a change makes obsolete. Use when asked to write, add, update, split, delete, audit, or summarise documentation, or to build or repair a docs index or group docs hub.
 ---
 
 # Doc Manager
@@ -24,12 +24,21 @@ In a monorepo:
 
 - Package-specific docs live in that package's `docs/` folder, for example `libs/design-system/ui/docs/index.md` or a nested widget at `apps/widgets/<domain>/<widget>/docs/index.md`.
   They never live in the root `docs/` folder.
-- Root `docs/` holds only repo-wide content: cross-package architecture, repo conventions, release process, ownership records, and shared tooling.
-- Every library and app has its own `docs/index.md`, even when it is empty.
-- The root `docs/index.md` links each package `docs/index.md` under a `## Packages` group instead of listing package documents inline.
-- Index new ownership, release, shared package and configuration documents from `docs/index.md` and keep moved package docs, including nested widget and domain service docs, linked from the root index; see `docs/domain-ownership.md` for the current ownership docs.
-- When a widget or package moves to a nested path, update its package README docs pointer, docs index and every inbound link in the root index and workspace reference documents.
-- If package-specific documents already sit in root `docs/`, move them into the correct package `docs/` folder, update inbound links, and refresh both indexes.
+- Group-level docs live in a non-project parent folder's `docs/` folder, for example `libs/design-system/docs/` or `apps/widgets/core/docs/`.
+  Group folders have no `README.md`; they own only a docs folder and `docs/index.md` hub when needed.
+- Root `docs/` holds only repo-wide content: cross-package architecture, repo conventions, release process, ownership records and shared tooling.
+- Every manifest-bearing app, library or tool project has its own `README.md` and `docs/index.md`, even when the docs index is empty.
+- The root `docs/index.md` links top-level group indexes under `## Groups` and standalone package indexes under `## Packages`.
+  It does not duplicate package rows that already appear in a group index.
+- A group `docs/index.md` links child group indexes under `## Groups` and direct child package indexes under `## Packages`; group-level documents live under `## Root`.
+- Create a group index only for a semantic group or a parent with two or more docs-bearing child groups or packages.
+  Do not create indexes for incidental folders such as a single utility directory.
+- Every docs index except the root appears exactly once in its nearest parent docs index.
+  A package listed in a group index must not also be listed at the root.
+- Root and group child index rows use the child index's workspace-relative path as link text.
+- Index new ownership, release, shared package and configuration documents from the root or owning group docs index and keep moved package docs linked from the nearest group index; see `docs/domain-ownership.md` for ownership docs.
+- When a widget, package or group moves, update its package README docs pointer, docs index, nearest parent group index and root index only when a top-level group changes.
+- If package-specific documents already sit in a parent docs folder, move them into the correct package `docs/` folder, update inbound links and refresh both indexes.
   This migration is part of the monorepo rule, not an unsolicited rename.
 
 ## Step 1: Locate target docs folder and index
@@ -39,7 +48,8 @@ In a monorepo:
 3. Choose the docs folder for the content:
     - Repo-wide content (cross-package architecture, repo conventions, release process, shared tooling): the root docs folder.
     - Content specific to one library or app: that package's `<package>/docs/` folder (for example `libs/design-system/ui/docs/`), never root docs.
-    - In a monorepo, locate a package root by its own manifest (for example `libs/design-system/ui/project.json`) so nested packages get their own docs folder.
+    - Content for a semantic group of packages, such as a widget domain, design system family or tool group: that group's `<group>/docs/` folder and group index, without creating a README there.
+    - In a monorepo, locate a package root by its own manifest (for example `libs/design-system/ui/project.json`) and a group root by a non-project parent folder whose children are package roots or child groups.
 4. Within the chosen docs root, find the docs directory in priority order: `docs/`, `doc/`, `documentation/`.
    Use the existing name, or create `docs/`.
 5. Find the index inside it: `index.md`, then `INDEX.md`, then `README.md`.
@@ -60,7 +70,8 @@ Read `references/index-format.md` first when writing or regenerating an index; s
 2. Give each file a one-line summary and a short `Read when` trigger; reuse unchanged summaries verbatim.
    Never invent documents or alter content while summarising.
 3. Write an index only when missing or out of date.
-4. In a monorepo, keep the root index `## Packages` group linking every package `docs/index.md`, including empty ones.
+4. In a monorepo, keep the root and group index tree current: root lists top-level groups or standalone packages, and each group lists its child groups and direct packages.
+   Every child docs index appears exactly once in its nearest parent index.
 
 ## Step 3: Consult the index before writing
 
@@ -95,8 +106,9 @@ Write architecture, flow, and dependency diagrams as `mermaid` code blocks, not 
 2. Ensure every included file appears once with a summary and `Read when` trigger, and removed files are gone.
 3. Ensure every link in touched docs and indexes resolves.
 4. Fix inbound links to moved or deleted docs, including README links, without rewriting other README content.
-5. In a monorepo, ensure the root index links every package `docs/index.md` and no package-specific docs live at the root.
-6. If the README lacks a docs pointer, note it and suggest `readme-manager`.
+5. In a monorepo, ensure every non-root docs index appears exactly once in its nearest parent index, no package index is duplicated between root and group, and no package-specific docs live at the root.
+6. If a package README lacks a docs pointer, note it and suggest `readme-manager`.
+   Group docs indexes have no README pointer and need no `readme-manager` action.
 
 ## Step 8: Validate
 
@@ -107,15 +119,15 @@ Write architecture, flow, and dependency diagrams as `mermaid` code blocks, not 
 5. All links resolve and none point at the index itself.
 6. No em dashes were introduced.
 7. Diagrams use `mermaid` code blocks rather than ASCII or text art.
-8. Monorepo rules in `references/monorepo.md` hold: every library and app has `docs/index.md`, root `docs/` contains no package-specific docs, and the root index links every package index.
+8. Monorepo rules in `references/monorepo.md` hold: every library and app has `README.md` and `docs/index.md`, group docs have no README, root `docs/` contains no package-specific docs, and every docs index appears once in its nearest parent index.
 9. Re-running on an unchanged repo produces no diff.
 
 ## Step 9: Report
 
-- Docs and index paths used for each touched docs folder (root and package), and whether they were created or reused.
+- Docs and index paths used for each touched docs folder (root, group and package), and whether they were created or reused.
 - What existed and which documents you read.
 - Placement decision and why; documents created, split, updated, or deleted, with paths.
 - Indexed document count; summaries written versus reused.
-- Inbound links or index entries fixed.
+- Parent index and inbound link updates, including group index additions or moves.
 - Anything left for user confirmation, unclear purposes, or placeholder summaries.
-- A missing README docs pointer, suggesting `readme-manager`.
+- A missing package README docs pointer, suggesting `readme-manager`.

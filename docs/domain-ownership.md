@@ -105,7 +105,7 @@ A maintainer transfer updates registry maintainers, reviewers and release approv
 ## Access boundaries
 
 Access decisions come from backend capabilities and access rules, not from domain ownership or widget presence.
-The local backend applies pilot rules keyed by catalog app, workspace and widget IDs in `tools/local-backend/mock-oauth.mjs`: the Portfolio Desk app is hidden from viewers, the Research workspace is locked read-only for viewers, and its Credit Ratings and Portfolio Exposure widgets are hidden from viewers; see [auth-and-access.md](../apps/showcase/docs/auth-and-access.md).
+The local backend applies pilot rules keyed by catalog app, workspace and widget IDs in `tools/local-backend/access-rules.mjs`: the Portfolio Desk app is hidden from viewers, the Research workspace is locked read-only for viewers, and its Credit Ratings and Portfolio Exposure widgets are hidden from viewers; see [auth-and-access.md](../apps/showcase/docs/auth-and-access.md).
 Production identity, entitlements and release approvers remain explicit launch decisions.
 
 ## Validation
@@ -116,4 +116,4 @@ npx nx run projects:sync-codeowners
 npx nx run projects:test
 ```
 
-See [ADR 0022](./adr/0022-project-registry-ownership-tags-and-codeowners.md) for the registry and review decision and [ADR 0025](./adr/0025-domain-nested-widget-layout-and-stable-identity.md) for nested widget paths, stable identity and shared package maintainer records.
+See [ADR 0022](./adr/0022-project-registry-ownership-tags-and-codeowners.md) for the registry and review decision, [ADR 0025](./adr/0025-domain-nested-widget-layout-and-stable-identity.md) for nested widget paths, stable identity and shared package maintainer records, and [widget-onboarding.md](./widget-onboarding.md) for the complete widget onboarding checklist.

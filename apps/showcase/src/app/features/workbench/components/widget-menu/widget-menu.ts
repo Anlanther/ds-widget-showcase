@@ -19,38 +19,26 @@ import {
     DsIconTile,
 } from "@design-system/ui";
 import { DsChipList, DsInput, DsSelect } from "@design-system/forms";
-import type {
-    DsChipListValue,
-    DsChipOption,
-    DsSelectOption,
-    DsSelectValue,
-} from "@design-system/forms";
+import type { DsChipListValue, DsSelectValue } from "@design-system/forms";
 import { WidgetCatalog } from "../../../../core/federation/widget-catalog";
 import { AccessService } from "../../../../core/state/access.service";
 import type { WidgetMenuWidget } from "../../models/widget-menu.model";
 import { WorkbenchStore } from "../../state/workbench/workbench.store";
-
-interface WidgetMenuPoint {
-    readonly x: number;
-    readonly y: number;
-}
-
-interface WidgetMenuDrag {
-    readonly pointerId: number;
-    readonly startX: number;
-    readonly startY: number;
-    readonly originX: number;
-    readonly originY: number;
-}
-
-interface WidgetMenuGroup {
-    readonly category: string;
-    readonly widgets: readonly WidgetMenuWidget[];
-}
-
-const POSITION_MARGIN = 16;
-const KEYBOARD_STEP = 16;
-const KEYBOARD_STEP_LARGE = 48;
+import {
+    buildCategoryOptions,
+    buildTagOptions,
+    countPlacedWidgets,
+    filterWidgets,
+    groupWidgets,
+} from "./widget-menu-filters";
+import {
+    clampWidgetMenuPosition,
+    dragWidgetMenuPosition,
+    initialWidgetMenuPosition,
+    keyboardWidgetMenuPosition,
+    type WidgetMenuDrag,
+    type WidgetMenuPoint,
+} from "./widget-menu-position";
 
 @Component({
     selector: "app-widget-menu",
@@ -112,16 +100,8 @@ export class WidgetMenu {
             }),
         { debugName: "widgetMenu.widgets" },
     );
-    protected readonly placedCounts = computed<
-        Readonly<Record<string, number>>
-    >(
-        () => {
-            const counts: Record<string, number> = {};
-            for (const widget of this.workspaceWidgets()) {
-                counts[widget.type] = (counts[widget.type] ?? 0) + 1;
-            }
-            return counts;
-        },
+    protected readonly placedCounts = computed(
+        () => countPlacedWidgets(this.workspaceWidgets()),
         { debugName: "widgetMenu.placedCounts" },
     );
     protected readonly loading = this.catalog.loading;
@@ -152,37 +132,13 @@ export class WidgetMenu {
         debugName: "widgetMenu.selectedTags",
     });
 
-    protected readonly categoryOptions = computed<readonly DsChipOption[]>(
-        () => {
-            const categories = Array.from(
-                new Set(this.widgets().map((entry) => entry.metadata.category)),
-            ).sort((first, second) => first.localeCompare(second));
-            return [
-                { value: "all", label: "All" },
-                ...categories.map((category) => ({
-                    value: category,
-                    label: category,
-                })),
-            ];
-        },
+    protected readonly categoryOptions = computed(
+        () => buildCategoryOptions(this.widgets()),
         { debugName: "widgetMenu.categoryOptions" },
     );
 
-    protected readonly tagOptions = computed<readonly DsSelectOption[]>(
-        () => {
-            const tags = new Map<string, string>();
-            for (const entry of this.widgets()) {
-                for (const tag of entry.metadata.tags) {
-                    const key = tag.toLowerCase();
-                    if (!tags.has(key)) {
-                        tags.set(key, tag);
-                    }
-                }
-            }
-            return Array.from(tags.values())
-                .sort((first, second) => first.localeCompare(second))
-                .map((tag) => ({ value: tag, label: tag }));
-        },
+    protected readonly tagOptions = computed(
+        () => buildTagOptions(this.widgets()),
         { debugName: "widgetMenu.tagOptions" },
     );
 
@@ -195,66 +151,17 @@ export class WidgetMenu {
     );
 
     protected readonly filteredWidgets = computed<readonly WidgetMenuWidget[]>(
-        () => {
-            const term = this.query().trim().toLowerCase();
-            const category = this.categoryFilter();
-            const selectedTags = this.selectedTags();
-            return this.widgets()
-                .filter((entry) => {
-                    const widget = entry.metadata;
-                    if (category !== "all" && widget.category !== category) {
-                        return false;
-                    }
-                    if (
-                        selectedTags.length > 0 &&
-                        !selectedTags.every((selected) =>
-                            widget.tags.some(
-                                (tag) =>
-                                    tag.toLowerCase() ===
-                                    selected.toLowerCase(),
-                            ),
-                        )
-                    ) {
-                        return false;
-                    }
-                    if (!term) {
-                        return true;
-                    }
-                    const index = [
-                        widget.name,
-                        widget.description,
-                        widget.type,
-                        widget.category,
-                        ...widget.tags,
-                    ]
-                        .join(" ")
-                        .toLowerCase();
-                    return index.includes(term);
-                })
-                .sort(
-                    (first, second) =>
-                        first.metadata.category.localeCompare(
-                            second.metadata.category,
-                        ) ||
-                        first.metadata.name.localeCompare(second.metadata.name),
-                );
-        },
+        () =>
+            filterWidgets(this.widgets(), {
+                query: this.query(),
+                categoryFilter: this.categoryFilter(),
+                selectedTags: this.selectedTags(),
+            }),
         { debugName: "widgetMenu.filteredWidgets" },
     );
 
-    protected readonly groups = computed<readonly WidgetMenuGroup[]>(
-        () => {
-            const groups = new Map<string, WidgetMenuWidget[]>();
-            for (const entry of this.filteredWidgets()) {
-                const items = groups.get(entry.metadata.category) ?? [];
-                items.push(entry);
-                groups.set(entry.metadata.category, items);
-            }
-            return Array.from(groups.entries()).map(([category, widgets]) => ({
-                category,
-                widgets,
-            }));
-        },
+    protected readonly groups = computed(
+        () => groupWidgets(this.filteredWidgets()),
         { debugName: "widgetMenu.groups" },
     );
 
@@ -353,10 +260,9 @@ export class WidgetMenu {
         if (!drag || drag.pointerId !== event.pointerId) {
             return;
         }
-        this.setPosition({
-            x: drag.originX + event.clientX - drag.startX,
-            y: drag.originY + event.clientY - drag.startY,
-        });
+        this.setPosition(
+            dragWidgetMenuPosition(drag, event.clientX, event.clientY),
+        );
     }
 
     protected onDragEnd(event: PointerEvent): void {
@@ -376,30 +282,16 @@ export class WidgetMenu {
     }
 
     protected onDragKeydown(event: KeyboardEvent): void {
-        const current = this.position();
-        const step = event.shiftKey ? KEYBOARD_STEP_LARGE : KEYBOARD_STEP;
-        let x = current.x;
-        let y = current.y;
-
-        switch (event.key) {
-            case "ArrowLeft":
-                x -= step;
-                break;
-            case "ArrowRight":
-                x += step;
-                break;
-            case "ArrowUp":
-                y -= step;
-                break;
-            case "ArrowDown":
-                y += step;
-                break;
-            default:
-                return;
+        const next = keyboardWidgetMenuPosition(
+            this.position(),
+            event.key,
+            event.shiftKey,
+        );
+        if (!next) {
+            return;
         }
-
         event.preventDefault();
-        this.setPosition({ x, y });
+        this.setPosition(next);
     }
 
     private initializePosition(): void {
@@ -411,16 +303,15 @@ export class WidgetMenu {
         this.parent = parent;
         const parentRect = parent.getBoundingClientRect();
         const header = parent.querySelector<HTMLElement>(".workspace-header");
-        const desiredTop = header
-            ? header.getBoundingClientRect().bottom -
-              parentRect.top +
-              POSITION_MARGIN
-            : POSITION_MARGIN;
         this.placed.set(true);
-        this.setPosition({
-            x: parent.clientWidth - host.offsetWidth - POSITION_MARGIN,
-            y: desiredTop,
-        });
+        this.setPosition(
+            initialWidgetMenuPosition({
+                parentWidth: parent.clientWidth,
+                hostWidth: host.offsetWidth,
+                headerBottom: header?.getBoundingClientRect().bottom,
+                parentTop: parentRect.top,
+            }),
+        );
 
         if (typeof ResizeObserver !== "undefined") {
             this.resizeObserver = new ResizeObserver(() =>
@@ -445,11 +336,13 @@ export class WidgetMenu {
             return;
         }
         const host = this.host.nativeElement;
-        const maxX = Math.max(0, parent.clientWidth - host.offsetWidth);
-        const maxY = Math.max(0, parent.clientHeight - host.offsetHeight);
-        this.position.set({
-            x: Math.min(maxX, Math.max(0, point.x)),
-            y: Math.min(maxY, Math.max(0, point.y)),
-        });
+        this.position.set(
+            clampWidgetMenuPosition(point, {
+                parentWidth: parent.clientWidth,
+                parentHeight: parent.clientHeight,
+                hostWidth: host.offsetWidth,
+                hostHeight: host.offsetHeight,
+            }),
+        );
     }
 }

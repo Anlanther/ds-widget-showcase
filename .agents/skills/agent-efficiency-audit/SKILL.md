@@ -39,7 +39,8 @@ Check that `AGENTS.md` requires all of the following.
 Add any missing rule under the matching section using the existing tone; preserve project-specific rules.
 
 - Package work reads package `README.md`, then package `docs/index.md`, then only docs whose `Read when` entry matches.
-- Cross-package or workspace work reads root `README.md`, then root `docs/index.md`, then matching docs.
+- Cross-package or group-level work reads the root `README.md`, root `docs/index.md`, then the nearest group `docs/index.md` and matching docs.
+- Group docs discovery does not assume a README in non-project parent folders.
 - Matching `.github/instructions/` files are read before editing the matching technology or configuration.
 - Matching skills are loaded with the `skill` tool before editing; skill `references/` are read only when their `Read when` table says so; `.agents/skills/*/SKILL.md` is not read directly when the skill tool is available.
 - `doc-manager` is loaded before docs or index changes and `readme-manager` before README changes; the nearest `docs/index.md` is updated when documents change.
@@ -50,9 +51,13 @@ Add any missing rule under the matching section using the existing tone; preserv
 
 In a monorepo, verify:
 
-- Every app and library has its own `README.md` and `docs/index.md`.
+- Every manifest-bearing app, library and tool project has its own `README.md` and `docs/index.md`.
 - Root `README.md` links to root `docs/index.md`; each package `README.md` links only to its own `docs/index.md`.
-- Root `docs/index.md` has a `## Packages` group linking every package index and no package-specific docs live in root `docs/`.
+- Non-project parent and group folders may have `docs/index.md` but never require or own a `README.md`.
+- Root `docs/index.md` links top-level group indexes under `## Groups` and standalone package indexes under `## Packages`, with no package row duplicated in a group index.
+- Group `docs/index.md` links child group indexes under `## Groups` and direct child package indexes under `## Packages`.
+- Every non-root docs index appears exactly once in its nearest parent docs index.
+- No package-specific docs live in root or group `docs/` folders.
 
 For every `docs/index.md`, verify:
 
@@ -60,6 +65,8 @@ For every `docs/index.md`, verify:
 - Every row link resolves to a real file.
 - Every document in that docs folder appears exactly once, excluding `index.md` and hidden files.
 - Every `Read when` entry is a short task-oriented trigger ending with a period.
+- Group index rows for child group indexes use the `## Groups` section and workspace-relative link text.
+- Group index rows for child package indexes use the `## Packages` section and workspace-relative link text.
 
 Use `doc-manager` for repairs and `readme-manager` for README pointer fixes.
 If the project has no docs folder yet, report it and offer to initialize one with `readme-manager` and `doc-manager` instead of inventing docs.

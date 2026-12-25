@@ -83,59 +83,22 @@ Cross-origin requests use the bearer session fallback with an in-memory session 
 
 ## Run locally
 
-Start the local backend on port `4400`:
-
-```sh
-npx nx run local-backend:serve
-```
-
-Start the local widget gateway on port `4300`:
-
-```sh
-npx nx run local-widget-host:serve
-```
-
-Start showcase on port `4200` with the local manifest proxy in another terminal:
-
-```sh
-npx nx run showcase:local
-```
-
-Start every discovered widget dev server, or choose a subset, in another terminal:
-
-```sh
-npx nx run local-widget-host:serve-widgets
-npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-message
-npx nx run local-widget-host:serve-widgets --projects=issuer-research
-```
-
-Start the host and one widget remote directly without the gateway:
-
-```sh
-npx nx run-many -t serve -p showcase widgets-send-message
-```
-
-The host runs on port `4200` and each widget dev server runs on the port in its `rspack.config.ts` and manifest entry.
+Use [workspace-commands.md](../../../docs/workspace-commands.md) for the full serve, build, test and cleanup command catalog.
+Start the local backend on `4400`, the local widget gateway on `4300`, showcase on `4200` and selected widget dev servers in separate terminals.
+The host runs on `4200`, and each widget dev server uses the port in its `rspack.config.ts` and manifest entry.
 A widget's `serve` target depends on `showcase:serve`, so `npx nx serve widgets-send-message` also starts the host.
-Serving the host alone with `npx nx serve showcase` renders the design system shell, but the widget menu reports unavailable remotes and widget slots report remote load errors until their remotes or the local widget host are served.
-In a devcontainer, `.devcontainer/devcontainer.json` lists only the fixed workspace ports `4200`, `4300`, `4400`, `4500`, and `4600` in `forwardPorts`.
-Widget dev server ports stay container-internal and are reached through the local widget gateway on `4300`, including standalone previews at `http://localhost:4300/widgets/<container>/`; adding widget remotes does not require editing `forwardPorts`.
-The workspace port assignments live in `tools/ports/ports.json`; `npx nx run ports:sync-devcontainer` adds missing fixed forwarded ports and `npx nx run ports:check` verifies widget manifest entries, project configuration, and forwarding.
-With `showcase:local`, the host browser uses port `4200` for showcase and backend API calls, and port `4300` for widget remotes; rebuild or reopen the devcontainer, or add the ports in the editor Ports view, if metadata or API calls fail.
-To check production builds locally, build the projects and serve their static output:
-
-```sh
-npx nx run-many -t build -p showcase widgets-send-message
-npx nx run-many -t serve-static -p showcase widgets-send-message
-```
+Serving the host alone renders the design system shell, but widget slots report remote load errors until remotes or the local widget host are served.
+`.devcontainer/devcontainer.json` forwards only the fixed workspace ports `4200`, `4300`, `4400`, `4500` and `4600`.
+Widget dev server ports stay container-internal and are reached through the gateway on `4300`, including standalone previews at `http://localhost:4300/widgets/<container>/`.
+Run `npm run stop:local` before `npm run test:visual` when backend code, seeds, compositions or widget inventory changed.
 
 ## Validation
 
 Run lint and build for the host and the affected remotes:
 
 ```sh
-`npx nx run-many -t lint -p widgets-showcase-console,showcase --skip-nx-cache`
-`npx nx run-many -t build -p widgets-showcase-console,showcase --skip-nx-cache`
+npx nx run-many -t lint -p widgets-showcase-console,showcase --skip-nx-cache
+npx nx run-many -t build -p widgets-showcase-console,showcase --skip-nx-cache
 ```
 
 Confirm the host loads metadata and widgets from the manifest and each remote build emits `remoteEntry.js` with its exposed modules.

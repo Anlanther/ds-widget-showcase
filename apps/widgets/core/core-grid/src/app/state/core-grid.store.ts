@@ -17,9 +17,6 @@ import { OrderService, type Order } from "@order-service/order-service";
 import {
     GridEditController,
     GridInfiniteQueryController,
-    gridStateKey,
-    initialGridStateFromSnapshot,
-    restoreGridColumnSpecs,
     validateGridValue,
     type GridColumnSpec,
     type GridEditBulkRecord,
@@ -27,12 +24,7 @@ import {
     type GridPage,
     type GridQuery,
 } from "@widget-kit/grid";
-import {
-    CORE_GRID_COLUMN_IDS,
-    CORE_GRID_EDITABLE_GRID_ID,
-    CORE_GRID_ORDER_COLUMN_SPECS,
-    CORE_GRID_SERVER_GRID_ID,
-} from "../constants/core-grid.constants";
+import { CORE_GRID_ORDER_COLUMN_SPECS } from "../constants/core-grid.constants";
 import type {
     CoreGridBulkColumn,
     CoreGridBulkEditPlan,
@@ -47,6 +39,13 @@ import {
     resolveCoreGridEditableColumnDefs,
     toggleSymbolHeaderSpecs,
 } from "./core-grid-columns";
+import {
+    editableGridKey,
+    initialEditableColumnSpecs as restoreInitialEditableColumnSpecs,
+    initialGridState,
+    ordersErrorMessage,
+    serverGridKey,
+} from "./core-grid-state";
 import { toOrderPageQuery } from "./order-query.mapper";
 import { toOrderUpdates } from "./order-edit.mapper";
 
@@ -121,53 +120,26 @@ export class CoreGridStore {
     );
     readonly ordersLoading = this.ordersResource.isLoading;
     readonly ordersError = computed(
-        () => {
-            const error = this.ordersResource.error();
-            return error
-                ? error instanceof Error
-                    ? error.message
-                    : "Orders could not be loaded."
-                : null;
-        },
+        () => ordersErrorMessage(this.ordersResource.error()),
         { debugName: "coreGridStore.ordersError" },
     );
 
-    readonly editableGridKey = computed(
-        () => {
-            const host = this.host();
-            return gridStateKey({
-                appId: host.appId,
-                workspaceId: host.workspaceId,
-                widgetId: host.widgetId,
-                gridId: CORE_GRID_EDITABLE_GRID_ID,
-            });
-        },
-        { debugName: "coreGridStore.editableGridKey" },
-    );
-    readonly serverGridKey = computed(
-        () => {
-            const host = this.host();
-            return gridStateKey({
-                appId: host.appId,
-                workspaceId: host.workspaceId,
-                widgetId: host.widgetId,
-                gridId: CORE_GRID_SERVER_GRID_ID,
-            });
-        },
-        { debugName: "coreGridStore.serverGridKey" },
-    );
+    readonly editableGridKey = computed(() => editableGridKey(this.host()), {
+        debugName: "coreGridStore.editableGridKey",
+    });
+    readonly serverGridKey = computed(() => serverGridKey(this.host()), {
+        debugName: "coreGridStore.serverGridKey",
+    });
     private readonly initialEditableColumnSpecs = computed<
         readonly GridColumnSpec<Order>[]
     >(
-        () => {
-            const snapshot = untracked(() =>
-                this.widgetStateService.stateFor(this.editableGridKey()),
-            );
-            return restoreGridColumnSpecs(
-                CORE_GRID_ORDER_COLUMN_SPECS,
-                snapshot,
-            );
-        },
+        () =>
+            untracked(() =>
+                restoreInitialEditableColumnSpecs(
+                    this.widgetStateService,
+                    this.editableGridKey(),
+                ),
+            ),
         { debugName: "coreGridStore.initialEditableColumnSpecs" },
     );
     readonly editableColumnDefs = computed(
@@ -175,19 +147,11 @@ export class CoreGridStore {
         { debugName: "coreGridStore.editableColumnDefs" },
     );
     readonly editableInitialState = computed(
-        () =>
-            initialGridStateFromSnapshot(
-                this.widgetStateService.stateFor(this.editableGridKey()),
-                CORE_GRID_COLUMN_IDS,
-            ),
+        () => initialGridState(this.widgetStateService, this.editableGridKey()),
         { debugName: "coreGridStore.editableInitialState" },
     );
     readonly serverInitialState = computed(
-        () =>
-            initialGridStateFromSnapshot(
-                this.widgetStateService.stateFor(this.serverGridKey()),
-                CORE_GRID_COLUMN_IDS,
-            ),
+        () => initialGridState(this.widgetStateService, this.serverGridKey()),
         { debugName: "coreGridStore.serverInitialState" },
     );
 

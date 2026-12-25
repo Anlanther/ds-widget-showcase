@@ -20,7 +20,13 @@ test.describe("core grid workspace", () => {
     test.describe.configure({ timeout: 120000 });
 
     test.beforeAll(async () => {
-        await waitForWidgetRemotes();
+        await waitForWidgetRemotes([
+            "widgets_core_grid",
+            "widgets_showcase_console",
+            "widgets_send_message",
+            "widgets_receive_message",
+            "widgets_message_logger",
+        ]);
     });
 
     test("Orders app opens with the Core Grid widget placed", async ({
