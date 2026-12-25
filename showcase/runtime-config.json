@@ -1,0 +1,8 @@
+{
+    "remoteManifestUrl": "http://localhost:4300/module-federation.manifest.json",
+    "catalogueUrl": "",
+    "allowedRemoteOrigins": [],
+    "apiBaseUrl": "http://localhost:4400",
+    "apiAuthMode": "bearer",
+    "useHashRouting": true
+}

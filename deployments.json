@@ -1,0 +1,10 @@
+{
+    "showcase": {
+        "environment": "github-pages",
+        "tag": "deploy/github-pages/showcase/2026.12.25-1",
+        "commit": "c25ed0c174ab0e507b4d878a01accbcab39b32d1",
+        "deployedAt": "2026-12-25T10:40:47.195Z",
+        "deployedAtDisplay": "12/25/2026, 10:40:47 AM",
+        "url": "https://anlanther.github.io/ds-widget-showcase/showcase/"
+    }
+}

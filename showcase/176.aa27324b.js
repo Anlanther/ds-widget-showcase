@@ -1,0 +1,1 @@
+export const __rspack_esm_ids=[176];export const __webpack_modules__={8502(e,t,a){a.r(t),a.d(t,{DsDatePipe:()=>i});var r=a(61),s=a(242);class i{transform(e,t="DDD",a){return null!=e&&""!==e&&r.DateService.isValid(e)?r.DateService.format(e,t,a):""}static ɵfac=function(e){return new(e||i)};static ɵpipe=s["ɵɵdefinePipe"]({name:"dsDate",type:i,pure:!0})}}};

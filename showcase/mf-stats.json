@@ -1,0 +1,532 @@
+{
+  "id": "showcase",
+  "name": "showcase",
+  "metaData": {
+    "name": "showcase",
+    "type": "app",
+    "buildInfo": {
+      "buildVersion": "0.0.0",
+      "buildName": "nx-angular-repo"
+    },
+    "remoteEntry": {
+      "name": "",
+      "path": "",
+      "type": "module"
+    },
+    "types": {
+      "path": "",
+      "name": "",
+      "zip": "",
+      "api": ""
+    },
+    "globalName": "showcase",
+    "pluginVersion": "2.9.7",
+    "publicPath": "auto"
+  },
+  "shared": [
+    {
+      "singleton": true,
+      "requiredVersion": "~22.3.0",
+      "shareScope": "default",
+      "strictVersion": true,
+      "name": "@angular/common/http",
+      "version": "22.3.4",
+      "eager": false,
+      "id": "showcase:@angular/common/http",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "184.cbfe80ae.js",
+            "803.c5acf14e.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": []
+        }
+      },
+      "usedIn": [],
+      "usedExports": [],
+      "fallback": ""
+    },
+    {
+      "singleton": true,
+      "requiredVersion": "~22.3.0",
+      "shareScope": "default",
+      "strictVersion": true,
+      "name": "@angular/common",
+      "version": "22.3.4",
+      "eager": false,
+      "id": "showcase:@angular/common",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "705.15af8d41.js",
+            "86.4e2d0bd6.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": []
+        }
+      },
+      "usedIn": [],
+      "usedExports": [],
+      "fallback": ""
+    },
+    {
+      "singleton": true,
+      "requiredVersion": "~22.3.0",
+      "shareScope": "default",
+      "strictVersion": true,
+      "name": "@angular/core",
+      "version": "22.3.4",
+      "eager": false,
+      "id": "showcase:@angular/core",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "68.ce3f73a1.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": []
+        }
+      },
+      "usedIn": [],
+      "usedExports": [],
+      "fallback": ""
+    },
+    {
+      "singleton": true,
+      "requiredVersion": "~22.3.0",
+      "shareScope": "default",
+      "strictVersion": true,
+      "name": "@angular/forms",
+      "version": "22.3.4",
+      "eager": false,
+      "id": "showcase:@angular/forms",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "272.c0cc8e86.js",
+            "891.3429e046.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": []
+        }
+      },
+      "usedIn": [],
+      "usedExports": [],
+      "fallback": ""
+    },
+    {
+      "singleton": true,
+      "requiredVersion": "~22.3.0",
+      "shareScope": "default",
+      "strictVersion": true,
+      "name": "@angular/platform-browser",
+      "version": "22.3.4",
+      "eager": false,
+      "id": "showcase:@angular/platform-browser",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "335.ef3e5760.js",
+            "716.96d33947.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": []
+        }
+      },
+      "usedIn": [],
+      "usedExports": [],
+      "fallback": ""
+    },
+    {
+      "singleton": true,
+      "requiredVersion": "~22.3.0",
+      "shareScope": "default",
+      "strictVersion": true,
+      "name": "@angular/router",
+      "version": "22.3.4",
+      "eager": false,
+      "id": "showcase:@angular/router",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "201.c0f54549.js",
+            "582.48a43098.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": []
+        }
+      },
+      "usedIn": [],
+      "usedExports": [],
+      "fallback": ""
+    },
+    {
+      "singleton": true,
+      "requiredVersion": "^0.0.0",
+      "shareScope": "default",
+      "version": "0.0.0",
+      "name": "@date-service/date-service",
+      "eager": false,
+      "id": "showcase:@date-service/date-service",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "853.cb042a0e.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": []
+        }
+      },
+      "usedIn": [],
+      "usedExports": [],
+      "fallback": ""
+    },
+    {
+      "singleton": true,
+      "requiredVersion": "^0.0.0",
+      "shareScope": "default",
+      "version": "0.0.0",
+      "name": "@design-system/forms",
+      "eager": false,
+      "id": "showcase:@design-system/forms",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "331.247645dd.js",
+            "712.630b52d3.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": []
+        }
+      },
+      "usedIn": [],
+      "usedExports": [],
+      "fallback": ""
+    },
+    {
+      "singleton": true,
+      "requiredVersion": "^0.0.0",
+      "shareScope": "default",
+      "version": "0.0.0",
+      "name": "@design-system/icons",
+      "eager": false,
+      "id": "showcase:@design-system/icons",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "832.af4c9d1b.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": []
+        }
+      },
+      "usedIn": [],
+      "usedExports": [],
+      "fallback": ""
+    },
+    {
+      "singleton": true,
+      "requiredVersion": "^0.0.0",
+      "shareScope": "default",
+      "version": "0.0.0",
+      "name": "@design-system/layout",
+      "eager": false,
+      "id": "showcase:@design-system/layout",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "37.69390a03.js",
+            "418.ae52b05d.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": []
+        }
+      },
+      "usedIn": [],
+      "usedExports": [],
+      "fallback": ""
+    },
+    {
+      "singleton": true,
+      "requiredVersion": "^0.0.0",
+      "shareScope": "default",
+      "version": "0.0.0",
+      "name": "@design-system/navigation",
+      "eager": false,
+      "id": "showcase:@design-system/navigation",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "354.af04ad35.js",
+            "973.da687dd7.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": []
+        }
+      },
+      "usedIn": [],
+      "usedExports": [],
+      "fallback": ""
+    },
+    {
+      "singleton": true,
+      "requiredVersion": "^0.0.0",
+      "shareScope": "default",
+      "version": "0.0.0",
+      "name": "@design-system/overlays",
+      "eager": false,
+      "id": "showcase:@design-system/overlays",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "332.07f98018.js",
+            "951.ede621fe.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": []
+        }
+      },
+      "usedIn": [],
+      "usedExports": [],
+      "fallback": ""
+    },
+    {
+      "singleton": true,
+      "requiredVersion": "^0.0.0",
+      "shareScope": "default",
+      "version": "0.0.0",
+      "name": "@design-system/pipes",
+      "eager": false,
+      "id": "showcase:@design-system/pipes",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "176.aa27324b.js",
+            "795.ffd629f8.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": []
+        }
+      },
+      "usedIn": [],
+      "usedExports": [],
+      "fallback": ""
+    },
+    {
+      "singleton": true,
+      "requiredVersion": "^0.0.0",
+      "shareScope": "default",
+      "version": "0.0.0",
+      "name": "@design-system/tokens",
+      "eager": false,
+      "id": "showcase:@design-system/tokens",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "118.11734212.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": []
+        }
+      },
+      "usedIn": [],
+      "usedExports": [],
+      "fallback": ""
+    },
+    {
+      "singleton": true,
+      "requiredVersion": "^0.0.0",
+      "shareScope": "default",
+      "version": "0.0.0",
+      "name": "@design-system/ui",
+      "eager": false,
+      "id": "showcase:@design-system/ui",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "39.850eed32.js",
+            "420.5bb5fe1c.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": []
+        }
+      },
+      "usedIn": [],
+      "usedExports": [],
+      "fallback": ""
+    },
+    {
+      "singleton": true,
+      "requiredVersion": "^0.0.0",
+      "shareScope": "default",
+      "version": "0.0.0",
+      "name": "@interop/interop",
+      "eager": false,
+      "id": "showcase:@interop/interop",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "434.5120c02b.js",
+            "53.1b8714b6.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": []
+        }
+      },
+      "usedIn": [],
+      "usedExports": [],
+      "fallback": ""
+    },
+    {
+      "singleton": true,
+      "requiredVersion": "^0.0.0",
+      "shareScope": "default",
+      "version": "0.0.0",
+      "name": "@shared-state/shared-state",
+      "eager": false,
+      "id": "showcase:@shared-state/shared-state",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "315.b85fb2cf.js",
+            "696.c6ba85ce.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": []
+        }
+      },
+      "usedIn": [],
+      "usedExports": [],
+      "fallback": ""
+    },
+    {
+      "singleton": true,
+      "requiredVersion": "~7.8.0",
+      "shareScope": "default",
+      "strictVersion": true,
+      "name": "rxjs/operators",
+      "version": "7.8.2",
+      "eager": false,
+      "id": "showcase:rxjs/operators",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "361.e4778bd8.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": []
+        }
+      },
+      "usedIn": [],
+      "usedExports": [],
+      "fallback": ""
+    },
+    {
+      "singleton": true,
+      "requiredVersion": "~7.8.0",
+      "shareScope": "default",
+      "strictVersion": true,
+      "name": "rxjs",
+      "version": "7.8.2",
+      "eager": false,
+      "id": "showcase:rxjs",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "632.def36f06.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": []
+        }
+      },
+      "usedIn": [],
+      "usedExports": [],
+      "fallback": ""
+    },
+    {
+      "singleton": true,
+      "requiredVersion": "^2.3.0",
+      "shareScope": "default",
+      "strictVersion": true,
+      "name": "tslib",
+      "version": "2.9.1",
+      "eager": false,
+      "id": "showcase:tslib",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "968.bcb54705.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": []
+        }
+      },
+      "usedIn": [],
+      "usedExports": [],
+      "fallback": ""
+    }
+  ],
+  "remotes": [],
+  "exposes": []
+}
