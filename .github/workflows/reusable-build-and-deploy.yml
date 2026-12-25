@@ -31,7 +31,9 @@ on:
 
 jobs:
     verify-and-build:
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-24.04-arm
+        container:
+            image: node:24-bookworm
         timeout-minutes: 60
         env:
             DEPLOY_ENVIRONMENT: ${{ inputs.environment }}
@@ -69,6 +71,15 @@ jobs:
               run: npx nx run-many -t build --skip-nx-cache
             - name: Install Playwright Chromium
               run: npx playwright install --with-deps chromium
+            - name: Match font fallback to visual baselines
+              run: |
+                  apt-get update
+                  apt-get install -y --no-install-recommends iproute2
+                  if dpkg-query -s fonts-dejavu-core >/dev/null 2>&1; then
+                      apt-get remove -y fonts-dejavu-core
+                  fi
+                  fc-cache --force
+                  test "$(fc-match --format='%{family[0]}' system-ui)" = "WenQuanYi Zen Hei"
             - name: Run target tests
               if: inputs.test_command != ''
               shell: bash

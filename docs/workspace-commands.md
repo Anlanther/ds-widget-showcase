@@ -213,7 +213,7 @@ node tools/releases/publish-release.mjs --descriptor configuration/releases/issu
 node tools/releases/check-releases.mjs --verify-assets
 ```
 
-Synchronize forwarded devcontainer ports:
+Optionally synchronize forwarded ports for a local devcontainer:
 
 ```sh
 npx nx run ports:sync-devcontainer

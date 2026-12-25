@@ -2,7 +2,10 @@
 
 ## Status
 
-Accepted
+Superseded
+
+The requirement that `ports:check` validate devcontainer forwarding is superseded by [ADR 0028: CI Port Validation Independent of Devcontainer Configuration](./0028-ci-port-validation-independent-of-devcontainer-configuration.md).
+The other local widget development decisions in this record remain applicable.
 
 The flat `apps/widgets` discovery and fixed widget selection details are extended by [ADR 0025](./0025-domain-nested-widget-layout-and-stable-identity.md), which adds nested discovery, project selection and inventory-generated development manifests while keeping the split local commands, ports and standalone preview decisions.
 

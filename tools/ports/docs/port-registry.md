@@ -35,7 +35,7 @@ npm run graph
 
 The command fails fast with a clear message when the port is already in use instead of shifting to another port.
 
-Validate the registry, validated widget inventory across flat and nested roots, local development manifest entries, project configuration, and devcontainer forwarding:
+Validate the registry, validated widget inventory across flat and nested roots, local development manifest entries, and project configuration:
 
 ```sh
 npx nx run ports:check
@@ -47,17 +47,19 @@ Regenerate `apps/showcase/public/module-federation.manifest.json` from the widge
 npx nx run local-widget-host:sync-manifest
 ```
 
-Add missing fixed browser-facing ports to `.devcontainer/devcontainer.json` `forwardPorts`:
+`ports:check` does not read `.devcontainer/devcontainer.json`, so CI validation does not depend on a developer's local devcontainer configuration.
+When using a devcontainer locally, add missing fixed browser-facing ports to its `forwardPorts` with:
 
 ```sh
 npx nx run ports:sync-devcontainer
 ```
 
 `ports:check`, `projects:check` and `interop:check-docs` run in `.github/workflows/ci.yml`, so port, ownership and manifest drift fails CI.
+The optional devcontainer synchronization command is not part of CI validation.
 
 ## Changing ports
 
 1. Edit `tools/ports/ports.json`.
-2. Run `npx nx run ports:sync-devcontainer` so `.devcontainer/devcontainer.json` forwards any new fixed port.
-3. Run `npx nx run local-widget-host:sync-manifest` when a widget port changes, then run `npx nx run ports:check` to confirm widget manifest entries, project configuration, inventory and forwarding agree.
+2. When using a devcontainer locally, run `npx nx run ports:sync-devcontainer` so it forwards any new fixed port.
+3. Run `npx nx run local-widget-host:sync-manifest` when a widget port changes, then run `npx nx run ports:check` to confirm widget manifest entries, project configuration and inventory agree.
 4. Update the affected documentation.

@@ -63,15 +63,15 @@ Key paths:
 ## ports
 
 `ports` is the workspace port registry and graph launcher in `tools/ports`.
-It owns `ports.json` as the single source of truth for local ports, widget port allocation helpers, the Nx graph launcher, and devcontainer forwarding validation.
-`npx nx run ports:check` validates the registry, the shared widget inventory across flat and nested roots, development manifest entries, project configuration, and devcontainer forwarding; `npx nx run ports:sync-devcontainer` updates `.devcontainer/devcontainer.json`, and `npm run graph` starts the Nx project graph target.
+It owns `ports.json` as the single source of truth for local ports, widget port allocation helpers, the Nx graph launcher, and optional local devcontainer port synchronization.
+`npx nx run ports:check` validates the registry, the shared widget inventory across flat and nested roots, development manifest entries, and project configuration without reading devcontainer configuration; `npx nx run ports:sync-devcontainer` optionally updates a local `.devcontainer/devcontainer.json`, and `npm run graph` starts the Nx project graph target.
 See [port-registry.md](../../tools/ports/docs/port-registry.md).
 
 Key paths:
 
 - `tools/ports/ports.json` - shared workspace port registry.
 - `tools/ports/ports.mjs` and `ports.ts` - Node and typed TypeScript port accessors.
-- `tools/ports/check-ports.mjs` - registry and inventory validation, manifest sync validation, and `--fix` devcontainer synchronization.
+- `tools/ports/check-ports.mjs` - registry and inventory validation, manifest sync validation, and optional `--fix` local devcontainer synchronization.
 - `tools/ports/graph.mjs` - Nx project graph launcher.
 - `tools/ports/project.json` - `check`, `sync-devcontainer`, and `graph` targets.
 - `tools/ports/docs/port-registry.md` - allocated ports, consumers, commands, and change steps.

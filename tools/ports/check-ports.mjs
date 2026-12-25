@@ -225,16 +225,17 @@ if (storybookPort !== PORTS.storybook) {
     );
 }
 
-const devContainer = await readJson(DEV_CONTAINER_PATH);
-const forwarded = Array.isArray(devContainer.forwardPorts)
-    ? [...devContainer.forwardPorts]
-    : [];
-const forwardedPorts = new Set(
-    forwarded.map(parseForwardedPort).filter((port) => Number.isFinite(port)),
-);
-const requiredPorts = new Map(fixedEntries);
-
 if (fix) {
+    const devContainer = await readJson(DEV_CONTAINER_PATH);
+    const forwarded = Array.isArray(devContainer.forwardPorts)
+        ? [...devContainer.forwardPorts]
+        : [];
+    const forwardedPorts = new Set(
+        forwarded
+            .map(parseForwardedPort)
+            .filter((port) => Number.isFinite(port)),
+    );
+    const requiredPorts = new Map(fixedEntries);
     let changed = !Array.isArray(devContainer.forwardPorts);
     for (const [name, port] of requiredPorts) {
         if (!forwardedPorts.has(port)) {
@@ -258,14 +259,6 @@ if (fix) {
         await writeFile(
             DEV_CONTAINER_PATH,
             `${JSON.stringify(devContainer, null, 4)}\n`,
-        );
-    }
-}
-
-for (const [name, port] of requiredPorts) {
-    if (!forwardedPorts.has(port)) {
-        issues.push(
-            `.devcontainer/devcontainer.json must forward port ${port} (${name}). Run "npx nx run ports:sync-devcontainer".`,
         );
     }
 }
