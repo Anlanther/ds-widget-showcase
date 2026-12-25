@@ -5,15 +5,15 @@ Part of the [Workspace Projects](../workspace-projects.md) reference.
 ## interop
 
 `interop` is the typed interop library in `libs/interop`, packaged as `@interop/interop`.
-It owns all cross-widget messaging and widget-to-host command contracts and runtime: app channel selections, message type enums and per-type payload interfaces, the exhaustive message catalog, `InteropService`, `injectInterop`, `HostCommandService`, and channel wire-format helpers.
+It owns all cross-widget messaging and widget-to-host command contracts and runtime: app channel selections, workspace-scoped private channel key resolution, message type enums and per-type payload interfaces, the exhaustive message catalog, `InteropService`, `injectInterop`, `HostCommandService`, and channel wire-format helpers.
 Showcase host adapters, route-scoped channel persistence, the channel selector, `ShowcaseHostBridge`, navigation lock, and notifications remain in `apps/showcase`.
 Runtime services from this package are shared as singletons through `tools/module-federation/shared.ts`.
 
 Key paths:
 
-- `libs/interop/src/lib/channels/channel.model.ts` and `channel-wire.ts` - `AppChannelSelection`, `SHARED_CHANNEL_COLORS`, key resolution, labels, guards, and map parsing and serialization.
+- `libs/interop/src/lib/channels/channel.model.ts` and `channel-wire.ts` - `AppChannelSelection`, `SHARED_CHANNEL_COLORS`, workspace-scoped private key resolution, labels, guards, and map parsing and serialization.
 - `libs/interop/src/lib/messages/message-type.ts`, `message-payloads.ts`, `message-catalog.ts`, and `message.model.ts` - `InteropMessageType` enum, per-type payload interfaces, `INTEROP_MESSAGE_CATALOG`, `InteropMessage`, `InteropMessageEnvelope`, guards, and `createInteropMessage()`.
-- `libs/interop/src/lib/runtime/interop.service.ts` and `interop-client.ts` - `InteropService` routing registry and `injectInterop()` client with `subscribeMany()` and `subscribeAll()`.
+- `libs/interop/src/lib/runtime/interop.service.ts` and `interop-client.ts` - `InteropService` routing registry with `channelKeyFor()` workspace resolution and `injectInterop()` client with `subscribeMany()` and `subscribeAll()`.
 - `libs/interop/src/lib/host-command/host-command.model.ts` and `host-command.service.ts` - `HostCommandType` enum, payload interfaces, command union, and `HostCommandService` connection lifecycle and results.
 - `libs/interop/src/index.ts` - public API entry point.
 - `libs/interop/docs/index.md` - package documentation index for channels and messaging, the message catalog, and host commands.

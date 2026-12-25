@@ -152,7 +152,7 @@ export class WorkspacePage {
         }
         this.notice.set(
             selection.kind === "private"
-                ? "Using the private channel for this app"
+                ? "Using the private channel for this workspace"
                 : `${appChannelSelectionLabel(selection)} channel joined`,
         );
     }

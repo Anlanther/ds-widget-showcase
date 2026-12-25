@@ -7,7 +7,7 @@
         "check-ports": "node tools/ports/check-ports.mjs",
         "docs:check": "node tools/docs-check/check-docs.mjs",
         "lint:styles": "stylelint \"apps/**/*.scss\" \"libs/**/*.scss\"",
-        "test:tools": "node --test tools/docs-check/*.test.mjs tools/local-widget-host/*.test.mjs tools/projects/*.test.mjs tools/releases/*.test.mjs tools/widget-plugin/tests/*.test.mjs",
+        "test:tools": "node --test tools/docs-check/*.test.mjs tools/local-backend/*.test.mjs tools/local-widget-host/*.test.mjs tools/projects/*.test.mjs tools/releases/*.test.mjs tools/widget-plugin/tests/*.test.mjs",
         "test:visual": "node tests/visual/reset-state.mjs && playwright test",
         "test:visual:update": "node tests/visual/reset-state.mjs && playwright test --update-snapshots=changed",
         "stop:local": "node tools/local-dev/stop-local.mjs",

@@ -1,14 +1,20 @@
-import { APPS_TAB_ID, MY_APPS_TAB_ID } from "../constants/shell-tabs.constants";
+import {
+    APPS_TAB_ID,
+    COMPOSITIONS_TAB_ID,
+    MY_APPS_TAB_ID,
+} from "../constants/shell-tabs.constants";
 import type { ShellTab } from "../models/shell-tab.model";
 
 const APPS_ROUTE = "apps";
 const MY_APPS_ROUTE = "my-apps";
+const COMPOSITIONS_ROUTE = "compositions";
 const WORKSPACES_ROUTE = "workspaces";
 
 export type ShellRoute =
     | { readonly kind: "default" }
     | { readonly kind: "apps" }
     | { readonly kind: "my-apps" }
+    | { readonly kind: "compositions" }
     | { readonly kind: "workspace"; readonly tabId: string }
     | { readonly kind: "app"; readonly slug: string }
     | { readonly kind: "unknown" };
@@ -39,6 +45,9 @@ export function parseShellRoute(url: string): ShellRoute {
         if (segments[0] === MY_APPS_ROUTE) {
             return { kind: "my-apps" };
         }
+        if (segments[0] === COMPOSITIONS_ROUTE) {
+            return { kind: "compositions" };
+        }
         return { kind: "app", slug: segments[0] ?? "" };
     }
     if (segments.length === 2 && segments[0] === WORKSPACES_ROUTE) {
@@ -57,6 +66,9 @@ export function routePathForTab(
     }
     if (tabId === MY_APPS_TAB_ID) {
         return `/${MY_APPS_ROUTE}`;
+    }
+    if (tabId === COMPOSITIONS_TAB_ID) {
+        return `/${COMPOSITIONS_ROUTE}`;
     }
     if (tab?.slug) {
         return `/${encodeURIComponent(tab.slug)}`;

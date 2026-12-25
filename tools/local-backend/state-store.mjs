@@ -2,7 +2,7 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createSeedCatalog } from "./app-catalog.seed.mjs";
-import { createSeedCompositions } from "./compositions.mjs";
+import { createSeedCompositionState } from "./compositions.mjs";
 import { createSeedReleaseState, resetReleaseState } from "./releases.mjs";
 import { isRecord } from "./catalog.mjs";
 import { migrateLegacyCatalogData } from "./legacy-state-migration.mjs";
@@ -41,7 +41,7 @@ function createInitialState() {
         sessions: {},
         users: {},
         catalog: createSeedCatalog(),
-        compositions: createSeedCompositions(),
+        ...createSeedCompositionState(),
         ...createSeedReleaseState(),
     };
 }
@@ -100,7 +100,10 @@ export function createStateStore() {
             delete state.users[userId];
         }
         state.catalog = createSeedCatalog();
-        state.compositions = createSeedCompositions();
+        const compositionState = createSeedCompositionState();
+        state.compositions = compositionState.compositions;
+        state.compositionPublications =
+            compositionState.compositionPublications;
         resetReleaseState(state);
         return save();
     }

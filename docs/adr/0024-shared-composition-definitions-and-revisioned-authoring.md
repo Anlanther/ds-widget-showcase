@@ -8,6 +8,8 @@ Accepted
 
 2026-12-25
 
+The Phase 4 workflow maintainer roles, versioned import and export, catalogue search, publication records and authoring UI extend this record in [ADR 0029: Workflow Maintainer Composition Authoring and Promotion](./0029-workflow-maintainer-composition-authoring-and-promotion.md); the shared record model, revision checks and fixture reset decisions stay in effect.
+
 ## Scope
 
 - `backend`

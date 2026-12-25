@@ -18,7 +18,7 @@ The `INTEROP_MESSAGE_CATALOG` record is typed by `InteropMessageType`, so adding
 `INTEROP_TEXT_MESSAGE_TYPES` lists only the text-payload message types for widgets such as Send Message, and `isTextInteropMessageType()` validates those selections.
 `isInteropMessageType()` validates unknown values before they are stored in widget state or passed to the interop client.
 `interopMessageText()` returns a display summary for every catalog message type.
-Widget metadata declares `publishes` and `subscribes` arrays using these versioned wire values so composition validation can check publisher and subscriber compatibility before saving a workflow.
+Widget metadata declares `publishes` and `subscribes` arrays using these versioned wire values so composition validation can check publisher and subscriber compatibility before saving a workflow and again against the candidate environment catalogue before publication.
 
 ## `message.info`
 
@@ -68,7 +68,7 @@ channel.publish(
 Its catalog definition uses the label `Instrument selected`, the icon `search`, severity `info`, and the description `Selects a research instrument identifier for subscribers to resolve.`
 Validate untrusted payloads with `isResearchInstrumentSelectedPayload()` before resolving the identifier through a domain service.
 Publish only the identifier scheme and instrument identifier; never publish holdings, ratings, exposures, or entitlements on the channel.
-The current private channel routing resolves `private:<appId>` for the whole app, which fits the pilot with one research workspace per app; workspace-level private routing is deferred until several independent research contexts share an app.
+Private channel routing resolves `private:<appId>:<workspaceId>`, so independent workspaces in the same app do not share private research context; select a shared colour when a workflow intentionally spans workspaces or apps.
 
 ```ts
 import { InteropMessageType, createInteropMessage } from "@interop/interop";
@@ -102,4 +102,4 @@ Widgets read catalog labels, descriptions, icons, and severities instead of main
 5. Update publishers and subscribers that should use the new type, then run `npx nx run interop:check-docs`.
 6. Keep existing wire values stable unless a deliberate migration is documented.
 
-See [channels and messaging](./channels-and-messaging.md) for routing, subscriptions, and widget client usage.
+See [channels and messaging](./channels-and-messaging.md) for workspace-scoped routing, subscriptions, and widget client usage, and [composition authoring](../../../apps/showcase/docs/compositions.md) for publish-time capability validation.

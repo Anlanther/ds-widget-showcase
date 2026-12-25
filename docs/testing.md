@@ -48,6 +48,11 @@ data-test="<scope>-<target>"</target></scope>
 | `secsearch`  | Security Search research widget                    |
 | `credrat`    | Credit Ratings research widget                     |
 | `pfexpo`     | Portfolio Exposure widget                          |
+| `composer`   | Compositions page, list and toolbar                |
+| `compedit`   | Composition editor and placements                  |
+| `compcat`    | Composition catalogue search and results           |
+| `compimp`    | Composition import dialog                          |
+| `compexp`    | Composition export dialog                          |
 
 Add a new short alias to the table when a new owner needs one, keeping it at most 10 characters.
 
@@ -90,7 +95,7 @@ Adding or moving a widget remote changes `apps/showcase/public/module-federation
 
 ## Research workspace pilot coverage
 
-`tests/research-workspace.spec.ts` covers the cross-domain research pilot using the shared `tests/fixtures/app-fixture.ts` reset, which calls `POST /api/dev/reset` before each test and restores the seeded app catalog, pilot composition and access rules.
+`tests/research-workspace.spec.ts` covers the cross-domain research pilot using the shared `tests/fixtures/app-fixture.ts` reset, which calls `POST /api/dev/reset` before each test and restores the seeded app catalog, shared compositions, composition publications, release fixtures and access rules.
 It uses personas `admin`, `analyst` and `viewer` through `AuthorizePage.signInAs`:
 
 - `analyst` opens the private Portfolio Desk app first, then opens the Research Workspace app, selects `instrument-001` in Security Search, and asserts that Credit Ratings resolves `AA-` and Portfolio Exposure resolves `2.4%` while the Portfolio Desk placement stays on its no-selection state.
@@ -103,10 +108,31 @@ Run the spec and the registry, tooling and inventory checks with:
 ```sh
 npx nx run projects:check
 npx nx run releases:check
+npx nx run local-backend:test
 npx nx run interop:check-docs
 npx nx run ports:check
 npm run test:tools
-npm run test:visual -- tests/research-workspace.spec.ts tests/interop.spec.ts tests/workbench-layout.spec.ts tests/widget-state.spec.ts
+npm run test:visual -- tests/research-workspace.spec.ts tests/composition-authoring.spec.ts tests/interop.spec.ts tests/workbench-layout.spec.ts tests/widget-state.spec.ts
+```
+
+## Composition authoring coverage
+
+`tests/composition-authoring.spec.ts` covers Phase 4 workflow maintainer authoring and promotion through the `Compositions` tab and local backend APIs:
+
+- `analyst` opens the `Research Task Routing` composition, adds a cross-domain `portfolio-exposure` widget to the `Routing` workspace, saves revision `2`, publishes it to `development` as publication `2`, and receives `403` when attempting to promote the `portfolio-exposure` widget release pointer without its release approver team.
+- The same test exports the versioned `composition-export` document through the UI, imports the unchanged document through the UI, sees an idempotent unchanged import at revision `2`, and receives `409` for a stale API import with expected revision `1`.
+- `admin` disables `portfolio-exposure` in `development`, sees the publication request for `client-reporting` fail with `400`, an unavailable error and matching `details` while the publication revision stays at `1`, and sees an invalid widget reference rejected before any composition write.
+- `viewer` searches the deployed catalogue and receives neither `credit-ratings` nor `portfolio-exposure`, while `publishes=research.instrument-selected.v1` returns only `security-search`; a viewer composition write returns `403`.
+
+The composition authoring page also has portrait mobile coverage in `tests/mobile.spec.ts`, and `tests/interop.spec.ts` verifies workspace-scoped private channels and app-wide shared colour routing through the `__showcase.channels` debug bridge.
+Run the registry, backend and tooling checks with:
+
+```sh
+npx nx run projects:check
+npx nx run local-backend:test
+npx nx run projects:test
+npm run test:tools
+npm run test:visual -- tests/composition-authoring.spec.ts tests/research-workspace.spec.ts tests/interop.spec.ts tests/mobile.spec.ts
 ```
 
 ## Widget release coverage
@@ -115,7 +141,7 @@ npm run test:visual -- tests/research-workspace.spec.ts tests/interop.spec.ts te
 It resets the backend through the same `tests/fixtures/app-fixture.ts` path, overrides `runtime-config.json` with `catalogueUrl: "/api/catalogues/development"` and `allowedRemoteOrigins: ["http://localhost:4300"]`, and verifies:
 
 - `analyst` loads the combined Research Workspace from `http://localhost:4300/releases/widgets/<project>/<widget>/<version>/remoteEntry.js` assets, selects `instrument-001`, and sees Credit Ratings and Portfolio Exposure resolve without widget dev servers or a host rebuild.
-- Promoting `issuer-research` from `1.0.0` to `1.1.0` advances its pointer revision and catalogue revision while the `portfolio-exposure` pointer stays at revision `1`; stale revisions return `409`, an `analyst` write to another project's pointer returns `403`, and rollback restores only the promoted project before the research flow runs again.
+- Promoting `issuer-research` from `1.2.0` to `1.3.0` advances its pointer revision and catalogue revision while the `portfolio-exposure` pointer stays at revision `1` (`1.1.0`); stale revisions return `409`, an `analyst` write to another project's pointer returns `403`, and rollback restores only the promoted project before the research flow runs again.
 - `viewer` receives a catalogue snapshot without `credit-ratings` or `portfolio-exposure` while keeping `security-search`.
 - `admin` disables and restores `security-search` with a reason and expected catalogue revision, observes the `widget-unavailable` placeholder with the recorded reason while saved placement IDs stay unchanged, and sees `disable` and `restore` entries in `GET /api/releases/audit`.
 
@@ -133,5 +159,6 @@ npm run test:release
 ## Mobile coverage
 
 `tests/mobile.spec.ts` runs the showcase flows at phone portrait (`390 × 844`) and landscape (`844 × 390`) viewports with touch and mobile emulation.
-It uses `data-test` attributes for the compact workspace bar, stacked widget grid, workspace drawer, widget menu, and existing app, auth, and dialog elements.
+It uses `data-test` attributes for the compact workspace bar, stacked widget grid, workspace drawer, widget menu, the composition authoring page and editor controls, and existing app, auth, and dialog elements.
 Compact workspace assertions in `tests/workbench-layout.spec.ts` use the `wsgrid-stack` test ID, while desktop Gridster assertions continue to use `wsgrid-gridster` and `wsgrid-item`.
+Composition authoring mobile coverage checks the page and editor fit the portrait viewport without horizontal overflow and that editor actions meet the touch target minimum.

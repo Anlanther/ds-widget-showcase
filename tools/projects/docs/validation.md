@@ -9,11 +9,12 @@ It runs without executing widget remotes.
 npx nx run projects:check
 npx nx run projects:sync-codeowners
 npx nx run projects:test
+npx nx run local-backend:test
 ```
 
 `projects:check` validates all records and exits with a non-zero status on errors.
 `projects:sync-codeowners` rewrites `.github/CODEOWNERS` after record or path changes.
-`projects:test` runs the registry, inventory and CODEOWNERS tests.
+`projects:test` runs the registry, inventory, CODEOWNERS and composition export tests.
 
 ## Validated records
 
@@ -22,7 +23,7 @@ npx nx run projects:test
 - `project:<id>` and `domain:<id>` ownership tags, nested widget domain folders and duplicate Nx project, widget type, container or port entries.
 - Widget metadata capabilities, including known interop message wire values.
 - Reviewed app seeds under `configuration/apps/<workflow-id>/app.json`.
-- Shared composition definitions under `configuration/apps/<workflow-id>/composition.json`, including app and workspace references, placement IDs, layout bounds and required message links.
+- Shared composition definitions under `configuration/apps/<workflow-id>/composition.json`, including app and workspace references, placement IDs, layout bounds, required message links and versioned `composition-export` document validation.
 - Generated `.github/CODEOWNERS` content.
 - Widget metadata compatibility fields, while release descriptor, environment pointer, host profile and catalogue compatibility validation lives in `tools/releases` and runs through `npx nx run releases:check`.
 
@@ -32,9 +33,11 @@ npx nx run projects:test
 - `project-registry.mjs` is the public registry facade over record validation, shared package validation, team validation and CODEOWNERS generation.
 - `check-projects.mjs` orchestrates ownership, widget metadata, shared package coverage, composition and CODEOWNERS checks.
 - `composition.mjs` validates composition definitions through focused workspace, placement and link validators.
+- `composition-export.mjs` creates and validates versioned `composition-export` documents and compares canonical composition content for idempotent imports; `composition-export.test.mjs` covers versioning, workflow ID matching and metadata-independent comparison.
 
 ## Related docs
 
 See [domain-ownership.md](../../../docs/domain-ownership.md) for the domain taxonomy, registry schema and review rules.
 See [widget-onboarding.md](../../../docs/widget-onboarding.md) for the onboarding sequence that runs these checks.
 See [releases.md](../../releases/docs/releases.md) for release descriptor, pointer and catalogue compatibility validation.
+See [compositions.md](../../../apps/showcase/docs/compositions.md), [local-backend.md](../../local-backend/docs/local-backend.md) and [ADR 0029](../../../docs/adr/0029-workflow-maintainer-composition-authoring-and-promotion.md) for workflow maintainer composition authoring, import, catalogue search and publication validation.

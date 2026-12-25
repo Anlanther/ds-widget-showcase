@@ -1,5 +1,8 @@
 import { createSeedCatalog } from "./app-catalog.seed.mjs";
-import { normalizeStoredCompositions } from "./compositions.mjs";
+import {
+    normalizeStoredCompositionPublications,
+    normalizeStoredCompositions,
+} from "./compositions.mjs";
 import { normalizeReleaseState } from "./releases.mjs";
 import { isNonEmptyString, isRecord, normalizeStoredApp } from "./catalog.mjs";
 
@@ -142,6 +145,13 @@ export function normalizeState(value) {
     if (normalizedCompositions.changed) {
         changed = true;
     }
+    const normalizedCompositionPublications =
+        normalizeStoredCompositionPublications(
+            isRecord(value) ? value["compositionPublications"] : undefined,
+        );
+    if (normalizedCompositionPublications.changed) {
+        changed = true;
+    }
     const normalizedReleases = normalizeReleaseState(
         isRecord(value) ? value : undefined,
     );
@@ -156,6 +166,8 @@ export function normalizeState(value) {
             users,
             catalog,
             compositions: normalizedCompositions.compositions,
+            compositionPublications:
+                normalizedCompositionPublications.compositionPublications,
             ...normalizedReleases.records,
         },
         legacyUsers,

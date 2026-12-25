@@ -4,7 +4,7 @@
     "pointers": [
         {
             "projectId": "showcase-examples",
-            "releaseId": "showcase-examples-1.0.0",
+            "releaseId": "showcase-examples-1.1.0",
             "revision": 1,
             "previousReleaseId": null,
             "updatedAt": "2026-12-25T00:00:00.000Z",
@@ -13,7 +13,7 @@
         },
         {
             "projectId": "issuer-research",
-            "releaseId": "issuer-research-1.0.0",
+            "releaseId": "issuer-research-1.2.0",
             "revision": 1,
             "previousReleaseId": null,
             "updatedAt": "2026-12-25T00:00:00.000Z",
@@ -22,7 +22,7 @@
         },
         {
             "projectId": "portfolio-exposure",
-            "releaseId": "portfolio-exposure-1.0.0",
+            "releaseId": "portfolio-exposure-1.1.0",
             "revision": 1,
             "previousReleaseId": null,
             "updatedAt": "2026-12-25T00:00:00.000Z",

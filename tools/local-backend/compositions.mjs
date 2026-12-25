@@ -2,6 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DateService } from "../date-service.mjs";
+import {
+    createCompositionExport,
+    validateCompositionExportDocument,
+} from "../projects/composition-export.mjs";
 import { validateCompositionDefinition } from "../projects/composition.mjs";
 import { loadConfiguredAppSeeds } from "../projects/app-seeds.mjs";
 import { loadProjectRegistry } from "../projects/project-registry.mjs";
@@ -33,7 +37,7 @@ function compositionFixtureFiles() {
         .sort();
 }
 
-export function createSeedCompositions() {
+function loadCompositionFixtures() {
     const { apps, errors: appErrors } = loadConfiguredAppSeeds(workspaceRoot);
     if (appErrors.length > 0) {
         throw new Error(
@@ -66,13 +70,69 @@ export function createSeedCompositions() {
                 `configuration/apps/${folderName}/composition.json is invalid:\n- ${errors.join("\n- ")}`,
             );
         }
+        const exportValidation = validateCompositionExportDocument(
+            createCompositionExport(definition, { exportedAt: now }),
+        );
+        if (exportValidation.errors.length > 0) {
+            throw new Error(
+                `configuration/apps/${folderName}/composition.json is not a valid versioned export:\n- ${exportValidation.errors.join("\n- ")}`,
+            );
+        }
         definitions.push({
             ...definition,
             revision: 1,
             updatedAt: now,
         });
     }
+    return { definitions, registry, now };
+}
+
+export function createSeedCompositions() {
+    const { definitions } = loadCompositionFixtures();
     return { seeded: true, definitions };
+}
+
+export function createSeedCompositionPublications() {
+    const { definitions, registry, now } = loadCompositionFixtures();
+    const environments = {};
+    for (const definition of definitions) {
+        const record = registry.get(definition.ownerProjectId);
+        const supportedEnvironments = record?.supportedEnvironments ?? [
+            "preview",
+            "development",
+        ];
+        for (const environment of supportedEnvironments) {
+            if (!environments[environment]) {
+                environments[environment] = { environment, publications: [] };
+            }
+            environments[environment].publications.push({
+                environment,
+                workflowId: definition.workflowId,
+                appId: definition.appId,
+                ownerProjectId: definition.ownerProjectId,
+                definitionRevision: definition.revision,
+                publicationRevision: 1,
+                catalogueRevision: 1,
+                publishedAt: now,
+                publishedBy: "seed",
+                approvedBy: [],
+                reason: "Seeded baseline composition",
+            });
+        }
+    }
+    for (const record of Object.values(environments)) {
+        record.publications.sort((first, second) =>
+            first.workflowId.localeCompare(second.workflowId),
+        );
+    }
+    return { seeded: true, environments };
+}
+
+export function createSeedCompositionState() {
+    return {
+        compositions: createSeedCompositions(),
+        compositionPublications: createSeedCompositionPublications(),
+    };
 }
 
 export function normalizeStoredCompositions(value) {
@@ -103,6 +163,73 @@ export function normalizeStoredCompositions(value) {
     }
     return {
         compositions: { seeded: true, definitions },
+        changed,
+    };
+}
+
+function isValidPublication(value, environment) {
+    return (
+        isRecord(value) &&
+        value["environment"] === environment &&
+        isNonEmptyString(value["workflowId"]) &&
+        isNonEmptyString(value["appId"]) &&
+        isNonEmptyString(value["ownerProjectId"]) &&
+        Number.isInteger(value["definitionRevision"]) &&
+        value["definitionRevision"] >= 1 &&
+        Number.isInteger(value["publicationRevision"]) &&
+        value["publicationRevision"] >= 1 &&
+        Number.isInteger(value["catalogueRevision"]) &&
+        value["catalogueRevision"] >= 1 &&
+        isNonEmptyString(value["publishedAt"]) &&
+        isNonEmptyString(value["publishedBy"])
+    );
+}
+
+export function normalizeStoredCompositionPublications(value) {
+    if (
+        !isRecord(value) ||
+        value["seeded"] !== true ||
+        !isRecord(value["environments"])
+    ) {
+        return {
+            compositionPublications: createSeedCompositionPublications(),
+            changed: true,
+        };
+    }
+    const environments = {};
+    let changed = false;
+    for (const [environment, record] of Object.entries(value["environments"])) {
+        if (
+            !isNonEmptyString(environment) ||
+            !isRecord(record) ||
+            !Array.isArray(record["publications"])
+        ) {
+            changed = true;
+            continue;
+        }
+        const publications = [];
+        for (const publication of record["publications"]) {
+            if (!isValidPublication(publication, environment)) {
+                changed = true;
+                continue;
+            }
+            publications.push({
+                ...publication,
+                approvedBy: Array.isArray(publication["approvedBy"])
+                    ? publication["approvedBy"]
+                    : [],
+            });
+        }
+        environments[environment] = { environment, publications };
+    }
+    if (Object.keys(environments).length === 0) {
+        return {
+            compositionPublications: createSeedCompositionPublications(),
+            changed: true,
+        };
+    }
+    return {
+        compositionPublications: { seeded: true, environments },
         changed,
     };
 }

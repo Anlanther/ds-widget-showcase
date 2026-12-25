@@ -21,10 +21,10 @@ const WIDGET_PROJECTS = [
     "widgets-portfolio-exposure",
 ];
 const RELEASE_DESCRIPTORS = [
-    "configuration/releases/showcase-examples/showcase-examples-1.0.0.json",
-    "configuration/releases/issuer-research/issuer-research-1.0.0.json",
-    "configuration/releases/issuer-research/issuer-research-1.1.0.json",
-    "configuration/releases/portfolio-exposure/portfolio-exposure-1.0.0.json",
+    "configuration/releases/showcase-examples/showcase-examples-1.1.0.json",
+    "configuration/releases/issuer-research/issuer-research-1.2.0.json",
+    "configuration/releases/issuer-research/issuer-research-1.3.0.json",
+    "configuration/releases/portfolio-exposure/portfolio-exposure-1.1.0.json",
 ];
 
 function run(command, args) {

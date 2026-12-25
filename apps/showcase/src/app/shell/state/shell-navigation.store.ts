@@ -11,7 +11,11 @@ import { AppCatalogStore } from "../../features/apps/state/app-catalog/app-catal
 import { WORKSPACE_TABS } from "../../features/workbench/constants/workspace-tabs.constants";
 import { WorkbenchStore } from "../../features/workbench/state/workbench/workbench.store";
 import { WorkspaceSelectionStore } from "../../features/workbench/state/workspace-selection/workspace-selection.store";
-import { APPS_TAB_ID, MY_APPS_TAB_ID } from "../constants/shell-tabs.constants";
+import {
+    APPS_TAB_ID,
+    COMPOSITIONS_TAB_ID,
+    MY_APPS_TAB_ID,
+} from "../constants/shell-tabs.constants";
 import type { ShellTab } from "../models/shell-tab.model";
 import { appTabId, createAppTab } from "../utils/app-tab";
 import { parseShellRoute, routePathForTab } from "../utils/shell-routes";
@@ -47,6 +51,7 @@ export class ShellNavigationStore {
     private readonly permanentTabIds = new Set<string>([
         APPS_TAB_ID,
         MY_APPS_TAB_ID,
+        COMPOSITIONS_TAB_ID,
     ]);
 
     readonly defaultTabId = this.tabs[0]?.id ?? APPS_TAB_ID;
@@ -69,6 +74,10 @@ export class ShellNavigationStore {
     readonly isMyAppsActive = computed(
         () => this.activeTabId() === MY_APPS_TAB_ID,
         { debugName: "shellNavigation.isMyAppsActive" },
+    );
+    readonly isCompositionsActive = computed(
+        () => this.activeTabId() === COMPOSITIONS_TAB_ID,
+        { debugName: "shellNavigation.isCompositionsActive" },
     );
 
     selectTab(tabId: string): ShellNavigationResult {
@@ -139,6 +148,9 @@ export class ShellNavigationStore {
                 return { ok: true };
             case "my-apps":
                 this.activateExistingTab(MY_APPS_TAB_ID);
+                return { ok: true };
+            case "compositions":
+                this.activateExistingTab(COMPOSITIONS_TAB_ID);
                 return { ok: true };
             case "workspace":
                 this.activateWorkspaceRoute(route.tabId);
@@ -265,6 +277,7 @@ export class ShellNavigationStore {
             defaultTabId: this.defaultTabId,
             appsTabId: APPS_TAB_ID,
             myAppsTabId: MY_APPS_TAB_ID,
+            compositionsTabId: COMPOSITIONS_TAB_ID,
         });
     }
 
@@ -272,6 +285,7 @@ export class ShellNavigationStore {
         const exists =
             tabId === APPS_TAB_ID ||
             tabId === MY_APPS_TAB_ID ||
+            tabId === COMPOSITIONS_TAB_ID ||
             this.openTabs().some((tab) => tab.id === tabId);
         if (!exists) {
             this.redirectToDefault();
@@ -335,6 +349,7 @@ export class ShellNavigationStore {
         return (
             tabId === APPS_TAB_ID ||
             tabId === MY_APPS_TAB_ID ||
+            tabId === COMPOSITIONS_TAB_ID ||
             this.openTabs().some((tab) => tab.id === tabId)
         );
     }

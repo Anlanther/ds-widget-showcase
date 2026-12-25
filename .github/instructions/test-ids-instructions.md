@@ -50,6 +50,11 @@ Use the existing scope for an owner. Add a new short alias to this table when an
 | `secsearch`  | Security Search research widget                    |
 | `credrat`    | Credit Ratings research widget                     |
 | `pfexpo`     | Portfolio Exposure widget                          |
+| `composer`   | Compositions page, list and toolbar                |
+| `compedit`   | Composition editor and placements                  |
+| `compcat`    | Composition catalogue search and results           |
+| `compimp`    | Composition import dialog                          |
+| `compexp`    | Composition export dialog                          |
 
 ## Placement rules
 
@@ -62,6 +67,7 @@ Use the existing scope for an owner. Add a new short alias to this table when an
 - Dynamic keys use stable model IDs, slugs, or metadata types, never array indexes.
 - Use `widget-unavailable` for the disabled or unavailable widget placeholder so release and disable tests can assert it without matching visible text.
 - Release, rollback and availability checks without a UI assert the stable local backend paths, project IDs, release IDs and widget types directly instead of adding selectors to non-user-facing controls.
+- Composition authoring tests use stable workflow IDs, widget types and placement IDs in `composer-*`, `compedit-*`, `compcat-*`, `compimp-*` and `compexp-*` test IDs, never list indexes or visible copy for list items.
 
 ## Playwright usage
 

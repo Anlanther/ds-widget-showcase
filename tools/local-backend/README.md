@@ -11,6 +11,7 @@ See [docs/index.md](./docs/index.md) for the full list of documents and summarie
 
 ```sh
 npx nx run local-backend:serve
+npx nx run local-backend:test
 ```
 
 Showcase local development proxies `/api` to this server. See [docs/local-backend.md](./docs/local-backend.md) for endpoints and options.

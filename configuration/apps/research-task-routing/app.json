@@ -1,0 +1,30 @@
+{
+    "id": "builtin:research-task-routing",
+    "slug": "research-task-routing",
+    "name": "Research Task Routing",
+    "description": "Route cross-domain research tasks across screening and portfolio follow-up workspaces.",
+    "category": "Workflow",
+    "tags": ["workflow", "research", "routing", "tasks"],
+    "icon": "activity",
+    "iconTone": "primary",
+    "workspaces": [
+        {
+            "key": "screening",
+            "label": "Screening",
+            "icon": "search",
+            "description": "Screen instruments across issuer research and portfolio exposure.",
+            "widgetTypes": [
+                "security-search",
+                "credit-ratings",
+                "portfolio-exposure"
+            ]
+        },
+        {
+            "key": "routing",
+            "label": "Routing",
+            "icon": "grid",
+            "description": "Track routed research tasks in a grid beside shared filters.",
+            "widgetTypes": ["core-filter", "core-grid"]
+        }
+    ]
+}

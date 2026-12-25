@@ -12,12 +12,12 @@ Use these rules whenever a task touches cross-widget messaging, app channels, me
 - Add a message type by updating the `InteropMessageType` enum, `INTEROP_MESSAGE_TYPES` (and `INTEROP_TEXT_MESSAGE_TYPES` only when the payload carries `text`), its payload interface, runtime payload validator when structured, map entry, `INTEROP_MESSAGE_CATALOG` metadata, `interopMessageText()`, and `libs/interop/docs/message-catalog.md`; then run `npx nx run interop:check-docs`.
 - Version new wire values such as `research.instrument-selected.v1` instead of reusing or overloading `message.info`; keep existing wire values stable unless a documented migration changes them.
 - Validate structured payloads at subscriber boundaries with their exported type guard, and never publish holdings, ratings, exposures, or entitlements; publish identifiers and let each subscriber resolve data through its own domain service and access checks.
-- Declare each widget's versioned `publishes` and `subscribes` wire values in its metadata file; `npx nx run projects:check` verifies them and composition validation checks required links against them.
+- Declare each widget's versioned `publishes` and `subscribes` wire values in its metadata file; `npx nx run projects:check` verifies them, composition save validation checks required links against them, and publish-time validation checks them again against the candidate environment catalogue before recording a publication.
 - Use `INTEROP_MESSAGE_CATALOG` for message labels, descriptions, icons, and severities; do not duplicate per-type maps in widgets.
 - Use `createInteropMessage(type, payload)` for publishes and `subscribeMany()` for selectable subscription sets.
 - Do not add `@Broadcast`, `@Subscribe`, or class decorators; use the typed service and client API.
 - Do not import one widget remote from another or use DOM events for interop.
 - Keep `@interop/interop` free of design system UI, showcase imports, routes, capabilities, and backend endpoint paths.
 - Register shared interop runtime through `createSharedConfig()` in `tools/module-federation/shared.ts`.
-- Keep the pilot on app-level private routing (`private:<appId>`); add explicit workspace-level private routing before supporting several independent research contexts inside one app.
+- Keep channel selections per app, resolve private channels per app and workspace as `private:<appId>:<workspaceId>`, and keep shared colour selections app-wide as `shared:<color>`; route subscribers with their own workspace ID through `InteropService.channelKeyFor()`, and follow [ADR 0030](../../docs/adr/0030-workspace-scoped-private-channel-routing.md).
 - Load the `interop-manager` skill before changing interop contracts, catalog entries, host commands, or interop documentation.

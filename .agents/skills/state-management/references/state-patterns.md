@@ -244,7 +244,7 @@ Pass IDs, context, and channel identity into shared components through inputs, a
 
 Use `InteropService`, `injectInterop()`, and the typed message catalog in `@interop/interop` for cross-widget pub/sub instead of importing peer widgets or using an untyped event bus.
 App channel selections live in the route-scoped `AppChannelStore`, persist through `/api/me/app-channels`, and sync into `InteropService`.
-Private selections resolve to `private:<appId>`; shared colour selections resolve to `shared:<color>`.
+Private selections resolve to `private:<appId>:<workspaceId>` per workspace; shared colour selections resolve to `shared:<color>` app-wide.
 
 ```ts
 import {

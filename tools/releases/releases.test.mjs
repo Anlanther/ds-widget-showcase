@@ -88,7 +88,7 @@ test("semver ranges gate host contract and singleton compatibility", () => {
 test("fixture releases and pointers validate against the registry and host profile", () => {
     const configuration = loadReleaseConfiguration();
     assert.deepEqual(configuration.errors, []);
-    assert.equal(configuration.releases.length, 4);
+    assert.equal(configuration.releases.length, 8);
     assert.deepEqual(Object.keys(configuration.pointersByEnvironment).sort(), [
         "development",
         "preview",
@@ -289,22 +289,22 @@ test("promotion updates one project pointer and catalogue without touching anoth
         ...context,
         environment: "development",
         projectId: "issuer-research",
-        releaseId: "issuer-research-1.1.0",
+        releaseId: "issuer-research-1.3.0",
         expectedRevision: 1,
         reason: "Promote pilot build",
         session: session("analyst", ["team-investment-research"]),
         nowIso: NOW,
     });
     assert.equal(promoted.ok, true);
-    assert.equal(promoted.pointer.releaseId, "issuer-research-1.1.0");
+    assert.equal(promoted.pointer.releaseId, "issuer-research-1.3.0");
     assert.equal(promoted.pointer.revision, 2);
-    assert.equal(promoted.pointer.previousReleaseId, "issuer-research-1.0.0");
+    assert.equal(promoted.pointer.previousReleaseId, "issuer-research-1.2.0");
     assert.equal(promoted.catalogue.catalogueRevision, 2);
     assert.equal(
         promoted.catalogue.entries.find(
             (entry) => entry.widgetType === "security-search",
         ).version,
-        "1.1.0",
+        "1.3.0",
     );
     const afterPortfolio =
         state.releasePointers.environments.development.pointers.find(
@@ -315,7 +315,7 @@ test("promotion updates one project pointer and catalogue without touching anoth
         state.catalogues.snapshots.development.entries.find(
             (entry) => entry.widgetType === "portfolio-exposure",
         ).version,
-        "1.0.0",
+        "1.1.0",
     );
     assert.equal(state.releaseAudit.entries.at(-1).action, "promote");
 
@@ -324,7 +324,7 @@ test("promotion updates one project pointer and catalogue without touching anoth
         ...context,
         environment: "development",
         projectId: "issuer-research",
-        releaseId: "issuer-research-1.0.0",
+        releaseId: "issuer-research-1.2.0",
         expectedRevision: 1,
         session: session("analyst", ["team-investment-research"]),
         nowIso: NOW,
@@ -337,7 +337,7 @@ test("promotion updates one project pointer and catalogue without touching anoth
         ...context,
         environment: "development",
         projectId: "portfolio-exposure",
-        releaseId: "portfolio-exposure-1.0.0",
+        releaseId: "portfolio-exposure-1.1.0",
         expectedRevision: 1,
         session: session("analyst", ["team-investment-research"]),
         nowIso: NOW,
@@ -354,7 +354,7 @@ test("rollback restores only the failed project and stale rollbacks are rejected
         ...context,
         environment: "development",
         projectId: "issuer-research",
-        releaseId: "issuer-research-1.1.0",
+        releaseId: "issuer-research-1.3.0",
         expectedRevision: 1,
         session: analyst,
         nowIso: NOW,
@@ -372,7 +372,7 @@ test("rollback restores only the failed project and stale rollbacks are rejected
         environment: "development",
         projectId: "issuer-research",
         expectedRevision: 2,
-        failedReleaseId: "issuer-research-1.0.0",
+        failedReleaseId: "issuer-research-1.2.0",
         session: analyst,
         nowIso: NOW,
     });
@@ -385,7 +385,7 @@ test("rollback restores only the failed project and stale rollbacks are rejected
         environment: "development",
         projectId: "issuer-research",
         expectedRevision: 1,
-        failedReleaseId: "issuer-research-1.1.0",
+        failedReleaseId: "issuer-research-1.3.0",
         session: analyst,
         nowIso: NOW,
     });
@@ -398,20 +398,20 @@ test("rollback restores only the failed project and stale rollbacks are rejected
         environment: "development",
         projectId: "issuer-research",
         expectedRevision: 2,
-        failedReleaseId: "issuer-research-1.1.0",
+        failedReleaseId: "issuer-research-1.3.0",
         reason: "Smoke test regression",
         session: analyst,
         nowIso: NOW,
     });
     assert.equal(rolledBack.ok, true);
-    assert.equal(rolledBack.pointer.releaseId, "issuer-research-1.0.0");
+    assert.equal(rolledBack.pointer.releaseId, "issuer-research-1.2.0");
     assert.equal(rolledBack.pointer.revision, 3);
-    assert.equal(rolledBack.pointer.previousReleaseId, "issuer-research-1.1.0");
+    assert.equal(rolledBack.pointer.previousReleaseId, "issuer-research-1.3.0");
     assert.equal(
         rolledBack.catalogue.entries.find(
             (entry) => entry.widgetType === "security-search",
         ).version,
-        "1.0.0",
+        "1.2.0",
     );
     assert.equal(rolledBack.catalogue.catalogueRevision, 3);
     const otherPointer =

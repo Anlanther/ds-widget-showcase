@@ -20,11 +20,12 @@ See [workspace-projects.md](./workspace-projects.md) for per-project entries, ke
 
 - `nx.json` configures build caching, eslint target inference, Storybook plugin targets, `@nx/rspack/plugin` inferred Rspack build and serve targets, release versioning, a fixed release group for the design system packages, and `scss` style defaults for generated Angular projects.
 - `tools/ports` holds the shared workspace port registry, widget port allocation helpers, the Nx graph launcher, the `ports:check` target, and optional local devcontainer synchronization; see [port-registry.md](../tools/ports/docs/port-registry.md).
-- `tools/projects` validates the project registry, shared package records, ownership tags, widget metadata capabilities, composition fixtures and generated CODEOWNERS; see [domain-ownership.md](./domain-ownership.md).
+- `tools/projects` validates the project registry, shared package records, ownership tags, widget metadata capabilities, composition fixtures, versioned composition export documents and generated CODEOWNERS; see [domain-ownership.md](./domain-ownership.md).
 - `tools/releases` validates the host runtime profile, immutable release descriptors, environment pointers, host compatibility, catalogue snapshots and immutable asset publication; see [widget-release-model.md](./widget-release-model.md).
+- `tools/local-backend` serves the shared catalog, workflow maintainer composition authoring with versioned import and export, catalogue search, composition publications, release records and per-user state, with unit tests through `npx nx run local-backend:test`; see [local-backend.md](../tools/local-backend/docs/local-backend.md).
 - `tools/docs-check` validates docs index hierarchies, local links, ADR rows, package README pointers, project docs coverage and Markdown dash style through `docs:check`; see [check-docs.md](../tools/docs-check/docs/check-docs.md).
 - `configuration/projects/` holds one reviewed ownership record per project including `sharedPackages` maintainer records.
-- `configuration/apps/<workflow-id>/` holds reviewed app seeds and shared composition fixtures.
+- `configuration/apps/<workflow-id>/` holds reviewed app seeds and shared composition fixtures, including the Batch 2 and 3 workflow apps `research-task-routing` and `client-reporting`.
 - `configuration/host/`, `configuration/releases/<project-id>/` and `configuration/environments/<environment>/` hold the host runtime profile, immutable release descriptors and seeded non-production pointers.
 - `eslint.config.mjs` configures `@nx/enforce-module-boundaries` with the tag constraints listed in [dependency boundaries](./design-system-development.md#dependency-boundaries); `project:` and `domain:` tags classify ownership and do not constrain imports.
 - Widget remotes live under `apps/widgets/<domain>/<widget>` and carry one `project:<id>` and one `domain:<id>` tag alongside `scope:widgets` and `type:widget-remote`.
@@ -51,6 +52,7 @@ npm run docs:check
 npm run test:tools
 npx nx run projects:check
 npx nx run releases:check
+npx nx run local-backend:test
 npx nx run ports:check
 npx nx run interop:check-docs
 npm run test:visual

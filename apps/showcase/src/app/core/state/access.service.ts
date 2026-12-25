@@ -23,6 +23,13 @@ export class AccessService {
     readonly role = computed(() => this.auth.session()?.role ?? null, {
         debugName: "access.role",
     });
+    readonly teams = computed(() => this.auth.session()?.teams ?? [], {
+        debugName: "access.teams",
+    });
+    readonly workflowMaintainerProjects = computed(
+        () => this.auth.session()?.workflowMaintainerProjects ?? [],
+        { debugName: "access.workflowMaintainerProjects" },
+    );
     readonly canManageWidgets = computed(
         () => this.capabilities().manageWidgets,
         { debugName: "access.canManageWidgets" },
@@ -31,14 +38,17 @@ export class AccessService {
         () => this.capabilities().manageWorkspaces,
         { debugName: "access.canManageWorkspaces" },
     );
-    readonly canManageApps = computed(
-        () => this.capabilities().manageApps,
-        { debugName: "access.canManageApps" },
-    );
+    readonly canManageApps = computed(() => this.capabilities().manageApps, {
+        debugName: "access.canManageApps",
+    });
     readonly canSwitchAppChannel = computed(
         () => this.capabilities().switchAppChannel,
         { debugName: "access.canSwitchAppChannel" },
     );
+
+    canAuthorComposition(projectId: string): boolean {
+        return this.workflowMaintainerProjects().includes(projectId);
+    }
 
     appDecision(appId: string): AccessDecision {
         if (appId.startsWith("created:")) {

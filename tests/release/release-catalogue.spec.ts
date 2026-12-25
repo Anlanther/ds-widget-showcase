@@ -132,15 +132,15 @@ test.describe("autonomous widget releases", () => {
             ),
         ).toMatchObject({
             projectId: "issuer-research",
-            releaseId: "issuer-research-1.0.0",
-            version: "1.0.0",
+            releaseId: "issuer-research-1.2.0",
+            version: "1.2.0",
             disabled: false,
         });
         expect(remoteRequests).toEqual(
             expect.arrayContaining([
-                "http://localhost:4300/releases/widgets/issuer-research/security-search/1.0.0/remoteEntry.js",
-                "http://localhost:4300/releases/widgets/issuer-research/credit-ratings/1.0.0/remoteEntry.js",
-                "http://localhost:4300/releases/widgets/portfolio-exposure/portfolio-exposure/1.0.0/remoteEntry.js",
+                "http://localhost:4300/releases/widgets/issuer-research/security-search/1.2.0/remoteEntry.js",
+                "http://localhost:4300/releases/widgets/issuer-research/credit-ratings/1.2.0/remoteEntry.js",
+                "http://localhost:4300/releases/widgets/portfolio-exposure/portfolio-exposure/1.1.0/remoteEntry.js",
             ]),
         );
         expect(
@@ -170,7 +170,7 @@ test.describe("autonomous widget releases", () => {
                     headers: { "content-type": "application/json" },
                     body: JSON.stringify({
                         expectedRevision: 1,
-                        releaseId: "issuer-research-1.1.0",
+                        releaseId: "issuer-research-1.3.0",
                         reason: "Pilot promotion",
                     }),
                 },
@@ -184,7 +184,7 @@ test.describe("autonomous widget releases", () => {
                     headers: { "content-type": "application/json" },
                     body: JSON.stringify({
                         expectedRevision: 1,
-                        releaseId: "issuer-research-1.0.0",
+                        releaseId: "issuer-research-1.2.0",
                     }),
                 },
             );
@@ -195,7 +195,7 @@ test.describe("autonomous widget releases", () => {
                     headers: { "content-type": "application/json" },
                     body: JSON.stringify({
                         expectedRevision: 1,
-                        releaseId: "portfolio-exposure-1.0.0",
+                        releaseId: "portfolio-exposure-1.1.0",
                     }),
                 },
             );
@@ -224,31 +224,31 @@ test.describe("autonomous widget releases", () => {
         expect(result.promoteStatus).toBe(200);
         expect(result.promoted.pointer).toMatchObject({
             projectId: "issuer-research",
-            releaseId: "issuer-research-1.1.0",
+            releaseId: "issuer-research-1.3.0",
             revision: 2,
-            previousReleaseId: "issuer-research-1.0.0",
+            previousReleaseId: "issuer-research-1.2.0",
         });
         expect(result.promoted.catalogueRevision).toBe(2);
         expect(result.staleStatus).toBe(409);
         expect(result.deniedStatus).toBe(403);
         expect(result.portfolio).toMatchObject({
-            releaseId: "portfolio-exposure-1.0.0",
+            releaseId: "portfolio-exposure-1.1.0",
             revision: 1,
         });
         expect(
             result.catalogue.entries.find(
                 (entry) => entry.widgetType === "security-search",
             )?.version,
-        ).toBe("1.1.0");
+        ).toBe("1.3.0");
         expect(
             result.catalogue.entries.find(
                 (entry) => entry.widgetType === "portfolio-exposure",
             )?.version,
-        ).toBe("1.0.0");
+        ).toBe("1.1.0");
 
         const promotedRemoteRequests: string[] = [];
         page.on("request", (request) => {
-            if (request.url().includes("security-search/1.1.0/")) {
+            if (request.url().includes("security-search/1.3.0/")) {
                 promotedRemoteRequests.push(request.url());
             }
         });
@@ -256,7 +256,7 @@ test.describe("autonomous widget releases", () => {
         await selectInstrumentAndVerifyResearchFlow(page);
         expect(promotedRemoteRequests).toEqual(
             expect.arrayContaining([
-                "http://localhost:4300/releases/widgets/issuer-research/security-search/1.1.0/remoteEntry.js",
+                "http://localhost:4300/releases/widgets/issuer-research/security-search/1.3.0/remoteEntry.js",
             ]),
         );
 
@@ -268,7 +268,7 @@ test.describe("autonomous widget releases", () => {
                     headers: { "content-type": "application/json" },
                     body: JSON.stringify({
                         expectedRevision: 2,
-                        failedReleaseId: "issuer-research-1.1.0",
+                        failedReleaseId: "issuer-research-1.3.0",
                         reason: "Simulated smoke test failure",
                     }),
                 },
@@ -283,13 +283,13 @@ test.describe("autonomous widget releases", () => {
         });
         expect(rollback.status).toBe(200);
         expect(rollback.body.pointer).toMatchObject({
-            releaseId: "issuer-research-1.0.0",
+            releaseId: "issuer-research-1.2.0",
             revision: 3,
-            previousReleaseId: "issuer-research-1.1.0",
+            previousReleaseId: "issuer-research-1.3.0",
         });
         expect(rollback.body.catalogueRevision).toBe(3);
         expect(rollback.portfolio).toMatchObject({
-            releaseId: "portfolio-exposure-1.0.0",
+            releaseId: "portfolio-exposure-1.1.0",
             revision: 1,
         });
 
@@ -302,7 +302,7 @@ test.describe("autonomous widget releases", () => {
             rolledBackCatalogue.entries.find(
                 (entry) => entry.widgetType === "security-search",
             )?.version,
-        ).toBe("1.0.0");
+        ).toBe("1.2.0");
     });
 
     test("filters restricted widgets from the viewer catalogue snapshot", async ({
@@ -322,7 +322,7 @@ test.describe("autonomous widget releases", () => {
             catalogue.entries.find(
                 (entry) => entry.widgetType === "security-search",
             )?.version,
-        ).toBe("1.0.0");
+        ).toBe("1.2.0");
     });
 
     test("disables and restores a widget with an unavailable placeholder preserving placement", async ({

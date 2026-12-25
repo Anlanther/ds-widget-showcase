@@ -23,14 +23,19 @@ Each record declares `schemaVersion`, a stable `projectId`, its current `domainI
 Production approval is never implicit: an environment listed in `supportedEnvironments` must declare explicit approver teams in `releaseApprovers`.
 Those approver teams authorize environment pointer promotion and rollback through the release model in [widget-release-model.md](./widget-release-model.md).
 
-| Project ID           | Domain                 | Maintainer team             | Current artefacts                                                                                                     |
-| -------------------- | ---------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `showcase-examples`  | `core`                 | `team-core`                 | Core example widgets, generic toolkits and showcase host samples                                                      |
-| `issuer-research`    | `investment-research`  | `team-investment-research`  | `security-search`, `credit-ratings` widgets, `@research-service/research-service` and shared `@widget-kit/instrument` |
-| `portfolio-exposure` | `portfolio-management` | `team-portfolio-management` | `portfolio-exposure` widget and `@portfolio-service/portfolio-service`                                                |
+| Project ID              | Domain                 | Maintainer team             | Current artefacts                                                                                                     |
+| ----------------------- | ---------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `showcase-examples`     | `core`                 | `team-core`                 | Core example widgets, generic toolkits and showcase host samples                                                      |
+| `issuer-research`       | `investment-research`  | `team-investment-research`  | `security-search`, `credit-ratings` widgets, `@research-service/research-service` and shared `@widget-kit/instrument` |
+| `portfolio-exposure`    | `portfolio-management` | `team-portfolio-management` | `portfolio-exposure` widget and `@portfolio-service/portfolio-service`                                                |
+| `research-task-routing` | `workflow-automation`  | `team-workflow-automation`  | Batch 2 workflow owner for the seeded `research-task-routing` composition and app, with no widget releases            |
+| `client-reporting`      | `client-reporting`     | `team-client-reporting`     | Batch 3 workflow owner for the seeded `client-reporting` composition and app, with no widget releases                 |
 
 Team IDs in the registry are fixture identifiers for local validation.
 Real deployments require environment approver mappings that resolve to real review teams.
+Workflow maintainers are the `maintainers` and `reviewers` teams of the project named by a composition's `ownerProjectId`.
+They can write, import and publish compositions owned by that project, while widget release registration and environment pointer promotion stay with each widget project's own maintainer and release teams; workflow owners never gain deployment rights over the widgets their compositions reference.
+The `research-task-routing` and `client-reporting` fixture projects have no widget remotes and seed the Batch 2 and Batch 3 workflow compositions so workflow authoring can be proven without widget release rights.
 
 ## Shared packages
 
@@ -105,7 +110,8 @@ A maintainer transfer updates registry maintainers, reviewers and release approv
 
 ## Access boundaries
 
-Access decisions come from backend capabilities and access rules, not from domain ownership or widget presence.
+Access decisions come from backend capabilities, workflow maintainer teams and access rules, not from domain ownership or widget presence.
+Workflow maintainers author and publish compositions through their owner project's maintainer and reviewer teams; see [ADR 0029](./adr/0029-workflow-maintainer-composition-authoring-and-promotion.md).
 The local backend applies pilot rules keyed by catalog app, workspace and widget IDs in `tools/local-backend/access-rules.mjs`: the Portfolio Desk app is hidden from viewers, the Research workspace is locked read-only for viewers, and its Credit Ratings and Portfolio Exposure widgets are hidden from viewers; see [auth-and-access.md](../apps/showcase/docs/auth-and-access.md).
 
 - Release permissions come from the project registry and environment pointer rules, not from workspace capabilities or domain ownership; production identity, entitlements and release approvers remain explicit launch decisions.
@@ -116,6 +122,8 @@ The local backend applies pilot rules keyed by catalog app, workspace and widget
 npx nx run projects:check
 npx nx run projects:sync-codeowners
 npx nx run projects:test
+npx nx run local-backend:test
+npm run test:tools
 ```
 
 See [ADR 0022](./adr/0022-project-registry-ownership-tags-and-codeowners.md) for the registry and review decision, [ADR 0025](./adr/0025-domain-nested-widget-layout-and-stable-identity.md) for nested widget paths, stable identity and shared package maintainer records, and [widget-onboarding.md](./widget-onboarding.md) for the complete widget onboarding checklist.

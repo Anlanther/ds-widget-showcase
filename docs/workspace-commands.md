@@ -57,7 +57,7 @@ npm run test:visual
 Run selected root specs:
 
 ```sh
-npm run test:visual -- tests/research-workspace.spec.ts tests/interop.spec.ts tests/workbench-layout.spec.ts tests/widget-state.spec.ts
+npm run test:visual -- tests/research-workspace.spec.ts tests/composition-authoring.spec.ts tests/interop.spec.ts tests/workbench-layout.spec.ts tests/widget-state.spec.ts
 ```
 
 Update changed visual snapshots:
@@ -93,6 +93,7 @@ Run workspace tooling tests:
 ```sh
 npm run test:tools
 npx nx run projects:test
+npx nx run local-backend:test
 npx nx run releases:test
 npx nx run local-widget-host:test
 npx nx run docs:test
@@ -209,7 +210,7 @@ npx nx run projects:sync-codeowners
 Publish or verify immutable widget release assets:
 
 ```sh
-node tools/releases/publish-release.mjs --descriptor configuration/releases/issuer-research/issuer-research-1.0.0.json
+node tools/releases/publish-release.mjs --descriptor configuration/releases/issuer-research/issuer-research-1.2.0.json
 node tools/releases/check-releases.mjs --verify-assets
 ```
 

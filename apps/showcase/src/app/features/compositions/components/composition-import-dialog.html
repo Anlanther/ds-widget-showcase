@@ -1,0 +1,53 @@
+<ds-dialog
+    data-test="compimp-root"
+    [open]="open()"
+    (openChange)="onOpenChange($event)"
+    heading="Import composition"
+    description="Paste a versioned composition export document. Importing unchanged content keeps the current revision."
+    maxWidth="680px"
+>
+    <ds-stack [gap]="3">
+        @if (error()) {
+        <ds-banner tone="danger" role="alert" data-test="compimp-error">
+            {{ error() }}
+        </ds-banner>
+        }
+        <div class="compimp-field">
+            <label for="composition-import-text">Export JSON</label>
+            <textarea
+                id="composition-import-text"
+                data-test="compimp-textarea"
+                rows="14"
+                spellcheck="false"
+                [value]="text()"
+                (input)="onTextChange($any($event.target).value)"
+            ></textarea>
+        </div>
+        <ds-input
+            data-test="compimp-expected-revision"
+            label="Expected revision"
+            type="number"
+            [min]="0"
+            hint="Use 0 for a new composition or the current revision when replacing an existing one"
+            [value]="expectedRevision().toString()"
+            (valueChange)="onExpectedRevisionChange($event)"
+        />
+    </ds-stack>
+    <div dsDialogFooter>
+        <ds-button
+            variant="ghost"
+            data-test="compimp-cancel"
+            (clicked)="onCancel()"
+        >
+            Cancel
+        </ds-button>
+        <ds-button
+            variant="primary"
+            iconStart="upload"
+            data-test="compimp-submit"
+            (clicked)="onSubmit()"
+        >
+            Import composition
+        </ds-button>
+    </div>
+</ds-dialog>

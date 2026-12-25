@@ -41,11 +41,11 @@ Read only the files a step needs.
 - Export and call a runtime payload validator for structured payloads, such as `isResearchInstrumentSelectedPayload()`, at subscriber boundaries.
 - Keep text-payload selectors on `INTEROP_TEXT_MESSAGE_TYPES` and `isTextInteropMessageType()`, and extend `interopMessageText()` for every new payload so generic subscribers can display it.
 - Never publish holdings, ratings, exposures, or entitlements; publish identifiers and let each subscriber resolve data through its own domain service and access checks.
-- Declare widget `publishes` and `subscribes` versioned wire values in widget metadata; composition validation checks required links against that metadata, and `npx nx run projects:check` verifies the values against the enum.
-- Keep the pilot on app-level private routing `private:<appId>`; add workspace-level private routing before several independent research contexts share one app.
+- Declare widget `publishes` and `subscribes` versioned wire values in widget metadata; composition validation checks required links against that metadata on save, and publish-time validation checks them again against the candidate environment catalogue where unavailable, restricted or incompatible references fail before partial publication; `npx nx run projects:check` verifies the values against the enum.
+- Resolve private channels per app and workspace as `private:<appId>:<workspaceId>` through `resolveAppChannelKey(appId, selection, workspaceId)`, route subscribers by their own workspace ID through `InteropService.channelKeyFor()`, and keep shared colour selections app-wide as `shared:<color>`; see [ADR 0030](../../../docs/adr/0030-workspace-scoped-private-channel-routing.md).
 - Keep `INTEROP_MESSAGE_CATALOG` exhaustive with `type`, `label`, `description`, `icon`, and one of the semantic severities `info`, `warning`, or `danger`.
 - Do not import `@design-system/*` into `libs/interop`; catalog metadata stays design-system-agnostic.
-- Keep `InteropService` as the root `@Service()` singleton owning app channel selections, publish-time routing, subscriptions, self-echo default exclusion, and error isolation.
+- Keep `InteropService` as the root `@Service()` singleton owning app channel selections, workspace-aware publish-time routing, subscriptions, self-echo default exclusion, and error isolation.
 - Keep `injectInterop` as the widget-scoped client with `publish`, `subscribe`, `subscribeMany`, `subscribeAll`, reactive `selection`, and `DestroyRef` cleanup.
 - Use `createInteropMessage(type, payload)` instead of repeating publish switches, and `subscribeMany` instead of manual subscription arrays.
 - Do not add `@Broadcast`, `@Subscribe`, or class decorators. Use the typed service and client API; [ADR 0015](../../../docs/adr/0015-interop-library-and-message-catalog.md) records the rejected decorator alternative.

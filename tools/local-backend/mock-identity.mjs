@@ -31,6 +31,8 @@ export const MOCK_PERSONAS = [
             "team-core",
             "team-investment-research",
             "team-portfolio-management",
+            "team-workflow-automation",
+            "team-client-reporting",
         ],
         role: "workspace-admin",
     },
@@ -41,7 +43,11 @@ export const MOCK_PERSONAS = [
         description:
             "Analytics member with locked and hidden apps, workspaces, and widgets.",
         groups: ["showcase-members", "analytics"],
-        teams: ["team-investment-research"],
+        teams: [
+            "team-investment-research",
+            "team-workflow-automation",
+            "team-client-reporting",
+        ],
         role: "workspace-member",
     },
     {

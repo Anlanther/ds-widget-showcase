@@ -1,0 +1,40 @@
+<ds-dialog
+    data-test="compexp-root"
+    [open]="open()"
+    (openChange)="onOpenChange($event)"
+    heading="Export composition"
+    [description]="
+        'Versioned export document for ' +
+        (workflowId() ?? 'this composition') +
+        '. Paste it into Import to move the definition without copying local state.'
+    "
+    maxWidth="680px"
+>
+    <ds-stack [gap]="3">
+        @if (error()) {
+        <ds-banner tone="danger" role="alert" data-test="compexp-error">
+            {{ error() }}
+        </ds-banner>
+        }
+        <div class="compexp-field">
+            <label for="composition-export-text">Composition export JSON</label>
+            <textarea
+                id="composition-export-text"
+                data-test="compexp-textarea"
+                rows="16"
+                readonly
+                [value]="loading() ? 'Loading export...' : json()"
+            ></textarea>
+        </div>
+    </ds-stack>
+    <div dsDialogFooter>
+        <ds-button
+            variant="primary"
+            iconStart="check"
+            data-test="compexp-close"
+            (clicked)="onClose()"
+        >
+            Close
+        </ds-button>
+    </div>
+</ds-dialog>

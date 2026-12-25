@@ -70,6 +70,10 @@
                 (openApp)="onOpenApp($event)"
             />
         </main>
+        } @else if (isCompositionsActive()) {
+        <main class="shell__page">
+            <app-compositions-page />
+        </main>
         }
         <div
             class="shell__workspaces"

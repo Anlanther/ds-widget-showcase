@@ -8,6 +8,8 @@ Accepted
 
 2026-12-25
 
+The deferral of workspace-level private channel routing is superseded by [ADR 0030: Workspace-Scoped Private Channel Routing](./0030-workspace-scoped-private-channel-routing.md); the versioned contract, capability metadata and privacy decisions stay in effect.
+
 ## Scope
 
 - `interop`

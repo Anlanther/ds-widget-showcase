@@ -1,0 +1,104 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+    min-width: 0;
+    min-height: 0;
+    color: var(--ds-color-text);
+    font-family: var(--ds-font-family);
+}
+
+.composer {
+    @include ds.stack(5);
+}
+
+.composer__layout {
+    display: grid;
+    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+    gap: var(--ds-space-4);
+    align-items: start;
+}
+
+.composer__list,
+.composer__editor {
+    min-width: 0;
+}
+
+.composer__list {
+    @include ds.surface();
+    @include ds.stack(3);
+    padding: var(--ds-space-4);
+    position: sticky;
+    top: var(--ds-space-4);
+    max-height: calc(100dvh - var(--ds-space-8));
+    overflow-y: auto;
+}
+
+.composer__list-header,
+.composer-row__header,
+.composer-row__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-2);
+}
+
+.composer__list-header h2 {
+    @include ds.heading(lg);
+    margin: 0;
+}
+
+.composer__rows {
+    @include ds.stack(3);
+}
+
+.composer-row {
+    @include ds.stack(2);
+    padding: var(--ds-space-3);
+    border: 1px solid var(--ds-color-border);
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-color-surface);
+}
+
+.composer-row--selected {
+    border-color: var(--ds-color-primary-border);
+    background: var(--ds-color-primary-subtle);
+}
+
+.composer-row__title {
+    @include ds.stack(1);
+    min-width: 0;
+}
+
+.composer-row__meta {
+    @include ds.inline(2, center, flex-start, wrap);
+    color: var(--ds-color-text-muted);
+    font-size: var(--ds-font-size-sm);
+}
+
+.composer-row__actions {
+    justify-content: flex-start;
+}
+
+.composer__meta {
+    @include ds.muted-text(sm);
+}
+
+@include ds.breakpoint-down(lg) {
+    .composer__layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .composer__list {
+        position: static;
+        max-height: none;
+        overflow-y: visible;
+    }
+}
+
+@include ds.breakpoint-down(md) {
+    .composer__list {
+        padding: var(--ds-space-3);
+    }
+}

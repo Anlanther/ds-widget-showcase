@@ -1,0 +1,15 @@
+{
+    "schemaVersion": 1,
+    "projectId": "research-task-routing",
+    "domainId": "workflow-automation",
+    "description": "Synthetic Batch 2 workflow owner for cross-domain research task routing.",
+    "maintainers": ["team-workflow-automation"],
+    "reviewers": ["team-workflow-automation"],
+    "supportedEnvironments": ["preview", "development"],
+    "releaseApprovers": {
+        "preview": ["team-workflow-automation"],
+        "development": ["team-workflow-automation"]
+    },
+    "integrationSuites": ["tests/composition-authoring.spec.ts"],
+    "supportRunbook": "docs/domain-ownership.md"
+}

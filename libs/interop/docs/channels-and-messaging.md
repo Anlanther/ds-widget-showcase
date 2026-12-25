@@ -8,10 +8,11 @@ The full list of message types and payload shapes lives in the [message catalog]
 
 - Each app (workbench tab) has a stable app ID from `appIdForTabId(tab.id)`: `seed:<tabId>` for legacy seeded tabs, `builtin:<slug>` for seeded built-in catalog apps, `managed:<uuid>` for admin-created catalog apps, and legacy `created:<uuid>` for migrated created apps.
 - `AppChannelSelection` is `{ kind: "private" }` or `{ kind: "shared", color }`, where `color` is one of `red`, `amber`, `green`, `blue`, or `violet`.
-- Private is the default selection and always resolves to `private:<appId>`, so two apps on private channels never share a channel key.
-- Shared colour selections resolve to `shared:<color>` and match across every app that selected that colour.
-- An app has exactly one active channel at a time; switching to a colour leaves the app's private channel, and switching back to private isolates it again.
-- The app channel covers every workspace in the app, so widgets in different workspaces resolve to the same channel key; the research pilot keeps one research workspace per private app and defers workspace-level private routing until multiple independent research contexts must share an app.
+- Private is the default selection and resolves to `private:<appId>:<workspaceId>`, so neither two apps nor two workspaces in the same app share a private channel key.
+- Shared colour selections resolve to `shared:<color>` and match across every app and workspace that selected that colour.
+- An app has one active channel selection at a time: private selections isolate each workspace inside the app, and selecting a shared colour applies to every workspace in the app.
+- `resolveAppChannelKey(appId, selection, workspaceId)` includes the workspace segment for private selections and omits it for shared colours; runtime routing always supplies sender and subscriber workspace IDs.
+- The source of workspace-scoped private routing is [ADR 0030](../../../docs/adr/0030-workspace-scoped-private-channel-routing.md).
 - `parseAppChannelMap()` and `serializeAppChannelMap()` convert persisted `Record<string, AppChannelSelection>` payloads to and from `ReadonlyMap` values.
 
 ## Messages
@@ -22,7 +23,7 @@ The full list of message types and payload shapes lives in the [message catalog]
 - `createInteropMessage(type, payload)` builds a correlated message without a type switch, and `interopMessageText()` returns a display summary for every catalog type.
 - `INTEROP_TEXT_MESSAGE_TYPES` and `isTextInteropMessageType()` restrict generic text-message widgets to text payload types.
 - `INTEROP_MESSAGE_CATALOG` supplies display metadata for every message type, and the [message catalog](./message-catalog.md) documents them.
-- Widget metadata declares versioned `publishes` and `subscribes` capabilities so composition validation can check required message links before saving a workflow.
+- Widget metadata declares versioned `publishes` and `subscribes` capabilities so composition validation can check required message links before saving a workflow and again against the candidate environment catalogue at publication.
 - Never publish holdings, ratings, exposures, or entitlements on the bus; publish identifiers and let each subscriber resolve data through its own domain service and access checks.
 - Keep cross-widget message contracts in `InteropMessageType` and `InteropMessagePayloadMap`; widget-internal interactions stay in local signals and do not use the bus.
 
@@ -31,7 +32,7 @@ The full list of message types and payload shapes lives in the [message catalog]
 `InteropService` is a root `@Service()` singleton shared across the host and every remote through `createSharedConfig()` in [`tools/module-federation/shared.ts`](../../../tools/module-federation/shared.ts).
 
 - The host sets app channel selections with `setAppChannel()`, `replaceAppChannels()`, or `resetAppChannels()`.
-- `publish(sender, message)` resolves the sender app's current channel key at publish time and delivers only to subscribers whose app currently resolves to the same key and whose message type matches.
+- `publish(sender, message)` resolves the sender app selection with the sender workspace ID through `channelKeyFor(appId, workspaceId)` at publish time and delivers only to subscribers whose app selection and workspace currently resolve to the same key and whose message type matches.
 - Subscriptions are stored against the widget identity resolver, so switching an app channel reroutes existing subscriptions without resubscribing.
 - A widget instance does not receive its own published messages by default; other instances of the same widget type in the same or other workspaces still receive them.
 - Subscriber handler errors are caught and logged so one widget cannot stop delivery to other widgets.
@@ -84,7 +85,7 @@ Static and dynamic subscription needs are covered by the typed client methods, a
 - [`app-channel.store.ts`](../../../apps/showcase/src/app/features/workbench/state/app-channel/app-channel.store.ts) is a route-scoped store that loads per-user selections from `GET /api/me/app-channels`, saves through `PUT /api/me/app-channels`, and syncs effective selections into `InteropService`.
 - [`app-channel.persistence.ts`](../../../apps/showcase/src/app/features/workbench/state/app-channel/app-channel.persistence.ts) uses the shared `parseAppChannelMap()` and `serializeAppChannelMap()` helpers and remains showcase-owned.
 - Switching requires the `switchAppChannel` capability, which only `workspace-admin` receives; the backend also rejects writes without it with `403`.
-- [`channel-selector.ts`](../../../apps/showcase/src/app/features/workbench/components/channel-selector/channel-selector.ts) renders the private and colour options in the workspace sidebar, disabled for roles without the capability.
+- [`channel-selector.ts`](../../../apps/showcase/src/app/features/workbench/components/channel-selector/channel-selector.ts) renders the `Private (this workspace)` and colour options in the workspace sidebar, disabled for roles without the capability.
 - Logout and route teardown reset runtime selections; widget subscriptions clean up when their components are destroyed.
 - [ADR 0005](../../../docs/adr/0005-widget-contract-messaging-and-host-commands.md) records the channel and persistence decisions, and [ADR 0009](../../../docs/adr/0009-showcase-shell-and-workbench.md) records the keep-alive mounting that makes cross-app delivery live.
 

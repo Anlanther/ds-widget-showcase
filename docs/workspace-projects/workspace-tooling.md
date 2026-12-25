@@ -17,9 +17,9 @@ Key paths:
 
 ## local-backend
 
-`local-backend` is the local Node HTTP mock backend in `tools/local-backend` for OAuth sessions, the shared app and workspace catalog, shared composition definitions, widget release records, and persisted user state.
-It serves JSON endpoints under `/api` on port `4400`, stores state in `tmp/local-backend/state.json`, sets an HttpOnly session cookie, scopes user state to the authenticated persona, seeds the shared catalog from built-in records and reviewed app seeds under `configuration/apps/<workflow-id>/app.json`, seeds shared compositions from `configuration/apps/<workflow-id>/composition.json`, and seeds release descriptors, environment pointers, catalogue snapshots and availability records from `configuration/releases`, `configuration/environments` and `configuration/host`.
-`npx nx run local-backend:serve` starts the backend and builds the Node date-service entry first; `showcase:local` proxies `/api` to it.
+`local-backend` is the local Node HTTP mock backend in `tools/local-backend` for OAuth sessions, the shared app and workspace catalog, shared composition definitions and publications, catalogue search, widget release records, and persisted user state.
+It serves JSON endpoints under `/api` on port `4400`, stores state in `tmp/local-backend/state.json`, sets an HttpOnly session cookie, scopes user state to the authenticated persona, seeds the shared catalog from built-in records and reviewed app seeds under `configuration/apps/<workflow-id>/app.json`, seeds shared compositions and publications from `configuration/apps/<workflow-id>/composition.json`, and seeds release descriptors, environment pointers, catalogue snapshots and availability records from `configuration/releases`, `configuration/environments` and `configuration/host`.
+`npx nx run local-backend:serve` starts the backend and builds the Node date-service entry first; `showcase:local` proxies `/api` to it, and `npx nx run local-backend:test` runs the composition authoring and publication tests.
 
 Key paths:
 
@@ -30,8 +30,12 @@ Key paths:
 - `tools/local-backend/catalog-route-helpers.mjs`, `catalog-app-routes.mjs` and `catalog-workspace-routes.mjs` - capability checks, visibility filtering, lookup and cleanup helpers plus app and workspace route handlers.
 - `tools/local-backend/catalog.mjs` - catalog validators, slug and workspace-key helpers, and default workspace creation.
 - `tools/local-backend/app-catalog.seed.mjs` - seeded built-in app and workspace catalog records.
-- `tools/local-backend/composition-routes.mjs` - access-filtered `/api/compositions` reads and revision-checked writes.
-- `tools/local-backend/compositions.mjs` - shared composition fixture loading, seeding, and normalization from `configuration/apps/<workflow-id>/composition.json`.
+- `tools/local-backend/composition-routes.mjs` - access-filtered `/api/compositions` reads and exports, revision-checked writes and imports, environment composition publications and `/api/catalogues/:environment/search`.
+- `tools/local-backend/composition-state.mjs` - workflow maintainer checks, import validation, publish-time validation and publication state transitions.
+- `tools/local-backend/composition-search.mjs` - catalogue search filtering over access-filtered snapshots.
+- `tools/local-backend/composition-state.test.mjs` - import idempotency, revision, workflow maintainer, publication validation and catalogue search tests.
+- `tools/local-backend/project-routes.mjs` - authenticated project summary and workflow maintainer flags for authoring.
+- `tools/local-backend/compositions.mjs` - shared composition fixture loading, versioned export validation, seeding, publication seeding, and normalization from `configuration/apps/<workflow-id>/composition.json`.
 - `tools/local-backend/release-routes.mjs` - release descriptor registration and reads, environment pointer promotion and rollback, availability controls, audit reads and access-filtered catalogue snapshots.
 - `tools/local-backend/releases.mjs` - release descriptor, pointer, catalogue snapshot, disabled widget and audit seeding and normalization from `configuration/` fixtures.
 - `tools/local-backend/user-routes.mjs` - authenticated user state routes, including `/api/me/widget-state` and `/api/me/apps` favourites, and capability checks.
@@ -39,8 +43,8 @@ Key paths:
 - `tools/local-backend/http.mjs` - JSON responses, CORS headers, cookies, and body reading.
 - `tools/local-backend/mock-oauth.mjs`, `mock-identity.mjs` and `access-rules.mjs` - OAuth flow, personas and capabilities, and access rules.
 - `tools/local-backend/state-store.mjs`, `state-normalization.mjs` and `legacy-state-migration.mjs` - atomic serialized JSON state persistence, normalization and legacy migration.
-- `tools/local-backend/project.json` - `serve` target, which depends on `date-service:node-build`.
-- `tools/local-backend/docs/local-backend.md` and `recipes.md` - endpoints, shared app catalog, shared compositions, state file, fixture recipes, access rules, commands, options and devcontainer requirements.
+- `tools/local-backend/project.json` - `serve` and `test` targets; `serve` depends on `date-service:node-build`.
+- `tools/local-backend/docs/local-backend.md` and `recipes.md` - endpoints, shared app catalog, shared compositions and publications, catalogue search, state file, fixture and authoring test recipes, access rules, commands, options and devcontainer requirements.
 - `configuration/apps/<workflow-id>/app.json` and `composition.json` - reviewed app seeds loaded into the shared catalog and shared composition fixture definitions.
 - `configuration/host/runtime-profile.json`, `configuration/releases/<project-id>/<release-id>.json` and `configuration/environments/<environment>/pointers.json` - host compatibility profile, immutable release descriptors and seeded environment pointers.
 
@@ -81,7 +85,7 @@ Key paths:
 `projects` is the project registry and ownership validation tooling in `tools/projects`.
 It validates the project registry, shared package maintainer records, ownership tags, widget inventory and capability metadata, configured app seeds, shared composition fixtures, and generated `.github/CODEOWNERS`.
 The shared widget inventory accepts flat and nested widget roots, rejects duplicate Nx project, widget type, container or port IDs, and checks nested domain folders against ownership tags.
-`npx nx run projects:check` validates all records without writing, `npx nx run projects:sync-codeowners` regenerates `.github/CODEOWNERS`, and `npx nx run projects:test` runs the registry and inventory tests.
+`npx nx run projects:check` validates all records without writing, `npx nx run projects:sync-codeowners` regenerates `.github/CODEOWNERS`, and `npx nx run projects:test` runs the registry, inventory and versioned composition export tests.
 See [domain-ownership.md](../domain-ownership.md).
 
 Key paths:
@@ -92,6 +96,7 @@ Key paths:
 - `tools/projects/widget-inventory.mjs`, `widget-inventory-scan.mjs`, `widget-metadata.mjs`, `widget-config-readers.mjs` and `interop-wire-values.mjs` - flat and nested inventory facade, scanning, metadata AST parsing, config readers and message wire-value collection.
 - `tools/projects/app-seeds.mjs` - configured app seed loading and validation.
 - `tools/projects/composition.mjs` and focused `composition-*-validation.mjs` modules - shared composition definition validation orchestration and workspace, placement and link validators.
+- `tools/projects/composition-export.mjs` and `composition-export.test.mjs` - versioned composition export creation and validation plus canonical content comparison for idempotent imports.
 - `tools/projects/validation-primitives.mjs` - shared record, string, integer and registry guards.
 - `tools/projects/domains.mjs` - domain identifier set.
 - `tools/projects/project.json` - `check`, `sync-codeowners`, and `test` targets.

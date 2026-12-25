@@ -12,5 +12,5 @@ See [docs/index.md](./docs/index.md) for the full list of documents and summarie
 ```sh
 npx nx run releases:check
 npx nx run releases:test
-node tools/releases/publish-release.mjs --descriptor configuration/releases/issuer-research/issuer-research-1.0.0.json
+node tools/releases/publish-release.mjs --descriptor configuration/releases/issuer-research/issuer-research-1.2.0.json
 ```

@@ -5,14 +5,14 @@ The guiding rule is that interop contracts and runtime are shared, while showcas
 
 ## Ownership boundary
 
-| Concern                                                                                                                       | Owner               |
-| ----------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| `InteropService`, `injectInterop`, message catalog, channel model, channel wire helpers, `HostCommandService`                 | `libs/interop`      |
-| `AppChannelStore`, `AppChannelPersistence`, channel selector and option constants                                             | `apps/showcase`     |
-| `AppCatalogStore`, `AppCatalogPersistence`, shell catalog reconciliation                                                      | `apps/showcase`     |
+| Concern                                                                                                                       | Owner                 |
+| ----------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `InteropService`, `injectInterop`, message catalog, channel model, channel wire helpers, `HostCommandService`                 | `libs/interop`        |
+| `AppChannelStore`, `AppChannelPersistence`, channel selector and option constants                                             | `apps/showcase`       |
+| `AppCatalogStore`, `AppCatalogPersistence`, shell catalog reconciliation                                                      | `apps/showcase`       |
 | Shared app and workspace catalog records and `/api/apps` routes                                                               | `tools/local-backend` |
-| `ShowcaseHostBridge`, `NavigationLockService`, `NotificationCenterService`, notification UI                                   | `apps/showcase`     |
-| `WidgetAction`, `onAction`, widget contract, metadata, non-persisted shared widget seed state, generic persisted widget state | `libs/shared-state` |
+| `ShowcaseHostBridge`, `NavigationLockService`, `NotificationCenterService`, notification UI                                   | `apps/showcase`       |
+| `WidgetAction`, `onAction`, widget contract, metadata, non-persisted shared widget seed state, generic persisted widget state | `libs/shared-state`   |
 
 Keep pure helpers in `interop` only when they operate on the interop contracts without importing showcase services.
 Do not move showcase stores, routes, capability checks, notification UI, or backend endpoint paths into `libs/interop`.
@@ -23,7 +23,7 @@ Do not move showcase stores, routes, capability checks, notification UI, or back
 - `AppChannelStore` is route-provided, loads persisted selections, overlays local edits, and syncs the effective map into `InteropService.replaceAppChannels()`.
 - Switching requires the `switchAppChannel` capability through `AccessService`; the backend also rejects unauthorized writes with `403`.
 - On route teardown and logout, call `InteropService.resetAppChannels()`.
-- Private selections resolve to `private:<appId>` and shared colours resolve to `shared:<color>` through the interop channel model.
+- Private selections resolve to `private:<appId>:<workspaceId>` and shared colours resolve to `shared:<color>` through the interop channel model; publish-time routing passes sender and subscriber workspace IDs and the channel selector copy says `Private (this workspace)`.
 - `ShowcaseHostBridge.apps()` derives `HostAppTarget` entries from `AppCatalogStore.cards()` and merges workspaces from open tabs or `createAppTab(card)`, so catalog changes update targets reactively and `app.open` resolves cards from the catalog.
 - Deleting an app removes its app target and dependent channel selection: the shell reconciles catalog changes, calls `AppChannelStore.removeApp()` for deleted app IDs, and the backend prunes `appChannels` for every user.
 

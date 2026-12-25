@@ -19,6 +19,7 @@ Synthetic changes to `configuration/apps/research-workspace/app.json` and `confi
 ## Shared composition fixtures
 
 Shared composition fixtures live at `configuration/apps/<workflow-id>/composition.json` and are loaded by [compositions.mjs](../compositions.mjs).
+Fixtures are validated both as composition definitions and as versioned `composition-export` documents before seeding.
 
 1. Make the fixture folder name match `workflowId`.
 2. Reference an existing `appId` from `configuration/apps` and an existing `ownerProjectId` from `configuration/projects`.
@@ -29,7 +30,18 @@ Shared composition fixtures live at `configuration/apps/<workflow-id>/compositio
 7. Use a wire version suffix such as `.v1` on every required message.
 8. Run `npx nx run projects:check` and call `POST /api/dev/reset` after editing.
 
-`PUT /api/compositions/:workflowId` validates the same rules before writing.
+`PUT /api/compositions/:workflowId`, `POST /api/compositions/import` and `PUT /api/environments/:environment/compositions/:workflowId` validate the same rules before writing.
+
+## Composition authoring and publication API tests
+
+Use the seeded fixtures and local personas to cover Phase 4 authoring behavior:
+
+1. Export a fixture with `GET /api/compositions/<workflow-id>/export`, then import it with `POST /api/compositions/import` using the current `expectedRevision`; assert `imported: false`, `unchanged: true` and no revision bump.
+2. Import a changed placement with the current revision and assert the next revision; resend with a stale `expectedRevision` and assert `409`.
+3. Sign in as `analyst` (workflow maintainer for `research-task-routing` and `client-reporting`) and publish `client-reporting` to `development`; assert the publication revision increments and the response records `definitionRevision` and `catalogueRevision`, while promoting the `portfolio-exposure` release pointer still returns `403`.
+4. Disable a referenced widget with the admin personas, then publish a composition that requires it and assert `400`, `error`, `details` and that both the definition revision and publication revision stay unchanged.
+5. Search `GET /api/catalogues/development/search` as `viewer` and assert hidden widgets are absent; filter by `publishes` and `domainId` as `analyst` and assert capability and ownership filters work.
+6. Cover hidden or locked workspace and widget references in unit tests against `tools/local-backend/composition-state.mjs`, and assert no publication state changes after any rejected publish.
 
 ## Release descriptors and pointers
 
@@ -64,11 +76,11 @@ Reset backend state after changing rules so existing sessions receive fresh acce
 - Workspace catalog writes require `manageWorkspaces`.
 - Workspace widget writes require `manageWidgets`.
 - App channel writes require `switchAppChannel`.
-- Composition writes require `manageApps` and an `expectedRevision` that matches the stored revision.
-- Missing capabilities return `403`, stale composition revisions return `409`, and invalid payloads or references return `400`.
+- Composition writes, imports and publications require a workflow maintainer team from the composition owner project and an `expectedRevision`; publications also require `expectedPublicationRevision`.
+- Missing capabilities or workflow maintainer teams return `403`, stale composition or publication revisions return `409`, and invalid payloads or unavailable, restricted or incompatible references return `400` without partial changes.
 
 Add negative tests for `403`, `409` and `400` cases beside the happy path.
-Use personas `admin`, `analyst` and `viewer` to cover full access, member restrictions and viewer restrictions.
+Use personas `admin`, `analyst` and `viewer` to cover full access, workflow maintainer access, member restrictions and viewer restrictions.
 
 ## Resetting local state
 
