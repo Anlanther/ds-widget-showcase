@@ -1,0 +1,39 @@
+{
+    "schemaVersion": 1,
+    "workflowId": "regulatory-filings",
+    "appId": "builtin:regulatory-filings",
+    "ownerProjectId": "regulatory-filings",
+    "workspaces": [
+        {
+            "key": "filings",
+            "widgetTypes": ["portfolio-exposure", "core-chart", "core-grid"],
+            "placements": [
+                {
+                    "placementId": "d2000000-0000-4000-8000-000000000001",
+                    "widgetType": "portfolio-exposure",
+                    "x": 0,
+                    "y": 0,
+                    "cols": 4,
+                    "rows": 5
+                },
+                {
+                    "placementId": "d2000000-0000-4000-8000-000000000002",
+                    "widgetType": "core-chart",
+                    "x": 4,
+                    "y": 0,
+                    "cols": 4,
+                    "rows": 5
+                },
+                {
+                    "placementId": "d2000000-0000-4000-8000-000000000003",
+                    "widgetType": "core-grid",
+                    "x": 8,
+                    "y": 0,
+                    "cols": 4,
+                    "rows": 5
+                }
+            ],
+            "requiredLinks": []
+        }
+    ]
+}

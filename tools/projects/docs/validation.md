@@ -13,8 +13,8 @@ npx nx run local-backend:test
 ```
 
 `projects:check` validates all records and exits with a non-zero status on errors.
-`projects:sync-codeowners` rewrites `.github/CODEOWNERS` after record or path changes.
-`projects:test` runs the registry, inventory, CODEOWNERS and composition export tests.
+`projects:sync-codeowners` rewrites `.github/CODEOWNERS` after record, app composition or path changes.
+`projects:test` runs the registry, inventory, CODEOWNERS, composition export, launch gate and pilot measurement tests.
 
 ## Validated records
 
@@ -24,7 +24,9 @@ npx nx run local-backend:test
 - Widget metadata capabilities, including known interop message wire values.
 - Reviewed app seeds under `configuration/apps/<workflow-id>/app.json`.
 - Shared composition definitions under `configuration/apps/<workflow-id>/composition.json`, including app and workspace references, placement IDs, layout bounds, required message links and versioned `composition-export` document validation.
-- Generated `.github/CODEOWNERS` content.
+- Generated `.github/CODEOWNERS` content, including workflow-owned `configuration/apps/<workflow-id>/` entries derived from composition owner projects.
+- Launch gates in `configuration/launch-gates.json`, including required gate evidence, existing suites and releases, and explicit production onboarding approval for projects that declare production support.
+- Pilot measurements in `configuration/measurements/pilot.json`, including recomputed cross-domain reuse counts, timing budgets, request budgets and evidence file references.
 - Widget metadata compatibility fields, while release descriptor, environment pointer, host profile and catalogue compatibility validation lives in `tools/releases` and runs through `npx nx run releases:check`.
 
 ## Module layout
@@ -34,10 +36,13 @@ npx nx run local-backend:test
 - `check-projects.mjs` orchestrates ownership, widget metadata, shared package coverage, composition and CODEOWNERS checks.
 - `composition.mjs` validates composition definitions through focused workspace, placement and link validators.
 - `composition-export.mjs` creates and validates versioned `composition-export` documents and compares canonical composition content for idempotent imports; `composition-export.test.mjs` covers versioning, workflow ID matching and metadata-independent comparison.
+- `launch-gates.mjs` validates declared gates, passed pilot evidence, existing evidence references and production onboarding approval; `launch-gates.test.mjs` covers missing evidence and unapproved production projects.
+- `pilot-measurements.mjs` computes cross-domain reuse from compositions, inventory and registry and validates recorded timing and request metrics; `pilot-measurements.test.mjs` covers computed counts, stale values and over-budget records.
 
 ## Related docs
 
 See [domain-ownership.md](../../../docs/domain-ownership.md) for the domain taxonomy, registry schema and review rules.
 See [widget-onboarding.md](../../../docs/widget-onboarding.md) for the onboarding sequence that runs these checks.
 See [releases.md](../../releases/docs/releases.md) for release descriptor, pointer and catalogue compatibility validation.
+See [launch-gates.md](../../../docs/launch-gates.md) for launch-gate policy, pilot measurements and Batch 4 and 5 workflow onboarding.
 See [compositions.md](../../../apps/showcase/docs/compositions.md), [local-backend.md](../../local-backend/docs/local-backend.md) and [ADR 0029](../../../docs/adr/0029-workflow-maintainer-composition-authoring-and-promotion.md) for workflow maintainer composition authoring, import, catalogue search and publication validation.

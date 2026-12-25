@@ -14,8 +14,8 @@ Anything labelled proposed does not exist yet.
 
 Last updated: 2026-12-26.
 
-Phases 1 through 4 are implemented and validated locally.
-Phase 5 has not started.
+Phases 1 through 5 are implemented and validated locally.
+Production identity, hosting, storage, credentials and named release approvers remain explicit launch decisions.
 
 | Phase                                        | Status                    | Notes                                                                                                                                                                                                                                                                                                                                                                                                                |
 | -------------------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -23,7 +23,7 @@ Phase 5 has not started.
 | 2. Make ownership and reuse movable          | Implemented and validated | All eleven remotes are nested under `apps/widgets/<domain>/`; one validated inventory drives discovery, ports, registry checks and generation; the generator requires `--project` and does not edit host files; `@widget-kit/instrument` is shared by two consumers and recorded in `sharedPackages`; tooling tests, docs, skills, instructions and ADR 0025 are in place.                                           |
 | 3. Prove autonomous releases                 | Implemented and validated | Host runtime profile, extended widget metadata, immutable release descriptors and assets, per-project non-production pointers, access-filtered catalogue snapshots, host compatibility gating, audited disable control, unavailable placeholder and release host tests are in place; ADR 0026 and ADR 0027 record the model. Production promotion remains a placeholder pending launch decisions.                    |
 | 4. Let teams author and promote compositions | Implemented and validated | Workflow maintainer teams from owner projects, versioned composition export and import, access-filtered catalogue search, environment publication records, publish-time validation, Batch 2 and 3 workflow fixtures, the `Compositions` authoring UI and workspace-scoped private channel routing are in place; ADR 0029 and ADR 0030 record the model. Production persistence and identity remain launch decisions. |
-| 5. Expand by workflow                        | Not started               | Further workflow onboarding, launch gates, measurements and production decisions are pending.                                                                                                                                                                                                                                                                                                                        |
+| 5. Expand by workflow                        | Implemented and validated | Batch 4 and 5 workflow owners, launch gates with pilot evidence, validated pilot measurements, workflow-owned app CODEOWNERS, only-used-widget loading, failed-remote isolation and retry recovery are in place; ADR 0031 records the model. Production launch decisions and optional Batch 5 domains remain open.                                                                                                   |
 
 ### Phase 1 delivered
 
@@ -151,6 +151,35 @@ Phase 5 has not started.
 - Composition authoring and publication use local mock backend state; production persistence, identity, named approvers and storage remain explicit launch decisions.
 - Widget releases still have backend APIs and audit history without a dedicated release administration UI.
 - Batch 2 and 3 workflow projects are synthetic fixture owners with no widget releases of their own; Batch 4 and 5 onboarding, launch gates and measurements remain Phase 5.
+
+### Phase 5 delivered
+
+- Batch 4 workflow owner projects `operational-risk` (`risk-management`), `regulatory-filings` (`regulatory-reporting`), `finance-ledger` (`finance-accounting`), `treasury-ops` (`treasury-capital`), `people-rewards` (`people-rewards`) and `data-catalog` (`data-governance`) plus Batch 5 `analytics-workbench` (`analytics-reporting`) were registered in `configuration/projects`; mature workflow automation adds the `case-management` app and composition owned by `research-task-routing`.
+- Reviewed app and composition fixtures exist for all Batch 4 and 5 workflows under `configuration/apps/<workflow-id>`, reuse existing widget remotes across domains, keep stable placement IDs and required link validation, and add `team-risk-management`, `team-regulatory-reporting`, `team-finance-accounting`, `team-treasury-capital`, `team-people-rewards`, `team-data-governance` and `team-analytics-reporting` fixture teams to the mock personas.
+- `configuration/launch-gates.json` declares the required `hosted-cross-domain-smoke` and `project-scoped-rollback` gates, their evidence suites and commands, passed pilot evidence for `research-workspace` and `issuer-research` rollback, and an explicit `productionOnboarding.approvedProjects` allowlist that remains empty pending launch decisions.
+- `tools/projects/launch-gates.mjs` validates gate declarations, passed evidence, existing suites and release references, and rejects projects declaring `production` support without explicit launch-gate approval and production approvers; `projects:check` runs the check and `launch-gates.test.mjs` covers valid, missing-evidence, failed-gate and unapproved-production cases.
+- `configuration/measurements/pilot.json` records the pilot baseline for cross-domain reuse, time to compose a workspace, release lead time, catalogue startup requests and rollback time; `tools/projects/pilot-measurements.mjs` recomputes cross-domain counts from composition fixtures, inventory and registry and rejects stale or over-budget records, with `pilot-measurements.test.mjs` coverage.
+- Generated `.github/CODEOWNERS` now assigns reviewed `configuration/apps/<workflow-id>/` folders to their composition owner project, while core retains the default entry, `/configuration/apps/` fallback, host, shared contracts, launch gates, measurements and validation tooling.
+- `RemoteWidget` checks `resource.error()` before reading `resource.value()`, so a failed remote renders the retryable `widget-loading-error` placeholder instead of throwing during change detection; `tests/release/release-catalogue.spec.ts` proves only-used-widget loading, zero unused remote entry requests, failed-remote isolation across widgets and workspaces, and retry recovery.
+- `tests/workflow-expansion.spec.ts` covers Batch 4 cross-domain subscriber updates, Batch 5 app presence, workflow maintainer authoring and publication, and composition publication visibility; `tests/release/release-catalogue.spec.ts` and `tests/composition-authoring.spec.ts` log the `[pilot-measurement]` observations recorded in `configuration/measurements/pilot.json`.
+- `docs/launch-gates.md`, ADR 0031, the root and package docs indexes, `docs/domain-ownership.md`, `docs/widget-release-model.md`, `docs/deployment.md`, `docs/testing.md`, `docs/workspace.md`, `docs/workspace-commands.md`, showcase docs, tooling docs, local-backend recipes, project/tooling READMEs, `AGENTS.md`, `.github/instructions/nx-instructions.md`, `.github/instructions/angular-instructions.md` and the `state-management` skill were added or updated; the apps directory visual baseline was regenerated for the new seeded apps.
+
+### Phase 5 validation completed
+
+- `npx nx run projects:check` passed for 12 projects, 11 widget remotes, 11 compositions and 2 launch gates; `npx nx run releases:check`, `npx nx run ports:check`, `npx nx run interop:check-docs` and `npm run docs:check` passed.
+- `npm run test:tools` passed 51 tests, `npx nx run projects:test` passed 16 tests and `npx nx run local-backend:test` passed 7 tests.
+- `npx nx run-many -t lint` passed for all 48 projects and `npm run lint:styles` passed; `npx nx run showcase:build --skip-nx-cache` passed.
+- `CI=1 npm run test:visual` passed all 40 Playwright tests, including `tests/workflow-expansion.spec.ts`, `tests/composition-authoring.spec.ts`, `tests/research-workspace.spec.ts`, mobile coverage and the regenerated apps directory visual baseline.
+- `CI=1 npm run test:release` passed all 5 release catalogue tests after publishing fixture assets, including only-used-widget loading, failed `credit-ratings` remote isolation, unrelated `Operational Risk` workspace rendering and retry recovery.
+- Recorded pilot measurements from local runs: cross-domain reuse reported 11 workflows, 11 cross-domain workflows, 50 cross-domain placements, 6 widget types reused across workflows and 1 shared package with multiple consumers; time to compose a workspace was 1234 ms, release lead time 4969 ms, rollback time 5666 ms, and catalogue startup requests were 1 catalogue request with 3 used remote entry requests and 0 unused requests.
+
+### Phase 5 boundaries and open items
+
+- Production identity, hosting, storage, credentials, named release approvers and any production project onboarding remain explicit launch decisions; `configuration/launch-gates.json` has no approved production projects and production promotion remains a placeholder.
+- Batch 5 optional enterprise-support domains (`records-document-management`, `internal-audit-assurance`, `facilities-workplace` and `technology-service-management`) remain out of scope until internal operations are confirmed in scope.
+- Batch 4 and 5 workflow projects are synthetic workflow-only fixture owners with fixture maintainer and approver teams and no widget releases of their own; real ownership staffing and production approvers remain launch decisions.
+- Pilot timing measurements are local observations with review budgets rather than production service-level objectives; deterministic request counts and remote failure isolation stay asserted by the release catalogue tests.
+- Earlier open items remain unchanged: the host still renders per-user workspace placements rather than applying shared layouts automatically, channel selection remains per app, widget releases still lack a dedicated administration UI, and production composition persistence remains a launch decision.
 
 ## Recommendation
 
@@ -493,7 +522,7 @@ No new fixed port or `.devcontainer/devcontainer.json` `forwardPorts` entry is e
 
 ## Implementation handoff
 
-Status: Phases 1 through 4 are implemented and validated; phase 5 is not started.
+Status: Phases 1 through 5 are implemented and validated locally; production launch decisions remain open.
 
 Start with phase 1 only: register `showcase-examples`, `issuer-research` and `portfolio-exposure`, add synthetic pilot widgets and a seeded composition, and write its host test.
 This is Batch 0 plus the pilot slice of Batch 1; do not wait for the rest of the taxonomy.

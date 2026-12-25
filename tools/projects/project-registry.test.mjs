@@ -185,6 +185,37 @@ test("rejects duplicate shared packages across records", () => {
     });
 });
 
+test("workflow-owned app folders get their owner project in generated CODEOWNERS", () => {
+    const riskRecord = baseRecord("risk-project", "risk-management");
+    riskRecord.maintainers = ["team-risk-management"];
+    const records = new Map([
+        [
+            "research-project",
+            baseRecord("research-project", "investment-research"),
+        ],
+        ["risk-project", riskRecord],
+    ]);
+    const content = buildCodeownersContent({
+        registry: records,
+        projects: [],
+        appOwners: [
+            {
+                directory: "configuration/apps/operational-risk",
+                projectId: "risk-project",
+            },
+        ],
+    });
+    assert.match(
+        content,
+        /\/configuration\/apps\/operational-risk\/ @showcase\/team-risk-management/,
+    );
+    assert.match(content, /\/configuration\/apps\/ @showcase\/team-core/);
+    assert.ok(
+        content.indexOf("/configuration/apps/operational-risk/") >
+            content.indexOf("/configuration/apps/"),
+    );
+});
+
 test("maintainer transfer changes CODEOWNERS without changing stable identities", () => {
     withWorkspace((root) => {
         const record = baseRecord("research-project", "investment-research");

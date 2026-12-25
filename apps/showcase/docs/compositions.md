@@ -13,6 +13,7 @@ The backend contract and state model live in [local-backend.md](../../../tools/l
 - Composition writes and publication require an owner project maintainer or reviewer team; a write that transfers `ownerProjectId` requires access to both the current and target owner projects.
 - Workflow maintainers do not gain widget release rights: widget release descriptor registration, environment pointer promotion and rollback still require the owning project's release teams.
 - `GET /api/compositions` and the editor hide definitions for hidden apps and hidden workspaces, and catalogue search omits hidden widgets for the signed-in session.
+  Seeded definitions cover `research-workspace`, the Batch 2 and 3 workflow owners, and the Batch 4 and 5 workflow owners `operational-risk`, `regulatory-filings`, `finance-ledger`, `treasury-ops`, `people-rewards`, `data-catalog`, `analytics-workbench` and `case-management`; see [launch-gates.md](../../../docs/launch-gates.md).
 
 ## Page layout
 

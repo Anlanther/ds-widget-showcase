@@ -8,8 +8,11 @@ function stripDefinitionMeta(definition) {
     if (!isRecord(definition)) {
         return definition;
     }
-    const { revision, updatedAt, ...portable } = definition;
-    return portable;
+    return Object.fromEntries(
+        Object.entries(definition).filter(
+            ([key]) => key !== "revision" && key !== "updatedAt",
+        ),
+    );
 }
 
 function sortValue(value) {
@@ -26,10 +29,7 @@ function sortValue(value) {
     return value;
 }
 
-export function createCompositionExport(
-    definition,
-    { exportedAt } = {},
-) {
+export function createCompositionExport(definition, { exportedAt } = {}) {
     return {
         kind: COMPOSITION_EXPORT_KIND,
         exportVersion: COMPOSITION_EXPORT_VERSION,
@@ -89,7 +89,5 @@ export function stableCompositionContent(definition) {
 }
 
 export function sameCompositionContent(first, second) {
-    return (
-        stableCompositionContent(first) === stableCompositionContent(second)
-    );
+    return stableCompositionContent(first) === stableCompositionContent(second);
 }

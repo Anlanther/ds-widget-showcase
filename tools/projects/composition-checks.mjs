@@ -18,6 +18,8 @@ function compositionFiles(workspaceRoot) {
 
 export function checkCompositions(workspaceRoot, inventory, registry) {
     const errors = [];
+    const appOwners = [];
+    const definitions = [];
     const { apps: configuredApps, errors: appSeedErrors } =
         loadConfiguredAppSeeds(workspaceRoot);
     errors.push(...appSeedErrors);
@@ -32,6 +34,13 @@ export function checkCompositions(workspaceRoot, inventory, registry) {
                 `configuration/apps/${folderName}/composition.json is not valid JSON: ${error instanceof Error ? error.message : String(error)}`,
             );
             continue;
+        }
+        if (
+            definition &&
+            typeof definition === "object" &&
+            !Array.isArray(definition)
+        ) {
+            definitions.push(definition);
         }
         const compositionErrors = validateCompositionDefinition(definition, {
             apps: configuredApps,
@@ -49,6 +58,20 @@ export function checkCompositions(workspaceRoot, inventory, registry) {
                 `configuration/apps/${folderName}/composition.json: ${error}`,
             );
         }
+        if (
+            typeof definition?.ownerProjectId === "string" &&
+            !compositionErrors.some((error) => error.includes("ownerProjectId"))
+        ) {
+            appOwners.push({
+                directory: `configuration/apps/${folderName}`,
+                projectId: definition.ownerProjectId,
+            });
+        }
     }
-    return { errors, count: compositionFilesList.length };
+    return {
+        errors,
+        count: compositionFilesList.length,
+        appOwners,
+        definitions,
+    };
 }

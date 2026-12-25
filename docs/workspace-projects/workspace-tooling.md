@@ -83,10 +83,10 @@ Key paths:
 ## projects
 
 `projects` is the project registry and ownership validation tooling in `tools/projects`.
-It validates the project registry, shared package maintainer records, ownership tags, widget inventory and capability metadata, configured app seeds, shared composition fixtures, and generated `.github/CODEOWNERS`.
+It validates the project registry, shared package maintainer records, ownership tags, widget inventory and capability metadata, configured app seeds, shared composition fixtures, launch gates, pilot measurements and generated `.github/CODEOWNERS`.
 The shared widget inventory accepts flat and nested widget roots, rejects duplicate Nx project, widget type, container or port IDs, and checks nested domain folders against ownership tags.
-`npx nx run projects:check` validates all records without writing, `npx nx run projects:sync-codeowners` regenerates `.github/CODEOWNERS`, and `npx nx run projects:test` runs the registry, inventory and versioned composition export tests.
-See [domain-ownership.md](../domain-ownership.md).
+`npx nx run projects:check` validates all records without writing, `npx nx run projects:sync-codeowners` regenerates `.github/CODEOWNERS`, and `npx nx run projects:test` runs the registry, inventory, versioned composition export, launch gate and pilot measurement tests.
+See [domain-ownership.md](../domain-ownership.md) and [launch-gates.md](../launch-gates.md).
 
 Key paths:
 
@@ -97,11 +97,15 @@ Key paths:
 - `tools/projects/app-seeds.mjs` - configured app seed loading and validation.
 - `tools/projects/composition.mjs` and focused `composition-*-validation.mjs` modules - shared composition definition validation orchestration and workspace, placement and link validators.
 - `tools/projects/composition-export.mjs` and `composition-export.test.mjs` - versioned composition export creation and validation plus canonical content comparison for idempotent imports.
+- `tools/projects/launch-gates.mjs` and `launch-gates.test.mjs` - launch-gate evidence, production approval and release reference validation.
+- `tools/projects/pilot-measurements.mjs` and `pilot-measurements.test.mjs` - computed cross-domain reuse and recorded pilot measurement validation.
 - `tools/projects/validation-primitives.mjs` - shared record, string, integer and registry guards.
 - `tools/projects/domains.mjs` - domain identifier set.
 - `tools/projects/project.json` - `check`, `sync-codeowners`, and `test` targets.
 - `configuration/projects/` - one reviewed ownership record per project including shared package records.
+- `configuration/launch-gates.json` and `configuration/measurements/pilot.json` - reviewed launch gates, pilot evidence and measurement baseline.
 - `docs/domain-ownership.md` - domain taxonomy, registered projects, shared package records, ownership tags, CODEOWNERS rules, transfer, and access boundaries.
+- `docs/launch-gates.md` - launch-gate policy, pilot measurements, Batch 4 and 5 workflow onboarding and review responsibilities.
 
 ## releases
 

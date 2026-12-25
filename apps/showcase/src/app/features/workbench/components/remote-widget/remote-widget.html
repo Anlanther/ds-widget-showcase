@@ -18,11 +18,6 @@
     [heading]="widget().metadata.name"
     description="Loading widget remote..."
 />
-} @else if (loadedComponent.value(); as remoteComponent) {
-<ng-container
-    [ngComponentOutlet]="remoteComponent"
-    [ngComponentOutletInputs]="componentInputs()"
-/>
 } @else if (loadedComponent.error()) {
 <ds-empty-state
     data-test="widget-loading-error"
@@ -41,6 +36,11 @@
         Retry
     </ds-button>
 </ds-empty-state>
+} @else if (loadedComponent.value(); as remoteComponent) {
+<ng-container
+    [ngComponentOutlet]="remoteComponent"
+    [ngComponentOutletInputs]="componentInputs()"
+/>
 } @else {
 <ds-empty-state
     data-test="widget-loading"

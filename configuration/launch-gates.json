@@ -1,0 +1,47 @@
+{
+    "schemaVersion": 1,
+    "productionOnboarding": {
+        "requiredGates": [
+            "hosted-cross-domain-smoke",
+            "project-scoped-rollback"
+        ],
+        "approvedProjects": []
+    },
+    "gates": [
+        {
+            "id": "hosted-cross-domain-smoke",
+            "description": "Prove a hosted cross-domain workflow against immutable active release assets before production onboarding.",
+            "suite": "tests/release/release-catalogue.spec.ts",
+            "command": "npm run test:release"
+        },
+        {
+            "id": "project-scoped-rollback",
+            "description": "Prove a project-scoped rollback restores one project while another project remains active and the research workflow still passes.",
+            "suite": "tests/release/release-catalogue.spec.ts",
+            "command": "npm run test:release"
+        }
+    ],
+    "pilotEvidence": [
+        {
+            "gate": "hosted-cross-domain-smoke",
+            "status": "passed",
+            "workflowId": "research-workspace",
+            "projectIds": ["issuer-research", "portfolio-exposure"],
+            "suite": "tests/release/release-catalogue.spec.ts",
+            "command": "npm run test:release",
+            "recordedAt": "2026-12-26"
+        },
+        {
+            "gate": "project-scoped-rollback",
+            "status": "passed",
+            "projectId": "issuer-research",
+            "fromReleaseId": "issuer-research-1.3.0",
+            "toReleaseId": "issuer-research-1.2.0",
+            "unaffectedProjectId": "portfolio-exposure",
+            "unaffectedReleaseId": "portfolio-exposure-1.1.0",
+            "suite": "tests/release/release-catalogue.spec.ts",
+            "command": "npm run test:release",
+            "recordedAt": "2026-12-26"
+        }
+    ]
+}

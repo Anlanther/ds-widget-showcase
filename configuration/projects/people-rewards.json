@@ -1,0 +1,15 @@
+{
+    "schemaVersion": 1,
+    "projectId": "people-rewards",
+    "domainId": "people-rewards",
+    "description": "Synthetic Batch 4 workflow owner for compensation and shareholding review compositions.",
+    "maintainers": ["team-people-rewards"],
+    "reviewers": ["team-people-rewards"],
+    "supportedEnvironments": ["preview", "development"],
+    "releaseApprovers": {
+        "preview": ["team-people-rewards"],
+        "development": ["team-people-rewards"]
+    },
+    "integrationSuites": ["tests/workflow-expansion.spec.ts"],
+    "supportRunbook": "docs/domain-ownership.md"
+}

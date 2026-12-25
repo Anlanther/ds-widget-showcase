@@ -2,7 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkCompositions } from "./composition-checks.mjs";
+import { readLaunchGates } from "./launch-gates.mjs";
 import { checkOwnership } from "./ownership-checks.mjs";
+import { readPilotMeasurements } from "./pilot-measurements.mjs";
 import {
     buildCodeownersContent,
     readProjectRegistry,
@@ -40,10 +42,21 @@ errors.push(...checkSharedPackageCoverage(workspaceRoot, registry));
 const compositionResult = checkCompositions(workspaceRoot, inventory, registry);
 errors.push(...compositionResult.errors);
 
+const launchGateResult = readLaunchGates(workspaceRoot, { registry });
+errors.push(...launchGateResult.errors);
+
+const measurementResult = readPilotMeasurements(workspaceRoot, {
+    registry,
+    inventory,
+    definitions: compositionResult.definitions,
+});
+errors.push(...measurementResult.errors);
+
 if (writeCodeowners && errors.length === 0) {
     const content = buildCodeownersContent({
         registry,
         projects: inventory.projects,
+        appOwners: compositionResult.appOwners,
     });
     const codeownersPath = path.join(workspaceRoot, ".github", "CODEOWNERS");
     fs.mkdirSync(path.dirname(codeownersPath), { recursive: true });
@@ -57,6 +70,7 @@ if (!writeCodeowners) {
             workspaceRoot,
             registry,
             projects: inventory.projects,
+            appOwners: compositionResult.appOwners,
         }),
     );
 }
@@ -69,6 +83,7 @@ if (errors.length > 0) {
     process.exit(1);
 }
 
+const gateCount = launchGateResult.launchGates?.gates?.length ?? 0;
 console.log(
-    `[projects] Project registry, ownership tags, widget catalogue and CODEOWNERS are consistent: ${registry.size} project${registry.size === 1 ? "" : "s"}, ${inventory.widgets.length} widget remote${inventory.widgets.length === 1 ? "" : "s"}, ${compositionResult.count} composition${compositionResult.count === 1 ? "" : "s"}.`,
+    `[projects] Project registry, ownership tags, widget catalogue, launch gates, pilot measurements and CODEOWNERS are consistent: ${registry.size} project${registry.size === 1 ? "" : "s"}, ${inventory.widgets.length} widget remote${inventory.widgets.length === 1 ? "" : "s"}, ${compositionResult.count} composition${compositionResult.count === 1 ? "" : "s"}, ${gateCount} launch gate${gateCount === 1 ? "" : "s"}.`,
 );

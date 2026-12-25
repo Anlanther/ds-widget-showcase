@@ -54,6 +54,7 @@ The host build writes to `dist/apps/showcase/browser` and each remote build writ
 [workbench.model.ts](../src/app/features/workbench/models/workbench.model.ts) defines the tab, workspace, widget instance metadata, layout, and editor types; widget types are plain strings discovered at runtime.
 [widget-catalog.ts](../src/app/core/federation/widget-catalog.ts) supports two discovery modes. In manifest mode it loads metadata from every manifest container through each remote's `./Metadata` expose with `loadRemote`, validates it with `isWidgetMetadata`, caches the catalog in a `resource()`, and reports per-remote failures without blocking available widgets.
 In deployed catalogue mode it fetches `catalogueUrl` through `HttpClient`, validates the snapshot with [deployed-widget-catalogue.ts](../src/app/core/federation/deployed-widget-catalogue.ts), uses the catalogue's data-only metadata without executing `./Metadata`, registers only non-disabled entry `remoteEntry` URLs from approved origins, and pins the returned `catalogueRevision` until the page is reloaded.
+Registering catalogue remotes does not fetch them, so the deployed host requests only the widget remotes whose placements actually render; `tests/release/release-catalogue.spec.ts` asserts one catalogue request and only the used remote entries.
 The local backend reads the widget metadata files without executing remote code to assemble the deployed catalogue snapshot from active [release descriptors](../../../docs/widget-release-model.md) and per-project environment pointers, validated against [runtime-profile.json](../../../configuration/host/runtime-profile.json).
 The runtime manifest and `./Metadata` expose remain development and preview discovery, not a deployed release catalogue.
 A disabled catalogue entry stays in the catalog with `disabled: true`, is omitted from the widget menu, and renders the `widget-unavailable` placeholder with its recorded reason while preserving the widget placement and persisted state.
@@ -65,7 +66,7 @@ It passes the shared host contract from `@shared-state/shared-state` as the sing
 `AuthService` loads persisted widget state through `WidgetStateStore` after preferences and before workspace widgets mount, and widgets read and write typed state slices through `PersistedWidgetState<T>` and the shared `WidgetStateService`.
 Widget metadata, menu, grid, and layout behavior is documented in [workspace-widgets.md](./workspace-widgets.md).
 Widget actions are emitted through the `RemoteWidget` `action` output; `WorkspaceGrid` maps frame `edit` and `remove` actions to its layout management outputs, and `WorkspacePage` handles `notify` actions.
-The remote widget template shows a loading status while the resource resolves and an alert with a retry action if loading fails.
+The remote widget template checks the resource error state before reading its value, shows a loading status while the resource resolves, renders `widget-loading-error` with a retry action when loading fails, and clears the failed loader promise so retry can recover; a failed remote stays isolated to its placement and does not block sibling widgets or unrelated workspaces.
 Because the host has no static imports of widget components or central widget lists, each widget compiles and deploys independently.
 
 ## Local widget server
@@ -109,7 +110,7 @@ npx nx run-many -t build -p widgets-showcase-console,showcase --skip-nx-cache
 ```
 
 Confirm the host loads metadata and widgets from the manifest and each remote build emits `remoteEntry.js` with its exposed modules.
-For deployed catalogue discovery, run `npm run test:release`, which loads immutable versioned assets through `GET /api/catalogues/development` and proves promotion, rollback and unavailable placeholders without rebuilding the host.
+For deployed catalogue discovery, run `npm run test:release`, which loads immutable versioned assets through `GET /api/catalogues/development` and proves promotion, rollback, unavailable placeholders, only-used-widget loading and failed-remote isolation with retry without rebuilding the host.
 For core grid state persistence, action broadcast, and relay behaviour, see [tests/core-grid.spec.ts](../../../tests/core-grid.spec.ts).
 
 ## Related code

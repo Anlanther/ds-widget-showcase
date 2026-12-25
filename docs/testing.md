@@ -125,6 +125,7 @@ npm run test:visual -- tests/research-workspace.spec.ts tests/composition-author
 - `viewer` searches the deployed catalogue and receives neither `credit-ratings` nor `portfolio-exposure`, while `publishes=research.instrument-selected.v1` returns only `security-search`; a viewer composition write returns `403`.
 
 The composition authoring page also has portrait mobile coverage in `tests/mobile.spec.ts`, and `tests/interop.spec.ts` verifies workspace-scoped private channels and app-wide shared colour routing through the `__showcase.channels` debug bridge.
+The authoring spec logs a `[pilot-measurement] timeToComposeWorkspaceMs` observation used for the reviewed pilot record in `configuration/measurements/pilot.json`.
 Run the registry, backend and tooling checks with:
 
 ```sh
@@ -132,8 +133,16 @@ npx nx run projects:check
 npx nx run local-backend:test
 npx nx run projects:test
 npm run test:tools
-npm run test:visual -- tests/composition-authoring.spec.ts tests/research-workspace.spec.ts tests/interop.spec.ts tests/mobile.spec.ts
+npm run test:visual -- tests/composition-authoring.spec.ts tests/workflow-expansion.spec.ts tests/research-workspace.spec.ts tests/interop.spec.ts tests/mobile.spec.ts
 ```
+
+## Batch 4 and 5 workflow expansion coverage
+
+`tests/workflow-expansion.spec.ts` covers the Phase 5 workflow onboarding and workflow maintainer boundary:
+
+- `analyst` sees all Batch 4 and 5 seeded apps, opens `Operational Risk`, selects an instrument in the oversight workspace and verifies Credit Ratings and Portfolio Exposure update, then switches to the incidents workspace and verifies the core filter, grid and chart render.
+- `analyst` is a workflow maintainer for `operational-risk` and `analytics-workbench` through `GET /api/projects`, authors `operational-risk` in the `Compositions` page, saves revision `2`, publishes publication `2` to development, and verifies all Batch 4 and 5 seeded workflows are present in the published composition list without gaining widget release rights.
+- The launch-gate and pilot-measurement records are validated by `npx nx run projects:check` and their tooling tests in `tools/projects/launch-gates.test.mjs` and `tools/projects/pilot-measurements.test.mjs`, not by a separate browser workflow.
 
 ## Widget release coverage
 
@@ -144,7 +153,9 @@ It resets the backend through the same `tests/fixtures/app-fixture.ts` path, ove
 - Promoting `issuer-research` from `1.2.0` to `1.3.0` advances its pointer revision and catalogue revision while the `portfolio-exposure` pointer stays at revision `1` (`1.1.0`); stale revisions return `409`, an `analyst` write to another project's pointer returns `403`, and rollback restores only the promoted project before the research flow runs again.
 - `viewer` receives a catalogue snapshot without `credit-ratings` or `portfolio-exposure` while keeping `security-search`.
 - `admin` disables and restores `security-search` with a reason and expected catalogue revision, observes the `widget-unavailable` placeholder with the recorded reason while saved placement IDs stay unchanged, and sees `disable` and `restore` entries in `GET /api/releases/audit`.
+- `analyst` opens the Research Workspace while the `credit-ratings` remote returns `503`: the widget shows `widget-loading-error` with `widget-retry`, Security Search and Portfolio Exposure still update the selected instrument, the unrelated `Operational Risk` incidents workspace loads its core widgets, only the three used research remotes and one catalogue snapshot are requested, and retry recovers Credit Ratings after the failure clears.
 
+The release spec logs `[pilot-measurement]` lines for `releaseLeadTimeMs`, `rollbackTimeMs` and catalogue startup request counts used in `configuration/measurements/pilot.json`.
 Use stable backend paths and project, release, widget type and placement IDs for release and rollback assertions, and `widget-unavailable` for the unavailable placeholder.
 Record the project integration suites in `configuration/projects/<project-id>.json` and include their passed commands in `testEvidence`; the release validation rejects descriptors without the registered suites.
 Run the release tooling tests, registry checks and release spec with:

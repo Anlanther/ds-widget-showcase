@@ -3,6 +3,7 @@
 This document records the widget release model for Showcase widgets and the project-level release streams.
 Phase 3 implements immutable release descriptors, per-project environment pointers, deployed catalogue snapshots, host compatibility gating and an audited disable control for local proof.
 Phase 4 adds workflow maintainer composition authoring, versioned import and export, access-filtered catalogue search and environment publication records with publish-time interop validation, so compositions can be promoted without widget release rights.
+Phase 5 adds Batch 4 and 5 workflow owners, validated launch gates with pilot evidence, recorded pilot measurements and workflow-owned app CODEOWNERS; see [launch-gates.md](./launch-gates.md).
 Live hosting, production storage, credentials and named production approvers remain explicit launch decisions; the repository still publishes only the Showcase and Storybook demos through manual workflows.
 
 ## Release streams
@@ -28,6 +29,8 @@ Each record is validated through one shared boundary and covered by positive and
 - **Workflow definition** - implemented for local proof in `configuration/apps/<workflow-id>/composition.json` and `/api/compositions`; carries `schemaVersion`, stable workflow, app, workspace and placement IDs, `ownerProjectId`, widget type references, layout and required versioned message links with publisher and subscriber verification.
 - **Workflow export document** - implemented as `kind: "composition-export"` with `exportVersion: 1`, `workflowId`, optional source revision, `exportedAt` and a portable definition; `GET /api/compositions/:workflowId/export` and `POST /api/compositions/import` round-trip it, and importing unchanged content is idempotent without bumping the definition revision.
 - **Composition publication** - implemented in the backend `compositionPublications` record and `GET /api/environments/:environment/compositions`; records the environment, workflow, app, owner project, `definitionRevision`, monotonically increasing `publicationRevision`, validated `catalogueRevision`, publisher, approved teams, timestamp and optional reason.
+- **Launch gate record** - implemented in `configuration/launch-gates.json`; declares required gates, evidence suites and commands, passed or failed pilot evidence, and the explicit production onboarding approval list validated by `npx nx run projects:check`.
+- **Pilot measurements record** - implemented in `configuration/measurements/pilot.json`; records cross-domain reuse, time to compose a workspace, release lead time, catalogue startup requests and rollback time with sources, commands and budgets validated by `npx nx run projects:check`.
 
 ## Compatibility and validation
 
@@ -68,16 +71,18 @@ Each record is validated through one shared boundary and covered by positive and
 - `tools/releases` validates the host profile, release descriptors, pointer fixtures, compatibility, catalogue snapshots, promotion, rollback, disable controls and asset digests through `npx nx run releases:check` and `npx nx run releases:test`.
 - `configuration/releases` contains fixture descriptors for `showcase-examples`, `issuer-research` and `portfolio-exposure`; `configuration/environments` contains seeded `preview` and `development` pointers.
 - `tools/local-backend/composition-state.mjs`, `composition-search.mjs` and `tools/projects/composition-export.mjs` implement composition import, publish validation, publication records and catalogue search, with tests through `npx nx run local-backend:test` and `npx nx run projects:test`.
-- `configuration/apps` contains seeded compositions for `research-workspace`, `research-task-routing` and `client-reporting`; the backend seeds their preview and development publications and restores them on reset.
+- `configuration/apps` contains seeded compositions for `research-workspace`, the Batch 2 and 3 workflow owners, and the Batch 4 and 5 workflow owners `operational-risk`, `regulatory-filings`, `finance-ledger`, `treasury-ops`, `people-rewards`, `data-catalog`, `analytics-workbench` and `case-management`; the backend seeds their preview and development publications and restores them on reset.
 - `tools/local-backend` seeds the release records into separate top-level state and restores them deterministically on `POST /api/dev/reset`.
 - `tools/local-widget-host` serves immutable published assets from `dist/widgets-registry` under `/releases/...`; the generated development manifest remains a preview-only mechanism.
 - The showcase host supports an optional `catalogueUrl` runtime configuration setting for data-only deployed catalogue discovery with an allowed remote-origin list and an unavailable placeholder for disabled entries.
-- `tests/release/release-catalogue.spec.ts` (run with `npm run test:release`) proves versioned asset loading, one-project promotion and rollback, viewer catalogue filtering and audited disable and restore without rebuilding the host.
-- Production identity, hosting, storage, credentials and named release approvers remain open launch decisions; production promotion stays a placeholder until those choices are made.
+- `tests/release/release-catalogue.spec.ts` (run with `npm run test:release`) proves versioned asset loading, one-project promotion and rollback, viewer catalogue filtering, audited disable and restore, only-used-widget loading and failed-remote isolation without rebuilding the host.
+- `configuration/launch-gates.json` and `configuration/measurements/pilot.json` record pilot readiness and measurements; `projects:check` rejects unapproved production project support and stale or over-budget measurement records.
+- Production identity, hosting, storage, credentials and named release approvers remain open launch decisions; production promotion stays a placeholder until those choices are made and no project is approved for production in `configuration/launch-gates.json` yet.
 
 ## Related documents
 
 - [Domain, project and ownership model](./domain-ownership.md)
+- [Launch gates and pilot measurements](./launch-gates.md)
 - [Deployment](./deployment.md)
 - [Local backend](../tools/local-backend/docs/local-backend.md)
 - [Release validation tooling](../tools/releases/docs/releases.md)
@@ -89,4 +94,5 @@ Each record is validated through one shared boundary and covered by positive and
 - [ADR 0026](./adr/0026-deployed-widget-catalogue-and-per-project-release-pointers.md)
 - [ADR 0027](./adr/0027-release-compatibility-policy.md)
 - [ADR 0029](./adr/0029-workflow-maintainer-composition-authoring-and-promotion.md)
+- [ADR 0031](./adr/0031-workflow-expansion-launch-gates-and-pilot-measurements.md)
 - [Composition authoring](../apps/showcase/docs/compositions.md)

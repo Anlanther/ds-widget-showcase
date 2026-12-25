@@ -190,7 +190,7 @@ npx nx run-many -t lint
 npm run lint:styles
 ```
 
-Validate tokens, ownership, releases, ports, interop docs and repository docs:
+Validate tokens, ownership, launch gates, pilot measurements, releases, ports, interop docs and repository docs:
 
 ```sh
 npx nx run design-system-tokens:check-generated
@@ -200,6 +200,8 @@ npx nx run ports:check
 npx nx run interop:check-docs
 npm run docs:check
 ```
+
+`projects:check` also validates `configuration/launch-gates.json` and recomputes the cross-domain counts in `configuration/measurements/pilot.json`.
 
 Regenerate CODEOWNERS after ownership changes:
 

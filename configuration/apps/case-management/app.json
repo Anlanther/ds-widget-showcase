@@ -1,0 +1,31 @@
+{
+    "id": "builtin:case-management",
+    "slug": "case-management",
+    "name": "Case Management",
+    "description": "Orchestrate cross-domain cases and SLA queues across research, risk and reporting teams.",
+    "category": "Workflow",
+    "tags": ["workflow", "cases", "sla", "orchestration", "routing"],
+    "icon": "activity",
+    "iconTone": "primary",
+    "workspaces": [
+        {
+            "key": "cases",
+            "label": "Cases",
+            "icon": "activity",
+            "description": "Triage cross-domain cases with research and exposure context.",
+            "widgetTypes": [
+                "security-search",
+                "credit-ratings",
+                "portfolio-exposure",
+                "core-grid"
+            ]
+        },
+        {
+            "key": "sla-queue",
+            "label": "SLA Queue",
+            "icon": "clock",
+            "description": "Track SLA queues with filters, charts and data grids.",
+            "widgetTypes": ["core-filter", "core-grid", "core-chart"]
+        }
+    ]
+}

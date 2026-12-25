@@ -1,0 +1,24 @@
+{
+    "id": "builtin:treasury-ops",
+    "slug": "treasury-ops",
+    "name": "Treasury Operations",
+    "description": "Monitor liquidity, issuer research and portfolio exposure for treasury decisions.",
+    "category": "Treasury",
+    "tags": ["treasury", "liquidity", "exposure", "cash"],
+    "icon": "clock",
+    "iconTone": "info",
+    "workspaces": [
+        {
+            "key": "liquidity",
+            "label": "Liquidity",
+            "icon": "clock",
+            "description": "Combine issuer research, ratings, exposure and charts for liquidity oversight.",
+            "widgetTypes": [
+                "security-search",
+                "credit-ratings",
+                "portfolio-exposure",
+                "core-chart"
+            ]
+        }
+    ]
+}

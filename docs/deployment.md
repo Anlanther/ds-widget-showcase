@@ -14,6 +14,7 @@ Each deployment runs verification and artifact tests before publishing and creat
 
 Widget release promotion is a separate non-production stream from these Showcase and Storybook demo deployments; see [Widget release stream](#widget-release-stream).
 GitHub Pages targets share one `gh-pages` site with separate target directories, while production targets have their own independent endpoints.
+Production widget onboarding also requires the validated launch gates and approval list in [launch-gates.md](./launch-gates.md).
 
 Both manual workflows call [the shared deployment workflow](../.github/workflows/reusable-build-and-deploy.yml) and expose an `environment` choice input with `github-pages` and `production`.
 The input defaults to `github-pages`.
@@ -100,6 +101,8 @@ Replace `publishProductionArtifact` with the chosen upload or sync implementatio
 Widget remotes follow the project-scoped release model in [widget-release-model.md](./widget-release-model.md).
 The local proof implements immutable asset publication, per-project environment pointers, catalogue snapshots, promotion, rollback and an audited disable control.
 Production widget hosting, identity, storage, credentials and named release approvers remain open launch decisions, so production promotion stays a placeholder until those choices are made.
+No project is approved for production in `configuration/launch-gates.json` yet.
+A project that declares `production` in `configuration/projects/<project-id>.json` must also be listed in `productionOnboarding.approvedProjects` and have passed evidence for the required launch gates; `npx nx run projects:check` rejects production support without that approval, and the pilot evidence requires a hosted cross-domain smoke test and a demonstrated project-scoped rollback.
 
 - **Build once and publish immutable assets.** `node tools/releases/publish-release.mjs --descriptor configuration/releases/<project-id>/<release-id>.json` copies built assets from `dist/apps/widgets/<widget>/browser` to `dist/widgets-registry/widgets/<project>/<widget>/<version>/` and verifies the recorded `sha256` digest.
   Existing paths with different content are rejected.
@@ -131,7 +134,7 @@ npm run test:release
 ```
 
 Run `npm run stop:local` before `npm run test:release` when backend routes, release fixtures, seeded state or the widget gateway changed.
-`npm run test:release` builds and publishes the fixture releases, starts the local backend, gateway and showcase, and runs `tests/release/release-catalogue.spec.ts`.
+`npm run test:release` builds and publishes the fixture releases, starts the local backend, gateway and showcase, and runs `tests/release/release-catalogue.spec.ts`, including the only-used-widget loading and failed-remote isolation checks recorded as launch-gate evidence.
 
 ## Publishing behavior
 

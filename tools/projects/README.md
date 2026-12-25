@@ -1,7 +1,7 @@
 # projects
 
-Workspace project registry, ownership, widget inventory and shared composition validation tooling.
-It validates project records, CODEOWNERS, widget metadata capabilities and compatibility fields, shared package maintainer records, app seeds and composition fixtures through `npx nx run projects:check`.
+Workspace project registry, ownership, widget inventory, shared composition, launch gate and pilot measurement validation tooling.
+It validates project records, CODEOWNERS, widget metadata capabilities and compatibility fields, shared package maintainer records, app seeds, composition fixtures, launch gates and pilot measurements through `npx nx run projects:check`.
 
 ## Documentation
 

@@ -92,7 +92,7 @@ The release smoke suite `tests/release/release-catalogue.spec.ts` runs through `
 
 - Backend state stores the catalog at `catalog` as `{ seeded, apps }`, with each app owning its nested `workspaces`, `widgetTypes`, and timestamps.
 - Seeded built-in apps have IDs `builtin:interopability-test`, `builtin:console-lab`, `builtin:orders`, and `builtin:ai-chat`, `origin: "builtin"`, and the workspace keys and initial widget placements defined in [app-catalog.seed.mjs](../app-catalog.seed.mjs).
-- Reviewed app seeds under `configuration/apps/<workflow-id>/app.json`, currently `builtin:research-workspace` and `builtin:portfolio-desk`, are loaded into the same seeded catalog with timestamps and `origin: "builtin"`.
+- Reviewed app seeds under `configuration/apps/<workflow-id>/app.json`, including the pilot apps and the Batch 2 to 5 workflow apps, are loaded into the same seeded catalog with timestamps and `origin: "builtin"`. See [launch-gates.md](../../../docs/launch-gates.md) for the workflow onboarding table.
   See [recipes.md](./recipes.md) for the seed format and reset workflow.
 - Admin-created apps have IDs `managed:<uuid>` and `origin: "managed"`, and `POST /api/apps` automatically creates a default workspace with key `workspace` copied from the app name, icon, and description.
 - App slugs are generated once from the app name with `uniqueSlug()` and stay immutable; workspace keys are generated once from the workspace label with `uniqueWorkspaceKey()` and stay immutable.
@@ -133,7 +133,7 @@ The release smoke suite `tests/release/release-catalogue.spec.ts` runs through `
 - `POST /api/environments/:environment/pointers/:projectId/rollback` restores `previousReleaseId` only when `expectedRevision` matches and the optional `failedReleaseId` is still current; stale rollbacks and concurrent promotions return `409` without changing another project.
 - `GET /api/catalogues/:environment` validates global widget type and container uniqueness and filters entries against session effective access decisions; hidden widgets are omitted while disabled widgets remain with `disabled: true` and their reason.
 - `PUT /api/environments/:environment/disabled-widgets/:widgetType` requires a core maintainer team, a non-empty reason, an active widget entry and the current `expectedCatalogueRevision`; it records `disable` and `restore` audit entries.
-- Mock personas carry fixture team IDs for release and workflow authorization: `admin` has the core, investment research, portfolio management, workflow automation and client reporting teams, `analyst` has `team-investment-research`, `team-workflow-automation` and `team-client-reporting`, and `viewer` has none.
+- Mock personas carry fixture team IDs for release and workflow authorization: `admin` has every widget and workflow project fixture team, `analyst` has `team-investment-research`, `team-workflow-automation`, `team-client-reporting`, `team-risk-management` and `team-analytics-reporting`, and `viewer` has none.
 - Workflow maintainer authority derives from the owner project's `maintainers` and `reviewers` teams; the session response exposes `teams` and `workflowMaintainerProjects`, and `GET /api/projects` returns per-session `workflowMaintainer` flags.
 
 ## Roles and capabilities
@@ -143,7 +143,7 @@ The session response includes the role and computed capabilities so the client d
 Only the `workspace-admin` role grants `manageWidgets`, `manageWorkspaces`, `manageApps`, and `switchAppChannel`; `workspace-member` and `workspace-viewer` receive all four capabilities as `false`.
 The backend rejects workspace widget writes without `manageWidgets`, app catalog writes without `manageApps`, workspace catalog writes without `manageWorkspaces`, and app channel writes without `switchAppChannel` with HTTP `403`.
 Favourite app writes at `/api/me/apps` require an authenticated session but no workspace capability.
-App channel payloads map each app ID to `{ "kind": "private" }` or `{ "kind": "shared", "color": "red" | "amber" | "green" | "blue" | "violet" }`; the runtime channel key always resolves private selections to `private:<appId>`.
+App channel payloads map each app ID to `{ "kind": "private" }` or `{ "kind": "shared", "color": "red" | "amber" | "green" | "blue" | "violet" }`; the runtime channel key resolves private selections to `private:<appId>:<workspaceId>` per workspace and keeps shared colour channels app-wide.
 Access rules use app IDs, full workspace IDs and nested widget type keys; see [recipes.md](./recipes.md) for the key formats and the pilot rules.
 Widget state payloads map encoded widget state keys to `{ "schemaVersion": number, "state": object }` snapshots; each user's state includes a `widgetState` object.
 `normalizeWidgetState` rejects keys longer than 512 characters, snapshots whose `schemaVersion` is not a finite number or whose `state` is not an object, snapshot entries over 200,000 UTF-8 bytes, and payloads over 2,000,000 UTF-8 bytes with `400` or `413` responses.

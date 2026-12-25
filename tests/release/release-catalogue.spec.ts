@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { DateService } from "../../libs/date-service/src/index";
 import { expect, test } from "../fixtures/app-fixture";
 import { APP_URLS } from "../models/url.model";
 
@@ -156,6 +157,7 @@ test.describe("autonomous widget releases", () => {
         await authorizePage.signInAs("analyst");
         await expect(page.getByTestId("apps-heading")).toBeVisible();
 
+        const promoteStartedAt = DateService.nowMillis();
         const result = await page.evaluate(async () => {
             const pointerResponse = await fetch(
                 "/api/environments/development/pointers",
@@ -259,7 +261,11 @@ test.describe("autonomous widget releases", () => {
                 "http://localhost:4300/releases/widgets/issuer-research/security-search/1.3.0/remoteEntry.js",
             ]),
         );
+        console.log(
+            `[pilot-measurement] releaseLeadTimeMs=${Math.round(DateService.nowMillis() - promoteStartedAt)}`,
+        );
 
+        const rollbackStartedAt = DateService.nowMillis();
         const rollback = await page.evaluate(async () => {
             const response = await fetch(
                 "/api/environments/development/pointers/issuer-research/rollback",
@@ -303,6 +309,9 @@ test.describe("autonomous widget releases", () => {
                 (entry) => entry.widgetType === "security-search",
             )?.version,
         ).toBe("1.2.0");
+        console.log(
+            `[pilot-measurement] rollbackTimeMs=${Math.round(DateService.nowMillis() - rollbackStartedAt)}`,
+        );
     });
 
     test("filters restricted widgets from the viewer catalogue snapshot", async ({
@@ -455,5 +464,124 @@ test.describe("autonomous widget releases", () => {
 
         await openResearchWorkspace(page);
         await selectInstrumentAndVerifyResearchFlow(page);
+    });
+
+    test("loads only used widgets and isolates a failed remote from unrelated workspaces", async ({
+        page,
+        authorizePage,
+    }) => {
+        let failCreditRatings = true;
+        await page.route(
+            "**/releases/widgets/issuer-research/credit-ratings/1.2.0/**",
+            async (route) => {
+                if (failCreditRatings) {
+                    await route.fulfill({
+                        status: 503,
+                        contentType: "text/plain",
+                        headers: { "access-control-allow-origin": "*" },
+                        body: "Simulated remote failure",
+                    });
+                    return;
+                }
+                await route.continue();
+            },
+        );
+        const remoteEntryRequests: string[] = [];
+        const catalogueRequests: string[] = [];
+        page.on("request", (request) => {
+            const url = request.url();
+            if (url.includes("/remoteEntry.js")) {
+                remoteEntryRequests.push(url);
+            }
+            if (url.endsWith("/api/catalogues/development")) {
+                catalogueRequests.push(url);
+            }
+        });
+
+        await page.goto(APP_URLS.root);
+        await authorizePage.signInAs("analyst");
+        await expect(page.getByTestId("apps-heading")).toBeVisible();
+        await page.getByTestId("app-card-research-workspace").click();
+        const securitySearch = page.locator(
+            '[data-test="secsearch-root"]:visible',
+        );
+        await expect(securitySearch).toBeVisible();
+        const failedCreditRatings = page
+            .getByTestId("widget-loading-error")
+            .filter({ hasText: "Credit Ratings" });
+        await expect(failedCreditRatings).toBeVisible({ timeout: 15000 });
+        await expect(
+            failedCreditRatings.getByTestId("widget-retry"),
+        ).toBeVisible();
+        const exposure = page.locator('[data-test="pfexpo-root"]:visible');
+        await expect(exposure).toBeVisible();
+        await securitySearch
+            .getByTestId("secsearch-select-instrument-001")
+            .locator("button")
+            .click();
+        await expect(exposure.getByTestId("pfexpo-weight")).toContainText(
+            "2.4%",
+            { timeout: 15000 },
+        );
+
+        const expectedResearchRemotes = [
+            "http://localhost:4300/releases/widgets/issuer-research/security-search/1.2.0/remoteEntry.js",
+            "http://localhost:4300/releases/widgets/issuer-research/credit-ratings/1.2.0/remoteEntry.js",
+            "http://localhost:4300/releases/widgets/portfolio-exposure/portfolio-exposure/1.1.0/remoteEntry.js",
+        ];
+        const requestedResearchRemotes = [...new Set(remoteEntryRequests)];
+        const unusedStartupRemotes = requestedResearchRemotes.filter(
+            (url) => !expectedResearchRemotes.includes(url),
+        );
+        expect(requestedResearchRemotes.sort()).toEqual(
+            [...expectedResearchRemotes].sort(),
+        );
+        expect(unusedStartupRemotes).toEqual([]);
+        console.log(
+            `[pilot-measurement] catalogueStartupRequests=${JSON.stringify({
+                catalogueRequests: catalogueRequests.length,
+                usedRemoteEntryRequests: requestedResearchRemotes.length,
+                unusedRemoteEntryRequests: unusedStartupRemotes.length,
+            })}`,
+        );
+
+        await page.getByTestId("shell-tab-apps").click();
+        await page.getByTestId("app-card-operational-risk").click();
+        await expect(
+            page.getByTestId("shell-tab-operational-risk"),
+        ).toBeVisible();
+        await page.getByTestId("wsidebar-nav-incidents").click();
+        await expect(
+            page.locator('[data-test="cfilter-root"]:visible'),
+        ).toBeVisible();
+        await expect(
+            page.locator('[data-test="core-grid-root"]:visible'),
+        ).toBeVisible();
+        await expect(
+            page.locator('[data-test="core-chart-root"]:visible'),
+        ).toBeVisible();
+        await expect(
+            page.locator('[data-test="widget-loading-error"]:visible'),
+        ).toHaveCount(0);
+
+        await page.getByTestId("shell-tab-research-workspace").click();
+        failCreditRatings = false;
+        const errorCard = page
+            .locator('[data-test="widget-loading-error"]:visible')
+            .filter({ hasText: "Credit Ratings" });
+        await expect(errorCard).toBeVisible();
+        await errorCard.getByTestId("widget-retry").click();
+        const creditRatings = page.locator(
+            '[data-test="credrat-root"]:visible',
+        );
+        await expect(creditRatings).toBeVisible({ timeout: 15000 });
+        await securitySearch
+            .getByTestId("secsearch-select-instrument-001")
+            .locator("button")
+            .click();
+        await expect(creditRatings.getByTestId("credrat-rating")).toContainText(
+            "AA-",
+            { timeout: 15000 },
+        );
     });
 });

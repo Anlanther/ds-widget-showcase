@@ -1,0 +1,15 @@
+{
+    "schemaVersion": 1,
+    "projectId": "finance-ledger",
+    "domainId": "finance-accounting",
+    "description": "Synthetic Batch 4 workflow owner for finance ledger and close review compositions.",
+    "maintainers": ["team-finance-accounting"],
+    "reviewers": ["team-finance-accounting"],
+    "supportedEnvironments": ["preview", "development"],
+    "releaseApprovers": {
+        "preview": ["team-finance-accounting"],
+        "development": ["team-finance-accounting"]
+    },
+    "integrationSuites": ["tests/workflow-expansion.spec.ts"],
+    "supportRunbook": "docs/domain-ownership.md"
+}

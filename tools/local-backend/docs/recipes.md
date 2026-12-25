@@ -32,6 +32,18 @@ Fixtures are validated both as composition definitions and as versioned `composi
 
 `PUT /api/compositions/:workflowId`, `POST /api/compositions/import` and `PUT /api/environments/:environment/compositions/:workflowId` validate the same rules before writing.
 
+## Batch 4 and 5 workflow owners
+
+Batch 4 and 5 workflow owners follow the same reviewed record pattern as the Batch 2 and 3 fixtures.
+
+1. Add `configuration/projects/<project-id>.json` with the workflow maintainer team, preview and development environments, explicit release approvers, the integration suite and support runbook.
+2. Add `configuration/apps/<workflow-id>/app.json` and `composition.json` that reuse existing widget types and stable placement IDs.
+3. Add the fixture team to the admin and analyst personas in [mock-identity.mjs](../mock-identity.mjs) when the workflow authoring flow needs to exercise the new owner.
+4. Run `npx nx run projects:sync-codeowners` and `npx nx run projects:check`; the reviewed app folder gets its owner project in CODEOWNERS.
+5. Call `POST /api/dev/reset` before testing the new seeds and remember that `GET /api/environments/development/compositions` lists the seeded publications.
+
+Launch gates and pilot measurements live in `configuration/launch-gates.json` and `configuration/measurements/pilot.json`; see [launch-gates.md](../../../docs/launch-gates.md) for their fields and validation rules.
+
 ## Composition authoring and publication API tests
 
 Use the seeded fixtures and local personas to cover Phase 4 authoring behavior:

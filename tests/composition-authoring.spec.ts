@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { DateService } from "../libs/date-service/src/index";
 import { expect, test } from "./fixtures/app-fixture";
 import { APP_URLS } from "./models/url.model";
 
@@ -28,13 +29,6 @@ interface ExportResponse {
             readonly placements?: readonly unknown[];
         }[];
     };
-}
-
-interface ImportResponse {
-    readonly imported?: boolean;
-    readonly unchanged?: boolean;
-    readonly revision?: number;
-    readonly definition?: { readonly revision?: number };
 }
 
 interface CatalogueSearchResponse {
@@ -77,9 +71,10 @@ test.describe("composition authoring", () => {
         await page.getByTestId("shell-tab-compositions").click();
         await expect(page.getByTestId("composer-heading")).toBeVisible();
         await expect(page.getByTestId("composer-summary")).toContainText(
-            "3 shared compositions",
+            "11 shared compositions",
         );
 
+        const composeStartedAt = DateService.nowMillis();
         await page.getByTestId("composer-edit-research-task-routing").click();
         const editor = page.getByTestId("compedit-root");
         await expect(editor).toBeVisible();
@@ -126,6 +121,9 @@ test.describe("composition authoring", () => {
         );
         await expect(editor.getByTestId("compedit-publication")).toContainText(
             "Published revision 2 in development",
+        );
+        console.log(
+            `[pilot-measurement] timeToComposeWorkspaceMs=${Math.round(DateService.nowMillis() - composeStartedAt)}`,
         );
 
         const published = await fetchApi<PublishedCompositionsResponse>(

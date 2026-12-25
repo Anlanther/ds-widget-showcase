@@ -47,7 +47,7 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 
 - Use signals for local component state
 - Use `computed()` for derived state
-- Use `resource()` or `rxResource()` for asynchronous loading, error, and retry state; see Async and RxJS for the widget-remote restriction
+- Use `resource()` or `rxResource()` for asynchronous loading, error, and retry state; in templates check `resource.error()` before reading `resource.value()`, because Angular throws if `value()` is read while the resource is in an error state; see Async and RxJS for the widget-remote restriction
 - Use `effect()` only for side effects, not to derive state
 - Expose shared state through services as readonly signals and mutate it through methods
 - Keep state transformations pure and predictable

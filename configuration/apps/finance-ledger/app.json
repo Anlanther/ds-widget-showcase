@@ -1,0 +1,24 @@
+{
+    "id": "builtin:finance-ledger",
+    "slug": "finance-ledger",
+    "name": "Finance Ledger",
+    "description": "Review ledger data, portfolio exposure and management charts for finance close.",
+    "category": "Finance",
+    "tags": ["finance", "ledger", "accounting", "reporting"],
+    "icon": "chart",
+    "iconTone": "primary",
+    "workspaces": [
+        {
+            "key": "ledger",
+            "label": "Ledger",
+            "icon": "grid",
+            "description": "Review filters, portfolio exposure, charts and ledger grids for finance close.",
+            "widgetTypes": [
+                "core-filter",
+                "portfolio-exposure",
+                "core-chart",
+                "core-grid"
+            ]
+        }
+    ]
+}
