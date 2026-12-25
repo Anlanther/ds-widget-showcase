@@ -7,10 +7,13 @@ For widget conventions, see the `widget-manager` skill; for creating remotes, se
 
 ## Startup and remote registration
 
-[main.ts](../src/main.ts) loads [runtime-config.json](../public/runtime-config.json) through [runtime-config.ts](../src/app/core/config/runtime-config.ts), fetches the configured manifest through [remote-manifest.ts](../src/app/core/federation/remote-manifest.ts), registers each entry with `registerRemotes` from `@module-federation/enhanced/runtime`, and then imports [bootstrap.ts](../src/bootstrap.ts) to start Angular.
+[main.ts](../src/main.ts) loads [runtime-config.json](../public/runtime-config.json) through [runtime-config.ts](../src/app/core/config/runtime-config.ts).
+When `catalogueUrl` is empty, it fetches the configured manifest through [remote-manifest.ts](../src/app/core/federation/remote-manifest.ts), registers each entry with `registerRemotes` from `@module-federation/enhanced/runtime`, and then imports [bootstrap.ts](../src/bootstrap.ts) to start Angular.
+When `catalogueUrl` is set, the host skips the development manifest and lets [widget-catalog.ts](../src/app/core/federation/widget-catalog.ts) fetch the deployed catalogue snapshot instead.
 The manifest maps container names such as `widgets_send_message` to that environment's `remoteEntry.js` URL.
 The checked-in development manifest points at `http://localhost:<port>/remoteEntry.js` for each widget port and is generated from the validated widget inventory with `npx nx run local-widget-host:sync-manifest`; it is a local preview convenience, not the deployed widget catalogue.
-Runtime configuration supplies `remoteManifestUrl`, `apiBaseUrl`, `apiAuthMode`, and `useHashRouting`, with defaults for same-origin local development.
+Runtime configuration supplies `remoteManifestUrl`, optional `catalogueUrl`, optional `allowedRemoteOrigins`, `apiBaseUrl`, `apiAuthMode`, and `useHashRouting`, with defaults for same-origin local development.
+Both manifest and catalogue remote entries are rejected unless their origin is listed in `allowedRemoteOrigins` or, when that list is empty, matches the manifest URL origin; the checked-in local runtime config allows `http://localhost:4300`.
 A GitHub Pages build uses the generated runtime configuration to point at the local widget gateway and backend with bearer auth and hash routing, while a production build uses live HTTPS endpoints with cookie auth by default and hash routing until production supports SPA history fallback; see [deployment.md](../../../docs/deployment.md).
 If the manifest fails to load, Showcase logs the error and still bootstraps without remotes so the shell renders instead of a blank page.
 [rspack.config.ts](../rspack.config.ts) reads `SHOWCASE_BASE_HREF` for Pages builds, and the Showcase entry defines `globalThis.ngDevMode` when missing so a production host can load development widget remotes from local dev servers.
@@ -49,8 +52,11 @@ The host build writes to `dist/apps/showcase/browser` and each remote build writ
 ## Workbench loading
 
 [workbench.model.ts](../src/app/features/workbench/models/workbench.model.ts) defines the tab, workspace, widget instance metadata, layout, and editor types; widget types are plain strings discovered at runtime.
-[widget-catalog.ts](../src/app/core/federation/widget-catalog.ts) loads metadata from every manifest container through each remote's `./Metadata` expose with `loadRemote`, validates it with `isWidgetMetadata`, caches the catalog in a `resource()`, and reports per-remote failures without blocking available widgets.
-The local backend reads the same metadata files without executing remote code to build a data-only candidate catalogue used for composition validation; the runtime manifest and `./Metadata` expose remain development and preview discovery, not a deployed release catalogue.
+[widget-catalog.ts](../src/app/core/federation/widget-catalog.ts) supports two discovery modes. In manifest mode it loads metadata from every manifest container through each remote's `./Metadata` expose with `loadRemote`, validates it with `isWidgetMetadata`, caches the catalog in a `resource()`, and reports per-remote failures without blocking available widgets.
+In deployed catalogue mode it fetches `catalogueUrl` through `HttpClient`, validates the snapshot with [deployed-widget-catalogue.ts](../src/app/core/federation/deployed-widget-catalogue.ts), uses the catalogue's data-only metadata without executing `./Metadata`, registers only non-disabled entry `remoteEntry` URLs from approved origins, and pins the returned `catalogueRevision` until the page is reloaded.
+The local backend reads the widget metadata files without executing remote code to assemble the deployed catalogue snapshot from active [release descriptors](../../../docs/widget-release-model.md) and per-project environment pointers, validated against [runtime-profile.json](../../../configuration/host/runtime-profile.json).
+The runtime manifest and `./Metadata` expose remain development and preview discovery, not a deployed release catalogue.
+A disabled catalogue entry stays in the catalog with `disabled: true`, is omitted from the widget menu, and renders the `widget-unavailable` placeholder with its recorded reason while preserving the widget placement and persisted state.
 [widget-remote.constants.ts](../src/app/core/federation/widget-remote.constants.ts) defines the `Widget` and `Metadata` expose names.
 [remote-widget-loader.ts](../src/app/features/workbench/services/remote-widget-loader.ts) resolves a widget type to its discovered container, loads and caches the remote component promise per type, and removes failed entries so a retry can succeed.
 [remote-widget.ts](../src/app/features/workbench/components/remote-widget/remote-widget.ts) models loading, resolved, and error states with `resource()` and renders the loaded component with `NgComponentOutlet`.
@@ -66,6 +72,7 @@ Because the host has no static imports of widget components or central widget li
 
 [local-widget-host](../../../tools/local-widget-host/docs/local-widget-host.md) reads the validated widget inventory for flat `apps/widgets/<widget-name>` and nested `apps/widgets/<domain>/<widget-name>` roots, rejects duplicate project, widget type, container or port entries, and exposes reachable dev servers through one HTTP gateway on port `4300`.
 The gateway serves `/module-federation.manifest.json` with every widget whose dev server port is reachable, mapped to `/widgets/<container>/remoteEntry.js`, and proxies each widget path to its internal dev server port.
+It also serves immutable release assets published under `dist/widgets-registry/widgets/<project>/<widget>/<version>/` at `/releases/...` with immutable cache headers for the deployed catalogue mode; override the directory with `WIDGET_REGISTRY_ROOT` when needed.
 `npx nx run local-widget-host:serve` starts only the gateway on port `4300`.
 `npx nx run showcase:local` starts only showcase on port `4200`, passing `SHOWCASE_LOCAL_WIDGET_SERVER=http://localhost:4300` and `SHOWCASE_LOCAL_BACKEND=http://localhost:4400` to [rspack.config.ts](../rspack.config.ts).
 In that mode showcase excludes the static manifest asset and [proxy.local.config.cjs](../proxy.local.config.cjs) proxies `/module-federation.manifest.json` to the gateway and `/api` to the local backend, so showcase points at the single widget gateway and backend.
@@ -102,6 +109,7 @@ npx nx run-many -t build -p widgets-showcase-console,showcase --skip-nx-cache
 ```
 
 Confirm the host loads metadata and widgets from the manifest and each remote build emits `remoteEntry.js` with its exposed modules.
+For deployed catalogue discovery, run `npm run test:release`, which loads immutable versioned assets through `GET /api/catalogues/development` and proves promotion, rollback and unavailable placeholders without rebuilding the host.
 For core grid state persistence, action broadcast, and relay behaviour, see [tests/core-grid.spec.ts](../../../tests/core-grid.spec.ts).
 
 ## Related code
@@ -111,6 +119,7 @@ For core grid state persistence, action broadcast, and relay behaviour, see [tes
 - [remote-manifest.ts](../src/app/core/federation/remote-manifest.ts) - cached manifest fetch and remote registration helper.
 - [bootstrap.ts](../src/bootstrap.ts) - bootstraps the Angular host application.
 - [module-federation.manifest.json](../public/module-federation.manifest.json) - generated local development manifest from the widget inventory; not the deployed catalogue.
+- [widget-release-model.md](../../../docs/widget-release-model.md) - immutable release descriptors, environment pointers, catalogue snapshots and promotion and rollback controls.
 - [module-federation.config.ts](../module-federation.config.ts) - host Module Federation configuration.
 - [rspack.config.ts](../rspack.config.ts) - host Rspack build and dev server configuration, including local widget host proxy mode.
 - [proxy.local.config.cjs](../proxy.local.config.cjs) - local manifest proxy configuration used by `showcase:local`.
@@ -120,7 +129,9 @@ For core grid state persistence, action broadcast, and relay behaviour, see [tes
 - [workbench.model.ts](../src/app/features/workbench/models/workbench.model.ts) - tab, workspace, widget instance, and editor types.
 - [shell.ts](../src/app/shell/shell.ts) - application shell, top bar, grouped tabs, URL sync, and widget state seeding.
 - [workspace-page.ts](../src/app/features/workbench/workspace-page.ts) - active workspace tab page and widget host.
-- [widget-catalog.ts](../src/app/core/federation/widget-catalog.ts) - runtime widget metadata discovery across manifest remotes.
+- [widget-catalog.ts](../src/app/core/federation/widget-catalog.ts) - runtime widget metadata discovery across manifest remotes or the data-only deployed catalogue.
+- [deployed-widget-catalogue.ts](../src/app/core/federation/deployed-widget-catalogue.ts) - parser for data-only deployed catalogue snapshots and metadata validation.
+- [widget-catalog.model.ts](../src/app/core/federation/widget-catalog.model.ts) - catalog entry, failure, revision and deployed catalogue snapshot types.
 - [widget-remote.constants.ts](../src/app/core/federation/widget-remote.constants.ts) - `Widget` and `Metadata` expose names.
 - [workspace-tabs.constants.ts](../src/app/features/workbench/constants/workspace-tabs.constants.ts) - tabs, workspaces, and seed widget references.
 - [remote-widget-loader.ts](../src/app/features/workbench/services/remote-widget-loader.ts) - cached `loadRemote` component loader.

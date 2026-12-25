@@ -1,0 +1,27 @@
+{
+    "name": "releases",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "tools/releases",
+    "projectType": "library",
+    "tags": ["scope:workspace", "type:util"],
+    "targets": {
+        "check": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "node tools/releases/check-releases.mjs"
+            }
+        },
+        "publish": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "node tools/releases/publish-release.mjs"
+            }
+        },
+        "test": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "node --test tools/releases/*.test.mjs"
+            }
+        }
+    }
+}

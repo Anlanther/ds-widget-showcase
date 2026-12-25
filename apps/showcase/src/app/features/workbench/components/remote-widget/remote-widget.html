@@ -1,4 +1,16 @@
-@if (loadedComponent.isLoading()) {
+@if (unavailableEntry(); as unavailable) {
+<ds-empty-state
+    data-test="widget-unavailable"
+    [framed]="true"
+    icon="alert-triangle"
+    tone="warning"
+    [heading]="widget().metadata.name"
+    [description]="
+        unavailable.disabledReason ??
+        'This widget is disabled in the active release catalogue.'
+    "
+/>
+} @else if (loadedComponent.isLoading()) {
 <ds-empty-state
     data-test="widget-loading"
     [framed]="true"

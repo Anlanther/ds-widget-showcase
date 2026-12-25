@@ -1,9 +1,72 @@
+import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer, request as httpRequest } from "node:http";
 import { createConnection } from "node:net";
+import path from "node:path";
 import { PORTS } from "../ports/ports.mjs";
-import { discoverWidgets } from "./widget-discovery.mjs";
+import { resolveRegistryRoot } from "../releases/registry-assets.mjs";
+import { discoverWidgets, workspaceRoot } from "./widget-discovery.mjs";
 const WIDGETS_PATH_PREFIX = "/widgets/";
+const RELEASES_PATH_PREFIX = "/releases/";
 const AVAILABILITY_TIMEOUT_MS = 250;
+
+const RELEASE_CONTENT_TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".mjs": "text/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".map": "application/json; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".woff": "font/woff",
+    ".woff2": "font/woff2",
+    ".txt": "text/plain; charset=utf-8",
+};
+
+function resolveReleaseFile(registryRoot, requestPath) {
+    let relativePath;
+    try {
+        relativePath = decodeURIComponent(
+            requestPath.slice(RELEASES_PATH_PREFIX.length),
+        ).replace(/^\/+/, "");
+    } catch {
+        return null;
+    }
+    if (!relativePath) {
+        return null;
+    }
+    const candidate = path.resolve(registryRoot, relativePath);
+    if (
+        candidate !== registryRoot &&
+        !candidate.startsWith(`${registryRoot}${path.sep}`)
+    ) {
+        return null;
+    }
+    if (!existsSync(candidate) || !statSync(candidate).isFile()) {
+        return null;
+    }
+    return candidate;
+}
+
+function serveReleaseFile(req, res, filePath, requestPath) {
+    const extension = path.extname(filePath).toLowerCase();
+    const immutable = /^\/releases\/widgets\/[^/]+\/[^/]+\/[^/]+\//.test(
+        requestPath,
+    );
+    res.writeHead(200, {
+        "content-type":
+            RELEASE_CONTENT_TYPES[extension] ?? "application/octet-stream",
+        "cache-control": immutable
+            ? "public, max-age=31536000, immutable"
+            : "no-store",
+        ...CORS_HEADERS,
+    });
+    if (req.method === "HEAD") {
+        res.end();
+        return;
+    }
+    createReadStream(filePath).pipe(res);
+}
 
 const CORS_HEADERS = {
     "access-control-allow-origin": "*",
@@ -111,6 +174,7 @@ function proxyWidgetRequest(widget, req, res, targetPath) {
 }
 
 function createGateway(initialWidgets, publicOrigin) {
+    const registryRoot = resolveRegistryRoot(workspaceRoot);
     let widgets = initialWidgets;
     let refreshPromise = null;
 
@@ -188,11 +252,21 @@ function createGateway(initialWidgets, publicOrigin) {
                 return;
             }
 
+            if (pathname.startsWith(RELEASES_PATH_PREFIX)) {
+                const filePath = resolveReleaseFile(registryRoot, pathname);
+                if (!filePath) {
+                    respondText(res, 404, "Release asset not found.");
+                    return;
+                }
+                serveReleaseFile(req, res, filePath, pathname);
+                return;
+            }
+
             if (!pathname.startsWith(WIDGETS_PATH_PREFIX)) {
                 respondText(
                     res,
                     404,
-                    "Not found. Use /module-federation.manifest.json or /widgets/<container>/.",
+                    "Not found. Use /module-federation.manifest.json, /widgets/<container>/, or /releases/.",
                 );
                 return;
             }

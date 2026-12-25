@@ -31,7 +31,7 @@ npx nx run local-widget-host:sync-manifest
 
 ## 3. Implement the widget contract
 
-- Keep the generated `src/app/constants/<name>.metadata.ts` as the `./Metadata` source and declare `publishes` and `subscribes` when the widget uses interop.
+- Keep the generated `src/app/constants/<name>.metadata.ts` as the `./Metadata` source, keep its `hostContractRange`, `requiredSingletons` and `stateSchemaVersion`, and declare `publishes` and `subscribes` when the widget uses interop.
 - Add or update versioned message contracts through `@interop/interop` and the `interop-manager` skill.
 - Remove or replace the generated persisted-state scaffold when the widget intentionally keeps only transient placement state.
 - Put API access in a domain service under `libs/<domain>-service` and register shared runtime packages in `createSharedConfig()` when a component or library is shared.
@@ -86,4 +86,4 @@ npm run test:tools
 
 - Record files added or changed, validation performed and any checks not run.
 - Keep stable widget identity through future path, ownership or maintainer changes.
-- Do not start release, catalogue snapshot or production promotion work as part of widget onboarding.
+- Keep release publication, descriptor creation and catalogue promotion separate from widget onboarding; use [widget-release-model.md](./widget-release-model.md) and [releases.md](../tools/releases/docs/releases.md) when the widget is ready to release, and keep production approvers, hosting and storage as launch decisions.

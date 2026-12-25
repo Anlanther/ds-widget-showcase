@@ -1,12 +1,7 @@
 import { createSeedCatalog } from "./app-catalog.seed.mjs";
-import {
-    normalizeStoredCompositions,
-} from "./compositions.mjs";
-import {
-    isNonEmptyString,
-    isRecord,
-    normalizeStoredApp,
-} from "./catalog.mjs";
+import { normalizeStoredCompositions } from "./compositions.mjs";
+import { normalizeReleaseState } from "./releases.mjs";
+import { isNonEmptyString, isRecord, normalizeStoredApp } from "./catalog.mjs";
 
 export function defaultUserState() {
     return {
@@ -147,6 +142,12 @@ export function normalizeState(value) {
     if (normalizedCompositions.changed) {
         changed = true;
     }
+    const normalizedReleases = normalizeReleaseState(
+        isRecord(value) ? value : undefined,
+    );
+    if (normalizedReleases.changed) {
+        changed = true;
+    }
     return {
         state: {
             sessions: normalizeSessions(
@@ -155,6 +156,7 @@ export function normalizeState(value) {
             users,
             catalog,
             compositions: normalizedCompositions.compositions,
+            ...normalizedReleases.records,
         },
         legacyUsers,
         changed,

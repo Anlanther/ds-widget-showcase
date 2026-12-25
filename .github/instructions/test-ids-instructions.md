@@ -34,7 +34,7 @@ Use the existing scope for an owner. Add a new short alias to this table when an
 | `wsedit`     | Workspace editor dialog                            |
 | `wgedit`     | Widget editor dialog                               |
 | `channel`    | Channel selector                                   |
-| `widget`     | Remote widget wrapper                              |
+| `widget`     | Remote widget wrapper and unavailable placeholder  |
 | `wframe`     | Shared widget frame                                |
 | `wgrid`      | Shared widget-kit grid cells, tooltips, overlays   |
 | `wkchart`    | Shared widget-kit chart component                  |
@@ -60,6 +60,8 @@ Use the existing scope for an owner. Add a new short alias to this table when an
 - Widget components set their root test ID through the component host metadata, using `<scope>-root`, and annotate the shared frame with `data-test="wframe-root"`.
 - `ds-tabs` and `ds-nav-list` items accept an optional `testId`; set it from the owner so dynamic tabs and navigation entries render `data-test` on their interactive buttons.
 - Dynamic keys use stable model IDs, slugs, or metadata types, never array indexes.
+- Use `widget-unavailable` for the disabled or unavailable widget placeholder so release and disable tests can assert it without matching visible text.
+- Release, rollback and availability checks without a UI assert the stable local backend paths, project IDs, release IDs and widget types directly instead of adding selectors to non-user-facing controls.
 
 ## Playwright usage
 

@@ -14,16 +14,16 @@ Anything labelled proposed does not exist yet.
 
 Last updated: 2026-12-25.
 
-Phases 1 and 2 are implemented and validated locally.
-Phases 3 through 5 have not started.
+Phases 1 through 3 are implemented and validated locally.
+Phases 4 and 5 have not started.
 
-| Phase                                        | Status                    | Notes                                                                                                                                                                                                                                                                                                                                                                      |
-| -------------------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Prove cross-domain composition            | Implemented and validated | Registry, ownership tags, pilot services and widgets, versioned interop contract, seeded research and portfolio apps, shared composition record, access rules, docs, ADRs and host tests are in place.                                                                                                                                                                     |
-| 2. Make ownership and reuse movable          | Implemented and validated | All eleven remotes are nested under `apps/widgets/<domain>/`; one validated inventory drives discovery, ports, registry checks and generation; the generator requires `--project` and does not edit host files; `@widget-kit/instrument` is shared by two consumers and recorded in `sharedPackages`; tooling tests, docs, skills, instructions and ADR 0025 are in place. |
-| 3. Prove autonomous releases                 | Not started               | `docs/widget-release-model.md` records the target model, but immutable release descriptors, per-project environment pointers, deployed catalogue snapshots and production promotion are still proposed.                                                                                                                                                                    |
-| 4. Let teams author and promote compositions | Not started               | `/api/compositions` provides revisioned reads and writes for local proof; authoring UI, workflow maintainer roles and wider batch onboarding are pending.                                                                                                                                                                                                                  |
-| 5. Expand by workflow                        | Not started               | Further workflow onboarding, launch gates, measurements and production decisions are pending.                                                                                                                                                                                                                                                                              |
+| Phase                                        | Status                    | Notes                                                                                                                                                                                                                                                                                                                                                                                             |
+| -------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Prove cross-domain composition            | Implemented and validated | Registry, ownership tags, pilot services and widgets, versioned interop contract, seeded research and portfolio apps, shared composition record, access rules, docs, ADRs and host tests are in place.                                                                                                                                                                                            |
+| 2. Make ownership and reuse movable          | Implemented and validated | All eleven remotes are nested under `apps/widgets/<domain>/`; one validated inventory drives discovery, ports, registry checks and generation; the generator requires `--project` and does not edit host files; `@widget-kit/instrument` is shared by two consumers and recorded in `sharedPackages`; tooling tests, docs, skills, instructions and ADR 0025 are in place.                        |
+| 3. Prove autonomous releases                 | Implemented and validated | Host runtime profile, extended widget metadata, immutable release descriptors and assets, per-project non-production pointers, access-filtered catalogue snapshots, host compatibility gating, audited disable control, unavailable placeholder and release host tests are in place; ADR 0026 and ADR 0027 record the model. Production promotion remains a placeholder pending launch decisions. |
+| 4. Let teams author and promote compositions | Not started               | `/api/compositions` provides revisioned reads and writes for local proof; authoring UI, workflow maintainer roles and wider batch onboarding are pending.                                                                                                                                                                                                                                         |
+| 5. Expand by workflow                        | Not started               | Further workflow onboarding, launch gates, measurements and production decisions are pending.                                                                                                                                                                                                                                                                                                     |
 
 ### Phase 1 delivered
 
@@ -56,7 +56,7 @@ Phases 3 through 5 have not started.
 ### Phase 1 boundaries and open items
 
 - The flat pilot paths and generator host edits described here were completed in Phase 2; the shared inventory still accepts flat directories for compatibility.
-- Release descriptors, per-project environment pointers, catalogue snapshots, compatibility ranges and rollback controls remain proposed Phase 3 work.
+- Release descriptors, per-project environment pointers, catalogue snapshots, compatibility ranges and rollback controls were delivered in Phase 3.
 - Workspace-level private channel routing is deferred until several independent research contexts must share one app.
 - Production identity, hosting, storage, credentials and named release approvers remain open launch decisions.
 
@@ -88,8 +88,38 @@ Phases 3 through 5 have not started.
 
 - All repository widget remotes are nested, but the shared inventory still accepts flat `apps/widgets/<widget>` directories so external fixtures can be discovered during transition; remove flat support only when no consumer needs it.
 - Shared package consumer validation commands are recorded in the registry and were run locally; CI runs the shared lint, build, tooling and registry checks rather than a per-package matrix.
-- Immutable release descriptors, per-project environment pointers, catalogue snapshots, compatibility ranges and rollback controls remain proposed Phase 3 work; the generated development manifest is not the deployed catalogue.
+- Immutable release descriptors, per-project environment pointers, catalogue snapshots, compatibility ranges and rollback controls were delivered in Phase 3; the generated development manifest remains a local preview convenience and not the deployed catalogue.
 - Production identity, hosting, storage, credentials and named release approvers remain open launch decisions.
+
+### Phase 3 delivered
+
+- `@shared-state/shared-state` exports `WIDGET_HOST_CONTRACT_VERSION = "1.0.0"`; `WidgetMetadata` and every widget metadata file, plus the generator metadata template, declare optional `hostContractRange`, `requiredSingletons` and `stateSchemaVersion` beside `publishes` and `subscribes`; `isWidgetMetadata()`, the data-only metadata reader and `projects:check` validate the new fields.
+- `configuration/host/runtime-profile.json` records the host contract version, installed shared-runtime singleton versions and approved remote origins, and must match `WIDGET_HOST_CONTRACT_VERSION`.
+- Immutable release descriptors exist in `configuration/releases/showcase-examples/showcase-examples-1.0.0.json`, `configuration/releases/issuer-research/issuer-research-1.0.0.json`, `configuration/releases/issuer-research/issuer-research-1.1.0.json` and `configuration/releases/portfolio-exposure/portfolio-exposure-1.0.0.json`; seeded non-production pointers exist in `configuration/environments/preview/pointers.json` and `configuration/environments/development/pointers.json`.
+- `tools/releases` validates descriptors, pointers, catalogue snapshots, compatibility, access filtering, promotion, rollback, disable controls and asset digests; `publish-release.mjs` publishes immutable assets under `dist/widgets-registry/widgets/<project>/<widget>/<version>/`; `releases:check` runs in CI and the reusable deployment workflow beside `projects:check`.
+- The local backend stores separate `releases`, `releasePointers`, `catalogues`, `disabledWidgets` and `releaseAudit` records seeded from the fixtures and restored by `POST /api/dev/reset`; `release-routes.mjs` exposes `GET/POST /api/releases`, `GET /api/releases/audit`, `GET /api/releases/:projectId/:releaseId`, environment pointer reads, promotion and rollback, disabled widget reads and writes, and access-filtered `GET /api/catalogues/:environment` with expected-revision and approver-team checks.
+- Mock personas carry fixture release teams separately from display groups (`admin` has all three fixture teams, `analyst` has `team-investment-research`, `viewer` has none), and the catalogue endpoint filters hidden widgets with the existing access rules.
+- `tools/local-widget-host` serves immutable release assets under `/releases/...` with immutable cache headers; the generated development manifest remains preview-only.
+- The showcase host supports optional `catalogueUrl` and `allowedRemoteOrigins` runtime configuration, data-only deployed catalogue discovery with `catalogueRevision` pinning, remote-origin restrictions, and a `widget-unavailable` placeholder with the recorded reason while preserving placement and persisted state; manifest mode also enforces remote-origin restrictions.
+- `tests/release/release-catalogue.spec.ts` with `playwright.release.config.ts`, `tests/release/prepare-registry.mjs` and `npm run test:release` proves versioned asset loading, one-project promotion and rollback, viewer catalogue filtering, placement-preserving disable and restore, and audit history without rebuilding the host.
+- `docs/widget-release-model.md`, `docs/deployment.md`, `docs/testing.md`, `docs/workspace*.md`, `apps/showcase/docs/module-federation.md`, `apps/showcase/docs/auth-and-access.md`, `tools/local-backend/docs/*`, `tools/releases/docs/*`, `tools/local-widget-host/docs/local-widget-host.md`, `libs/shared-state/docs/widget-metadata.md`, ADRs `0026` and `0027`, `AGENTS.md`, the `mock-services-manager` skill and `test-ids-instructions.md` were added or updated.
+
+### Phase 3 validation completed
+
+- `npx nx run releases:check`, `npx nx run releases:test` (9 tests), `node tools/releases/check-releases.mjs --verify-assets` and `npm run test:tools` (33 tests) passed.
+- `npx nx run-many -t lint` passed for all 48 projects and `npm run lint:styles` passed.
+- Builds passed for `shared-state`, `showcase` and all eleven widget remotes used by the fixture releases.
+- `npm run test:release` passed all 4 release catalogue tests, including promotion, stale-revision rejection, project-scoped rollback, viewer filtering and disable, placeholder, restore and audit behavior.
+- `npm run test:visual` passed all 33 root Playwright tests, including `tests/research-workspace.spec.ts`, the workbench layout, widget state, interop, mobile and visual baselines.
+- `npx nx run projects:check`, `npx nx run interop:check-docs`, `npx nx run ports:check` and `npm run docs:check` passed.
+
+### Phase 3 boundaries and open items
+
+- Production identity, hosting, storage, credentials and named release approvers remain explicit launch decisions; production promotion remains a placeholder until those choices are made.
+- Host compatibility is gated locally against `configuration/host/runtime-profile.json`; production must still mount candidate artefacts against live host builds and the deployed widget matrix.
+- Release descriptors pin real digests from the current compiled widget builds; changing a widget requires a new versioned descriptor and immutable asset publication rather than editing an existing release.
+- Disable and restore are backend APIs with audit history; the host shows the unavailable placeholder and refreshes the pinned catalogue on reload, with no dedicated release administration UI yet.
+- Composition authoring UI, workflow maintainer roles and wider domain onboarding remain Phase 4 work.
 
 ## Recommendation
 
@@ -432,7 +462,7 @@ No new fixed port or `.devcontainer/devcontainer.json` `forwardPorts` entry is e
 
 ## Implementation handoff
 
-Status: Phases 1 and 2 are implemented and validated; phases 3 through 5 are not started.
+Status: Phases 1 through 3 are implemented and validated; phases 4 and 5 are not started.
 
 Start with phase 1 only: register `showcase-examples`, `issuer-research` and `portfolio-exposure`, add synthetic pilot widgets and a seeded composition, and write its host test.
 This is Batch 0 plus the pilot slice of Batch 1; do not wait for the rest of the taxonomy.

@@ -1,5 +1,8 @@
 import type { DsCardIconTone } from "@design-system/ui";
 
+/** Host widget contract version implemented by the showcase host. */
+export const WIDGET_HOST_CONTRACT_VERSION = "1.0.0";
+
 /**
  * Catalog metadata published by each widget remote through its `./Metadata` expose.
  * The host uses it to index and add widgets without importing widget projects.
@@ -18,6 +21,12 @@ export interface WidgetMetadata {
     readonly publishes?: readonly string[];
     /** Versioned interop message wire values this widget subscribes to. */
     readonly subscribes?: readonly string[];
+    /** Semver range of host contract versions this widget supports. */
+    readonly hostContractRange?: string;
+    /** Shared runtime singleton packages and the semver ranges they require. */
+    readonly requiredSingletons?: Readonly<Record<string, string>>;
+    /** Schema version of persisted widget state written by this widget. */
+    readonly stateSchemaVersion?: number;
 }
 
 const WIDGET_ICON_TONES: ReadonlySet<string> = new Set([
@@ -45,6 +54,20 @@ function isOptionalStringArray(value: unknown): value is readonly string[] {
     );
 }
 
+function isOptionalSingletonRecord(
+    value: unknown,
+): value is Readonly<Record<string, string>> {
+    if (value === undefined) {
+        return true;
+    }
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+        return false;
+    }
+    return Object.entries(value).every(
+        ([name, range]) => isNonEmptyString(name) && isNonEmptyString(range),
+    );
+}
+
 export function isWidgetMetadata(value: unknown): value is WidgetMetadata {
     if (typeof value !== "object" || value === null) {
         return false;
@@ -63,6 +86,11 @@ export function isWidgetMetadata(value: unknown): value is WidgetMetadata {
         isPositiveInteger(candidate["defaultCols"]) &&
         isPositiveInteger(candidate["defaultRows"]) &&
         isOptionalStringArray(candidate["publishes"]) &&
-        isOptionalStringArray(candidate["subscribes"])
+        isOptionalStringArray(candidate["subscribes"]) &&
+        (candidate["hostContractRange"] === undefined ||
+            isNonEmptyString(candidate["hostContractRange"])) &&
+        isOptionalSingletonRecord(candidate["requiredSingletons"]) &&
+        (candidate["stateSchemaVersion"] === undefined ||
+            isPositiveInteger(candidate["stateSchemaVersion"]))
     );
 }

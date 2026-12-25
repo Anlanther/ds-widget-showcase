@@ -11,49 +11,62 @@ It is the replacement for browser `localStorage` persistence.
 3. [oauth-routes.mjs](../oauth-routes.mjs) owns `/api/health` and the `/api/oauth/*` routes, including session cookies.
 4. [catalog-routes.mjs](../catalog-routes.mjs), [catalog-app-routes.mjs](../catalog-app-routes.mjs), [catalog-workspace-routes.mjs](../catalog-workspace-routes.mjs) and [catalog-route-helpers.mjs](../catalog-route-helpers.mjs) own the `/api/apps` and workspace catalog routes, capability checks, visibility filtering and cascade cleanup.
 5. [composition-routes.mjs](../composition-routes.mjs) owns access-filtered `/api/compositions` reads and revision-checked writes, while [compositions.mjs](../compositions.mjs) seeds and normalizes shared composition fixtures from `configuration/apps/<workflow-id>/composition.json`.
-6. [user-routes.mjs](../user-routes.mjs) owns the `/api/me/*` routes, capability checks, and user-state persistence.
-7. [catalog.mjs](../catalog.mjs) validates and normalizes app and workspace payloads, generates unique immutable slugs and workspace keys, and creates default workspaces for new apps.
-8. [normalizers.mjs](../normalizers.mjs) validates and normalizes preference, workspace widget, widget state, app channel, and user app favourite payloads.
-9. [http.mjs](../http.mjs) provides JSON responses, CORS headers, cookie parsing, session cookies, and bounded JSON body reading.
-10. [mock-oauth.mjs](../mock-oauth.mjs), [mock-identity.mjs](../mock-identity.mjs) and [access-rules.mjs](../access-rules.mjs) own OAuth codes, session validation, personas and role capabilities, and effective access computation.
-11. Authorization and token exchange create an opaque session reference in an HttpOnly `showcase_mock_session` cookie, and the token response also returns the opaque session reference when the client requests the cross-origin bearer fallback with `X-Showcase-Session-Mode: bearer`.
-12. [state-store.mjs](../state-store.mjs), [state-normalization.mjs](../state-normalization.mjs) and [legacy-state-migration.mjs](../legacy-state-migration.mjs) load and save sessions, the shared catalog, shared compositions and per-user state with atomic serialized JSON writes, seed catalog and compositions, and migrate legacy grid state, created apps and workspace metadata.
-13. Composition writes validate against the current app catalog, the project registry and a data-only widget metadata catalogue read from widget metadata files without executing remote code.
-14. User state endpoints require a valid session cookie or `Authorization: Bearer <session>` header and scope data to the authenticated user ID.
-15. Catalog endpoints require an authenticated session and filter hidden apps and workspaces from `GET /api/apps`; mutation endpoints require the matching capability and return HTTP `403` otherwise.
-16. Request errors return JSON `{ "error": "..." }` with 400, 401, 403, 404, 409, 413, or 500 status codes.
+6. [release-routes.mjs](../release-routes.mjs) owns release descriptor reads and registration, environment pointer reads, promotion, rollback and availability routes, and access-filtered `/api/catalogues/:environment` snapshots, while [releases.mjs](../releases.mjs) seeds and normalizes release descriptors, pointers, catalogue snapshots, disabled widgets and release audit records from `configuration/releases`, `configuration/environments` and `configuration/host`.
+7. [user-routes.mjs](../user-routes.mjs) owns the `/api/me/*` routes, capability checks, and user-state persistence.
+8. [catalog.mjs](../catalog.mjs) validates and normalizes app and workspace payloads, generates unique immutable slugs and workspace keys, and creates default workspaces for new apps.
+9. [normalizers.mjs](../normalizers.mjs) validates and normalizes preference, workspace widget, widget state, app channel, and user app favourite payloads.
+10. [http.mjs](../http.mjs) provides JSON responses, CORS headers, cookie parsing, session cookies, and bounded JSON body reading.
+11. [mock-oauth.mjs](../mock-oauth.mjs), [mock-identity.mjs](../mock-identity.mjs) and [access-rules.mjs](../access-rules.mjs) own OAuth codes, session validation, personas, fixture teams, role capabilities, and effective access computation.
+12. Authorization and token exchange create an opaque session reference in an HttpOnly `showcase_mock_session` cookie, and the token response also returns the opaque session reference when the client requests the cross-origin bearer fallback with `X-Showcase-Session-Mode: bearer`.
+13. [state-store.mjs](../state-store.mjs), [state-normalization.mjs](../state-normalization.mjs) and [legacy-state-migration.mjs](../legacy-state-migration.mjs) load and save sessions, the shared catalog, shared compositions, release records and per-user state with atomic serialized JSON writes, seed catalog, compositions and release fixtures, and migrate legacy grid state, created apps and workspace metadata.
+14. Composition writes validate against the current app catalog, the project registry and a data-only widget metadata catalogue read from widget metadata files without executing remote code.
+15. Release descriptor validation checks project ownership, widget metadata, immutable remote-entry paths, approved origins, host-contract ranges, required singleton versions, message catalogs and registered integration-suite evidence without executing remotes.
+16. User state endpoints require a valid session cookie or `Authorization: Bearer <session>` header and scope data to the authenticated user ID.
+17. Catalog endpoints require an authenticated session and filter hidden apps and workspaces from `GET /api/apps`; mutation endpoints require the matching capability and return HTTP `403` otherwise.
+18. Request errors return JSON `{ "error": "..." }` with 400, 401, 403, 404, 409, 413, or 500 status codes.
 
 ## Endpoints
 
-| Method | Path                                        | Purpose                                                                                                              |
-| ------ | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| GET    | `/api/health`                               | Health check                                                                                                         |
-| GET    | `/api/oauth/personas`                       | Mock personas for the authorize screen                                                                               |
-| POST   | `/api/oauth/authorize`                      | Validate an authorization request and return a code                                                                  |
-| POST   | `/api/oauth/token`                          | Verify PKCE, create a session, and set the session cookie                                                            |
-| GET    | `/api/oauth/session`                        | Validate the session cookie and return user, role, capabilities, groups, and access                                  |
-| POST   | `/api/oauth/revoke`                         | Revoke the session and clear the cookie                                                                              |
-| GET    | `/api/apps`                                 | Read visible catalog apps with their nested workspaces for the signed-in session                                     |
-| POST   | `/api/apps`                                 | Create a managed app with a default workspace; requires `manageApps`; returns `201`                                  |
-| PUT    | `/api/apps/:appId`                          | Update app metadata without changing its slug; requires `manageApps`                                                 |
-| DELETE | `/api/apps/:appId`                          | Delete an app and its workspaces and prune dependent user state; requires `manageApps`                               |
-| POST   | `/api/apps/:appId/workspaces`               | Add a catalog workspace keyed from its label; requires `manageWorkspaces`; returns `201`                             |
-| PUT    | `/api/apps/:appId/workspaces/:workspaceKey` | Update workspace metadata without changing its key; requires `manageWorkspaces`                                      |
-| DELETE | `/api/apps/:appId/workspaces/:workspaceKey` | Delete a workspace and prune dependent user state; requires `manageWorkspaces`; returns `409` for the last workspace |
-| GET    | `/api/compositions`                         | Read access-filtered shared composition definitions for the signed-in session                                        |
-| GET    | `/api/compositions/:workflowId`             | Read one access-filtered shared composition definition or return `404`                                               |
-| PUT    | `/api/compositions/:workflowId`             | Validate and save a composition with `expectedRevision`; requires `manageApps`; returns `409` for stale revisions    |
-| GET    | `/api/me/preferences`                       | Read the signed-in user's design system preferences                                                                  |
-| PUT    | `/api/me/preferences`                       | Save design system preferences                                                                                       |
-| GET    | `/api/me/workspace-widgets`                 | Read the signed-in user's workspace widget map                                                                       |
-| PUT    | `/api/me/workspace-widgets`                 | Save the workspace widget map; requires `manageWidgets`                                                              |
-| GET    | `/api/me/app-channels`                      | Read the signed-in user's per-app channel selections                                                                 |
-| PUT    | `/api/me/app-channels`                      | Save per-app channel selections; requires `switchAppChannel`                                                         |
-| GET    | `/api/me/widget-state`                      | Read the signed-in user's persisted widget state snapshot map                                                        |
-| PUT    | `/api/me/widget-state`                      | Save the widget state snapshot map                                                                                   |
-| GET    | `/api/me/apps`                              | Read the signed-in user's favourite app IDs                                                                          |
-| PUT    | `/api/me/apps`                              | Save the signed-in user's favourite app IDs                                                                          |
-| POST   | `/api/dev/reset`                            | Clear sessions and user state, reseed the shared catalog and compositions, and save the state file                   |
+| Method | Path                                                          | Purpose                                                                                                              |
+| ------ | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/api/health`                                                 | Health check                                                                                                         |
+| GET    | `/api/oauth/personas`                                         | Mock personas for the authorize screen                                                                               |
+| POST   | `/api/oauth/authorize`                                        | Validate an authorization request and return a code                                                                  |
+| POST   | `/api/oauth/token`                                            | Verify PKCE, create a session, and set the session cookie                                                            |
+| GET    | `/api/oauth/session`                                          | Validate the session cookie and return user, role, capabilities, groups, and access                                  |
+| POST   | `/api/oauth/revoke`                                           | Revoke the session and clear the cookie                                                                              |
+| GET    | `/api/apps`                                                   | Read visible catalog apps with their nested workspaces for the signed-in session                                     |
+| POST   | `/api/apps`                                                   | Create a managed app with a default workspace; requires `manageApps`; returns `201`                                  |
+| PUT    | `/api/apps/:appId`                                            | Update app metadata without changing its slug; requires `manageApps`                                                 |
+| DELETE | `/api/apps/:appId`                                            | Delete an app and its workspaces and prune dependent user state; requires `manageApps`                               |
+| POST   | `/api/apps/:appId/workspaces`                                 | Add a catalog workspace keyed from its label; requires `manageWorkspaces`; returns `201`                             |
+| PUT    | `/api/apps/:appId/workspaces/:workspaceKey`                   | Update workspace metadata without changing its key; requires `manageWorkspaces`                                      |
+| DELETE | `/api/apps/:appId/workspaces/:workspaceKey`                   | Delete a workspace and prune dependent user state; requires `manageWorkspaces`; returns `409` for the last workspace |
+| GET    | `/api/compositions`                                           | Read access-filtered shared composition definitions for the signed-in session                                        |
+| GET    | `/api/compositions/:workflowId`                               | Read one access-filtered shared composition definition or return `404`                                               |
+| PUT    | `/api/compositions/:workflowId`                               | Validate and save a composition with `expectedRevision`; requires `manageApps`; returns `409` for stale revisions    |
+| GET    | `/api/releases`                                               | Read registered immutable release descriptors                                                                        |
+| POST   | `/api/releases`                                               | Validate and register an immutable release descriptor; requires a project maintainer or reviewer; returns `201`      |
+| GET    | `/api/releases/audit`                                         | Read the release audit trail for registrations, promotions, rollbacks, disable and restore actions                   |
+| GET    | `/api/releases/:projectId/:releaseId`                         | Read one immutable release descriptor or return `404`                                                                |
+| GET    | `/api/environments/:environment/pointers`                     | Read active per-project release pointers for an environment                                                          |
+| GET    | `/api/environments/:environment/pointers/:projectId`          | Read one project release pointer or return `404`                                                                     |
+| PUT    | `/api/environments/:environment/pointers/:projectId`          | Promote a release with `expectedRevision` and release approver teams; returns `409` for stale revisions              |
+| POST   | `/api/environments/:environment/pointers/:projectId/rollback` | Restore the previous release when the expected revision and failed release still match                               |
+| GET    | `/api/environments/:environment/disabled-widgets`             | Read disabled widgets and their recorded reasons for an environment                                                  |
+| PUT    | `/api/environments/:environment/disabled-widgets/:widgetType` | Disable or restore an active widget with a reason and expected catalogue revision; requires a core team              |
+| GET    | `/api/catalogues/:environment`                                | Read one revisioned, access-filtered deployed catalogue snapshot                                                     |
+| GET    | `/api/me/preferences`                                         | Read the signed-in user's design system preferences                                                                  |
+| PUT    | `/api/me/preferences`                                         | Save design system preferences                                                                                       |
+| GET    | `/api/me/workspace-widgets`                                   | Read the signed-in user's workspace widget map                                                                       |
+| PUT    | `/api/me/workspace-widgets`                                   | Save the workspace widget map; requires `manageWidgets`                                                              |
+| GET    | `/api/me/app-channels`                                        | Read the signed-in user's per-app channel selections                                                                 |
+| PUT    | `/api/me/app-channels`                                        | Save per-app channel selections; requires `switchAppChannel`                                                         |
+| GET    | `/api/me/widget-state`                                        | Read the signed-in user's persisted widget state snapshot map                                                        |
+| PUT    | `/api/me/widget-state`                                        | Save the widget state snapshot map                                                                                   |
+| GET    | `/api/me/apps`                                                | Read the signed-in user's favourite app IDs                                                                          |
+| PUT    | `/api/me/apps`                                                | Save the signed-in user's favourite app IDs                                                                          |
+| POST   | `/api/dev/reset`                                              | Clear sessions and user state, reseed the shared catalog, compositions and release fixtures, and save the state file |
 
 ## Commands
 
@@ -64,13 +77,14 @@ npx nx run local-backend:serve
 ```
 
 Showcase local development proxies `/api` to this server through [proxy.local.config.cjs](../../../apps/showcase/proxy.local.config.cjs).
-Playwright reuses running local servers when `CI` is not set; run `npm run stop:local` after changing backend code, seeds or compositions before running `npm run test:visual`.
+Playwright reuses running local servers when `CI` is not set; run `npm run stop:local` after changing backend code, seeds, compositions or release fixtures before running `npm run test:visual` or `npm run test:release`.
+The release smoke suite `tests/release/release-catalogue.spec.ts` runs through `npm run test:release` against a dedicated `tmp/playwright-release/state.json` state file and resets the seeded release records with `POST /api/dev/reset`.
 
 ## Shared app catalog
 
 - Backend state stores the catalog at `catalog` as `{ seeded, apps }`, with each app owning its nested `workspaces`, `widgetTypes`, and timestamps.
 - Seeded built-in apps have IDs `builtin:interopability-test`, `builtin:console-lab`, `builtin:orders`, and `builtin:ai-chat`, `origin: "builtin"`, and the workspace keys and initial widget placements defined in [app-catalog.seed.mjs](../app-catalog.seed.mjs).
-- Reviewed app seeds under `configuration/apps/<workflow-id>/app.json` are loaded into the same seeded catalog with timestamps and `origin: "builtin"`.
+- Reviewed app seeds under `configuration/apps/<workflow-id>/app.json`, currently `builtin:research-workspace` and `builtin:portfolio-desk`, are loaded into the same seeded catalog with timestamps and `origin: "builtin"`.
   See [recipes.md](./recipes.md) for the seed format and reset workflow.
 - Admin-created apps have IDs `managed:<uuid>` and `origin: "managed"`, and `POST /api/apps` automatically creates a default workspace with key `workspace` copied from the app name, icon, and description.
 - App slugs are generated once from the app name with `uniqueSlug()` and stay immutable; workspace keys are generated once from the workspace label with `uniqueWorkspaceKey()` and stay immutable.
@@ -91,6 +105,17 @@ Playwright reuses running local servers when `CI` is not set; run `npm run stop:
 - `PUT /api/compositions/:workflowId` requires `manageApps`, a matching `expectedRevision`, and a valid definition, rejects stale writes with `409`, unauthorized writers with `403`, and invalid payloads or references with `400` without partial changes.
 - Validation checks app and workspace references, widget types, owning projects, placement IDs, 12-column layout bounds and required message links.
   See [recipes.md](./recipes.md) for fixture authoring rules.
+
+## Shared widget releases
+
+- Release descriptors live in the `releases` state record as `{ seeded, descriptors }`, environment pointers in `releasePointers` as `{ seeded, environments }`, catalogue snapshots in `catalogues` as `{ seeded, snapshots }`, disabled widgets in `disabledWidgets` as `{ seeded, entries }`, and audit history in `releaseAudit` as `{ seeded, entries }`; none of them are stored in per-user preferences or widget state.
+- Fixtures are read from `configuration/releases/<project-id>/<release-id>.json` and `configuration/environments/<environment>/pointers.json`, validated against `configuration/projects`, the widget inventory and `configuration/host/runtime-profile.json`; `POST /api/dev/reset` and state normalization reseed deterministically.
+- `POST /api/releases` requires a project maintainer or reviewer team and rejects existing release IDs with `409` to keep descriptors immutable.
+- `PUT /api/environments/:environment/pointers/:projectId` requires a team listed in `releaseApprovers[environment]`, a matching `expectedRevision`, a compatible descriptor and passed registered integration-suite evidence; it advances only that project's pointer and increments that environment's `catalogueRevision`.
+- `POST /api/environments/:environment/pointers/:projectId/rollback` restores `previousReleaseId` only when `expectedRevision` matches and the optional `failedReleaseId` is still current; stale rollbacks and concurrent promotions return `409` without changing another project.
+- `GET /api/catalogues/:environment` validates global widget type and container uniqueness and filters entries against session effective access decisions; hidden widgets are omitted while disabled widgets remain with `disabled: true` and their reason.
+- `PUT /api/environments/:environment/disabled-widgets/:widgetType` requires a core maintainer team, a non-empty reason, an active widget entry and the current `expectedCatalogueRevision`; it records `disable` and `restore` audit entries.
+- Mock personas carry fixture team IDs for release authorization: `admin` has the core, investment research and portfolio management teams, `analyst` has `team-investment-research`, and `viewer` has none.
 
 ## Roles and capabilities
 

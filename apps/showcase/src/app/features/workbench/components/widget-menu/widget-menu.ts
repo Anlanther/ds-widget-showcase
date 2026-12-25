@@ -90,13 +90,18 @@ export class WidgetMenu {
     );
     protected readonly widgets = computed<readonly WidgetMenuWidget[]>(
         () =>
-            this.catalog.definitions().flatMap((metadata) => {
+            this.catalog.entries().flatMap((entry) => {
+                if (entry.disabled) {
+                    return [];
+                }
                 const access = this.access.widgetDecision(
                     this.appId(),
                     this.workspaceId(),
-                    metadata.type,
+                    entry.metadata.type,
                 );
-                return access.level === "hidden" ? [] : [{ metadata, access }];
+                return access.level === "hidden"
+                    ? []
+                    : [{ metadata: entry.metadata, access }];
             }),
         { debugName: "widgetMenu.widgets" },
     );

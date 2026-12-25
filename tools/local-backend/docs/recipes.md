@@ -31,6 +31,17 @@ Shared composition fixtures live at `configuration/apps/<workflow-id>/compositio
 
 `PUT /api/compositions/:workflowId` validates the same rules before writing.
 
+## Release descriptors and pointers
+
+Release fixtures live under `configuration/releases/<project-id>/<release-id>.json`, environment pointers under `configuration/environments/<environment>/pointers.json`, and the host compatibility profile at `configuration/host/runtime-profile.json`.
+
+1. Build the widget projects and publish immutable assets with `node tools/releases/publish-release.mjs --project <project-id> --version <semver> --evidence "<suite>|<command>" --write-descriptor` for a new release, or `--descriptor <path>` to publish an existing fixture.
+2. Keep `testEvidence` entries passed and include every suite listed in the project record's `integrationSuites`.
+3. Keep `remoteEntry` on an approved origin under `/releases/widgets/<project-id>/<widget-type>/<version>/remoteEntry.js` and keep its digest in sync with the published asset directory.
+4. Keep pointer `revision` values positive and unique per project, and set `previousReleaseId` only to an existing release for the same project.
+5. Run `npx nx run releases:check` and call `POST /api/dev/reset` after editing fixtures.
+6. Add negative tests for stale pointer revisions (`409`), non-approver writes (`403`), incompatible descriptors (`400`) and disabled widget placeholder behavior.
+
 ## Access rules
 
 Mock personas, groups and roles live in [mock-identity.mjs](../mock-identity.mjs), and access rules live in [access-rules.mjs](../access-rules.mjs).

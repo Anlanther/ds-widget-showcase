@@ -8,7 +8,7 @@ const nxEnv = {
 
 export default defineConfig({
     testDir: "./tests",
-    testIgnore: ["deployment/**", "storybook/**"],
+    testIgnore: ["deployment/**", "release/**", "storybook/**"],
     fullyParallel: false,
     workers: 1,
     forbidOnly: Boolean(process.env["CI"]),

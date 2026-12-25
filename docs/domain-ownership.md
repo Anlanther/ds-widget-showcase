@@ -21,6 +21,7 @@ Workflow maintainers own shared composition definitions and their integration te
 Project records live in `configuration/projects/<project-id>.json` and are validated by `npx nx run projects:check`.
 Each record declares `schemaVersion`, a stable `projectId`, its current `domainId`, maintainers, reviewers, supported environments, per-environment release approvers, named integration suites, a support runbook and optional `sharedPackages` records for shared widget-kit packages.
 Production approval is never implicit: an environment listed in `supportedEnvironments` must declare explicit approver teams in `releaseApprovers`.
+Those approver teams authorize environment pointer promotion and rollback through the release model in [widget-release-model.md](./widget-release-model.md).
 
 | Project ID           | Domain                 | Maintainer team             | Current artefacts                                                                                                     |
 | -------------------- | ---------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -106,7 +107,8 @@ A maintainer transfer updates registry maintainers, reviewers and release approv
 
 Access decisions come from backend capabilities and access rules, not from domain ownership or widget presence.
 The local backend applies pilot rules keyed by catalog app, workspace and widget IDs in `tools/local-backend/access-rules.mjs`: the Portfolio Desk app is hidden from viewers, the Research workspace is locked read-only for viewers, and its Credit Ratings and Portfolio Exposure widgets are hidden from viewers; see [auth-and-access.md](../apps/showcase/docs/auth-and-access.md).
-Production identity, entitlements and release approvers remain explicit launch decisions.
+
+- Release permissions come from the project registry and environment pointer rules, not from workspace capabilities or domain ownership; production identity, entitlements and release approvers remain explicit launch decisions.
 
 ## Validation
 

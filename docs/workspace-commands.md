@@ -93,8 +93,15 @@ Run workspace tooling tests:
 ```sh
 npm run test:tools
 npx nx run projects:test
+npx nx run releases:test
 npx nx run local-widget-host:test
 npx nx run docs:test
+```
+
+Run the local widget release smoke test after publishing fixture assets:
+
+```sh
+npm run test:release
 ```
 
 ## Serve
@@ -182,11 +189,12 @@ npx nx run-many -t lint
 npm run lint:styles
 ```
 
-Validate tokens, ownership, ports, interop docs and repository docs:
+Validate tokens, ownership, releases, ports, interop docs and repository docs:
 
 ```sh
 npx nx run design-system-tokens:check-generated
 npx nx run projects:check
+npx nx run releases:check
 npx nx run ports:check
 npx nx run interop:check-docs
 npm run docs:check
@@ -196,6 +204,13 @@ Regenerate CODEOWNERS after ownership changes:
 
 ```sh
 npx nx run projects:sync-codeowners
+```
+
+Publish or verify immutable widget release assets:
+
+```sh
+node tools/releases/publish-release.mjs --descriptor configuration/releases/issuer-research/issuer-research-1.0.0.json
+node tools/releases/check-releases.mjs --verify-assets
 ```
 
 Synchronize forwarded devcontainer ports:

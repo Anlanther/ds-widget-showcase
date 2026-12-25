@@ -56,8 +56,9 @@ npx nx run projects:sync-codeowners
 `showcase` is an Angular Module Federation host application in `apps/showcase` that consumes components from the design system packages and loads widget remotes at runtime.
 `npx nx run showcase:local` starts only showcase on port `4200`, proxies `/api` to the local backend, and points its manifest proxy at the local widget gateway; run the backend with `npx nx run local-backend:serve`, the gateway with `npx nx run local-widget-host:serve`, and selected widget dev servers with `npx nx run local-widget-host:serve-widgets --widgets=<names>`.
 `apps/showcase/src/main.ts` loads runtime configuration through `src/app/core/config/runtime-config.ts`, fetches the configured remote manifest (by default `apps/showcase/public/module-federation.manifest.json`) through `src/app/core/federation/remote-manifest.ts`, and registers the remotes with `@module-federation/enhanced/runtime` before bootstrapping.
-`apps/showcase/public/runtime-config.json` overrides the manifest URL, API base URL, auth mode, and hash routing per environment.
-`WidgetCatalog` discovers widget metadata from each manifest remote's `./Metadata` expose at runtime, and the workbench resolves widget types through that catalog, loads `./Widget` through `RemoteWidgetLoader`, models loading with `resource()`, and renders it through `NgComponentOutlet`.
+When runtime configuration sets `catalogueUrl`, the host skips the development manifest and `WidgetCatalog` loads data-only entries, remote registrations and a pinned `catalogueRevision` from the deployed catalogue instead, restricting remote origins with `allowedRemoteOrigins`.
+`apps/showcase/public/runtime-config.json` overrides the manifest URL, optional catalogue URL, allowed remote origins, API base URL, auth mode, and hash routing per environment.
+`WidgetCatalog` discovers widget metadata from each manifest remote's `./Metadata` expose at runtime, or reads deployed catalogue metadata directly without executing `./Metadata`; the workbench resolves widget types through that catalog, loads `./Widget` through `RemoteWidgetLoader`, models loading with `resource()`, and renders it through `NgComponentOutlet`, with disabled catalogue entries rendering the `widget-unavailable` placeholder.
 The host passes the shared host contract from `@shared-state/shared-state` as the single `host` input, can seed non-persisted widget state from `@testing-utils/testing-utils` when fixtures exist, hydrates persisted widget state through `WidgetStateStore`, and handles widget actions in `WorkspacePage`.
 The app signs in through a simulated OAuth PKCE flow backed by the local backend, then shows permanent Apps and My Apps tabs, closable app tabs opened from app cards at kebab-case app routes, and a user menu with token library, light and dark mode, component size, and logout controls.
 The local backend seeds built-in apps into the shared app catalog with workspaces and initial widget placements: `Interopability Test` hosts the messaging widgets, `Console Lab` demonstrates host commands, navigation lock, notifications, and app channels, `Orders` hosts `core-grid` and `core-chart`, and `AI Chat` hosts the streaming `core-chat` assistant widget.
@@ -72,7 +73,7 @@ Shared feature state lives in `src/app/features/<feature>/state/` with the `.sto
 Key paths:
 
 - `apps/showcase/src/index.html` - viewport meta with `viewport-fit=cover` and `interactive-widget=resizes-content`.
-- `apps/showcase/src/main.ts` - loads runtime configuration, fetches the configured remote manifest, and registers remotes.
+- `apps/showcase/src/main.ts` - loads runtime configuration, fetches the configured remote manifest in preview mode, and starts the host.
 - `apps/showcase/src/bootstrap.ts` - bootstraps the Angular host application.
 - `apps/showcase/public/module-federation.manifest.json` - generated local development manifest written from the widget inventory; regenerate with `npx nx run local-widget-host:sync-manifest` and do not edit by hand.
 - `apps/showcase/public/runtime-config.json` - runtime defaults for the manifest URL, API base URL, auth mode, and hash routing.
@@ -80,7 +81,7 @@ Key paths:
 - `apps/showcase/src/app/app.routes.ts` and `app.config.ts` - route guards, route-scoped stores, host bridge registration, HTTP client, and default design system configuration.
 - `apps/showcase/src/app/core/config/runtime-config.ts` and `api-base-url.interceptor.ts` - runtime configuration loading and API base URL resolution and interception.
 - `apps/showcase/src/app/core/federation/remote-manifest.ts` - cached fetch of the configured manifest and remote registration.
-- `apps/showcase/src/app/core/federation/widget-catalog.ts` - runtime widget metadata discovery from manifest remotes.
+- `apps/showcase/src/app/core/federation/widget-catalog.ts` - runtime widget metadata discovery from manifest remotes or the deployed catalogue.
 - `apps/showcase/src/app/core/federation/widget-remote.constants.ts` - expose names for widget components and metadata.
 - `apps/showcase/src/app/features/workbench/services/remote-widget-loader.ts` - caches remote component promises per widget type and allows retries.
 - `apps/showcase/src/app/core/auth/auth.guard.ts`, `features/auth/`, and `core/backend/oauth-api.ts` - OAuth guard, authorize and callback pages, and validated OAuth HTTP requests.
@@ -99,6 +100,8 @@ Key paths:
 - `apps/showcase/src/app/features/workbench/constants/workspace-tabs.constants.ts` - seeded tabs, workspaces, and seed widget references; currently empty.
 - `apps/showcase/src/app/features/workbench/models/workbench.model.ts` - tab, workspace, widget instance, editor, and seed types.
 - `apps/showcase/proxy.local.config.cjs` and `apps/showcase/rspack.config.ts` - local manifest and `/api` proxy used by `showcase:local`.
+- `apps/showcase/src/app/core/federation/deployed-widget-catalogue.ts` - data-only deployed catalogue snapshot parser and validation.
+- `tools/releases` - release descriptor, pointer, catalogue and immutable asset validation and publication tooling; see [widget-release-model.md](../../docs/widget-release-model.md).
 - `apps/showcase/docs/index.md` - package docs index, including state management, Module Federation host setup, runtime configuration, top bar controls, auth, host commands, app channels, and workspace behavior.
 - `tests/mobile.spec.ts` - Playwright coverage for phone portrait and landscape shell, compact workbench, dialogs, and menus.
 

@@ -27,6 +27,11 @@ export const MOCK_PERSONAS = [
         description:
             "Full showcase access through the workspace-admin role and design-system groups.",
         groups: ["showcase-admins", "design-system", "analytics"],
+        teams: [
+            "team-core",
+            "team-investment-research",
+            "team-portfolio-management",
+        ],
         role: "workspace-admin",
     },
     {
@@ -36,6 +41,7 @@ export const MOCK_PERSONAS = [
         description:
             "Analytics member with locked and hidden apps, workspaces, and widgets.",
         groups: ["showcase-members", "analytics"],
+        teams: ["team-investment-research"],
         role: "workspace-member",
     },
     {
@@ -45,6 +51,7 @@ export const MOCK_PERSONAS = [
         description:
             "Restricted viewer with the most locks and hidden resources.",
         groups: ["showcase-viewers"],
+        teams: [],
         role: "workspace-viewer",
     },
 ];

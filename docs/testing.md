@@ -33,7 +33,7 @@ data-test="<scope>-<target>"</target></scope>
 | `wsedit`     | Workspace editor dialog                            |
 | `wgedit`     | Widget editor dialog                               |
 | `channel`    | Channel selector                                   |
-| `widget`     | Remote widget wrapper                              |
+| `widget`     | Remote widget wrapper and unavailable placeholder  |
 | `wframe`     | Shared widget frame                                |
 | `wkchart`    | Shared widget-kit chart component                  |
 | `core-grid`  | Core Grid widget                                   |
@@ -75,7 +75,8 @@ Prefer `getByTestId` for application and widget elements. Keep role locators for
 ## Local server lifecycle
 
 `npm run test:visual` starts the backend, gateway, showcase and widget dev servers through Playwright `webServer`, and reuses existing processes when `CI` is not set.
-Run `npm run stop:local` before `npm run test:visual` whenever backend code, seeds, compositions or widget inventory changed so Playwright does not reuse stale servers.
+`npm run test:release` runs `tests/release/release-catalogue.spec.ts` through `playwright.release.config.ts`, builds and publishes the fixture releases first, and starts only the backend, gateway and showcase because the deployed catalogue loads immutable versioned remote assets.
+Run `npm run stop:local` before `npm run test:visual` or `npm run test:release` whenever backend code, seeds, compositions, release fixtures or widget inventory changed so Playwright does not reuse stale servers.
 `npm run stop:local` stops the fixed showcase, gateway and backend ports from `tools/ports/ports.json` plus every widget dev server port from the shared widget inventory.
 
 Use `npm run test:visual:update` for changed-only snapshot updates.
@@ -101,10 +102,32 @@ Run the spec and the registry, tooling and inventory checks with:
 
 ```sh
 npx nx run projects:check
+npx nx run releases:check
 npx nx run interop:check-docs
 npx nx run ports:check
 npm run test:tools
 npm run test:visual -- tests/research-workspace.spec.ts tests/interop.spec.ts tests/workbench-layout.spec.ts tests/widget-state.spec.ts
+```
+
+## Widget release coverage
+
+`tests/release/release-catalogue.spec.ts` is the deployed host smoke test for versioned releases and runs with `npm run test:release`.
+It resets the backend through the same `tests/fixtures/app-fixture.ts` path, overrides `runtime-config.json` with `catalogueUrl: "/api/catalogues/development"` and `allowedRemoteOrigins: ["http://localhost:4300"]`, and verifies:
+
+- `analyst` loads the combined Research Workspace from `http://localhost:4300/releases/widgets/<project>/<widget>/<version>/remoteEntry.js` assets, selects `instrument-001`, and sees Credit Ratings and Portfolio Exposure resolve without widget dev servers or a host rebuild.
+- Promoting `issuer-research` from `1.0.0` to `1.1.0` advances its pointer revision and catalogue revision while the `portfolio-exposure` pointer stays at revision `1`; stale revisions return `409`, an `analyst` write to another project's pointer returns `403`, and rollback restores only the promoted project before the research flow runs again.
+- `viewer` receives a catalogue snapshot without `credit-ratings` or `portfolio-exposure` while keeping `security-search`.
+- `admin` disables and restores `security-search` with a reason and expected catalogue revision, observes the `widget-unavailable` placeholder with the recorded reason while saved placement IDs stay unchanged, and sees `disable` and `restore` entries in `GET /api/releases/audit`.
+
+Use stable backend paths and project, release, widget type and placement IDs for release and rollback assertions, and `widget-unavailable` for the unavailable placeholder.
+Record the project integration suites in `configuration/projects/<project-id>.json` and include their passed commands in `testEvidence`; the release validation rejects descriptors without the registered suites.
+Run the release tooling tests, registry checks and release spec with:
+
+```sh
+npx nx run releases:check
+npx nx run releases:test
+npm run test:tools
+npm run test:release
 ```
 
 ## Mobile coverage

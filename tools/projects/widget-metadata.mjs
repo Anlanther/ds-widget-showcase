@@ -53,6 +53,61 @@ function readStringArrayProperty(node, sourceFile, propertyName) {
     return undefined;
 }
 
+function readNumberProperty(node, sourceFile, propertyName) {
+    for (const property of node.properties) {
+        if (!ts.isPropertyAssignment(property)) {
+            continue;
+        }
+        const name = property.name.getText(sourceFile);
+        if (name !== propertyName) {
+            continue;
+        }
+        const initializer = property.initializer;
+        if (ts.isNumericLiteral(initializer)) {
+            return Number(initializer.text);
+        }
+        return null;
+    }
+    return undefined;
+}
+
+function readStringRecordProperty(node, sourceFile, propertyName) {
+    for (const property of node.properties) {
+        if (!ts.isPropertyAssignment(property)) {
+            continue;
+        }
+        const name = property.name.getText(sourceFile);
+        if (name !== propertyName) {
+            continue;
+        }
+        const initializer = property.initializer;
+        if (!ts.isObjectLiteralExpression(initializer)) {
+            return null;
+        }
+        const values = {};
+        for (const entry of initializer.properties) {
+            if (!ts.isPropertyAssignment(entry)) {
+                return null;
+            }
+            const key =
+                ts.isStringLiteral(entry.name) ||
+                ts.isNoSubstitutionTemplateLiteral(entry.name)
+                    ? entry.name.text
+                    : entry.name.getText(sourceFile);
+            const value = entry.initializer;
+            if (
+                !ts.isStringLiteral(value) &&
+                !ts.isNoSubstitutionTemplateLiteral(value)
+            ) {
+                return null;
+            }
+            values[key] = value.text;
+        }
+        return values;
+    }
+    return undefined;
+}
+
 function readMetadataFile(filePath) {
     const text = fs.readFileSync(filePath, "utf8");
     const sourceFile = ts.createSourceFile(
@@ -77,6 +132,18 @@ function readMetadataFile(filePath) {
                     ),
                     category: readStringProperty(node, sourceFile, "category"),
                     tags: readStringArrayProperty(node, sourceFile, "tags"),
+                    icon: readStringProperty(node, sourceFile, "icon"),
+                    iconTone: readStringProperty(node, sourceFile, "iconTone"),
+                    defaultCols: readNumberProperty(
+                        node,
+                        sourceFile,
+                        "defaultCols",
+                    ),
+                    defaultRows: readNumberProperty(
+                        node,
+                        sourceFile,
+                        "defaultRows",
+                    ),
                     publishes: readStringArrayProperty(
                         node,
                         sourceFile,
@@ -86,6 +153,21 @@ function readMetadataFile(filePath) {
                         node,
                         sourceFile,
                         "subscribes",
+                    ),
+                    hostContractRange: readStringProperty(
+                        node,
+                        sourceFile,
+                        "hostContractRange",
+                    ),
+                    requiredSingletons: readStringRecordProperty(
+                        node,
+                        sourceFile,
+                        "requiredSingletons",
+                    ),
+                    stateSchemaVersion: readNumberProperty(
+                        node,
+                        sourceFile,
+                        "stateSchemaVersion",
                     ),
                 };
                 return;
@@ -129,23 +211,35 @@ export function readMetadataFromConstants(constantsDirectory) {
         if (
             metadata.name === null ||
             metadata.description === null ||
-            metadata.category === null
+            metadata.category === null ||
+            metadata.icon === null ||
+            metadata.iconTone === null
         ) {
             return {
                 metadata: undefined,
                 metadataFile,
-                error: "name, description, and category must be string literals.",
+                error: "name, description, category, icon, and iconTone must be string literals.",
+            };
+        }
+        if (metadata.defaultCols === null || metadata.defaultRows === null) {
+            return {
+                metadata: undefined,
+                metadataFile,
+                error: "defaultCols and defaultRows must be numeric literals.",
             };
         }
         if (
             metadata.tags === null ||
             metadata.publishes === null ||
-            metadata.subscribes === null
+            metadata.subscribes === null ||
+            metadata.hostContractRange === null ||
+            metadata.requiredSingletons === null ||
+            metadata.stateSchemaVersion === null
         ) {
             return {
                 metadata: undefined,
                 metadataFile,
-                error: "tags, publishes, and subscribes must be string array literals when present.",
+                error: "tags, publishes, subscribes, hostContractRange, requiredSingletons, and stateSchemaVersion must use literal values when present.",
             };
         }
         return {
@@ -154,6 +248,9 @@ export function readMetadataFromConstants(constantsDirectory) {
                 tags: metadata.tags ?? [],
                 publishes: metadata.publishes ?? [],
                 subscribes: metadata.subscribes ?? [],
+                hostContractRange: metadata.hostContractRange ?? "^1.0.0",
+                requiredSingletons: metadata.requiredSingletons ?? {},
+                stateSchemaVersion: metadata.stateSchemaVersion ?? 1,
             },
             metadataFile,
             error: undefined,

@@ -1,7 +1,7 @@
 # local-widget-host
 
 Local development gateway and selected widget dev server runner for showcase widget remotes.
-It discovers widgets under `apps/widgets/<domain>/<widget>` (and flat `apps/widgets/<widget>` during migration) through the shared validated inventory, serves a combined Module Federation manifest on port `4300`, and starts chosen widget dev servers by widget or project in a separate process.
+It discovers widgets under `apps/widgets/<domain>/<widget>` (and flat `apps/widgets/<widget>` during migration) through the shared validated inventory, serves a combined Module Federation manifest on port `4300`, serves immutable published release assets under `/releases/`, and starts chosen widget dev servers by widget or project in a separate process.
 
 ## Documentation
 
@@ -24,3 +24,4 @@ npx nx run local-widget-host:serve-widgets --projects=issuer-research
 
 Start showcase separately with `npx nx run showcase:local`.
 Regenerate the local development manifest with `npx nx run local-widget-host:sync-manifest`.
+Published immutable release assets under `dist/widgets-registry` are served at `http://localhost:4300/releases/...`; see [docs/index.md](./docs/index.md) for details.

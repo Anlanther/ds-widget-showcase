@@ -17,8 +17,8 @@ Key paths:
 
 ## local-backend
 
-`local-backend` is the local Node HTTP mock backend in `tools/local-backend` for OAuth sessions, the shared app and workspace catalog, shared composition definitions, and persisted user state.
-It serves JSON endpoints under `/api` on port `4400`, stores state in `tmp/local-backend/state.json`, sets an HttpOnly session cookie, scopes user state to the authenticated persona, seeds the shared catalog from built-in records and reviewed app seeds under `configuration/apps/<workflow-id>/app.json`, and seeds shared compositions from `configuration/apps/<workflow-id>/composition.json`.
+`local-backend` is the local Node HTTP mock backend in `tools/local-backend` for OAuth sessions, the shared app and workspace catalog, shared composition definitions, widget release records, and persisted user state.
+It serves JSON endpoints under `/api` on port `4400`, stores state in `tmp/local-backend/state.json`, sets an HttpOnly session cookie, scopes user state to the authenticated persona, seeds the shared catalog from built-in records and reviewed app seeds under `configuration/apps/<workflow-id>/app.json`, seeds shared compositions from `configuration/apps/<workflow-id>/composition.json`, and seeds release descriptors, environment pointers, catalogue snapshots and availability records from `configuration/releases`, `configuration/environments` and `configuration/host`.
 `npx nx run local-backend:serve` starts the backend and builds the Node date-service entry first; `showcase:local` proxies `/api` to it.
 
 Key paths:
@@ -32,6 +32,8 @@ Key paths:
 - `tools/local-backend/app-catalog.seed.mjs` - seeded built-in app and workspace catalog records.
 - `tools/local-backend/composition-routes.mjs` - access-filtered `/api/compositions` reads and revision-checked writes.
 - `tools/local-backend/compositions.mjs` - shared composition fixture loading, seeding, and normalization from `configuration/apps/<workflow-id>/composition.json`.
+- `tools/local-backend/release-routes.mjs` - release descriptor registration and reads, environment pointer promotion and rollback, availability controls, audit reads and access-filtered catalogue snapshots.
+- `tools/local-backend/releases.mjs` - release descriptor, pointer, catalogue snapshot, disabled widget and audit seeding and normalization from `configuration/` fixtures.
 - `tools/local-backend/user-routes.mjs` - authenticated user state routes, including `/api/me/widget-state` and `/api/me/apps` favourites, and capability checks.
 - `tools/local-backend/normalizers.mjs` - public facade plus focused preference, workspace, widget-state and user normalizer modules.
 - `tools/local-backend/http.mjs` - JSON responses, CORS headers, cookies, and body reading.
@@ -40,11 +42,12 @@ Key paths:
 - `tools/local-backend/project.json` - `serve` target, which depends on `date-service:node-build`.
 - `tools/local-backend/docs/local-backend.md` and `recipes.md` - endpoints, shared app catalog, shared compositions, state file, fixture recipes, access rules, commands, options and devcontainer requirements.
 - `configuration/apps/<workflow-id>/app.json` and `composition.json` - reviewed app seeds loaded into the shared catalog and shared composition fixture definitions.
+- `configuration/host/runtime-profile.json`, `configuration/releases/<project-id>/<release-id>.json` and `configuration/environments/<environment>/pointers.json` - host compatibility profile, immutable release descriptors and seeded environment pointers.
 
 ## local-widget-host
 
 `local-widget-host` is the local development gateway in `tools/local-widget-host` that discovers widgets under `apps/widgets/<domain>/<widget>` and flat `apps/widgets/<widget>` through the shared validated inventory and serves them through one gateway port.
-It reads each widget project's container name, dev server port, ownership metadata and widget type, rejects duplicate project, widget type, container or port entries, serves a combined `module-federation.manifest.json` with only reachable dev servers, proxies `/widgets/<container>/...` requests to that widget's dev server, and adds CORS headers.
+It reads each widget project's container name, dev server port, ownership metadata and widget type, rejects duplicate project, widget type, container or port entries, serves a combined `module-federation.manifest.json` with only reachable dev servers, proxies `/widgets/<container>/...` requests to that widget's dev server, serves immutable published release assets under `/releases/...`, and adds CORS headers.
 `npx nx run local-widget-host:serve` starts only the gateway; `npx nx run local-widget-host:serve-widgets --widgets=<names>` or `--projects=<ids>` starts selected widget dev servers in a separate process; `npx nx run local-widget-host:sync-manifest` regenerates the local development manifest from the inventory.
 
 Key paths:
@@ -94,6 +97,26 @@ Key paths:
 - `tools/projects/project.json` - `check`, `sync-codeowners`, and `test` targets.
 - `configuration/projects/` - one reviewed ownership record per project including shared package records.
 - `docs/domain-ownership.md` - domain taxonomy, registered projects, shared package records, ownership tags, CODEOWNERS rules, transfer, and access boundaries.
+
+## releases
+
+`releases` is the widget release validation and publication tooling in `tools/releases`.
+It validates the host runtime profile, immutable release descriptors, environment pointer fixtures, host-contract ranges, required shared-runtime singleton versions, catalogue snapshots and immutable asset digests; it also provides the `publish-release.mjs` CLI that copies built widget assets into the versioned registry layout.
+`npx nx run releases:check` validates fixtures, `npx nx run releases:test` runs the release state tests, and `node tools/releases/publish-release.mjs --descriptor <path>` publishes immutable assets.
+See [widget-release-model.md](../widget-release-model.md) and [releases.md](../../tools/releases/docs/releases.md).
+
+Key paths:
+
+- `tools/releases/release-validation.mjs` - release descriptor, widget entry and pointer fixture validation.
+- `tools/releases/host-profile.mjs` and `tools/releases/semver.mjs` - host runtime profile loading and semver range compatibility.
+- `tools/releases/catalogue.mjs` - deployed catalogue snapshot building and session access filtering.
+- `tools/releases/release-state.mjs` - descriptor registration, promotion, rollback, availability and audit state transitions.
+- `tools/releases/registry-assets.mjs` and `tools/releases/publish-release.mjs` - immutable asset digesting and publication.
+- `tools/releases/check-releases.mjs` - fixture and optional published asset verification entry point.
+- `tools/releases/releases.test.mjs` - compatibility, pointer, catalogue, access and digest tests.
+- `tools/releases/project.json` - `check`, `publish`, and `test` targets.
+- `tools/releases/docs/releases.md` - record schemas, commands, compatibility rules and activation behavior.
+- `configuration/host/runtime-profile.json`, `configuration/releases/` and `configuration/environments/` - host profile and release fixture records.
 
 ## widget-plugin
 

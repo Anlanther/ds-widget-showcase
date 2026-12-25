@@ -13,6 +13,7 @@ import type {
     WidgetActionHandler,
     WidgetHostInputs,
 } from "@shared-state/shared-state";
+import { WidgetCatalog } from "../../../../core/federation/widget-catalog";
 import type { WorkspaceWidget } from "../../models/workbench.model";
 import { RemoteWidgetLoader } from "../../services/remote-widget-loader";
 
@@ -24,6 +25,7 @@ import { RemoteWidgetLoader } from "../../services/remote-widget-loader";
 })
 export class RemoteWidget {
     private readonly loader = inject(RemoteWidgetLoader);
+    private readonly catalog = inject(WidgetCatalog);
 
     readonly type = input.required<string>();
     readonly widget = input.required<WorkspaceWidget>();
@@ -34,6 +36,11 @@ export class RemoteWidget {
 
     private readonly forwardAction: WidgetActionHandler = (action) =>
         this.action.emit(action);
+
+    protected readonly unavailableEntry = computed(() => {
+        const entry = this.catalog.entryFor(this.type());
+        return entry?.disabled ? entry : undefined;
+    });
 
     protected readonly loadedComponent = resource({
         params: () => this.type(),

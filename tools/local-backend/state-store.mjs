@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createSeedCatalog } from "./app-catalog.seed.mjs";
 import { createSeedCompositions } from "./compositions.mjs";
+import { createSeedReleaseState, resetReleaseState } from "./releases.mjs";
 import { isRecord } from "./catalog.mjs";
 import { migrateLegacyCatalogData } from "./legacy-state-migration.mjs";
 import { defaultUserState, normalizeState } from "./state-normalization.mjs";
@@ -35,14 +36,19 @@ export function getUserState(state, userId) {
     return state.users[userId];
 }
 
-export function createStateStore() {
-    const filePath = resolveStateFilePath();
-    let state = {
+function createInitialState() {
+    return {
         sessions: {},
         users: {},
         catalog: createSeedCatalog(),
         compositions: createSeedCompositions(),
+        ...createSeedReleaseState(),
     };
+}
+
+export function createStateStore() {
+    const filePath = resolveStateFilePath();
+    let state = createInitialState();
     let writeChain = Promise.resolve();
     let writeSequence = 0;
 
@@ -65,12 +71,7 @@ export function createStateStore() {
                 );
             }
             if (!loadedFromFile) {
-                state = {
-                    sessions: {},
-                    users: {},
-                    catalog: createSeedCatalog(),
-                    compositions: createSeedCompositions(),
-                };
+                state = createInitialState();
             }
         }
         return state;
@@ -100,6 +101,7 @@ export function createStateStore() {
         }
         state.catalog = createSeedCatalog();
         state.compositions = createSeedCompositions();
+        resetReleaseState(state);
         return save();
     }
 

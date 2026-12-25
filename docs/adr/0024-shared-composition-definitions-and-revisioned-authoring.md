@@ -47,7 +47,8 @@ The local pilot needs revisioned backend records and validation without waiting 
 ### Scope of the pilot
 
 - Keep the host's current per-user placement creation from workspace `widgetTypes`; composition records become the promoted shared source for later authoring UI in Phase 4.
-- Keep the generated manifest and `./Metadata` remote discovery for local development; the local backend reads declarative metadata without executing remote code only for composition validation.
+- Keep the generated manifest and `./Metadata` remote discovery for local development; deployed catalogue discovery from Phase 3 uses data-only metadata from active project release descriptors instead.
+- Keep shared composition definitions separate from release descriptors, environment pointers and catalogue snapshots; compositions reference stable widget types and versioned message links, not a particular widget release.
 - Use fixture definitions and local state only; production persistence, identity and transactional storage remain launch-time work.
 
 ## Consequences

@@ -18,6 +18,8 @@ jobs:
               run: npx nx run design-system-tokens:check-generated
             - name: Check project registry and CODEOWNERS
               run: npx nx run projects:check
+            - name: Check release descriptors and pointers
+              run: npx nx run releases:check
             - name: Check port registry
               run: npx nx run ports:check
             - name: Check interop catalog docs

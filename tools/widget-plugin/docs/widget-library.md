@@ -29,7 +29,7 @@ It rejects non-kebab-case names, missing or unregistered projects, an invalid pr
 - The generated template renders the persisted count and an Increment action so the new widget demonstrates backend state restoration through `/api/me/widget-state` without host edits.
 - A `src/app/components/` folder is reserved for widget-local child components so the widget stays composable.
 - The generated component SCSS keeps only host sizing and minimal composition styles and loads `@use "index" as ds;` for shared helpers.
-- `apps/widgets/<domain>/<name>/src/app/models/<name>.model.ts`, `apps/widgets/<domain>/<name>/src/app/constants/<name>.constants.ts`, and `apps/widgets/<domain>/<name>/src/app/constants/<name>.metadata.ts` exporting the default `WidgetMetadata` for the `./Metadata` expose.
+- `apps/widgets/<domain>/<name>/src/app/models/<name>.model.ts`, `apps/widgets/<domain>/<name>/src/app/constants/<name>.constants.ts`, and `apps/widgets/<domain>/<name>/src/app/constants/<name>.metadata.ts` exporting the default `WidgetMetadata` for the `./Metadata` expose, including empty `publishes` and `subscribes`, `hostContractRange`, `requiredSingletons` and `stateSchemaVersion` defaults.
 - `module-federation.config.ts` exposing `./Widget` from `src/widget.ts` and `./Metadata` from `src/app/constants/<name>.metadata.ts`.
 - `@nx/rspack/plugin` in `nx.json` when missing.
 
@@ -41,6 +41,7 @@ npx nx run local-widget-host:sync-manifest
 ```
 
 The development manifest is a local preview convenience, not the deployed catalogue.
+Release publication and descriptor creation stay separate from generation; see [releases.md](../../releases/docs/releases.md).
 Run `npx nx run projects:sync-codeowners` after adding the new widget so `.github/CODEOWNERS` covers the nested path, then run `npx nx run projects:check` and `npx nx run ports:check`.
 
 The remote dev server runs on the assigned port and serves `remoteEntry.js`.

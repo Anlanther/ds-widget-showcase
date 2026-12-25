@@ -7,6 +7,7 @@ import {
 import { createCatalogRoutes } from "./catalog-routes.mjs";
 import { createCompositionRoutes } from "./composition-routes.mjs";
 import { createOAuthRoutes } from "./oauth-routes.mjs";
+import { createReleaseRoutes } from "./release-routes.mjs";
 import { createUserRoutes } from "./user-routes.mjs";
 
 function matchPath(pattern, pathname) {
@@ -71,6 +72,7 @@ export function createRequestHandler(store, oauth) {
         ...createOAuthRoutes({ store, oauth, getSession }),
         ...createCatalogRoutes({ store, requireSession }),
         ...createCompositionRoutes({ store, requireSession }),
+        ...createReleaseRoutes({ store, requireSession }),
         ...createUserRoutes({ store, requireSession }),
     ];
 

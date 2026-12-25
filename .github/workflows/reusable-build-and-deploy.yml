@@ -59,6 +59,8 @@ jobs:
               run: node tools/deploy/resolve-environment.mjs --environment "$DEPLOY_ENVIRONMENT" --target "${{ inputs.target }}" --github-env
             - name: Check generated tokens
               run: npx nx run design-system-tokens:check-generated
+            - name: Check release descriptors and pointers
+              run: npx nx run releases:check
             - name: Lint
               run: npx nx run-many -t lint
             - name: Lint styles

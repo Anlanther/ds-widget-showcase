@@ -12,9 +12,17 @@ It discovers widget remotes dynamically from the validated workspace inventory, 
 5. The gateway re-discovers widgets and probes dev server ports on manifest and gateway summary requests, so it can stay running while widget dev servers start, stop, or change.
 6. Requests under `/widgets/<container>/...` are proxied to that widget's dev server on its internal port from the widget port range in [ports.json](../../ports/ports.json).
    This also serves each widget's standalone preview at `http://localhost:4300/widgets/<container>/`, because generated widget entry pages use a relative base href.
+   Requests under `/releases/...` serve immutable published release assets from `dist/widgets-registry` (or `WIDGET_REGISTRY_ROOT`) with immutable cache headers and CORS headers, for deployed catalogue mode.
 7. The gateway adds CORS and private-network preflight headers and returns `502` responses with a clear message until a widget dev server is listening, so a GitHub Pages Showcase can load local remotes.
 8. The gateway also serves `/` with a JSON summary of every discovered widget, its dev server port, an `available` flag, and its widget and ownership metadata.
 9. [serve-widgets.mjs](../serve-widgets.mjs) resolves the `serve-widgets` widget and project selection and starts the selected widget projects through Nx `serve` with `--excludeTaskDependencies`.
+
+## Immutable release assets
+
+`tools/releases/publish-release.mjs` copies built widget assets to `dist/widgets-registry/widgets/<project>/<widget>/<version>/` and verifies their digests.
+The gateway serves those files at `http://localhost:4300/releases/widgets/<project>/<widget>/<version>/...` using immutable cache headers.
+Set `WIDGET_REGISTRY_ROOT` or pass `--registry-root` to the release publisher when a different directory is needed.
+This path supports the deployed catalogue and release smoke test; it does not change widget dev server discovery or the development manifest.
 
 ## Development manifest
 
@@ -82,6 +90,7 @@ Optional flags and environment variables:
 
 - `--port=<port>` or `LOCAL_WIDGET_HOST_PORT` changes the gateway port from the `localWidgetHost` value in `tools/ports/ports.json`.
 - `LOCAL_WIDGET_HOST_PUBLIC_ORIGIN` changes the public origin written into the manifest URLs, defaulting to `http://localhost:<port>`.
+- `WIDGET_REGISTRY_ROOT` changes the immutable release asset directory served under `/releases/`, defaulting to `dist/widgets-registry`.
 - `--widgets=<names>` or `LOCAL_WIDGETS` selects widget dev servers for `serve-widgets`.
 - `--projects=<ids>` (or `--project=<ids>`) or `LOCAL_PROJECTS` selects widget dev servers by owning project ID for `serve-widgets`.
 

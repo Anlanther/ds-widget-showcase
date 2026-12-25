@@ -24,6 +24,7 @@ npx nx run projects:test
 - Reviewed app seeds under `configuration/apps/<workflow-id>/app.json`.
 - Shared composition definitions under `configuration/apps/<workflow-id>/composition.json`, including app and workspace references, placement IDs, layout bounds and required message links.
 - Generated `.github/CODEOWNERS` content.
+- Widget metadata compatibility fields, while release descriptor, environment pointer, host profile and catalogue compatibility validation lives in `tools/releases` and runs through `npx nx run releases:check`.
 
 ## Module layout
 
@@ -36,3 +37,4 @@ npx nx run projects:test
 
 See [domain-ownership.md](../../../docs/domain-ownership.md) for the domain taxonomy, registry schema and review rules.
 See [widget-onboarding.md](../../../docs/widget-onboarding.md) for the onboarding sequence that runs these checks.
+See [releases.md](../../releases/docs/releases.md) for release descriptor, pointer and catalogue compatibility validation.

@@ -35,10 +35,35 @@ export function checkWidgetMetadata(widgets, knownMessages) {
                 `${widget.directory}: widget metadata tags must be an array.`,
             );
         }
-        for (const message of [
-            ...metadata.publishes,
-            ...metadata.subscribes,
-        ]) {
+        if (
+            typeof metadata.hostContractRange !== "string" ||
+            metadata.hostContractRange.trim().length === 0
+        ) {
+            errors.push(
+                `${widget.directory}: widget metadata hostContractRange must be a non-empty semver range.`,
+            );
+        }
+        if (
+            typeof metadata.requiredSingletons !== "object" ||
+            metadata.requiredSingletons === null ||
+            Object.keys(metadata.requiredSingletons).length === 0 ||
+            !Object.values(metadata.requiredSingletons).every(
+                (range) => typeof range === "string" && range.trim().length > 0,
+            )
+        ) {
+            errors.push(
+                `${widget.directory}: widget metadata requiredSingletons must map shared runtime packages to semver ranges.`,
+            );
+        }
+        if (
+            !Number.isInteger(metadata.stateSchemaVersion) ||
+            metadata.stateSchemaVersion < 1
+        ) {
+            errors.push(
+                `${widget.directory}: widget metadata stateSchemaVersion must be a positive integer.`,
+            );
+        }
+        for (const message of [...metadata.publishes, ...metadata.subscribes]) {
             if (knownMessages.size > 0 && !knownMessages.has(message)) {
                 errors.push(
                     `${widget.directory}: widget metadata references unknown interop message "${message}".`,

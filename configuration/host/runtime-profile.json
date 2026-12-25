@@ -1,0 +1,25 @@
+{
+    "schemaVersion": 1,
+    "hostContractVersion": "1.0.0",
+    "singletons": {
+        "@angular/core": "22.3.4",
+        "@angular/common": "22.3.4",
+        "@angular/common/http": "22.3.4",
+        "@angular/forms": "22.3.4",
+        "@angular/router": "22.3.4",
+        "@angular/platform-browser": "22.3.4",
+        "rxjs": "7.8.2",
+        "tslib": "2.9.1",
+        "@interop/interop": "0.0.0",
+        "@shared-state/shared-state": "0.0.0",
+        "@widget-frame/widget-frame": "0.0.0",
+        "@widget-kit/grid": "0.0.0",
+        "@widget-kit/chart": "0.0.0",
+        "@widget-kit/chat": "0.0.0",
+        "@widget-kit/instrument": "0.0.0",
+        "ag-grid-angular": "36.3.0",
+        "ag-grid-community": "36.3.0",
+        "highcharts": "13.1.1"
+    },
+    "approvedRemoteOrigins": ["http://localhost:4300"]
+}
