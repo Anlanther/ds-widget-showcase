@@ -1,0 +1,33 @@
+{
+    "name": "widgets-send-message",
+    "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "apps/widgets/core/send-message/src",
+    "prefix": "app",
+    "projectType": "application",
+    "tags": [
+        "scope:widgets",
+        "type:widget-remote",
+        "project:showcase-examples",
+        "domain:core"
+    ],
+    "targets": {
+        "serve": {
+            "dependsOn": ["showcase:serve"]
+        },
+        "serve-static": {
+            "executor": "@nx/web:file-server",
+            "continuous": true,
+            "dependsOn": ["build"],
+            "readyWhen": {
+                "signal": true
+            },
+            "options": {
+                "staticFilePath": "dist/apps/widgets/send-message/browser",
+                "port": 4202,
+                "spa": true,
+                "watch": false,
+                "buildTarget": ""
+            }
+        }
+    }
+}

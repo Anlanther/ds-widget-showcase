@@ -23,7 +23,7 @@ Choose the first option that fits:
 4. Domain models and API calls: `libs/<domain>-service` through `mock-services-manager`.
 5. Cross-widget messaging, app channels, or host commands: `libs/interop` through `interop-manager`.
 6. Widget contracts, metadata, non-persisted seed state, or generic persisted widget state: `@shared-state/shared-state` through `state-management`.
-7. Single-widget child component: keep it in its own folder under `apps/widgets/<widget-name>/src/app/components/<child>/`; the main widget component stays at `apps/widgets/<widget-name>/src/app/<widget-name>.{ts,html,scss}`.
+7. Single-widget child component: keep it in its own folder under `apps/widgets/<domain>/<widget-name>/src/app/components/<child>/`; the main widget component stays at `apps/widgets/<domain>/<widget-name>/src/app/<widget-name>.{ts,html,scss}`.
 
 Do not create a widget-kit package before a second consumer exists or the shared behavior is an explicit requirement.
 Do not import one widget remote from another, and do not put shared widget components in `apps/showcase`, `@interop/interop`, `@shared-state/shared-state`, or `@design-system/*`.
@@ -41,6 +41,8 @@ Mirror `libs/widget-frame` for the package layout and build setup:
 - An entry in `createSharedConfig()` in `tools/module-federation/shared.ts` for `@widget-kit/<domain>` so the host and remotes share one module identity and one service instance.
 - `wk-` selectors and `Wk` class names.
 
+Record the package in the owning project's `sharedPackages` array in `configuration/projects/<project-id>.json` with `package`, `path`, `maintainers`, `reviewers`, `supportedConsumers`, `compatibilityWindow` (for example `Two minor releases`) and `consumerValidation` commands, then run `npx nx run projects:sync-codeowners` and `npx nx run projects:check`.
+`projects:check` fails when any `libs/widget-kit/<family>` package lacks a record, when a package name or path is duplicated, when its `package.json` name differs, or when a supported consumer is not a registered project.
 Update the root `docs/index.md` Packages group and the workspace project docs when the package is added.
 Do not add release or publishing configuration unless publishing is explicitly decided; widget-kit packages start as workspace libraries like `libs/widget-frame`.
 
@@ -82,6 +84,13 @@ The second exemplar is `@widget-kit/chat` in `libs/widget-kit/chat`:
 - Markdown rendering, sanitization, lazy syntax highlighting, and markdown SCSS stay in `wk-markdown`; do not add global markdown CSS or provider SDK types.
 - Read `libs/widget-kit/chat/docs/chat.md` before changing chat APIs.
 
+Another live component exemplar is `@widget-kit/instrument` in `libs/widget-kit/instrument`:
+
+- `WkInstrumentPanel` subscribes to the typed `research.instrument-selected.v1` contract using the widget-supplied `InteropIdentity`, exposes `selectedInstrumentId` as a two-way model, renders shared no-selection, loading and retry states, and projects consumer content through `ng-content`.
+- Each consumer keeps its domain service, access checks and result/missing-data content in the widget; the panel never resolves domain data or publishes messages.
+- `issuer-research` maintains the package, `portfolio-exposure` is a cross-domain supported consumer, and both are recorded in the registry with reviewer and consumer-validation expectations.
+- Read `libs/widget-kit/instrument/docs/instrument.md` before changing the panel contract.
+
 The third exemplar is `@widget-kit/chart` in `libs/widget-kit/chart`:
 
 - Unlike `@widget-kit/grid`, the chart toolkit intentionally exposes a shared `WkChart` component (`wk-chart`) so widgets inherit Highcharts lifecycle, resize, theme updates, loading, accessibility, and cleanup; do not add a second chart wrapper.
@@ -100,6 +109,7 @@ The third exemplar is `@widget-kit/chart` in `libs/widget-kit/chart`:
 4. If the component needs shared data, extract or extend a domain service and register it in `createSharedConfig()`.
 5. When near-identical components differ only by labels or content, keep one configurable component with inputs and slots instead of forking.
 6. Update widget metadata and docs only when widget behavior changes.
+7. Add or update the package's `sharedPackages` registry record, supported consumer list, compatibility window and consumer validation commands, then run `npx nx run projects:sync-codeowners` and `npx nx run projects:check`.
 
 ## 5. Validate
 
@@ -107,9 +117,12 @@ The third exemplar is `@widget-kit/chart` in `libs/widget-kit/chart`:
 
     ```sh
     npm run lint:styles
+    npx nx run projects:check
     npx nx run-many -t lint -p widget-kit-<domain>,widgets-<name>,showcase --skip-nx-cache
     npx nx run-many -t build -p widget-kit-<domain>,widgets-<name>,showcase --skip-nx-cache
     ```
+
+    Run the record's `consumerValidation` commands for every supported consumer, for example `npm run test:visual -- tests/research-workspace.spec.ts` for `@widget-kit/instrument`.
 
 2. Confirm `@nx/enforce-module-boundaries` reports no imports of showcase or widget remotes in the new library and no widget-to-widget imports.
 3. Serve showcase with each consuming widget remote and verify the shared component in the host and in standalone previews at `sm`, `md`, and `lg` density, in every token library, and in both color schemes.
@@ -122,6 +135,6 @@ The third exemplar is `@widget-kit/chart` in `libs/widget-kit/chart`:
 ## 6. Report
 
 - Chosen placement and why.
-- Files added, moved, or changed, including exports, services, shared config, path alias, docs, and READMEs.
-- Duplicate widget-local code removed.
+- Files added, moved, or changed, including exports, services, shared config, path alias, registry `sharedPackages` record, docs, and READMEs.
+- Duplicate widget-local code removed and supported consumers validated.
 - Validation performed and any visual or runtime checks not run.

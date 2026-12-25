@@ -18,6 +18,18 @@
             "options": {
                 "command": "node tools/local-widget-host/serve-widgets.mjs"
             }
+        },
+        "sync-manifest": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "node tools/local-widget-host/sync-manifest.mjs"
+            }
+        },
+        "test": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "node --test tools/local-widget-host/*.test.mjs"
+            }
         }
     }
 }

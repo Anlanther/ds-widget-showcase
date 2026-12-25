@@ -165,7 +165,7 @@ A user asked how to debug showcase state without a Redux DevTools extension: NgR
 - `apps/showcase/src/app/core/state/auth.service.ts`
 - `apps/showcase/src/app/features/workbench/state/workbench/workbench.persistence.ts`
 - `apps/showcase/src/app/features/apps/state/user-apps.persistence.ts`
-- `apps/widgets/core-grid/src/app/state/core-grid.store.ts`
+- `apps/widgets/core/core-grid/src/app/state/core-grid.store.ts`
 - `tools/local-backend/server.mjs`
 - [ADR 0006: Shared Widget Libraries and Grid Toolkit](./0006-shared-widget-libraries-and-grid-toolkit.md)
 - [ADR 0007: Widget Remote Structure, Generator, and Tests](./0007-widget-remote-structure-generator-and-tests.md)

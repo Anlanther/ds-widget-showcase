@@ -5,6 +5,6 @@ Keep this file up to date whenever documents are added, renamed, or removed.
 
 ## Root
 
-| Document                                 | Summary | Read when |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------- | --- |
-| [widget-library.md](./widget-library.md) | Local Nx generator that scaffolds a showcase widget Module Federation remote under `apps/widgets`. | Using or changing the local widget-library generator or scaffolded remote files. |
+| Document                                 | Summary                                                                                                                                                                                         | Read when                                                                                              |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| [widget-library.md](./widget-library.md) | Local Nx generator that validates an owning project from the registry and scaffolds a showcase widget Module Federation remote under `apps/widgets/<domain>/<name>` without editing host files. | Using or changing the local widget-library generator, registry validation, or scaffolded remote files. |

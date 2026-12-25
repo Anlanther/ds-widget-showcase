@@ -2,7 +2,8 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { FIXED_PORTS, PORTS, isReservedPort, isWidgetPort } from "./ports.mjs";
 import {
-    discoverWidgets,
+    buildDevelopmentManifest,
+    readWidgetInventory,
     workspaceRoot,
 } from "../local-widget-host/widget-discovery.mjs";
 
@@ -26,7 +27,6 @@ const DESIGN_SYSTEM_PROJECT_PATH = path.join(
 
 const fix = process.argv.includes("--fix");
 const issues = [];
-
 
 async function readJson(filePath) {
     return JSON.parse(await readFile(filePath, "utf-8"));
@@ -103,7 +103,8 @@ for (const [name, port] of fixedEntries) {
     }
 }
 
-const widgets = await discoverWidgets();
+const { widgets, errors: inventoryErrors } = readWidgetInventory();
+issues.push(...inventoryErrors);
 const widgetPorts = new Map();
 for (const widget of widgets) {
     if (!isValidPort(widget.port)) {
@@ -179,6 +180,18 @@ for (const widget of widgets) {
             `Widget "${widget.project}" (${widget.container}) is missing from apps/showcase/public/module-federation.manifest.json.`,
         );
     }
+}
+
+const expectedManifest = buildDevelopmentManifest(widgets);
+const manifestInSync =
+    Object.keys(manifest).length === Object.keys(expectedManifest).length &&
+    Object.entries(expectedManifest).every(
+        ([container, url]) => manifest[container] === url,
+    );
+if (!manifestInSync) {
+    issues.push(
+        'apps/showcase/public/module-federation.manifest.json is out of sync with the widget inventory. Run "npx nx run local-widget-host:sync-manifest".',
+    );
 }
 
 const showcaseProject = await readJson(SHOWCASE_PROJECT_PATH);

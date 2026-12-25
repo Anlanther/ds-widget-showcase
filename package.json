@@ -6,6 +6,7 @@
     "graph": "node tools/ports/graph.mjs",
     "check-ports": "node tools/ports/check-ports.mjs",
     "lint:styles": "stylelint \"apps/**/*.scss\" \"libs/**/*.scss\"",
+    "test:tools": "node --test tools/local-widget-host/*.test.mjs tools/projects/*.test.mjs tools/widget-plugin/tests/*.test.mjs",
     "test:visual": "node tests/visual/reset-state.mjs && playwright test",
     "test:visual:update": "node tests/visual/reset-state.mjs && playwright test --update-snapshots",
     "test:deploy-showcase": "node tests/deployment/reset-state.mjs && playwright test --config playwright.deploy-showcase.config.ts",

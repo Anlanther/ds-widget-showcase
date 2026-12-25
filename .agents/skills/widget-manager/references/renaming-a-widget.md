@@ -7,7 +7,7 @@ A partial rename leaves stale imports, a missing manifest entry, or a widget typ
 
 ## 1. Move and rename the remote files
 
-- Move `apps/widgets/<old>` to `apps/widgets/<new>` with a file move so git history follows.
+- Move `apps/widgets/<domain>/<old>` to `apps/widgets/<domain>/<new>` with a file move so git history follows; keep the owning project's `project:<id>` and `domain:<id>` tags unchanged.
 - Rename widget-named files to the new name: `src/app/<new>.{ts,html,scss}`, `src/app/state/<new>.store.ts`, `src/app/constants/<new>.metadata.ts`, `src/app/constants/<new>.constants.ts`, `src/app/models/<new>.models.ts` (match the existing singular or plural suffix), `docs/<new>.md`, and widget-specific helpers such as `<old>-*.ts`.
 - Rename widget-specific symbols to match sibling widgets: `Old` to `New`, `OldStore` to `NewStore`, `OLD_*` constants to `NEW_*`, selector `app-<old>` to `app-<new>`, and root test ID `<old>-root` to `<new>-root`.
 - Update imports in `src/widget.ts`, `src/remote/remote-shell.ts`, and every component, model, constant, and state file.
@@ -17,12 +17,13 @@ A partial rename leaves stale imports, a missing manifest entry, or a widget typ
 
 Change all of these together:
 
-- `apps/widgets/<new>/project.json`: set `name` to `widgets-<new>`, `sourceRoot` to `apps/widgets/<new>/src`, and `targets.serve-static.options.staticFilePath` to `dist/apps/widgets/<new>/browser`.
-- `apps/widgets/<new>/module-federation.config.ts`: set `name` to `widgets_<new_with_underscores>` and `exposes["./Metadata"]` to `./src/app/constants/<new>.metadata.ts`.
-- `apps/widgets/<new>/rspack.config.ts`: set `outputPath.base` to `../../../dist/apps/widgets/<new>` and keep `devServer.port` unchanged so no port registry edit is needed.
-- `apps/showcase/public/module-federation.manifest.json`: replace key `widgets_<old_with_underscores>` with `widgets_<new_with_underscores>`, keeping the same URL and port.
-- `apps/showcase/project.json`: replace `widgets-<old>` with `widgets-<new>` in `implicitDependencies`; add the entry if the old widget was missing from the list.
-- `apps/widgets/<new>/src/app/constants/<new>.metadata.ts`: set `type` to `<new>`, the display `name`, and tags that include `<new>`.
+- `apps/widgets/<domain>/<new>/project.json`: set `name` to `widgets-<new>`, `sourceRoot` to `apps/widgets/<domain>/<new>/src`, keep tags `scope:widgets`, `type:widget-remote`, `project:<id>` and `domain:<id>`, and set `targets.serve-static.options.staticFilePath` to the stable `dist/apps/widgets/<new>/browser`.
+- `apps/widgets/<domain>/<new>/module-federation.config.ts`: set `name` to `widgets_<new_with_underscores>` and `exposes["./Metadata"]` to `./src/app/constants/<new>.metadata.ts`.
+- `apps/widgets/<domain>/<new>/rspack.config.ts`: set `outputPath.base` to `../../../../dist/apps/widgets/<new>` and keep `devServer.port` unchanged so no port registry edit is needed; keep the shared `../../../../tools` and `../../../../libs` relative paths.
+- Run `npx nx run local-widget-host:sync-manifest` to replace the local development manifest key `widgets_<old_with_underscores>` with `widgets_<new_with_underscores>`, keeping the same URL and port; never hand-edit `apps/showcase/public/module-federation.manifest.json`.
+- Do not edit `apps/showcase/project.json` `implicitDependencies`; the generator and manifest-driven discovery do not use a per-widget host dependency list.
+- `apps/widgets/<domain>/<new>/src/app/constants/<new>.metadata.ts`: set `type` to `<new>`, the display `name`, and tags that include `<new>`.
+- Update `apps/widgets/<domain>/<new>/playwright.config.ts` output directories to `../../../../test-results/...` and `../../../../playwright-report/...` when widget-local tests exist.
 - `apps/showcase/README.md`: update the `--widgets=` list in `local-widget-host:serve-widgets` to the new short name.
 
 ## 3. Update widget type references and local state
@@ -52,7 +53,7 @@ Change all of these together:
 
 Run a case-insensitive `rg` across the repo for the old identity before validating:
 
-- `widgets-<old>`, `widgets_<old_with_underscores>`, `widgets/<old>`, `apps/widgets/<old>`
+- `widgets-<old>`, `widgets_<old_with_underscores>`, `widgets/<old>`, `apps/widgets/<domain>/<old>`
 - `<old>.metadata`, `<old>.store`, `<old>.constants`, `<old>.models`
 - the old class name, store name, constant prefix, selector, and test ID prefix
 - the old widget type string used in seeds and metadata
@@ -74,11 +75,15 @@ Fix every hit except legitimate shared library names such as `@widget-kit/chat`,
     ls dist/apps/widgets/<new>/browser/remoteEntry.js
     ```
 
-3. Confirm Nx resolves the new project name and ports still pass:
+3. Confirm Nx resolves the new project name, ports and generated manifest still pass:
 
     ```sh
     npx nx show projects | grep <new>
+    npx nx run local-widget-host:sync-manifest
     npx nx run ports:check
+    npx nx run projects:sync-codeowners
+    npx nx run projects:check
+    npm run test:tools
     ```
 
 4. When the widget type changed, serve the showcase and verify the seeded app places the renamed widget and the standalone preview loads at `http://localhost:4300/widgets/widgets_<new_with_underscores>/`.

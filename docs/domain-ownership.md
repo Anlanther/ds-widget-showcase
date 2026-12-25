@@ -19,17 +19,25 @@ Workflow maintainers own shared composition definitions and their integration te
 ## Registered projects
 
 Project records live in `configuration/projects/<project-id>.json` and are validated by `npx nx run projects:check`.
-Each record declares `schemaVersion`, a stable `projectId`, its current `domainId`, maintainers, reviewers, supported environments, per-environment release approvers, named integration suites and a support runbook.
+Each record declares `schemaVersion`, a stable `projectId`, its current `domainId`, maintainers, reviewers, supported environments, per-environment release approvers, named integration suites, a support runbook and optional `sharedPackages` records for shared widget-kit packages.
 Production approval is never implicit: an environment listed in `supportedEnvironments` must declare explicit approver teams in `releaseApprovers`.
 
-| Project ID           | Domain                 | Maintainer team             | Current artefacts                                                                    |
-| -------------------- | ---------------------- | --------------------------- | ------------------------------------------------------------------------------------ |
-| `showcase-examples`  | `core`                 | `team-core`                 | Core example widgets, generic toolkits and showcase host samples                     |
-| `issuer-research`    | `investment-research`  | `team-investment-research`  | `security-search`, `credit-ratings` widgets and `@research-service/research-service` |
-| `portfolio-exposure` | `portfolio-management` | `team-portfolio-management` | `portfolio-exposure` widget and `@portfolio-service/portfolio-service`               |
+| Project ID           | Domain                 | Maintainer team             | Current artefacts                                                                                                     |
+| -------------------- | ---------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `showcase-examples`  | `core`                 | `team-core`                 | Core example widgets, generic toolkits and showcase host samples                                                      |
+| `issuer-research`    | `investment-research`  | `team-investment-research`  | `security-search`, `credit-ratings` widgets, `@research-service/research-service` and shared `@widget-kit/instrument` |
+| `portfolio-exposure` | `portfolio-management` | `team-portfolio-management` | `portfolio-exposure` widget and `@portfolio-service/portfolio-service`                                                |
 
 Team IDs in the registry are fixture identifiers for local validation.
 Real deployments require environment approver mappings that resolve to real review teams.
+
+## Shared packages
+
+Every shared widget-kit package is recorded in its owning project's `sharedPackages` array, and `npx nx run projects:check` rejects any `libs/widget-kit/<family>` package that has no record.
+Each record declares `package`, `path`, `maintainers`, `reviewers`, `supportedConsumers`, `compatibilityWindow` and `consumerValidation`.
+`maintainers` and `reviewers` identify the teams accountable for the package, `supportedConsumers` lists registered project IDs that may consume it across domains, `compatibilityWindow` states how long deprecated APIs remain supported, and `consumerValidation` lists the build or test commands that must pass for the supported consumers before a release.
+Shared package ownership is independent of who consumes the package: a shared package does not become core-owned simply because another domain imports it.
+The registry check generates `/libs/widget-kit/<family>/` CODEOWNERS entries from the recorded maintainers and fails duplicate package names or paths, missing package manifests and unregistered supported consumers.
 
 ## Domain taxonomy
 
@@ -88,9 +96,11 @@ The generated file includes a core default, configuration ownership and one entr
 
 ## Transfer and stable identity
 
-Keep existing Nx project names (`widgets-<name>`), widget type IDs, federation container names, built-in app and workspace IDs and placement IDs stable through ownership and path moves.
+Keep existing Nx project names (`widgets-<name>`), widget type IDs, federation container names, build artifact paths (`dist/apps/widgets/<name>/browser`), built-in app and workspace IDs and placement IDs stable through ownership and path moves.
 Allocate globally unique IDs for new widgets and treat the original namespace as permanent.
-The Phase 1 pilot keeps flat `apps/widgets/<widget>` paths; the nested `apps/widgets/<domain>/<widget>` layout and registry-aware generator follow in Phase 2.
+Widget remotes live under `apps/widgets/<domain>/<widget>` with the domain folder matching their `domain:<id>` tag; the generator requires `--project`, derives the domain from the registry and does not edit host files.
+The shared widget inventory accepts flat directories during migration and rejects duplicate Nx project names, widget types, containers or ports and stale local development manifests.
+A maintainer transfer updates registry maintainers, reviewers and release approvers and regenerates CODEOWNERS without changing project IDs, widget IDs, paths, catalogue URLs or asset namespaces.
 
 ## Access boundaries
 
@@ -103,6 +113,7 @@ Production identity, entitlements and release approvers remain explicit launch d
 ```sh
 npx nx run projects:check
 npx nx run projects:sync-codeowners
+npx nx run projects:test
 ```
 
-See [ADR 0022](./adr/0022-project-registry-ownership-tags-and-codeowners.md) for the registry and review decision.
+See [ADR 0022](./adr/0022-project-registry-ownership-tags-and-codeowners.md) for the registry and review decision and [ADR 0025](./adr/0025-domain-nested-widget-layout-and-stable-identity.md) for nested widget paths, stable identity and shared package maintainer records.

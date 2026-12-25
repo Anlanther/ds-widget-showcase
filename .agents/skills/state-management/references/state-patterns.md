@@ -5,20 +5,20 @@ The current showcase ownership map lives in `apps/showcase/docs/state-management
 
 ## Ownership quick reference
 
-| State                                 | Owner                       | Location                                                                          | Pattern                                                                                                                       |
-| ------------------------------------- | --------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Form drafts, expanded panels, filters | Component                   | Inside the component                                                              | `signal()` and `computed()`                                                                                                   |
-| State reset by an input change        | Component                   | Inside the component                                                              | `linkedSignal()` with the input as `source`                                                                                   |
-| Feature or route state                | Feature service             | `features/<feature>/state/<domain>/<name>.store.ts`                               | Route-provided service with private signals                                                                                   |
+| State                                 | Owner                       | Location                                                                          | Pattern                                                                                                                         |
+| ------------------------------------- | --------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Form drafts, expanded panels, filters | Component                   | Inside the component                                                              | `signal()` and `computed()`                                                                                                     |
+| State reset by an input change        | Component                   | Inside the component                                                              | `linkedSignal()` with the input as `source`                                                                                     |
+| Feature or route state                | Feature service             | `features/<feature>/state/<domain>/<name>.store.ts`                               | Route-provided service with private signals                                                                                     |
 | Shared backend catalog                | Feature service             | `features/<feature>/state/<domain>/<name>.store.ts`                               | Backend-owned records loaded with `rxResource()`; intent methods mutate through a persistence facade and apply server responses |
-| Complex widget-local state            | Component-provided service  | `apps/widgets/<widget>/src/app/state/<name>.store.ts`                             | `@Injectable()` store in the widget component `providers`, private signals and intent methods                                 |
-| App-wide state                        | Root service                | `core/state/`                                                                     | `@Service()` singleton with readonly signals                                                                                  |
-| Cross-remote state                    | `libs/shared-state`         | `libs/shared-state`                                                               | Shared singleton service in `createSharedConfig()`                                                                            |
-| Persisted widget state                | Shared service + host store | `libs/shared-state`, `apps/showcase/src/app/core/state/`, widget `src/app/state/` | `WidgetStateService` + `PersistedWidgetState<T>`, keys from `widgetStateKey()`; host loads before mount and prunes on removal |
-| Persisted grid view state             | Widget-kit adapter          | `@widget-kit/grid`, widget `src/app/state/`                                       | `GridStateController` over `WidgetStateService`, keys from `gridStateKey()`; grid payload and sanitization stay in widget-kit |
-| Server data                           | Repository or resource      | `services/` or `libs/shared-state`                                                | `resource()` or cache with invalidation                                                                                       |
-| Shared domain data and API calls      | Domain service              | `libs/<domain>-service`                                                           | `@Service()` singleton with signals and cold Observables; `rxResource()` in consumers                                         |
-| Navigation selection                  | Router                      | Routes                                                                            | URL params or query params                                                                                                    |
+| Complex widget-local state            | Component-provided service  | `apps/widgets/<domain>/<widget>/src/app/state/<name>.store.ts`                    | `@Injectable()` store in the widget component `providers`, private signals and intent methods                                   |
+| App-wide state                        | Root service                | `core/state/`                                                                     | `@Service()` singleton with readonly signals                                                                                    |
+| Cross-remote state                    | `libs/shared-state`         | `libs/shared-state`                                                               | Shared singleton service in `createSharedConfig()`                                                                              |
+| Persisted widget state                | Shared service + host store | `libs/shared-state`, `apps/showcase/src/app/core/state/`, widget `src/app/state/` | `WidgetStateService` + `PersistedWidgetState<T>`, keys from `widgetStateKey()`; host loads before mount and prunes on removal   |
+| Persisted grid view state             | Widget-kit adapter          | `@widget-kit/grid`, widget `src/app/state/`                                       | `GridStateController` over `WidgetStateService`, keys from `gridStateKey()`; grid payload and sanitization stay in widget-kit   |
+| Server data                           | Repository or resource      | `services/` or `libs/shared-state`                                                | `resource()` or cache with invalidation                                                                                         |
+| Shared domain data and API calls      | Domain service              | `libs/<domain>-service`                                                           | `@Service()` singleton with signals and cold Observables; `rxResource()` in consumers                                           |
+| Navigation selection                  | Router                      | Routes                                                                            | URL params or query params                                                                                                      |
 
 Use `state/` as the folder name, not `store/`.
 In showcase features, group files under `state/` into domain subdirectories with their persistence and pure helper modules, for example `state/workbench/`, `state/app-channel/`, and `state/app-catalog/`.
@@ -87,7 +87,9 @@ export class AppCatalogStore {
         { debugName: "appCatalog.apps" },
     );
     readonly loaded = computed(
-        () => this.appsOverride() !== null || this.persisted.value() !== undefined,
+        () =>
+            this.appsOverride() !== null ||
+            this.persisted.value() !== undefined,
         { debugName: "appCatalog.loaded" },
     );
 
@@ -160,7 +162,7 @@ Each widget owns its state interface, default state, schema version, parser, and
 Host seeds are fallback state only: a valid persisted widget state snapshot takes precedence over the seed, and an explicitly saved empty state remains authoritative.
 
 ```ts
-// Widget-owned state in apps/widgets/send-message/src/app/models/send-message.model.ts
+// Widget-owned state in apps/widgets/core/send-message/src/app/models/send-message.model.ts
 import type { InteropMessageType } from "@interop/interop";
 
 export interface SendMessageState {
@@ -168,7 +170,7 @@ export interface SendMessageState {
     readonly text: string;
 }
 
-// Widget-owned default in apps/widgets/send-message/src/app/constants/send-message.constants.ts
+// Widget-owned default in apps/widgets/core/send-message/src/app/constants/send-message.constants.ts
 import { InteropMessageType } from "@interop/interop";
 
 export const SEND_MESSAGE_DEFAULT_STATE: SendMessageState = {

@@ -1,75 +1,66 @@
-import { existsSync } from "node:fs";
-import { readdir, readFile } from "node:fs/promises";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { loadWorkspaceInventory } from "../projects/widget-inventory.mjs";
 
-export const workspaceRoot = path.resolve(
-    path.dirname(fileURLToPath(import.meta.url)),
-    "../..",
-);
+export { DEFAULT_WORKSPACE_ROOT as workspaceRoot } from "../projects/widget-inventory.mjs";
 
-export async function discoverWidgets() {
-    const widgetsRoot = path.join(workspaceRoot, "apps/widgets");
-    if (!existsSync(widgetsRoot)) {
-        return [];
-    }
+const WIDGETS_PREFIX = "apps/widgets/";
 
-    const entries = await readdir(widgetsRoot, { withFileTypes: true });
-    const widgets = [];
+function toDiscoveryEntry(widget) {
+    return {
+        directory: widget.widgetName,
+        path: widget.directory,
+        relativePath: widget.directory.slice(WIDGETS_PREFIX.length),
+        layout: widget.layout,
+        project: widget.projectName,
+        container: widget.container,
+        port: widget.port,
+        projectId: widget.projectId,
+        domainId: widget.domainId,
+        widgetType: widget.metadata.type,
+    };
+}
 
-    for (const entry of entries
-        .filter((candidate) => candidate.isDirectory())
-        .sort((first, second) => first.name.localeCompare(second.name))) {
-        const widgetDirectory = path.join(widgetsRoot, entry.name);
-        const projectPath = path.join(widgetDirectory, "project.json");
-        const federationConfigPath = path.join(
-            widgetDirectory,
-            "module-federation.config.ts",
+/**
+ * Reads the validated widget inventory shared by local discovery, ports and
+ * project registry checks. Accepts flat apps/widgets/<widget> and nested
+ * apps/widgets/<domain>/<widget> trees.
+ */
+export function readWidgetInventory(workspaceRootPath) {
+    const inventory = loadWorkspaceInventory(workspaceRootPath);
+    return {
+        widgets: inventory.widgets.map(toDiscoveryEntry),
+        errors: inventory.errors,
+    };
+}
+
+/**
+ * Returns discoverable widget remotes or throws when the inventory contains
+ * duplicate project, widget type, container or port entries, or invalid paths.
+ */
+export function discoverWidgets(workspaceRootPath) {
+    const { widgets, errors } = readWidgetInventory(workspaceRootPath);
+    if (errors.length > 0) {
+        throw new Error(
+            `[local-widget-host] Widget inventory is invalid:\n- ${errors.join("\n- ")}`,
         );
-        const rspackConfigPath = path.join(widgetDirectory, "rspack.config.ts");
-
-        if (
-            !existsSync(projectPath) ||
-            !existsSync(federationConfigPath) ||
-            !existsSync(rspackConfigPath)
-        ) {
-            continue;
-        }
-
-        const project = JSON.parse(await readFile(projectPath, "utf-8"));
-        const federationConfig = await readFile(federationConfigPath, "utf-8");
-        const rspackConfig = await readFile(rspackConfigPath, "utf-8");
-        const container = federationConfig.match(
-            /\bname:\s*["']([^"']+)["']/,
-        )?.[1];
-        const port = Number(
-            rspackConfig.match(
-                /devServer\s*:\s*\{[\s\S]*?\bport\s*:\s*(\d+)/,
-            )?.[1],
-        );
-
-        if (
-            !container ||
-            !Number.isInteger(port) ||
-            port <= 0 ||
-            port > 65535
-        ) {
-            console.warn(
-                `[local-widget-host] Skipping apps/widgets/${entry.name}: could not read its module federation container name or devServer port.`,
-            );
-            continue;
-        }
-
-        widgets.push({
-            directory: entry.name,
-            project:
-                typeof project.name === "string"
-                    ? project.name
-                    : `widgets-${entry.name}`,
-            container,
-            port,
-        });
     }
-
     return widgets;
+}
+
+/**
+ * Builds the local development manifest from the widget inventory. This file
+ * is a local convenience for preview flows, not the deployed catalogue.
+ */
+export function buildDevelopmentManifest(widgets) {
+    return Object.fromEntries(
+        [...widgets]
+            .sort(
+                (first, second) =>
+                    first.port - second.port ||
+                    first.container.localeCompare(second.container),
+            )
+            .map((widget) => [
+                widget.container,
+                `http://localhost:${widget.port}/remoteEntry.js`,
+            ]),
+    );
 }

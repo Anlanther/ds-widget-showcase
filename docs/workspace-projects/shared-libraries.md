@@ -59,6 +59,20 @@ Key paths:
 
 The library builds with the `@nx/angular:package` executor and writes output to `dist/libs/widget-frame`.
 
+## widget-kit-instrument
+
+`widget-kit-instrument` is the shared instrument-selection panel library in `libs/widget-kit/instrument`, packaged as `@widget-kit/instrument`.
+It owns `WkInstrumentPanel` (`wk-instrument-panel`), which subscribes to the typed `research.instrument-selected.v1` contract, exposes `selectedInstrumentId` as a two-way model, renders shared no-selection, loading and retry states, and projects each consumer's resolved content.
+It is owned by `issuer-research`, supported by `issuer-research` and `portfolio-exposure` consumers, and recorded in `configuration/projects/issuer-research.json` under `sharedPackages`.
+It is registered in `createSharedConfig()` and builds to `dist/libs/widget-kit/instrument`.
+
+Key paths:
+
+- `libs/widget-kit/instrument/src/lib/instrument-panel/wk-instrument-panel.ts`, `.html`, and `.scss` - panel component, selection subscription, configurable state copy, test ID prefix, retry output, and projected content slot.
+- `libs/widget-kit/instrument/src/index.ts` - public API entry point for `WkInstrumentPanel`.
+- `libs/widget-kit/instrument/docs/instrument.md` - contract, boundaries, consumers, and validation.
+- `tsconfig.base.json` - defines the `@widget-kit/instrument` path alias to `libs/widget-kit/instrument/src/index.ts`.
+
 ## widget-kit-grid
 
 `widget-kit-grid` is the composable AG Grid toolkit library in `libs/widget-kit/grid`, packaged as `@widget-kit/grid`.

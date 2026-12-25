@@ -130,7 +130,7 @@ The user decided that the host capability should not be named for the console wi
 - [host-commands.md](../../apps/showcase/docs/host-commands.md)
 - [state-management.md](../../apps/showcase/docs/state-management.md)
 - [app-channels.md](../../apps/showcase/docs/app-channels.md)
-- [showcase-console.md](../../apps/widgets/showcase-console/docs/showcase-console.md)
+- [showcase-console.md](../../apps/widgets/core/showcase-console/docs/showcase-console.md)
 - `libs/interop/src/lib/host-command/host-command.model.ts`
 - `libs/interop/src/lib/host-command/host-command.service.ts`
 - `libs/interop/src/lib/channels/channel.model.ts`

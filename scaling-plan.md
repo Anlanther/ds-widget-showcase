@@ -14,16 +14,16 @@ Anything labelled proposed does not exist yet.
 
 Last updated: 2026-12-25.
 
-Phase 1 is implemented and validated locally.
-Phases 2 through 5 have not started.
+Phases 1 and 2 are implemented and validated locally.
+Phases 3 through 5 have not started.
 
-| Phase                                        | Status                    | Notes                                                                                                                                                                                                   |
-| -------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Prove cross-domain composition            | Implemented and validated | Registry, ownership tags, pilot services and widgets, versioned interop contract, seeded research and portfolio apps, shared composition record, access rules, docs, ADRs and host tests are in place.  |
-| 2. Make ownership and reuse movable          | Not started               | Widgets remain flat under `apps/widgets/<widget>`; the generator still derives names from the folder name and edits the host manifest and `implicitDependencies`.                                       |
-| 3. Prove autonomous releases                 | Not started               | `docs/widget-release-model.md` records the target model, but immutable release descriptors, per-project environment pointers, deployed catalogue snapshots and production promotion are still proposed. |
-| 4. Let teams author and promote compositions | Not started               | `/api/compositions` provides revisioned reads and writes for local proof; authoring UI, workflow maintainer roles and wider batch onboarding are pending.                                               |
-| 5. Expand by workflow                        | Not started               | Further workflow onboarding, launch gates, measurements and production decisions are pending.                                                                                                           |
+| Phase                                        | Status                    | Notes                                                                                                                                                                                                                                                                                                                                                                      |
+| -------------------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Prove cross-domain composition            | Implemented and validated | Registry, ownership tags, pilot services and widgets, versioned interop contract, seeded research and portfolio apps, shared composition record, access rules, docs, ADRs and host tests are in place.                                                                                                                                                                     |
+| 2. Make ownership and reuse movable          | Implemented and validated | All eleven remotes are nested under `apps/widgets/<domain>/`; one validated inventory drives discovery, ports, registry checks and generation; the generator requires `--project` and does not edit host files; `@widget-kit/instrument` is shared by two consumers and recorded in `sharedPackages`; tooling tests, docs, skills, instructions and ADR 0025 are in place. |
+| 3. Prove autonomous releases                 | Not started               | `docs/widget-release-model.md` records the target model, but immutable release descriptors, per-project environment pointers, deployed catalogue snapshots and production promotion are still proposed.                                                                                                                                                                    |
+| 4. Let teams author and promote compositions | Not started               | `/api/compositions` provides revisioned reads and writes for local proof; authoring UI, workflow maintainer roles and wider batch onboarding are pending.                                                                                                                                                                                                                  |
+| 5. Expand by workflow                        | Not started               | Further workflow onboarding, launch gates, measurements and production decisions are pending.                                                                                                                                                                                                                                                                              |
 
 ### Phase 1 delivered
 
@@ -55,10 +55,40 @@ Phases 2 through 5 have not started.
 
 ### Phase 1 boundaries and open items
 
-- The pilot intentionally keeps flat `apps/widgets/<widget>` paths and the existing generator behaviour until Phase 2.
-- The generator still edits `apps/showcase/public/module-federation.manifest.json` and `apps/showcase/project.json` `implicitDependencies` until Phase 2.
+- The flat pilot paths and generator host edits described here were completed in Phase 2; the shared inventory still accepts flat directories for compatibility.
 - Release descriptors, per-project environment pointers, catalogue snapshots, compatibility ranges and rollback controls remain proposed Phase 3 work.
 - Workspace-level private channel routing is deferred until several independent research contexts must share one app.
+- Production identity, hosting, storage, credentials and named release approvers remain open launch decisions.
+
+### Phase 2 delivered
+
+- All eleven widget remotes live under nested domain paths: the eight core examples under `apps/widgets/core/`, `security-search` and `credit-ratings` under `apps/widgets/investment-research/`, and `portfolio-exposure` under `apps/widgets/portfolio-management/`.
+- Nx project names (`widgets-<name>`), federation container names, widget type IDs, ports (`4201`-`4211`), build artifact paths (`dist/apps/widgets/<name>/browser`) and seeded placement IDs were preserved through the moves; `widgets-send-message` was moved first and compared before the remaining examples.
+- `tools/projects/widget-inventory.mjs` accepts flat and nested widget roots, validates nested domain folders against ownership tags, and rejects duplicate Nx project names, widget types, containers and ports. `projects:check`, `local-widget-host`, `serve-widgets`, the gateway, `ports:check` and `widget-plugin` consume that inventory.
+- `tools/local-widget-host/serve-widgets.mjs` supports widget selection by directory, relative nested path, Nx project, container, widget type or owning project ID through `--widgets`, `--projects`/`--project`, `LOCAL_WIDGETS` and `LOCAL_PROJECTS`.
+- `apps/showcase/public/module-federation.manifest.json` is generated from the inventory with `npx nx run local-widget-host:sync-manifest`; `ports:check` fails when it is stale, and the file is documented as a local development manifest rather than the deployed catalogue. `apps/showcase/project.json` no longer lists per-widget `implicitDependencies`.
+- `tools/widget-plugin` requires `--project`, validates the project registry and widget inventory, derives the domain path, writes `project:<id>` and `domain:<id>` tags, allocates ports from the inventory and no longer edits host manifest or `implicitDependencies` files.
+- Project records accept `sharedPackages` records with package name, path, maintainers, reviewers, supported consumers, compatibility window and consumer validation commands. `projects:check` requires a record for every `libs/widget-kit/<family>` package, validates package names, paths and consumers, and generates CODEOWNERS entries for shared package paths.
+- `@widget-kit/instrument` in `libs/widget-kit/instrument` provides `WkInstrumentPanel`, registered in `createSharedConfig()`, and is used by `credit-ratings` and `portfolio-exposure` without importing another remote or changing the host. It is recorded in `issuer-research` with `portfolio-exposure` as a supported consumer; `grid`, `chart` and `chat` are recorded in `showcase-examples`.
+- Tooling tests cover flat and nested discovery, duplicate Nx project, widget type, container and port entries, domain folder mismatches, widget and project selection, shared package registry records, maintainer transfer CODEOWNERS changes, stable moved-widget identity, generator dry-run host-file isolation and unregistered project rejection.
+- `npm run test:tools` runs the tooling tests, the `local-widget-host`, `projects` and `widget-plugin` projects expose `test` targets, and `.github/workflows/ci.yml` runs `npm run test:tools` beside `projects:check`, `ports:check` and `interop:check-docs`.
+- `docs/domain-ownership.md`, `docs/shared-widget-components.md`, `docs/workspace.md`, `docs/workspace-projects/*`, `docs/design-system-development.md`, `docs/design-system.md`, `docs/index.md`, `tools/*/docs/*`, `apps/showcase/docs/*`, moved package docs and READMEs, `AGENTS.md`, `.github/instructions/nx-instructions.md`, `.github/instructions/angular-instructions.md`, skills and ADR 0025 were added or updated.
+
+### Phase 2 validation completed
+
+- `npx nx run projects:check`, `npx nx run ports:check`, `npx nx run interop:check-docs`, `npx nx run design-system-tokens:check-generated` and `npm run test:tools` passed (12 tooling tests).
+- `npx nx run-many -t lint` passed for all 46 projects and `npm run lint:styles` passed.
+- `npx nx run-many -t build --skip-nx-cache` passed for all 40 projects, including `widget-kit-instrument`, the moved widget remotes and `showcase`.
+- `npm run test:visual` passed all 33 Playwright tests, including `tests/research-workspace.spec.ts`, `tests/workbench-layout.spec.ts`, `tests/widget-state.spec.ts`, `tests/interop.spec.ts`, `tests/mobile.spec.ts` and the visual baselines.
+- Widget-local E2E suites passed for `widgets-core-grid`, `widgets-core-filter`, `widgets-core-chart` and `widgets-showcase-console` with their nested config paths.
+- The dry-run generator test confirmed `apps/showcase/public/module-federation.manifest.json` and `apps/showcase/project.json` stayed unchanged while creating the nested remote tree, and an unregistered `--project` was rejected.
+- The maintainer transfer test confirmed CODEOWNERS ownership changes while project IDs, directory paths and widget identities stay stable.
+
+### Phase 2 boundaries and open items
+
+- All repository widget remotes are nested, but the shared inventory still accepts flat `apps/widgets/<widget>` directories so external fixtures can be discovered during transition; remove flat support only when no consumer needs it.
+- Shared package consumer validation commands are recorded in the registry and were run locally; CI runs the shared lint, build, tooling and registry checks rather than a per-package matrix.
+- Immutable release descriptors, per-project environment pointers, catalogue snapshots, compatibility ranges and rollback controls remain proposed Phase 3 work; the generated development manifest is not the deployed catalogue.
 - Production identity, hosting, storage, credentials and named release approvers remain open launch decisions.
 
 ## Recommendation
@@ -402,7 +432,7 @@ No new fixed port or `.devcontainer/devcontainer.json` `forwardPorts` entry is e
 
 ## Implementation handoff
 
-Status: Phase 1 is implemented and validated; phases 2 through 5 are not started.
+Status: Phases 1 and 2 are implemented and validated; phases 3 through 5 are not started.
 
 Start with phase 1 only: register `showcase-examples`, `issuer-research` and `portfolio-exposure`, add synthetic pilot widgets and a seeded composition, and write its host test.
 This is Batch 0 plus the pilot slice of Batch 1; do not wait for the rest of the taxonomy.

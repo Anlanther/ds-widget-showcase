@@ -79,4 +79,4 @@ Useful intent methods to break on include `ShowcaseHostBridge.execute`, `Navigat
 - [workspace-selection.store.ts](../src/app/features/workbench/state/workspace-selection/workspace-selection.store.ts) - per-tab workspace selection.
 - [notification-center.ts](../src/app/shell/components/notification-center/notification-center.ts) - notification bell trigger and overlay host.
 - [notification-panel.ts](../src/app/shell/components/notification-center/notification-panel.ts) - notification list and actions.
-- [showcase-console.md](../../widgets/showcase-console/docs/showcase-console.md) - demo widget documentation.
+- [showcase-console.md](../../widgets/core/showcase-console/docs/showcase-console.md) - demo widget documentation.

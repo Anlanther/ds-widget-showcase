@@ -5,7 +5,7 @@ It uses Nx 24, Angular 22.3, and TypeScript 6.
 
 ## Projects
 
-Nx detects forty-five projects:
+Nx detects forty-six projects:
 
 - `nx-angular-repo` - the workspace root project, defined in `project.json`, which holds workspace-level targets such as `local-registry`.
 - `design-system` - the publishable Angular core and primitives library in `libs/design-system/ui`, published as `@design-system/ui`.
@@ -34,18 +34,19 @@ Nx detects forty-five projects:
 - `widget-kit-grid` - the composable AG Grid toolkit library in `libs/widget-kit/grid`, packaged as `@widget-kit/grid`.
 - `widget-kit-chart` - the shared Highcharts chart toolkit library in `libs/widget-kit/chart`, packaged as `@widget-kit/chart`.
 - `widget-kit-chat` - the shared chat component library in `libs/widget-kit/chat`, packaged as `@widget-kit/chat`.
+- `widget-kit-instrument` - the shared instrument-selection panel library in `libs/widget-kit/instrument`, packaged as `@widget-kit/instrument`.
 - `testing-utils` - the generic mock widget seed state helper library in `libs/testing-utils`, packaged as `@testing-utils/testing-utils`.
-- `widgets-send-message` - the send message showcase widget Module Federation remote in `apps/widgets/send-message`.
-- `widgets-receive-message` - the receive message showcase widget Module Federation remote in `apps/widgets/receive-message`.
-- `widgets-message-logger` - the message logger showcase widget Module Federation remote in `apps/widgets/message-logger`.
-- `widgets-showcase-console` - the showcase console showcase widget Module Federation remote in `apps/widgets/showcase-console`.
-- `widgets-core-grid` - the core grid showcase widget Module Federation remote in `apps/widgets/core-grid`.
-- `widgets-core-chart` - the Core Chart showcase widget Module Federation remote in `apps/widgets/core-chart`.
-- `widgets-core-filter` - the core filter showcase filter form Module Federation remote in `apps/widgets/core-filter`.
-- `widgets-core-chat` - the Core Chat showcase assistant widget Module Federation remote in `apps/widgets/core-chat`.
-- `widgets-security-search` - the Security Search research widget Module Federation remote in `apps/widgets/security-search`, owned by `issuer-research`.
-- `widgets-credit-ratings` - the Credit Ratings research widget Module Federation remote in `apps/widgets/credit-ratings`, owned by `issuer-research`.
-- `widgets-portfolio-exposure` - the Portfolio Exposure widget Module Federation remote in `apps/widgets/portfolio-exposure`, owned by `portfolio-exposure`.
+- `widgets-send-message` - the send message showcase widget Module Federation remote in `apps/widgets/core/send-message`.
+- `widgets-receive-message` - the receive message showcase widget Module Federation remote in `apps/widgets/core/receive-message`.
+- `widgets-message-logger` - the message logger showcase widget Module Federation remote in `apps/widgets/core/message-logger`.
+- `widgets-showcase-console` - the showcase console showcase widget Module Federation remote in `apps/widgets/core/showcase-console`.
+- `widgets-core-grid` - the core grid showcase widget Module Federation remote in `apps/widgets/core/core-grid`.
+- `widgets-core-chart` - the Core Chart showcase widget Module Federation remote in `apps/widgets/core/core-chart`.
+- `widgets-core-filter` - the core filter showcase filter form Module Federation remote in `apps/widgets/core/core-filter`.
+- `widgets-core-chat` - the Core Chat showcase assistant widget Module Federation remote in `apps/widgets/core/core-chat`.
+- `widgets-security-search` - the Security Search research widget Module Federation remote in `apps/widgets/investment-research/security-search`, owned by `issuer-research`.
+- `widgets-credit-ratings` - the Credit Ratings research widget Module Federation remote in `apps/widgets/investment-research/credit-ratings`, owned by `issuer-research`.
+- `widgets-portfolio-exposure` - the Portfolio Exposure widget Module Federation remote in `apps/widgets/portfolio-management/portfolio-exposure`, owned by `portfolio-exposure`.
 - `projects` - the project registry, ownership tag and CODEOWNERS validation tooling in `tools/projects`.
 - `ports` - the workspace port registry tooling in `tools/ports`.
 - `widget-plugin` - the local Nx plugin in `tools/widget-plugin` with the `@workspace/widget-plugin:widget-library` generator.
@@ -58,12 +59,12 @@ See [workspace-projects.md](./workspace-projects.md) for per-project details, ke
 ## Workspace configuration
 
 - `nx.json` configures build caching, eslint target inference, Storybook plugin targets, `@nx/rspack/plugin` inferred Rspack build and serve targets, release versioning, a fixed release group for the design system packages, and `scss` style defaults for generated Angular projects.
-- `tools/ports` holds the shared workspace port registry, widget port allocation helpers, the Nx graph launcher, and the `ports:check` and `ports:sync-devcontainer` targets; see [port-registry.md](../tools/ports/docs/port-registry.md).
-- `tools/projects` validates the project registry, ownership tags, widget metadata capabilities, composition fixtures and generated CODEOWNERS through `projects:check` and `projects:sync-codeowners`; see [domain-ownership.md](./domain-ownership.md).
-- `configuration/projects/` holds one reviewed ownership record per project, and `configuration/apps/<workflow-id>/` holds reviewed pilot app and shared composition seeds.
+- `tools/ports` holds the shared workspace port registry, widget port allocation helpers, the Nx graph launcher, and the `ports:check` and `ports:sync-devcontainer` targets; `local-widget-host:sync-manifest` regenerates the local development manifest from the validated widget inventory; see [port-registry.md](../tools/ports/docs/port-registry.md).
+- `tools/projects` validates the project registry, shared package records, ownership tags, widget metadata capabilities, composition fixtures and generated CODEOWNERS through `projects:check` and `projects:sync-codeowners`, and its inventory accepts flat and nested widget roots while rejecting duplicate project, widget type, container or port entries; see [domain-ownership.md](./domain-ownership.md).
+- `configuration/projects/` holds one reviewed ownership record per project including `sharedPackages` maintainer records, and `configuration/apps/<workflow-id>/` holds reviewed pilot app and shared composition seeds.
 - `eslint.config.mjs` configures `@nx/enforce-module-boundaries` with the tag constraints listed in [dependency boundaries](./design-system-development.md#dependency-boundaries); `project:` and `domain:` tags classify ownership and do not constrain imports.
-- Widget remotes carry one `project:<id>` and one `domain:<id>` tag alongside `scope:widgets` and `type:widget-remote`; all eight original remotes belong to `showcase-examples` under `core`.
-- `.github/workflows/ci.yml` runs `projects:check`, `ports:check`, `interop:check-docs`, token generation checks, lint, style lint and build.
+- Widget remotes live under `apps/widgets/<domain>/<widget>` and carry one `project:<id>` and one `domain:<id>` tag alongside `scope:widgets` and `type:widget-remote`; all eight original remotes belong to `showcase-examples` under `core`, and the pilot remotes belong to `issuer-research` and `portfolio-exposure`.
+- `.github/workflows/ci.yml` runs `projects:check`, `ports:check`, `interop:check-docs`, `npm run test:tools`, token generation checks, lint, style lint and build.
 - `.github/instructions/` holds the project's Angular, Nx, styling, charts, date, and interop handling guidelines.
 - `.agents/skills/` holds the repository agent skills: `adr-creator`, `ag-dev`, `agent-efficiency-audit`, `chart-manager`, `doc-manager`, `ds-manager`, `instructions-writer`, `interop-manager`, `mock-services-manager`, `readme-manager`, `setup-e2e-tests`, `skill-writer`, `state-management`, `styling-manager`, `widget-kit-manager`, and `widget-manager`.
 - `.github/skills` is a symlink to `.agents/skills`; search `.agents/skills` to avoid duplicate matches.
@@ -148,6 +149,12 @@ Build the shared chat library:
 npx nx build widget-kit-chat
 ```
 
+Build the shared instrument-selection panel library:
+
+```sh
+npx nx build widget-kit-instrument
+```
+
 Build the testing utilities library:
 
 ```sh
@@ -220,10 +227,12 @@ Start showcase on port `4200` with the local manifest proxy:
 npx nx run showcase:local
 ```
 
-Start selected widget dev servers, or omit `--widgets` to start every discovered widget:
+Start selected widget dev servers by widget or project, or omit the selector to start every discovered widget:
 
 ```sh
 npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-message
+npx nx run local-widget-host:serve-widgets --projects=issuer-research
+npx nx run local-widget-host:sync-manifest
 ```
 
 Serve the showcase with one or more widget remotes directly:
@@ -292,17 +301,23 @@ Explore the project graph on port `4600`:
 npm run graph
 ```
 
-Validate workspace port assignments and devcontainer forwarding:
+Validate workspace port assignments, the local development manifest and devcontainer forwarding:
 
 ```sh
 npx nx run ports:check
 ```
 
-Validate the project registry, ownership tags, widget capability metadata, composition fixtures and CODEOWNERS:
+Validate the project registry, shared package records, ownership tags, widget capability metadata, composition fixtures and CODEOWNERS:
 
 ```sh
 npx nx run projects:check
 npx nx run projects:sync-codeowners
+```
+
+Run the workspace tooling tests for discovery, duplicate validation, registry records, stable IDs and the generator dry run:
+
+```sh
+npm run test:tools
 ```
 
 Check interop message catalog documentation:
@@ -317,8 +332,8 @@ Generate a new Angular library:
 npx nx g @nx/angular:lib my-lib
 ```
 
-Generate a new widget remote:
+Generate a new widget remote under the owning project's domain path:
 
 ```sh
-npx nx g @workspace/widget-plugin:widget-library notes
+npx nx g @workspace/widget-plugin:widget-library notes --project issuer-research
 ```

@@ -15,7 +15,7 @@ For agent-facing rules, see [charts-instructions.md](../.github/instructions/cha
 
 ```mermaid
 graph TD
-  widget["apps/widgets/*"] --> chart["@widget-kit/chart"]
+  widget["apps/widgets/<domain>/*"] --> chart["@widget-kit/chart"]
   widget --> ds["@design-system/*"]
   chart --> hc["highcharts 13 ESM"]
   chart --> tokens["@design-system/tokens"]
@@ -67,7 +67,7 @@ Use `createDsChartDateTimeLabelFormatter(format)` from `@widget-kit/chart` for e
 
 ## Core Chart widget
 
-`apps/widgets/core-chart` demonstrates the toolkit with Order flow (area), Quote volume (column), and Order mix (donut) modes.
+`apps/widgets/core/core-chart` demonstrates the toolkit with Order flow (area), Quote volume (column), and Order mix (donut) modes.
 It reuses `OrderService` and `InstrumentService`, persists the selected mode and per-mode chart state, and publishes selected chart points through interop.
 The built-in `Orders` app seeds `core-chart` alongside `core-grid` in its `Orders` workspace.
 
@@ -83,5 +83,5 @@ The built-in `Orders` app seeds `core-chart` alongside `core-grid` in its `Order
 - [Chart toolkit docs](../libs/widget-kit/chart/docs/index.md)
 - [Chart theming and licensing](../libs/widget-kit/chart/docs/charts-theming.md)
 - [Chart state](../libs/widget-kit/chart/docs/charts-state.md)
-- [Core Chart widget](../apps/widgets/core-chart/docs/core-chart.md)
+- [Core Chart widget](../apps/widgets/core/core-chart/docs/core-chart.md)
 - [ADR 0021](./adr/0021-highcharts-chart-toolkit.md)

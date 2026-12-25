@@ -39,7 +39,7 @@ All date and time logic follows `.github/instructions/dates-instructions.md`; sh
   Create a new Angular library under `libs/design-system/<domain>` for a new component family.
 - Chat-specific composites such as the message list, message actions, markdown rendering, conversation list, and attachment list belong in `@widget-kit/chat`, not in design-system packages; the design system only owns generic primitives such as `ds-message-bubble`, `ds-typing-indicator`, `ds-composer`, `ds-chip`, `ds-avatar`, `ds-banner`, and `ds-expansion-panel`.
 - Do not add showcase workbench widgets to the design system.
-  Widgets live under `apps/widgets/<widget-name>` as Module Federation remotes and belong to `widget-manager`.
+  Widgets live under `apps/widgets/<domain>/<widget-name>` as Module Federation remotes and belong to `widget-manager`.
 - Do not create one Nx library per component unless that single component has a distinct owner, release cadence, or heavy optional dependency.
   Group components that share ownership, dependencies, and release cadence in one domain package.
 - Keep dependencies acyclic: `@design-system/ui` depends on `@design-system/tokens` and `@design-system/icons`; navigation, data, disclosure, overlays, and tree depend on `@design-system/ui`; forms and pickers may also depend on `@design-system/overlays`; tree also depends on `@design-system/forms` for its inline rename input; `@design-system/layout` depends only on `@design-system/tokens`.

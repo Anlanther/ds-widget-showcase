@@ -20,7 +20,8 @@ Only the fixed reserved ports are forwarded from the container to the host; widg
 
 ## Consumers
 
-- `tools/widget-plugin` allocates the next free widget port in the configured range, skips reserved ports, and leaves widget dev server ports container-internal without editing `.devcontainer/devcontainer.json`.
+- `tools/local-widget-host` reads the validated widget inventory from `tools/projects/widget-inventory.mjs` for flat and nested widget roots, rejects duplicate Nx project names, widget types, containers or ports, and generates the local development manifest from that inventory.
+- `tools/widget-plugin` allocates the next free widget port from the validated widget inventory in the configured range, skips reserved ports, validates the registered `--project`, and leaves widget dev server ports container-internal without editing `.devcontainer/devcontainer.json` or `apps/showcase/public/module-federation.manifest.json`.
 - `apps/showcase/rspack.config.ts`, `apps/showcase/proxy.local.config.cjs`, `tools/local-widget-host/server.mjs`, and `tools/local-backend/server.mjs` read their default ports from the registry.
 - `tools/ports/graph.mjs` starts the Nx project graph on the reserved `nxGraph` port.
 
@@ -34,10 +35,16 @@ npm run graph
 
 The command fails fast with a clear message when the port is already in use instead of shifting to another port.
 
-Validate the registry, widget ports, manifest entries, project configuration, and devcontainer forwarding:
+Validate the registry, validated widget inventory across flat and nested roots, local development manifest entries, project configuration, and devcontainer forwarding:
 
 ```sh
 npx nx run ports:check
+```
+
+Regenerate `apps/showcase/public/module-federation.manifest.json` from the widget inventory:
+
+```sh
+npx nx run local-widget-host:sync-manifest
 ```
 
 Add missing fixed browser-facing ports to `.devcontainer/devcontainer.json` `forwardPorts`:
@@ -46,9 +53,11 @@ Add missing fixed browser-facing ports to `.devcontainer/devcontainer.json` `for
 npx nx run ports:sync-devcontainer
 ```
 
+`ports:check`, `projects:check` and `interop:check-docs` run in `.github/workflows/ci.yml`, so port, ownership and manifest drift fails CI.
+
 ## Changing ports
 
 1. Edit `tools/ports/ports.json`.
 2. Run `npx nx run ports:sync-devcontainer` so `.devcontainer/devcontainer.json` forwards any new fixed port.
-3. Run `npx nx run ports:check` to confirm widget manifest entries, project configuration, and forwarding agree.
+3. Run `npx nx run local-widget-host:sync-manifest` when a widget port changes, then run `npx nx run ports:check` to confirm widget manifest entries, project configuration, inventory and forwarding agree.
 4. Update the affected documentation.

@@ -4,6 +4,8 @@
 
 Accepted
 
+The flat `apps/widgets` discovery and fixed widget selection details are extended by [ADR 0025](./0025-domain-nested-widget-layout-and-stable-identity.md), which adds nested discovery, project selection and inventory-generated development manifests while keeping the split local commands, ports and standalone preview decisions.
+
 ## Date
 
 2026-12-20
@@ -32,9 +34,9 @@ Standalone widget previews requested through the gateway path also failed becaus
 - Re-discover widgets under `apps/widgets` on manifest and summary requests instead of only at startup, and include only widgets whose dev server port is reachable in `/module-federation.manifest.json`, so the selected widget dev servers define which widgets are available to showcase.
 - Map every available container to `http://localhost:4300/widgets/<container>/remoteEntry.js`, proxy widget paths to their internal dev servers, add CORS headers, return `502` responses with a clear message when a dev server is not ready, and list every discovered widget with an `available` flag and its dev server port at `/`.
 - Split local development into three independent continuous commands:
-  - `npx nx run showcase:local` starts only the showcase dev server on port `4200` with `SHOWCASE_LOCAL_WIDGET_SERVER=http://localhost:4300`, keeping the existing manifest proxy through `apps/showcase/proxy.local.config.cjs` and the static manifest exclusion.
-  - `npx nx run local-widget-host:serve` starts only the local widget gateway on port `4300`.
-  - `npx nx run local-widget-host:serve-widgets` starts widget dev servers through Nx `serve` with `--excludeTaskDependencies`, so widget dev servers do not start showcase as a task dependency.
+    - `npx nx run showcase:local` starts only the showcase dev server on port `4200` with `SHOWCASE_LOCAL_WIDGET_SERVER=http://localhost:4300`, keeping the existing manifest proxy through `apps/showcase/proxy.local.config.cjs` and the static manifest exclusion.
+    - `npx nx run local-widget-host:serve` starts only the local widget gateway on port `4300`.
+    - `npx nx run local-widget-host:serve-widgets` starts widget dev servers through Nx `serve` with `--excludeTaskDependencies`, so widget dev servers do not start showcase as a task dependency.
 - Have `serve-widgets` start every discovered widget by default and accept `--widgets=<names>` or `LOCAL_WIDGETS` with comma-separated widget directory names, Nx project names, or container names, while running no gateway or showcase process so cancelling or restarting widget dev servers leaves the gateway and showcase jobs running.
 - Showcase fetches the manifest when the page loads, so reload the showcase page after starting or stopping widget dev servers, and `serve-widgets` discovers widget directories only when it starts, so restart it after adding or removing a widget directory or changing its selection.
 - Keep `npx nx run-many -t serve -p showcase widgets-<name>` and standalone preview commands working for direct runs, and keep the gateway proxy contract, CORS headers, and devcontainer port requirements unchanged.

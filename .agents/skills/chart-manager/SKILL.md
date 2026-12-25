@@ -22,7 +22,7 @@ Every path is relative to the project root.
 
 ## 1. Identify the chart task
 
-- Widget chart behavior: work in `apps/widgets/<name>` and use `@widget-kit/chart`; never import one widget from another.
+- Widget chart behavior: work in `apps/widgets/<domain>/<name>` and use `@widget-kit/chart`; never import one widget from another.
 - Shared chart API, theme, option rules, modules, credits, date formatting, or state: work in `libs/widget-kit/chart`.
 - Generic chart-less UI belongs to `@design-system/*`; domain data and API calls belong to `libs/<domain>-service`.
 - If the chart function needs a new shared capability, add it to `@widget-kit/chart` rather than styling around it in a widget.

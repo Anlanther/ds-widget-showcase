@@ -264,6 +264,37 @@ export function readInteropMessageWireValues(
     return values;
 }
 
+function widgetLayoutFor(relativeDirectory) {
+    const prefix = "apps/widgets/";
+    if (!relativeDirectory.startsWith(prefix)) {
+        return null;
+    }
+    const segments = relativeDirectory.slice(prefix.length).split("/");
+    if (segments.length === 1 && segments[0].length > 0) {
+        return {
+            layout: "flat",
+            widgetName: segments[0],
+            domainDirectory: null,
+        };
+    }
+    if (
+        segments.length === 2 &&
+        segments[0].length > 0 &&
+        segments[1].length > 0
+    ) {
+        return {
+            layout: "nested",
+            widgetName: segments[1],
+            domainDirectory: segments[0],
+        };
+    }
+    return {
+        layout: "invalid",
+        widgetName: segments[segments.length - 1] ?? "",
+        domainDirectory: null,
+    };
+}
+
 export function loadWorkspaceInventory(workspaceRoot = DEFAULT_WORKSPACE_ROOT) {
     const errors = [];
     const projectFiles = [];
@@ -279,6 +310,10 @@ export function loadWorkspaceInventory(workspaceRoot = DEFAULT_WORKSPACE_ROOT) {
     );
     const projects = [];
     const widgets = [];
+    const seenProjectNames = new Map();
+    const seenWidgetTypes = new Map();
+    const seenContainers = new Map();
+    const seenPorts = new Map();
 
     for (const projectFile of projectFiles.sort()) {
         const directory = path.dirname(projectFile);
@@ -303,11 +338,19 @@ export function loadWorkspaceInventory(workspaceRoot = DEFAULT_WORKSPACE_ROOT) {
         const domainTags = tags
             .filter((tag) => tag.startsWith("domain:"))
             .map((tag) => tag.slice("domain:".length));
+        const projectName =
+            typeof project.name === "string"
+                ? project.name
+                : path.basename(directory);
+        if (seenProjectNames.has(projectName)) {
+            errors.push(
+                `Duplicate Nx project name "${projectName}" in ${seenProjectNames.get(projectName)} and ${relativeDirectory}.`,
+            );
+        } else {
+            seenProjectNames.set(projectName, relativeDirectory);
+        }
         const entry = {
-            projectName:
-                typeof project.name === "string"
-                    ? project.name
-                    : path.basename(directory),
+            projectName,
             directory: relativeDirectory,
             tags,
             projectTags,
@@ -317,7 +360,8 @@ export function loadWorkspaceInventory(workspaceRoot = DEFAULT_WORKSPACE_ROOT) {
         };
         projects.push(entry);
         const isWidgetRemote = tags.includes("type:widget-remote");
-        const isWidgetPath = relativeDirectory.startsWith("apps/widgets/");
+        const widgetLayout = widgetLayoutFor(relativeDirectory);
+        const isWidgetPath = widgetLayout !== null;
         if (isWidgetRemote && !isWidgetPath) {
             errors.push(
                 `${relativeDirectory}: type:widget-remote projects must live under apps/widgets.`,
@@ -326,6 +370,11 @@ export function loadWorkspaceInventory(workspaceRoot = DEFAULT_WORKSPACE_ROOT) {
         if (isWidgetPath && !isWidgetRemote) {
             errors.push(
                 `${relativeDirectory}: projects under apps/widgets must carry type:widget-remote.`,
+            );
+        }
+        if (widgetLayout?.layout === "invalid") {
+            errors.push(
+                `${relativeDirectory}: widget remotes must live at apps/widgets/<widget> or apps/widgets/<domain>/<widget>.`,
             );
         }
         if (!isWidgetRemote) {
@@ -365,15 +414,51 @@ export function loadWorkspaceInventory(workspaceRoot = DEFAULT_WORKSPACE_ROOT) {
             );
             continue;
         }
+        const metadata = metadataResult.metadata;
+        if (widgetLayout?.layout === "nested" && entry.domainId) {
+            if (widgetLayout.domainDirectory !== entry.domainId) {
+                errors.push(
+                    `${relativeDirectory}: nested widget domain folder "${widgetLayout.domainDirectory}" must match domain tag "${entry.domainId}".`,
+                );
+            }
+        }
+        if (seenWidgetTypes.has(metadata.type)) {
+            errors.push(
+                `Duplicate widget type "${metadata.type}" in ${seenWidgetTypes.get(metadata.type)} and ${relativeDirectory}.`,
+            );
+        } else {
+            seenWidgetTypes.set(metadata.type, relativeDirectory);
+        }
+        if (container) {
+            if (seenContainers.has(container)) {
+                errors.push(
+                    `Duplicate federation container "${container}" in ${seenContainers.get(container)} and ${relativeDirectory}.`,
+                );
+            } else {
+                seenContainers.set(container, relativeDirectory);
+            }
+        }
+        if (Number.isInteger(port) && port > 0 && port <= 65535) {
+            if (seenPorts.has(port)) {
+                errors.push(
+                    `Duplicate widget dev server port ${port} in ${seenPorts.get(port)} and ${relativeDirectory}.`,
+                );
+            } else {
+                seenPorts.set(port, relativeDirectory);
+            }
+        }
         widgets.push({
             projectName: entry.projectName,
             directory: relativeDirectory,
+            widgetName: widgetLayout?.widgetName ?? path.basename(directory),
+            layout: widgetLayout?.layout ?? "invalid",
+            domainDirectory: widgetLayout?.domainDirectory ?? null,
             tags,
             projectId: entry.projectId,
             domainId: entry.domainId,
             container,
             port,
-            metadata: metadataResult.metadata,
+            metadata,
             metadataFile: toPosixPath(
                 path.relative(workspaceRoot, metadataResult.metadataFile),
             ),

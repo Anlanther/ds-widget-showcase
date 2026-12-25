@@ -81,13 +81,15 @@ It uses personas `admin`, `analyst` and `viewer` through `AuthorizePage.signInAs
 - `admin` reads `GET /api/compositions/research-workspace`, gets `409` for a stale `expectedRevision`, succeeds with the current revision, and gets `400` for a composition referencing an unknown widget type.
 - `viewer` is denied the hidden `builtin:portfolio-desk` app, gets a locked read-only `app:builtin:research-workspace:research` workspace, sees neither `credit-ratings` nor `portfolio-exposure`, selects an instrument without leaking rating or exposure data, and gets `403` when attempting to write a composition.
 
-Run the spec and the registry checks with:
+The Credit Ratings and Portfolio Exposure consumers render the shared `@widget-kit/instrument` `WkInstrumentPanel` component, so the spec also verifies cross-domain shared component reuse without widget-to-widget imports or host changes.
+Run the spec and the registry, tooling and inventory checks with:
 
 ```sh
 npx nx run projects:check
 npx nx run interop:check-docs
 npx nx run ports:check
-npm run test:visual -- tests/research-workspace.spec.ts tests/interop.spec.ts
+npm run test:tools
+npm run test:visual -- tests/research-workspace.spec.ts tests/interop.spec.ts tests/workbench-layout.spec.ts tests/widget-state.spec.ts
 ```
 
 ## Mobile coverage

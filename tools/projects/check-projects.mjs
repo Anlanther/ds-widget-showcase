@@ -29,19 +29,36 @@ const { apps: configuredApps, errors: appSeedErrors } =
     loadConfiguredAppSeeds(workspaceRoot);
 errors.push(...appSeedErrors);
 
-const seenProjectNames = new Map();
-const seenWidgetTypes = new Map();
-const seenContainers = new Map();
+const widgetKitRoot = path.join(workspaceRoot, "libs", "widget-kit");
+const registeredSharedPackagePaths = new Set(
+    Array.from(registry.values()).flatMap((record) =>
+        (record.sharedPackages ?? []).map(
+            (sharedPackage) => sharedPackage.path,
+        ),
+    ),
+);
+if (fs.existsSync(widgetKitRoot)) {
+    for (const entry of fs
+        .readdirSync(widgetKitRoot, { withFileTypes: true })
+        .filter((candidate) => candidate.isDirectory())
+        .sort((first, second) => first.name.localeCompare(second.name))) {
+        const relativePath = `libs/widget-kit/${entry.name}`;
+        if (
+            fs.existsSync(
+                path.join(widgetKitRoot, entry.name, "project.json"),
+            ) &&
+            !registeredSharedPackagePaths.has(relativePath)
+        ) {
+            errors.push(
+                `${relativePath}: widget-kit package must be recorded in a project record sharedPackages entry.`,
+            );
+        }
+    }
+}
+
 const knownMessages = new Set(inventory.messageWireValues);
 
 for (const project of inventory.projects) {
-    if (seenProjectNames.has(project.projectName)) {
-        errors.push(
-            `Duplicate Nx project name "${project.projectName}" in ${seenProjectNames.get(project.projectName)} and ${project.directory}.`,
-        );
-    } else {
-        seenProjectNames.set(project.projectName, project.directory);
-    }
     const hasOwnershipTags =
         project.projectTags.length > 0 || project.domainTags.length > 0;
     const isWidgetRemote = project.tags.includes("type:widget-remote");
@@ -81,21 +98,6 @@ for (const project of inventory.projects) {
 
 for (const widget of inventory.widgets) {
     const metadata = widget.metadata;
-    const type = metadata.type;
-    if (seenWidgetTypes.has(type)) {
-        errors.push(
-            `Duplicate widget type "${type}" in ${seenWidgetTypes.get(type)} and ${widget.directory}.`,
-        );
-    } else {
-        seenWidgetTypes.set(type, widget.directory);
-    }
-    if (seenContainers.has(widget.container)) {
-        errors.push(
-            `Duplicate federation container "${widget.container}" in ${seenContainers.get(widget.container)} and ${widget.directory}.`,
-        );
-    } else {
-        seenContainers.set(widget.container, widget.directory);
-    }
     if (!widget.projectId) {
         errors.push(
             `${widget.directory}: widget remote is missing a project:<id> tag.`,

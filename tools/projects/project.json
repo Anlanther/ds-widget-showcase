@@ -16,6 +16,12 @@
             "options": {
                 "command": "node tools/projects/check-projects.mjs --write-codeowners"
             }
+        },
+        "test": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "node --test tools/projects/*.test.mjs"
+            }
         }
     }
 }

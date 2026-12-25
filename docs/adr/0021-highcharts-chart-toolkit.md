@@ -65,7 +65,7 @@ The chart toolkit and Highcharts must be shared singletons so the host and multi
 
 ### Core Chart widget and Orders placement
 
-- Add `apps/widgets/core-chart` (`widgets-core-chart`) exposing `./Widget` and `./Metadata` on port `4208`.
+- Add `apps/widgets/core/core-chart` (`widgets-core-chart`) exposing `./Widget` and `./Metadata` on port `4208`.
 - Reuse `OrderService` and `InstrumentService` and load data with `resource()` from `@angular/core` and `firstValueFrom()`.
 - Provide three modes: order flow as an area chart, quote volume as a column chart, and order mix as a donut chart.
 - Persist the selected mode with `PersistedWidgetState<CoreChartState>` and keep per-mode chart state through `chartStateKey()` and `ChartStateController`.
@@ -121,7 +121,7 @@ The chart toolkit and Highcharts must be shared singletons so the host and multi
 - [Chart toolkit docs](../../libs/widget-kit/chart/docs/index.md)
 - [Chart toolkit theming](../../libs/widget-kit/chart/docs/charts-theming.md)
 - [Chart toolkit state](../../libs/widget-kit/chart/docs/charts-state.md)
-- [Core Chart widget](../../apps/widgets/core-chart/docs/core-chart.md)
+- [Core Chart widget](../../apps/widgets/core/core-chart/docs/core-chart.md)
 - [ADR 0006](./0006-shared-widget-libraries-and-grid-toolkit.md)
 - [ADR 0017](./0017-generic-widget-state-persistence.md)
 - [Chart manager skill](../../.agents/skills/chart-manager/SKILL.md)

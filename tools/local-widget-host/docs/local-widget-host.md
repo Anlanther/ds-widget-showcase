@@ -1,19 +1,33 @@
 # Local Widget Host
 
 `local-widget-host` runs showcase widget remotes behind one local HTTP gateway on port `4300`.
-It discovers widgets dynamically from `apps/widgets`, so adding a new widget directory does not require editing a central list.
+It discovers widget remotes dynamically from the validated workspace inventory, so adding a new widget directory does not require editing a central list.
 
 ## Behavior
 
-1. [widget-discovery.mjs](../widget-discovery.mjs) scans `apps/widgets/*` for directories with `project.json`, `module-federation.config.ts`, and `rspack.config.ts`.
-2. Each discovered widget contributes its widget directory name, Nx project name, Module Federation container name, and dev server port.
-3. [server.mjs](../server.mjs) serves `/module-federation.manifest.json` with only the widgets whose dev server port is reachable, mapping each container to `http://localhost:4300/widgets/<container>/remoteEntry.js`.
-4. The gateway re-discovers widgets and probes dev server ports on manifest and gateway summary requests, so it can stay running while widget dev servers start, stop, or change.
-5. Requests under `/widgets/<container>/...` are proxied to that widget's dev server on its internal port from the widget port range in [ports.json](../../ports/ports.json).
+1. [widget-discovery.mjs](../widget-discovery.mjs) reads the shared inventory in [widget-inventory.mjs](../../projects/widget-inventory.mjs), which scans both flat `apps/widgets/<widget>` and nested `apps/widgets/<domain>/<widget>` directories containing `project.json`, `module-federation.config.ts`, and `rspack.config.ts`.
+2. The shared inventory rejects duplicate Nx project names, widget type IDs, federation container names or dev server ports, rejects unsupported widget directory depth and rejects a nested domain folder whose name differs from its `domain:<id>` tag. `serve-widgets`, the gateway and `ports:check` consume the same validated inventory.
+3. Each discovered widget contributes its directory name, relative path, Nx project name, owning project and domain IDs, Module Federation container name, dev server port and widget type.
+4. [server.mjs](../server.mjs) serves `/module-federation.manifest.json` with only the widgets whose dev server port is reachable, mapping each container to `http://localhost:4300/widgets/<container>/remoteEntry.js`.
+5. The gateway re-discovers widgets and probes dev server ports on manifest and gateway summary requests, so it can stay running while widget dev servers start, stop, or change.
+6. Requests under `/widgets/<container>/...` are proxied to that widget's dev server on its internal port from the widget port range in [ports.json](../../ports/ports.json).
    This also serves each widget's standalone preview at `http://localhost:4300/widgets/<container>/`, because generated widget entry pages use a relative base href.
-6. The gateway adds CORS and private-network preflight headers and returns `502` responses with a clear message until a widget dev server is listening, so a GitHub Pages Showcase can load local remotes.
-7. The gateway also serves `/` with a JSON summary of every discovered widget, its dev server port, and an `available` flag.
-8. [serve-widgets.mjs](../serve-widgets.mjs) resolves the `serve-widgets` selection and starts the selected widget projects through Nx `serve` with `--excludeTaskDependencies`.
+7. The gateway adds CORS and private-network preflight headers and returns `502` responses with a clear message until a widget dev server is listening, so a GitHub Pages Showcase can load local remotes.
+8. The gateway also serves `/` with a JSON summary of every discovered widget, its dev server port, an `available` flag, and its widget and ownership metadata.
+9. [serve-widgets.mjs](../serve-widgets.mjs) resolves the `serve-widgets` widget and project selection and starts the selected widget projects through Nx `serve` with `--excludeTaskDependencies`.
+
+## Development manifest
+
+[apps/showcase/public/module-federation.manifest.json](../../../apps/showcase/public/module-federation.manifest.json) is a generated local development file for preview flows that still need a static manifest.
+Regenerate it from the widget inventory after adding, moving or removing a widget:
+
+```sh
+npx nx run local-widget-host:sync-manifest
+```
+
+`npx nx run ports:check` fails when the file is out of sync with the inventory.
+The generator never edits this file, and the local development manifest is not the deployed widget catalogue.
+The gateway's `/module-federation.manifest.json` remains the source for local showcase runs and includes only reachable remotes.
 
 The internal widget dev server ports are implementation details for the combined server.
 Only ports `4200` for showcase, `4300` for the widget gateway, and `4400` for the local backend are used during local development.
@@ -49,9 +63,11 @@ Run those commands in separate terminals for local development.
 [apps/showcase/rspack.config.ts](../../../apps/showcase/rspack.config.ts) then uses [proxy.local.config.cjs](../../../apps/showcase/proxy.local.config.cjs) to proxy `/api` to the local backend and `/module-federation.manifest.json` to the gateway, and excludes the static manifest from local assets, so showcase receives the combined manifest from the single widget server.
 Showcase loads widget components and metadata from the gateway URLs at `http://localhost:4300/widgets/<container>/...`.
 
-`local-widget-host:serve-widgets` starts every discovered widget when `--widgets` is omitted.
-`--widgets=<names>` and the `LOCAL_WIDGETS` environment variable accept comma-separated widget directory names, Nx project names, or container names.
-`curl http://localhost:4300/` lists the discovered widget names and whether each dev server is available.
+`local-widget-host:serve-widgets` starts every discovered widget when neither `--widgets` nor `--projects` is provided.
+`--widgets=<names>` and the `LOCAL_WIDGETS` environment variable accept comma-separated widget directory names, relative nested paths such as `core/send-message`, Nx project names, container names or widget types.
+`--projects=<ids>` (also `--project=<id>`) and the `LOCAL_PROJECTS` environment variable accept comma-separated registered project IDs such as `issuer-research` and start every widget owned by those projects.
+`--widgets=all` and `--projects=all` start every discovered widget.
+`curl http://localhost:4300/` lists the discovered widget names, ownership metadata and whether each dev server is available.
 The command uses Nx `serve` with `--excludeTaskDependencies` so it starts only the selected widget dev servers and does not start showcase.
 
 Widget dev servers run in their own command, so cancelling or restarting them does not cancel the gateway or showcase jobs.
@@ -66,10 +82,11 @@ Optional flags and environment variables:
 - `--port=<port>` or `LOCAL_WIDGET_HOST_PORT` changes the gateway port from the `localWidgetHost` value in `tools/ports/ports.json`.
 - `LOCAL_WIDGET_HOST_PUBLIC_ORIGIN` changes the public origin written into the manifest URLs, defaulting to `http://localhost:<port>`.
 - `--widgets=<names>` or `LOCAL_WIDGETS` selects widget dev servers for `serve-widgets`.
+- `--projects=<ids>` (or `--project=<ids>`) or `LOCAL_PROJECTS` selects widget dev servers by owning project ID for `serve-widgets`.
 
 ## Devcontainer
 
 `.devcontainer/devcontainer.json` forwards only the fixed browser-facing ports `4200`, `4300`, `4400`, `4500`, and `4600`.
 Widget dev server ports stay internal to the container and are reached through the gateway on `4300`, so adding widget remotes does not require editing `forwardPorts`.
-`npx nx run ports:sync-devcontainer` adds missing fixed ports and `npx nx run ports:check` verifies the registry and widget port assignments.
+`npx nx run ports:sync-devcontainer` adds missing fixed ports, `npx nx run ports:check` verifies the registry, widget port assignments and development manifest, and `npx nx run local-widget-host:sync-manifest` regenerates the development manifest.
 Rebuild or reopen the devcontainer after changing `forwardPorts`, or add the ports in the editor Ports view.

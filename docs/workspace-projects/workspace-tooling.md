@@ -29,30 +29,32 @@ Key paths:
 
 ## local-widget-host
 
-`local-widget-host` is the local development gateway in `tools/local-widget-host` that discovers widgets under `apps/widgets` and serves them through one gateway port.
-It reads each widget project's container name and dev server port, serves a combined `module-federation.manifest.json` with only reachable dev servers, proxies `/widgets/<container>/...` requests to that widget's dev server, and adds CORS headers.
-`npx nx run local-widget-host:serve` starts only the gateway; `npx nx run local-widget-host:serve-widgets --widgets=<names>` starts selected widget dev servers in a separate process.
+`local-widget-host` is the local development gateway in `tools/local-widget-host` that discovers widgets under `apps/widgets/<domain>/<widget>` and flat `apps/widgets/<widget>` through the shared validated inventory and serves them through one gateway port.
+It reads each widget project's container name, dev server port, ownership metadata and widget type, rejects duplicate project, widget type, container or port entries, serves a combined `module-federation.manifest.json` with only reachable dev servers, proxies `/widgets/<container>/...` requests to that widget's dev server, and adds CORS headers.
+`npx nx run local-widget-host:serve` starts only the gateway; `npx nx run local-widget-host:serve-widgets --widgets=<names>` or `--projects=<ids>` starts selected widget dev servers in a separate process; `npx nx run local-widget-host:sync-manifest` regenerates the local development manifest from the inventory.
 
 Key paths:
 
 - `tools/local-widget-host/server.mjs` - gateway manifest, availability probing, CORS, and path-prefixed proxy.
 - `tools/local-widget-host/serve-widgets.mjs` - selected widget dev server runner.
-- `tools/local-widget-host/widget-discovery.mjs` - shared widget discovery from `apps/widgets`.
-- `tools/local-widget-host/project.json` - `serve` and `serve-widgets` targets.
-- `tools/local-widget-host/docs/local-widget-host.md` - behavior, commands, flags, and devcontainer requirements.
+- `tools/local-widget-host/widget-discovery.mjs` - validated widget inventory consumption and development manifest builder for flat and nested roots.
+- `tools/local-widget-host/widget-selection.mjs` - widget and project selection parsing and matching.
+- `tools/local-widget-host/sync-manifest.mjs` - writes `apps/showcase/public/module-federation.manifest.json` from the inventory.
+- `tools/local-widget-host/project.json` - `serve`, `serve-widgets`, `sync-manifest`, and `test` targets.
+- `tools/local-widget-host/docs/local-widget-host.md` - behavior, commands, flags, development manifest rules, and devcontainer requirements.
 
 ## ports
 
 `ports` is the workspace port registry and graph launcher in `tools/ports`.
 It owns `ports.json` as the single source of truth for local ports, widget port allocation helpers, the Nx graph launcher, and devcontainer forwarding validation.
-`npx nx run ports:check` validates the registry, widget ports, manifest entries, project configuration, and devcontainer forwarding, `npx nx run ports:sync-devcontainer` updates `.devcontainer/devcontainer.json`, and `npm run graph` starts the Nx project graph target.
+`npx nx run ports:check` validates the registry, the shared widget inventory across flat and nested roots, development manifest entries, project configuration, and devcontainer forwarding; `npx nx run ports:sync-devcontainer` updates `.devcontainer/devcontainer.json`, and `npm run graph` starts the Nx project graph target.
 See [port-registry.md](../../tools/ports/docs/port-registry.md).
 
 Key paths:
 
 - `tools/ports/ports.json` - shared workspace port registry.
 - `tools/ports/ports.mjs` and `ports.ts` - Node and typed TypeScript port accessors.
-- `tools/ports/check-ports.mjs` - registry validation and `--fix` devcontainer synchronization.
+- `tools/ports/check-ports.mjs` - registry and inventory validation, manifest sync validation, and `--fix` devcontainer synchronization.
 - `tools/ports/graph.mjs` - Nx project graph launcher.
 - `tools/ports/project.json` - `check`, `sync-devcontainer`, and `graph` targets.
 - `tools/ports/docs/port-registry.md` - allocated ports, consumers, commands, and change steps.
@@ -60,36 +62,41 @@ Key paths:
 ## projects
 
 `projects` is the project registry and ownership validation tooling in `tools/projects`.
-It validates the project registry, ownership tags, widget inventory and capability metadata, configured app seeds, shared composition fixtures, and generated `.github/CODEOWNERS`.
-`npx nx run projects:check` validates all records without writing, and `npx nx run projects:sync-codeowners` regenerates `.github/CODEOWNERS`.
+It validates the project registry, shared package maintainer records, ownership tags, widget inventory and capability metadata, configured app seeds, shared composition fixtures, and generated `.github/CODEOWNERS`.
+The shared widget inventory accepts flat and nested widget roots, rejects duplicate Nx project, widget type, container or port IDs, and checks nested domain folders against ownership tags.
+`npx nx run projects:check` validates all records without writing, `npx nx run projects:sync-codeowners` regenerates `.github/CODEOWNERS`, and `npx nx run projects:test` runs the registry and inventory tests.
 See [domain-ownership.md](../domain-ownership.md).
 
 Key paths:
 
-- `tools/projects/check-projects.mjs` - validation entry point and CODEOWNERS write flag.
-- `tools/projects/project-registry.mjs` - registry reading, CODEOWNERS generation, and CODEOWNERS validation.
-- `tools/projects/widget-inventory.mjs` - widget inventory, metadata capabilities, and message wire-value collection.
+- `tools/projects/check-projects.mjs` - validation entry point, shared package coverage check, and CODEOWNERS write flag.
+- `tools/projects/project-registry.mjs` - registry reading, shared package validation, CODEOWNERS generation, and CODEOWNERS validation.
+- `tools/projects/widget-inventory.mjs` - flat and nested widget inventory, duplicate validation, metadata capabilities, and message wire-value collection.
 - `tools/projects/app-seeds.mjs` - configured app seed loading and validation.
 - `tools/projects/composition.mjs` - shared composition definition validation.
 - `tools/projects/domains.mjs` - domain identifier set.
-- `tools/projects/project.json` - `check` and `sync-codeowners` targets.
-- `configuration/projects/` - one reviewed ownership record per project.
-- `docs/domain-ownership.md` - domain taxonomy, registered projects, ownership tags, CODEOWNERS rules, transfer, and access boundaries.
+- `tools/projects/project.json` - `check`, `sync-codeowners`, and `test` targets.
+- `configuration/projects/` - one reviewed ownership record per project including shared package records.
+- `docs/domain-ownership.md` - domain taxonomy, registered projects, shared package records, ownership tags, CODEOWNERS rules, transfer, and access boundaries.
 
 ## widget-plugin
 
 `widget-plugin` is the local Nx plugin in `tools/widget-plugin` that provides the `@workspace/widget-plugin:widget-library` generator.
-The generator scaffolds a widget remote under `apps/widgets/<name>`, allocates the next free widget port, and writes remote configuration, standalone preview, persisted state scaffold, and documentation; see [widget-library.md](../../tools/widget-plugin/docs/widget-library.md).
+The generator requires a registered `--project`, validates the project registry and shared widget inventory, derives the domain, scaffolds a widget remote under `apps/widgets/<domain>/<name>`, allocates the next free widget port from the inventory, and writes remote configuration, standalone preview, persisted state scaffold, ownership tags and documentation without editing host files; see [widget-library.md](../../tools/widget-plugin/docs/widget-library.md).
 Create a widget remote with:
 
 ```sh
-npx nx g @workspace/widget-plugin:widget-library notes
+npx nx g @workspace/widget-plugin:widget-library notes --project issuer-research
+npx nx run local-widget-host:sync-manifest
+npx nx run projects:sync-codeowners
+npx nx run projects:check
 ```
 
 Key paths:
 
 - `tools/widget-plugin/generators.json` - generator registration.
 - `tools/widget-plugin/src/generators/widget-library/` - generator factory, schema, and file templates.
-- `tools/widget-plugin/project.json` - Nx project metadata and tags.
-- `tools/widget-plugin/docs/widget-library.md` - usage, generated output, and follow-up steps.
+- `tools/widget-plugin/tests/widget-generator.test.mjs` - dry-run host-file regression and project validation tests.
+- `tools/widget-plugin/project.json` - Nx project metadata, tags, and test target.
+- `tools/widget-plugin/docs/widget-library.md` - usage, registry validation, generated output, and follow-up steps.
 - `tsconfig.base.json` - defines the `@workspace/widget-plugin` path alias to `tools/widget-plugin/src/index.ts`.

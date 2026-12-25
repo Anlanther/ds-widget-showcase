@@ -5,19 +5,6 @@
     "prefix": "app",
     "sourceRoot": "apps/showcase/src",
     "tags": ["scope:showcase", "type:app"],
-    "implicitDependencies": [
-        "widgets-core-chart",
-        "widgets-core-chat",
-        "widgets-core-filter",
-        "widgets-core-grid",
-        "widgets-credit-ratings",
-        "widgets-message-logger",
-        "widgets-portfolio-exposure",
-        "widgets-receive-message",
-        "widgets-security-search",
-        "widgets-send-message",
-        "widgets-showcase-console"
-    ],
     "targets": {
         "local": {
             "executor": "nx:run-commands",

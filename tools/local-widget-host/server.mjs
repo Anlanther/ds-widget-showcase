@@ -116,7 +116,8 @@ function createGateway(initialWidgets, publicOrigin) {
 
     function refreshWidgets() {
         if (!refreshPromise) {
-            refreshPromise = discoverWidgets()
+            refreshPromise = Promise.resolve()
+                .then(() => discoverWidgets())
                 .then((nextWidgets) => {
                     widgets = nextWidgets;
                     return nextWidgets;
@@ -173,7 +174,12 @@ function createGateway(initialWidgets, publicOrigin) {
                     widgets: availability.map((widget) => ({
                         container: widget.container,
                         project: widget.project,
+                        projectId: widget.projectId,
+                        domainId: widget.domainId,
                         directory: widget.directory,
+                        path: widget.path,
+                        relativePath: widget.relativePath,
+                        widgetType: widget.widgetType,
                         remoteEntry: `${publicOrigin}/widgets/${widget.container}/remoteEntry.js`,
                         devServerPort: widget.port,
                         available: widget.available,
@@ -248,7 +254,7 @@ const port = parsePort();
 const publicOrigin =
     process.env["LOCAL_WIDGET_HOST_PUBLIC_ORIGIN"] ??
     `http://localhost:${port}`;
-const widgets = await discoverWidgets();
+const widgets = discoverWidgets();
 const server = createGateway(widgets, publicOrigin);
 
 await listen(server, port);

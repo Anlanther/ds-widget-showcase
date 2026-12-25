@@ -7,6 +7,7 @@ description: Audits and repairs a project's agent setup after running `dotfiles 
 
 This skill owns the post-sync audit of a project's agent configuration and documentation routing.
 Its goal is to make the rules in `AGENTS.md` executable and discoverable in the project without rewriting project-specific guidance.
+Re-run it after adding nested widget or shared package documentation, ADRs, instructions or skill changes so index routing, ownership docs and skill discovery still reach the new paths.
 
 ## Inputs and boundaries
 

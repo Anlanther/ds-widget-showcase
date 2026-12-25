@@ -32,7 +32,7 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Prefer inline templates for small components
 - Prefer Signal Forms (`@angular/forms/signals`) for new forms. They are stable in Angular v22+ and provide signal-based state, type-safe field access, and schema-based validation
 - When not using Signal Forms, prefer Reactive forms instead of Template-driven ones
-- Put components shared by multiple widgets in `@widget-kit/<domain>` through `widget-kit-manager`; never import one widget remote from another or from a shared library
+- Put components shared by multiple widgets in `@widget-kit/<domain>` through `widget-kit-manager`, record maintainers, reviewers and supported consumers in the owning project's `sharedPackages` registry entry, and keep widget-specific adapters in each widget; never import one widget remote from another or from a shared library
 - Keep host context at the widget boundary: pass IDs and data to shared widget components through inputs and adapt their outputs to `host().onAction`
 - Do NOT use `ngClass`, use `class` bindings instead
 - Do NOT use `ngStyle`, use `style` bindings instead
@@ -53,7 +53,7 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Keep state transformations pure and predictable
 - Do NOT use `mutate` on signals, use `update` or `set` instead
 - Keep widget host contracts, widget metadata, non-persisted seed state, and generic persisted widget state contracts and services in `@shared-state/shared-state`, and keep cross-widget messaging, app channels, and host commands in `@interop/interop`; use the `state-management` and `interop-manager` skills for ownership, persistence, and interop rules
-- Keep each widget's state interfaces, defaults, schema versions, parsers, and keys in its own `apps/widgets/<widget-name>/src/app/models/`, `constants/`, and `state/` folders; do not add widget-specific state types to `shared-state`, `interop`, or another widget
+- Keep each widget's state interfaces, defaults, schema versions, parsers, and keys in its own `apps/widgets/<domain>/<widget-name>/src/app/models/`, `constants/`, and `state/` folders; do not add widget-specific state types to `shared-state`, `interop`, or another widget
 - Persist widget-owned state through `PersistedWidgetState<T>` and the shared `WidgetStateService` using `widgetStateKey({ appId, workspaceId, widgetId, key })` and the `/api/me/widget-state` host persistence flow; keep transient UI state in local signals
 - Keep grid state keyed with `gridStateKey({ appId, workspaceId, widgetId, gridId })` from `@widget-kit/grid`, pass sanitized state to `[initialState]`, flush after programmatic column edits, and keep AG Grid types out of `@shared-state/shared-state`
 - Keep shared domain API calls and state in `libs/<domain>-service`; the pilot uses `libs/research-service` (`@research-service/research-service`) and `libs/portfolio-service` (`@portfolio-service/portfolio-service`) as domain-owned mock adapters, and widgets inject domain services instead of `HttpClient`

@@ -8,16 +8,16 @@ For agent-facing rules, see the `widget-kit-manager`, `widget-manager`, `ds-mana
 
 Choose the first location that fits:
 
-| What you have                                                                             | Location                                 | Package or project                    |
-| ----------------------------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------- |
-| Generic UI with no domain, workbench, or API knowledge                                    | `libs/design-system/<domain>`            | `@design-system/<domain>`             |
-| Component used identically by multiple widgets with domain or workbench-adjacent behavior | `libs/widget-kit/<domain>`               | `@widget-kit/<domain>`                |
-| Widget shell chrome tied to the host contract                                             | `libs/widget-frame`                      | `@widget-frame/widget-frame`          |
-| Shared domain models and API calls                                                        | `libs/<domain>-service`                  | `@<domain>-service/<domain>-service>` |
-| Cross-widget messaging, app channels, or host commands                                    | `libs/interop`                           | `@interop/interop`                    |
-| Widget contracts, metadata, shared widget seed state, and persisted widget state          | `libs/shared-state`                      | `@shared-state/shared-state`          |
-| Child component used by only one widget                                                   | `apps/widgets/<name>/src/app/components` | widget local                          |
-| Host-only composition                                                                     | `apps/showcase`                          | host                                  |
+| What you have                                                                             | Location                                            | Package or project                    |
+| ----------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------- |
+| Generic UI with no domain, workbench, or API knowledge                                    | `libs/design-system/<domain>`                       | `@design-system/<domain>`             |
+| Component used identically by multiple widgets with domain or workbench-adjacent behavior | `libs/widget-kit/<domain>`                          | `@widget-kit/<domain>`                |
+| Widget shell chrome tied to the host contract                                             | `libs/widget-frame`                                 | `@widget-frame/widget-frame`          |
+| Shared domain models and API calls                                                        | `libs/<domain>-service`                             | `@<domain>-service/<domain>-service>` |
+| Cross-widget messaging, app channels, or host commands                                    | `libs/interop`                                      | `@interop/interop`                    |
+| Widget contracts, metadata, shared widget seed state, and persisted widget state          | `libs/shared-state`                                 | `@shared-state/shared-state`          |
+| Child component used by only one widget                                                   | `apps/widgets/<domain>/<widget>/src/app/components` | widget local                          |
+| Host-only composition                                                                     | `apps/showcase`                                     | host                                  |
 
 - Do not import one widget remote from another.
 - Do not put shared widget components in `apps/showcase`, `@interop/interop`, `@shared-state/shared-state`, or another widget.
@@ -27,7 +27,7 @@ Choose the first location that fits:
 
 ```mermaid
 graph TD
-  showcase["apps/showcase (host)"] --> widgets["apps/widgets/#lt;name#gt;"]
+  showcase["apps/showcase (host)"] --> widgets["apps/widgets/<domain>/<widget>"]
   widgets --> kit["@widget-kit/#lt;domain#gt;"]
   widgets --> service["@#lt;domain#gt;-service (models + API calls)"]
   widgets --> frame["@widget-frame/widget-frame (widget shell and host chrome)"]
@@ -48,7 +48,7 @@ Dependency direction is enforced by the `type:widget-remote` and `type:widget-li
 ## Creating a widget-kit library
 
 Create a package only when a second widget needs the same component or the shared behavior is explicitly required.
-Keep the child component in `apps/widgets/<widget-name>/src/app/components/` until then; the main widget component lives at `apps/widgets/<widget-name>/src/app/<widget-name>.{ts,html,scss}`.
+Keep the child component in `apps/widgets/<domain>/<widget-name>/src/app/components/` until then; the main widget component lives at `apps/widgets/<domain>/<widget-name>/src/app/<widget-name>.{ts,html,scss}`.
 Group components by domain or cohesive family, one Nx library per family, not one per component.
 
 Mirror `libs/widget-frame` for the package layout and build setup:
@@ -62,7 +62,26 @@ Mirror `libs/widget-frame` for the package layout and build setup:
 - `wk-` selectors and `Wk` class names.
 
 Add the package to the root `docs/index.md` Packages group and the shared-library reference in `docs/workspace-projects/shared-libraries.md` when it is created.
+Record the package in a `sharedPackages` entry in the owning project record in `configuration/projects/<project-id>.json` and validate it with `npx nx run projects:check`.
 Do not add release or publishing configuration unless publishing is explicitly decided; widget-kit packages start as workspace libraries like `libs/widget-frame`.
+
+## Shared package registry records
+
+Each shared widget-kit package is owned by one registered project through its `sharedPackages` records.
+`npx nx run projects:check` requires a record for every `libs/widget-kit/<family>` package and generates a CODEOWNERS entry from its maintainers.
+
+| Field                 | Purpose                                                                                                     |
+| --------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `package`             | Published workspace package name, for example `@widget-kit/grid`; must match its `package.json` name.       |
+| `path`                | Workspace path containing `project.json`, for example `libs/widget-kit/grid`.                               |
+| `maintainers`         | Accountable team IDs for the package, used for CODEOWNERS ownership.                                        |
+| `reviewers`           | Additional teams that review changes, including cross-domain consumer representatives where relevant.       |
+| `supportedConsumers`  | Registered project IDs that may consume the package across domains.                                         |
+| `compatibilityWindow` | Human-readable compatibility guarantee for deprecated public APIs, for example `Two minor releases`.        |
+| `consumerValidation`  | Commands that must pass for the supported consumers before releasing a breaking or shared behaviour change. |
+
+Maintainers keep package APIs, tests and docs current; consumers keep their widget adapters and host flows passing and report incompatibilities during the compatibility window.
+Changing maintainers or reviewers updates the registry and CODEOWNERS without renaming the package, its import alias or its consumers.
 
 ## API-backed shared components
 
@@ -119,6 +138,15 @@ Unlike `@widget-kit/grid`, the chart toolkit intentionally exposes a shared `WkC
 
 See [chart toolkit docs](../libs/widget-kit/chart/docs/index.md), [charts.md](./charts.md), and [ADR 0021](./adr/0021-highcharts-chart-toolkit.md) for the decision.
 
+## Instrument selection panel
+
+`@widget-kit/instrument` in `libs/widget-kit/instrument` is the shared package for widgets that resolve data for a selected research instrument.
+It exports `WkInstrumentPanel` (`wk-instrument-panel`), which subscribes to the typed `research.instrument-selected.v1` contract using the widget's `identity`, exposes `selectedInstrumentId` as a two-way model, renders shared no-selection, loading and retry states, and projects the consumer's result or missing-data content.
+`credit-ratings` in `issuer-research` and `portfolio-exposure` in `portfolio-exposure` are its supported consumers; both inject their own domain service and keep placement state isolated.
+Its owning record lives in `configuration/projects/issuer-research.json` and lists both projects under `supportedConsumers`.
+
+See [instrument.md](../libs/widget-kit/instrument/docs/instrument.md) and [ADR 0025](./adr/0025-domain-nested-widget-layout-and-stable-identity.md).
+
 ## Keeping the host boundary clean
 
 - Shared widget components take IDs, context, and data through inputs and report through outputs or `model()`.
@@ -135,6 +163,7 @@ See [chart toolkit docs](../libs/widget-kit/chart/docs/index.md), [charts.md](./
 4. Replace the duplicate widget-local copies and imports.
 5. When near-identical components differ only by labels or content, keep one configurable component with inputs and slots instead of forking.
 6. Register any new shared runtime library or service in `createSharedConfig()`, and update docs, indexes, and READMEs.
+7. Add or update the package's `sharedPackages` registry record in the owning project, including maintainers, reviewers, supported consumers, compatibility window and consumer validation commands, then run `npx nx run projects:sync-codeowners` and `npx nx run projects:check`.
 
 ## Responsive and touch behavior
 
@@ -159,5 +188,6 @@ Verify coarse-pointer portrait and landscape mobile behavior in narrow container
 ## Release and versioning
 
 Widget-kit packages start as workspace libraries like `libs/widget-frame`; add release configuration and update `docs/local-registry.md` only when publishing is explicitly decided.
+Each shared package records its compatibility window and consumer validation commands in the project registry so maintainers document deprecations, keep supported consumers building and linting, and give consuming teams a migration window before removing public APIs.
 `createSharedConfig()` shares workspace libraries as singletons with `requiredVersion: "^0.0.0"`, and the host and remotes set the `loaded-first` share strategy in their Module Federation config.
 Before remotes with different widget-kit versions are deployed independently, decide the shared library versioning and compatibility policy.

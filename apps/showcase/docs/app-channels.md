@@ -38,9 +38,9 @@ Closing an app tab destroys its page, unsubscribes its widgets, and resets their
 
 The workspace ships three messaging widgets:
 
-- [send-message](../../widgets/send-message/docs/send-message.md) selects `InteropMessageType.Info`, `InteropMessageType.Warning`, or `InteropMessageType.Alert`, enters text, and publishes the typed message.
-- [receive-message](../../widgets/receive-message/docs/receive-message.md) subscribes only to the selected message types, lists received messages with sender identity, and persists its subscriptions and up to 40 received messages through the generic widget state store.
-- [message-logger](../../widgets/message-logger/docs/message-logger.md) subscribes to every message type and logs all messages received on the app channel.
+- [send-message](../../widgets/core/send-message/docs/send-message.md) selects `InteropMessageType.Info`, `InteropMessageType.Warning`, or `InteropMessageType.Alert`, enters text, and publishes the typed message.
+- [receive-message](../../widgets/core/receive-message/docs/receive-message.md) subscribes only to the selected message types, lists received messages with sender identity, and persists its subscriptions and up to 40 received messages through the generic widget state store.
+- [message-logger](../../widgets/core/message-logger/docs/message-logger.md) subscribes to every message type and logs all messages received on the app channel.
 
 The seeded `Interopability Test` catalog app places Send Message, Receive Message, and Message Logger together in one workspace so they can share an app channel.
 The seeded `Research Workspace` catalog app places `security-search`, `credit-ratings`, and `portfolio-exposure` together on its private channel to demonstrate the versioned `research.instrument-selected.v1` contract.

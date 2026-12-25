@@ -1,7 +1,7 @@
 # Module Federation Host
 
 `showcase` is the Module Federation host application that renders design system components and loads showcase widget remotes at runtime.
-Each widget is an independently deployable remote under `apps/widgets/<widget-name>` that exposes `./Widget` and `./Metadata`.
+Each widget is an independently deployable remote under `apps/widgets/<domain>/<widget-name>` that exposes `./Widget` and `./Metadata`; the nested domain folder matches its `domain:<id>` tag and the Nx project name, container, widget type, port and build artifact path stay stable across moves; see [ADR 0025](../../../docs/adr/0025-domain-nested-widget-layout-and-stable-identity.md).
 `./Widget` default-exports the widget component, and `./Metadata` default-exports its `WidgetMetadata` from `src/app/constants/<widget-name>.metadata.ts`.
 For widget conventions, see the `widget-manager` skill; for creating remotes, see [widget-library.md](../../../tools/widget-plugin/docs/widget-library.md).
 
@@ -9,7 +9,7 @@ For widget conventions, see the `widget-manager` skill; for creating remotes, se
 
 [main.ts](../src/main.ts) loads [runtime-config.json](../public/runtime-config.json) through [runtime-config.ts](../src/app/core/config/runtime-config.ts), fetches the configured manifest through [remote-manifest.ts](../src/app/core/federation/remote-manifest.ts), registers each entry with `registerRemotes` from `@module-federation/enhanced/runtime`, and then imports [bootstrap.ts](../src/bootstrap.ts) to start Angular.
 The manifest maps container names such as `widgets_send_message` to that environment's `remoteEntry.js` URL.
-The development manifest points at `http://localhost:<port>/remoteEntry.js` for each widget port.
+The checked-in development manifest points at `http://localhost:<port>/remoteEntry.js` for each widget port and is generated from the validated widget inventory with `npx nx run local-widget-host:sync-manifest`; it is a local preview convenience, not the deployed widget catalogue.
 Runtime configuration supplies `remoteManifestUrl`, `apiBaseUrl`, `apiAuthMode`, and `useHashRouting`, with defaults for same-origin local development.
 A GitHub Pages build uses the generated runtime configuration to point at the local widget gateway and backend with bearer auth and hash routing, while a production build uses live HTTPS endpoints with cookie auth by default and hash routing until production supports SPA history fallback; see [deployment.md](../../../docs/deployment.md).
 If the manifest fails to load, Showcase logs the error and still bootstraps without remotes so the shell renders instead of a blank page.
@@ -18,7 +18,7 @@ If the manifest fails to load, Showcase logs the error and still bootstraps with
 ## Shared runtime
 
 [tools/module-federation/shared.ts](../../../tools/module-federation/shared.ts) defines `createSharedConfig()`, which the host and every widget remote pass to their federation config.
-It marks Angular, RxJS, `tslib`, `@interop/interop`, `@shared-state/shared-state`, `@widget-frame/widget-frame`, `@widget-kit/grid`, `@widget-kit/chart`, `ag-grid-angular`, `ag-grid-community`, `highcharts` and its used ESM module specifiers, every `@design-system/*` package, and every `@widget-kit/*` package as shared singletons with `loaded-first` sharing, so the host and loaded remotes use the same instances.
+It marks Angular, RxJS, `tslib`, `@interop/interop`, `@shared-state/shared-state`, `@widget-frame/widget-frame`, `@widget-kit/grid`, `@widget-kit/chart`, `@widget-kit/chat`, `@widget-kit/instrument`, `ag-grid-angular`, `ag-grid-community`, `highcharts` and its used ESM module specifiers, every `@design-system/*` package, and every `@widget-kit/*` package as shared singletons with `loaded-first` sharing, so the host and loaded remotes use the same instances.
 `ag-grid-enterprise` is not installed; when it is added, register it in the same shared map alongside `ag-grid-angular` and `ag-grid-community` and keep Enterprise modules opt-in per grid.
 Cross-widget messaging, app channels, and host commands belong in `@interop/interop`, while widget contracts, metadata, generic persisted widget state contracts and services, and non-persisted shared state belong in `@shared-state/shared-state`, not in `apps/showcase`, so the host and remotes resolve the same module identity.
 Shared widget components live in `@widget-kit/<domain>` libraries that are shared as singleton modules; they are not remotes and need no manifest entry, metadata expose, or remote loading state.
@@ -43,8 +43,8 @@ The same helper exports `createFederatedIndexConfig()`, which every host and rem
 Its transformer removes the generated `styles.js` classic script from the emitted index because Angular's module-output build already links `styles.css`; executing the classic script duplicates the Module Federation runtime and fails on `import.meta` in standalone previews.
 The host keeps the dev-server client enabled and the remotes keep it disabled to avoid reload loops when they run inside the host page.
 `@nx/rspack/plugin` in `nx.json` infers the Rspack `build`, `serve`, and `preview` targets from these configs.
-The widget generator template and every host and widget rspack config keep `index: createFederatedIndexConfig()` in sync.
-The host build writes to `dist/apps/showcase/browser` and each remote build writes `remoteEntry.js` and assets to `dist/apps/widgets/<widget-name>/browser`.
+The widget generator template and every host and widget rspack config keep `index: createFederatedIndexConfig()` and the shared build output paths in sync.
+The host build writes to `dist/apps/showcase/browser` and each remote build writes `remoteEntry.js` and assets to the stable path `dist/apps/widgets/<widget-name>/browser` regardless of its nested source path.
 
 ## Workbench loading
 
@@ -64,12 +64,12 @@ Because the host has no static imports of widget components or central widget li
 
 ## Local widget server
 
-[local-widget-host](../../../tools/local-widget-host/docs/local-widget-host.md) discovers every widget under `apps/widgets` from its `project.json`, `module-federation.config.ts`, and `rspack.config.ts` and exposes their dev servers through one HTTP gateway on port `4300`.
+[local-widget-host](../../../tools/local-widget-host/docs/local-widget-host.md) reads the validated widget inventory for flat `apps/widgets/<widget-name>` and nested `apps/widgets/<domain>/<widget-name>` roots, rejects duplicate project, widget type, container or port entries, and exposes reachable dev servers through one HTTP gateway on port `4300`.
 The gateway serves `/module-federation.manifest.json` with every widget whose dev server port is reachable, mapped to `/widgets/<container>/remoteEntry.js`, and proxies each widget path to its internal dev server port.
 `npx nx run local-widget-host:serve` starts only the gateway on port `4300`.
 `npx nx run showcase:local` starts only showcase on port `4200`, passing `SHOWCASE_LOCAL_WIDGET_SERVER=http://localhost:4300` and `SHOWCASE_LOCAL_BACKEND=http://localhost:4400` to [rspack.config.ts](../rspack.config.ts).
 In that mode showcase excludes the static manifest asset and [proxy.local.config.cjs](../proxy.local.config.cjs) proxies `/module-federation.manifest.json` to the gateway and `/api` to the local backend, so showcase points at the single widget gateway and backend.
-`npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-message` starts only the selected widget dev servers and does not start showcase.
+`npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-message` or `--projects=issuer-research` starts only the selected widget dev servers and does not start showcase.
 
 The gateway re-discovers widget directories and probes their dev server ports on manifest requests, so the gateway and showcase can stay running while widget dev servers start, stop, or change.
 Reload the showcase page after changing which widget dev servers are running.
@@ -106,6 +106,7 @@ Start every discovered widget dev server, or choose a subset, in another termina
 ```sh
 npx nx run local-widget-host:serve-widgets
 npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-message
+npx nx run local-widget-host:serve-widgets --projects=issuer-research
 ```
 
 Start the host and one widget remote directly without the gateway:
@@ -146,7 +147,7 @@ For core grid state persistence, action broadcast, and relay behaviour, see [tes
 - [runtime-config.ts](../src/app/core/config/runtime-config.ts) and [api-base-url.interceptor.ts](../src/app/core/config/api-base-url.interceptor.ts) - runtime manifest and API endpoint configuration.
 - [remote-manifest.ts](../src/app/core/federation/remote-manifest.ts) - cached manifest fetch and remote registration helper.
 - [bootstrap.ts](../src/bootstrap.ts) - bootstraps the Angular host application.
-- [module-federation.manifest.json](../public/module-federation.manifest.json) - remote container URLs for the active environment.
+- [module-federation.manifest.json](../public/module-federation.manifest.json) - generated local development manifest from the widget inventory; not the deployed catalogue.
 - [module-federation.config.ts](../module-federation.config.ts) - host Module Federation configuration.
 - [rspack.config.ts](../rspack.config.ts) - host Rspack build and dev server configuration, including local widget host proxy mode.
 - [proxy.local.config.cjs](../proxy.local.config.cjs) - local manifest proxy configuration used by `showcase:local`.

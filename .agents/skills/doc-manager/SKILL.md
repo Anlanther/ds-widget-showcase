@@ -22,12 +22,13 @@ Every path is relative to the project root, except files under `references/`.
 Detect a monorepo at the start of every task using `references/monorepo.md` and follow it in addition to the steps below.
 In a monorepo:
 
-- Package-specific docs live in that package's `docs/` folder, for example `libs/design-system/ui/docs/index.md`.
+- Package-specific docs live in that package's `docs/` folder, for example `libs/design-system/ui/docs/index.md` or a nested widget at `apps/widgets/<domain>/<widget>/docs/index.md`.
   They never live in the root `docs/` folder.
 - Root `docs/` holds only repo-wide content: cross-package architecture, repo conventions, release process, ownership records, and shared tooling.
 - Every library and app has its own `docs/index.md`, even when it is empty.
 - The root `docs/index.md` links each package `docs/index.md` under a `## Packages` group instead of listing package documents inline.
-- Index new ownership, release and configuration documents from `docs/index.md` and keep moved package docs linked from the root index; see `docs/domain-ownership.md` for the current ownership docs.
+- Index new ownership, release, shared package and configuration documents from `docs/index.md` and keep moved package docs, including nested widget and domain service docs, linked from the root index; see `docs/domain-ownership.md` for the current ownership docs.
+- When a widget or package moves to a nested path, update its package README docs pointer, docs index and every inbound link in the root index and workspace reference documents.
 - If package-specific documents already sit in root `docs/`, move them into the correct package `docs/` folder, update inbound links, and refresh both indexes.
   This migration is part of the monorepo rule, not an unsolicited rename.
 

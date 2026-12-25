@@ -11,5 +11,22 @@
         "development": ["team-investment-research"]
     },
     "integrationSuites": ["tests/research-workspace.spec.ts"],
-    "supportRunbook": "docs/domain-ownership.md"
+    "supportRunbook": "docs/domain-ownership.md",
+    "sharedPackages": [
+        {
+            "package": "@widget-kit/instrument",
+            "path": "libs/widget-kit/instrument",
+            "maintainers": ["team-investment-research"],
+            "reviewers": [
+                "team-investment-research",
+                "team-portfolio-management"
+            ],
+            "supportedConsumers": ["issuer-research", "portfolio-exposure"],
+            "compatibilityWindow": "Two minor releases",
+            "consumerValidation": [
+                "npx nx run-many -t lint,build -p widget-kit-instrument,widgets-credit-ratings,widgets-portfolio-exposure,showcase --skip-nx-cache",
+                "npm run test:visual -- tests/research-workspace.spec.ts"
+            ]
+        }
+    ]
 }
