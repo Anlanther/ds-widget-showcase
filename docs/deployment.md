@@ -1,7 +1,8 @@
 # Manual Deployments
 
 Showcase and Storybook are deployed manually through separate workflows with an environment choice.
-Each deployment runs verification and artifact tests before publishing and creating an environment-scoped git tag.
+Each deployment builds the target artifact, tests it against its selected environment, and publishes it before creating an environment-scoped git tag.
+Static checks and functional tests run in CI.
 
 ## Environments and targets
 
@@ -18,23 +19,21 @@ Production widget onboarding also requires the validated launch gates and approv
 
 Both manual workflows call [the shared deployment workflow](../.github/workflows/reusable-build-and-deploy.yml) and expose an `environment` choice input with `github-pages` and `production`.
 The input defaults to `github-pages`.
-The shared workflow also runs `npx nx run releases:check` beside the existing verification steps.
+The shared workflow derives the artifact directory, build command and artifact test from the `target` input.
 
 ## Triggering a deployment
 
 1. Open GitHub Actions and select `Manual - Build and deploy Showcase` or `Manual - Build and deploy Storybook`.
 2. Choose `github-pages` or `production` as the environment.
 3. Trigger the workflow manually from the branch or commit to deploy.
-4. Wait for verification, artifact tests, publishing, and tag creation to finish.
+4. Wait for the artifact build, artifact tests, publishing, and tag creation to finish.
 
 The shared workflow runs:
 
 - Environment resolution and validation.
-- The same static checks as CI.
-- Target functional tests using local mock services.
 - The environment-specific build.
 - The built-artifact smoke test for the selected environment.
-- Publishing only after all previous steps pass.
+- Publishing only after the artifact test passes.
 - Tag creation only after publishing succeeds.
 
 ## Environment configuration
@@ -183,8 +182,8 @@ The deployment gate verifies that the manager page loads and opens every story f
 
 ## Local verification commands
 
-The deployment scripts that use `tools/date-service.mjs` require the date service Node build.
-Run `npx nx run date-service:node-build` before running them manually; the publish workflows run this build automatically.
+The deployment scripts that use `tools/date-service.mjs` automatically compile the date service Node build when it is missing.
+Run `npx nx run date-service:node-build` to refresh it after changing date service sources.
 
 Build and test Showcase for GitHub Pages:
 

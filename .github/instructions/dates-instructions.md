@@ -10,7 +10,7 @@ Applies to all date and time values in `apps/`, `libs/`, `tools/`, `tests/`, and
 - Add any missing date helper to `libs/date-service` public API and its docs instead of implementing date logic locally.
 - For AG Grid date and datetime columns, use `kinds: "date" | "datetime"` with the `@widget-kit/grid` built-in rules and handle date filter values through `DateService` in the domain service.
 - `DateFilterModule` and `agDateColumnFilter` are AG Grid filter configuration names and remain valid; route their date values through `DateService`.
-- Node `.mjs` tooling imports `DateService` from `tools/date-service.mjs`; run `npx nx run date-service:node-build` before running the tooling.
+- Node `.mjs` tooling imports `DateService` from `tools/date-service.mjs`, which builds the Node entry when missing; rerun `npx nx run date-service:node-build` after changing date service sources.
 - Static pages receive preformatted date display strings from their publisher instead of formatting dates in HTML.
 - `setTimeout` and `setInterval` timers are duration APIs and are not covered by this rule.
 - `libs/date-service/**` is the only source-level exemption for direct Luxon and native Date usage.

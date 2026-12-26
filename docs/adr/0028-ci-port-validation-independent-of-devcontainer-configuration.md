@@ -4,6 +4,8 @@
 
 Accepted
 
+The ARM64 Debian container and font normalization now run in the CI `e2e` job alongside the visual and widget end-to-end suites; deployment verification runs on `ubuntu-latest` and only tests the built artifact.
+
 ## Date
 
 2026-12-25

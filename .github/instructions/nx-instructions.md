@@ -18,7 +18,7 @@ You write scalable, well-bounded, and maintainable applications and libraries us
 - Use project-aware affected selection and CI filters where available, but keep `npx nx run-many -t lint` and `-t build` coverage for new projects; do not hand-edit CI project lists when a project is added.
 - Run `npx nx run projects:sync-codeowners` after changing the project registry or workflow composition owner and commit the generated `.github/CODEOWNERS`; it assigns reviewed `configuration/apps/<workflow-id>/` folders to composition owner projects. `projects:check` also validates `configuration/launch-gates.json` and `configuration/measurements/pilot.json`; see `docs/launch-gates.md`. Keep `projects:check`, `ports:check`, `interop:check-docs`, `docs:check` and `npm run test:tools` in CI.
 - Use `npm run stop:local` before Playwright when backend code, seeds, compositions or widget inventory changed so local servers are restarted.
-- Route date and time behavior through `DateService` from `@date-service/date-service` (see `.github/instructions/dates-instructions.md`); declare the dependency in publishable libraries, register shared runtime packages in `createSharedConfig()`, and let Node `.mjs` tooling import `tools/date-service.mjs` after `npx nx run date-service:node-build`.
+- Route date and time behavior through `DateService` from `@date-service/date-service` (see `.github/instructions/dates-instructions.md`); declare the dependency in publishable libraries, register shared runtime packages in `createSharedConfig()`, and let Node `.mjs` tooling import `tools/date-service.mjs`, which builds the Node entry when missing.
 
 ## Scale and Splitting
 

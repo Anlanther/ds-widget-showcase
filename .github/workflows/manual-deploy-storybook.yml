@@ -21,6 +21,3 @@ jobs:
         with:
             target: storybook
             environment: ${{ inputs.environment }}
-            artifact_dir: dist/storybook/design-system
-            build_command: node tools/deploy/build-storybook.mjs --environment "$DEPLOY_ENVIRONMENT"
-            artifact_test_command: npm run test:deploy-storybook

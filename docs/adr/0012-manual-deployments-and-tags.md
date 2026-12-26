@@ -4,6 +4,8 @@
 
 Accepted
 
+The deployment workflow was later simplified: static checks and functional Playwright tests run in CI, while the shared deployment workflow resolves the environment, builds the target artifact derived from the `target` input, tests the built artifact and publishes it.
+
 ## Date
 
 2026-12-20

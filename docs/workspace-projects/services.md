@@ -26,7 +26,7 @@ Key paths:
 `luxon` is a peer dependency declared in `libs/date-service/package.json`.
 Library builds use the `@nx/angular:package` executor and write output to `dist/libs/date-service`.
 The `date-service:node-build` target compiles a Node CommonJS entry to `dist/libs/date-service-node` for `.mjs` tooling, and `local-backend:serve` depends on it.
-Run it before running Node deployment or local backend tooling that imports `tools/date-service.mjs`.
+`tools/date-service.mjs` builds it automatically when it is missing; rerun the target explicitly after changing date service sources.
 
 ## order-service
 
