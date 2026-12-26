@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DOMAIN_ID_SET } from "./domains.mjs";
-import { isNonEmptyString, isRecord } from "./validation-primitives.mjs";
+import { isNonEmptyString, isRecord } from "../shared/validation.mjs";
 
 export const DEFAULT_WORKSPACE_ROOT = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
@@ -68,7 +68,9 @@ export function validateDomainGroupRecord(record, fileName) {
     return errors;
 }
 
-export function readDomainGroupRegistry(workspaceRoot = DEFAULT_WORKSPACE_ROOT) {
+export function readDomainGroupRegistry(
+    workspaceRoot = DEFAULT_WORKSPACE_ROOT,
+) {
     const directory = path.join(workspaceRoot, "configuration", "domains");
     const groupsByDomain = new Map();
     const records = new Map();
@@ -106,7 +108,9 @@ export function readDomainGroupRegistry(workspaceRoot = DEFAULT_WORKSPACE_ROOT) 
     return { groupsByDomain, records, errors };
 }
 
-export function loadDomainGroupRegistry(workspaceRoot = DEFAULT_WORKSPACE_ROOT) {
+export function loadDomainGroupRegistry(
+    workspaceRoot = DEFAULT_WORKSPACE_ROOT,
+) {
     const { groupsByDomain, errors } = readDomainGroupRegistry(workspaceRoot);
     if (errors.length > 0) {
         throw new Error(

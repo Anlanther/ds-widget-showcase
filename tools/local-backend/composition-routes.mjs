@@ -2,7 +2,8 @@ import { DateService } from "../date-service.mjs";
 import { createCompositionExport } from "../projects/composition-export.mjs";
 import { loadProjectRegistry } from "../projects/project-registry.mjs";
 import { loadWidgetCatalogue } from "../projects/widget-inventory.mjs";
-import { appWorkspaceId, isRecord } from "./catalog.mjs";
+import { isRecord } from "../shared/validation.mjs";
+import { appWorkspaceId } from "./catalog.mjs";
 import { searchCatalogue } from "./composition-search.mjs";
 import {
     compositionDefinitions,

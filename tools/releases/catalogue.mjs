@@ -1,7 +1,4 @@
-import {
-    isNonEmptyString,
-    isRecord,
-} from "../projects/validation-primitives.mjs";
+import { isNonEmptyString, isRecord } from "../shared/validation.mjs";
 import { loadWidgetGroupingMap } from "../projects/widget-grouping.mjs";
 import { satisfyVersion } from "./semver.mjs";
 

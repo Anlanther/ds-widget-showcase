@@ -1,6 +1,14 @@
-import { hasProject, isNonEmptyString, isRecord } from "./validation-primitives.mjs";
+import {
+    hasProject,
+    isNonEmptyString,
+    isRecord,
+} from "../shared/validation.mjs";
 
-export function validateCompositionWorkspace(workspace, workspaceIndex, context) {
+export function validateCompositionWorkspace(
+    workspace,
+    workspaceIndex,
+    context,
+) {
     const errors = [];
     const prefix = `workspaces[${workspaceIndex}]`;
     if (!isRecord(workspace)) {

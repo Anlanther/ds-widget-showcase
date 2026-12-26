@@ -5,7 +5,7 @@ import {
     hasProject,
     isNonEmptyString,
     isRecord,
-} from "./validation-primitives.mjs";
+} from "../shared/validation.mjs";
 
 export function validateCompositionDefinition(
     definition,

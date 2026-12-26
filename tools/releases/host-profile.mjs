@@ -1,10 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-    isNonEmptyString,
-    isRecord,
-} from "../projects/validation-primitives.mjs";
+import { isNonEmptyString, isRecord } from "../shared/validation.mjs";
 import { isValidVersion } from "./semver.mjs";
 
 export const DEFAULT_WORKSPACE_ROOT = path.resolve(

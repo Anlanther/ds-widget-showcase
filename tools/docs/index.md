@@ -3,6 +3,12 @@
 Index of all workspace tooling package documentation.
 Keep this file up to date whenever a tooling project is added, moved or removed.
 
+## Root
+
+| Document                                     | Summary                                                                                                                       | Read when                                                                                                  |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| [tool-conventions.md](./tool-conventions.md) | Layering, module boundaries, contracts, shared admission, stable public paths and validation rules for Node tooling packages. | Adding, splitting or reviewing a Node tool module or deciding whether a helper belongs in `tools/shared/`. |
+
 ## Packages
 
 | Document                                                                    | Summary                                                                                                                                                                | Read when                                                                                                                                    |

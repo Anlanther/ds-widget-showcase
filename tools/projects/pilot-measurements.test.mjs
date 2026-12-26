@@ -4,6 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import {
+    loadCompositionFixtures,
+    readPilotMeasurements,
     summarizeCrossDomainReuse,
     validatePilotMeasurementsRecord,
 } from "./pilot-measurements.mjs";
@@ -222,5 +224,179 @@ test("rejects stale cross-domain counts, missing metrics and over-budget timings
                 error.includes("within budgetUnusedRemoteEntryRequests"),
             ),
         );
+    });
+});
+
+test("loads composition fixtures and reports invalid JSON", () => {
+    const emptyRoot = mkdtempSync(path.join(os.tmpdir(), "pilot-empty-"));
+    try {
+        assert.deepEqual(loadCompositionFixtures(emptyRoot), {
+            definitions: [],
+            errors: [],
+        });
+    } finally {
+        rmSync(emptyRoot, { recursive: true, force: true });
+    }
+    withWorkspace((root) => {
+        assert.deepEqual(loadCompositionFixtures(root), {
+            definitions: [{ workflowId: "operational-risk" }],
+            errors: [],
+        });
+        writeFile(root, "configuration/apps/broken/composition.json", "{");
+        writeFile(root, "configuration/apps/array/composition.json", "[]");
+        const result = loadCompositionFixtures(root);
+        assert.equal(result.definitions.length, 1);
+        assert.equal(result.errors.length, 1);
+        assert.match(
+            result.errors[0],
+            /^configuration\/apps\/broken\/composition\.json is not valid JSON:/,
+        );
+    });
+});
+
+test("reads pilot measurements and reports missing, invalid JSON and prefixed record errors", () => {
+    const root = mkdtempSync(path.join(os.tmpdir(), "pilot-read-"));
+    try {
+        assert.deepEqual(readPilotMeasurements(root), {
+            measurements: undefined,
+            errors: ["configuration/measurements/pilot.json is missing."],
+        });
+        writeFile(root, "configuration/measurements/pilot.json", "{not json");
+        const invalidJson = readPilotMeasurements(root);
+        assert.equal(invalidJson.measurements, undefined);
+        assert.equal(invalidJson.errors.length, 1);
+        assert.match(
+            invalidJson.errors[0],
+            /^configuration\/measurements\/pilot\.json is not valid JSON:/,
+        );
+        writeFile(
+            root,
+            "configuration/measurements/pilot.json",
+            JSON.stringify({ schemaVersion: 2 }),
+        );
+        assert.deepEqual(readPilotMeasurements(root, { definitions: [] }), {
+            measurements: { schemaVersion: 2 },
+            errors: [
+                "configuration/measurements/pilot.json: schemaVersion must be 1.",
+                "configuration/measurements/pilot.json: environment must be a non-empty string.",
+                "configuration/measurements/pilot.json: recordedAt must be a valid date string.",
+                "configuration/measurements/pilot.json: commands must be a non-empty array of command strings.",
+                "configuration/measurements/pilot.json: metrics must be an object.",
+            ],
+        });
+        writeFile(root, "configuration/apps/broken/composition.json", "{");
+        const withFixtureError = readPilotMeasurements(root);
+        assert.match(
+            withFixtureError.errors[0],
+            /^configuration\/apps\/broken\/composition\.json is not valid JSON:/,
+        );
+        assert.ok(
+            withFixtureError.errors.some((error) =>
+                error.startsWith(
+                    "configuration/measurements/pilot.json: schemaVersion must be 1.",
+                ),
+            ),
+        );
+    } finally {
+        rmSync(root, { recursive: true, force: true });
+    }
+});
+
+test("validates pilot measurement structure, evidence references and startup budgets", () => {
+    withWorkspace((root) => {
+        const summary = summarizeCrossDomainReuse({
+            definitions: definitions(),
+            inventory: inventory(),
+            registry: registryWithSharedPackage(),
+        });
+        assert.deepEqual(
+            validatePilotMeasurementsRecord(null, { workspaceRoot: root }),
+            ["Pilot measurements record must be a JSON object."],
+        );
+        const record = measurementsRecord(summary);
+        record.environment = " ";
+        record.recordedAt = "not-a-date";
+        record.commands = [];
+        record.metrics.unknown = {};
+        record.metrics.crossDomainReuse = "yes";
+        record.metrics.timeToComposeWorkspace = [];
+        record.metrics.releaseLeadTime = {
+            ...measurementsRecord(summary).metrics.releaseLeadTime,
+            valueMs: 0,
+            budgetMs: 10,
+            source: "missing.txt",
+            command: "",
+            projectId: "missing-project",
+        };
+        record.metrics.rollbackTime = {
+            ...measurementsRecord(summary).metrics.rollbackTime,
+            failedReleaseId: "",
+            restoredReleaseId: "issuer-research-9.9.9",
+        };
+        record.metrics.catalogueStartupRequests = "bad";
+        const errors = validatePilotMeasurementsRecord(record, {
+            workspaceRoot: root,
+            registry: registryWithSharedPackage(),
+            inventory: inventory(),
+            definitions: definitions(),
+        });
+        for (const expected of [
+            "environment must be a non-empty string.",
+            "recordedAt must be a valid date string.",
+            "commands must be a non-empty array of command strings.",
+            "metrics.unknown is not a recognized pilot metric.",
+            "metrics.crossDomainReuse must be an object.",
+            "metrics.timeToComposeWorkspace must be an object.",
+            "metrics.releaseLeadTime must declare positive integer valueMs and budgetMs with valueMs <= budgetMs.",
+            "metrics.releaseLeadTime.source must reference an existing evidence file.",
+            "metrics.releaseLeadTime.command must be a non-empty string.",
+            "metrics.releaseLeadTime.projectId must reference a registered project.",
+            "metrics.releaseLeadTime.releaseId must reference an existing release descriptor for the project.",
+            "metrics.rollbackTime.failedReleaseId must reference an existing release descriptor for the project.",
+            "metrics.rollbackTime.restoredReleaseId must reference an existing release descriptor for the project.",
+            "metrics.catalogueStartupRequests must be an object.",
+        ]) {
+            assert.ok(errors.includes(expected), `expected error: ${expected}`);
+        }
+
+        const record2 = measurementsRecord(summary);
+        record2.metrics.timeToComposeWorkspace = {
+            ...record2.metrics.timeToComposeWorkspace,
+            workflowId: "missing",
+            valueMs: 10,
+            budgetMs: 5,
+            source: "missing.txt",
+            command: "",
+        };
+        record2.metrics.catalogueStartupRequests = {
+            catalogueRequests: 0,
+            budgetCatalogueRequests: 0,
+            usedRemoteEntryRequests: -1,
+            unusedRemoteEntryRequests: 5,
+            budgetUnusedRemoteEntryRequests: 1,
+            source: "missing.txt",
+            command: "",
+        };
+        const errors2 = validatePilotMeasurementsRecord(record2, {
+            workspaceRoot: root,
+            registry: registryWithSharedPackage(),
+            inventory: inventory(),
+            definitions: definitions(),
+        });
+        for (const expected of [
+            "metrics.timeToComposeWorkspace must declare positive integer valueMs and budgetMs with valueMs <= budgetMs.",
+            "metrics.timeToComposeWorkspace.source must reference an existing evidence file.",
+            "metrics.timeToComposeWorkspace.command must be a non-empty string.",
+            "metrics.timeToComposeWorkspace.workflowId must reference an existing composition fixture.",
+            "metrics.catalogueStartupRequests must declare positive integer catalogueRequests and budgetCatalogueRequests with catalogueRequests <= budgetCatalogueRequests.",
+            "metrics.catalogueStartupRequests must declare non-negative remote entry counts within budgetUnusedRemoteEntryRequests.",
+            "metrics.catalogueStartupRequests.source must reference an existing evidence file.",
+            "metrics.catalogueStartupRequests.command must be a non-empty string.",
+        ]) {
+            assert.ok(
+                errors2.includes(expected),
+                `expected error: ${expected}`,
+            );
+        }
     });
 });

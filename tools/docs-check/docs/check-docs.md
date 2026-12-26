@@ -25,7 +25,19 @@ The Nx project is named `docs` even though its source path is `tools/docs-check`
 - A package index must not be duplicated in both the root index and a group index.
 - Links inside fenced code blocks and inline code are ignored.
 
+## Module layout
+
+- `check-docs.mjs` is the CLI entry point and the `checkRepository` facade.
+- `check-repository.mjs` composes the Markdown link, dash-character, index, ADR, hierarchy and coverage checks.
+- `markdown.mjs` parses code fences, tables and local links without filesystem access.
+- `index-table-rules.mjs` validates the Document, Summary and Read when table schema and row cells.
+- `index-placement-rules.mjs` validates docs index kinds, child sections, duplicate targets and missing or extra documents.
+- `index-check.mjs` orchestrates index table and placement rules for each docs index.
+- `adr-index-check.mjs`, `docs-hierarchy-check.mjs`, `coverage-checks.mjs` and `text-checks.mjs` own the focused ADR, hierarchy, project coverage and dash-character checks.
+- `workspace-files.mjs` walks workspace Markdown files and discovers docs indexes and sibling documents.
+
 ## Tests
 
-`npm run test:tools` runs `tools/docs-check/check-docs.test.mjs` beside the local widget host, project registry and generator tests.
-Run `npx nx run docs:test` to execute only the documentation checker tests.
+`npm run test:tools` runs the documentation checker tests and focused module tests.
+`npx nx run docs:test` executes the documentation checker tests.
+`markdown.test.mjs`, `index-table-rules.test.mjs` and `index-placement-rules.test.mjs` cover the pure parsing and rule modules, and `check-docs.test.mjs` covers repository-level behavior.

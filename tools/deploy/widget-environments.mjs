@@ -1,6 +1,7 @@
 import path from "node:path";
 import { normalizeRemoteOrigin } from "../releases/host-profile.mjs";
 import { readLaunchGates } from "../projects/launch-gates.mjs";
+import { compareText } from "../shared/text.mjs";
 import { runUrl } from "./git.mjs";
 
 export const WIDGET_DEPLOY_ENVIRONMENTS = [
@@ -13,13 +14,6 @@ export const MOCK_ENVIRONMENT = "mock";
 export const MOCK_ORIGIN_ENV = "WIDGETS_MOCK_ORIGIN";
 export const DEFAULT_MOCK_ORIGIN = "https://widgets.mock.invalid";
 export const MOCK_OUTPUT_ROOT = "dist/widgets-deploy/mock";
-
-function compareText(first, second) {
-    if (first < second) {
-        return -1;
-    }
-    return first > second ? 1 : 0;
-}
 
 export function resolveMockOrigin(env = process.env) {
     const configured = env[MOCK_ORIGIN_ENV];
@@ -221,7 +215,11 @@ export function assertWidgetEnvironmentReady({
     env = process.env,
     workspaceRoot,
 }) {
-    const profile = resolveWidgetEnvironment({ environment, env, workspaceRoot });
+    const profile = resolveWidgetEnvironment({
+        environment,
+        env,
+        workspaceRoot,
+    });
     const validationErrors = validateWidgetProjectsForEnvironment({
         environment,
         projects,

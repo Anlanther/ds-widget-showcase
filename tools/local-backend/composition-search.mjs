@@ -1,5 +1,5 @@
 import { filterCatalogueForSession } from "../releases/catalogue.mjs";
-import { isNonEmptyString } from "./catalog.mjs";
+import { isNonEmptyString } from "../shared/validation.mjs";
 
 function normalizeQuery(value) {
     return isNonEmptyString(value) ? value.trim() : "";

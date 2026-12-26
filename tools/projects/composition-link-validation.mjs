@@ -1,4 +1,4 @@
-import { isNonEmptyString, isRecord } from "./validation-primitives.mjs";
+import { isNonEmptyString, isRecord } from "../shared/validation.mjs";
 
 const VERSIONED_MESSAGE_PATTERN = /\.v\d+$/;
 
@@ -59,7 +59,9 @@ export function validateCompositionLinks(
             return;
         }
         if (new Set(subscribers).size !== subscribers.length) {
-            errors.push(`${linkPrefix}.subscribers must not contain duplicates.`);
+            errors.push(
+                `${linkPrefix}.subscribers must not contain duplicates.`,
+            );
         }
         for (const subscriber of subscribers) {
             if (!workspaceWidgetTypes.includes(subscriber)) {

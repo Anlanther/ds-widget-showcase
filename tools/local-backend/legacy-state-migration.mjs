@@ -1,10 +1,10 @@
 import { DateService } from "../date-service.mjs";
+import { isNonEmptyString } from "../shared/validation.mjs";
 import {
     appWorkspaceId,
     canonicalizeStoredAppCategory,
     createDefaultWorkspace,
     isIconTone,
-    isNonEmptyString,
     normalizeWorkspaceInput,
     toKebabCase,
     uniqueSlug,

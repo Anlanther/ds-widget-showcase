@@ -3,7 +3,7 @@ import { loadDomainGroupRegistry } from "../projects/domain-groups.mjs";
 import { loadProjectRegistry } from "../projects/project-registry.mjs";
 import { loadWorkspaceInventory } from "../projects/widget-inventory.mjs";
 import { loadWidgetLifecycleRegistry } from "../projects/widget-lifecycle.mjs";
-import { isNonEmptyString, isRecord } from "./catalog.mjs";
+import { isNonEmptyString, isRecord } from "../shared/validation.mjs";
 import { HttpError, readJsonBody, respondJson } from "./http.mjs";
 import {
     buildWidgetLifecycleReport,

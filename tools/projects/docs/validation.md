@@ -42,7 +42,8 @@ npx nx run local-backend:test
 - `composition.mjs` validates composition definitions through focused workspace, placement and link validators.
 - `composition-export.mjs` creates and validates versioned `composition-export` documents and compares canonical composition content for idempotent imports; `composition-export.test.mjs` covers versioning, workflow ID matching and metadata-independent comparison.
 - `launch-gates.mjs` validates declared gates, passed pilot evidence, existing evidence references and production onboarding approval; `launch-gates.test.mjs` covers missing evidence and unapproved production projects.
-- `pilot-measurements.mjs` computes cross-domain reuse from compositions, inventory and registry and validates recorded timing and request metrics; `pilot-measurements.test.mjs` covers computed counts, stale values and over-budget records.
+- `release-paths.mjs` provides the shared workspace file and release descriptor existence checks used by launch gates and pilot measurements.
+- `pilot-measurements.mjs` is the facade and loader over `pilot-schema.mjs` for record schema and metric keys, `cross-domain-reuse.mjs` for computed counts and stale checks, `pilot-timed-metrics.mjs` for timing budgets and references, and `pilot-startup-metrics.mjs` for catalogue startup request budgets; `pilot-measurements.test.mjs` covers computed counts, stale values and over-budget records, and `cross-domain-reuse.test.mjs` covers the pure reuse computation and validation.
 
 ## Related docs
 

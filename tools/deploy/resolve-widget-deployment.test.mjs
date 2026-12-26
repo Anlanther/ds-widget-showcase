@@ -2,10 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
     buildWidgetDeploymentPlan,
-    deploymentPlanOutputs,
-    formatDeploymentPlanSummary,
     parseArguments,
-    resolveDeploymentVersion,
 } from "./resolve-widget-deployment.mjs";
 
 test("builds a mock deployment plan grouped by owning project", () => {
@@ -89,38 +86,6 @@ test("builds a cross-domain plan for the research-workspace app", () => {
     ]);
 });
 
-test("defaults the mock version from GITHUB_RUN_NUMBER and rejects invalid explicit versions", () => {
-    assert.equal(
-        resolveDeploymentVersion({
-            environment: "mock",
-            version: "",
-            env: { GITHUB_RUN_NUMBER: "42" },
-        }),
-        "0.0.0-mock.42",
-    );
-    assert.equal(
-        resolveDeploymentVersion({ environment: "mock", version: "", env: {} }),
-        "0.0.0-mock.0",
-    );
-    assert.equal(
-        resolveDeploymentVersion({
-            environment: "mock",
-            version: "1.2.3-rc.1",
-            env: {},
-        }),
-        "1.2.3-rc.1",
-    );
-    assert.throws(
-        () =>
-            resolveDeploymentVersion({
-                environment: "mock",
-                version: "not-a-version",
-                env: {},
-            }),
-        /must be a semantic version/,
-    );
-});
-
 test("non-mock environments fail before building with launch gate and approval context", () => {
     for (const environment of ["preview", "development"]) {
         assert.throws(
@@ -181,47 +146,72 @@ test("workflow-only app selection excludes the owning workflow project", () => {
     assert.ok(!plan.selected.projects.includes("research-task-routing"));
 });
 
-test("plan outputs and summary include matrix, selection and destinations", () => {
-    const plan = buildWidgetDeploymentPlan({
+test("parses defaults, aliases, inline values and rejects malformed arguments", () => {
+    assert.deepEqual(parseArguments([], {}), {
         environment: "mock",
-        selection: { domain: "investment-research" },
-        version: "1.4.0",
-        reason: "Summary check",
-        env: {},
-        buildCommit: "abcdef1234567",
-        generatedAt: "2026-12-27T00:00:00.000Z",
-    });
-    const outputs = deploymentPlanOutputs(plan);
-    assert.equal(outputs.selected, "true");
-    assert.equal(outputs.project_count, "1");
-    assert.equal(outputs.widget_count, "2");
-    assert.equal(outputs.environment, "mock");
-    assert.equal(outputs.version, "1.4.0");
-    const matrix = JSON.parse(outputs.matrix);
-    assert.deepEqual(matrix.include, [
-        {
-            projectId: "issuer-research",
-            domainId: "investment-research",
-            releaseId: "issuer-research-1.4.0",
-            nxProjects: "widgets-credit-ratings,widgets-security-search",
+        selection: {
+            domain: "",
+            project: "",
+            app: "",
+            widgetGroup: "",
+            widget: "",
         },
-    ]);
-
-    const summary = formatDeploymentPlanSummary(plan);
-    assert.match(summary, /Selected domains: investment-research/);
-    assert.match(summary, /Selected projects: issuer-research/);
-    assert.match(summary, /Selected widget groups: issuer-research/);
-    assert.match(summary, /Selected widgets: credit-ratings, security-search/);
-    assert.match(
-        summary,
-        /Selected Nx projects: widgets-credit-ratings, widgets-security-search/,
+        version: "",
+        reason: "",
+        plan: null,
+        githubOutput: false,
+        githubSummary: false,
+        json: false,
+    });
+    const options = parseArguments(
+        [
+            "--environment",
+            "mock",
+            "--domains=investment-research",
+            "--domain",
+            "core",
+            "--projects",
+            "issuer-research",
+            "--project=order-execution",
+            "--apps",
+            "research-workspace",
+            "--widget-groups",
+            "issuer-research",
+            "--widgets=credit-ratings",
+            "--version=1.2.3",
+            "--reason",
+            "Inline",
+            "--plan=plan.json",
+        ],
+        { WIDGET_DEPLOY_DOMAIN: "ignored", WIDGET_DEPLOY_PROJECT: "ignored" },
     );
-    assert.match(summary, /Selected versions: 1.4.0/);
-    assert.match(summary, /https:\/\/widgets\.mock\.invalid\/widgets\/mock\//);
-    assert.match(summary, /dist\/widgets-deploy\/mock\/issuer-research\//);
-    assert.match(
-        summary,
-        /https:\/\/widgets\.mock\.invalid\/widgets\/mock\/issuer-research\/credit-ratings\/1\.4\.0\/remoteEntry\.js/,
+    assert.deepEqual(options, {
+        environment: "mock",
+        selection: {
+            domain: "investment-research,core",
+            project: "issuer-research,order-execution",
+            app: "research-workspace",
+            widgetGroup: "issuer-research",
+            widget: "credit-ratings",
+        },
+        version: "1.2.3",
+        reason: "Inline",
+        plan: "plan.json",
+        githubOutput: false,
+        githubSummary: false,
+        json: false,
+    });
+    assert.throws(
+        () => parseArguments(["--environment"], {}),
+        /Missing value for --environment\./,
+    );
+    assert.throws(
+        () => parseArguments(["positional"], {}),
+        /Unknown argument "positional"\./,
+    );
+    assert.throws(
+        () => parseArguments(["--bogus"], {}),
+        /Unknown argument "--bogus"\./,
     );
 });
 

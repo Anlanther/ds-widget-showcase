@@ -5,7 +5,7 @@ import {
 } from "../releases/release-fixtures.mjs";
 import { buildCatalogueSnapshot } from "../releases/catalogue.mjs";
 import { loadHostProfile } from "../releases/host-profile.mjs";
-import { isNonEmptyString, isRecord } from "./catalog.mjs";
+import { isNonEmptyString, isRecord } from "../shared/validation.mjs";
 
 function createSeedRecords() {
     const configuration = loadReleaseConfigurationOrThrow();
@@ -145,7 +145,9 @@ function normalizeStoredPointers(value, seed) {
             pointers.push({
                 ...pointer,
                 environment,
-                previousReleaseId: isNonEmptyString(pointer["previousReleaseId"])
+                previousReleaseId: isNonEmptyString(
+                    pointer["previousReleaseId"],
+                )
                     ? pointer["previousReleaseId"]
                     : null,
             });
@@ -186,7 +188,10 @@ function normalizeStoredAudit(value) {
     ) {
         return { record: { seeded: true, entries: [] }, changed: true };
     }
-    return { record: { seeded: true, entries: value["entries"] }, changed: false };
+    return {
+        record: { seeded: true, entries: value["entries"] },
+        changed: false,
+    };
 }
 
 function normalizeStoredCatalogues({
@@ -201,7 +206,9 @@ function normalizeStoredCatalogues({
     const snapshots = {};
     let changed = false;
     const storedSnapshots =
-        isRecord(value) && value["seeded"] === true && isRecord(value["snapshots"])
+        isRecord(value) &&
+        value["seeded"] === true &&
+        isRecord(value["snapshots"])
             ? value["snapshots"]
             : {};
     for (const [environment, record] of Object.entries(

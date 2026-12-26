@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isNonEmptyString, isRecord } from "./validation-primitives.mjs";
+import { isNonEmptyString, isRecord } from "../shared/validation.mjs";
 import { validateTeamList } from "./team-validation.mjs";
 
 const KEBAB_CASE = /^[a-z0-9]+(-[a-z0-9]+)*$/;

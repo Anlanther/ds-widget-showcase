@@ -3,7 +3,7 @@ import {
     isNonNegativeInteger,
     isPositiveInteger,
     isRecord,
-} from "./validation-primitives.mjs";
+} from "../shared/validation.mjs";
 
 const MAX_GRID_COLUMNS = 12;
 
@@ -73,10 +73,7 @@ export function validateCompositionPlacements(
                 errors.push(
                     `${placementPrefix} must declare integer x and y of 0 or more and positive integer cols and rows.`,
                 );
-            } else if (
-                cols > MAX_GRID_COLUMNS ||
-                x + cols > MAX_GRID_COLUMNS
-            ) {
+            } else if (cols > MAX_GRID_COLUMNS || x + cols > MAX_GRID_COLUMNS) {
                 errors.push(
                     `${placementPrefix} must fit inside ${MAX_GRID_COLUMNS} grid columns.`,
                 );

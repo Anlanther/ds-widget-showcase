@@ -5,7 +5,7 @@ import {
     isNonEmptyString,
     isPositiveInteger,
     isRecord,
-} from "./validation-primitives.mjs";
+} from "../shared/validation.mjs";
 
 export const APP_CATEGORY_REGISTRY_PATH = "configuration/app-categories.json";
 export const APP_CATEGORY_SCHEMA_VERSION = 1;

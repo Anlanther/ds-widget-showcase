@@ -1,4 +1,5 @@
-import { appWorkspaceId, isRecord } from "./catalog.mjs";
+import { isRecord } from "../shared/validation.mjs";
+import { appWorkspaceId } from "./catalog.mjs";
 import { HttpError } from "./http.mjs";
 
 export function requireCapability(session, capability, deniedMessage) {
@@ -8,10 +9,7 @@ export function requireCapability(session, capability, deniedMessage) {
 }
 
 export function getCatalog(state) {
-    if (
-        !isRecord(state.catalog) ||
-        !Array.isArray(state.catalog["apps"])
-    ) {
+    if (!isRecord(state.catalog) || !Array.isArray(state.catalog["apps"])) {
         state.catalog = { seeded: true, apps: [] };
     }
     return state.catalog;
@@ -50,9 +48,7 @@ export function visibleCatalogApps(session, apps) {
         const workspaces = app.workspaces.filter((workspace) => {
             const decision =
                 workspaceDecisions[appWorkspaceId(app.id, workspace.key)];
-            return !(
-                isRecord(decision) && decision["level"] === "hidden"
-            );
+            return !(isRecord(decision) && decision["level"] === "hidden");
         });
         return [{ ...app, workspaces }];
     });
@@ -72,7 +68,10 @@ export function pruneUserStateForRemoval(state, { appId, workspaceIds }) {
         }
         if (appId) {
             const userApps = userState["userApps"];
-            if (isRecord(userApps) && Array.isArray(userApps["favouriteAppIds"])) {
+            if (
+                isRecord(userApps) &&
+                Array.isArray(userApps["favouriteAppIds"])
+            ) {
                 userApps["favouriteAppIds"] = userApps[
                     "favouriteAppIds"
                 ].filter((id) => id !== appId);

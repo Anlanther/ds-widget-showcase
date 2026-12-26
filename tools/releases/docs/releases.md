@@ -59,3 +59,19 @@ The local mock backend seeds the descriptors and pointers from these fixtures in
 Each `requiredSingletons` range must be satisfied by the matching installed version in `configuration/host/runtime-profile.json`, and every required package must be provided by the profile.
 The catalogue rejects duplicate widget types or containers across active project releases and rejects any entry whose host contract or shared-runtime requirements do not match the host profile.
 `loaded-first` Module Federation sharing remains a local preview convenience and is not compatibility proof.
+
+## Module layout
+
+- `release-validation.mjs` is the public facade re-exporting the descriptor, widget entry, test evidence, compatibility and pointer fixture validators.
+- `release-constants.mjs` holds the shared pattern and status constants.
+- `release-descriptor-rules.mjs` validates release descriptors, test evidence, compatibility and descriptor lookup.
+- `widget-release-rules.mjs` validates widget entry fields, remote entry URLs and the entry validation sequence.
+- `widget-compatibility-rules.mjs` validates host-contract ranges, required singleton ranges and publishes or subscribes capabilities.
+- `widget-inventory-rules.mjs` validates entry alignment with the project registry, widget inventory metadata and interop message catalog.
+- `pointer-fixture-rules.mjs` validates environment pointer fixtures and pointer coverage.
+- `widget-compatibility-rules.test.mjs` and `widget-inventory-rules.test.mjs` cover the pure rules, while `release-validation.test.mjs` and `releases.test.mjs` cover facade and fixture behavior.
+- `release-state.mjs` is the public facade re-exporting state accessors, descriptor registration, promotion, rollback and availability use cases.
+- `release-state-access.mjs` owns release state record creation, descriptor and pointer lookups, disabled widget entries, catalogue snapshots, audit entries and snapshot refresh.
+- `release-action-pipeline.mjs` holds shared session authorization, pointer candidate construction and commit, catalogue revision rebuilds and descriptor activation checks.
+- `promote-release.mjs`, `rollback-release.mjs`, `disable-widget.mjs` and `register-release.mjs` are focused state transition use cases over the shared pipeline.
+- `release-state.test.mjs` and `release-action-pipeline.test.mjs` cover the state facade, fixture workflows and shared pure pipeline helpers.

@@ -6,10 +6,8 @@ import {
     readDevServerPort,
 } from "./widget-config-readers.mjs";
 import { readMetadataFromConstants } from "./widget-metadata.mjs";
-import {
-    scanWorkspaceProjects,
-    toPosixPath,
-} from "./widget-inventory-scan.mjs";
+import { toPosixPath } from "../shared/text.mjs";
+import { scanWorkspaceProjects } from "./widget-inventory-scan.mjs";
 import { readInteropMessageWireValues } from "./interop-wire-values.mjs";
 import { readDomainGroupRegistry } from "./domain-groups.mjs";
 

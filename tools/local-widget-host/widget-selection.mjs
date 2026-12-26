@@ -1,9 +1,7 @@
-function splitSelection(values) {
-    return values
-        .flatMap((value) => value.split(","))
-        .map((value) => value.trim())
-        .filter((value) => value.length > 0);
-}
+import {
+    isSelectionUnconstrained,
+    splitSelectionTokens,
+} from "../shared/selection-tokens.mjs";
 
 function readOption(argv, names) {
     const values = [];
@@ -44,20 +42,10 @@ export function parseWidgetSelection(
         domainValues.push(environment["LOCAL_DOMAINS"]);
     }
     return {
-        widgets: splitSelection(widgetValues),
-        projects: splitSelection(projectValues),
-        domains: splitSelection(domainValues),
+        widgets: splitSelectionTokens(widgetValues),
+        projects: splitSelectionTokens(projectValues),
+        domains: splitSelectionTokens(domainValues),
     };
-}
-
-function wantsAll(selection) {
-    return (
-        selection.length === 0 ||
-        selection.some((value) => {
-            const normalized = value.toLowerCase();
-            return normalized === "all" || normalized === "*";
-        })
-    );
 }
 
 function matchesWidget(widget, normalized) {
@@ -79,9 +67,12 @@ export function selectWidgets(widgets, selection) {
         (widgetSelection.length === 0 &&
             projectSelection.length === 0 &&
             domainSelection.length === 0) ||
-        (widgetSelection.length > 0 && wantsAll(widgetSelection)) ||
-        (projectSelection.length > 0 && wantsAll(projectSelection)) ||
-        (domainSelection.length > 0 && wantsAll(domainSelection));
+        (widgetSelection.length > 0 &&
+            isSelectionUnconstrained(widgetSelection)) ||
+        (projectSelection.length > 0 &&
+            isSelectionUnconstrained(projectSelection)) ||
+        (domainSelection.length > 0 &&
+            isSelectionUnconstrained(domainSelection));
     if (selectsEverything) {
         return widgets;
     }

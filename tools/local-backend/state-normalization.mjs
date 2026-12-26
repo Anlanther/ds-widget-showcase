@@ -5,7 +5,8 @@ import {
 } from "./compositions.mjs";
 import { normalizeReleaseState } from "./releases.mjs";
 import { normalizeWidgetUsageState } from "./widget-lifecycle.mjs";
-import { isNonEmptyString, isRecord, normalizeStoredApp } from "./catalog.mjs";
+import { isNonEmptyString, isRecord } from "../shared/validation.mjs";
+import { normalizeStoredApp } from "./catalog.mjs";
 
 export function defaultUserState() {
     return {

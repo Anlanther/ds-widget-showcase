@@ -1,8 +1,6 @@
 import { DateService } from "../date-service.mjs";
 import { loadReleaseConfigurationOrThrow } from "../releases/release-fixtures.mjs";
-import {
-    filterCatalogueForSession,
-} from "../releases/catalogue.mjs";
+import { filterCatalogueForSession } from "../releases/catalogue.mjs";
 import {
     auditEntriesFromState,
     catalogueSnapshotFor,
@@ -15,7 +13,7 @@ import {
     rollbackProjectRelease,
     setWidgetDisabled,
 } from "../releases/release-state.mjs";
-import { isNonEmptyString, isRecord } from "./catalog.mjs";
+import { isNonEmptyString, isRecord } from "../shared/validation.mjs";
 import { HttpError, readJsonBody, respondJson } from "./http.mjs";
 
 function getCatalogApps(state) {
@@ -73,7 +71,10 @@ export function createReleaseRoutes({ store, requireSession }) {
                         item.releaseId === params.releaseId,
                 );
                 if (!descriptor) {
-                    throw new HttpError(404, "Release descriptor was not found.");
+                    throw new HttpError(
+                        404,
+                        "Release descriptor was not found.",
+                    );
                 }
                 respondJson(req, res, 200, descriptor);
             },
@@ -108,10 +109,7 @@ export function createReleaseRoutes({ store, requireSession }) {
                 await requireSession(req);
                 respondJson(req, res, 200, {
                     environment: params.environment,
-                    pointers: pointersForEnvironment(
-                        state,
-                        params.environment,
-                    ),
+                    pointers: pointersForEnvironment(state, params.environment),
                 });
             },
         },
@@ -271,7 +269,10 @@ export function createReleaseRoutes({ store, requireSession }) {
             path: "/api/catalogues/:environment",
             handler: async ({ req, res, state, params }) => {
                 const session = await requireSession(req);
-                const snapshot = catalogueSnapshotFor(state, params.environment);
+                const snapshot = catalogueSnapshotFor(
+                    state,
+                    params.environment,
+                );
                 if (!isRecord(snapshot)) {
                     throw new HttpError(
                         404,

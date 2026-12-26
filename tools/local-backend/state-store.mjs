@@ -5,7 +5,7 @@ import { createSeedCatalog } from "./app-catalog.seed.mjs";
 import { createSeedCompositionState } from "./compositions.mjs";
 import { createSeedReleaseState, resetReleaseState } from "./releases.mjs";
 import { resetWidgetUsageState } from "./widget-lifecycle.mjs";
-import { isRecord } from "./catalog.mjs";
+import { isRecord } from "../shared/validation.mjs";
 import { migrateLegacyCatalogData } from "./legacy-state-migration.mjs";
 import { defaultUserState, normalizeState } from "./state-normalization.mjs";
 

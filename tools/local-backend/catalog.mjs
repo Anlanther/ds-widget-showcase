@@ -3,6 +3,7 @@ import {
     defaultAppCategoryLabel,
     readAppCategoryRegistry,
 } from "../projects/app-categories.mjs";
+import { isNonEmptyString, isRecord } from "../shared/validation.mjs";
 import { HttpError } from "./http.mjs";
 
 const ICON_TONES = new Set([
@@ -33,14 +34,6 @@ export function canonicalizeStoredAppCategory(value) {
         canonicalAppCategoryLabel(APP_CATEGORY_REGISTRY, value) ??
         defaultAppCategoryLabel(APP_CATEGORY_REGISTRY)
     );
-}
-
-export function isRecord(value) {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-export function isNonEmptyString(value) {
-    return typeof value === "string" && value.trim().length > 0;
 }
 
 export function isIconTone(value) {

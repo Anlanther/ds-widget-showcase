@@ -1,5 +1,5 @@
 import { DateService } from "../date-service.mjs";
-import { isNonEmptyString, isRecord } from "./validation-primitives.mjs";
+import { isNonEmptyString, isRecord } from "../shared/validation.mjs";
 
 export const COMPOSITION_EXPORT_KIND = "composition-export";
 export const COMPOSITION_EXPORT_VERSION = 1;

@@ -20,22 +20,40 @@ npx nx run test-plan:test
 `--json` prints the machine-readable plan used by CI.
 `--run` executes the selected suites and widget-local targets in order.
 
+## Module layout
+
+`plan-e2e.mjs` is the stable CLI entrypoint and `resolveE2ePlan` facade.
+It composes focused modules that keep filesystem reads at the edges and path classification in pure rules:
+
+- `plan-catalog.mjs` - loads registered `e2eSuites` and widget `e2e` targets and formats plan suites and commands.
+- `plan-context.mjs` - builds lookup maps from the project registry and widget inventory and loads app compositions.
+- `plan-loader.mjs` - validates the registry and inventory and assembles the read model passed to the resolver.
+- `plan-resolver.mjs` - applies the ordered path rules to changed paths and assembles the plan.
+- `plan-filter.mjs` - applies explicit `--suite` filtering.
+- `plan-cli.mjs` - declares and parses CLI arguments, prints the text summary and runs planned commands.
+- `git-changed-paths.mjs` - reads changed paths from git for the default `--base` range.
+- `path-rules/index.mjs` - ordered rule registry. Each path category is one module: `docs-rule.mjs`, `test-infrastructure-rule.mjs`, `global-config-rule.mjs`, `direct-spec-rule.mjs`, `host-shared-rule.mjs`, `release-rule.mjs`, `composition-rule.mjs`, `lifecycle-rule.mjs`, `widget-rule.mjs`, `library-rule.mjs` and `fallback-rule.mjs`.
+
+Rules inspect plain data from the read model and record selections on the resolver selection without importing `node:fs` or spawning commands.
+The first matching rule handles a changed path, so rule order in `path-rules/index.mjs` defines precedence.
+To add a path category, add one module under `path-rules/` and register it in `path-rules/index.mjs`.
+
 ## Change classification
 
-| Changed path | Suites selected |
-| ------------ | --------------- |
-| `apps/widgets/<domain>/<group>/<widget>/**` | Owning project suites and that widget's local `e2e` target |
-| `libs/<library>/**` | Owning tagged project suites |
-| `libs/widget-kit/<family>/**` | Shared package `consumerSuites` |
-| `configuration/apps/<workflow>/**` | Composition owner suites, every referenced widget project's suites, workflow specs, and the research workspace spec when pilot widgets are referenced |
-| `configuration/widgets/<type>.json` | Owning widget project suites and the lifecycle spec |
-| `configuration/releases/**`, `configuration/environments/**`, `configuration/host/**`, `tools/releases/**` | `release` tier suites |
-| Host and shared runtime prefixes | All `impacted` and `visual` suites plus every widget-local target |
-| `tests/pages/**`, `tests/fixtures/**`, `tests/models/**`, `tests/utils/**`, Playwright configs, workflows | Full set |
-| `configuration/projects/**`, `configuration/ports/**`, `configuration/domains/**`, federation manifest | Full set |
-| A known spec path | Its own suite |
-| Documentation only | No suites |
-| Any other path | Full set |
+| Changed path                                                                                               | Suites selected                                                                                                                                       |
+| ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/widgets/<domain>/<group>/<widget>/**`                                                                | Owning project suites and that widget's local `e2e` target                                                                                            |
+| `libs/<library>/**`                                                                                        | Owning tagged project suites                                                                                                                          |
+| `libs/widget-kit/<family>/**`                                                                              | Shared package `consumerSuites`                                                                                                                       |
+| `configuration/apps/<workflow>/**`                                                                         | Composition owner suites, every referenced widget project's suites, workflow specs, and the research workspace spec when pilot widgets are referenced |
+| `configuration/widgets/<type>.json`                                                                        | Owning widget project suites and the lifecycle spec                                                                                                   |
+| `configuration/releases/**`, `configuration/environments/**`, `configuration/host/**`, `tools/releases/**` | `release` tier suites                                                                                                                                 |
+| Host and shared runtime prefixes                                                                           | All `impacted` and `visual` suites plus every widget-local target                                                                                     |
+| `tests/pages/**`, `tests/fixtures/**`, `tests/models/**`, `tests/utils/**`, Playwright configs, workflows  | Full set                                                                                                                                              |
+| `configuration/projects/**`, `configuration/ports/**`, `configuration/domains/**`, federation manifest     | Full set                                                                                                                                              |
+| A known spec path                                                                                          | Its own suite                                                                                                                                         |
+| Documentation only                                                                                         | No suites                                                                                                                                             |
+| Any other path                                                                                             | Full set                                                                                                                                              |
 
 ## Related docs
 

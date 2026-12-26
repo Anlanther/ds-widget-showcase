@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { toPosixPath } from "../shared/text.mjs";
 
 const SKIP_DIRECTORIES = new Set([
     "node_modules",
@@ -9,10 +10,6 @@ const SKIP_DIRECTORIES = new Set([
     ".git",
     "out-tsc",
 ]);
-
-export function toPosixPath(value) {
-    return value.split(path.sep).join("/");
-}
 
 function collectProjectFiles(currentDirectory, results) {
     if (!fs.existsSync(currentDirectory)) {

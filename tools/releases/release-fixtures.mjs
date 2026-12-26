@@ -3,10 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadProjectRegistry } from "../projects/project-registry.mjs";
 import { loadWorkspaceInventory } from "../projects/widget-inventory.mjs";
-import {
-    isNonEmptyString,
-    isRecord,
-} from "../projects/validation-primitives.mjs";
+import { isNonEmptyString, isRecord } from "../shared/validation.mjs";
 import { loadHostProfile } from "./host-profile.mjs";
 import {
     validatePointerFixture,

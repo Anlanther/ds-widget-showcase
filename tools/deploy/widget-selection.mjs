@@ -1,156 +1,40 @@
 import path from "node:path";
 import { listIntegrationSuitePaths } from "../projects/project-registry.mjs";
+import { isSelectionUnconstrained as isSelectorUnconstrained } from "../shared/selection-tokens.mjs";
+import { compareText } from "../shared/text.mjs";
+import {
+    applyAppSelection,
+    applyWidgetDimensionSelection,
+    collectSelectionProblems,
+    formatSelectionError,
+    WIDGET_SELECTION_DIMENSIONS,
+} from "./selection-matchers.mjs";
+import {
+    appFolderId,
+    buildAvailableSelectionValues,
+    normalizeSelectionTokens,
+    normalizeWidgetSelection,
+    sortWidgets,
+} from "./selection-values.mjs";
 
-const ALL_TOKENS = new Set(["all", "*"]);
 const RELEASE_ID_PATTERN = /^[a-z0-9]+(?:[.-][a-z0-9]+)*$/;
 
-function compareText(first, second) {
-    if (first < second) {
-        return -1;
-    }
-    return first > second ? 1 : 0;
-}
+export {
+    buildAvailableSelectionValues,
+    isSelectorUnconstrained,
+    normalizeSelectionTokens,
+    normalizeWidgetSelection,
+};
 
-function uniqueSorted(values) {
-    return [...new Set(values)].sort(compareText);
-}
-
-function normalizeAppToken(token) {
-    let normalized = token.trim();
-    const prefix = "configuration/apps/";
-    if (normalized.toLowerCase().startsWith(prefix)) {
-        normalized = normalized.slice(prefix.length);
-    }
-    return normalized.replace(/\/+$/u, "").toLowerCase();
-}
-
-export function normalizeSelectionTokens(value) {
-    if (value === undefined || value === null) {
-        return [];
-    }
-    const values = Array.isArray(value) ? value : [value];
-    return values
-        .flatMap((entry) => String(entry).split(","))
-        .map((entry) => entry.trim())
-        .filter((entry) => entry.length > 0);
-}
-
-export function normalizeWidgetSelection(selection = {}) {
-    return {
-        domain: normalizeSelectionTokens(
-            selection.domain ?? selection.domains,
-        ),
-        project: normalizeSelectionTokens(
-            selection.project ?? selection.projects,
-        ),
-        app: normalizeSelectionTokens(selection.app ?? selection.apps),
-        widgetGroup: normalizeSelectionTokens(
-            selection.widgetGroup ??
-                selection.widgetGroups ??
-                selection.widget_group,
-        ),
-        widget: normalizeSelectionTokens(selection.widget ?? selection.widgets),
-    };
-}
-
-export function isSelectorUnconstrained(tokens) {
-    return (
-        tokens.length === 0 ||
-        tokens.some((token) => ALL_TOKENS.has(token.toLowerCase()))
-    );
-}
-
-function sortWidgets(widgets) {
-    return [...widgets].sort(
-        (first, second) =>
-            compareText(first.projectId, second.projectId) ||
-            compareText(first.metadata.type, second.metadata.type),
-    );
-}
-
-function appFolderId(app) {
-    return app.folderId ?? app.workflowId ?? app.slug ?? app.id;
-}
-
-function appIdentifiers(app) {
-    return [
-        appFolderId(app),
-        app.slug,
-        app.id,
-        app.workflowId,
-    ]
-        .filter((value) => typeof value === "string" && value.length > 0)
-        .map((value) => value.toLowerCase());
-}
-
-function matchesWidgetToken(widget, normalizedToken) {
-    return [
-        widget.metadata.type,
-        widget.container,
-        widget.projectName,
-        widget.widgetName,
-    ].some(
-        (candidate) =>
-            typeof candidate === "string" &&
-            candidate.toLowerCase() === normalizedToken,
-    );
-}
-
-export function buildAvailableSelectionValues({ widgets, apps = [] }) {
-    return {
-        domains: uniqueSorted(widgets.map((widget) => widget.domainId)),
-        projects: uniqueSorted(widgets.map((widget) => widget.projectId)),
-        apps: uniqueSorted(
-            apps.map((app) => {
-                const folderId = appFolderId(app);
-                const identifiers = [folderId];
-                if (app.slug && app.slug !== folderId) {
-                    identifiers.push(app.slug);
-                }
-                if (app.id && app.id !== folderId) {
-                    identifiers.push(app.id);
-                }
-                return identifiers.join(" ");
-            }),
-        ),
-        widgetGroups: uniqueSorted(
-            widgets.map((widget) => widget.widgetGroupDirectory),
-        ),
-        widgets: uniqueSorted(
-            widgets.map(
-                (widget) =>
-                    `${widget.metadata.type} (nx: ${widget.projectName}, container: ${widget.container}, widget: ${widget.widgetName})`,
-            ),
-        ),
-    };
-}
-
-function formatSelectionError(problems, available) {
-    return [
-        "Widget deployment selection failed:",
-        ...problems.map((problem) => `- ${problem}`),
-        `Available domains: ${available.domains.join(", ") || "(none)"}.`,
-        `Available projects: ${available.projects.join(", ") || "(none)"}.`,
-        `Available apps: ${available.apps.join(", ") || "(none)"}.`,
-        `Available widget groups: ${available.widgetGroups.join(", ") || "(none)"}.`,
-        `Available widgets: ${available.widgets.join("; ") || "(none)"}.`,
-    ].join("\n");
-}
-
-export function resolveWidgetSelection({
-    widgets,
-    apps = [],
-    selection = {},
-}) {
+export function resolveWidgetSelection({ widgets, apps = [], selection = {} }) {
     const normalizedSelection = normalizeWidgetSelection(selection);
     const available = buildAvailableSelectionValues({ widgets, apps });
-    const constrained = {
-        domain: !isSelectorUnconstrained(normalizedSelection.domain),
-        project: !isSelectorUnconstrained(normalizedSelection.project),
-        app: !isSelectorUnconstrained(normalizedSelection.app),
-        widgetGroup: !isSelectorUnconstrained(normalizedSelection.widgetGroup),
-        widget: !isSelectorUnconstrained(normalizedSelection.widget),
-    };
+    const constrained = Object.fromEntries(
+        Object.entries(normalizedSelection).map(([dimension, tokens]) => [
+            dimension,
+            !isSelectorUnconstrained(tokens),
+        ]),
+    );
     if (!Object.values(constrained).some(Boolean)) {
         if (widgets.length === 0) {
             throw new Error(
@@ -182,129 +66,34 @@ export function resolveWidgetSelection({
             selected.set(widget.metadata.type, widget);
         }
     };
-    const addMatches = (matches, requested, dimension) => {
-        if (matches.length === 0) {
-            unknown[dimension].push(requested);
-            return;
-        }
-        for (const match of matches) {
-            add(match);
-        }
-    };
 
-    if (constrained.domain) {
-        for (const requested of normalizedSelection.domain) {
-            const normalized = requested.toLowerCase();
-            addMatches(
-                widgets.filter(
-                    (widget) =>
-                        widget.domainId.toLowerCase() === normalized,
-                ),
-                requested,
-                "domain",
-            );
+    for (const { dimension, matches } of WIDGET_SELECTION_DIMENSIONS) {
+        if (!constrained[dimension]) {
+            continue;
         }
-    }
-
-    if (constrained.project) {
-        for (const requested of normalizedSelection.project) {
-            const normalized = requested.toLowerCase();
-            addMatches(
-                widgets.filter(
-                    (widget) =>
-                        widget.projectId.toLowerCase() === normalized,
-                ),
-                requested,
-                "project",
-            );
-        }
-    }
-
-    if (constrained.widgetGroup) {
-        for (const requested of normalizedSelection.widgetGroup) {
-            const normalized = requested.toLowerCase();
-            addMatches(
-                widgets.filter(
-                    (widget) =>
-                        typeof widget.widgetGroupDirectory === "string" &&
-                        widget.widgetGroupDirectory.toLowerCase() === normalized,
-                ),
-                requested,
-                "widgetGroup",
-            );
-        }
-    }
-
-    if (constrained.widget) {
-        for (const requested of normalizedSelection.widget) {
-            const normalized = requested.toLowerCase();
-            addMatches(
-                widgets.filter((widget) =>
-                    matchesWidgetToken(widget, normalized),
-                ),
-                requested,
-                "widget",
-            );
-        }
+        applyWidgetDimensionSelection({
+            dimension,
+            matches,
+            tokens: normalizedSelection[dimension],
+            widgets,
+            add,
+            unknown,
+        });
     }
 
     if (constrained.app) {
-        for (const requested of normalizedSelection.app) {
-            const normalized = normalizeAppToken(requested);
-            const matches = apps.filter((app) =>
-                appIdentifiers(app).includes(normalized),
-            );
-            if (matches.length === 0) {
-                unknown.app.push(requested);
-                continue;
-            }
-            for (const app of matches) {
-                const folderId = appFolderId(app);
-                matchedApps.set(folderId, app);
-                const widgetTypes = Array.isArray(app.widgetTypes)
-                    ? app.widgetTypes
-                    : [];
-                if (widgetTypes.length === 0) {
-                    appErrors.push(
-                        `app "${folderId}" has no workspace widget types.`,
-                    );
-                    continue;
-                }
-                for (const widgetType of widgetTypes) {
-                    const widget = widgetsByType.get(widgetType);
-                    if (!widget) {
-                        appErrors.push(
-                            `app "${folderId}" references unknown widget type "${widgetType}".`,
-                        );
-                        continue;
-                    }
-                    add(widget);
-                }
-            }
-        }
+        applyAppSelection({
+            tokens: normalizedSelection.app,
+            apps,
+            widgetsByType,
+            add,
+            matchedApps,
+            unknown,
+            appErrors,
+        });
     }
 
-    const problems = [];
-    if (unknown.domain.length > 0) {
-        problems.push(`unknown domain selection: ${unknown.domain.join(", ")}`);
-    }
-    if (unknown.project.length > 0) {
-        problems.push(
-            `unknown project selection: ${unknown.project.join(", ")}`,
-        );
-    }
-    if (unknown.app.length > 0) {
-        problems.push(`unknown app selection: ${unknown.app.join(", ")}`);
-    }
-    if (unknown.widgetGroup.length > 0) {
-        problems.push(
-            `unknown widget group selection: ${unknown.widgetGroup.join(", ")}`,
-        );
-    }
-    if (unknown.widget.length > 0) {
-        problems.push(`unknown widget selection: ${unknown.widget.join(", ")}`);
-    }
-    problems.push(...appErrors);
+    const problems = collectSelectionProblems({ unknown, appErrors });
     if (problems.length > 0) {
         throw new Error(formatSelectionError(problems, available));
     }
@@ -371,9 +160,7 @@ export function groupWidgetsByProject({
             container: widget.container,
             widgetGroup: widget.widgetGroupDirectory,
             domainId: widget.domainId,
-            sourceDirectory: String(widget.directory)
-                .split(path.sep)
-                .join("/"),
+            sourceDirectory: String(widget.directory).split(path.sep).join("/"),
             buildOutputPath: `${normalizedBuildRoot}/${widgetType}/browser`,
             version,
             proposedReleaseId: entry.releaseId,

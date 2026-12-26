@@ -1,28 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DateService } from "../date-service.mjs";
-import { isNonEmptyString, isRecord } from "./validation-primitives.mjs";
+import { isNonEmptyString, isRecord } from "../shared/validation.mjs";
+import { fileExists, releaseFileExists } from "./release-paths.mjs";
 
 const KEBAB_CASE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const EVIDENCE_STATUSES = new Set(["passed", "failed", "pending"]);
-
-function fileExists(workspaceRoot, relativePath) {
-    return (
-        isNonEmptyString(relativePath) &&
-        fs.existsSync(path.join(workspaceRoot, relativePath))
-    );
-}
-
-function releaseFileExists(workspaceRoot, projectId, releaseId) {
-    return (
-        isNonEmptyString(projectId) &&
-        isNonEmptyString(releaseId) &&
-        fileExists(
-            workspaceRoot,
-            `configuration/releases/${projectId}/${releaseId}.json`,
-        )
-    );
-}
 
 function validateGate(gate, index, seenGateIds, workspaceRoot) {
     const errors = [];
@@ -50,13 +33,7 @@ function validateGate(gate, index, seenGateIds, workspaceRoot) {
     return errors;
 }
 
-function validateEvidence(
-    evidence,
-    index,
-    gateIds,
-    workspaceRoot,
-    registry,
-) {
+function validateEvidence(evidence, index, gateIds, workspaceRoot, registry) {
     const errors = [];
     const prefix = `pilotEvidence[${index}]`;
     if (!isRecord(evidence)) {
@@ -80,10 +57,7 @@ function validateEvidence(
         errors.push(`${prefix}.command must be a non-empty string.`);
     }
     const recordedAt = evidence["recordedAt"];
-    if (
-        !isNonEmptyString(recordedAt) ||
-        !DateService.isValid(recordedAt)
-    ) {
+    if (!isNonEmptyString(recordedAt) || !DateService.isValid(recordedAt)) {
         errors.push(`${prefix}.recordedAt must be a valid date string.`);
     }
     const workflowId = evidence["workflowId"];
@@ -134,9 +108,7 @@ function validateEvidence(
                 if (releaseId === undefined) {
                     continue;
                 }
-                if (
-                    !releaseFileExists(workspaceRoot, projectId, releaseId)
-                ) {
+                if (!releaseFileExists(workspaceRoot, projectId, releaseId)) {
                     errors.push(
                         `${prefix}.${field} must reference an existing release descriptor for "${projectId}".`,
                     );
@@ -285,7 +257,10 @@ export function validateLaunchGatesRecord(
                 );
                 continue;
             }
-            if (project && !project.supportedEnvironments.includes("production")) {
+            if (
+                project &&
+                !project.supportedEnvironments.includes("production")
+            ) {
                 errors.push(
                     `productionOnboarding.approvedProjects entry "${projectId}" must declare production in supportedEnvironments.`,
                 );
@@ -315,10 +290,7 @@ export function validateLaunchGatesRecord(
     return errors;
 }
 
-export function readLaunchGates(
-    workspaceRoot,
-    { registry } = {},
-) {
+export function readLaunchGates(workspaceRoot, { registry } = {}) {
     const filePath = path.join(
         workspaceRoot,
         "configuration",

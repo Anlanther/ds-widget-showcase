@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
-import { toPosixPath } from "./widget-inventory-scan.mjs";
+import { toPosixPath } from "../shared/text.mjs";
 
 function readStringProperty(node, sourceFile, propertyName) {
     for (const property of node.properties) {
