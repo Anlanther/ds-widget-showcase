@@ -1,6 +1,6 @@
-# nx-angular-repo
+# Design System Widget Showcase
 
-Nx workspace for developing and publishing Angular libraries and applications, including the `@design-system/*` packages split by domain, `@date-service/date-service`, the `showcase` Angular Module Federation host, and the widget remotes under `apps/widgets`.
+Nx workspace for developing and publishing the design system, shared widget libraries, mock domain services, the `showcase` Angular Module Federation host, and capability-grouped widget remotes that compose across financial domains.
 It is intended for developers working on the workspace packages.
 
 ## Documentation

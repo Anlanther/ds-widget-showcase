@@ -1,0 +1,59 @@
+{
+    "schemaVersion": 1,
+    "projectId": "showcase-examples",
+    "domainId": "core",
+    "description": "Core-owned development example widgets and generic showcase samples.",
+    "maintainers": ["team-core"],
+    "reviewers": ["team-core"],
+    "supportedEnvironments": ["preview", "development"],
+    "releaseApprovers": {
+        "preview": ["team-core"],
+        "development": ["team-core"]
+    },
+    "integrationSuites": [
+        "tests/interop.spec.ts",
+        "tests/workbench-layout.spec.ts",
+        "tests/widget-state.spec.ts"
+    ],
+    "supportRunbook": "docs/domain-ownership.md",
+    "sharedPackages": [
+        {
+            "package": "@widget-kit/grid",
+            "path": "libs/widget-kit/grid",
+            "maintainers": ["team-core"],
+            "reviewers": ["team-core"],
+            "supportedConsumers": ["showcase-examples"],
+            "compatibilityWindow": "Two minor releases",
+            "consumerValidation": [
+                "npx nx run-many -t lint,build -p widget-kit-grid,widgets-core-grid,showcase --skip-nx-cache",
+                "npx nx run widgets-core-grid:e2e",
+                "npm run test:visual -- tests/core-grid.spec.ts"
+            ]
+        },
+        {
+            "package": "@widget-kit/chart",
+            "path": "libs/widget-kit/chart",
+            "maintainers": ["team-core"],
+            "reviewers": ["team-core"],
+            "supportedConsumers": ["showcase-examples"],
+            "compatibilityWindow": "Two minor releases",
+            "consumerValidation": [
+                "npx nx run-many -t lint,build -p widget-kit-chart,widgets-core-chart,showcase --skip-nx-cache",
+                "npx nx run widgets-core-chart:e2e",
+                "npm run test:visual -- tests/core-chart.spec.ts"
+            ]
+        },
+        {
+            "package": "@widget-kit/chat",
+            "path": "libs/widget-kit/chat",
+            "maintainers": ["team-core"],
+            "reviewers": ["team-core"],
+            "supportedConsumers": ["showcase-examples"],
+            "compatibilityWindow": "Two minor releases",
+            "consumerValidation": [
+                "npx nx run-many -t lint,build -p widget-kit-chat,chat-service,widgets-core-chat,showcase --skip-nx-cache",
+                "npm run test:visual"
+            ]
+        }
+    ]
+}

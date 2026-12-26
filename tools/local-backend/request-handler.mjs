@@ -5,8 +5,12 @@ import {
     respondJson,
 } from "./http.mjs";
 import { createCatalogRoutes } from "./catalog-routes.mjs";
+import { createCompositionRoutes } from "./composition-routes.mjs";
 import { createOAuthRoutes } from "./oauth-routes.mjs";
+import { createProjectRoutes } from "./project-routes.mjs";
+import { createReleaseRoutes } from "./release-routes.mjs";
 import { createUserRoutes } from "./user-routes.mjs";
+import { createWidgetLifecycleRoutes } from "./widget-lifecycle-routes.mjs";
 
 function matchPath(pattern, pathname) {
     const patternSegments = pattern.split("/").filter(Boolean);
@@ -23,7 +27,8 @@ function matchPath(pattern, pathname) {
                 return null;
             }
             try {
-                params[patternSegment.slice(1)] = decodeURIComponent(pathSegment);
+                params[patternSegment.slice(1)] =
+                    decodeURIComponent(pathSegment);
             } catch {
                 return null;
             }
@@ -68,6 +73,10 @@ export function createRequestHandler(store, oauth) {
         },
         ...createOAuthRoutes({ store, oauth, getSession }),
         ...createCatalogRoutes({ store, requireSession }),
+        ...createCompositionRoutes({ store, requireSession }),
+        ...createProjectRoutes({ requireSession }),
+        ...createReleaseRoutes({ store, requireSession }),
+        ...createWidgetLifecycleRoutes({ store, requireSession }),
         ...createUserRoutes({ store, requireSession }),
     ];
 
@@ -109,7 +118,13 @@ export function createRequestHandler(store, oauth) {
                 return;
             }
             if (error instanceof HttpError) {
-                respondJson(req, res, error.status, { error: error.message });
+                const details = Array.isArray(error.details)
+                    ? error.details
+                    : [];
+                respondJson(req, res, error.status, {
+                    error: error.message,
+                    ...(details.length > 0 ? { details } : {}),
+                });
                 return;
             }
             console.error("[local-backend] Request failed:", error);

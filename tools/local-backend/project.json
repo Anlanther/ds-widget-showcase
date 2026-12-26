@@ -12,6 +12,12 @@
             "options": {
                 "command": "node tools/local-backend/server.mjs"
             }
+        },
+        "test": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "node --test tools/local-backend/*.test.mjs"
+            }
         }
     }
 }

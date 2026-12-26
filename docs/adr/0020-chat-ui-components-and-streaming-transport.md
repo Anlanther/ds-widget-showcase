@@ -54,7 +54,7 @@ An earlier attempt to plan the components from memory missed `docs/design-system
 
 ### Core Chat widget and showcase app
 
-- Add `apps/widgets/core-chat` (`widgets-core-chat`) as a Module Federation remote exposing `./Widget` and `./Metadata` on port `4207`.
+- Add `apps/widgets/core/collaboration/core-chat` (`widgets-core-chat`) as a Module Federation remote exposing `./Widget` and `./Metadata` on port `4207`.
 - Keep conversation state in a component-provided `CoreChatStore` that implements `ChatTransport`, owns the single streaming subscription, appends stream events immutably, cancels on stop/error/done/destroy, keeps partial replies marked interrupted, and supports regenerate, retry, and feedback.
 - Follow the streaming composer rule: the draft stays editable, send becomes an explicit stop control, Enter is a no-op that preserves the draft, and stopping keeps the partial reply.
 - Support attachments as chips with image preview dialog object URLs revoked on removal and destroy, and seed a built-in `AI Chat` catalog app with an `Assistant` workspace placing `core-chat`.
@@ -89,6 +89,6 @@ An earlier attempt to plan the components from memory missed `docs/design-system
 - [Shared widget components](../shared-widget-components.md)
 - [Chat widget kit](../../libs/widget-kit/chat/docs/chat.md)
 - [Chat service](../../libs/chat-service/docs/chat-service.md)
-- [Core Chat widget](../../apps/widgets/core-chat/docs/core-chat.md)
+- [Core Chat widget](../../apps/widgets/core/collaboration/core-chat/docs/core-chat.md)
 - [ADR 0006](./0006-shared-widget-libraries-and-grid-toolkit.md)
 - [ADR 0003](./0003-workspace-dependency-boundaries.md)

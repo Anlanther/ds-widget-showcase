@@ -1,7 +1,9 @@
 # App Directory and Tabs
 
-Showcase exposes two permanent tabs in the top `ds-tab-bar`: Apps and My Apps.
-Both tabs stay first in the tab bar and have no close button.
+Showcase exposes four permanent tabs in the top `ds-tab-bar`: Apps, My Apps, Compositions and Lifecycle.
+All four tabs stay first in the tab bar and have no close button.
+The Compositions tab hosts workflow maintainer authoring and is documented in [compositions.md](./compositions.md).
+The Lifecycle tab hosts widget governance and usage review and is documented in [widget-lifecycle.md](./widget-lifecycle.md).
 [apps-directory.ts](../src/app/features/apps/apps-directory.ts) owns the search, category, and tag filters and renders every available app as a card with a name, description, tags, category, icon, and footer label.
 Apps and workspaces are shared backend catalog data owned by [tools/local-backend](../../../tools/local-backend/docs/local-backend.md) and loaded through [app-catalog.store.ts](../src/app/features/apps/state/app-catalog/app-catalog.store.ts); see [ADR 0019](../../../docs/adr/0019-admin-managed-app-and-workspace-catalog.md).
 The backend seeds built-in apps from [app-catalog.seed.mjs](../../../tools/local-backend/app-catalog.seed.mjs) with IDs `builtin:interopability-test`, `builtin:console-lab`, `builtin:orders`, and `builtin:ai-chat`, and admins create managed apps with IDs `managed:<uuid>`.
@@ -11,21 +13,22 @@ The seeded `Interopability Test` app places `send-message`, `receive-message`, a
 The seeded `Console Lab` app declares `Console` and `Activity` workspaces, automatically placing `showcase-console` in `Console` and the messaging widgets in `Activity`.
 The seeded `Orders` app declares an `Orders` workspace that automatically places `core-grid` and `core-chart`, demonstrating the shared AG Grid toolkit beside the shared Highcharts toolkit with persisted widget state.
 The seeded `AI Chat` app declares an `Assistant` workspace that automatically places `core-chat`, demonstrating the mock streaming assistant and shared chat components.
+Reviewed app seeds under `configuration/apps/<workflow-id>/app.json` add the pilot apps and workflow apps such as `Operational Risk`, `Analytics Workbench` and `Case Management` to the same catalog; see [launch-gates.md](../../../docs/launch-gates.md).
 Clicking an app card opens the app in a closable workspace tab, and opening an app whose tab is already open activates that tab.
 Hidden apps are filtered out by `GET /api/apps` and filtered again in the Apps and My Apps pages, while locked apps stay visible as disabled cards with a lock reason; see [auth-and-access.md](./auth-and-access.md).
 
 ## Showcase feature layout
 
 [shell.ts](../src/app/shell/shell.ts) is the application shell: it owns the top `ds-tab-bar`, top-bar controls, tab open and close state, and page switching.
-The shell composes `features/apps` and `features/workbench` as peer features, so the Apps and My Apps pages are not nested inside the workbench feature.
+The shell composes `features/apps`, `features/compositions`, `features/widget-lifecycle` and `features/workbench` as peer features, so the Apps, My Apps, Compositions and Lifecycle pages are not nested inside the workbench feature.
 [workspace-page.ts](../src/app/features/workbench/workspace-page.ts) renders the active workspace tab inside the workbench feature, and shared remote metadata discovery lives in `core/federation/`.
 
 ## Tab bar behavior
 
-[shell.ts](../src/app/shell/shell.ts) keeps the closable workspace tabs in `ShellNavigationStore.openTabs`, initialized from [workspace-tabs.constants.ts](../src/app/features/workbench/constants/workspace-tabs.constants.ts), which is currently an empty `WORKSPACE_TABS` list, so tabs are opened from app cards rather than seeded at startup.
-`APPS_TAB_ID` and `MY_APPS_TAB_ID` in [shell-tabs.constants.ts](../src/app/shell/constants/shell-tabs.constants.ts) identify the permanent Apps and My Apps tabs, which are always first in `tabItems` and have no close button.
+[shell.ts](../src/app/shell/shell.ts) keeps the closable workspace tabs in `ShellNavigationStore.openTabs`, initialized from [workspace-tabs.constants.ts](../src/app/features/workbench/constants/workspace-tabs.constants.ts); `WORKSPACE_TABS` is empty, so tabs are opened from app cards rather than seeded at startup.
+`APPS_TAB_ID`, `MY_APPS_TAB_ID`, `COMPOSITIONS_TAB_ID` and `WIDGET_LIFECYCLE_TAB_ID` in [shell-tabs.constants.ts](../src/app/shell/constants/shell-tabs.constants.ts) identify the permanent Apps, My Apps, Compositions and Lifecycle tabs, which are always first in `tabItems` and have no close button.
 App tabs are mapped with `closable: true`, and the default tab falls back to Apps when `WORKSPACE_TABS` is empty, so `/` activates the Apps directory.
-The tabs are visually segregated in the tab bar with `DsTabItem.group`: Apps and My Apps use the shared `fixed` group, and workspace tabs use the `workspaces` group.
+The tabs are visually segregated in the tab bar with `DsTabItem.group`: Apps, My Apps, Compositions and Lifecycle use the shared `fixed` group, and workspace tabs use the `workspaces` group.
 `ds-tabs` renders a divider between adjacent tabs whose group differs, so the permanent directory tabs stay distinct from workspace tabs.
 Closing a workspace tab removes it from `openTabs`; when the closed tab was active, `onTabClose()` activates the next remaining tab, or the previous tab when closing the last one, and falls back to the Apps tab when no workspace tabs remain.
 Open workspace tabs stay mounted and hidden rather than being destroyed when another tab is active, so their widgets keep their state and app channel subscriptions; closing a tab destroys its workspace page.
@@ -79,7 +82,7 @@ When a tab for that app already exists, the shell activates it instead of adding
 
 [shell-routes.ts](../src/app/shell/utils/shell-routes.ts) parses the browser URL and maps tabs back to canonical paths.
 `/<kebab-app-name>` opens or activates the matching app by stable catalog `slug`; for example `/interopability-test` lands in the Interopability Test app.
-`/apps` opens the Apps directory, `/my-apps` opens My Apps, `/workspaces/<tab-id>` is the fallback route for open non-app workspace tabs, and unknown paths redirect to `/`.
+`/apps` opens the Apps directory, `/my-apps` opens My Apps, `/compositions` opens the composition authoring page, `/workspaces/<tab-id>` is the fallback route for open non-app workspace tabs, and unknown paths redirect to `/`.
 The shell listens to `NavigationEnd`, keeps the URL in sync when tabs change, open, or close, and uses one wildcard route in [app.routes.ts](../src/app/app.routes.ts) so the shell and its open tabs survive navigation.
 Unknown app slugs redirect to `/`.
 

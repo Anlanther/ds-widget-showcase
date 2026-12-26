@@ -1,4 +1,7 @@
-import { loadRuntimeConfig } from "./app/core/config/runtime-config";
+import {
+    getRuntimeConfig,
+    loadRuntimeConfig,
+} from "./app/core/config/runtime-config";
 import {
     loadRemoteManifest,
     registerManifestRemotes,
@@ -10,14 +13,16 @@ const globalScope = globalThis as typeof globalThis & { ngDevMode?: boolean };
 
 async function bootstrapShowcase(): Promise<void> {
     await loadRuntimeConfig();
-    try {
-        const manifest = await loadRemoteManifest();
-        registerManifestRemotes(manifest);
-    } catch (error) {
-        console.error(
-            "Continuing without widget remotes because the manifest failed to load.",
-            error,
-        );
+    if (!getRuntimeConfig().catalogueUrl) {
+        try {
+            const manifest = await loadRemoteManifest();
+            registerManifestRemotes(manifest);
+        } catch (error) {
+            console.error(
+                "Continuing without widget remotes because the manifest failed to load.",
+                error,
+            );
+        }
     }
     await import("./bootstrap");
     globalScope.ngDevMode ??= false;

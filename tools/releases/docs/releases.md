@@ -1,0 +1,61 @@
+# Release Records and Validation
+
+`tools/releases` validates immutable widget release descriptors, per-project environment pointers, host compatibility and deployed catalogue snapshots for the local mock backend and widget gateway.
+It reads widget metadata and project ownership records without executing widget remotes.
+
+## Commands
+
+```sh
+npx nx run releases:check
+npx nx run releases:test
+node tools/releases/publish-release.mjs --descriptor configuration/releases/issuer-research/issuer-research-1.2.0.json
+node tools/releases/check-releases.mjs --verify-assets
+npm run test:release
+```
+
+`releases:check` validates the host profile, release descriptors and pointer fixtures.
+`releases:check --verify-assets` also compares each published directory under `dist/widgets-registry` with the digest recorded in its descriptor.
+`releases:test` runs the descriptor, catalogue, compatibility, promotion, rollback and access-filtering tests.
+`publish-release.mjs` copies built widget assets from `dist/apps/widgets/<widget>/browser` to the immutable versioned layout and verifies digests.
+
+## Fixture layout
+
+| Path                                                     | Record                                                                                                                                                                                                                 |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `configuration/host/runtime-profile.json`                | Host contract version, installed shared-runtime singleton versions and approved remote origins; its `hostContractVersion` must match `WIDGET_HOST_CONTRACT_VERSION` in `libs/shared-state/src/lib/widget-metadata.ts`. |
+| `configuration/releases/<project>/<release>.json`        | Immutable release descriptor with `schemaVersion`, `projectId`, `releaseId`, `buildCommit`, passed `testEvidence` and widget release entries.                                                                          |
+| `configuration/environments/<environment>/pointers.json` | Per-environment active release pointers with `projectId`, `releaseId`, `revision`, `previousReleaseId`, `updatedAt`, `updatedBy` and optional `reason`.                                                                |
+
+A widget release entry extends the widget metadata fields with `widgetType`, `container`, `projectId`, `version`, an immutable `remoteEntry` URL under `/releases/widgets/<project>/<widget>/<version>/remoteEntry.js`, and a `sha256:<hex>` `digest`.
+It also records `hostContractRange`, `requiredSingletons`, `stateSchemaVersion`, `publishes` and `subscribes`.
+Validation rejects duplicate widget types or containers, unapproved remote origins, mismatched ownership, missing or failed integration-suite evidence, invalid remote-entry paths, incompatible host-contract ranges and unsatisfied singleton ranges.
+
+`configuration/projects/<project-id>.json` must list the combined research workflow suite in `integrationSuites`.
+Every descriptor for that project must include matching passed `testEvidence` before it can be activated.
+Names, paths, containers and versions remain stable through moves; a new build creates a new release descriptor and version path instead of overwriting an existing one.
+
+## Immutable assets
+
+Built assets are copied to `dist/widgets-registry/widgets/<project>/<widget>/<version>/` by `publish-release.mjs`.
+Existing destination directories with different content fail, and the local widget gateway serves the paths under `http://localhost:4300/releases/...` with immutable cache headers.
+The default registry root can be overridden with `--registry-root` or `WIDGET_REGISTRY_ROOT`.
+`publish-release.mjs --project <id> --version <semver> --evidence "<suite>|<command>" --write-descriptor` builds a descriptor from the current widget metadata, project integration suites and compiled assets; pass `--write-descriptor` only for a new immutable release.
+
+## Local backend activation
+
+The local mock backend seeds the descriptors and pointers from these fixtures into the separate `releases`, `releasePointers`, `catalogues`, `disabledWidgets` and `releaseAudit` state records.
+`POST /api/dev/reset` restores all fixtures deterministically.
+
+- `POST /api/releases` registers an immutable descriptor for a project maintainer or reviewer team and rejects duplicates with `409`.
+- `PUT /api/environments/:environment/pointers/:projectId` promotes a release with an expected revision and `releaseApprovers[environment]` team membership, rejects stale revisions with `409`, non-approvers with `403` and incompatible releases with `400`, and advances only that project's pointer and the environment catalogue revision.
+- `POST /api/environments/:environment/pointers/:projectId/rollback` restores the recorded `previousReleaseId` only when the expected revision and optional `failedReleaseId` still match, so a concurrent promotion is not rolled back.
+- `PUT /api/environments/:environment/disabled-widgets/:widgetType` lets a core maintainer team toggle availability with a reason and expected catalogue revision; it records `disable` and `restore` entries in `/api/releases/audit`.
+- `GET /api/catalogues/:environment` serves one catalogue revision with access-filtered entries; entries carry `domainId`, `widgetGroupId` and `widgetGroupName` from the widget inventory for host navigation, and viewers do not receive entries hidden by workspace access rules.
+- `GET /api/releases`, `GET /api/releases/:projectId/:releaseId` and `GET /api/releases/audit` provide read-only release records and audit history.
+
+## Compatibility rules
+
+`hostContractRange` must be satisfied by the host's `hostContractVersion`.
+Each `requiredSingletons` range must be satisfied by the matching installed version in `configuration/host/runtime-profile.json`, and every required package must be provided by the profile.
+The catalogue rejects duplicate widget types or containers across active project releases and rejects any entry whose host contract or shared-runtime requirements do not match the host profile.
+`loaded-first` Module Federation sharing remains a local preview convenience and is not compatibility proof.

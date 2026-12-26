@@ -1,0 +1,15 @@
+{
+    "schemaVersion": 1,
+    "projectId": "operational-risk",
+    "domainId": "risk-management",
+    "description": "Synthetic workflow-only project owning operational risk oversight and incident review compositions.",
+    "maintainers": ["team-risk-management"],
+    "reviewers": ["team-risk-management"],
+    "supportedEnvironments": ["preview", "development"],
+    "releaseApprovers": {
+        "preview": ["team-risk-management"],
+        "development": ["team-risk-management"]
+    },
+    "integrationSuites": ["tests/workflow-expansion.spec.ts"],
+    "supportRunbook": "docs/domain-ownership.md"
+}

@@ -12,6 +12,11 @@ module.exports = [
                   target: widgetServer,
                   changeOrigin: true,
               },
+              {
+                  context: ["/widget-inventory.json"],
+                  target: widgetServer,
+                  changeOrigin: true,
+              },
           ]
         : []),
     {

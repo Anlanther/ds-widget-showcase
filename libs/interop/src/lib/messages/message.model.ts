@@ -1,5 +1,5 @@
 import type { InteropMessagePayloadMap } from "./message-payloads";
-import type { InteropMessageType } from "./message-type";
+import { InteropMessageType } from "./message-type";
 
 export interface InteropMessageSender {
     readonly appId: string;
@@ -41,4 +41,17 @@ export function createInteropMessage<TType extends InteropMessageType>(
     payload: InteropMessagePayloadMap[TType],
 ): InteropMessage<TType> {
     return { type, payload } as InteropMessage<TType>;
+}
+
+export function interopMessageText(
+    message: InteropMessage | InteropMessageEnvelope,
+): string {
+    switch (message.type) {
+        case InteropMessageType.Info:
+        case InteropMessageType.Warning:
+        case InteropMessageType.Alert:
+            return message.payload.text;
+        case InteropMessageType.ResearchInstrumentSelected:
+            return `${message.payload.scheme}:${message.payload.instrumentId}`;
+    }
 }

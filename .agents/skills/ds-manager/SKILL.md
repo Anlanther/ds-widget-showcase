@@ -33,13 +33,13 @@ All date and time logic follows `.github/instructions/dates-instructions.md`; sh
     - `@design-system/pipes` (`libs/design-system/pipes`) for shared standalone pipes, including `dsDate` date formatting backed by `@date-service/date-service`.
     - `@design-system/tree` (`libs/design-system/tree`) for the draggable tree with CRUD editing and node start and end slot directives.
 - Nx project names match `design-system-<domain>`, except the `@design-system/ui` package whose Nx project is `design-system`.
-- The default token library is `indigo-slate`; `amber-sand` and `sage-mist` also ship today.
+- The default token library is `indigo-slate`; `amber-sand` and `sage-mist` are also available.
   Treat `DS_THEMES` and `DS_THEME_IDS` as the source of truth instead of hardcoding the list.
 - Do not add secondary entry points to an existing component library.
   Create a new Angular library under `libs/design-system/<domain>` for a new component family.
 - Chat-specific composites such as the message list, message actions, markdown rendering, conversation list, and attachment list belong in `@widget-kit/chat`, not in design-system packages; the design system only owns generic primitives such as `ds-message-bubble`, `ds-typing-indicator`, `ds-composer`, `ds-chip`, `ds-avatar`, `ds-banner`, and `ds-expansion-panel`.
 - Do not add showcase workbench widgets to the design system.
-  Widgets live under `apps/widgets/<widget-name>` as Module Federation remotes and belong to `widget-manager`.
+  Widgets live under `apps/widgets/<domain>/<widget-group>/<widget-name>` as Module Federation remotes and belong to `widget-manager`.
 - Do not create one Nx library per component unless that single component has a distinct owner, release cadence, or heavy optional dependency.
   Group components that share ownership, dependencies, and release cadence in one domain package.
 - Keep dependencies acyclic: `@design-system/ui` depends on `@design-system/tokens` and `@design-system/icons`; navigation, data, disclosure, overlays, and tree depend on `@design-system/ui`; forms and pickers may also depend on `@design-system/overlays`; tree also depends on `@design-system/forms` for its inline rename input; `@design-system/layout` depends only on `@design-system/tokens`.
@@ -157,7 +157,7 @@ Each named token library defines light and dark palettes, and libraries may chan
 4. Update docs with the `doc-manager` skill: update the owning package component doc and its `docs/index.md`, update package tables and project lists when a package is added or moved, and update the root `docs/index.md`.
    Shared component conventions live in `libs/design-system/ui/docs/design-system-components.md`.
 5. Update the package `README.md` with the `readme-manager` skill when a package is added or its usage changes.
-6. Add tests appropriate to the component complexity; the workspace currently has no configured test targets.
+6. Add tests appropriate to the component complexity; add a test target when the package has none.
 
 Use `references/component-checklist.md` as the final completion checklist.
 

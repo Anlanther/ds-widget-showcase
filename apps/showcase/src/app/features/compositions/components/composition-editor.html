@@ -1,0 +1,480 @@
+<section class="compedit" data-test="compedit-root">
+    <div class="compedit__meta">
+        <ds-grid-list cols="auto" minColWidth="220px" gutter="md">
+            <ds-grid-tile>
+                <ds-input
+                    data-test="compedit-workflow-id"
+                    label="Workflow ID"
+                    hint="Stable kebab-case identifier used by the composition API"
+                    [value]="draft().workflowId"
+                    [readonly]="!isNew()"
+                    [required]="isNew()"
+                    [error]="workflowIdError()"
+                    (valueChange)="onWorkflowIdChange($event)"
+                />
+            </ds-grid-tile>
+            <ds-grid-tile>
+                <ds-select
+                    data-test="compedit-app"
+                    label="App"
+                    placeholder="Select an app"
+                    [options]="appOptions()"
+                    [value]="draft().appId || null"
+                    (valueChange)="onAppChange($event)"
+                />
+            </ds-grid-tile>
+            <ds-grid-tile>
+                <ds-select
+                    data-test="compedit-owner"
+                    label="Owner project"
+                    placeholder="Select a project you maintain"
+                    [options]="ownerOptions()"
+                    [value]="draft().ownerProjectId || null"
+                    (valueChange)="onOwnerChange($event)"
+                />
+            </ds-grid-tile>
+        </ds-grid-list>
+        @if (publication(); as published) {
+        <ds-inline [wrap]="true" [gap]="2" align="center">
+            <ds-badge
+                variant="success"
+                icon="check"
+                data-test="compedit-publication"
+            >
+                Published revision {{ published.definitionRevision }} in {{
+                published.environment }} (publication {{
+                published.publicationRevision }}, catalogue {{
+                published.catalogueRevision }})
+            </ds-badge>
+            @if (hasUnpublishedChanges()) {
+            <ds-badge variant="warning" data-test="compedit-unpublished">
+                Draft changes not yet published
+            </ds-badge>
+            } @else {
+            <ds-badge variant="outline" data-test="compedit-published-current">
+                Published revision matches the saved draft
+            </ds-badge>
+            }
+        </ds-inline>
+        } @else if (definition()) {
+        <ds-badge variant="warning" data-test="compedit-unpublished">
+            Not yet published to {{ environment() }}
+        </ds-badge>
+        }
+    </div>
+
+    @if (draft().workspaces.length === 0) {
+    <ds-empty-state
+        data-test="compedit-empty"
+        [framed]="true"
+        icon="layers"
+        heading="Choose an app to compose"
+        description="Selecting an app creates its workspaces with default widget placements that you can edit."
+    />
+    } @else {
+    <div class="compedit__workspaces">
+        <ds-chip-list
+            data-test="compedit-workspace-select"
+            ariaLabel="Workspace"
+            selectionMode="single"
+            [options]="workspaceOptions()"
+            [value]="activeWorkspaceId()"
+            (valueChange)="selectWorkspace($event)"
+        />
+
+        @if (activeWorkspace(); as workspace) {
+        <div class="compedit__workspace" data-test="compedit-workspace">
+            <header class="compedit__section-header">
+                <h3>Placements</h3>
+                <span
+                    class="compedit-meta"
+                    data-test="compedit-placement-count"
+                >
+                    {{ workspace.placements.length }} widget placement{{
+                    workspace.placements.length === 1 ? "" : "s" }}
+                </span>
+            </header>
+
+            @if (workspace.placements.length === 0) {
+            <ds-empty-state
+                data-test="compedit-placements-empty"
+                [framed]="true"
+                icon="grid"
+                heading="No widgets placed"
+                description="Add a widget from the catalogue search below."
+            />
+            } @else {
+            <div class="compedit__placements">
+                @for (placement of workspace.placements; track
+                placement.placementId) {
+                <article
+                    class="compedit-placement"
+                    [attr.data-test]="'compedit-placement-' + placement.placementId"
+                >
+                    <header class="compedit-placement__header">
+                        <div class="compedit-placement__title">
+                            <strong
+                                >{{ widgetLabel(placement.widgetType) }}</strong
+                            >
+                            <span class="compedit-meta"
+                                >{{ placementSubtitle(placement) }}</span
+                            >
+                        </div>
+                        <ds-icon-button
+                            icon="trash"
+                            label="Remove widget"
+                            variant="ghost"
+                            [attr.data-test]="
+                                'compedit-remove-' + placement.placementId
+                            "
+                            (clicked)="removePlacement(placement.placementId)"
+                        />
+                    </header>
+                    @if ( placementPublishes(placement).length > 0 ||
+                    placementSubscribes(placement).length > 0 ) {
+                    <ds-inline [wrap]="true" [gap]="1" align="center">
+                        @for ( message of placementPublishes(placement); track
+                        message ) {
+                        <ds-badge variant="info" size="sm"
+                            >publishes {{ message }}</ds-badge
+                        >
+                        } @for ( message of placementSubscribes(placement);
+                        track message ) {
+                        <ds-badge variant="outline" size="sm"
+                            >subscribes {{ message }}</ds-badge
+                        >
+                        }
+                    </ds-inline>
+                    }
+                    <ds-grid-list cols="auto" minColWidth="88px" gutter="sm">
+                        <ds-grid-tile>
+                            <ds-input
+                                data-test="compedit-placement-x"
+                                label="X"
+                                type="number"
+                                [min]="0"
+                                [value]="placement.x.toString()"
+                                (valueChange)="
+                                    updatePlacementField(
+                                        placement.placementId,
+                                        'x',
+                                        $event
+                                    )
+                                "
+                            />
+                        </ds-grid-tile>
+                        <ds-grid-tile>
+                            <ds-input
+                                data-test="compedit-placement-y"
+                                label="Y"
+                                type="number"
+                                [min]="0"
+                                [value]="placement.y.toString()"
+                                (valueChange)="
+                                    updatePlacementField(
+                                        placement.placementId,
+                                        'y',
+                                        $event
+                                    )
+                                "
+                            />
+                        </ds-grid-tile>
+                        <ds-grid-tile>
+                            <ds-input
+                                data-test="compedit-placement-cols"
+                                label="Columns"
+                                type="number"
+                                [min]="1"
+                                [max]="12"
+                                [value]="placement.cols.toString()"
+                                (valueChange)="
+                                    updatePlacementField(
+                                        placement.placementId,
+                                        'cols',
+                                        $event
+                                    )
+                                "
+                            />
+                        </ds-grid-tile>
+                        <ds-grid-tile>
+                            <ds-input
+                                data-test="compedit-placement-rows"
+                                label="Rows"
+                                type="number"
+                                [min]="1"
+                                [value]="placement.rows.toString()"
+                                (valueChange)="
+                                    updatePlacementField(
+                                        placement.placementId,
+                                        'rows',
+                                        $event
+                                    )
+                                "
+                            />
+                        </ds-grid-tile>
+                    </ds-grid-list>
+                </article>
+                }
+            </div>
+            }
+
+            <div class="compedit__links" data-test="compedit-links">
+                <header class="compedit__section-header">
+                    <h3>Required message links</h3>
+                    <ds-button
+                        variant="outline"
+                        size="sm"
+                        iconStart="plus"
+                        data-test="compedit-link-add"
+                        [disabled]="workspace.widgetTypes.length === 0"
+                        (clicked)="addDerivedLink()"
+                    >
+                        Add derived link
+                    </ds-button>
+                </header>
+                @if (workspace.requiredLinks.length === 0) {
+                <p class="compedit-meta" data-test="compedit-links-empty">
+                    No required versioned message links yet. Adding widgets with
+                    matching publish and subscribe capabilities suggests links
+                    automatically.
+                </p>
+                } @else {
+                <div class="compedit__link-list">
+                    @for ( link of workspace.requiredLinks; track $index ) {
+                    <div class="compedit-link" data-test="compedit-link">
+                        <ds-input
+                            data-test="compedit-link-message"
+                            label="Message"
+                            placeholder="research.instrument-selected.v1"
+                            [value]="link.message"
+                            (valueChange)="
+                                updateLinkMessage($index, $event)
+                            "
+                        />
+                        <ds-select
+                            data-test="compedit-link-publisher"
+                            label="Publisher"
+                            [options]="placementWidgetOptions()"
+                            [value]="link.publisher || null"
+                            (valueChange)="
+                                updateLinkPublisher($index, $event)
+                            "
+                        />
+                        <ds-select
+                            data-test="compedit-link-subscribers"
+                            label="Subscribers"
+                            [multiple]="true"
+                            [options]="placementWidgetOptions()"
+                            [value]="link.subscribers"
+                            (valueChange)="
+                                updateLinkSubscribers($index, $event)
+                            "
+                        />
+                        <ds-icon-button
+                            icon="trash"
+                            label="Remove message link"
+                            variant="ghost"
+                            data-test="compedit-link-remove"
+                            (clicked)="removeLink($index)"
+                        />
+                    </div>
+                    }
+                </div>
+                }
+            </div>
+        </div>
+        }
+    </div>
+    }
+
+    <div class="compedit__actions">
+        <ds-inline [wrap]="true" [gap]="2" align="center">
+            <ds-button
+                variant="outline"
+                iconStart="download"
+                data-test="compedit-export"
+                [disabled]="!canExport()"
+                (clicked)="onExport()"
+            >
+                Export JSON
+            </ds-button>
+            <ds-button
+                variant="primary"
+                iconStart="check"
+                data-test="compedit-save"
+                [disabled]="!canSave()"
+                [loading]="saving()"
+                (clicked)="onSave()"
+            >
+                {{ isNew() ? "Create composition" : "Save draft" }}
+            </ds-button>
+        </ds-inline>
+    </div>
+
+    <div class="compedit__publish">
+        <ds-input
+            data-test="compedit-publish-reason"
+            label="Publish reason"
+            hint="Optional note recorded with the environment publication"
+            [value]="publishReason()"
+            (valueChange)="onPublishReasonChange($event)"
+        />
+        <ds-button
+            variant="primary"
+            iconStart="upload"
+            data-test="compedit-publish"
+            [disabled]="!canPublish()"
+            [loading]="saving()"
+            (clicked)="onPublish()"
+        >
+            Publish to {{ environment() }}
+        </ds-button>
+    </div>
+
+    <section class="compedit__catalogue" data-test="compcat-root">
+        <header class="compedit__section-header">
+            <div>
+                <h3>Catalogue search</h3>
+                <p class="compedit-meta">
+                    Search every authorised widget regardless of owning domain
+                    or project, then add it to the active workspace.
+                </p>
+            </div>
+        </header>
+        <ds-inline [wrap]="true" [gap]="2" align="end">
+            <ds-input
+                class="compedit__catalogue-search"
+                data-test="compcat-search"
+                type="search"
+                ariaLabel="Search widget catalogue"
+                placeholder="Search widgets, domains, projects or messages"
+                prefixIcon="search"
+                [clearable]="true"
+                [value]="catalogueQuery()"
+                (valueChange)="onCatalogueQuery($event)"
+            />
+            <ds-select
+                data-test="compcat-domain"
+                ariaLabel="Filter by domain"
+                [options]="domainOptions()"
+                [value]="catalogueDomain()"
+                (valueChange)="onCatalogueDomain($event)"
+            />
+            <ds-select
+                data-test="compcat-project"
+                ariaLabel="Filter by project"
+                [options]="projectFilterOptions()"
+                [value]="catalogueProject()"
+                (valueChange)="onCatalogueProject($event)"
+            />
+            @if (catalogueQuery() || catalogueDomain() || catalogueProject()) {
+            <ds-button
+                variant="outline"
+                iconStart="x"
+                data-test="compcat-clear"
+                (clicked)="clearCatalogueFilters()"
+            >
+                Clear filters
+            </ds-button>
+            }
+        </ds-inline>
+
+        @if (catalogueError()) {
+        <ds-banner tone="danger" role="alert" data-test="compcat-error">
+            {{ catalogueError() }}
+        </ds-banner>
+        }
+
+        <div class="compedit-meta" data-test="compcat-summary">
+            @if (catalogueLoading()) { Searching the deployed catalogue... }
+            @else { {{ catalogueEntries().length }} widget{{
+            catalogueEntries().length === 1 ? "" : "s" }} available @if
+            (catalogueRevision() !== null) { at catalogue revision {{
+            catalogueRevision() }} } }
+        </div>
+
+        @if (!catalogueLoading() && catalogueEntries().length === 0) {
+        <ds-empty-state
+            data-test="compcat-empty"
+            [framed]="true"
+            icon="search"
+            heading="No matching widgets"
+            description="Try a different search term or broaden the domain and project filters."
+        />
+        } @else {
+        <div class="compedit__catalogue-list" data-test="compcat-results">
+            @for (entry of catalogueEntries(); track entry.widgetType) {
+            <article
+                class="compedit-result"
+                [attr.data-test]="'compcat-result-' + entry.widgetType"
+            >
+                <header class="compedit-result__header">
+                    <div class="compedit-result__title">
+                        <strong>{{ entry.metadata.name }}</strong>
+                        <span class="compedit-meta"
+                            >{{ entry.widgetType }}</span
+                        >
+                    </div>
+                    <ds-inline [wrap]="true" [gap]="1" align="center">
+                        <ds-badge variant="outline" size="sm"
+                            >{{ entry.metadata.category }}</ds-badge
+                        >
+                        @if (entry.domainId) {
+                        <ds-badge variant="info" size="sm"
+                            >{{ entry.domainId }}</ds-badge
+                        >
+                        }
+                        <ds-badge variant="neutral" size="sm"
+                            >{{ entry.projectId }}</ds-badge
+                        >
+                        <ds-badge variant="outline" size="sm"
+                            >v{{ entry.version }}</ds-badge
+                        >
+                    </ds-inline>
+                </header>
+                <p class="compedit-result__description">
+                    {{ entry.metadata.description }}
+                </p>
+                <ds-inline [wrap]="true" [gap]="1" align="center">
+                    @for (tag of entry.metadata.tags; track tag) {
+                    <ds-badge variant="outline" size="sm">{{ tag }}</ds-badge>
+                    } @for ( message of entry.metadata.publishes; track message
+                    ) {
+                    <ds-badge variant="info" size="sm"
+                        >publishes {{ message }}</ds-badge
+                    >
+                    } @for ( message of entry.metadata.subscribes; track message
+                    ) {
+                    <ds-badge variant="outline" size="sm"
+                        >subscribes {{ message }}</ds-badge
+                    >
+                    }
+                </ds-inline>
+                <footer class="compedit-result__footer">
+                    @if (entry.disabled) {
+                    <ds-badge variant="danger" size="sm">
+                        Unavailable: {{ entry.disabledReason ?? "disabled" }}
+                    </ds-badge>
+                    }
+                    <ds-button
+                        variant="outline"
+                        size="sm"
+                        iconStart="plus"
+                        [attr.data-test]="'compcat-add-' + entry.widgetType"
+                        [disabled]="
+                            entry.disabled ||
+                            isPlaced(entry.widgetType) ||
+                            !activeWorkspace()
+                        "
+                        (clicked)="addWidget(entry)"
+                    >
+                        {{ isPlaced(entry.widgetType) ? "Added" : "Add to
+                        workspace" }}
+                    </ds-button>
+                </footer>
+            </article>
+            }
+        </div>
+        }
+    </section>
+</section>

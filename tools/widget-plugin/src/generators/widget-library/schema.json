@@ -13,6 +13,14 @@
             },
             "x-prompt": "What is the widget name?"
         },
+        "project": {
+            "type": "string",
+            "description": "Registered project ID from configuration/projects/<project-id>.json. Required; determines the domain path and ownership tags."
+        },
+        "group": {
+            "type": "string",
+            "description": "Registered widget group ID from configuration/domains/<domain-id>.json. Required; determines the capability-group folder under the domain."
+        },
         "port": {
             "type": "number",
             "description": "Port for the widget remote dev server within the reserved widget port range. Defaults to the next free port in that range."
@@ -40,5 +48,5 @@
             "description": "Comma-separated tags used to filter the widget menu. Defaults to the widget name."
         }
     },
-    "required": ["name"]
+    "required": ["name", "project", "group"]
 }

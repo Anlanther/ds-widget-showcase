@@ -51,7 +51,7 @@ Hold every line to these bars.
 **Consistent**
 
 - No instruction may contradict another.
-- Do not leave a rule that points at something that no longer exists (a file, script, or tool).
+- Do not leave a rule that points at a missing file, script, or tool.
 - Resolve conflicts rather than stacking exceptions on top of them.
 
 ---
@@ -127,10 +127,10 @@ Cut on sight:
 
 ## Where instructions live in this repo
 
-- Author guidance under `instructions/`, not in the generated copies.
-- `scripts/setup-agent.sh` syncs `instructions/AGENTS.md` to the project root, `copilot-instructions.md` to `.github/`, and every other file to `.github/instructions/`.
-- When editing, change the source under `instructions/`; do not hand-edit synced output.
-- Add a new scoped file only when a rule applies to one technology or concern; otherwise it belongs in `AGENTS.md`.
+- Edit `AGENTS.md` at the repo root for always-on guidance and `.github/instructions/<topic>-instructions.md` for scoped guidance; both are the files agents read, with no sync step or generated copy.
+- Keep `.github/copilot-instructions.md` a short pointer to `AGENTS.md` and `.github/instructions/`; edit it only when that routing changes.
+- Skill bodies live in `.agents/skills/<name>/SKILL.md`; `.github/skills` is a symlink to `.agents/skills`, so edit only the `.agents` path.
+- Add a new scoped file only when a rule applies to one technology or concern, and name it in `AGENTS.md`; otherwise the rule belongs in `AGENTS.md`.
 
 ---
 
@@ -146,7 +146,7 @@ Before finishing, verify:
 6. Ambiguous rules have a do/don't example; unambiguous ones do not.
 7. Tone, heading depth, and bullet style match the surrounding instructions.
 8. No em dashes, and each full sentence sits on its own line.
-9. Editing the source file (`instructions/`), not a generated copy, when in this repo.
+9. Editing the file agents actually read (`AGENTS.md`, `.github/instructions/*.md`, `.agents/skills/*/SKILL.md`), not a duplicate or generated copy.
 
 ## Report to the user
 
@@ -155,7 +155,7 @@ Give a short summary that explains the writing decisions, not just the diff:
 - What the instruction is for and where it applies.
 - Which behaviors you kept because they change agent behavior, and which lines you cut because the agent already does them.
 - Any contradiction, missing reference, or vague rule you resolved or flagged.
-- Where you wrote or edited it, and whether a sync step (`scripts/setup-agent.sh`) is needed.
+- Where you wrote or edited it, and whether `AGENTS.md` needs a new routing entry for a new scoped file.
 
 ---
 
@@ -168,5 +168,5 @@ Give a short summary that explains the writing decisions, not just the diff:
 - **Hedged requirements**: "should" used where the rule is mandatory.
 - **Unverifiable demands**: goals with no observable pass or fail.
 - **Unscoped rules**: guidance that never says which files or tasks it covers.
-- **Stale pointers**: references to files, scripts, or tools that no longer exist.
+- **Stale pointers**: references to missing files, scripts, or tools.
 - **Duplication**: the same rule stated in two places that will drift apart.

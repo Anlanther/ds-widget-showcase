@@ -1,0 +1,31 @@
+{
+    "schemaVersion": 1,
+    "domainId": "core",
+    "widgetGroups": [
+        {
+            "id": "data-display",
+            "name": "Data display",
+            "description": "Grids, charts and data presentation examples."
+        },
+        {
+            "id": "data-discovery",
+            "name": "Data discovery",
+            "description": "Filtering and selection controls for locating data."
+        },
+        {
+            "id": "collaboration",
+            "name": "Collaboration",
+            "description": "Chat and conversational workspace examples."
+        },
+        {
+            "id": "messaging",
+            "name": "Messaging",
+            "description": "Widget messaging and channel examples."
+        },
+        {
+            "id": "diagnostics",
+            "name": "Diagnostics",
+            "description": "Developer and showcase diagnostics tools."
+        }
+    ]
+}

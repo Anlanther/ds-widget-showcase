@@ -1,0 +1,29 @@
+@use "index" as ds;
+
+:host {
+    display: contents;
+}
+
+.compexp-field {
+    @include ds.stack(1);
+}
+
+.compexp-field label {
+    @include ds.label-text();
+}
+
+.compexp-field textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 240px;
+    padding: var(--ds-space-3);
+    border: 1px solid var(--ds-color-border);
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-color-surface);
+    color: var(--ds-color-text);
+    font-family: var(--ds-font-family);
+    font-size: var(--ds-font-size-sm);
+    line-height: 1.5;
+    resize: vertical;
+    @include ds.form-text-size;
+}

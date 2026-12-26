@@ -1,9 +1,12 @@
 import { Tree, generateFiles, names } from "@nx/devkit";
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import * as path from "path";
 
 interface WidgetLibraryGeneratorSchema {
     readonly name: string;
+    readonly project: string;
+    readonly group: string;
     readonly port?: number;
     readonly icon?: string;
     readonly type?: string;
@@ -12,7 +15,36 @@ interface WidgetLibraryGeneratorSchema {
     readonly tags?: string;
 }
 
+interface ProjectRecord {
+    readonly projectId: string;
+    readonly domainId: string;
+}
+
+interface RegistryResult {
+    readonly registry: Map<string, ProjectRecord>;
+    readonly errors: string[];
+}
+
+interface InventoryWidget {
+    readonly directory: string;
+    readonly widgetName: string;
+    readonly projectName: string;
+    readonly container: string;
+    readonly port: number;
+    readonly projectId?: string;
+    readonly domainId?: string;
+    readonly metadata: { readonly type: string };
+}
+
+interface InventoryResult {
+    readonly widgets: InventoryWidget[];
+    readonly errors: string[];
+}
+
 const KEBAB_CASE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const WORKSPACE_ROOT = path.resolve(__dirname, "../../../../..");
+const NX_JSON_PATH = "nx.json";
+const requireFromHere = createRequire(__filename);
 
 function parseTags(
     value: string | undefined,
@@ -31,12 +63,9 @@ function parseTags(
     }
     return tags;
 }
-const MANIFEST_PATH = "apps/showcase/public/module-federation.manifest.json";
-const SHOWCASE_PROJECT_PATH = "apps/showcase/project.json";
-const NX_JSON_PATH = "nx.json";
 
 const PORTS_CONFIG = JSON.parse(
-    readFileSync(path.join(__dirname, "../../../../ports/ports.json"), "utf-8"),
+    readFileSync(path.join(WORKSPACE_ROOT, "tools/ports/ports.json"), "utf-8"),
 ) as Record<string, unknown>;
 const WIDGET_PORTS = PORTS_CONFIG["widgets"] as {
     readonly start: number;
@@ -72,6 +101,27 @@ function allocateWidgetPort(usedPorts: readonly number[]): number {
     );
 }
 
+function loadWorkspaceModules(): {
+    readProjectRegistry: (workspaceRoot: string) => RegistryResult;
+    loadWorkspaceInventory: (workspaceRoot: string) => InventoryResult;
+    readDomainGroupRegistry: (workspaceRoot: string) => {
+        readonly groupsByDomain: Map<string, Map<string, unknown>>;
+        readonly errors: string[];
+    };
+} {
+    return {
+        ...requireFromHere(
+            path.join(WORKSPACE_ROOT, "tools/projects/project-registry.mjs"),
+        ),
+        ...requireFromHere(
+            path.join(WORKSPACE_ROOT, "tools/projects/widget-inventory.mjs"),
+        ),
+        ...requireFromHere(
+            path.join(WORKSPACE_ROOT, "tools/projects/domain-groups.mjs"),
+        ),
+    };
+}
+
 export default function widgetLibraryGenerator(
     tree: Tree,
     options: WidgetLibraryGeneratorSchema,
@@ -87,9 +137,69 @@ export default function widgetLibraryGenerator(
         );
     }
 
-    const widgetPath = `apps/widgets/${widgetName}`;
-    if (tree.exists(widgetPath)) {
-        throw new Error(`Widget remote ${widgetPath} already exists.`);
+    const projectId = options.project?.trim();
+    const {
+        readProjectRegistry,
+        loadWorkspaceInventory,
+        readDomainGroupRegistry,
+    } = loadWorkspaceModules();
+    const { registry, errors: registryErrors } =
+        readProjectRegistry(WORKSPACE_ROOT);
+    if (registryErrors.length > 0) {
+        throw new Error(
+            `Project registry is invalid:\n- ${registryErrors.join("\n- ")}`,
+        );
+    }
+    if (!projectId) {
+        throw new Error(
+            `Pass --project <project-id>. Registered projects: ${Array.from(registry.keys()).sort().join(", ")}.`,
+        );
+    }
+    const project = registry.get(projectId);
+    if (!project) {
+        throw new Error(
+            `Unknown project "${projectId}". Registered projects: ${Array.from(registry.keys()).sort().join(", ")}.`,
+        );
+    }
+    const domainId = project.domainId;
+    const groupId = options.group?.trim();
+    if (!groupId || !KEBAB_CASE.test(groupId)) {
+        throw new Error(
+            `Pass --group <widget-group-id> in kebab-case. Registered groups are stored in configuration/domains/${domainId}.json.`,
+        );
+    }
+    const { groupsByDomain, errors: domainGroupErrors } =
+        readDomainGroupRegistry(WORKSPACE_ROOT);
+    if (domainGroupErrors.length > 0) {
+        throw new Error(
+            `Domain group registry is invalid:\n- ${domainGroupErrors.join("\n- ")}`,
+        );
+    }
+    const domainGroups = groupsByDomain.get(domainId);
+    if (!domainGroups?.has(groupId)) {
+        throw new Error(
+            `Unknown widget group "${groupId}" for domain "${domainId}". Registered groups: ${
+                Array.from(domainGroups?.keys() ?? [])
+                    .sort()
+                    .join(", ") || "none"
+            }.`,
+        );
+    }
+
+    const { widgets: existingWidgets, errors: inventoryErrors } =
+        loadWorkspaceInventory(WORKSPACE_ROOT);
+    if (inventoryErrors.length > 0) {
+        throw new Error(
+            `Widget inventory is invalid:\n- ${inventoryErrors.join("\n- ")}`,
+        );
+    }
+
+    const widgetPath = `apps/widgets/${domainId}/${groupId}/${widgetName}`;
+    if (
+        tree.exists(widgetPath) ||
+        existingWidgets.some((widget) => widget.widgetName === widgetName)
+    ) {
+        throw new Error(`Widget remote ${widgetName} already exists.`);
     }
 
     const baseName = widgetName;
@@ -99,6 +209,20 @@ export default function widgetLibraryGenerator(
         /[^a-zA-Z0-9_$]/g,
         "_",
     );
+    if (
+        existingWidgets.some(
+            (widget) => widget.projectName === `widgets-${widgetName}`,
+        )
+    ) {
+        throw new Error(
+            `Nx project "widgets-${widgetName}" is already used by another remote.`,
+        );
+    }
+    if (existingWidgets.some((widget) => widget.container === containerName)) {
+        throw new Error(
+            `Federation container "${containerName}" is already used by another remote.`,
+        );
+    }
     const metadataName = baseName
         .split("-")
         .map((word) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`)
@@ -110,6 +234,13 @@ export default function widgetLibraryGenerator(
             `Widget type "${options.type}" must be kebab-case, for example notes.`,
         );
     }
+    if (
+        existingWidgets.some((widget) => widget.metadata.type === metadataType)
+    ) {
+        throw new Error(
+            `Widget type "${metadataType}" is already used by another remote.`,
+        );
+    }
     const description =
         options.description?.trim() ||
         `${metadataName} widget for the workspace.`;
@@ -117,8 +248,7 @@ export default function widgetLibraryGenerator(
     const tags = parseTags(options.tags, widgetName);
     const icon = options.icon ?? "grid";
 
-    const manifest = readManifest(tree);
-    const usedPorts = manifestPorts(manifest);
+    const usedPorts = existingWidgets.map((widget) => widget.port);
     const port = options.port ?? allocateWidgetPort(usedPorts);
 
     if (isReservedPort(port)) {
@@ -139,6 +269,9 @@ export default function widgetLibraryGenerator(
         widgetTitle,
         containerName,
         port,
+        projectId,
+        domainId,
+        groupId,
         icon,
         iconLiteral: JSON.stringify(icon),
         metadataType,
@@ -154,33 +287,24 @@ export default function widgetLibraryGenerator(
         constantName: baseNames.constantName,
     });
 
-    manifest[containerName] = `http://localhost:${port}/remoteEntry.js`;
-    writeJson(tree, MANIFEST_PATH, manifest);
-    addImplicitDependency(tree, `widgets-${widgetName}`);
-    ensureRspackPlugin(tree);
-}
+    tree.write(
+        `configuration/widgets/${metadataType}.json`,
+        `${JSON.stringify(
+            {
+                schemaVersion: 1,
+                widgetType: metadataType,
+                lifecycle: { status: "experimental", reviewBy: "2027-12-31" },
+            },
+            null,
+            4,
+        )}\n`,
+    );
 
-function readManifest(tree: Tree): Record<string, string> {
-    if (!tree.exists(MANIFEST_PATH)) {
-        return {};
-    }
-    return JSON.parse(tree.read(MANIFEST_PATH, "utf-8") ?? "{}");
+    ensureRspackPlugin(tree);
 }
 
 function writeJson(tree: Tree, filePath: string, value: unknown): void {
     tree.write(filePath, `${JSON.stringify(value, null, 4)}\n`);
-}
-
-function manifestPorts(manifest: Record<string, string>): number[] {
-    return Object.values(manifest)
-        .map((entry) => {
-            try {
-                return Number(new URL(entry).port);
-            } catch {
-                return NaN;
-            }
-        })
-        .filter((port) => Number.isInteger(port) && port > 0);
 }
 
 function ensureRspackPlugin(tree: Tree): void {
@@ -200,19 +324,5 @@ function ensureRspackPlugin(tree: Tree): void {
     if (!hasRspackPlugin) {
         nxJson.plugins = [...plugins, "@nx/rspack/plugin"];
         writeJson(tree, NX_JSON_PATH, nxJson);
-    }
-}
-
-function addImplicitDependency(tree: Tree, project: string): void {
-    if (!tree.exists(SHOWCASE_PROJECT_PATH)) {
-        return;
-    }
-    const showcase = JSON.parse(
-        tree.read(SHOWCASE_PROJECT_PATH, "utf-8") ?? "{}",
-    );
-    const dependencies: string[] = showcase.implicitDependencies ?? [];
-    if (!dependencies.includes(project)) {
-        showcase.implicitDependencies = [...dependencies, project].sort();
-        writeJson(tree, SHOWCASE_PROJECT_PATH, showcase);
     }
 }

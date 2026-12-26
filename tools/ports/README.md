@@ -1,6 +1,6 @@
 # ports
 
-Shared workspace port registry, widget port allocation, Nx graph launcher, and devcontainer port validation.
+Shared workspace port registry, widget port allocation, Nx graph launcher, and optional local devcontainer port synchronization.
 
 ## Documentation
 

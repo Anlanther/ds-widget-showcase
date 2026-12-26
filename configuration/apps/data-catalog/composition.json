@@ -1,0 +1,89 @@
+{
+    "schemaVersion": 1,
+    "workflowId": "data-catalog",
+    "appId": "builtin:data-catalog",
+    "ownerProjectId": "data-catalog",
+    "workspaces": [
+        {
+            "key": "catalog",
+            "widgetTypes": [
+                "security-search",
+                "credit-ratings",
+                "core-filter",
+                "core-grid"
+            ],
+            "placements": [
+                {
+                    "placementId": "d6000000-0000-4000-8000-000000000001",
+                    "widgetType": "security-search",
+                    "x": 0,
+                    "y": 0,
+                    "cols": 4,
+                    "rows": 5
+                },
+                {
+                    "placementId": "d6000000-0000-4000-8000-000000000002",
+                    "widgetType": "credit-ratings",
+                    "x": 4,
+                    "y": 0,
+                    "cols": 4,
+                    "rows": 5
+                },
+                {
+                    "placementId": "d6000000-0000-4000-8000-000000000003",
+                    "widgetType": "core-filter",
+                    "x": 8,
+                    "y": 0,
+                    "cols": 4,
+                    "rows": 5
+                },
+                {
+                    "placementId": "d6000000-0000-4000-8000-000000000004",
+                    "widgetType": "core-grid",
+                    "x": 0,
+                    "y": 5,
+                    "cols": 12,
+                    "rows": 5
+                }
+            ],
+            "requiredLinks": [
+                {
+                    "message": "research.instrument-selected.v1",
+                    "publisher": "security-search",
+                    "subscribers": ["credit-ratings"]
+                }
+            ]
+        },
+        {
+            "key": "lineage",
+            "widgetTypes": ["core-filter", "core-grid", "core-chart"],
+            "placements": [
+                {
+                    "placementId": "d6000000-0000-4000-8000-000000000005",
+                    "widgetType": "core-filter",
+                    "x": 0,
+                    "y": 0,
+                    "cols": 4,
+                    "rows": 5
+                },
+                {
+                    "placementId": "d6000000-0000-4000-8000-000000000006",
+                    "widgetType": "core-grid",
+                    "x": 4,
+                    "y": 0,
+                    "cols": 4,
+                    "rows": 5
+                },
+                {
+                    "placementId": "d6000000-0000-4000-8000-000000000007",
+                    "widgetType": "core-chart",
+                    "x": 8,
+                    "y": 0,
+                    "cols": 4,
+                    "rows": 5
+                }
+            ],
+            "requiredLinks": []
+        }
+    ]
+}

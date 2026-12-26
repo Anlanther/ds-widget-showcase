@@ -1,0 +1,15 @@
+{
+    "schemaVersion": 1,
+    "projectId": "regulatory-filings",
+    "domainId": "regulatory-reporting",
+    "description": "Synthetic workflow-only project owning regulatory filing compositions.",
+    "maintainers": ["team-regulatory-reporting"],
+    "reviewers": ["team-regulatory-reporting"],
+    "supportedEnvironments": ["preview", "development"],
+    "releaseApprovers": {
+        "preview": ["team-regulatory-reporting"],
+        "development": ["team-regulatory-reporting"]
+    },
+    "integrationSuites": ["tests/workflow-expansion.spec.ts"],
+    "supportRunbook": "docs/domain-ownership.md"
+}

@@ -4,6 +4,8 @@
 The service imports and optionally injects `HttpClient` from `@angular/common/http`, so widgets and shared widget components can consume the mock data without registering an HTTP provider.
 Its methods return cold RxJS `Observable`s that emit local fixture data after a random 1 to 3 second delay until backend endpoints are wired.
 
+Fixtures include the synthetic pilot instruments `instrument-001` through `instrument-004` used by the research workspace widgets, alongside the broader mock instrument and quote set.
+
 ## Public API
 
 Models exported from `@instrument-service/instrument-service`:

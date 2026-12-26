@@ -1,0 +1,50 @@
+# Project Validation
+
+`tools/projects` validates the ownership and composition records shared by the Nx workspace, local backend and widget generator.
+It runs without executing widget remotes.
+
+## Commands
+
+```sh
+npx nx run projects:check
+npx nx run projects:sync-codeowners
+npx nx run projects:test
+npx nx run local-backend:test
+```
+
+`projects:check` validates all records and exits with a non-zero status on errors.
+`projects:sync-codeowners` rewrites `.github/CODEOWNERS` after record, app composition or path changes.
+`projects:test` runs the registry, grouped inventory, domain group, lifecycle, CODEOWNERS, composition export, launch gate and pilot measurement tests.
+
+## Validated records
+
+- Project records in `configuration/projects/<project-id>.json`, including domain IDs, maintainers, reviewers, environments, release approvers, integration suites and support runbooks.
+- Shared package records with package names, paths, maintainers, reviewers, supported consumers, compatibility windows and consumer validation commands.
+- `project:<id>` and `domain:<id>` ownership tags, grouped widget paths, registered domain widget groups, lifecycle record coverage and dispositions, and duplicate Nx project, widget type, container or port entries.
+- Widget metadata capabilities, including known interop message wire values.
+- Reviewed app seeds under `configuration/apps/<workflow-id>/app.json`.
+- Shared composition definitions under `configuration/apps/<workflow-id>/composition.json`, including app and workspace references, placement IDs, layout bounds, required message links and versioned `composition-export` document validation.
+- Generated `.github/CODEOWNERS` content, including workflow-owned `configuration/apps/<workflow-id>/` entries derived from composition owner projects.
+- Launch gates in `configuration/launch-gates.json`, including required gate evidence, existing suites and releases, and explicit production onboarding approval for projects that declare production support.
+- Pilot measurements in `configuration/measurements/pilot.json`, including recomputed cross-domain reuse counts, timing budgets, request budgets and evidence file references.
+- Widget metadata compatibility fields, while release descriptor, environment pointer, host profile and catalogue compatibility validation lives in `tools/releases` and runs through `npx nx run releases:check`.
+
+## Module layout
+
+- `widget-inventory.mjs` is the public inventory facade over scanning, metadata parsing, config readers and interop wire-value collection.
+- `domain-groups.mjs` validates controlled capability groups in `configuration/domains/<domain>.json` for grouped widget paths.
+- `widget-lifecycle.mjs` validates lifecycle status, review dates and replace, merge or removal dispositions in `configuration/widgets/<widget-type>.json`.
+- `project-registry.mjs` is the public registry facade over record validation, shared package validation, team validation and CODEOWNERS generation.
+- `check-projects.mjs` orchestrates ownership, widget metadata, shared package coverage, composition and CODEOWNERS checks.
+- `composition.mjs` validates composition definitions through focused workspace, placement and link validators.
+- `composition-export.mjs` creates and validates versioned `composition-export` documents and compares canonical composition content for idempotent imports; `composition-export.test.mjs` covers versioning, workflow ID matching and metadata-independent comparison.
+- `launch-gates.mjs` validates declared gates, passed pilot evidence, existing evidence references and production onboarding approval; `launch-gates.test.mjs` covers missing evidence and unapproved production projects.
+- `pilot-measurements.mjs` computes cross-domain reuse from compositions, inventory and registry and validates recorded timing and request metrics; `pilot-measurements.test.mjs` covers computed counts, stale values and over-budget records.
+
+## Related docs
+
+See [domain-ownership.md](../../../docs/domain-ownership.md) for the domain taxonomy, registry schema and review rules.
+See [widget-onboarding.md](../../../docs/widget-onboarding.md) for the onboarding sequence that runs these checks.
+See [releases.md](../../releases/docs/releases.md) for release descriptor, pointer and catalogue compatibility validation.
+See [launch-gates.md](../../../docs/launch-gates.md) for launch-gate policy, pilot measurements and workflow-only project onboarding.
+See [compositions.md](../../../apps/showcase/docs/compositions.md), [local-backend.md](../../local-backend/docs/local-backend.md) and [ADR 0029](../../../docs/adr/0029-workflow-maintainer-composition-authoring-and-promotion.md) for workflow maintainer composition authoring, import, catalogue search and publication validation.

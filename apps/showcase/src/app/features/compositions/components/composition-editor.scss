@@ -1,0 +1,120 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+    min-width: 0;
+    color: var(--ds-color-text);
+    font-family: var(--ds-font-family);
+}
+
+.compedit {
+    @include ds.stack(5);
+}
+
+.compedit__meta {
+    @include ds.surface();
+    @include ds.stack(3);
+    padding: var(--ds-space-4);
+}
+
+.compedit__workspaces,
+.compedit__workspace,
+.compedit__links,
+.compedit__catalogue,
+.compedit__publish {
+    @include ds.surface();
+    @include ds.stack(3);
+    padding: var(--ds-space-4);
+}
+
+.compedit__section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-2);
+}
+
+.compedit__section-header h3 {
+    @include ds.heading(lg);
+    margin: 0;
+}
+
+.compedit__section-header p {
+    margin: var(--ds-space-1) 0 0;
+}
+
+.compedit-meta {
+    @include ds.muted-text(sm);
+}
+
+.compedit__placements,
+.compedit__link-list,
+.compedit__catalogue-list {
+    @include ds.stack(3);
+}
+
+.compedit-placement,
+.compedit-link,
+.compedit-result {
+    @include ds.stack(2);
+    padding: var(--ds-space-3);
+    border: 1px solid var(--ds-color-border);
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-color-surface);
+}
+
+.compedit-placement__header,
+.compedit-result__header,
+.compedit-result__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--ds-space-2);
+}
+
+.compedit-placement__title,
+.compedit-result__title {
+    @include ds.stack(1);
+    min-width: 0;
+}
+
+.compedit-result__description {
+    @include ds.muted-text(sm);
+    margin: 0;
+}
+
+.compedit-link {
+    align-items: end;
+}
+
+.compedit__actions,
+.compedit__publish {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--ds-space-3);
+}
+
+.compedit__publish ds-input {
+    flex: 1 1 260px;
+    min-width: 0;
+}
+
+.compedit__catalogue-search {
+    flex: 1 1 280px;
+    min-width: 0;
+}
+
+@include ds.breakpoint-down(md) {
+    .compedit__meta,
+    .compedit__workspaces,
+    .compedit__workspace,
+    .compedit__links,
+    .compedit__catalogue,
+    .compedit__publish {
+        padding: var(--ds-space-3);
+    }
+}

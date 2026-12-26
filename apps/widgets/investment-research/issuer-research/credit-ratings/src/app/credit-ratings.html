@@ -1,0 +1,65 @@
+<app-widget-frame
+    data-test="wframe-root"
+    [title]="host().title"
+    [subtitle]="host().subtitle"
+    [icon]="host().icon"
+    [iconTone]="host().iconTone"
+    [tags]="host().tags"
+    [cols]="host().cols"
+    [rows]="host().rows"
+    [manageable]="host().manageable"
+    (edit)="requestEdit()"
+    (remove)="requestRemove()"
+>
+    <wk-instrument-panel
+        [identity]="identity"
+        [(selectedInstrumentId)]="selectedInstrumentId"
+        [loading]="ratingResource.isLoading()"
+        [errorMessage]="errorMessage()"
+        emptyIcon="target"
+        emptyHeading="No instrument selected"
+        [emptyDescription]="noSelectionMessage"
+        loadingHeading="Credit rating"
+        loadingDescription="Resolving the selected instrument..."
+        errorHeading="Credit rating unavailable"
+        testIdPrefix="credrat"
+        (retry)="reload()"
+    >
+        @if (rating(); as rating) {
+        <ds-card data-test="credrat-card" variant="filled" padding="sm">
+            <ds-inline justify="between" [gap]="2">
+                <span
+                    class="credit-ratings__issuer"
+                    data-test="credrat-instrument"
+                >
+                    {{ rating.issuerName }}
+                </span>
+                <ds-badge size="sm" variant="info" data-test="credrat-rating">
+                    {{ rating.rating }}
+                </ds-badge>
+            </ds-inline>
+            <p class="credit-ratings__meta">
+                <span data-test="credrat-outlook"
+                    >Outlook: {{ rating.outlook }}</span
+                >
+                <span data-test="credrat-agency">{{ rating.agency }}</span>
+            </p>
+            <p class="credit-ratings__asof">
+                As of
+                <time [attr.datetime]="rating.updatedAt"
+                    >{{ rating.updatedAt | dsDate: "dd MMM yyyy" }}</time
+                >
+            </p>
+        </ds-card>
+        } @else {
+        <ds-empty-state
+            data-test="credrat-missing"
+            [fill]="true"
+            [framed]="true"
+            icon="info"
+            heading="No credit rating"
+            description="No credit rating is available for the selected instrument."
+        />
+        }
+    </wk-instrument-panel>
+</app-widget-frame>

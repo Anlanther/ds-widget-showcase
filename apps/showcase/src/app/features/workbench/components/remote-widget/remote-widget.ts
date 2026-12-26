@@ -2,6 +2,7 @@ import { NgComponentOutlet } from "@angular/common";
 import {
     Component,
     computed,
+    effect,
     inject,
     input,
     output,
@@ -13,6 +14,8 @@ import type {
     WidgetActionHandler,
     WidgetHostInputs,
 } from "@shared-state/shared-state";
+import { WidgetCatalog } from "../../../../core/federation/widget-catalog";
+import { WidgetUsageService } from "../../../../core/federation/widget-usage.service";
 import type { WorkspaceWidget } from "../../models/workbench.model";
 import { RemoteWidgetLoader } from "../../services/remote-widget-loader";
 
@@ -24,6 +27,8 @@ import { RemoteWidgetLoader } from "../../services/remote-widget-loader";
 })
 export class RemoteWidget {
     private readonly loader = inject(RemoteWidgetLoader);
+    private readonly catalog = inject(WidgetCatalog);
+    private readonly usage = inject(WidgetUsageService);
 
     readonly type = input.required<string>();
     readonly widget = input.required<WorkspaceWidget>();
@@ -34,6 +39,11 @@ export class RemoteWidget {
 
     private readonly forwardAction: WidgetActionHandler = (action) =>
         this.action.emit(action);
+
+    protected readonly unavailableEntry = computed(() => {
+        const entry = this.catalog.entryFor(this.type());
+        return entry?.disabled ? entry : undefined;
+    });
 
     protected readonly loadedComponent = resource({
         params: () => this.type(),
@@ -63,6 +73,30 @@ export class RemoteWidget {
         },
         { debugName: "remoteWidget.componentInputs" },
     );
+
+    constructor() {
+        let recordedComponent: unknown = null;
+        let recordedError: unknown = null;
+        effect(
+            () => {
+                const error = this.loadedComponent.error();
+                if (error) {
+                    if (error !== recordedError) {
+                        recordedError = error;
+                        this.usage.record(this.type(), "load-failure");
+                    }
+                    return;
+                }
+                const component = this.loadedComponent.value();
+                if (component && component !== recordedComponent) {
+                    recordedComponent = component;
+                    recordedError = null;
+                    this.usage.record(this.type(), "render");
+                }
+            },
+            { debugName: "remoteWidget.usage" },
+        );
+    }
 
     protected retry(): void {
         this.loadedComponent.reload();

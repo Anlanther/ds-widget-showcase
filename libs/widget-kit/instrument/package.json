@@ -1,0 +1,11 @@
+{
+    "name": "@widget-kit/instrument",
+    "version": "0.0.1",
+    "description": "Shared instrument-selection panel for widgets that resolve data for a selected research instrument.",
+    "peerDependencies": {
+        "@angular/core": "^22.0.0",
+        "@design-system/ui": "0.0.1",
+        "@interop/interop": "0.0.1"
+    },
+    "sideEffects": false
+}

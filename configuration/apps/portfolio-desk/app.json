@@ -1,0 +1,19 @@
+{
+    "id": "builtin:portfolio-desk",
+    "slug": "portfolio-desk",
+    "name": "Portfolio Desk",
+    "description": "Private portfolio workspace for exposure monitoring.",
+    "category": "Portfolio",
+    "tags": ["portfolio", "exposure", "private"],
+    "icon": "layers",
+    "iconTone": "primary",
+    "workspaces": [
+        {
+            "key": "desk",
+            "label": "Desk",
+            "icon": "layers",
+            "description": "Monitor exposure in a separate private app.",
+            "widgetTypes": ["portfolio-exposure"]
+        }
+    ]
+}

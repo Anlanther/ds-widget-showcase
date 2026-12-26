@@ -1,7 +1,7 @@
 # user-directory-service
 
-Mock async user and team directory service for workspace widgets.
-Published as `@user-directory-service/user-directory-service`.
+Mock async user and team directory service for employee and team lookups, desk staffing views and reviewer or approver discovery in widget and workflow surfaces.
+Published as `@user-directory-service/user-directory-service` and owned by `employee-directory` under `people-rewards`.
 
 ## Documentation
 

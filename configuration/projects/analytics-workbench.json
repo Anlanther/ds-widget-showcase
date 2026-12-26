@@ -1,0 +1,15 @@
+{
+    "schemaVersion": 1,
+    "projectId": "analytics-workbench",
+    "domainId": "analytics-reporting",
+    "description": "Synthetic workflow-only project owning cross-domain analytics dashboard compositions.",
+    "maintainers": ["team-analytics-reporting"],
+    "reviewers": ["team-analytics-reporting"],
+    "supportedEnvironments": ["preview", "development"],
+    "releaseApprovers": {
+        "preview": ["team-analytics-reporting"],
+        "development": ["team-analytics-reporting"]
+    },
+    "integrationSuites": ["tests/workflow-expansion.spec.ts"],
+    "supportRunbook": "docs/domain-ownership.md"
+}

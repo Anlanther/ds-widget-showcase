@@ -1,15 +1,22 @@
-@if (loadedComponent.isLoading()) {
+@if (unavailableEntry(); as unavailable) {
+<ds-empty-state
+    data-test="widget-unavailable"
+    [framed]="true"
+    icon="alert-triangle"
+    tone="warning"
+    [heading]="widget().metadata.name"
+    [description]="
+        unavailable.disabledReason ??
+        'This widget is disabled in the active release catalogue.'
+    "
+/>
+} @else if (loadedComponent.isLoading()) {
 <ds-empty-state
     data-test="widget-loading"
     [framed]="true"
     [loading]="true"
     [heading]="widget().metadata.name"
     description="Loading widget remote..."
-/>
-} @else if (loadedComponent.value(); as remoteComponent) {
-<ng-container
-    [ngComponentOutlet]="remoteComponent"
-    [ngComponentOutletInputs]="componentInputs()"
 />
 } @else if (loadedComponent.error()) {
 <ds-empty-state
@@ -29,6 +36,11 @@
         Retry
     </ds-button>
 </ds-empty-state>
+} @else if (loadedComponent.value(); as remoteComponent) {
+<ng-container
+    [ngComponentOutlet]="remoteComponent"
+    [ngComponentOutletInputs]="componentInputs()"
+/>
 } @else {
 <ds-empty-state
     data-test="widget-loading"

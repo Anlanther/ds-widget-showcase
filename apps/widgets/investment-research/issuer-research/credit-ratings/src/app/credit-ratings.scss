@@ -1,0 +1,25 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+    height: 100%;
+    min-height: 0;
+}
+
+.credit-ratings__issuer {
+    font-weight: 600;
+    @include ds.truncate();
+}
+
+.credit-ratings__meta {
+    @include ds.muted-text(xs);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-space-2);
+    margin: var(--ds-space-2) 0 0;
+}
+
+.credit-ratings__asof {
+    @include ds.subtle-text(xs);
+    margin: var(--ds-space-2) 0 0;
+}

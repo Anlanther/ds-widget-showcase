@@ -1,0 +1,30 @@
+{
+    "id": "builtin:operational-risk",
+    "slug": "operational-risk",
+    "name": "Operational Risk",
+    "description": "Review issuer, portfolio and control risk with incidents and oversight workspaces.",
+    "category": "Risk",
+    "tags": ["risk", "controls", "incidents", "exposure", "workflow"],
+    "icon": "shield",
+    "iconTone": "warning",
+    "workspaces": [
+        {
+            "key": "oversight",
+            "label": "Oversight",
+            "icon": "shield",
+            "description": "Evaluate issuer research, ratings and exposure for risk oversight.",
+            "widgetTypes": [
+                "security-search",
+                "credit-ratings",
+                "portfolio-exposure"
+            ]
+        },
+        {
+            "key": "incidents",
+            "label": "Incidents",
+            "icon": "activity",
+            "description": "Track risk incidents and controls in a filtered data workspace.",
+            "widgetTypes": ["core-filter", "core-grid", "core-chart"]
+        }
+    ]
+}

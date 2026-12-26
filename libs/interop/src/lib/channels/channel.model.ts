@@ -9,8 +9,8 @@ export const SHARED_CHANNEL_COLORS = [
 export type SharedChannelColor = (typeof SHARED_CHANNEL_COLORS)[number];
 
 /**
- * Per-app channel selection. `private` always resolves to the owning app's own
- * channel, never to a shared channel key.
+ * Per-app channel selection. `private` resolves inside the owning app and
+ * workspace, never to a shared channel key.
  */
 export type AppChannelSelection =
     | { readonly kind: "private" }
@@ -45,21 +45,24 @@ export function isAppChannelSelection(
 
 /**
  * Resolves a per-app selection into the runtime channel key used by the bus.
- * Private channels always include the app ID so two apps never share one.
+ * Private channels include the app and workspace IDs so neither another app nor
+ * another workspace in the same app can receive private messages.
  */
 export function resolveAppChannelKey(
     appId: string,
     selection: AppChannelSelection,
+    workspaceId?: string,
 ): string {
-    return selection.kind === "private"
-        ? `private:${appId}`
-        : `shared:${selection.color}`;
+    if (selection.kind === "shared") {
+        return `shared:${selection.color}`;
+    }
+    return workspaceId ? `private:${appId}:${workspaceId}` : `private:${appId}`;
 }
 
 export function appChannelSelectionLabel(
     selection: AppChannelSelection,
 ): string {
     return selection.kind === "private"
-        ? "Private (this app)"
+        ? "Private (this workspace)"
         : `${selection.color.charAt(0).toUpperCase()}${selection.color.slice(1)}`;
 }

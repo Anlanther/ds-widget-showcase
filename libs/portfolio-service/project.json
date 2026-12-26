@@ -1,0 +1,41 @@
+{
+    "name": "portfolio-service",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/portfolio-service/src",
+    "prefix": "portfolio",
+    "tags": [
+        "type:util",
+        "project:portfolio-exposure",
+        "domain:portfolio-management"
+    ],
+    "projectType": "library",
+    "release": {
+        "version": {
+            "manifestRootsToUpdate": ["dist/{projectRoot}"],
+            "currentVersionResolver": "git-tag",
+            "fallbackCurrentVersionResolver": "disk"
+        }
+    },
+    "targets": {
+        "build": {
+            "executor": "@nx/angular:package",
+            "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+            "defaultConfiguration": "production",
+            "options": {
+                "project": "libs/portfolio-service/ng-package.json",
+                "tsConfig": "libs/portfolio-service/tsconfig.lib.json"
+            },
+            "configurations": {
+                "production": {
+                    "tsConfig": "libs/portfolio-service/tsconfig.lib.prod.json"
+                },
+                "development": {}
+            }
+        },
+        "nx-release-publish": {
+            "options": {
+                "packageRoot": "dist/{projectRoot}"
+            }
+        }
+    }
+}

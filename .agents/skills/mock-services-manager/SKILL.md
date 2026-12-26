@@ -10,7 +10,9 @@ The guiding rule is that every mock service behaves like a slow remote API: cold
 
 ## Rules
 
-- Mock service libraries include `libs/order-service`, `libs/instrument-service`, and `libs/user-directory-service`; each exports an Angular `@Service()` singleton from its own path alias.
+- Mock service libraries include `libs/order-service`, `libs/instrument-service`, `libs/user-directory-service`, `libs/chat-service`, and the domain-owned pilot adapters `libs/research-service` and `libs/portfolio-service`; each exports an Angular `@Service()` singleton from its own path alias.
+- `libs/date-service` is a shared core date utility rather than a mock domain service and stays outside the domain service rule; `libs/research-service` and `libs/portfolio-service` are owned by `issuer-research` and `portfolio-exposure`; `libs/order-service` is owned by `order-execution` under `trading-execution`; and `libs/user-directory-service` is owned by `employee-directory` under `people-rewards` for employee and team lookups, desk staffing views and reviewer or approver discovery. Those domain-owned services use narrow public contracts for their consumers, while `libs/instrument-service` and `libs/chat-service` remain shared mock domain services and `tools/local-backend` is the separate local HTTP mock backend.
+- `tools/local-backend` owns shared definition, composition, release descriptor, environment pointer, catalogue snapshot, disabled widget and audit records with expected-revision checks, access filtering and deterministic fixture reset; do not add those records to mock service libraries. Seed them from `configuration/projects`, `configuration/apps`, `configuration/releases`, `configuration/environments` and `configuration/host`, and add negative tests for `400`, `403` and `409` cases beside the happy path.
 - Widgets and `@widget-kit/*` shared components consume services through injection; components never inject `HttpClient` directly.
 - Every mock service response must wait a random 1 to 3 seconds before emitting.
 - Implement the delay once per library in `src/lib/internal/mock-response.ts` with `MIN_MOCK_DELAY_MS = 1000`, `MAX_MOCK_DELAY_MS = 3000`, and a random integer delay passed to RxJS `timer(...)`.
@@ -40,6 +42,7 @@ The guiding rule is that every mock service behaves like a slow remote API: cold
     - Update the package's service document and its `docs/index.md` summary when the public purpose changes.
     - When a widget or shared widget component needs a new API operation, extend the existing domain service instead of calling `HttpClient` from the component.
 4. When creating a new mock service library, follow an existing `*-service` package layout: `project.json`, `src/index.ts`, public service types, the service class, `src/lib/internal/mock-<domain>.ts`, and `src/lib/internal/mock-response.ts`.
+   Place domain-specific fixtures in `libs/<domain>-service`, keep the public contract narrow, tag the library with `project:<id>` and `domain:<id>`, and add a matching negative or missing-data case when a widget must handle unsupported identifiers.
    A service used only inside one shared widget component may start as an internal service in its widget-kit library and move here when a second consumer appears or its state must be shared.
 5. Add the new service to the workspace singleton list in `tools/module-federation/shared.ts`, add its package docs index and service document, and link the package from `docs/index.md`.
    Add every new `@widget-kit/<domain>` package to `createSharedConfig()` as well.
@@ -51,8 +54,10 @@ The guiding rule is that every mock service behaves like a slow remote API: cold
 Run lint and build for every touched library:
 
 ```sh
-npx nx run-many -t lint -p order-service,instrument-service,user-directory-service --skip-nx-cache
-npx nx run-many -t build -p order-service,instrument-service,user-directory-service --skip-nx-cache
+npx nx run-many -t lint -p order-service,instrument-service,chat-service,research-service,portfolio-service,user-directory-service --skip-nx-cache
+npx nx run-many -t build -p order-service,instrument-service,chat-service,research-service,portfolio-service,user-directory-service --skip-nx-cache
+npx nx run projects:check
+npx nx run releases:check
 ```
 
 Then verify the delay rule holds across mock services:
@@ -61,10 +66,10 @@ Then verify the delay rule holds across mock services:
 rg -n "MIN_MOCK_DELAY_MS|MAX_MOCK_DELAY_MS|DEFAULT_MOCK_DELAY_MS|timer\\(|setTimeout" libs/*-service/src
 ```
 
-Confirm every request/response mock service uses `MIN_MOCK_DELAY_MS` of `1000` and `MAX_MOCK_DELAY_MS` of `3000`, and no fixed short delay remains; `libs/chat-service` is the documented streaming exception and must keep its `MIN_STREAM_TOTAL_MS` and `MAX_STREAM_TOTAL_MS` bounds and delta cadence instead.
+Confirm every request/response mock service uses `MIN_MOCK_DELAY_MS` of `1000` and `MAX_MOCK_DELAY_MS` of `3000`, without fixed short delays; `libs/chat-service` is the documented streaming exception and must keep its `MIN_STREAM_TOTAL_MS` and `MAX_STREAM_TOTAL_MS` bounds and delta cadence instead.
 Include any consuming `widget-kit-<domain>` and `widgets-<name>` projects in lint and build validation when service APIs or state change.
 Run any existing unit tests for the touched libraries if they exist.
-Verify no native date usage remains in mock services:
+Verify mock services contain no native date usage:
 
 ```sh
 rg -n "new Date|Date\.now|Date\.parse|Date\.UTC|from \"luxon\"|from 'luxon'" libs/*-service/src

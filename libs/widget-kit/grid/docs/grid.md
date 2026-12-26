@@ -206,7 +206,7 @@ When following a service documentation example that uses `rxResource()`, adapt t
 
 ## Enterprise licensing
 
-AG Grid Enterprise is not installed today and grids use Community modules only.
+AG Grid Enterprise is not installed and grids use Community modules only.
 The codebase is prepared for later Enterprise adoption without committing a licence key.
 
 When Enterprise is purchased:

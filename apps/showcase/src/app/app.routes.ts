@@ -4,6 +4,8 @@ import { ShowcaseHostBridge } from "./core/host/showcase-host-bridge";
 import { authRoutes } from "./features/auth/auth.routes";
 import { AppCatalogStore } from "./features/apps/state/app-catalog/app-catalog.store";
 import { UserAppsStore } from "./features/apps/state/user-apps.store";
+import { CompositionsStore } from "./features/compositions/state/compositions.store";
+import { WidgetLifecycleStore } from "./features/widget-lifecycle/state/widget-lifecycle.store";
 import { AppChannelStore } from "./features/workbench/state/app-channel/app-channel.store";
 import { WorkspaceSelectionStore } from "./features/workbench/state/workspace-selection/workspace-selection.store";
 import { WorkspaceSidebarStore } from "./features/workbench/state/workspace-sidebar/workspace-sidebar.store";
@@ -22,6 +24,8 @@ export const appRoutes: Route[] = [
             AppChannelStore,
             AppCatalogStore,
             UserAppsStore,
+            CompositionsStore,
+            WidgetLifecycleStore,
             ShellNavigationStore,
             ShowcaseHostBridge,
         ],

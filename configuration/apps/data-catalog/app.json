@@ -1,0 +1,31 @@
+{
+    "id": "builtin:data-catalog",
+    "slug": "data-catalog",
+    "name": "Data Catalog",
+    "description": "Govern issuer, ratings and reference data across research and portfolio domains.",
+    "category": "Data Governance",
+    "tags": ["data", "catalog", "lineage", "governance", "research"],
+    "icon": "layers",
+    "iconTone": "info",
+    "workspaces": [
+        {
+            "key": "catalog",
+            "label": "Catalog",
+            "icon": "layers",
+            "description": "Search securities and inspect ratings alongside catalogue data grids.",
+            "widgetTypes": [
+                "security-search",
+                "credit-ratings",
+                "core-filter",
+                "core-grid"
+            ]
+        },
+        {
+            "key": "lineage",
+            "label": "Lineage",
+            "icon": "activity",
+            "description": "Inspect reference-data controls and data quality charts.",
+            "widgetTypes": ["core-filter", "core-grid", "core-chart"]
+        }
+    ]
+}

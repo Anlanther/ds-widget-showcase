@@ -22,11 +22,11 @@ This document covers working on the design system packages and the workspace gua
 - `libs/design-system/ui/.storybook` contains Storybook configuration, preview providers, and preview styles.
 - Each component package has its own `project.json`, `package.json`, `ng-package.json`, TypeScript configs, `src/index.ts`, `README.md`, and `docs/` folder.
 - Components are previewed through colocated `*.stories.ts` files in Storybook.
-- `apps/widgets/<widget-name>` is an independently deployable Module Federation remote application that composes design system components and `app-widget-frame` from `libs/widget-frame`, and exposes `./Widget` and `./Metadata`.
+- `apps/widgets/<domain>/<widget-group>/<widget-name>` is an independently deployable Module Federation remote application that composes design system components and `app-widget-frame` from `libs/widget-frame`, and exposes `./Widget` and `./Metadata`; the domain folder matches the widget's `domain:<id>` tag, the group matches `configuration/domains/<domain>.json`, and build artifacts stay under `dist/apps/widgets/<widget-name>/browser`.
 - `libs/widget-frame` is the shared `@widget-frame/widget-frame` shell library used by every widget remote instead of `ds-card`.
 - Shared widget component libraries for domain-aware components used by multiple widgets live under `libs/widget-kit/<domain>` as `@widget-kit/<domain>` packages; see [shared-widget-components.md](./shared-widget-components.md).
 - `tools/module-federation` contains the shared singleton runtime config in `shared.ts` and Rspack federation overrides in `rspack.ts` used by the host and widget remotes.
-- `tools/widget-plugin` is the local Nx plugin with the `widget-library` generator used to create widget remotes.
+- `tools/widget-plugin` is the local Nx plugin with the `widget-library` generator used to create nested widget remotes; the generator requires a registered `--project`, reads the ownership record and widget inventory, and does not edit host manifest or `implicitDependencies` files.
 - `apps/showcase` is the Module Federation host application used to verify the design system end to end.
 
 Each component package compiles through `ng-packagr` from its own `ng-package.json`.
@@ -121,6 +121,8 @@ This table is the canonical tag reference; other workspace docs and skills link 
 | `type:app`           | `type:app`, `type:widget-lib`, `type:ui`, `type:tokens`, `type:icons`, `type:styles`, `type:util` |
 
 The workspace uses `scope:design-system`, `scope:widgets`, `scope:showcase`, and `scope:workspace` tags in addition to the type tags.
+Widget remotes and domain-owned service libraries also carry one `project:<id>` and one `domain:<id>` tag validated by `npx nx run projects:check`; these tags classify ownership and are intentionally not import constraints, so declared public libraries remain importable across domains while remotes cannot import another remote or the host; see [domain-ownership.md](./domain-ownership.md).
+Shared widget-kit packages record their maintainers, reviewers, supported consumers, compatibility window and consumer validation commands in the owning project's `sharedPackages` registry entry and are registered in `createSharedConfig()`; see [shared-widget-components.md](./shared-widget-components.md#shared-package-registry-records).
 Do not add Angular or UI imports to tokens, styles, or icons.
 Do not add app imports to the design system packages.
 `type:styles` libraries expose Sass files consumed through `stylePreprocessorOptions.includePaths` or `lib.styleIncludePaths`; ESLint module boundaries do not inspect those Sass imports, so keep Sass entry points documented and linted.
@@ -166,8 +168,9 @@ Build outputs:
 The tokens build copies `tokens.css`, `density.json`, and the `themes/` token library sources into the package output.
 Each component package declares its `@design-system/*` dependencies and lists them in `allowedNonPeerDependencies` in its `ng-package.json`.
 The `ui`, form, and picker packages declare `@angular/forms` alongside `@angular/common` and `@angular/core` as peer dependencies.
-Widget remote builds write `remoteEntry.js` and assets to `dist/apps/widgets/<widget-name>/browser`, and the showcase host build writes to `dist/apps/showcase/browser`.
+Widget remote builds write `remoteEntry.js` and assets to the stable path `dist/apps/widgets/<widget-name>/browser`, even when the remote lives under `apps/widgets/<domain>/<widget-group>/<widget-name>`, and the showcase host build writes to `dist/apps/showcase/browser`.
 Widget-kit packages build to `dist/libs/widget-kit/<domain>`, and `libs/widget-frame` builds to `dist/libs/widget-frame`.
+Keep generator templates and committed widget Rspack configs in sync with shared federation helpers and stable build output paths.
 See [local-registry.md](./local-registry.md) for local publishing details.
 
 ## Checks and CI
@@ -176,6 +179,11 @@ The GitHub Actions workflow `.github/workflows/ci.yml` runs:
 
 ```sh
 npx nx run design-system-tokens:check-generated
+npx nx run projects:check
+npx nx run ports:check
+npx nx run interop:check-docs
+npm run docs:check
+npm run test:tools
 npx nx run-many -t lint
 npm run lint:styles
 npx nx run-many -t build --skip-nx-cache
@@ -184,29 +192,11 @@ npx nx run-many -t build --skip-nx-cache
 `run-many` runs every project that defines the target when `-p` is omitted, so new projects are covered without editing the workflow.
 Manual Showcase and Storybook deployments use separate `workflow_dispatch` workflows with `github-pages` and `production` environment options that run the same checks plus target and built-artifact tests before publishing; see [deployment.md](./deployment.md).
 
-Useful local commands (run the gateway, showcase, widget dev server, and backend commands in separate terminals):
+Use [workspace-commands.md](./workspace-commands.md) for local build, serve, test, lint, validation and generation commands.
+Run the gateway, showcase, widget dev server and backend commands in separate terminals.
 
-```sh
-npm run lint:styles
-npx nx run-many -t lint
-npx nx run-many -t build --skip-nx-cache
-npm run test:visual
-npx nx run local-backend:serve
-npx nx run local-widget-host:serve
-npx nx run showcase:local
-npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-message
-npx nx run-many -t serve -p showcase widgets-send-message
-npx nx run widgets-core-filter:e2e
-npx nx run widgets-core-grid:e2e
-npx nx run widgets-core-chart:e2e
-npx nx run widgets-showcase-console:e2e
-npm run graph
-```
-
-The workspace has no unit test targets configured yet.
-Storybook stories provide the interactive component preview, and Playwright covers the host and widget-remote flows.
-The root Playwright suite, run with `npm run test:visual`, resets the Playwright state file and runs all specs under `tests/`: the visual baseline for the authorize page, Apps, My Apps, the Interopability workspace, and the Console Lab workspace, plus the core grid, core chart, and showcase console specs.
-`npm run test:visual:update` refreshes reviewed intentional visual snapshots.
-Widget-local Playwright tests run with `npx nx run widgets-core-filter:e2e`, `npx nx run widgets-core-grid:e2e`, `npx nx run widgets-core-chart:e2e`, and `npx nx run widgets-showcase-console:e2e`.
-The root suite includes `tests/mobile.spec.ts`, which covers phone portrait and landscape flows with touch emulation.
-Add unit, accessibility, mobile, and end-to-end tests before treating component contracts as stable across many applications.
+The workspace has no unit test targets for Angular components yet.
+Node tooling tests run through `npm run test:tools` and the `test` targets on `local-widget-host`, `projects`, `widget-plugin` and `docs`.
+Storybook stories provide interactive component previews, and Playwright covers host and widget-remote flows.
+The root Playwright suite runs all specs under `tests/`, including mobile portrait and landscape coverage in `tests/mobile.spec.ts`.
+Add unit, accessibility, mobile and end-to-end tests before treating component contracts as stable across many applications.

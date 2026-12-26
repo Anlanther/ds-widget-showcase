@@ -19,10 +19,10 @@ Every path is relative to the project root.
 
 Read only the files a step needs.
 
-| File | Read when |
-| --- | --- |
-| `references/adding-a-message-type.md` | Adding or changing a message type, payload interface, catalog metadata, or catalog documentation. |
-| `references/host-integration.md` | Wiring or changing showcase channel persistence, host command handlers, or the boundary between interop and showcase host logic. |
+| File                                  | Read when                                                                                                                        |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `references/adding-a-message-type.md` | Adding or changing a message type, payload interface, catalog metadata, or catalog documentation.                                |
+| `references/host-integration.md`      | Wiring or changing showcase channel persistence, host command handlers, or the boundary between interop and showcase host logic. |
 
 ## 1. Classify the change and check the boundary
 
@@ -35,16 +35,11 @@ Read only the files a step needs.
 
 ## 2. Implement interop contracts and runtime
 
-- Message types use the `InteropMessageType` string enum, one payload interface per type, `InteropMessagePayloadMap`, `InteropMessage`, and `InteropMessageEnvelope`.
-- Host commands use the `HostCommandType` string enum, per-command payload interfaces, `HostCommandPayloadMap`, and `HostCommand` union.
-- Keep existing wire values stable unless a deliberate migration is documented; add new enum members instead of repurposing values.
-- Keep `INTEROP_MESSAGE_CATALOG` exhaustive with `type`, `label`, `description`, `icon`, and one of the semantic severities `info`, `warning`, or `danger`.
-- Do not import `@design-system/*` into `libs/interop`; catalog metadata stays design-system-agnostic.
-- Keep `InteropService` as the root `@Service()` singleton owning app channel selections, publish-time routing, subscriptions, self-echo default exclusion, and error isolation.
-- Keep `injectInterop` as the widget-scoped client with `publish`, `subscribe`, `subscribeMany`, `subscribeAll`, reactive `selection`, and `DestroyRef` cleanup.
-- Use `createInteropMessage(type, payload)` instead of repeating publish switches, and `subscribeMany` instead of manual subscription arrays.
-- Do not add `@Broadcast`, `@Subscribe`, or class decorators. Use the typed service and client API; [ADR 0015](../../../docs/adr/0015-interop-library-and-message-catalog.md) records the rejected decorator alternative.
-- Register any new shared runtime package in `createSharedConfig()` in `tools/module-federation/shared.ts`, and keep `@interop/interop` shared as a singleton.
+Follow `.github/instructions/interop-instructions.md` for message types, payloads, catalog metadata, versioned wire values, channel keys, host commands and runtime boundaries.
+Open `references/adding-a-message-type.md` for the ordered file-by-file checklist when adding a message type.
+Keep contract types and runtime in `libs/interop/src/lib/` and keep `INTEROP_MESSAGE_CATALOG` exhaustive with `type`, `label`, `description`, `icon` and severity metadata.
+Keep `InteropService` as the root `@Service()` singleton and `injectInterop` as the widget-scoped client with `publish`, `subscribe`, `subscribeMany`, `subscribeAll`, reactive `selection` and `DestroyRef` cleanup.
+Register any new shared runtime package in `createSharedConfig()` in `tools/module-federation/shared.ts`, and keep `@interop/interop` shared as a singleton.
 
 ## 3. Apply the showcase host boundary
 
@@ -58,7 +53,7 @@ Read only the files a step needs.
 - Document every message type in `libs/interop/docs/message-catalog.md` with its enum member, wire value, payload interface, payload shape, catalog metadata, and usage.
 - Document every host command type in `libs/interop/docs/host-commands.md`.
 - Update `libs/interop/docs/index.md` and `libs/interop/README.md` when files, behavior, or commands change.
-- Update the root `docs/index.md`, `docs/workspace-projects.md`, `docs/workspace.md`, showcase docs, widget docs, widget-kit grid docs, and tooling docs when package placement, API names, or links change.
+- Update the root `docs/index.md`, `docs/workspace-projects/shared-libraries.md`, `docs/workspace.md`, showcase docs, widget docs, widget-kit grid docs, and tooling docs when package placement, API names, or links change.
 - Update `.github/instructions/interop-instructions.md`, `AGENTS.md`, and related skills when conventions or boundaries change.
 - Record a new decision with `adr-creator` instead of contradicting ADR 0015 silently.
 
@@ -69,6 +64,7 @@ Read only the files a step needs.
     ```sh
     npx nx build interop
     npx nx run interop:check-docs
+    npx nx run projects:check
     ```
 
 2. Lint and build affected projects:

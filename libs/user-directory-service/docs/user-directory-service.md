@@ -3,6 +3,13 @@
 `user-directory-service` (`@user-directory-service/user-directory-service`) provides shared Angular services for user and team directory lookups in widgets and shared widget components.
 The service imports and optionally injects `HttpClient` from `@angular/common/http`, so widgets and shared widget components can consume the mock data without registering an HTTP provider.
 Its methods return cold RxJS `Observable`s that emit local fixture data after a random 1 to 3 second delay until backend endpoints are wired.
+The library is owned by the `employee-directory` project under `people-rewards` and carries `project:employee-directory` and `domain:people-rewards` ownership tags.
+
+## Typical use cases
+
+- An employee and team directory for `people-rewards` workflows, filtering active users by department, role, team or status.
+- Desk and team staffing views that resolve team members from a selected team identifier.
+- Reviewer and approver discovery in workflow automation, finding a team lead or eligible department member by role or status before assigning a step.
 
 ## Public API
 

@@ -1,0 +1,19 @@
+{
+    "id": "builtin:client-reporting",
+    "slug": "client-reporting",
+    "name": "Client Reporting",
+    "description": "Assemble portfolio exposure, charts, and tables for client reporting packs.",
+    "category": "Reporting",
+    "tags": ["reporting", "client", "portfolio", "chart"],
+    "icon": "chart",
+    "iconTone": "primary",
+    "workspaces": [
+        {
+            "key": "report",
+            "label": "Report",
+            "icon": "chart",
+            "description": "Compose portfolio exposure and performance views for client reports.",
+            "widgetTypes": ["portfolio-exposure", "core-chart", "core-grid"]
+        }
+    ]
+}

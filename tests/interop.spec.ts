@@ -8,6 +8,14 @@ interface SelfEchoResult {
     readonly otherReceived: number;
 }
 
+interface WorkspaceRoutingResult {
+    readonly bridgeAvailable: boolean;
+    readonly sameWorkspace: number;
+    readonly otherWorkspace: number;
+    readonly privateKeys: readonly string[];
+    readonly sharedKey: string;
+}
+
 async function openInteropabilityApp(
     page: import("@playwright/test").Page,
     authorizePage: { signIn(): Promise<void> },
@@ -41,7 +49,11 @@ test.describe("interop messaging", () => {
     test.describe.configure({ timeout: 120000 });
 
     test.beforeAll(async () => {
-        await waitForWidgetRemotes();
+        await waitForWidgetRemotes([
+            "widgets_send_message",
+            "widgets_receive_message",
+            "widgets_message_logger",
+        ]);
     });
 
     test("delivers info, warning, and alert messages to subscribers", async ({
@@ -171,6 +183,138 @@ test.describe("interop messaging", () => {
             selfEcho: 0,
             otherReceived: 1,
         });
+    });
+
+    test("isolates private channels per workspace and shares colour channels app-wide", async ({
+        page,
+        authorizePage,
+    }) => {
+        await page.goto(APP_URLS.root);
+        await authorizePage.signIn();
+        await expect(page.getByTestId("apps-heading")).toBeVisible();
+
+        const result = await page.evaluate((): WorkspaceRoutingResult => {
+            const bridge = (globalThis as unknown as Record<string, unknown>)[
+                "__showcase"
+            ] as
+                | {
+                      channels: {
+                          channelKeyForApp(
+                              appId: string,
+                              workspaceId?: string,
+                          ): string;
+                          setAppChannel(
+                              appId: string,
+                              selection: { kind: "shared"; color: string },
+                          ): void;
+                          resetAppChannels(): void;
+                          subscribe(
+                              resolveSender: () => {
+                                  appId: string;
+                                  workspaceId: string;
+                                  widgetId: string;
+                              },
+                              type: string,
+                              handler: () => void,
+                          ): { unsubscribe(): void };
+                          publish(
+                              sender: {
+                                  appId: string;
+                                  workspaceId: string;
+                                  widgetId: string;
+                              },
+                              message: {
+                                  type: string;
+                                  payload: { text: string };
+                              },
+                          ): void;
+                      };
+                  }
+                | undefined;
+            if (!bridge) {
+                return {
+                    bridgeAvailable: false,
+                    sameWorkspace: 0,
+                    otherWorkspace: 0,
+                    privateKeys: [],
+                    sharedKey: "",
+                };
+            }
+            const appId = "test:workspace-routing";
+            const sender = {
+                appId,
+                workspaceId: "app:test:workspace-routing:one",
+                widgetId: "publisher",
+            };
+            const sameWorkspacePeer = {
+                appId,
+                workspaceId: "app:test:workspace-routing:one",
+                widgetId: "peer",
+            };
+            const otherWorkspacePeer = {
+                appId,
+                workspaceId: "app:test:workspace-routing:two",
+                widgetId: "other",
+            };
+            let sameWorkspace = 0;
+            let otherWorkspace = 0;
+            const first = bridge.channels.subscribe(
+                () => sameWorkspacePeer,
+                "message.info",
+                () => {
+                    sameWorkspace += 1;
+                },
+            );
+            const second = bridge.channels.subscribe(
+                () => otherWorkspacePeer,
+                "message.info",
+                () => {
+                    otherWorkspace += 1;
+                },
+            );
+            const privateKeys = [
+                bridge.channels.channelKeyForApp(appId, sender.workspaceId),
+                bridge.channels.channelKeyForApp(
+                    appId,
+                    otherWorkspacePeer.workspaceId,
+                ),
+            ];
+            bridge.channels.publish(sender, {
+                type: "message.info",
+                payload: { text: "Workspace private" },
+            });
+            bridge.channels.setAppChannel(appId, {
+                kind: "shared",
+                color: "blue",
+            });
+            bridge.channels.publish(sender, {
+                type: "message.info",
+                payload: { text: "Workspace shared" },
+            });
+            const sharedKey = bridge.channels.channelKeyForApp(
+                appId,
+                sender.workspaceId,
+            );
+            first.unsubscribe();
+            second.unsubscribe();
+            bridge.channels.resetAppChannels();
+            return {
+                bridgeAvailable: true,
+                sameWorkspace,
+                otherWorkspace,
+                privateKeys,
+                sharedKey,
+            };
+        });
+
+        expect(result.bridgeAvailable).toBe(true);
+        expect(result.sameWorkspace).toBe(2);
+        expect(result.otherWorkspace).toBe(1);
+        expect(result.privateKeys[0]).not.toBe(result.privateKeys[1]);
+        expect(result.privateKeys[0]).toContain(
+            "app:test:workspace-routing:one",
+        );
+        expect(result.sharedKey).toBe("shared:blue");
     });
 
     test("isolates private channels and shares messages on a colour channel", async ({

@@ -4,5 +4,12 @@
     "sourceRoot": "tools/widget-plugin/src",
     "projectType": "library",
     "tags": ["scope:workspace", "type:util"],
-    "targets": {}
+    "targets": {
+        "test": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "node --test tools/widget-plugin/tests/*.test.mjs"
+            }
+        }
+    }
 }

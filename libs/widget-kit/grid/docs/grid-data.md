@@ -127,4 +127,4 @@ Host applications may continue to use `rxResource()`.
 ## Reference implementation
 
 The core grid widget demonstrates both data modes: a client-side paginated editable grid and a Community server-paged, server-filtered, server-sorted grid backed by `OrderService.listOrdersPage()`.
-See [core-grid.md](../../../../apps/widgets/core-grid/docs/core-grid.md) and [order-service.md](../../../../libs/order-service/docs/order-service.md).
+See [core-grid.md](../../../../apps/widgets/core/data-display/core-grid/docs/core-grid.md) and [order-service.md](../../../../libs/order-service/docs/order-service.md).

@@ -1,0 +1,30 @@
+{
+    "id": "builtin:analytics-workbench",
+    "slug": "analytics-workbench",
+    "name": "Analytics Workbench",
+    "description": "Compose cross-domain dashboards and research views for analytics reporting.",
+    "category": "Analytics",
+    "tags": ["analytics", "dashboards", "reporting", "research"],
+    "icon": "chart",
+    "iconTone": "primary",
+    "workspaces": [
+        {
+            "key": "research",
+            "label": "Research",
+            "icon": "search",
+            "description": "Explore issuer research, ratings and exposure for analytics.",
+            "widgetTypes": [
+                "security-search",
+                "credit-ratings",
+                "portfolio-exposure"
+            ]
+        },
+        {
+            "key": "dashboards",
+            "label": "Dashboards",
+            "icon": "chart",
+            "description": "Assemble filters, charts and data grids into shared dashboards.",
+            "widgetTypes": ["core-filter", "core-grid", "core-chart"]
+        }
+    ]
+}

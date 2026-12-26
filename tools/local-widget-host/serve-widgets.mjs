@@ -1,72 +1,6 @@
 import { spawn } from "node:child_process";
 import { discoverWidgets, workspaceRoot } from "./widget-discovery.mjs";
-
-function parseWidgetSelection(argv = process.argv.slice(2)) {
-    const values = [];
-    for (let index = 0; index < argv.length; index += 1) {
-        const argument = argv[index];
-        if (argument === "--widgets") {
-            const next = argv[index + 1];
-            if (next && !next.startsWith("--")) {
-                values.push(next);
-                index += 1;
-            }
-            continue;
-        }
-        if (argument.startsWith("--widgets=")) {
-            values.push(argument.slice("--widgets=".length));
-        }
-    }
-    const environmentValue = process.env["LOCAL_WIDGETS"];
-    if (values.length === 0 && environmentValue) {
-        values.push(environmentValue);
-    }
-    return values
-        .flatMap((value) => value.split(","))
-        .map((value) => value.trim())
-        .filter((value) => value.length > 0);
-}
-
-function selectWidgets(widgets, selection) {
-    const wantsAll =
-        selection.length === 0 ||
-        selection.some((value) => {
-            const normalized = value.toLowerCase();
-            return normalized === "all" || normalized === "*";
-        });
-    if (wantsAll) {
-        return widgets;
-    }
-
-    const selected = [];
-    const unknown = [];
-    for (const requested of selection) {
-        const normalized = requested.toLowerCase();
-        const match = widgets.find((widget) =>
-            [widget.directory, widget.project, widget.container].some(
-                (candidate) => candidate.toLowerCase() === normalized,
-            ),
-        );
-        if (!match) {
-            unknown.push(requested);
-            continue;
-        }
-        if (!selected.includes(match)) {
-            selected.push(match);
-        }
-    }
-
-    if (unknown.length > 0) {
-        const available =
-            widgets
-                .map((widget) => `${widget.directory} (${widget.project})`)
-                .join(", ") || "(none)";
-        throw new Error(
-            `Unknown widget selection: ${unknown.join(", ")}. Available widgets: ${available}.`,
-        );
-    }
-    return selected;
-}
+import { parseWidgetSelection, selectWidgets } from "./widget-selection.mjs";
 
 function startWidgetServers(projects) {
     const npxCommand = process.platform === "win32" ? "npx.cmd" : "npx";
@@ -117,7 +51,7 @@ if (selected.length === 0) {
     );
     for (const widget of selected) {
         console.log(
-            `  - ${widget.project} (${widget.container}) -> http://localhost:${widget.port}`,
+            `  - ${widget.relativePath} (${widget.project}, ${widget.projectId}, ${widget.container}) -> http://localhost:${widget.port}`,
         );
     }
     console.log(

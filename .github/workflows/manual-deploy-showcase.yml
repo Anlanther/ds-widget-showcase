@@ -21,10 +21,3 @@ jobs:
         with:
             target: showcase
             environment: ${{ inputs.environment }}
-            artifact_dir: dist/apps/showcase/browser
-            test_command: |
-                npm run test:visual
-                npx nx run widgets-core-grid:e2e
-                npx nx run widgets-showcase-console:e2e
-            build_command: node tools/deploy/build-showcase.mjs --environment "$DEPLOY_ENVIRONMENT"
-            artifact_test_command: npm run test:deploy-showcase

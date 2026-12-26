@@ -1,0 +1,15 @@
+{
+    "schemaVersion": 1,
+    "projectId": "treasury-ops",
+    "domainId": "treasury-capital",
+    "description": "Synthetic workflow-only project owning treasury liquidity and capital review compositions.",
+    "maintainers": ["team-treasury-capital"],
+    "reviewers": ["team-treasury-capital"],
+    "supportedEnvironments": ["preview", "development"],
+    "releaseApprovers": {
+        "preview": ["team-treasury-capital"],
+        "development": ["team-treasury-capital"]
+    },
+    "integrationSuites": ["tests/workflow-expansion.spec.ts"],
+    "supportRunbook": "docs/domain-ownership.md"
+}

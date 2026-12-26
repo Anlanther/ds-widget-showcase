@@ -4,20 +4,7 @@
     "projectType": "application",
     "prefix": "app",
     "sourceRoot": "apps/showcase/src",
-    "tags": [
-        "scope:showcase",
-        "type:app"
-    ],
-    "implicitDependencies": [
-        "widgets-core-chart",
-        "widgets-core-chat",
-        "widgets-core-filter",
-        "widgets-core-grid",
-        "widgets-message-logger",
-        "widgets-receive-message",
-        "widgets-send-message",
-        "widgets-showcase-console"
-    ],
+    "tags": ["scope:showcase", "type:app"],
     "targets": {
         "local": {
             "executor": "nx:run-commands",
@@ -34,9 +21,7 @@
         "serve-static": {
             "executor": "@nx/web:file-server",
             "continuous": true,
-            "dependsOn": [
-                "build"
-            ],
+            "dependsOn": ["build"],
             "readyWhen": {
                 "signal": true
             },

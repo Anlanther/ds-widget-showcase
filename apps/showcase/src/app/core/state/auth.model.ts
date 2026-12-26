@@ -14,6 +14,8 @@ export interface AuthSession {
     readonly user: UserProfile;
     readonly role: UserRole;
     readonly groups: readonly string[];
+    readonly teams: readonly string[];
+    readonly workflowMaintainerProjects: readonly string[];
     readonly capabilities: WorkspaceCapabilities;
     readonly access: EffectiveAccess;
     readonly expiresAt: number;

@@ -1,0 +1,15 @@
+{
+    "schemaVersion": 1,
+    "projectId": "client-reporting",
+    "domainId": "client-reporting",
+    "description": "Synthetic workflow-only project owning client reporting compositions.",
+    "maintainers": ["team-client-reporting"],
+    "reviewers": ["team-client-reporting"],
+    "supportedEnvironments": ["preview", "development"],
+    "releaseApprovers": {
+        "preview": ["team-client-reporting"],
+        "development": ["team-client-reporting"]
+    },
+    "integrationSuites": ["tests/composition-authoring.spec.ts"],
+    "supportRunbook": "docs/domain-ownership.md"
+}

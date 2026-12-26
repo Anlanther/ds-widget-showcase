@@ -16,8 +16,8 @@ export const APP_CHANNEL_COLOR_LABELS: Readonly<
 export const APP_CHANNEL_SELECT_OPTIONS: readonly DsSelectOption[] = [
     {
         value: "private",
-        label: "Private (this app)",
-        description: "Only widgets in this app can communicate.",
+        label: "Private (this workspace)",
+        description: "Only widgets in this workspace can communicate.",
         icon: "lock",
     },
     ...SHARED_CHANNEL_COLORS.map((color) => ({
@@ -31,8 +31,8 @@ export const APP_CHANNEL_SELECT_OPTIONS: readonly DsSelectOption[] = [
 export const APP_CHANNEL_MENU_ITEMS: readonly DsMenuItem[] = [
     {
         id: "private",
-        label: "Private (this app)",
-        description: "Only widgets in this app",
+        label: "Private (this workspace)",
+        description: "Only widgets in this workspace",
         icon: "lock",
     },
     ...SHARED_CHANNEL_COLORS.map((color) => ({

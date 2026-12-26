@@ -1,0 +1,26 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+    height: 100%;
+    min-height: 0;
+}
+
+.portfolio-exposure__instrument {
+    font-weight: 600;
+    @include ds.truncate();
+}
+
+.portfolio-exposure__weight {
+    font-weight: 600;
+}
+
+.portfolio-exposure__portfolio {
+    @include ds.muted-text(xs);
+    margin: var(--ds-space-2) 0 0;
+}
+
+.portfolio-exposure__value {
+    @include ds.subtle-text(xs);
+    margin: var(--ds-space-1) 0 0;
+}

@@ -1,0 +1,24 @@
+{
+    "id": "builtin:people-rewards",
+    "slug": "people-rewards",
+    "name": "People Rewards",
+    "description": "Review compensation, shareholding exposure and reward charts in one workflow.",
+    "category": "People",
+    "tags": ["people", "rewards", "compensation", "shareholding", "exposure"],
+    "icon": "users",
+    "iconTone": "primary",
+    "workspaces": [
+        {
+            "key": "compensation",
+            "label": "Compensation",
+            "icon": "users",
+            "description": "Review shareholding exposure, reward filters and compensation charts.",
+            "widgetTypes": [
+                "core-filter",
+                "portfolio-exposure",
+                "core-grid",
+                "core-chart"
+            ]
+        }
+    ]
+}

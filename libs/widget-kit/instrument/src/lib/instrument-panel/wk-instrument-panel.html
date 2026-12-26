@@ -1,0 +1,38 @@
+@if (selectedInstrumentId() === null) {
+<ds-empty-state
+    [attr.data-test]="testId('empty')"
+    [fill]="true"
+    [framed]="true"
+    [icon]="emptyIcon()"
+    [heading]="emptyHeading()"
+    [description]="emptyDescription()"
+/>
+} @else if (loading()) {
+<ds-empty-state
+    [attr.data-test]="testId('loading')"
+    [framed]="true"
+    [loading]="true"
+    [heading]="loadingHeading()"
+    [description]="loadingDescription()"
+/>
+} @else if (errorMessage()) {
+<ds-empty-state
+    [attr.data-test]="testId('error')"
+    [framed]="true"
+    icon="alert-triangle"
+    tone="danger"
+    [heading]="errorHeading()"
+    [description]="errorMessage() ?? ''"
+>
+    <ds-button
+        variant="secondary"
+        size="sm"
+        [attr.data-test]="testId('retry')"
+        (clicked)="requestRetry()"
+    >
+        {{ retryLabel() }}
+    </ds-button>
+</ds-empty-state>
+} @else {
+<ng-content />
+}

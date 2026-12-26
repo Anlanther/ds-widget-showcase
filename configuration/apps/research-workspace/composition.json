@@ -1,0 +1,49 @@
+{
+    "schemaVersion": 1,
+    "workflowId": "research-workspace",
+    "appId": "builtin:research-workspace",
+    "ownerProjectId": "issuer-research",
+    "workspaces": [
+        {
+            "key": "research",
+            "widgetTypes": [
+                "security-search",
+                "credit-ratings",
+                "portfolio-exposure"
+            ],
+            "placements": [
+                {
+                    "placementId": "a0000000-0000-4000-8000-000000000001",
+                    "widgetType": "security-search",
+                    "x": 0,
+                    "y": 0,
+                    "cols": 4,
+                    "rows": 5
+                },
+                {
+                    "placementId": "a0000000-0000-4000-8000-000000000002",
+                    "widgetType": "credit-ratings",
+                    "x": 4,
+                    "y": 0,
+                    "cols": 4,
+                    "rows": 5
+                },
+                {
+                    "placementId": "a0000000-0000-4000-8000-000000000003",
+                    "widgetType": "portfolio-exposure",
+                    "x": 8,
+                    "y": 0,
+                    "cols": 4,
+                    "rows": 5
+                }
+            ],
+            "requiredLinks": [
+                {
+                    "message": "research.instrument-selected.v1",
+                    "publisher": "security-search",
+                    "subscribers": ["credit-ratings", "portfolio-exposure"]
+                }
+            ]
+        }
+    ]
+}

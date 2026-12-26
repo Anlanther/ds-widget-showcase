@@ -4,9 +4,10 @@ export const SESSION_COOKIE_NAME = "showcase_mock_session";
 const MAX_BODY_BYTES = 1024 * 1024;
 
 export class HttpError extends Error {
-    constructor(status, message) {
+    constructor(status, message, details = []) {
         super(message);
         this.status = status;
+        this.details = details;
     }
 }
 
@@ -37,7 +38,8 @@ export function corsHeaders(req) {
         "access-control-allow-origin": origin,
         "access-control-allow-credentials": "true",
         "access-control-allow-methods": "GET,POST,PUT,DELETE,OPTIONS",
-        "access-control-allow-headers": "content-type, authorization, x-showcase-session-mode",
+        "access-control-allow-headers":
+            "content-type, authorization, x-showcase-session-mode",
         "access-control-allow-private-network": "true",
         vary: "Origin",
     };

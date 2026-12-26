@@ -1,0 +1,21 @@
+{
+    "name": "docs",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "tools/docs-check",
+    "projectType": "library",
+    "tags": ["scope:workspace", "type:util"],
+    "targets": {
+        "check": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "node tools/docs-check/check-docs.mjs"
+            }
+        },
+        "test": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "node --test tools/docs-check/*.test.mjs"
+            }
+        }
+    }
+}

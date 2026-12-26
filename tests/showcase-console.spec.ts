@@ -5,7 +5,12 @@ import { waitForWidgetRemotes } from "./utils/remotes";
 
 test.describe("showcase console", () => {
     test.beforeAll(async () => {
-        await waitForWidgetRemotes();
+        await waitForWidgetRemotes([
+            "widgets_showcase_console",
+            "widgets_send_message",
+            "widgets_receive_message",
+            "widgets_message_logger",
+        ]);
     });
 
     test("places the console and messaging widgets across workspaces", async ({

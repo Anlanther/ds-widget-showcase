@@ -5,7 +5,7 @@
 Accepted
 
 The messaging and host-command contracts and runtime were later moved to `@interop/interop` and the message catalog shape was updated in [ADR 0015](./0015-interop-library-and-message-catalog.md); the behavioral decisions in this record remain in effect.
-The requirement that every remote widget declare the host contract as separate inputs was later superseded by [ADR 0016](./0016-single-widget-host-input-object.md); the remaining contract, state, messaging, and host command decisions stay in effect.
+The requirement that every remote widget declare the host contract as separate inputs was later superseded by [ADR 0016](./0016-single-widget-host-input-object.md); private channel key resolution is superseded by [ADR 0030](./0030-workspace-scoped-private-channel-routing.md), which resolves private channels per app and workspace while shared colours stay app-wide; the remaining contract, state, messaging, and host command decisions stay in effect.
 The host seed contract `WidgetStateSnapshot<TState>` was later renamed `WidgetStateSeed<TState>` in [ADR 0017](./0017-generic-widget-state-persistence.md), and `SharedStateService` remains the non-persisted host seed store.
 
 ## Date
@@ -130,7 +130,7 @@ The user decided that the host capability should not be named for the console wi
 - [host-commands.md](../../apps/showcase/docs/host-commands.md)
 - [state-management.md](../../apps/showcase/docs/state-management.md)
 - [app-channels.md](../../apps/showcase/docs/app-channels.md)
-- [showcase-console.md](../../apps/widgets/showcase-console/docs/showcase-console.md)
+- [showcase-console.md](../../apps/widgets/core/diagnostics/showcase-console/docs/showcase-console.md)
 - `libs/interop/src/lib/host-command/host-command.model.ts`
 - `libs/interop/src/lib/host-command/host-command.service.ts`
 - `libs/interop/src/lib/channels/channel.model.ts`

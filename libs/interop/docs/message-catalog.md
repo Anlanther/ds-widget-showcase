@@ -7,14 +7,18 @@ The `INTEROP_MESSAGE_CATALOG` record is typed by `InteropMessageType`, so adding
 
 ## Message types
 
-| Enum member                  | Wire value        | Payload interface      | Payload shape          | Severity  | Description                                 |
-| ---------------------------- | ----------------- | ---------------------- | ---------------------- | --------- | ------------------------------------------- |
-| `InteropMessageType.Info`    | `message.info`    | `InfoMessagePayload`    | `{ readonly text: string }` | `info`    | General information for subscribers.        |
-| `InteropMessageType.Warning` | `message.warning` | `WarningMessagePayload` | `{ readonly text: string }` | `warning` | Something subscribers should review.        |
-| `InteropMessageType.Alert`   | `message.alert`   | `AlertMessagePayload`   | `{ readonly text: string }` | `danger`  | Urgent message for subscribers.             |
+| Enum member                                     | Wire value                        | Payload interface                   | Payload shape                                                            | Severity  | Description                                                          |
+| ----------------------------------------------- | --------------------------------- | ----------------------------------- | ------------------------------------------------------------------------ | --------- | -------------------------------------------------------------------- |
+| `InteropMessageType.Info`                       | `message.info`                    | `InfoMessagePayload`                | `{ readonly text: string }`                                              | `info`    | General information for subscribers.                                 |
+| `InteropMessageType.Warning`                    | `message.warning`                 | `WarningMessagePayload`             | `{ readonly text: string }`                                              | `warning` | Something subscribers should review.                                 |
+| `InteropMessageType.Alert`                      | `message.alert`                   | `AlertMessagePayload`               | `{ readonly text: string }`                                              | `danger`  | Urgent message for subscribers.                                      |
+| `InteropMessageType.ResearchInstrumentSelected` | `research.instrument-selected.v1` | `ResearchInstrumentSelectedPayload` | `{ readonly scheme: "showcase-fixture"; readonly instrumentId: string }` | `info`    | Selects a research instrument identifier for subscribers to resolve. |
 
 `INTEROP_MESSAGE_TYPES` lists the enum members in display order and is used by widgets that offer or subscribe to multiple types.
+`INTEROP_TEXT_MESSAGE_TYPES` lists only the text-payload message types for widgets such as Send Message, and `isTextInteropMessageType()` validates those selections.
 `isInteropMessageType()` validates unknown values before they are stored in widget state or passed to the interop client.
+`interopMessageText()` returns a display summary for every catalog message type.
+Widget metadata declares `publishes` and `subscribes` arrays using these versioned wire values so composition validation can check publisher and subscriber compatibility before saving a workflow and again against the candidate environment catalogue before publication.
 
 ## `message.info`
 
@@ -23,10 +27,7 @@ Its catalog definition uses the label `Info`, the icon `info`, severity `info`, 
 Use it for general notifications and broadcast summaries.
 
 ```ts
-import {
-    InteropMessageType,
-    createInteropMessage,
-} from "@interop/interop";
+import { InteropMessageType, createInteropMessage } from "@interop/interop";
 
 channel.publish(
     createInteropMessage(InteropMessageType.Info, { text: "Filters shared" }),
@@ -61,6 +62,25 @@ channel.publish(
 );
 ```
 
+## `research.instrument-selected.v1`
+
+`InteropMessageType.ResearchInstrumentSelected` carries a `ResearchInstrumentSelectedPayload` with a `scheme` of `showcase-fixture` and a non-empty `instrumentId` string.
+Its catalog definition uses the label `Instrument selected`, the icon `search`, severity `info`, and the description `Selects a research instrument identifier for subscribers to resolve.`
+Validate untrusted payloads with `isResearchInstrumentSelectedPayload()` before resolving the identifier through a domain service.
+Publish only the identifier scheme and instrument identifier; never publish holdings, ratings, exposures, or entitlements on the channel.
+Private channel routing resolves `private:<appId>:<workspaceId>`, so independent workspaces in the same app do not share private research context; select a shared colour when a workflow intentionally spans workspaces or apps.
+
+```ts
+import { InteropMessageType, createInteropMessage } from "@interop/interop";
+
+channel.publish(
+    createInteropMessage(InteropMessageType.ResearchInstrumentSelected, {
+        scheme: "showcase-fixture",
+        instrumentId: "instrument-001",
+    }),
+);
+```
+
 ## Catalog metadata
 
 Each `INTEROP_MESSAGE_CATALOG` entry exposes:
@@ -75,11 +95,11 @@ Widgets read catalog labels, descriptions, icons, and severities instead of main
 
 ## Adding a message type
 
-1. Add the enum member and wire value to `InteropMessageType` in [`message-type.ts`](../src/lib/messages/message-type.ts), and add it to `INTEROP_MESSAGE_TYPES`.
-2. Add a dedicated payload interface and a matching `InteropMessagePayloadMap` entry in [`message-payloads.ts`](../src/lib/messages/message-payloads.ts).
-3. Add the catalog definition in [`message-catalog.ts`](../src/lib/messages/message-catalog.ts).
+1. Add the enum member and wire value to `InteropMessageType` in [`message-type.ts`](../src/lib/messages/message-type.ts), and add it to `INTEROP_MESSAGE_TYPES`; add it to `INTEROP_TEXT_MESSAGE_TYPES` only when its payload carries `text`.
+2. Add a dedicated payload interface, payload validator when the payload is structured, and a matching `InteropMessagePayloadMap` entry in [`message-payloads.ts`](../src/lib/messages/message-payloads.ts).
+3. Add the catalog definition in [`message-catalog.ts`](../src/lib/messages/message-catalog.ts), extend `interopMessageText()` for the new payload, and update the `publishes` or `subscribes` metadata of widgets that use it.
 4. Document the type on this page with its enum member, wire value, payload interface, payload shape, and usage.
 5. Update publishers and subscribers that should use the new type, then run `npx nx run interop:check-docs`.
 6. Keep existing wire values stable unless a deliberate migration is documented.
 
-See [channels and messaging](./channels-and-messaging.md) for routing, subscriptions, and widget client usage.
+See [channels and messaging](./channels-and-messaging.md) for workspace-scoped routing, subscriptions, and widget client usage, and [composition authoring](../../../apps/showcase/docs/compositions.md) for publish-time capability validation.

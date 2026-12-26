@@ -1,0 +1,295 @@
+{
+    "schemaVersion": 1,
+    "projectId": "showcase-examples",
+    "releaseId": "showcase-examples-1.1.0",
+    "buildCommit": "c25ed0c174ab0e507b4d878a01accbcab39b32d1",
+    "testEvidence": [
+        {
+            "suite": "tests/interop.spec.ts",
+            "command": "npm run test:visual -- tests/interop.spec.ts",
+            "status": "passed"
+        },
+        {
+            "suite": "tests/workbench-layout.spec.ts",
+            "command": "npm run test:visual -- tests/workbench-layout.spec.ts",
+            "status": "passed"
+        },
+        {
+            "suite": "tests/widget-state.spec.ts",
+            "command": "npm run test:visual -- tests/widget-state.spec.ts",
+            "status": "passed"
+        }
+    ],
+    "widgets": [
+        {
+            "widgetType": "core-chart",
+            "container": "widgets_core_chart",
+            "projectId": "showcase-examples",
+            "version": "1.1.0",
+            "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/core-chart/1.1.0/remoteEntry.js",
+            "digest": "sha256:e03959f62fec5e1badb9f47dbd3f1d3bb22dc07727e386ebfa19497db4ecdb4d",
+            "name": "Core Chart",
+            "description": "Highcharts demo with shared design-system theming, chart rules, and persisted chart state.",
+            "category": "Data",
+            "tags": [
+                "core-chart",
+                "highcharts",
+                "charts",
+                "data"
+            ],
+            "icon": "chart",
+            "iconTone": "primary",
+            "defaultCols": 4,
+            "defaultRows": 5,
+            "publishes": [
+                "message.info"
+            ],
+            "subscribes": [],
+            "hostContractRange": "^1.0.0",
+            "requiredSingletons": {
+                "@angular/core": "~22.3.0",
+                "rxjs": "~7.8.0",
+                "tslib": "^2.3.0",
+                "@interop/interop": "^0.0.0",
+                "@shared-state/shared-state": "^0.0.0"
+            },
+            "stateSchemaVersion": 1
+        },
+        {
+            "widgetType": "core-chat",
+            "container": "widgets_core_chat",
+            "projectId": "showcase-examples",
+            "version": "1.1.0",
+            "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/core-chat/1.1.0/remoteEntry.js",
+            "digest": "sha256:6099321e04856bc5977789870b135b1d47afda192b4a68601b784cb2344664b3",
+            "name": "Core Chat",
+            "description": "Streams a conversation with a local mock assistant.",
+            "category": "Assistant",
+            "tags": [
+                "core-chat",
+                "ai",
+                "chat",
+                "streaming"
+            ],
+            "icon": "sparkles",
+            "iconTone": "primary",
+            "defaultCols": 8,
+            "defaultRows": 10,
+            "publishes": [],
+            "subscribes": [],
+            "hostContractRange": "^1.0.0",
+            "requiredSingletons": {
+                "@angular/core": "~22.3.0",
+                "rxjs": "~7.8.0",
+                "tslib": "^2.3.0",
+                "@interop/interop": "^0.0.0",
+                "@shared-state/shared-state": "^0.0.0"
+            },
+            "stateSchemaVersion": 1
+        },
+        {
+            "widgetType": "core-filter",
+            "container": "widgets_core_filter",
+            "projectId": "showcase-examples",
+            "version": "1.1.0",
+            "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/core-filter/1.1.0/remoteEntry.js",
+            "digest": "sha256:8dfb48ae4b1c109163a31b98fe74489e6f3c20851ad7fa0e6bcb6befeb30ea81",
+            "name": "Core Filter",
+            "description": "Composes country, date, industry, company, and rating filters in a collapsible form.",
+            "category": "Forms",
+            "tags": [
+                "filters",
+                "form",
+                "query"
+            ],
+            "icon": "sliders",
+            "iconTone": "primary",
+            "defaultCols": 4,
+            "defaultRows": 5,
+            "publishes": [
+                "message.info"
+            ],
+            "subscribes": [],
+            "hostContractRange": "^1.0.0",
+            "requiredSingletons": {
+                "@angular/core": "~22.3.0",
+                "rxjs": "~7.8.0",
+                "tslib": "^2.3.0",
+                "@interop/interop": "^0.0.0",
+                "@shared-state/shared-state": "^0.0.0"
+            },
+            "stateSchemaVersion": 1
+        },
+        {
+            "widgetType": "core-grid",
+            "container": "widgets_core_grid",
+            "projectId": "showcase-examples",
+            "version": "1.1.0",
+            "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/core-grid/1.1.0/remoteEntry.js",
+            "digest": "sha256:01619a5fc60dad6aeccde9d2ee2be24bedc41d5d859168aa5cd52d3cb1639118",
+            "name": "Core Grid",
+            "description": "AG Grid demo with shared column rules, server paging, editing, persisted state, and widget actions.",
+            "category": "Data",
+            "tags": [
+                "core-grid",
+                "ag-grid",
+                "data",
+                "editing"
+            ],
+            "icon": "grid",
+            "iconTone": "primary",
+            "defaultCols": 4,
+            "defaultRows": 5,
+            "publishes": [
+                "message.info"
+            ],
+            "subscribes": [],
+            "hostContractRange": "^1.0.0",
+            "requiredSingletons": {
+                "@angular/core": "~22.3.0",
+                "rxjs": "~7.8.0",
+                "tslib": "^2.3.0",
+                "@interop/interop": "^0.0.0",
+                "@shared-state/shared-state": "^0.0.0"
+            },
+            "stateSchemaVersion": 1
+        },
+        {
+            "widgetType": "message-logger",
+            "container": "widgets_message_logger",
+            "projectId": "showcase-examples",
+            "version": "1.1.0",
+            "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/message-logger/1.1.0/remoteEntry.js",
+            "digest": "sha256:9a039849c5b653220f409e83743e28c5b7a3edd2e4de5b4eb7c2f61b9fc6b7f4",
+            "name": "Message Logger",
+            "description": "Logs all typed messages seen on the app channel.",
+            "category": "Messaging",
+            "tags": [
+                "messaging",
+                "pub-sub",
+                "logger"
+            ],
+            "icon": "activity",
+            "iconTone": "success",
+            "defaultCols": 5,
+            "defaultRows": 5,
+            "publishes": [],
+            "subscribes": [
+                "message.info",
+                "message.warning",
+                "message.alert"
+            ],
+            "hostContractRange": "^1.0.0",
+            "requiredSingletons": {
+                "@angular/core": "~22.3.0",
+                "rxjs": "~7.8.0",
+                "tslib": "^2.3.0",
+                "@interop/interop": "^0.0.0",
+                "@shared-state/shared-state": "^0.0.0"
+            },
+            "stateSchemaVersion": 1
+        },
+        {
+            "widgetType": "receive-message",
+            "container": "widgets_receive_message",
+            "projectId": "showcase-examples",
+            "version": "1.1.0",
+            "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/receive-message/1.1.0/remoteEntry.js",
+            "digest": "sha256:b2c6bad132ff80589dc118d5fbaa9451865be20a6e13b3f7c3bcbb83ec730fb4",
+            "name": "Receive Message",
+            "description": "Subscribes to selected message types and shows received messages.",
+            "category": "Messaging",
+            "tags": [
+                "messaging",
+                "pub-sub",
+                "receive"
+            ],
+            "icon": "inbox",
+            "iconTone": "info",
+            "defaultCols": 4,
+            "defaultRows": 5,
+            "publishes": [],
+            "subscribes": [
+                "message.info",
+                "message.warning",
+                "message.alert"
+            ],
+            "hostContractRange": "^1.0.0",
+            "requiredSingletons": {
+                "@angular/core": "~22.3.0",
+                "rxjs": "~7.8.0",
+                "tslib": "^2.3.0",
+                "@interop/interop": "^0.0.0",
+                "@shared-state/shared-state": "^0.0.0"
+            },
+            "stateSchemaVersion": 1
+        },
+        {
+            "widgetType": "send-message",
+            "container": "widgets_send_message",
+            "projectId": "showcase-examples",
+            "version": "1.1.0",
+            "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/send-message/1.1.0/remoteEntry.js",
+            "digest": "sha256:d3c991a2f304af2d30979171b87c68c3f9a4d2d2224300958623022ed0c2dbb6",
+            "name": "Send Message",
+            "description": "Broadcasts typed messages on the app channel.",
+            "category": "Messaging",
+            "tags": [
+                "messaging",
+                "pub-sub",
+                "send"
+            ],
+            "icon": "mail",
+            "iconTone": "primary",
+            "defaultCols": 4,
+            "defaultRows": 5,
+            "publishes": [
+                "message.info",
+                "message.warning",
+                "message.alert"
+            ],
+            "subscribes": [],
+            "hostContractRange": "^1.0.0",
+            "requiredSingletons": {
+                "@angular/core": "~22.3.0",
+                "rxjs": "~7.8.0",
+                "tslib": "^2.3.0",
+                "@interop/interop": "^0.0.0",
+                "@shared-state/shared-state": "^0.0.0"
+            },
+            "stateSchemaVersion": 1
+        },
+        {
+            "widgetType": "showcase-console",
+            "container": "widgets_showcase_console",
+            "projectId": "showcase-examples",
+            "version": "1.1.0",
+            "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/showcase-console/1.1.0/remoteEntry.js",
+            "digest": "sha256:7017a4d5d7eca0ab10c841da11ade82a40d5f305c88609c5e9288fd4b7d97726",
+            "name": "Showcase Console",
+            "description": "Triggers showcase navigation, navigation lock, and notifications.",
+            "category": "Developer tools",
+            "tags": [
+                "console",
+                "navigation",
+                "notifications",
+                "demo"
+            ],
+            "icon": "code",
+            "iconTone": "primary",
+            "defaultCols": 4,
+            "defaultRows": 8,
+            "publishes": [],
+            "subscribes": [],
+            "hostContractRange": "^1.0.0",
+            "requiredSingletons": {
+                "@angular/core": "~22.3.0",
+                "rxjs": "~7.8.0",
+                "tslib": "^2.3.0",
+                "@interop/interop": "^0.0.0",
+                "@shared-state/shared-state": "^0.0.0"
+            },
+            "stateSchemaVersion": 1
+        }
+    ]
+}

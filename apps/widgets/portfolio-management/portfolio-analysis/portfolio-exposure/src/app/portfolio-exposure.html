@@ -1,0 +1,65 @@
+<app-widget-frame
+    data-test="wframe-root"
+    [title]="host().title"
+    [subtitle]="host().subtitle"
+    [icon]="host().icon"
+    [iconTone]="host().iconTone"
+    [tags]="host().tags"
+    [cols]="host().cols"
+    [rows]="host().rows"
+    [manageable]="host().manageable"
+    (edit)="requestEdit()"
+    (remove)="requestRemove()"
+>
+    <wk-instrument-panel
+        [identity]="identity"
+        [(selectedInstrumentId)]="selectedInstrumentId"
+        [loading]="exposureResource.isLoading()"
+        [errorMessage]="errorMessage()"
+        emptyIcon="layers"
+        emptyHeading="No instrument selected"
+        [emptyDescription]="noSelectionMessage"
+        loadingHeading="Portfolio exposure"
+        loadingDescription="Resolving exposure for the selected instrument..."
+        errorHeading="Portfolio exposure unavailable"
+        testIdPrefix="pfexpo"
+        (retry)="reload()"
+    >
+        @if (exposure(); as exposure) {
+        <ds-card data-test="pfexpo-exposure" variant="filled" padding="sm">
+            <ds-inline justify="between" [gap]="2">
+                <span
+                    class="portfolio-exposure__instrument"
+                    data-test="pfexpo-instrument"
+                >
+                    {{ exposure.instrumentName }}
+                </span>
+                <span
+                    class="portfolio-exposure__weight"
+                    data-test="pfexpo-weight"
+                >
+                    {{ exposure.weightPercent }}%
+                </span>
+            </ds-inline>
+            <p
+                class="portfolio-exposure__portfolio"
+                data-test="pfexpo-portfolio"
+            >
+                {{ exposure.portfolioName }}
+            </p>
+            <p class="portfolio-exposure__value" data-test="pfexpo-value">
+                Market value {{ exposure.marketValue }} {{ exposure.currency }}
+            </p>
+        </ds-card>
+        } @else {
+        <ds-empty-state
+            data-test="pfexpo-missing"
+            [fill]="true"
+            [framed]="true"
+            icon="info"
+            heading="No portfolio exposure"
+            description="No portfolio exposure is available for the selected instrument."
+        />
+        }
+    </wk-instrument-panel>
+</app-widget-frame>

@@ -1,0 +1,551 @@
+<section
+    class="widget-lifecycle"
+    aria-labelledby="widget-lifecycle-title"
+    data-test="lifecycle-root"
+>
+    <ds-page-header
+        data-test="lifecycle-heading"
+        heading="Widget lifecycle"
+        headingId="widget-lifecycle-title"
+        description="Review widget ownership, availability, recorded usage, composition reach and consolidation signals before replacing or retiring a widget."
+    >
+        <ds-badge
+            variant="outline"
+            [pill]="true"
+            role="status"
+            aria-live="polite"
+            data-test="lifecycle-summary"
+        >
+            @if (store.summary(); as summary) {
+            <span>
+                {{ summary.total }} widgets, {{ summary.withUsage }} with
+                recorded usage
+            </span>
+            } @else {
+            <span>Loading lifecycle data</span>
+            }
+        </ds-badge>
+        <ds-select
+            data-test="lifecycle-environment"
+            ariaLabel="Lifecycle report environment"
+            [options]="environmentOptions"
+            [value]="store.environment()"
+            (valueChange)="onEnvironmentChange($event)"
+        />
+        <ds-button
+            variant="outline"
+            iconStart="refresh"
+            data-test="lifecycle-refresh"
+            [disabled]="store.loading()"
+            (clicked)="store.reload()"
+        >
+            Refresh
+        </ds-button>
+    </ds-page-header>
+
+    @if (store.error()) {
+    <ds-banner tone="danger" role="alert" data-test="lifecycle-error">
+        {{ store.error() }}
+    </ds-banner>
+    } @if (store.summary(); as summary) {
+    <div class="widget-lifecycle__metrics" data-test="lifecycle-metrics">
+        <article class="metric" data-test="lifecycle-metric-total">
+            <span class="metric__value">{{ summary.total }}</span>
+            <span class="metric__label">Widgets</span>
+        </article>
+        <article class="metric" data-test="lifecycle-metric-available">
+            <span class="metric__value">{{ summary.available }}</span>
+            <span class="metric__label">Available in release</span>
+        </article>
+        <article class="metric" data-test="lifecycle-metric-usage">
+            <span class="metric__value">{{ summary.withUsage }}</span>
+            <span class="metric__label">With recorded usage</span>
+        </article>
+        <article class="metric" data-test="lifecycle-metric-saved">
+            <span class="metric__value">{{ summary.savedPlacements }}</span>
+            <span class="metric__label">Saved placements</span>
+        </article>
+        <article class="metric" data-test="lifecycle-metric-inactive">
+            <span class="metric__value">
+                {{ summary.deprecated + summary.retired }}
+            </span>
+            <span class="metric__label">Deprecated or retired</span>
+        </article>
+        <article class="metric" data-test="lifecycle-metric-unreleased">
+            <span class="metric__value">{{ summary.unreleased }}</span>
+            <span class="metric__label">Without active release</span>
+        </article>
+    </div>
+    }
+
+    <div
+        class="widget-lifecycle__toolbar"
+        role="search"
+        aria-label="Search and filter widgets"
+    >
+        <ds-inline [wrap]="true" [gap]="2" align="end">
+            <ds-input
+                class="widget-lifecycle__search"
+                data-test="lifecycle-search"
+                type="search"
+                ariaLabel="Search widgets"
+                placeholder="Search by name, type, project, group or tag"
+                prefixIcon="search"
+                [clearable]="true"
+                [value]="query()"
+                (valueChange)="query.set($event)"
+            />
+            <ds-select
+                data-test="lifecycle-domain-filter"
+                ariaLabel="Filter widgets by domain"
+                [options]="domainOptions()"
+                [value]="domainFilter()"
+                (valueChange)="onDomainChange($event)"
+            />
+            <ds-select
+                data-test="lifecycle-capability-group-filter"
+                ariaLabel="Filter widgets by capability group"
+                [options]="groupOptions()"
+                [value]="groupFilter()"
+                (valueChange)="onGroupChange($event)"
+            />
+            <ds-select
+                data-test="lifecycle-status-filter"
+                ariaLabel="Filter widgets by lifecycle status"
+                [options]="statusOptions"
+                [value]="statusFilter()"
+                (valueChange)="onStatusChange($event)"
+            />
+            <ds-select
+                data-test="lifecycle-attention-filter"
+                ariaLabel="Filter widgets by attention signal"
+                [options]="attentionOptions"
+                [value]="attentionFilter()"
+                (valueChange)="onAttentionChange($event)"
+            />
+            @if (hasFilters()) {
+            <ds-button
+                variant="outline"
+                iconStart="x"
+                data-test="lifecycle-clear-filters"
+                (clicked)="clearFilters()"
+            >
+                Clear filters
+            </ds-button>
+            }
+        </ds-inline>
+    </div>
+
+    <div class="widget-lifecycle__layout">
+        <aside
+            class="widget-lifecycle__list"
+            aria-label="Widget inventory"
+            data-test="lifecycle-list"
+        >
+            <header class="widget-lifecycle__list-header">
+                <h2>Widgets</h2>
+                <span class="meta" data-test="lifecycle-count">
+                    {{ filteredWidgets().length }} shown
+                </span>
+            </header>
+
+            @if (store.loading()) {
+            <ds-empty-state
+                data-test="lifecycle-loading"
+                [loading]="true"
+                description="Loading widget lifecycle data..."
+            />
+            } @else if (store.widgets().length === 0) {
+            <ds-empty-state
+                data-test="lifecycle-empty"
+                [framed]="true"
+                icon="layers"
+                heading="No widgets registered"
+                description="Widget lifecycle records are loaded from the validated workspace inventory."
+            />
+            } @else if (filteredWidgets().length === 0) {
+            <ds-empty-state
+                data-test="lifecycle-empty-filtered"
+                [framed]="true"
+                icon="search"
+                heading="No matching widgets"
+                description="Try a different search term or clear the active filters."
+            />
+            } @else {
+            <div class="widget-lifecycle__rows" data-test="lifecycle-rows">
+                @for (widget of filteredWidgets(); track widget.widgetType) {
+                <button
+                    type="button"
+                    class="widget-row"
+                    [class.widget-row--selected]="
+                        selectedWidget()?.widgetType === widget.widgetType
+                    "
+                    [attr.aria-pressed]="
+                        selectedWidget()?.widgetType === widget.widgetType
+                    "
+                    [attr.data-test]="'lifecycle-row-' + widget.widgetType"
+                    (click)="selectWidget(widget.widgetType)"
+                >
+                    <span class="widget-row__header">
+                        <strong>{{ widget.name }}</strong>
+                        <ds-badge
+                            size="sm"
+                            [variant]="statusBadge(widget.lifecycle.status)"
+                        >
+                            {{ widget.lifecycle.status }}
+                        </ds-badge>
+                    </span>
+                    <span class="widget-row__meta">
+                        {{ widget.domainId }} / {{ groupName(widget) }}
+                    </span>
+                    <span class="widget-row__signals">
+                        <span>{{ usageLabel(widget) }}</span>
+                        <span>
+                            {{ widget.compositions.placementCount }} composition
+                            placement{{ widget.compositions.placementCount === 1
+                            ? "" : "s" }}
+                        </span>
+                        <span>
+                            {{ widget.saved.placements }} saved placement{{
+                            widget.saved.placements === 1 ? "" : "s" }}
+                        </span>
+                    </span>
+                </button>
+                }
+            </div>
+            }
+        </aside>
+
+        <section
+            class="widget-lifecycle__detail"
+            aria-live="polite"
+            data-test="lifecycle-detail"
+        >
+            @if (selectedWidget(); as widget) {
+            <header class="detail-header">
+                <div class="detail-header__title">
+                    <div>
+                        <h2 data-test="lifecycle-detail-title">
+                            {{ widget.name }}
+                        </h2>
+                        <p class="meta">
+                            {{ widget.widgetType }} / {{ widget.domainId }} / {{
+                            groupName(widget) }} / {{ widget.projectId }}
+                        </p>
+                    </div>
+                    <ds-inline [wrap]="true" [gap]="2" align="center">
+                        <ds-badge
+                            data-test="lifecycle-detail-status"
+                            [variant]="statusBadge(widget.lifecycle.status)"
+                        >
+                            {{ widget.lifecycle.status }}
+                        </ds-badge>
+                        @if (widget.release; as release) {
+                        <ds-badge
+                            [variant]="release.available ? 'success' : 'warning'"
+                            data-test="lifecycle-detail-release-status"
+                        >
+                            {{ release.available ? "Available" : "Unavailable"
+                            }} v{{ release.version }}
+                        </ds-badge>
+                        } @else {
+                        <ds-badge
+                            variant="outline"
+                            data-test="lifecycle-detail-unreleased"
+                        >
+                            No active release
+                        </ds-badge>
+                        } @if (reviewOverdue(widget)) {
+                        <ds-badge
+                            variant="danger"
+                            icon="clock"
+                            data-test="lifecycle-detail-review-overdue"
+                        >
+                            Review overdue
+                        </ds-badge>
+                        }
+                    </ds-inline>
+                </div>
+                <p data-test="lifecycle-detail-description">
+                    {{ widget.description }}
+                </p>
+                <ds-inline [wrap]="true" [gap]="1" align="center">
+                    @for (tag of widget.tags; track tag) {
+                    <ds-badge size="sm" variant="outline">{{ tag }}</ds-badge>
+                    }
+                </ds-inline>
+            </header>
+
+            <div class="detail-grid">
+                <article
+                    class="detail-card"
+                    data-test="lifecycle-lifecycle-card"
+                >
+                    <h3>Lifecycle</h3>
+                    <div class="facts">
+                        <div class="fact">
+                            <span class="fact__label">Status</span>
+                            <span class="fact__value">
+                                {{ widget.lifecycle.status }}
+                            </span>
+                        </div>
+                        @if (widget.lifecycle.since) {
+                        <div class="fact">
+                            <span class="fact__label">Since</span>
+                            <span class="fact__value">
+                                {{ widget.lifecycle.since }}
+                            </span>
+                        </div>
+                        } @if (widget.lifecycle.reviewBy) {
+                        <div class="fact">
+                            <span class="fact__label">Review by</span>
+                            <span class="fact__value">
+                                {{ widget.lifecycle.reviewBy }}
+                            </span>
+                        </div>
+                        } @if (widget.lifecycle.disposition; as disposition) {
+                        <div class="fact">
+                            <span class="fact__label">Disposition</span>
+                            <span class="fact__value">
+                                {{ disposition.kind }} @if
+                                (disposition.targetWidgetType) {
+                                <span>
+                                    to {{ disposition.targetWidgetType }}
+                                </span>
+                                } @if (disposition.targetDate) {
+                                <span>by {{ disposition.targetDate }}</span>
+                                }
+                            </span>
+                        </div>
+                        }
+                    </div>
+                    @if (widget.lifecycle.notes) {
+                    <p class="meta">{{ widget.lifecycle.notes }}</p>
+                    }
+                </article>
+
+                <article class="detail-card" data-test="lifecycle-usage-card">
+                    <h3>Usage in {{ store.environment() }}</h3>
+                    <div class="facts">
+                        <div class="fact">
+                            <span class="fact__label">Rendered placements</span>
+                            <span
+                                class="fact__value"
+                                data-test="lifecycle-usage-renders"
+                            >
+                                {{ widget.usage.renders }}
+                            </span>
+                        </div>
+                        <div class="fact">
+                            <span class="fact__label">Active users</span>
+                            <span
+                                class="fact__value"
+                                data-test="lifecycle-usage-users"
+                            >
+                                {{ widget.usage.activeUsers }}
+                            </span>
+                        </div>
+                        <div class="fact">
+                            <span class="fact__label">Load failures</span>
+                            <span
+                                class="fact__value"
+                                data-test="lifecycle-usage-failures"
+                            >
+                                {{ widget.usage.loadFailures }}
+                            </span>
+                        </div>
+                        <div class="fact">
+                            <span class="fact__label">Last used</span>
+                            <span
+                                class="fact__value"
+                                data-test="lifecycle-usage-last-used"
+                            >
+                                @if (widget.usage.lastUsedAt; as lastUsedAt) {
+                                <span>{{ lastUsedAt | dsDate }}</span>
+                                } @else {
+                                <span>Never recorded</span>
+                                }
+                            </span>
+                        </div>
+                    </div>
+                    <p class="meta">
+                        Usage is aggregated by the host from placement renders
+                        and load failures. No widget payloads are recorded.
+                    </p>
+                </article>
+
+                <article
+                    class="detail-card"
+                    data-test="lifecycle-adoption-card"
+                >
+                    <h3>Declared and saved use</h3>
+                    <div class="facts">
+                        <div class="fact">
+                            <span class="fact__label"
+                                >Composition placements</span
+                            >
+                            <span
+                                class="fact__value"
+                                data-test="lifecycle-composition-count"
+                            >
+                                {{ widget.compositions.placementCount }}
+                            </span>
+                        </div>
+                        <div class="fact">
+                            <span class="fact__label">Saved placements</span>
+                            <span
+                                class="fact__value"
+                                data-test="lifecycle-saved-count"
+                            >
+                                {{ widget.saved.placements }} across {{
+                                widget.saved.users }} user{{ widget.saved.users
+                                === 1 ? "" : "s" }}
+                            </span>
+                        </div>
+                        <div class="fact">
+                            <span class="fact__label">Release</span>
+                            <span
+                                class="fact__value"
+                                data-test="lifecycle-release-id"
+                            >
+                                @if (widget.release; as release) {
+                                <span>
+                                    {{ release.releaseId }} (v{{ release.version
+                                    }})
+                                </span>
+                                } @else {
+                                <span>None in {{ store.environment() }}</span>
+                                }
+                            </span>
+                        </div>
+                    </div>
+                    @if (widget.compositions.workflows.length > 0) {
+                    <ul class="detail-list" data-test="lifecycle-workflows">
+                        @for (workflow of widget.compositions.workflows; track
+                        workflow.workflowId) {
+                        <li>
+                            <strong>{{ workflow.workflowId }}</strong>: {{
+                            workflow.placements }} placement{{
+                            workflow.placements === 1 ? "" : "s" }} @if
+                            (workflow.publishedEnvironments.length > 0) {
+                            <span>
+                                published in {{
+                                workflow.publishedEnvironments.join(", ") }}
+                            </span>
+                            }
+                        </li>
+                        }
+                    </ul>
+                    }
+                </article>
+
+                <article
+                    class="detail-card"
+                    data-test="lifecycle-ownership-card"
+                >
+                    <h3>Ownership</h3>
+                    <div class="facts">
+                        <div class="fact">
+                            <span class="fact__label">Maintainers</span>
+                            <span class="fact__value">
+                                {{ widget.ownership.maintainers.join(", ") ||
+                                "-" }}
+                            </span>
+                        </div>
+                        <div class="fact">
+                            <span class="fact__label">Reviewers</span>
+                            <span class="fact__value">
+                                {{ widget.ownership.reviewers.join(", ") || "-"
+                                }}
+                            </span>
+                        </div>
+                        <div class="fact">
+                            <span class="fact__label">Environments</span>
+                            <span class="fact__value">
+                                {{
+                                widget.ownership.supportedEnvironments.join(",
+                                ") || "-" }}
+                            </span>
+                        </div>
+                        <div class="fact">
+                            <span class="fact__label">Runbook</span>
+                            <span class="fact__value">
+                                {{ widget.ownership.supportRunbook || "-" }}
+                            </span>
+                        </div>
+                    </div>
+                </article>
+
+                <article
+                    class="detail-card"
+                    data-test="lifecycle-retirement-card"
+                >
+                    <h3>Retirement readiness</h3>
+                    <ds-badge
+                        [variant]="
+                            widget.retirementBlockers.length === 0
+                                ? 'success'
+                                : 'outline'
+                        "
+                        data-test="lifecycle-readiness"
+                    >
+                        {{ readinessLabel(widget) }}
+                    </ds-badge>
+                    @if (widget.retirementBlockers.length > 0) {
+                    <ul class="detail-list" data-test="lifecycle-blockers">
+                        @for (blocker of widget.retirementBlockers; track
+                        blocker) {
+                        <li>{{ blocker }}</li>
+                        }
+                    </ul>
+                    } @else {
+                    <p class="meta">
+                        No active release, composition, saved placement or usage
+                        signal blocks retirement in this environment.
+                    </p>
+                    }
+                </article>
+
+                <article
+                    class="detail-card"
+                    data-test="lifecycle-consolidation-card"
+                >
+                    <h3>Consolidation signals</h3>
+                    @if (consolidationCandidates().length === 0) {
+                    <p class="meta">
+                        No overlapping capability, tag, channel or workflow
+                        signals were found for this widget.
+                    </p>
+                    } @else {
+                    <p class="meta">
+                        Advisory signals only. Record replacement or merge
+                        intent in the reviewed lifecycle registry before acting.
+                    </p>
+                    <ul class="candidate-list" data-test="lifecycle-candidates">
+                        @for (candidate of consolidationCandidates(); track
+                        candidate.widget.widgetType) {
+                        <li>
+                            <button
+                                type="button"
+                                class="candidate"
+                                [attr.data-test]="
+                                    'lifecycle-candidate-' +
+                                    candidate.widget.widgetType
+                                "
+                                (click)="selectWidget(candidate.widget.widgetType)"
+                            >
+                                <strong>{{ candidate.widget.name }}</strong>
+                                <span class="meta">
+                                    {{ candidate.reasons.join(" / ") }}
+                                </span>
+                            </button>
+                        </li>
+                        }
+                    </ul>
+                    }
+                </article>
+            </div>
+            }
+        </section>
+    </div>
+</section>

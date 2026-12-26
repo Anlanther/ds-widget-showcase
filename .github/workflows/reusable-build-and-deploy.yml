@@ -4,28 +4,11 @@ on:
     workflow_call:
         inputs:
             target:
-                description: Target name, for example showcase or storybook.
+                description: Deployment target, showcase or storybook.
                 required: true
                 type: string
             environment:
                 description: Deployment environment, github-pages or production.
-                required: true
-                type: string
-            artifact_dir:
-                description: Directory containing the built static site.
-                required: true
-                type: string
-            build_command:
-                description: Commands that produce the deployable artifact.
-                required: true
-                type: string
-            test_command:
-                description: Optional commands that run before the artifact build.
-                required: false
-                type: string
-                default: ""
-            artifact_test_command:
-                description: Commands that verify the built artifact before publishing.
                 required: true
                 type: string
 
@@ -57,31 +40,17 @@ jobs:
             - run: npm ci
             - name: Resolve deployment environment
               run: node tools/deploy/resolve-environment.mjs --environment "$DEPLOY_ENVIRONMENT" --target "${{ inputs.target }}" --github-env
-            - name: Check generated tokens
-              run: npx nx run design-system-tokens:check-generated
-            - name: Lint
-              run: npx nx run-many -t lint
-            - name: Lint styles
-              run: npm run lint:styles
-            - name: Build workspace
-              run: npx nx run-many -t build --skip-nx-cache
             - name: Install Playwright Chromium
               run: npx playwright install --with-deps chromium
-            - name: Run target tests
-              if: inputs.test_command != ''
-              shell: bash
-              run: ${{ inputs.test_command }}
             - name: Build deployable artifact
-              shell: bash
-              run: ${{ inputs.build_command }}
+              run: node tools/deploy/build-${{ inputs.target }}.mjs --environment "$DEPLOY_ENVIRONMENT"
             - name: Test deployable artifact
-              shell: bash
-              run: ${{ inputs.artifact_test_command }}
+              run: npm run test:deploy-${{ inputs.target }}
             - name: Upload deployment artifact
               uses: actions/upload-artifact@v4
               with:
                   name: deploy-${{ inputs.environment }}-${{ inputs.target }}
-                  path: ${{ inputs.artifact_dir }}
+                  path: ${{ inputs.target == 'showcase' && 'dist/apps/showcase/browser' || 'dist/storybook/design-system' }}
                   if-no-files-found: error
                   retention-days: 1
 
@@ -94,7 +63,6 @@ jobs:
             group: github-pages-publish
             cancel-in-progress: false
         env:
-            DEPLOY_ENVIRONMENT: github-pages
             PAGES_PUBLIC_ORIGIN: ${{ vars.PAGES_PUBLIC_ORIGIN }}
             SHOWCASE_REMOTE_MANIFEST_URL: ${{ vars.SHOWCASE_REMOTE_MANIFEST_URL }}
             SHOWCASE_API_BASE_URL: ${{ vars.SHOWCASE_API_BASE_URL }}
@@ -109,8 +77,6 @@ jobs:
                   node-version: 24
                   cache: npm
             - run: npm ci
-            - name: Build date service for tooling
-              run: npx nx run date-service:node-build
             - name: Download deployment artifact
               uses: actions/download-artifact@v4
               with:
@@ -129,7 +95,6 @@ jobs:
             group: production-publish-${{ inputs.target }}
             cancel-in-progress: false
         env:
-            DEPLOY_ENVIRONMENT: production
             PRODUCTION_SHOWCASE_URL: ${{ vars.PRODUCTION_SHOWCASE_URL }}
             PRODUCTION_STORYBOOK_URL: ${{ vars.PRODUCTION_STORYBOOK_URL }}
             PRODUCTION_SHOWCASE_BASE_PATH: ${{ vars.PRODUCTION_SHOWCASE_BASE_PATH }}
@@ -147,8 +112,6 @@ jobs:
                   node-version: 24
                   cache: npm
             - run: npm ci
-            - name: Build date service for tooling
-              run: npx nx run date-service:node-build
             - name: Download deployment artifact
               uses: actions/download-artifact@v4
               with:

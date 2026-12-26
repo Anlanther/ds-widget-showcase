@@ -70,6 +70,44 @@ test.describe("showcase mobile portrait", () => {
         expect(accountBox?.height).toBeGreaterThanOrEqual(44);
     });
 
+    test("composition authoring page fits the viewport with touch controls", async ({
+        page,
+        authorizePage,
+    }) => {
+        await page.goto(APP_URLS.root);
+        await authorizePage.signInAs("analyst");
+        await expect(page.getByTestId("apps-heading")).toBeVisible();
+        await page.goto(APP_URLS.compositions);
+        await expect(page.getByTestId("composer-heading")).toBeVisible();
+        await expectNoHorizontalOverflow(page);
+
+        await page.getByTestId("composer-edit-research-task-routing").click();
+        await expect(page.getByTestId("compedit-root")).toBeVisible();
+        await expectNoHorizontalOverflow(page);
+
+        const saveBox = await page.getByTestId("compedit-save").boundingBox();
+        expect(saveBox?.height).toBeGreaterThanOrEqual(44);
+    });
+
+    test("lifecycle console stacks without horizontal overflow on mobile", async ({
+        page,
+        authorizePage,
+    }) => {
+        await page.goto(APP_URLS.root);
+        await authorizePage.signInAs("analyst");
+        await expect(page.getByTestId("apps-heading")).toBeVisible();
+        await page.goto(APP_URLS.lifecycle);
+        await expect(page.getByTestId("lifecycle-heading")).toBeVisible();
+        await expect(
+            page.getByTestId("lifecycle-rows").locator("button"),
+        ).toHaveCount(12);
+        await expectNoHorizontalOverflow(page);
+        const rowBox = await page
+            .getByTestId("lifecycle-row-core-grid")
+            .boundingBox();
+        expect(rowBox?.height).toBeGreaterThanOrEqual(44);
+    });
+
     test("workbench uses a fixed-height compact stack and drawer navigation", async ({
         page,
         authorizePage,

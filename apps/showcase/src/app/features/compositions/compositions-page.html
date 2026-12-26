@@ -1,0 +1,214 @@
+<section
+    class="composer"
+    aria-labelledby="compositions-title"
+    data-test="composer-root"
+>
+    <ds-page-header
+        data-test="composer-heading"
+        heading="Compositions"
+        headingId="compositions-title"
+        description="Author shared app compositions, search the authorised widget catalogue across domains and publish versioned workflows without widget release rights."
+    >
+        <ds-badge
+            variant="outline"
+            [pill]="true"
+            role="status"
+            aria-live="polite"
+            data-test="composer-summary"
+        >
+            {{ summary() }}
+        </ds-badge>
+        <ds-select
+            data-test="composer-environment"
+            ariaLabel="Publication environment"
+            [options]="environmentOptions"
+            [value]="store.environment()"
+            (valueChange)="onEnvironmentChange($event)"
+        />
+        <ds-button
+            variant="outline"
+            iconStart="refresh"
+            data-test="composer-refresh"
+            [disabled]="store.loading()"
+            (clicked)="store.reload()"
+        >
+            Refresh
+        </ds-button>
+        <ds-button
+            variant="outline"
+            iconStart="upload"
+            data-test="composer-import"
+            (clicked)="openImport()"
+        >
+            Import JSON
+        </ds-button>
+        <ds-button
+            variant="primary"
+            iconStart="plus"
+            data-test="composer-create"
+            (clicked)="startCreate()"
+        >
+            New composition
+        </ds-button>
+    </ds-page-header>
+
+    @if (store.loadError()) {
+    <ds-banner tone="danger" role="alert" data-test="composer-load-error">
+        {{ store.loadError() }}
+    </ds-banner>
+    } @if (store.saveError()) {
+    <ds-banner tone="danger" role="alert" data-test="composer-save-error">
+        {{ store.saveError() }}
+    </ds-banner>
+    } @if (store.statusMessage()) {
+    <ds-banner tone="success" role="status" data-test="composer-status">
+        {{ store.statusMessage() }}
+    </ds-banner>
+    }
+
+    <div class="composer__layout">
+        <aside class="composer__list" data-test="composer-list">
+            <header class="composer__list-header">
+                <h2>Shared definitions</h2>
+                <span class="composer__meta" data-test="composer-count">
+                    {{ store.compositions().length }} total
+                </span>
+            </header>
+
+            @if (store.loading()) {
+            <ds-empty-state
+                data-test="composer-loading"
+                [loading]="true"
+                description="Loading shared compositions..."
+            />
+            } @else if (store.compositions().length === 0) {
+            <ds-empty-state
+                data-test="composer-empty"
+                [framed]="true"
+                icon="layers"
+                heading="No shared compositions"
+                description="Create a composition or import a versioned export to get started."
+            />
+            } @else {
+            <div class="composer__rows" data-test="composer-rows">
+                @for ( composition of store.compositions(); track
+                composition.workflowId ) {
+                <article
+                    class="composer-row"
+                    [class.composer-row--selected]="
+                        selectedWorkflowId() === composition.workflowId
+                    "
+                    [attr.data-test]="'composer-row-' + composition.workflowId"
+                >
+                    <header class="composer-row__header">
+                        <div class="composer-row__title">
+                            <strong>{{ composition.workflowId }}</strong>
+                            <span class="composer__meta"
+                                >{{ appName(composition.appId) }}</span
+                            >
+                        </div>
+                        <ds-badge variant="outline" size="sm">
+                            rev {{ composition.revision }}
+                        </ds-badge>
+                    </header>
+                    <div class="composer-row__meta">
+                        <span>Owner: {{ composition.ownerProjectId }}</span>
+                        <span>
+                            {{ composition.workspaces.length }} workspace{{
+                            composition.workspaces.length === 1 ? "" : "s" }}
+                        </span>
+                    </div>
+                    <ds-inline [wrap]="true" [gap]="1" align="center">
+                        @if (publicationFor(composition.workflowId); as
+                        published) {
+                        <ds-badge
+                            variant="success"
+                            size="sm"
+                            [attr.data-test]="
+                                'composer-published-' + composition.workflowId
+                            "
+                        >
+                            Published rev {{ published.definitionRevision }}
+                            (publication {{ published.publicationRevision }})
+                        </ds-badge>
+                        @if ( published.definitionRevision !==
+                        composition.revision ) {
+                        <ds-badge variant="warning" size="sm">
+                            Draft rev {{ composition.revision }}
+                        </ds-badge>
+                        } } @else {
+                        <ds-badge
+                            variant="outline"
+                            size="sm"
+                            [attr.data-test]="
+                                'composer-unpublished-' + composition.workflowId
+                            "
+                        >
+                            Not published
+                        </ds-badge>
+                        }
+                    </ds-inline>
+                    <footer class="composer-row__actions">
+                        <ds-button
+                            variant="outline"
+                            size="sm"
+                            iconStart="edit"
+                            [attr.data-test]="
+                                'composer-edit-' + composition.workflowId
+                            "
+                            (clicked)="selectComposition(composition.workflowId)"
+                        >
+                            Edit
+                        </ds-button>
+                        <ds-button
+                            variant="ghost"
+                            size="sm"
+                            iconStart="download"
+                            [attr.data-test]="
+                                'composer-export-' + composition.workflowId
+                            "
+                            (clicked)="openExport(composition.workflowId)"
+                        >
+                            Export
+                        </ds-button>
+                    </footer>
+                </article>
+                }
+            </div>
+            }
+        </aside>
+
+        <section class="composer__editor" data-test="composer-editor">
+            @if (creating()) {
+            <app-composition-editor
+                [isNew]="true"
+                (exportRequested)="openExport($event)"
+            />
+            } @else if (selectedDefinition(); as definition) {
+            <app-composition-editor
+                [definition]="definition"
+                (exportRequested)="openExport($event)"
+            />
+            } @else {
+            <ds-empty-state
+                data-test="composer-select-empty"
+                [framed]="true"
+                icon="sliders"
+                heading="Select a composition"
+                description="Choose a shared definition from the list or create a new composition for an app you maintain."
+            />
+            }
+        </section>
+    </div>
+
+    <app-composition-import-dialog
+        [(open)]="importOpen"
+        [compositions]="store.compositions()"
+        (submitImport)="onImportSubmitted($event)"
+    />
+
+    <app-composition-export-dialog
+        [(open)]="exportOpen"
+        [workflowId]="exportWorkflowId()"
+    />
+</section>

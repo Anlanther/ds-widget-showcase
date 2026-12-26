@@ -40,8 +40,9 @@ function sameWidgetInstance(
 
 /**
  * Shared in-memory pub/sub bus and app channel assignment registry.
- * Routing is resolved at publish time from each app's current selection, so
- * switching an app's channel reroutes existing subscriptions immediately.
+ * Routing is resolved at publish time from each app's current selection and
+ * the sender and subscriber workspace IDs, so switching an app channel or
+ * working in another workspace reroutes delivery immediately.
  */
 @Service()
 export class InteropService {
@@ -106,14 +107,23 @@ export class InteropService {
     }
 
     /**
-     * Returns the resolved runtime channel key for an app.
+     * Returns the resolved runtime channel key for an app and workspace.
+     * Shared colour selections resolve app-wide; private selections resolve to
+     * the workspace inside the app.
      */
-    channelKeyForApp(appId: string): string {
-        return resolveAppChannelKey(appId, this.appChannel(appId));
+    channelKeyFor(appId: string, workspaceId: string): string {
+        return resolveAppChannelKey(appId, this.appChannel(appId), workspaceId);
     }
 
     /**
-     * Broadcasts a typed message on the sender app's current channel.
+     * Backwards-compatible alias for channelKeyFor.
+     */
+    channelKeyForApp(appId: string, workspaceId?: string): string {
+        return resolveAppChannelKey(appId, this.appChannel(appId), workspaceId);
+    }
+
+    /**
+     * Broadcasts a typed message on the sender app and workspace channel.
      */
     publish<TType extends InteropMessageType>(
         sender: InteropMessageSender,
@@ -122,7 +132,7 @@ export class InteropService {
         if (!isInteropMessageType(message.type)) {
             return;
         }
-        const channelKey = this.channelKeyForApp(sender.appId);
+        const channelKey = this.channelKeyFor(sender.appId, sender.workspaceId);
         const envelope = {
             ...message,
             sender: { ...sender },
@@ -140,7 +150,8 @@ export class InteropService {
                 continue;
             }
             if (
-                this.channelKeyForApp(subscriber.appId) !== channelKey ||
+                this.channelKeyFor(subscriber.appId, subscriber.workspaceId) !==
+                    channelKey ||
                 (!record.includeSelf && sameWidgetInstance(subscriber, sender))
             ) {
                 continue;

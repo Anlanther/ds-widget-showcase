@@ -6,7 +6,8 @@ export const DEPLOY_TARGETS = ["showcase", "storybook"];
 export const PRODUCTION_PLACEHOLDERS = {
     showcaseUrl: "https://showcase.example.com/",
     storybookUrl: "https://storybook.example.com/",
-    remoteManifestUrl: "https://widgets.example.com/module-federation.manifest.json",
+    remoteManifestUrl:
+        "https://widgets.example.com/module-federation.manifest.json",
     apiBaseUrl: "https://api.example.com",
 };
 
@@ -59,7 +60,9 @@ function parseAuthMode(value, label) {
     if (value === "cookie" || value === "bearer") {
         return value;
     }
-    throw new Error(`${label} must be "cookie" or "bearer", received "${value}".`);
+    throw new Error(
+        `${label} must be "cookie" or "bearer", received "${value}".`,
+    );
 }
 
 function resolveGithubPages({ target, env }) {
@@ -82,8 +85,7 @@ function resolveGithubPages({ target, env }) {
         "SHOWCASE_API_BASE_URL",
         "http://localhost:4400",
     );
-    const apiBaseUrl =
-        rawApiBaseUrl === "same-origin" ? "" : rawApiBaseUrl;
+    const apiBaseUrl = rawApiBaseUrl === "same-origin" ? "" : rawApiBaseUrl;
     const apiAuthMode = parseAuthMode(
         envValue(env, "SHOWCASE_API_AUTH_MODE", "bearer"),
         "SHOWCASE_API_AUTH_MODE",
@@ -99,6 +101,8 @@ function resolveGithubPages({ target, env }) {
         publisher: "github-pages",
         runtimeConfig: {
             remoteManifestUrl,
+            catalogueUrl: envValue(env, "SHOWCASE_CATALOGUE_URL", ""),
+            allowedRemoteOrigins: [],
             apiBaseUrl,
             apiAuthMode,
             useHashRouting,
@@ -150,8 +154,7 @@ function resolveProduction({ target, env }) {
         "PRODUCTION_SHOWCASE_API_BASE_URL",
         PRODUCTION_PLACEHOLDERS.apiBaseUrl,
     );
-    const apiBaseUrl =
-        rawApiBaseUrl === "same-origin" ? "" : rawApiBaseUrl;
+    const apiBaseUrl = rawApiBaseUrl === "same-origin" ? "" : rawApiBaseUrl;
     if (apiBaseUrl) {
         parseHttpsUrl(apiBaseUrl, "PRODUCTION_SHOWCASE_API_BASE_URL");
     }
@@ -172,6 +175,12 @@ function resolveProduction({ target, env }) {
         publisher: "production",
         runtimeConfig: {
             remoteManifestUrl,
+            catalogueUrl: envValue(
+                env,
+                "PRODUCTION_SHOWCASE_CATALOGUE_URL",
+                "",
+            ),
+            allowedRemoteOrigins: [],
             apiBaseUrl,
             apiAuthMode,
             useHashRouting,
@@ -206,7 +215,8 @@ export function deploymentEnvironmentVariables(config) {
         DEPLOY_ENDPOINT: config.endpoint,
         DEPLOY_BASE_PATH: config.basePath,
         DEPLOY_TAG_PREFIX: config.tagPrefix,
-        DEPLOY_SHOWCASE_REMOTE_MANIFEST_URL: config.runtimeConfig.remoteManifestUrl,
+        DEPLOY_SHOWCASE_REMOTE_MANIFEST_URL:
+            config.runtimeConfig.remoteManifestUrl,
         DEPLOY_SHOWCASE_API_BASE_URL: config.runtimeConfig.apiBaseUrl,
         DEPLOY_SHOWCASE_API_AUTH_MODE: config.runtimeConfig.apiAuthMode,
         DEPLOY_SHOWCASE_USE_HASH_ROUTING: String(

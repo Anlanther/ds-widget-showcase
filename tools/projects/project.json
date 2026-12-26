@@ -1,0 +1,27 @@
+{
+    "name": "projects",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "tools/projects",
+    "projectType": "library",
+    "tags": ["scope:workspace", "type:util"],
+    "targets": {
+        "check": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "node tools/projects/check-projects.mjs"
+            }
+        },
+        "sync-codeowners": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "node tools/projects/check-projects.mjs --write-codeowners"
+            }
+        },
+        "test": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "node --test tools/projects/*.test.mjs"
+            }
+        }
+    }
+}

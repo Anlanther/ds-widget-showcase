@@ -1,0 +1,52 @@
+{
+    "schemaVersion": 1,
+    "workflowId": "people-rewards",
+    "appId": "builtin:people-rewards",
+    "ownerProjectId": "people-rewards",
+    "workspaces": [
+        {
+            "key": "compensation",
+            "widgetTypes": [
+                "core-filter",
+                "portfolio-exposure",
+                "core-grid",
+                "core-chart"
+            ],
+            "placements": [
+                {
+                    "placementId": "d5000000-0000-4000-8000-000000000001",
+                    "widgetType": "core-filter",
+                    "x": 0,
+                    "y": 0,
+                    "cols": 4,
+                    "rows": 5
+                },
+                {
+                    "placementId": "d5000000-0000-4000-8000-000000000002",
+                    "widgetType": "portfolio-exposure",
+                    "x": 4,
+                    "y": 0,
+                    "cols": 4,
+                    "rows": 5
+                },
+                {
+                    "placementId": "d5000000-0000-4000-8000-000000000003",
+                    "widgetType": "core-chart",
+                    "x": 8,
+                    "y": 0,
+                    "cols": 4,
+                    "rows": 5
+                },
+                {
+                    "placementId": "d5000000-0000-4000-8000-000000000004",
+                    "widgetType": "core-grid",
+                    "x": 0,
+                    "y": 5,
+                    "cols": 12,
+                    "rows": 5
+                }
+            ],
+            "requiredLinks": []
+        }
+    ]
+}

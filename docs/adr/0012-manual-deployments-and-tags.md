@@ -4,6 +4,8 @@
 
 Accepted
 
+The deployment workflow was later simplified: static checks and functional Playwright tests run in CI, while the shared deployment workflow resolves the environment, builds the target artifact derived from the `target` input, tests the built artifact and publishes it.
+
 ## Date
 
 2026-12-20
@@ -39,7 +41,7 @@ The existing authentication decision in [ADR 0011](./0011-authentication-access-
 
 ### Workflow family and deployment environments
 
-- Add `Manual - Build and deploy Showcase` and `Manual - Build and deploy Storybook` as separate `workflow_dispatch` workflows, with `manual-deploy-<target>.yml` file names, an `environment` choice input with `github-pages` and `production` options, and one shared reusable [deployment workflow](../.github/workflows/_deploy.yml).
+- Add `Manual - Build and deploy Showcase` and `Manual - Build and deploy Storybook` as separate `workflow_dispatch` workflows, with `manual-deploy-<target>.yml` file names, an `environment` choice input with `github-pages` and `production` options, and one shared reusable [deployment workflow](../../.github/workflows/reusable-build-and-deploy.yml).
 - Default the workflow input to `github-pages` so existing use remains one click, and keep future `Manual - Build and deploy Widgets` as another thin wrapper around the same shared workflow.
 - Keep one `gh-pages` branch with per-target directories `showcase/`, `storybook/`, and later `widgets/`, plus a generated landing page at the site root, because independent GitHub Pages deployments must preserve sibling target directories.
 - Publish production Showcase and Storybook to their own endpoints, configured through repository variables and deployed independently of the Pages site.
@@ -139,7 +141,7 @@ The existing authentication decision in [ADR 0011](./0011-authentication-access-
 - [ADR 0011: Authentication, Access, and Roles](./0011-authentication-access-and-roles.md)
 - [manual-deploy-showcase.yml](../../.github/workflows/manual-deploy-showcase.yml)
 - [manual-deploy-storybook.yml](../../.github/workflows/manual-deploy-storybook.yml)
-- [_deploy.yml](../../.github/workflows/_deploy.yml)
+- [reusable-build-and-deploy.yml](../../.github/workflows/reusable-build-and-deploy.yml)
 - [environments.mjs](../../tools/deploy/environments.mjs)
 - [resolve-environment.mjs](../../tools/deploy/resolve-environment.mjs)
 - [publish-github-pages.mjs](../../tools/deploy/publish-github-pages.mjs)

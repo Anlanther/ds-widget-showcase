@@ -39,7 +39,7 @@ import { DsOverlayService, DsSnackbarService } from "@design-system/overlays";
 ```
 
 The internal panel components `DsSnackbarPanel` (selector `ds-snackbar-panel`) and `DsTooltipPanel` (selector `ds-tooltip-panel`) are not exported from `src/index.ts`.
-The snackbar supporting types `DsSnackbarVariant`, `DsSnackbarPosition`, and `DsSnackbarDismissReason` are declared in `snackbar-panel.ts` and used in `DsSnackbar` and `DsSnackbarConfig` signatures but are not re-exported by `snackbar.ts` or `src/index.ts` in the current source.
+The snackbar supporting types `DsSnackbarVariant`, `DsSnackbarPosition`, and `DsSnackbarDismissReason` are declared in `snackbar-panel.ts` and used in `DsSnackbar` and `DsSnackbarConfig` signatures but are not re-exported by `snackbar.ts` or `src/index.ts`.
 
 ## Shared overlay infrastructure
 
@@ -259,7 +259,7 @@ Accessibility and keyboard behavior:
 
 `DsSnackbar` renders a declarative snackbar notification through `DsOverlayService` and an internal `ds-snackbar-panel`.
 
-Supporting types declared in `snackbar-panel.ts` (not re-exported from `src/index.ts` in the current source):
+Supporting types declared in `snackbar-panel.ts` (not re-exported from `src/index.ts`):
 
 - `DsSnackbarVariant` - `"neutral" | "success" | "warning" | "danger" | "info"`.
 - `DsSnackbarPosition` - `"top-start" | "top-center" | "top-end" | "bottom-start" | "bottom-center" | "bottom-end"`.

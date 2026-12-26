@@ -1,0 +1,19 @@
+{
+    "id": "builtin:trading-execution",
+    "slug": "trading-execution",
+    "name": "Trading Execution",
+    "description": "Review the order blotter and execution progress for a trading desk.",
+    "category": "Trading",
+    "tags": ["trading", "execution", "orders", "blotter"],
+    "icon": "activity",
+    "iconTone": "primary",
+    "workspaces": [
+        {
+            "key": "execution",
+            "label": "Execution",
+            "icon": "activity",
+            "description": "Monitor open, partial and filled mock orders in one blotter.",
+            "widgetTypes": ["order-blotter"]
+        }
+    ]
+}

@@ -60,7 +60,8 @@ graph TD
 Every component package except `@design-system/layout`, `@design-system/ui`, and `@design-system/pipes` depends on `@design-system/ui` and directly on `@design-system/tokens`; `@design-system/forms` and `@design-system/pickers` also depend on `@design-system/overlays`, and `@design-system/tree` depends on `@design-system/forms` for its inline rename input.
 `@design-system/styles` is framework-agnostic and consumed through Sass include paths rather than TypeScript imports, so it does not alter the runtime dependency graph or Module Federation shared config.
 `@design-system/pickers` and `@design-system/pipes` also depend on `@date-service/date-service` for date parsing, arithmetic, formatting, and template date formatting.
-Widget composition layers such as `@widget-kit/<domain>` and `@widget-frame/widget-frame` consume these packages without changing the design system dependency direction.
+Widget composition layers such as `@widget-kit/<domain>` (grid, chart, chat and instrument families) and `@widget-frame/widget-frame` consume these packages without changing the design system dependency direction.
+Each widget-kit family records its maintainers, reviewers, supported consumers, compatibility window and consumer validation commands in the owning project's `sharedPackages` registry entry and is registered in `createSharedConfig()`.
 Chat UI composition follows the same split: generic primitives (`ds-message-bubble`, `ds-typing-indicator`, `ds-composer`, `ds-chip`, `ds-avatar`, `ds-banner`, `ds-expansion-panel`) stay in the design system, while the message list, message actions, markdown rendering, conversation list, and attachment list live in `@widget-kit/chat`; see [shared-widget-components.md](./shared-widget-components.md).
 
 ## Mobile and touch
@@ -153,7 +154,7 @@ It demonstrates the design system at work:
 - Below `lg`, the workspace switches to a compact layout with a drawer sidebar, a fixed-height stacked widget feed, reorder controls, a docked widget menu, and safe-area shell padding for phones.
 - A simulated OAuth PKCE sign-in flow backed by the local backend drives roles, capabilities, and visible, locked, or hidden access for apps and widgets.
 - Every widget consumes semantic tokens and updates immediately when the token library, color scheme, or density changes, including widgets loaded from widget remotes.
-- Each widget is an independently deployable Module Federation remote under `apps/widgets/<widget-name>` that exposes `./Widget` and widget-level `./Metadata`; showcase loads remotes and metadata at runtime through `apps/showcase/public/module-federation.manifest.json` and the shared Angular, design system, and widget-library runtime in `tools/module-federation/shared.ts`.
+- Each widget is an independently deployable Module Federation remote under `apps/widgets/<domain>/<widget-group>/<widget-name>` that exposes `./Widget` and widget-level `./Metadata`; showcase loads remotes and metadata at runtime through its runtime manifest (generated locally from the widget inventory into `apps/showcase/public/module-federation.manifest.json` or served by the local widget gateway) and the shared Angular, design system, and widget-library runtime in `tools/module-federation/shared.ts`.
 
 See [apps/showcase/docs/index.md](../apps/showcase/docs/index.md) for showcase-specific documentation, including [module-federation.md](../apps/showcase/docs/module-federation.md).
 Run showcase locally with `npx nx run local-backend:serve`, `npx nx run local-widget-host:serve`, `npx nx run showcase:local`, and `npx nx run local-widget-host:serve-widgets`; see [workspace.md](./workspace.md#common-commands) for the command list.

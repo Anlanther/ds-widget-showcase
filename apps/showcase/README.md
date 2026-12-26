@@ -1,7 +1,7 @@
 # showcase
 
 Angular Module Federation host application that demonstrates the design system packages, token libraries, light and dark mode, density settings, and remotely loaded showcase widgets.
-It loads widgets from `apps/widgets/<widget-name>` through `public/module-federation.manifest.json` and shared Angular and design system singletons, and it reads the shared app and workspace catalog plus per-user state from the local backend.
+It loads widgets from grouped `apps/widgets/<domain>/<widget-group>/<widget-name>` remotes through its runtime manifest and shared Angular and design system singletons, and it reads the shared app and workspace catalog plus per-user state from the local backend.
 
 ## Documentation
 
@@ -24,7 +24,8 @@ npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-messag
 
 `local-backend` stores OAuth sessions, the shared app and workspace catalog, and per-user state in `tmp/local-backend/state.json` and serves `/api` on port `4400`.
 `showcase:local` starts only showcase on port `4200`, proxies `/api` to the local backend, and points its manifest proxy at the local widget gateway on port `4300`.
-`local-widget-host:serve-widgets` starts only the selected widget dev servers; omit `--widgets` to start all of them.
+`local-widget-host:serve-widgets` starts only the selected widget dev servers; omit the selector to start all of them.
+The checked-in `public/module-federation.manifest.json` is generated from the widget inventory with `npx nx run local-widget-host:sync-manifest`; do not edit it by hand.
 Reload the showcase page after starting or stopping widget dev servers so it fetches the updated manifest.
 
 To run the host and one widget remote directly instead:

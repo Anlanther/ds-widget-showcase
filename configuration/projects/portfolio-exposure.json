@@ -1,0 +1,15 @@
+{
+    "schemaVersion": 1,
+    "projectId": "portfolio-exposure",
+    "domainId": "portfolio-management",
+    "description": "Synthetic portfolio exposure pilot widgets and services.",
+    "maintainers": ["team-portfolio-management"],
+    "reviewers": ["team-portfolio-management"],
+    "supportedEnvironments": ["preview", "development"],
+    "releaseApprovers": {
+        "preview": ["team-portfolio-management"],
+        "development": ["team-portfolio-management"]
+    },
+    "integrationSuites": ["tests/research-workspace.spec.ts"],
+    "supportRunbook": "docs/domain-ownership.md"
+}

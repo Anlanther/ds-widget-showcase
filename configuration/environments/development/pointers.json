@@ -1,0 +1,33 @@
+{
+    "schemaVersion": 1,
+    "environment": "development",
+    "pointers": [
+        {
+            "projectId": "showcase-examples",
+            "releaseId": "showcase-examples-1.1.0",
+            "revision": 1,
+            "previousReleaseId": null,
+            "updatedAt": "2026-12-25T00:00:00.000Z",
+            "updatedBy": "team-core",
+            "reason": "Seeded baseline release"
+        },
+        {
+            "projectId": "issuer-research",
+            "releaseId": "issuer-research-1.2.0",
+            "revision": 1,
+            "previousReleaseId": null,
+            "updatedAt": "2026-12-25T00:00:00.000Z",
+            "updatedBy": "team-investment-research",
+            "reason": "Seeded baseline release"
+        },
+        {
+            "projectId": "portfolio-exposure",
+            "releaseId": "portfolio-exposure-1.1.0",
+            "revision": 1,
+            "previousReleaseId": null,
+            "updatedAt": "2026-12-25T00:00:00.000Z",
+            "updatedBy": "team-portfolio-management",
+            "reason": "Seeded baseline release"
+        }
+    ]
+}
