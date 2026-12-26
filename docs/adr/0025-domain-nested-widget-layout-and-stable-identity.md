@@ -6,6 +6,8 @@ Accepted
 
 Partially supersedes the flat `apps/widgets/<name>` generator path, host manifest edit and `implicitDependencies` decisions in [ADR 0007](./0007-widget-remote-structure-generator-and-tests.md) and the flat discovery and fixed selection lists in [ADR 0008](./0008-local-widget-development-and-ports.md); their folder structure, split local commands, port and standalone preview decisions remain in effect.
 
+Partially superseded by [ADR 0032](./0032-capability-grouped-widget-layout.md) for capability-grouped widget paths, grouped-only inventory validation and the generator `--group` argument; stable widget identity, artifact paths, host decoupling and shared package records remain in effect.
+
 ## Date
 
 2026-12-25

@@ -22,40 +22,31 @@ Every path is relative to the project root.
 
 ## 1. Identify the chart task
 
-- Widget chart behavior: work in `apps/widgets/<domain>/<name>` and use `@widget-kit/chart`; never import one widget from another.
+- Widget chart behavior: work in `apps/widgets/<domain>/<widget-group>/<name>` and use `@widget-kit/chart`; never import one widget from another.
 - Shared chart API, theme, option rules, modules, credits, date formatting, or state: work in `libs/widget-kit/chart`.
 - Generic chart-less UI belongs to `@design-system/*`; domain data and API calls belong to `libs/<domain>-service`.
 - If the chart function needs a new shared capability, add it to `@widget-kit/chart` rather than styling around it in a widget.
 
 ## 2. Implement widget charts
 
-- Render `<wk-chart [options]="options()" [loading]="loading()" (chartInstance)="onChartReady($event)" />` from `@widget-kit/chart`.
-- Declare `options` as `WkChartOptions`, with domain title, accessibility description, axes, series, and interactions only; do not set palette colors, font families, radii, tooltips, or legend styling.
-- Give every chart a `title.text` or `accessibility.description`.
-- Give the chart host a definite height; inside flex layouts use `flex: 1 1 auto`, `align-self: stretch`, `min-inline-size: 0`, and `min-block-size: 0`.
-- Load widget data with `resource()` from `@angular/core` and `firstValueFrom(...)`, not `rxResource()`.
-- Keep error, retry, and empty states explicit; `WkChart` handles the loading overlay and defers initial chart creation while loading.
-- Format datetime axis labels through `createDsChartDateTimeLabelFormatter()` so dates use `DateService`.
-- Persist chart interaction state with `chartStateKey()` and `ChartStateController` over the generic `WidgetStateService`; one chart id per chart and dispose controllers with the view.
-- Use `injectInterop()` and the message catalog for cross-widget point actions, and `host().onAction` for host notices.
-- Use widget-local SCSS only for chart host sizing and layout; follow `styling-manager` and `mobile-instructions.md`.
-- Render one chart view per mode when modes have distinct chart state so keys, controllers, and restore behavior stay isolated.
+Follow `.github/instructions/charts-instructions.md` for rendering, theme, date, state, accessibility and licensing rules.
+Open `references/implementing-charts.md` for chart views, options builders, loading and error states, state wiring and validation hooks.
+Use `<wk-chart>` from `@widget-kit/chart`; never render Highcharts directly, add a second wrapper, or style around the shared theme.
+Render one chart view per mode when modes have distinct chart state so keys, controllers and restore behavior stay isolated.
 
 ## 3. Change shared chart behavior
 
-- Highcharts integration lives in `libs/widget-kit/chart/src/lib/chart/`; `WkChart` owns chart creation, update, reflow, loading, and destroy.
+- Highcharts integration lives in `libs/widget-kit/chart/src/lib/chart/`; `WkChart` owns chart creation, update, reflow, loading and destroy.
 - Shared theme rules live in `libs/widget-kit/chart/src/lib/theme/ds-chart-theme.ts`; option merging lives in `libs/widget-kit/chart/src/lib/options/resolve-chart-options.ts`.
 - Keep Highcharts modules minimal: `accessibility` and `no-data-to-display` are imported by the toolkit; add other modules only for a concrete chart feature and update shared config with the exact module specifier.
-- Keep chart state payload types, parser, and controller in `libs/widget-kit/chart/src/lib/state/`; never add chart state types to `@shared-state/shared-state`.
+- Keep chart state payload types, parser and controller in `libs/widget-kit/chart/src/lib/state/`; never add chart state types to `@shared-state/shared-state`.
 - Keep the package and Highcharts ESM module specifiers shared in `tools/module-federation/shared.ts`.
 - Update `libs/widget-kit/chart/docs/` and `docs/charts.md` when chart APIs or rules change.
 
 ## 4. Handle credits and licensing
 
-- Keep Highcharts credits enabled by default; do not disable them without a license.
-- Treat `WK_CHART_LICENSE_ACTIVE` in `libs/widget-kit/chart/src/lib/config/wk-chart-config.ts` as the single license switch.
-- When a license is acquired, set `WK_CHART_LICENSE_ACTIVE = true` and rebuild, or override with `provideWkChartConfig({ credits: false })`.
-- Never add a runtime license key mechanism; Highcharts v13 does not use one.
+Highcharts credits stay enabled unless a license is active.
+`WK_CHART_LICENSE_ACTIVE` in `libs/widget-kit/chart/src/lib/config/wk-chart-config.ts` is the single license switch and `provideWkChartConfig({ credits: false })` is the runtime override; follow `charts-instructions.md` for the full licensing policy.
 
 ## 5. Implement and validate charts
 

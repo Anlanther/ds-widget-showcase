@@ -48,7 +48,7 @@ Never hand-edit `.github/CODEOWNERS`; the generator derives project paths and `c
 ## 6. Docs
 
 1. `docs/domain-ownership.md`: add or update the registered projects table row, shared package rows, and the taxonomy row when the task adds a domain.
-2. `docs/domain-onboarding.md`: update open onboarding work and clear any gap the change closes.
+2. `docs/domain-onboarding.md`: update pending onboarding and clear any gap the change closes.
 3. `docs/launch-gates.md`: add the project row to the workflow-only onboarding table when onboarding a workflow owner.
 4. Refresh affected indexes through `doc-manager` and READMEs through `readme-manager`; update `docs/index.md` rows only when a document's purpose or `Read when` trigger changes.
 

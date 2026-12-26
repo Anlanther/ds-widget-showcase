@@ -38,6 +38,7 @@ import { AppsDirectory } from "../features/apps/apps-directory";
 import type { AppCardItem } from "../features/apps/models/app-card.model";
 import { MyApps } from "../features/apps/my-apps";
 import { CompositionsPage } from "../features/compositions/compositions-page";
+import { WidgetLifecyclePage } from "../features/widget-lifecycle/widget-lifecycle-page";
 import { AppCatalogStore } from "../features/apps/state/app-catalog/app-catalog.store";
 import { UserAppsStore } from "../features/apps/state/user-apps.store";
 import { WORKSPACE_TABS } from "../features/workbench/constants/workspace-tabs.constants";
@@ -50,6 +51,7 @@ import {
     COMPOSITIONS_TAB_ID,
     MY_APPS_TAB_ID,
     SHELL_TAB_GROUPS,
+    WIDGET_LIFECYCLE_TAB_ID,
 } from "./constants/shell-tabs.constants";
 import { ShellNavigationStore } from "./state/shell-navigation.store";
 import { appTabId, appWorkspaceId } from "./utils/app-tab";
@@ -65,6 +67,7 @@ import { installShowcaseDebugBridge } from "./utils/debug-bridge";
         DsMenu,
         AppsDirectory,
         CompositionsPage,
+        WidgetLifecyclePage,
         MyApps,
         WorkspacePage,
         NotificationCenter,
@@ -119,6 +122,8 @@ export class AppShell {
     protected readonly isMyAppsActive = this.navigation.isMyAppsActive;
     protected readonly isCompositionsActive =
         this.navigation.isCompositionsActive;
+    protected readonly isWidgetLifecycleActive =
+        this.navigation.isWidgetLifecycleActive;
     protected readonly navigationLocked = this.navigationLock.locked;
     protected readonly notice = signal("", { debugName: "shell.notice" });
 
@@ -244,6 +249,13 @@ export class AppShell {
                 icon: "sliders",
                 group: SHELL_TAB_GROUPS.fixed,
                 testId: `shell-tab-${COMPOSITIONS_TAB_ID}`,
+            },
+            {
+                id: WIDGET_LIFECYCLE_TAB_ID,
+                label: "Lifecycle",
+                icon: "activity",
+                group: SHELL_TAB_GROUPS.fixed,
+                testId: `shell-tab-${WIDGET_LIFECYCLE_TAB_ID}`,
             },
             ...this.openTabs().map((tab) => ({
                 id: tab.id,

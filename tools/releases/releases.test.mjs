@@ -518,6 +518,18 @@ test("catalogue snapshots can disable and restore a widget with an audited core-
     assert.equal(restored.auditEntry.action, "restore");
 });
 
+test("catalogue entries carry capability grouping from the widget inventory", () => {
+    const { state } = fixtureContext();
+    const entry = state.catalogues.snapshots.development.entries.find(
+        (candidate) => candidate.widgetType === "security-search",
+    );
+    assert.ok(entry);
+    assert.equal(entry.domainId, "investment-research");
+    assert.equal(entry.widgetGroupId, "issuer-research");
+    assert.equal(entry.widgetGroupName, "Issuer research");
+    assert.equal(entry.metadata.widgetGroupId, undefined);
+});
+
 test("deployed catalogue access filtering hides restricted widgets from the viewer persona", () => {
     const { state, context } = fixtureContext();
     const apps = [

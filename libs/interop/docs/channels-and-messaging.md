@@ -6,7 +6,7 @@ The full list of message types and payload shapes lives in the [message catalog]
 
 ## Channel model
 
-- Each app (workbench tab) has a stable app ID from `appIdForTabId(tab.id)`: `seed:<tabId>` for legacy seeded tabs, `builtin:<slug>` for seeded built-in catalog apps, `managed:<uuid>` for admin-created catalog apps, and legacy `created:<uuid>` for migrated created apps.
+- Each app (workbench tab) has a stable app ID from `appIdForTabId(tab.id)`: `seed:<tabId>` for seeded tabs, `builtin:<slug>` for seeded built-in catalog apps, `managed:<uuid>` for admin-created catalog apps, and `created:<uuid>` for migrated apps.
 - `AppChannelSelection` is `{ kind: "private" }` or `{ kind: "shared", color }`, where `color` is one of `red`, `amber`, `green`, `blue`, or `violet`.
 - Private is the default selection and resolves to `private:<appId>:<workspaceId>`, so neither two apps nor two workspaces in the same app share a private channel key.
 - Shared colour selections resolve to `shared:<color>` and match across every app and workspace that selected that colour.
@@ -32,7 +32,7 @@ The full list of message types and payload shapes lives in the [message catalog]
 `InteropService` is a root `@Service()` singleton shared across the host and every remote through `createSharedConfig()` in [`tools/module-federation/shared.ts`](../../../tools/module-federation/shared.ts).
 
 - The host sets app channel selections with `setAppChannel()`, `replaceAppChannels()`, or `resetAppChannels()`.
-- `publish(sender, message)` resolves the sender app selection with the sender workspace ID through `channelKeyFor(appId, workspaceId)` at publish time and delivers only to subscribers whose app selection and workspace currently resolve to the same key and whose message type matches.
+- `publish(sender, message)` resolves the sender app selection with the sender workspace ID through `channelKeyFor(appId, workspaceId)` at publish time and delivers only to subscribers whose app selection and workspace resolve to the same key and whose message type matches.
 - Subscriptions are stored against the widget identity resolver, so switching an app channel reroutes existing subscriptions without resubscribing.
 - A widget instance does not receive its own published messages by default; other instances of the same widget type in the same or other workspaces still receive them.
 - Subscriber handler errors are caught and logged so one widget cannot stop delivery to other widgets.

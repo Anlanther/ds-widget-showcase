@@ -144,7 +144,7 @@ A wrapper component, a general grid directive, and one bundled grid module were 
 - [Grid toolkit docs](../../libs/widget-kit/grid/docs/index.md)
 - [Grid state docs](../../libs/widget-kit/grid/docs/grid-state.md)
 - [Persisted widget state docs](../../libs/shared-state/docs/widget-state-persistence.md)
-- [Core Grid widget docs](../../apps/widgets/core/core-grid/docs/core-grid.md)
+- [Core Grid widget docs](../../apps/widgets/core/data-display/core-grid/docs/core-grid.md)
 - [widget-kit-manager skill](../../.agents/skills/widget-kit-manager/SKILL.md)
 - [widget-manager skill](../../.agents/skills/widget-manager/SKILL.md)
 - [state-management skill](../../.agents/skills/state-management/SKILL.md)

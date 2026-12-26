@@ -15,6 +15,7 @@ import {
     APPS_TAB_ID,
     COMPOSITIONS_TAB_ID,
     MY_APPS_TAB_ID,
+    WIDGET_LIFECYCLE_TAB_ID,
 } from "../constants/shell-tabs.constants";
 import type { ShellTab } from "../models/shell-tab.model";
 import { appTabId, createAppTab } from "../utils/app-tab";
@@ -52,6 +53,7 @@ export class ShellNavigationStore {
         APPS_TAB_ID,
         MY_APPS_TAB_ID,
         COMPOSITIONS_TAB_ID,
+        WIDGET_LIFECYCLE_TAB_ID,
     ]);
 
     readonly defaultTabId = this.tabs[0]?.id ?? APPS_TAB_ID;
@@ -78,6 +80,10 @@ export class ShellNavigationStore {
     readonly isCompositionsActive = computed(
         () => this.activeTabId() === COMPOSITIONS_TAB_ID,
         { debugName: "shellNavigation.isCompositionsActive" },
+    );
+    readonly isWidgetLifecycleActive = computed(
+        () => this.activeTabId() === WIDGET_LIFECYCLE_TAB_ID,
+        { debugName: "shellNavigation.isWidgetLifecycleActive" },
     );
 
     selectTab(tabId: string): ShellNavigationResult {
@@ -151,6 +157,9 @@ export class ShellNavigationStore {
                 return { ok: true };
             case "compositions":
                 this.activateExistingTab(COMPOSITIONS_TAB_ID);
+                return { ok: true };
+            case "widget-lifecycle":
+                this.activateExistingTab(WIDGET_LIFECYCLE_TAB_ID);
                 return { ok: true };
             case "workspace":
                 this.activateWorkspaceRoute(route.tabId);
@@ -278,6 +287,7 @@ export class ShellNavigationStore {
             appsTabId: APPS_TAB_ID,
             myAppsTabId: MY_APPS_TAB_ID,
             compositionsTabId: COMPOSITIONS_TAB_ID,
+            widgetLifecycleTabId: WIDGET_LIFECYCLE_TAB_ID,
         });
     }
 
@@ -286,6 +296,7 @@ export class ShellNavigationStore {
             tabId === APPS_TAB_ID ||
             tabId === MY_APPS_TAB_ID ||
             tabId === COMPOSITIONS_TAB_ID ||
+            tabId === WIDGET_LIFECYCLE_TAB_ID ||
             this.openTabs().some((tab) => tab.id === tabId);
         if (!exists) {
             this.redirectToDefault();
@@ -350,6 +361,7 @@ export class ShellNavigationStore {
             tabId === APPS_TAB_ID ||
             tabId === MY_APPS_TAB_ID ||
             tabId === COMPOSITIONS_TAB_ID ||
+            tabId === WIDGET_LIFECYCLE_TAB_ID ||
             this.openTabs().some((tab) => tab.id === tabId)
         );
     }

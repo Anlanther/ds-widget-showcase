@@ -20,7 +20,7 @@ Only the fixed reserved ports are forwarded from the container to the host; widg
 
 ## Consumers
 
-- `tools/local-widget-host` reads the validated widget inventory from `tools/projects/widget-inventory.mjs` for flat and nested widget roots, rejects duplicate Nx project names, widget types, containers or ports, and generates the local development manifest from that inventory.
+- `tools/local-widget-host` reads the validated widget inventory from `tools/projects/widget-inventory.mjs` for grouped widget roots, rejects duplicate Nx project names, widget types, containers or ports, and generates the local development manifest from that inventory.
 - `tools/widget-plugin` allocates the next free widget port from the validated widget inventory in the configured range, skips reserved ports, validates the registered `--project`, and leaves widget dev server ports container-internal without editing `.devcontainer/devcontainer.json` or `apps/showcase/public/module-federation.manifest.json`.
 - `apps/showcase/rspack.config.ts`, `apps/showcase/proxy.local.config.cjs`, `tools/local-widget-host/server.mjs`, and `tools/local-backend/server.mjs` read their default ports from the registry.
 - `tools/ports/graph.mjs` starts the Nx project graph on the reserved `nxGraph` port.
@@ -35,7 +35,7 @@ npm run graph
 
 The command fails fast with a clear message when the port is already in use instead of shifting to another port.
 
-Validate the registry, validated widget inventory across flat and nested roots, local development manifest entries, and project configuration:
+Validate the registry, validated widget inventory across grouped roots, local development manifest entries, and project configuration:
 
 ```sh
 npx nx run ports:check

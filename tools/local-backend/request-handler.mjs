@@ -10,6 +10,7 @@ import { createOAuthRoutes } from "./oauth-routes.mjs";
 import { createProjectRoutes } from "./project-routes.mjs";
 import { createReleaseRoutes } from "./release-routes.mjs";
 import { createUserRoutes } from "./user-routes.mjs";
+import { createWidgetLifecycleRoutes } from "./widget-lifecycle-routes.mjs";
 
 function matchPath(pattern, pathname) {
     const patternSegments = pattern.split("/").filter(Boolean);
@@ -75,6 +76,7 @@ export function createRequestHandler(store, oauth) {
         ...createCompositionRoutes({ store, requireSession }),
         ...createProjectRoutes({ requireSession }),
         ...createReleaseRoutes({ store, requireSession }),
+        ...createWidgetLifecycleRoutes({ store, requireSession }),
         ...createUserRoutes({ store, requireSession }),
     ];
 

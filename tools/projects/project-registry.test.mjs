@@ -222,7 +222,8 @@ test("maintainer transfer changes CODEOWNERS without changing stable identities"
         record.integrationSuites = [];
         const projects = [
             {
-                directory: "apps/widgets/investment-research/example",
+                directory:
+                    "apps/widgets/investment-research/issuer-research/example",
                 projectId: "research-project",
             },
         ];
@@ -247,16 +248,16 @@ test("maintainer transfer changes CODEOWNERS without changing stable identities"
         });
         assert.match(
             before,
-            /apps\/widgets\/investment-research\/example\/ @showcase\/team-core/,
+            /apps\/widgets\/investment-research\/issuer-research\/example\/ @showcase\/team-core/,
         );
         assert.match(
             after,
-            /apps\/widgets\/investment-research\/example\/ @showcase\/team-new-owner/,
+            /apps\/widgets\/investment-research\/issuer-research\/example\/ @showcase\/team-new-owner/,
         );
         assert.equal(transferred.projectId, record.projectId);
         assert.equal(
             projects[0].directory,
-            "apps/widgets/investment-research/example",
+            "apps/widgets/investment-research/issuer-research/example",
         );
     });
 });

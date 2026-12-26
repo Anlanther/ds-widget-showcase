@@ -1,8 +1,9 @@
 # App Directory and Tabs
 
-Showcase exposes three permanent tabs in the top `ds-tab-bar`: Apps, My Apps and Compositions.
-All three tabs stay first in the tab bar and have no close button.
+Showcase exposes four permanent tabs in the top `ds-tab-bar`: Apps, My Apps, Compositions and Lifecycle.
+All four tabs stay first in the tab bar and have no close button.
 The Compositions tab hosts workflow maintainer authoring and is documented in [compositions.md](./compositions.md).
+The Lifecycle tab hosts widget governance and usage review and is documented in [widget-lifecycle.md](./widget-lifecycle.md).
 [apps-directory.ts](../src/app/features/apps/apps-directory.ts) owns the search, category, and tag filters and renders every available app as a card with a name, description, tags, category, icon, and footer label.
 Apps and workspaces are shared backend catalog data owned by [tools/local-backend](../../../tools/local-backend/docs/local-backend.md) and loaded through [app-catalog.store.ts](../src/app/features/apps/state/app-catalog/app-catalog.store.ts); see [ADR 0019](../../../docs/adr/0019-admin-managed-app-and-workspace-catalog.md).
 The backend seeds built-in apps from [app-catalog.seed.mjs](../../../tools/local-backend/app-catalog.seed.mjs) with IDs `builtin:interopability-test`, `builtin:console-lab`, `builtin:orders`, and `builtin:ai-chat`, and admins create managed apps with IDs `managed:<uuid>`.
@@ -19,15 +20,15 @@ Hidden apps are filtered out by `GET /api/apps` and filtered again in the Apps a
 ## Showcase feature layout
 
 [shell.ts](../src/app/shell/shell.ts) is the application shell: it owns the top `ds-tab-bar`, top-bar controls, tab open and close state, and page switching.
-The shell composes `features/apps`, `features/compositions` and `features/workbench` as peer features, so the Apps, My Apps and Compositions pages are not nested inside the workbench feature.
+The shell composes `features/apps`, `features/compositions`, `features/widget-lifecycle` and `features/workbench` as peer features, so the Apps, My Apps, Compositions and Lifecycle pages are not nested inside the workbench feature.
 [workspace-page.ts](../src/app/features/workbench/workspace-page.ts) renders the active workspace tab inside the workbench feature, and shared remote metadata discovery lives in `core/federation/`.
 
 ## Tab bar behavior
 
-[shell.ts](../src/app/shell/shell.ts) keeps the closable workspace tabs in `ShellNavigationStore.openTabs`, initialized from [workspace-tabs.constants.ts](../src/app/features/workbench/constants/workspace-tabs.constants.ts), which is currently an empty `WORKSPACE_TABS` list, so tabs are opened from app cards rather than seeded at startup.
-`APPS_TAB_ID`, `MY_APPS_TAB_ID` and `COMPOSITIONS_TAB_ID` in [shell-tabs.constants.ts](../src/app/shell/constants/shell-tabs.constants.ts) identify the permanent Apps, My Apps and Compositions tabs, which are always first in `tabItems` and have no close button.
+[shell.ts](../src/app/shell/shell.ts) keeps the closable workspace tabs in `ShellNavigationStore.openTabs`, initialized from [workspace-tabs.constants.ts](../src/app/features/workbench/constants/workspace-tabs.constants.ts); `WORKSPACE_TABS` is empty, so tabs are opened from app cards rather than seeded at startup.
+`APPS_TAB_ID`, `MY_APPS_TAB_ID`, `COMPOSITIONS_TAB_ID` and `WIDGET_LIFECYCLE_TAB_ID` in [shell-tabs.constants.ts](../src/app/shell/constants/shell-tabs.constants.ts) identify the permanent Apps, My Apps, Compositions and Lifecycle tabs, which are always first in `tabItems` and have no close button.
 App tabs are mapped with `closable: true`, and the default tab falls back to Apps when `WORKSPACE_TABS` is empty, so `/` activates the Apps directory.
-The tabs are visually segregated in the tab bar with `DsTabItem.group`: Apps, My Apps and Compositions use the shared `fixed` group, and workspace tabs use the `workspaces` group.
+The tabs are visually segregated in the tab bar with `DsTabItem.group`: Apps, My Apps, Compositions and Lifecycle use the shared `fixed` group, and workspace tabs use the `workspaces` group.
 `ds-tabs` renders a divider between adjacent tabs whose group differs, so the permanent directory tabs stay distinct from workspace tabs.
 Closing a workspace tab removes it from `openTabs`; when the closed tab was active, `onTabClose()` activates the next remaining tab, or the previous tab when closing the last one, and falls back to the Apps tab when no workspace tabs remain.
 Open workspace tabs stay mounted and hidden rather than being destroyed when another tab is active, so their widgets keep their state and app channel subscriptions; closing a tab destroys its workspace page.

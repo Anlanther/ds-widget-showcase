@@ -2,23 +2,23 @@ import { createConfig } from "@nx/angular-rspack";
 import {
     createFederatedIndexConfig,
     createFederationOverrides,
-} from "../../../../tools/module-federation/rspack";
+} from "../../../../../tools/module-federation/rspack";
 import moduleFederationConfig from "./module-federation.config";
 
 export default createConfig(
     {
         options: {
             root: __dirname,
-            outputPath: { base: "../../../../dist/apps/widgets/<%= widgetName %>" },
+            outputPath: { base: "../../../../../dist/apps/widgets/<%= widgetName %>" },
             index: createFederatedIndexConfig(),
             browser: "./src/main.ts",
             tsConfig: "./tsconfig.app.json",
             inlineStyleLanguage: "scss",
             stylePreprocessorOptions: {
-                includePaths: ["../../../../libs/design-system/styles/scss"],
+                includePaths: ["../../../../../libs/design-system/styles/scss"],
             },
             styles: [
-                "../../../../libs/design-system/tokens/tokens.css",
+                "../../../../../libs/design-system/tokens/tokens.css",
                 "./src/styles.scss",
             ],
             devServer: {

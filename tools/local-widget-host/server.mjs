@@ -227,27 +227,35 @@ function createGateway(initialWidgets, publicOrigin) {
             if (
                 pathname === "/" ||
                 pathname === "/widgets" ||
-                pathname === "/widgets/"
+                pathname === "/widgets/" ||
+                pathname === "/widget-inventory.json"
             ) {
                 const currentWidgets = await refreshWidgets();
                 const availability =
                     await mapWidgetAvailability(currentWidgets);
+                const widgets = availability.map((widget) => ({
+                    container: widget.container,
+                    project: widget.project,
+                    projectId: widget.projectId,
+                    domainId: widget.domainId,
+                    widgetGroupId: widget.widgetGroupId,
+                    widgetGroupName: widget.widgetGroupName,
+                    directory: widget.directory,
+                    path: widget.path,
+                    relativePath: widget.relativePath,
+                    widgetType: widget.widgetType,
+                    remoteEntry: `${publicOrigin}/widgets/${widget.container}/remoteEntry.js`,
+                    devServerPort: widget.port,
+                    available: widget.available,
+                }));
+                if (pathname === "/widget-inventory.json") {
+                    respondJson(res, 200, { widgets });
+                    return;
+                }
                 respondJson(res, 200, {
                     host: publicOrigin,
                     manifest: `${publicOrigin}/module-federation.manifest.json`,
-                    widgets: availability.map((widget) => ({
-                        container: widget.container,
-                        project: widget.project,
-                        projectId: widget.projectId,
-                        domainId: widget.domainId,
-                        directory: widget.directory,
-                        path: widget.path,
-                        relativePath: widget.relativePath,
-                        widgetType: widget.widgetType,
-                        remoteEntry: `${publicOrigin}/widgets/${widget.container}/remoteEntry.js`,
-                        devServerPort: widget.port,
-                        available: widget.available,
-                    })),
+                    widgets,
                 });
                 return;
             }

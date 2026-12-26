@@ -51,7 +51,7 @@ Hold every line to these bars.
 **Consistent**
 
 - No instruction may contradict another.
-- Do not leave a rule that points at something that no longer exists (a file, script, or tool).
+- Do not leave a rule that points at a missing file, script, or tool.
 - Resolve conflicts rather than stacking exceptions on top of them.
 
 ---
@@ -168,5 +168,5 @@ Give a short summary that explains the writing decisions, not just the diff:
 - **Hedged requirements**: "should" used where the rule is mandatory.
 - **Unverifiable demands**: goals with no observable pass or fail.
 - **Unscoped rules**: guidance that never says which files or tasks it covers.
-- **Stale pointers**: references to files, scripts, or tools that no longer exist.
+- **Stale pointers**: references to missing files, scripts, or tools.
 - **Duplication**: the same rule stated in two places that will drift apart.

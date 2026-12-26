@@ -5,12 +5,13 @@ export type RemoteManifest = Readonly<Record<string, string>>;
 
 let manifestPromise: Promise<RemoteManifest> | undefined;
 
+export function remoteManifestUrl(): URL {
+    return new URL(getRuntimeConfig().remoteManifestUrl, document.baseURI);
+}
+
 export function loadRemoteManifest(): Promise<RemoteManifest> {
     if (!manifestPromise) {
-        const manifestUrl = new URL(
-            getRuntimeConfig().remoteManifestUrl,
-            document.baseURI,
-        );
+        const manifestUrl = remoteManifestUrl();
         manifestPromise = fetch(manifestUrl)
             .then((response) => {
                 if (!response.ok) {

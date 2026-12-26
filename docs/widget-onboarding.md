@@ -1,13 +1,12 @@
 # Widget Onboarding Checklist
 
 Use this checklist when adding a widget remote or promoting an existing widget into a new owning project.
-It replaces scattered onboarding notes in generator, ownership and backend documents.
 For repository structure and platform background, see [repository-structure.md](./repository-structure.md), [platform-architecture.md](./platform-architecture.md) and [domain-ownership.md](./domain-ownership.md).
 
 ## 1. Prepare ownership
 
 - Choose an existing project record in `configuration/projects/<project-id>.json` or add one using [domain-ownership.md](./domain-ownership.md).
-- Confirm the project `domainId` matches the intended nested folder under `apps/widgets/<domain>/<widget>`.
+- Confirm the project `domainId` matches the domain folder and that `configuration/domains/<domain>.json` declares the intended capability group under `apps/widgets/<domain>/<widget-group>/<widget>`.
 - Confirm maintainers, reviewers, release approvers and `integrationSuites` are accurate before generation.
 - Confirm the widget name is kebab-case and does not reuse an existing Nx project, widget type, container or port.
 
@@ -16,7 +15,7 @@ For repository structure and platform background, see [repository-structure.md](
 Run the generator with non-interactive Nx settings:
 
 ```sh
-NX_TUI=false NX_DAEMON=false npx nx g @workspace/widget-plugin:widget-library <name> --project <project-id>
+NX_TUI=false NX_DAEMON=false npx nx g @workspace/widget-plugin:widget-library <name> --project <project-id> --group <widget-group>
 ```
 
 - Run widget generators one at a time because port allocation reads the shared widget inventory.
@@ -32,6 +31,7 @@ npx nx run local-widget-host:sync-manifest
 ## 3. Implement the widget contract
 
 - Keep the generated `src/app/constants/<name>.metadata.ts` as the `./Metadata` source, keep its `hostContractRange`, `requiredSingletons` and `stateSchemaVersion`, and declare `publishes` and `subscribes` when the widget uses interop.
+- Review the generated `configuration/widgets/<widget-type>.json` lifecycle record before release; active records require a review date and replacement, merge or removal intent belongs there rather than in compiled metadata.
 - Add or update versioned message contracts through `@interop/interop` and the `interop-manager` skill.
 - Remove or replace the generated persisted-state scaffold when the widget intentionally keeps only transient placement state.
 - Put API access in a domain service under `libs/<domain>-service` and register shared runtime packages in `createSharedConfig()` when a component or library is shared.
@@ -67,7 +67,7 @@ npm run test:tools
 ## 6. Update documentation
 
 - Update the widget `README.md` with `readme-manager` and its `docs/index.md` and widget docs with `doc-manager`.
-- Add the widget docs index to `apps/widgets/<domain>/docs/index.md`, and add a new domain group index to `apps/widgets/docs/index.md` when the domain is new.
+- Add the widget docs index to `apps/widgets/<domain>/docs/index.md` with the grouped relative path, and add a new domain group index to `apps/widgets/docs/index.md` when the domain is new.
 - Update root `docs/index.md` only when a new top-level docs group is introduced; group folders have no README.
 - Update `docs/workspace-projects/applications-and-widgets.md` and any relevant workspace command or generator docs.
 - Record a new ADR with `adr-creator` only when the widget introduces an architecture decision not already covered by an existing ADR.

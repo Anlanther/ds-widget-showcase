@@ -56,6 +56,7 @@ Use the existing scope for an owner. Add a new short alias to this table when an
 | `compcat`    | Composition catalogue search and results           |
 | `compimp`    | Composition import dialog                          |
 | `compexp`    | Composition export dialog                          |
+| `lifecycle`  | Widget Lifecycle console page                      |
 
 ## Placement rules
 

@@ -22,7 +22,7 @@ This document covers working on the design system packages and the workspace gua
 - `libs/design-system/ui/.storybook` contains Storybook configuration, preview providers, and preview styles.
 - Each component package has its own `project.json`, `package.json`, `ng-package.json`, TypeScript configs, `src/index.ts`, `README.md`, and `docs/` folder.
 - Components are previewed through colocated `*.stories.ts` files in Storybook.
-- `apps/widgets/<domain>/<widget-name>` is an independently deployable Module Federation remote application that composes design system components and `app-widget-frame` from `libs/widget-frame`, and exposes `./Widget` and `./Metadata`; the nested domain folder matches the widget's `domain:<id>` tag and build artifacts stay under `dist/apps/widgets/<widget-name>/browser`.
+- `apps/widgets/<domain>/<widget-group>/<widget-name>` is an independently deployable Module Federation remote application that composes design system components and `app-widget-frame` from `libs/widget-frame`, and exposes `./Widget` and `./Metadata`; the domain folder matches the widget's `domain:<id>` tag, the group matches `configuration/domains/<domain>.json`, and build artifacts stay under `dist/apps/widgets/<widget-name>/browser`.
 - `libs/widget-frame` is the shared `@widget-frame/widget-frame` shell library used by every widget remote instead of `ds-card`.
 - Shared widget component libraries for domain-aware components used by multiple widgets live under `libs/widget-kit/<domain>` as `@widget-kit/<domain>` packages; see [shared-widget-components.md](./shared-widget-components.md).
 - `tools/module-federation` contains the shared singleton runtime config in `shared.ts` and Rspack federation overrides in `rspack.ts` used by the host and widget remotes.
@@ -121,7 +121,7 @@ This table is the canonical tag reference; other workspace docs and skills link 
 | `type:app`           | `type:app`, `type:widget-lib`, `type:ui`, `type:tokens`, `type:icons`, `type:styles`, `type:util` |
 
 The workspace uses `scope:design-system`, `scope:widgets`, `scope:showcase`, and `scope:workspace` tags in addition to the type tags.
-Widget remotes and domain-owned service libraries also carry one `project:<id>` and one `domain:<id>` tag validated by `npx nx run projects:check`; these tags classify ownership and are intentionally not import constraints, so declared public libraries remain importable across domains while remotes still cannot import another remote or the host; see [domain-ownership.md](./domain-ownership.md).
+Widget remotes and domain-owned service libraries also carry one `project:<id>` and one `domain:<id>` tag validated by `npx nx run projects:check`; these tags classify ownership and are intentionally not import constraints, so declared public libraries remain importable across domains while remotes cannot import another remote or the host; see [domain-ownership.md](./domain-ownership.md).
 Shared widget-kit packages record their maintainers, reviewers, supported consumers, compatibility window and consumer validation commands in the owning project's `sharedPackages` registry entry and are registered in `createSharedConfig()`; see [shared-widget-components.md](./shared-widget-components.md#shared-package-registry-records).
 Do not add Angular or UI imports to tokens, styles, or icons.
 Do not add app imports to the design system packages.
@@ -168,7 +168,7 @@ Build outputs:
 The tokens build copies `tokens.css`, `density.json`, and the `themes/` token library sources into the package output.
 Each component package declares its `@design-system/*` dependencies and lists them in `allowedNonPeerDependencies` in its `ng-package.json`.
 The `ui`, form, and picker packages declare `@angular/forms` alongside `@angular/common` and `@angular/core` as peer dependencies.
-Widget remote builds write `remoteEntry.js` and assets to the stable path `dist/apps/widgets/<widget-name>/browser`, even when the remote lives under `apps/widgets/<domain>/<widget-name>`, and the showcase host build writes to `dist/apps/showcase/browser`.
+Widget remote builds write `remoteEntry.js` and assets to the stable path `dist/apps/widgets/<widget-name>/browser`, even when the remote lives under `apps/widgets/<domain>/<widget-group>/<widget-name>`, and the showcase host build writes to `dist/apps/showcase/browser`.
 Widget-kit packages build to `dist/libs/widget-kit/<domain>`, and `libs/widget-frame` builds to `dist/libs/widget-frame`.
 Keep generator templates and committed widget Rspack configs in sync with shared federation helpers and stable build output paths.
 See [local-registry.md](./local-registry.md) for local publishing details.

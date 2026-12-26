@@ -4,9 +4,9 @@ Part of the [Workspace Projects](../workspace-projects.md) reference.
 
 ## widgets
 
-Each showcase widget is an independently deployable Angular Module Federation remote under `apps/widgets/<domain>/<widget-name>` with Nx project name `widgets-<widget-name>`, where the nested domain folder matches its `domain:<id>` tag and the widget type ID remains stable through moves.
+Each showcase widget is an independently deployable Angular Module Federation remote under `apps/widgets/<domain>/<widget-group>/<widget-name>` with Nx project name `widgets-<widget-name>`, where the domain folder matches its `domain:<id>` tag, the group matches `configuration/domains/<domain>.json`, and the widget type ID remains stable through moves.
 Each remote exposes `./Widget` from `src/widget.ts` and `./Metadata` from `src/app/constants/<widget-name>.metadata.ts`, builds `remoteEntry.js` to the stable artifact path `dist/apps/widgets/<widget-name>/browser`, and keeps its main component at `src/app/<widget-name>.{ts,html,scss}`, child components under `src/app/components/`, models under `src/app/models/`, constants under `src/app/constants/`, and state services and helpers under `src/app/state/` for complex widgets.
-The shared widget inventory accepts flat `apps/widgets/<widget-name>` directories during migration and rejects duplicate Nx project, widget type, container or port entries.
+The shared widget inventory requires grouped paths, validates registered capability groups and rejects duplicate Nx project, widget type, container or port entries.
 Widgets use the single `host` input typed as `WidgetHostInputs` from `@shared-state/shared-state` (`appId`, `widgetId`, `workspaceId`, `onAction`, and widget frame chrome fields), render `app-widget-frame` from `@widget-frame/widget-frame` instead of `ds-card`, persist widget-owned state through `PersistedWidgetState<T>` and `WidgetStateService`, and keep non-persisted host seed state in `SharedStateService` as a fallback.
 Widgets own transient view state in signals and use `linkedSignal()` for state that resets when its source changes.
 Each widget keeps its state interfaces, defaults, and type guards in its own `src/app/models/` and `src/app/constants/` folders so widget projects stay decoupled.
@@ -16,38 +16,38 @@ Remotes share singleton Angular, RxJS, `@interop/interop`, `@shared-state/shared
 `createFederationOverrides()` also defines `process.env.AG_GRID_LICENSE_KEY` from the build environment so future Enterprise licence usage can read it without committing a key; see [grid.md](../../libs/widget-kit/grid/docs/grid.md#enterprise-licensing).
 Builds and dev servers use Rspack 2 through `@nx/angular-rspack` `createConfig` and `@nx/rspack/plugin` inferred targets; the plugin is registered in `nx.json`.
 Rspack configs use `createFederatedIndexConfig()` for `index`, which removes the generated `styles.js` classic script from the standalone index to avoid executing duplicate Module Federation runtime code and `import.meta` errors.
-The `core-grid` widget demonstrates the shared AG Grid toolkit with two grid presentations and distinct per-grid module arrays; see [core-grid.md](../../apps/widgets/core/core-grid/docs/core-grid.md).
-The `core-chart` widget demonstrates the shared Highcharts toolkit with order flow, quote volume, and order mix modes, design-system theming, persisted chart state, and interop point selection; see [core-chart.md](../../apps/widgets/core/core-chart/docs/core-chart.md).
-The `core-filter` widget composes country, date, industry, company, and rating filters with design system select, autocomplete, chip, toggle, datepicker, and expansion panel components, binds host state through a component-provided store, and broadcasts a filter summary on the app channel through `injectInterop()`; see [core-filter.md](../../apps/widgets/core/core-filter/docs/core-filter.md).
-The `core-chat` widget streams mock assistant replies through `@chat-service/chat-service`, composes `@widget-kit/chat`, and keeps conversation state in a component-provided store that implements `ChatTransport`; see [core-chat.md](../../apps/widgets/core/core-chat/docs/core-chat.md).
-The `security-search` widget searches mock securities through `@instrument-service/instrument-service` and publishes `research.instrument-selected.v1` with a fixture identifier payload; see [security-search.md](../../apps/widgets/investment-research/security-search/docs/security-search.md).
-The `credit-ratings` widget uses `WkInstrumentPanel` from `@widget-kit/instrument` to follow that message and resolves credit ratings through `@research-service/research-service`; see [credit-ratings.md](../../apps/widgets/investment-research/credit-ratings/docs/credit-ratings.md).
-The `portfolio-exposure` widget uses `WkInstrumentPanel` from `@widget-kit/instrument` to follow the same message and resolves portfolio exposure through `@portfolio-service/portfolio-service`; see [portfolio-exposure.md](../../apps/widgets/portfolio-management/portfolio-exposure/docs/portfolio-exposure.md).
-The `order-blotter` widget is the trading execution example that loads mock orders from `@order-service/order-service` and renders summary counts and a design-system table; see [order-blotter.md](../../apps/widgets/trading-execution/order-blotter/docs/order-blotter.md).
+The `core-grid` widget demonstrates the shared AG Grid toolkit with two grid presentations and distinct per-grid module arrays; see [core-grid.md](../../apps/widgets/core/data-display/core-grid/docs/core-grid.md).
+The `core-chart` widget demonstrates the shared Highcharts toolkit with order flow, quote volume, and order mix modes, design-system theming, persisted chart state, and interop point selection; see [core-chart.md](../../apps/widgets/core/data-display/core-chart/docs/core-chart.md).
+The `core-filter` widget composes country, date, industry, company, and rating filters with design system select, autocomplete, chip, toggle, datepicker, and expansion panel components, binds host state through a component-provided store, and broadcasts a filter summary on the app channel through `injectInterop()`; see [core-filter.md](../../apps/widgets/core/data-discovery/core-filter/docs/core-filter.md).
+The `core-chat` widget streams mock assistant replies through `@chat-service/chat-service`, composes `@widget-kit/chat`, and keeps conversation state in a component-provided store that implements `ChatTransport`; see [core-chat.md](../../apps/widgets/core/collaboration/core-chat/docs/core-chat.md).
+The `security-search` widget searches mock securities through `@instrument-service/instrument-service` and publishes `research.instrument-selected.v1` with a fixture identifier payload; see [security-search.md](../../apps/widgets/investment-research/issuer-research/security-search/docs/security-search.md).
+The `credit-ratings` widget uses `WkInstrumentPanel` from `@widget-kit/instrument` to follow that message and resolves credit ratings through `@research-service/research-service`; see [credit-ratings.md](../../apps/widgets/investment-research/issuer-research/credit-ratings/docs/credit-ratings.md).
+The `portfolio-exposure` widget uses `WkInstrumentPanel` from `@widget-kit/instrument` to follow the same message and resolves portfolio exposure through `@portfolio-service/portfolio-service`; see [portfolio-exposure.md](../../apps/widgets/portfolio-management/portfolio-analysis/portfolio-exposure/docs/portfolio-exposure.md).
+The `order-blotter` widget is the trading execution example that loads mock orders from `@order-service/order-service` and renders summary counts and a design-system table; see [order-blotter.md](../../apps/widgets/trading-execution/order-management/order-blotter/docs/order-blotter.md).
 Widget remotes use `resource()` from `@angular/core` instead of `rxResource()` for async loading state because Module Federation does not share the internal Angular `rxjs-interop` chunks; host code may continue using `rxResource()`.
 
 Key paths:
 
-- `apps/widgets/<domain>/<widget-name>/module-federation.config.ts` - typed remote container name, `./Widget` and `./Metadata` exposes, shared config, and `loaded-first` share strategy.
-- `apps/widgets/<domain>/<widget-name>/rspack.config.ts` - `createConfig` options, production and development configurations, dev server port and headers, and shared federation overrides.
-- `apps/widgets/<domain>/<widget-name>/src/main.ts`, `bootstrap.ts`, `widget.ts`, `remote/remote-shell.ts` - remote bootstrap, standalone preview, and exposed widget default export.
-- `apps/widgets/<domain>/<widget-name>/src/app/<widget-name>.{ts,html,scss}` - main widget component split into `.ts`, `.html`, and `.scss` files.
-- `apps/widgets/<domain>/<widget-name>/src/app/components/` - widget-local child components that keep the widget composable.
-- `apps/widgets/<domain>/<widget-name>/src/app/models/` - widget domain interfaces, types, and guards.
-- `apps/widgets/<domain>/<widget-name>/src/app/constants/` - widget options, messages, defaults, keys, and the widget-level `WidgetMetadata` file.
-- `apps/widgets/<domain>/<widget-name>/src/app/state/` - widget-local state services and helpers for complex widgets.
+- `apps/widgets/<domain>/<widget-group>/<widget-name>/module-federation.config.ts` - typed remote container name, `./Widget` and `./Metadata` exposes, shared config, and `loaded-first` share strategy.
+- `apps/widgets/<domain>/<widget-group>/<widget-name>/rspack.config.ts` - `createConfig` options, production and development configurations, dev server port and headers, and shared federation overrides.
+- `apps/widgets/<domain>/<widget-group>/<widget-name>/src/main.ts`, `bootstrap.ts`, `widget.ts`, `remote/remote-shell.ts` - remote bootstrap, standalone preview, and exposed widget default export.
+- `apps/widgets/<domain>/<widget-group>/<widget-name>/src/app/<widget-name>.{ts,html,scss}` - main widget component split into `.ts`, `.html`, and `.scss` files.
+- `apps/widgets/<domain>/<widget-group>/<widget-name>/src/app/components/` - widget-local child components that keep the widget composable.
+- `apps/widgets/<domain>/<widget-group>/<widget-name>/src/app/models/` - widget domain interfaces, types, and guards.
+- `apps/widgets/<domain>/<widget-group>/<widget-name>/src/app/constants/` - widget options, messages, defaults, keys, and the widget-level `WidgetMetadata` file.
+- `apps/widgets/<domain>/<widget-group>/<widget-name>/src/app/state/` - widget-local state services and helpers for complex widgets.
 - `tools/module-federation/shared.ts` - shared singleton Angular, RxJS, AG Grid, Highcharts, widget-frame, widget-kit, interop, shared-state, date and mock service, and design system runtime config.
 - `tools/module-federation/rspack.ts` - Rspack Module Federation overrides for remotes, hosts, chunking, dev server client injection, the federated index transformer, and the `AG_GRID_LICENSE_KEY` build-time define.
 
 Widget remotes use `scope:widgets`, `type:widget-remote`, and one `project:<id>` and `domain:<id>` ownership pair validated by `npx nx run projects:check`; shared widget libraries such as `libs/widget-frame` and `libs/widget-kit/<domain>` use `scope:widgets` and `type:widget-lib`.
-The original eight remotes belong to `showcase-examples` under `core`; `security-search` and `credit-ratings` belong to `issuer-research` under `investment-research`; `portfolio-exposure` belongs to `portfolio-exposure` under `portfolio-management`; and `order-blotter` belongs to `order-execution` under `trading-execution`; see [domain-ownership.md](../domain-ownership.md).
+The eight core remotes belong to `showcase-examples` under `core`; `security-search` and `credit-ratings` belong to `issuer-research` under `investment-research`; `portfolio-exposure` belongs to `portfolio-exposure` under `portfolio-management`; and `order-blotter` belongs to `order-execution` under `trading-execution`; see [domain-ownership.md](../domain-ownership.md).
 Neither tag permits dependencies on a `type:widget-remote` or `type:app` project; see [dependency boundaries](../design-system-development.md#dependency-boundaries) for the canonical tag table.
 Widget Rspack configs include `stylePreprocessorOptions.includePaths` for `libs/design-system/styles/scss`.
 
-Create a widget remote with the local generator, which requires a registered owning project and stops editing host files:
+Create a widget remote with the local generator, which requires a registered owning project and domain widget group, writes a lifecycle record and stops editing host files:
 
 ```sh
-npx nx g @workspace/widget-plugin:widget-library notes --project issuer-research
+npx nx g @workspace/widget-plugin:widget-library notes --project issuer-research --group issuer-research
 npx nx run local-widget-host:sync-manifest
 npx nx run projects:sync-codeowners
 ```
@@ -101,7 +101,7 @@ Key paths:
 - `apps/showcase/src/app/features/workbench/workspace-page.ts` - active workspace tab page, workspace selection, and widget handlers.
 - `apps/showcase/src/app/features/workbench/components/` - workspace sidebar, channel selector, workspace grid, remote widget, widget menu, and widget and workspace editor dialogs.
 - `apps/showcase/src/app/features/workbench/state/` - workbench, widget layout, workspace selection, workspace sidebar, and app channel stores and persistence.
-- `apps/showcase/src/app/features/workbench/constants/workspace-tabs.constants.ts` - seeded tabs, workspaces, and seed widget references; currently empty.
+- `apps/showcase/src/app/features/workbench/constants/workspace-tabs.constants.ts` - seeded tabs, workspaces, and seed widget references; `WORKSPACE_TABS` is empty.
 - `apps/showcase/src/app/features/workbench/models/workbench.model.ts` - tab, workspace, widget instance, editor, and seed types.
 - `apps/showcase/proxy.local.config.cjs` and `apps/showcase/rspack.config.ts` - local manifest and `/api` proxy used by `showcase:local`.
 - `apps/showcase/src/app/core/federation/deployed-widget-catalogue.ts` - data-only deployed catalogue snapshot parser and validation.

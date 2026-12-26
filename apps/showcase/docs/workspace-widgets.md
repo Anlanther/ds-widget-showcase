@@ -20,6 +20,7 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 - Widget-level metadata is defined by `WidgetMetadata` in [widget-metadata.ts](../../../libs/shared-state/src/lib/widget-metadata.ts) with `type`, `name`, `description`, `category`, `tags`, `icon`, `iconTone`, `defaultCols`, `defaultRows`, optional `publishes` and `subscribes` versioned interop wire values, and optional `hostContractRange`, `requiredSingletons` and `stateSchemaVersion` release compatibility fields.
 - Every widget remote defines its metadata in `src/app/constants/<widget-name>.metadata.ts` and exposes it as a default export through `./Metadata` in its `module-federation.config.ts`.
 - [widget-catalog.ts](../src/app/core/federation/widget-catalog.ts) reads the manifest containers at runtime, loads each `./Metadata` expose with `loadRemote`, validates it with `isWidgetMetadata`, and exposes the discovered entries through a `resource()`. In deployed catalogue mode it uses data-only metadata from the active release catalogue instead, and disabled entries are omitted from the widget menu and render a `widget-unavailable` placeholder while preserving placement and persisted state.
+- Capability grouping is not part of compiled `WidgetMetadata`; the catalog supplies `domainId`, `widgetGroupId` and `widgetGroupName` from host discovery, as described in [module-federation.md](./module-federation.md).
 - Adding a new widget remote does not require editing a static kind list, remote mapping, or workspace tab metadata in showcase.
 - Workspace widget instances carry `WidgetInstanceMetadata` in [workbench.model.ts](../src/app/features/workbench/models/workbench.model.ts) with `uuid`, `name`, `description`, and `tags`.
 - Added and seeded widget instances start from their widget metadata, then editable instance metadata stays independent per workspace widget.
@@ -27,7 +28,7 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 - `metadata.tags`, `layout.cols`, `layout.rows`, and the role-and-lock-derived `manageable` flag map to the frame toolbar fields of the `host` object.
 - `metadata.uuid` is the widget instance identity passed as `host().widgetId` to remote widgets and used as the shared and persisted widget state key.
 - `WidgetLayout` stores the gridster `x`, `y`, `cols`, and `rows` for the widget instance.
-- Seeded entries in [workspace-tabs.constants.ts](../src/app/features/workbench/constants/workspace-tabs.constants.ts) can contain only the instance `uuid`, widget `type`, optional badge, and optional mock `preset`; their metadata, icon, and default size come from the widget remote metadata. `WORKSPACE_TABS` is currently empty, so app tabs are opened from app cards and their widgets are ensured from catalog workspace `widgetTypes` definitions.
+- Seeded entries in [workspace-tabs.constants.ts](../src/app/features/workbench/constants/workspace-tabs.constants.ts) can contain only the instance `uuid`, widget `type`, optional badge, and optional mock `preset`; their metadata, icon, and default size come from the widget remote metadata. `WORKSPACE_TABS` is empty, so app tabs open from app cards and their widgets are ensured from catalog workspace `widgetTypes` definitions.
 - [widget-grid.constants.ts](../src/app/features/workbench/constants/widget-grid.constants.ts) defines the 12-column grid bounds, target row height, margin, computed minimum rows for the available grid height, and size limits shared by the grid and dialog.
 
 ## Workspace sidebar
@@ -67,9 +68,9 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 - The widget menu can be collapsed from its header while staying open, and it floats over the active workspace inside the main workspace area.
 - Users can drag it by its header handle with pointer events or move it with arrow keys when the handle has focus.
 - The panel position is clamped to the workspace bounds and re-clamped when the workspace or panel resizes.
-- The menu indexes discovered widgets from `WidgetCatalog` by `name`, `description`, `type`, `category`, and `tags`.
-- Search matches across all metadata fields, category chips filter by widget category, and the tag selector narrows by metadata tags.
-- Widgets are grouped by `category` and show their icon, type, description, tags, locked state, and how many instances are placed in the active workspace.
+- The menu indexes discovered widgets from `WidgetCatalog` by `name`, `description`, `type`, `category`, `tags`, and capability group name.
+- Search matches across all metadata fields and the capability group name, category chips filter by widget category, and the tag selector narrows by metadata tags.
+- Widgets are grouped by capability group when the catalog provides grouping, falling back to `category` when it does not, and show their icon, type, description, tags, locked state, and how many instances are placed in the active workspace.
 - Hidden widgets are omitted from the menu, locked widgets are disabled with their reason, and selecting an available widget adds a new instance through `WorkbenchStore.addWidgetFromDefinition()` using its metadata defaults and default grid size.
 - The menu shows loading, unavailable remote, empty, and filtered-empty states, and retry reloads `WidgetCatalog`.
 
@@ -90,8 +91,8 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 [workbench.store.ts](../src/app/features/workbench/state/workbench/workbench.store.ts) loads persisted widget instances through [workbench.persistence.ts](../src/app/features/workbench/state/workbench/workbench.persistence.ts) with `rxResource()`, overlays local edits in a signal keyed by `workspaceId`, and exposes readonly state plus intent methods for adding, removing, updating metadata, and updating layout.
 [widget-layout.ts](../src/app/features/workbench/state/workbench/widget-layout.ts) contains pure helpers that clamp sizes, find the first free grid position, and generate widget UUIDs, while the store debounces and serializes backend saves with RxJS operators.
 
-Widget instances are added directly from the floating widget menu, `WidgetEditorDialog` is wired for edits in the current workspace page while still supporting an add mode, and opening an app tab ensures its catalog workspace `widgetTypes` in every workspace definition through `ensureWidgetFromDefinition()`.
-Shared composition definitions live in the local backend at `/api/compositions` with stable app, workspace and placement IDs, layout and required versioned interop links, while per-user placements and layout remain in `/api/me/workspace-widgets`; the host still creates per-user placements from catalog `widgetTypes`.
+Widget instances are added directly from the floating widget menu, `WidgetEditorDialog` edits widgets in the active workspace page and also supports add mode, and opening an app tab ensures its catalog workspace `widgetTypes` in every workspace definition through `ensureWidgetFromDefinition()`.
+Shared composition definitions live in the local backend at `/api/compositions` with stable app, workspace and placement IDs, layout and required versioned interop links, while per-user placements and layout live in `/api/me/workspace-widgets`; the host creates per-user placements from catalog `widgetTypes`.
 Workflow maintainers author shared compositions through the `Compositions` tab, catalogue search, versioned import and export and revision-checked publication records in `/api/environments/:environment/compositions`; see [compositions.md](./compositions.md) and [ADR 0029](../../../docs/adr/0029-workflow-maintainer-composition-authoring-and-promotion.md).
 Composition writes and publications are revision-checked and validated against the app catalog, project registry, data-only widget metadata catalogue and environment catalogue snapshot, so unavailable, restricted or incompatible references fail before publication; the shared record model is recorded in [ADR 0024](../../../docs/adr/0024-shared-composition-definitions-and-revisioned-authoring.md).
 Removing a widget deletes it from the store, clears its entry in `SharedStateService`, and calls `WidgetStateStore.removeWidget({ appId, workspaceId, widgetId })` so every saved widget state slice, including grid snapshots, for that placement is pruned.
@@ -100,7 +101,7 @@ Every widget edit saves the full workspace widget map to `/api/me/workspace-widg
 The store exposes `loading`, `loadError`, and `saveError` signals for debugging and retry decisions.
 Workspace metadata and workspace add, edit, and delete actions save through `AppCatalogStore` to the shared backend catalog and survive reloads for every user.
 When the catalog changes, `AppShell` reconciles open app tabs; removed workspaces drop their `WorkbenchStore` widgets and `WidgetStateStore` slices, and removed apps also drop their `AppChannelStore` selection and `InteropService` routing.
-Deleting a workspace or app in the backend also prunes matching per-user workspace widgets, legacy workspace metadata, and widget state snapshot entries.
+Deleting a workspace or app in the backend also prunes matching per-user workspace widgets, migrated workspace metadata overrides, and widget state snapshot entries.
 
 ## Keep-alive and grid behavior
 

@@ -1,7 +1,7 @@
 # State Patterns
 
 Use these patterns when implementing state.
-The current showcase ownership map lives in `apps/showcase/docs/state-management.md`; keep examples and docs aligned with it.
+The showcase ownership map lives in `apps/showcase/docs/state-management.md`; keep examples and docs aligned with it.
 
 ## Ownership quick reference
 
@@ -11,7 +11,7 @@ The current showcase ownership map lives in `apps/showcase/docs/state-management
 | State reset by an input change        | Component                   | Inside the component                                                              | `linkedSignal()` with the input as `source`                                                                                     |
 | Feature or route state                | Feature service             | `features/<feature>/state/<domain>/<name>.store.ts`                               | Route-provided service with private signals                                                                                     |
 | Shared backend catalog                | Feature service             | `features/<feature>/state/<domain>/<name>.store.ts`                               | Backend-owned records loaded with `rxResource()`; intent methods mutate through a persistence facade and apply server responses |
-| Complex widget-local state            | Component-provided service  | `apps/widgets/<domain>/<widget>/src/app/state/<name>.store.ts`                    | `@Injectable()` store in the widget component `providers`, private signals and intent methods                                   |
+| Complex widget-local state            | Component-provided service  | `apps/widgets/<domain>/<widget-group>/<widget>/src/app/state/<name>.store.ts`     | `@Injectable()` store in the widget component `providers`, private signals and intent methods                                   |
 | App-wide state                        | Root service                | `core/state/`                                                                     | `@Service()` singleton with readonly signals                                                                                    |
 | Cross-remote state                    | `libs/shared-state`         | `libs/shared-state`                                                               | Shared singleton service in `createSharedConfig()`                                                                              |
 | Persisted widget state                | Shared service + host store | `libs/shared-state`, `apps/showcase/src/app/core/state/`, widget `src/app/state/` | `WidgetStateService` + `PersistedWidgetState<T>`, keys from `widgetStateKey()`; host loads before mount and prunes on removal   |
@@ -103,7 +103,7 @@ export class AppCatalogStore {
 - Check `AccessService` capability signals such as `canManageApps` and `canManageWorkspaces` before offering mutations in components, and enforce the same capabilities in the backend with `403` responses.
 - Keep per-user state such as favourites in a separate store that references catalog IDs; do not copy shared catalog records into per-user snapshots.
 - When a catalog record is deleted, prune dependent per-user state through backend cascade cleanup and shell reconciliation, including favourites, widget state, channel selections, and open tabs.
-- Migrate legacy per-user catalog-like data into the shared catalog on backend state load, and preserve stable IDs so existing references remain valid.
+- Migrate per-user catalog-like data into the shared catalog on backend state load, and preserve stable IDs so existing references remain valid.
 
 ## Widget-local state service
 
@@ -162,7 +162,7 @@ Each widget owns its state interface, default state, schema version, parser, and
 Host seeds are fallback state only: a valid persisted widget state snapshot takes precedence over the seed, and an explicitly saved empty state remains authoritative.
 
 ```ts
-// Widget-owned state in apps/widgets/core/send-message/src/app/models/send-message.model.ts
+// Widget-owned state in apps/widgets/core/messaging/send-message/src/app/models/send-message.model.ts
 import type { InteropMessageType } from "@interop/interop";
 
 export interface SendMessageState {
@@ -170,7 +170,7 @@ export interface SendMessageState {
     readonly text: string;
 }
 
-// Widget-owned default in apps/widgets/core/send-message/src/app/constants/send-message.constants.ts
+// Widget-owned default in apps/widgets/core/messaging/send-message/src/app/constants/send-message.constants.ts
 import { InteropMessageType } from "@interop/interop";
 
 export const SEND_MESSAGE_DEFAULT_STATE: SendMessageState = {

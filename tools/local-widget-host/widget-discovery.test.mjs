@@ -1,5 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+    existsSync,
+    mkdtempSync,
+    mkdirSync,
+    readFileSync,
+    rmSync,
+    writeFileSync,
+} from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -10,19 +17,33 @@ import {
 } from "./widget-discovery.mjs";
 import { parseWidgetSelection, selectWidgets } from "./widget-selection.mjs";
 
+function ensureGroup(root, domainId, groupId) {
+    const directory = path.join(root, "configuration", "domains");
+    mkdirSync(directory, { recursive: true });
+    const filePath = path.join(directory, `${domainId}.json`);
+    const record = existsSync(filePath)
+        ? JSON.parse(readFileSync(filePath, "utf8"))
+        : { schemaVersion: 1, domainId, widgetGroups: [] };
+    if (!record.widgetGroups.some((group) => group.id === groupId)) {
+        record.widgetGroups.push({
+            id: groupId,
+            name: groupId,
+            description: "Test group",
+        });
+        writeFileSync(filePath, JSON.stringify(record, null, 4));
+    }
+}
+
 function writeWidget(
     root,
     directory,
-    {
-        projectName,
-        container,
-        port,
-        type,
-        projectId,
-        domainId,
-    },
+    { projectName, container, port, type, projectId, domainId },
 ) {
     const widgetDirectory = path.join(root, "apps/widgets", directory);
+    const segments = directory.split("/");
+    if (segments.length >= 2 && segments[1]) {
+        ensureGroup(root, segments[0], segments[1]);
+    }
     mkdirSync(path.join(widgetDirectory, "src/app/constants"), {
         recursive: true,
     });
@@ -81,47 +102,60 @@ function withWorkspace(callback) {
     }
 }
 
-test("discovers flat and nested widget remotes", () => {
+test("discovers grouped widget remotes", () => {
     withWorkspace((root) => {
-        writeWidget(root, "flat-widget", {
-            projectName: "widgets-flat-widget",
-            container: "widgets_flat_widget",
+        writeWidget(root, "core/examples/first-widget", {
+            projectName: "widgets-first-widget",
+            container: "widgets_first_widget",
             port: 4201,
-            type: "flat-widget",
+            type: "first-widget",
             projectId: "example-project",
             domainId: "core",
         });
-        writeWidget(root, "core/nested-widget", {
-            projectName: "widgets-nested-widget",
-            container: "widgets_nested_widget",
+        writeWidget(root, "investment-research/issuer-research/second-widget", {
+            projectName: "widgets-second-widget",
+            container: "widgets_second_widget",
             port: 4202,
-            type: "nested-widget",
+            type: "second-widget",
             projectId: "example-project",
-            domainId: "core",
+            domainId: "investment-research",
         });
 
         const { widgets, errors } = readWidgetInventory(root);
         assert.deepEqual(errors, []);
         assert.equal(widgets.length, 2);
-        const flat = widgets.find((widget) => widget.widgetType === "flat-widget");
-        const nested = widgets.find(
-            (widget) => widget.widgetType === "nested-widget",
+        const first = widgets.find(
+            (widget) => widget.widgetType === "first-widget",
         );
-        assert.equal(flat.layout, "flat");
-        assert.equal(flat.directory, "flat-widget");
-        assert.equal(flat.relativePath, "flat-widget");
-        assert.equal(flat.path, "apps/widgets/flat-widget");
-        assert.equal(nested.layout, "nested");
-        assert.equal(nested.directory, "nested-widget");
-        assert.equal(nested.relativePath, "core/nested-widget");
-        assert.equal(nested.path, "apps/widgets/core/nested-widget");
-        assert.equal(nested.domainId, "core");
+        const second = widgets.find(
+            (widget) => widget.widgetType === "second-widget",
+        );
+        assert.equal(first.layout, "grouped");
+        assert.equal(first.directory, "first-widget");
+        assert.equal(first.relativePath, "core/examples/first-widget");
+        assert.equal(first.path, "apps/widgets/core/examples/first-widget");
+        assert.equal(first.domainId, "core");
+        assert.equal(first.widgetGroupId, "examples");
+        assert.equal(first.widgetGroupName, "examples");
+        assert.equal(second.layout, "grouped");
+        assert.equal(second.directory, "second-widget");
+        assert.equal(
+            second.relativePath,
+            "investment-research/issuer-research/second-widget",
+        );
+        assert.equal(
+            second.path,
+            "apps/widgets/investment-research/issuer-research/second-widget",
+        );
+        assert.equal(second.domainId, "investment-research");
+        assert.equal(second.widgetGroupId, "issuer-research");
+        assert.equal(second.widgetGroupName, "issuer-research");
     });
 });
 
 test("rejects duplicate Nx project, widget type, container and port entries", () => {
     withWorkspace((root) => {
-        writeWidget(root, "core/first-widget", {
+        writeWidget(root, "core/examples/first-widget", {
             projectName: "widgets-shared",
             container: "widgets_first_widget",
             port: 4201,
@@ -129,7 +163,7 @@ test("rejects duplicate Nx project, widget type, container and port entries", ()
             projectId: "example-project",
             domainId: "core",
         });
-        writeWidget(root, "core/second-widget", {
+        writeWidget(root, "core/examples/second-widget", {
             projectName: "widgets-shared",
             container: "widgets_first_widget",
             port: 4201,
@@ -142,7 +176,9 @@ test("rejects duplicate Nx project, widget type, container and port entries", ()
         assert.ok(
             errors.some((error) => error.includes("Duplicate Nx project name")),
         );
-        assert.ok(errors.some((error) => error.includes("Duplicate widget type")));
+        assert.ok(
+            errors.some((error) => error.includes("Duplicate widget type")),
+        );
         assert.ok(
             errors.some((error) =>
                 error.includes("Duplicate federation container"),
@@ -156,9 +192,9 @@ test("rejects duplicate Nx project, widget type, container and port entries", ()
     });
 });
 
-test("rejects nested domain folder mismatches and unsupported depth", () => {
+test("rejects grouped domain folder mismatches and unsupported depth", () => {
     withWorkspace((root) => {
-        writeWidget(root, "core/mismatched-widget", {
+        writeWidget(root, "core/examples/mismatched-widget", {
             projectName: "widgets-mismatched-widget",
             container: "widgets_mismatched_widget",
             port: 4201,
@@ -166,7 +202,7 @@ test("rejects nested domain folder mismatches and unsupported depth", () => {
             projectId: "example-project",
             domainId: "investment-research",
         });
-        writeWidget(root, "core/extra/too-deep-widget", {
+        writeWidget(root, "core/extra/deep/too-deep-widget", {
             projectName: "widgets-too-deep-widget",
             container: "widgets_too_deep_widget",
             port: 4202,
@@ -177,13 +213,11 @@ test("rejects nested domain folder mismatches and unsupported depth", () => {
 
         const { errors } = readWidgetInventory(root);
         assert.ok(
-            errors.some((error) =>
-                error.includes("must match domain tag"),
-            ),
+            errors.some((error) => error.includes("must match domain tag")),
         );
         assert.ok(
             errors.some((error) =>
-                error.includes("apps/widgets/<domain>/<widget>"),
+                error.includes("apps/widgets/<domain>/<widget-group>/<widget>"),
             ),
         );
         assert.throws(
@@ -214,8 +248,8 @@ test("selects widgets by widget, project and environment selection", () => {
     const widgets = [
         {
             directory: "send-message",
-            relativePath: "core/send-message",
-            path: "apps/widgets/core/send-message",
+            relativePath: "core/messaging/send-message",
+            path: "apps/widgets/core/messaging/send-message",
             project: "widgets-send-message",
             container: "widgets_send_message",
             widgetType: "send-message",
@@ -224,8 +258,8 @@ test("selects widgets by widget, project and environment selection", () => {
         },
         {
             directory: "security-search",
-            relativePath: "investment-research/security-search",
-            path: "apps/widgets/investment-research/security-search",
+            relativePath: "investment-research/issuer-research/security-search",
+            path: "apps/widgets/investment-research/issuer-research/security-search",
             project: "widgets-security-search",
             container: "widgets_security_search",
             widgetType: "security-search",
@@ -242,7 +276,7 @@ test("selects widgets by widget, project and environment selection", () => {
     );
     assert.deepEqual(
         selectWidgets(widgets, {
-            widgets: ["core/send-message"],
+            widgets: ["core/messaging/send-message"],
             projects: [],
         }).map((widget) => widget.widgetType),
         ["send-message"],
@@ -270,7 +304,10 @@ test("selects widgets by widget, project and environment selection", () => {
         /unknown project selection: missing/,
     );
     assert.deepEqual(
-        parseWidgetSelection(["--widgets=send-message", "--project=issuer-research"], {}),
+        parseWidgetSelection(
+            ["--widgets=send-message", "--project=issuer-research"],
+            {},
+        ),
         { widgets: ["send-message"], projects: ["issuer-research"] },
     );
     assert.deepEqual(

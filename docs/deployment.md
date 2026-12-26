@@ -6,12 +6,12 @@ Static checks and functional tests run in CI.
 
 ## Environments and targets
 
-| Environment    | Target    | Workflow                      | Endpoint                                                                 | Tag stream                          |
-| -------------- | --------- | ----------------------------- | ------------------------------------------------------------------------ | ----------------------------------- |
-| `github-pages` | Showcase  | `manual-deploy-showcase.yml`  | `https://<owner>.github.io/<repository>/showcase/`                       | `deploy/github-pages/showcase/...`  |
-| `github-pages` | Storybook | `manual-deploy-storybook.yml` | `https://<owner>.github.io/<repository>/storybook/`                      | `deploy/github-pages/storybook/...` |
-| `production`   | Showcase  | `manual-deploy-showcase.yml`  | `PRODUCTION_SHOWCASE_URL`, placeholder `https://showcase.example.com/`   | `deploy/production/showcase/...`    |
-| `production`   | Storybook | `manual-deploy-storybook.yml` | `PRODUCTION_STORYBOOK_URL`, placeholder `https://storybook.example.com/` | `deploy/production/storybook/...`   |
+| Environment    | Target    | Workflow                      | Endpoint                                                                     | Tag stream                          |
+| -------------- | --------- | ----------------------------- | ---------------------------------------------------------------------------- | ----------------------------------- |
+| `github-pages` | Showcase  | `manual-deploy-showcase.yml`  | `https://<owner>.github.io/<repository>/showcase/`                           | `deploy/github-pages/showcase/...`  |
+| `github-pages` | Storybook | `manual-deploy-storybook.yml` | `https://<owner>.github.io/<repository>/storybook/`                          | `deploy/github-pages/storybook/...` |
+| `production`   | Showcase  | `manual-deploy-showcase.yml`  | `PRODUCTION_SHOWCASE_URL`, example default `https://showcase.example.com/`   | `deploy/production/showcase/...`    |
+| `production`   | Storybook | `manual-deploy-storybook.yml` | `PRODUCTION_STORYBOOK_URL`, example default `https://storybook.example.com/` | `deploy/production/storybook/...`   |
 
 Widget release promotion is a separate non-production stream from these Showcase and Storybook demo deployments; see [Widget release stream](#widget-release-stream).
 GitHub Pages targets share one `gh-pages` site with separate target directories, while production targets have their own independent endpoints.
@@ -66,22 +66,21 @@ Cross-origin sessions use an in-memory bearer session reference instead of a cro
 
 ### Production configuration
 
-Production URLs, live service endpoints, and the hosting adapter are not chosen yet, so placeholders are provided and all values are overridable with repository variables.
+Set production URLs, live service endpoints, and the hosting adapter with repository variables; the table shows example defaults.
 
-| Variable                                  | Placeholder default                                           | Purpose                                                             |
-| ----------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `PRODUCTION_SHOWCASE_URL`                 | `https://showcase.example.com/`                               | Showcase production endpoint                                        |
-| `PRODUCTION_STORYBOOK_URL`                | `https://storybook.example.com/`                              | Storybook production endpoint                                       |
-| `PRODUCTION_SHOWCASE_BASE_PATH`           | Derived from endpoint path, normally `/`                      | Optional Showcase base path override                                |
-| `PRODUCTION_STORYBOOK_BASE_PATH`          | Derived from endpoint path, normally `/`                      | Optional Storybook base path override                               |
-| `PRODUCTION_SHOWCASE_REMOTE_MANIFEST_URL` | `https://widgets.example.com/module-federation.manifest.json` | Live widget manifest URL                                            |
-| `PRODUCTION_SHOWCASE_API_BASE_URL`        | `https://api.example.com`                                     | Live API base URL; use `same-origin` for an empty API base          |
-| `PRODUCTION_SHOWCASE_API_AUTH_MODE`       | `cookie`                                                      | Production API auth mode placeholder                                |
-| `PRODUCTION_SHOWCASE_USE_HASH_ROUTING`    | `true`                                                        | Production hash routing; production has no SPA history fallback yet |
+| Variable                                  | Example default                                               | Purpose                                                        |
+| ----------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------- |
+| `PRODUCTION_SHOWCASE_URL`                 | `https://showcase.example.com/`                               | Showcase production endpoint                                   |
+| `PRODUCTION_STORYBOOK_URL`                | `https://storybook.example.com/`                              | Storybook production endpoint                                  |
+| `PRODUCTION_SHOWCASE_BASE_PATH`           | Derived from endpoint path, normally `/`                      | Optional Showcase base path override                           |
+| `PRODUCTION_STORYBOOK_BASE_PATH`          | Derived from endpoint path, normally `/`                      | Optional Storybook base path override                          |
+| `PRODUCTION_SHOWCASE_REMOTE_MANIFEST_URL` | `https://widgets.example.com/module-federation.manifest.json` | Live widget manifest URL                                       |
+| `PRODUCTION_SHOWCASE_API_BASE_URL`        | `https://api.example.com`                                     | Live API base URL; use `same-origin` for an empty API base     |
+| `PRODUCTION_SHOWCASE_API_AUTH_MODE`       | `cookie`                                                      | Production API auth mode                                       |
+| `PRODUCTION_SHOWCASE_USE_HASH_ROUTING`    | `true`                                                        | Production hash routing until SPA history fallback is provided |
 
 Production validation requires HTTPS URLs, rejects localhost endpoints, and requires Showcase and Storybook endpoints to be distinct.
-Production Showcase defaults to `apiAuthMode: "cookie"` and hash routing because production hosting currently has no SPA history fallback.
-If production later gains SPA fallback, set `PRODUCTION_SHOWCASE_USE_HASH_ROUTING=false`.
+Production Showcase defaults to `apiAuthMode: "cookie"` and hash routing; set `PRODUCTION_SHOWCASE_USE_HASH_ROUTING=false` when production hosting provides SPA history fallback.
 `SHOWCASE_CATALOGUE_URL` and `PRODUCTION_SHOWCASE_CATALOGUE_URL` can opt a build into data-only deployed catalogue discovery; leave them empty to keep manifest discovery.
 
 Live service prerequisites:
@@ -91,17 +90,15 @@ Live service prerequisites:
 - Production Showcase does not use the local bearer session fallback when `apiAuthMode` is `cookie`.
 
 The production publish job runs with GitHub Environment `production`, which can scope production credentials and add required reviewers if desired.
-Production publishing is currently a placeholder in `tools/deploy/publish-production.mjs`.
-That script validates configuration, source, and tag availability, then fails with a clear message before creating a tag until the real hosting adapter is implemented.
-Replace `publishProductionArtifact` with the chosen upload or sync implementation, for example an SSH/rsync release swap or a cloud storage/CDN adapter.
+Production publishing requires a hosting adapter in `tools/deploy/publish-production.mjs`.
+That script validates configuration, source, and tag availability, then fails with a clear message before creating a tag until `publishProductionArtifact` implements the chosen upload or sync adapter, for example an SSH/rsync release swap or a cloud storage/CDN adapter.
 
 ## Widget release stream
 
 Widget remotes follow the project-scoped release model in [widget-release-model.md](./widget-release-model.md).
-The local proof implements immutable asset publication, per-project environment pointers, catalogue snapshots, promotion, rollback and an audited disable control.
-Production widget hosting, identity, storage, credentials and named release approvers remain open launch decisions, so production promotion stays a placeholder until those choices are made.
-No project is approved for production in `configuration/launch-gates.json` yet.
-A project that declares `production` in `configuration/projects/<project-id>.json` must also be listed in `productionOnboarding.approvedProjects` and have passed evidence for the required launch gates; `npx nx run projects:check` rejects production support without that approval, and the pilot evidence requires a hosted cross-domain smoke test and a demonstrated project-scoped rollback.
+The release model defines immutable asset publication, per-project environment pointers, catalogue snapshots, promotion, rollback and an audited disable control.
+Configure production widget hosting, identity, storage, credentials and named release approvers before enabling production promotion.
+A project that declares `production` in `configuration/projects/<project-id>.json` must be listed in `productionOnboarding.approvedProjects` and have passed evidence for the required launch gates; `npx nx run projects:check` rejects production support without that approval, and the pilot evidence requires a hosted cross-domain smoke test and a demonstrated project-scoped rollback.
 
 - **Build once and publish immutable assets.** `node tools/releases/publish-release.mjs --descriptor configuration/releases/<project-id>/<release-id>.json` copies built assets from `dist/apps/widgets/<widget>/browser` to `dist/widgets-registry/widgets/<project>/<widget>/<version>/` and verifies the recorded `sha256` digest.
   Existing paths with different content are rejected.
@@ -111,7 +108,7 @@ A project that declares `production` in `configuration/projects/<project-id>.jso
 - **Catalogue snapshots.** `GET /api/catalogues/:environment` returns one `catalogueRevision` with access-filtered entries assembled from active project releases without executing remotes.
   The host pins that revision for its page session until reload, and renders a `widget-unavailable` placeholder for a disabled entry while preserving its placement and persisted state.
 - **Promotion and rollback.** `PUT /api/environments/:environment/pointers/:projectId` advances only that project's pointer after checking the release approver teams from `configuration/projects/<project-id>.json`, the expected revision and host compatibility.
-  `POST /api/environments/:environment/pointers/:projectId/rollback` restores the recorded previous release only when the failed release is still current.
+  `POST /api/environments/:environment/pointers/:projectId/rollback` restores the recorded previous release only when the failed release is current.
   Stale revisions return `409`, non-approvers `403` and incompatible releases `400`.
 - **Composition promotion.** Workflow maintainers author shared compositions through the `Compositions` tab or API, export and import versioned definitions, and promote them to a supported environment through `PUT /api/environments/:environment/compositions/:workflowId` after catalogue, access and interop validation.
   Composition promotion uses owner-project maintainer and reviewer teams rather than widget release rights, records separate `definitionRevision` and `publicationRevision` evidence, and rejects unavailable, restricted or incompatible references with `400` before recording a partial publication; see [widget-release-model.md](./widget-release-model.md) and [composition authoring](../apps/showcase/docs/compositions.md).
@@ -165,7 +162,7 @@ The date is the UTC deployment date and the suffix increments for same-day deplo
 Tags share the `deploy/` namespace and group by environment, target, and date, making different frequencies and dates easy to inspect while avoiding Nx release tag collisions.
 The reserved widget promotion stream uses `deploy/<environment>/widgets/<project-id>/<yyyy.MM.dd>-<n>` when live promotion is enabled.
 The tag points at the verified commit and records the environment, target, endpoint URL, commit, and workflow run in its message.
-When production publishing is still the placeholder, no production tag is created.
+Until the production hosting adapter is configured, no production tag is created.
 
 ## Showcase deployment details
 

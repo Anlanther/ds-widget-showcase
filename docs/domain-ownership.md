@@ -3,27 +3,22 @@
 Showcase is structured around cross-domain research workflows.
 A researcher can compose any compatible widgets they are authorised to use, regardless of which domain builds them or which team maintains them.
 
-## Concepts
+## Ownership model
 
-- **Domain** describes business responsibility and organises ownership and source taxonomy.
-  Domain is not a permission rule and does not restrict where a widget can be placed.
-- **Project** is the delivery and support record for artefacts.
-  Maintainers, reviewers and release approvers can change on transfer without changing widget IDs, workspace references, catalogue URLs or asset namespaces.
-- **Widget** is an independently built Module Federation remote with a stable identity.
-- **App** groups workspaces for a user-facing workflow and does not own every widget it uses.
-
+The core concepts and runtime model live in [platform-architecture.md](./platform-architecture.md#core-concepts).
 The core team owns common contracts, generators, checks and the Showcase host.
-Project maintainers own their widget remotes, domain service libraries and release evidence.
+Project maintainers own their widget remotes, domain service libraries and release evidence, and transfers change owners without changing widget IDs, workspace references, catalogue URLs or asset namespaces.
 Workflow maintainers own shared composition definitions and their integration tests.
+Domain and project labels never grant permissions or restrict widget placement.
 
 ## Registered projects
 
 Project records live in `configuration/projects/<project-id>.json` and are validated by `npx nx run projects:check`.
-Each record declares `schemaVersion`, a stable `projectId`, its current `domainId`, maintainers, reviewers, supported environments, per-environment release approvers, named integration suites, a support runbook and optional `sharedPackages` records for shared widget-kit packages.
+Each record declares `schemaVersion`, a stable `projectId`, its `domainId`, maintainers, reviewers, supported environments, per-environment release approvers, named integration suites, a support runbook and optional `sharedPackages` records for shared widget-kit packages.
 Production approval is never implicit: an environment listed in `supportedEnvironments` must declare explicit approver teams in `releaseApprovers`.
 Those approver teams authorize environment pointer promotion and rollback through the release model in [widget-release-model.md](./widget-release-model.md).
 
-| Project ID              | Domain                 | Maintainer team             | Current artefacts                                                                                                          |
+| Project ID              | Domain                 | Maintainer team             | Owned artefacts                                                                                                            |
 | ----------------------- | ---------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `showcase-examples`     | `core`                 | `team-core`                 | Core example widgets, generic toolkits and showcase host samples                                                           |
 | `issuer-research`       | `investment-research`  | `team-investment-research`  | `security-search`, `credit-ratings` widgets, `@research-service/research-service` and shared `@widget-kit/instrument`      |
@@ -45,7 +40,7 @@ Real deployments require environment approver mappings that resolve to real revi
 Workflow maintainers are the `maintainers` and `reviewers` teams of the project named by a composition's `ownerProjectId`.
 They can write, import and publish compositions owned by that project, while widget release registration and environment pointer promotion stay with each widget project's own maintainer and release teams; workflow owners never gain deployment rights over the widgets their compositions reference.
 The workflow-only fixture projects have no widget remotes and seed the workflow compositions so workflow authoring and cross-domain reuse can be proven without widget release rights.
-Optional enterprise-support domains remain out of scope until internal operations are confirmed in scope; see [domain-onboarding.md](./domain-onboarding.md) for placement rules and open onboarding work and [launch-gates.md](./launch-gates.md) for the onboarding table and launch-gate policy.
+Register optional enterprise-support domains only after internal operations confirms them in scope; see [domain-onboarding.md](./domain-onboarding.md) for placement rules and pending onboarding and [launch-gates.md](./launch-gates.md) for the onboarding table and launch-gate policy.
 Register, change and transfer records through the `domain-manager` skill.
 
 ## Shared packages
@@ -92,11 +87,18 @@ Workplace pension scheme administration is part of `investor-servicing`.
 | `facilities-workplace`           | Facilities and workplace services (optional)                                                                                                   |
 | `technology-service-management`  | IT incidents, requests, change and problem management (optional)                                                                               |
 
+## Widget groups
+
+Domains with widget remotes register controlled capability groups in `configuration/domains/<domain-id>.json`.
+Each group declares a stable kebab-case ID, display name and description, and grouped widget remotes live under `apps/widgets/<domain>/<widget-group>/<widget>`.
+Groups are a navigation taxonomy for large domains; they are not ownership records, permission boundaries or lifecycle states.
+Use a stable business capability rather than a team, project or UI category, and do not split a domain only because it has many widgets.
+
 ## Ownership tags
 
 Every widget remote carries exactly one canonical `project:<id>` tag and one `domain:<id>` tag alongside `scope:widgets` and `type:widget-remote`.
 Domain-owned service libraries such as `libs/research-service`, `libs/portfolio-service`, `libs/order-service` and `libs/user-directory-service` carry the same pair.
-`libs/instrument-service` and `libs/chat-service` remain shared mock services without project ownership tags; assigning explicit ownership or splitting pilot-only fixtures into a domain service remains an open item.
+`libs/instrument-service` and `libs/chat-service` are shared mock services without project ownership tags; move domain-specific fixtures into a domain service before assigning an owning project.
 The tags classify ownership; they do not classify consumers and do not restrict which projects may use a widget in a composition.
 Refer to another project's widgets in compositions, never by adding a second owning project tag to a widget.
 The registry check rejects missing, duplicate or mismatched ownership tags, unknown domains, duplicate project, widget type or container IDs, and widget remotes missing from the registry.
@@ -117,8 +119,9 @@ The generated file includes a core default, the `/configuration/apps/` fallback,
 
 Keep existing Nx project names (`widgets-<name>`), widget type IDs, federation container names, build artifact paths (`dist/apps/widgets/<name>/browser`), built-in app and workspace IDs and placement IDs stable through ownership and path moves.
 Allocate globally unique IDs for new widgets and treat the original namespace as permanent.
-Widget remotes live under `apps/widgets/<domain>/<widget>` with the domain folder matching their `domain:<id>` tag; the generator requires `--project`, derives the domain from the registry and does not edit host files.
-The shared widget inventory accepts flat directories during migration and rejects duplicate Nx project names, widget types, containers or ports and stale local development manifests.
+Widget remotes live under `apps/widgets/<domain>/<widget-group>/<widget>` with the domain folder matching their `domain:<id>` tag and the group registered in `configuration/domains/<domain>.json`; the generator requires `--project` and `--group`, derives the domain from the registry and does not edit host files.
+The shared widget inventory requires that grouped layout, rejects unregistered groups, duplicate Nx project names, widget types, containers or ports and stale local development manifests.
+Widget lifecycle and replacement decisions stay in `configuration/widgets/<widget-type>.json` and never move source paths; see [widget-lifecycle.md](./widget-lifecycle.md).
 A maintainer transfer updates registry maintainers, reviewers and release approvers and regenerates CODEOWNERS without changing project IDs, widget IDs, paths, catalogue URLs or asset namespaces.
 
 ## Access boundaries
@@ -139,4 +142,4 @@ npx nx run local-backend:test
 npm run test:tools
 ```
 
-See [repository-structure.md](./repository-structure.md) for directory responsibilities and team boundaries, [platform-architecture.md](./platform-architecture.md) for how the platform works end to end, [domain-onboarding.md](./domain-onboarding.md) for placement rules, onboarding steps and open onboarding work, [ADR 0022](./adr/0022-project-registry-ownership-tags-and-codeowners.md) for the registry and review decision, [ADR 0025](./adr/0025-domain-nested-widget-layout-and-stable-identity.md) for nested widget paths, stable identity and shared package maintainer records, [launch-gates.md](./launch-gates.md) for workflow onboarding and production launch gates, and [widget-onboarding.md](./widget-onboarding.md) for the complete widget onboarding checklist.
+See [repository-structure.md](./repository-structure.md) for directory responsibilities and team boundaries, [platform-architecture.md](./platform-architecture.md) for how the platform works end to end, [domain-onboarding.md](./domain-onboarding.md) for placement rules, onboarding steps and pending onboarding, [ADR 0022](./adr/0022-project-registry-ownership-tags-and-codeowners.md) for the registry and review decision, [ADR 0025](./adr/0025-domain-nested-widget-layout-and-stable-identity.md) for nested widget paths, stable identity and shared package maintainer records, [launch-gates.md](./launch-gates.md) for workflow onboarding and production launch gates, and [widget-onboarding.md](./widget-onboarding.md) for the complete widget onboarding checklist.

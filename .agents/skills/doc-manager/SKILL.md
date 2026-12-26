@@ -22,7 +22,7 @@ Every path is relative to the project root, except files under `references/`.
 Detect a monorepo at the start of every task using `references/monorepo.md` and follow it in addition to the steps below.
 In a monorepo:
 
-- Package-specific docs live in that package's `docs/` folder, for example `libs/design-system/ui/docs/index.md` or a nested widget at `apps/widgets/<domain>/<widget>/docs/index.md`.
+- Package-specific docs live in that package's `docs/` folder, for example `libs/design-system/ui/docs/index.md` or a nested widget at `apps/widgets/<domain>/<widget-group>/<widget>/docs/index.md`.
   They never live in the root `docs/` folder.
 - Group-level docs live in a non-project parent folder's `docs/` folder, for example `libs/design-system/docs/` or `apps/widgets/core/docs/`.
   Group folders have no `README.md`; they own only a docs folder and `docs/index.md` hub when needed.
@@ -114,7 +114,7 @@ Write architecture, flow, and dependency diagrams as `mermaid` code blocks, not 
 
 1. Requested information is present and correct.
 2. No content is duplicated across documents.
-3. Split or merged documents no longer contradict the new docs.
+3. Split or merged documents do not contradict the new docs.
 4. Every non-excluded file is indexed exactly once with a summary and `Read when` trigger; deleted files are removed from the index and inbound links.
 5. All links resolve and none point at the index itself.
 6. No em dashes were introduced.

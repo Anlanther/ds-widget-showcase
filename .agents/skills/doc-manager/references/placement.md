@@ -7,7 +7,7 @@ Every path is relative to the project root.
 
 Fits when the document's stated scope includes the topic, the new content extends or corrects it, and the document stays focused on one purpose.
 Edit the relevant sections in place; do not append a disjointed "Update" or "Changelog" block.
-Rewrite any now-wrong statements in the same document.
+Rewrite any contradicted statements in the same document.
 
 ## Option B: Split an existing document
 

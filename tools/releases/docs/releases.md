@@ -50,7 +50,7 @@ The local mock backend seeds the descriptors and pointers from these fixtures in
 - `PUT /api/environments/:environment/pointers/:projectId` promotes a release with an expected revision and `releaseApprovers[environment]` team membership, rejects stale revisions with `409`, non-approvers with `403` and incompatible releases with `400`, and advances only that project's pointer and the environment catalogue revision.
 - `POST /api/environments/:environment/pointers/:projectId/rollback` restores the recorded `previousReleaseId` only when the expected revision and optional `failedReleaseId` still match, so a concurrent promotion is not rolled back.
 - `PUT /api/environments/:environment/disabled-widgets/:widgetType` lets a core maintainer team toggle availability with a reason and expected catalogue revision; it records `disable` and `restore` entries in `/api/releases/audit`.
-- `GET /api/catalogues/:environment` serves one catalogue revision with access-filtered entries; viewers do not receive entries hidden by workspace access rules.
+- `GET /api/catalogues/:environment` serves one catalogue revision with access-filtered entries; entries carry `domainId`, `widgetGroupId` and `widgetGroupName` from the widget inventory for host navigation, and viewers do not receive entries hidden by workspace access rules.
 - `GET /api/releases`, `GET /api/releases/:projectId/:releaseId` and `GET /api/releases/audit` provide read-only release records and audit history.
 
 ## Compatibility rules

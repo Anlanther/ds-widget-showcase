@@ -1,7 +1,7 @@
 # Launch Gates and Pilot Measurements
 
 Showcase expands by workflow and records the evidence needed before adding more production projects.
-Domain placement rules, onboarding steps and open work live in [domain-onboarding.md](./domain-onboarding.md).
+Domain placement rules, onboarding steps and pending onboarding live in [domain-onboarding.md](./domain-onboarding.md).
 The reviewed records are `configuration/launch-gates.json` and `configuration/measurements/pilot.json`, and `npx nx run projects:check` validates both beside the project registry, ownership tags, app seeds, composition fixtures and CODEOWNERS.
 Production identity, hosting, storage, credentials and named release approvers remain explicit launch decisions, so the approved production project list stays empty until those choices are made; see [ADR 0031](./adr/0031-workflow-expansion-launch-gates-and-pilot-measurements.md).
 
@@ -15,7 +15,7 @@ Production identity, hosting, storage, credentials and named release approvers r
 - `productionOnboarding.approvedProjects` is the explicit allowlist for projects that declare `production` in `supportedEnvironments`.
 - A project record that declares `production` must also declare explicit production `releaseApprovers`; `projects:check` rejects a production project that is missing from `approvedProjects` or whose required gates do not have passed evidence.
 
-Current pilot gates:
+Required pilot gates:
 
 | Gate                        | Evidence suite                            | Command                | Status |
 | --------------------------- | ----------------------------------------- | ---------------------- | ------ |

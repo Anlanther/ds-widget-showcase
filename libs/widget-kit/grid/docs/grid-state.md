@@ -7,7 +7,7 @@ The host loads saved snapshots before workspace widgets mount, and each widget p
 
 Use `gridStateKey({ appId, workspaceId, widgetId, gridId })` from `@widget-kit/grid` to key each grid.
 `widgetId` is the host-provided widget instance UUID, so multiple placements of the same widget type in the same or different workspaces stay isolated.
-`gridStateKey()` delegates to generic `widgetStateKey({ appId, workspaceId, widgetId, key: gridId })`, so the encoded key keeps the existing four-segment shape and legacy grid snapshots continue to resolve.
+`gridStateKey()` delegates to generic `widgetStateKey({ appId, workspaceId, widgetId, key: gridId })`, so the encoded key keeps the four-segment shape and saved grid snapshots continue to resolve.
 `gridWidgetStatePrefix({ appId, workspaceId, widgetId })` identifies every grid belonging to one placement for pruning.
 
 `WidgetStateService` is a shared singleton from `@shared-state/shared-state`.
@@ -36,7 +36,7 @@ interface PersistedGridStatePayload {
 }
 ```
 
-`GRID_STATE_SCHEMA_VERSION` is currently `1`.
+`GRID_STATE_SCHEMA_VERSION` is `1`.
 
 `PERSISTED_GRID_STATE_KEYS` limits saved view state to:
 

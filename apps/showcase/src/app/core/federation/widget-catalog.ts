@@ -10,6 +10,7 @@ import {
     loadRemoteManifest,
     registerCatalogueRemotes,
 } from "./remote-manifest";
+import { loadManifestWidgetGrouping } from "./widget-grouping";
 import { WIDGET_METADATA_EXPOSE } from "./widget-remote.constants";
 import type {
     WidgetCatalogData,
@@ -82,9 +83,12 @@ export class WidgetCatalog {
         const containers = Object.keys(manifest).sort((first, second) =>
             first.localeCompare(second),
         );
-        const results = await Promise.all(
-            containers.map((container) => this.loadContainer(container)),
-        );
+        const [grouping, results] = await Promise.all([
+            loadManifestWidgetGrouping(),
+            Promise.all(
+                containers.map((container) => this.loadContainer(container)),
+            ),
+        ]);
         const entries: WidgetCatalogEntry[] = [];
         const failures: WidgetCatalogFailure[] = [];
         const seenTypes = new Map<string, string>();
@@ -109,7 +113,18 @@ export class WidgetCatalog {
                 continue;
             }
             seenTypes.set(metadata.type, result.container);
-            entries.push({ container: result.container, metadata });
+            const group = grouping.get(metadata.type);
+            entries.push({
+                container: result.container,
+                metadata,
+                ...(group
+                    ? {
+                          domainId: group.domainId,
+                          widgetGroupId: group.widgetGroupId,
+                          widgetGroupName: group.widgetGroupName,
+                      }
+                    : {}),
+            });
         }
 
         return {
@@ -171,6 +186,15 @@ export class WidgetCatalog {
                 projectId: catalogueEntry.projectId,
                 releaseId: catalogueEntry.releaseId,
                 version: catalogueEntry.version,
+                ...(catalogueEntry.domainId
+                    ? { domainId: catalogueEntry.domainId }
+                    : {}),
+                ...(catalogueEntry.widgetGroupId
+                    ? { widgetGroupId: catalogueEntry.widgetGroupId }
+                    : {}),
+                ...(catalogueEntry.widgetGroupName
+                    ? { widgetGroupName: catalogueEntry.widgetGroupName }
+                    : {}),
             });
             if (!catalogueEntry.disabled) {
                 remotes.push({

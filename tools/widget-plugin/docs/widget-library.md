@@ -1,18 +1,20 @@
 # Widget Remote Generator
 
-`@workspace/widget-plugin:widget-library` scaffolds a showcase widget Module Federation remote under `apps/widgets/<domain>/<name>`.
+`@workspace/widget-plugin:widget-library` scaffolds a showcase widget Module Federation remote under `apps/widgets/<domain>/<widget-group>/<name>`.
 
 ## Usage
 
 ```sh
-npx nx g @workspace/widget-plugin:widget-library notes --project issuer-research
-npx nx g @workspace/widget-plugin:widget-library notes --project issuer-research --port 4210 --icon bell
-npx nx g @workspace/widget-plugin:widget-library notes --project issuer-research --category Planning --tags notes,writing --description "Capture workspace notes."
+npx nx g @workspace/widget-plugin:widget-library notes --project issuer-research --group issuer-research
+npx nx g @workspace/widget-plugin:widget-library notes --project issuer-research --group issuer-research --port 4210 --icon bell
+npx nx g @workspace/widget-plugin:widget-library notes --project issuer-research --group issuer-research --category Planning --tags notes,writing --description "Capture workspace notes."
 ```
 
 `--project` is required and must identify a record in `configuration/projects/<project-id>.json`.
-The generator validates the project registry and the shared widget inventory with `npx nx run projects:check` rules, derives the domain from the project record, and writes the remote under `apps/widgets/<domain>/<name>`.
-A trailing `-widget` is stripped when provided, so `notes-widget` also creates `apps/widgets/<domain>/notes`.
+`--group` is required and must identify a widget group in `configuration/domains/<domain>.json` for the project's domain.
+The generator validates the project and domain group registries and the shared widget inventory with `npx nx run projects:check` rules, derives the domain from the project record, and writes the remote under `apps/widgets/<domain>/<widget-group>/<name>`.
+A trailing `-widget` is stripped when provided, so `notes-widget` also creates `apps/widgets/<domain>/<widget-group>/notes`.
+It also writes `configuration/widgets/<type>.json` with an experimental lifecycle record and review date.
 The generator uses the widget name as the remote folder, Nx project suffix and federation container suffix, so existing remotes keep IDs such as `widgets-notes`, `widgets_notes`, widget type `notes`, port `4202` and build output `dist/apps/widgets/notes/browser` through source path moves.
 It allocates the next free port from the validated widget inventory in the widget port range defined in [ports.json](../../ports/ports.json) when `--port` is omitted, skipping reserved workspace ports and existing remotes, and defaults the standalone preview icon to `grid`.
 `--type` defaults to the widget name and becomes the stable widget type identifier used by workspace state.
@@ -21,15 +23,15 @@ It rejects non-kebab-case names, missing or unregistered projects, an invalid pr
 
 ## Generated output
 
-- `apps/widgets/<domain>/<name>/` with `project.json` containing tags `scope:widgets`, `type:widget-remote`, `project:<project-id>` and `domain:<domain-id>` plus `serve` and `serve-static` targets, `tsconfig.json`, `tsconfig.app.json`, typed `module-federation.config.ts`, `rspack.config.ts`, `README.md`, and `docs/index.md`.
+- `apps/widgets/<domain>/<widget-group>/<name>/` with `project.json` containing tags `scope:widgets`, `type:widget-remote`, `project:<project-id>` and `domain:<domain-id>` plus `serve` and `serve-static` targets, `tsconfig.json`, `tsconfig.app.json`, typed `module-federation.config.ts`, `rspack.config.ts`, `README.md`, and `docs/index.md`.
 - `src/main.ts`, `src/bootstrap.ts`, `src/widget.ts`, `src/index.html`, `src/styles.scss`, and `src/remote/remote-shell.ts` for the remote entry and standalone preview.
 - `src/styles.scss` includes `@include ds.base-reset;` from `@design-system/styles`, and `rspack.config.ts` configures the `libs/design-system/styles/scss` Sass include path and passes `index: createFederatedIndexConfig()` so the standalone index strips the duplicate `styles.js` script.
-- `apps/widgets/<domain>/<name>/src/app/<name>.{ts,html,scss}` using `app-widget-frame` from `@widget-frame/widget-frame` and the single `host` input typed as `WidgetHostInputs` from `@shared-state/shared-state`, which includes frame chrome (`tags`, `cols`, `rows`, `manageable`) and `onAction`.
+- `apps/widgets/<domain>/<widget-group>/<name>/src/app/<name>.{ts,html,scss}` using `app-widget-frame` from `@widget-frame/widget-frame` and the single `host` input typed as `WidgetHostInputs` from `@shared-state/shared-state`, which includes frame chrome (`tags`, `cols`, `rows`, `manageable`) and `onAction`.
 - A working persisted-state scaffold: `src/app/models/<name>.model.ts` with the widget state interface, `src/app/constants/<name>.constants.ts` with default state, schema version, and state key, and `src/app/state/<name>.store.ts` as a component-provided store using `PersistedWidgetState<T>` and `WidgetStateService` with a key derived from `widgetHostIdentity()`.
 - The generated template renders the persisted count and an Increment action so the new widget demonstrates backend state restoration through `/api/me/widget-state` without host edits.
 - A `src/app/components/` folder is reserved for widget-local child components so the widget stays composable.
 - The generated component SCSS keeps only host sizing and minimal composition styles and loads `@use "index" as ds;` for shared helpers.
-- `apps/widgets/<domain>/<name>/src/app/models/<name>.model.ts`, `apps/widgets/<domain>/<name>/src/app/constants/<name>.constants.ts`, and `apps/widgets/<domain>/<name>/src/app/constants/<name>.metadata.ts` exporting the default `WidgetMetadata` for the `./Metadata` expose, including empty `publishes` and `subscribes`, `hostContractRange`, `requiredSingletons` and `stateSchemaVersion` defaults.
+- `apps/widgets/<domain>/<widget-group>/<name>/src/app/models/<name>.model.ts`, `apps/widgets/<domain>/<widget-group>/<name>/src/app/constants/<name>.constants.ts`, and `apps/widgets/<domain>/<widget-group>/<name>/src/app/constants/<name>.metadata.ts` exporting the default `WidgetMetadata` for the `./Metadata` expose, including empty `publishes` and `subscribes`, `hostContractRange`, `requiredSingletons` and `stateSchemaVersion` defaults.
 - `module-federation.config.ts` exposing `./Widget` from `src/widget.ts` and `./Metadata` from `src/app/constants/<name>.metadata.ts`.
 - `@nx/rspack/plugin` in `nx.json` when missing.
 
@@ -42,13 +44,13 @@ npx nx run local-widget-host:sync-manifest
 
 The development manifest is a local preview convenience, not the deployed catalogue.
 Release publication and descriptor creation stay separate from generation; see [releases.md](../../releases/docs/releases.md).
-Run `npx nx run projects:sync-codeowners` after adding the new widget so `.github/CODEOWNERS` covers the nested path, then run `npx nx run projects:check` and `npx nx run ports:check`.
+Run `npx nx run projects:sync-codeowners` after adding the new widget so `.github/CODEOWNERS` covers the grouped path, then run `npx nx run projects:check` and `npx nx run ports:check`.
 
 The remote dev server runs on the assigned port and serves `remoteEntry.js`.
 Widget dev server ports stay container-internal and are reached through the `local-widget-host` gateway on port `4300`; the generator does not add them to `.devcontainer/devcontainer.json` `forwardPorts`.
 The generated `index.html` uses a relative base href, so standalone previews work at `http://localhost:4300/widgets/<container>/` through the gateway without an extra forwarded port.
 The generated `serve` target depends on `showcase:serve`, and `serve-static` serves `dist/apps/widgets/<name>/browser` for production-like checks.
-The build output path stays keyed by the widget name, not the nested source path, so existing asset paths and placement IDs survive moves.
+The build output path stays keyed by the widget name, not the grouped source path, so existing asset paths and placement IDs survive moves.
 
 The generator does not edit `tsconfig.base.json`: widgets are application remotes, not published packages, and are loaded through Module Federation rather than path aliases.
 
@@ -65,4 +67,4 @@ See [shared-widget-components.md](../../../docs/shared-widget-components.md) for
 Cross-widget messaging uses `injectInterop(widgetHostIdentity(this.host))` from `@interop/interop` and `@shared-state/shared-state`; see [channels-and-messaging.md](../../../libs/interop/docs/channels-and-messaging.md) and the [message catalog](../../../libs/interop/docs/message-catalog.md).
 Shared Angular, design system, AG Grid, Highcharts, and widget-kit singletons live in `tools/module-federation/shared.ts`, and Rspack federation overrides, the federated index transformer, and the `AG_GRID_LICENSE_KEY` build-time define live in `tools/module-federation/rspack.ts`; keep widget federation configs on those helpers and keep generator templates in sync with committed Rspack configs.
 Widget remotes use `resource()` from `@angular/core` with `firstValueFrom(...)` instead of `rxResource()` from `@angular/core/rxjs-interop` for async loading state because Module Federation does not share the internal `rxjs-interop` chunks; adapt domain service documentation examples that use `rxResource()` when generating widget code.
-Widget-local Playwright tests, when added, live in `apps/widgets/<domain>/<name>/tests/` with an app-local `playwright.config.ts` and an `e2e` target.
+Widget-local Playwright tests, when added, live in `apps/widgets/<domain>/<widget-group>/<name>/tests/` with an app-local `playwright.config.ts` and an `e2e` target.

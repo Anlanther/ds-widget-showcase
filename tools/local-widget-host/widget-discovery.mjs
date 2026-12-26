@@ -1,10 +1,14 @@
+import { readDomainGroupRegistry } from "../projects/domain-groups.mjs";
 import { loadWorkspaceInventory } from "../projects/widget-inventory.mjs";
 
 export { DEFAULT_WORKSPACE_ROOT as workspaceRoot } from "../projects/widget-inventory.mjs";
 
 const WIDGETS_PREFIX = "apps/widgets/";
 
-function toDiscoveryEntry(widget) {
+function toDiscoveryEntry(widget, groupsByDomain) {
+    const group = groupsByDomain
+        .get(widget.domainId)
+        ?.get(widget.widgetGroupDirectory);
     return {
         directory: widget.widgetName,
         path: widget.directory,
@@ -15,19 +19,24 @@ function toDiscoveryEntry(widget) {
         port: widget.port,
         projectId: widget.projectId,
         domainId: widget.domainId,
+        widgetGroupId: widget.widgetGroupDirectory ?? null,
+        widgetGroupName: group?.name ?? null,
         widgetType: widget.metadata.type,
     };
 }
 
 /**
  * Reads the validated widget inventory shared by local discovery, ports and
- * project registry checks. Accepts flat apps/widgets/<widget> and nested
- * apps/widgets/<domain>/<widget> trees.
+ * project registry checks. Requires grouped
+ * apps/widgets/<domain>/<widget-group>/<widget> trees.
  */
 export function readWidgetInventory(workspaceRootPath) {
     const inventory = loadWorkspaceInventory(workspaceRootPath);
+    const { groupsByDomain } = readDomainGroupRegistry(workspaceRootPath);
     return {
-        widgets: inventory.widgets.map(toDiscoveryEntry),
+        widgets: inventory.widgets.map((widget) =>
+            toDiscoveryEntry(widget, groupsByDomain),
+        ),
         errors: inventory.errors,
     };
 }

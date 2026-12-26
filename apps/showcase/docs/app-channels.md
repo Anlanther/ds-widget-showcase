@@ -1,7 +1,7 @@
 # App Channels and Messaging Widgets
 
 Each workbench tab is an app with a stable app ID from `appIdForTabId(tab.id)` in [access.model.ts](../src/app/core/state/access.model.ts).
-The app ID is `builtin:<slug>` for seeded built-in catalog apps and `managed:<uuid>` for admin-created catalog apps, with legacy `created:<uuid>` IDs preserved for migrated created apps and `seed:<tabId>` still supported for legacy seeded tabs; `WORKSPACE_TABS` is currently empty.
+The app ID is `builtin:<slug>` for seeded built-in catalog apps, `managed:<uuid>` for admin-created catalog apps, `created:<uuid>` for migrated created apps and `seed:<tabId>` for seeded tabs; `WORKSPACE_TABS` is empty.
 Every app has one active pub/sub channel that all widgets placed in that app connect to.
 
 ## Channel behavior
@@ -38,9 +38,9 @@ Closing an app tab destroys its page, unsubscribes its widgets, and resets their
 
 The workspace ships three messaging widgets:
 
-- [send-message](../../widgets/core/send-message/docs/send-message.md) selects `InteropMessageType.Info`, `InteropMessageType.Warning`, or `InteropMessageType.Alert`, enters text, and publishes the typed message.
-- [receive-message](../../widgets/core/receive-message/docs/receive-message.md) subscribes only to the selected message types, lists received messages with sender identity, and persists its subscriptions and up to 40 received messages through the generic widget state store.
-- [message-logger](../../widgets/core/message-logger/docs/message-logger.md) subscribes to every message type and logs all messages received on the app channel.
+- [send-message](../../widgets/core/messaging/send-message/docs/send-message.md) selects `InteropMessageType.Info`, `InteropMessageType.Warning`, or `InteropMessageType.Alert`, enters text, and publishes the typed message.
+- [receive-message](../../widgets/core/messaging/receive-message/docs/receive-message.md) subscribes only to the selected message types, lists received messages with sender identity, and persists its subscriptions and up to 40 received messages through the generic widget state store.
+- [message-logger](../../widgets/core/messaging/message-logger/docs/message-logger.md) subscribes to every message type and logs all messages received on the app channel.
 
 The seeded `Interopability Test` catalog app places Send Message, Receive Message, and Message Logger together in one workspace so they can share an app channel.
 The seeded `Research Workspace` catalog app places `security-search`, `credit-ratings`, and `portfolio-exposure` together on its private channel to demonstrate the versioned `research.instrument-selected.v1` contract.

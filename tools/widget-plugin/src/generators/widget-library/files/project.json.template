@@ -1,7 +1,7 @@
 {
     "name": "widgets-<%= widgetName %>",
-    "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
-    "sourceRoot": "apps/widgets/<%= domainId %>/<%= widgetName %>/src",
+    "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "apps/widgets/<%= domainId %>/<%= groupId %>/<%= widgetName %>/src",
     "prefix": "app",
     "projectType": "application",
     "tags": [

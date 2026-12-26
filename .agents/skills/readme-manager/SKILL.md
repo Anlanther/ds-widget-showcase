@@ -29,8 +29,8 @@ Every path is relative to the project root.
 - When a package moves to a nested path, keep its `README.md` and `docs/index.md` together and leave its docs pointer intact; update `## Run` when generator flags such as `--project` or validation commands change.
 - A root `README.md` documents the repo, links the root `./docs/index.md`, and notes that each app and library has its own `README.md` and `docs/` folder.
 - A package `docs/index.md` exists even when empty; skip the package README docs section when it lists no documents.
-- If a package README currently links root docs, replace those links with the package's `./docs/index.md`, or remove the docs section when that index is empty.
-  If package-specific docs still live in root docs, run `doc-manager` to move them into the package `docs/` folder first.
+- If a package README links root docs, replace those links with the package's `./docs/index.md`, or remove the docs section when that index is empty.
+  If package-specific docs live in root docs, run `doc-manager` to move them into the package `docs/` folder first.
 
 ## Step 1: Read the current state
 

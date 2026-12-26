@@ -16,7 +16,7 @@ Choose the first location that fits:
 | Shared domain models and API calls                                                        | `libs/<domain>-service`                             | `@<domain>-service/<domain>-service>` |
 | Cross-widget messaging, app channels, or host commands                                    | `libs/interop`                                      | `@interop/interop`                    |
 | Widget contracts, metadata, shared widget seed state, and persisted widget state          | `libs/shared-state`                                 | `@shared-state/shared-state`          |
-| Child component used by only one widget                                                   | `apps/widgets/<domain>/<widget>/src/app/components` | widget local                          |
+| Child component used by only one widget                                                   | `apps/widgets/<domain>/<widget-group>/<widget>/src/app/components` | widget local                          |
 | Host-only composition                                                                     | `apps/showcase`                                     | host                                  |
 
 - Do not import one widget remote from another.
@@ -27,7 +27,7 @@ Choose the first location that fits:
 
 ```mermaid
 graph TD
-  showcase["apps/showcase (host)"] --> widgets["apps/widgets/<domain>/<widget>"]
+  showcase["apps/showcase (host)"] --> widgets["apps/widgets/<domain>/<widget-group>/<widget>"]
   widgets --> kit["@widget-kit/#lt;domain#gt;"]
   widgets --> service["@#lt;domain#gt;-service (models + API calls)"]
   widgets --> frame["@widget-frame/widget-frame (widget shell and host chrome)"]
@@ -48,7 +48,7 @@ Dependency direction is enforced by the `type:widget-remote` and `type:widget-li
 ## Creating a widget-kit library
 
 Create a package only when a second widget needs the same component or the shared behavior is explicitly required.
-Keep the child component in `apps/widgets/<domain>/<widget-name>/src/app/components/` until then; the main widget component lives at `apps/widgets/<domain>/<widget-name>/src/app/<widget-name>.{ts,html,scss}`.
+Keep the child component in `apps/widgets/<domain>/<widget-group>/<widget-name>/src/app/components/` until then; the main widget component lives at `apps/widgets/<domain>/<widget-group>/<widget-name>/src/app/<widget-name>.{ts,html,scss}`.
 Group components by domain or cohesive family, one Nx library per family, not one per component.
 
 Mirror `libs/widget-frame` for the package layout and build setup:

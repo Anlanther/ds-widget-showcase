@@ -74,6 +74,10 @@
         <main class="shell__page">
             <app-compositions-page />
         </main>
+        } @else if (isWidgetLifecycleActive()) {
+        <main class="shell__page">
+            <app-widget-lifecycle-page />
+        </main>
         }
         <div
             class="shell__workspaces"

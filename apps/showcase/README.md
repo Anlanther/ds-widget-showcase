@@ -1,7 +1,7 @@
 # showcase
 
 Angular Module Federation host application that demonstrates the design system packages, token libraries, light and dark mode, density settings, and remotely loaded showcase widgets.
-It loads widgets from `apps/widgets/<domain>/<widget-name>` through its runtime manifest and shared Angular and design system singletons, and it reads the shared app and workspace catalog plus per-user state from the local backend.
+It loads widgets from grouped `apps/widgets/<domain>/<widget-group>/<widget-name>` remotes through its runtime manifest and shared Angular and design system singletons, and it reads the shared app and workspace catalog plus per-user state from the local backend.
 
 ## Documentation
 

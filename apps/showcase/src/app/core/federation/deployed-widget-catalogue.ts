@@ -1,5 +1,8 @@
 import { isWidgetMetadata } from "@shared-state/shared-state";
-import type { DeployedCatalogueEntry, DeployedCatalogueSnapshot } from "./widget-catalog.model";
+import type {
+    DeployedCatalogueEntry,
+    DeployedCatalogueSnapshot,
+} from "./widget-catalog.model";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -23,6 +26,9 @@ function parseEntry(value: unknown): DeployedCatalogueEntry | undefined {
     const metadata = value["metadata"];
     const disabled = value["disabled"];
     const disabledReason = value["disabledReason"];
+    const domainId = value["domainId"];
+    const widgetGroupId = value["widgetGroupId"];
+    const widgetGroupName = value["widgetGroupName"];
     if (
         !isNonEmptyString(widgetType) ||
         !isNonEmptyString(container) ||
@@ -34,7 +40,10 @@ function parseEntry(value: unknown): DeployedCatalogueEntry | undefined {
         !isWidgetMetadata(metadata) ||
         metadata.type !== widgetType ||
         typeof disabled !== "boolean" ||
-        (disabledReason !== undefined && typeof disabledReason !== "string")
+        (disabledReason !== undefined && typeof disabledReason !== "string") ||
+        (domainId !== undefined && !isNonEmptyString(domainId)) ||
+        (widgetGroupId !== undefined && !isNonEmptyString(widgetGroupId)) ||
+        (widgetGroupName !== undefined && !isNonEmptyString(widgetGroupName))
     ) {
         return undefined;
     }
@@ -49,6 +58,9 @@ function parseEntry(value: unknown): DeployedCatalogueEntry | undefined {
         metadata,
         disabled,
         ...(disabledReason ? { disabledReason } : {}),
+        ...(domainId ? { domainId } : {}),
+        ...(widgetGroupId ? { widgetGroupId } : {}),
+        ...(widgetGroupName ? { widgetGroupName } : {}),
     };
 }
 

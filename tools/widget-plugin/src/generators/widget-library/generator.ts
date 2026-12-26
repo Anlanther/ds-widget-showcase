@@ -6,6 +6,7 @@ import * as path from "path";
 interface WidgetLibraryGeneratorSchema {
     readonly name: string;
     readonly project: string;
+    readonly group: string;
     readonly port?: number;
     readonly icon?: string;
     readonly type?: string;
@@ -103,6 +104,10 @@ function allocateWidgetPort(usedPorts: readonly number[]): number {
 function loadWorkspaceModules(): {
     readProjectRegistry: (workspaceRoot: string) => RegistryResult;
     loadWorkspaceInventory: (workspaceRoot: string) => InventoryResult;
+    readDomainGroupRegistry: (workspaceRoot: string) => {
+        readonly groupsByDomain: Map<string, Map<string, unknown>>;
+        readonly errors: string[];
+    };
 } {
     return {
         ...requireFromHere(
@@ -110,6 +115,9 @@ function loadWorkspaceModules(): {
         ),
         ...requireFromHere(
             path.join(WORKSPACE_ROOT, "tools/projects/widget-inventory.mjs"),
+        ),
+        ...requireFromHere(
+            path.join(WORKSPACE_ROOT, "tools/projects/domain-groups.mjs"),
         ),
     };
 }
@@ -130,8 +138,11 @@ export default function widgetLibraryGenerator(
     }
 
     const projectId = options.project?.trim();
-    const { readProjectRegistry, loadWorkspaceInventory } =
-        loadWorkspaceModules();
+    const {
+        readProjectRegistry,
+        loadWorkspaceInventory,
+        readDomainGroupRegistry,
+    } = loadWorkspaceModules();
     const { registry, errors: registryErrors } =
         readProjectRegistry(WORKSPACE_ROOT);
     if (registryErrors.length > 0) {
@@ -151,6 +162,29 @@ export default function widgetLibraryGenerator(
         );
     }
     const domainId = project.domainId;
+    const groupId = options.group?.trim();
+    if (!groupId || !KEBAB_CASE.test(groupId)) {
+        throw new Error(
+            `Pass --group <widget-group-id> in kebab-case. Registered groups are stored in configuration/domains/${domainId}.json.`,
+        );
+    }
+    const { groupsByDomain, errors: domainGroupErrors } =
+        readDomainGroupRegistry(WORKSPACE_ROOT);
+    if (domainGroupErrors.length > 0) {
+        throw new Error(
+            `Domain group registry is invalid:\n- ${domainGroupErrors.join("\n- ")}`,
+        );
+    }
+    const domainGroups = groupsByDomain.get(domainId);
+    if (!domainGroups?.has(groupId)) {
+        throw new Error(
+            `Unknown widget group "${groupId}" for domain "${domainId}". Registered groups: ${
+                Array.from(domainGroups?.keys() ?? [])
+                    .sort()
+                    .join(", ") || "none"
+            }.`,
+        );
+    }
 
     const { widgets: existingWidgets, errors: inventoryErrors } =
         loadWorkspaceInventory(WORKSPACE_ROOT);
@@ -160,7 +194,7 @@ export default function widgetLibraryGenerator(
         );
     }
 
-    const widgetPath = `apps/widgets/${domainId}/${widgetName}`;
+    const widgetPath = `apps/widgets/${domainId}/${groupId}/${widgetName}`;
     if (
         tree.exists(widgetPath) ||
         existingWidgets.some((widget) => widget.widgetName === widgetName)
@@ -237,6 +271,7 @@ export default function widgetLibraryGenerator(
         port,
         projectId,
         domainId,
+        groupId,
         icon,
         iconLiteral: JSON.stringify(icon),
         metadataType,
@@ -251,6 +286,19 @@ export default function widgetLibraryGenerator(
         baseClassName: baseNames.className,
         constantName: baseNames.constantName,
     });
+
+    tree.write(
+        `configuration/widgets/${metadataType}.json`,
+        `${JSON.stringify(
+            {
+                schemaVersion: 1,
+                widgetType: metadataType,
+                lifecycle: { status: "experimental", reviewBy: "2027-12-31" },
+            },
+            null,
+            4,
+        )}\n`,
+    );
 
     ensureRspackPlugin(tree);
 }

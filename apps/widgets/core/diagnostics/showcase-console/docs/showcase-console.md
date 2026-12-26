@@ -1,0 +1,41 @@
+# Showcase Console Widget
+
+`showcase-console` is a demo widget remote that exposes every available showcase host command in one interface.
+It is an independent Module Federation remote under `apps/widgets/core/diagnostics/showcase-console` that exposes `./Widget` and `./Metadata`.
+Any widget can use the same capabilities by injecting `HostCommandService` from `@interop/interop`, without depending on this widget.
+
+## Behavior
+
+- Declares the single `host` input typed as `WidgetHostInputs`, including `appId`, `widgetId`, `workspaceId`, frame chrome fields, and `onAction`.
+- Injects `HostCommandService` and exposes its `connected`, `apps`, and `navigationLocked` signals.
+- Keeps selected app, selected workspace, notification drafts, and inline operation status in local signals.
+- Navigate section lists host app targets and their workspaces, then runs `HostCommandType.AppOpen` (`app.open`) with the selected workspace.
+- Navigation lock section mirrors `navigationLocked` with `ds-toggle` and runs `HostCommandType.NavigationSetLocked` (`navigation.setLocked`).
+- Notifications section collects an optional title, required message, variant, and surface (`Bell and snackbar`, `Bell only`, or `Snackbar only`), then runs `HostCommandType.NotificationShow` (`notification.show`).
+- Displays inline status banners for success and failure results, including navigation lock rejections.
+- Shows a disconnected warning banner and disables controls when no showcase host is connected, such as in the standalone remote preview.
+
+## Placement
+
+The shared app catalog seeds `Console Lab` with two workspaces:
+
+- `Console` automatically places `showcase-console`.
+- `Activity` places `send-message`, `receive-message`, and `message-logger`.
+
+Open `Console Lab` from the Apps directory or at `/console-lab`.
+
+## Related code
+
+- [showcase-console.ts](../src/app/showcase-console.ts) - component state, host command execution, and local signals.
+- [showcase-console.html](../src/app/showcase-console.html) - widget frame sections, banners, and controls.
+- [showcase-console.scss](../src/app/showcase-console.scss) - token-driven section styling.
+- [showcase-console.constants.ts](../src/app/constants/showcase-console.constants.ts) - notification option values and type guards.
+- [showcase-console.model.ts](../src/app/models/showcase-console.model.ts) - console status and notification surface guard.
+- [showcase-console.metadata.ts](../src/app/constants/showcase-console.metadata.ts) - widget catalog metadata.
+- [host-commands.md](../../../../../showcase/docs/host-commands.md) - host command behaviour, navigation lock, and notifications.
+- [host-commands.md](../../../../../../libs/interop/docs/host-commands.md) - shared host command contract.
+
+## Tests
+
+Widget-local standalone preview coverage lives in [showcase-console.spec.ts](../tests/showcase-console.spec.ts) and runs with `npx nx run widgets-showcase-console:e2e`.
+Showcase E2E coverage for host commands, app and workspace navigation, and notifications lives in [tests/showcase-console.spec.ts](../../../../../../tests/showcase-console.spec.ts).

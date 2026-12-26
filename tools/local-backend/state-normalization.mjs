@@ -4,6 +4,7 @@ import {
     normalizeStoredCompositions,
 } from "./compositions.mjs";
 import { normalizeReleaseState } from "./releases.mjs";
+import { normalizeWidgetUsageState } from "./widget-lifecycle.mjs";
 import { isNonEmptyString, isRecord, normalizeStoredApp } from "./catalog.mjs";
 
 export function defaultUserState() {
@@ -158,6 +159,12 @@ export function normalizeState(value) {
     if (normalizedReleases.changed) {
         changed = true;
     }
+    const normalizedWidgetUsage = normalizeWidgetUsageState(
+        isRecord(value) ? value["widgetUsage"] : undefined,
+    );
+    if (normalizedWidgetUsage.changed) {
+        changed = true;
+    }
     return {
         state: {
             sessions: normalizeSessions(
@@ -169,6 +176,7 @@ export function normalizeState(value) {
             compositionPublications:
                 normalizedCompositionPublications.compositionPublications,
             ...normalizedReleases.records,
+            widgetUsage: normalizedWidgetUsage.record,
         },
         legacyUsers,
         changed,

@@ -1,7 +1,7 @@
 # local-widget-host
 
 Local development gateway and selected widget dev server runner for showcase widget remotes.
-It discovers widgets under `apps/widgets/<domain>/<widget>` (and flat `apps/widgets/<widget>` during migration) through the shared validated inventory, serves a combined Module Federation manifest on port `4300`, serves immutable published release assets under `/releases/`, and starts chosen widget dev servers by widget or project in a separate process.
+It discovers widgets under grouped `apps/widgets/<domain>/<widget-group>/<widget>` paths through the shared validated inventory, serves a combined Module Federation manifest on port `4300`, serves immutable published release assets under `/releases/`, and starts chosen widget dev servers by widget or project in a separate process.
 
 ## Documentation
 

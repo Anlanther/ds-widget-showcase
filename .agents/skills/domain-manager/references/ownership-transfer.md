@@ -19,7 +19,7 @@ Keep the original namespace permanent and allocate new globally unique IDs for n
 ## 3. Regenerate and document
 
 1. Run `npx nx run projects:sync-codeowners`.
-2. Update the registered projects table row in `docs/domain-ownership.md`; update `docs/domain-onboarding.md` open onboarding work only when the transfer changes it.
+2. Update the registered projects table row in `docs/domain-ownership.md`; update `docs/domain-onboarding.md` pending onboarding only when the transfer changes it.
 3. Refresh affected indexes through `doc-manager` and READMEs through `readme-manager`.
 
 ## 4. Validate

@@ -8,6 +8,9 @@ export interface WidgetCatalogEntry {
     readonly projectId?: string;
     readonly releaseId?: string;
     readonly version?: string;
+    readonly domainId?: string;
+    readonly widgetGroupId?: string;
+    readonly widgetGroupName?: string;
 }
 
 export interface WidgetCatalogFailure {
@@ -33,6 +36,9 @@ export interface DeployedCatalogueEntry {
     readonly metadata: WidgetMetadata;
     readonly disabled: boolean;
     readonly disabledReason?: string;
+    readonly domainId?: string;
+    readonly widgetGroupId?: string;
+    readonly widgetGroupName?: string;
 }
 
 export interface DeployedCatalogueSnapshot {

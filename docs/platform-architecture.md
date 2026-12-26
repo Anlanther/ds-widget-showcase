@@ -76,8 +76,8 @@ Stale revisions return `409`, unauthorised writes return `403`, and validation f
 The backend is the shared-definition authority, not a CMS; editorial publishing is not part of this platform model.
 Mock domain services in `libs/*-service` simulate slow remote APIs with a random 1 to 3 second delay; production domain backends, identity, entitlements and storage remain launch-time integrations.
 
-Shared composition layouts are authored and published, but the host currently renders per-user workspace placements rather than automatically replacing every user's live grid.
-Channel selection remains per app.
+Shared composition layouts are authored and published separately from per-user workspace placements; the host renders each user's workspace placements and does not replace a live grid automatically.
+Channel selection stays per app.
 See [local-backend.md](../tools/local-backend/docs/local-backend.md), [state-management.md](../apps/showcase/docs/state-management.md) and the `state-management` skill.
 
 ## Interop and access
@@ -114,53 +114,19 @@ See [compositions.md](../apps/showcase/docs/compositions.md), [widget-release-mo
 
 ## Release model and deployment
 
-Release streams stay independent:
-
-| Release stream          | Owner and promotion unit                                                                                                                             | Independent from                                                                                 |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Host and shared runtime | Core promotes a host build with its compatible runtime profile and validates it against pinned project releases before advancing.                    | A host change does not rebuild every widget; teams normally release against the existing host.   |
-| Widget remotes          | Domain projects build each affected remote once, publish immutable versioned assets and promote a release descriptor pinning tested widget versions. | Separate asset paths and per-project environment pointers allow targeted promotion and rollback. |
-| Compositions            | Workflow maintainers promote versioned composition definitions after catalogue, access and interop validation.                                       | Composition changes need no host build and no release rights over dependent widgets.             |
-| Domain APIs             | Owning teams release services and migrations through their own pipeline and keep compatibility with deployed widgets.                                | Rolling back a widget never rolls back shared data.                                              |
-
-Widget release records are data-only and immutable:
-
-- `configuration/host/runtime-profile.json` records the host contract version, installed singleton versions and approved remote origins.
-- `configuration/releases/<project-id>/<release-id>.json` records build commit, passed integration-suite evidence, immutable remote-entry URLs, digests, display metadata, compatibility ranges and state schema versions.
-- `configuration/environments/<environment>/pointers.json` records one active release per project and environment.
-- The local backend serves one revisioned, access-filtered catalogue snapshot per environment, supports revision-checked promotion and project-scoped rollback, and keeps an audited disable and restore control.
-
-Host compatibility is validated against the runtime profile and catalogue before activation.
-Rollback restores only the failed project's previous pointer when the failed release is still current, leaving concurrent successful promotions intact.
-Build once, publish immutable assets under `dist/widgets-registry/widgets/<project>/<widget>/<version>/`, then promote the same artefacts across non-production environments and, after launch decisions, production.
-GitHub Pages deployments remain demos and previews rather than the production widget registry.
-
-Production identity, hosting, storage, credentials, named release approvers and production promotion remain explicit launch decisions.
-`configuration/launch-gates.json` requires passed `hosted-cross-domain-smoke` and `project-scoped-rollback` evidence before any project can be approved for production, and its approved project list stays empty until those decisions are made.
-
-See [widget-release-model.md](./widget-release-model.md), [deployment.md](./deployment.md), [launch-gates.md](./launch-gates.md), [releases.md](../tools/releases/docs/releases.md) and [ADR 0027](./adr/0027-release-compatibility-policy.md).
+Host and shared runtime, widget remotes, compositions and domain APIs release independently so a change in one stream does not force the others to rebuild.
+Widget release records, record contracts, promotion and rollback rules live in [widget-release-model.md](./widget-release-model.md).
+Host compatibility is validated against the runtime profile and catalogue before activation, and rollback restores only the failed project's previous pointer when that release is current.
+Build once, publish immutable assets under `dist/widgets-registry/widgets/<project>/<widget>/<version>/`, and promote the same artefacts through environments.
+GitHub Pages deployments are demos and previews, not the production widget registry.
+Production identity, hosting, storage, credentials, named release approvers and production promotion are launch decisions governed by [launch-gates.md](./launch-gates.md); production approval requires passed `hosted-cross-domain-smoke` and `project-scoped-rollback` evidence.
+See [deployment.md](./deployment.md), [releases.md](../tools/releases/docs/releases.md) and [ADR 0027](./adr/0027-release-compatibility-policy.md).
 
 ## Local development and CI
 
-Start the local stack in separate terminals:
-
-```sh
-npx nx run local-backend:serve
-npx nx run local-widget-host:serve
-npx nx run showcase:local
-npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-message
-```
-
-The local backend serves `/api` on port `4400` and persists state in `tmp/local-backend/state.json`.
-The local widget gateway serves the combined development manifest, selected widget remotes and immutable release assets on port `4300`.
-Showcase runs on port `4200` and proxies `/api` to the backend.
-Run `npm run stop:local` before E2E suites when backend code, seeds, compositions, release fixtures or widget inventory changed.
-
-CI runs token generation checks, the project registry and CODEOWNERS check, release validation, port validation, interop documentation checks, documentation checks, workspace tooling tests, lint, style lint and a full build.
-Playwright coverage includes the root visual suite, release catalogue suite, research workspace, composition authoring, workflow expansion, trading execution and mobile coverage, plus widget-local suites where present.
-Manual Showcase and Storybook deployments use the reusable build-and-deploy workflow for `github-pages` and `production` environments; production publishing remains a placeholder.
-
-See [workspace-commands.md](./workspace-commands.md), [testing.md](./testing.md), [deployment.md](./deployment.md) and [design-system-development.md](./design-system-development.md#checks-and-ci).
+The local stack runs the backend on port `4400` with state in `tmp/local-backend/state.json`, the widget gateway on port `4300` and Showcase on port `4200`; run `npm run stop:local` before E2E suites when backend code, seeds, compositions, release fixtures or widget inventory change.
+Commands live in [workspace-commands.md](./workspace-commands.md), checks and CI coverage in [design-system-development.md](./design-system-development.md#checks-and-ci) and Playwright coverage in [testing.md](./testing.md).
+Manual Showcase and Storybook deployments use the reusable build-and-deploy workflow for `github-pages` and `production`; configure the production hosting adapter before publishing to production.
 
 ## Rules every widget must follow
 
@@ -172,36 +138,18 @@ See [workspace-commands.md](./workspace-commands.md), [testing.md](./testing.md)
 | Treat compatibility as versioned data, not just build success.                                   | Release entries publish `hostContractRange`, `requiredSingletons` and `stateSchemaVersion`; `releases:check` validates them against the runtime profile; incompatible releases are rejected before activation; `loaded-first` sharing is a local preview convenience only.  |
 | Run only approved code in the host.                                                              | The deployed host reads a data-only catalogue, restricts remote origins, activates only reviewed immutable versioned artefacts from approved storage and rejects unapproved paths; independent deployment does not create a security sandbox.                               |
 
-## Delivered capability stages
+## Platform boundaries
 
-The platform was delivered in six capability stages; ADRs refer to these stages as Phase 1 to Phase 6.
-
-| Stage | Delivered capability                                                                                                                                                                                                                                                                                               |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1     | Cross-domain composition: project registry, ownership tags, pilot services and widgets, versioned instrument-selection interop, seeded research workspace, shared composition records, access rules and host tests.                                                                                                |
-| 2     | Movable ownership and reuse: domain-nested widget layout, one validated inventory, registry-backed generator without host edits, shared `@widget-kit/instrument` used by two consumers and shared package maintainer records.                                                                                      |
-| 3     | Autonomous releases: host runtime profile, immutable release descriptors and assets, per-project non-production pointers, data-only catalogue snapshots, compatibility gating, audited disable control and unavailable placeholder.                                                                                |
-| 4     | Composition authoring: workflow maintainer authority, versioned import and export, access-filtered catalogue search, environment publication records, publish-time validation, the `Compositions` UI and workspace-scoped private channels.                                                                        |
-| 5     | Workflow expansion: workflow-only project owners, validated launch gates and pilot evidence, pilot measurements, workflow-owned app CODEOWNERS, only-used-widget loading and failed-remote isolation and retry.                                                                                                    |
-| 6     | Pre-scaling mock services rehomed: `order-service` belongs to `order-execution` under `trading-execution` with the `order-blotter` widget and `Trading Execution` example app; `user-directory-service` belongs to `employee-directory` under `people-rewards` with documented employee and team lookup use cases. |
-
-## Current boundaries and open items
-
-- Production identity, hosting, storage, credentials, named release approvers and production project onboarding remain explicit launch decisions; production promotion is a placeholder and `configuration/launch-gates.json` has no approved production projects.
-- The host renders per-user workspace placements; shared composition layouts are authored and published but not automatically applied to every user's live grid.
-- Channel selection remains per app, with private routing scoped to a workspace and shared colour channels spanning workspaces and apps.
-- Widget release management uses backend APIs and audit records without a dedicated release administration UI.
-- `libs/instrument-service` and `libs/chat-service` remain shared mock services without `project:` or `domain:` ownership tags; assigning explicit ownership or splitting pilot-only fixtures into a domain service remains open.
-- `order-execution` is a preview and development example project with no release descriptor; its production onboarding, release approvers and immutable release publication remain launch decisions.
-- `trading-execution` has the `order-blotter` example widget but no production widgets beyond it; expanding the domain remains onboarding work.
-- `user-directory-service` has project ownership and documented use cases but no widget consumer yet; add a people-rewards or workflow reviewer widget before treating it as exercised in the hosted UI.
-- Shared package `consumerValidation` commands are recorded in the registry and run locally; CI runs the shared lint, build, tooling and registry checks rather than a per-package consumer matrix.
-- The shared widget inventory still accepts flat `apps/widgets/<widget>` directories for external fixtures during transition; remove flat support when no consumer needs it.
-- Host compatibility is gated locally against `configuration/host/runtime-profile.json`; production must mount candidate artefacts against live host builds and the deployed widget matrix.
-- Composition authoring and publication use local mock backend state; production persistence, identity, named approvers and storage remain launch decisions.
-- Optional enterprise-support domains (`records-document-management`, `internal-audit-assurance`, `facilities-workplace` and `technology-service-management`) remain out of scope until internal operations are confirmed in scope.
-- Workflow-only projects are synthetic fixture owners with fixture maintainer and approver teams and no widget releases of their own; real ownership staffing and production approvers remain launch decisions.
-- Pilot timing measurements are local observations with review budgets rather than production service-level objectives; deterministic request counts and remote failure isolation remain asserted by the release catalogue tests.
+- Production identity, hosting, storage, credentials, named release approvers and production project onboarding are launch-time integrations; promote to production only after launch gates pass and approval is recorded.
+- The host renders per-user workspace placements; shared composition layouts are authoring and publication records and are not applied to users' live grids automatically.
+- Channel selection is per app, with private routing scoped to a workspace and shared colour channels spanning workspaces and apps.
+- Widget release management uses backend APIs and audit records; lifecycle review uses the read-only Lifecycle console, and release administration has no dedicated UI.
+- `libs/instrument-service` and `libs/chat-service` are shared mock services without `project:` or `domain:` ownership tags; move domain-specific fixtures into a domain service before assigning ownership.
+- Shared package `consumerValidation` commands live in the project registry and run for release checks; CI runs shared lint, build, tooling and registry checks.
+- Host compatibility is gated against `configuration/host/runtime-profile.json` and the deployed catalogue; production activation must mount candidate artefacts against live host builds and the deployed widget matrix.
+- Composition authoring and publication use the local backend state contract; configure production persistence, identity, named approvers and storage before enabling production authoring.
+- Pilot timing measurements are local observations with review budgets rather than production service-level objectives; release catalogue tests assert deterministic request counts and remote failure isolation.
+- Domain and project onboarding status, including domains without registered projects or widget consumers, lives in [domain-onboarding.md](./domain-onboarding.md).
 
 ## Related documents
 
@@ -209,6 +157,7 @@ The platform was delivered in six capability stages; ADRs refer to these stages 
 - [Domain, project and ownership model](./domain-ownership.md)
 - [Domain and project onboarding](./domain-onboarding.md)
 - [Widget release model](./widget-release-model.md)
+- [Widget lifecycle](./widget-lifecycle.md)
 - [Launch gates and pilot measurements](./launch-gates.md)
 - [Deployment](./deployment.md)
 - [Testing conventions](./testing.md)

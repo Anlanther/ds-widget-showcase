@@ -89,6 +89,25 @@ test.describe("showcase mobile portrait", () => {
         expect(saveBox?.height).toBeGreaterThanOrEqual(44);
     });
 
+    test("lifecycle console stacks without horizontal overflow on mobile", async ({
+        page,
+        authorizePage,
+    }) => {
+        await page.goto(APP_URLS.root);
+        await authorizePage.signInAs("analyst");
+        await expect(page.getByTestId("apps-heading")).toBeVisible();
+        await page.goto(APP_URLS.lifecycle);
+        await expect(page.getByTestId("lifecycle-heading")).toBeVisible();
+        await expect(
+            page.getByTestId("lifecycle-rows").locator("button"),
+        ).toHaveCount(12);
+        await expectNoHorizontalOverflow(page);
+        const rowBox = await page
+            .getByTestId("lifecycle-row-core-grid")
+            .boundingBox();
+        expect(rowBox?.height).toBeGreaterThanOrEqual(44);
+    });
+
     test("workbench uses a fixed-height compact stack and drawer navigation", async ({
         page,
         authorizePage,

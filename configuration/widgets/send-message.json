@@ -1,0 +1,8 @@
+{
+    "schemaVersion": 1,
+    "widgetType": "send-message",
+    "lifecycle": {
+        "status": "active",
+        "reviewBy": "2027-12-31"
+    }
+}

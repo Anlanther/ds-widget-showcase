@@ -4,10 +4,11 @@ Read this when generating a new widget or checking generated remote structure an
 
 ## Generator behavior
 
-- Run `NX_TUI=false NX_DAEMON=false npx nx g @workspace/widget-plugin:widget-library <name> --project <project-id>`.
+- Run `NX_TUI=false NX_DAEMON=false npx nx g @workspace/widget-plugin:widget-library <name> --project <project-id> --group <widget-group>`.
 - Run generators sequentially because port allocation reads the shared widget inventory.
 - `--project` is required and must identify a registered project.
-- The generator validates the project registry and shared widget inventory, derives the domain from the project record, and creates the remote under `apps/widgets/<domain>/<name>`.
+- `--group` is required and must identify a widget group in `configuration/domains/<domain>.json` for the project's domain.
+- The generator validates the project registry, domain group registry and shared widget inventory, derives the domain from the project record, and creates the remote under `apps/widgets/<domain>/<widget-group>/<name>`.
 - Pass a kebab-case name such as `notes`.
 - A trailing `-widget` is stripped when provided.
 - Do not reuse a widget name, Nx project name, container, widget type or port that already exists in the shared inventory.
@@ -15,6 +16,7 @@ Read this when generating a new widget or checking generated remote structure an
 - It never edits `apps/showcase/public/module-federation.manifest.json`, `apps/showcase/project.json` `implicitDependencies` or any other host file.
 - Run `npx nx run local-widget-host:sync-manifest` after generation.
 - Run `npx nx run projects:sync-codeowners` after adding the remote.
+- The generator writes `configuration/widgets/<widget-type>.json` with experimental status and a review date; review it before release.
 - The checked-in development manifest is generated from the inventory and is not the deployed catalogue.
 - Use `--port <port>` to override the assigned remote port.
 - Use `--icon <icon-name>` to change the standalone preview and menu icon.
@@ -51,10 +53,10 @@ app/constants/<name>.metadata.ts
 - `module-federation.config.ts` is the typed Module Federation plugin config.
 - `rspack.config.ts` builds it with `createConfig` from `@nx/angular-rspack` and `createFederationOverrides`.
 - Generated dev server ports come from `devServer.port` in `rspack.config.ts`.
-- `serve` depends on `showcase:serve`, and `serve-static` serves the stable build output `dist/apps/widgets/<name>/browser` regardless of the nested source path.
+- `serve` depends on `showcase:serve`, and `serve-static` serves the stable build output `dist/apps/widgets/<name>/browser` regardless of the grouped source path.
 - Keep the main widget component at `src/app/<name>.{ts,html,scss}` in the standard Angular app location.
 - Put each widget-local child component in its own folder under `src/app/components/<child>/` with `<child>.{ts,html,scss}` files.
-- Keep widget-local Playwright tests in `apps/widgets/<domain>/<name>/tests/` with an app-local `playwright.config.ts` and an `e2e` target in `project.json`.
+- Keep widget-local Playwright tests in `apps/widgets/<domain>/<widget-group>/<name>/tests/` with an app-local `playwright.config.ts` and an `e2e` target in `project.json`.
 - Target widget-local tests through the local widget gateway and start only the gateway and that widget dev server.
 - Reserve root `tests/` for showcase-level E2E flows that involve the host, apps, workspaces or multiple widgets.
 

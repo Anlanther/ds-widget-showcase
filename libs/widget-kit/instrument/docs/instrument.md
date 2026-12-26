@@ -51,8 +51,8 @@ Changes need the maintainers' review and the cross-domain consumer validation re
 
 ## Supported consumers
 
-- `credit-ratings` in `apps/widgets/investment-research/credit-ratings` resolves credit ratings from `@research-service/research-service`.
-- `portfolio-exposure` in `apps/widgets/portfolio-management/portfolio-exposure` resolves exposure from `@portfolio-service/portfolio-service`.
+- `credit-ratings` in `apps/widgets/investment-research/issuer-research/credit-ratings` resolves credit ratings from `@research-service/research-service`.
+- `portfolio-exposure` in `apps/widgets/portfolio-management/portfolio-analysis/portfolio-exposure` resolves exposure from `@portfolio-service/portfolio-service`.
 
 ## Validation
 

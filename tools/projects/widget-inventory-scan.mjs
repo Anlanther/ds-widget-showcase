@@ -36,10 +36,7 @@ function collectProjectFiles(currentDirectory, results) {
                 !SKIP_DIRECTORIES.has(candidate.name),
         )
         .sort((first, second) => first.name.localeCompare(second.name))) {
-        collectProjectFiles(
-            path.join(currentDirectory, entry.name),
-            results,
-        );
+        collectProjectFiles(path.join(currentDirectory, entry.name), results);
     }
 }
 
@@ -49,28 +46,22 @@ function widgetLayoutFor(relativeDirectory) {
         return null;
     }
     const segments = relativeDirectory.slice(prefix.length).split("/");
-    if (segments.length === 1 && segments[0].length > 0) {
-        return {
-            layout: "flat",
-            widgetName: segments[0],
-            domainDirectory: null,
-        };
-    }
     if (
-        segments.length === 2 &&
-        segments[0].length > 0 &&
-        segments[1].length > 0
+        segments.length === 3 &&
+        segments.every((segment) => segment.length > 0)
     ) {
         return {
-            layout: "nested",
-            widgetName: segments[1],
+            layout: "grouped",
+            widgetName: segments[2],
             domainDirectory: segments[0],
+            widgetGroupDirectory: segments[1],
         };
     }
     return {
         layout: "invalid",
         widgetName: segments[segments.length - 1] ?? "",
         domainDirectory: null,
+        widgetGroupDirectory: null,
     };
 }
 
@@ -131,7 +122,7 @@ export function scanWorkspaceProjects(workspaceRoot) {
         }
         if (widgetLayout?.layout === "invalid") {
             errors.push(
-                `${relativeDirectory}: widget remotes must live at apps/widgets/<widget> or apps/widgets/<domain>/<widget>.`,
+                `${relativeDirectory}: widget remotes must live at apps/widgets/<domain>/<widget-group>/<widget>.`,
             );
         }
         projects.push({

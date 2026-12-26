@@ -2,7 +2,7 @@
 
 Showcase exposes showcase-level capabilities to all widget remotes through `HostCommandService` from `@interop/interop`.
 [ShowcaseHostBridge](../src/app/core/host/showcase-host-bridge.ts) implements the host handler and connects while the shell route is active.
-The `showcase-console` widget is the demo surface for the current commands, but any widget can inject the service.
+The `showcase-console` widget is the demo surface for available commands, but any widget can inject the service.
 See [ADR 0005](../../../docs/adr/0005-widget-contract-messaging-and-host-commands.md), [ADR 0015](../../../docs/adr/0015-interop-library-and-message-catalog.md), and [shared host commands](../../../libs/interop/docs/host-commands.md).
 
 ## Commands
@@ -79,4 +79,4 @@ Useful intent methods to break on include `ShowcaseHostBridge.execute`, `Navigat
 - [workspace-selection.store.ts](../src/app/features/workbench/state/workspace-selection/workspace-selection.store.ts) - per-tab workspace selection.
 - [notification-center.ts](../src/app/shell/components/notification-center/notification-center.ts) - notification bell trigger and overlay host.
 - [notification-panel.ts](../src/app/shell/components/notification-center/notification-panel.ts) - notification list and actions.
-- [showcase-console.md](../../widgets/core/showcase-console/docs/showcase-console.md) - demo widget documentation.
+- [showcase-console.md](../../widgets/core/diagnostics/showcase-console/docs/showcase-console.md) - demo widget documentation.

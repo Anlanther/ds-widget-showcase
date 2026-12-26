@@ -19,12 +19,13 @@ It is the replacement for browser `localStorage` persistence.
 11. [http.mjs](../http.mjs) provides JSON responses, CORS headers, cookie parsing, session cookies, and bounded JSON body reading.
 12. [mock-oauth.mjs](../mock-oauth.mjs), [mock-identity.mjs](../mock-identity.mjs) and [access-rules.mjs](../access-rules.mjs) own OAuth codes, session validation, personas, fixture teams, role capabilities, and effective access computation.
 13. Authorization and token exchange create an opaque session reference in an HttpOnly `showcase_mock_session` cookie, and the token response also returns the opaque session reference when the client requests the cross-origin bearer fallback with `X-Showcase-Session-Mode: bearer`.
-14. [state-store.mjs](../state-store.mjs), [state-normalization.mjs](../state-normalization.mjs) and [legacy-state-migration.mjs](../legacy-state-migration.mjs) load and save sessions, the shared catalog, shared compositions and publications, release records and per-user state with atomic serialized JSON writes, seed catalog, compositions, publications and release fixtures, and migrate legacy grid state, created apps and workspace metadata.
+14. [state-store.mjs](../state-store.mjs), [state-normalization.mjs](../state-normalization.mjs) and [legacy-state-migration.mjs](../legacy-state-migration.mjs) load and save sessions, the shared catalog, shared compositions and publications, release records and per-user state with atomic serialized JSON writes, seed catalog, compositions, publications and release fixtures, and migrate saved grid state, created apps and workspace metadata.
 15. Composition writes, imports and publications validate against the current app catalog, the project registry and a data-only widget metadata catalogue read from widget metadata files without executing remote code; publications validate against the candidate environment catalogue snapshot and session access.
 16. Release descriptor validation checks project ownership, widget metadata, immutable remote-entry paths, approved origins, host-contract ranges, required singleton versions, message catalogs and registered integration-suite evidence without executing remotes.
 17. User state endpoints require a valid session cookie or `Authorization: Bearer <session>` header and scope data to the authenticated user ID.
 18. Catalog endpoints require an authenticated session and filter hidden apps and workspaces from `GET /api/apps`; mutation endpoints require the matching capability and return HTTP `403` otherwise.
 19. Request errors return JSON `{ "error": "..." }` with 400, 401, 403, 404, 409, 413, or 500 status codes, plus a `details` array when a validation or publication step records multiple errors.
+20. [widget-lifecycle-routes.mjs](../widget-lifecycle-routes.mjs) exposes the authenticated widget lifecycle report joined from inventory, domain groups, project ownership, lifecycle records, releases, compositions, saved placements and aggregate usage, and accepts host-side widget usage events through [widget-lifecycle.mjs](../widget-lifecycle.mjs); lifecycle records live in `configuration/widgets/<widget-type>.json`, not in backend state.
 
 ## Endpoints
 
@@ -52,6 +53,8 @@ It is the replacement for browser `localStorage` persistence.
 | GET    | `/api/environments/:environment/compositions`                 | Read access-filtered published compositions with their publication records                                                             |
 | PUT    | `/api/environments/:environment/compositions/:workflowId`     | Validate and publish a composition with expected definition and publication revisions; requires a workflow maintainer team             |
 | GET    | `/api/catalogues/:environment/search`                         | Search the access-filtered deployed catalogue snapshot by text, domain, project, capability and availability                           |
+| GET    | `/api/widget-lifecycle`                                       | Read the widget lifecycle report for an environment; requires an authenticated session                                                 |
+| POST   | `/api/widget-usage`                                           | Record a host-side `render` or `load-failure` event for a known widget type and authenticated user; returns `202`                      |
 | GET    | `/api/releases`                                               | Read registered immutable release descriptors                                                                                          |
 | POST   | `/api/releases`                                               | Validate and register an immutable release descriptor; requires a project maintainer or reviewer; returns `201`                        |
 | GET    | `/api/releases/audit`                                         | Read the release audit trail for registrations, promotions, rollbacks, disable and restore actions                                     |
@@ -100,9 +103,9 @@ The release smoke suite `tests/release/release-catalogue.spec.ts` runs through `
 - App payloads require a non-empty name, category, and icon, a string description, an array of non-empty tags, and a valid icon tone; duplicate tags are removed case-insensitively.
 - Workspace payloads require a non-empty label and icon, a string description, and optional badge text with a valid badge variant, and clearing the badge removes both badge and badge variant.
 - `GET /api/apps` omits apps and workspaces that resolve to `hidden` for the session and keeps locked items for client decoration.
-- Deleting an app removes the app and its workspaces and prunes every user's matching favourite app ID, app channel selection, workspace widget map entry, legacy workspace metadata entry, and widget state snapshot entries whose encoded app ID or workspace ID segments match.
-- Deleting a workspace keeps at least one workspace per app, returns `409` for the last workspace, and prunes every user's matching workspace widget map entry, legacy workspace metadata entry, and widget state snapshot entries for that workspace.
-- Legacy per-user `userApps.createdApps` become managed catalog apps with their existing IDs preserved, and legacy per-user `workspaceMetadata` overrides update the matching catalog workspace during state normalization; the legacy fields are removed from user state.
+- Deleting an app removes the app and its workspaces and prunes every user's matching favourite app ID, app channel selection, workspace widget map entry, migrated workspace metadata entry, and widget state snapshot entries whose encoded app ID or workspace ID segments match.
+- Deleting a workspace keeps at least one workspace per app, returns `409` for the last workspace, and prunes every user's matching workspace widget map entry, migrated workspace metadata entry, and widget state snapshot entries for that workspace.
+- Per-user `userApps.createdApps` become managed catalog apps with their existing IDs preserved, and per-user `workspaceMetadata` overrides update the matching catalog workspace during state normalization; the old fields are removed from user state.
 - Catalog changes require `manageApps` or `manageWorkspaces`; missing capabilities return `403`, unknown apps or workspaces return `404`, and invalid payloads or IDs return `400`.
 
 ## Shared compositions

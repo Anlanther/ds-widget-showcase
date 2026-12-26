@@ -139,7 +139,7 @@ Library builds use the `@nx/angular:package` executor and write output to `dist/
 ## testing-utils
 
 `testing-utils` is the generic mock widget state helper library in `libs/testing-utils`, packaged as `@testing-utils/testing-utils`.
-It owns opaque mock widget seed helpers and the host mock-seeding helper used by showcase; fixtures are non-persisted fallback seeds used only when no valid persisted widget state exists, and the fixture map currently seeds the core-filter fixture.
+It owns opaque mock widget seed helpers and the host mock-seeding helper used by showcase; fixtures are non-persisted fallback seeds used only when no valid persisted widget state exists, and the fixture map seeds the core-filter fixture.
 
 Key paths:
 

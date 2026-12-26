@@ -1,4 +1,8 @@
-import { isNonEmptyString, isRecord } from "../projects/validation-primitives.mjs";
+import {
+    isNonEmptyString,
+    isRecord,
+} from "../projects/validation-primitives.mjs";
+import { loadWidgetGroupingMap } from "../projects/widget-grouping.mjs";
 import { satisfyVersion } from "./semver.mjs";
 
 function toWidgetMetadata(entry) {
@@ -83,9 +87,11 @@ export function buildCatalogueSnapshot({
     hostProfile,
     revision = 1,
     generatedAt,
+    widgetGrouping,
 }) {
     const errors = [];
     const entries = [];
+    const grouping = widgetGrouping ?? loadWidgetGroupingMap();
     const seenWidgetTypes = new Map();
     const seenContainers = new Map();
     const descriptors = releaseDescriptors ?? [];
@@ -126,6 +132,7 @@ export function buildCatalogueSnapshot({
                 environment,
                 widgetType,
             );
+            const group = grouping.get(widgetType);
             const catalogueEntry = {
                 widgetType,
                 container,
@@ -136,6 +143,13 @@ export function buildCatalogueSnapshot({
                 digest: widget.digest,
                 metadata: toWidgetMetadata(widget),
                 disabled: Boolean(disabled),
+                ...(group
+                    ? {
+                          domainId: group.domainId,
+                          widgetGroupId: group.widgetGroupId,
+                          widgetGroupName: group.widgetGroupName,
+                      }
+                    : {}),
             };
             if (disabled) {
                 if (isNonEmptyString(disabled["reason"])) {
@@ -220,11 +234,8 @@ export function filterCatalogueForSession(snapshot, { apps, session }) {
     }
     const entries = snapshot["entries"].filter(
         (entry) =>
-            widgetVisibilityForSession(
-                session,
-                apps,
-                entry["widgetType"],
-            ) !== "hidden",
+            widgetVisibilityForSession(session, apps, entry["widgetType"]) !==
+            "hidden",
     );
     return { ...snapshot, entries };
 }

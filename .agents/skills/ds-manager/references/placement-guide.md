@@ -3,7 +3,7 @@
 ## Decision order
 
 1. App-specific composition or business behavior: keep it in an app or feature library.
-   Showcase workbench widgets live in `apps/widgets/<domain>/<widget-name>` as Module Federation remotes and belong to `widget-manager`.
+   Showcase workbench widgets live in `apps/widgets/<domain>/<widget-group>/<widget-name>` as Module Federation remotes and belong to `widget-manager`.
    Components used identically by multiple widgets that carry widget-domain, API, or workbench-adjacent behavior live in `libs/widget-kit/<domain>` as `@widget-kit/<domain>` packages and belong to `widget-kit-manager`; never import one widget from another.
 2. Host-coupled widget shell chrome: place it in `libs/widget-frame` (`@widget-frame/widget-frame`).
 3. Shared domain models and API access: place them in `libs/<domain>-service`.

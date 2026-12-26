@@ -74,4 +74,5 @@ Disabled entries remain in the catalog with their recorded reason and render the
 [remote-widget-loader.ts](../../../apps/showcase/src/app/features/workbench/services/remote-widget-loader.ts) resolves a widget type to its discovered container before loading `./Widget`.
 
 The generic contract stays in `@shared-state/shared-state`; per-widget metadata values live only in each widget remote.
+Capability grouping is not part of `WidgetMetadata`; the host catalog enriches entries with `domainId`, `widgetGroupId` and `widgetGroupName` from deployed catalogue or gateway discovery, so capability group changes do not require rebuilding widgets and existing remotes remain valid.
 The host keeps instance metadata separately as editable per-workspace widget state with `uuid`, `name`, `description`, and `tags`.

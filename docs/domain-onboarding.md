@@ -2,12 +2,12 @@
 
 Domain and project records live in `configuration/projects/<project-id>.json` and are listed in [domain-ownership.md](./domain-ownership.md).
 Domain is a business responsibility label, not a permission or placement boundary.
-Load the `domain-manager` skill for the record, tag, fixture, CODEOWNERS, launch-gate and validation steps behind any change here; this document owns placement rules, onboarding steps and open onboarding work.
+Load the `domain-manager` skill for the record, tag, fixture, CODEOWNERS, launch-gate and validation steps behind any change here; this document owns placement rules, onboarding steps and pending domain onboarding.
 
 ## Placement rules
 
-Place a new project with whoever is accountable for its business capability, data and support today.
-Keep the domain taxonomy provisional and oriented around financial capabilities rather than the current organisation chart.
+Place a new project with the team accountable for its business capability, data and support.
+Keep the domain taxonomy provisional and oriented around financial capabilities rather than the organisation chart.
 Do not create a new domain just because a delivery team changes or a widget gains consumers in several domains.
 Add the optional enterprise-support domains only if internal operations end to end includes corporate support functions.
 Register project, app and composition records through the same checks in [domain-ownership.md](./domain-ownership.md), [widget-onboarding.md](./widget-onboarding.md) and [launch-gates.md](./launch-gates.md).
@@ -16,21 +16,22 @@ Register project, app and composition records through the same checks in [domain
 
 1. Choose the owning project and domain from [domain-ownership.md](./domain-ownership.md).
 2. Add or update `configuration/projects/<project-id>.json` with `domainId`, maintainers, reviewers, supported environments, release approvers, integration suites, support runbook and any `sharedPackages` records.
+   Add or update the controlled capability groups for the domain in `configuration/domains/<domain-id>.json` before generating a widget.
 3. Tag owned widget remotes and domain service libraries with the matching `project:<id>` and `domain:<id>` pair.
-4. Use [widget-onboarding.md](./widget-onboarding.md) for new widget remotes, including the generator `--project` requirement and stable identity rules.
+4. Use [widget-onboarding.md](./widget-onboarding.md) for new widget remotes, including the generator `--project` and `--group` requirements, lifecycle records and stable identity rules.
 5. Add reviewed app and composition fixtures under `configuration/apps/<workflow-id>/` for workflow onboarding, add fixture teams to `tools/local-backend/mock-identity.mjs` when authoring needs them, regenerate `.github/CODEOWNERS` and validate with `npx nx run projects:check`.
 6. Record launch gates, evidence and production approval in `configuration/launch-gates.json` through [launch-gates.md](./launch-gates.md); never declare production support without explicit approval.
 7. Update `configuration/measurements/pilot.json` when deterministic cross-domain counts change.
 8. Update ownership, workspace, service, widget, testing and docs indexes through `doc-manager` and `readme-manager`.
 
-## Open onboarding work
+## Pending onboarding
 
-- `asset-servicing` has no registered project or widget yet.
-- `investor-servicing`, `compliance`, `financial-crime`, `stewardship`, `client-onboarding`, `product-fund-lifecycle`, `client-relationship-management`, `advisory-guidance` and `distribution-marketing` have no registered projects yet.
-- Optional enterprise-support domains (`records-document-management`, `internal-audit-assurance`, `facilities-workplace` and `technology-service-management`) remain out of scope until internal operations are confirmed in scope.
-- `employee-directory` owns `user-directory-service` but has no widget consumer yet.
-- `trading-execution` has the `order-blotter` example widget but no production widgets beyond it.
-- Registered workflow-only projects have fixture maintainers and approvers and no widget releases of their own; real ownership staffing and production approvers remain launch decisions.
+- Register a project and widget group for `asset-servicing` before onboarding its first widget.
+- Register projects for `investor-servicing`, `compliance`, `financial-crime`, `stewardship`, `client-onboarding`, `product-fund-lifecycle`, `client-relationship-management`, `advisory-guidance` and `distribution-marketing` before onboarding their first widget or workflow.
+- Register optional enterprise-support domains (`records-document-management`, `internal-audit-assurance`, `facilities-workplace` and `technology-service-management`) only after internal operations confirms them in scope.
+- Add a widget consumer for `user-directory-service` under a people-rewards or workflow reviewer project.
+- Add production widgets to `trading-execution` as the domain expands beyond `order-blotter`.
+- Staff workflow-only projects with real maintainers, reviewers and production approvers before production onboarding; fixture teams cover local authoring and validation.
 
 ## Related documents
 

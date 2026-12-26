@@ -11,6 +11,7 @@ import {
     toPosixPath,
 } from "./widget-inventory-scan.mjs";
 import { readInteropMessageWireValues } from "./interop-wire-values.mjs";
+import { readDomainGroupRegistry } from "./domain-groups.mjs";
 
 export const DEFAULT_WORKSPACE_ROOT = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
@@ -21,6 +22,9 @@ export { readInteropMessageWireValues };
 
 export function loadWorkspaceInventory(workspaceRoot = DEFAULT_WORKSPACE_ROOT) {
     const { projects, errors } = scanWorkspaceProjects(workspaceRoot);
+    const { groupsByDomain, errors: domainGroupErrors } =
+        readDomainGroupRegistry(workspaceRoot);
+    errors.push(...domainGroupErrors);
     const widgets = [];
     const seenWidgetTypes = new Map();
     const seenContainers = new Map();
@@ -66,10 +70,20 @@ export function loadWorkspaceInventory(workspaceRoot = DEFAULT_WORKSPACE_ROOT) {
             continue;
         }
         const metadata = metadataResult.metadata;
-        if (entry.widgetLayout?.layout === "nested" && entry.domainId) {
+        if (entry.widgetLayout?.layout === "grouped" && entry.domainId) {
             if (entry.widgetLayout.domainDirectory !== entry.domainId) {
                 errors.push(
-                    `${entry.directory}: nested widget domain folder "${entry.widgetLayout.domainDirectory}" must match domain tag "${entry.domainId}".`,
+                    `${entry.directory}: grouped widget domain folder "${entry.widgetLayout.domainDirectory}" must match domain tag "${entry.domainId}".`,
+                );
+            }
+            const groups = groupsByDomain.get(entry.domainId);
+            if (!groups) {
+                errors.push(
+                    `${entry.directory}: domain "${entry.domainId}" has no configuration/domains/${entry.domainId}.json widget group record.`,
+                );
+            } else if (!groups.has(entry.widgetLayout.widgetGroupDirectory)) {
+                errors.push(
+                    `${entry.directory}: widget group "${entry.widgetLayout.widgetGroupDirectory}" is not registered for domain "${entry.domainId}" in configuration/domains/${entry.domainId}.json.`,
                 );
             }
         }
@@ -105,6 +119,8 @@ export function loadWorkspaceInventory(workspaceRoot = DEFAULT_WORKSPACE_ROOT) {
                 entry.widgetLayout?.widgetName ?? path.basename(directory),
             layout: entry.widgetLayout?.layout ?? "invalid",
             domainDirectory: entry.widgetLayout?.domainDirectory ?? null,
+            widgetGroupDirectory:
+                entry.widgetLayout?.widgetGroupDirectory ?? null,
             tags: entry.tags,
             projectId: entry.projectId,
             domainId: entry.domainId,
@@ -142,6 +158,7 @@ export function loadWidgetCatalogue(workspaceRoot = DEFAULT_WORKSPACE_ROOT) {
         subscribes: widget.metadata.subscribes,
         projectId: widget.projectId,
         domainId: widget.domainId,
+        widgetGroupId: widget.widgetGroupDirectory,
         container: widget.container,
         port: widget.port,
         directory: widget.directory,

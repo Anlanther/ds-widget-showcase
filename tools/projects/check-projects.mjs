@@ -15,6 +15,10 @@ import {
     checkWidgetMetadata,
 } from "./widget-metadata-checks.mjs";
 import { loadWorkspaceInventory } from "./widget-inventory.mjs";
+import {
+    readWidgetLifecycleRegistry,
+    validateWidgetLifecycle,
+} from "./widget-lifecycle.mjs";
 
 const workspaceRoot = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
@@ -29,6 +33,11 @@ errors.push(...inventory.errors);
 
 const { registry, errors: registryErrors } = readProjectRegistry(workspaceRoot);
 errors.push(...registryErrors);
+
+const { records: widgetLifecycle, errors: widgetLifecycleErrors } =
+    readWidgetLifecycleRegistry(workspaceRoot);
+errors.push(...widgetLifecycleErrors);
+errors.push(...validateWidgetLifecycle(inventory, widgetLifecycle));
 
 errors.push(...checkOwnership(inventory, registry));
 errors.push(
@@ -85,5 +94,5 @@ if (errors.length > 0) {
 
 const gateCount = launchGateResult.launchGates?.gates?.length ?? 0;
 console.log(
-    `[projects] Project registry, ownership tags, widget catalogue, launch gates, pilot measurements and CODEOWNERS are consistent: ${registry.size} project${registry.size === 1 ? "" : "s"}, ${inventory.widgets.length} widget remote${inventory.widgets.length === 1 ? "" : "s"}, ${compositionResult.count} composition${compositionResult.count === 1 ? "" : "s"}, ${gateCount} launch gate${gateCount === 1 ? "" : "s"}.`,
+    `[projects] Project registry, ownership tags, widget catalogue, widget lifecycle, launch gates, pilot measurements and CODEOWNERS are consistent: ${registry.size} project${registry.size === 1 ? "" : "s"}, ${inventory.widgets.length} widget remote${inventory.widgets.length === 1 ? "" : "s"}, ${widgetLifecycle.size} lifecycle record${widgetLifecycle.size === 1 ? "" : "s"}, ${compositionResult.count} composition${compositionResult.count === 1 ? "" : "s"}, ${gateCount} launch gate${gateCount === 1 ? "" : "s"}.`,
 );

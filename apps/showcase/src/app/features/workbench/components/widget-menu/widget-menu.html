@@ -131,10 +131,10 @@
             <span>No widgets are available.</span>
             }
         </div>
-        } @else { @for (group of groups(); track group.category) {
+        } @else { @for (group of groups(); track group.id) {
         <section class="widget-menu__group">
             <h2 class="widget-menu__group-title">
-                <span>{{ group.category }}</span>
+                <span>{{ group.label }}</span>
                 <span class="widget-menu__group-count"
                     >{{ group.widgets.length }}</span
                 >

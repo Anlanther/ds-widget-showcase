@@ -1,0 +1,11 @@
+{
+    "schemaVersion": 1,
+    "domainId": "trading-execution",
+    "widgetGroups": [
+        {
+            "id": "order-management",
+            "name": "Order management",
+            "description": "Order capture, blotter and execution workflows."
+        }
+    ]
+}

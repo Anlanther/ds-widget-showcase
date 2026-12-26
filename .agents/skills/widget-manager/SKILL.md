@@ -1,14 +1,15 @@
 ---
 name: widget-manager
-description: Creates, moves, renames, and edits showcase workbench widgets, each packaged as an independently deployable Module Federation remote under apps/widgets/<domain>/<widget> and rendered by showcase through the shared Angular runtime. Covers the nested remote layout with models and constants, registry-backed generation, module federation config, stable IDs across moves, token-driven styling across token libraries and densities, workbench registration, compact mobile layout, and validation. Use when creating, editing, moving, renaming, or refactoring a widget in apps/widgets/<domain>/<widget> or apps/showcase/src/app/features/workbench. Shared components used by multiple widgets belong to widget-kit-manager and libs/widget-kit; never import a component from another widget.
+description: Creates, moves, renames, and edits showcase workbench widgets, each packaged as an independently deployable Module Federation remote under apps/widgets/<domain>/<widget-group>/<widget> and rendered by showcase through the shared Angular runtime. Covers the grouped remote layout with models and constants, domain group records, lifecycle records, registry-backed generation, module federation config, stable IDs across moves, token-driven styling across token libraries and densities, workbench registration, compact mobile layout, and validation. Use when creating, editing, moving, renaming, or refactoring a widget in apps/widgets/<domain>/<widget-group>/<widget> or apps/showcase/src/app/features/workbench. Shared components used by multiple widgets belong to widget-kit-manager and libs/widget-kit; never import a component from another widget.
 ---
 
 # Widget Manager
 
-This skill owns showcase workbench widgets and their Module Federation remotes under `apps/widgets/<domain>/<widget>`.
+This skill owns showcase workbench widgets and their Module Federation remotes under `apps/widgets/<domain>/<widget-group>/<widget>`.
 Each widget is an independently deployable Angular remote that exposes `./Widget` and `./Metadata`, and showcase loads it at runtime through the shared Angular and design system runtimes.
-The nested domain folder matches the widget's `domain:<id>` tag.
-Nx names, container names, widget type IDs, ports and build artifact paths stay stable through path moves and maintainer transfers; see [ADR 0025](../../../docs/adr/0025-domain-nested-widget-layout-and-stable-identity.md).
+The domain folder matches the widget's `domain:<id>` tag and the group matches `configuration/domains/<domain>.json`.
+Read `docs/widget-lifecycle.md` when changing lifecycle records, reviewing the Lifecycle console, or following the manual retirement, replacement, merge and deletion procedure; lifecycle changes stay in reviewed configuration with no mutation tooling.
+Nx names, container names, widget type IDs, ports and build artifact paths stay stable through path moves and maintainer transfers; see [ADR 0032](../../../docs/adr/0032-capability-grouped-widget-layout.md) and [ADR 0025](../../../docs/adr/0025-domain-nested-widget-layout-and-stable-identity.md).
 
 Read `AGENTS.md`, `.github/instructions/angular-instructions.md`, and `.github/instructions/mobile-instructions.md` first.
 Read `.github/instructions/nx-instructions.md` when touching Nx project configuration, `.github/instructions/dates-instructions.md` when touching date or time behavior, and `.github/instructions/test-ids-instructions.md` when adding or changing `data-test` attributes.
@@ -33,24 +34,24 @@ Read only the files a step needs.
 ## 1. Identify the widget
 
 1. Check `references/widget-specifics.md` for notes about the target widget or feature.
-2. If the widget already exists, work in `apps/widgets/<domain>/<name>` and keep its exposed default export, remote container name, widget type and build output path stable unless the task is an explicit rename; for renames, follow `references/renaming-a-widget.md`.
-3. If it is new, choose a registered owning project in `configuration/projects/<project-id>.json`, create the remote in Step 2, and record notable behavior in `references/widget-specifics.md`.
+2. If the widget already exists, work in `apps/widgets/<domain>/<widget-group>/<name>` and keep its exposed default export, remote container name, widget type and build output path stable unless the task is an explicit rename; for renames, follow `references/renaming-a-widget.md`.
+3. If it is new, choose a registered owning project in `configuration/projects/<project-id>.json`, choose a controlled group in `configuration/domains/<domain>.json`, create the remote in Step 2, and record notable behavior in `references/widget-specifics.md`.
 
 ## 2. Create the widget remote
 
 Run the generator instead of hand-scaffolding, one widget at a time:
 
 ```sh
-NX_TUI=false NX_DAEMON=false npx nx g @workspace/widget-plugin:widget-library <name> --project <project-id>
+NX_TUI=false NX_DAEMON=false npx nx g @workspace/widget-plugin:widget-library <name> --project <project-id> --group <widget-group>
 npx nx run local-widget-host:sync-manifest
 npx nx run projects:sync-codeowners
 npx nx run projects:check
 npx nx run ports:check
 ```
 
-`--project` is required, the generator derives the nested domain path and never edits host files.
+`--project` and `--group` are required, the generator derives the grouped path, writes a default experimental lifecycle record and never edits host files.
 Do not reuse an existing widget name, Nx project name, container, widget type or port.
-Keep generated `project:<id>` and `domain:<id>` tags aligned with the project registry.
+Keep generated `project:<id>` and `domain:<id>` tags aligned with the project registry and group records aligned with `configuration/domains/<domain>.json`.
 Read `references/creating-a-widget.md` for generated files, Rspack and federation helpers, state placement and widget-local test layout.
 Delete or replace the generated persisted-state scaffold when the widget intentionally keeps only transient placement state.
 Use `docs/widget-onboarding.md` for the complete onboarding sequence.

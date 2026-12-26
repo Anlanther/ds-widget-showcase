@@ -14,13 +14,13 @@ npx nx run local-backend:test
 
 `projects:check` validates all records and exits with a non-zero status on errors.
 `projects:sync-codeowners` rewrites `.github/CODEOWNERS` after record, app composition or path changes.
-`projects:test` runs the registry, inventory, CODEOWNERS, composition export, launch gate and pilot measurement tests.
+`projects:test` runs the registry, grouped inventory, domain group, lifecycle, CODEOWNERS, composition export, launch gate and pilot measurement tests.
 
 ## Validated records
 
 - Project records in `configuration/projects/<project-id>.json`, including domain IDs, maintainers, reviewers, environments, release approvers, integration suites and support runbooks.
 - Shared package records with package names, paths, maintainers, reviewers, supported consumers, compatibility windows and consumer validation commands.
-- `project:<id>` and `domain:<id>` ownership tags, nested widget domain folders and duplicate Nx project, widget type, container or port entries.
+- `project:<id>` and `domain:<id>` ownership tags, grouped widget paths, registered domain widget groups, lifecycle record coverage and dispositions, and duplicate Nx project, widget type, container or port entries.
 - Widget metadata capabilities, including known interop message wire values.
 - Reviewed app seeds under `configuration/apps/<workflow-id>/app.json`.
 - Shared composition definitions under `configuration/apps/<workflow-id>/composition.json`, including app and workspace references, placement IDs, layout bounds, required message links and versioned `composition-export` document validation.
@@ -32,6 +32,8 @@ npx nx run local-backend:test
 ## Module layout
 
 - `widget-inventory.mjs` is the public inventory facade over scanning, metadata parsing, config readers and interop wire-value collection.
+- `domain-groups.mjs` validates controlled capability groups in `configuration/domains/<domain>.json` for grouped widget paths.
+- `widget-lifecycle.mjs` validates lifecycle status, review dates and replace, merge or removal dispositions in `configuration/widgets/<widget-type>.json`.
 - `project-registry.mjs` is the public registry facade over record validation, shared package validation, team validation and CODEOWNERS generation.
 - `check-projects.mjs` orchestrates ownership, widget metadata, shared package coverage, composition and CODEOWNERS checks.
 - `composition.mjs` validates composition definitions through focused workspace, placement and link validators.

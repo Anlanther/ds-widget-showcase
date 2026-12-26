@@ -76,7 +76,7 @@ Access decisions use `visible`, `locked` and `hidden` levels with optional reaso
 - Widget rules are nested under the full workspace ID and keyed by widget type, for example `credit-ratings`.
 - Use `hiddenFor` to remove an app, workspace or widget from the session view.
 - Use `lockedFor` to keep an item visible but read-only in the session view.
-- Keep legacy short keys only for legacy demo identifiers and prefer full IDs for new rules.
+- Keep short compatibility keys only for seeded demo identifiers and prefer full catalog and workspace IDs for new rules.
 
 For example, hiding a research widget from viewers nests the widget entry under `app:builtin:research-workspace:research` with `hiddenFor: ["showcase-viewers"]`.
 Reset backend state after changing rules so existing sessions receive fresh access decisions.

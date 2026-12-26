@@ -1,5 +1,5 @@
 import type { moduleFederationPlugin } from "@module-federation/sdk";
-import { createSharedConfig } from "../../../../tools/module-federation/shared";
+import { createSharedConfig } from "../../../../../tools/module-federation/shared";
 
 const moduleFederationConfig: moduleFederationPlugin.ModuleFederationPluginOptions =
     {

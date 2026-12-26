@@ -1,0 +1,11 @@
+{
+    "schemaVersion": 1,
+    "domainId": "portfolio-management",
+    "widgetGroups": [
+        {
+            "id": "portfolio-analysis",
+            "name": "Portfolio analysis",
+            "description": "Portfolio holdings, exposure and risk analysis."
+        }
+    ]
+}

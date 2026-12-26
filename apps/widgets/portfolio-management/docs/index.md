@@ -5,6 +5,6 @@ Keep this file up to date whenever a portfolio widget remote is added, moved or 
 
 ## Packages
 
-| Document | Summary | Read when |
-| -------- | ------- | --------- |
-| [apps/widgets/portfolio-management/portfolio-exposure/docs/index.md](../portfolio-exposure/docs/index.md) | Entry point to documentation for the Portfolio Exposure widget remote. | Working on the Portfolio Exposure widget remote or its exposure resolution. |
+| Document                                                                                                                                        | Summary                                                                | Read when                                                                   |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| [apps/widgets/portfolio-management/portfolio-analysis/portfolio-exposure/docs/index.md](../portfolio-analysis/portfolio-exposure/docs/index.md) | Entry point to documentation for the Portfolio Exposure widget remote. | Working on the Portfolio Exposure widget remote or its exposure resolution. |

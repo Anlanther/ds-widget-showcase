@@ -5,8 +5,8 @@ It discovers widget remotes dynamically from the validated workspace inventory, 
 
 ## Behavior
 
-1. [widget-discovery.mjs](../widget-discovery.mjs) reads the shared inventory in [widget-inventory.mjs](../../projects/widget-inventory.mjs), which scans both flat `apps/widgets/<widget>` and nested `apps/widgets/<domain>/<widget>` directories containing `project.json`, `module-federation.config.ts`, and `rspack.config.ts`.
-2. The shared inventory rejects duplicate Nx project names, widget type IDs, federation container names or dev server ports, rejects unsupported widget directory depth and rejects a nested domain folder whose name differs from its `domain:<id>` tag. `serve-widgets`, the gateway and `ports:check` consume the same validated inventory.
+1. [widget-discovery.mjs](../widget-discovery.mjs) reads the shared inventory in [widget-inventory.mjs](../../projects/widget-inventory.mjs), which scans grouped `apps/widgets/<domain>/<widget-group>/<widget>` directories containing `project.json`, `module-federation.config.ts`, and `rspack.config.ts`.
+2. The shared inventory rejects duplicate Nx project names, widget type IDs, federation container names or dev server ports, rejects unsupported widget directory depth, rejects unregistered capability groups and rejects a domain folder whose name differs from its `domain:<id>` tag. `serve-widgets`, the gateway and `ports:check` consume the same validated inventory.
 3. Each discovered widget contributes its directory name, relative path, Nx project name, owning project and domain IDs, Module Federation container name, dev server port and widget type.
 4. [server.mjs](../server.mjs) serves `/module-federation.manifest.json` with only the widgets whose dev server port is reachable, mapping each container to `http://localhost:4300/widgets/<container>/remoteEntry.js`.
 5. The gateway re-discovers widgets and probes dev server ports on manifest and gateway summary requests, so it can stay running while widget dev servers start, stop, or change.
@@ -14,7 +14,7 @@ It discovers widget remotes dynamically from the validated workspace inventory, 
    This also serves each widget's standalone preview at `http://localhost:4300/widgets/<container>/`, because generated widget entry pages use a relative base href.
    Requests under `/releases/...` serve immutable published release assets from `dist/widgets-registry` (or `WIDGET_REGISTRY_ROOT`) with immutable cache headers and CORS headers, for deployed catalogue mode.
 7. The gateway adds CORS and private-network preflight headers and returns `502` responses with a clear message until a widget dev server is listening, so a GitHub Pages Showcase can load local remotes.
-8. The gateway also serves `/` with a JSON summary of every discovered widget, its dev server port, an `available` flag, and its widget and ownership metadata.
+8. The gateway also serves `/` with a JSON summary of every discovered widget, its dev server port, an `available` flag, and its widget, ownership and capability grouping metadata, and serves the same discovery list at `/widget-inventory.json` for the Showcase widget catalog. Each entry includes `domainId`, `widgetGroupId` and `widgetGroupName` from the validated inventory and domain group registry.
 9. [serve-widgets.mjs](../serve-widgets.mjs) resolves the `serve-widgets` widget and project selection and starts the selected widget projects through Nx `serve` with `--excludeTaskDependencies`.
 
 ## Immutable release assets

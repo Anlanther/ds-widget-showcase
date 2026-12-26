@@ -52,6 +52,7 @@ export function isRouteForActivePage({
     appsTabId,
     myAppsTabId,
     compositionsTabId,
+    widgetLifecycleTabId,
 }: {
     readonly route: ShellRoute;
     readonly activeTabId: string;
@@ -60,6 +61,7 @@ export function isRouteForActivePage({
     readonly appsTabId: string;
     readonly myAppsTabId: string;
     readonly compositionsTabId: string;
+    readonly widgetLifecycleTabId: string;
 }): boolean {
     switch (route.kind) {
         case "default":
@@ -70,6 +72,8 @@ export function isRouteForActivePage({
             return activeTabId === myAppsTabId;
         case "compositions":
             return activeTabId === compositionsTabId;
+        case "widget-lifecycle":
+            return activeTabId === widgetLifecycleTabId;
         case "workspace": {
             const tab = openTabs.find(
                 (candidate) => candidate.id === route.tabId,

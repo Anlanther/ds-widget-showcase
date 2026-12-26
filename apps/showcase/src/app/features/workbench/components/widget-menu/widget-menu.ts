@@ -101,7 +101,21 @@ export class WidgetMenu {
                 );
                 return access.level === "hidden"
                     ? []
-                    : [{ metadata: entry.metadata, access }];
+                    : [
+                          {
+                              metadata: entry.metadata,
+                              access,
+                              ...(entry.domainId
+                                  ? { domainId: entry.domainId }
+                                  : {}),
+                              ...(entry.widgetGroupId
+                                  ? { widgetGroupId: entry.widgetGroupId }
+                                  : {}),
+                              ...(entry.widgetGroupName
+                                  ? { widgetGroupName: entry.widgetGroupName }
+                                  : {}),
+                          },
+                      ];
             }),
         { debugName: "widgetMenu.widgets" },
     );

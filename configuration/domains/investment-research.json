@@ -1,0 +1,11 @@
+{
+    "schemaVersion": 1,
+    "domainId": "investment-research",
+    "widgetGroups": [
+        {
+            "id": "issuer-research",
+            "name": "Issuer research",
+            "description": "Instrument discovery, selection and issuer analysis."
+        }
+    ]
+}

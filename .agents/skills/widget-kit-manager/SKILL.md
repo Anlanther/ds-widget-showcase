@@ -15,66 +15,22 @@ Every path is relative to the project root.
 
 ## 1. Decide placement
 
-Choose the first option that fits:
-
-1. Generic UI with no domain, workbench or API knowledge: `@design-system/<domain>` through `ds-manager`.
-2. Component needed identically by two or more widgets with domain or workbench-adjacent behavior: `libs/widget-kit/<domain>`.
-3. Widget shell chrome tied to `WidgetChromeInputs` or `WidgetAction`: `@widget-frame/widget-frame` through `widget-manager`.
-4. Domain models and API calls: `libs/<domain>-service` through `mock-services-manager`.
-5. Cross-widget messaging, app channels or host commands: `libs/interop` through `interop-manager`.
-6. Widget contracts, metadata, non-persisted seed state or generic persisted widget state: `@shared-state/shared-state` through `state-management`.
-7. Single-widget child component: keep it in its own folder under `apps/widgets/<domain>/<widget-name>/src/app/components/<child>/`; the main widget component stays at `apps/widgets/<domain>/<widget-name>/src/app/<widget-name>.{ts,html,scss}`.
-
-Do not create a widget-kit package before a second consumer exists or the shared behavior is an explicit requirement.
-Do not import one widget remote from another, and do not put shared widget components in `apps/showcase`, `@interop/interop`, `@shared-state/shared-state`, or `@design-system/*`.
+Use the placement table and first-match rule in [shared-widget-components.md](../../../docs/shared-widget-components.md#placement).
+Delegate generic UI to `ds-manager`, widget remotes to `widget-manager`, domain services to `mock-services-manager`, interop to `interop-manager`, state to `state-management`, styling to `styling-manager`, docs to `doc-manager`, READMEs to `readme-manager`, and decision records to `adr-creator`.
+Never import one widget remote from another and never place shared widget components in `apps/showcase`, `@interop/interop`, `@shared-state/shared-state` or `@design-system/*`.
 
 ## 2. Create a library when needed
 
-Group components by domain or cohesive family, one Nx library per family, not one per component.
-Mirror `libs/widget-frame` for the package layout and build setup:
-
-- `libs/widget-kit/<domain>/project.json` with name `widget-kit-<domain>`, tags `["scope:widgets", "type:widget-lib"]`, and an `@nx/angular:package` build target writing to `dist/libs/widget-kit/<domain>`.
-- `ng-package.json` with `dest: "../../dist/libs/widget-kit/<domain>"`, `entryFile: "src/index.ts"`, and `lib.styleIncludePaths: ["../../design-system/styles/scss"]` when the library uses `@design-system/styles`.
-- `package.json` with `@widget-kit/<domain>`, peer dependencies for Angular, the design system packages it uses, and any external runtime such as AG Grid, and `sideEffects: false`; declare `@date-service/date-service` when the library handles date or time values.
-- `tsconfig.json`, `tsconfig.lib.json`, `tsconfig.lib.prod.json`, `src/index.ts`, `README.md`, `docs/index.md`, and a component doc following the package docs layout.
-- A `tsconfig.base.json` path alias `@widget-kit/<domain>` to `./libs/widget-kit/<domain>/src/index.ts`.
-- An entry in `createSharedConfig()` in `tools/module-federation/shared.ts` for `@widget-kit/<domain>` so the host and remotes share one module identity and one service instance.
-- `wk-` selectors and `Wk` class names.
-
-Record the package in the owning project's `sharedPackages` array in `configuration/projects/<project-id>.json` with `package`, `path`, `maintainers`, `reviewers`, `supportedConsumers`, `compatibilityWindow` (for example `Two minor releases`) and `consumerValidation` commands, then run `npx nx run projects:sync-codeowners` and `npx nx run projects:check`.
-`projects:check` fails when any `libs/widget-kit/<family>` package lacks a record, when a package name or path is duplicated, when its `package.json` name differs, or when a supported consumer is not a registered project.
-Update the root `docs/index.md` Packages group and the workspace project docs when the package is added.
-Do not add release or publishing configuration unless publishing is explicitly decided; widget-kit packages start as workspace libraries like `libs/widget-frame`.
+Follow [Creating a widget-kit library](../../../docs/shared-widget-components.md#creating-a-widget-kit-library) for package layout, tags, build setup, path aliases, shared config registration and `sharedPackages` registry records, then run `npx nx run projects:sync-codeowners` and `npx nx run projects:check`.
 
 ## 3. Implement the shared component
 
+Follow [shared-widget-components.md](../../../docs/shared-widget-components.md) for API-backed components, host boundary rules, responsive behavior and toolkit packages.
 Open `references/toolkit-exemplars.md` when adding or changing a composable toolkit family, controller, rule pack or shared component.
-The main rules are:
-
-- Use signal `input()`, `output()`, `model()`, `computed()`, and content projection slots, with `.ts`, `.html`, and `.scss` files.
-- Accept IDs, context and data through inputs and emit outputs; do not inject widget state services or depend on `WidgetHostInputs`.
-- Let each widget adapt shared outputs to `onAction`, frame inputs and channel identity.
-- Use `@design-system/*` primitives and `@design-system/styles` mixins; keep local SCSS to composition and verify density, token libraries, light and dark schemes, accessibility, focus and reduced motion.
-- Keep shared components responsive inside narrow containers and in the compact stacked widget feed: avoid fixed widths, wrap toolbars and action rows, keep touch targets and form text sizes from the design system, gate hover styling, and do not rely on hover-only actions.
-- Keep tables, lists and grids usable on coarse pointers and narrow widths; verify viewport containment, scrolling and touch target sizes with mobile emulation.
-- When the component needs API data, inject a domain service from `libs/<domain>-service` or an internal service; never inject `HttpClient` directly.
-- When an async flow is part of shared behavior, expose loading, error and retry states.
-  Prefer domain-service Observables or `resource()` with `firstValueFrom` for components that render inside widget remotes; avoid `rxResource()` there because Module Federation does not share the internal Angular `rxjs-interop` chunks.
-  Host code may use `rxResource()`.
-- Keep per-widget mutable state in the widget or component instance; shared singleton service state is for intentionally shared data.
-- Add stable `data-test` attributes to interactive and asserted elements following `.github/instructions/test-ids-instructions.md`, and accept or forward test attributes through component hosts where shared components render the target element.
-- Use `injectInterop` from `@interop/interop` or generic `@shared-state/shared-state` contracts only when the widget supplies identity; do not add widget-specific types or defaults to a shared library.
-- Use `DateService` from `@date-service/date-service` for all date and time logic and `dsDate` from `@design-system/pipes` for template date formatting; never use native Date APIs or direct Luxon, and keep Angular `DatePipe` to templates only.
 
 ## 4. Promote a widget-local component
 
-1. Confirm the component is reusable by a second widget and choose its layer using Step 1.
-2. Move the component, styles and shared view models to the target library, and keep widget-specific wrappers in the widget.
-3. Replace the duplicate widget-local copies and imports.
-4. If the component needs shared data, extract or extend a domain service and register it in `createSharedConfig()`.
-5. When near-identical components differ only by labels or content, keep one configurable component with inputs and slots instead of forking.
-6. Update widget metadata and docs only when widget behavior changes.
-7. Add or update the package's `sharedPackages` registry record, supported consumer list, compatibility window and consumer validation commands, then run `npx nx run projects:sync-codeowners` and `npx nx run projects:check`.
+Follow [Promoting a widget-local component](../../../docs/shared-widget-components.md#promoting-a-widget-local-component), then run the validation steps below.
 
 ## 5. Validate
 

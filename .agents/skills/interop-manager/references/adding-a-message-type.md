@@ -16,7 +16,7 @@ Open `libs/interop/src/lib/messages/message-type.ts`.
 Open `libs/interop/src/lib/messages/message-payloads.ts`.
 
 1. Add a dedicated payload interface named for the message, for example `NoticeMessagePayload`.
-2. Define the fields the message carries; do not reuse another type's payload interface even when fields currently match.
+2. Define the fields the message carries; do not reuse another type's payload interface even when fields match.
 3. Add a runtime type guard when the payload is structured, for example `isResearchInstrumentSelectedPayload(value)`.
 4. Add the enum key to `InteropMessagePayloadMap` with the new payload interface.
 

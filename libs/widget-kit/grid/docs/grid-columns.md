@@ -28,14 +28,14 @@ They are not serializable and are stripped when column definitions are persisted
 `BUILT_IN_GRID_COLUMN_RULES` is prepended automatically by `resolveGridColumns()`.
 Built-in rules apply default filters, formatters, alignment, and cell renderers:
 
-| Rule id       | Matches                                              | Applied defaults                                                                                  |
-| ------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `ds-text`     | `text`                                               | Text filter with one condition.                                                                   |
-| `ds-number`   | `number`, `currency`, `percent`                      | Number filter, end alignment, locale number, currency, or percent formatter.                      |
-| `ds-date`     | `date`, `datetime`                                   | Text filter and `DateService`-backed locale date or datetime formatter.                            |
-| `ds-boolean`  | `boolean`                                            | `WkBooleanCellRenderer`, centered content, and text filter.                                       |
-| `ds-status`   | `status`                                             | `WkStatusCellRenderer` with options from the spec or editor, and text filter.                     |
-| `ds-actions`  | `actions`                                            | `WkActionCellRenderer`, non-sortable and non-editable, no filter, and a minimum width of 150px.   |
+| Rule id      | Matches                         | Applied defaults                                                                                |
+| ------------ | ------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `ds-text`    | `text`                          | Text filter with one condition.                                                                 |
+| `ds-number`  | `number`, `currency`, `percent` | Number filter, end alignment, locale number, currency, or percent formatter.                    |
+| `ds-date`    | `date`, `datetime`              | Text filter and `DateService`-backed locale date or datetime formatter.                         |
+| `ds-boolean` | `boolean`                       | `WkBooleanCellRenderer`, centered content, and text filter.                                     |
+| `ds-status`  | `status`                        | `WkStatusCellRenderer` with options from the spec or editor, and text filter.                   |
+| `ds-actions` | `actions`                       | `WkActionCellRenderer`, non-sortable and non-editable, no filter, and a minimum width of 150px. |
 
 When a spec omits `kinds`, `action` implies `actions`, a number editor implies `number`, and everything else defaults to `text`.
 Date and datetime formatters parse, validate, and format values through `DateService` from `@date-service/date-service`.
@@ -83,7 +83,7 @@ Validators live on `editor.validators` and are evaluated by both AG Grid inline 
 `validateGridColumnSpecs(specs)` checks column ids, duplicate ids, headers, action descriptors, select options, and numeric validator limits.
 
 The Community select editor displays raw option values rather than option labels.
-`GridColumnOption.label` is used by status cell badges; a custom design-system cell editor for labelled selects is a future enhancement.
+`GridColumnOption.label` is used by status cell badges; no custom design-system cell editor is provided for labelled selects.
 
 ## Column definition editing
 
@@ -106,7 +106,9 @@ Pass the current definitions to `GridStateController` through `getColumnDefiniti
 const specs = computed(() =>
     restoreGridColumnSpecs(BASE_SPECS, savedSnapshot()),
 );
-const columnDefs = computed(() => resolveGridColumns(specs(), { gridId: "orders" }));
+const columnDefs = computed(() =>
+    resolveGridColumns(specs(), { gridId: "orders" }),
+);
 ```
 
 See [grid-state.md](./grid-state.md) for the snapshot payload and controller wiring.

@@ -66,10 +66,10 @@ Then verify the delay rule holds across mock services:
 rg -n "MIN_MOCK_DELAY_MS|MAX_MOCK_DELAY_MS|DEFAULT_MOCK_DELAY_MS|timer\\(|setTimeout" libs/*-service/src
 ```
 
-Confirm every request/response mock service uses `MIN_MOCK_DELAY_MS` of `1000` and `MAX_MOCK_DELAY_MS` of `3000`, and no fixed short delay remains; `libs/chat-service` is the documented streaming exception and must keep its `MIN_STREAM_TOTAL_MS` and `MAX_STREAM_TOTAL_MS` bounds and delta cadence instead.
+Confirm every request/response mock service uses `MIN_MOCK_DELAY_MS` of `1000` and `MAX_MOCK_DELAY_MS` of `3000`, without fixed short delays; `libs/chat-service` is the documented streaming exception and must keep its `MIN_STREAM_TOTAL_MS` and `MAX_STREAM_TOTAL_MS` bounds and delta cadence instead.
 Include any consuming `widget-kit-<domain>` and `widgets-<name>` projects in lint and build validation when service APIs or state change.
 Run any existing unit tests for the touched libraries if they exist.
-Verify no native date usage remains in mock services:
+Verify mock services contain no native date usage:
 
 ```sh
 rg -n "new Date|Date\.now|Date\.parse|Date\.UTC|from \"luxon\"|from 'luxon'" libs/*-service/src

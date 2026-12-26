@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { createSeedCatalog } from "./app-catalog.seed.mjs";
 import { createSeedCompositionState } from "./compositions.mjs";
 import { createSeedReleaseState, resetReleaseState } from "./releases.mjs";
+import { resetWidgetUsageState } from "./widget-lifecycle.mjs";
 import { isRecord } from "./catalog.mjs";
 import { migrateLegacyCatalogData } from "./legacy-state-migration.mjs";
 import { defaultUserState, normalizeState } from "./state-normalization.mjs";
@@ -43,6 +44,7 @@ function createInitialState() {
         catalog: createSeedCatalog(),
         ...createSeedCompositionState(),
         ...createSeedReleaseState(),
+        widgetUsage: { seeded: true, entries: {} },
     };
 }
 
@@ -105,6 +107,7 @@ export function createStateStore() {
         state.compositionPublications =
             compositionState.compositionPublications;
         resetReleaseState(state);
+        resetWidgetUsageState(state);
         return save();
     }
 

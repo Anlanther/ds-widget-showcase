@@ -12,13 +12,13 @@ It has no Angular dependency and depends only on `tslib`.
 
 ## Public API
 
-| Export                  | Kind      | Purpose                                                                                   |
-| ----------------------- | --------- | ----------------------------------------------------------------------------------------- |
-| `DsIconDefinition`      | Interface | One icon definition: SVG path data plus optional `viewBox` and `filled` properties.       |
-| `DsIconRegistry`        | Type      | Read-only map from icon name to `DsIconDefinition`.                                       |
-| `DsBuiltInIconName`     | Type      | Union of the names defined in the built-in registry.                                      |
-| `DS_DEFAULT_ICONS`      | Constant  | Deep-frozen built-in `DsIconRegistry` used as the default icon set.                       |
-| `DS_FALLBACK_ICON_NAME` | Constant  | Name of the fallback icon, currently `circle`, resolved when a requested icon is unknown. |
+| Export                  | Kind      | Purpose                                                                             |
+| ----------------------- | --------- | ----------------------------------------------------------------------------------- |
+| `DsIconDefinition`      | Interface | One icon definition: SVG path data plus optional `viewBox` and `filled` properties. |
+| `DsIconRegistry`        | Type      | Read-only map from icon name to `DsIconDefinition`.                                 |
+| `DsBuiltInIconName`     | Type      | Union of the names defined in the built-in registry.                                |
+| `DS_DEFAULT_ICONS`      | Constant  | Deep-frozen built-in `DsIconRegistry` used as the default icon set.                 |
+| `DS_FALLBACK_ICON_NAME` | Constant  | Name of the fallback icon, `circle`, resolved when a requested icon is unknown.     |
 
 ## Icon definitions
 

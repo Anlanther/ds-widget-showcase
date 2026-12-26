@@ -44,7 +44,7 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-Valid `theme` values come from `DS_THEMES` and currently include `indigo-slate`, `amber-sand`, and `sage-mist`.
+Valid `theme` values come from `DS_THEMES`: `indigo-slate`, `amber-sand`, and `sage-mist`.
 `colorScheme` accepts `light` or `dark`.
 `density` accepts `sm` (16px), `md` (24px), or `lg` (32px).
 `tokens` and `densityScales` are deep partial overrides merged over the selected token library and color scheme.

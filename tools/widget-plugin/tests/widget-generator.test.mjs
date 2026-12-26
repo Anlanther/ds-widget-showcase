@@ -49,13 +49,14 @@ function runGenerator(args) {
     );
 }
 
-test("dry-run generates a nested remote without changing host files", () => {
+test("dry-run generates a grouped remote without changing host files", () => {
     const manifestBefore = readFileSync(hostManifestPath, "utf8");
     const showcaseBefore = readFileSync(showcaseProjectPath, "utf8");
 
     const result = runGenerator([
         "notes",
         "--project=issuer-research",
+        "--group=issuer-research",
         "--dry-run",
     ]);
     const output = stripAnsi(`${result.stdout ?? ""}${result.stderr ?? ""}`);
@@ -63,11 +64,11 @@ test("dry-run generates a nested remote without changing host files", () => {
     assert.equal(result.status, 0, output);
     assert.match(
         output,
-        /CREATE apps\/widgets\/investment-research\/notes\/project\.json/,
+        /CREATE apps\/widgets\/investment-research\/issuer-research\/notes\/project\.json/,
     );
     assert.match(
         output,
-        /CREATE apps\/widgets\/investment-research\/notes\/README\.md/,
+        /CREATE apps\/widgets\/investment-research\/issuer-research\/notes\/README\.md/,
     );
     assert.doesNotMatch(
         output,
@@ -82,6 +83,7 @@ test("rejects an unregistered project", () => {
     const result = runGenerator([
         "notes",
         "--project=missing-project",
+        "--group=issuer-research",
         "--dry-run",
     ]);
     const output = stripAnsi(`${result.stdout ?? ""}${result.stderr ?? ""}`);

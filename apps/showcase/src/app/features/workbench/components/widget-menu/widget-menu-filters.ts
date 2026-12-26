@@ -1,12 +1,10 @@
-import type {
-    DsChipOption,
-    DsSelectOption,
-} from "@design-system/forms";
+import type { DsChipOption, DsSelectOption } from "@design-system/forms";
 import type { WidgetMenuWidget } from "../../models/widget-menu.model";
 import type { WorkspaceWidget } from "../../models/workbench.model";
 
 export interface WidgetMenuGroup {
-    readonly category: string;
+    readonly id: string;
+    readonly label: string;
     readonly widgets: readonly WidgetMenuWidget[];
 }
 
@@ -68,8 +66,7 @@ export function filterWidgets(
                 selectedTags.length > 0 &&
                 !selectedTags.every((selected) =>
                     widget.tags.some(
-                        (tag) =>
-                            tag.toLowerCase() === selected.toLowerCase(),
+                        (tag) => tag.toLowerCase() === selected.toLowerCase(),
                     ),
                 )
             ) {
@@ -84,6 +81,7 @@ export function filterWidgets(
                 widget.type,
                 widget.category,
                 ...widget.tags,
+                entry.widgetGroupName ?? "",
             ]
                 .join(" ")
                 .toLowerCase();
@@ -93,24 +91,51 @@ export function filterWidgets(
             (first, second) =>
                 first.metadata.category.localeCompare(
                     second.metadata.category,
-                ) ||
-                first.metadata.name.localeCompare(second.metadata.name),
+                ) || first.metadata.name.localeCompare(second.metadata.name),
         );
+}
+
+function groupKeyFor(entry: WidgetMenuWidget): {
+    readonly id: string;
+    readonly label: string;
+} {
+    if (entry.widgetGroupId) {
+        return {
+            id: `group:${entry.domainId ?? ""}:${entry.widgetGroupId}`,
+            label: entry.widgetGroupName ?? entry.widgetGroupId,
+        };
+    }
+    return {
+        id: `category:${entry.metadata.category}`,
+        label: entry.metadata.category,
+    };
 }
 
 export function groupWidgets(
     widgets: readonly WidgetMenuWidget[],
 ): readonly WidgetMenuGroup[] {
-    const groups = new Map<string, WidgetMenuWidget[]>();
+    const groups = new Map<
+        string,
+        { id: string; label: string; widgets: WidgetMenuWidget[] }
+    >();
     for (const entry of widgets) {
-        const items = groups.get(entry.metadata.category) ?? [];
-        items.push(entry);
-        groups.set(entry.metadata.category, items);
+        const { id, label } = groupKeyFor(entry);
+        const group = groups.get(id) ?? { id, label, widgets: [] };
+        group.widgets.push(entry);
+        groups.set(id, group);
     }
-    return Array.from(groups.entries()).map(([category, groupWidgets]) => ({
-        category,
-        widgets: groupWidgets,
-    }));
+    return Array.from(groups.values())
+        .map((group) => ({
+            ...group,
+            widgets: [...group.widgets].sort((first, second) =>
+                first.metadata.name.localeCompare(second.metadata.name),
+            ),
+        }))
+        .sort(
+            (first, second) =>
+                first.label.localeCompare(second.label) ||
+                first.id.localeCompare(second.id),
+        );
 }
 
 export function countPlacedWidgets(
