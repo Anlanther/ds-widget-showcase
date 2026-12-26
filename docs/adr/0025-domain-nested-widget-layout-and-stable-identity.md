@@ -25,7 +25,7 @@ Partially supersedes the flat `apps/widgets/<name>` generator path, host manifes
 Phase 1 registered domains and projects and added ownership tags, but all eleven widget remotes still lived flat under `apps/widgets/<widget>`.
 The widget generator derived the Nx project suffix from the folder name and edited `apps/showcase/public/module-federation.manifest.json` plus `apps/showcase/project.json` `implicitDependencies`, so adding a widget always changed shared host files.
 Local discovery scanned only one level under `apps/widgets`, ports and manifest validation read the manifest as a source of truth, and no test rejected duplicate Nx project, widget type, container or port entries across the whole inventory.
-The scaling plan requires source ownership to be visible in the path, makes ownership and paths movable without changing widget identity, and promotes one real component into a maintained widget-kit package used by two consumers.
+The platform architecture requires source ownership to be visible in the path, makes ownership and paths movable without changing widget identity, and promotes one real component into a maintained widget-kit package used by two consumers.
 Existing links, Nx project names, containers, widget types, ports, build output paths, built-in app and workspace IDs and placement IDs must survive the move, and a maintainer transfer must not require renaming any of them.
 Shared widget-kit packages also need an accountable maintainer and explicit supported consumers in the reviewed registry so responsibility survives team changes and does not default to core ownership when another domain consumes a package.
 
@@ -71,7 +71,7 @@ Shared widget-kit packages also need an accountable maintainer and explicit supp
 
 ## Alternatives considered
 
-- **Keep flat widget directories with ownership only in Nx tags and registry records** - rejected because source ownership stays invisible in paths and the scaling plan requires domain-nested source trees.
+- **Keep flat widget directories with ownership only in Nx tags and registry records** - rejected because source ownership stays invisible in paths and the platform architecture requires domain-nested source trees.
 - **Move build outputs to `dist/apps/widgets/<domain>/<widget>`** - rejected because existing links, standalone servers and asset namespaces would change with a path move; output stays keyed by stable widget name.
 - **Rename widget IDs or containers to include the domain** - rejected because existing compositions, workspaces, placements and stored state key on stable widget type, container and placement identity.
 - **Keep manifest updates and `implicitDependencies` in the generator** - rejected because adding a widget would keep editing core host files and keep the manifest as a source of truth instead of a generated development artifact.
@@ -79,7 +79,7 @@ Shared widget-kit packages also need an accountable maintainer and explicit supp
 - **Allow duplicate ports or rely only on `ports:check`** - rejected because discovery and the gateway must reject ambiguous remotes before serving them.
 - **Use separate discovery code in local-widget-host and ports tooling** - rejected because duplicate validation rules would drift; one validated inventory feeds all consumers.
 - **Remove the checked-in manifest entirely** - rejected because some static preview paths still need a file; generate it from the inventory and keep it clearly development-only.
-- **Keep the instrument subscription duplicated in each widget** - rejected because the selection, empty, loading and retry shell is identical across consumers and the scaling plan requires a promoted shared component.
+- **Keep the instrument subscription duplicated in each widget** - rejected because the selection, empty, loading and retry shell is identical across consumers and the platform architecture requires a promoted shared component.
 - **Make the new shared package core-owned because two domains use it** - rejected because accountability follows the maintaining project, and cross-domain consumers are recorded explicitly in `supportedConsumers`.
 - **Manually maintain CODEOWNERS for shared packages** - rejected because registry-driven generation keeps maintainers and review paths aligned on transfer.
 - **Create one widget-kit library per component** - rejected because cohesive families share build, docs and registry records.
@@ -108,7 +108,8 @@ Shared widget-kit packages also need an accountable maintainer and explicit supp
 
 ## References
 
-- [Scaling plan](../../scaling-plan.md)
+- [Platform architecture](../platform-architecture.md)
+- [Repository structure and team boundaries](../repository-structure.md)
 - [Domain ownership](../domain-ownership.md)
 - [Shared widget components](../shared-widget-components.md)
 - [Instrument selection panel](../../libs/widget-kit/instrument/docs/instrument.md)

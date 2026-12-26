@@ -1,16 +1,17 @@
 # Workspace
 
 The repository is an Nx workspace for Angular 22.3 libraries and applications, managed with npm and Nx 24.
-It contains the design system packages, shared widget libraries, mock domain services, the showcase host, eleven widget remotes under `apps/widgets/<domain>/<widget>`, and the workspace tooling under `tools/`.
+It contains the design system packages, shared widget libraries, mock domain services, the showcase host, twelve widget remotes under `apps/widgets/<domain>/<widget>`, and the workspace tooling under `tools/`.
+See [repository-structure.md](./repository-structure.md) for directory responsibilities and team boundaries and [platform-architecture.md](./platform-architecture.md) for how the host, widgets, compositions and releases work together.
 
 ## Projects
 
-Nx detects forty-eight projects across the design system, services, shared libraries, widget remotes, host application and tooling:
+Nx detects forty-nine projects across the design system, services, shared libraries, widget remotes, host application and tooling:
 
 - Design system packages in `libs/design-system/*` for tokens, styles, icons, UI and component domains.
 - Services in `libs/date-service`, `libs/order-service`, `libs/chat-service`, `libs/instrument-service`, `libs/research-service`, `libs/portfolio-service`, `libs/user-directory-service`.
 - Shared libraries in `libs/interop`, `libs/shared-state`, `libs/widget-frame`, `libs/widget-kit/*` and `libs/testing-utils`.
-- Widget remotes in `apps/widgets/core/`, `apps/widgets/investment-research/` and `apps/widgets/portfolio-management/`.
+- Widget remotes in `apps/widgets/core/`, `apps/widgets/investment-research/`, `apps/widgets/portfolio-management/` and `apps/widgets/trading-execution/`.
 - The showcase host in `apps/showcase`.
 - Tooling projects in `tools/projects`, `tools/ports`, `tools/widget-plugin`, `tools/local-backend`, `tools/local-widget-host`, `tools/releases` and `tools/docs-check`.
 
@@ -25,7 +26,7 @@ See [workspace-projects.md](./workspace-projects.md) for per-project entries, ke
 - `tools/local-backend` serves the shared catalog, workflow maintainer composition authoring with versioned import and export, catalogue search, composition publications, release records and per-user state, with unit tests through `npx nx run local-backend:test`; see [local-backend.md](../tools/local-backend/docs/local-backend.md).
 - `tools/docs-check` validates docs index hierarchies, local links, ADR rows, package README pointers, project docs coverage and Markdown dash style through `docs:check`; see [check-docs.md](../tools/docs-check/docs/check-docs.md).
 - `configuration/projects/` holds one reviewed ownership record per project including `sharedPackages` maintainer records.
-- `configuration/apps/<workflow-id>/` holds reviewed app seeds and shared composition fixtures, including the Batch 2 and 3 workflow owners and the Batch 4 and 5 workflow owners `operational-risk`, `regulatory-filings`, `finance-ledger`, `treasury-ops`, `people-rewards`, `data-catalog`, `analytics-workbench` and `case-management`; see [launch-gates.md](./launch-gates.md).
+- `configuration/apps/<workflow-id>/` holds reviewed app seeds and shared composition fixtures, including the trading execution example and the Batch 2 and 3 workflow owners and the Batch 4 and 5 workflow owners `operational-risk`, `regulatory-filings`, `finance-ledger`, `treasury-ops`, `people-rewards`, `data-catalog`, `analytics-workbench` and `case-management`; see [launch-gates.md](./launch-gates.md).
 - `configuration/host/`, `configuration/releases/<project-id>/` and `configuration/environments/<environment>/` hold the host runtime profile, immutable release descriptors and seeded non-production pointers.
 - `configuration/launch-gates.json` and `configuration/measurements/pilot.json` hold the reviewed production onboarding gates and pilot measurement baseline validated by `npx nx run projects:check`; see [launch-gates.md](./launch-gates.md).
 - `eslint.config.mjs` configures `@nx/enforce-module-boundaries` with the tag constraints listed in [dependency boundaries](./design-system-development.md#dependency-boundaries); `project:` and `domain:` tags classify ownership and do not constrain imports.

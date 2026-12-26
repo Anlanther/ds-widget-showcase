@@ -2,7 +2,7 @@
 
 The `Compositions` tab lets authorised workflow maintainers author shared app compositions, search the deployed widget catalogue across domains and publish versioned workflow definitions without widget release rights.
 The feature lives in `src/app/features/compositions/` and is opened from the permanent `Compositions` shell tab at `/compositions`; see [apps-directory.md](./apps-directory.md) for shell tab navigation.
-It replaces the Phase 1 placeholder that allowed composition edits only through the `manageApps` capability and raw API calls.
+It replaces the earlier placeholder that allowed composition edits only through the `manageApps` capability and raw API calls.
 The backend contract and state model live in [local-backend.md](../../../tools/local-backend/docs/local-backend.md), [widget-release-model.md](../../../docs/widget-release-model.md) and [ADR 0029](../../../docs/adr/0029-workflow-maintainer-composition-authoring-and-promotion.md).
 
 ## Access and workflow maintainers

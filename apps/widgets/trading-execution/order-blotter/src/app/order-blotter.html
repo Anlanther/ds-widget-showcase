@@ -1,0 +1,86 @@
+<app-widget-frame
+    data-test="wframe-root"
+    [title]="host().title"
+    [subtitle]="host().subtitle"
+    [icon]="host().icon"
+    [iconTone]="host().iconTone"
+    [tags]="host().tags"
+    [cols]="host().cols"
+    [rows]="host().rows"
+    [manageable]="host().manageable"
+    (edit)="requestEdit()"
+    (remove)="requestRemove()"
+>
+    @if (ordersResource.isLoading()) {
+    <ds-empty-state
+        data-test="ordblot-loading"
+        [framed]="true"
+        [loading]="true"
+        heading="Order blotter"
+        description="Loading mock orders..."
+    />
+    } @else if (errorMessage()) {
+    <ds-empty-state
+        data-test="ordblot-error"
+        [framed]="true"
+        icon="alert-triangle"
+        tone="danger"
+        heading="Orders unavailable"
+        [description]="errorMessage() ?? ''"
+    >
+        <ds-button
+            variant="secondary"
+            size="sm"
+            data-test="ordblot-retry"
+            (clicked)="reload()"
+        >
+            Retry
+        </ds-button>
+    </ds-empty-state>
+    } @else {
+    <p class="order-blotter__summary" data-test="ordblot-summary">
+        {{ summaryText() }}
+    </p>
+    <ds-table
+        data-test="ordblot-table"
+        ariaLabel="Order blotter"
+        [columns]="columns"
+        [rows]="orderRows()"
+        [striped]="true"
+        [dense]="true"
+        emptyText="No orders available."
+    >
+        <ng-template dsTableCell="reference" let-row="row">
+            <span [attr.data-test]="'ordblot-ref-' + $any(row)['id']">
+                {{ $any(row)["reference"] }}
+            </span>
+        </ng-template>
+        <ng-template dsTableCell="instrument" let-row="row">
+            <span
+                class="order-blotter__instrument"
+                [attr.data-test]="'ordblot-inst-' + $any(row)['id']"
+            >
+                {{ $any(row)["instrument"] }}
+            </span>
+        </ng-template>
+        <ng-template dsTableCell="sideLabel" let-row="row">
+            <ds-badge
+                size="sm"
+                [variant]="$any(row)['sideVariant']"
+                [attr.data-test]="'ordblot-side-' + $any(row)['id']"
+            >
+                {{ $any(row)["sideLabel"] }}
+            </ds-badge>
+        </ng-template>
+        <ng-template dsTableCell="statusLabel" let-row="row">
+            <ds-badge
+                size="sm"
+                [variant]="$any(row)['statusVariant']"
+                [attr.data-test]="'ordblot-status-' + $any(row)['id']"
+            >
+                {{ $any(row)["statusLabel"] }}
+            </ds-badge>
+        </ng-template>
+    </ds-table>
+    }
+</app-widget-frame>

@@ -1,0 +1,15 @@
+{
+    "schemaVersion": 1,
+    "projectId": "order-execution",
+    "domainId": "trading-execution",
+    "description": "Trading execution order management example widgets and mock order service.",
+    "maintainers": ["team-trading-execution"],
+    "reviewers": ["team-trading-execution"],
+    "supportedEnvironments": ["preview", "development"],
+    "releaseApprovers": {
+        "preview": ["team-trading-execution"],
+        "development": ["team-trading-execution"]
+    },
+    "integrationSuites": ["tests/trading-execution.spec.ts"],
+    "supportRunbook": "docs/domain-ownership.md"
+}

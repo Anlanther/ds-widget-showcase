@@ -2,9 +2,9 @@
 
 Status: Implemented.
 Last updated: 2026-12-25.
-This is the companion plan to [scaling-plan.md](./scaling-plan.md).
-Phase 1 and phase 2 of the scaling plan were already implemented and validated before this work started.
-Phases 3 through 5 of the scaling plan remain out of scope.
+This plan records the tooling, documentation and file-size work that followed the cross-domain platform work documented in [platform-architecture.md](./docs/platform-architecture.md) and [repository-structure.md](./docs/repository-structure.md).
+The earlier cross-domain composition and movable ownership stages were already implemented and validated before this work started.
+Release, composition authoring and workflow expansion stages remained out of scope for this plan.
 
 ## Goals delivered
 

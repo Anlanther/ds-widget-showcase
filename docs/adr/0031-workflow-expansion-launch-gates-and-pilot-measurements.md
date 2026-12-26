@@ -99,11 +99,13 @@ Production identity, hosting, storage and named release approvers remain open la
 
 ## References
 
+- [Platform architecture](../platform-architecture.md)
+- [Repository structure and team boundaries](../repository-structure.md)
+- [Domain onboarding batches](../domain-onboarding.md)
 - [Launch gates and pilot measurements](../launch-gates.md)
 - [Domain, project and ownership model](../domain-ownership.md)
 - [Widget release model](../widget-release-model.md)
 - [Testing conventions](../testing.md)
-- [Scaling plan](../../scaling-plan.md)
 - [Project validation tooling](../../tools/projects/docs/validation.md)
 - [ADR 0022](./0022-project-registry-ownership-tags-and-codeowners.md)
 - [ADR 0026](./0026-deployed-widget-catalogue-and-per-project-release-pointers.md)

@@ -1,0 +1,15 @@
+{
+    "schemaVersion": 1,
+    "projectId": "employee-directory",
+    "domainId": "people-rewards",
+    "description": "Employee and team directory service for workforce lookups, desk staffing views and reviewer or approver discovery.",
+    "maintainers": ["team-people-rewards"],
+    "reviewers": ["team-people-rewards"],
+    "supportedEnvironments": ["preview", "development"],
+    "releaseApprovers": {
+        "preview": ["team-people-rewards"],
+        "development": ["team-people-rewards"]
+    },
+    "integrationSuites": [],
+    "supportRunbook": "docs/domain-ownership.md"
+}

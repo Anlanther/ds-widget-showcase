@@ -1,6 +1,7 @@
 # Launch Gates and Pilot Measurements
 
-Phase 5 expands Showcase by workflow and records the evidence needed before adding more production projects.
+Showcase expands by workflow and records the evidence needed before adding more production projects.
+The batch sequence and current domain onboarding status live in [domain-onboarding.md](./domain-onboarding.md).
 The reviewed records are `configuration/launch-gates.json` and `configuration/measurements/pilot.json`, and `npx nx run projects:check` validates both beside the project registry, ownership tags, app seeds, composition fixtures and CODEOWNERS.
 Production identity, hosting, storage, credentials and named release approvers remain explicit launch decisions, so the approved production project list stays empty until those choices are made; see [ADR 0031](./adr/0031-workflow-expansion-launch-gates-and-pilot-measurements.md).
 
@@ -32,7 +33,7 @@ The specs print `[pilot-measurement]` lines when they capture the timing and req
 
 | Metric                      | Recorded value                                                                                                                                        | Budget or target                                        | Evidence                                                                                               |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Cross-domain reuse          | 11 workflows, 11 cross-domain workflows, 50 cross-domain placements, 6 widget types reused across workflows, 1 shared package with multiple consumers | Recomputed from fixtures on every `projects:check`      | `configuration/apps/*/composition.json`, widget inventory, project registry                            |
+| Cross-domain reuse          | 12 workflows, 11 cross-domain workflows, 50 cross-domain placements, 6 widget types reused across workflows, 1 shared package with multiple consumers | Recomputed from fixtures on every `projects:check`      | `configuration/apps/*/composition.json`, widget inventory, project registry                            |
 | Time to compose a workspace | 1234 ms                                                                                                                                               | 30000 ms                                                | `tests/composition-authoring.spec.ts` via `npm run test:visual -- tests/composition-authoring.spec.ts` |
 | Release lead time           | 4969 ms                                                                                                                                               | 30000 ms                                                | `tests/release/release-catalogue.spec.ts` via `npm run test:release`                                   |
 | Catalogue startup requests  | 1 catalogue request, 3 used remote entry requests, 0 unused remote entry requests                                                                     | At most 1 catalogue request and 0 unused remote entries | `tests/release/release-catalogue.spec.ts` via `npm run test:release`                                   |
@@ -44,6 +45,7 @@ The deterministic catalogue startup metric asserts that opening a workspace requ
 ## Batch 4 and 5 workflow onboarding
 
 Batch 4 and Batch 5 workflow owners are registered as workflow-only projects with reviewed app and composition fixtures that reuse existing widget remotes across domains.
+The broader batch order and registration status live in [domain-onboarding.md](./domain-onboarding.md).
 They carry maintainer and reviewer teams, preview and development environments, explicit fixture release approvers and the shared integration suite `tests/workflow-expansion.spec.ts`.
 
 | Project ID              | Domain                 | Batch   | Seeded workflow       | Notes                                                               |
@@ -85,7 +87,10 @@ npm run docs:check
 
 ## Related documents
 
+- [Repository structure and team boundaries](./repository-structure.md)
+- [Platform architecture](./platform-architecture.md)
 - [Domain, project and ownership model](./domain-ownership.md)
+- [Domain onboarding batches](./domain-onboarding.md)
 - [Widget release model](./widget-release-model.md)
 - [Deployment](./deployment.md)
 - [Testing conventions](./testing.md)

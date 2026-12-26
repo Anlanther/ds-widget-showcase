@@ -46,7 +46,7 @@ Launch gates and pilot measurements live in `configuration/launch-gates.json` an
 
 ## Composition authoring and publication API tests
 
-Use the seeded fixtures and local personas to cover Phase 4 authoring behavior:
+Use the seeded fixtures and local personas to cover workflow maintainer authoring behavior:
 
 1. Export a fixture with `GET /api/compositions/<workflow-id>/export`, then import it with `POST /api/compositions/import` using the current `expectedRevision`; assert `imported: false`, `unchanged: true` and no revision bump.
 2. Import a changed placement with the current revision and assert the next revision; resend with a stale `expectedRevision` and assert `409`.

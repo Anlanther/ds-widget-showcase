@@ -2,7 +2,7 @@
 
 Use this checklist when adding a widget remote or promoting an existing widget into a new owning project.
 It replaces scattered onboarding notes in generator, ownership and backend documents.
-For scaling background, see [scaling-plan.md](../scaling-plan.md) and [domain-ownership.md](./domain-ownership.md).
+For repository structure and platform background, see [repository-structure.md](./repository-structure.md), [platform-architecture.md](./platform-architecture.md) and [domain-ownership.md](./domain-ownership.md).
 
 ## 1. Prepare ownership
 

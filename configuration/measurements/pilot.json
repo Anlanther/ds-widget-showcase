@@ -9,7 +9,7 @@
     ],
     "metrics": {
         "crossDomainReuse": {
-            "workflowsTotal": 11,
+            "workflowsTotal": 12,
             "crossDomainWorkflows": 11,
             "crossDomainPlacements": 50,
             "widgetTypesReusedAcrossWorkflows": 6,

@@ -22,8 +22,8 @@ Accepted
 Local preview discovers widgets from `module-federation.manifest.json` and executes each remote's `./Metadata` expose with `loadRemote`.
 That is convenient for development but cannot serve as a deployed catalogue: it executes every remote before a widget is rendered, has no immutable versions, and cannot express which release each project currently serves.
 Phase 2 made widget ownership and paths movable, but promoting a widget still required editing shared development files and rebuilding or redeploying the host.
-The scaling plan requires immutable release descriptors, independent per-project non-production pointers, a core-managed catalogue snapshot and an audited disable control with an unavailable placeholder.
-Production hosting, storage, identity and named release approvers remain explicit launch decisions, so this phase proves the model locally with synthetic fixtures.
+The platform architecture requires immutable release descriptors, independent per-project non-production pointers, a core-managed catalogue snapshot and an audited disable control with an unavailable placeholder.
+Production hosting, storage, identity and named release approvers remain explicit launch decisions, so the local implementation proves the model with synthetic fixtures.
 
 ## Decision
 
@@ -86,6 +86,8 @@ Production hosting, storage, identity and named release approvers remain explici
 
 ## References
 
+- [Platform architecture](../platform-architecture.md)
+- [Repository structure and team boundaries](../repository-structure.md)
 - [Widget release model](../widget-release-model.md)
 - [Deployment](../deployment.md)
 - [Local backend](../../tools/local-backend/docs/local-backend.md)

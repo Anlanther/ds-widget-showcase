@@ -3,6 +3,8 @@
 `order-service` (`@order-service/order-service`) provides a shared Angular service for querying and mocking order data in widgets and shared widget components.
 The service imports and optionally injects `HttpClient` from `@angular/common/http`, so widgets and shared widget components can consume the mock data without registering an HTTP provider.
 Its methods return cold RxJS `Observable`s that emit local fixture data after a random 1 to 3 second delay until backend endpoints are wired.
+The library is owned by the `order-execution` project under `trading-execution` and carries `project:order-execution` and `domain:trading-execution` ownership tags.
+The `order-blotter` widget and the seeded `Trading Execution` app demonstrate it for the trading execution domain, while the existing `core-grid` and `core-chart` examples continue to consume it cross-domain.
 
 ## Public API
 

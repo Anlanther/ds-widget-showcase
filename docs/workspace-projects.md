@@ -2,7 +2,7 @@
 
 This reference describes each Nx project in the workspace, its package or application name, key paths, and build outputs.
 Each project group has a dedicated reference document.
-[workspace.md](./workspace.md) covers workspace configuration and quick starts, [workspace-commands.md](./workspace-commands.md) lists common commands, and [docs/index.md](./index.md) routes through group and package documentation indexes.
+[workspace.md](./workspace.md) covers workspace configuration and quick starts, [repository-structure.md](./repository-structure.md) covers directory responsibilities and boundaries, [platform-architecture.md](./platform-architecture.md) explains how the platform works end to end, [workspace-commands.md](./workspace-commands.md) lists common commands, and [docs/index.md](./index.md) routes through group and package documentation indexes.
 
 ## Project groups
 

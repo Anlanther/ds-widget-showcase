@@ -1,0 +1,23 @@
+{
+    "schemaVersion": 1,
+    "workflowId": "trading-execution",
+    "appId": "builtin:trading-execution",
+    "ownerProjectId": "order-execution",
+    "workspaces": [
+        {
+            "key": "execution",
+            "widgetTypes": ["order-blotter"],
+            "placements": [
+                {
+                    "placementId": "d9000000-0000-4000-8000-000000000001",
+                    "widgetType": "order-blotter",
+                    "x": 0,
+                    "y": 0,
+                    "cols": 12,
+                    "rows": 6
+                }
+            ],
+            "requiredLinks": []
+        }
+    ]
+}

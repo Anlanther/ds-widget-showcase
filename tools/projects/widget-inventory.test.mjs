@@ -72,6 +72,12 @@ test("moved widget remotes keep stable Nx names, containers, ports and types", (
             container: "widgets_portfolio_exposure",
             port: 4211,
         },
+        "order-blotter": {
+            directory: "apps/widgets/trading-execution/order-blotter",
+            projectName: "widgets-order-blotter",
+            container: "widgets_order_blotter",
+            port: 4212,
+        },
     };
     assert.equal(inventory.widgets.length, Object.keys(expected).length);
     for (const [type, values] of Object.entries(expected)) {

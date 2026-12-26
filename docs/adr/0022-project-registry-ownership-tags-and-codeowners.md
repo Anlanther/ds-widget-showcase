@@ -20,7 +20,7 @@ Accepted
 
 All eight existing widget remotes sat flat under `apps/widgets` without a project or domain record.
 Nx projects only carried `scope:widgets` and `type:widget-remote`, so ownership, reviewers, release rights and support contacts lived only in team knowledge.
-The scaling plan needs domains and projects as durable records while keeping widgets composable across domains.
+The platform architecture needs domains and projects as durable records while keeping widgets composable across domains.
 Domain must not become a permission rule or a placement restriction.
 The existing repository has no `configuration/projects` registry and no `.github/CODEOWNERS` file.
 Existing widget remotes must keep their Nx project names, widget type IDs, federation containers and placement IDs through ownership and path changes.
@@ -89,7 +89,9 @@ The pilot must work locally with fixture team IDs before production approvers or
 ## References
 
 - [Domain, project and ownership model](../domain-ownership.md)
-- [Scaling plan](../../scaling-plan.md)
+- [Domain onboarding batches](../domain-onboarding.md)
+- [Platform architecture](../platform-architecture.md)
+- [Repository structure and team boundaries](../repository-structure.md)
 - [Workspace configuration](../workspace.md)
 - [Local backend](../../tools/local-backend/docs/local-backend.md)
 - [Interop message catalog](../../libs/interop/docs/message-catalog.md)

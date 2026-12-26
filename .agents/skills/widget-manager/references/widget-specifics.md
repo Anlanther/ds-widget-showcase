@@ -41,6 +41,14 @@ See `libs/widget-kit/instrument/docs/index.md`.
 | `security-search`    | `apps/widgets/investment-research/security-search`     | `widgets-security-search`    | `widgets_security_search`    | 4209 |
 | `credit-ratings`     | `apps/widgets/investment-research/credit-ratings`      | `widgets-credit-ratings`     | `widgets_credit_ratings`     | 4210 |
 | `portfolio-exposure` | `apps/widgets/portfolio-management/portfolio-exposure` | `widgets-portfolio-exposure` | `widgets_portfolio_exposure` | 4211 |
+| `order-blotter`      | `apps/widgets/trading-execution/order-blotter`         | `widgets-order-blotter`      | `widgets_order_blotter`      | 4212 |
+
+### Order Blotter
+
+- Trading execution example widget at `apps/widgets/trading-execution/order-blotter` with widget type `order-blotter`, Nx project `widgets-order-blotter`, container `widgets_order_blotter`, and display name `Order Blotter` on port `4212`.
+- Owned by `order-execution` under `trading-execution`; loads mock orders from `OrderService.listOrders()` with `resource()` and `firstValueFrom(...)`, renders summary counts and a `ds-table`, and keeps no persisted state.
+- Uses the `ordblot` scope with stable order ID cells `ordblot-ref-<orderId>`, `ordblot-inst-<orderId>`, `ordblot-side-<orderId>` and `ordblot-status-<orderId>`.
+- The seeded `Trading Execution` app composes only `order-blotter`; showcase coverage lives in `tests/trading-execution.spec.ts` and the project record uses that suite as its integration suite.
 
 ### Core Filter
 

@@ -71,7 +71,7 @@ test.describe("composition authoring", () => {
         await page.getByTestId("shell-tab-compositions").click();
         await expect(page.getByTestId("composer-heading")).toBeVisible();
         await expect(page.getByTestId("composer-summary")).toContainText(
-            "11 shared compositions",
+            "12 shared compositions",
         );
 
         const composeStartedAt = DateService.nowMillis();

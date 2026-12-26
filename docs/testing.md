@@ -48,6 +48,7 @@ data-test="<scope>-<target>"</target></scope>
 | `secsearch`  | Security Search research widget                    |
 | `credrat`    | Credit Ratings research widget                     |
 | `pfexpo`     | Portfolio Exposure widget                          |
+| `ordblot`    | Order Blotter trading execution widget             |
 | `composer`   | Compositions page, list and toolbar                |
 | `compedit`   | Composition editor and placements                  |
 | `compcat`    | Composition catalogue search and results           |
@@ -117,7 +118,7 @@ npm run test:visual -- tests/research-workspace.spec.ts tests/composition-author
 
 ## Composition authoring coverage
 
-`tests/composition-authoring.spec.ts` covers Phase 4 workflow maintainer authoring and promotion through the `Compositions` tab and local backend APIs:
+`tests/composition-authoring.spec.ts` covers workflow maintainer authoring and promotion through the `Compositions` tab and local backend APIs:
 
 - `analyst` opens the `Research Task Routing` composition, adds a cross-domain `portfolio-exposure` widget to the `Routing` workspace, saves revision `2`, publishes it to `development` as publication `2`, and receives `403` when attempting to promote the `portfolio-exposure` widget release pointer without its release approver team.
 - The same test exports the versioned `composition-export` document through the UI, imports the unchanged document through the UI, sees an idempotent unchanged import at revision `2`, and receives `409` for a stale API import with expected revision `1`.
@@ -138,11 +139,23 @@ npm run test:visual -- tests/composition-authoring.spec.ts tests/workflow-expans
 
 ## Batch 4 and 5 workflow expansion coverage
 
-`tests/workflow-expansion.spec.ts` covers the Phase 5 workflow onboarding and workflow maintainer boundary:
+`tests/workflow-expansion.spec.ts` covers workflow onboarding and the workflow maintainer boundary:
 
 - `analyst` sees all Batch 4 and 5 seeded apps, opens `Operational Risk`, selects an instrument in the oversight workspace and verifies Credit Ratings and Portfolio Exposure update, then switches to the incidents workspace and verifies the core filter, grid and chart render.
 - `analyst` is a workflow maintainer for `operational-risk` and `analytics-workbench` through `GET /api/projects`, authors `operational-risk` in the `Compositions` page, saves revision `2`, publishes publication `2` to development, and verifies all Batch 4 and 5 seeded workflows are present in the published composition list without gaining widget release rights.
 - The launch-gate and pilot-measurement records are validated by `npx nx run projects:check` and their tooling tests in `tools/projects/launch-gates.test.mjs` and `tools/projects/pilot-measurements.test.mjs`, not by a separate browser workflow.
+
+## Trading execution example coverage
+
+`tests/trading-execution.spec.ts` is the integration suite registered by the `order-execution` project under `trading-execution`.
+It opens the seeded `Trading Execution` app as `admin`, verifies the `order-blotter` widget loads without a host change, and checks the summary and stable order row test IDs against the `@order-service/order-service` fixtures.
+Run it with:
+
+```sh
+npx nx run projects:check
+npx nx run ports:check
+npm run test:visual -- tests/trading-execution.spec.ts
+```
 
 ## Widget release coverage
 

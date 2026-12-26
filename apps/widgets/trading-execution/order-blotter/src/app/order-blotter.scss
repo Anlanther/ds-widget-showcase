@@ -1,0 +1,16 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+    height: 100%;
+    min-height: 0;
+}
+
+.order-blotter__summary {
+    @include ds.muted-text(sm);
+    margin: 0 0 var(--ds-space-3);
+}
+
+.order-blotter__instrument {
+    @include ds.truncate();
+}

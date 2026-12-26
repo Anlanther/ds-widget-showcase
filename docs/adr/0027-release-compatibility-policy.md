@@ -20,7 +20,7 @@ Accepted
 
 Widget remotes deploy independently of the showcase host, but compatibility was previously assumed from successful local builds and the `loaded-first` shared runtime strategy in `tools/module-federation/shared.ts`.
 That strategy is a local preview convenience and does not prove that a remote supports a deployed host contract or that shared singleton versions match.
-The scaling plan requires every artefact to publish a host-contract version range and shared-runtime requirements, and the catalogue to reject incompatible releases before activation.
+The platform architecture requires every artefact to publish a host-contract version range and shared-runtime requirements, and the catalogue to reject incompatible releases before activation.
 Widget state schema versions also need to be recorded so rollback decisions account for migrations.
 A compatibility policy must be enforced in data-only tooling without executing remote code.
 
@@ -74,6 +74,7 @@ A compatibility policy must be enforced in data-only tooling without executing r
 
 ## References
 
+- [Platform architecture](../platform-architecture.md)
 - [Widget release model](../widget-release-model.md)
 - [Release validation tooling](../../tools/releases/docs/releases.md)
 - [Widget metadata](../../libs/shared-state/docs/widget-metadata.md)

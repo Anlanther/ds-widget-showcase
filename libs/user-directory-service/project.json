@@ -3,7 +3,11 @@
     "$schema": "../../node_modules/nx/schemas/project-schema.json",
     "sourceRoot": "libs/user-directory-service/src",
     "prefix": "user",
-    "tags": ["type:util"],
+    "tags": [
+        "type:util",
+        "project:employee-directory",
+        "domain:people-rewards"
+    ],
     "projectType": "library",
     "release": {
         "version": {

@@ -50,6 +50,7 @@ Use the existing scope for an owner. Add a new short alias to this table when an
 | `secsearch`  | Security Search research widget                    |
 | `credrat`    | Credit Ratings research widget                     |
 | `pfexpo`     | Portfolio Exposure widget                          |
+| `ordblot`    | Order Blotter trading execution widget             |
 | `composer`   | Compositions page, list and toolbar                |
 | `compedit`   | Composition editor and placements                  |
 | `compcat`    | Composition catalogue search and results           |

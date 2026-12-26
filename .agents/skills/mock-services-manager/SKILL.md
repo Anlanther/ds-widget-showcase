@@ -11,7 +11,7 @@ The guiding rule is that every mock service behaves like a slow remote API: cold
 ## Rules
 
 - Mock service libraries include `libs/order-service`, `libs/instrument-service`, `libs/user-directory-service`, `libs/chat-service`, and the domain-owned pilot adapters `libs/research-service` and `libs/portfolio-service`; each exports an Angular `@Service()` singleton from its own path alias.
-- `libs/date-service` is a shared core date utility rather than a mock domain service and stays outside the domain service rule; `libs/research-service` and `libs/portfolio-service` are owned by the `issuer-research` and `portfolio-exposure` projects and use narrow public contracts for their consumers. `libs/instrument-service`, `libs/order-service`, `libs/chat-service` and `libs/user-directory-service` are shared mock domain services, while `tools/local-backend` is the separate local HTTP mock backend.
+- `libs/date-service` is a shared core date utility rather than a mock domain service and stays outside the domain service rule; `libs/research-service` and `libs/portfolio-service` are owned by `issuer-research` and `portfolio-exposure`; `libs/order-service` is owned by `order-execution` under `trading-execution`; and `libs/user-directory-service` is owned by `employee-directory` under `people-rewards` for employee and team lookups, desk staffing views and reviewer or approver discovery. Those domain-owned services use narrow public contracts for their consumers, while `libs/instrument-service` and `libs/chat-service` remain shared mock domain services and `tools/local-backend` is the separate local HTTP mock backend.
 - `tools/local-backend` owns shared definition, composition, release descriptor, environment pointer, catalogue snapshot, disabled widget and audit records with expected-revision checks, access filtering and deterministic fixture reset; do not add those records to mock service libraries. Seed them from `configuration/projects`, `configuration/apps`, `configuration/releases`, `configuration/environments` and `configuration/host`, and add negative tests for `400`, `403` and `409` cases beside the happy path.
 - Widgets and `@widget-kit/*` shared components consume services through injection; components never inject `HttpClient` directly.
 - Every mock service response must wait a random 1 to 3 seconds before emitting.
@@ -54,8 +54,8 @@ The guiding rule is that every mock service behaves like a slow remote API: cold
 Run lint and build for every touched library:
 
 ```sh
-npx nx run-many -t lint -p order-service,instrument-service,research-service,portfolio-service,user-directory-service --skip-nx-cache
-npx nx run-many -t build -p order-service,instrument-service,research-service,portfolio-service,user-directory-service --skip-nx-cache
+npx nx run-many -t lint -p order-service,instrument-service,chat-service,research-service,portfolio-service,user-directory-service --skip-nx-cache
+npx nx run-many -t build -p order-service,instrument-service,chat-service,research-service,portfolio-service,user-directory-service --skip-nx-cache
 npx nx run projects:check
 npx nx run releases:check
 ```

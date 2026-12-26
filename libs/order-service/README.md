@@ -1,7 +1,7 @@
 # order-service
 
-Mock async order data and query service for workspace widgets.
-Published as `@order-service/order-service`.
+Mock async order data and query service for workspace widgets, order blotter reviews and trading execution workflows.
+Published as `@order-service/order-service` and owned by `order-execution` under `trading-execution`.
 
 ## Documentation
 

@@ -75,9 +75,7 @@ test.describe("Batch 4 and 5 workflow expansion", () => {
             }[];
             return apps.map((app) => app.id);
         });
-        expect(appIds).toEqual(
-            expect.arrayContaining(BATCH_45_APP_IDS),
-        );
+        expect(appIds).toEqual(expect.arrayContaining(BATCH_45_APP_IDS));
 
         await expect(
             page.getByTestId("app-card-operational-risk"),
@@ -94,7 +92,9 @@ test.describe("Batch 4 and 5 workflow expansion", () => {
         const securitySearch = page.locator(
             '[data-test="secsearch-root"]:visible',
         );
-        const creditRatings = page.locator('[data-test="credrat-root"]:visible');
+        const creditRatings = page.locator(
+            '[data-test="credrat-root"]:visible',
+        );
         const exposure = page.locator('[data-test="pfexpo-root"]:visible');
         await securitySearch
             .getByTestId("secsearch-select-instrument-001")
@@ -148,7 +148,7 @@ test.describe("Batch 4 and 5 workflow expansion", () => {
         await page.getByTestId("shell-tab-compositions").click();
         await expect(page.getByTestId("composer-heading")).toBeVisible();
         await expect(page.getByTestId("composer-summary")).toContainText(
-            "11 shared compositions",
+            "12 shared compositions",
         );
         await page.getByTestId("composer-edit-operational-risk").click();
         const editor = page.getByTestId("compedit-root");

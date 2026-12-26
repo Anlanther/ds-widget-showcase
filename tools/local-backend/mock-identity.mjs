@@ -38,6 +38,7 @@ export const MOCK_PERSONAS = [
             "team-finance-accounting",
             "team-treasury-capital",
             "team-people-rewards",
+            "team-trading-execution",
             "team-data-governance",
             "team-analytics-reporting",
         ],
