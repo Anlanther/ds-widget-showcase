@@ -18,8 +18,20 @@ test.describe("admin app and workspace catalog", () => {
             name: "Risk Review",
             description: "Review trading risk",
             tags: "risk, review",
+            category: "Risk",
         });
         await expect(page.getByTestId("app-card-risk-review")).toBeVisible();
+        const riskCard = page
+            .getByTestId("app-card-risk-review")
+            .locator(".ds-card");
+        await expect(riskCard).toHaveAttribute("data-accent", "");
+        await expect
+            .poll(() =>
+                riskCard.evaluate((element) =>
+                    element.style.getPropertyValue("--ds-card-accent"),
+                ),
+            )
+            .toContain("--ds-accent-color-red");
 
         await page.reload();
         await shellPage.expectAppsDirectory();
@@ -55,12 +67,17 @@ test.describe("admin app and workspace catalog", () => {
             readonly {
                 readonly id: string;
                 readonly name: string;
+                readonly category: string;
                 readonly workspaces: readonly {
                     readonly key: string;
                     readonly layoutMode?: string;
                 }[];
             }[]
         >(page, "/api/apps");
+        expect(
+            apps.body.find((app) => app.name === "Risk Review Updated")
+                ?.category,
+        ).toBe("Risk");
         expect(
             apps.body
                 .find((app) => app.name === "Risk Review Updated")
@@ -102,6 +119,85 @@ test.describe("admin app and workspace catalog", () => {
         await expect(page.getByTestId("shell-tab-risk-review")).toHaveCount(0);
     });
 
+    test("app categories are controlled and validated by the catalog", async ({
+        page,
+        authorizePage,
+        shellPage,
+    }) => {
+        await page.goto(APP_URLS.root);
+        await authorizePage.signIn();
+        await shellPage.expectAppsDirectory();
+
+        await page.getByTestId("apps-create").click();
+        const dialog = page.getByRole("dialog", { name: "Create app" });
+        await expect(dialog).toBeVisible();
+        await dialog
+            .getByTestId("appedit-category")
+            .getByRole("combobox")
+            .click();
+        await expect(page.getByRole("option")).toHaveCount(16);
+        await expect(
+            page.getByRole("option", { name: "Data Governance", exact: true }),
+        ).toBeVisible();
+        await expect(
+            page.getByRole("option", { name: "Personal", exact: true }),
+        ).toHaveCount(0);
+        await page.keyboard.press("Escape");
+        await dialog.getByTestId("appedit-cancel").click();
+
+        const result = await page.evaluate(async () => {
+            const post = (category: string) =>
+                fetch("/api/apps", {
+                    method: "POST",
+                    headers: { "content-type": "application/json" },
+                    body: JSON.stringify({
+                        name: "Category Check",
+                        description: "",
+                        category,
+                        tags: [],
+                        icon: "grid",
+                        iconTone: "primary",
+                    }),
+                });
+            const invalid = await post("Personal");
+            const invalidBody = (await invalid.json()) as { error?: string };
+            const normalized = await post(" risk ");
+            const normalizedBody = (await normalized.json()) as {
+                id?: string;
+                category?: string;
+            };
+            const registryResponse = await fetch("/api/app-categories");
+            const registry = (await registryResponse.json()) as {
+                defaultCategory?: string;
+                categories?: readonly unknown[];
+            };
+            if (normalized.ok && normalizedBody.id) {
+                await fetch(
+                    `/api/apps/${encodeURIComponent(normalizedBody.id)}`,
+                    { method: "DELETE" },
+                );
+            }
+            return {
+                invalidStatus: invalid.status,
+                invalidError: invalidBody.error,
+                normalizedStatus: normalized.status,
+                normalizedCategory: normalizedBody.category,
+                registryStatus: registryResponse.status,
+                defaultCategory: registry.defaultCategory,
+                categoryCount: registry.categories?.length,
+            };
+        });
+        expect(result).toEqual({
+            invalidStatus: 400,
+            invalidError: "App category is invalid.",
+            normalizedStatus: 201,
+            normalizedCategory: "Risk",
+            registryStatus: 200,
+            defaultCategory: "General",
+            categoryCount: 16,
+        });
+    });
+
     test("non-admin users cannot manage apps or workspaces", async ({
         page,
         authorizePage,
@@ -138,7 +234,7 @@ test.describe("admin app and workspace catalog", () => {
                 body: JSON.stringify({
                     name: "Forbidden",
                     description: "",
-                    category: "Test",
+                    category: "General",
                     tags: [],
                     icon: "grid",
                     iconTone: "primary",

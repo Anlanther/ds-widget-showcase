@@ -10,6 +10,8 @@ export type DsDeepPartial<T> = {
     [K in keyof T]?: T[K] extends object ? DsDeepPartial<T[K]> : T[K];
 };
 
+export type DsAccentTokens = Record<string, string>;
+
 export interface DsColorTokens {
     primary: string;
     primaryHover: string;
@@ -93,6 +95,7 @@ export interface DsZIndexTokens {
 
 export interface DsThemeTokens {
     colors: DsColorTokens;
+    accents: DsAccentTokens;
     typography: DsTypographyTokens;
     radius: DsRadiusTokens;
     shadow: DsShadowTokens;
@@ -127,6 +130,8 @@ export interface DsDensityTokens {
     iconSizeXl: string;
     cardPadding: string;
     tabBarHeight: string;
+    /** Shared thickness for accent lines and similar indicators. */
+    accentWidth: string;
     /** Minimum hit area for interactive controls on coarse pointers. */
     touchTargetMin: string;
     /** Minimum font size for text-entry controls to avoid mobile auto-zoom. */

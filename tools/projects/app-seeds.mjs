@@ -1,6 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+    canonicalAppCategoryLabel,
+    readAppCategoryRegistry,
+} from "./app-categories.mjs";
 
 export const DEFAULT_WORKSPACE_ROOT = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
@@ -72,7 +76,7 @@ function validateWorkspace(workspace, index) {
     return errors;
 }
 
-export function validateConfiguredAppSeed(app, folderName) {
+export function validateConfiguredAppSeed(app, folderName, registry) {
     const errors = [];
     if (!isRecord(app)) {
         return ["App seed must be a JSON object."];
@@ -97,6 +101,10 @@ export function validateConfiguredAppSeed(app, folderName) {
     }
     if (!isNonEmptyString(app["category"])) {
         errors.push("category must be a non-empty string.");
+    } else if (!canonicalAppCategoryLabel(registry, app["category"])) {
+        errors.push(
+            `category "${app["category"].trim()}" must be a canonical category from configuration/app-categories.json.`,
+        );
     }
     if (!Array.isArray(app["tags"]) || !app["tags"].every(isNonEmptyString)) {
         errors.push("tags must be an array of non-empty strings.");
@@ -130,6 +138,9 @@ export function loadConfiguredAppSeeds(workspaceRoot = DEFAULT_WORKSPACE_ROOT) {
     const appsRoot = path.join(workspaceRoot, "configuration", "apps");
     const errors = [];
     const apps = [];
+    const { registry, errors: categoryRegistryErrors } =
+        readAppCategoryRegistry(workspaceRoot);
+    errors.push(...categoryRegistryErrors);
     if (!fs.existsSync(appsRoot)) {
         return { apps, errors };
     }
@@ -151,7 +162,7 @@ export function loadConfiguredAppSeeds(workspaceRoot = DEFAULT_WORKSPACE_ROOT) {
             );
             continue;
         }
-        const seedErrors = validateConfiguredAppSeed(app, entry.name);
+        const seedErrors = validateConfiguredAppSeed(app, entry.name, registry);
         for (const error of seedErrors) {
             errors.push(`configuration/apps/${entry.name}/app.json: ${error}`);
         }
@@ -161,7 +172,7 @@ export function loadConfiguredAppSeeds(workspaceRoot = DEFAULT_WORKSPACE_ROOT) {
                 slug: app["slug"].trim(),
                 name: app["name"].trim(),
                 description: String(app["description"]).trim(),
-                category: app["category"].trim(),
+                category: canonicalAppCategoryLabel(registry, app["category"]),
                 tags: app["tags"].map((tag) => tag.trim()),
                 icon: app["icon"].trim(),
                 iconTone: app["iconTone"],

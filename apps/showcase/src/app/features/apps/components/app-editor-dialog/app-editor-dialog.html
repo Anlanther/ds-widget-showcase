@@ -27,14 +27,13 @@
             autocomplete="off"
         />
 
-        <ds-input
+        <ds-select
             data-test="appedit-category"
             label="Category"
-            hint="Used to match suggestions"
+            hint="Used to match suggestions and card accents"
+            [options]="categoryOptions()"
             [value]="category()"
-            (valueChange)="category.set($event)"
-            (submitted)="onSave()"
-            autocomplete="off"
+            (valueChange)="onCategoryChange($event)"
         />
 
         <ds-input

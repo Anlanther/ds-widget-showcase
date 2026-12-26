@@ -1,6 +1,7 @@
 import {
     Component,
     computed,
+    inject,
     input,
     linkedSignal,
     model,
@@ -18,21 +19,26 @@ import {
 import type { DsSelectValue } from "@design-system/forms";
 import { DsDialog, DsDialogFooter } from "@design-system/overlays";
 import {
-    CREATE_APP_DEFAULT_CATEGORY,
     CREATE_APP_DEFAULT_ICON,
     CREATE_APP_DEFAULT_ICON_TONE,
     CREATE_APP_ICON_OPTIONS,
     CREATE_APP_ICON_TONE_OPTIONS,
     isAppIconTone,
 } from "../../constants/create-app.constants";
+import type { AppCategoryRegistry } from "../../models/app-category.model";
 import type {
     AppEditorValue,
     CatalogApp,
 } from "../../models/catalog-app.model";
+import { AppCategoriesStore } from "../../state/app-categories/app-categories.store";
 
 interface AppEditorSource {
     readonly open: boolean;
     readonly app: CatalogApp | undefined;
+}
+
+interface AppEditorCategorySource extends AppEditorSource {
+    readonly registry: AppCategoryRegistry;
 }
 
 function parseTags(value: string): readonly string[] {
@@ -71,10 +77,16 @@ function parseTags(value: string): readonly string[] {
     styleUrl: "./app-editor-dialog.scss",
 })
 export class AppEditorDialog {
+    private readonly appCategories = inject(AppCategoriesStore);
+
     readonly open = model<boolean>(false);
     readonly app = input<CatalogApp | undefined>(undefined);
     readonly saved = output<AppEditorValue>();
 
+    protected readonly categoryOptions = computed(
+        () => this.appCategories.options(),
+        { debugName: "appEditorDialog.categoryOptions" },
+    );
     protected readonly iconOptions = CREATE_APP_ICON_OPTIONS;
     protected readonly iconToneOptions = CREATE_APP_ICON_TONE_OPTIONS;
 
@@ -84,6 +96,14 @@ export class AppEditorDialog {
             app: this.app(),
         }),
         { debugName: "appEditorDialog.source" },
+    );
+    private readonly categorySource = computed<AppEditorCategorySource>(
+        () => ({
+            open: this.open(),
+            app: this.app(),
+            registry: this.appCategories.registry(),
+        }),
+        { debugName: "appEditorDialog.categorySource" },
     );
     protected readonly isEditing = computed(() => this.app() !== undefined, {
         debugName: "appEditorDialog.isEditing",
@@ -104,18 +124,20 @@ export class AppEditorDialog {
         computation: ({ app }) => app?.name ?? "",
         debugName: "appEditorDialog.name",
     });
-    protected readonly descriptionText = linkedSignal<AppEditorSource, string>(
+    protected readonly descriptionText = linkedSignal<AppEditorSource, string>({
+        source: this.source,
+        computation: ({ app }) => app?.description ?? "",
+        debugName: "appEditorDialog.descriptionText",
+    });
+    protected readonly category = linkedSignal<AppEditorCategorySource, string>(
         {
-            source: this.source,
-            computation: ({ app }) => app?.description ?? "",
-            debugName: "appEditorDialog.descriptionText",
+            source: this.categorySource,
+            computation: ({ app, registry }) =>
+                this.appCategories.canonicalCategory(app?.category) ??
+                registry.defaultCategory,
+            debugName: "appEditorDialog.category",
         },
     );
-    protected readonly category = linkedSignal<AppEditorSource, string>({
-        source: this.source,
-        computation: ({ app }) => app?.category ?? CREATE_APP_DEFAULT_CATEGORY,
-        debugName: "appEditorDialog.category",
-    });
     protected readonly tagsText = linkedSignal<AppEditorSource, string>({
         source: this.source,
         computation: ({ app }) => app?.tags.join(", ") ?? "",
@@ -126,14 +148,14 @@ export class AppEditorDialog {
         computation: ({ app }) => app?.icon ?? CREATE_APP_DEFAULT_ICON,
         debugName: "appEditorDialog.icon",
     });
-    protected readonly iconTone = linkedSignal<
-        AppEditorSource,
-        DsCardIconTone
-    >({
-        source: this.source,
-        computation: ({ app }) => app?.iconTone ?? CREATE_APP_DEFAULT_ICON_TONE,
-        debugName: "appEditorDialog.iconTone",
-    });
+    protected readonly iconTone = linkedSignal<AppEditorSource, DsCardIconTone>(
+        {
+            source: this.source,
+            computation: ({ app }) =>
+                app?.iconTone ?? CREATE_APP_DEFAULT_ICON_TONE,
+            debugName: "appEditorDialog.iconTone",
+        },
+    );
     private readonly attempted = linkedSignal<AppEditorSource, boolean>({
         source: this.source,
         computation: () => false,
@@ -155,12 +177,22 @@ export class AppEditorDialog {
         { debugName: "appEditorDialog.nameError" },
     );
     private readonly isValid = computed(
-        () => this.name().trim().length > 0 && this.icon().length > 0,
+        () =>
+            this.name().trim().length > 0 &&
+            this.icon().length > 0 &&
+            this.appCategories.isCategory(this.category()),
         { debugName: "appEditorDialog.isValid" },
     );
 
     protected onOpenChange(open: boolean): void {
         this.open.set(open);
+    }
+
+    protected onCategoryChange(value: DsSelectValue): void {
+        const category = this.appCategories.canonicalCategory(value);
+        if (category) {
+            this.category.set(category);
+        }
     }
 
     protected onIconChange(value: DsSelectValue): void {
@@ -183,7 +215,9 @@ export class AppEditorDialog {
         this.saved.emit({
             name: this.name().trim(),
             description: this.descriptionText().trim(),
-            category: this.category().trim() || CREATE_APP_DEFAULT_CATEGORY,
+            category:
+                this.appCategories.canonicalCategory(this.category()) ??
+                this.appCategories.defaultCategory(),
             tags: this.tags(),
             icon: this.icon(),
             iconTone: this.iconTone(),

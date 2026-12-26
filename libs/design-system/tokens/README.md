@@ -2,10 +2,10 @@
 
 Framework-agnostic design tokens for the design system, packaged as three named token libraries: `indigo-slate` (default), `amber-sand`, and `sage-mist`.
 
-- `themes/*.json` are the sources of truth for each token library's light and dark theme values.
-- `density.json` is the shared source of truth for density values.
-- `tokens.css` contains generated static CSS custom properties for `:root`, every `[data-ds-theme='<id>']` selector, light and dark color scheme selectors, and every density selector.
-- The TypeScript entry point exports token types, token library definitions, deep-frozen default values, and `generateDesignSystemCss` for runtime overrides.
+- `themes/*.json` are the sources of truth for each token library's light and dark theme values, including light and dark accent palettes.
+- `density.json` is the shared source of truth for density values including `accentWidth`.
+- `tokens.css` contains generated static CSS custom properties for `:root`, every `[data-ds-theme='<id>']` selector, accent palette entries, light and dark color scheme selectors, and every density selector.
+- The TypeScript entry point exports token types, token library definitions, deep-frozen default values, and `generateDesignSystemCss` for runtime overrides that can replace or add token values.
 
 ## Scripts
 

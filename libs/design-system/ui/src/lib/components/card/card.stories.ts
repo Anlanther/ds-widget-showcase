@@ -14,13 +14,16 @@ import {
     type DsCardPadding,
     type DsCardVariant,
 } from "./card";
-import { DsSize } from "@design-system/tokens";
+import { DS_DEFAULT_THEME_TOKENS, DsSize } from "@design-system/tokens";
+
+const accentToneOptions = Object.keys(DS_DEFAULT_THEME_TOKENS.accents);
 
 interface CardArgs {
     heading?: string;
     subheading?: string;
     icon?: string;
     iconTone?: DsCardIconTone;
+    accentTone?: string;
     variant?: DsCardVariant;
     padding?: DsCardPadding;
     size?: DsSize;
@@ -73,6 +76,10 @@ const meta: Meta<CardArgs> = {
                 "outline",
             ],
         },
+        accentTone: {
+            control: "select",
+            options: accentToneOptions,
+        },
         body: { control: "text" },
         headerActionBadge: { control: "text" },
         footerButton: { control: "text" },
@@ -122,4 +129,29 @@ export const Interactive: Story = {
 
 export const Selected: Story = {
     args: { interactive: true, selected: true, footerButton: "Open" },
+};
+
+export const AccentTones: Story = {
+    render: () => ({
+        props: {
+            tones: accentToneOptions.filter((tone) => tone !== "neutral"),
+            body: "The accent line uses the matching palette token.",
+        },
+        template: `
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--ds-space-4);">
+        @for (tone of tones; track tone) {
+          <ds-card variant="outlined" [heading]="tone" [accentTone]="tone">
+            <p>{{ body }}</p>
+          </ds-card>
+        }
+      </div>
+    `,
+    }),
+};
+
+export const NeutralAccentFallback: Story = {
+    args: {
+        variant: "outlined",
+        accentTone: "unknown-accent",
+    },
 };

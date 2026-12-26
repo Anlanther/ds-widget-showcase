@@ -55,10 +55,17 @@ export async function readWidgetStates(
 export async function readWidgetSnapshots(
     page: Page,
 ): Promise<Record<string, WidgetStateSnapshotPayload>> {
-    return (await page.evaluate(async () => {
+    const states = (await page.evaluate(async () => {
         const response = await fetch("/api/me/widget-state");
         return response.json();
-    })) as Record<string, WidgetStateSnapshotPayload>;
+    })) as Record<string, { readonly state?: WidgetStateSnapshotPayload }>;
+    const snapshots: Record<string, WidgetStateSnapshotPayload> = {};
+    for (const [key, entry] of Object.entries(states)) {
+        if (entry?.state) {
+            snapshots[key] = entry.state;
+        }
+    }
+    return snapshots;
 }
 
 export async function readWorkspaceWidgets(

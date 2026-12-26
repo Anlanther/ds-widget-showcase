@@ -1,3 +1,8 @@
+import {
+    canonicalAppCategoryLabel,
+    defaultAppCategoryLabel,
+    readAppCategoryRegistry,
+} from "../projects/app-categories.mjs";
 import { HttpError } from "./http.mjs";
 
 const ICON_TONES = new Set([
@@ -11,6 +16,24 @@ const ICON_TONES = new Set([
 ]);
 const APP_ORIGINS = new Set(["builtin", "managed"]);
 const WORKSPACE_LAYOUT_MODES = new Set(["fit", "scroll"]);
+const { registry: APP_CATEGORY_REGISTRY, errors: categoryRegistryErrors } =
+    readAppCategoryRegistry();
+if (categoryRegistryErrors.length > 0) {
+    throw new Error(
+        `configuration/app-categories.json is invalid:\n- ${categoryRegistryErrors.join("\n- ")}`,
+    );
+}
+
+export function getAppCategoryRegistry() {
+    return APP_CATEGORY_REGISTRY;
+}
+
+export function canonicalizeStoredAppCategory(value) {
+    return (
+        canonicalAppCategoryLabel(APP_CATEGORY_REGISTRY, value) ??
+        defaultAppCategoryLabel(APP_CATEGORY_REGISTRY)
+    );
+}
 
 export function isRecord(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -92,16 +115,25 @@ export function normalizeAppInput(value) {
     if (
         !isNonEmptyString(name) ||
         typeof description !== "string" ||
-        !isNonEmptyString(category) ||
         !isNonEmptyString(icon) ||
         !isIconTone(iconTone)
     ) {
         throw new HttpError(400, "App metadata is invalid.");
     }
+    if (!isNonEmptyString(category)) {
+        throw new HttpError(400, "App category is required.");
+    }
+    const canonicalCategory = canonicalAppCategoryLabel(
+        APP_CATEGORY_REGISTRY,
+        category,
+    );
+    if (!canonicalCategory) {
+        throw new HttpError(400, "App category is invalid.");
+    }
     return {
         name: name.trim(),
         description: description.trim(),
-        category: category.trim(),
+        category: canonicalCategory,
         tags: normalizeTags(tags),
         icon: icon.trim(),
         iconTone,
@@ -203,7 +235,6 @@ export function normalizeStoredApp(value) {
         !isNonEmptyString(value["slug"]) ||
         !isNonEmptyString(value["name"]) ||
         typeof value["description"] !== "string" ||
-        !isNonEmptyString(value["category"]) ||
         !Array.isArray(value["tags"]) ||
         !value["tags"].every(isNonEmptyString) ||
         !isNonEmptyString(value["icon"]) ||
@@ -229,7 +260,7 @@ export function normalizeStoredApp(value) {
         slug: value["slug"].trim(),
         name: value["name"].trim(),
         description: value["description"].trim(),
-        category: value["category"].trim(),
+        category: canonicalizeStoredAppCategory(value["category"]),
         tags: value["tags"].map((tag) => tag.trim()),
         icon: value["icon"].trim(),
         iconTone: value["iconTone"],

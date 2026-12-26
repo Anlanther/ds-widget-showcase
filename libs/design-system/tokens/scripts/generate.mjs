@@ -8,6 +8,7 @@ const densityPath = resolve(root, "density.json");
 const defaultThemeId = "indigo-slate";
 const themeSections = [
     "colors",
+    "accents",
     "typography",
     "radius",
     "shadow",
@@ -15,10 +16,33 @@ const themeSections = [
     "zIndex",
 ];
 const densities = ["sm", "md", "lg"];
+const accentKeyPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const colorValuePattern =
+    /^(?:#[0-9a-f]{3,8}|[a-z]+|(?:rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color|color-mix)\([^;{}]*\))$/i;
 
 function fail(message) {
     console.error(`Token validation failed: ${message}`);
     process.exit(1);
+}
+
+function validateAccents(libraryId, location, accents) {
+    for (const [key, value] of Object.entries(accents)) {
+        if (!accentKeyPattern.test(key)) {
+            fail(
+                `themes/${libraryId}.json ${location}.${key} must be a kebab-case identifier`,
+            );
+        }
+        if (typeof value !== "string" || value.trim().length === 0) {
+            fail(
+                `themes/${libraryId}.json ${location}.${key} must be a non-empty color string`,
+            );
+        }
+        if (!colorValuePattern.test(value.trim())) {
+            fail(
+                `themes/${libraryId}.json ${location}.${key} must be a valid color value`,
+            );
+        }
+    }
 }
 
 const densityScales = JSON.parse(readFileSync(densityPath, "utf8"));
@@ -96,6 +120,10 @@ const themeLibraries = themeFiles.map((file) => {
                 `themes/${file} dark.${section} must define the same keys as theme.${section}`,
             );
         }
+    }
+    validateAccents(id, "theme.accents", source.theme.accents);
+    if (source.dark.accents) {
+        validateAccents(id, "dark.accents", source.dark.accents);
     }
 
     return {
@@ -200,6 +228,7 @@ function formatBlock(selector, declarations) {
 function themeDeclarations(theme) {
     return [
         ...toCustomProperties("ds-color", theme.colors),
+        ...toCustomProperties("ds-accent-color", theme.accents),
         ...toCustomProperties("ds", theme.typography),
         ...toCustomProperties("ds-radius", theme.radius),
         ...toCustomProperties("ds-shadow", theme.shadow),

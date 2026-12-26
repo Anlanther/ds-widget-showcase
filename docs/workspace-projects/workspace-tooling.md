@@ -18,7 +18,7 @@ Key paths:
 ## local-backend
 
 `local-backend` is the local Node HTTP mock backend in `tools/local-backend` for OAuth sessions, the shared app and workspace catalog, shared composition definitions and publications, catalogue search, widget release records, and persisted user state.
-It serves JSON endpoints under `/api` on port `4400`, stores state in `tmp/local-backend/state.json`, sets an HttpOnly session cookie, scopes user state to the authenticated persona, seeds the shared catalog from built-in records and reviewed app seeds under `configuration/apps/<workflow-id>/app.json`, seeds shared compositions and publications from `configuration/apps/<workflow-id>/composition.json`, and seeds release descriptors, environment pointers, catalogue snapshots and availability records from `configuration/releases`, `configuration/environments` and `configuration/host`.
+It serves JSON endpoints under `/api` on port `4400`, stores state in `tmp/local-backend/state.json`, sets an HttpOnly session cookie, scopes user state to the authenticated persona, validates app categories against `configuration/app-categories.json` and exposes them at `GET /api/app-categories`, seeds the shared catalog from built-in records and reviewed app seeds under `configuration/apps/<workflow-id>/app.json`, seeds shared compositions and publications from `configuration/apps/<workflow-id>/composition.json`, and seeds release descriptors, environment pointers, catalogue snapshots and availability records from `configuration/releases`, `configuration/environments` and `configuration/host`.
 `npx nx run local-backend:serve` starts the backend and builds the Node date-service entry first; `showcase:local` proxies `/api` to it, and `npx nx run local-backend:test` runs the composition authoring and publication tests.
 
 Key paths:
@@ -27,8 +27,9 @@ Key paths:
 - `tools/local-backend/request-handler.mjs` - CORS, route matching with path parameters, session lookup, and error handling.
 - `tools/local-backend/oauth-routes.mjs` - health and OAuth routes.
 - `tools/local-backend/catalog-routes.mjs` - route composition facade for the shared app and workspace catalog routes.
+- `tools/local-backend/app-category-routes.mjs` - authenticated `/api/app-categories` endpoint serving the canonical category registry.
 - `tools/local-backend/catalog-route-helpers.mjs`, `catalog-app-routes.mjs` and `catalog-workspace-routes.mjs` - capability checks, visibility filtering, lookup and cleanup helpers plus app and workspace route handlers.
-- `tools/local-backend/catalog.mjs` - catalog validators, slug and workspace-key helpers, and default workspace creation.
+- `tools/local-backend/catalog.mjs` - catalog validators, app category canonicalization, slug and workspace-key helpers, and default workspace creation.
 - `tools/local-backend/app-catalog.seed.mjs` - seeded built-in app and workspace catalog records.
 - `tools/local-backend/composition-routes.mjs` - access-filtered `/api/compositions` reads and exports, revision-checked writes and imports, environment composition publications and `/api/catalogues/:environment/search`.
 - `tools/local-backend/composition-state.mjs` - workflow maintainer checks, import validation, publish-time validation and publication state transitions.
@@ -45,6 +46,7 @@ Key paths:
 - `tools/local-backend/state-store.mjs`, `state-normalization.mjs` and `legacy-state-migration.mjs` - atomic serialized JSON state persistence, normalization and compatibility state migration.
 - `tools/local-backend/project.json` - `serve` and `test` targets; `serve` depends on `date-service:node-build`.
 - `tools/local-backend/docs/local-backend.md` and `recipes.md` - endpoints, shared app catalog, shared compositions and publications, catalogue search, state file, fixture and authoring test recipes, access rules, commands, options and devcontainer requirements.
+- `configuration/app-categories.json` - canonical app category registry, default category and category-to-accent palette mapping.
 - `configuration/apps/<workflow-id>/app.json` and `composition.json` - reviewed app seeds loaded into the shared catalog and shared composition fixture definitions.
 - `configuration/host/runtime-profile.json`, `configuration/releases/<project-id>/<release-id>.json` and `configuration/environments/<environment>/pointers.json` - host compatibility profile, immutable release descriptors and seeded environment pointers.
 
@@ -83,7 +85,7 @@ Key paths:
 ## projects
 
 `projects` is the project registry and ownership validation tooling in `tools/projects`.
-It validates the project registry, shared package maintainer records, ownership tags, widget inventory and capability metadata, configured app seeds, shared composition fixtures, launch gates, pilot measurements and generated `.github/CODEOWNERS`.
+It validates the project registry, shared package maintainer records, ownership tags, widget inventory and capability metadata, the canonical app category registry and configured app seeds, shared composition fixtures, launch gates, pilot measurements and generated `.github/CODEOWNERS`.
 The shared widget inventory requires grouped widget roots, rejects unregistered groups and duplicate Nx project, widget type, container or port IDs, and checks domain folders against ownership tags.
 `npx nx run projects:check` validates all records without writing, `npx nx run projects:sync-codeowners` regenerates `.github/CODEOWNERS`, and `npx nx run projects:test` runs the registry, inventory, versioned composition export, launch gate and pilot measurement tests.
 See [domain-ownership.md](../../configuration/docs/domain-ownership.md) and [launch-gates.md](../../configuration/docs/launch-gates.md).
@@ -94,7 +96,8 @@ Key paths:
 - `tools/projects/ownership-checks.mjs`, `widget-metadata-checks.mjs` and `composition-checks.mjs` - focused validation modules used by the entry point.
 - `tools/projects/project-registry.mjs`, `project-record-validation.mjs`, `shared-package-validation.mjs`, `team-validation.mjs` and `codeowners.mjs` - registry reading, record and shared-package validation, and CODEOWNERS generation.
 - `tools/projects/widget-inventory.mjs`, `widget-inventory-scan.mjs`, `widget-metadata.mjs`, `widget-config-readers.mjs` and `interop-wire-values.mjs` - grouped inventory facade, scanning, metadata AST parsing, config readers and message wire-value collection.
-- `tools/projects/app-seeds.mjs` - configured app seed loading and validation.
+- `tools/projects/app-categories.mjs` - canonical app category registry loading, validation and label resolution.
+- `tools/projects/app-seeds.mjs` - configured app seed loading and validation using canonical categories.
 - `tools/projects/composition.mjs` and focused `composition-*-validation.mjs` modules - shared composition definition validation orchestration and workspace, placement and link validators.
 - `tools/projects/composition-export.mjs` and `composition-export.test.mjs` - versioned composition export creation and validation plus canonical content comparison for idempotent imports.
 - `tools/projects/launch-gates.mjs` and `launch-gates.test.mjs` - launch-gate evidence, production approval and release reference validation.
@@ -104,6 +107,7 @@ Key paths:
 - `tools/projects/project.json` - `check`, `sync-codeowners`, and `test` targets.
 - `configuration/projects/` - one reviewed ownership record per project including shared package records.
 - `configuration/launch-gates.json` and `configuration/measurements/pilot.json` - reviewed launch gates, pilot evidence and measurement baseline.
+- `configuration/app-categories.json` and `configuration/docs/app-categories.md` - canonical category registry, accent mapping and change procedure.
 - `configuration/docs/domain-ownership.md` - domain taxonomy, registered projects, shared package records, ownership tags, CODEOWNERS rules, transfer, and access boundaries.
 - `configuration/docs/domain-onboarding.md` - domain and project placement rules, onboarding steps and pending onboarding.
 - `docs/repository-structure.md` and `docs/platform-architecture.md` - repository layout, directory and team boundaries, and end-to-end platform workings.

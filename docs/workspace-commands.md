@@ -227,6 +227,16 @@ node tools/releases/publish-release.mjs --descriptor configuration/releases/issu
 node tools/releases/check-releases.mjs --verify-assets
 ```
 
+Resolve a widget deployment plan and run a local mock deployment after building the selected widgets:
+
+```sh
+node tools/deploy/resolve-widget-deployment.mjs --environment mock --domain investment-research --json
+node tools/deploy/resolve-widget-deployment.mjs --environment mock --app research-workspace --plan deployment-plan.json
+node tools/deploy/resolve-widget-deployment.mjs --environment mock --project order-execution --json
+NX_TUI=false NX_DAEMON=false npx nx run-many -t build -p widgets-credit-ratings,widgets-security-search
+node tools/deploy/deploy-widgets.mjs --plan deployment-plan.json --project issuer-research --environment mock
+```
+
 Optionally synchronize forwarded ports for a local devcontainer:
 
 ```sh

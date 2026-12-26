@@ -3,6 +3,9 @@
 Applies to SCSS, Sass helpers, and visual styling in apps, widgets, and libraries.
 
 - Style with semantic `--ds-*` tokens from `@design-system/tokens`.
+- Use categorical accent tokens (`--ds-accent-color-<key>`) for identity colors such as card accent lines; do not use semantic status tones (`success`, `warning`, `danger`, `info`) for identity colors.
+- Use `--ds-accent-width` for accent lines and similar indicators instead of hardcoded widths or progress and slider tracks.
+- Use `ds-card` `accentTone` for top card accent lines instead of custom pseudo-elements or `border-top` overrides.
 - Do not hardcode colors, rgb or hsl values, font families, radii, shadows, or design spacing.
 - Use design-system components and primitives before custom markup, including `ds-card`, `ds-header`, `ds-empty-state`, `ds-banner`, `ds-icon-tile`, `ds-page-header`, `ds-stack`, `ds-inline`, `ds-grid-list`, `ds-nav-list`, `ds-badge`, `ds-icon`, and `ds-button`.
 - Load shared Sass helpers with `@use "index" as ds;` and use them for focus rings, typography, surfaces, tones, transitions, reduced motion, breakpoints, density-relative sizes, button resets, interactive rows, touch targets, mobile form text, hover and pointer media, and safe areas.

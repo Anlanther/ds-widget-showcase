@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from "@angular/core";
+import { Component, computed, inject, input, output } from "@angular/core";
 import {
     DsBadge,
     DsCard,
@@ -9,6 +9,7 @@ import {
 } from "@design-system/ui";
 import { DsInline } from "@design-system/layout";
 import type { AppCardItem } from "../../models/app-card.model";
+import { AppCategoriesStore } from "../../state/app-categories/app-categories.store";
 
 @Component({
     selector: "app-app-card",
@@ -25,6 +26,8 @@ import type { AppCardItem } from "../../models/app-card.model";
     styleUrl: "./app-card.scss",
 })
 export class AppCard {
+    private readonly appCategories = inject(AppCategoriesStore);
+
     readonly app = input.required<AppCardItem>();
     readonly favourite = input<boolean>(false);
     readonly editable = input<boolean>(false);
@@ -35,6 +38,10 @@ export class AppCard {
     readonly editRequested = output<void>();
     readonly removeRequested = output<void>();
 
+    protected readonly accentTone = computed(
+        () => this.appCategories.resolveAccentTone(this.app().category),
+        { debugName: "appCard.accentTone" },
+    );
     protected readonly openLabel = computed(
         () =>
             this.app().locked

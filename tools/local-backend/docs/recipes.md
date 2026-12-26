@@ -7,12 +7,14 @@ For endpoint and state behavior, see [local-backend.md](./local-backend.md).
 
 Reviewed app seeds live under `configuration/apps/<workflow-id>/app.json` and are loaded by [app-catalog.seed.mjs](../app-catalog.seed.mjs).
 Each seed declares a stable `id`, `slug`, `name`, `description`, `category`, `tags`, `icon`, `iconTone` and one or more `workspaces`.
+The `category` must be a canonical label from [app-categories.json](../../../configuration/app-categories.json); seeds are matched after trimming and case normalization, and unknown categories fail validation. See [app-categories.md](../../../configuration/docs/app-categories.md) for the registry schema and accent mapping.
 
 1. Choose a folder name that matches the workflow ID.
-2. Give every workspace a stable `key` and list the widget types it may place.
-3. Keep built-in app IDs in the `builtin:<workflow-id>` namespace.
-4. Run `npx nx run projects:check` to validate app seeds, ownership and compositions.
-5. Call `POST /api/dev/reset` or delete `tmp/local-backend/state.json` and restart the backend to reseed.
+2. Set `category` to a canonical label from `configuration/app-categories.json`.
+3. Give every workspace a stable `key` and list the widget types it may place.
+4. Keep built-in app IDs in the `builtin:<workflow-id>` namespace.
+5. Run `npx nx run projects:check` to validate app seeds, categories, ownership and compositions.
+6. Call `POST /api/dev/reset` or delete `tmp/local-backend/state.json` and restart the backend to reseed.
 
 Synthetic changes to `configuration/apps/research-workspace/app.json` and `configuration/apps/portfolio-desk/app.json` show the pilot pattern.
 

@@ -13,6 +13,7 @@ Applies to Nx workspace configuration, project configuration, generators, shared
 - Register shared widget-kit packages in `createSharedConfig()`, record shared package metadata in the owning project's `sharedPackages`, and keep generator templates, committed Rspack configs and shared federation helpers in sync.
 - Run `npx nx run projects:sync-codeowners` after changing the project registry or workflow composition owner, and commit the generated `.github/CODEOWNERS`.
 - Keep `projects:check`, `releases:check`, `ports:check`, `interop:check-docs`, `docs:check` and `npm run test:tools` in CI; do not hand-edit CI project lists when a project is added.
+- Read `docs/workflows.md` before changing `.github/workflows/`, and use the `release-manager` skill to dispatch workflows or answer release and deployment questions.
 - Run `npm run stop:local` before Playwright when backend code, seeds, compositions, release fixtures or widget inventory changed.
 
 ## Generators and build configuration

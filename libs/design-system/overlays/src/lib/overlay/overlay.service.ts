@@ -14,6 +14,7 @@ import {
 } from "./overlay-focus";
 import { positionOverlay, readTokenPixels } from "./overlay-position";
 import {
+    DsOverlayBaseOptions,
     DsOverlayComponentOptions,
     DsOverlayRef,
     DsOverlayTemplateOptions,
@@ -159,7 +160,7 @@ export class DsOverlayService {
     }
 
     openTemplate(options: DsOverlayTemplateOptions): DsOverlayRef {
-        const resolved = resolveOverlayOptions(options);
+        const resolved = this.resolveOptions(options);
         const container = this.createContainer(resolved);
         const viewRef = options.template.createEmbeddedView(
             options.context ?? {},
@@ -181,7 +182,7 @@ export class DsOverlayService {
     }
 
     openComponent<T>(options: DsOverlayComponentOptions<T>): DsOverlayRef {
-        const resolved = resolveOverlayOptions(options);
+        const resolved = this.resolveOptions(options);
         const container = this.createContainer(resolved);
         const componentRef = createComponent(options.component, {
             environmentInjector: this.environmentInjector,
@@ -249,6 +250,20 @@ export class DsOverlayService {
         }
 
         return ref;
+    }
+
+    private resolveOptions(
+        options: DsOverlayBaseOptions,
+    ): ResolvedOverlayOptions {
+        const resolved = resolveOverlayOptions(options);
+        if (
+            options.zIndex === undefined &&
+            (resolved.zIndex === "dropdown" || resolved.zIndex === "overlay") &&
+            this.stack.some((ref) => ref.options.modal)
+        ) {
+            return { ...resolved, zIndex: "modal" };
+        }
+        return resolved;
     }
 
     private createContainer(options: ResolvedOverlayOptions): HTMLElement {

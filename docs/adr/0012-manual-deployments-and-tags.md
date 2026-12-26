@@ -6,6 +6,8 @@ Accepted
 
 The deployment workflow was later simplified: static checks and functional Playwright tests run in CI, while the shared deployment workflow resolves the environment, builds the target artifact derived from the `target` input, tests the built artifact and publishes it.
 
+Partially superseded by [ADR 0038](./0038-manual-widget-deployment-workflow.md) for widget deployment workflow naming, per-project selection, the mock widget environment and future widget adapters; the Showcase and Storybook workflow family, shared reusable workflow and deployment tag decisions remain in effect.
+
 ## Date
 
 2026-12-20

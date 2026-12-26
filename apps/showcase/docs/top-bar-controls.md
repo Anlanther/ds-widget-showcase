@@ -58,7 +58,7 @@ When the backend is unavailable, the controls still update in memory and the ser
 
 ### Interaction with token libraries
 
-`setTheme()` keeps the current color scheme and loads the new token library's light or dark token set.
+`setTheme()` keeps the current color scheme and loads the new token library's light or dark token set, including its color and accent palettes.
 `setColorScheme()` keeps the current token library and only swaps the scheme.
 Switching a token library clears runtime token and density overrides, while switching color schemes keeps runtime token overrides and merges them over the selected scheme's base tokens.
 
@@ -92,9 +92,9 @@ Each scale in [density.json](../../../libs/design-system/tokens/density.json) de
 - `fontSizeXs`, `fontSizeSm`, `fontSizeMd`, `fontSizeLg`, `fontSizeXl`, and `fontSize2xl`
 - `space1` through `space8`
 - `iconSizeXs`, `iconSizeSm`, `iconSizeMd`, `iconSizeLg`, and `iconSizeXl`
-- `cardPadding` and `tabBarHeight`
+- `cardPadding`, `tabBarHeight`, and `accentWidth`
 
-Components consume these values through `--ds-*` custom properties such as `--ds-control-height`, `--ds-space-4`, `--ds-font-size-md`, `--ds-icon-size-md`, `--ds-card-padding`, and `--ds-tab-bar-height`, so changing the root density updates all of them together.
+Components consume these values through `--ds-*` custom properties such as `--ds-control-height`, `--ds-space-4`, `--ds-font-size-md`, `--ds-icon-size-md`, `--ds-card-padding`, `--ds-tab-bar-height`, and `--ds-accent-width`, so changing the root density updates all of them together.
 
 ### Scoping and overrides
 

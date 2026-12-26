@@ -4,7 +4,7 @@ Showcase exposes four permanent tabs in the top `ds-tab-bar`: Apps, My Apps, Com
 All four tabs stay first in the tab bar and have no close button.
 The Compositions tab hosts workflow maintainer authoring and is documented in [compositions.md](./compositions.md).
 The Lifecycle tab hosts widget governance and usage review and is documented in [widget-lifecycle.md](./widget-lifecycle.md).
-[apps-directory.ts](../src/app/features/apps/apps-directory.ts) owns the search, category, and tag filters and renders every available app as a card with a name, description, tags, category, icon, and footer label.
+[apps-directory.ts](../src/app/features/apps/apps-directory.ts) owns the search, category, and tag filters and renders every available app as a card with a name, description, tags, category, icon, category accent line, and footer label.
 Apps and workspaces are shared backend catalog data owned by [tools/local-backend](../../../tools/local-backend/docs/local-backend.md) and loaded through [app-catalog.store.ts](../src/app/features/apps/state/app-catalog/app-catalog.store.ts); see [ADR 0019](../../../docs/adr/0019-admin-managed-app-and-workspace-catalog.md).
 The backend seeds built-in apps from [app-catalog.seed.mjs](../../../tools/local-backend/app-catalog.seed.mjs) with IDs `builtin:interopability-test`, `builtin:console-lab`, `builtin:orders`, and `builtin:ai-chat`, and admins create managed apps with IDs `managed:<uuid>`.
 Each catalog app owns one or more workspaces with a stable key, label, icon, description, optional badge, layout mode (`fit` or `scroll`), and widget type list.
@@ -48,6 +48,7 @@ The page shows empty app and empty filter-result states.
 The Apps directory offers app creation, editing, and deletion only when `AccessService.canManageApps()` is true, which the backend grants to the `workspace-admin` role through the `manageApps` capability.
 The `New app` button opens [app-editor-dialog.ts](../src/app/features/apps/components/app-editor-dialog/app-editor-dialog.ts) in create mode, and the edit action on a card opens the same dialog in edit mode.
 The dialog collects a required name plus description, category, tags, icon, and icon tone, and the Apps directory calls `AppCatalogStore.createApp()` or `updateApp()` from the `saved` output.
+The category field is a `ds-select` backed by the canonical registry loaded from `GET /api/app-categories`, defaults to `General`, and prevents arbitrary category values; see [app-categories.md](../../../configuration/docs/app-categories.md).
 Catalog mutations are queued and applied from validated server responses, and the page shows `apps-load-error` and `apps-save-error` banners when catalog loading or saving fails.
 Creating an app lets the backend assign a unique stable slug from the name and automatically creates a default `workspace` workspace copied from the app details; editing an app updates its metadata without changing its slug or workspaces.
 The delete action on a card opens a confirmation dialog, and confirming calls `UserAppsStore.removeFavourite()` and `AppCatalogStore.deleteApp()`.
@@ -59,6 +60,7 @@ The catalog store exposes `loading`, `loadError`, `saveError`, and `saving` sign
 Each app renders through the shared [app-card.ts](../src/app/features/apps/components/app-card/app-card.ts) component inside an interactive `ds-card` with the app icon and icon tone, the app name as heading, and the app description as subheading.
 The card click emits `open` and its accessible label is `Open <app name>`, or `<app name> is locked` when the card is locked.
 The category appears in the card header action next to a favourite star toggle, tags appear as outline badges in the card body, and the footer label and icon describe the app origin.
+Each app card renders a decorative top accent line through `ds-card` `accentTone`, resolved from the app category through the route-scoped `AppCategoriesStore`; missing or unknown categories fall back to the neutral accent, while the category badge continues to expose the category text.
 The footer shows `Built-in app` with a layers icon for seeded apps and `Managed app` with a sparkles icon for admin-created apps.
 Locked cards disable the card and show the lock reason, suggested cards show a reason line, and admin users see edit and delete actions in the footer when the card is editable or removable.
 The favourite, edit, and delete controls sit inside the card chrome and remain independently clickable without opening the app.
@@ -118,6 +120,9 @@ The Favourites empty state links back to the Apps tab through the `openDirectory
 - [app-card.model.ts](../src/app/features/apps/models/app-card.model.ts) - app card model and catalog-to-card conversion.
 - [app-catalog.store.ts](../src/app/features/apps/state/app-catalog/app-catalog.store.ts) - route-scoped shared catalog state and admin intent methods.
 - [app-catalog.persistence.ts](../src/app/features/apps/state/app-catalog/app-catalog.persistence.ts) - validated `/api/apps` reads and mutation HTTP calls.
+- [app-categories.store.ts](../src/app/features/apps/state/app-categories/app-categories.store.ts) - route-scoped canonical category registry state and category-to-accent resolution.
+- [app-categories.persistence.ts](../src/app/features/apps/state/app-categories/app-categories.persistence.ts) - validated `/api/app-categories` reads.
+- [app-category.model.ts](../src/app/features/apps/models/app-category.model.ts) - category registry interfaces, fallback registry, and category resolution helpers.
 - [user-apps.store.ts](../src/app/features/apps/state/user-apps.store.ts) - route-scoped favourites state.
 - [user-apps.persistence.ts](../src/app/features/apps/state/user-apps.persistence.ts) - validated `/api/me/apps` reads and writes.
 - [suggested-apps.ts](../src/app/features/apps/state/suggested-apps.ts) - scoring and reason strings for suggested apps.
@@ -132,6 +137,7 @@ The Favourites empty state links back to the Apps tab through the `openDirectory
 - [workspace-page.ts](../src/app/features/workbench/workspace-page.ts) - active workspace tab page, workspace selection, and workspace catalog actions.
 - [tabs.ts](../../../libs/design-system/navigation/src/lib/tabs/tabs.ts) - `closable`, `group` divider, and `tabClose` support.
 - [local-backend.md](../../../tools/local-backend/docs/local-backend.md) - catalog endpoints, seeding, capabilities, and cleanup rules.
+- [app-categories.md](../../../configuration/docs/app-categories.md) - canonical app category registry and accent mapping.
 - [ADR 0019](../../../docs/adr/0019-admin-managed-app-and-workspace-catalog.md) - shared catalog, capability, and cleanup decision.
 - [auth-and-access.md](./auth-and-access.md) - app access filtering, locked cards, and session capabilities.
 - [workspace-widgets.md](./workspace-widgets.md) - catalog workspace add, edit, and delete actions.

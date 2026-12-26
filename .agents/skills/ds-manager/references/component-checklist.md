@@ -41,6 +41,8 @@
 ## Design tokens
 
 - All visual styling uses semantic `--ds-*` CSS custom properties from `@design-system/tokens`.
+- Categorical accents use `accents` palette keys resolved to `--ds-accent-color-<key>` with neutral fallback for missing, unknown, or unsafe keys, not semantic status tones; unset accent inputs render without an accent.
+- Accent lines and similar indicators use `--ds-accent-width` instead of hardcoded widths, and accent keys do not style progress or slider tracks.
 - No hardcoded colors, fonts, radii, shadows, or design spacing.
 - Does not depend on current token values or assume a single token library palette.
 - Renders correctly with every token library in `DS_THEMES` in both light and dark color schemes.
@@ -78,6 +80,7 @@
 ## Stories, documentation, and validation
 
 - Colocated `<component>.stories.ts` added or updated with key states and variants.
+- Accent stories cover multiple configured accent keys, the neutral fallback, and the no-accent default, including every token library in light and dark schemes and all three densities.
 - Package component doc updated in `libs/design-system/<domain>/docs/` with inputs, outputs, and behavior.
 - Package and root `docs/index.md` kept current through the `doc-manager` workflow.
 - Package `README.md` kept current through the `readme-manager` workflow.

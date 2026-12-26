@@ -12,7 +12,7 @@ Read `AGENTS.md` and `.github/instructions/nx-instructions.md` first.
 Read `configuration/docs/index.md` for the configuration documentation set, then `configuration/docs/domain-ownership.md` and `configuration/docs/domain-onboarding.md` before choosing a domain or project and before changing any record; they own the taxonomy, registry schema, placement rules, onboarding steps and pending onboarding.
 Read `configuration/docs/launch-gates.md` when changing `configuration/launch-gates.json` or `configuration/measurements/pilot.json`.
 Read `docs/adr/0022-project-registry-ownership-tags-and-codeowners.md` and `docs/adr/0025-domain-nested-widget-layout-and-stable-identity.md` before changing registry fields, review policy or ownership moves.
-Widget remotes belong to `widget-manager`, shared widget components to `widget-kit-manager`, domain mock services to `mock-services-manager`, interop contracts to `interop-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and decision records to `adr-creator`.
+Widget remotes belong to `widget-manager`, shared widget components to `widget-kit-manager`, domain mock services to `mock-services-manager`, interop contracts to `interop-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, decision records to `adr-creator`, and workflow dispatch, deployment or widget release actions to `release-manager`.
 Every path is relative to the project root.
 
 ## Index
@@ -36,7 +36,7 @@ Open `references/project-onboarding.md` and follow it in order: project record, 
 
 ## 3. Keep workflow-only projects honest
 
-1. Register the record, reviewed `configuration/apps/<workflow-id>/app.json` and `composition.json`, ownership tags on owned service libraries, CODEOWNERS and docs.
+1. Register the record, reviewed `configuration/apps/<workflow-id>/app.json` using a canonical category from `configuration/app-categories.json`, and `composition.json`, ownership tags on owned service libraries, CODEOWNERS and docs; unknown categories fail validation and legacy stored categories normalize to the default category instead of dropping apps.
 2. Do not generate widget remotes, release descriptors or widget releases for a workflow-only project.
 3. Workflow maintainers get composition authoring and publication rights through `ownerProjectId`; widget release rights stay with each widget project.
 

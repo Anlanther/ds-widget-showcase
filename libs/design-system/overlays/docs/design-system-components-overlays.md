@@ -55,23 +55,23 @@ The snackbar supporting types `DsSnackbarVariant`, `DsSnackbarPosition`, and `Ds
 `DsOverlayBaseOptions` is extended by `DsOverlayTemplateOptions` (adds `template: TemplateRef<unknown>` and optional `context?: unknown`) and `DsOverlayComponentOptions<T>` (adds `component: Type<T>`, optional `inputs?: Readonly<Record<string, unknown>>`, and optional `setup?: (componentRef: ComponentRef<T>) => void`).
 `resolveOverlayOptions(options)` fills defaults for the resolved options.
 
-| Option                  | Type                       | Default behavior                                                                                                            |
-| ----------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `anchor`                | `HTMLElement \| null`      | `null`; omit for modal or viewport overlays.                                                                                |
-| `placement`             | `DsOverlayPlacement`       | `"bottom-start"`; flips to the opposite side when the preferred side does not fit.                                          |
-| `offset`                | `number`                   | `0`; when not greater than `0`, positioning reads `--ds-space-2` with an `8` pixel fallback.                                |
-| `modal`                 | `boolean`                  | `false`.                                                                                                                    |
-| `interactive`           | `boolean`                  | `true`; when `false`, the overlay pane uses `pointer-events: none`.                                                         |
-| `lockScroll`            | `boolean`                  | Defaults to `modal`; locks `document.body` overflow while open.                                                             |
-| `trapFocus`             | `boolean`                  | Defaults to `modal`; keeps Tab focus inside the top overlay.                                                                |
-| `focusOnOpen`           | `boolean`                  | Defaults to `modal`; focuses the initial focus target when opened.                                                          |
-| `restoreFocus`          | `boolean`                  | `true`; restores focus to the previously focused element when closed.                                                       |
-| `closeOnEscape`         | `boolean`                  | `true`; closes the top overlay on Escape.                                                                                   |
-| `closeOnOutsidePointer` | `boolean`                  | `Boolean(anchor) && !modal`; closes on pointerdown outside the overlay and its anchor.                                      |
-| `matchAnchorWidth`      | `boolean`                  | `false`; sets the overlay `min-width` to the anchor width.                                                                  |
-| `zIndex`                | `DsOverlayZIndex`          | `"modal"` when `modal`, otherwise `"dropdown"` when anchored, otherwise `"overlay"`.                                        |
-| `density`               | `string \| null`           | Omitted; inferred from the closest `[data-ds-density]` ancestor of the anchor or active element, then the document element. |
-| `onClose`               | `(reason: string) => void` | Optional callback invoked after the overlay closes.                                                                         |
+| Option                  | Type                       | Default behavior                                                                                                                                                                 |
+| ----------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `anchor`                | `HTMLElement \| null`      | `null`; omit for modal or viewport overlays.                                                                                                                                     |
+| `placement`             | `DsOverlayPlacement`       | `"bottom-start"`; flips to the opposite side when the preferred side does not fit.                                                                                               |
+| `offset`                | `number`                   | `0`; when not greater than `0`, positioning reads `--ds-space-2` with an `8` pixel fallback.                                                                                     |
+| `modal`                 | `boolean`                  | `false`.                                                                                                                                                                         |
+| `interactive`           | `boolean`                  | `true`; when `false`, the overlay pane uses `pointer-events: none`.                                                                                                              |
+| `lockScroll`            | `boolean`                  | Defaults to `modal`; locks `document.body` overflow while open.                                                                                                                  |
+| `trapFocus`             | `boolean`                  | Defaults to `modal`; keeps Tab focus inside the top overlay.                                                                                                                     |
+| `focusOnOpen`           | `boolean`                  | Defaults to `modal`; focuses the initial focus target when opened.                                                                                                               |
+| `restoreFocus`          | `boolean`                  | `true`; restores focus to the previously focused element when closed.                                                                                                            |
+| `closeOnEscape`         | `boolean`                  | `true`; closes the top overlay on Escape.                                                                                                                                        |
+| `closeOnOutsidePointer` | `boolean`                  | `Boolean(anchor) && !modal`; closes on pointerdown outside the overlay and its anchor.                                                                                           |
+| `matchAnchorWidth`      | `boolean`                  | `false`; sets the overlay `min-width` to the anchor width.                                                                                                                       |
+| `zIndex`                | `DsOverlayZIndex`          | `"modal"` when `modal`, otherwise `"dropdown"` when anchored, otherwise `"overlay"`; default dropdown or overlay layers are promoted to `"modal"` while a modal overlay is open. |
+| `density`               | `string \| null`           | Omitted; inferred from the closest `[data-ds-density]` ancestor of the anchor or active element, then the document element.                                                      |
+| `onClose`               | `(reason: string) => void` | Optional callback invoked after the overlay closes.                                                                                                                              |
 
 ### `DsOverlayService`
 
@@ -85,6 +85,7 @@ The snackbar supporting types `DsSnackbarVariant`, `DsSnackbarPosition`, and `Ds
 ### Creation and positioning
 
 Each overlay gets a fixed-position `div.ds-overlay-pane` appended to `document.body` with `z-index: var(--ds-z-<zIndex>)` and a resolved `data-ds-density` attribute when available.
+When a modal overlay is already open, non-modal overlays opened without an explicit `zIndex` on a lower default layer are promoted to `modal` so select, autocomplete, menu, tooltip, and picker panels render above the dialog or bottom sheet.
 Modal panes use `inset: 0` and `pointer-events: auto`; non-modal panes use `top: 0` and `left: 0` with pointer events based on `interactive`.
 Anchored overlays call `positionOverlay`, which flips top/bottom or left/right when the preferred side overflows the viewport, clamps the result within a `--ds-space-2` margin, and applies `matchAnchorWidth` as `min-width`.
 Anchored overlays reposition on window `resize`, window `scroll`, and `visualViewport` `resize` and `scroll`, and expose `updatePosition()` on the returned ref.

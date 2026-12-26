@@ -113,6 +113,9 @@ export function normalizeState(value) {
         for (const rawApp of rawApps) {
             const app = normalizeStoredApp(rawApp);
             if (app) {
+                if (!isRecord(rawApp) || rawApp["category"] !== app.category) {
+                    changed = true;
+                }
                 apps.push(app);
             } else {
                 changed = true;

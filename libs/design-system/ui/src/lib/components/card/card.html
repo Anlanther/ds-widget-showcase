@@ -1,6 +1,8 @@
 <article
     class="ds-card"
     [attr.data-variant]="variant()"
+    [attr.data-accent]="accentCss() ? '' : null"
+    [style.--ds-card-accent]="accentCss()"
     [class.ds-card--selected]="selected()"
     [class.ds-card--interactive]="interactive()"
     [class.ds-card--disabled]="disabled()"

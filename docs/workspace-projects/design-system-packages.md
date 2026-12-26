@@ -9,18 +9,18 @@ All design system component libraries use the `ds` Angular component prefix, con
 `@design-system/ui` depends on `@design-system/tokens` and `@design-system/icons`, and `@design-system/layout` depends only on `@design-system/tokens`.
 `@design-system/pipes` is the exception: it depends on `@date-service/date-service` for date formatting and has no token, style, or component dependencies.
 
-| Project                    | Location                        | Package                     | Contents                                                                                                        |
-| -------------------------- | ------------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Project                    | Location                        | Package                     | Contents                                                                                                          |
+| -------------------------- | ------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `design-system`            | `libs/design-system/ui`         | `@design-system/ui`         | Provider, service, density directive, re-exports, and primitives including message bubbles and typing indicators. |
-| `design-system-navigation` | `libs/design-system/navigation` | `@design-system/navigation` | Lists, navigation lists, tabs, tab bars, and steppers.                                                          |
-| `design-system-forms`      | `libs/design-system/forms`      | `@design-system/forms`      | Form controls, inputs, and the composer.                                                                        |
-| `design-system-overlays`   | `libs/design-system/overlays`   | `@design-system/overlays`   | Menus, dialogs, bottom sheets, snackbars, and tooltips.                                                         |
-| `design-system-layout`     | `libs/design-system/layout`     | `@design-system/layout`     | Stack, inline, dividers, toolbars, grid lists, and sidenavs.                                                    |
-| `design-system-data`       | `libs/design-system/data`       | `@design-system/data`       | Sort headers, tables, and paginators.                                                                           |
-| `design-system-disclosure` | `libs/design-system/disclosure` | `@design-system/disclosure` | Accordions and expansion panels.                                                                                |
-| `design-system-pickers`    | `libs/design-system/pickers`    | `@design-system/pickers`    | Date and time pickers.                                                                                          |
-| `design-system-pipes`      | `libs/design-system/pipes`      | `@design-system/pipes`      | Shared pipes including `dsDate` date formatting.                                                                |
-| `design-system-tree`       | `libs/design-system/tree`       | `@design-system/tree`       | Draggable tree with CRUD editing and node slot templates.                                                       |
+| `design-system-navigation` | `libs/design-system/navigation` | `@design-system/navigation` | Lists, navigation lists, tabs, tab bars, and steppers.                                                            |
+| `design-system-forms`      | `libs/design-system/forms`      | `@design-system/forms`      | Form controls, inputs, and the composer.                                                                          |
+| `design-system-overlays`   | `libs/design-system/overlays`   | `@design-system/overlays`   | Menus, dialogs, bottom sheets, snackbars, and tooltips.                                                           |
+| `design-system-layout`     | `libs/design-system/layout`     | `@design-system/layout`     | Stack, inline, dividers, toolbars, grid lists, and sidenavs.                                                      |
+| `design-system-data`       | `libs/design-system/data`       | `@design-system/data`       | Sort headers, tables, and paginators.                                                                             |
+| `design-system-disclosure` | `libs/design-system/disclosure` | `@design-system/disclosure` | Accordions and expansion panels.                                                                                  |
+| `design-system-pickers`    | `libs/design-system/pickers`    | `@design-system/pickers`    | Date and time pickers.                                                                                            |
+| `design-system-pipes`      | `libs/design-system/pipes`      | `@design-system/pipes`      | Shared pipes including `dsDate` date formatting.                                                                  |
+| `design-system-tree`       | `libs/design-system/tree`       | `@design-system/tree`       | Draggable tree with CRUD editing and node slot templates.                                                         |
 
 Key paths:
 
@@ -41,16 +41,17 @@ Component library builds use the `@nx/angular:package` executor.
 ## design-system-tokens
 
 `design-system-tokens` is published as `@design-system/tokens`.
-It owns the framework-agnostic token contract, named token libraries with light and dark palettes, shared density scales, generated defaults, static CSS variables, and token types.
+It owns the framework-agnostic token contract, named token libraries with light and dark palettes including configurable accent palettes, shared density scales including `accentWidth`, generated defaults, static CSS variables, and token types.
 
 Key paths:
 
-- `libs/design-system/tokens/themes/` - source files for the `indigo-slate`, `amber-sand`, and `sage-mist` token libraries.
-- `libs/design-system/tokens/density.json` - source of truth for shared density token values.
-- `libs/design-system/tokens/scripts/generate.mjs` - generator for typed token libraries and static CSS.
+- `libs/design-system/tokens/themes/` - source files for the `indigo-slate`, `amber-sand`, and `sage-mist` token libraries, including light and dark accent palettes.
+- `libs/design-system/tokens/density.json` - source of truth for shared density token values including `accentWidth`.
+- `libs/design-system/tokens/scripts/generate.mjs` - generator for typed token libraries and static CSS, including accent key and color validation.
 - `libs/design-system/tokens/src/lib/generated/themes.ts` - generated token library definitions and default token objects.
-- `libs/design-system/tokens/tokens.css` - generated static CSS custom properties for every token library, color scheme, and density.
-- `libs/design-system/tokens/src/lib/css.ts` - runtime CSS generation for token overrides.
+- `libs/design-system/tokens/tokens.css` - generated static CSS custom properties for every token library, accent palette, color scheme, and density.
+- `libs/design-system/tokens/src/lib/css.ts` - runtime CSS generation for token overrides, including accent replacements and additions.
+- `libs/design-system/tokens/src/lib/types.ts` - token group interfaces including `DsAccentTokens` and `DsDensityTokens`.
 - `libs/design-system/tokens/src/lib/breakpoints.ts` - shared `DS_BREAKPOINTS` values and breakpoint media query helpers.
 - `libs/design-system/tokens/docs/design-system-tokens.md` - token source, generation, static CSS, runtime theming, and density behavior.
 

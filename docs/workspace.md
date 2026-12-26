@@ -32,7 +32,7 @@ See [workspace-projects.md](./workspace-projects.md) for per-project entries, ke
 - `configuration/launch-gates.json` and `configuration/measurements/pilot.json` hold the reviewed production onboarding gates and pilot measurement baseline validated by `npx nx run projects:check`; see [launch-gates.md](../configuration/docs/launch-gates.md).
 - `eslint.config.mjs` configures `@nx/enforce-module-boundaries` with the tag constraints listed in [dependency boundaries](./design-system-development.md#dependency-boundaries); `project:` and `domain:` tags classify ownership and do not constrain imports.
 - Widget remotes live under `apps/widgets/<domain>/<widget-group>/<widget>` and carry one `project:<id>` and one `domain:<id>` tag alongside `scope:widgets` and `type:widget-remote`.
-- `.github/workflows/ci.yml` runs `projects:check`, `releases:check`, `ports:check`, `interop:check-docs`, `docs:check`, `npm run test:tools`, token generation checks, lint, style lint and build.
+- `.github/workflows/ci.yml` runs `projects:check`, `releases:check`, `ports:check`, `interop:check-docs`, `docs:check`, `npm run test:tools`, token generation checks, lint, style lint and build; see [workflows.md](./workflows.md) for every workflow and its triggers.
 - Documentation indexes form a hierarchy: root `docs/index.md` links top-level group indexes, group `docs/index.md` hubs link child groups and packages, and package indexes link their own docs. Group folders have no README.
 - `.github/instructions/` holds the project's Angular, Nx, styling, charts, date, interop, test ID and mobile guidelines.
 - `.agents/skills/` holds the repository agent skills; `.github/skills` is a symlink to `.agents/skills`, so search `.agents/skills` to avoid duplicate matches.

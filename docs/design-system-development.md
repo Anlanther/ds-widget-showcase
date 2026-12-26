@@ -35,14 +35,14 @@ No package deep-imports another package's source files.
 
 ## Token workflow
 
-1. Edit a token library in `libs/design-system/tokens/themes/`, for example `indigo-slate.json`, `amber-sand.json`, or `sage-mist.json`, including its `dark` overrides.
-2. Edit `libs/design-system/tokens/density.json` when changing shared density scales.
+1. Edit a token library in `libs/design-system/tokens/themes/`, for example `indigo-slate.json`, `amber-sand.json`, or `sage-mist.json`, including its `dark` overrides and its `accents` and `dark.accents` palettes.
+2. Edit `libs/design-system/tokens/density.json` when changing shared density scales, including `accentWidth`.
 3. Run `npx nx run design-system-tokens:generate`.
 4. Review the updated `libs/design-system/tokens/src/lib/generated/themes.ts` and `libs/design-system/tokens/tokens.css`.
 5. Run `npx nx run design-system-tokens:check-generated` to confirm generated artifacts match the source.
-6. Start the local backend with `npx nx run local-backend:serve`, serve the showcase host with one or more widget remotes that display tokens, for example `npx nx run-many -t serve -p showcase widgets-send-message`, and verify the density, token libraries, light and dark mode, and contrast behavior.
+6. Start the local backend with `npx nx run local-backend:serve`, serve the showcase host with one or more widget remotes that display tokens, for example `npx nx run-many -t serve -p showcase widgets-send-message`, and verify the density, token libraries, light and dark mode, accent tones, and contrast behavior.
 
-The generator validates required theme sections, matching keys across every token library, matching `dark` override keys, matching density scale keys, and non-empty colour token strings in both schemes.
+The generator validates required theme sections, matching keys across every token library, matching `dark` override keys, matching density scale keys, kebab-case accent keys, valid accent colour values, and non-empty colour token strings in both schemes.
 The generated files are committed so builds and applications do not need to run generation first.
 Do not hand-edit generated token libraries or static CSS.
 
@@ -56,6 +56,7 @@ Do not hand-edit generated token libraries or static CSS.
 - Support mobile and touch input in every component: apply touch target and form text size helpers, gate hover styling, use shared breakpoints and `DsMediaQueryService` for responsive structure, keep overlays viewport-capped, and verify coarse-pointer viewports; see [mobile-instructions.md](../.github/instructions/mobile-instructions.md).
 - Import token types from `@design-system/tokens` and icon types from `@design-system/icons`.
 - Consume semantic token CSS custom properties only; components must render correctly with every token library in `DS_THEMES` and with both light and dark schemes.
+- Use categorical accent tokens (`--ds-accent-color-<key>`) for identity accents such as `ds-card` `accentTone`, resolve unknown or unsafe accent keys to neutral, and use `--ds-accent-width` for accent lines and indicators instead of hardcoded widths.
 - Add the component to the owning package's public API file:
     - Core and foundational primitives: `libs/design-system/ui/src/index.ts`.
     - Navigation components: `libs/design-system/navigation/src/index.ts`.
@@ -90,6 +91,7 @@ Components are previewed through colocated `*.stories.ts` files in Storybook.
 Storybook configuration lives in `libs/design-system/ui/.storybook` and discovers stories from every design system component package, the `widget-kit` packages, and `libs/widget-frame`.
 Storybook bundles with Vite through `@storybook/angular-vite`, and the `@design-system/styles` Sass include path is configured through `stylePreprocessorOptions.includePaths` on the `storybook` and `build-storybook` targets.
 The preview registers `provideDesignSystem({ density: "md" })` and includes the static token stylesheet with all token libraries, with mobile viewport presets for checking compact layouts.
+Accent changes should be verified in Storybook with multiple configured accent keys, the neutral fallback, and the no-accent default across every token library, light and dark schemes, and all densities.
 Start the component catalog on port `4500`:
 
 ```sh

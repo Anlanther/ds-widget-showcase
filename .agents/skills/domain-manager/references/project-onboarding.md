@@ -29,7 +29,7 @@ Replace fixture team IDs and fixture approvers with real ownership as part of th
 
 Add `configuration/apps/<workflow-id>/app.json` and `configuration/apps/<workflow-id>/composition.json` for every workflow the project owns:
 
-- `app.json` uses `id` `builtin:<workflow-id>`, a kebab-case `slug` equal to the workflow id, and workspaces listing `widgetTypes` of registered widgets.
+- `app.json` uses `id` `builtin:<workflow-id>`, a kebab-case `slug` equal to the workflow id, workspaces listing `widgetTypes` of registered widgets, and a `category` that is a canonical label from `configuration/app-categories.json`; the registry also maps categories to app card accent palette keys.
 - `composition.json` names the owning project in `ownerProjectId` and uses stable placement IDs, the 12-column grid and required versioned message links.
 - Fixtures reuse widget remotes owned by other projects.
 - Follow `apps/showcase/docs/compositions.md` and `tools/local-backend/docs/recipes.md` for exact record shapes.

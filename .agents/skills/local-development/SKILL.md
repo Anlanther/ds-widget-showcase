@@ -11,7 +11,7 @@ Its guiding principle is to start only the services needed for the prompt and cu
 Every path is relative to the project root.
 Read `.devcontainer/devcontainer.json` before starting any server command and confirm the browser-facing ports are forwarded.
 Read `apps/widgets/docs/serving-widgets.md` when you need the widget inventory, container names, dev server ports, or the full shortcut reference.
-Use `widget-manager` for widget code changes, `doc-manager` for documentation changes, and `docs/testing.md` for Playwright suite details.
+Use `widget-manager` for widget code changes, `doc-manager` for documentation changes, `release-manager` for workflow dispatch, deployment or release actions and release questions, and `docs/testing.md` for Playwright suite details.
 This skill starts and verifies services or recommends local testing commands; it does not edit application code or configuration.
 
 ## 1. Decide whether to advise or run

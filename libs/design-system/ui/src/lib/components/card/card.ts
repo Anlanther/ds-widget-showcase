@@ -14,6 +14,27 @@ export type DsCardVariant = "default" | "outlined" | "elevated" | "filled";
 export type DsCardPadding = "none" | "sm" | "md" | "lg";
 export type DsCardIconTone = DsBadgeVariant;
 
+const ACCENT_TONE_KEY = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const NEUTRAL_ACCENT_TONE = "neutral";
+const NEUTRAL_ACCENT_CSS = `var(--ds-accent-color-${NEUTRAL_ACCENT_TONE}, var(--ds-color-border-strong))`;
+
+function resolveAccentCss(tone: string | undefined): string | null {
+    if (tone === undefined) {
+        return null;
+    }
+    const key = tone.trim().toLowerCase();
+    if (key.length === 0) {
+        return null;
+    }
+    if (!ACCENT_TONE_KEY.test(key)) {
+        return NEUTRAL_ACCENT_CSS;
+    }
+    if (key === NEUTRAL_ACCENT_TONE) {
+        return NEUTRAL_ACCENT_CSS;
+    }
+    return `var(--ds-accent-color-${key}, ${NEUTRAL_ACCENT_CSS})`;
+}
+
 @Directive({
     selector: "[dsCardFooter]",
 })
@@ -45,6 +66,7 @@ export class DsCard {
     readonly subheading = input<string | undefined>(undefined);
     readonly icon = input<string | undefined>(undefined);
     readonly iconTone = input<DsCardIconTone>("primary");
+    readonly accentTone = input<string | undefined>(undefined);
     readonly interactive = input<boolean>(false);
     readonly selected = input<boolean>(false);
     readonly disabled = input<boolean>(false);
@@ -75,6 +97,11 @@ export class DsCard {
                 return null;
         }
     });
+
+    protected readonly accentCss = computed(
+        () => resolveAccentCss(this.accentTone()),
+        { debugName: "card.accentCss" },
+    );
 
     protected onActivate(event: Event): void {
         if (!this.interactive() || this.disabled()) {
