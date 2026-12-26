@@ -80,6 +80,10 @@ export class SendMessage {
         this.host().onAction({ type: "remove" });
     }
 
+    protected requestToggleCollapse(): void {
+        this.host().onAction({ type: "toggle-collapse" });
+    }
+
     protected onTypeChange(value: DsSelectValue): void {
         if (typeof value === "string" && isTextInteropMessageType(value)) {
             this.messageType.set(value);

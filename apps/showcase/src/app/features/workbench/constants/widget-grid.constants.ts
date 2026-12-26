@@ -25,6 +25,8 @@ export const WIDGET_MAX_ROWS = WIDGET_GRID_MAX_ROWS;
 export const WIDGET_STACK_MIN_HEIGHT = 320;
 export const WIDGET_STACK_MAX_HEIGHT = 760;
 export const WIDGET_STACK_ROW_HEIGHT = 88;
+export const WIDGET_GRID_COLLAPSED_ROWS = 1;
+export const WIDGET_STACK_COLLAPSED_HEIGHT = 72;
 
 export function widgetStackHeightForRows(rows: number): number {
     const safeRows = Number.isFinite(rows) && rows > 0 ? rows : WIDGET_MIN_ROWS;

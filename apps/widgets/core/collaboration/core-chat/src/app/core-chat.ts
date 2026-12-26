@@ -57,13 +57,9 @@ export class CoreChat {
     protected readonly formatBytes = formatBytes;
     protected readonly messages = this.store.activeMessages;
     protected readonly summaries = this.store.summaries;
-    protected readonly hasMessages = computed(
-        () => this.messages().length > 0,
-    );
+    protected readonly hasMessages = computed(() => this.messages().length > 0);
     protected readonly draft = signal("");
-    protected readonly draftAttachments = signal<readonly ChatAttachment[]>(
-        [],
-    );
+    protected readonly draftAttachments = signal<readonly ChatAttachment[]>([]);
     protected readonly previewed = signal<ChatAttachment | null>(null);
     protected readonly previewOpen = signal(false);
 
@@ -82,6 +78,10 @@ export class CoreChat {
 
     protected requestRemove(): void {
         this.host().onAction({ type: "remove" });
+    }
+
+    protected requestToggleCollapse(): void {
+        this.host().onAction({ type: "toggle-collapse" });
     }
 
     protected onSelectConversation(conversationId: string | null): void {

@@ -126,4 +126,8 @@ export class SecuritySearch {
     protected requestRemove(): void {
         this.host().onAction({ type: "remove" });
     }
+
+    protected requestToggleCollapse(): void {
+        this.host().onAction({ type: "toggle-collapse" });
+    }
 }

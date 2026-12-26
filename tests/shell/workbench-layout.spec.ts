@@ -116,6 +116,87 @@ test.describe("workbench layout", () => {
             .toEqual(EXPECTED_FIT);
     });
 
+    test("collapses widgets to one row, remembers the collapsed type, and uses collapsed stack height", async ({
+        workspacePage,
+        authorizePage,
+    }) => {
+        await workspacePage.openInteropabilityWorkspace(authorizePage);
+        const item = workspacePage.page
+            .locator(`${ACTIVE_GRID} [data-test="wsgrid-item"]:visible`)
+            .first();
+        const before = await workspacePage.readLayoutMetrics();
+        const toggle = item
+            .getByTestId("wframe-collapse-toggle")
+            .locator("button");
+
+        await expect(toggle).toHaveAttribute("aria-expanded", "true");
+        await toggle.click();
+        await expect(toggle).toHaveAttribute("aria-expanded", "false");
+        await expect(item.getByTestId("wframe-shell")).toHaveAttribute(
+            "data-collapsed",
+            "true",
+        );
+        await expect(item.getByTestId("wframe-content")).toBeHidden();
+        await expect
+            .poll(
+                async () =>
+                    (await workspacePage.readLayoutMetrics()).itemHeight,
+            )
+            .toBeLessThan(before.itemHeight - 100);
+
+        await toggle.click();
+        await expect(item.getByTestId("wframe-shell")).not.toHaveAttribute(
+            "data-collapsed",
+            "true",
+        );
+        await expect
+            .poll(
+                async () =>
+                    (await workspacePage.readLayoutMetrics()).itemHeight,
+            )
+            .toBeGreaterThan(before.itemHeight - 100);
+
+        await toggle.click();
+        await expect(item.getByTestId("wframe-shell")).toHaveAttribute(
+            "data-collapsed",
+            "true",
+        );
+        await expect
+            .poll(() =>
+                workspacePage.page.evaluate(async () => {
+                    const response = await fetch("/api/me/widget-collapse");
+                    const payload = (await response.json()) as Record<
+                        string,
+                        boolean
+                    >;
+                    return Object.values(payload).some(Boolean);
+                }),
+            )
+            .toBe(true);
+        await workspacePage.page.reload();
+        await expect(
+            workspacePage.page.getByTestId("wsgrid-gridster"),
+        ).toBeVisible();
+        await expect(
+            workspacePage.page
+                .locator(`${ACTIVE_GRID} [data-test="wsgrid-item"]:visible`)
+                .first()
+                .getByTestId("wframe-shell"),
+        ).toHaveAttribute("data-collapsed", "true");
+
+        await workspacePage.page.setViewportSize({ width: 800, height: 900 });
+        const collapsedStackItem = workspacePage.page
+            .locator(
+                `${ACTIVE_GRID} [data-test="wsgrid-stack-item"][data-collapsed="true"]`,
+            )
+            .first();
+        await expect(collapsedStackItem).toBeVisible();
+        const frameHeight = await collapsedStackItem
+            .locator(".workspace-grid-stack__frame")
+            .evaluate((element) => element.getBoundingClientRect().height);
+        expect(frameHeight).toBeLessThanOrEqual(73);
+    });
+
     test("resizing a widget to the workspace bottom keeps the grid scrollbar-free at desktop and tall viewports", async ({
         workspacePage,
         authorizePage,

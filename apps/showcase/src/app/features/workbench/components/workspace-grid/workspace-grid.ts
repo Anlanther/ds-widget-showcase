@@ -2,6 +2,7 @@ import { Component, computed, inject, input, output } from "@angular/core";
 import { DsEmptyState } from "@design-system/ui";
 import type { WidgetAction } from "@shared-state/shared-state";
 import { AccessService } from "../../../../core/state/access.service";
+import { WidgetCollapseStore } from "../../../../core/state/widget-collapse.store";
 import type {
     WorkspaceLayoutMode,
     WorkspaceWidget,
@@ -26,6 +27,7 @@ import type {
 export class WorkspaceGrid {
     private readonly store = inject(WorkbenchStore);
     private readonly access = inject(AccessService);
+    private readonly collapse = inject(WidgetCollapseStore);
 
     readonly appId = input.required<string>();
     readonly workspaceId = input.required<string>();
@@ -52,7 +54,13 @@ export class WorkspaceGrid {
                 if (decision.level === "hidden") {
                     return [];
                 }
-                return [{ widget, locked: decision.level === "locked" }];
+                return [
+                    {
+                        widget,
+                        locked: decision.level === "locked",
+                        collapsed: this.collapse.isCollapsed(widget.type),
+                    },
+                ];
             }),
         { debugName: "workspaceGrid.widgetViews" },
     );
@@ -71,6 +79,9 @@ export class WorkspaceGrid {
                 break;
             case "notify":
                 this.widgetAction.emit(event.action);
+                break;
+            case "toggle-collapse":
+                this.collapse.toggle(event.widget.type);
                 break;
         }
     }

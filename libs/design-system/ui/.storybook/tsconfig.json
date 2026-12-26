@@ -15,6 +15,11 @@
         "../../../widget-kit/**/*.stories.jsx",
         "../../../widget-kit/**/*.stories.tsx",
         "../../../widget-kit/**/*.stories.mdx",
+        "../../../widget-frame/**/*.stories.ts",
+        "../../../widget-frame/**/*.stories.js",
+        "../../../widget-frame/**/*.stories.jsx",
+        "../../../widget-frame/**/*.stories.tsx",
+        "../../../widget-frame/**/*.stories.mdx",
         "*.js",
         "*.ts"
     ]

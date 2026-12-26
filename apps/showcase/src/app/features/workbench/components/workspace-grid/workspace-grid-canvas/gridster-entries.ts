@@ -1,4 +1,5 @@
 import type { GridsterItemConfig } from "angular-gridster2";
+import { WIDGET_GRID_COLLAPSED_ROWS } from "../../../constants/widget-grid.constants";
 import type { WorkspaceWidget } from "../../../models/workbench.model";
 import type { WorkspaceWidgetView } from "../workspace-grid.model";
 
@@ -6,6 +7,7 @@ export interface GridsterWidgetEntry {
     readonly widget: WorkspaceWidget;
     readonly item: GridsterItemConfig;
     readonly locked: boolean;
+    readonly collapsed: boolean;
 }
 
 export function buildGridsterEntries(
@@ -16,34 +18,48 @@ export function buildGridsterEntries(
     const previousByUuid = new Map(
         previous.map((entry) => [entry.widget.metadata.uuid, entry]),
     );
-    return views.map(({ widget, locked }) => {
+    return views.map(({ widget, locked, collapsed }) => {
         const uuid = widget.metadata.uuid;
         const existing = previousByUuid.get(uuid);
         const editable = canManageWidgets && !locked;
+        const dragEnabled = editable && !collapsed;
+        const resizeEnabled = editable && !collapsed;
         const { layout } = widget;
+        const rows = collapsed ? WIDGET_GRID_COLLAPSED_ROWS : layout.rows;
+        const item: GridsterItemConfig = {
+            x: layout.x,
+            y: layout.y,
+            cols: layout.cols,
+            rows,
+            id: uuid,
+            dragEnabled,
+            resizeEnabled,
+            ...(collapsed
+                ? {
+                      minItemRows: WIDGET_GRID_COLLAPSED_ROWS,
+                      maxItemRows: WIDGET_GRID_COLLAPSED_ROWS,
+                  }
+                : {}),
+        };
         if (
             existing &&
-            existing.item.dragEnabled === editable &&
-            existing.item.resizeEnabled === editable &&
-            existing.item.x === layout.x &&
-            existing.item.y === layout.y &&
-            existing.item.cols === layout.cols &&
-            existing.item.rows === layout.rows
+            existing.collapsed === collapsed &&
+            existing.item.dragEnabled === dragEnabled &&
+            existing.item.resizeEnabled === resizeEnabled &&
+            existing.item.x === item.x &&
+            existing.item.y === item.y &&
+            existing.item.cols === item.cols &&
+            existing.item.rows === item.rows &&
+            existing.item.minItemRows === item.minItemRows &&
+            existing.item.maxItemRows === item.maxItemRows
         ) {
-            return { widget, item: existing.item, locked };
+            return {
+                widget,
+                item: existing.item,
+                locked,
+                collapsed,
+            };
         }
-        return {
-            widget,
-            locked,
-            item: {
-                x: layout.x,
-                y: layout.y,
-                cols: layout.cols,
-                rows: layout.rows,
-                id: uuid,
-                dragEnabled: editable,
-                resizeEnabled: editable,
-            },
-        };
+        return { widget, item, locked, collapsed };
     });
 }

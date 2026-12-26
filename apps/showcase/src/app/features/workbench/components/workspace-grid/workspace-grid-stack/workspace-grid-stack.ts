@@ -1,6 +1,9 @@
 import { Component, computed, input, output } from "@angular/core";
 import { DsIconButton } from "@design-system/ui";
-import { widgetStackHeightForRows } from "../../../constants/widget-grid.constants";
+import {
+    WIDGET_STACK_COLLAPSED_HEIGHT,
+    widgetStackHeightForRows,
+} from "../../../constants/widget-grid.constants";
 import { WorkspaceWidgetSlot } from "../workspace-widget-slot/workspace-widget-slot";
 import type {
     WorkspaceGridStackReorder,
@@ -34,8 +37,10 @@ export class WorkspaceGridStack {
         { debugName: "workspaceGridStack.orderedViews" },
     );
 
-    protected stackHeight(rows: number): number {
-        return widgetStackHeightForRows(rows);
+    protected stackHeight(view: WorkspaceWidgetView): number {
+        return view.collapsed
+            ? WIDGET_STACK_COLLAPSED_HEIGHT
+            : widgetStackHeightForRows(view.widget.layout.rows);
     }
 
     protected move(index: number, direction: -1 | 1): void {

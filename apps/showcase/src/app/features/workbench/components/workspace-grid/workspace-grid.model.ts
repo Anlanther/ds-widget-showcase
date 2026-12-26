@@ -1,9 +1,13 @@
 import type { WidgetAction } from "@shared-state/shared-state";
-import type { WidgetLayout, WorkspaceWidget } from "../../models/workbench.model";
+import type {
+    WidgetLayout,
+    WorkspaceWidget,
+} from "../../models/workbench.model";
 
 export interface WorkspaceWidgetView {
     readonly widget: WorkspaceWidget;
     readonly locked: boolean;
+    readonly collapsed: boolean;
 }
 
 export interface WorkspaceGridWidgetAction {

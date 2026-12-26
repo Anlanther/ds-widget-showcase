@@ -16,6 +16,7 @@
             [workspaceId]="workspaceId()"
             [loading]="loading()"
             [manageable]="canManageWidgets() && !entry.locked"
+            [collapsed]="entry.collapsed"
             (action)="widgetAction.emit($event)"
         />
     </gridster-item>

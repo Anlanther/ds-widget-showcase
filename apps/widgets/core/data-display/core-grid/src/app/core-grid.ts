@@ -79,6 +79,10 @@ export class CoreGrid {
         this.host().onAction({ type: "remove" });
     }
 
+    protected requestToggleCollapse(): void {
+        this.host().onAction({ type: "toggle-collapse" });
+    }
+
     private onCellAction(event: GridCellActionEvent<Order>): void {
         const reference = event.data?.reference ?? event.rowId ?? "unknown row";
         const message = `Grid action "${event.actionId}" on ${reference}`;

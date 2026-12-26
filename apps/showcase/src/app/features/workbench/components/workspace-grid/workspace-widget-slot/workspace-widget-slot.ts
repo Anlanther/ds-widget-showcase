@@ -17,6 +17,7 @@ export class WorkspaceWidgetSlot {
     readonly workspaceId = input.required<string>();
     readonly loading = input<boolean>(false);
     readonly manageable = input<boolean>(false);
+    readonly collapsed = input<boolean>(false);
     readonly action = output<WorkspaceGridWidgetAction>();
 
     protected onAction(action: WidgetAction): void {

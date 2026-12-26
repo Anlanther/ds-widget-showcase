@@ -70,6 +70,10 @@ export class MessageLogger {
         this.host().onAction({ type: "remove" });
     }
 
+    protected requestToggleCollapse(): void {
+        this.host().onAction({ type: "toggle-collapse" });
+    }
+
     protected typeLabel(type: InteropMessageType): string {
         return INTEROP_MESSAGE_CATALOG[type].label;
     }

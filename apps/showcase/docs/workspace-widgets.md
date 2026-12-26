@@ -9,7 +9,7 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 [workspace-grid-canvas.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid-canvas/workspace-grid-canvas.ts) owns the Gridster canvas, its options, host size observation, and layout change events.
 [workspace-grid-stack.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid-stack/workspace-grid-stack.ts) owns the compact stacked widget feed, card height, and move up and move down controls.
 [workspace-widget-slot.ts](../src/app/features/workbench/components/workspace-grid/workspace-widget-slot/workspace-widget-slot.ts) renders the shared loading state or `RemoteWidget` for both the stack and the canvas.
-[remote-widget.ts](../src/app/features/workbench/components/remote-widget/remote-widget.ts) passes the shared host contract as the single `host` input, including the widget frame chrome fields `tags`, `cols`, `rows`, and `manageable`, to each remote widget, and every widget renders the shared `app-widget-frame` from [@widget-frame/widget-frame](../../../libs/widget-frame/docs/widget-frame.md).
+[remote-widget.ts](../src/app/features/workbench/components/remote-widget/remote-widget.ts) passes the shared host contract as the single `host` input, including the widget frame chrome fields `tags`, `cols`, `rows`, `manageable`, `collapsible`, and `collapsed`, to each remote widget, and every widget renders the shared `app-widget-frame` from [@widget-frame/widget-frame](../../../libs/widget-frame/docs/widget-frame.md).
 [widget-menu.ts](../src/app/features/workbench/components/widget-menu/widget-menu.ts) owns the floating, movable widget menu opened from the workspace sidebar, including widget metadata, access filtering, placed counts, retry, and widget additions.
 [widget-editor-dialog.ts](../src/app/features/workbench/components/widget-editor-dialog/widget-editor-dialog.ts) owns the add and edit dialog for widget metadata and size.
 [workspace-editor-dialog.ts](../src/app/features/workbench/components/workspace-editor-dialog/workspace-editor-dialog.ts) owns the add and edit dialog for workspace catalog metadata.
@@ -30,6 +30,17 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 - `WidgetLayout` stores the gridster `x`, `y`, `cols`, and `rows` for the widget instance.
 - Seeded entries in [workspace-tabs.constants.ts](../src/app/features/workbench/constants/workspace-tabs.constants.ts) can contain only the instance `uuid`, widget `type`, optional badge, and optional mock `preset`; their metadata, icon, and default size come from the widget remote metadata. `WORKSPACE_TABS` is empty, so app tabs open from app cards and their widgets are ensured from catalog workspace `widgetTypes` definitions.
 - [widget-grid.constants.ts](../src/app/features/workbench/constants/widget-grid.constants.ts) defines the 12-column grid bounds, target row height, margin, computed minimum rows for the available grid height, and size limits shared by the grid and dialog.
+
+## Widget collapse
+
+- Every widget frame shows a header collapse toggle and forwards the `toggle-collapse` `WidgetAction` to the host; the toggle remains available to every role and on locked widgets because collapse is a personal view preference rather than a layout mutation.
+- Collapse is keyed per user by stable widget type ID through `WidgetCollapseStore`, so collapsing one placement collapses every placement of that type across apps and workspaces, and newly placed widgets of that type start collapsed.
+- Widgets send `collapsible` and `collapsed` through `host`, and the frame hides the toolbar, widget-level header slot, body, and footer while keeping the body mounted so widget state, data, and subscriptions survive collapse and expand.
+- `WorkspaceGrid` passes the collapsed flag through `WorkspaceWidgetSlot` and derives it in `WorkspaceWidgetView` from `WidgetCollapseStore.isCollapsed(widget.type)`.
+- In the desktop Gridster canvas, collapsed widgets render at one row with per-item `minItemRows` and `maxItemRows` of `1`, while drag and resize are disabled and the expanded `WidgetLayout` stays untouched.
+- Gridster layout change events for collapsed items are ignored so a programmatic one-row shrink never overwrites the saved expanded row count.
+- Collapsing does not reflow other widgets; with `CompactType.None` the collapsed item simply occupies fewer rows until the user expands it or changes the layout.
+- In the compact stack, collapsed cards use `WIDGET_STACK_COLLAPSED_HEIGHT` instead of `widgetStackHeightForRows()` while keeping full width and reorder controls.
 
 ## Workspace sidebar
 
@@ -83,7 +94,7 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 - Below the `lg` breakpoint (900px), `WorkspacePage` switches to compact mode using `DsMediaQueryService` and `dsBreakpointDownQuery("lg")`.
 - In compact mode `WorkspaceCompactBar` shows a navigation button and the active workspace, and `WorkspaceDrawer` renders the workspace sidebar inside an overlay drawer built from `ds-sidenav-container` in `over` mode.
 - `WorkspaceGrid` switches to `WorkspaceGridStack` in compact mode, which renders widgets as a vertically scrolling full-width stack inside the workspace grid area instead of Gridster, ordered by layout `y` then `x`.
-- Each stacked card derives its height from the saved row count through `widgetStackHeightForRows()` and keeps the persisted 12-column layout unchanged, so desktop Gridster behavior and stored layouts stay compatible.
+- Each expanded stacked card derives its height from the saved row count through `widgetStackHeightForRows()`, collapsed cards use `WIDGET_STACK_COLLAPSED_HEIGHT`, and both keep the persisted 12-column layout unchanged, so desktop Gridster behavior and stored layouts stay compatible.
 - Workspace admins can reorder stacked widgets with move up and move down buttons; `WorkspaceGridStack` emits the new upper and lower widget pair and `WorkspaceGrid` swaps layouts through `findAvailableLayout` so the pair stays non-overlapping while other widgets keep their positions.
 - The widget menu renders docked to the workspace main area in compact mode, hiding drag and collapse controls, and dialogs use the responsive `ds-dialog` bottom-sheet presentation below `sm`.
 - Above `lg`, the existing resizable sidebar, Gridster 12-column layout, drag handles, and resize handles remain; the sidebar scrolling layout toggle is not rendered in the compact drawer because the stack already scrolls.
@@ -99,8 +110,10 @@ Widget instances are added directly from the floating widget menu, `WidgetEditor
 Shared composition definitions live in the local backend at `/api/compositions` with stable app, workspace and placement IDs, layout and required versioned interop links, while per-user placements and layout live in `/api/me/workspace-widgets`; the host creates per-user placements from catalog `widgetTypes`.
 Workflow maintainers author shared compositions through the `Compositions` tab, catalogue search, versioned import and export and revision-checked publication records in `/api/environments/:environment/compositions`; see [compositions.md](./compositions.md) and [ADR 0029](../../../docs/adr/0029-workflow-maintainer-composition-authoring-and-promotion.md).
 Composition writes and publications are revision-checked and validated against the app catalog, project registry, data-only widget metadata catalogue and environment catalogue snapshot, so unavailable, restricted or incompatible references fail before publication; the shared record model is recorded in [ADR 0024](../../../docs/adr/0024-shared-composition-definitions-and-revisioned-authoring.md).
+Collapsed widget types are stored per user by `WidgetCollapseStore` in [widget-collapse.store.ts](../src/app/core/state/widget-collapse.store.ts) through [widget-collapse.persistence.ts](../src/app/core/state/widget-collapse.persistence.ts) and `/api/me/widget-collapse`; they hydrate during session initialization, save with a debounced serialized queue, and reset on logout.
+Because collapse is type-scoped rather than placement-scoped, removing a widget or workspace intentionally leaves the user's collapsed type preference in place for future placements of that type.
 Removing a widget deletes it from the store, clears its entry in `SharedStateService`, and calls `WidgetStateStore.removeWidget({ appId, workspaceId, widgetId })` so every saved widget state slice, including grid snapshots, for that placement is pruned.
-Removing one placement leaves widget state for other placements of the same widget type in the same or other workspaces untouched, because state keys include the widget instance UUID.
+Removing one placement leaves widget state for other placements of the same widget type in the same or other workspaces untouched, because state keys include the widget instance UUID, while widget collapse preferences are shared by widget type.
 Every widget edit saves the full workspace widget map to `/api/me/workspace-widgets` through a serialized, debounced write queue, so edits survive tab switches and reloads for the signed-in user.
 The store exposes `loading`, `loadError`, and `saveError` signals for debugging and retry decisions.
 Workspace metadata and workspace add, edit, and delete actions save through `AppCatalogStore` to the shared backend catalog and survive reloads for every user.
@@ -123,8 +136,9 @@ Deleting a workspace or app in the backend also prunes matching per-user workspa
 ## Grid and dialog behavior
 
 - Widget drag starts only from the `.widget-drag-handle` drag handle inside the widget frame header because `draggable.ignoreContent` is enabled, keeping widget controls and inputs interactive.
-- Resize handles are enabled on the east, south, and southeast edges; gridster resize callbacks write the updated layout into `WorkbenchStore`.
-- Drag, resize, edit, remove, and add interactions require `manageWidgets` (the `workspace-admin` role in the mock backend); other roles see the grid read-only.
+- Resize handles are enabled on the east, south, and southeast edges for expanded widgets; gridster resize callbacks write the updated layout into `WorkbenchStore`.
+- Collapsed Gridster items use one row through per-item row bounds and disable drag and resize, while the persisted expanded layout stays unchanged and expanding restores it.
+- Drag, resize, edit, remove, and add interactions require `manageWidgets` (the `workspace-admin` role in the mock backend); other roles see the grid read-only, while collapsing remains available to every role.
 - Grid layout uses free placement with `CompactType.None` and `pushItems: true`, so widgets can be placed in lower rows with intentional vertical gaps while overlaps are still prevented and neighbors still move during drag and resize.
 - Each workspace selects its grid layout through `layoutMode`: `fit` uses `GridType.Fit` with a minimum row count derived from the measured grid height and the target row pitch, while `scroll` uses `GridType.VerticalFixed` with the 72 pixel fixed row height and vertical scrolling inside the workspace grid area.
 - The shell, workspace page, sidebar, and widget frames stay fixed to the viewport in fit mode; scroll mode lets grid content extend below the viewport without moving the shell.
@@ -134,7 +148,7 @@ Deleting a workspace or app in the backend also prunes matching per-user workspa
 - In scroll mode, fixed rows provide comparable widget heights across viewports, and dragging into lower rows grows the scrollable grid content.
 - The shell stays exactly viewport height at every breakpoint, workspace pages and grids stay constrained with `min-height: 0`, and the sidebar scrolls internally on short screens instead of expanding the workspace.
 - `WidgetEditorDialog` provides widget type options from `WidgetCatalog`, metadata fields, and column and row inputs for add and edit modes; edit mode keeps and shows the UUID read-only, and the current workspace page opens the dialog for edits while widget menu additions bypass the dialog.
-- Each widget frame toolbar shows its tags and current grid size, plus Edit and Remove actions for workspace admins.
+- Each expanded widget frame toolbar shows its tags and current grid size, plus Edit and Remove actions for workspace admins; the collapsed frame hides the toolbar and shows only the heading and collapse toggle.
 - The widget frame header houses the toolbar, widget heading, and widget-level header content, fills the Gridster item, and stretches widget content to the available frame space.
   Widgets available in the floating menu include Core Grid, which uses AG Grid directly through `@widget-kit/grid` and demonstrates editable client-side and server-paged grids.
 - Editing keeps the widget UUID, updates metadata, and repositions the widget only when the requested size does not fit its current cell.

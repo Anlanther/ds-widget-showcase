@@ -122,6 +122,12 @@ export class WorkspaceGridCanvas {
         if (typeof widgetId !== "string") {
             return;
         }
+        const entry = this.entries().find(
+            (candidate) => candidate.widget.metadata.uuid === widgetId,
+        );
+        if (entry?.collapsed) {
+            return;
+        }
         this.layoutChange.emit({
             widgetId,
             layout: {
