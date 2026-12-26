@@ -44,5 +44,5 @@ npx nx run local-backend:test
 See [domain-ownership.md](../../../docs/domain-ownership.md) for the domain taxonomy, registry schema and review rules.
 See [widget-onboarding.md](../../../docs/widget-onboarding.md) for the onboarding sequence that runs these checks.
 See [releases.md](../../releases/docs/releases.md) for release descriptor, pointer and catalogue compatibility validation.
-See [launch-gates.md](../../../docs/launch-gates.md) for launch-gate policy, pilot measurements and Batch 4 and 5 workflow onboarding.
+See [launch-gates.md](../../../docs/launch-gates.md) for launch-gate policy, pilot measurements and workflow-only project onboarding.
 See [compositions.md](../../../apps/showcase/docs/compositions.md), [local-backend.md](../../local-backend/docs/local-backend.md) and [ADR 0029](../../../docs/adr/0029-workflow-maintainer-composition-authoring-and-promotion.md) for workflow maintainer composition authoring, import, catalogue search and publication validation.

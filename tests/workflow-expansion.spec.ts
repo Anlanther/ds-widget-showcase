@@ -21,7 +21,7 @@ interface ProjectSummaryResponse {
     }[];
 }
 
-const BATCH_45_APP_IDS = [
+const WORKFLOW_APP_IDS = [
     "builtin:operational-risk",
     "builtin:regulatory-filings",
     "builtin:finance-ledger",
@@ -32,7 +32,7 @@ const BATCH_45_APP_IDS = [
     "builtin:case-management",
 ];
 
-const BATCH_45_WORKFLOW_IDS = [
+const WORKFLOW_IDS = [
     "operational-risk",
     "regulatory-filings",
     "finance-ledger",
@@ -53,14 +53,14 @@ async function fetchJson<T>(page: Page, url: string): Promise<T> {
     }, url) as Promise<T>;
 }
 
-test.describe("Batch 4 and 5 workflow expansion", () => {
+test.describe("Workflow expansion", () => {
     test.describe.configure({ timeout: 180000 });
 
     test.beforeAll(async () => {
         await waitForWidgetRemotes();
     });
 
-    test("analyst opens a Batch 4 workflow with cross-domain subscribers and workspace switching", async ({
+    test("analyst opens a workflow with cross-domain subscribers and workspace switching", async ({
         page,
         authorizePage,
     }) => {
@@ -75,7 +75,7 @@ test.describe("Batch 4 and 5 workflow expansion", () => {
             }[];
             return apps.map((app) => app.id);
         });
-        expect(appIds).toEqual(expect.arrayContaining(BATCH_45_APP_IDS));
+        expect(appIds).toEqual(expect.arrayContaining(WORKFLOW_APP_IDS));
 
         await expect(
             page.getByTestId("app-card-operational-risk"),
@@ -122,7 +122,7 @@ test.describe("Batch 4 and 5 workflow expansion", () => {
         await expect(page.getByTestId("widget-loading")).toHaveCount(0);
     });
 
-    test("analyst authors a Batch 4 workflow while workflow maintainer access stays separate from widget releases", async ({
+    test("analyst authors a workflow while workflow maintainer access stays separate from widget releases", async ({
         page,
         authorizePage,
     }) => {
@@ -197,9 +197,7 @@ test.describe("Batch 4 and 5 workflow expansion", () => {
         const workflowIds = (published.compositions ?? []).map(
             (composition) => composition.workflowId,
         );
-        expect(workflowIds).toEqual(
-            expect.arrayContaining(BATCH_45_WORKFLOW_IDS),
-        );
+        expect(workflowIds).toEqual(expect.arrayContaining(WORKFLOW_IDS));
         expect(
             published.compositions?.find(
                 (composition) => composition.workflowId === "operational-risk",

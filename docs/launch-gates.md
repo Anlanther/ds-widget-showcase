@@ -1,7 +1,7 @@
 # Launch Gates and Pilot Measurements
 
 Showcase expands by workflow and records the evidence needed before adding more production projects.
-The batch sequence and current domain onboarding status live in [domain-onboarding.md](./domain-onboarding.md).
+Domain placement rules, onboarding steps and open work live in [domain-onboarding.md](./domain-onboarding.md).
 The reviewed records are `configuration/launch-gates.json` and `configuration/measurements/pilot.json`, and `npx nx run projects:check` validates both beside the project registry, ownership tags, app seeds, composition fixtures and CODEOWNERS.
 Production identity, hosting, storage, credentials and named release approvers remain explicit launch decisions, so the approved production project list stays empty until those choices are made; see [ADR 0031](./adr/0031-workflow-expansion-launch-gates-and-pilot-measurements.md).
 
@@ -42,25 +42,25 @@ The specs print `[pilot-measurement]` lines when they capture the timing and req
 Timing budgets are review thresholds for the recorded local pilot, not hard runtime assertions in CI, so slow machines do not create false release failures.
 The deterministic catalogue startup metric asserts that opening a workspace requests only the widget remotes it renders.
 
-## Batch 4 and 5 workflow onboarding
+## Workflow-only project onboarding
 
-Batch 4 and Batch 5 workflow owners are registered as workflow-only projects with reviewed app and composition fixtures that reuse existing widget remotes across domains.
-The broader batch order and registration status live in [domain-onboarding.md](./domain-onboarding.md).
+Workflow owners are registered as workflow-only projects with reviewed app and composition fixtures that reuse existing widget remotes across domains.
+The broader registration status and placement rules live in [domain-onboarding.md](./domain-onboarding.md).
 They carry maintainer and reviewer teams, preview and development environments, explicit fixture release approvers and the shared integration suite `tests/workflow-expansion.spec.ts`.
 
-| Project ID              | Domain                 | Batch   | Seeded workflow       | Notes                                                               |
-| ----------------------- | ---------------------- | ------- | --------------------- | ------------------------------------------------------------------- |
-| `operational-risk`      | `risk-management`      | 4       | `operational-risk`    | Oversight and incidents workspaces across research and core widgets |
-| `regulatory-filings`    | `regulatory-reporting` | 4       | `regulatory-filings`  | Filing review with portfolio exposure, chart and grid               |
-| `finance-ledger`        | `finance-accounting`   | 4       | `finance-ledger`      | Finance close review with filters, exposure, chart and grid         |
-| `treasury-ops`          | `treasury-capital`     | 4       | `treasury-ops`        | Liquidity oversight with research, ratings, exposure and chart      |
-| `people-rewards`        | `people-rewards`       | 4       | `people-rewards`      | Compensation review with filters, exposure, chart and grid          |
-| `data-catalog`          | `data-governance`      | 4       | `data-catalog`        | Catalogue and lineage workspaces with research and core widgets     |
-| `analytics-workbench`   | `analytics-reporting`  | 5       | `analytics-workbench` | Research and dashboard workspaces for cross-domain analytics        |
-| `research-task-routing` | `workflow-automation`  | 2 and 4 | `case-management`     | Batch 2 seed plus mature cross-domain case and SLA orchestration    |
+| Project ID              | Domain                 | Seeded workflow       | Notes                                                               |
+| ----------------------- | ---------------------- | --------------------- | ------------------------------------------------------------------- |
+| `operational-risk`      | `risk-management`      | `operational-risk`    | Oversight and incidents workspaces across research and core widgets |
+| `regulatory-filings`    | `regulatory-reporting` | `regulatory-filings`  | Filing review with portfolio exposure, chart and grid               |
+| `finance-ledger`        | `finance-accounting`   | `finance-ledger`      | Finance close review with filters, exposure, chart and grid         |
+| `treasury-ops`          | `treasury-capital`     | `treasury-ops`        | Liquidity oversight with research, ratings, exposure and chart      |
+| `people-rewards`        | `people-rewards`       | `people-rewards`      | Compensation review with filters, exposure, chart and grid          |
+| `data-catalog`          | `data-governance`      | `data-catalog`        | Catalogue and lineage workspaces with research and core widgets     |
+| `analytics-workbench`   | `analytics-reporting`  | `analytics-workbench` | Research and dashboard workspaces for cross-domain analytics        |
+| `research-task-routing` | `workflow-automation`  | `case-management`     | Cross-domain case and SLA orchestration                             |
 
-Batch 5 optional enterprise-support domains (`records-document-management`, `internal-audit-assurance`, `facilities-workplace` and `technology-service-management`) remain out of scope until internal operations are confirmed in scope; register them through the same project, app, composition and launch-gate checks when needed.
-No new widget remotes or release descriptors were added for these workflow owners, so existing widget project releases stay independent of workflow onboarding.
+Optional enterprise-support domains (`records-document-management`, `internal-audit-assurance`, `facilities-workplace` and `technology-service-management`) remain out of scope until internal operations are confirmed in scope; register them through the same project, app, composition and launch-gate checks when needed.
+Workflow-only projects add no widget remotes or release descriptors, so existing widget project releases stay independent of workflow onboarding.
 
 ## Host loading and failure isolation
 
@@ -90,7 +90,7 @@ npm run docs:check
 - [Repository structure and team boundaries](./repository-structure.md)
 - [Platform architecture](./platform-architecture.md)
 - [Domain, project and ownership model](./domain-ownership.md)
-- [Domain onboarding batches](./domain-onboarding.md)
+- [Domain and project onboarding](./domain-onboarding.md)
 - [Widget release model](./widget-release-model.md)
 - [Deployment](./deployment.md)
 - [Testing conventions](./testing.md)

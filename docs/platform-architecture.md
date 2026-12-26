@@ -116,12 +116,12 @@ See [compositions.md](../apps/showcase/docs/compositions.md), [widget-release-mo
 
 Release streams stay independent:
 
-| Release stream | Owner and promotion unit | Independent from |
-| -------------- | ------------------------ | ---------------- |
-| Host and shared runtime | Core promotes a host build with its compatible runtime profile and validates it against pinned project releases before advancing. | A host change does not rebuild every widget; teams normally release against the existing host. |
-| Widget remotes | Domain projects build each affected remote once, publish immutable versioned assets and promote a release descriptor pinning tested widget versions. | Separate asset paths and per-project environment pointers allow targeted promotion and rollback. |
-| Compositions | Workflow maintainers promote versioned composition definitions after catalogue, access and interop validation. | Composition changes need no host build and no release rights over dependent widgets. |
-| Domain APIs | Owning teams release services and migrations through their own pipeline and keep compatibility with deployed widgets. | Rolling back a widget never rolls back shared data. |
+| Release stream          | Owner and promotion unit                                                                                                                             | Independent from                                                                                 |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Host and shared runtime | Core promotes a host build with its compatible runtime profile and validates it against pinned project releases before advancing.                    | A host change does not rebuild every widget; teams normally release against the existing host.   |
+| Widget remotes          | Domain projects build each affected remote once, publish immutable versioned assets and promote a release descriptor pinning tested widget versions. | Separate asset paths and per-project environment pointers allow targeted promotion and rollback. |
+| Compositions            | Workflow maintainers promote versioned composition definitions after catalogue, access and interop validation.                                       | Composition changes need no host build and no release rights over dependent widgets.             |
+| Domain APIs             | Owning teams release services and migrations through their own pipeline and keep compatibility with deployed widgets.                                | Rolling back a widget never rolls back shared data.                                              |
 
 Widget release records are data-only and immutable:
 
@@ -164,26 +164,26 @@ See [workspace-commands.md](./workspace-commands.md), [testing.md](./testing.md)
 
 ## Rules every widget must follow
 
-| Rule | Enforcement |
-| ---- | ----------- |
-| Use standard remote entry points, metadata and stable identity. | The registry-backed generator scaffolds `./Widget`, `./Metadata` and the single `host` input; the widget inventory and `projects:check` validate uniqueness, ownership, metadata schema, capabilities and compatibility fields; the host validates the published catalogue. |
-| Let the host own app and workspace navigation, layout, shared chrome, theme, density and access. | Widgets use the approved frame, design tokens and typed actions, never mutate shell stores, set global styles, invent navigation routes or implement their own authentication; Playwright verifies host rendering, keyboard, compact layouts and load errors. |
-| Keep interop and backend boundaries explicit. | Use `@interop/interop`, `@shared-state/shared-state` and typed host commands; scope state by app, workspace and placement; domain services expose typed contracts; the backend enforces identity and access; a widget or project tag grants no data access. |
-| Treat compatibility as versioned data, not just build success. | Release entries publish `hostContractRange`, `requiredSingletons` and `stateSchemaVersion`; `releases:check` validates them against the runtime profile; incompatible releases are rejected before activation; `loaded-first` sharing is a local preview convenience only. |
-| Run only approved code in the host. | The deployed host reads a data-only catalogue, restricts remote origins, activates only reviewed immutable versioned artefacts from approved storage and rejects unapproved paths; independent deployment does not create a security sandbox. |
+| Rule                                                                                             | Enforcement                                                                                                                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Use standard remote entry points, metadata and stable identity.                                  | The registry-backed generator scaffolds `./Widget`, `./Metadata` and the single `host` input; the widget inventory and `projects:check` validate uniqueness, ownership, metadata schema, capabilities and compatibility fields; the host validates the published catalogue. |
+| Let the host own app and workspace navigation, layout, shared chrome, theme, density and access. | Widgets use the approved frame, design tokens and typed actions, never mutate shell stores, set global styles, invent navigation routes or implement their own authentication; Playwright verifies host rendering, keyboard, compact layouts and load errors.               |
+| Keep interop and backend boundaries explicit.                                                    | Use `@interop/interop`, `@shared-state/shared-state` and typed host commands; scope state by app, workspace and placement; domain services expose typed contracts; the backend enforces identity and access; a widget or project tag grants no data access.                 |
+| Treat compatibility as versioned data, not just build success.                                   | Release entries publish `hostContractRange`, `requiredSingletons` and `stateSchemaVersion`; `releases:check` validates them against the runtime profile; incompatible releases are rejected before activation; `loaded-first` sharing is a local preview convenience only.  |
+| Run only approved code in the host.                                                              | The deployed host reads a data-only catalogue, restricts remote origins, activates only reviewed immutable versioned artefacts from approved storage and rejects unapproved paths; independent deployment does not create a security sandbox.                               |
 
 ## Delivered capability stages
 
 The platform was delivered in six capability stages; ADRs refer to these stages as Phase 1 to Phase 6.
 
-| Stage | Delivered capability |
-| ----- | -------------------- |
-| 1 | Cross-domain composition: project registry, ownership tags, pilot services and widgets, versioned instrument-selection interop, seeded research workspace, shared composition records, access rules and host tests. |
-| 2 | Movable ownership and reuse: domain-nested widget layout, one validated inventory, registry-backed generator without host edits, shared `@widget-kit/instrument` used by two consumers and shared package maintainer records. |
-| 3 | Autonomous releases: host runtime profile, immutable release descriptors and assets, per-project non-production pointers, data-only catalogue snapshots, compatibility gating, audited disable control and unavailable placeholder. |
-| 4 | Composition authoring: workflow maintainer authority, versioned import and export, access-filtered catalogue search, environment publication records, publish-time validation, the `Compositions` UI and workspace-scoped private channels. |
-| 5 | Workflow expansion: Batch 4 and 5 workflow owners, validated launch gates and pilot evidence, pilot measurements, workflow-owned app CODEOWNERS, only-used-widget loading and failed-remote isolation and retry. |
-| 6 | Pre-scaling mock services rehomed: `order-service` belongs to `order-execution` under `trading-execution` with the `order-blotter` widget and `Trading Execution` example app; `user-directory-service` belongs to `employee-directory` under `people-rewards` with documented employee and team lookup use cases. |
+| Stage | Delivered capability                                                                                                                                                                                                                                                                                               |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1     | Cross-domain composition: project registry, ownership tags, pilot services and widgets, versioned instrument-selection interop, seeded research workspace, shared composition records, access rules and host tests.                                                                                                |
+| 2     | Movable ownership and reuse: domain-nested widget layout, one validated inventory, registry-backed generator without host edits, shared `@widget-kit/instrument` used by two consumers and shared package maintainer records.                                                                                      |
+| 3     | Autonomous releases: host runtime profile, immutable release descriptors and assets, per-project non-production pointers, data-only catalogue snapshots, compatibility gating, audited disable control and unavailable placeholder.                                                                                |
+| 4     | Composition authoring: workflow maintainer authority, versioned import and export, access-filtered catalogue search, environment publication records, publish-time validation, the `Compositions` UI and workspace-scoped private channels.                                                                        |
+| 5     | Workflow expansion: workflow-only project owners, validated launch gates and pilot evidence, pilot measurements, workflow-owned app CODEOWNERS, only-used-widget loading and failed-remote isolation and retry.                                                                                                    |
+| 6     | Pre-scaling mock services rehomed: `order-service` belongs to `order-execution` under `trading-execution` with the `order-blotter` widget and `Trading Execution` example app; `user-directory-service` belongs to `employee-directory` under `people-rewards` with documented employee and team lookup use cases. |
 
 ## Current boundaries and open items
 
@@ -199,15 +199,15 @@ The platform was delivered in six capability stages; ADRs refer to these stages 
 - The shared widget inventory still accepts flat `apps/widgets/<widget>` directories for external fixtures during transition; remove flat support when no consumer needs it.
 - Host compatibility is gated locally against `configuration/host/runtime-profile.json`; production must mount candidate artefacts against live host builds and the deployed widget matrix.
 - Composition authoring and publication use local mock backend state; production persistence, identity, named approvers and storage remain launch decisions.
-- Batch 5 optional enterprise-support domains (`records-document-management`, `internal-audit-assurance`, `facilities-workplace` and `technology-service-management`) remain out of scope until internal operations are confirmed in scope.
-- Batch 4 and 5 workflow projects are synthetic workflow-only fixture owners with fixture maintainer and approver teams and no widget releases of their own; real ownership staffing and production approvers remain launch decisions.
+- Optional enterprise-support domains (`records-document-management`, `internal-audit-assurance`, `facilities-workplace` and `technology-service-management`) remain out of scope until internal operations are confirmed in scope.
+- Workflow-only projects are synthetic fixture owners with fixture maintainer and approver teams and no widget releases of their own; real ownership staffing and production approvers remain launch decisions.
 - Pilot timing measurements are local observations with review budgets rather than production service-level objectives; deterministic request counts and remote failure isolation remain asserted by the release catalogue tests.
 
 ## Related documents
 
 - [Repository structure and team boundaries](./repository-structure.md)
 - [Domain, project and ownership model](./domain-ownership.md)
-- [Domain onboarding batches](./domain-onboarding.md)
+- [Domain and project onboarding](./domain-onboarding.md)
 - [Widget release model](./widget-release-model.md)
 - [Launch gates and pilot measurements](./launch-gates.md)
 - [Deployment](./deployment.md)

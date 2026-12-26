@@ -167,7 +167,7 @@ See [domain-ownership.md](./domain-ownership.md) for the complete review and tra
 
 - [Platform architecture](./platform-architecture.md)
 - [Domain, project and ownership model](./domain-ownership.md)
-- [Domain onboarding batches](./domain-onboarding.md)
+- [Domain and project onboarding](./domain-onboarding.md)
 - [Workspace overview](./workspace.md)
 - [Workspace projects](./workspace-projects.md)
 - [Shared widget components](./shared-widget-components.md)

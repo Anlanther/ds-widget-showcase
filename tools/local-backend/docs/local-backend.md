@@ -92,7 +92,7 @@ The release smoke suite `tests/release/release-catalogue.spec.ts` runs through `
 
 - Backend state stores the catalog at `catalog` as `{ seeded, apps }`, with each app owning its nested `workspaces`, `widgetTypes`, and timestamps.
 - Seeded built-in apps have IDs `builtin:interopability-test`, `builtin:console-lab`, `builtin:orders`, and `builtin:ai-chat`, `origin: "builtin"`, and the workspace keys and initial widget placements defined in [app-catalog.seed.mjs](../app-catalog.seed.mjs).
-- Reviewed app seeds under `configuration/apps/<workflow-id>/app.json`, including the pilot apps and the Batch 2 to 5 workflow apps, are loaded into the same seeded catalog with timestamps and `origin: "builtin"`. See [launch-gates.md](../../../docs/launch-gates.md) for the workflow onboarding table.
+- Reviewed app seeds under `configuration/apps/<workflow-id>/app.json`, including the pilot apps and workflow apps, are loaded into the same seeded catalog with timestamps and `origin: "builtin"`. See [launch-gates.md](../../../docs/launch-gates.md) for the workflow onboarding table.
   See [recipes.md](./recipes.md) for the seed format and reset workflow.
 - Admin-created apps have IDs `managed:<uuid>` and `origin: "managed"`, and `POST /api/apps` automatically creates a default workspace with key `workspace` copied from the app name, icon, and description.
 - App slugs are generated once from the app name with `uniqueSlug()` and stay immutable; workspace keys are generated once from the workspace label with `uniqueWorkspaceKey()` and stay immutable.

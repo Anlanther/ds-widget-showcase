@@ -1,27 +1,8 @@
-# Domain Onboarding Batches and Status
+# Domain and Project Onboarding
 
-Business domains are onboarded onto Showcase in priority batches.
-The platform architecture and tooling are shared, while each batch registers the next set of business domains, projects, workflow compositions and service ownership.
 Domain and project records live in `configuration/projects/<project-id>.json` and are listed in [domain-ownership.md](./domain-ownership.md).
 Domain is a business responsibility label, not a permission or placement boundary.
-
-## Batch sequence and current status
-
-| Batch | Priority domains in onboarding order | Current status | Notes |
-| ----- | ------------------------------------ | -------------- | ----- |
-| Batch 0 - Foundation | `core` | Registered as `showcase-examples`. | Host shell, design system, mock OAuth session, app catalog, interop, notifications and local widget gateway exist. API gateway or BFF, entitlements, telemetry, feature flags and live identity remain launch-time decisions. |
-| Batch 1 - Investment lifecycle spine | `portfolio-management`, `investment-research`, `trading-execution`, `asset-servicing` | `portfolio-exposure` registered under `portfolio-management`; `issuer-research` registered under `investment-research`; `order-execution` registered under `trading-execution` with the `order-blotter` example widget and `Trading Execution` app. `asset-servicing` has no registered project yet. | `portfolio-management` is the central workflow object, `investment-research` feeds it, and `trading-execution` fills the pre-trade gap. `asset-servicing` supplies post-trade and operational reference data when onboarded. |
-| Batch 2 - Servicing and mandatory controls | `investor-servicing`, `compliance`, `financial-crime`, `stewardship`; seed `workflow-automation` | `workflow-automation` is seeded as workflow-only project `research-task-routing` with a `research-task-routing` composition. `investor-servicing`, `compliance`, `financial-crime` and `stewardship` have no registered projects yet. | These domains gate onboarding, servicing, marketing and stewardship workflows. Seed only cross-domain approval and SLA orchestration here; mature orchestration lands in Batch 4. |
-| Batch 3 - Client, product and advice | `client-onboarding`, `product-fund-lifecycle`, `client-relationship-management`, `client-reporting`, `advisory-guidance`, `distribution-marketing` | `client-reporting` is registered as a workflow-only project with a seeded `client-reporting` composition. The other Batch 3 domains have no registered projects yet. | Client-facing workflows depend on Batch 2 controls and Batch 1 portfolio and asset data. |
-| Batch 4 - Enterprise control and finance | `risk-management`, `regulatory-reporting`, `finance-accounting`, `treasury-capital`, `people-rewards`, `data-governance`, mature `workflow-automation` | Registered workflow-only projects are `operational-risk`, `regulatory-filings`, `finance-ledger`, `treasury-ops`, `people-rewards` and `data-catalog`. `employee-directory` under `people-rewards` owns `user-directory-service`. `workflow-automation` matures through the `case-management` app and composition owned by `research-task-routing`. | These workflows reuse existing widget remotes across domains and have no widget releases of their own. |
-| Batch 5 - Analytics and optional support | `analytics-reporting`; optional `records-document-management`, `internal-audit-assurance`, `facilities-workplace`, `technology-service-management` | `analytics-workbench` is registered as a workflow-only project with a seeded `analytics-workbench` composition. The optional enterprise-support domains are not registered. | Cross-domain analytics depends on data from earlier batches. Add optional domains only when internal operations are confirmed in scope. |
-
-## Reordering triggers
-
-- Regulatory deadlines may move `compliance` and `regulatory-reporting` earlier than the default batch order.
-- A large employer or pension operating line may move `investor-servicing` earlier, immediately after `asset-servicing`.
-- `data-governance` may be split so minimal reference-data governance supports Batches 1 and 2 while enterprise catalog and lineage lands in Batch 4.
-- `workflow-automation` intentionally straddles batches: seed cross-domain orchestration in Batch 2 and mature full orchestration, SLA queues and multi-domain case management in Batch 4.
+Load the `domain-manager` skill for the record, tag, fixture, CODEOWNERS, launch-gate and validation steps behind any change here; this document owns placement rules, onboarding steps and open onboarding work.
 
 ## Placement rules
 
@@ -33,7 +14,7 @@ Register project, app and composition records through the same checks in [domain
 
 ## Onboarding a project or domain
 
-1. Choose the owning project and domain from the batch table and [domain-ownership.md](./domain-ownership.md).
+1. Choose the owning project and domain from [domain-ownership.md](./domain-ownership.md).
 2. Add or update `configuration/projects/<project-id>.json` with `domainId`, maintainers, reviewers, supported environments, release approvers, integration suites, support runbook and any `sharedPackages` records.
 3. Tag owned widget remotes and domain service libraries with the matching `project:<id>` and `domain:<id>` pair.
 4. Use [widget-onboarding.md](./widget-onboarding.md) for new widget remotes, including the generator `--project` requirement and stable identity rules.
@@ -42,11 +23,11 @@ Register project, app and composition records through the same checks in [domain
 7. Update `configuration/measurements/pilot.json` when deterministic cross-domain counts change.
 8. Update ownership, workspace, service, widget, testing and docs indexes through `doc-manager` and `readme-manager`.
 
-## Current onboarding gaps
+## Open onboarding work
 
-- `asset-servicing` from Batch 1 has no registered project or widget yet.
-- Batch 2 and Batch 3 service domains remain unregistered beyond the seeded workflow-only owners.
-- Batch 5 optional enterprise-support domains remain out of scope until internal operations are confirmed in scope.
+- `asset-servicing` has no registered project or widget yet.
+- `investor-servicing`, `compliance`, `financial-crime`, `stewardship`, `client-onboarding`, `product-fund-lifecycle`, `client-relationship-management`, `advisory-guidance` and `distribution-marketing` have no registered projects yet.
+- Optional enterprise-support domains (`records-document-management`, `internal-audit-assurance`, `facilities-workplace` and `technology-service-management`) remain out of scope until internal operations are confirmed in scope.
 - `employee-directory` owns `user-directory-service` but has no widget consumer yet.
 - `trading-execution` has the `order-blotter` example widget but no production widgets beyond it.
 - Registered workflow-only projects have fixture maintainers and approvers and no widget releases of their own; real ownership staffing and production approvers remain launch decisions.

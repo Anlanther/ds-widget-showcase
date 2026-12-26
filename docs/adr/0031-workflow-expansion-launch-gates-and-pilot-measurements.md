@@ -101,7 +101,7 @@ Production identity, hosting, storage and named release approvers remain open la
 
 - [Platform architecture](../platform-architecture.md)
 - [Repository structure and team boundaries](../repository-structure.md)
-- [Domain onboarding batches](../domain-onboarding.md)
+- [Domain and project onboarding](../domain-onboarding.md)
 - [Launch gates and pilot measurements](../launch-gates.md)
 - [Domain, project and ownership model](../domain-ownership.md)
 - [Widget release model](../widget-release-model.md)

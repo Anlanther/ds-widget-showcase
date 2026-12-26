@@ -71,7 +71,7 @@ Each record is validated through one shared boundary and covered by positive and
 - `tools/releases` validates the host profile, release descriptors, pointer fixtures, compatibility, catalogue snapshots, promotion, rollback, disable controls and asset digests through `npx nx run releases:check` and `npx nx run releases:test`.
 - `configuration/releases` contains fixture descriptors for `showcase-examples`, `issuer-research` and `portfolio-exposure`; `configuration/environments` contains seeded `preview` and `development` pointers. `order-execution` is a preview and development example without a release descriptor yet; see [platform-architecture.md](./platform-architecture.md#current-boundaries-and-open-items).
 - `tools/local-backend/composition-state.mjs`, `composition-search.mjs` and `tools/projects/composition-export.mjs` implement composition import, publish validation, publication records and catalogue search, with tests through `npx nx run local-backend:test` and `npx nx run projects:test`.
-- `configuration/apps` contains seeded compositions for `research-workspace`, `trading-execution`, the Batch 2 and 3 workflow owners, and the Batch 4 and 5 workflow owners `operational-risk`, `regulatory-filings`, `finance-ledger`, `treasury-ops`, `people-rewards`, `data-catalog`, `analytics-workbench` and `case-management`; the backend seeds their preview and development publications and restores them on reset.
+- `configuration/apps` contains seeded compositions for `research-workspace`, `trading-execution` and the workflow owners `research-task-routing`, `client-reporting`, `operational-risk`, `regulatory-filings`, `finance-ledger`, `treasury-ops`, `people-rewards`, `data-catalog`, `analytics-workbench` and `case-management`; the backend seeds their preview and development publications and restores them on reset.
 - `tools/local-backend` seeds the release records into separate top-level state and restores them deterministically on `POST /api/dev/reset`.
 - `tools/local-widget-host` serves immutable published assets from `dist/widgets-registry` under `/releases/...`; the generated development manifest remains a preview-only mechanism.
 - The showcase host supports an optional `catalogueUrl` runtime configuration setting for data-only deployed catalogue discovery with an allowed remote-origin list and an unavailable placeholder for disabled entries.
@@ -84,7 +84,7 @@ Each record is validated through one shared boundary and covered by positive and
 - [Repository structure and team boundaries](./repository-structure.md)
 - [Platform architecture](./platform-architecture.md)
 - [Domain, project and ownership model](./domain-ownership.md)
-- [Domain onboarding batches](./domain-onboarding.md)
+- [Domain and project onboarding](./domain-onboarding.md)
 - [Launch gates and pilot measurements](./launch-gates.md)
 - [Deployment](./deployment.md)
 - [Local backend](../tools/local-backend/docs/local-backend.md)

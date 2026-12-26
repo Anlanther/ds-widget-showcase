@@ -23,29 +23,30 @@ Each record declares `schemaVersion`, a stable `projectId`, its current `domainI
 Production approval is never implicit: an environment listed in `supportedEnvironments` must declare explicit approver teams in `releaseApprovers`.
 Those approver teams authorize environment pointer promotion and rollback through the release model in [widget-release-model.md](./widget-release-model.md).
 
-| Project ID              | Domain                 | Maintainer team             | Current artefacts                                                                                                              |
-| ----------------------- | ---------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `showcase-examples`     | `core`                 | `team-core`                 | Core example widgets, generic toolkits and showcase host samples                                                               |
-| `issuer-research`       | `investment-research`  | `team-investment-research`  | `security-search`, `credit-ratings` widgets, `@research-service/research-service` and shared `@widget-kit/instrument`          |
-| `portfolio-exposure`    | `portfolio-management` | `team-portfolio-management` | `portfolio-exposure` widget and `@portfolio-service/portfolio-service`                                                         |
-| `order-execution`       | `trading-execution`    | `team-trading-execution`    | `order-blotter` widget, the seeded `trading-execution` app and `@order-service/order-service`                                  |
-| `research-task-routing` | `workflow-automation`  | `team-workflow-automation`  | Batch 2 seed plus Batch 4 workflow automation owner for `research-task-routing` and `case-management`, with no widget releases |
-| `client-reporting`      | `client-reporting`     | `team-client-reporting`     | Batch 3 workflow owner for the seeded `client-reporting` composition and app, with no widget releases                          |
-| `operational-risk`      | `risk-management`      | `team-risk-management`      | Batch 4 workflow owner for the seeded `operational-risk` composition and app, with no widget releases                          |
-| `regulatory-filings`    | `regulatory-reporting` | `team-regulatory-reporting` | Batch 4 workflow owner for the seeded `regulatory-filings` composition and app, with no widget releases                        |
-| `finance-ledger`        | `finance-accounting`   | `team-finance-accounting`   | Batch 4 workflow owner for the seeded `finance-ledger` composition and app, with no widget releases                            |
-| `treasury-ops`          | `treasury-capital`     | `team-treasury-capital`     | Batch 4 workflow owner for the seeded `treasury-ops` composition and app, with no widget releases                              |
-| `people-rewards`        | `people-rewards`       | `team-people-rewards`       | Batch 4 workflow owner for the seeded `people-rewards` composition and app, with no widget releases                            |
-| `employee-directory`    | `people-rewards`       | `team-people-rewards`       | `@user-directory-service/user-directory-service` for employee and team lookups, desk staffing views and reviewer discovery     |
-| `data-catalog`          | `data-governance`      | `team-data-governance`      | Batch 4 workflow owner for the seeded `data-catalog` composition and app, with no widget releases                              |
-| `analytics-workbench`   | `analytics-reporting`  | `team-analytics-reporting`  | Batch 5 workflow owner for the seeded `analytics-workbench` composition and app, with no widget releases                       |
+| Project ID              | Domain                 | Maintainer team             | Current artefacts                                                                                                          |
+| ----------------------- | ---------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `showcase-examples`     | `core`                 | `team-core`                 | Core example widgets, generic toolkits and showcase host samples                                                           |
+| `issuer-research`       | `investment-research`  | `team-investment-research`  | `security-search`, `credit-ratings` widgets, `@research-service/research-service` and shared `@widget-kit/instrument`      |
+| `portfolio-exposure`    | `portfolio-management` | `team-portfolio-management` | `portfolio-exposure` widget and `@portfolio-service/portfolio-service`                                                     |
+| `order-execution`       | `trading-execution`    | `team-trading-execution`    | `order-blotter` widget, the seeded `trading-execution` app and `@order-service/order-service`                              |
+| `research-task-routing` | `workflow-automation`  | `team-workflow-automation`  | Workflow owner for the seeded `research-task-routing` and `case-management` compositions and apps, with no widget releases |
+| `client-reporting`      | `client-reporting`     | `team-client-reporting`     | Workflow owner for the seeded `client-reporting` composition and app, with no widget releases                              |
+| `operational-risk`      | `risk-management`      | `team-risk-management`      | Workflow owner for the seeded `operational-risk` composition and app, with no widget releases                              |
+| `regulatory-filings`    | `regulatory-reporting` | `team-regulatory-reporting` | Workflow owner for the seeded `regulatory-filings` composition and app, with no widget releases                            |
+| `finance-ledger`        | `finance-accounting`   | `team-finance-accounting`   | Workflow owner for the seeded `finance-ledger` composition and app, with no widget releases                                |
+| `treasury-ops`          | `treasury-capital`     | `team-treasury-capital`     | Workflow owner for the seeded `treasury-ops` composition and app, with no widget releases                                  |
+| `people-rewards`        | `people-rewards`       | `team-people-rewards`       | Workflow owner for the seeded `people-rewards` composition and app, with no widget releases                                |
+| `employee-directory`    | `people-rewards`       | `team-people-rewards`       | `@user-directory-service/user-directory-service` for employee and team lookups, desk staffing views and reviewer discovery |
+| `data-catalog`          | `data-governance`      | `team-data-governance`      | Workflow owner for the seeded `data-catalog` composition and app, with no widget releases                                  |
+| `analytics-workbench`   | `analytics-reporting`  | `team-analytics-reporting`  | Workflow owner for the seeded `analytics-workbench` composition and app, with no widget releases                           |
 
 Team IDs in the registry are fixture identifiers for local validation.
 Real deployments require environment approver mappings that resolve to real review teams.
 Workflow maintainers are the `maintainers` and `reviewers` teams of the project named by a composition's `ownerProjectId`.
 They can write, import and publish compositions owned by that project, while widget release registration and environment pointer promotion stay with each widget project's own maintainer and release teams; workflow owners never gain deployment rights over the widgets their compositions reference.
-The workflow-only fixture projects have no widget remotes and seed the Batch 2, 3, 4 and 5 workflow compositions so workflow authoring and cross-domain reuse can be proven without widget release rights.
-Batch 5 optional enterprise-support domains remain out of scope until internal operations are confirmed in scope; see [domain-onboarding.md](./domain-onboarding.md) for the batch sequence and current onboarding status and [launch-gates.md](./launch-gates.md) for the onboarding table and launch-gate policy.
+The workflow-only fixture projects have no widget remotes and seed the workflow compositions so workflow authoring and cross-domain reuse can be proven without widget release rights.
+Optional enterprise-support domains remain out of scope until internal operations are confirmed in scope; see [domain-onboarding.md](./domain-onboarding.md) for placement rules and open onboarding work and [launch-gates.md](./launch-gates.md) for the onboarding table and launch-gate policy.
+Register, change and transfer records through the `domain-manager` skill.
 
 ## Shared packages
 
@@ -138,4 +139,4 @@ npx nx run local-backend:test
 npm run test:tools
 ```
 
-See [repository-structure.md](./repository-structure.md) for directory responsibilities and team boundaries, [platform-architecture.md](./platform-architecture.md) for how the platform works end to end, [domain-onboarding.md](./domain-onboarding.md) for batch priority and current onboarding status, [ADR 0022](./adr/0022-project-registry-ownership-tags-and-codeowners.md) for the registry and review decision, [ADR 0025](./adr/0025-domain-nested-widget-layout-and-stable-identity.md) for nested widget paths, stable identity and shared package maintainer records, [launch-gates.md](./launch-gates.md) for workflow onboarding and production launch gates, and [widget-onboarding.md](./widget-onboarding.md) for the complete widget onboarding checklist.
+See [repository-structure.md](./repository-structure.md) for directory responsibilities and team boundaries, [platform-architecture.md](./platform-architecture.md) for how the platform works end to end, [domain-onboarding.md](./domain-onboarding.md) for placement rules, onboarding steps and open onboarding work, [ADR 0022](./adr/0022-project-registry-ownership-tags-and-codeowners.md) for the registry and review decision, [ADR 0025](./adr/0025-domain-nested-widget-layout-and-stable-identity.md) for nested widget paths, stable identity and shared package maintainer records, [launch-gates.md](./launch-gates.md) for workflow onboarding and production launch gates, and [widget-onboarding.md](./widget-onboarding.md) for the complete widget onboarding checklist.

@@ -2,7 +2,7 @@
     "schemaVersion": 1,
     "projectId": "treasury-ops",
     "domainId": "treasury-capital",
-    "description": "Synthetic Batch 4 workflow owner for treasury liquidity and capital review compositions.",
+    "description": "Synthetic workflow-only project owning treasury liquidity and capital review compositions.",
     "maintainers": ["team-treasury-capital"],
     "reviewers": ["team-treasury-capital"],
     "supportedEnvironments": ["preview", "development"],

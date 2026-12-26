@@ -2,7 +2,7 @@
     "schemaVersion": 1,
     "projectId": "finance-ledger",
     "domainId": "finance-accounting",
-    "description": "Synthetic Batch 4 workflow owner for finance ledger and close review compositions.",
+    "description": "Synthetic workflow-only project owning finance ledger and close review compositions.",
     "maintainers": ["team-finance-accounting"],
     "reviewers": ["team-finance-accounting"],
     "supportedEnvironments": ["preview", "development"],

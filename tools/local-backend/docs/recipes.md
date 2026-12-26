@@ -32,9 +32,9 @@ Fixtures are validated both as composition definitions and as versioned `composi
 
 `PUT /api/compositions/:workflowId`, `POST /api/compositions/import` and `PUT /api/environments/:environment/compositions/:workflowId` validate the same rules before writing.
 
-## Batch 4 and 5 workflow owners
+## Workflow-only project owners
 
-Batch 4 and 5 workflow owners follow the same reviewed record pattern as the Batch 2 and 3 fixtures.
+Workflow-only project owners follow the same reviewed record pattern as other workflow fixtures.
 
 1. Add `configuration/projects/<project-id>.json` with the workflow maintainer team, preview and development environments, explicit release approvers, the integration suite and support runbook.
 2. Add `configuration/apps/<workflow-id>/app.json` and `composition.json` that reuse existing widget types and stable placement IDs.

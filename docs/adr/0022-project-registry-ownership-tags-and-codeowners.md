@@ -89,7 +89,7 @@ The pilot must work locally with fixture team IDs before production approvers or
 ## References
 
 - [Domain, project and ownership model](../domain-ownership.md)
-- [Domain onboarding batches](../domain-onboarding.md)
+- [Domain and project onboarding](../domain-onboarding.md)
 - [Platform architecture](../platform-architecture.md)
 - [Repository structure and team boundaries](../repository-structure.md)
 - [Workspace configuration](../workspace.md)

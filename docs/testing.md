@@ -137,12 +137,12 @@ npm run test:tools
 npm run test:visual -- tests/composition-authoring.spec.ts tests/workflow-expansion.spec.ts tests/research-workspace.spec.ts tests/interop.spec.ts tests/mobile.spec.ts
 ```
 
-## Batch 4 and 5 workflow expansion coverage
+## Workflow expansion coverage
 
 `tests/workflow-expansion.spec.ts` covers workflow onboarding and the workflow maintainer boundary:
 
-- `analyst` sees all Batch 4 and 5 seeded apps, opens `Operational Risk`, selects an instrument in the oversight workspace and verifies Credit Ratings and Portfolio Exposure update, then switches to the incidents workspace and verifies the core filter, grid and chart render.
-- `analyst` is a workflow maintainer for `operational-risk` and `analytics-workbench` through `GET /api/projects`, authors `operational-risk` in the `Compositions` page, saves revision `2`, publishes publication `2` to development, and verifies all Batch 4 and 5 seeded workflows are present in the published composition list without gaining widget release rights.
+- `analyst` sees all seeded workflow apps, opens `Operational Risk`, selects an instrument in the oversight workspace and verifies Credit Ratings and Portfolio Exposure update, then switches to the incidents workspace and verifies the core filter, grid and chart render.
+- `analyst` is a workflow maintainer for `operational-risk` and `analytics-workbench` through `GET /api/projects`, authors `operational-risk` in the `Compositions` page, saves revision `2`, publishes publication `2` to development, and verifies all seeded workflow compositions are present in the published composition list without gaining widget release rights.
 - The launch-gate and pilot-measurement records are validated by `npx nx run projects:check` and their tooling tests in `tools/projects/launch-gates.test.mjs` and `tools/projects/pilot-measurements.test.mjs`, not by a separate browser workflow.
 
 ## Trading execution example coverage

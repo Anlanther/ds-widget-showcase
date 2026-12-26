@@ -2,7 +2,7 @@
     "schemaVersion": 1,
     "projectId": "regulatory-filings",
     "domainId": "regulatory-reporting",
-    "description": "Synthetic Batch 4 workflow owner for regulatory filing compositions.",
+    "description": "Synthetic workflow-only project owning regulatory filing compositions.",
     "maintainers": ["team-regulatory-reporting"],
     "reviewers": ["team-regulatory-reporting"],
     "supportedEnvironments": ["preview", "development"],

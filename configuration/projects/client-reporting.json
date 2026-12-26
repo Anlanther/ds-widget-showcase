@@ -2,7 +2,7 @@
     "schemaVersion": 1,
     "projectId": "client-reporting",
     "domainId": "client-reporting",
-    "description": "Synthetic Batch 3 workflow owner for client reporting compositions.",
+    "description": "Synthetic workflow-only project owning client reporting compositions.",
     "maintainers": ["team-client-reporting"],
     "reviewers": ["team-client-reporting"],
     "supportedEnvironments": ["preview", "development"],
