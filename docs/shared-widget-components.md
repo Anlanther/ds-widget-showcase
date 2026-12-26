@@ -8,16 +8,16 @@ For agent-facing rules, see the `widget-kit-manager`, `widget-manager`, `ds-mana
 
 Choose the first location that fits:
 
-| What you have                                                                             | Location                                            | Package or project                    |
-| ----------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------- |
-| Generic UI with no domain, workbench, or API knowledge                                    | `libs/design-system/<domain>`                       | `@design-system/<domain>`             |
-| Component used identically by multiple widgets with domain or workbench-adjacent behavior | `libs/widget-kit/<domain>`                          | `@widget-kit/<domain>`                |
-| Widget shell chrome tied to the host contract                                             | `libs/widget-frame`                                 | `@widget-frame/widget-frame`          |
-| Shared domain models and API calls                                                        | `libs/<domain>-service`                             | `@<domain>-service/<domain>-service>` |
-| Cross-widget messaging, app channels, or host commands                                    | `libs/interop`                                      | `@interop/interop`                    |
-| Widget contracts, metadata, shared widget seed state, and persisted widget state          | `libs/shared-state`                                 | `@shared-state/shared-state`          |
+| What you have                                                                             | Location                                                           | Package or project                    |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------- |
+| Generic UI with no domain, workbench, or API knowledge                                    | `libs/design-system/<domain>`                                      | `@design-system/<domain>`             |
+| Component used identically by multiple widgets with domain or workbench-adjacent behavior | `libs/widget-kit/<domain>`                                         | `@widget-kit/<domain>`                |
+| Widget shell chrome tied to the host contract                                             | `libs/widget-frame`                                                | `@widget-frame/widget-frame`          |
+| Shared domain models and API calls                                                        | `libs/<domain>-service`                                            | `@<domain>-service/<domain>-service>` |
+| Cross-widget messaging, app channels, or host commands                                    | `libs/interop`                                                     | `@interop/interop`                    |
+| Widget contracts, metadata, shared widget seed state, and persisted widget state          | `libs/shared-state`                                                | `@shared-state/shared-state`          |
 | Child component used by only one widget                                                   | `apps/widgets/<domain>/<widget-group>/<widget>/src/app/components` | widget local                          |
-| Host-only composition                                                                     | `apps/showcase`                                     | host                                  |
+| Host-only composition                                                                     | `apps/showcase`                                                    | host                                  |
 
 - Do not import one widget remote from another.
 - Do not put shared widget components in `apps/showcase`, `@interop/interop`, `@shared-state/shared-state`, or another widget.
@@ -70,15 +70,16 @@ Do not add release or publishing configuration unless publishing is explicitly d
 Each shared widget-kit package is owned by one registered project through its `sharedPackages` records.
 `npx nx run projects:check` requires a record for every `libs/widget-kit/<family>` package and generates a CODEOWNERS entry from its maintainers.
 
-| Field                 | Purpose                                                                                                     |
-| --------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `package`             | Published workspace package name, for example `@widget-kit/grid`; must match its `package.json` name.       |
-| `path`                | Workspace path containing `project.json`, for example `libs/widget-kit/grid`.                               |
-| `maintainers`         | Accountable team IDs for the package, used for CODEOWNERS ownership.                                        |
-| `reviewers`           | Additional teams that review changes, including cross-domain consumer representatives where relevant.       |
-| `supportedConsumers`  | Registered project IDs that may consume the package across domains.                                         |
-| `compatibilityWindow` | Human-readable compatibility guarantee for deprecated public APIs, for example `Two minor releases`.        |
-| `consumerValidation`  | Commands that must pass for the supported consumers before releasing a breaking or shared behaviour change. |
+| Field                 | Purpose                                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `package`             | Published workspace package name, for example `@widget-kit/grid`; must match its `package.json` name.              |
+| `path`                | Workspace path containing `project.json`, for example `libs/widget-kit/grid`.                                      |
+| `maintainers`         | Accountable team IDs for the package, used for CODEOWNERS ownership.                                               |
+| `reviewers`           | Additional teams that review changes, including cross-domain consumer representatives where relevant.              |
+| `supportedConsumers`  | Registered project IDs that may consume the package across domains.                                                |
+| `compatibilityWindow` | Human-readable compatibility guarantee for deprecated public APIs, for example `Two minor releases`.               |
+| `consumerValidation`  | Commands that must pass for the supported consumers before releasing a breaking or shared behaviour change.        |
+| `consumerSuites`      | End-to-end specs owned by supported consumers that validate the package and are selected when the package changes. |
 
 Maintainers keep package APIs, tests and docs current; consumers keep their widget adapters and host flows passing and report incompatibilities during the compatibility window.
 Changing maintainers or reviewers updates the registry and CODEOWNERS without renaming the package, its import alias or its consumers.

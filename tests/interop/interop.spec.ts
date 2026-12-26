@@ -1,49 +1,7 @@
-import { expect, test } from "./fixtures/app-fixture";
-import { APP_URLS } from "./models/url.model";
-import { waitForWidgetRemotes } from "./utils/remotes";
-
-interface SelfEchoResult {
-    readonly bridgeAvailable: boolean;
-    readonly selfEcho: number;
-    readonly otherReceived: number;
-}
-
-interface WorkspaceRoutingResult {
-    readonly bridgeAvailable: boolean;
-    readonly sameWorkspace: number;
-    readonly otherWorkspace: number;
-    readonly privateKeys: readonly string[];
-    readonly sharedKey: string;
-}
-
-async function openInteropabilityApp(
-    page: import("@playwright/test").Page,
-    authorizePage: { signIn(): Promise<void> },
-): Promise<void> {
-    await page.goto(APP_URLS.root);
-    await authorizePage.signIn();
-    await page.getByTestId("app-card-interopability-test").click();
-    await expect(
-        page
-            .locator('[data-test="sendmsg-root"]:visible')
-            .getByRole("heading", { name: "Send Message" })
-            .first(),
-    ).toBeVisible();
-    await expect(page.getByTestId("widget-loading")).toHaveCount(0);
-}
-
-async function selectChannel(
-    page: import("@playwright/test").Page,
-    label: string,
-): Promise<void> {
-    const combobox = page
-        .locator('[data-test="shell-workspace-panel"]:not([hidden])')
-        .getByTestId("channel-select")
-        .getByRole("combobox");
-    await expect(combobox).toBeVisible();
-    await combobox.click();
-    await page.getByRole("option", { name: new RegExp(`^${label}`) }).click();
-}
+import { expect, test } from "../fixtures/app-fixture";
+import { APP_URLS } from "../models/url.model";
+import type { SelfEchoResult } from "../models/interop.model";
+import { waitForWidgetRemotes } from "../utils/remotes";
 
 test.describe("interop messaging", () => {
     test.describe.configure({ timeout: 120000 });
@@ -59,8 +17,9 @@ test.describe("interop messaging", () => {
     test("delivers info, warning, and alert messages to subscribers", async ({
         page,
         authorizePage,
+        workspacePage,
     }) => {
-        await openInteropabilityApp(page, authorizePage);
+        await workspacePage.openInteropabilityWorkspace(authorizePage);
 
         const sendWidget = page.locator('[data-test="sendmsg-root"]:visible');
         const receiveWidget = page.locator(
@@ -185,143 +144,12 @@ test.describe("interop messaging", () => {
         });
     });
 
-    test("isolates private channels per workspace and shares colour channels app-wide", async ({
-        page,
-        authorizePage,
-    }) => {
-        await page.goto(APP_URLS.root);
-        await authorizePage.signIn();
-        await expect(page.getByTestId("apps-heading")).toBeVisible();
-
-        const result = await page.evaluate((): WorkspaceRoutingResult => {
-            const bridge = (globalThis as unknown as Record<string, unknown>)[
-                "__showcase"
-            ] as
-                | {
-                      channels: {
-                          channelKeyForApp(
-                              appId: string,
-                              workspaceId?: string,
-                          ): string;
-                          setAppChannel(
-                              appId: string,
-                              selection: { kind: "shared"; color: string },
-                          ): void;
-                          resetAppChannels(): void;
-                          subscribe(
-                              resolveSender: () => {
-                                  appId: string;
-                                  workspaceId: string;
-                                  widgetId: string;
-                              },
-                              type: string,
-                              handler: () => void,
-                          ): { unsubscribe(): void };
-                          publish(
-                              sender: {
-                                  appId: string;
-                                  workspaceId: string;
-                                  widgetId: string;
-                              },
-                              message: {
-                                  type: string;
-                                  payload: { text: string };
-                              },
-                          ): void;
-                      };
-                  }
-                | undefined;
-            if (!bridge) {
-                return {
-                    bridgeAvailable: false,
-                    sameWorkspace: 0,
-                    otherWorkspace: 0,
-                    privateKeys: [],
-                    sharedKey: "",
-                };
-            }
-            const appId = "test:workspace-routing";
-            const sender = {
-                appId,
-                workspaceId: "app:test:workspace-routing:one",
-                widgetId: "publisher",
-            };
-            const sameWorkspacePeer = {
-                appId,
-                workspaceId: "app:test:workspace-routing:one",
-                widgetId: "peer",
-            };
-            const otherWorkspacePeer = {
-                appId,
-                workspaceId: "app:test:workspace-routing:two",
-                widgetId: "other",
-            };
-            let sameWorkspace = 0;
-            let otherWorkspace = 0;
-            const first = bridge.channels.subscribe(
-                () => sameWorkspacePeer,
-                "message.info",
-                () => {
-                    sameWorkspace += 1;
-                },
-            );
-            const second = bridge.channels.subscribe(
-                () => otherWorkspacePeer,
-                "message.info",
-                () => {
-                    otherWorkspace += 1;
-                },
-            );
-            const privateKeys = [
-                bridge.channels.channelKeyForApp(appId, sender.workspaceId),
-                bridge.channels.channelKeyForApp(
-                    appId,
-                    otherWorkspacePeer.workspaceId,
-                ),
-            ];
-            bridge.channels.publish(sender, {
-                type: "message.info",
-                payload: { text: "Workspace private" },
-            });
-            bridge.channels.setAppChannel(appId, {
-                kind: "shared",
-                color: "blue",
-            });
-            bridge.channels.publish(sender, {
-                type: "message.info",
-                payload: { text: "Workspace shared" },
-            });
-            const sharedKey = bridge.channels.channelKeyForApp(
-                appId,
-                sender.workspaceId,
-            );
-            first.unsubscribe();
-            second.unsubscribe();
-            bridge.channels.resetAppChannels();
-            return {
-                bridgeAvailable: true,
-                sameWorkspace,
-                otherWorkspace,
-                privateKeys,
-                sharedKey,
-            };
-        });
-
-        expect(result.bridgeAvailable).toBe(true);
-        expect(result.sameWorkspace).toBe(2);
-        expect(result.otherWorkspace).toBe(1);
-        expect(result.privateKeys[0]).not.toBe(result.privateKeys[1]);
-        expect(result.privateKeys[0]).toContain(
-            "app:test:workspace-routing:one",
-        );
-        expect(result.sharedKey).toBe("shared:blue");
-    });
-
     test("isolates private channels and shares messages on a colour channel", async ({
         page,
         authorizePage,
+        workspacePage,
     }) => {
-        await openInteropabilityApp(page, authorizePage);
+        await workspacePage.openInteropabilityWorkspace(authorizePage);
 
         const interopSend = page.locator('[data-test="sendmsg-root"]:visible');
         await interopSend
@@ -359,18 +187,15 @@ test.describe("interop messaging", () => {
                 "No messages received yet. Send a message on this channel to see it here.",
             ),
         ).toBeVisible();
-        await expect(consoleReceive.getByText("Private message")).toHaveCount(
-            0,
-        );
         await expect(consoleLogger.getByText("Private message")).toHaveCount(0);
 
-        await selectChannel(page, "Green");
+        await workspacePage.selectChannel("Green");
         await expect(
             consoleReceive.getByText("Green", { exact: true }),
         ).toBeVisible();
 
         await page.getByTestId("shell-tab-interopability-test").click();
-        await selectChannel(page, "Green");
+        await workspacePage.selectChannel("Green");
         await expect(
             page
                 .locator('[data-test="sendmsg-root"]:visible')

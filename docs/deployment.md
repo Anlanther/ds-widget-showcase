@@ -130,7 +130,7 @@ npm run test:release
 ```
 
 Run `npm run stop:local` before `npm run test:release` when backend routes, release fixtures, seeded state or the widget gateway changed.
-`npm run test:release` builds and publishes the fixture releases, starts the local backend, gateway and showcase, and runs `tests/release/release-catalogue.spec.ts`, including the only-used-widget loading and failed-remote isolation checks recorded as launch-gate evidence.
+`npm run test:release` builds and publishes the fixture releases, starts the local backend, gateway and showcase, and runs `tests/release/release-catalogue.spec.ts` and `tests/release/release-resilience.spec.ts`, including the only-used-widget loading and failed-remote isolation checks recorded as launch-gate evidence.
 
 ## Publishing behavior
 

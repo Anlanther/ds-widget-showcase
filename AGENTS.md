@@ -38,10 +38,11 @@ These are common instructions for agents used in this project.
 - When end-to-end testing a product, be picky about the UI you see and be obsessed with pixel perfection. If something clearly looks off, even if it is not directly related to what you are doing, try to get it fixed along
 - For design system component, package, token, placement, or story work, read `docs/design-system.md` first; it is the authoritative package map and dependency graph, and placement decisions must cite it. Update `docs/design-system.md` whenever package responsibilities or the dependency graph change.
 - Apply that same high standard to engineering excellence: lint, test failures, and test flakiness. If you see one, even if it is not caused by what you are working on right now, still get it fixed.
-- When changing responsive behavior, overlays, forms, or workbench layout, run `npm run test:visual`; it includes the mobile portrait and landscape coverage in `tests/mobile.spec.ts`.
+- When changing responsive behavior, overlays, forms, or workbench layout, run `npm run test:visual`; it includes the mobile portrait and landscape coverage in `tests/shell/mobile.spec.ts`.
+- Suite selection is registry-driven: register every root spec in the owning project record's `e2eSuites`, run `npm run test:e2e:plan` to see affected suites, and run `npm run test:e2e:affected` instead of guessing spec paths.
 - Run `npm run stop:local` before `npm run test:visual` when backend code, seeds, compositions or widget inventory changed so Playwright does not reuse stale servers.
-- Treat the seeded research workspace as the cross-domain pilot regression: run `npx nx run projects:check`, `npx nx run interop:check-docs`, `npx nx run ports:check`, and `npm run test:visual -- tests/research-workspace.spec.ts` when changing ownership records, interop contracts, seeded apps, compositions, or pilot widgets.
-- Run `npm run test:visual -- tests/trading-execution.spec.ts` when changing `order-blotter`, `order-service`, `order-execution` or the seeded `Trading Execution` app.
+- Treat the seeded research workspace as the cross-domain pilot regression: run `npx nx run projects:check`, `npx nx run interop:check-docs`, `npx nx run ports:check`, and `npm run test:visual -- tests/compositions/research-workspace.spec.ts` when changing ownership records, interop contracts, seeded apps, compositions, or pilot widgets.
+- Run `npm run test:visual -- tests/examples/trading-execution.spec.ts` when changing `order-blotter`, `order-service`, `order-execution` or the seeded `Trading Execution` app.
 
 ## Devcontainer and Networked Commands
 

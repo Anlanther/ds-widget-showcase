@@ -38,4 +38,4 @@ Open `Console Lab` from the Apps directory or at `/console-lab`.
 ## Tests
 
 Widget-local standalone preview coverage lives in [showcase-console.spec.ts](../tests/showcase-console.spec.ts) and runs with `npx nx run widgets-showcase-console:e2e`.
-Showcase E2E coverage for host commands, app and workspace navigation, and notifications lives in [tests/showcase-console.spec.ts](../../../../../../tests/showcase-console.spec.ts).
+Showcase E2E coverage for host commands, app and workspace navigation, and notifications lives in [tests/showcase-console.spec.ts](../../../../../../tests/widgets/showcase-console.spec.ts).

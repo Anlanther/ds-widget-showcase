@@ -2,17 +2,69 @@
 
 Showcase and widget templates expose stable `data-test` attributes for Playwright locators.
 The attribute format, owner scope table, placement rules and Playwright locator examples live in [.github/instructions/test-ids-instructions.md](../.github/instructions/test-ids-instructions.md).
-This document covers Playwright configuration and suite coverage.
+This document covers the test layout, suite ownership, Playwright configuration, dynamic E2E selection and suite coverage.
+
+## Test layout
+
+Root Playwright tests live under `tests/` and are grouped by concern.
+
+```
+tests/
+├── fixtures/app-fixture.ts
+├── models/
+├── pages/
+│   └── components/
+├── utils/
+├── shell/          # workbench layout and mobile
+├── catalog/        # admin app and workspace catalog
+├── compositions/   # composition authoring, research workspace, workflow expansion
+├── interop/        # messaging and channel routing
+├── widgets/        # widget showcase behaviour and lifecycle
+├── examples/       # seeded example apps such as trading execution
+├── visual/         # visual baselines, run by the root config
+├── release/        # release catalogue and release resilience, run by the release config
+├── deployment/     # deployed Showcase artifact, run by the deploy config
+└── storybook/      # deployed Storybook artifact, run by the Storybook config
+```
+
+Keep shared setup in `tests/fixtures`, `tests/models`, `tests/pages`, `tests/pages/components` and `tests/utils`.
+Page objects own locators, flows and assertions; specs describe user flows and stay focused on one feature or boundary.
+Do not duplicate a flow in a second spec when an owning spec already asserts it.
+Keep the shared backend reset script at `tests/utils/reset-state.mjs`; package scripts pass the workspace-relative state file path.
+
+## Suite records and ownership
+
+The suite catalog is derived from project records, not from a separate catalog file.
+Every root spec is registered in `e2eSuites` in `configuration/projects/<project-id>.json`.
+Each entry declares `suiteId`, `specs`, `config` (`root`, `release`, `deployment` or `storybook`), `tier` (`impacted`, `visual`, `release` or `nightly`) and optional `integration: true`.
+A spec may appear in several records only when the suite descriptor is identical.
+Shared package records declare `consumerSuites` with the specs that validate their supported consumers.
+
+`npx nx run projects:check` validates that every root spec is assigned to a suite, that suite definitions do not conflict, that specs and consumer suites exist and that release evidence includes every suite marked `integration`.
+Widget-local specs stay in `apps/widgets/<domain>/<widget-group>/<widget>/tests/` with their own `playwright.config.ts` and `e2e` target and are discovered from widget `project.json` files.
+
+## Dynamic E2E selection
+
+`tools/test-plan/plan-e2e.mjs` maps changed paths to suites and widget-local `e2e` targets using project records, ownership tags, widget inventory and composition fixtures.
+`npm run test:e2e:plan` prints the plan for the current branch against `origin/main`, and `npm run test:e2e:affected` runs it.
+See [tools/test-plan/docs/plan-e2e.md](../tools/test-plan/docs/plan-e2e.md) for the classification table and CLI options.
+
+CI runs three tiers.
+The `verify` job runs static checks and tooling tests on every pull request and protected-branch push.
+The `e2e-plan` job computes the affected suites and emits a matrix; the `e2e` matrix job runs one suite or widget-local target per runner with its own backend state file.
+The nightly schedule, manual full runs, `run-all-e2e` labels, host and shared runtime changes, shared test infrastructure changes and unknown paths select the full set.
+Release, deployment and Storybook suites run when their configuration changes, on the nightly schedule or on manual dispatch.
 
 ## Playwright configuration
 
 Root and widget Playwright configs set `use.testIdAttribute: "data-test"`, so tests use `getByTestId` directly.
 Prefer `getByTestId` for application and widget elements, and keep role locators for overlay options and third-party DOM such as AG Grid and Gridster internals.
+The root config reads `PLAYWRIGHT_STATE_FILE` and defaults to `tmp/playwright-visual/state.json`; each suite uses `tmp/playwright-<suiteId>/state.json`.
 
 ## Local server lifecycle
 
-`npm run test:visual` starts the backend, gateway, showcase and widget dev servers through Playwright `webServer`, and reuses existing processes when `CI` is not set.
-`npm run test:release` runs `tests/release/release-catalogue.spec.ts` through `playwright.release.config.ts`, builds and publishes the fixture releases first, and starts only the backend, gateway and showcase because the deployed catalogue loads immutable versioned remote assets.
+`npm run test:visual` resets the visual state file and starts the backend, gateway, showcase and widget dev servers through Playwright `webServer`, and reuses existing processes when `CI` is not set.
+`npm run test:release` runs the release suites through `playwright.release.config.ts`, builds and publishes the fixture releases first, and starts only the backend, gateway and showcase because the deployed catalogue loads immutable versioned remote assets.
 Run `npm run stop:local` before `npm run test:visual` or `npm run test:release` whenever backend code, seeds, compositions, release fixtures or widget inventory changed so Playwright does not reuse stale servers.
 `npm run stop:local` stops the fixed showcase, gateway and backend ports from `tools/ports/ports.json` plus every widget dev server port from the shared widget inventory.
 
@@ -20,14 +72,14 @@ Use `npm run test:visual:update` for changed-only snapshot updates.
 For a targeted update, run:
 
 ```sh
-node tests/visual/reset-state.mjs && npx playwright test tests/visual/showcase.visual.spec.ts --update-snapshots=changed
+node tests/utils/reset-state.mjs && npx playwright test tests/visual/showcase.visual.spec.ts --update-snapshots=changed
 ```
 
 Adding or moving a widget remote changes `apps/showcase/public/module-federation.manifest.json`; seeding a new catalog app changes the `apps-directory` visual baseline.
 
 ## Research workspace pilot coverage
 
-`tests/research-workspace.spec.ts` covers the cross-domain research pilot using the shared `tests/fixtures/app-fixture.ts` reset, which calls `POST /api/dev/reset` before each test and restores the seeded app catalog, shared compositions, composition publications, release fixtures and access rules.
+`tests/compositions/research-workspace.spec.ts` covers the cross-domain research pilot using the shared `tests/fixtures/app-fixture.ts` reset, which calls `POST /api/dev/reset` before each test and restores the seeded app catalog, shared compositions, composition publications, release fixtures and access rules.
 It uses personas `admin`, `analyst` and `viewer` through `AuthorizePage.signInAs`:
 
 - `analyst` opens the private Portfolio Desk app first, then opens the Research Workspace app, selects `instrument-001` in Security Search, and asserts that Credit Ratings resolves `AA-` and Portfolio Exposure resolves `2.4%` while the Portfolio Desk placement stays on its no-selection state.
@@ -44,19 +96,19 @@ npx nx run local-backend:test
 npx nx run interop:check-docs
 npx nx run ports:check
 npm run test:tools
-npm run test:visual -- tests/research-workspace.spec.ts tests/composition-authoring.spec.ts tests/interop.spec.ts tests/workbench-layout.spec.ts tests/widget-state.spec.ts
+npm run test:visual -- tests/compositions/research-workspace.spec.ts tests/compositions/composition-authoring.spec.ts tests/interop/interop.spec.ts tests/shell/workbench-layout.spec.ts tests/widgets/widget-state.spec.ts
 ```
 
 ## Composition authoring coverage
 
-`tests/composition-authoring.spec.ts` covers workflow maintainer authoring and promotion through the `Compositions` tab and local backend APIs:
+`tests/compositions/composition-authoring.spec.ts` covers workflow maintainer authoring and promotion through the `Compositions` tab and local backend APIs:
 
 - `analyst` opens the `Research Task Routing` composition, adds a cross-domain `portfolio-exposure` widget to the `Routing` workspace, saves revision `2`, publishes it to `development` as publication `2`, and receives `403` when attempting to promote the `portfolio-exposure` widget release pointer without its release approver team.
 - The same test exports the versioned `composition-export` document through the UI, imports the unchanged document through the UI, sees an idempotent unchanged import at revision `2`, and receives `409` for a stale API import with expected revision `1`.
 - `admin` disables `portfolio-exposure` in `development`, sees the publication request for `client-reporting` fail with `400`, an unavailable error and matching `details` while the publication revision stays at `1`, and sees an invalid widget reference rejected before any composition write.
 - `viewer` searches the deployed catalogue and receives neither `credit-ratings` nor `portfolio-exposure`, while `publishes=research.instrument-selected.v1` returns only `security-search`; a viewer composition write returns `403`.
 
-The composition authoring page also has portrait mobile coverage in `tests/mobile.spec.ts`, and `tests/interop.spec.ts` verifies workspace-scoped private channels and app-wide shared colour routing through the `__showcase.channels` debug bridge.
+The composition authoring page also has portrait mobile coverage in `tests/shell/mobile.spec.ts`, and `tests/interop/interop.spec.ts` verifies workspace-scoped private channels and app-wide shared colour routing through the UI.
 The authoring spec logs a `[pilot-measurement] timeToComposeWorkspaceMs` observation used for the reviewed pilot record in `configuration/measurements/pilot.json`.
 Run the registry, backend and tooling checks with:
 
@@ -65,12 +117,12 @@ npx nx run projects:check
 npx nx run local-backend:test
 npx nx run projects:test
 npm run test:tools
-npm run test:visual -- tests/composition-authoring.spec.ts tests/workflow-expansion.spec.ts tests/research-workspace.spec.ts tests/interop.spec.ts tests/mobile.spec.ts
+npm run test:visual -- tests/compositions/composition-authoring.spec.ts tests/compositions/workflow-expansion.spec.ts tests/compositions/research-workspace.spec.ts tests/interop/interop.spec.ts tests/shell/mobile.spec.ts
 ```
 
 ## Workflow expansion coverage
 
-`tests/workflow-expansion.spec.ts` covers workflow onboarding and the workflow maintainer boundary:
+`tests/compositions/workflow-expansion.spec.ts` covers workflow onboarding and the workflow maintainer boundary:
 
 - `analyst` sees all seeded workflow apps, opens `Operational Risk`, selects an instrument in the oversight workspace and verifies Credit Ratings and Portfolio Exposure update, then switches to the incidents workspace and verifies the core filter, grid and chart render.
 - `analyst` is a workflow maintainer for `operational-risk` and `analytics-workbench` through `GET /api/projects`, authors `operational-risk` in the `Compositions` page, saves revision `2`, publishes publication `2` to development, and verifies all seeded workflow compositions are present in the published composition list without gaining widget release rights.
@@ -78,20 +130,22 @@ npm run test:visual -- tests/composition-authoring.spec.ts tests/workflow-expans
 
 ## Trading execution example coverage
 
-`tests/trading-execution.spec.ts` is the integration suite registered by the `order-execution` project under `trading-execution`.
+`tests/examples/trading-execution.spec.ts` is the integration suite registered by the `order-execution` project under `trading-execution`.
 It opens the seeded `Trading Execution` app as `admin`, verifies the `order-blotter` widget loads without a host change, and checks the summary and stable order row test IDs against the `@order-service/order-service` fixtures.
 Run it with:
 
 ```sh
 npx nx run projects:check
 npx nx run ports:check
-npm run test:visual -- tests/trading-execution.spec.ts
+npm run test:visual -- tests/examples/trading-execution.spec.ts
 ```
 
 ## Widget release coverage
 
-`tests/release/release-catalogue.spec.ts` is the deployed host smoke test for versioned releases and runs with `npm run test:release`.
-It resets the backend through the same `tests/fixtures/app-fixture.ts` path, overrides `runtime-config.json` with `catalogueUrl: "/api/catalogues/development"` and `allowedRemoteOrigins: ["http://localhost:4300"]`, and verifies:
+`tests/release/release-catalogue.spec.ts` covers versioned release assets, per-project promotion and rollback, and viewer catalogue filtering; `tests/release/release-resilience.spec.ts` covers disabled-widget placeholders and failed-remote isolation.
+Both run with `npm run test:release` and share runtime and flow helpers in `tests/release/release-context.ts`.
+They reset the backend through the same `tests/fixtures/app-fixture.ts` path and override `runtime-config.json` with `catalogueUrl: "/api/catalogues/development"` and `allowedRemoteOrigins: ["http://localhost:4300"]`.
+Coverage includes:
 
 - `analyst` loads the combined Research Workspace from `http://localhost:4300/releases/widgets/<project>/<widget>/<version>/remoteEntry.js` assets, selects `instrument-001`, and sees Credit Ratings and Portfolio Exposure resolve without widget dev servers or a host rebuild.
 - Promoting `issuer-research` from `1.2.0` to `1.3.0` advances its pointer revision and catalogue revision while the `portfolio-exposure` pointer stays at revision `1` (`1.1.0`); stale revisions return `409`, an `analyst` write to another project's pointer returns `403`, and rollback restores only the promoted project before the research flow runs again.
@@ -99,10 +153,10 @@ It resets the backend through the same `tests/fixtures/app-fixture.ts` path, ove
 - `admin` disables and restores `security-search` with a reason and expected catalogue revision, observes the `widget-unavailable` placeholder with the recorded reason while saved placement IDs stay unchanged, and sees `disable` and `restore` entries in `GET /api/releases/audit`.
 - `analyst` opens the Research Workspace while the `credit-ratings` remote returns `503`: the widget shows `widget-loading-error` with `widget-retry`, Security Search and Portfolio Exposure still update the selected instrument, the unrelated `Operational Risk` incidents workspace loads its core widgets, only the three used research remotes and one catalogue snapshot are requested, and retry recovers Credit Ratings after the failure clears.
 
-The release spec logs `[pilot-measurement]` lines for `releaseLeadTimeMs`, `rollbackTimeMs` and catalogue startup request counts used in `configuration/measurements/pilot.json`.
+The release specs log `[pilot-measurement]` lines for `releaseLeadTimeMs`, `rollbackTimeMs` and catalogue startup request counts used in `configuration/measurements/pilot.json`.
 Use stable backend paths and project, release, widget type and placement IDs for release and rollback assertions, and `widget-unavailable` for the unavailable placeholder.
-Record the project integration suites in `configuration/projects/<project-id>.json` and include their passed commands in `testEvidence`; the release validation rejects descriptors without the registered suites.
-Run the release tooling tests, registry checks and release spec with:
+Record the project integration suites in `configuration/projects/<project-id>.json` with `integration: true` and include their passed commands in `testEvidence`; the release validation rejects descriptors without the registered integration suites.
+Run the release tooling tests, registry checks and release specs with:
 
 ```sh
 npx nx run releases:check
@@ -111,19 +165,17 @@ npm run test:tools
 npm run test:release
 ```
 
-## Lifecycle console coverage
+## Lifecycle console and widget menu coverage
 
-`tests/widget-lifecycle.spec.ts` opens the Research Workspace so host-side usage is recorded, then opens the Lifecycle tab as `analyst`.
-It verifies the grouped widget inventory, lifecycle status, composition reach, recorded render count, advisory consolidation signals, domain and capability-group filtering, and search filtering.
+`tests/widgets/widget-lifecycle.spec.ts` opens the Research Workspace so host-side usage is recorded, then opens the Lifecycle tab as `analyst`.
+It verifies the grouped widget inventory, lifecycle status, composition reach, recorded render count, advisory consolidation signals, domain and capability-group filtering, search filtering, and that the widget picker is grouped by capability group and searches group names.
 Widget counts and composition placement expectations are derived from `configuration/widgets` and `configuration/apps/*/composition.json` through `tests/utils/configuration-fixtures.ts`.
 The spec uses `lifecycle-*` test IDs and the authenticated `GET /api/widget-lifecycle` report.
 
-`tests/widget-menu-grouping.spec.ts` opens a workspace widget menu and verifies that the picker is grouped by capability group from the host discovery data and that search matches capability group names.
-
 ## Mobile coverage
 
-`tests/mobile.spec.ts` runs the showcase flows at phone portrait (`390 × 844`) and landscape (`844 × 390`) viewports with touch and mobile emulation.
+`tests/shell/mobile.spec.ts` runs the showcase flows at phone portrait (`390 × 844`) and landscape (`844 × 390`) viewports with touch and mobile emulation.
 It uses `data-test` attributes for the compact workspace bar, stacked widget grid, workspace drawer, widget menu, the composition authoring page and editor controls, and existing app, auth, and dialog elements.
-Compact workspace assertions in `tests/workbench-layout.spec.ts` use the `wsgrid-stack` test ID, while desktop Gridster assertions continue to use `wsgrid-gridster` and `wsgrid-item`.
+Compact workspace assertions in `tests/shell/workbench-layout.spec.ts` use the `wsgrid-stack` test ID, while desktop Gridster assertions continue to use `wsgrid-gridster` and `wsgrid-item`.
 Composition authoring mobile coverage checks the page and editor fit the portrait viewport without horizontal overflow and that editor actions meet the touch target minimum.
 Lifecycle mobile coverage checks the stacked inventory fits the portrait viewport without horizontal overflow and uses touch-sized rows.

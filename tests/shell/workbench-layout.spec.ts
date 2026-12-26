@@ -1,0 +1,306 @@
+import { expect, test } from "../fixtures/app-fixture";
+import {
+    ACTIVE_GRID,
+    EXPECTED_FIT,
+    GRID_MARGIN,
+    layoutFitsViewport,
+} from "../models/layout.model";
+import { APP_URLS } from "../models/url.model";
+import { waitForWidgetRemotes } from "../utils/remotes";
+
+test.describe("workbench layout", () => {
+    test.describe.configure({ timeout: 120000 });
+
+    test.beforeAll(async () => {
+        await waitForWidgetRemotes();
+    });
+
+    test("collapsed sidebar lets widgets fill the workspace width", async ({
+        workspacePage,
+        authorizePage,
+    }) => {
+        await workspacePage.openInteropabilityWorkspace(authorizePage);
+        const before = await workspacePage.readLayoutMetrics();
+        const itemCols =
+            ((before.itemWidth + GRID_MARGIN) * 12) /
+            (before.gridWidth + GRID_MARGIN);
+
+        await workspacePage.page
+            .getByTestId("wsidebar-toggle")
+            .locator("button")
+            .click();
+
+        await expect
+            .poll(async () => {
+                const metrics = await workspacePage.readLayoutMetrics();
+                const expectedItemWidth =
+                    ((metrics.gridWidth + GRID_MARGIN) / 12) * itemCols -
+                    GRID_MARGIN;
+                return {
+                    itemWidened: metrics.itemWidth > before.itemWidth + 50,
+                    widthMatches:
+                        Math.abs(metrics.itemWidth - expectedItemWidth) < 2,
+                };
+            })
+            .toEqual({ itemWidened: true, widthMatches: true });
+
+        const after = await workspacePage.readLayoutMetrics();
+        expect(after.gridWidth).toBeGreaterThan(before.gridWidth + 50);
+        const expectedItemWidth =
+            ((after.gridWidth + GRID_MARGIN) / 12) * itemCols - GRID_MARGIN;
+        expect(Math.abs(after.itemWidth - expectedItemWidth)).toBeLessThan(2);
+    });
+
+    test("keeps the workspace fixed to the viewport without scrollbars", async ({
+        workspacePage,
+        authorizePage,
+    }) => {
+        await workspacePage.openInteropabilityWorkspace(authorizePage);
+
+        await expect
+            .poll(async () =>
+                layoutFitsViewport(await workspacePage.readLayoutMetrics()),
+            )
+            .toEqual(EXPECTED_FIT);
+    });
+
+    test("uses a fixed-viewport compact stack below the lg breakpoint", async ({
+        workspacePage,
+        authorizePage,
+    }) => {
+        await workspacePage.openInteropabilityWorkspace(authorizePage);
+        await workspacePage.page.setViewportSize({ width: 800, height: 900 });
+        await expect(
+            workspacePage.page.getByTestId("workspace-compact-bar"),
+        ).toBeVisible();
+
+        await expect
+            .poll(async () => {
+                const metrics = await workspacePage.readCompactMetrics();
+                return {
+                    horizontalDocumentFits:
+                        metrics.documentWidth <= metrics.viewportWidth,
+                    verticalDocumentFits:
+                        metrics.documentHeight <= metrics.viewportHeight,
+                    shellFitsViewport:
+                        Math.abs(metrics.shellHeight - metrics.viewportHeight) <
+                        1,
+                    stackRendered:
+                        !metrics.hasGridster &&
+                        metrics.stackClientHeight > 0 &&
+                        metrics.stackBottom <= metrics.viewportHeight + 1,
+                    stackScrolls: metrics.stackOverflowY === "auto",
+                    drawerTrigger: metrics.hasDrawerTrigger,
+                };
+            })
+            .toEqual({
+                horizontalDocumentFits: true,
+                verticalDocumentFits: true,
+                shellFitsViewport: true,
+                stackRendered: true,
+                stackScrolls: true,
+                drawerTrigger: true,
+            });
+
+        await workspacePage.page.setViewportSize({ width: 1440, height: 900 });
+        await expect(
+            workspacePage.page.locator(
+                `${ACTIVE_GRID} [data-test="wsgrid-gridster"]`,
+            ),
+        ).toBeVisible();
+
+        await expect
+            .poll(async () =>
+                layoutFitsViewport(await workspacePage.readLayoutMetrics()),
+            )
+            .toEqual(EXPECTED_FIT);
+    });
+
+    test("resizing a widget to the workspace bottom keeps the grid scrollbar-free at desktop and tall viewports", async ({
+        workspacePage,
+        authorizePage,
+    }) => {
+        await workspacePage.mockWidgetSave();
+        await workspacePage.openOrdersWorkspace(authorizePage);
+        for (const viewportHeight of [900, 1600]) {
+            await workspacePage.page.setViewportSize({
+                width: 1440,
+                height: viewportHeight,
+            });
+            await workspacePage.resizeFirstWidgetToBottom();
+            await expect
+                .poll(async () => {
+                    const metrics = await workspacePage.readLayoutMetrics();
+                    return {
+                        gridFitsContainer:
+                            metrics.gridScrollHeight <=
+                            metrics.gridClientHeight + 1,
+                        itemReachesBottom:
+                            Math.abs(metrics.itemBottom - metrics.gridBottom) <
+                            2,
+                    };
+                })
+                .toEqual({
+                    gridFitsContainer: true,
+                    itemReachesBottom: true,
+                });
+        }
+    });
+
+    test("dragging a widget lower still works after expanding the viewport", async ({
+        workspacePage,
+        authorizePage,
+    }) => {
+        await workspacePage.openInteropabilityWorkspace(authorizePage);
+        await workspacePage.page.setViewportSize({ width: 1440, height: 1600 });
+        const before = await workspacePage.readLayoutMetrics();
+
+        await workspacePage.dragFirstWidgetDown(0.5);
+
+        await expect
+            .poll(async () => {
+                const metrics = await workspacePage.readLayoutMetrics();
+                return metrics.itemTop - before.itemTop;
+            })
+            .toBeGreaterThan(100);
+
+        await expect
+            .poll(async () => {
+                const position = await workspacePage.readFirstWidgetPosition(
+                    "app:builtin:interopability-test:workspace",
+                );
+                return position?.y ?? -1;
+            })
+            .toBeGreaterThan(0);
+    });
+
+    test("scrolling layout uses fixed rows, scrolls, and persists", async ({
+        workspacePage,
+        authorizePage,
+    }) => {
+        await workspacePage.openInteropabilityWorkspace(authorizePage);
+        const fitMetrics = await workspacePage.readLayoutMetrics();
+
+        await workspacePage.enableScrollLayout();
+        const workspaceId = "app:builtin:interopability-test:workspace";
+        await expect
+            .poll(
+                async () =>
+                    (await workspacePage.readFirstWidgetPosition(workspaceId))
+                        ?.rows ?? 0,
+            )
+            .toBeGreaterThan(0);
+        const position =
+            await workspacePage.readFirstWidgetPosition(workspaceId);
+        expect(position).toBeDefined();
+
+        await expect
+            .poll(async () => {
+                const metrics = await workspacePage.readLayoutMetrics();
+                return {
+                    scrollClass: metrics.gridClass.includes("scrollVertical"),
+                    overflowY: metrics.gridOverflowY,
+                    fixedHeight:
+                        position === undefined
+                            ? Number.NaN
+                            : Math.abs(
+                                  metrics.itemHeight -
+                                      (position.rows * (72 + GRID_MARGIN) -
+                                          GRID_MARGIN),
+                              ),
+                };
+            })
+            .toEqual({
+                scrollClass: true,
+                overflowY: "auto",
+                fixedHeight: 0,
+            });
+
+        const beforeDrag = await workspacePage.readLayoutMetrics();
+        expect(beforeDrag.itemTop).toBeCloseTo(fitMetrics.itemTop, 1);
+        await workspacePage.dragFirstWidgetDown(0.85);
+
+        await expect
+            .poll(async () => {
+                const metrics = await workspacePage.readLayoutMetrics();
+                return {
+                    movedLower: metrics.itemTop > beforeDrag.itemTop + 100,
+                    scrolls:
+                        metrics.gridScrollHeight > metrics.gridClientHeight,
+                };
+            })
+            .toEqual({ movedLower: true, scrolls: true });
+
+        const scrollTop = await workspacePage.page.evaluate((gridSelector) => {
+            const gridster = document.querySelector<HTMLElement>(
+                `${gridSelector} [data-test="wsgrid-gridster"]`,
+            );
+            if (!gridster) {
+                return 0;
+            }
+            gridster.scrollTop = gridster.scrollHeight;
+            return gridster.scrollTop;
+        }, ACTIVE_GRID);
+        expect(scrollTop).toBeGreaterThan(0);
+
+        await workspacePage.page.reload();
+        await expect(
+            workspacePage.page.getByTestId("wsgrid-gridster"),
+        ).toBeVisible();
+        await expect(
+            workspacePage.page
+                .getByTestId("wsidebar-scroll-layout")
+                .locator("button"),
+        ).toHaveAttribute("aria-pressed", "true");
+        await expect
+            .poll(async () =>
+                (await workspacePage.readLayoutMetrics()).gridClass.includes(
+                    "scrollVertical",
+                ),
+            )
+            .toBe(true);
+    });
+
+    test("stores the scrolling layout preference per workspace", async ({
+        workspacePage,
+        authorizePage,
+        shellPage,
+    }) => {
+        await workspacePage.page.goto(APP_URLS.root);
+        await authorizePage.signIn();
+        await shellPage.expectAppsDirectory();
+        await workspacePage.page.getByTestId("app-card-console-lab").click();
+        await expect(
+            workspacePage.page.getByTestId("wsidebar-nav-console"),
+        ).toBeVisible();
+
+        const toggle = workspacePage.page
+            .getByTestId("wsidebar-scroll-layout")
+            .locator("button");
+        await expect(toggle).toHaveAttribute("aria-pressed", "false");
+        await workspacePage.enableScrollLayout();
+
+        await workspacePage.page.getByTestId("wsidebar-nav-activity").click();
+        await expect(toggle).toHaveAttribute("aria-pressed", "false");
+        await expect
+            .poll(async () =>
+                (await workspacePage.readLayoutMetrics()).gridClass.includes(
+                    "scrollVertical",
+                ),
+            )
+            .toBe(false);
+
+        await workspacePage.page.getByTestId("wsidebar-nav-console").click();
+        await expect(toggle).toHaveAttribute("aria-pressed", "true");
+
+        await workspacePage.page.reload();
+        await expect(
+            workspacePage.page.getByTestId("wsidebar-nav-console"),
+        ).toBeVisible();
+        await expect(
+            workspacePage.page
+                .getByTestId("wsidebar-scroll-layout")
+                .locator("button"),
+        ).toHaveAttribute("aria-pressed", "true");
+    });
+});

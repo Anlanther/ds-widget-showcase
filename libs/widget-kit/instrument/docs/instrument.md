@@ -58,5 +58,5 @@ Changes need the maintainers' review and the cross-domain consumer validation re
 
 ```sh
 npx nx run-many -t lint,build -p widget-kit-instrument,widgets-credit-ratings,widgets-portfolio-exposure,showcase --skip-nx-cache
-npm run test:visual -- tests/research-workspace.spec.ts
+npm run test:visual -- tests/compositions/research-workspace.spec.ts
 ```

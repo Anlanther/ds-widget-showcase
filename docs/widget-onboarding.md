@@ -7,7 +7,7 @@ For repository structure and platform background, see [repository-structure.md](
 
 - Choose an existing project record in `configuration/projects/<project-id>.json` or add one using [domain-ownership.md](./domain-ownership.md).
 - Confirm the project `domainId` matches the domain folder and that `configuration/domains/<domain>.json` declares the intended capability group under `apps/widgets/<domain>/<widget-group>/<widget>`.
-- Confirm maintainers, reviewers, release approvers and `integrationSuites` are accurate before generation.
+- Confirm maintainers, reviewers, release approvers and structured `e2eSuites` entries are accurate before generation and register every new root spec in the owning record.
 - Confirm the widget name is kebab-case and does not reuse an existing Nx project, widget type, container or port.
 
 ## 2. Generate the remote

@@ -2,6 +2,8 @@ import { defineConfig } from "@playwright/test";
 
 const baseURL = "http://localhost:4200";
 const reuseExistingServer = !process.env["CI"];
+const backendStateFile =
+    process.env["PLAYWRIGHT_STATE_FILE"] ?? "tmp/playwright-visual/state.json";
 const nxEnv = {
     NX_TUI: "false",
 };
@@ -38,7 +40,7 @@ export default defineConfig({
             reuseExistingServer,
             env: {
                 ...nxEnv,
-                LOCAL_BACKEND_STATE_FILE: "tmp/playwright-visual/state.json",
+                LOCAL_BACKEND_STATE_FILE: backendStateFile,
             },
             timeout: 120000,
         },

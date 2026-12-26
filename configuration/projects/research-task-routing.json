@@ -10,9 +10,21 @@
         "preview": ["team-workflow-automation"],
         "development": ["team-workflow-automation"]
     },
-    "integrationSuites": [
-        "tests/composition-authoring.spec.ts",
-        "tests/workflow-expansion.spec.ts"
+    "e2eSuites": [
+        {
+            "suiteId": "compositions-authoring",
+            "integration": true,
+            "specs": ["tests/compositions/composition-authoring.spec.ts"],
+            "config": "root",
+            "tier": "impacted"
+        },
+        {
+            "suiteId": "compositions-workflow-expansion",
+            "integration": true,
+            "specs": ["tests/compositions/workflow-expansion.spec.ts"],
+            "config": "root",
+            "tier": "impacted"
+        }
     ],
     "supportRunbook": "docs/domain-ownership.md"
 }

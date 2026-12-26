@@ -18,7 +18,7 @@ function baseRecord(projectId, domainId) {
         reviewers: ["team-core"],
         supportedEnvironments: ["preview"],
         releaseApprovers: { preview: ["team-core"] },
-        integrationSuites: [],
+        e2eSuites: [],
         supportRunbook: "docs/domain-ownership.md",
     };
 }
@@ -58,6 +58,7 @@ test("validates shared package maintainer records and supported consumers", () =
                 supportedConsumers: ["team-a", "team-b"],
                 compatibilityWindow: "Two minor releases",
                 consumerValidation: ["npx nx run-many -t lint,build"],
+                consumerSuites: [],
             },
         ];
         writeFileSync(
@@ -87,6 +88,7 @@ test("rejects unregistered consumers, duplicate packages and mismatched names", 
                 supportedConsumers: ["missing-project"],
                 compatibilityWindow: "Two minor releases",
                 consumerValidation: ["npx nx run-many -t lint,build"],
+                consumerSuites: [],
             },
         ];
         const second = baseRecord("team-b", "core");
@@ -99,6 +101,7 @@ test("rejects unregistered consumers, duplicate packages and mismatched names", 
                 supportedConsumers: ["team-b"],
                 compatibilityWindow: "Two minor releases",
                 consumerValidation: ["npx nx run-many -t lint,build"],
+                consumerSuites: [],
             },
         ];
         writeFileSync(
@@ -151,6 +154,7 @@ test("rejects duplicate shared packages across records", () => {
                 supportedConsumers: ["team-a"],
                 compatibilityWindow: "Two minor releases",
                 consumerValidation: ["npx nx run-many -t lint,build"],
+                consumerSuites: [],
             },
         ];
         const second = baseRecord("team-b", "core");
@@ -163,6 +167,7 @@ test("rejects duplicate shared packages across records", () => {
                 supportedConsumers: ["team-b"],
                 compatibilityWindow: "Two minor releases",
                 consumerValidation: ["npx nx run-many -t lint,build"],
+                consumerSuites: [],
             },
         ];
         writeFileSync(
@@ -219,7 +224,7 @@ test("workflow-owned app folders get their owner project in generated CODEOWNERS
 test("maintainer transfer changes CODEOWNERS without changing stable identities", () => {
     withWorkspace((root) => {
         const record = baseRecord("research-project", "investment-research");
-        record.integrationSuites = [];
+        record.e2eSuites = [];
         const projects = [
             {
                 directory:

@@ -55,10 +55,17 @@ Run root Playwright tests, including the visual baseline:
 npm run test:visual
 ```
 
+Plan or run the E2E suites affected by the current branch:
+
+```sh
+npm run test:e2e:plan
+npm run test:e2e:affected
+```
+
 Run selected root specs:
 
 ```sh
-npm run test:visual -- tests/research-workspace.spec.ts tests/composition-authoring.spec.ts tests/interop.spec.ts tests/workbench-layout.spec.ts tests/widget-state.spec.ts
+npm run test:visual -- tests/compositions/research-workspace.spec.ts tests/compositions/composition-authoring.spec.ts tests/interop/interop.spec.ts tests/shell/workbench-layout.spec.ts tests/widgets/widget-state.spec.ts
 ```
 
 Update changed visual snapshots:
@@ -70,7 +77,7 @@ npm run test:visual:update
 Update one visual spec:
 
 ```sh
-node tests/visual/reset-state.mjs && npx playwright test tests/visual/showcase.visual.spec.ts --update-snapshots=changed
+node tests/utils/reset-state.mjs && npx playwright test tests/visual/showcase.visual.spec.ts --update-snapshots=changed
 ```
 
 Run widget-local Playwright tests:

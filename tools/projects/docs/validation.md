@@ -18,8 +18,8 @@ npx nx run local-backend:test
 
 ## Validated records
 
-- Project records in `configuration/projects/<project-id>.json`, including domain IDs, maintainers, reviewers, environments, release approvers, integration suites and support runbooks.
-- Shared package records with package names, paths, maintainers, reviewers, supported consumers, compatibility windows and consumer validation commands.
+- Project records in `configuration/projects/<project-id>.json`, including domain IDs, maintainers, reviewers, environments, release approvers, structured `e2eSuites` entries, support runbooks and complete root spec coverage.
+- Shared package records with package names, paths, maintainers, reviewers, supported consumers, compatibility windows, `consumerValidation` commands and `consumerSuites` specs.
 - `project:<id>` and `domain:<id>` ownership tags, grouped widget paths, registered domain widget groups, lifecycle record coverage and dispositions, and duplicate Nx project, widget type, container or port entries.
 - Widget metadata capabilities, including known interop message wire values.
 - Reviewed app seeds under `configuration/apps/<workflow-id>/app.json`.
@@ -34,7 +34,8 @@ npx nx run local-backend:test
 - `widget-inventory.mjs` is the public inventory facade over scanning, metadata parsing, config readers and interop wire-value collection.
 - `domain-groups.mjs` validates controlled capability groups in `configuration/domains/<domain>.json` for grouped widget paths.
 - `widget-lifecycle.mjs` validates lifecycle status, review dates and replace, merge or removal dispositions in `configuration/widgets/<widget-type>.json`.
-- `project-registry.mjs` is the public registry facade over record validation, shared package validation, team validation and CODEOWNERS generation.
+- `project-registry.mjs` is the public registry facade over record validation, shared package validation, suite catalog validation, team validation and CODEOWNERS generation.
+- The suite catalog check rejects root specs without an owning `e2eSuites` entry, conflicting suite descriptors, consumer suites not owned by supported consumers and missing specs.
 - `check-projects.mjs` orchestrates ownership, widget metadata, shared package coverage, composition and CODEOWNERS checks.
 - `composition.mjs` validates composition definitions through focused workspace, placement and link validators.
 - `composition-export.mjs` creates and validates versioned `composition-export` documents and compares canonical composition content for idempotent imports; `composition-export.test.mjs` covers versioning, workflow ID matching and metadata-independent comparison.

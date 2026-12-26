@@ -125,7 +125,8 @@ See [deployment.md](./deployment.md), [releases.md](../tools/releases/docs/relea
 ## Local development and CI
 
 The local stack runs the backend on port `4400` with state in `tmp/local-backend/state.json`, the widget gateway on port `4300` and Showcase on port `4200`; run `npm run stop:local` before E2E suites when backend code, seeds, compositions, release fixtures or widget inventory change.
-Commands live in [workspace-commands.md](./workspace-commands.md), checks and CI coverage in [design-system-development.md](./design-system-development.md#checks-and-ci) and Playwright coverage in [testing.md](./testing.md).
+CI derives its E2E matrix from project records, ownership tags, compositions and shared package records through `tools/test-plan/plan-e2e.mjs`, runs affected suites per tier on pull requests and protected-branch pushes, and selects the full set for host, shared runtime, inventory or unknown changes and on the nightly schedule.
+Commands live in [workspace-commands.md](./workspace-commands.md), checks and CI coverage in [design-system-development.md](./design-system-development.md#checks-and-ci), dynamic E2E selection in [tools/test-plan/docs/plan-e2e.md](../tools/test-plan/docs/plan-e2e.md) and Playwright coverage in [testing.md](./testing.md).
 Manual Showcase and Storybook deployments use the reusable build-and-deploy workflow for `github-pages` and `production`; configure the production hosting adapter before publishing to production.
 
 ## Rules every widget must follow
@@ -145,7 +146,7 @@ Manual Showcase and Storybook deployments use the reusable build-and-deploy work
 - Channel selection is per app, with private routing scoped to a workspace and shared colour channels spanning workspaces and apps.
 - Widget release management uses backend APIs and audit records; lifecycle review uses the read-only Lifecycle console, and release administration has no dedicated UI.
 - `libs/instrument-service` and `libs/chat-service` are shared mock services without `project:` or `domain:` ownership tags; move domain-specific fixtures into a domain service before assigning ownership.
-- Shared package `consumerValidation` commands live in the project registry and run for release checks; CI runs shared lint, build, tooling and registry checks.
+- Shared package `consumerValidation` commands and `consumerSuites` live in the project registry; E2E selection triggers `consumerSuites` for shared package changes, and CI runs shared lint, build, tooling and registry checks.
 - Host compatibility is gated against `configuration/host/runtime-profile.json` and the deployed catalogue; production activation must mount candidate artefacts against live host builds and the deployed widget matrix.
 - Composition authoring and publication use the local backend state contract; configure production persistence, identity, named approvers and storage before enabling production authoring.
 - Pilot timing measurements are local observations with review budgets rather than production service-level objectives; release catalogue tests assert deterministic request counts and remote failure isolation.

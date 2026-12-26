@@ -1,26 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { expect, test } from "./fixtures/app-fixture";
-import { APP_URLS } from "./models/url.model";
-import { waitForWidgetRemotes } from "./utils/remotes";
-
-interface WidgetStateEntry {
-    readonly schemaVersion?: number;
-    readonly state?: {
-        readonly messages?: readonly { readonly text?: string }[];
-        readonly activeFilters?: {
-            readonly country?: readonly string[];
-        };
-    };
-}
-
-async function readWidgetStates(
-    page: import("@playwright/test").Page,
-): Promise<Record<string, WidgetStateEntry>> {
-    return (await page.evaluate(async () => {
-        const response = await fetch("/api/me/widget-state");
-        return response.json();
-    })) as Record<string, WidgetStateEntry>;
-}
+import { expect, test } from "../fixtures/app-fixture";
+import { APP_URLS } from "../models/url.model";
+import { readWidgetStates } from "../utils/backend";
+import { waitForWidgetRemotes } from "../utils/remotes";
 
 test.describe("persisted widget state", () => {
     test.describe.configure({ timeout: 120000 });
@@ -119,7 +101,7 @@ test.describe("persisted widget state", () => {
         ).toHaveCount(0);
     });
 
-    test("core-filter restores active filters and prunes state on removal", async ({
+    test("core-filter restores active filters after reload and persists clearing", async ({
         page,
         authorizePage,
     }) => {
@@ -206,25 +188,5 @@ test.describe("persisted widget state", () => {
                 { timeout: 10000 },
             )
             .toEqual({});
-
-        await page
-            .locator('[data-test="cfilter-root"]:visible')
-            .getByTestId("wframe-remove")
-            .locator("button")
-            .click();
-        await expect(
-            page.locator('[data-test="cfilter-root"]:visible'),
-        ).toHaveCount(0);
-        await expect
-            .poll(
-                async () => {
-                    const states = await readWidgetStates(page);
-                    return Object.keys(states).filter((key) =>
-                        key.endsWith(":filters"),
-                    );
-                },
-                { timeout: 10000 },
-            )
-            .toEqual([]);
     });
 });

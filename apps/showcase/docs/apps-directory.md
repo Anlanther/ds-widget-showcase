@@ -136,4 +136,4 @@ The Favourites empty state links back to the Apps tab through the `openDirectory
 - [auth-and-access.md](./auth-and-access.md) - app access filtering, locked cards, and session capabilities.
 - [workspace-widgets.md](./workspace-widgets.md) - catalog workspace add, edit, and delete actions.
 - [state-management.md](./state-management.md) - state ownership and local filter state.
-- [app-catalog.spec.ts](../../../tests/app-catalog.spec.ts) - admin app and workspace CRUD and non-admin enforcement coverage.
+- [app-catalog.spec.ts](../../../tests/catalog/app-catalog.spec.ts) - admin app and workspace CRUD and non-admin enforcement coverage.

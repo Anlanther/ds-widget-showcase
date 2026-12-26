@@ -14,7 +14,9 @@ Domain and project labels never grant permissions or restrict widget placement.
 ## Registered projects
 
 Project records live in `configuration/projects/<project-id>.json` and are validated by `npx nx run projects:check`.
-Each record declares `schemaVersion`, a stable `projectId`, its `domainId`, maintainers, reviewers, supported environments, per-environment release approvers, named integration suites, a support runbook and optional `sharedPackages` records for shared widget-kit packages.
+Each record declares `schemaVersion`, a stable `projectId`, its `domainId`, maintainers, reviewers, supported environments, per-environment release approvers, structured `e2eSuites`, a support runbook and optional `sharedPackages` records for shared widget-kit packages.
+Each `e2eSuites` entry declares `suiteId`, `specs`, `config` (`root`, `release`, `deployment` or `storybook`), `tier` (`impacted`, `visual`, `release` or `nightly`) and optional `integration: true` for suites that must appear in release evidence.
+The registry check validates that every root spec is assigned to at least one suite, that shared suite descriptors match, and that every suite is valid.
 Production approval is never implicit: an environment listed in `supportedEnvironments` must declare explicit approver teams in `releaseApprovers`.
 Those approver teams authorize environment pointer promotion and rollback through the release model in [widget-release-model.md](./widget-release-model.md).
 
@@ -46,8 +48,8 @@ Register, change and transfer records through the `domain-manager` skill.
 ## Shared packages
 
 Every shared widget-kit package is recorded in its owning project's `sharedPackages` array, and `npx nx run projects:check` rejects any `libs/widget-kit/<family>` package that has no record.
-Each record declares `package`, `path`, `maintainers`, `reviewers`, `supportedConsumers`, `compatibilityWindow` and `consumerValidation`.
-`maintainers` and `reviewers` identify the teams accountable for the package, `supportedConsumers` lists registered project IDs that may consume it across domains, `compatibilityWindow` states how long deprecated APIs remain supported, and `consumerValidation` lists the build or test commands that must pass for the supported consumers before a release.
+Each record declares `package`, `path`, `maintainers`, `reviewers`, `supportedConsumers`, `compatibilityWindow`, `consumerValidation` and `consumerSuites`.
+`maintainers` and `reviewers` identify the teams accountable for the package, `supportedConsumers` lists registered project IDs that may consume it across domains, `compatibilityWindow` states how long deprecated APIs remain supported, `consumerValidation` lists the build and other validation commands that must pass for the supported consumers before a release, and `consumerSuites` lists the end-to-end specs owned by supported consumers that cover the package.
 Shared package ownership is independent of who consumes the package: a shared package does not become core-owned simply because another domain imports it.
 The registry check generates `/libs/widget-kit/<family>/` CODEOWNERS entries from the recorded maintainers and fails duplicate package names or paths, missing package manifests and unregistered supported consumers.
 
@@ -142,4 +144,4 @@ npx nx run local-backend:test
 npm run test:tools
 ```
 
-See [repository-structure.md](./repository-structure.md) for directory responsibilities and team boundaries, [platform-architecture.md](./platform-architecture.md) for how the platform works end to end, [domain-onboarding.md](./domain-onboarding.md) for placement rules, onboarding steps and pending onboarding, [ADR 0022](./adr/0022-project-registry-ownership-tags-and-codeowners.md) for the registry and review decision, [ADR 0025](./adr/0025-domain-nested-widget-layout-and-stable-identity.md) for nested widget paths, stable identity and shared package maintainer records, [launch-gates.md](./launch-gates.md) for workflow onboarding and production launch gates, and [widget-onboarding.md](./widget-onboarding.md) for the complete widget onboarding checklist.
+See [repository-structure.md](./repository-structure.md) for directory responsibilities and team boundaries, [platform-architecture.md](./platform-architecture.md) for how the platform works end to end, [domain-onboarding.md](./domain-onboarding.md) for placement rules, onboarding steps and pending onboarding, [ADR 0022](./adr/0022-project-registry-ownership-tags-and-codeowners.md) for the registry and review decision, [ADR 0025](./adr/0025-domain-nested-widget-layout-and-stable-identity.md) for nested widget paths, stable identity and shared package maintainer records, [ADR 0035](./adr/0035-playwright-suite-organization-and-dynamic-ci.md) for suite records and E2E selection, [launch-gates.md](./launch-gates.md) for workflow onboarding and production launch gates, and [widget-onboarding.md](./widget-onboarding.md) for the complete widget onboarding checklist.

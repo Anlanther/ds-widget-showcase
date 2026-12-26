@@ -60,7 +60,7 @@ The catalog also had to preserve existing app routes, workspace IDs, widget plac
 - Keep `ShowcaseHostBridge.apps()` derived from `AppCatalogStore.cards()`, merging open tab workspaces into `HostAppTarget` entries and resolving `app.open` from the catalog.
 - Wait for `AppCatalogStore.loaded` before applying routes and reconciling tabs, show `apps-load-error`, `apps-save-error`, and `workspace-catalog-error` banners for catalog failures, and disable workspace deletion while only one workspace remains.
 - Standardize the catalog ownership, capability gating, and cleanup rules in [AGENTS.md](../../AGENTS.md), [angular-instructions.md](../../.github/instructions/angular-instructions.md), the `state-management` and `widget-manager` skills, and the showcase and local backend docs.
-- Add Playwright coverage in [app-catalog.spec.ts](../../tests/app-catalog.spec.ts) for admin app and workspace CRUD, reload persistence, the last-workspace `409`, tab cleanup after app deletion, hidden admin controls, and `403` enforcement for non-admin writes.
+- Add Playwright coverage in [app-catalog.spec.ts](../../tests/catalog/app-catalog.spec.ts) for admin app and workspace CRUD, reload persistence, the last-workspace `409`, tab cleanup after app deletion, hidden admin controls, and `403` enforcement for non-admin writes.
 
 ## Alternatives considered
 
@@ -118,7 +118,7 @@ The catalog also had to preserve existing app routes, workspace IDs, widget plac
 - [app-catalog.store.ts](../../apps/showcase/src/app/features/apps/state/app-catalog/app-catalog.store.ts)
 - [app-catalog.persistence.ts](../../apps/showcase/src/app/features/apps/state/app-catalog/app-catalog.persistence.ts)
 - [catalog-app.model.ts](../../apps/showcase/src/app/features/apps/models/catalog-app.model.ts)
-- [app-catalog.spec.ts](../../tests/app-catalog.spec.ts)
+- [app-catalog.spec.ts](../../tests/catalog/app-catalog.spec.ts)
 - [ADR 0009: Showcase Shell and Workbench](./0009-showcase-shell-and-workbench.md)
 - [ADR 0010: State Management, Persistence, and Debugging](./0010-state-management-persistence-and-debugging.md)
 - [ADR 0011: Authentication, Access, and Roles](./0011-authentication-access-and-roles.md)

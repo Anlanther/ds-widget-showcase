@@ -1,15 +1,7 @@
-import { expect, test } from "./fixtures/app-fixture";
-import { ConsolePage } from "./pages/console-page";
-import { APP_URLS } from "./models/url.model";
-import { waitForWidgetRemotes } from "./utils/remotes";
-
-interface WidgetStateEntry {
-    readonly schemaVersion?: number;
-    readonly state?: {
-        readonly mode?: string;
-        readonly pointVisibility?: Readonly<Record<string, boolean>>;
-    };
-}
+import { expect, test } from "../fixtures/app-fixture";
+import { APP_URLS } from "../models/url.model";
+import { readWidgetStates } from "../utils/backend";
+import { waitForWidgetRemotes } from "../utils/remotes";
 
 test.describe("core chart workspace", () => {
     test.describe.configure({ timeout: 120000 });
@@ -62,10 +54,7 @@ test.describe("core chart workspace", () => {
         await expect
             .poll(
                 async () => {
-                    const states = (await page.evaluate(async () => {
-                        const response = await fetch("/api/me/widget-state");
-                        return response.json();
-                    })) as Record<string, WidgetStateEntry>;
+                    const states = await readWidgetStates(page);
                     const entries = Object.entries(states);
                     const mixKey = entries.find(([key]) =>
                         key.endsWith(":order-mix"),
@@ -112,16 +101,12 @@ test.describe("core chart workspace", () => {
     test("publishes selected chart points to the message logger", async ({
         page,
         authorizePage,
+        workspacePage,
     }) => {
-        const consolePage = new ConsolePage(page);
-        await page.goto(APP_URLS.root);
-        await authorizePage.signIn();
-        await consolePage.openConsoleLab();
+        await workspacePage.openConsoleLab(authorizePage);
         await page.getByTestId("wsidebar-nav-activity").click();
 
-        await page.getByTestId("wsidebar-widgets-toggle").click();
-        await page.getByTestId("wmenu-add-core-chart").click();
-        await page.getByTestId("wmenu-close").click();
+        await workspacePage.addWidget("core-chart");
 
         const chart = page.locator('[data-test="core-chart-root"]:visible');
         await expect(chart).toHaveCount(1);

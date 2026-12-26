@@ -1,7 +1,7 @@
-import type { Page } from "@playwright/test";
-import { DateService } from "../libs/date-service/src/index";
-import { expect, test } from "./fixtures/app-fixture";
-import { APP_URLS } from "./models/url.model";
+import { DateService } from "../../libs/date-service/src/index";
+import { expect, test } from "../fixtures/app-fixture";
+import { APP_URLS } from "../models/url.model";
+import { fetchApi } from "../utils/backend";
 
 interface PublicationResponse {
     readonly workflowId?: string;
@@ -22,39 +22,10 @@ interface ExportResponse {
     readonly kind?: string;
     readonly exportVersion?: number;
     readonly workflowId?: string;
-    readonly definition?: {
-        readonly workflowId?: string;
-        readonly workspaces?: readonly {
-            readonly key?: string;
-            readonly placements?: readonly unknown[];
-        }[];
-    };
 }
 
 interface CatalogueSearchResponse {
     readonly entries?: readonly { readonly widgetType?: string }[];
-}
-
-interface ApiResult<T> {
-    readonly status: number;
-    readonly body: T;
-}
-
-async function fetchApi<T>(
-    page: Page,
-    url: string,
-    init?: RequestInit,
-): Promise<ApiResult<T>> {
-    return page.evaluate(
-        async ({ url: target, init: requestInit }) => {
-            const response = await fetch(target, requestInit);
-            return {
-                status: response.status,
-                body: (await response.json()) as unknown,
-            };
-        },
-        { url, init },
-    ) as Promise<ApiResult<T>>;
 }
 
 test.describe("composition authoring", () => {
@@ -63,6 +34,7 @@ test.describe("composition authoring", () => {
     test("workflow maintainers author, export, import and promote a multi-domain composition without widget release rights", async ({
         page,
         authorizePage,
+        compositionsPage,
     }) => {
         await page.goto(APP_URLS.root);
         await authorizePage.signInAs("analyst");
@@ -75,53 +47,35 @@ test.describe("composition authoring", () => {
         );
 
         const composeStartedAt = DateService.nowMillis();
-        await page.getByTestId("composer-edit-research-task-routing").click();
-        const editor = page.getByTestId("compedit-root");
-        await expect(editor).toBeVisible();
+        const editor = await compositionsPage.edit("research-task-routing");
         await expect(
-            editor.getByTestId("compedit-workflow-id").locator("input"),
+            editor.root.getByTestId("compedit-workflow-id").locator("input"),
         ).toHaveValue("research-task-routing");
-        await expect(editor.getByTestId("compedit-publication")).toContainText(
-            "Published revision 1 in development",
-        );
+        await expect(
+            editor.root.getByTestId("compedit-publication"),
+        ).toContainText("Published revision 1 in development");
 
-        await editor
-            .getByTestId("compedit-workspace-select")
-            .getByRole("button", { name: "Routing" })
-            .click();
-        await editor
-            .getByTestId("compcat-search")
-            .locator("input")
-            .fill("exposure");
+        await editor.selectWorkspace("Routing");
+        await editor.addWidget("exposure", "portfolio-exposure");
         await expect(
-            editor.getByTestId("compcat-result-portfolio-exposure"),
-        ).toBeVisible();
-        const addExposure = editor.getByTestId(
-            "compcat-add-portfolio-exposure",
-        );
-        await expect(addExposure).toBeEnabled();
-        await addExposure.click();
-        await expect(
-            editor.getByTestId("compedit-placement-count"),
+            editor.root.getByTestId("compedit-placement-count"),
         ).toContainText("3 widget placements");
 
-        await editor.getByTestId("compedit-save").click();
+        await editor.save();
         await expect(page.getByTestId("composer-status")).toContainText(
             "Saved research-task-routing revision 2",
         );
-        await expect(editor.getByTestId("compedit-unpublished")).toBeVisible();
-
-        await editor
-            .getByTestId("compedit-publish-reason")
-            .locator("input")
-            .fill("Add exposure to routing workspace");
-        await editor.getByTestId("compedit-publish").click();
-        await expect(page.getByTestId("composer-status")).toContainText(
-            "Published research-task-routing revision 2 to development (publication 2)",
+        await expect(
+            editor.root.getByTestId("compedit-unpublished"),
+        ).toBeVisible();
+        await editor.publish(
+            "research-task-routing",
+            2,
+            "Add exposure to routing workspace",
         );
-        await expect(editor.getByTestId("compedit-publication")).toContainText(
-            "Published revision 2 in development",
-        );
+        await expect(
+            editor.root.getByTestId("compedit-publication"),
+        ).toContainText("Published revision 2 in development");
         console.log(
             `[pilot-measurement] timeToComposeWorkspaceMs=${Math.round(DateService.nowMillis() - composeStartedAt)}`,
         );
@@ -155,32 +109,14 @@ test.describe("composition authoring", () => {
         );
         expect(releasePromotion.status).toBe(403);
 
-        await page.getByTestId("composer-export-research-task-routing").click();
-        const exportDialog = page.getByRole("dialog", {
-            name: "Export composition",
-        });
-        await expect(exportDialog).toBeVisible();
-        await expect(exportDialog.getByTestId("compexp-textarea")).toHaveValue(
-            /composition-export/,
-        );
-        const exportText = await exportDialog
-            .getByTestId("compexp-textarea")
-            .inputValue();
-        const exported = JSON.parse(exportText) as ExportResponse;
+        const exported = JSON.parse(
+            (await compositionsPage.export("research-task-routing")).text,
+        ) as ExportResponse;
         expect(exported.kind).toBe("composition-export");
         expect(exported.exportVersion).toBe(1);
         expect(exported.workflowId).toBe("research-task-routing");
-        await exportDialog.getByTestId("compexp-close").click();
 
-        await page.getByTestId("composer-import").click();
-        const importDialog = page.getByRole("dialog", {
-            name: "Import composition",
-        });
-        await expect(importDialog).toBeVisible();
-        await importDialog
-            .getByTestId("compimp-textarea")
-            .fill(JSON.stringify(exported));
-        await importDialog.getByTestId("compimp-submit").click();
+        await compositionsPage.importComposition(exported);
         await expect(page.getByTestId("composer-status")).toContainText(
             "Import unchanged for research-task-routing revision 2",
         );
@@ -214,9 +150,7 @@ test.describe("composition authoring", () => {
         expect(catalogue.status).toBe(200);
         const catalogueRevision = catalogue.body.catalogueRevision ?? 0;
 
-        const disable = await fetchApi<{
-            readonly error?: string;
-        }>(
+        const disable = await fetchApi<{ readonly error?: string }>(
             page,
             "/api/environments/development/disabled-widgets/portfolio-exposure",
             {

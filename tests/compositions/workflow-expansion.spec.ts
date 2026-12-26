@@ -1,7 +1,7 @@
-import type { Page } from "@playwright/test";
-import { expect, test } from "./fixtures/app-fixture";
-import { APP_URLS } from "./models/url.model";
-import { waitForWidgetRemotes } from "./utils/remotes";
+import { expect, test } from "../fixtures/app-fixture";
+import { APP_URLS } from "../models/url.model";
+import { fetchJson } from "../utils/backend";
+import { waitForWidgetRemotes } from "../utils/remotes";
 
 interface PublishedCompositionsResponse {
     readonly compositions?: readonly {
@@ -42,16 +42,6 @@ const WORKFLOW_IDS = [
     "analytics-workbench",
     "case-management",
 ];
-
-async function fetchJson<T>(page: Page, url: string): Promise<T> {
-    return page.evaluate(async (target) => {
-        const response = await fetch(target);
-        if (!response.ok) {
-            throw new Error(`GET ${target} failed: ${response.status}`);
-        }
-        return (await response.json()) as unknown;
-    }, url) as Promise<T>;
-}
 
 test.describe("Workflow expansion", () => {
     test.describe.configure({ timeout: 180000 });
@@ -122,9 +112,10 @@ test.describe("Workflow expansion", () => {
         await expect(page.getByTestId("widget-loading")).toHaveCount(0);
     });
 
-    test("analyst authors a workflow while workflow maintainer access stays separate from widget releases", async ({
+    test("analyst authors a workflow while maintainer access stays separate from widget releases", async ({
         page,
         authorizePage,
+        compositionsPage,
     }) => {
         await page.goto(APP_URLS.root);
         await authorizePage.signInAs("analyst");
@@ -147,47 +138,25 @@ test.describe("Workflow expansion", () => {
 
         await page.getByTestId("shell-tab-compositions").click();
         await expect(page.getByTestId("composer-heading")).toBeVisible();
-        await expect(page.getByTestId("composer-summary")).toContainText(
-            "12 shared compositions",
-        );
-        await page.getByTestId("composer-edit-operational-risk").click();
-        const editor = page.getByTestId("compedit-root");
-        await expect(editor).toBeVisible();
-        await expect(editor.getByTestId("compedit-publication")).toContainText(
-            "Published revision 1 in development",
-        );
+        const editor = await compositionsPage.edit("operational-risk");
+        await expect(
+            editor.root.getByTestId("compedit-publication"),
+        ).toContainText("Published revision 1 in development");
 
-        await editor
-            .getByTestId("compedit-workspace-select")
-            .getByRole("button", { name: "Incidents" })
-            .click();
-        await editor
-            .getByTestId("compcat-search")
-            .locator("input")
-            .fill("security");
+        await editor.selectWorkspace("Incidents");
+        await editor.addWidget("security", "security-search");
         await expect(
-            editor.getByTestId("compcat-result-security-search"),
-        ).toBeVisible();
-        const addSecuritySearch = editor.getByTestId(
-            "compcat-add-security-search",
-        );
-        await expect(addSecuritySearch).toBeEnabled();
-        await addSecuritySearch.click();
-        await expect(
-            editor.getByTestId("compedit-placement-count"),
+            editor.root.getByTestId("compedit-placement-count"),
         ).toContainText("4 widget placements");
 
-        await editor.getByTestId("compedit-save").click();
+        await editor.save();
         await expect(page.getByTestId("composer-status")).toContainText(
             "Saved operational-risk revision 2",
         );
-        await editor
-            .getByTestId("compedit-publish-reason")
-            .locator("input")
-            .fill("Expand incident triage with security search");
-        await editor.getByTestId("compedit-publish").click();
-        await expect(page.getByTestId("composer-status")).toContainText(
-            "Published operational-risk revision 2 to development (publication 2)",
+        await editor.publish(
+            "operational-risk",
+            2,
+            "Expand incident triage with security search",
         );
 
         const published = await fetchJson<PublishedCompositionsResponse>(

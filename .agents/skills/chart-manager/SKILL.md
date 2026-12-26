@@ -62,7 +62,7 @@ Highcharts credits stay enabled unless a license is active.
 
     ```sh
     npx nx run widgets-<name>:e2e
-    npx playwright test tests/<chart-spec>.spec.ts
+    npx playwright test tests/widgets/<chart-spec>.spec.ts
     ```
 
 3. Treat Highcharts console errors and warnings as test failures.

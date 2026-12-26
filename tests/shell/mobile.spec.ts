@@ -1,28 +1,6 @@
-import type { Page } from "@playwright/test";
-import { expect, test } from "./fixtures/app-fixture";
-import { APP_URLS } from "./models/url.model";
-import { waitForWidgetRemotes } from "./utils/remotes";
-
-async function expectNoHorizontalOverflow(page: Page): Promise<void> {
-    const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - window.innerWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(1);
-}
-
-async function openInteropabilityWorkspace(
-    page: Page,
-    authorizePage: { signIn(): Promise<void> },
-): Promise<void> {
-    await page.goto(APP_URLS.root);
-    await authorizePage.signIn();
-    await page.getByTestId("app-card-interopability-test").click();
-    await expect(page.getByTestId("wframe-root")).toHaveCount(3);
-}
-
-function activeGrid(page: Page) {
-    return page.locator('[data-test="wsgrid-root"]:not([hidden])');
-}
+import { expect, test } from "../fixtures/app-fixture";
+import { APP_URLS } from "../models/url.model";
+import { waitForWidgetRemotes } from "../utils/remotes";
 
 test.describe("showcase mobile portrait", () => {
     test.use({
@@ -40,11 +18,12 @@ test.describe("showcase mobile portrait", () => {
         page,
         authorizePage,
         shellPage,
+        workspacePage,
     }) => {
         await page.goto(APP_URLS.root);
         await expect(page).toHaveURL(/\/auth\/authorize/);
         await authorizePage.expectLoaded();
-        await expectNoHorizontalOverflow(page);
+        await workspacePage.expectNoHorizontalOverflow();
 
         const personaBox = await page
             .getByTestId("auth-persona-admin")
@@ -53,7 +32,7 @@ test.describe("showcase mobile portrait", () => {
 
         await authorizePage.signIn();
         await shellPage.expectAppsDirectory();
-        await expectNoHorizontalOverflow(page);
+        await workspacePage.expectNoHorizontalOverflow();
 
         const accountButton = page.getByRole("button", {
             name: "Account and display settings",
@@ -73,17 +52,17 @@ test.describe("showcase mobile portrait", () => {
     test("composition authoring page fits the viewport with touch controls", async ({
         page,
         authorizePage,
+        compositionsPage,
+        workspacePage,
     }) => {
         await page.goto(APP_URLS.root);
         await authorizePage.signInAs("analyst");
         await expect(page.getByTestId("apps-heading")).toBeVisible();
-        await page.goto(APP_URLS.compositions);
-        await expect(page.getByTestId("composer-heading")).toBeVisible();
-        await expectNoHorizontalOverflow(page);
+        await compositionsPage.open();
+        await workspacePage.expectNoHorizontalOverflow();
 
-        await page.getByTestId("composer-edit-research-task-routing").click();
-        await expect(page.getByTestId("compedit-root")).toBeVisible();
-        await expectNoHorizontalOverflow(page);
+        await compositionsPage.edit("research-task-routing");
+        await workspacePage.expectNoHorizontalOverflow();
 
         const saveBox = await page.getByTestId("compedit-save").boundingBox();
         expect(saveBox?.height).toBeGreaterThanOrEqual(44);
@@ -92,16 +71,17 @@ test.describe("showcase mobile portrait", () => {
     test("lifecycle console stacks without horizontal overflow on mobile", async ({
         page,
         authorizePage,
+        lifecyclePage,
+        workspacePage,
     }) => {
         await page.goto(APP_URLS.root);
         await authorizePage.signInAs("analyst");
         await expect(page.getByTestId("apps-heading")).toBeVisible();
-        await page.goto(APP_URLS.lifecycle);
-        await expect(page.getByTestId("lifecycle-heading")).toBeVisible();
+        await lifecyclePage.open();
         await expect(
             page.getByTestId("lifecycle-rows").locator("button"),
         ).toHaveCount(12);
-        await expectNoHorizontalOverflow(page);
+        await workspacePage.expectNoHorizontalOverflow();
         const rowBox = await page
             .getByTestId("lifecycle-row-core-grid")
             .boundingBox();
@@ -111,15 +91,16 @@ test.describe("showcase mobile portrait", () => {
     test("workbench uses a fixed-height compact stack and drawer navigation", async ({
         page,
         authorizePage,
+        workspacePage,
     }) => {
-        await openInteropabilityWorkspace(page, authorizePage);
-        const grid = activeGrid(page);
+        await workspacePage.openInteropabilityWorkspace(authorizePage);
+        const grid = workspacePage.activeGrid;
 
         await expect(grid.locator("gridster")).toHaveCount(0);
         const stack = grid.getByTestId("wsgrid-stack");
         await expect(stack).toBeVisible();
         await expect(page.getByTestId("workspace-compact-bar")).toBeVisible();
-        await expectNoHorizontalOverflow(page);
+        await workspacePage.expectNoHorizontalOverflow();
 
         const metrics = await stack.evaluate((element) => ({
             clientHeight: element.clientHeight,
@@ -181,6 +162,7 @@ test.describe("showcase mobile portrait", () => {
         page,
         authorizePage,
         shellPage,
+        workspacePage,
     }) => {
         await page.emulateMedia({ reducedMotion: "reduce" });
         await page.goto(APP_URLS.root);
@@ -190,7 +172,7 @@ test.describe("showcase mobile portrait", () => {
 
         const dialog = page.locator(".ds-dialog");
         await expect(dialog).toBeVisible();
-        await expectNoHorizontalOverflow(page);
+        await workspacePage.expectNoHorizontalOverflow();
 
         const metrics = await dialog.evaluate((element) => {
             const rect = element.getBoundingClientRect();
@@ -257,12 +239,13 @@ test.describe("showcase mobile landscape", () => {
     test("compact workspace keeps the shell fixed to the viewport", async ({
         page,
         authorizePage,
+        workspacePage,
     }) => {
-        await openInteropabilityWorkspace(page, authorizePage);
+        await workspacePage.openInteropabilityWorkspace(authorizePage);
         await expect(
-            activeGrid(page).getByTestId("wsgrid-stack"),
+            workspacePage.activeGrid.getByTestId("wsgrid-stack"),
         ).toBeVisible();
-        await expectNoHorizontalOverflow(page);
+        await workspacePage.expectNoHorizontalOverflow();
 
         const metrics = await page.evaluate(() => ({
             viewportHeight: window.innerHeight,

@@ -14,10 +14,28 @@ tests/
 ├── pages/
 │   ├── <page-name>-page.ts   # one class per page/view
 │   └── components/           # smaller reusable UI pieces (dialogs, menus, drawers)
-├── models/                   # TypeScript types/enums for forms, URLs, selectors
+├── models/                   # TypeScript types/enums for forms, URLs, layout and payloads
 ├── utils/                    # helpers; a mocks/ subfolder for JSON/API fixtures
-└── <feature>.spec.ts         # one spec file per feature/flow
+├── shell/                    # workbench, mobile and shell flows
+├── catalog/                  # app and workspace catalog flows
+├── compositions/             # composition authoring, research and workflow flows
+├── interop/                  # messaging and channel flows
+├── widgets/                  # widget showcase behaviour and lifecycle
+├── examples/                 # seeded example apps
+└── visual/                   # visual baselines, run by the root config
 ```
+
+Keep deployment, release and Storybook suites in their dedicated `tests/deployment/`, `tests/release/` and `tests/storybook/` folders because each has its own Playwright config.
+
+## Project rules for root specs
+
+- Register every root spec in the owning project record's `e2eSuites` entry with `suiteId`, `specs`, `config`, `tier` and optional `integration: true`; run `npx nx run projects:check` to catch missing or conflicting records.
+- Keep one spec per feature or boundary and remove assertions already owned by another spec.
+- Move repeated navigation, locators, assertions and layout probes into page objects or component page objects rather than copying helpers between specs.
+- Keep a spec focused; split when a file grows past roughly 300 lines or a `describe` covers unrelated flows.
+- Use one shared `tests/utils/reset-state.mjs` and pass the workspace-relative state file path from package scripts; never copy reset scripts into suite folders.
+- Run `npm run test:e2e:plan` to see which suites a change selects, and `npm run test:e2e:affected` to run them.
+- Specs import `test` and `expect` from `../fixtures/app-fixture` (or the relevant relative path), never directly from `@playwright/test`.
 
 Every path in this skill is relative to the project you are working in. The templates
 referenced below ship inside this skill's `templates/` directory; copy and adapt them.
@@ -106,8 +124,7 @@ and adapt every value (base URL, class names, routes) to this project.
 
 ## Step 5: Write basic tests from the overview
 
-For every main feature/flow the user listed, create `tests/<feature>.spec.ts` importing
-`test` from `./fixtures/app-fixture` (never directly from `@playwright/test`).
+For every main feature/flow the user listed, create a spec in the matching concern folder (for example `tests/shell/<feature>.spec.ts` or `tests/widgets/<feature>.spec.ts`) importing `test` from `../fixtures/app-fixture` (never directly from `@playwright/test`), then register it in the owning project record's `e2eSuites`.
 
 For each spec, cover the baseline happy path and one or two obvious edge/negative cases, e.g.:
 

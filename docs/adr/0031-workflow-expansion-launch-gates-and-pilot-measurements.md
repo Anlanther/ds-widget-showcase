@@ -60,7 +60,7 @@ Production identity, hosting, storage and named release approvers remain open la
 
 - Keep deployed catalogue discovery data-only and register only approved non-disabled remote entries so the host executes a widget remote only when that placement renders.
 - Check the `RemoteWidget` resource error state before reading its value so a failed remote renders the retryable `widget-loading-error` placeholder without throwing or blocking sibling widgets and unrelated workspaces.
-- Prove only-used-widget loading, failed-remote isolation and retry recovery in `tests/release/release-catalogue.spec.ts`, and add Batch 4 and 5 coverage in `tests/workflow-expansion.spec.ts`.
+- Prove only-used-widget loading, failed-remote isolation and retry recovery in `tests/release/release-catalogue.spec.ts`, and add Batch 4 and 5 coverage in `tests/compositions/workflow-expansion.spec.ts`.
 
 ## Consequences
 

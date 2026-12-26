@@ -10,6 +10,14 @@
         "preview": ["team-portfolio-management"],
         "development": ["team-portfolio-management"]
     },
-    "integrationSuites": ["tests/research-workspace.spec.ts"],
+    "e2eSuites": [
+        {
+            "suiteId": "compositions-research-workspace",
+            "integration": true,
+            "specs": ["tests/compositions/research-workspace.spec.ts"],
+            "config": "root",
+            "tier": "impacted"
+        }
+    ],
     "supportRunbook": "docs/domain-ownership.md"
 }

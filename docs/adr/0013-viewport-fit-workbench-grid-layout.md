@@ -78,7 +78,7 @@ The user wants collapsed-sidebar widgets to fill the workspace width, the worksp
 ### Neutral
 
 - The grid observes container dimensions instead of relying only on window resize and activation effects.
-- Regression coverage in `tests/workbench-layout.spec.ts` verifies sidebar collapse width filling, fixed viewport height at desktop and responsive widths, and resizing to full height without a scrollbar.
+- Regression coverage in `tests/shell/workbench-layout.spec.ts` verifies sidebar collapse width filling, fixed viewport height at desktop and responsive widths, and resizing to full height without a scrollbar.
 
 ## References
 
@@ -90,4 +90,4 @@ The user wants collapsed-sidebar widgets to fill the workspace width, the worksp
 - `apps/showcase/src/app/features/workbench/constants/widget-grid.constants.ts`
 - `apps/showcase/src/app/features/workbench/workspace-page.scss`
 - `apps/showcase/src/app/shell/shell.scss`
-- `tests/workbench-layout.spec.ts`
+- `tests/shell/workbench-layout.spec.ts`

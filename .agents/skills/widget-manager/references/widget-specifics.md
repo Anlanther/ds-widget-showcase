@@ -48,7 +48,7 @@ See `libs/widget-kit/instrument/docs/index.md`.
 - Trading execution example widget at `apps/widgets/trading-execution/order-management/order-blotter` with widget type `order-blotter`, Nx project `widgets-order-blotter`, container `widgets_order_blotter`, and display name `Order Blotter` on port `4212`.
 - Owned by `order-execution` under `trading-execution`; loads mock orders from `OrderService.listOrders()` with `resource()` and `firstValueFrom(...)`, renders summary counts and a `ds-table`, and keeps no persisted state.
 - Uses the `ordblot` scope with stable order ID cells `ordblot-ref-<orderId>`, `ordblot-inst-<orderId>`, `ordblot-side-<orderId>` and `ordblot-status-<orderId>`.
-- The seeded `Trading Execution` app composes only `order-blotter`; showcase coverage lives in `tests/trading-execution.spec.ts` and the project record uses that suite as its integration suite.
+- The seeded `Trading Execution` app composes only `order-blotter`; showcase coverage lives in `tests/examples/trading-execution.spec.ts` and the project record marks that suite `integration: true`.
 
 ### Core Filter
 
@@ -70,7 +70,7 @@ See `libs/widget-kit/instrument/docs/index.md`.
 - Uses `resource()` from `@angular/core` with `firstValueFrom(this.orders.listOrders())`; do not switch it to `rxResource()`.
 - The Broadcast action cell publishes an `InteropMessageType.Info` message through `injectInterop()` and emits a `notify` widget action.
 - Date and datetime column formatting and date filter values go through `DateService` in the grid rules and order service.
-- Widget-local Playwright coverage lives in `apps/widgets/core/data-display/core-grid/tests/core-grid.spec.ts` and runs with `npx nx run widgets-core-grid:e2e`; workspace E2E coverage lives in `tests/core-grid.spec.ts`. Keep AG Grid console errors and warnings treated as test failures.
+- Widget-local Playwright coverage lives in `apps/widgets/core/data-display/core-grid/tests/core-grid.spec.ts` and runs with `npx nx run widgets-core-grid:e2e`; workspace E2E coverage lives in `tests/widgets/core-grid.spec.ts`. Keep AG Grid console errors and warnings treated as test failures.
 - The seeded Orders workspace places `core-chart` beside `core-grid`.
 
 ### Core Chart
@@ -80,7 +80,7 @@ See `libs/widget-kit/instrument/docs/index.md`.
 - `CoreChartStore` is component-provided and uses `resource()` from `@angular/core` with `firstValueFrom(forkJoin(...))`; mode persists with `PersistedWidgetState<CoreChartState>` under local key `state`.
 - `CoreChartView` renders `<wk-chart>` per mode and owns `ChartStateController` with `chartStateKey()` chart ids `orders-flow`, `quote-volume`, and `order-mix`.
 - Chart point clicks publish an `InteropMessageType.Info` message through `injectInterop()`, emit a host `notify` action, and update a transient selected-point readout.
-- Widget-local Playwright coverage lives in `apps/widgets/core/data-display/core-chart/tests/core-chart.spec.ts` and runs with `npx nx run widgets-core-chart:e2e`; showcase coverage lives in `tests/core-chart.spec.ts`. Keep Highcharts console errors and warnings treated as test failures.
+- Widget-local Playwright coverage lives in `apps/widgets/core/data-display/core-chart/tests/core-chart.spec.ts` and runs with `npx nx run widgets-core-chart:e2e`; showcase coverage lives in `tests/widgets/core-chart.spec.ts`. Keep Highcharts console errors and warnings treated as test failures.
 
 ### Research pilot widgets
 
@@ -89,7 +89,7 @@ See `libs/widget-kit/instrument/docs/index.md`.
 - `portfolio-exposure` (`portfolio-exposure`, `portfolio-management`, port `4211`) subscribes through the same `WkInstrumentPanel`, resolves exposure through `PortfolioService`, and keeps its missing-exposure state in the panel content slot; it declares `publishes: []` and `subscribes: ["research.instrument-selected.v1"]`.
 - All three keep selection and resolved data in transient component signals so a newly mounted subscriber shows its explicit no-selection state until the next event, never replay or publish holdings, ratings, exposures or entitlements, and stay isolated by placement.
 - The seeded `Research Workspace` app composes all three in workspace `research`; the private `Portfolio Desk` app composes only `portfolio-exposure`; mock access rules hide `credit-ratings`, `portfolio-exposure` and `Portfolio Desk` from `showcase-viewers`.
-- Showcase coverage lives in `tests/research-workspace.spec.ts`; scope IDs are `secsearch`, `credrat` and `pfexpo`.
+- Showcase coverage lives in `tests/compositions/research-workspace.spec.ts`; scope IDs are `secsearch`, `credrat` and `pfexpo`.
 
 ### Receive Message
 

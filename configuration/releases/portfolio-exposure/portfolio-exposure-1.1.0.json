@@ -5,8 +5,8 @@
     "buildCommit": "c25ed0c174ab0e507b4d878a01accbcab39b32d1",
     "testEvidence": [
         {
-            "suite": "tests/research-workspace.spec.ts",
-            "command": "npm run test:visual -- tests/research-workspace.spec.ts",
+            "suite": "tests/compositions/research-workspace.spec.ts",
+            "command": "npm run test:visual -- tests/compositions/research-workspace.spec.ts",
             "status": "passed"
         }
     ],

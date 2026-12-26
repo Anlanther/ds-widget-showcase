@@ -102,11 +102,11 @@ The best default for automated testing is to let Playwright start and reuse the 
 | ---------------------------------- | ----------------------------------------------------------------------- |
 | Run the full visual and root suite | `npm run test:visual`                                                   |
 | Update changed visual snapshots    | `npm run test:visual:update`                                            |
-| Test research widgets and interop  | `npm run test:visual -- tests/research-workspace.spec.ts tests/interop.spec.ts` |
-| Test trading execution widgets     | `npm run test:visual -- tests/trading-execution.spec.ts`                |
-| Test core grid, chart and state    | `npm run test:visual -- tests/core-grid.spec.ts tests/core-chart.spec.ts tests/widget-state.spec.ts` |
-| Test the showcase shell and apps   | `npm run test:visual -- tests/workbench-layout.spec.ts tests/app-catalog.spec.ts` |
-| Test mobile layouts                | `npm run test:visual -- tests/mobile.spec.ts`                           |
+| Test research widgets and interop  | `npm run test:visual -- tests/compositions/research-workspace.spec.ts tests/interop/interop.spec.ts` |
+| Test trading execution widgets     | `npm run test:visual -- tests/examples/trading-execution.spec.ts`                |
+| Test core grid, chart and state    | `npm run test:visual -- tests/widgets/core-grid.spec.ts tests/widgets/core-chart.spec.ts tests/widgets/widget-state.spec.ts` |
+| Test the showcase shell and apps   | `npm run test:visual -- tests/shell/workbench-layout.spec.ts tests/catalog/app-catalog.spec.ts` |
+| Test mobile layouts                | `npm run test:visual -- tests/shell/mobile.spec.ts`                           |
 | Run widget-local end-to-end tests  | `npx nx run widgets-core-grid:e2e`                                      |
 | Test versioned release loading     | `npm run test:release`                                                  |
 | Validate ports, projects and docs  | `npx nx run ports:check && npx nx run projects:check && npm run docs:check` |

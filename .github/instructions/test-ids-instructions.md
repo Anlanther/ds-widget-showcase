@@ -73,7 +73,8 @@ Use the existing scope for an owner. Add a new short alias to this table when an
 
 ## Playwright usage
 
-Playwright configs set `testIdAttribute: "data-test"` in `use`, so tests use `getByTestId` directly:
+Playwright configs set `testIdAttribute: "data-test"` in `use`, so tests use `getByTestId` directly.
+Place new specs in the concern folders and register them in the owning project record's `e2eSuites` following [testing.md](../../docs/testing.md):
 
 ```ts
 await page.getByTestId("apps-directory").getByTestId("app-card-orders").click();

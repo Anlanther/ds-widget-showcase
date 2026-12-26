@@ -49,5 +49,5 @@ Do not move showcase stores, routes, capability checks, notification UI, or back
 npx nx run-many -t lint -p interop,showcase --skip-nx-cache
 npx nx run-many -t build -p interop,showcase --skip-nx-cache
 npx nx run interop:check-docs
-npx playwright test tests/interop.spec.ts tests/showcase-console.spec.ts
+npx playwright test tests/interop/interop.spec.ts tests/widgets/showcase-console.spec.ts
 ```

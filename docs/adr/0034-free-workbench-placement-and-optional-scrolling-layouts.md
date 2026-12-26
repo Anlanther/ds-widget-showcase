@@ -78,7 +78,7 @@ Only workspace admins may change shared workspace configuration, it must persist
 ### Neutral
 
 - The 72 pixel fixed row height is reused for scroll mode through `WIDGET_GRID_FIXED_ROW_HEIGHT`.
-- Regression coverage in `tests/workbench-layout.spec.ts`, `tests/app-catalog.spec.ts`, and `tests/mobile.spec.ts` covers expanded-viewport drag placement, fixed-row scrolling, per-workspace persistence, admin enforcement, and hidden compact controls.
+- Regression coverage in `tests/shell/workbench-layout.spec.ts`, `tests/catalog/app-catalog.spec.ts`, and `tests/shell/mobile.spec.ts` covers expanded-viewport drag placement, fixed-row scrolling, per-workspace persistence, admin enforcement, and hidden compact controls.
 
 ## References
 
@@ -92,4 +92,4 @@ Only workspace admins may change shared workspace configuration, it must persist
 - `apps/showcase/src/app/features/workbench/workspace-page.ts`
 - `tools/local-backend/catalog.mjs`
 - `tools/local-backend/catalog-workspace-routes.mjs`
-- `tests/workbench-layout.spec.ts`
+- `tests/shell/workbench-layout.spec.ts`

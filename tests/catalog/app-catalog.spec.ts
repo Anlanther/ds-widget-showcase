@@ -1,5 +1,7 @@
-import { test, expect } from "./fixtures/app-fixture";
-import { APP_URLS } from "./models/url.model";
+import { expect, test } from "../fixtures/app-fixture";
+import { APP_URLS } from "../models/url.model";
+import { AppDialog } from "../pages/components/app-dialog";
+import { fetchApi } from "../utils/backend";
 
 test.describe("admin app and workspace catalog", () => {
     test("admin creates, edits, and deletes apps and workspaces", async ({
@@ -7,40 +9,23 @@ test.describe("admin app and workspace catalog", () => {
         authorizePage,
         shellPage,
     }) => {
+        const dialog = new AppDialog(page);
         await page.goto(APP_URLS.root);
         await authorizePage.signIn();
         await shellPage.expectAppsDirectory();
 
-        await page.getByTestId("apps-create").click();
-        const appDialog = page.getByRole("dialog", { name: "Create app" });
-        await expect(appDialog).toBeVisible();
-        await appDialog
-            .getByTestId("appedit-name")
-            .locator("input")
-            .fill("Risk Review");
-        await appDialog
-            .getByTestId("appedit-description")
-            .locator("input")
-            .fill("Review trading risk");
-        await appDialog
-            .getByTestId("appedit-tags")
-            .locator("input")
-            .fill("risk, review");
-        await appDialog.getByTestId("appedit-submit").click();
+        await dialog.createApp({
+            name: "Risk Review",
+            description: "Review trading risk",
+            tags: "risk, review",
+        });
         await expect(page.getByTestId("app-card-risk-review")).toBeVisible();
 
         await page.reload();
         await shellPage.expectAppsDirectory();
         await expect(page.getByTestId("app-card-risk-review")).toBeVisible();
 
-        await page.getByTestId("app-card-edit-risk-review").click();
-        const editDialog = page.getByRole("dialog", { name: "Edit app" });
-        await expect(editDialog).toBeVisible();
-        await editDialog
-            .getByTestId("appedit-name")
-            .locator("input")
-            .fill("Risk Review Updated");
-        await editDialog.getByTestId("appedit-submit").click();
+        await dialog.editApp("risk-review", "Risk Review Updated");
         await expect(page.getByTestId("app-card-risk-review")).toContainText(
             "Risk Review Updated",
         );
@@ -48,16 +33,7 @@ test.describe("admin app and workspace catalog", () => {
         await page.getByTestId("app-card-risk-review").click();
         await expect(page.getByTestId("wsidebar-nav-workspace")).toBeVisible();
 
-        await page.getByTestId("wsidebar-add").click();
-        const addWorkspaceDialog = page.getByRole("dialog", {
-            name: "Add workspace",
-        });
-        await expect(addWorkspaceDialog).toBeVisible();
-        await addWorkspaceDialog
-            .getByTestId("wsedit-name")
-            .locator("input")
-            .fill("Scenarios");
-        await addWorkspaceDialog.getByTestId("wsedit-save").click();
+        await dialog.addWorkspace("Scenarios");
         await expect(page.getByTestId("wsidebar-nav-scenarios")).toBeVisible();
 
         await page.getByTestId("wsidebar-nav-scenarios").click();
@@ -68,37 +44,29 @@ test.describe("admin app and workspace catalog", () => {
         await expect(
             page.getByTestId("wsidebar-scroll-layout").locator("button"),
         ).toHaveAttribute("aria-pressed", "true");
-        await page.getByTestId("wsidebar-edit").click();
-        const editWorkspaceDialog = page.getByRole("dialog", {
-            name: "Edit workspace",
-        });
-        await expect(editWorkspaceDialog).toBeVisible();
-        await editWorkspaceDialog
-            .getByTestId("wsedit-name")
-            .locator("input")
-            .fill("Scenarios Updated");
-        await editWorkspaceDialog.getByTestId("wsedit-save").click();
+        await dialog.editWorkspace("Scenarios Updated");
         await expect(page.getByTestId("wsidebar-nav-scenarios")).toContainText(
             "Scenarios Updated",
         );
         await expect(
             page.getByTestId("wsidebar-scroll-layout").locator("button"),
         ).toHaveAttribute("aria-pressed", "true");
-        const savedLayoutMode = await page.evaluate(async () => {
-            const appsResponse = await fetch("/api/apps");
-            const apps = (await appsResponse.json()) as Array<{
+        const apps = await fetchApi<
+            readonly {
+                readonly id: string;
                 readonly name: string;
-                readonly workspaces: Array<{
+                readonly workspaces: readonly {
                     readonly key: string;
                     readonly layoutMode?: string;
-                }>;
-            }>;
-            return apps
+                }[];
+            }[]
+        >(page, "/api/apps");
+        expect(
+            apps.body
                 .find((app) => app.name === "Risk Review Updated")
                 ?.workspaces.find((workspace) => workspace.key === "scenarios")
-                ?.layoutMode;
-        });
-        expect(savedLayoutMode).toBe("scroll");
+                ?.layoutMode,
+        ).toBe("scroll");
 
         await page.getByTestId("wsidebar-delete").click();
         await expect(
@@ -108,24 +76,19 @@ test.describe("admin app and workspace catalog", () => {
         await expect(page.getByTestId("wsidebar-nav-scenarios")).toHaveCount(0);
         await expect(page.getByTestId("wsidebar-nav-workspace")).toBeVisible();
 
-        const lastWorkspaceStatus = await page.evaluate(async () => {
-            const appsResponse = await fetch("/api/apps");
-            const apps = (await appsResponse.json()) as Array<{
-                readonly id: string;
-                readonly name: string;
-            }>;
-            const app = apps.find(
-                (candidate) => candidate.name === "Risk Review Updated",
-            );
-            if (!app) {
-                return -1;
-            }
-            const response = await fetch(
-                `/api/apps/${encodeURIComponent(app.id)}/workspaces/workspace`,
-                { method: "DELETE" },
-            );
-            return response.status;
-        });
+        const app = apps.body.find(
+            (candidate) => candidate.name === "Risk Review Updated",
+        );
+        const lastWorkspaceStatus = await page.evaluate(
+            async (appId) => {
+                const response = await fetch(
+                    `/api/apps/${encodeURIComponent(appId)}/workspaces/workspace`,
+                    { method: "DELETE" },
+                );
+                return response.status;
+            },
+            app ? app.id : "",
+        );
         expect(lastWorkspaceStatus).toBe(409);
 
         await page.goto(APP_URLS.apps);

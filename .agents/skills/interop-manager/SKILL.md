@@ -77,7 +77,7 @@ Register any new shared runtime package in `createSharedConfig()` in `tools/modu
 3. Run the interop Playwright spec and the visual suite when rendered labels or layout changed:
 
     ```sh
-    npx playwright test tests/interop.spec.ts
+    npx playwright test tests/interop/interop.spec.ts
     npm run test:visual
     ```
 

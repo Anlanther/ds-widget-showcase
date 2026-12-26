@@ -129,6 +129,20 @@ Key paths:
 - `tools/releases/docs/releases.md` - record schemas, commands, compatibility rules and activation behavior.
 - `configuration/host/runtime-profile.json`, `configuration/releases/` and `configuration/environments/` - host profile and release fixture records.
 
+## test-plan
+
+`test-plan` is the registry-driven E2E selection tooling in `tools/test-plan`.
+It derives the suite catalog from project records, shared package records, widget inventory and composition fixtures, resolves changed paths to suites and widget-local `e2e` targets, and emits commands for CI and local runs.
+`npm run test:e2e:plan` prints the plan, `npm run test:e2e:affected` runs it, and `npx nx run test-plan:test` runs the resolver tests.
+See [plan-e2e.md](../../tools/test-plan/docs/plan-e2e.md).
+
+Key paths:
+
+- `tools/test-plan/plan-e2e.mjs` - catalog derivation, change classification, plan CLI and command generation.
+- `tools/test-plan/plan-e2e.test.mjs` - resolver tests for widget, composition, release, shared package, host, infrastructure and unknown changes.
+- `tools/test-plan/project.json` - `plan` and `test` targets.
+- `tools/test-plan/docs/plan-e2e.md` - change classification table, commands and related docs.
+
 ## widget-plugin
 
 `widget-plugin` is the local Nx plugin in `tools/widget-plugin` that provides the `@workspace/widget-plugin:widget-library` generator.

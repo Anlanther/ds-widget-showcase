@@ -10,7 +10,15 @@
         "preview": ["team-investment-research"],
         "development": ["team-investment-research"]
     },
-    "integrationSuites": ["tests/research-workspace.spec.ts"],
+    "e2eSuites": [
+        {
+            "suiteId": "compositions-research-workspace",
+            "integration": true,
+            "specs": ["tests/compositions/research-workspace.spec.ts"],
+            "config": "root",
+            "tier": "impacted"
+        }
+    ],
     "supportRunbook": "docs/domain-ownership.md",
     "sharedPackages": [
         {
@@ -24,9 +32,9 @@
             "supportedConsumers": ["issuer-research", "portfolio-exposure"],
             "compatibilityWindow": "Two minor releases",
             "consumerValidation": [
-                "npx nx run-many -t lint,build -p widget-kit-instrument,widgets-credit-ratings,widgets-portfolio-exposure,showcase --skip-nx-cache",
-                "npm run test:visual -- tests/research-workspace.spec.ts"
-            ]
+                "npx nx run-many -t lint,build -p widget-kit-instrument,widgets-credit-ratings,widgets-portfolio-exposure,showcase --skip-nx-cache"
+            ],
+            "consumerSuites": ["tests/compositions/research-workspace.spec.ts"]
         }
     ]
 }

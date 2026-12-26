@@ -10,6 +10,14 @@
         "preview": ["team-analytics-reporting"],
         "development": ["team-analytics-reporting"]
     },
-    "integrationSuites": ["tests/workflow-expansion.spec.ts"],
+    "e2eSuites": [
+        {
+            "suiteId": "compositions-workflow-expansion",
+            "integration": true,
+            "specs": ["tests/compositions/workflow-expansion.spec.ts"],
+            "config": "root",
+            "tier": "impacted"
+        }
+    ],
     "supportRunbook": "docs/domain-ownership.md"
 }

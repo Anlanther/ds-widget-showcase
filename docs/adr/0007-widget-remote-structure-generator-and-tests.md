@@ -62,8 +62,8 @@ Every widget remote under `apps/widgets/<name>/src/app/` follows this layout:
 - Put widget-local tests under `apps/widgets/<name>/tests/`, such as standalone preview rendering, local editing, local validation, server paging, theming, and AG Grid diagnostics.
 - Each widget with tests has an app-local `apps/widgets/<name>/playwright.config.ts` whose `testDir` is `./tests`, which starts only the local widget gateway and that widget dev server and targets the standalone preview through `http://localhost:4300/widgets/<container>/`.
 - Add an `e2e` target to the widget `project.json` that runs the widget Playwright config, so widget tests run with `npx nx run widgets-<name>:e2e`, while the root `playwright.config.ts` continues to run only `./tests` and starts the host stack for workspace E2E flows.
-- Keep editing, validation, bulk save, server paging, and AG Grid diagnostics tests for Core Grid in `apps/widgets/core/data-display/core-grid/tests/core-grid.spec.ts`, and keep Orders app opening, per-placement persistence, action broadcast to the message logger, widget removal, and grid-state pruning in `tests/core-grid.spec.ts`.
-- Keep the standalone disconnected-preview test for Showcase Console in `apps/widgets/core/diagnostics/showcase-console/tests/showcase-console.spec.ts`, and keep host command, app and workspace navigation, and notification flows in `tests/showcase-console.spec.ts`.
+- Keep editing, validation, bulk save, server paging, and AG Grid diagnostics tests for Core Grid in `apps/widgets/core/data-display/core-grid/tests/core-grid.spec.ts`, and keep Orders app opening, per-placement persistence, action broadcast to the message logger, widget removal, and grid-state pruning in `tests/widgets/core-grid.spec.ts`.
+- Keep the standalone disconnected-preview test for Showcase Console in `apps/widgets/core/diagnostics/showcase-console/tests/showcase-console.spec.ts`, and keep host command, app and workspace navigation, and notification flows in `tests/widgets/showcase-console.spec.ts`.
 - Encode the test placement rule in the `widget-manager` skill and widget-specific docs.
 
 ## Alternatives considered
@@ -115,7 +115,7 @@ Every widget remote under `apps/widgets/<name>/src/app/` follows this layout:
 - [Core Grid widget docs](../../apps/widgets/core/data-display/core-grid/docs/core-grid.md)
 - [playwright.config.ts](../../playwright.config.ts)
 - [Core Grid widget tests](../../apps/widgets/core/data-display/core-grid/tests/core-grid.spec.ts)
-- [Core Grid workspace E2E tests](../../tests/core-grid.spec.ts)
+- [Core Grid workspace E2E tests](../../tests/widgets/core-grid.spec.ts)
 - [Showcase Console widget tests](../../apps/widgets/core/diagnostics/showcase-console/tests/showcase-console.spec.ts)
 - `tools/widget-plugin`
 - [ADR 0002: Design System Packages, Tokens, Styling, and Release](./0002-design-system-packages-tokens-and-styling.md)

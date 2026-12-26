@@ -10,10 +10,91 @@
         "preview": ["team-core"],
         "development": ["team-core"]
     },
-    "integrationSuites": [
-        "tests/interop.spec.ts",
-        "tests/workbench-layout.spec.ts",
-        "tests/widget-state.spec.ts"
+    "e2eSuites": [
+        {
+            "suiteId": "shell",
+            "integration": true,
+            "specs": ["tests/shell/workbench-layout.spec.ts"],
+            "config": "root",
+            "tier": "impacted"
+        },
+        {
+            "suiteId": "mobile",
+            "specs": ["tests/shell/mobile.spec.ts"],
+            "config": "root",
+            "tier": "impacted"
+        },
+        {
+            "suiteId": "catalog",
+            "specs": ["tests/catalog/app-catalog.spec.ts"],
+            "config": "root",
+            "tier": "impacted"
+        },
+        {
+            "suiteId": "interop",
+            "integration": true,
+            "specs": ["tests/interop/interop.spec.ts"],
+            "config": "root",
+            "tier": "impacted"
+        },
+        {
+            "suiteId": "widgets-core-grid",
+            "specs": ["tests/widgets/core-grid.spec.ts"],
+            "config": "root",
+            "tier": "impacted"
+        },
+        {
+            "suiteId": "widgets-core-chart",
+            "specs": ["tests/widgets/core-chart.spec.ts"],
+            "config": "root",
+            "tier": "impacted"
+        },
+        {
+            "suiteId": "widget-state",
+            "integration": true,
+            "specs": ["tests/widgets/widget-state.spec.ts"],
+            "config": "root",
+            "tier": "impacted"
+        },
+        {
+            "suiteId": "showcase-console",
+            "specs": ["tests/widgets/showcase-console.spec.ts"],
+            "config": "root",
+            "tier": "impacted"
+        },
+        {
+            "suiteId": "widget-lifecycle",
+            "specs": ["tests/widgets/widget-lifecycle.spec.ts"],
+            "config": "root",
+            "tier": "impacted"
+        },
+        {
+            "suiteId": "visual",
+            "specs": ["tests/visual/showcase.visual.spec.ts"],
+            "config": "root",
+            "tier": "visual"
+        },
+        {
+            "suiteId": "release",
+            "specs": [
+                "tests/release/release-catalogue.spec.ts",
+                "tests/release/release-resilience.spec.ts"
+            ],
+            "config": "release",
+            "tier": "release"
+        },
+        {
+            "suiteId": "deployment",
+            "specs": ["tests/deployment/showcase.spec.ts"],
+            "config": "deployment",
+            "tier": "nightly"
+        },
+        {
+            "suiteId": "storybook",
+            "specs": ["tests/storybook/storybook.spec.ts"],
+            "config": "storybook",
+            "tier": "nightly"
+        }
     ],
     "supportRunbook": "docs/domain-ownership.md",
     "sharedPackages": [
@@ -26,9 +107,9 @@
             "compatibilityWindow": "Two minor releases",
             "consumerValidation": [
                 "npx nx run-many -t lint,build -p widget-kit-grid,widgets-core-grid,showcase --skip-nx-cache",
-                "npx nx run widgets-core-grid:e2e",
-                "npm run test:visual -- tests/core-grid.spec.ts"
-            ]
+                "npx nx run widgets-core-grid:e2e"
+            ],
+            "consumerSuites": ["tests/widgets/core-grid.spec.ts"]
         },
         {
             "package": "@widget-kit/chart",
@@ -39,9 +120,9 @@
             "compatibilityWindow": "Two minor releases",
             "consumerValidation": [
                 "npx nx run-many -t lint,build -p widget-kit-chart,widgets-core-chart,showcase --skip-nx-cache",
-                "npx nx run widgets-core-chart:e2e",
-                "npm run test:visual -- tests/core-chart.spec.ts"
-            ]
+                "npx nx run widgets-core-chart:e2e"
+            ],
+            "consumerSuites": ["tests/widgets/core-chart.spec.ts"]
         },
         {
             "package": "@widget-kit/chat",
@@ -51,9 +132,9 @@
             "supportedConsumers": ["showcase-examples"],
             "compatibilityWindow": "Two minor releases",
             "consumerValidation": [
-                "npx nx run-many -t lint,build -p widget-kit-chat,chat-service,widgets-core-chat,showcase --skip-nx-cache",
-                "npm run test:visual"
-            ]
+                "npx nx run-many -t lint,build -p widget-kit-chat,chat-service,widgets-core-chat,showcase --skip-nx-cache"
+            ],
+            "consumerSuites": []
         }
     ]
 }

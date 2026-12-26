@@ -1,20 +1,7 @@
-import { expect, test } from "./fixtures/app-fixture";
-import { ConsolePage } from "./pages/console-page";
-import { APP_URLS } from "./models/url.model";
-import { waitForWidgetRemotes } from "./utils/remotes";
-
-interface WidgetStateSnapshotPayload {
-    readonly view?: {
-        readonly columnVisibility?: {
-            readonly hiddenColIds?: readonly string[];
-        };
-        readonly pagination?: unknown;
-    };
-    readonly columnDefinitions?: readonly {
-        readonly id: string;
-        readonly header: string;
-    }[];
-}
+import { expect, test } from "../fixtures/app-fixture";
+import { APP_URLS } from "../models/url.model";
+import { readWidgetSnapshots } from "../utils/backend";
+import { waitForWidgetRemotes } from "../utils/remotes";
 
 test.describe("core grid workspace", () => {
     test.describe.configure({ timeout: 120000 });
@@ -47,26 +34,19 @@ test.describe("core grid workspace", () => {
     test("persists per-placement state, broadcasts actions, and prunes on removal", async ({
         page,
         authorizePage,
+        workspacePage,
     }) => {
-        const consolePage = new ConsolePage(page);
-        await page.goto(APP_URLS.root);
-        await authorizePage.signIn();
-        await consolePage.openConsoleLab();
+        await workspacePage.openConsoleLab(authorizePage);
         await page.getByTestId("wsidebar-nav-activity").click();
 
-        const addCoreGrid = async (): Promise<void> => {
-            await page.getByTestId("wsidebar-widgets-toggle").click();
-            await page.getByTestId("wmenu-add-core-grid").click();
-            await page.getByTestId("wmenu-close").click();
-        };
-        await addCoreGrid();
+        await workspacePage.addWidget("core-grid");
         const coreGrids = page.getByTestId("core-grid-root");
         await expect(coreGrids).toHaveCount(1);
         await expect(coreGrids.first().locator(".ag-row").first()).toBeVisible({
             timeout: 15000,
         });
 
-        await addCoreGrid();
+        await workspacePage.addWidget("core-grid");
         await expect(coreGrids).toHaveCount(2);
         const firstGrid = coreGrids.nth(0);
         const secondGrid = coreGrids.nth(1);
@@ -102,29 +82,23 @@ test.describe("core grid workspace", () => {
         await expect
             .poll(
                 async () => {
-                    const states = (await page.evaluate(async () => {
-                        const response = await fetch("/api/me/widget-state");
-                        return response.json();
-                    })) as Record<
-                        string,
-                        { state?: WidgetStateSnapshotPayload }
-                    >;
+                    const states = await readWidgetSnapshots(page);
                     const editable = Object.entries(states).filter(([key]) =>
                         key.endsWith(":orders-editable"),
                     );
                     if (editable.length !== 1) {
                         return null;
                     }
-                    const payload = editable[0][1].state;
+                    const payload = editable[0][1];
                     const hidden =
-                        payload?.view?.columnVisibility?.hiddenColIds ?? [];
+                        payload.view?.columnVisibility?.hiddenColIds ?? [];
                     return {
-                        ticker: payload?.columnDefinitions?.find(
+                        ticker: payload.columnDefinitions?.find(
                             (definition) =>
                                 definition.id === "instrumentSymbol",
                         )?.header,
                         hidesInstrument: hidden.includes("instrumentName"),
-                        hasPagination: payload?.view?.pagination !== undefined,
+                        hasPagination: payload.view?.pagination !== undefined,
                     };
                 },
                 { timeout: 10000 },

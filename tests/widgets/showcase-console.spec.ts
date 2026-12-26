@@ -1,9 +1,9 @@
-import { test, expect } from "./fixtures/app-fixture";
-import { ConsolePage } from "./pages/console-page";
-import { APP_URLS } from "./models/url.model";
-import { waitForWidgetRemotes } from "./utils/remotes";
+import { expect, test } from "../fixtures/app-fixture";
+import { waitForWidgetRemotes } from "../utils/remotes";
 
 test.describe("showcase console", () => {
+    test.describe.configure({ timeout: 120000 });
+
     test.beforeAll(async () => {
         await waitForWidgetRemotes([
             "widgets_showcase_console",
@@ -13,28 +13,14 @@ test.describe("showcase console", () => {
         ]);
     });
 
-    test("places the console and messaging widgets across workspaces", async ({
-        page,
-        authorizePage,
-    }) => {
-        const consolePage = new ConsolePage(page);
-        await page.goto(APP_URLS.root);
-        await authorizePage.signIn();
-        await consolePage.openConsoleLab();
-
-        await expect(page.getByTestId("wframe-root")).toHaveCount(4);
-        await expect(page.getByTestId("wsidebar-nav-console")).toBeVisible();
-        await expect(page.getByTestId("wsidebar-nav-activity")).toBeVisible();
-    });
-
     test("opens an app on a selected workspace", async ({
         page,
         authorizePage,
+        workspacePage,
     }) => {
-        const consolePage = new ConsolePage(page);
-        await page.goto(APP_URLS.root);
-        await authorizePage.signIn();
-        await consolePage.openConsoleLab();
+        await workspacePage.openConsoleLab(authorizePage);
+        await workspacePage.page.getByTestId("wsidebar-nav-console").click();
+        const consolePage = workspacePage.consolePage;
 
         await consolePage.selectApp("Interopability Test");
         await consolePage.openApp();
@@ -67,11 +53,11 @@ test.describe("showcase console", () => {
     test("triggers bell and snackbar notifications", async ({
         page,
         authorizePage,
+        workspacePage,
     }) => {
-        const consolePage = new ConsolePage(page);
-        await page.goto(APP_URLS.root);
-        await authorizePage.signIn();
-        await consolePage.openConsoleLab();
+        await workspacePage.openConsoleLab(authorizePage);
+        await workspacePage.page.getByTestId("wsidebar-nav-console").click();
+        const consolePage = workspacePage.consolePage;
 
         const bell = page.getByTestId("notif-bell").locator("button");
         await expect(bell).toBeVisible();
@@ -118,11 +104,11 @@ test.describe("showcase console", () => {
     test("blocks navigation while locked and resumes after unlock", async ({
         page,
         authorizePage,
+        workspacePage,
     }) => {
-        const consolePage = new ConsolePage(page);
-        await page.goto(APP_URLS.root);
-        await authorizePage.signIn();
-        await consolePage.openConsoleLab();
+        await workspacePage.openConsoleLab(authorizePage);
+        await workspacePage.page.getByTestId("wsidebar-nav-console").click();
+        const consolePage = workspacePage.consolePage;
 
         await consolePage.setNavigationLock(true);
         await expect(consolePage.lockStatus).toBeVisible();

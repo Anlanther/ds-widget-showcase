@@ -1,6 +1,6 @@
-import { expect, test } from "./fixtures/app-fixture";
-import { APP_URLS } from "./models/url.model";
-import { waitForWidgetRemotes } from "./utils/remotes";
+import { expect, test } from "../fixtures/app-fixture";
+import { APP_URLS } from "../models/url.model";
+import { waitForWidgetRemotes } from "../utils/remotes";
 
 test.describe("trading execution example", () => {
     test.beforeAll(async () => {

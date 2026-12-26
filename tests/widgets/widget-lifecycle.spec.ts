@@ -1,10 +1,9 @@
+import { expect, test } from "../fixtures/app-fixture";
 import {
     countCompositionPlacements,
     countLifecycleRecords,
-} from "./utils/configuration-fixtures";
-import { expect, test } from "./fixtures/app-fixture";
-import { APP_URLS } from "./models/url.model";
-import { waitForWidgetRemotes } from "./utils/remotes";
+} from "../utils/configuration-fixtures";
+import { waitForWidgetRemotes } from "../utils/remotes";
 
 test.describe("widget lifecycle console", () => {
     test.describe.configure({ timeout: 180000 });
@@ -16,24 +15,15 @@ test.describe("widget lifecycle console", () => {
     test("shows lifecycle, usage and consolidation signals after widgets render", async ({
         page,
         authorizePage,
+        workspacePage,
+        lifecyclePage,
     }) => {
         const widgetCount = countLifecycleRecords();
         const securitySearchCompositions =
             countCompositionPlacements("security-search");
         expect(securitySearchCompositions).toBeGreaterThan(0);
 
-        await page.goto(APP_URLS.root);
-        await authorizePage.signInAs("analyst");
-        await expect(page.getByTestId("apps-heading")).toBeVisible();
-
-        await page.getByTestId("app-card-research-workspace").click();
-        await expect(
-            page.getByTestId("shell-tab-research-workspace"),
-        ).toBeVisible();
-        await expect(
-            page.locator('[data-test="secsearch-root"]:visible'),
-        ).toBeVisible();
-        await expect(page.getByTestId("widget-loading")).toHaveCount(0);
+        await workspacePage.openResearchWorkspace(authorizePage, "analyst");
 
         await page.getByTestId("shell-tab-widget-lifecycle").click();
         await expect(page.getByTestId("lifecycle-heading")).toBeVisible();
@@ -64,49 +54,58 @@ test.describe("widget lifecycle console", () => {
             page.getByTestId("lifecycle-candidate-credit-ratings"),
         ).toContainText("shared message channel");
 
-        await page
-            .getByTestId("lifecycle-domain-filter")
-            .getByRole("combobox")
-            .click();
-        await page.getByRole("option", { name: "core", exact: true }).click();
-        await page
-            .getByTestId("lifecycle-capability-group-filter")
-            .getByRole("combobox")
-            .click();
-        await page
-            .getByRole("option", { name: "Messaging", exact: true })
-            .click();
+        await lifecyclePage.selectDomain("core");
+        await lifecyclePage.selectCapabilityGroup("Messaging");
         await expect(page.getByTestId("lifecycle-count")).toContainText(
             "3 shown",
         );
-        await page
-            .getByTestId("lifecycle-domain-filter")
-            .getByRole("combobox")
-            .click();
-        await page
-            .getByRole("option", { name: "investment-research", exact: true })
-            .click();
+        await lifecyclePage.selectDomain("investment-research");
         await expect(
             page.getByTestId("lifecycle-capability-group-filter"),
         ).toContainText("All capability groups");
         await expect(page.getByTestId("lifecycle-count")).toContainText(
             "2 shown",
         );
-        await page.getByTestId("lifecycle-clear-filters").click();
+        await lifecyclePage.clearFilters();
         await expect(page.getByTestId("lifecycle-count")).toContainText(
             `${widgetCount} shown`,
         );
 
-        await page
-            .getByTestId("lifecycle-search")
-            .locator("input")
-            .fill("core-grid");
+        await lifecyclePage.search("core-grid");
         await expect(page.getByTestId("lifecycle-count")).toContainText(
             "1 shown",
         );
-        await page.getByTestId("lifecycle-clear-filters").click();
+        await lifecyclePage.clearFilters();
         await expect(page.getByTestId("lifecycle-count")).toContainText(
             `${widgetCount} shown`,
         );
+    });
+
+    test("groups the widget picker by capability group and searches group names", async ({
+        authorizePage,
+        workspacePage,
+    }) => {
+        await workspacePage.openResearchWorkspace(authorizePage, "admin");
+
+        await workspacePage.widgetMenu.open();
+        const results = workspacePage.widgetMenu.results;
+        await expect(
+            results.getByRole("heading", { name: /Issuer research/ }),
+        ).toBeVisible();
+        await expect(
+            results.getByRole("heading", { name: /Portfolio analysis/ }),
+        ).toBeVisible();
+        await expect(
+            results.getByTestId("wmenu-add-security-search"),
+        ).toBeVisible();
+
+        await workspacePage.widgetMenu.search("Issuer research");
+        await expect(
+            results.getByTestId("wmenu-add-security-search"),
+        ).toBeVisible();
+        await expect(
+            results.getByTestId("wmenu-add-credit-ratings"),
+        ).toBeVisible();
+        await expect(results.getByTestId("wmenu-add-core-grid")).toHaveCount(0);
     });
 });

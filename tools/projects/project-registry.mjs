@@ -13,6 +13,101 @@ export const DEFAULT_WORKSPACE_ROOT = path.resolve(
 export { TEAM_HANDLE_PREFIX, validateProjectRecord };
 export { buildCodeownersContent, validateCodeowners };
 
+export function listIntegrationSuitePaths(record) {
+    const paths = new Set();
+    for (const suite of record?.e2eSuites ?? []) {
+        if (suite.integration !== true) {
+            continue;
+        }
+        for (const spec of suite.specs ?? []) {
+            paths.add(spec);
+        }
+    }
+    return [...paths];
+}
+
+function listRootSpecFiles(workspaceRoot) {
+    const results = [];
+    const testsRoot = path.join(workspaceRoot, "tests");
+    if (!fs.existsSync(testsRoot)) {
+        return results;
+    }
+    const walk = (directory) => {
+        for (const entry of fs.readdirSync(directory, {
+            withFileTypes: true,
+        })) {
+            if (entry.name === "node_modules") {
+                continue;
+            }
+            const entryPath = path.join(directory, entry.name);
+            if (entry.isDirectory()) {
+                walk(entryPath);
+            } else if (entry.isFile() && entry.name.endsWith(".spec.ts")) {
+                results.push(
+                    path
+                        .relative(workspaceRoot, entryPath)
+                        .split(path.sep)
+                        .join("/"),
+                );
+            }
+        }
+    };
+    walk(testsRoot);
+    return results.sort();
+}
+
+export function validateProjectE2eCatalog(
+    registry,
+    workspaceRoot = DEFAULT_WORKSPACE_ROOT,
+) {
+    const errors = [];
+    const assignments = new Map();
+    const suiteDefinitions = new Map();
+    for (const record of registry.values()) {
+        for (const suite of record.e2eSuites ?? []) {
+            const descriptor = JSON.stringify({
+                suiteId: suite.suiteId,
+                specs: [...suite.specs].sort(),
+                config: suite.config,
+                tier: suite.tier,
+                integration: suite.integration === true,
+            });
+            const existingSuite = suiteDefinitions.get(suite.suiteId);
+            if (existingSuite && existingSuite.descriptor !== descriptor) {
+                errors.push(
+                    `configuration/projects/${record.projectId}.json: suiteId "${suite.suiteId}" conflicts with its definition in ${existingSuite.owner}.`,
+                );
+            } else if (!existingSuite) {
+                suiteDefinitions.set(suite.suiteId, {
+                    descriptor,
+                    owner: record.projectId,
+                });
+            }
+            for (const spec of suite.specs) {
+                const existing = assignments.get(spec);
+                if (existing && existing.descriptor !== descriptor) {
+                    errors.push(
+                        `configuration/projects/${record.projectId}.json: spec "${spec}" conflicts with its suite definition in ${existing.owner}.`,
+                    );
+                } else if (!existing) {
+                    assignments.set(spec, {
+                        descriptor,
+                        owner: record.projectId,
+                    });
+                }
+            }
+        }
+    }
+    for (const spec of listRootSpecFiles(workspaceRoot)) {
+        if (!assignments.has(spec)) {
+            errors.push(
+                `Root spec "${spec}" is not assigned to any project record e2eSuites entry.`,
+            );
+        }
+    }
+    return errors;
+}
+
 export function readProjectRegistry(workspaceRoot = DEFAULT_WORKSPACE_ROOT) {
     const registryDirectory = path.join(
         workspaceRoot,
@@ -58,6 +153,7 @@ export function readProjectRegistry(workspaceRoot = DEFAULT_WORKSPACE_ROOT) {
         }
     }
     errors.push(...validateSharedPackageRegistry(registry));
+    errors.push(...validateProjectE2eCatalog(registry, workspaceRoot));
     return { registry, errors };
 }
 

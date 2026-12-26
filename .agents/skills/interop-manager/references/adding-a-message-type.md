@@ -58,4 +58,4 @@ npx nx run-many -t lint -p interop,showcase,widgets-<name> --skip-nx-cache
 npx nx run-many -t build -p interop,showcase,widgets-<name> --skip-nx-cache
 ```
 
-Run `npx playwright test tests/interop.spec.ts` when the change affects messaging widget behavior or message visibility.
+Run `npx playwright test tests/interop/interop.spec.ts` when the change affects messaging widget behavior or message visibility.

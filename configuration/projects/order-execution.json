@@ -10,6 +10,14 @@
         "preview": ["team-trading-execution"],
         "development": ["team-trading-execution"]
     },
-    "integrationSuites": ["tests/trading-execution.spec.ts"],
+    "e2eSuites": [
+        {
+            "suiteId": "examples-trading-execution",
+            "integration": true,
+            "specs": ["tests/examples/trading-execution.spec.ts"],
+            "config": "root",
+            "tier": "impacted"
+        }
+    ],
     "supportRunbook": "docs/domain-ownership.md"
 }

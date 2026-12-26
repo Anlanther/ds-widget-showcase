@@ -13,9 +13,9 @@ Create `configuration/projects/<project-id>.json` with the same fields as the te
 - `description`: one line naming the capability or workflow the project owns.
 - `maintainers` and `reviewers`: team IDs that exist in `tools/local-backend/mock-identity.mjs`.
 - `supportedEnvironments` and `releaseApprovers`: every environment in `supportedEnvironments` needs explicit approver teams in `releaseApprovers`; add `production` only with explicit user approval and matching evidence in `configuration/launch-gates.json`.
-- `integrationSuites`: existing test files, for example `tests/workflow-expansion.spec.ts`.
+- `e2eSuites`: structured suite entries with `suiteId`, `specs`, `config`, `tier` and optional `integration: true`, for example `tests/compositions/workflow-expansion.spec.ts`. Register every root spec owned by the project and keep suite descriptors identical when multiple projects share a spec.
 - `supportRunbook`: the doc that tells support who to contact.
-- `sharedPackages`, only when the project owns a `libs/widget-kit/<family>` package: one record per package with `package`, `path`, `maintainers`, `reviewers`, `supportedConsumers`, `compatibilityWindow` and `consumerValidation`. See `docs/shared-widget-components.md`.
+- `sharedPackages`, only when the project owns a `libs/widget-kit/<family>` package: one record per package with `package`, `path`, `maintainers`, `reviewers`, `supportedConsumers`, `compatibilityWindow`, `consumerValidation` and `consumerSuites`. See `docs/shared-widget-components.md`.
 
 Replace fixture team IDs and fixture approvers with real ownership as part of the task only when the user supplies them; otherwise keep them and say they remain launch decisions.
 

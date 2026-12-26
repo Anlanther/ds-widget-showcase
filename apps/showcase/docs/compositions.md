@@ -64,7 +64,7 @@ Publication records are read from `GET /api/environments/:environment/compositio
 `CompositionsStore` is provided on the shell route in [app.routes.ts](../src/app/app.routes.ts) next to `AppCatalogStore`.
 It loads shared definitions, project summaries, environment publications and catalogue search with `rxResource()`, serializes save, import and publish mutations through [compositions.mutations.ts](../src/app/features/compositions/state/compositions.mutations.ts) with RxJS, and exposes readonly state plus intent methods.
 The editor uses `linkedSignal()` for draft, dirty and publish reason state so form values reset when the selected definition changes.
-On mobile, the page and editor stack to one column, controls wrap, inputs retain mobile form text sizes and touch targets use the design system helpers; `tests/mobile.spec.ts` checks the composition authoring page at portrait size.
+On mobile, the page and editor stack to one column, controls wrap, inputs retain mobile form text sizes and touch targets use the design system helpers; `tests/shell/mobile.spec.ts` checks the composition authoring page at portrait size.
 
 ## Validation
 
@@ -72,8 +72,8 @@ On mobile, the page and editor stack to one column, controls wrap, inputs retain
 npx nx run projects:check
 npx nx run local-backend:test
 npm run test:tools
-npm run test:visual -- tests/composition-authoring.spec.ts tests/research-workspace.spec.ts
-npm run test:visual -- tests/mobile.spec.ts
+npm run test:visual -- tests/compositions/composition-authoring.spec.ts tests/compositions/research-workspace.spec.ts
+npm run test:visual -- tests/shell/mobile.spec.ts
 ```
 
 ## Related code

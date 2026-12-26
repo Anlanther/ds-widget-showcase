@@ -175,11 +175,12 @@ See [local-registry.md](./local-registry.md) for local publishing details.
 
 ## Checks and CI
 
-The GitHub Actions workflow `.github/workflows/ci.yml` runs:
+The GitHub Actions workflow `.github/workflows/ci.yml` runs a `verify` job with:
 
 ```sh
 npx nx run design-system-tokens:check-generated
 npx nx run projects:check
+npx nx run releases:check
 npx nx run ports:check
 npx nx run interop:check-docs
 npm run docs:check
@@ -190,13 +191,15 @@ npx nx run-many -t build --skip-nx-cache
 ```
 
 `run-many` runs every project that defines the target when `-p` is omitted, so new projects are covered without editing the workflow.
+The `e2e-plan` job computes affected suites with `tools/test-plan/plan-e2e.mjs`, and the `e2e` matrix job runs each selected root suite or widget-local `e2e` target with its own backend state file.
+Host, shared runtime, shared test infrastructure, inventory and unknown changes select the full set; release, deployment and Storybook suites run on release changes, nightly schedules or manual dispatch.
 Manual Showcase and Storybook deployments use separate `workflow_dispatch` workflows with `github-pages` and `production` environment options that run the same checks plus target and built-artifact tests before publishing; see [deployment.md](./deployment.md).
 
 Use [workspace-commands.md](./workspace-commands.md) for local build, serve, test, lint, validation and generation commands.
 Run the gateway, showcase, widget dev server and backend commands in separate terminals.
 
 The workspace has no unit test targets for Angular components yet.
-Node tooling tests run through `npm run test:tools` and the `test` targets on `local-widget-host`, `projects`, `widget-plugin` and `docs`.
+Node tooling tests run through `npm run test:tools` and the `test` targets on `local-widget-host`, `projects`, `test-plan`, `widget-plugin` and `docs`.
 Storybook stories provide interactive component previews, and Playwright covers host and widget-remote flows.
-The root Playwright suite runs all specs under `tests/`, including mobile portrait and landscape coverage in `tests/mobile.spec.ts`.
+The root Playwright specs are grouped by concern under `tests/`, including mobile portrait and landscape coverage in `tests/shell/mobile.spec.ts`.
 Add unit, accessibility, mobile and end-to-end tests before treating component contracts as stable across many applications.

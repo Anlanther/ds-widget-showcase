@@ -65,8 +65,8 @@ At phone widths, a 2-column minimum widget was roughly 50px wide, so widgets and
 
 ### Validation
 
-- Add `tests/mobile.spec.ts` covering phone portrait and landscape: overflow, touch-sized shell controls, compact stack and drawer navigation, docked widget menu, bottom-sheet dialogs, 16px form text, and viewport-contained user menus.
-- Update `tests/workbench-layout.spec.ts` so desktop viewport-fit assertions remain at desktop widths and compact stack assertions apply below `lg`.
+- Add `tests/shell/mobile.spec.ts` covering phone portrait and landscape: overflow, touch-sized shell controls, compact stack and drawer navigation, docked widget menu, bottom-sheet dialogs, 16px form text, and viewport-contained user menus.
+- Update `tests/shell/workbench-layout.spec.ts` so desktop viewport-fit assertions remain at desktop widths and compact stack assertions apply below `lg`.
 
 ### Relationship to earlier decisions
 
@@ -117,4 +117,4 @@ At phone widths, a 2-column minimum widget was roughly 50px wide, so widgets and
 - `libs/design-system/ui/src/lib/core/media-query.service.ts`
 - `apps/showcase/src/app/features/workbench/workspace-page.ts`
 - `apps/showcase/src/app/features/workbench/components/workspace-grid/workspace-grid.ts`
-- `tests/mobile.spec.ts`
+- `tests/shell/mobile.spec.ts`

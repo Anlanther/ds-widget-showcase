@@ -10,6 +10,14 @@
         "preview": ["team-client-reporting"],
         "development": ["team-client-reporting"]
     },
-    "integrationSuites": ["tests/composition-authoring.spec.ts"],
+    "e2eSuites": [
+        {
+            "suiteId": "compositions-authoring",
+            "integration": true,
+            "specs": ["tests/compositions/composition-authoring.spec.ts"],
+            "config": "root",
+            "tier": "impacted"
+        }
+    ],
     "supportRunbook": "docs/domain-ownership.md"
 }
