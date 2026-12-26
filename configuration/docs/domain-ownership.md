@@ -5,7 +5,7 @@ A researcher can compose any compatible widgets they are authorised to use, rega
 
 ## Ownership model
 
-The core concepts and runtime model live in [platform-architecture.md](./platform-architecture.md#core-concepts).
+The core concepts and runtime model live in [platform-architecture.md](../../docs/platform-architecture.md#core-concepts).
 The core team owns common contracts, generators, checks and the Showcase host.
 Project maintainers own their widget remotes, domain service libraries and release evidence, and transfers change owners without changing widget IDs, workspace references, catalogue URLs or asset namespaces.
 Workflow maintainers own shared composition definitions and their integration tests.
@@ -129,8 +129,8 @@ A maintainer transfer updates registry maintainers, reviewers and release approv
 ## Access boundaries
 
 Access decisions come from backend capabilities, workflow maintainer teams and access rules, not from domain ownership or widget presence.
-Workflow maintainers author and publish compositions through their owner project's maintainer and reviewer teams; see [ADR 0029](./adr/0029-workflow-maintainer-composition-authoring-and-promotion.md).
-The local backend applies pilot rules keyed by catalog app, workspace and widget IDs in `tools/local-backend/access-rules.mjs`: the Portfolio Desk app is hidden from viewers, the Research workspace is locked read-only for viewers, and its Credit Ratings and Portfolio Exposure widgets are hidden from viewers; see [auth-and-access.md](../apps/showcase/docs/auth-and-access.md).
+Workflow maintainers author and publish compositions through their owner project's maintainer and reviewer teams; see [ADR 0029](../../docs/adr/0029-workflow-maintainer-composition-authoring-and-promotion.md).
+The local backend applies pilot rules keyed by catalog app, workspace and widget IDs in `tools/local-backend/access-rules.mjs`: the Portfolio Desk app is hidden from viewers, the Research workspace is locked read-only for viewers, and its Credit Ratings and Portfolio Exposure widgets are hidden from viewers; see [auth-and-access.md](../../apps/showcase/docs/auth-and-access.md).
 
 - Release permissions come from the project registry and environment pointer rules, not from workspace capabilities or domain ownership; production identity, entitlements and release approvers remain explicit launch decisions.
 
@@ -144,4 +144,4 @@ npx nx run local-backend:test
 npm run test:tools
 ```
 
-See [repository-structure.md](./repository-structure.md) for directory responsibilities and team boundaries, [platform-architecture.md](./platform-architecture.md) for how the platform works end to end, [domain-onboarding.md](./domain-onboarding.md) for placement rules, onboarding steps and pending onboarding, [ADR 0022](./adr/0022-project-registry-ownership-tags-and-codeowners.md) for the registry and review decision, [ADR 0025](./adr/0025-domain-nested-widget-layout-and-stable-identity.md) for nested widget paths, stable identity and shared package maintainer records, [ADR 0035](./adr/0035-playwright-suite-organization-and-dynamic-ci.md) for suite records and E2E selection, [launch-gates.md](./launch-gates.md) for workflow onboarding and production launch gates, and [widget-onboarding.md](./widget-onboarding.md) for the complete widget onboarding checklist.
+See [repository-structure.md](../../docs/repository-structure.md) for directory responsibilities and team boundaries, [platform-architecture.md](../../docs/platform-architecture.md) for how the platform works end to end, [domain-onboarding.md](./domain-onboarding.md) for placement rules, onboarding steps and pending onboarding, [ADR 0022](../../docs/adr/0022-project-registry-ownership-tags-and-codeowners.md) for the registry and review decision, [ADR 0025](../../docs/adr/0025-domain-nested-widget-layout-and-stable-identity.md) for nested widget paths, stable identity and shared package maintainer records, [ADR 0035](../../docs/adr/0035-playwright-suite-organization-and-dynamic-ci.md) for suite records and E2E selection, [launch-gates.md](./launch-gates.md) for workflow onboarding and production launch gates, and [widget-onboarding.md](./widget-onboarding.md) for the complete widget onboarding checklist.

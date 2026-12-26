@@ -5,7 +5,7 @@ A researcher can assemble a workspace from any compatible widgets they are autho
 The repository keeps one Nx monorepo and one core-owned Showcase host so every widget follows the same rules without every change requiring a host release.
 
 For directory placement, naming and team boundaries, see [repository-structure.md](./repository-structure.md).
-For domain and project records and review rules, see [domain-ownership.md](./domain-ownership.md).
+For domain and project records and review rules, see [domain-ownership.md](../configuration/docs/domain-ownership.md).
 
 ## Core concepts
 
@@ -110,16 +110,16 @@ Publication validates the complete definition against the candidate environment 
 A successful publication records a separate monotonic `publicationRevision`, `definitionRevision`, validated `catalogueRevision`, publisher, approved teams and timestamp.
 The `Compositions` page at `/compositions` provides access-filtered catalogue search, placement and required-link editing, versioned import and export, saving and environment publication.
 
-See [compositions.md](../apps/showcase/docs/compositions.md), [widget-release-model.md](./widget-release-model.md), [ADR 0024](./adr/0024-shared-composition-definitions-and-revisioned-authoring.md) and [ADR 0029](./adr/0029-workflow-maintainer-composition-authoring-and-promotion.md).
+See [compositions.md](../apps/showcase/docs/compositions.md), [widget-release-model.md](../configuration/docs/widget-release-model.md), [ADR 0024](./adr/0024-shared-composition-definitions-and-revisioned-authoring.md) and [ADR 0029](./adr/0029-workflow-maintainer-composition-authoring-and-promotion.md).
 
 ## Release model and deployment
 
 Host and shared runtime, widget remotes, compositions and domain APIs release independently so a change in one stream does not force the others to rebuild.
-Widget release records, record contracts, promotion and rollback rules live in [widget-release-model.md](./widget-release-model.md).
+Widget release records, record contracts, promotion and rollback rules live in [widget-release-model.md](../configuration/docs/widget-release-model.md).
 Host compatibility is validated against the runtime profile and catalogue before activation, and rollback restores only the failed project's previous pointer when that release is current.
 Build once, publish immutable assets under `dist/widgets-registry/widgets/<project>/<widget>/<version>/`, and promote the same artefacts through environments.
 GitHub Pages deployments are demos and previews, not the production widget registry.
-Production identity, hosting, storage, credentials, named release approvers and production promotion are launch decisions governed by [launch-gates.md](./launch-gates.md); production approval requires passed `hosted-cross-domain-smoke` and `project-scoped-rollback` evidence.
+Production identity, hosting, storage, credentials, named release approvers and production promotion are launch decisions governed by [launch-gates.md](../configuration/docs/launch-gates.md); production approval requires passed `hosted-cross-domain-smoke` and `project-scoped-rollback` evidence.
 See [deployment.md](./deployment.md), [releases.md](../tools/releases/docs/releases.md) and [ADR 0027](./adr/0027-release-compatibility-policy.md).
 
 ## Local development and CI
@@ -150,16 +150,16 @@ Manual Showcase and Storybook deployments use the reusable build-and-deploy work
 - Host compatibility is gated against `configuration/host/runtime-profile.json` and the deployed catalogue; production activation must mount candidate artefacts against live host builds and the deployed widget matrix.
 - Composition authoring and publication use the local backend state contract; configure production persistence, identity, named approvers and storage before enabling production authoring.
 - Pilot timing measurements are local observations with review budgets rather than production service-level objectives; release catalogue tests assert deterministic request counts and remote failure isolation.
-- Domain and project onboarding status, including domains without registered projects or widget consumers, lives in [domain-onboarding.md](./domain-onboarding.md).
+- Domain and project onboarding status, including domains without registered projects or widget consumers, lives in [domain-onboarding.md](../configuration/docs/domain-onboarding.md).
 
 ## Related documents
 
 - [Repository structure and team boundaries](./repository-structure.md)
-- [Domain, project and ownership model](./domain-ownership.md)
-- [Domain and project onboarding](./domain-onboarding.md)
-- [Widget release model](./widget-release-model.md)
-- [Widget lifecycle](./widget-lifecycle.md)
-- [Launch gates and pilot measurements](./launch-gates.md)
+- [Domain, project and ownership model](../configuration/docs/domain-ownership.md)
+- [Domain and project onboarding](../configuration/docs/domain-onboarding.md)
+- [Widget release model](../configuration/docs/widget-release-model.md)
+- [Widget lifecycle](../configuration/docs/widget-lifecycle.md)
+- [Launch gates and pilot measurements](../configuration/docs/launch-gates.md)
 - [Deployment](./deployment.md)
 - [Testing conventions](./testing.md)
 - [Local backend](../tools/local-backend/docs/local-backend.md)

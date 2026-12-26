@@ -1,7 +1,7 @@
 # Widget Onboarding Checklist
 
 Use this checklist when adding a widget remote or promoting an existing widget into a new owning project.
-For repository structure and platform background, see [repository-structure.md](./repository-structure.md), [platform-architecture.md](./platform-architecture.md) and [domain-ownership.md](./domain-ownership.md).
+For repository structure and platform background, see [repository-structure.md](../../docs/repository-structure.md), [platform-architecture.md](../../docs/platform-architecture.md) and [domain-ownership.md](./domain-ownership.md).
 
 ## 1. Prepare ownership
 
@@ -44,7 +44,7 @@ npx nx run local-widget-host:sync-manifest
 - Add or update shared composition placements and required links in `configuration/apps/<workflow-id>/composition.json` when the workflow uses shared compositions.
 - Use stable placement IDs and keep layout inside the 12-column grid.
 - Add mock access rules only when the default visible access is insufficient.
-- Use [local backend recipes](../tools/local-backend/docs/recipes.md) for exact seed, composition, access-rule and revision-check formats.
+- Use [local backend recipes](../../tools/local-backend/docs/recipes.md) for exact seed, composition, access-rule and revision-check formats.
 - Use the exact workspace key format `app:<appId>:<workspaceKey>` and nest widget access rules under that workspace ID keyed by widget type.
 - Reset local state after fixture changes with `POST /api/dev/reset` or by deleting the state file and restarting the local backend.
 
@@ -71,7 +71,7 @@ npm run test:tools
 - Update root `docs/index.md` only when a new top-level docs group is introduced; group folders have no README.
 - Update `docs/workspace-projects/applications-and-widgets.md` and any relevant workspace command or generator docs.
 - Record a new ADR with `adr-creator` only when the widget introduces an architecture decision not already covered by an existing ADR.
-- Keep `docs/widget-onboarding.md` current when onboarding steps change.
+- Keep `configuration/docs/widget-onboarding.md` current when onboarding steps change.
 
 ## 7. Validate behavior
 
@@ -86,4 +86,4 @@ npm run test:tools
 
 - Record files added or changed, validation performed and any checks not run.
 - Keep stable widget identity through future path, ownership or maintainer changes.
-- Keep release publication, descriptor creation and catalogue promotion separate from widget onboarding; use [widget-release-model.md](./widget-release-model.md) and [releases.md](../tools/releases/docs/releases.md) when the widget is ready to release, and keep production approvers, hosting and storage as launch decisions.
+- Keep release publication, descriptor creation and catalogue promotion separate from widget onboarding; use [widget-release-model.md](./widget-release-model.md) and [releases.md](../../tools/releases/docs/releases.md) when the widget is ready to release, and keep production approvers, hosting and storage as launch decisions.

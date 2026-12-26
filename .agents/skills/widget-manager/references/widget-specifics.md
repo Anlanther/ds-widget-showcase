@@ -9,7 +9,7 @@ Add widget-specific behavior, host mock state, or conventions that do not genera
 ## Documents
 
 - [Widget remote notes](#existing-widget-remotes) in this file for the research pilot and existing examples.
-- `docs/domain-ownership.md` for project records, ownership tags and CODEOWNERS.
+- `configuration/docs/domain-ownership.md` for project records, ownership tags and CODEOWNERS, and `configuration/docs/index.md` for all configuration documentation.
 
 ## Shared widget component libraries
 

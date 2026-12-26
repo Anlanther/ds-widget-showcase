@@ -88,7 +88,7 @@ Production hosting, storage, identity and named release approvers remain explici
 
 - [Platform architecture](../platform-architecture.md)
 - [Repository structure and team boundaries](../repository-structure.md)
-- [Widget release model](../widget-release-model.md)
+- [Widget release model](../../configuration/docs/widget-release-model.md)
 - [Deployment](../deployment.md)
 - [Local backend](../../tools/local-backend/docs/local-backend.md)
 - [Release validation tooling](../../tools/releases/docs/releases.md)

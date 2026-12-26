@@ -68,7 +68,7 @@ The platform separates the host, widget remotes, compositions and releases, and 
 
 ## References
 
-- [Project registry](../domain-ownership.md)
+- [Project registry](../../configuration/docs/domain-ownership.md)
 - [Testing conventions](../testing.md)
 - [E2E plan resolver](../../tools/test-plan/docs/plan-e2e.md)
 - [Platform architecture](../platform-architecture.md)

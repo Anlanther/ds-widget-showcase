@@ -259,4 +259,4 @@ Generate a widget remote under the owning project's domain and capability group:
 NX_TUI=false NX_DAEMON=false npx nx g @workspace/widget-plugin:widget-library notes --project issuer-research --group issuer-research
 ```
 
-Run the follow-up checks from [widget-onboarding.md](./widget-onboarding.md).
+Run the follow-up checks from [widget-onboarding.md](../configuration/docs/widget-onboarding.md).

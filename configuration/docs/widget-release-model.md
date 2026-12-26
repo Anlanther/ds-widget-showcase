@@ -53,27 +53,27 @@ Each record is validated through one shared boundary and covered by positive and
 
 ## Local backend endpoints
 
-Endpoint paths, authorization rules, revision conflicts and response details live in [local-backend.md](../tools/local-backend/docs/local-backend.md).
-The release tooling and test commands live in [releases.md](../tools/releases/docs/releases.md).
-The deployed catalogue smoke suite lives in [testing.md](./testing.md#widget-release-coverage) and runs with `npm run test:release`.
+Endpoint paths, authorization rules, revision conflicts and response details live in [local-backend.md](../../tools/local-backend/docs/local-backend.md).
+The release tooling and test commands live in [releases.md](../../tools/releases/docs/releases.md).
+The deployed catalogue smoke suite lives in [testing.md](../../docs/testing.md#widget-release-coverage) and runs with `npm run test:release`.
 
 ## Related documents
 
-- [Repository structure and team boundaries](./repository-structure.md)
-- [Platform architecture](./platform-architecture.md)
+- [Repository structure and team boundaries](../../docs/repository-structure.md)
+- [Platform architecture](../../docs/platform-architecture.md)
 - [Domain, project and ownership model](./domain-ownership.md)
 - [Domain and project onboarding](./domain-onboarding.md)
 - [Launch gates and pilot measurements](./launch-gates.md)
-- [Deployment](./deployment.md)
-- [Local backend](../tools/local-backend/docs/local-backend.md)
-- [Release validation tooling](../tools/releases/docs/releases.md)
-- [Module Federation host](../apps/showcase/docs/module-federation.md)
-- [Testing](./testing.md)
-- [ADR 0022](./adr/0022-project-registry-ownership-tags-and-codeowners.md)
-- [ADR 0023](./adr/0023-versioned-interop-contracts-and-capability-metadata.md)
-- [ADR 0024](./adr/0024-shared-composition-definitions-and-revisioned-authoring.md)
-- [ADR 0026](./adr/0026-deployed-widget-catalogue-and-per-project-release-pointers.md)
-- [ADR 0027](./adr/0027-release-compatibility-policy.md)
-- [ADR 0029](./adr/0029-workflow-maintainer-composition-authoring-and-promotion.md)
-- [ADR 0031](./adr/0031-workflow-expansion-launch-gates-and-pilot-measurements.md)
-- [Composition authoring](../apps/showcase/docs/compositions.md)
+- [Deployment](../../docs/deployment.md)
+- [Local backend](../../tools/local-backend/docs/local-backend.md)
+- [Release validation tooling](../../tools/releases/docs/releases.md)
+- [Module Federation host](../../apps/showcase/docs/module-federation.md)
+- [Testing](../../docs/testing.md)
+- [ADR 0022](../../docs/adr/0022-project-registry-ownership-tags-and-codeowners.md)
+- [ADR 0023](../../docs/adr/0023-versioned-interop-contracts-and-capability-metadata.md)
+- [ADR 0024](../../docs/adr/0024-shared-composition-definitions-and-revisioned-authoring.md)
+- [ADR 0026](../../docs/adr/0026-deployed-widget-catalogue-and-per-project-release-pointers.md)
+- [ADR 0027](../../docs/adr/0027-release-compatibility-policy.md)
+- [ADR 0029](../../docs/adr/0029-workflow-maintainer-composition-authoring-and-promotion.md)
+- [ADR 0031](../../docs/adr/0031-workflow-expansion-launch-gates-and-pilot-measurements.md)
+- [Composition authoring](../../apps/showcase/docs/compositions.md)

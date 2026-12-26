@@ -75,7 +75,7 @@ A compatibility policy must be enforced in data-only tooling without executing r
 ## References
 
 - [Platform architecture](../platform-architecture.md)
-- [Widget release model](../widget-release-model.md)
+- [Widget release model](../../configuration/docs/widget-release-model.md)
 - [Release validation tooling](../../tools/releases/docs/releases.md)
 - [Widget metadata](../../libs/shared-state/docs/widget-metadata.md)
 - [Module Federation host](../../apps/showcase/docs/module-federation.md)

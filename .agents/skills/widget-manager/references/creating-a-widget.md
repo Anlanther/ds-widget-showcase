@@ -91,4 +91,4 @@ app/constants/<name>.metadata.ts
 - Every remote rspack config uses `index: createFederatedIndexConfig()` so the standalone index does not execute the duplicate `styles.js` classic script.
 - Keep the remote dev-server client disabled to avoid reload loops inside the host page.
 - Read `tools/widget-plugin/docs/widget-library.md` when changing the generator itself.
-- Read `docs/widget-onboarding.md` for the full onboarding checklist.
+- Read `configuration/docs/widget-onboarding.md` for the full onboarding checklist.

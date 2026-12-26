@@ -55,7 +55,7 @@ Lifecycle state is a reviewed governance decision that spans releases, while wid
 ### Lifecycle change process
 
 - Keep lifecycle transitions, replacement, merge, retirement and deletion as reviewed source and release changes rather than adding a lifecycle mutation generator or CLI in this version.
-- Document the exact manual preconditions, configuration updates, release and composition cleanup, deletion steps, commands and validations in [Widget lifecycle](../widget-lifecycle.md).
+- Document the exact manual preconditions, configuration updates, release and composition cleanup, deletion steps, commands and validations in [Widget lifecycle](../../configuration/docs/widget-lifecycle.md).
 - Retired widgets remain tombstones with source and lifecycle records while historical releases need them, and widget types, Nx project names and containers are never reused.
 
 ## Alternatives considered
@@ -93,9 +93,9 @@ Lifecycle state is a reviewed governance decision that spans releases, while wid
 
 ## References
 
-- [Widget lifecycle](../widget-lifecycle.md)
+- [Widget lifecycle](../../configuration/docs/widget-lifecycle.md)
 - [Showcase lifecycle console](../../apps/showcase/docs/widget-lifecycle.md)
-- [Widget release model](../widget-release-model.md)
+- [Widget release model](../../configuration/docs/widget-release-model.md)
 - [Local backend](../../tools/local-backend/docs/local-backend.md)
 - [ADR 0025](./0025-domain-nested-widget-layout-and-stable-identity.md)
 - [ADR 0026](./0026-deployed-widget-catalogue-and-per-project-release-pointers.md)

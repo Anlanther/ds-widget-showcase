@@ -121,7 +121,7 @@ This table is the canonical tag reference; other workspace docs and skills link 
 | `type:app`           | `type:app`, `type:widget-lib`, `type:ui`, `type:tokens`, `type:icons`, `type:styles`, `type:util` |
 
 The workspace uses `scope:design-system`, `scope:widgets`, `scope:showcase`, and `scope:workspace` tags in addition to the type tags.
-Widget remotes and domain-owned service libraries also carry one `project:<id>` and one `domain:<id>` tag validated by `npx nx run projects:check`; these tags classify ownership and are intentionally not import constraints, so declared public libraries remain importable across domains while remotes cannot import another remote or the host; see [domain-ownership.md](./domain-ownership.md).
+Widget remotes and domain-owned service libraries also carry one `project:<id>` and one `domain:<id>` tag validated by `npx nx run projects:check`; these tags classify ownership and are intentionally not import constraints, so declared public libraries remain importable across domains while remotes cannot import another remote or the host; see [domain-ownership.md](../configuration/docs/domain-ownership.md).
 Shared widget-kit packages record their maintainers, reviewers, supported consumers, compatibility window and consumer validation commands in the owning project's `sharedPackages` registry entry and are registered in `createSharedConfig()`; see [shared-widget-components.md](./shared-widget-components.md#shared-package-registry-records).
 Do not add Angular or UI imports to tokens, styles, or icons.
 Do not add app imports to the design system packages.

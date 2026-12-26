@@ -2,7 +2,7 @@
 
 The `Compositions` tab lets authorised workflow maintainers author shared app compositions, search the deployed widget catalogue across domains and publish versioned workflow definitions without widget release rights.
 The feature lives in `src/app/features/compositions/` and is opened from the permanent `Compositions` shell tab at `/compositions`; see [apps-directory.md](./apps-directory.md) for shell tab navigation.
-The backend contract and state model live in [local-backend.md](../../../tools/local-backend/docs/local-backend.md), [widget-release-model.md](../../../docs/widget-release-model.md) and [ADR 0029](../../../docs/adr/0029-workflow-maintainer-composition-authoring-and-promotion.md).
+The backend contract and state model live in [local-backend.md](../../../tools/local-backend/docs/local-backend.md), [widget-release-model.md](../../../configuration/docs/widget-release-model.md) and [ADR 0029](../../../docs/adr/0029-workflow-maintainer-composition-authoring-and-promotion.md).
 
 ## Access and workflow maintainers
 
@@ -12,7 +12,7 @@ The backend contract and state model live in [local-backend.md](../../../tools/l
 - Composition writes and publication require an owner project maintainer or reviewer team; a write that transfers `ownerProjectId` requires access to both the current and target owner projects.
 - Workflow maintainers do not gain widget release rights: widget release descriptor registration, environment pointer promotion and rollback require the owning project's release teams.
 - `GET /api/compositions` and the editor hide definitions for hidden apps and hidden workspaces, and catalogue search omits hidden widgets for the signed-in session.
-  Seeded definitions cover `research-workspace` and the workflow owners `research-task-routing`, `client-reporting`, `operational-risk`, `regulatory-filings`, `finance-ledger`, `treasury-ops`, `people-rewards`, `data-catalog`, `analytics-workbench` and `case-management`; see [launch-gates.md](../../../docs/launch-gates.md).
+  Seeded definitions cover `research-workspace` and the workflow owners `research-task-routing`, `client-reporting`, `operational-risk`, `regulatory-filings`, `finance-ledger`, `treasury-ops`, `people-rewards`, `data-catalog`, `analytics-workbench` and `case-management`; see [launch-gates.md](../../../configuration/docs/launch-gates.md).
 
 ## Page layout
 

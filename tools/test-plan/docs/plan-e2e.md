@@ -40,5 +40,5 @@ npx nx run test-plan:test
 ## Related docs
 
 See [testing.md](../../../docs/testing.md) for the test layout and suite ownership rules.
-See [domain-ownership.md](../../../docs/domain-ownership.md) for the project record schema.
+See [domain-ownership.md](../../../configuration/docs/domain-ownership.md) for the project record schema.
 See [validation.md](../../projects/docs/validation.md) for catalog validation in `projects:check`.

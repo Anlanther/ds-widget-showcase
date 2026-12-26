@@ -112,7 +112,7 @@ Shared widget-kit packages also need an accountable maintainer and explicit supp
 
 - [Platform architecture](../platform-architecture.md)
 - [Repository structure and team boundaries](../repository-structure.md)
-- [Domain ownership](../domain-ownership.md)
+- [Domain ownership](../../configuration/docs/domain-ownership.md)
 - [Shared widget components](../shared-widget-components.md)
 - [Instrument selection panel](../../libs/widget-kit/instrument/docs/instrument.md)
 - [Local widget host](../../tools/local-widget-host/docs/local-widget-host.md)

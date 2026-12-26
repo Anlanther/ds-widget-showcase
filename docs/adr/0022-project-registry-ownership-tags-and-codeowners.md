@@ -32,7 +32,7 @@ The pilot must work locally with fixture team IDs before production approvers or
 
 - Store one versioned JSON record per delivering project in `configuration/projects/<project-id>.json`.
 - Each record declares `schemaVersion`, `projectId`, `domainId`, maintainers, reviewers, supported environments, per-environment release approvers, named integration suites and a support runbook.
-- Keep the domain taxonomy in `tools/projects/domains.mjs` as a provisional, workflow-based list and document it in `docs/domain-ownership.md`.
+- Keep the domain taxonomy in `tools/projects/domains.mjs` as a provisional, workflow-based list and document it in `configuration/docs/domain-ownership.md`.
 - Register `showcase-examples` under `core`, `issuer-research` under `investment-research`, and `portfolio-exposure` under `portfolio-management`.
 - Use fixture team IDs such as `team-core`, `team-investment-research` and `team-portfolio-management` locally; real deployments require explicit environment approver mappings.
 - Never treat production approval as implicit: every supported environment requires an explicit approver list, and production must be named to be approved.
@@ -88,8 +88,8 @@ The pilot must work locally with fixture team IDs before production approvers or
 
 ## References
 
-- [Domain, project and ownership model](../domain-ownership.md)
-- [Domain and project onboarding](../domain-onboarding.md)
+- [Domain, project and ownership model](../../configuration/docs/domain-ownership.md)
+- [Domain and project onboarding](../../configuration/docs/domain-onboarding.md)
 - [Platform architecture](../platform-architecture.md)
 - [Repository structure and team boundaries](../repository-structure.md)
 - [Workspace configuration](../workspace.md)

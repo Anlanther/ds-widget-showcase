@@ -42,7 +42,7 @@ Workflow-only project owners follow the same reviewed record pattern as other wo
 4. Run `npx nx run projects:sync-codeowners` and `npx nx run projects:check`; the reviewed app folder gets its owner project in CODEOWNERS.
 5. Call `POST /api/dev/reset` before testing the new seeds and remember that `GET /api/environments/development/compositions` lists the seeded publications.
 
-Launch gates and pilot measurements live in `configuration/launch-gates.json` and `configuration/measurements/pilot.json`; see [launch-gates.md](../../../docs/launch-gates.md) for their fields and validation rules.
+Launch gates and pilot measurements live in `configuration/launch-gates.json` and `configuration/measurements/pilot.json`; see [launch-gates.md](../../../configuration/docs/launch-gates.md) for their fields and validation rules.
 
 ## Composition authoring and publication API tests
 

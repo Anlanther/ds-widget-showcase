@@ -11,5 +11,5 @@
         "development": ["team-people-rewards"]
     },
     "e2eSuites": [],
-    "supportRunbook": "docs/domain-ownership.md"
+    "supportRunbook": "configuration/docs/domain-ownership.md"
 }

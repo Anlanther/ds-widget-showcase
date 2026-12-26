@@ -3,7 +3,7 @@
 This reference lists every widget remote that can be served locally and the shortcut commands for starting the local stack and testing showcase and widget changes.
 For gateway internals, see [local-widget-host.md](../../../tools/local-widget-host/docs/local-widget-host.md).
 For the full workspace command reference, see [workspace-commands.md](../../../docs/workspace-commands.md).
-For widget ownership and lifecycle records, see [domain-ownership.md](../../../docs/domain-ownership.md) and [widget-lifecycle.md](../../../docs/widget-lifecycle.md).
+For widget ownership and lifecycle records, see [domain-ownership.md](../../../configuration/docs/domain-ownership.md) and [widget-lifecycle.md](../../../configuration/docs/widget-lifecycle.md).
 
 ## Widget inventory
 
@@ -125,4 +125,4 @@ npx nx run ports:check
 npx nx run projects:check
 ```
 
-See [widget-onboarding.md](../../../docs/widget-onboarding.md) for the complete onboarding sequence.
+See [widget-onboarding.md](../../../configuration/docs/widget-onboarding.md) for the complete onboarding sequence.

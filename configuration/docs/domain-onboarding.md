@@ -35,8 +35,8 @@ Register project, app and composition records through the same checks in [domain
 
 ## Related documents
 
-- [Repository structure and team boundaries](./repository-structure.md)
-- [Platform architecture](./platform-architecture.md)
+- [Repository structure and team boundaries](../../docs/repository-structure.md)
+- [Platform architecture](../../docs/platform-architecture.md)
 - [Domain, project and ownership model](./domain-ownership.md)
 - [Widget onboarding checklist](./widget-onboarding.md)
 - [Launch gates and pilot measurements](./launch-gates.md)

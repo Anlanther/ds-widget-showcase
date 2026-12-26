@@ -40,7 +40,7 @@ Key paths:
 - `tools/module-federation/rspack.ts` - Rspack Module Federation overrides for remotes, hosts, chunking, dev server client injection, the federated index transformer, and the `AG_GRID_LICENSE_KEY` build-time define.
 
 Widget remotes use `scope:widgets`, `type:widget-remote`, and one `project:<id>` and `domain:<id>` ownership pair validated by `npx nx run projects:check`; shared widget libraries such as `libs/widget-frame` and `libs/widget-kit/<domain>` use `scope:widgets` and `type:widget-lib`.
-The eight core remotes belong to `showcase-examples` under `core`; `security-search` and `credit-ratings` belong to `issuer-research` under `investment-research`; `portfolio-exposure` belongs to `portfolio-exposure` under `portfolio-management`; and `order-blotter` belongs to `order-execution` under `trading-execution`; see [domain-ownership.md](../domain-ownership.md).
+The eight core remotes belong to `showcase-examples` under `core`; `security-search` and `credit-ratings` belong to `issuer-research` under `investment-research`; `portfolio-exposure` belongs to `portfolio-exposure` under `portfolio-management`; and `order-blotter` belongs to `order-execution` under `trading-execution`; see [domain-ownership.md](../../configuration/docs/domain-ownership.md).
 Neither tag permits dependencies on a `type:widget-remote` or `type:app` project; see [dependency boundaries](../design-system-development.md#dependency-boundaries) for the canonical tag table.
 Widget Rspack configs include `stylePreprocessorOptions.includePaths` for `libs/design-system/styles/scss`.
 
@@ -65,7 +65,7 @@ The app signs in through a simulated OAuth PKCE flow backed by the local backend
 The Compositions tab hosts workflow maintainer authoring with catalogue search, placement and required-link editing, versioned import and export, and publish-time validation; see [compositions.md](../../apps/showcase/docs/compositions.md).
 The local backend seeds built-in apps into the shared app catalog with workspaces and initial widget placements: `Interopability Test` hosts the messaging widgets, `Console Lab` demonstrates host commands, navigation lock, notifications, and app channels, `Orders` hosts `core-grid` and `core-chart`, and `AI Chat` hosts the streaming `core-chat` assistant widget.
 Reviewed seeds under `configuration/apps/<workflow-id>/app.json` add the pilot apps, the trading execution example and the workflow apps `Research Task Routing`, `Client Reporting`, `Operational Risk`, `Regulatory Filings`, `Finance Ledger`, `Treasury Operations`, `People Rewards`, `Data Catalog`, `Analytics Workbench` and `Case Management` to the same catalog, and the matching `composition.json` fixtures seed shared compositions for the pilot, trading execution and the workflow owners.
-See [launch-gates.md](../../docs/launch-gates.md) for the onboarding owners and workflow table.
+See [launch-gates.md](../../configuration/docs/launch-gates.md) for the onboarding owners and workflow table.
 Each workspace renders a resizable, collapsible sidebar beside an angular-gridster2 grid with drag and resize, a floating widget menu, editor dialogs, and keep-alive tabs and workspaces so widgets keep local state and channel subscriptions while hidden.
 Below `lg`, the workbench uses a drawer sidebar, a fixed-height stacked widget feed with full-width cards and move up and down controls, a docked widget menu, and safe-area shell padding for mobile viewports.
 Roles and capabilities gate widget management, app and workspace catalog management, and app channel switching, while effective access decisions mark apps and widgets visible, locked, or hidden.
@@ -105,7 +105,7 @@ Key paths:
 - `apps/showcase/src/app/features/workbench/models/workbench.model.ts` - tab, workspace, widget instance, editor, and seed types.
 - `apps/showcase/proxy.local.config.cjs` and `apps/showcase/rspack.config.ts` - local manifest and `/api` proxy used by `showcase:local`.
 - `apps/showcase/src/app/core/federation/deployed-widget-catalogue.ts` - data-only deployed catalogue snapshot parser and validation.
-- `tools/releases` - release descriptor, pointer, catalogue and immutable asset validation and publication tooling; see [widget-release-model.md](../../docs/widget-release-model.md).
+- `tools/releases` - release descriptor, pointer, catalogue and immutable asset validation and publication tooling; see [widget-release-model.md](../../configuration/docs/widget-release-model.md).
 - `apps/showcase/docs/index.md` - package docs index, including state management, Module Federation host setup, runtime configuration, top bar controls, auth, host commands, app channels, and workspace behavior.
 - `tests/shell/mobile.spec.ts` - Playwright coverage for phone portrait and landscape shell, compact workbench, dialogs, and menus.
 

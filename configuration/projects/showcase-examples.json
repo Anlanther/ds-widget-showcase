@@ -96,7 +96,7 @@
             "tier": "nightly"
         }
     ],
-    "supportRunbook": "docs/domain-ownership.md",
+    "supportRunbook": "configuration/docs/domain-ownership.md",
     "sharedPackages": [
         {
             "package": "@widget-kit/grid",

@@ -101,8 +101,8 @@ Batch 2 and 3 workflow owners need the same path without new widget remotes.
 
 - [Local backend](../../tools/local-backend/docs/local-backend.md)
 - [Local backend recipes](../../tools/local-backend/docs/recipes.md)
-- [Domain, project and ownership model](../domain-ownership.md)
-- [Widget release model](../widget-release-model.md)
+- [Domain, project and ownership model](../../configuration/docs/domain-ownership.md)
+- [Widget release model](../../configuration/docs/widget-release-model.md)
 - [Composition authoring](../../apps/showcase/docs/compositions.md)
 - [ADR 0022](./0022-project-registry-ownership-tags-and-codeowners.md)
 - [ADR 0024](./0024-shared-composition-definitions-and-revisioned-authoring.md)

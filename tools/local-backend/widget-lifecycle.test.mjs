@@ -64,7 +64,7 @@ function context() {
                     maintainers: ["team-core"],
                     reviewers: ["team-core"],
                     supportedEnvironments: ["development"],
-                    supportRunbook: "docs/domain-ownership.md",
+                    supportRunbook: "configuration/docs/domain-ownership.md",
                 },
             ],
         ]),
@@ -93,7 +93,9 @@ function stateWithUsage() {
                     workflowId: "research",
                     workspaces: [
                         {
-                            placements: [{ placementId: "p1", widgetType: "alpha" }],
+                            placements: [
+                                { placementId: "p1", widgetType: "alpha" },
+                            ],
                         },
                     ],
                 },
@@ -206,7 +208,10 @@ test("lifecycle report joins usage, compositions, saved placements and blockers"
     const widget = report.widgets[0];
     assert.equal(widget.usage.renders, 1);
     assert.equal(widget.compositions.placementCount, 1);
-    assert.equal(widget.compositions.workflows[0].publishedEnvironments[0], "development");
+    assert.equal(
+        widget.compositions.workflows[0].publishedEnvironments[0],
+        "development",
+    );
     assert.equal(widget.saved.placements, 1);
     assert.ok(
         widget.retirementBlockers.some((blocker) =>

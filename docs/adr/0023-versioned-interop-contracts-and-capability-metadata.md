@@ -81,6 +81,6 @@ Publishing holdings, ratings or entitlements would leak restricted data through 
 - [Interop message catalog](../../libs/interop/docs/message-catalog.md)
 - [Channels and messaging](../../libs/interop/docs/channels-and-messaging.md)
 - [Widget metadata](../../libs/shared-state/docs/widget-metadata.md)
-- [Domain, project and ownership model](../domain-ownership.md)
+- [Domain, project and ownership model](../../configuration/docs/domain-ownership.md)
 - [ADR 0015](./0015-interop-library-and-message-catalog.md)
 - [ADR 0004](./0004-widget-remotes-and-shared-runtime.md)

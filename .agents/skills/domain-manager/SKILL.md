@@ -1,6 +1,6 @@
 ---
 name: domain-manager
-description: Owns business domains and projects in configuration/projects, their project:<id> and domain:<id> ownership tags, workflow app and composition fixtures, generated CODEOWNERS, launch gates, pilot measurements and onboarding docs. Covers choosing the owning domain and project, registering widget-bearing and workflow-only projects, ownership transfers with stable identity, and validating with projects:check. Use when adding, changing, transferring or validating a domain or project, deciding where a new project belongs, assigning an app or composition workflow to a project, updating docs/domain-ownership.md or docs/domain-onboarding.md, or fixing ownership, tag or CODEOWNERS validation errors.
+description: Owns business domains and projects in configuration/projects, their project:<id> and domain:<id> ownership tags, workflow app and composition fixtures, generated CODEOWNERS, launch gates, pilot measurements and onboarding docs. Covers choosing the owning domain and project, registering widget-bearing and workflow-only projects, ownership transfers with stable identity, and validating with projects:check. Use when adding, changing, transferring or validating a domain or project, deciding where a new project belongs, assigning an app or composition workflow to a project, updating configuration/docs/domain-ownership.md or configuration/docs/domain-onboarding.md, or fixing ownership, tag or CODEOWNERS validation errors.
 ---
 
 # Domain Manager
@@ -9,8 +9,8 @@ This skill owns business domains and projects in `configuration/projects/`, cont
 A domain is a business responsibility label for ownership and taxonomy; it never grants access, permissions or widget placement rights.
 
 Read `AGENTS.md` and `.github/instructions/nx-instructions.md` first.
-Read `docs/domain-ownership.md` and `docs/domain-onboarding.md` before choosing a domain or project and before changing any record; they own the taxonomy, registry schema, placement rules, onboarding steps and pending onboarding.
-Read `docs/launch-gates.md` when changing `configuration/launch-gates.json` or `configuration/measurements/pilot.json`.
+Read `configuration/docs/index.md` for the configuration documentation set, then `configuration/docs/domain-ownership.md` and `configuration/docs/domain-onboarding.md` before choosing a domain or project and before changing any record; they own the taxonomy, registry schema, placement rules, onboarding steps and pending onboarding.
+Read `configuration/docs/launch-gates.md` when changing `configuration/launch-gates.json` or `configuration/measurements/pilot.json`.
 Read `docs/adr/0022-project-registry-ownership-tags-and-codeowners.md` and `docs/adr/0025-domain-nested-widget-layout-and-stable-identity.md` before changing registry fields, review policy or ownership moves.
 Widget remotes belong to `widget-manager`, shared widget components to `widget-kit-manager`, domain mock services to `mock-services-manager`, interop contracts to `interop-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and decision records to `adr-creator`.
 Every path is relative to the project root.
@@ -24,11 +24,11 @@ Every path is relative to the project root.
 
 ## 1. Choose the domain and project
 
-1. Take the domain from the taxonomy in `docs/domain-ownership.md`; prefer existing domains and projects over new ones.
+1. Take the domain from the taxonomy in `configuration/docs/domain-ownership.md`; prefer existing domains and projects over new ones.
    Register or choose a controlled widget capability group in `configuration/domains/<domain-id>.json` before onboarding a widget remote.
 2. Place a project with the team accountable for its business capability, data and support.
 3. Do not create a domain because a delivery team changed or a widget gained consumers in several domains; transfer ownership instead.
-4. Add a new domain only when the request needs one: append its ID to `DOMAIN_IDS` in `tools/projects/domains.mjs` and add the taxonomy row in `docs/domain-ownership.md`. Add `configuration/domains/<domain-id>.json` only when the domain gains widget groups. Keep optional enterprise-support domains out of scope until internal operations are confirmed in scope.
+4. Add a new domain only when the request needs one: append its ID to `DOMAIN_IDS` in `tools/projects/domains.mjs` and add the taxonomy row in `configuration/docs/domain-ownership.md`. Add `configuration/domains/<domain-id>.json` only when the domain gains widget groups. Keep optional enterprise-support domains out of scope until internal operations are confirmed in scope.
 
 ## 2. Onboard or change a project
 
@@ -65,7 +65,7 @@ Check before reporting:
 1. `projects:check` passes and `projects:sync-codeowners` leaves no further diff.
 2. Every owned widget remote and domain-owned service library carries matching `project:<id>` and `domain:<id>` tags.
 3. Every changed `configuration/apps/<workflow-id>/` folder has an app seed, a composition and an `ownerProjectId` that names a registered project.
-4. The registered projects table in `docs/domain-ownership.md` and the pending onboarding list in `docs/domain-onboarding.md` match the records changed.
+4. The registered projects table in `configuration/docs/domain-ownership.md` and the pending onboarding list in `configuration/docs/domain-onboarding.md` match the records changed.
 5. No production onboarding approval, release descriptor or widget release is claimed without explicit approval.
 
 ## 6. Report

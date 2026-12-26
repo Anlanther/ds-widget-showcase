@@ -19,15 +19,18 @@ function baseRecord(projectId, domainId) {
         supportedEnvironments: ["preview"],
         releaseApprovers: { preview: ["team-core"] },
         e2eSuites: [],
-        supportRunbook: "docs/domain-ownership.md",
+        supportRunbook: "configuration/docs/domain-ownership.md",
     };
 }
 
 function withWorkspace(callback) {
     const root = mkdtempSync(path.join(os.tmpdir(), "project-registry-"));
     try {
-        mkdirSync(path.join(root, "docs"), { recursive: true });
-        writeFileSync(path.join(root, "docs/domain-ownership.md"), "# Docs\n");
+        mkdirSync(path.join(root, "configuration/docs"), { recursive: true });
+        writeFileSync(
+            path.join(root, "configuration/docs/domain-ownership.md"),
+            "# Docs\n",
+        );
         mkdirSync(path.join(root, "configuration/projects"), {
             recursive: true,
         });

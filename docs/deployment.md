@@ -15,7 +15,7 @@ Static checks and functional tests run in CI.
 
 Widget release promotion is a separate non-production stream from these Showcase and Storybook demo deployments; see [Widget release stream](#widget-release-stream).
 GitHub Pages targets share one `gh-pages` site with separate target directories, while production targets have their own independent endpoints.
-Production widget onboarding also requires the validated launch gates and approval list in [launch-gates.md](./launch-gates.md).
+Production widget onboarding also requires the validated launch gates and approval list in [launch-gates.md](../configuration/docs/launch-gates.md).
 
 Both manual workflows call [the shared deployment workflow](../.github/workflows/reusable-build-and-deploy.yml) and expose an `environment` choice input with `github-pages` and `production`.
 The input defaults to `github-pages`.
@@ -95,7 +95,7 @@ That script validates configuration, source, and tag availability, then fails wi
 
 ## Widget release stream
 
-Widget remotes follow the project-scoped release model in [widget-release-model.md](./widget-release-model.md).
+Widget remotes follow the project-scoped release model in [widget-release-model.md](../configuration/docs/widget-release-model.md).
 The release model defines immutable asset publication, per-project environment pointers, catalogue snapshots, promotion, rollback and an audited disable control.
 Configure production widget hosting, identity, storage, credentials and named release approvers before enabling production promotion.
 A project that declares `production` in `configuration/projects/<project-id>.json` must be listed in `productionOnboarding.approvedProjects` and have passed evidence for the required launch gates; `npx nx run projects:check` rejects production support without that approval, and the pilot evidence requires a hosted cross-domain smoke test and a demonstrated project-scoped rollback.
@@ -111,7 +111,7 @@ A project that declares `production` in `configuration/projects/<project-id>.jso
   `POST /api/environments/:environment/pointers/:projectId/rollback` restores the recorded previous release only when the failed release is current.
   Stale revisions return `409`, non-approvers `403` and incompatible releases `400`.
 - **Composition promotion.** Workflow maintainers author shared compositions through the `Compositions` tab or API, export and import versioned definitions, and promote them to a supported environment through `PUT /api/environments/:environment/compositions/:workflowId` after catalogue, access and interop validation.
-  Composition promotion uses owner-project maintainer and reviewer teams rather than widget release rights, records separate `definitionRevision` and `publicationRevision` evidence, and rejects unavailable, restricted or incompatible references with `400` before recording a partial publication; see [widget-release-model.md](./widget-release-model.md) and [composition authoring](../apps/showcase/docs/compositions.md).
+  Composition promotion uses owner-project maintainer and reviewer teams rather than widget release rights, records separate `definitionRevision` and `publicationRevision` evidence, and rejects unavailable, restricted or incompatible references with `400` before recording a partial publication; see [widget-release-model.md](../configuration/docs/widget-release-model.md) and [composition authoring](../apps/showcase/docs/compositions.md).
 - **Availability control and audit.** Core maintainer teams can disable or restore an active widget with a reason and expected catalogue revision through `PUT /api/environments/:environment/disabled-widgets/:widgetType`; every selection action is recorded in `GET /api/releases/audit`.
 - **Promotion tags.** Widget promotion uses its own Git tag convention when live release promotion is enabled: `deploy/<environment>/widgets/<project-id>/<yyyy.MM.dd>-<n>`.
   This stream is separate from Showcase and Storybook deployment tags; local pointer promotion does not create tags.

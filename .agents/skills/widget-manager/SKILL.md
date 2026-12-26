@@ -8,7 +8,7 @@ description: Creates, moves, renames, and edits showcase workbench widgets, each
 This skill owns showcase workbench widgets and their Module Federation remotes under `apps/widgets/<domain>/<widget-group>/<widget>`.
 Each widget is an independently deployable Angular remote that exposes `./Widget` and `./Metadata`, and showcase loads it at runtime through the shared Angular and design system runtimes.
 The domain folder matches the widget's `domain:<id>` tag and the group matches `configuration/domains/<domain>.json`.
-Read `docs/widget-lifecycle.md` when changing lifecycle records, reviewing the Lifecycle console, or following the manual retirement, replacement, merge and deletion procedure; lifecycle changes stay in reviewed configuration with no mutation tooling.
+Read `configuration/docs/index.md` for configuration documentation, and read `configuration/docs/widget-lifecycle.md` when changing lifecycle records, reviewing the Lifecycle console, or following the manual retirement, replacement, merge and deletion procedure; lifecycle changes stay in reviewed configuration with no mutation tooling.
 Nx names, container names, widget type IDs, ports and build artifact paths stay stable through path moves and maintainer transfers; see [ADR 0032](../../../docs/adr/0032-capability-grouped-widget-layout.md) and [ADR 0025](../../../docs/adr/0025-domain-nested-widget-layout-and-stable-identity.md).
 
 Read `AGENTS.md`, `.github/instructions/angular-instructions.md`, and `.github/instructions/mobile-instructions.md` first.
@@ -54,7 +54,7 @@ Do not reuse an existing widget name, Nx project name, container, widget type or
 Keep generated `project:<id>` and `domain:<id>` tags aligned with the project registry and group records aligned with `configuration/domains/<domain>.json`.
 Read `references/creating-a-widget.md` for generated files, Rspack and federation helpers, state placement and widget-local test layout.
 Delete or replace the generated persisted-state scaffold when the widget intentionally keeps only transient placement state.
-Use `docs/widget-onboarding.md` for the complete onboarding sequence.
+Use `configuration/docs/widget-onboarding.md` for the complete onboarding sequence.
 
 ## 3. Implement the widget
 
@@ -89,7 +89,7 @@ Unavailable or failed remotes surface through the existing catalog and loading e
 3. Run widget-local Playwright tests with `npx nx run widgets-<name>:e2e`.
 4. Run ownership, port, interop and docs checks after metadata, tags, shared packages or docs change.
 5. Run `npm run stop:local` before showcase Playwright runs when backend, seed, composition or inventory changed.
-6. Follow `docs/widget-onboarding.md` for fixture setup, access rules, mobile checks and final validation.
+6. Follow `configuration/docs/widget-onboarding.md` for fixture setup, access rules, mobile checks and final validation.
 
 ## 6. Report
 

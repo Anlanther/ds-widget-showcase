@@ -86,7 +86,7 @@ Key paths:
 It validates the project registry, shared package maintainer records, ownership tags, widget inventory and capability metadata, configured app seeds, shared composition fixtures, launch gates, pilot measurements and generated `.github/CODEOWNERS`.
 The shared widget inventory requires grouped widget roots, rejects unregistered groups and duplicate Nx project, widget type, container or port IDs, and checks domain folders against ownership tags.
 `npx nx run projects:check` validates all records without writing, `npx nx run projects:sync-codeowners` regenerates `.github/CODEOWNERS`, and `npx nx run projects:test` runs the registry, inventory, versioned composition export, launch gate and pilot measurement tests.
-See [domain-ownership.md](../domain-ownership.md) and [launch-gates.md](../launch-gates.md).
+See [domain-ownership.md](../../configuration/docs/domain-ownership.md) and [launch-gates.md](../../configuration/docs/launch-gates.md).
 
 Key paths:
 
@@ -104,17 +104,17 @@ Key paths:
 - `tools/projects/project.json` - `check`, `sync-codeowners`, and `test` targets.
 - `configuration/projects/` - one reviewed ownership record per project including shared package records.
 - `configuration/launch-gates.json` and `configuration/measurements/pilot.json` - reviewed launch gates, pilot evidence and measurement baseline.
-- `docs/domain-ownership.md` - domain taxonomy, registered projects, shared package records, ownership tags, CODEOWNERS rules, transfer, and access boundaries.
-- `docs/domain-onboarding.md` - domain and project placement rules, onboarding steps and pending onboarding.
+- `configuration/docs/domain-ownership.md` - domain taxonomy, registered projects, shared package records, ownership tags, CODEOWNERS rules, transfer, and access boundaries.
+- `configuration/docs/domain-onboarding.md` - domain and project placement rules, onboarding steps and pending onboarding.
 - `docs/repository-structure.md` and `docs/platform-architecture.md` - repository layout, directory and team boundaries, and end-to-end platform workings.
-- `docs/launch-gates.md` - launch-gate policy, pilot measurements, workflow-only project onboarding and review responsibilities.
+- `configuration/docs/launch-gates.md` - launch-gate policy, pilot measurements, workflow-only project onboarding and review responsibilities.
 
 ## releases
 
 `releases` is the widget release validation and publication tooling in `tools/releases`.
 It validates the host runtime profile, immutable release descriptors, environment pointer fixtures, host-contract ranges, required shared-runtime singleton versions, catalogue snapshots and immutable asset digests; it also provides the `publish-release.mjs` CLI that copies built widget assets into the versioned registry layout.
 `npx nx run releases:check` validates fixtures, `npx nx run releases:test` runs the release state tests, and `node tools/releases/publish-release.mjs --descriptor <path>` publishes immutable assets.
-See [widget-release-model.md](../widget-release-model.md) and [releases.md](../../tools/releases/docs/releases.md).
+See [widget-release-model.md](../../configuration/docs/widget-release-model.md) and [releases.md](../../tools/releases/docs/releases.md).
 
 Key paths:
 

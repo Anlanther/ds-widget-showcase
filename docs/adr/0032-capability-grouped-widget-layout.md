@@ -90,7 +90,7 @@ Widget identity, Nx project names, containers, ports, placement IDs and build ou
 ## References
 
 - [Widget manager skill](../../.agents/skills/widget-manager/SKILL.md)
-- [Domain ownership](../domain-ownership.md)
-- [Widget onboarding](../widget-onboarding.md)
-- [Widget lifecycle](../widget-lifecycle.md)
+- [Domain ownership](../../configuration/docs/domain-ownership.md)
+- [Widget onboarding](../../configuration/docs/widget-onboarding.md)
+- [Widget lifecycle](../../configuration/docs/widget-lifecycle.md)
 - [ADR 0025](./0025-domain-nested-widget-layout-and-stable-identity.md)

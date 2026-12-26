@@ -84,7 +84,7 @@ The local pilot needs revisioned backend records and validation without waiting 
 ## References
 
 - [Local backend](../../tools/local-backend/docs/local-backend.md)
-- [Domain, project and ownership model](../domain-ownership.md)
+- [Domain, project and ownership model](../../configuration/docs/domain-ownership.md)
 - [Workspace widgets](../../apps/showcase/docs/workspace-widgets.md)
 - [State management](../../apps/showcase/docs/state-management.md)
 - [ADR 0019](./0019-admin-managed-app-and-workspace-catalog.md)

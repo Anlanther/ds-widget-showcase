@@ -19,5 +19,5 @@
             "tier": "impacted"
         }
     ],
-    "supportRunbook": "docs/domain-ownership.md"
+    "supportRunbook": "configuration/docs/domain-ownership.md"
 }

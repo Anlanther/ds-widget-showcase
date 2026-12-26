@@ -45,7 +45,7 @@ Do not treat a composition reference as active use or an available release as ad
 The Lifecycle console at `/widget-lifecycle` presents the report as a searchable inventory with domain, capability group, lifecycle status and attention filters, a portfolio summary, per-widget ownership, release, composition, saved-use and usage detail, retirement blockers and advisory consolidation signals.
 These signals never replace a reviewed `replace`, `merge` or `remove` disposition.
 Stable widget IDs are never reused.
-See the [Lifecycle console](../apps/showcase/docs/widget-lifecycle.md) for navigation, state and detail panel behavior.
+See the [Lifecycle console](../../apps/showcase/docs/widget-lifecycle.md) for navigation, state and detail panel behavior.
 
 ## Lifecycle change procedure
 
@@ -143,5 +143,5 @@ npx nx run showcase:build
 - [Domain, project and ownership model](./domain-ownership.md)
 - [Widget onboarding checklist](./widget-onboarding.md)
 - [Widget release model](./widget-release-model.md)
-- [Platform architecture](./platform-architecture.md)
-- [Lifecycle console](../apps/showcase/docs/widget-lifecycle.md)
+- [Platform architecture](../../docs/platform-architecture.md)
+- [Lifecycle console](../../apps/showcase/docs/widget-lifecycle.md)

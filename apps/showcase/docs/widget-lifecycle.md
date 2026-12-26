@@ -24,6 +24,6 @@ The service does not read widget content or message payloads, ignores telemetry 
 The detail panel shows ownership, release availability, composition placements, saved user placements, usage counts and host-recorded usage recency.
 Retirement blockers come from the backend report and avoid treating catalogue availability or composition declarations as active usage.
 Consolidation candidates are advisory signals only; reviewed replacement, merge and removal decisions live in `configuration/widgets/<widget-type>.json`.
-Lifecycle changes, retirement and deletion follow the manual checklist in [widget-lifecycle.md](../../../docs/widget-lifecycle.md).
+Lifecycle changes, retirement and deletion follow the manual checklist in [widget-lifecycle.md](../../../configuration/docs/widget-lifecycle.md).
 
-See [widget-lifecycle.md](../../../docs/widget-lifecycle.md) for the configuration, lifecycle states, manual lifecycle change procedure and API contract.
+See [widget-lifecycle.md](../../../configuration/docs/widget-lifecycle.md) for the configuration, lifecycle states, manual lifecycle change procedure and API contract.
