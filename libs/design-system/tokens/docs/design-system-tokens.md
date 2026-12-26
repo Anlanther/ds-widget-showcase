@@ -21,6 +21,8 @@ The generator script reads those files and writes two artifacts:
 
 - `libs/design-system/tokens/src/lib/generated/themes.ts` with typed token library definitions, light and dark token objects, and defaults.
 - `libs/design-system/tokens/tokens.css` with static CSS custom properties for `:root`, every `[data-ds-theme='<id>']` selector, light and dark colour scheme selectors, and every density selector.
+- `libs/design-system/tokens/base.css` with `:root` defaults and the `[data-ds-color-scheme]` fallbacks only.
+- `libs/design-system/tokens/themes/<id>.css` with the `[data-ds-theme='<id>']` light and dark blocks plus the density blocks for that token library.
 
 Do not hand-edit the generated files.
 After editing a token library or `density.json`, run:
@@ -50,6 +52,19 @@ The colour scheme blocks also set the native CSS `color-scheme` property.
 
 Applications include the stylesheet once through their build styles.
 Use `libs/design-system/tokens/tokens.css` in this workspace or `@design-system/tokens/tokens.css` when installed from npm.
+`tokens.css` is the aggregate entry point and includes every token library and density block.
+Applications that only switch between a subset of token libraries can instead include `base.css` followed by the `themes/<id>.css` files they need:
+
+```ts
+styles: [
+    "../../libs/design-system/tokens/base.css",
+    "../../libs/design-system/tokens/themes/indigo-slate.css",
+    "./src/styles.scss",
+];
+```
+
+Load `base.css` before any `themes/<id>.css` file.
+Each `themes/<id>.css` file appends the density blocks, so density order relative to theme blocks is guaranteed within that file.
 Applications can switch token libraries by calling `DsDesignSystemService.setTheme()` or by setting `data-ds-theme` on the document root or any subtree, and switch light/dark mode by calling `DsDesignSystemService.setColorScheme()` or by setting `data-ds-color-scheme`.
 
 Published defaults are deep-frozen so consumers cannot accidentally mutate exported default token objects.

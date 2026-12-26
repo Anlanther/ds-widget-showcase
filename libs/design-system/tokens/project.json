@@ -30,7 +30,17 @@
                         "output": "."
                     },
                     {
+                        "glob": "base.css",
+                        "input": "libs/design-system/tokens",
+                        "output": "."
+                    },
+                    {
                         "glob": "*.json",
+                        "input": "libs/design-system/tokens/themes",
+                        "output": "./themes"
+                    },
+                    {
+                        "glob": "*.css",
                         "input": "libs/design-system/tokens/themes",
                         "output": "./themes"
                     },

@@ -35,7 +35,7 @@ App cards also need category accent identity that stays separate from semantic s
 ### Framework-agnostic tokens and icons
 
 - Keep `@design-system/tokens` and `@design-system/icons` free of Angular dependencies; `@design-system/ui` re-exports both contracts.
-- Treat `libs/design-system/tokens/themes/*.json` and `density.json` as token sources and generate `src/lib/generated/themes.ts` and `tokens.css` with `libs/design-system/tokens/scripts/generate.mjs`.
+- Treat `libs/design-system/tokens/themes/*.json` and `density.json` as token sources and generate `src/lib/generated/themes.ts`, `tokens.css`, `base.css`, and `themes/<id>.css` with `libs/design-system/tokens/scripts/generate.mjs`; `tokens.css` stays the aggregate entry point while `base.css` plus `themes/<id>.css` lets consumers ship only the token libraries they switch between.
 - Commit generated artifacts, validate required theme sections, matching token keys across token libraries, matching dark overrides, density keys, non-empty colour values, and non-empty accent maps, expose `design-system-tokens:generate` and `:check-generated` in CI, and never hand-edit generated files.
 - Add `touchTargetMin: 44px` and `formFontSizeMin: 16px` to every density scale as `--ds-touch-target-min` and `--ds-form-font-size-min`, and export `DS_BREAKPOINTS`, `dsBreakpointDownQuery`, and `dsBreakpointUpQuery` from `@design-system/tokens`.
 

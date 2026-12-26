@@ -106,7 +106,7 @@ Each named token library defines light and dark palettes, and libraries may chan
 - Treat `accents` as an open-ended palette group: resolve categorical `accentTone` keys to `var(--ds-accent-color-<key>)` with a neutral fallback instead of hardcoding a finite list, and keep keys generic so token libraries stay product-agnostic; runtime overrides may replace or add keys.
 - Use `--ds-accent-width` for accent lines and similar indicators instead of per-component widths, and keep accent keys out of progress or slider tracks.
 - When a new shared dimension is required, add it to `libs/design-system/tokens/density.json` and run `npx nx run design-system-tokens:generate`.
-- Do not edit generated `libs/design-system/tokens/src/lib/generated/themes.ts` or `libs/design-system/tokens/tokens.css` by hand.
+- Do not edit the generated `libs/design-system/tokens` artifacts by hand: `src/lib/generated/themes.ts`, `tokens.css`, `base.css`, and `themes/*.css`.
 - Verify every token library in both light and dark color schemes through `provideDesignSystem({ theme, colorScheme })`, the showcase switches, or `DsDesignSystemService.setTheme()` and `setColorScheme()`.
 - Verify runtime overrides through `provideDesignSystem({ tokens, densityScales })` or `DsDesignSystemService.setThemeTokens()` and `setDensityScale()`, including replacing an accent key and adding a custom accent key.
 - Verify accent components with multiple configured accent keys, the neutral fallback, and the no-accent default across token libraries, light and dark schemes, and all densities.

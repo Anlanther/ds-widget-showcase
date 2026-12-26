@@ -237,7 +237,7 @@ function themeDeclarations(theme) {
     ];
 }
 
-function generateCss(libraries, scales) {
+function baseBlocks(libraries, scales) {
     const base = libraries.find((library) => library.id === defaultThemeId);
     const baseDarkTokens = mergeDarkTokens(base.theme, base.dark);
     const rootDeclarations = [
@@ -246,45 +246,84 @@ function generateCss(libraries, scales) {
         ...toCustomProperties("ds", scales.md),
     ];
 
-    const blocks = [formatBlock(":root", rootDeclarations)];
-    blocks.push(
+    return [
+        formatBlock(":root", rootDeclarations),
         formatBlock("[data-ds-color-scheme='dark']", [
             ...themeDeclarations(baseDarkTokens),
             "color-scheme: dark;",
         ]),
-    );
-    blocks.push(
         formatBlock("[data-ds-color-scheme='light']", [
             ...themeDeclarations(base.theme),
             "color-scheme: light;",
         ]),
+    ];
+}
+
+function themeBlocks(libraries) {
+    const light = libraries.map((library) =>
+        formatBlock(`[data-ds-theme='${library.id}']`, [
+            ...themeDeclarations(library.theme),
+            "color-scheme: light;",
+        ]),
     );
-    for (const library of libraries) {
-        blocks.push(
-            formatBlock(`[data-ds-theme='${library.id}']`, [
-                ...themeDeclarations(library.theme),
-                "color-scheme: light;",
-            ]),
-        );
-    }
-    for (const library of libraries) {
+    const dark = libraries.map((library) => {
         const darkTokens = mergeDarkTokens(library.theme, library.dark);
-        blocks.push(
-            formatBlock(
-                `[data-ds-theme='${library.id}'][data-ds-color-scheme='dark']`,
-                [...themeDeclarations(darkTokens), "color-scheme: dark;"],
-            ),
+        return formatBlock(
+            `[data-ds-theme='${library.id}'][data-ds-color-scheme='dark']`,
+            [...themeDeclarations(darkTokens), "color-scheme: dark;"],
         );
-    }
-    for (const density of densities) {
-        blocks.push(
-            formatBlock(
-                `[data-ds-density='${density}']`,
-                toCustomProperties("ds", scales[density]),
-            ),
-        );
-    }
+    });
+    return [...light, ...dark];
+}
+
+function densityBlocks(scales) {
+    return densities.map((density) =>
+        formatBlock(
+            `[data-ds-density='${density}']`,
+            toCustomProperties("ds", scales[density]),
+        ),
+    );
+}
+
+function formatCss(blocks) {
     return `${blocks.join("\n\n")}\n`;
+}
+
+function generateCss(libraries, scales) {
+    return formatCss([
+        ...baseBlocks(libraries, scales),
+        ...themeBlocks(libraries),
+        ...densityBlocks(scales),
+    ]);
+}
+
+function generateBaseCss(libraries, scales) {
+    return formatCss(baseBlocks(libraries, scales));
+}
+
+function generateThemeCss(libraries, scales) {
+    const density = densityBlocks(scales);
+    return Object.fromEntries(
+        libraries.map((library) => [
+            library.id,
+            formatCss([
+                formatBlock(`[data-ds-theme='${library.id}']`, [
+                    ...themeDeclarations(library.theme),
+                    "color-scheme: light;",
+                ]),
+                formatBlock(
+                    `[data-ds-theme='${library.id}'][data-ds-color-scheme='dark']`,
+                    [
+                        ...themeDeclarations(
+                            mergeDarkTokens(library.theme, library.dark),
+                        ),
+                        "color-scheme: dark;",
+                    ],
+                ),
+                ...density,
+            ]),
+        ]),
+    );
 }
 
 function toConstantName(id) {
@@ -357,34 +396,53 @@ export type GeneratedDsThemeId =
 `;
 
 const cssSource = generateCss(themeLibraries, densityScales);
+const baseCssSource = generateBaseCss(themeLibraries, densityScales);
+const themeCssSources = generateThemeCss(themeLibraries, densityScales);
 const generatedDir = resolve(root, "src/lib/generated");
 const themesPath = resolve(generatedDir, "themes.ts");
 const cssPath = resolve(root, "tokens.css");
+const baseCssPath = resolve(root, "base.css");
+const themeCssPaths = Object.fromEntries(
+    Object.keys(themeCssSources).map((id) => [
+        id,
+        resolve(root, `themes/${id}.css`),
+    ]),
+);
 const check = process.argv.includes("--check");
 
-mkdirSync(generatedDir, { recursive: true });
+const artifacts = [
+    { path: themesPath, source: themesSource },
+    { path: cssPath, source: cssSource },
+    { path: baseCssPath, source: baseCssSource },
+    ...Object.entries(themeCssPaths).map(([id, path]) => ({
+        path,
+        source: themeCssSources[id],
+    })),
+];
 
 if (check) {
     let failed = false;
-    try {
-        if (readFileSync(themesPath, "utf8") !== themesSource) {
-            console.error("themes.ts is out of date. Run generate.mjs.");
+    for (const artifact of artifacts) {
+        try {
+            if (readFileSync(artifact.path, "utf8") !== artifact.source) {
+                console.error(
+                    `${artifact.path} is out of date. Run generate.mjs.`,
+                );
+                failed = true;
+            }
+        } catch {
+            console.error(
+                `Generated token artifact is missing: ${artifact.path}. Run generate.mjs.`,
+            );
             failed = true;
         }
-        if (readFileSync(cssPath, "utf8") !== cssSource) {
-            console.error("tokens.css is out of date. Run generate.mjs.");
-            failed = true;
-        }
-    } catch {
-        console.error(
-            "Generated token artifacts are missing. Run generate.mjs.",
-        );
-        failed = true;
     }
     process.exit(failed ? 1 : 0);
 }
 
-writeFileSync(themesPath, themesSource);
-writeFileSync(cssPath, cssSource);
-console.log(`Generated ${themesPath}`);
-console.log(`Generated ${cssPath}`);
+mkdirSync(generatedDir, { recursive: true });
+mkdirSync(resolve(root, "themes"), { recursive: true });
+for (const artifact of artifacts) {
+    writeFileSync(artifact.path, artifact.source);
+    console.log(`Generated ${artifact.path}`);
+}

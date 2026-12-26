@@ -69,6 +69,7 @@ Export new helpers through `scss/_index.scss`, document them in the package docs
 
 ## 4. Apply styles in apps, widgets, and shared widget components
 
+- Include the generated token CSS in every app and widget remote's `rspack.config.ts` `styles` array before `./src/styles.scss`: `libs/design-system/tokens/tokens.css` for the all-themes aggregate, or `libs/design-system/tokens/base.css` followed by only the `themes/<id>.css` files the surface can switch between. Load `base.css` first; each theme file appends its density blocks, so density order is guaranteed within that file. Token sources, generation, and the full artifact list belong to `ds-manager`; see `libs/design-system/tokens/docs/design-system-tokens.md`.
 - Use global base styles from `ds.base-reset` instead of duplicating document, box-sizing, form font, or selection resets.
 - Use `ds-stack`, `ds-inline`, and `ds-grid-list` from `@design-system/layout` before writing flex or grid layout CSS.
 - Use `ds-empty-state`, `ds-banner`, `ds-icon-tile`, `ds-page-header`, `ds-card`, `ds-header`, `ds-badge`, `ds-icon`, and `ds-spinner` from `@design-system/ui` before custom markup.
