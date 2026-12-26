@@ -1,3 +1,4 @@
+import type { Locator } from "@playwright/test";
 import { expect, test } from "../fixtures/app-fixture";
 import type { CatalogueResponse } from "../models/release.model";
 import { APP_URLS } from "../models/url.model";
@@ -7,6 +8,25 @@ import {
     selectInstrumentAndVerifyResearchFlow,
     useDeployedCatalogueRuntime,
 } from "./release-context";
+
+async function expectWidgetStateFillsHost(state: Locator): Promise<void> {
+    await expect
+        .poll(async () =>
+            state.evaluate((element) => {
+                const host = element.parentElement;
+                if (!host) {
+                    return false;
+                }
+                const stateRect = element.getBoundingClientRect();
+                const hostRect = host.getBoundingClientRect();
+                return (
+                    stateRect.height > 0 &&
+                    Math.abs(stateRect.height - hostRect.height) <= 1
+                );
+            }),
+        )
+        .toBe(true);
+}
 
 test.describe("release resilience", () => {
     test.describe.configure({ timeout: 180000 });
@@ -78,6 +98,7 @@ test.describe("release resilience", () => {
             .filter({ hasText: "Security Search" });
         await expect(unavailable).toBeVisible();
         await expect(unavailable).toContainText("Simulated broken remote");
+        await expectWidgetStateFillsHost(unavailable);
         await expect(
             page.locator('[data-test="credrat-root"]:visible'),
         ).toBeVisible();
@@ -194,6 +215,7 @@ test.describe("release resilience", () => {
         await expect(
             failedCreditRatings.getByTestId("widget-retry"),
         ).toBeVisible();
+        await expectWidgetStateFillsHost(failedCreditRatings);
         const exposure = page.locator('[data-test="pfexpo-root"]:visible');
         await expect(exposure).toBeVisible();
         await securitySearch
