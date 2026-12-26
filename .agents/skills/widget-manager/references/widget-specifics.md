@@ -20,9 +20,9 @@ Add widget-specific behavior, host mock state, or conventions that do not genera
 | `widget-kit-instrument` | `@widget-kit/instrument` | `libs/widget-kit/instrument` | `credit-ratings`, `portfolio-exposure` | Shared `WkInstrumentPanel` component that subscribes to `research.instrument-selected.v1`, exposes `selectedInstrumentId`, renders empty, loading and error/retry states, and projects consumer content. Recorded in `issuer-research` `sharedPackages`.             |
 
 Use `<ag-grid-angular>` directly in widget code, register only the modules each grid needs per grid (`EventApiModule` for `GridStateController`, `LocaleModule` for `dsGridLocaleText`, `PaginationPageNumbersModule` for `pageNumbers`), and keep `AG_GRID_LICENSE_KEY` out of the repository.
-See `libs/widget-kit/grid/docs/index.md` and ADR 0006.
+See `libs/widget-kit/grid/docs/index.md` and ADR 0004.
 Use `<wk-chart>` from `@widget-kit/chart` for charts; keep Highcharts credits enabled by default and load the `chart-manager` skill for chart work.
-See `libs/widget-kit/chart/docs/index.md` and ADR 0021.
+See `libs/widget-kit/chart/docs/index.md` and ADR 0004.
 Use `<wk-instrument-panel>` from `@widget-kit/instrument` for widgets that subscribe to `research.instrument-selected.v1`; keep domain resolution in the widget's injected service and pass its test ID prefix.
 See `libs/widget-kit/instrument/docs/index.md`.
 

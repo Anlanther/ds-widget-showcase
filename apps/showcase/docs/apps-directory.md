@@ -5,7 +5,7 @@ All four tabs stay first in the tab bar and have no close button.
 The Compositions tab hosts workflow maintainer authoring and is documented in [compositions.md](./compositions.md).
 The Lifecycle tab hosts widget governance and usage review and is documented in [widget-lifecycle.md](./widget-lifecycle.md).
 [apps-directory.ts](../src/app/features/apps/apps-directory.ts) owns the search, category, and tag filters and renders every available app as a card with a name, description, tags, category, icon, category accent line, and footer label.
-Apps and workspaces are shared backend catalog data owned by [tools/local-backend](../../../tools/local-backend/docs/local-backend.md) and loaded through [app-catalog.store.ts](../src/app/features/apps/state/app-catalog/app-catalog.store.ts); see [ADR 0019](../../../docs/adr/0019-admin-managed-app-and-workspace-catalog.md).
+Apps and workspaces are shared backend catalog data owned by [tools/local-backend](../../../tools/local-backend/docs/local-backend.md) and loaded through [app-catalog.store.ts](../src/app/features/apps/state/app-catalog/app-catalog.store.ts); see [ADR 0007](../../../docs/adr/0007-state-persistence-auth-and-app-catalog.md).
 The backend seeds built-in apps from [app-catalog.seed.mjs](../../../tools/local-backend/app-catalog.seed.mjs) with IDs `builtin:interopability-test`, `builtin:console-lab`, `builtin:orders`, and `builtin:ai-chat`, and admins create managed apps with IDs `managed:<uuid>`.
 Each catalog app owns one or more workspaces with a stable key, label, icon, description, optional badge, layout mode (`fit` or `scroll`), and widget type list.
 `WidgetCatalog` supplies widget metadata for placement in workspaces, not app cards.
@@ -138,7 +138,7 @@ The Favourites empty state links back to the Apps tab through the `openDirectory
 - [tabs.ts](../../../libs/design-system/navigation/src/lib/tabs/tabs.ts) - `closable`, `group` divider, and `tabClose` support.
 - [local-backend.md](../../../tools/local-backend/docs/local-backend.md) - catalog endpoints, seeding, capabilities, and cleanup rules.
 - [app-categories.md](../../../configuration/docs/app-categories.md) - canonical app category registry and accent mapping.
-- [ADR 0019](../../../docs/adr/0019-admin-managed-app-and-workspace-catalog.md) - shared catalog, capability, and cleanup decision.
+- [ADR 0007](../../../docs/adr/0007-state-persistence-auth-and-app-catalog.md) - shared catalog, capability, and cleanup decision.
 - [auth-and-access.md](./auth-and-access.md) - app access filtering, locked cards, and session capabilities.
 - [workspace-widgets.md](./workspace-widgets.md) - catalog workspace add, edit, and delete actions.
 - [state-management.md](./state-management.md) - state ownership and local filter state.

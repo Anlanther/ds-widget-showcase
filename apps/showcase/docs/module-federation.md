@@ -1,7 +1,7 @@
 # Module Federation Host
 
 `showcase` is the Module Federation host application that renders design system components and loads showcase widget remotes at runtime.
-Each widget is an independently deployable remote under `apps/widgets/<domain>/<widget-group>/<widget-name>` that exposes `./Widget` and `./Metadata`; the domain folder matches its `domain:<id>` tag, the group matches `configuration/domains/<domain>.json`, and the Nx project name, container, widget type, port and build artifact path stay stable across moves; see [ADR 0032](../../../docs/adr/0032-capability-grouped-widget-layout.md) and [ADR 0025](../../../docs/adr/0025-domain-nested-widget-layout-and-stable-identity.md).
+Each widget is an independently deployable remote under `apps/widgets/<domain>/<widget-group>/<widget-name>` that exposes `./Widget` and `./Metadata`; the domain folder matches its `domain:<id>` tag, the group matches `configuration/domains/<domain>.json`, and the Nx project name, container, widget type, port and build artifact path stay stable across moves; see [ADR 0005](../../../docs/adr/0005-widget-layout-generator-local-development-and-tests.md).
 `./Widget` default-exports the widget component, and `./Metadata` default-exports its `WidgetMetadata` from `src/app/constants/<widget-name>.metadata.ts`.
 For widget conventions, see the `widget-manager` skill; for creating remotes, see [widget-library.md](../../../tools/widget-plugin/docs/widget-library.md).
 

@@ -79,7 +79,7 @@ Keep these identifiers stable through path moves, ownership transfers and mainta
 The generator requires `--project` and `--group`, creates the lifecycle record, and does not edit host files.
 The shared widget inventory requires grouped `apps/widgets/<domain>/<widget-group>/<widget>` paths and rejects unregistered groups or duplicate Nx project, widget type, container or port entries.
 Regenerate the local development manifest and CODEOWNERS with explicit commands instead of editing them by hand.
-See [domain-ownership.md](../configuration/docs/domain-ownership.md), [widget-lifecycle.md](../configuration/docs/widget-lifecycle.md), [ADR 0025](./adr/0025-domain-nested-widget-layout-and-stable-identity.md) and [ADR 0032](./adr/0032-capability-grouped-widget-layout.md) for the full layout and identity contract.
+See [domain-ownership.md](../configuration/docs/domain-ownership.md), [widget-lifecycle.md](../configuration/docs/widget-lifecycle.md) and [ADR 0005](./adr/0005-widget-layout-generator-local-development-and-tests.md) for the full layout and identity contract.
 
 ## Library layers and dependency direction
 
@@ -182,5 +182,5 @@ See [domain-ownership.md](../configuration/docs/domain-ownership.md) for the com
 - [Widget release model](../configuration/docs/widget-release-model.md)
 - [GitHub Actions workflows](./workflows.md)
 - [Testing conventions](./testing.md)
-- [ADR 0022](./adr/0022-project-registry-ownership-tags-and-codeowners.md)
-- [ADR 0025](./adr/0025-domain-nested-widget-layout-and-stable-identity.md)
+- [ADR 0008](./adr/0008-project-ownership-workflows-compositions-and-lifecycle.md)
+- [ADR 0005](./adr/0005-widget-layout-generator-local-development-and-tests.md)

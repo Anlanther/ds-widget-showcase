@@ -58,7 +58,7 @@ A disabled catalogue entry renders the `widget-unavailable` placeholder with its
 A failed remote renders the retryable `widget-loading-error` placeholder without throwing or blocking sibling widgets or unrelated workspaces.
 The host checks `resource.error()` before reading `resource.value()` so a failed remote cannot throw during change detection.
 
-See [module-federation.md](../apps/showcase/docs/module-federation.md), [widget-metadata.md](../libs/shared-state/docs/widget-metadata.md), [ADR 0026](./adr/0026-deployed-widget-catalogue-and-per-project-release-pointers.md) and [ADR 0031](./adr/0031-workflow-expansion-launch-gates-and-pilot-measurements.md).
+See [module-federation.md](../apps/showcase/docs/module-federation.md), [widget-metadata.md](../libs/shared-state/docs/widget-metadata.md), [ADR 0009](./adr/0009-deployments-releases-and-compatibility.md) and [ADR 0008](./adr/0008-project-ownership-workflows-compositions-and-lifecycle.md).
 
 ## State and backend separation
 
@@ -94,7 +94,7 @@ Domain and project tags are ownership labels, not permission rules.
 Access decisions come from backend capabilities, access rules, workflow maintainer team membership and release approver team membership.
 A widget's presence or project tag grants no data access; each subscriber checks access at its own backend.
 
-See [message-catalog.md](../libs/interop/docs/message-catalog.md), [channels-and-messaging.md](../libs/interop/docs/channels-and-messaging.md), [auth-and-access.md](../apps/showcase/docs/auth-and-access.md), [ADR 0023](./adr/0023-versioned-interop-contracts-and-capability-metadata.md) and [ADR 0030](./adr/0030-workspace-scoped-private-channel-routing.md).
+See [message-catalog.md](../libs/interop/docs/message-catalog.md), [channels-and-messaging.md](../libs/interop/docs/channels-and-messaging.md), [auth-and-access.md](../apps/showcase/docs/auth-and-access.md) and [ADR 0003](./adr/0003-widget-remotes-contract-and-interop.md).
 
 ## Compositions and authoring
 
@@ -110,7 +110,7 @@ Publication validates the complete definition against the candidate environment 
 A successful publication records a separate monotonic `publicationRevision`, `definitionRevision`, validated `catalogueRevision`, publisher, approved teams and timestamp.
 The `Compositions` page at `/compositions` provides access-filtered catalogue search, placement and required-link editing, versioned import and export, saving and environment publication.
 
-See [compositions.md](../apps/showcase/docs/compositions.md), [widget-release-model.md](../configuration/docs/widget-release-model.md), [ADR 0024](./adr/0024-shared-composition-definitions-and-revisioned-authoring.md) and [ADR 0029](./adr/0029-workflow-maintainer-composition-authoring-and-promotion.md).
+See [compositions.md](../apps/showcase/docs/compositions.md), [widget-release-model.md](../configuration/docs/widget-release-model.md) and [ADR 0008](./adr/0008-project-ownership-workflows-compositions-and-lifecycle.md).
 
 ## Release model and deployment
 
@@ -120,7 +120,7 @@ Host compatibility is validated against the runtime profile and catalogue before
 Build once, publish immutable assets under `dist/widgets-registry/widgets/<project>/<widget>/<version>/`, and promote the same artefacts through environments.
 GitHub Pages deployments are demos and previews, not the production widget registry.
 Production identity, hosting, storage, credentials, named release approvers and production promotion are launch decisions governed by [launch-gates.md](../configuration/docs/launch-gates.md); production approval requires passed `hosted-cross-domain-smoke` and `project-scoped-rollback` evidence.
-See [deployment.md](./deployment.md), [releases.md](../tools/releases/docs/releases.md) and [ADR 0027](./adr/0027-release-compatibility-policy.md).
+See [deployment.md](./deployment.md), [releases.md](../tools/releases/docs/releases.md) and [ADR 0009](./adr/0009-deployments-releases-and-compatibility.md).
 
 ## Local development and CI
 
@@ -165,9 +165,6 @@ Manual Showcase and Storybook deployments use the reusable build-and-deploy work
 - [Local backend](../tools/local-backend/docs/local-backend.md)
 - [Module Federation host](../apps/showcase/docs/module-federation.md)
 - [Composition authoring](../apps/showcase/docs/compositions.md)
-- [ADR 0022](./adr/0022-project-registry-ownership-tags-and-codeowners.md)
-- [ADR 0025](./adr/0025-domain-nested-widget-layout-and-stable-identity.md)
-- [ADR 0026](./adr/0026-deployed-widget-catalogue-and-per-project-release-pointers.md)
-- [ADR 0027](./adr/0027-release-compatibility-policy.md)
-- [ADR 0029](./adr/0029-workflow-maintainer-composition-authoring-and-promotion.md)
-- [ADR 0031](./adr/0031-workflow-expansion-launch-gates-and-pilot-measurements.md)
+- [ADR 0008](./adr/0008-project-ownership-workflows-compositions-and-lifecycle.md)
+- [ADR 0005](./adr/0005-widget-layout-generator-local-development-and-tests.md)
+- [ADR 0009](./adr/0009-deployments-releases-and-compatibility.md)

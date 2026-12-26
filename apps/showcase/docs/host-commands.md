@@ -3,7 +3,7 @@
 Showcase exposes showcase-level capabilities to all widget remotes through `HostCommandService` from `@interop/interop`.
 [ShowcaseHostBridge](../src/app/core/host/showcase-host-bridge.ts) implements the host handler and connects while the shell route is active.
 The `showcase-console` widget is the demo surface for available commands, but any widget can inject the service.
-See [ADR 0005](../../../docs/adr/0005-widget-contract-messaging-and-host-commands.md), [ADR 0015](../../../docs/adr/0015-interop-library-and-message-catalog.md), and [shared host commands](../../../libs/interop/docs/host-commands.md).
+See [ADR 0003](../../../docs/adr/0003-widget-remotes-contract-and-interop.md) and [shared host commands](../../../libs/interop/docs/host-commands.md).
 
 ## Commands
 

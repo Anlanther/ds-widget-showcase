@@ -9,10 +9,10 @@ This skill owns application state ownership, structure, and implementation conve
 Keep state with the smallest owner that needs it and use signals for reactive state instead of a global store.
 
 Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first; read `.github/instructions/dates-instructions.md` when touching timestamps or date state.
-Read `docs/adr/0010-state-management-persistence-and-debugging.md` for the state-management, widget-local state service, backend persistence, and debugging decisions, `docs/adr/0017-generic-widget-state-persistence.md` for generic persisted widget state, `docs/adr/0019-admin-managed-app-and-workspace-catalog.md` for shared app and workspace catalog ownership, admin capabilities, and deletion cleanup, `docs/adr/0024-shared-composition-definitions-and-revisioned-authoring.md` for shared composition records, and `docs/adr/0009-showcase-shell-and-workbench.md` for workbench layout and lifecycle state.
+Read `docs/adr/0007-state-persistence-auth-and-app-catalog.md` for state management, widget-local state, persistence, auth, and the shared app catalog, `docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md` for shared composition records, and `docs/adr/0006-showcase-shell-workbench-and-mobile.md` for workbench layout and lifecycle state.
 Read `apps/showcase/docs/state-management.md` when working in showcase, `libs/shared-state/docs/widget-state-persistence.md` when persisting widget state, and `libs/shared-state/docs/widget-contract.md` when the host and a widget remote interact.
 Read `libs/interop/docs/channels-and-messaging.md`, `libs/interop/docs/message-catalog.md`, and `apps/showcase/docs/app-channels.md` when adding cross-widget messaging, app channel selections, or channel persistence.
-Read `docs/adr/0009-showcase-shell-and-workbench.md` when changing tab or workspace lifecycle; open workbenches and workspaces stay mounted and hidden, so widget local state resets on tab close or reload rather than on tab or workspace switch.
+Read `docs/adr/0006-showcase-shell-workbench-and-mobile.md` when changing tab or workspace lifecycle; open workbenches and workspaces stay mounted and hidden, so widget local state resets on tab close or reload rather than on tab or workspace switch.
 Reusable components belong to `ds-manager`, shared widget components to `widget-kit-manager`, shared SCSS and styling rules to `styling-manager`, widget remote layout and workbench wiring to `widget-manager`, interop messaging, channels, and host commands to `interop-manager`, docs and indexes to `doc-manager`, and package READMEs to `readme-manager`.
 Every path is relative to the project root.
 
@@ -52,7 +52,7 @@ Do not create empty `state/` or `store/` folders before shared state exists; kee
 In widget remotes, do not add a redundant per-widget domain folder under `src/app/state/` for a single store; keep `<name>.store.ts` and its companion files directly in `src/app/state/`.
 
 Do not add NgRx Store, NgRx SignalStore, a global application store, or a shared mutable store unless a concrete cross-domain requirement justifies it.
-If a future feature needs normalized entities, devtools, or complex async orchestration, evaluate `@ngrx/signals` for that feature only, verify it against the exception criteria in ADR 0010, and document the exception in `apps/showcase/docs/state-management.md` and this skill.
+If a future feature needs normalized entities, devtools, or complex async orchestration, evaluate `@ngrx/signals` for that feature only, verify it against the exception criteria in ADR 0007, and document the exception in `apps/showcase/docs/state-management.md` and this skill.
 If remote widgets need shared state, keep generic widget contracts and state services in `libs/shared-state` and interop messaging or host commands in `libs/interop`; widget-specific state stays with its widget.
 Never import from `apps/showcase` in a widget remote.
 

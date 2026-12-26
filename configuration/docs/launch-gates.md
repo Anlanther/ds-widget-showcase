@@ -3,7 +3,7 @@
 Showcase expands by workflow and records the evidence needed before adding more production projects.
 Domain placement rules, onboarding steps and pending onboarding live in [domain-onboarding.md](./domain-onboarding.md).
 The reviewed records are `configuration/launch-gates.json` and `configuration/measurements/pilot.json`, and `npx nx run projects:check` validates both beside the project registry, ownership tags, app seeds, composition fixtures and CODEOWNERS.
-Production identity, hosting, storage, credentials and named release approvers remain explicit launch decisions, so the approved production project list stays empty until those choices are made; see [ADR 0031](../../docs/adr/0031-workflow-expansion-launch-gates-and-pilot-measurements.md).
+Production identity, hosting, storage, credentials and named release approvers remain explicit launch decisions, so the approved production project list stays empty until those choices are made; see [ADR 0008](../../docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md).
 
 ## Launch gates
 
@@ -96,4 +96,4 @@ npm run docs:check
 - [Testing conventions](../../docs/testing.md)
 - [Local backend](../../tools/local-backend/docs/local-backend.md)
 - [Project validation tooling](../../tools/projects/docs/validation.md)
-- [ADR 0031](../../docs/adr/0031-workflow-expansion-launch-gates-and-pilot-measurements.md)
+- [ADR 0008](../../docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md)

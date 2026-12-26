@@ -1,7 +1,7 @@
 # Shared Widget Components
 
 This guide covers where components shared by multiple widgets live and how to keep widgets decoupled from each other and from the host.
-It applies the decision recorded in [ADR 0006](./adr/0006-shared-widget-libraries-and-grid-toolkit.md).
+It applies the decision recorded in [ADR 0004](./adr/0004-shared-widget-libraries-and-toolkits.md).
 For agent-facing rules, see the `widget-kit-manager`, `widget-manager`, `ds-manager`, `state-management`, `interop-manager`, `mock-services-manager`, and `styling-manager` skills.
 
 ## Placement
@@ -100,10 +100,10 @@ Changing maintainers or reviewers updates the registry and CODEOWNERS without re
 Package APIs, key paths and build outputs live in [shared-libraries.md](./workspace-projects/shared-libraries.md) and the package docs.
 Agent-facing implementation rules for these families live in `.agents/skills/widget-kit-manager/references/toolkit-exemplars.md`.
 
-- `@widget-kit/grid` is a composable AG Grid toolkit of controllers, helpers, rule packs, cells, overlays and theming rather than a grid wrapper component; see [grid docs](../libs/widget-kit/grid/docs/index.md) and [ADR 0006](./adr/0006-shared-widget-libraries-and-grid-toolkit.md).
+- `@widget-kit/grid` is a composable AG Grid toolkit of controllers, helpers, rule packs, cells, overlays and theming rather than a grid wrapper component; see [grid docs](../libs/widget-kit/grid/docs/index.md) and [ADR 0004](./adr/0004-shared-widget-libraries-and-toolkits.md).
 - `@widget-kit/chat` owns chat-specific composition over generic design system primitives and a consumer-owned `ChatTransport` boundary; see [chat docs](../libs/widget-kit/chat/docs/chat.md).
-- `@widget-kit/chart` exposes the shared `WkChart` component and design-system Highcharts theme, licensing, date-axis and state helpers; see [chart docs](../libs/widget-kit/chart/docs/index.md), [charts.md](./charts.md) and [ADR 0021](./adr/0021-highcharts-chart-toolkit.md).
-- `@widget-kit/instrument` exposes `WkInstrumentPanel` and the versioned instrument-selection contract for its two registered consumers; see [instrument docs](../libs/widget-kit/instrument/docs/instrument.md) and [ADR 0025](./adr/0025-domain-nested-widget-layout-and-stable-identity.md).
+- `@widget-kit/chart` exposes the shared `WkChart` component and design-system Highcharts theme, licensing, date-axis and state helpers; see [chart docs](../libs/widget-kit/chart/docs/index.md), [charts.md](./charts.md) and [ADR 0004](./adr/0004-shared-widget-libraries-and-toolkits.md).
+- `@widget-kit/instrument` exposes `WkInstrumentPanel` and the versioned instrument-selection contract for its two registered consumers; see [instrument docs](../libs/widget-kit/instrument/docs/instrument.md) and [ADR 0005](./adr/0005-widget-layout-generator-local-development-and-tests.md).
 
 ## Keeping the host boundary clean
 

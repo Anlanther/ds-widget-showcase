@@ -2,7 +2,7 @@
 
 Showcase signs in through a simulated OAuth Authorization Code flow with PKCE and consumes backend-computed access decisions.
 The auth feature lives in [features/auth](../src/app/features/auth/auth.routes.ts) and the core auth, backend, and state modules under `core/`.
-[ADR 0011](../../../docs/adr/0011-authentication-access-and-roles.md) records the access model, workspace roles, and capabilities.
+[ADR 0007](../../../docs/adr/0007-state-persistence-auth-and-app-catalog.md) records the access model, workspace roles, and capabilities.
 
 ## OAuth flow
 
@@ -60,7 +60,7 @@ The auth feature lives in [features/auth](../src/app/features/auth/auth.routes.t
 - The Apps directory and My Apps filter hidden apps out of their lists and suggestions, and [app-access.ts](../src/app/features/apps/state/app-access.ts) decorates locked cards with `locked` and `lockReason`.
 - Locked app cards render disabled with the lock reason, and card open handlers ignore locked cards; `created:` apps resolve visible.
 - The Apps directory gates `New app`, app edit, and app delete controls with `canManageApps()`, and the workspace page and sidebar gate workspace add, edit, and delete controls with `canManageWorkspaces()`.
-- Shared composition reads at `/api/compositions` and exports omit definitions for hidden apps and workspaces, publications at `/api/environments/:environment/compositions` apply the same filtering, and composition writes, imports and publishes require a matching workflow maintainer team and expected revision; publish validation also rejects hidden or locked app, workspace and widget references as restricted before any publication record changes; see [ADR 0024](../../../docs/adr/0024-shared-composition-definitions-and-revisioned-authoring.md) and [ADR 0029](../../../docs/adr/0029-workflow-maintainer-composition-authoring-and-promotion.md).
+- Shared composition reads at `/api/compositions` and exports omit definitions for hidden apps and workspaces, publications at `/api/environments/:environment/compositions` apply the same filtering, and composition writes, imports and publishes require a matching workflow maintainer team and expected revision; publish validation also rejects hidden or locked app, workspace and widget references as restricted before any publication record changes; see [ADR 0008](../../../docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md).
 - The `Compositions` page offers only maintainable owner projects in its editor, disables save and publish without workflow maintainer access, and relies on backend `403` responses for enforcement; catalogue search only shows visible widgets and marks unavailable entries.
 - The workspace sidebar renders the catalog workspaces returned for the session, which omits hidden workspaces, and its `Actions` section appears only when the role has `manageWidgets` or `manageWorkspaces`.
 - The shell's app route lookup in [shell.ts](../src/app/shell/shell.ts) does not consult `AccessService`, so direct navigation to an app slug opens the app tab when its card decision is locked; hidden apps are not returned by `GET /api/apps` and are not addressable from the catalog.
@@ -80,7 +80,7 @@ The auth feature lives in [features/auth](../src/app/features/auth/auth.routes.t
 - [oauth-storage.ts](../src/app/core/auth/oauth-storage.ts) - pending OAuth request storage and return URL sanitizing.
 - [pkce.ts](../src/app/core/auth/pkce.ts) - URL-safe random values and PKCE code challenge generation.
 - [local-backend.md](../../../tools/local-backend/docs/local-backend.md) - mock backend personas, endpoints, capabilities, catalog behavior, and session behavior.
-- [ADR 0019](../../../docs/adr/0019-admin-managed-app-and-workspace-catalog.md) - shared app and workspace catalog and admin capability decision.
+- [ADR 0007](../../../docs/adr/0007-state-persistence-auth-and-app-catalog.md) - shared app and workspace catalog and admin capability decision.
 - [state-management.md](./state-management.md) - state ownership, persistence, and debugging.
 - [apps-directory.md](./apps-directory.md) - app cards, access filtering, and locked cards.
 - [compositions.md](./compositions.md) - workflow maintainer composition authoring and publication access.

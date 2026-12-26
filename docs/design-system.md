@@ -66,7 +66,7 @@ Chat UI composition follows the same split: generic primitives (`ds-message-bubb
 
 ## Mobile and touch
 
-Components support mobile and coarse-pointer input through shared tokens, Sass helpers, and responsive utilities; see [ADR 0018](./adr/0018-mobile-and-touch-support.md) and [mobile-instructions.md](../.github/instructions/mobile-instructions.md).
+Components support mobile and coarse-pointer input through shared tokens, Sass helpers, and responsive utilities; see [ADR 0006](./adr/0006-showcase-shell-workbench-and-mobile.md) and [mobile-instructions.md](../.github/instructions/mobile-instructions.md).
 
 - Density token scales define `--ds-touch-target-min` (`44px`) and `--ds-form-font-size-min` (`16px`) so touch targets and text-entry sizes stay consistent across themes and densities.
 - `@design-system/styles` provides `pointer-coarse`, `hover-capable`, `touch-target`, `touch-target-square`, `touch-hit-area`, `form-text-size`, and safe-area helpers.

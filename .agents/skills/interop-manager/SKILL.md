@@ -9,7 +9,7 @@ This skill owns `@interop/interop`, the single home for cross-widget messaging, 
 The guiding principle is that interop contracts and runtime stay shared and app-agnostic, while showcase-specific host adapters stay in `apps/showcase`.
 
 Read `AGENTS.md` and `.github/instructions/interop-instructions.md` first.
-Read `libs/interop/docs/index.md` and [ADR 0015](../../../docs/adr/0015-interop-library-and-message-catalog.md) before changing contracts, message types, or runtime behavior.
+Read `libs/interop/docs/index.md` and [ADR 0003](../../../docs/adr/0003-widget-remotes-contract-and-interop.md) before changing contracts, message types, or runtime behavior.
 Read `apps/showcase/docs/app-channels.md` and `apps/showcase/docs/host-commands.md` when changing showcase host adapters.
 Read `widget-manager` for widget component conventions and `state-management` for state ownership and persistence.
 Docs and indexes belong to `doc-manager`, package READMEs to `readme-manager`, decision records to `adr-creator`, and skill changes to `skill-writer`.
@@ -55,7 +55,7 @@ Register any new shared runtime package in `createSharedConfig()` in `tools/modu
 - Update `libs/interop/docs/index.md` and `libs/interop/README.md` when files, behavior, or commands change.
 - Update the root `docs/index.md`, `docs/workspace-projects/shared-libraries.md`, `docs/workspace.md`, showcase docs, widget docs, widget-kit grid docs, and tooling docs when package placement, API names, or links change.
 - Update `.github/instructions/interop-instructions.md`, `AGENTS.md`, and related skills when conventions or boundaries change.
-- Record a new decision with `adr-creator` instead of contradicting ADR 0015 silently.
+- Record a new decision with `adr-creator` instead of contradicting ADR 0003 silently.
 
 ## 5. Validate
 

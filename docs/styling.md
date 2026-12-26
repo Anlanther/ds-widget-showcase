@@ -1,7 +1,7 @@
 # Styling
 
 This guide explains how styling is shared across the design system, showcase, widget remotes, the widget frame, and widget-kit libraries.
-It applies the decisions recorded in [ADR 0002](./adr/0002-design-system-packages-tokens-and-styling.md).
+It applies the decisions recorded in [ADR 0002](./adr/0002-design-system-tokens-styling-and-accents.md).
 Detailed agent rules live in [styling-instructions.md](../.github/instructions/styling-instructions.md) and [mobile-instructions.md](../.github/instructions/mobile-instructions.md); the helper API lives in [design-system-styles.md](../libs/design-system/styles/docs/design-system-styles.md).
 
 ## Styling layers

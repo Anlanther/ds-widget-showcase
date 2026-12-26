@@ -46,8 +46,8 @@ The library builds with the `@nx/angular:package` executor and writes output to 
 
 `widget-frame` is the shared widget shell component library in `libs/widget-frame`, packaged as `@widget-frame/widget-frame`.
 It owns `app-widget-frame`, the widget toolbar header, widget-level header and footer projection slots, loading and error states, and the stretchable content layout used by every widget remote instead of `ds-card`.
-It is a shared widget library rather than a design system component; see [ADR 0006](../adr/0006-shared-widget-libraries-and-grid-toolkit.md).
-Shared widget content that is not shell chrome belongs in `libs/widget-kit/<domain>` packages; see [shared-widget-components.md](../shared-widget-components.md) and [ADR 0006](../adr/0006-shared-widget-libraries-and-grid-toolkit.md).
+It is a shared widget library rather than a design system component; see [ADR 0004](../adr/0004-shared-widget-libraries-and-toolkits.md).
+Shared widget content that is not shell chrome belongs in `libs/widget-kit/<domain>` packages; see [shared-widget-components.md](../shared-widget-components.md) and [ADR 0004](../adr/0004-shared-widget-libraries-and-toolkits.md).
 
 Key paths:
 
@@ -100,7 +100,7 @@ Library builds use the `@nx/angular:package` executor and write output to `dist/
 `widget-kit-chart` is the shared Highcharts toolkit library in `libs/widget-kit/chart`, packaged as `@widget-kit/chart`.
 It provides the `WkChart` component, design-system chart palette and theme rules, common option resolution, DateService datetime axis formatting, credits and licensing configuration, and persisted chart state keys and controller.
 The library is registered in `createSharedConfig()` alongside `highcharts` and its ESM module specifiers as singletons and depends on `@design-system/ui`, `@design-system/tokens`, `@shared-state/shared-state`, `highcharts`, and `@date-service/date-service`.
-See [charts.md](../charts.md) and [ADR 0021](../adr/0021-highcharts-chart-toolkit.md).
+See [charts.md](../charts.md) and [ADR 0004](../adr/0004-shared-widget-libraries-and-toolkits.md).
 
 Key paths:
 

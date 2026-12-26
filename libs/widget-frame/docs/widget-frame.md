@@ -1,8 +1,8 @@
 # Widget Frame
 
 `@widget-frame/widget-frame` provides the shared `app-widget-frame` shell used by every showcase widget remote instead of `ds-card`.
-The library is not part of `@design-system/*` because the frame encodes workbench chrome such as Gridster drag handles, widget tags, grid size display, and widget management actions; see [ADR 0006](../../../docs/adr/0006-shared-widget-libraries-and-grid-toolkit.md).
-Shared widget content that is not shell chrome belongs in `@widget-kit/<domain>` libraries; see [ADR 0006](../../../docs/adr/0006-shared-widget-libraries-and-grid-toolkit.md) and [shared-widget-components.md](../../../docs/shared-widget-components.md).
+The library is not part of `@design-system/*` because the frame encodes workbench chrome such as Gridster drag handles, widget tags, grid size display, and widget management actions; see [ADR 0004](../../../docs/adr/0004-shared-widget-libraries-and-toolkits.md).
+Shared widget content that is not shell chrome belongs in `@widget-kit/<domain>` libraries; see [ADR 0004](../../../docs/adr/0004-shared-widget-libraries-and-toolkits.md) and [shared-widget-components.md](../../../docs/shared-widget-components.md).
 Widget-kit components do not import the frame; each widget renders `app-widget-frame` around shared content.
 
 ## Public API
@@ -74,4 +74,4 @@ The frame consumes `@design-system/styles` through `lib.styleIncludePaths` in `n
 
 Colocated stories in `widget-frame.stories.ts` preview the frame through the shared design-system Storybook configured in `libs/design-system/ui/.storybook`.
 The stories cover expanded and collapsed states, interactive collapse toggling, non-collapsible, manageable toolbar, loading, error, projected header and footer slots, long content, long titles, and a mobile viewport preset.
-Run `npx nx run design-system:storybook`, or `npx nx run design-system:build-storybook` and `npm run test:deploy-storybook` for the static build smoke test; see [ADR 0036](../../../docs/adr/0036-type-scoped-widget-collapse-and-frame-storybook.md).
+Run `npx nx run design-system:storybook`, or `npx nx run design-system:build-storybook` and `npm run test:deploy-storybook` for the static build smoke test; see [ADR 0006](../../../docs/adr/0006-showcase-shell-workbench-and-mobile.md).

@@ -13,7 +13,7 @@ Read `docs/workflows.md` first for every workflow file and its inputs.
 Read `docs/deployment.md` for site and widget deployment environments, inputs, selection, mock output and tags.
 Read `docs/widget-release-playbook.md` for widget release publication, registration, promotion, rollback and disable steps, and `configuration/docs/widget-release-model.md` for record contracts and compatibility rules.
 Read `configuration/docs/launch-gates.md` before any production claim or approval change, and `tools/releases/docs/releases.md` with `tools/local-backend/docs/local-backend.md` for release commands and API authorization.
-Read `docs/adr/0012-manual-deployments-and-tags.md`, `docs/adr/0026-deployed-widget-catalogue-and-per-project-release-pointers.md`, `docs/adr/0027-release-compatibility-policy.md`, `docs/adr/0031-workflow-expansion-launch-gates-and-pilot-measurements.md` and `docs/adr/0038-manual-widget-deployment-workflow.md` when the question is about why the release model or workflow is designed this way.
+Read `docs/adr/0009-deployments-releases-and-compatibility.md` and `docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md` when the question is about why the release model, launch gates, or workflow is designed this way.
 
 This skill operates existing workflows and release tools; it does not edit release policy, project records, launch gates or reviewed release records as a side effect.
 Use `domain-manager` for project, ownership or launch-gate record changes, `adr-creator` for design decisions and `doc-manager` for documentation changes.
@@ -134,10 +134,10 @@ Answer from the current docs and records, not memory:
 | Question topic                                                     | Read first                                                                                                                        |
 | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
 | What each workflow does and how to trigger it                      | `docs/workflows.md` and the workflow YAML file                                                                                    |
-| Site environments, endpoints, tags and Showcase/Storybook behavior | `docs/deployment.md` and `docs/adr/0012-manual-deployments-and-tags.md`                                                           |
-| Widget deployment inputs, selection and mock destination           | `docs/deployment.md#widget-deployments`, `docs/adr/0038-manual-widget-deployment-workflow.md`                                     |
+| Site environments, endpoints, tags and Showcase/Storybook behavior | `docs/deployment.md` and `docs/adr/0009-deployments-releases-and-compatibility.md`                                                |
+| Widget deployment inputs, selection and mock destination           | `docs/deployment.md#widget-deployments`, `docs/adr/0009-deployments-releases-and-compatibility.md`                                |
 | Widget release publication, promotion, rollback, disable           | `docs/widget-release-playbook.md` and `configuration/docs/widget-release-model.md`                                                |
-| Compatibility and host contract rules                              | `configuration/docs/widget-release-model.md`, `tools/releases/docs/releases.md` and ADR 0027                                      |
+| Compatibility and host contract rules                              | `configuration/docs/widget-release-model.md`, `tools/releases/docs/releases.md` and ADR 0009                                      |
 | Production readiness and approvals                                 | `configuration/docs/launch-gates.md`, `configuration/launch-gates.json` and project records                                       |
 | What is currently released in an environment                       | `configuration/releases/`, `configuration/environments/` and `GET /api/catalogues/:environment` when the local backend is running |
 

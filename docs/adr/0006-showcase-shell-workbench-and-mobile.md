@@ -1,0 +1,118 @@
+# ADR 0006: Showcase Shell, Workbench, and Mobile
+
+## Status
+
+Accepted
+
+## Scope
+
+- `showcase`
+- `workbench`
+- `shell`
+- `grid`
+- `design-system`
+- `widget`
+- `widget-frame`
+- `local-backend`
+
+## Context
+
+Showcase hosts a permanent Apps directory, My Apps, and closable workspace tabs; users add, move, resize, collapse, and configure widgets per workspace.
+Open apps and workspaces must stay mounted so widgets in hidden tabs keep receiving messages and preserving local state.
+Workspaces need viewport-fit and optional scrolling layouts, free placement, responsive compact behavior on phones, and type-scoped widget collapse.
+Workspace layout mode and metadata belong to shared workspace catalog configuration rather than per-user preference state.
+
+## Decision
+
+### Shell, grouped tabs, and app routes
+
+- Use `angular-gridster2` for workspace layout with a 12-column grid, drag only from `.widget-drag-handle`, resize on east, south, and southeast edges, and `pushItems` enabled so widgets cannot overlap.
+- Keep layout algorithms in pure helpers (`widget-layout.ts`) and place states in route-scoped stores, seeding widgets from workspace tabs and discovered catalog metadata.
+- Give `DsTabItem` an optional `group` field rendering a presentation-only divider between adjacent groups while keeping one `role="tablist"` and existing keyboard and ARIA behavior.
+- Group showcase tabs into `apps`, `personal`, and `workspaces`, and extract `AppShell` under `apps/showcase/src/app/shell/` owning the tab bar, tab state, top-bar controls, notice, and widget state seeding.
+- Keep `features/apps` and `features/workbench` as peer features, with `WorkspacePage` owning workspace content and shared federation metadata discovery in `core/federation/`.
+- Make app cards open closable shell tabs keyed by app ID with kebab-case routes derived from the app name, reusing the existing tab when open, and ensure catalog app tabs contain one instance of their widget.
+- Use one wildcard shell route so the shell stays mounted across URL changes, parse and sync routes with shell utilities, and keep tab and navigation state in a route-scoped `ShellNavigationStore` with workspace selection in a route-scoped `WorkspaceSelectionStore` keyed by tab ID.
+- Keep reserved route segments `apps`, `my-apps`, and `workspaces` ahead of app slugs, and redirect unknown paths to the default Overview tab.
+
+### Keep open workbenches mounted
+
+- Render every open tab's `WorkspacePage` and every workspace grid at once, hiding inactive panels with `hidden` and `inert` and recalculating Gridster layout when a hidden grid becomes visible.
+- Keep widget local state alive across tab and workspace switches and reset it only on tab close or page reload, and isolate the active workbench notice from hidden pages.
+- Keep the state debugging aid additive and dev-only: use Angular DevTools as the primary tool, keep `debugName` on signals, computeds, linked signals, effects, and resources, and expose a dev-only `__showcase` bridge behind `isDevMode()`.
+
+### Workspace sidebar and metadata
+
+- Build the workspace sidebar from design system primitives, showing the `Actions` section only for roles with management capabilities (widget menu and edit workspace buttons), followed by the workspace list and app channel selector.
+- Make the expanded sidebar resizable from `200` to `420` pixels with a default of `264` pixels through an accessible separator supporting pointer and keyboard input, and make the collapsed sidebar an icon rail.
+- Keep collapsed and width state in a route-scoped `WorkspaceSidebarStore` so it survives tab switches and resets on reload.
+- Keep the floating widget menu for searching and adding widgets, controlled by the sidebar button and closable from its header, the sidebar button, or workspace selection.
+- Keep workspace metadata (label, icon, description, optional badge and variant) in the shared catalog in [ADR 0007](./0007-state-persistence-auth-and-app-catalog.md), edited through the workspace editor and delete confirmation dialog; clearing a badge clears its variant too.
+
+### Grid sizing, layout modes, and free placement
+
+- Observe the grid host with `ResizeObserver`, coalesce callbacks with `requestAnimationFrame`, call `gridster.api.resize()` when size changes, and recompute on hidden-to-visible activation.
+- Keep `CompactType.None` so drag and drop honors intentional vertical gaps and lower rows, while `pushItems` prevents overlap; keep saved layouts in row and column units with no migration or upward compaction.
+- Add `layoutMode: "fit" | "scroll"` to the shared workspace catalog record, defaulting to `"fit"` for new, existing, and seeded workspaces, persisted through workspace catalog endpoints, and only changeable by users with `manageWorkspaces`.
+- Fit mode (`GridType.Fit`) derives `minRows` from the measured height and target 72 pixel row height so workspaces fit the viewport without internal scrolling; scroll mode (`GridType.VerticalFixed` at the same row height) scrolls inside the workspace grid while the shell, page, sidebar, and frames stay viewport-fixed.
+- Keep the shell host at `100dvh` with `overflow: hidden`, keep workspace and grid wrappers constrained with `min-height: 0`, remove the grid's `480px` minimum height, keep the sidebar internally scrollable, and hide the layout-mode toggle in compact mode.
+
+### Type-scoped widget collapse
+
+- Store collapsed state per user keyed by stable widget type ID in a root `WidgetCollapseStore`, persisted through an ungated per-user `/api/me/widget-collapse` resource, hydrated during session initialization, and reset on logout.
+- Expose `collapsible` and `collapsed` through `WidgetHostInputs` and a `toggle-collapse` `WidgetAction` handled in `WorkspaceGrid`; allow collapse for every role and for locked widgets.
+- Render collapsed Gridster items at one row with per-item bounds, disable drag and resize for them, ignore layout events for collapsed items, and leave the saved `WidgetLayout` untouched so expanding restores geometry.
+- Render collapsed compact stack cards at `WIDGET_STACK_COLLAPSED_HEIGHT` with full width and reorder controls, and do not reflow other widgets on collapse.
+- Keep type-level collapse preferences independent of catalog deletion cascade cleanup and treat entries for retired types as harmless.
+
+### Mobile and touch support
+
+- Add `DsMediaQueryService` in `@design-system/ui` as a cached signal-based `matchMedia` wrapper and use it to switch the workbench into compact mode at up to `lg` (900px).
+- Apply shared touch sizing under `pointer: coarse` to buttons, icon buttons, drag handles, tabs, menus, form controls, pickers, paginator, list and nav items, chips, tree rows, stepper headers, and switch hit areas, and keep hover styling behind `hover-capable`.
+- Make `ds-dialog` a full-width bottom sheet below `sm` with `dvh` height, internal scrolling, safe-area padding, and reduced motion; make `ds-bottom-sheet` `dvh` and safe-area aware; cap menu, select, autocomplete, and picker panels to the viewport; make snackbars safe-area aware; skip hover tooltips on touch; and listen to `visualViewport` for anchored overlays.
+- Scroll the active tab into view, compact tab-bar padding below `sm`, wrap toolbars below `md`, allow horizontal stepper scrolling below `md`, reflow paginator controls below `sm`, and add pointer-based tree drag handling for touch and pen.
+- Replace the stacked sidebar in compact mode with a compact workspace bar and overlay drawer built from `ds-sidenav-container`, render widgets as a vertically scrolling full-width stack ordered by layout `y` then `x`, and derive card heights from saved row counts; keep the 12-column persisted layout unchanged.
+- Let workspace admins reorder stacked widgets with move up and down buttons that swap layouts through `findAvailableLayout`, present the widget menu as a docked panel in compact mode, present dialogs as bottom sheets, add safe-area padding and `100dvh` to shell and auth pages, and add `viewport-fit=cover` and `interactive-widget=resizes-content` to the viewport meta tag.
+
+## Alternatives considered
+
+- **Render only the active tab or workspace** - rejected because hidden widgets must stay subscribed and keep local state.
+- **Keep inactive panels offscreen or use retained messages or cross-window channels** - rejected because `hidden` and `inert` remove hidden UI from focus and accessibility trees while keeping subscriptions.
+- **Add a tab `variant` or `kind` or separate tablists per group** - rejected because page-type names are app-specific and multiple tablists complicate keyboard navigation.
+- **Add separate route components per app or leave the URL unchanged** - rejected because the shell would unmount and tabs would not be shareable.
+- **Use the widget `type` as the route slug or map seeded tabs by name** - rejected because app names are the source of endpoints and can overlap seeded IDs.
+- **Store layout or metadata in `localStorage` or a global store** - rejected because persisted state belongs in the backend and session state is route-scoped.
+- **Keep Gridster fixed-height scrolling always or suppress its scrollbar** - rejected because widgets must fill the viewport height and the workspace must fit without scrolling by default.
+- **Use upward or downward compaction** - rejected because upward compaction fights intentional placement and downward compaction blocks upward placement.
+- **Make scrolling the only layout or store the layout mode per user** - rejected because viewport-fit stays the default and the mode is shared workspace configuration.
+- **Key collapse state per placement, store it in workspace-widgets or preferences, or unmount collapsed bodies** - rejected because collapse is type-scoped, available to all roles, and must keep widget internals alive.
+- **Reflow other widgets on collapse or keep drag enabled while collapsed** - rejected because it rewrites free placement gaps and complicates geometry.
+- **Rescale Gridster columns on narrow viewports or enable Gridster mobile stacking** - rejected because persisted layouts would need migration and responsive navigation and controls would stay cramped.
+- **Add a fourth touch density preset or force `maximum-scale=1`** - rejected because density presets are visual choices and disabling user zoom hurts accessibility.
+- **Create a second Storybook target for `widget-frame`** - rejected because the shared Storybook already discovers widget libraries.
+
+## Consequences
+
+- Users can open apps from cards and URLs, keep tabs and workspaces alive, drag and resize with Gridster, choose per-workspace fit or scroll layouts, and collapse widgets by type across placements.
+- More remotes stay loaded, hidden grids recalculate on activation, and only the active tab and workspace are interactive or exposed to assistive technology.
+- Fit mode displays saved gaps without compaction; scroll mode can place widgets below the viewport.
+- Compact mobile mode switches from Gridster to a stacked feed with move-button reordering, and desktop layout data stays unchanged.
+- Layout mode changes affect every user of a workspace, while collapse preferences survive widget removal until changed.
+
+## References
+
+- [workspace-widgets.md](../../apps/showcase/docs/workspace-widgets.md)
+- [apps-directory.md](../../apps/showcase/docs/apps-directory.md)
+- [state-management.md](../../apps/showcase/docs/state-management.md)
+- [app-channels.md](../../apps/showcase/docs/app-channels.md)
+- [widget-frame.md](../../libs/widget-frame/docs/widget-frame.md)
+- [styling.md](../styling.md)
+- [design-system-styles.md](../../libs/design-system/styles/docs/design-system-styles.md)
+- [local-backend.md](../../tools/local-backend/docs/local-backend.md)
+- `apps/showcase/src/app/shell/shell.ts`
+- `apps/showcase/src/app/features/workbench/workspace-page.ts`
+- `apps/showcase/src/app/features/workbench/components/workspace-grid/`
+- `apps/showcase/src/app/features/workbench/components/workspace-sidebar/workspace-sidebar.ts`
+- `apps/showcase/src/app/core/state/widget-collapse.store.ts`
+- `tests/shell/workbench-layout.spec.ts`
+- `tests/shell/mobile.spec.ts`

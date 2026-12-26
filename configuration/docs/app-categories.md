@@ -58,4 +58,4 @@ Accent keys are generic palette names from `libs/design-system/tokens/themes/*.j
 5. Run `npx nx run projects:check`, `npx nx run projects:test`, `npx nx run local-backend:test`, and `npx nx run design-system-tokens:check-generated`.
 6. Call `POST /api/dev/reset` or delete `tmp/local-backend/state.json` and restart the local backend when changed seeds or legacy state normalization must be picked up.
 
-See [ADR 0037](../../docs/adr/0037-configurable-accent-palette-and-app-category-accents.md) for the decision, [design-system-tokens.md](../../libs/design-system/tokens/docs/design-system-tokens.md) for the accent palette and `--ds-accent-width`, and [local-backend.md](../../tools/local-backend/docs/local-backend.md) for endpoint and validation behavior.
+See [ADR 0002](../../docs/adr/0002-design-system-tokens-styling-and-accents.md) for the decision, [design-system-tokens.md](../../libs/design-system/tokens/docs/design-system-tokens.md) for the accent palette and `--ds-accent-width`, and [local-backend.md](../../tools/local-backend/docs/local-backend.md) for endpoint and validation behavior.

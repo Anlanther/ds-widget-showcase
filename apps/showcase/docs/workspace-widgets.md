@@ -98,7 +98,7 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 - Workspace admins can reorder stacked widgets with move up and move down buttons; `WorkspaceGridStack` emits the new upper and lower widget pair and `WorkspaceGrid` swaps layouts through `findAvailableLayout` so the pair stays non-overlapping while other widgets keep their positions.
 - The widget menu renders docked to the workspace main area in compact mode, hiding drag and collapse controls, and dialogs use the responsive `ds-dialog` bottom-sheet presentation below `sm`.
 - Above `lg`, the existing resizable sidebar, Gridster 12-column layout, drag handles, and resize handles remain; the sidebar scrolling layout toggle is not rendered in the compact drawer because the stack already scrolls.
-- This mode supersedes the narrow-width no-scrollbar consequence of [ADR 0013](../../../docs/adr/0013-viewport-fit-workbench-grid-layout.md) for compact viewports; see [ADR 0018](../../../docs/adr/0018-mobile-and-touch-support.md).
+- Compact viewports use the mobile stacked layout instead of the desktop Gridster layout; see [ADR 0006](../../../docs/adr/0006-showcase-shell-workbench-and-mobile.md).
 
 ## State and lifetime
 
@@ -108,8 +108,8 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 
 Widget instances are added directly from the floating widget menu, `WidgetEditorDialog` edits widgets in the active workspace page and also supports add mode, and opening an app tab ensures its catalog workspace `widgetTypes` in every workspace definition through `ensureWidgetFromDefinition()`.
 Shared composition definitions live in the local backend at `/api/compositions` with stable app, workspace and placement IDs, layout and required versioned interop links, while per-user placements and layout live in `/api/me/workspace-widgets`; the host creates per-user placements from catalog `widgetTypes`.
-Workflow maintainers author shared compositions through the `Compositions` tab, catalogue search, versioned import and export and revision-checked publication records in `/api/environments/:environment/compositions`; see [compositions.md](./compositions.md) and [ADR 0029](../../../docs/adr/0029-workflow-maintainer-composition-authoring-and-promotion.md).
-Composition writes and publications are revision-checked and validated against the app catalog, project registry, data-only widget metadata catalogue and environment catalogue snapshot, so unavailable, restricted or incompatible references fail before publication; the shared record model is recorded in [ADR 0024](../../../docs/adr/0024-shared-composition-definitions-and-revisioned-authoring.md).
+Workflow maintainers author shared compositions through the `Compositions` tab, catalogue search, versioned import and export and revision-checked publication records in `/api/environments/:environment/compositions`; see [compositions.md](./compositions.md) and [ADR 0008](../../../docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md).
+Composition writes and publications are revision-checked and validated against the app catalog, project registry, data-only widget metadata catalogue and environment catalogue snapshot, so unavailable, restricted or incompatible references fail before publication; the shared record model is recorded in [ADR 0008](../../../docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md).
 Collapsed widget types are stored per user by `WidgetCollapseStore` in [widget-collapse.store.ts](../src/app/core/state/widget-collapse.store.ts) through [widget-collapse.persistence.ts](../src/app/core/state/widget-collapse.persistence.ts) and `/api/me/widget-collapse`; they hydrate during session initialization, save with a debounced serialized queue, and reset on logout.
 Because collapse is type-scoped rather than placement-scoped, removing a widget or workspace intentionally leaves the user's collapsed type preference in place for future placements of that type.
 Removing a widget deletes it from the store, clears its entry in `SharedStateService`, and calls `WidgetStateStore.removeWidget({ appId, workspaceId, widgetId })` so every saved widget state slice, including grid snapshots, for that placement is pruned.
@@ -131,7 +131,7 @@ Deleting a workspace or app in the backend also prunes matching per-user workspa
 - [workspace-grid-canvas.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid-canvas/workspace-grid-canvas.ts) also recalculates Gridster when a hidden grid becomes active so layout, drag, resize, and hit testing remain aligned.
 - Closing an app tab destroys its workspace page, unsubscribes its widgets, and resets widget local state.
 - Hidden workbench pages cannot overwrite the active workbench notice.
-- See [app-channels.md](./app-channels.md), [ADR 0009](../../../docs/adr/0009-showcase-shell-and-workbench.md), [ADR 0013](../../../docs/adr/0013-viewport-fit-workbench-grid-layout.md), [ADR 0018](../../../docs/adr/0018-mobile-and-touch-support.md), and [ADR 0034](../../../docs/adr/0034-free-workbench-placement-and-optional-scrolling-layouts.md).
+- See [app-channels.md](./app-channels.md) and [ADR 0006](../../../docs/adr/0006-showcase-shell-workbench-and-mobile.md).
 
 ## Grid and dialog behavior
 

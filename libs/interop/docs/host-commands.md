@@ -2,15 +2,15 @@
 
 `@interop/interop` provides a generic host command layer so widget remotes can trigger host behaviour without importing showcase code or each other.
 The contract lives in [`host-command.model.ts`](../src/lib/host-command/host-command.model.ts) and the shared singleton service lives in [`host-command.service.ts`](../src/lib/host-command/host-command.service.ts).
-See [ADR 0005](../../../docs/adr/0005-widget-contract-messaging-and-host-commands.md) and [ADR 0015](../../../docs/adr/0015-interop-library-and-message-catalog.md) for the decisions.
+See [ADR 0003](../../../docs/adr/0003-widget-remotes-contract-and-interop.md) for the decisions.
 
 ## Command types
 
-| Enum member                        | Wire value              | Payload interface                 | Payload shape                                                                                   |
-| ---------------------------------- | ----------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `HostCommandType.AppOpen`          | `app.open`              | `HostAppOpenPayload`              | `{ readonly appId: string; readonly workspaceId?: string }`                                     |
-| `HostCommandType.NavigationSetLocked` | `navigation.setLocked` | `HostNavigationSetLockedPayload` | `{ readonly locked: boolean }`                                                                  |
-| `HostCommandType.NotificationShow` | `notification.show`     | `HostNotificationShowPayload`     | `{ readonly notification: HostNotificationRequest }`                                            |
+| Enum member                           | Wire value             | Payload interface                | Payload shape                                               |
+| ------------------------------------- | ---------------------- | -------------------------------- | ----------------------------------------------------------- |
+| `HostCommandType.AppOpen`             | `app.open`             | `HostAppOpenPayload`             | `{ readonly appId: string; readonly workspaceId?: string }` |
+| `HostCommandType.NavigationSetLocked` | `navigation.setLocked` | `HostNavigationSetLockedPayload` | `{ readonly locked: boolean }`                              |
+| `HostCommandType.NotificationShow`    | `notification.show`    | `HostNotificationShowPayload`    | `{ readonly notification: HostNotificationRequest }`        |
 
 `HostCommand` is a discriminated union built from `HostCommandType` and `HostCommandPayloadMap`.
 `HostCommandResult` is `{ ok: true }` or `{ ok: false, reason }`.

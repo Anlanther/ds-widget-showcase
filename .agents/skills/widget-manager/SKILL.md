@@ -9,11 +9,11 @@ This skill owns showcase workbench widgets and their Module Federation remotes u
 Each widget is an independently deployable Angular remote that exposes `./Widget` and `./Metadata`, and showcase loads it at runtime through the shared Angular and design system runtimes.
 The domain folder matches the widget's `domain:<id>` tag and the group matches `configuration/domains/<domain>.json`.
 Read `configuration/docs/index.md` for configuration documentation, and read `configuration/docs/widget-lifecycle.md` when changing lifecycle records, reviewing the Lifecycle console, or following the manual retirement, replacement, merge and deletion procedure; lifecycle changes stay in reviewed configuration with no mutation tooling.
-Nx names, container names, widget type IDs, ports and build artifact paths stay stable through path moves and maintainer transfers; see [ADR 0032](../../../docs/adr/0032-capability-grouped-widget-layout.md) and [ADR 0025](../../../docs/adr/0025-domain-nested-widget-layout-and-stable-identity.md).
+Nx names, container names, widget type IDs, ports and build artifact paths stay stable through path moves and maintainer transfers; see [ADR 0005](../../../docs/adr/0005-widget-layout-generator-local-development-and-tests.md).
 
 Read `AGENTS.md`, `.github/instructions/angular-instructions.md`, and `.github/instructions/mobile-instructions.md` first.
 Read `.github/instructions/nx-instructions.md` when touching Nx project configuration, `.github/instructions/dates-instructions.md` when touching date or time behavior, and `.github/instructions/test-ids-instructions.md` when adding or changing `data-test` attributes.
-Read `docs/adr/0004-widget-remotes-and-shared-runtime.md` and `docs/adr/0005-widget-contract-messaging-and-host-commands.md` before changing shared runtime, widget contracts, or host-remote communication.
+Read `docs/adr/0003-widget-remotes-contract-and-interop.md` before changing shared runtime, widget contracts, or host-remote communication.
 Reusable design system primitives belong to `ds-manager`, shared widget components to `widget-kit-manager` and `libs/widget-kit/<domain>`, shared SCSS and styling rules to `styling-manager`, interop messaging and host commands to `interop-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and state ownership to `state-management`.
 Every path is relative to the project root.
 
