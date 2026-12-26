@@ -3,6 +3,7 @@
 This reference collects the common local build, serve, test, lint, validation and generation commands for the Nx workspace.
 For workspace layout and configuration, see [workspace.md](./workspace.md).
 For per-project paths and build outputs, see [workspace-projects.md](./workspace-projects.md).
+For the serveable widget inventory and widget serving shortcuts, see [serving-widgets.md](../apps/widgets/docs/serving-widgets.md).
 
 ## Build
 
@@ -110,27 +111,30 @@ npm run test:release
 Start the local backend on port `4400`:
 
 ```sh
-npx nx run local-backend:serve
+npm run serve:backend
 ```
 
 Start the local widget gateway on port `4300`:
 
 ```sh
-npx nx run local-widget-host:serve
+npm run serve:gateway
 ```
 
 Start showcase on port `4200` with the local manifest proxy:
 
 ```sh
-npx nx run showcase:local
+npm run serve:showcase
 ```
 
-Start selected widget dev servers by widget or project, or omit the selector to start every discovered widget:
+Start selected widget dev servers by widget, project or domain, or omit the selector to start every discovered widget:
 
 ```sh
-npx nx run local-widget-host:serve-widgets
-npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-message
-npx nx run local-widget-host:serve-widgets --projects=issuer-research
+npm run serve:widgets
+npm run serve:widgets -- --widgets=send-message,receive-message
+npm run serve:widgets -- --projects=issuer-research
+npm run serve:widgets -- --domains=investment-research
+npm run serve:widgets:core
+npm run serve:widgets:issuer-research
 ```
 
 Regenerate the local development manifest:

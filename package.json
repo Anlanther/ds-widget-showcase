@@ -15,7 +15,19 @@
         "test:deploy-storybook": "playwright test --config playwright.deploy-storybook.config.ts",
         "test:release": "node tests/release/prepare-registry.mjs && playwright test --config playwright.release.config.ts",
         "test:pages-showcase": "npm run test:deploy-showcase",
-        "test:storybook": "npm run test:deploy-storybook"
+        "test:storybook": "npm run test:deploy-storybook",
+        "serve:backend": "nx run local-backend:serve",
+        "serve:gateway": "nx run local-widget-host:serve",
+        "serve:showcase": "nx run showcase:local",
+        "serve:widgets": "nx run local-widget-host:serve-widgets",
+        "serve:widgets:core": "nx run local-widget-host:serve-widgets --domains=core",
+        "serve:widgets:investment-research": "nx run local-widget-host:serve-widgets --domains=investment-research",
+        "serve:widgets:portfolio-management": "nx run local-widget-host:serve-widgets --domains=portfolio-management",
+        "serve:widgets:trading-execution": "nx run local-widget-host:serve-widgets --domains=trading-execution",
+        "serve:widgets:showcase-examples": "nx run local-widget-host:serve-widgets --projects=showcase-examples",
+        "serve:widgets:issuer-research": "nx run local-widget-host:serve-widgets --projects=issuer-research",
+        "serve:widgets:portfolio-exposure": "nx run local-widget-host:serve-widgets --projects=portfolio-exposure",
+        "serve:widgets:order-execution": "nx run local-widget-host:serve-widgets --projects=order-execution"
     },
     "devDependencies": {
         "@analogjs/vite-plugin-angular": "^3.2.0",
