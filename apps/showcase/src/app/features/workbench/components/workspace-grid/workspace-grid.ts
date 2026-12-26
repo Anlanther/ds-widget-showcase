@@ -2,7 +2,10 @@ import { Component, computed, inject, input, output } from "@angular/core";
 import { DsEmptyState } from "@design-system/ui";
 import type { WidgetAction } from "@shared-state/shared-state";
 import { AccessService } from "../../../../core/state/access.service";
-import type { WorkspaceWidget } from "../../models/workbench.model";
+import type {
+    WorkspaceLayoutMode,
+    WorkspaceWidget,
+} from "../../models/workbench.model";
 import { findAvailableLayout } from "../../state/workbench/widget-layout";
 import { WorkbenchStore } from "../../state/workbench/workbench.store";
 import { WorkspaceGridCanvas } from "./workspace-grid-canvas/workspace-grid-canvas";
@@ -29,6 +32,7 @@ export class WorkspaceGrid {
     readonly active = input<boolean>(true);
     readonly loading = input<boolean>(false);
     readonly compact = input<boolean>(false);
+    readonly layoutMode = input<WorkspaceLayoutMode>("fit");
     readonly canManageWidgets = input<boolean>(false);
     readonly editWidget = output<WorkspaceWidget>();
     readonly removeWidget = output<WorkspaceWidget>();

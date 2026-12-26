@@ -45,6 +45,7 @@ export function createSeedCatalog() {
                         icon: "layers",
                         description:
                             "Send, receive, and log messages together across one workspace.",
+                        layoutMode: "fit",
                         widgetTypes: [
                             "send-message",
                             "receive-message",
@@ -75,6 +76,7 @@ export function createSeedCatalog() {
                         icon: "code",
                         description:
                             "Host command controls for navigation, locking, and notifications.",
+                        layoutMode: "fit",
                         widgetTypes: ["showcase-console"],
                         createdAt: now,
                         updatedAt: now,
@@ -85,6 +87,7 @@ export function createSeedCatalog() {
                         icon: "bell",
                         description:
                             "Messaging workspace used to verify workspace targeting.",
+                        layoutMode: "fit",
                         widgetTypes: [
                             "send-message",
                             "receive-message",
@@ -115,6 +118,7 @@ export function createSeedCatalog() {
                         icon: "grid",
                         description:
                             "Editable and server-paged order grids with persisted column state beside order charts.",
+                        layoutMode: "fit",
                         widgetTypes: ["core-grid", "core-chart"],
                         createdAt: now,
                         updatedAt: now,
@@ -141,6 +145,7 @@ export function createSeedCatalog() {
                         icon: "sparkles",
                         description:
                             "Streaming mock assistant with conversation history and attachments.",
+                        layoutMode: "fit",
                         widgetTypes: ["core-chat"],
                         createdAt: now,
                         updatedAt: now,

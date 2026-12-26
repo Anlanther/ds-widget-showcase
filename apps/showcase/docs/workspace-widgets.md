@@ -2,7 +2,7 @@
 
 Showcase renders every workspace's widgets on an angular-gridster2 grid with drag and resize support.
 [workspace-page.ts](../src/app/features/workbench/workspace-page.ts) renders the active workspace tab and composes the workspace navigation, grids, widget menu, and editor dialogs.
-[workspace-sidebar.ts](../src/app/features/workbench/components/workspace-sidebar/workspace-sidebar.ts) owns the adjustable, collapsible workspace sidebar and its action section.
+[workspace-sidebar.ts](../src/app/features/workbench/components/workspace-sidebar/workspace-sidebar.ts) owns the adjustable, collapsible workspace sidebar, its action section, and the admin-only scrolling layout toggle.
 [workspace-compact-bar.ts](../src/app/features/workbench/components/workspace-compact-bar/workspace-compact-bar.ts) renders the compact workspace header with the active workspace and drawer trigger.
 [workspace-drawer.ts](../src/app/features/workbench/components/workspace-drawer/workspace-drawer.ts) wraps the workspace sidebar in the compact overlay drawer with its header and close control.
 [workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts) owns access filtering, widget view composition, layout persistence callbacks, and switching between the compact stack and desktop canvas.
@@ -40,13 +40,17 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 - The sidebar width is adjustable from `200` to `420` pixels with a default of `264` pixels through [workspace-sidebar.constants.ts](../src/app/features/workbench/constants/workspace-sidebar.constants.ts).
 - The resize separator supports pointer dragging and keyboard arrow, Home, and End keys, with `aria-orientation`, value bounds, and a pixel value text.
 - Collapsing the sidebar turns it into an icon rail that keeps icon-only action buttons, the channel icon, the collapse control, and each workspace icon in the list, with accessible labels.
+- The Layout section renders a `Scrolling layout` toggle that reflects the active workspace's `layoutMode` and emits an intent to `WorkspacePage`; it is hidden in the compact drawer and disabled with an explanatory hint for roles without `manageWorkspaces`.
+- Toggling the layout writes the complete workspace catalog input plus the new `layoutMode` through `AppCatalogStore.updateWorkspace()`, preserving the workspace label, icon, description, and badge.
 - [workspace-sidebar.store.ts](../src/app/features/workbench/state/workspace-sidebar/workspace-sidebar.store.ts) is the route-scoped store for sidebar collapsed and width state, so the layout survives workspace tab switches while the shell stays mounted.
 - [workspace-selection.store.ts](../src/app/features/workbench/state/workspace-selection/workspace-selection.store.ts) keeps selected workspace IDs keyed by shell tab ID, and `WorkspacePage` reads its active workspace from that store so host commands can target a specific workspace.
 - While the host navigation lock is active, workspace sidebar switches are blocked with a warning snackbar and the sidebar selection stays on the active workspace.
-- Catalog workspaces are defined by `CatalogWorkspace` in [catalog-app.model.ts](../src/app/features/apps/models/catalog-app.model.ts) with `key`, `label`, `icon`, `description`, optional `badge` and `badgeVariant`, `widgetTypes`, and timestamps; `WorkspaceConfig` in [workbench.model.ts](../src/app/features/workbench/models/workbench.model.ts) adds the tab workspace `id`, stable `key`, and widget seed list.
+- Catalog workspaces are defined by `CatalogWorkspace` in [catalog-app.model.ts](../src/app/features/apps/models/catalog-app.model.ts) with `key`, `label`, `icon`, `description`, `layoutMode`, optional `badge` and `badgeVariant`, `widgetTypes`, and timestamps; `WorkspaceConfig` in [workbench.model.ts](../src/app/features/workbench/models/workbench.model.ts) adds the tab workspace `id`, stable `key`, and widget seed list.
+- `layoutMode` is `"fit"` or `"scroll"` and defaults to `"fit"` for new, seeded, and existing catalog workspaces without the field.
 - [workspace-editor-dialog.ts](../src/app/features/workbench/components/workspace-editor-dialog/workspace-editor-dialog.ts) supports add and edit modes for workspace metadata and validates the required name and icon fields.
 - [workspace-page.ts](../src/app/features/workbench/workspace-page.ts) sends workspace create, update, and delete intent methods to `AppCatalogStore`, which persists them through `/api/apps/:appId/workspaces` and applies validated server responses.
-- The backend derives a unique immutable workspace `key` from the label when a workspace is created, and editing a workspace updates its label, icon, description, and badge without changing its key or widget placements.
+- The backend derives a unique immutable workspace `key` from the label when a workspace is created, and editing a workspace updates its label, icon, description, badge, and layout mode without changing its key or widget placements.
+- Editing workspace metadata through `WorkspaceEditorDialog` preserves the existing `layoutMode`; new workspaces start in fit mode.
 - Removing a workspace badge in the editor clears both badge and badge variant from the catalog workspace instead of leaving the previous badge behind.
 - Deleting a workspace opens a confirmation dialog (`workspace-delete-dialog`), removes the workspace from the catalog, and prunes its widget placements and persisted widget state; the last workspace cannot be deleted and the backend rejects it with `409`.
 - The workspace page shows a `workspace-catalog-error` banner when `AppCatalogStore.saveError()` is set.
@@ -57,7 +61,7 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 - Only the `workspace-admin` role grants `manageWidgets`, `manageWorkspaces`, `manageApps`, and `switchAppChannel`; `workspace-member` and `workspace-viewer` receive all four capabilities as `false`.
 - [access.service.ts](../src/app/core/state/access.service.ts) exposes readonly `role`, `canManageWidgets`, `canManageWorkspaces`, `canManageApps`, and `canSwitchAppChannel` computed signals derived from the session, so components do not check group or role names.
 - The sidebar renders the `Actions` section with `Widgets`, `Add workspace`, `Edit workspace`, and `Delete workspace` only when the signed-in role has `manageWidgets` or `manageWorkspaces`; roles without those capabilities do not see the section.
-- The workspace editor dialog, sidebar workspace actions, and workspace delete confirmation are gated by `canManageWorkspaces()`, and the add and edit actions save through `AppCatalogStore`.
+- The workspace editor dialog, sidebar workspace actions, scrolling layout toggle, and workspace delete confirmation are gated by `canManageWorkspaces()`, and the add, edit, and layout toggle actions save through `AppCatalogStore`.
 - The widget frame toolbar hides drag handles, edit, and remove actions for roles without `manageWidgets` and for locked widgets, because the workspace grid passes `manageable` only when management is allowed and the widget is not locked.
 - The workspace grid is read-only for roles without `manageWidgets`, so widget layout changes stay under the same role; `WorkspaceGrid` omits hidden widgets and the Gridster canvas disables drag and resize for locked widgets.
 - The local backend rejects `PUT /api/me/workspace-widgets` without `manageWidgets`, workspace catalog writes under `/api/apps/:appId/workspaces` without `manageWorkspaces`, and app catalog writes under `/api/apps` without `manageApps` with HTTP `403`; see [auth-and-access.md](./auth-and-access.md) for the access model.
@@ -82,7 +86,7 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 - Each stacked card derives its height from the saved row count through `widgetStackHeightForRows()` and keeps the persisted 12-column layout unchanged, so desktop Gridster behavior and stored layouts stay compatible.
 - Workspace admins can reorder stacked widgets with move up and move down buttons; `WorkspaceGridStack` emits the new upper and lower widget pair and `WorkspaceGrid` swaps layouts through `findAvailableLayout` so the pair stays non-overlapping while other widgets keep their positions.
 - The widget menu renders docked to the workspace main area in compact mode, hiding drag and collapse controls, and dialogs use the responsive `ds-dialog` bottom-sheet presentation below `sm`.
-- Above `lg`, the existing resizable sidebar, Gridster 12-column viewport-fit grid, drag handles, and resize handles remain unchanged.
+- Above `lg`, the existing resizable sidebar, Gridster 12-column layout, drag handles, and resize handles remain; the sidebar scrolling layout toggle is not rendered in the compact drawer because the stack already scrolls.
 - This mode supersedes the narrow-width no-scrollbar consequence of [ADR 0013](../../../docs/adr/0013-viewport-fit-workbench-grid-layout.md) for compact viewports; see [ADR 0018](../../../docs/adr/0018-mobile-and-touch-support.md).
 
 ## State and lifetime
@@ -114,16 +118,20 @@ Deleting a workspace or app in the backend also prunes matching per-user workspa
 - [workspace-grid-canvas.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid-canvas/workspace-grid-canvas.ts) also recalculates Gridster when a hidden grid becomes active so layout, drag, resize, and hit testing remain aligned.
 - Closing an app tab destroys its workspace page, unsubscribes its widgets, and resets widget local state.
 - Hidden workbench pages cannot overwrite the active workbench notice.
-- See [app-channels.md](./app-channels.md), [ADR 0009](../../../docs/adr/0009-showcase-shell-and-workbench.md), [ADR 0013](../../../docs/adr/0013-viewport-fit-workbench-grid-layout.md), and [ADR 0018](../../../docs/adr/0018-mobile-and-touch-support.md).
+- See [app-channels.md](./app-channels.md), [ADR 0009](../../../docs/adr/0009-showcase-shell-and-workbench.md), [ADR 0013](../../../docs/adr/0013-viewport-fit-workbench-grid-layout.md), [ADR 0018](../../../docs/adr/0018-mobile-and-touch-support.md), and [ADR 0034](../../../docs/adr/0034-free-workbench-placement-and-optional-scrolling-layouts.md).
 
 ## Grid and dialog behavior
 
 - Widget drag starts only from the `.widget-drag-handle` drag handle inside the widget frame header because `draggable.ignoreContent` is enabled, keeping widget controls and inputs interactive.
 - Resize handles are enabled on the east, south, and southeast edges; gridster resize callbacks write the updated layout into `WorkbenchStore`.
 - Drag, resize, edit, remove, and add interactions require `manageWidgets` (the `workspace-admin` role in the mock backend); other roles see the grid read-only.
-- The grid uses `GridType.Fit` with a minimum row count derived from the measured grid height and the target row pitch, packs items upward, and pushes neighbors during drag and resize.
+- Grid layout uses free placement with `CompactType.None` and `pushItems: true`, so widgets can be placed in lower rows with intentional vertical gaps while overlaps are still prevented and neighbors still move during drag and resize.
+- Each workspace selects its grid layout through `layoutMode`: `fit` uses `GridType.Fit` with a minimum row count derived from the measured grid height and the target row pitch, while `scroll` uses `GridType.VerticalFixed` with the 72 pixel fixed row height and vertical scrolling inside the workspace grid area.
+- The shell, workspace page, sidebar, and widget frames stay fixed to the viewport in fit mode; scroll mode lets grid content extend below the viewport without moving the shell.
+- Switching layout mode recomputes Gridster options from the active workspace configuration without rewriting stored widget positions or sizes; the mode is stored per workspace in the shared catalog and survives reloads.
 - Widget rows can grow up to the grid's `64` row bound rather than a fixed 12-row widget cap, so widgets can be resized to fill the full workspace height regardless of viewport height.
-- Grid rows fit the fixed viewport-height workspace instead of scrolling, so dragging a widget to the available bottom fills the workspace without an overflow scrollbar at short and tall viewport heights, and persisted layouts store only row counts rather than pixel heights.
+- In fit mode, grid rows fit the viewport-height workspace instead of scrolling, so dragging a widget to the available bottom fills the workspace without an overflow scrollbar at short and tall viewport heights; persisted layouts store only row counts rather than pixel heights.
+- In scroll mode, fixed rows provide comparable widget heights across viewports, and dragging into lower rows grows the scrollable grid content.
 - The shell stays exactly viewport height at every breakpoint, workspace pages and grids stay constrained with `min-height: 0`, and the sidebar scrolls internally on short screens instead of expanding the workspace.
 - `WidgetEditorDialog` provides widget type options from `WidgetCatalog`, metadata fields, and column and row inputs for add and edit modes; edit mode keeps and shows the UUID read-only, and the current workspace page opens the dialog for edits while widget menu additions bypass the dialog.
 - Each widget frame toolbar shows its tags and current grid size, plus Edit and Remove actions for workspace admins.

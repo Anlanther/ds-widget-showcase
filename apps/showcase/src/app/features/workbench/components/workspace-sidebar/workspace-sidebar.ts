@@ -56,9 +56,12 @@ export class WorkspaceSidebar {
     readonly canSwitchAppChannel = input(false);
     readonly channel = input.required<AppChannelSelection>();
     readonly widgetMenuOpen = input(false);
+    readonly scrollLayout = input(false);
+    readonly layoutSaving = input(false);
 
     readonly workspaceSelect = output<WorkspaceConfig>();
     readonly widgetMenuToggle = output<void>();
+    readonly scrollLayoutChange = output<boolean>();
     readonly addWorkspace = output<void>();
     readonly editWorkspace = output<void>();
     readonly deleteWorkspace = output<void>();
@@ -74,9 +77,15 @@ export class WorkspaceSidebar {
         { debugName: "workspaceSidebar.showActions" },
     );
     protected readonly canDeleteWorkspace = computed(
-        () =>
-            this.canManageWorkspaces() && this.workspaces().length > 1,
+        () => this.canManageWorkspaces() && this.workspaces().length > 1,
         { debugName: "workspaceSidebar.canDeleteWorkspace" },
+    );
+    protected readonly hint = computed(
+        () =>
+            this.canManageWorkspaces()
+                ? "Let widgets extend below the workspace and scroll."
+                : "Only workspace admins can change the workspace layout.",
+        { debugName: "workspaceSidebar.layoutHint" },
     );
     protected readonly navItems = computed<readonly DsNavItem[]>(
         () =>
@@ -121,6 +130,13 @@ export class WorkspaceSidebar {
             return;
         }
         this.widgetMenuToggle.emit();
+    }
+
+    protected onScrollLayoutToggle(): void {
+        if (!this.canManageWorkspaces() || this.layoutSaving()) {
+            return;
+        }
+        this.scrollLayoutChange.emit(!this.scrollLayout());
     }
 
     protected onAddWorkspace(): void {

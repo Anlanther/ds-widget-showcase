@@ -1,4 +1,7 @@
 import type { DsBadgeVariant, DsCardIconTone } from "@design-system/ui";
+import type { WorkspaceLayoutMode } from "../../apps/models/catalog-app.model";
+
+export type { WorkspaceLayoutMode } from "../../apps/models/catalog-app.model";
 
 export interface WidgetInstanceMetadata {
     readonly uuid: string;
@@ -54,6 +57,7 @@ export interface WorkspaceMetadata {
 export interface WorkspaceConfig extends WorkspaceMetadata {
     readonly id: string;
     readonly key: string;
+    readonly layoutMode: WorkspaceLayoutMode;
     readonly widgets: readonly WidgetSeedConfig[];
     readonly widgetTypes?: readonly string[];
 }

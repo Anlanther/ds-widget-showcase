@@ -10,6 +10,7 @@ const ICON_TONES = new Set([
     "outline",
 ]);
 const APP_ORIGINS = new Set(["builtin", "managed"]);
+const WORKSPACE_LAYOUT_MODES = new Set(["fit", "scroll"]);
 
 export function isRecord(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -116,12 +117,14 @@ export function normalizeWorkspaceInput(value) {
     const description = value["description"];
     const badge = value["badge"];
     const badgeVariant = value["badgeVariant"];
+    const layoutMode = value["layoutMode"];
     if (
         !isNonEmptyString(label) ||
         !isNonEmptyString(icon) ||
         typeof description !== "string" ||
         (badge !== undefined && typeof badge !== "string") ||
-        (badgeVariant !== undefined && !isIconTone(badgeVariant))
+        (badgeVariant !== undefined && !isIconTone(badgeVariant)) ||
+        (layoutMode !== undefined && !WORKSPACE_LAYOUT_MODES.has(layoutMode))
     ) {
         throw new HttpError(400, "Workspace metadata is invalid.");
     }
@@ -129,6 +132,7 @@ export function normalizeWorkspaceInput(value) {
         label: label.trim(),
         icon: icon.trim(),
         description: description.trim(),
+        layoutMode: layoutMode ?? "fit",
     };
     const trimmedBadge = typeof badge === "string" ? badge.trim() : "";
     if (trimmedBadge) {
@@ -152,6 +156,7 @@ export function normalizeStoredWorkspace(value) {
     if (!isRecord(value)) {
         return undefined;
     }
+    const layoutMode = value["layoutMode"];
     if (
         !isNonEmptyString(value["key"]) ||
         !isNonEmptyString(value["label"]) ||
@@ -160,6 +165,7 @@ export function normalizeStoredWorkspace(value) {
         (value["badge"] !== undefined && typeof value["badge"] !== "string") ||
         (value["badgeVariant"] !== undefined &&
             !isIconTone(value["badgeVariant"])) ||
+        (layoutMode !== undefined && !WORKSPACE_LAYOUT_MODES.has(layoutMode)) ||
         !isNonEmptyString(value["createdAt"]) ||
         !isNonEmptyString(value["updatedAt"])
     ) {
@@ -174,11 +180,13 @@ export function normalizeStoredWorkspace(value) {
         label: value["label"].trim(),
         icon: value["icon"].trim(),
         description: value["description"].trim(),
+        layoutMode: layoutMode ?? "fit",
         widgetTypes,
         createdAt: value["createdAt"],
         updatedAt: value["updatedAt"],
     };
-    const badge = typeof value["badge"] === "string" ? value["badge"].trim() : "";
+    const badge =
+        typeof value["badge"] === "string" ? value["badge"].trim() : "";
     if (badge) {
         workspace.badge = badge;
         workspace.badgeVariant = value["badgeVariant"] ?? "neutral";
@@ -238,6 +246,7 @@ export function createDefaultWorkspace(name, icon, description, timestamp) {
         label: name,
         icon,
         description,
+        layoutMode: "fit",
         widgetTypes: [],
         createdAt: timestamp,
         updatedAt: timestamp,

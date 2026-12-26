@@ -163,6 +163,9 @@ test.describe("showcase mobile portrait", () => {
         await expect(
             drawer.getByRole("heading", { name: "Workspaces" }),
         ).toBeVisible();
+        await expect(drawer.getByTestId("wsidebar-scroll-layout")).toHaveCount(
+            0,
+        );
 
         await drawer.getByRole("button", { name: "Widgets" }).click();
         const menu = page.getByTestId("wmenu-root");

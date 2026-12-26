@@ -1,11 +1,16 @@
 import type { DsBadgeVariant, DsCardIconTone } from "@design-system/ui";
-import type { CatalogApp, CatalogAppOrigin } from "./catalog-app.model";
+import type {
+    CatalogApp,
+    CatalogAppOrigin,
+    WorkspaceLayoutMode,
+} from "./catalog-app.model";
 
 export interface AppWorkspaceDefinition {
     readonly key: string;
     readonly label: string;
     readonly icon: string;
     readonly description: string;
+    readonly layoutMode: WorkspaceLayoutMode;
     readonly widgetTypes: readonly string[];
     readonly badge?: string;
     readonly badgeVariant?: DsBadgeVariant;

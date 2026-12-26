@@ -16,6 +16,7 @@ export function sameWorkspaces(
             workspace.label === other.label &&
             workspace.icon === other.icon &&
             workspace.description === other.description &&
+            workspace.layoutMode === other.layoutMode &&
             workspace.badge === other.badge &&
             workspace.badgeVariant === other.badgeVariant &&
             workspace.widgetTypes?.length === other.widgetTypes?.length &&

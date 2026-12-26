@@ -27,6 +27,7 @@ function defaultWorkspaceDefinition(card: AppCardItem): AppWorkspaceDefinition {
         label: card.name,
         icon: card.icon,
         description: card.description,
+        layoutMode: "fit",
         widgetTypes: [],
     };
 }
@@ -41,6 +42,7 @@ function toWorkspaceConfig(
         label: definition.label,
         icon: definition.icon,
         description: definition.description,
+        layoutMode: definition.layoutMode,
         widgetTypes: [...definition.widgetTypes],
         widgets: [],
     };

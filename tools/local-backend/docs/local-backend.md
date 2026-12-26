@@ -95,13 +95,13 @@ The release smoke suite `tests/release/release-catalogue.spec.ts` runs through `
 
 - Backend state stores the catalog at `catalog` as `{ seeded, apps }`, with each app owning its nested `workspaces`, `widgetTypes`, and timestamps.
 - Seeded built-in apps have IDs `builtin:interopability-test`, `builtin:console-lab`, `builtin:orders`, and `builtin:ai-chat`, `origin: "builtin"`, and the workspace keys and initial widget placements defined in [app-catalog.seed.mjs](../app-catalog.seed.mjs).
-- Reviewed app seeds under `configuration/apps/<workflow-id>/app.json`, including the pilot apps and workflow apps, are loaded into the same seeded catalog with timestamps and `origin: "builtin"`. See [launch-gates.md](../../../docs/launch-gates.md) for the workflow onboarding table.
+- Reviewed app seeds under `configuration/apps/<workflow-id>/app.json`, including the pilot apps and workflow apps, are loaded into the same seeded catalog with timestamps and `origin: "builtin"`; workspace seeds may set `layoutMode` and default to `fit`. See [launch-gates.md](../../../docs/launch-gates.md) for the workflow onboarding table.
   See [recipes.md](./recipes.md) for the seed format and reset workflow.
 - Admin-created apps have IDs `managed:<uuid>` and `origin: "managed"`, and `POST /api/apps` automatically creates a default workspace with key `workspace` copied from the app name, icon, and description.
 - App slugs are generated once from the app name with `uniqueSlug()` and stay immutable; workspace keys are generated once from the workspace label with `uniqueWorkspaceKey()` and stay immutable.
 - App slugs and workspace keys are unique in their scope with numeric suffixes such as `-2` on collisions, and existing workspace keys and widget placements are preserved across metadata edits.
 - App payloads require a non-empty name, category, and icon, a string description, an array of non-empty tags, and a valid icon tone; duplicate tags are removed case-insensitively.
-- Workspace payloads require a non-empty label and icon, a string description, and optional badge text with a valid badge variant, and clearing the badge removes both badge and badge variant.
+- Workspace payloads require a non-empty label and icon, a string description, an optional `layoutMode` of `fit` or `scroll` defaulting to `fit`, and optional badge text with a valid badge variant; clearing the badge removes both badge and badge variant.
 - `GET /api/apps` omits apps and workspaces that resolve to `hidden` for the session and keeps locked items for client decoration.
 - Deleting an app removes the app and its workspaces and prunes every user's matching favourite app ID, app channel selection, workspace widget map entry, migrated workspace metadata entry, and widget state snapshot entries whose encoded app ID or workspace ID segments match.
 - Deleting a workspace keeps at least one workspace per app, returns `409` for the last workspace, and prunes every user's matching workspace widget map entry, migrated workspace metadata entry, and widget state snapshot entries for that workspace.

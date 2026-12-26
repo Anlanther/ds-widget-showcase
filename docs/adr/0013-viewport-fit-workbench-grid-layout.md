@@ -5,6 +5,7 @@
 Accepted
 
 The mobile stacking and narrow-width no-scrollbar consequences are superseded by [ADR 0018: Mobile and Touch Support](./0018-mobile-and-touch-support.md) for compact viewports below `lg`.
+The upward-compaction and always-viewport-fit no-scroll parts are superseded by [ADR 0034: Free Workbench Placement and Optional Scrolling Layouts](./0034-free-workbench-placement-and-optional-scrolling-layouts.md); viewport-fit remains the default per workspace.
 
 ## Date
 
@@ -38,7 +39,7 @@ The user wants collapsed-sidebar widgets to fill the workspace width, the worksp
 - Use `GridType.Fit` so Gridster distributes columns and rows across the measured workspace instead of applying fixed row pixel heights and vertical scrolling.
 - Derive `minRows` from the measured grid height and the existing 72 pixel target row height plus margin, so sparse layouts keep near-target row proportions while denser row counts shrink to fit the container.
 - Disable Gridster mobile stacking with `mobileBreakpoint: 0`, disable `scrollToNewItems`, and keep persisted layouts in row and column units so stored data stays unchanged.
-- Keep the 12-column width model, upward compaction, drag and resize behavior, and widget size bounds.
+- Keep the 12-column width model, drag and resize behavior, and widget size bounds; upward compaction was later superseded by [ADR 0034](./0034-free-workbench-placement-and-optional-scrolling-layouts.md).
 
 ### Fixed viewport shell and workspace constraints
 

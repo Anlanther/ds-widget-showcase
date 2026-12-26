@@ -14,16 +14,18 @@ test.describe("admin app and workspace catalog", () => {
         await page.getByTestId("apps-create").click();
         const appDialog = page.getByRole("dialog", { name: "Create app" });
         await expect(appDialog).toBeVisible();
-        await appDialog.getByTestId("appedit-name").locator("input").fill(
-            "Risk Review",
-        );
+        await appDialog
+            .getByTestId("appedit-name")
+            .locator("input")
+            .fill("Risk Review");
         await appDialog
             .getByTestId("appedit-description")
             .locator("input")
             .fill("Review trading risk");
-        await appDialog.getByTestId("appedit-tags").locator("input").fill(
-            "risk, review",
-        );
+        await appDialog
+            .getByTestId("appedit-tags")
+            .locator("input")
+            .fill("risk, review");
         await appDialog.getByTestId("appedit-submit").click();
         await expect(page.getByTestId("app-card-risk-review")).toBeVisible();
 
@@ -34,9 +36,10 @@ test.describe("admin app and workspace catalog", () => {
         await page.getByTestId("app-card-edit-risk-review").click();
         const editDialog = page.getByRole("dialog", { name: "Edit app" });
         await expect(editDialog).toBeVisible();
-        await editDialog.getByTestId("appedit-name").locator("input").fill(
-            "Risk Review Updated",
-        );
+        await editDialog
+            .getByTestId("appedit-name")
+            .locator("input")
+            .fill("Risk Review Updated");
         await editDialog.getByTestId("appedit-submit").click();
         await expect(page.getByTestId("app-card-risk-review")).toContainText(
             "Risk Review Updated",
@@ -58,6 +61,13 @@ test.describe("admin app and workspace catalog", () => {
         await expect(page.getByTestId("wsidebar-nav-scenarios")).toBeVisible();
 
         await page.getByTestId("wsidebar-nav-scenarios").click();
+        await page
+            .getByTestId("wsidebar-scroll-layout")
+            .locator("button")
+            .click();
+        await expect(
+            page.getByTestId("wsidebar-scroll-layout").locator("button"),
+        ).toHaveAttribute("aria-pressed", "true");
         await page.getByTestId("wsidebar-edit").click();
         const editWorkspaceDialog = page.getByRole("dialog", {
             name: "Edit workspace",
@@ -71,6 +81,24 @@ test.describe("admin app and workspace catalog", () => {
         await expect(page.getByTestId("wsidebar-nav-scenarios")).toContainText(
             "Scenarios Updated",
         );
+        await expect(
+            page.getByTestId("wsidebar-scroll-layout").locator("button"),
+        ).toHaveAttribute("aria-pressed", "true");
+        const savedLayoutMode = await page.evaluate(async () => {
+            const appsResponse = await fetch("/api/apps");
+            const apps = (await appsResponse.json()) as Array<{
+                readonly name: string;
+                readonly workspaces: Array<{
+                    readonly key: string;
+                    readonly layoutMode?: string;
+                }>;
+            }>;
+            return apps
+                .find((app) => app.name === "Risk Review Updated")
+                ?.workspaces.find((workspace) => workspace.key === "scenarios")
+                ?.layoutMode;
+        });
+        expect(savedLayoutMode).toBe("scroll");
 
         await page.getByTestId("wsidebar-delete").click();
         await expect(
@@ -133,8 +161,14 @@ test.describe("admin app and workspace catalog", () => {
         await expect(page.getByTestId("wsidebar-add")).toHaveCount(0);
         await expect(page.getByTestId("wsidebar-edit")).toHaveCount(0);
         await expect(page.getByTestId("wsidebar-delete")).toHaveCount(0);
+        const scrollToggle = page
+            .getByTestId("wsidebar-scroll-layout")
+            .locator("button");
+        await expect(scrollToggle).toBeVisible();
+        await expect(scrollToggle).toBeDisabled();
+        await expect(scrollToggle).toHaveAttribute("aria-pressed", "false");
 
-        const status = await page.evaluate(async () => {
+        const statuses = await page.evaluate(async () => {
             const response = await fetch("/api/apps", {
                 method: "POST",
                 headers: { "content-type": "application/json" },
@@ -147,8 +181,41 @@ test.describe("admin app and workspace catalog", () => {
                     iconTone: "primary",
                 }),
             });
-            return response.status;
+            const appsResponse = await fetch("/api/apps");
+            const apps = (await appsResponse.json()) as Array<{
+                readonly id: string;
+                readonly workspaces: Array<{
+                    readonly key: string;
+                    readonly label: string;
+                    readonly icon: string;
+                    readonly description: string;
+                    readonly layoutMode: string;
+                }>;
+            }>;
+            const app = apps.find(
+                (candidate) => candidate.id === "builtin:interopability-test",
+            );
+            const workspace = app?.workspaces.find(
+                (candidate) => candidate.key === "workspace",
+            );
+            const updateResponse = await fetch(
+                `/api/apps/${encodeURIComponent(app?.id ?? "")}/workspaces/workspace`,
+                {
+                    method: "PUT",
+                    headers: { "content-type": "application/json" },
+                    body: JSON.stringify({
+                        label: workspace?.label ?? "Interopability Test",
+                        icon: workspace?.icon ?? "layers",
+                        description: workspace?.description ?? "",
+                        layoutMode: "scroll",
+                    }),
+                },
+            );
+            return {
+                createApp: response.status,
+                updateWorkspace: updateResponse.status,
+            };
         });
-        expect(status).toBe(403);
+        expect(statuses).toEqual({ createApp: 403, updateWorkspace: 403 });
     });
 });

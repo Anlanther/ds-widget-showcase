@@ -6,6 +6,7 @@ import {
 } from "angular-gridster2";
 import {
     WIDGET_GRID_COLUMNS,
+    WIDGET_GRID_FIXED_ROW_HEIGHT,
     WIDGET_GRID_MARGIN,
     WIDGET_GRID_MAX_ROWS,
     WIDGET_MAX_COLS,
@@ -14,11 +15,19 @@ import {
     WIDGET_MIN_ROWS,
     widgetGridMinRowsForHeight,
 } from "../../../constants/widget-grid.constants";
+import type { WorkspaceLayoutMode } from "../../../models/workbench.model";
 
-export function createGridsterOptions(gridHeight: number): GridsterConfig {
+export function createGridsterOptions(
+    gridHeight: number,
+    layoutMode: WorkspaceLayoutMode,
+): GridsterConfig {
     return {
-        gridType: GridType.Fit,
-        compactType: CompactType.CompactUp,
+        gridType:
+            layoutMode === "scroll" ? GridType.VerticalFixed : GridType.Fit,
+        ...(layoutMode === "scroll"
+            ? { fixedRowHeight: WIDGET_GRID_FIXED_ROW_HEIGHT }
+            : {}),
+        compactType: CompactType.None,
         margin: WIDGET_GRID_MARGIN,
         outerMargin: false,
         minCols: WIDGET_GRID_COLUMNS,

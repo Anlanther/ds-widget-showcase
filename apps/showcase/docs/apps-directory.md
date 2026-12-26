@@ -7,7 +7,7 @@ The Lifecycle tab hosts widget governance and usage review and is documented in 
 [apps-directory.ts](../src/app/features/apps/apps-directory.ts) owns the search, category, and tag filters and renders every available app as a card with a name, description, tags, category, icon, and footer label.
 Apps and workspaces are shared backend catalog data owned by [tools/local-backend](../../../tools/local-backend/docs/local-backend.md) and loaded through [app-catalog.store.ts](../src/app/features/apps/state/app-catalog/app-catalog.store.ts); see [ADR 0019](../../../docs/adr/0019-admin-managed-app-and-workspace-catalog.md).
 The backend seeds built-in apps from [app-catalog.seed.mjs](../../../tools/local-backend/app-catalog.seed.mjs) with IDs `builtin:interopability-test`, `builtin:console-lab`, `builtin:orders`, and `builtin:ai-chat`, and admins create managed apps with IDs `managed:<uuid>`.
-Each catalog app owns one or more workspaces with a stable key, label, icon, description, optional badge, and widget type list.
+Each catalog app owns one or more workspaces with a stable key, label, icon, description, optional badge, layout mode (`fit` or `scroll`), and widget type list.
 `WidgetCatalog` supplies widget metadata for placement in workspaces, not app cards.
 The seeded `Interopability Test` app places `send-message`, `receive-message`, and `message-logger` together in one workspace.
 The seeded `Console Lab` app declares `Console` and `Activity` workspaces, automatically placing `showcase-console` in `Console` and the messaging widgets in `Activity`.
@@ -75,7 +75,7 @@ The backend generates unique kebab-case slugs with `uniqueSlug()`, so `Interopab
 The tab contains one workspace per catalog workspace definition, with IDs of the form `app:<appId>:<workspaceKey>` and the workspace `key` preserved on `WorkspaceConfig`.
 Every catalog app has at least one workspace because the backend creates a default workspace for new apps and rejects deletion of the last workspace.
 The shell ensures each configured widget type per workspace through `WorkbenchStore.ensureWidgetFromDefinition()` once widget catalog metadata is available.
-`ShellNavigationStore.reconcileCatalog()` updates open app tabs with catalog label, icon, badge, slug, and workspace changes, closes tabs for apps removed from the catalog, and falls back to the next tab or Apps when the active tab was removed.
+`ShellNavigationStore.reconcileCatalog()` updates open app tabs with catalog label, icon, badge, slug, and workspace changes including workspace layout mode, closes tabs for apps removed from the catalog, and falls back to the next tab or Apps when the active tab was removed.
 The shell cleanup effect removes workspace widget layouts and persisted widget state for removed workspaces and removes app channel selections for deleted apps.
 The shell app route lookup does not consult `AccessService`, so a direct URL can still open a locked app tab, while card clicks are blocked for locked apps and hidden apps are omitted from the catalog response and lists.
 When a tab for that app already exists, the shell activates it instead of adding a duplicate tab.

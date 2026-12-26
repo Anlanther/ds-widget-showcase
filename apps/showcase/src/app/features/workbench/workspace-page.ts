@@ -37,6 +37,7 @@ import type {
     WorkspaceWidget,
 } from "./models/workbench.model";
 import { AppCatalogStore } from "../apps/state/app-catalog/app-catalog.store";
+import { DEFAULT_WORKSPACE_LAYOUT_MODE } from "../apps/models/catalog-app.model";
 import { AppChannelStore } from "./state/app-channel/app-channel.store";
 import { WorkspaceSelectionStore } from "./state/workspace-selection/workspace-selection.store";
 import { WorkspaceSidebarStore } from "./state/workspace-sidebar/workspace-sidebar.store";
@@ -104,6 +105,7 @@ export class WorkspacePage {
     protected readonly canManageWorkspaces = this.access.canManageWorkspaces;
     protected readonly canSwitchAppChannel = this.access.canSwitchAppChannel;
     protected readonly catalogSaveError = this.appCatalog.saveError;
+    protected readonly catalogSaving = this.appCatalog.saving;
     protected readonly widgetCatalogLoading = this.widgetCatalog.loading;
 
     protected readonly widgetMenuOpen = signal(false, {
@@ -188,12 +190,46 @@ export class WorkspacePage {
         }
         const appId = this.appId();
         if (editing) {
-            this.appCatalog.updateWorkspace(appId, editing.key, metadata);
+            this.appCatalog.updateWorkspace(appId, editing.key, {
+                ...metadata,
+                layoutMode: editing.layoutMode,
+            });
             this.notice.set(`Updated ${metadata.label} workspace`);
             return;
         }
-        this.appCatalog.createWorkspace(appId, metadata);
+        this.appCatalog.createWorkspace(appId, {
+            ...metadata,
+            layoutMode: DEFAULT_WORKSPACE_LAYOUT_MODE,
+        });
         this.notice.set(`Added ${metadata.label} workspace`);
+    }
+
+    protected onScrollLayoutChange(scrollLayout: boolean): void {
+        const workspace = this.activeWorkspace();
+        if (!workspace || !this.canManageWorkspaces()) {
+            return;
+        }
+        const layoutMode = scrollLayout ? "scroll" : "fit";
+        if (workspace.layoutMode === layoutMode) {
+            return;
+        }
+        this.appCatalog.updateWorkspace(this.appId(), workspace.key, {
+            label: workspace.label,
+            icon: workspace.icon,
+            description: workspace.description,
+            layoutMode,
+            ...(workspace.badge
+                ? {
+                      badge: workspace.badge,
+                      badgeVariant: workspace.badgeVariant,
+                  }
+                : {}),
+        });
+        this.notice.set(
+            scrollLayout
+                ? `Enabled scrolling layout for ${workspace.label}`
+                : `Disabled scrolling layout for ${workspace.label}`,
+        );
     }
 
     protected requestDeleteWorkspace(workspace: WorkspaceConfig): void {
