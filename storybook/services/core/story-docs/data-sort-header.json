@@ -1,0 +1,23 @@
+{
+  "components": {
+    "data-sort-header": {
+      "id": "data-sort-header",
+      "name": "SortHeader",
+      "path": "./libs/design-system/data/src/lib/sort-header/sort-header.stories.ts",
+      "stories": {
+        "data-sort-header--ascending": {
+          "id": "data-sort-header--ascending",
+          "name": "Ascending"
+        },
+        "data-sort-header--descending": {
+          "id": "data-sort-header--descending",
+          "name": "Descending"
+        },
+        "data-sort-header--inactive": {
+          "id": "data-sort-header--inactive",
+          "name": "Inactive"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "components": {
+    "components-icon-tile": {
+      "id": "components-icon-tile",
+      "name": "DsIconTile",
+      "path": "./libs/design-system/ui/src/lib/components/icon-tile/icon-tile.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "iconSize": {
+          "name": "iconSize",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<DsIconSize>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "icon": {
+          "name": "icon",
+          "type": {
+            "name": "string",
+            "required": true
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "label": {
+          "name": "label",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "scale": {
+          "name": "scale",
+          "type": {
+            "name": "enum",
+            "value": [
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsIconTileScale"
+            },
+            "defaultValue": {
+              "summary": "md"
+            }
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "tone": {
+          "name": "tone",
+          "type": {
+            "name": "enum",
+            "value": [
+              "neutral",
+              "primary",
+              "success",
+              "warning",
+              "danger",
+              "info",
+              "outline"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsBadgeVariant"
+            },
+            "defaultValue": {
+              "summary": "primary"
+            }
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsIconTileInputs = {\n  icon: string;\n  label?: string | undefined;\n  /** @default md */\n  scale?: DsIconTileScale;\n  size?: DsSize | undefined;\n  /** @default primary */\n  tone?: DsBadgeVariant;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsIconTile",
+        "selector": "ds-icon-tile",
+        "standalone": true,
+        "inputs": [
+          "icon",
+          "label",
+          "scale",
+          "size",
+          "tone"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

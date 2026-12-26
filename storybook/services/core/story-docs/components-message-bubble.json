@@ -1,0 +1,41 @@
+{
+  "components": {
+    "components-message-bubble": {
+      "id": "components-message-bubble",
+      "name": "DsMessageBubble",
+      "path": "./libs/design-system/ui/src/lib/components/message-bubble/message-bubble.stories.ts",
+      "stories": {
+        "components-message-bubble--assistant": {
+          "id": "components-message-bubble--assistant",
+          "name": "Assistant",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsMessageBubble } from './message-bubble';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsMessageBubble],\n  template: `\n    <ds-message-bubble\n        [role]=\"role\"\n        [alignment]=\"alignment\"\n        [status]=\"status\"\n        [label]=\"label\"\n        [meta]=\"meta\"\n        [size]=\"size\">\n        A short assistant response with a\n        <a href=\"#\">link</a>\n        and inline\n        <code>code</code>\n        .\n    </ds-message-bubble>`,\n})\nexport class DemoComponent {\n  role = 'assistant';\n  alignment = 'auto';\n  status = 'complete';\n  label = 'Assistant';\n  meta = 'Just now';\n  size = 'md';\n}"
+        },
+        "components-message-bubble--user": {
+          "id": "components-message-bubble--user",
+          "name": "User",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsMessageBubble } from './message-bubble';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsMessageBubble],\n  template: `\n    <ds-message-bubble\n        [role]=\"role\"\n        [alignment]=\"alignment\"\n        [status]=\"status\"\n        [label]=\"label\"\n        [meta]=\"meta\"\n        [size]=\"size\">\n        A short assistant response with a\n        <a href=\"#\">link</a>\n        and inline\n        <code>code</code>\n        .\n    </ds-message-bubble>`,\n})\nexport class DemoComponent {\n  role = 'user';\n  alignment = 'auto';\n  status = 'complete';\n  label = 'You';\n  meta = null;\n  size = 'md';\n}"
+        },
+        "components-message-bubble--system": {
+          "id": "components-message-bubble--system",
+          "name": "System",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsMessageBubble } from './message-bubble';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsMessageBubble],\n  template: `\n    <ds-message-bubble\n        [role]=\"role\"\n        [alignment]=\"alignment\"\n        [status]=\"status\"\n        [label]=\"label\"\n        [meta]=\"meta\"\n        [size]=\"size\">\n        A short assistant response with a\n        <a href=\"#\">link</a>\n        and inline\n        <code>code</code>\n        .\n    </ds-message-bubble>`,\n})\nexport class DemoComponent {\n  role = 'system';\n  alignment = 'auto';\n  status = 'complete';\n  label = 'System';\n  meta = null;\n  size = 'md';\n}"
+        },
+        "components-message-bubble--streaming": {
+          "id": "components-message-bubble--streaming",
+          "name": "Streaming",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsMessageBubble } from './message-bubble';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsMessageBubble],\n  template: `\n    <ds-message-bubble\n        [role]=\"role\"\n        [alignment]=\"alignment\"\n        [status]=\"status\"\n        [label]=\"label\"\n        [meta]=\"meta\"\n        [size]=\"size\">\n        A short assistant response with a\n        <a href=\"#\">link</a>\n        and inline\n        <code>code</code>\n        .\n    </ds-message-bubble>`,\n})\nexport class DemoComponent {\n  role = 'assistant';\n  alignment = 'auto';\n  status = 'streaming';\n  label = 'Assistant';\n  meta = 'Just now';\n  size = 'md';\n}"
+        },
+        "components-message-bubble--interrupted": {
+          "id": "components-message-bubble--interrupted",
+          "name": "Interrupted",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsMessageBubble } from './message-bubble';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsMessageBubble],\n  template: `\n    <ds-message-bubble\n        [role]=\"role\"\n        [alignment]=\"alignment\"\n        [status]=\"status\"\n        [label]=\"label\"\n        [meta]=\"meta\"\n        [size]=\"size\">\n        A short assistant response with a\n        <a href=\"#\">link</a>\n        and inline\n        <code>code</code>\n        .\n    </ds-message-bubble>`,\n})\nexport class DemoComponent {\n  role = 'assistant';\n  alignment = 'auto';\n  status = 'interrupted';\n  label = 'Assistant';\n  meta = 'Stopped';\n  size = 'md';\n}"
+        },
+        "components-message-bubble--error": {
+          "id": "components-message-bubble--error",
+          "name": "Error",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsMessageBubble } from './message-bubble';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsMessageBubble],\n  template: `\n    <ds-message-bubble\n        [role]=\"role\"\n        [alignment]=\"alignment\"\n        [status]=\"status\"\n        [label]=\"label\"\n        [meta]=\"meta\"\n        [size]=\"size\">\n        A short assistant response with a\n        <a href=\"#\">link</a>\n        and inline\n        <code>code</code>\n        .\n    </ds-message-bubble>`,\n})\nexport class DemoComponent {\n  role = 'assistant';\n  alignment = 'auto';\n  status = 'error';\n  label = 'Assistant';\n  meta = 'Failed';\n  size = 'md';\n}"
+        }
+      }
+    }
+  }
+}

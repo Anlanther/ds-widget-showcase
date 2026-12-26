@@ -1,0 +1,21 @@
+{
+  "components": {
+    "layout-toolbar": {
+      "id": "layout-toolbar",
+      "name": "DsToolbar",
+      "path": "./libs/design-system/layout/src/lib/toolbar/toolbar.stories.ts",
+      "stories": {
+        "layout-toolbar--default": {
+          "id": "layout-toolbar--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsToolbar } from './toolbar';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsToolbar],\n  template: `\n    <ds-toolbar [variant]=\"variant\" [size]=\"size\" [sticky]=\"sticky\">\n        <div\n            dsToolbarStart\n            style=\"display: flex; align-items: center; gap: var(--ds-space-2);\">\n            <ds-icon-button icon=\"menu\" label=\"Open navigation\" />\n            <strong>Workspace</strong>\n        </div>\n        <span\n            dsToolbarCenter\n            style=\"color: var(--ds-color-text-muted); font-size: var(--ds-font-size-sm);\">\n            Last saved a moment ago\n        </span>\n        <div\n            dsToolbarEnd\n            style=\"display: flex; align-items: center; gap: var(--ds-space-2);\">\n            <ds-button variant=\"secondary\">Share</ds-button>\n            <ds-button>Publish</ds-button>\n        </div>\n    </ds-toolbar>`,\n})\nexport class DemoComponent {\n  variant = 'default';\n  size = 'md';\n  sticky = false;\n}"
+        },
+        "layout-toolbar--raised": {
+          "id": "layout-toolbar--raised",
+          "name": "Raised",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsToolbar } from './toolbar';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsToolbar],\n  template: `\n    <ds-toolbar [variant]=\"variant\" [size]=\"size\" [sticky]=\"sticky\">\n        <div\n            dsToolbarStart\n            style=\"display: flex; align-items: center; gap: var(--ds-space-2);\">\n            <ds-icon-button icon=\"menu\" label=\"Open navigation\" />\n            <strong>Workspace</strong>\n        </div>\n        <span\n            dsToolbarCenter\n            style=\"color: var(--ds-color-text-muted); font-size: var(--ds-font-size-sm);\">\n            Last saved a moment ago\n        </span>\n        <div\n            dsToolbarEnd\n            style=\"display: flex; align-items: center; gap: var(--ds-space-2);\">\n            <ds-button variant=\"secondary\">Share</ds-button>\n            <ds-button>Publish</ds-button>\n        </div>\n    </ds-toolbar>`,\n})\nexport class DemoComponent {\n  variant = 'raised';\n  size = 'md';\n  sticky = false;\n}"
+        }
+      }
+    }
+  }
+}

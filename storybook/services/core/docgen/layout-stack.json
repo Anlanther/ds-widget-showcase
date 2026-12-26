@@ -1,0 +1,114 @@
+{
+  "components": {
+    "layout-stack": {
+      "id": "layout-stack",
+      "name": "DsStack",
+      "path": "./libs/design-system/layout/src/lib/stack/stack.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "alignCss": {
+          "name": "alignCss",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "gapCss": {
+          "name": "gapCss",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "align": {
+          "name": "align",
+          "type": {
+            "name": "enum",
+            "value": [
+              "stretch",
+              "start",
+              "center",
+              "end"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsStackAlign"
+            },
+            "defaultValue": {
+              "summary": "stretch"
+            }
+          }
+        },
+        "gap": {
+          "name": "gap",
+          "type": {
+            "name": "enum",
+            "value": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSpaceStep"
+            },
+            "defaultValue": {
+              "summary": 3
+            }
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsStackInputs = {\n  /** @default stretch */\n  align?: DsStackAlign;\n  /** @default 3 */\n  gap?: DsSpaceStep;\n  size?: DsSize | undefined;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsStack",
+        "selector": "ds-stack",
+        "standalone": true,
+        "inputs": [
+          "align",
+          "gap",
+          "size"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

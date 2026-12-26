@@ -1,0 +1,31 @@
+{
+  "components": {
+    "layout-divider": {
+      "id": "layout-divider",
+      "name": "DsDivider",
+      "path": "./libs/design-system/layout/src/lib/divider/divider.stories.ts",
+      "stories": {
+        "layout-divider--default": {
+          "id": "layout-divider--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsDivider } from './divider';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsDivider],\n  template: `<ds-divider [orientation]=\"'horizontal'\" [inset]=\"'none'\" />`,\n})\nexport class DemoComponent {}"
+        },
+        "layout-divider--with-label": {
+          "id": "layout-divider--with-label",
+          "name": "With Label",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsDivider } from './divider';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsDivider],\n  template: `<ds-divider [orientation]=\"'horizontal'\" [inset]=\"'none'\" [label]=\"'or'\" />`,\n})\nexport class DemoComponent {}"
+        },
+        "layout-divider--inset": {
+          "id": "layout-divider--inset",
+          "name": "Inset",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsDivider } from './divider';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsDivider],\n  template: `<ds-divider [orientation]=\"'horizontal'\" [inset]=\"'md'\" />`,\n})\nexport class DemoComponent {}"
+        },
+        "layout-divider--vertical": {
+          "id": "layout-divider--vertical",
+          "name": "Vertical",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsDivider } from './divider';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsDivider],\n  template: `\n    <div style=\"display: flex; align-items: center; gap: 12px; height: 96px;\">\n        <span>Left</span>\n        <ds-divider [orientation]=\"'vertical'\" [inset]=\"'none'\" />\n        <span>Right</span>\n    </div>`,\n})\nexport class DemoComponent {}"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "components": {
+    "overlays-bottom-sheet": {
+      "id": "overlays-bottom-sheet",
+      "name": "BottomSheet",
+      "path": "./libs/design-system/overlays/src/lib/bottom-sheet/bottom-sheet.stories.ts",
+      "stories": {
+        "overlays-bottom-sheet--default": {
+          "id": "overlays-bottom-sheet--default",
+          "name": "Default"
+        }
+      }
+    }
+  }
+}

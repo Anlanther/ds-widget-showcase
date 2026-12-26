@@ -1,0 +1,31 @@
+{
+  "components": {
+    "forms-toggle": {
+      "id": "forms-toggle",
+      "name": "DsToggle",
+      "path": "./libs/design-system/forms/src/lib/toggle/toggle.stories.ts",
+      "stories": {
+        "forms-toggle--default": {
+          "id": "forms-toggle--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsToggle } from './toggle';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsToggle],\n  template: `\n    <ds-toggle\n        [label]=\"'Email notifications'\"\n        [description]=\"'Receive a digest when someone mentions you.'\"\n        [checked]=\"false\"\n        [size]=\"'md'\"\n        [disabled]=\"false\"\n        (blurred)=\"blurred($event)\"\n        (changed)=\"changed($event)\"\n        (checkedChange)=\"checkedChange($event)\"\n        (focused)=\"focused($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  changed(event: unknown) {}\n  checkedChange(event: unknown) {}\n  focused(event: unknown) {}\n}"
+        },
+        "forms-toggle--checked": {
+          "id": "forms-toggle--checked",
+          "name": "Checked",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsToggle } from './toggle';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsToggle],\n  template: `\n    <ds-toggle\n        [label]=\"'Email notifications'\"\n        [description]=\"'Receive a digest when someone mentions you.'\"\n        [checked]=\"true\"\n        [size]=\"'md'\"\n        [disabled]=\"false\"\n        (blurred)=\"blurred($event)\"\n        (changed)=\"changed($event)\"\n        (checkedChange)=\"checkedChange($event)\"\n        (focused)=\"focused($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  changed(event: unknown) {}\n  checkedChange(event: unknown) {}\n  focused(event: unknown) {}\n}"
+        },
+        "forms-toggle--disabled": {
+          "id": "forms-toggle--disabled",
+          "name": "Disabled",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsToggle } from './toggle';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsToggle],\n  template: `\n    <ds-toggle\n        [label]=\"'Email notifications'\"\n        [description]=\"'Receive a digest when someone mentions you.'\"\n        [checked]=\"true\"\n        [size]=\"'md'\"\n        [disabled]=\"true\"\n        (blurred)=\"blurred($event)\"\n        (changed)=\"changed($event)\"\n        (checkedChange)=\"checkedChange($event)\"\n        (focused)=\"focused($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  changed(event: unknown) {}\n  checkedChange(event: unknown) {}\n  focused(event: unknown) {}\n}"
+        },
+        "forms-toggle--label-only": {
+          "id": "forms-toggle--label-only",
+          "name": "Label Only",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsToggle } from './toggle';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsToggle],\n  template: `\n    <ds-toggle\n        [label]=\"'Compact mode'\"\n        [description]=\"undefined\"\n        [checked]=\"false\"\n        [size]=\"'md'\"\n        [disabled]=\"false\"\n        (blurred)=\"blurred($event)\"\n        (changed)=\"changed($event)\"\n        (checkedChange)=\"checkedChange($event)\"\n        (focused)=\"focused($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  changed(event: unknown) {}\n  checkedChange(event: unknown) {}\n  focused(event: unknown) {}\n}"
+        }
+      }
+    }
+  }
+}

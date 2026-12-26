@@ -1,0 +1,26 @@
+{
+  "components": {
+    "components-empty-state": {
+      "id": "components-empty-state",
+      "name": "DsEmptyState",
+      "path": "./libs/design-system/ui/src/lib/components/empty-state/empty-state.stories.ts",
+      "stories": {
+        "components-empty-state--default": {
+          "id": "components-empty-state--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsEmptyState } from './empty-state';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsEmptyState],\n  template: `\n    <ds-empty-state\n        [loading]=\"loading\"\n        [loadingLabel]=\"'Loading'\"\n        [icon]=\"icon\"\n        [tone]=\"tone\"\n        [heading]=\"heading\"\n        [description]=\"description\"\n        [framed]=\"framed\"\n        [fill]=\"fill\"\n        [size]=\"size\">\n        <ds-button\n            variant=\"outline\"\n            iconStart=\"plus\">\n            Add item\n        </ds-button>\n    </ds-empty-state>`,\n})\nexport class DemoComponent {\n  loading = false;\n  icon = 'grid';\n  tone = 'neutral';\n  heading = 'Nothing here yet';\n  description = 'Items you add will appear in this area.';\n  framed = true;\n  fill = false;\n  size = 'md';\n}"
+        },
+        "components-empty-state--loading": {
+          "id": "components-empty-state--loading",
+          "name": "Loading",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsEmptyState } from './empty-state';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsEmptyState],\n  template: `\n    <ds-empty-state\n        [loading]=\"loading\"\n        [loadingLabel]=\"'Loading'\"\n        [icon]=\"icon\"\n        [tone]=\"tone\"\n        [heading]=\"heading\"\n        [description]=\"description\"\n        [framed]=\"framed\"\n        [fill]=\"fill\"\n        [size]=\"size\">\n        <ds-button\n            variant=\"outline\"\n            iconStart=\"plus\">\n            Add item\n        </ds-button>\n    </ds-empty-state>`,\n})\nexport class DemoComponent {\n  loading = true;\n  icon = 'grid';\n  tone = 'neutral';\n  heading = undefined;\n  description = 'Loading items';\n  framed = true;\n  fill = false;\n  size = 'md';\n}"
+        },
+        "components-empty-state--error-state": {
+          "id": "components-empty-state--error-state",
+          "name": "Error State",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsEmptyState } from './empty-state';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsEmptyState],\n  template: `\n    <ds-empty-state\n        [loading]=\"loading\"\n        [loadingLabel]=\"'Loading'\"\n        [icon]=\"icon\"\n        [tone]=\"tone\"\n        [heading]=\"heading\"\n        [description]=\"description\"\n        [framed]=\"framed\"\n        [fill]=\"fill\"\n        [size]=\"size\">\n        <ds-button\n            variant=\"outline\"\n            iconStart=\"plus\">\n            Add item\n        </ds-button>\n    </ds-empty-state>`,\n})\nexport class DemoComponent {\n  loading = false;\n  icon = 'alert-triangle';\n  tone = 'danger';\n  heading = 'Something went wrong';\n  description = 'The items could not be loaded.';\n  framed = true;\n  fill = false;\n  size = 'md';\n}"
+        }
+      }
+    }
+  }
+}

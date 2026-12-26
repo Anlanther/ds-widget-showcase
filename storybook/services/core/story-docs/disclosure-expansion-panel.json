@@ -1,0 +1,32 @@
+{
+  "components": {
+    "disclosure-expansion-panel": {
+      "id": "disclosure-expansion-panel",
+      "name": "DsExpansionPanel",
+      "path": "./libs/design-system/disclosure/src/lib/expansion-panel/expansion-panel.stories.ts",
+      "stories": {
+        "disclosure-expansion-panel--default": {
+          "id": "disclosure-expansion-panel--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsExpansionPanel } from './expansion-panel';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsExpansionPanel],\n  template: `\n    <ds-expansion-panel\n        [(expanded)]=\"expanded\"\n        [title]=\"title\"\n        [subtitle]=\"subtitle\"\n        [icon]=\"icon\"\n        [disabled]=\"disabled\"\n        [hideToggle]=\"hideToggle\"\n        [variant]=\"variant\"\n        [size]=\"size\">\n        <p\n            style=\"margin: 0;\">\n            Standard delivery takes 3 to 5 business days. Express delivery arrives next business day.\n        </p>\n    </ds-expansion-panel>`,\n})\nexport class DemoComponent {\n  title = 'Delivery options';\n  subtitle = 'Choose when and how your order arrives.';\n  icon = 'inbox';\n  expanded = true;\n  disabled = false;\n  hideToggle = false;\n  variant = 'default';\n  size = 'md';\n  expandedChange(event: unknown) {}\n}"
+        },
+        "disclosure-expansion-panel--collapsed": {
+          "id": "disclosure-expansion-panel--collapsed",
+          "name": "Collapsed",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsExpansionPanel } from './expansion-panel';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsExpansionPanel],\n  template: `\n    <ds-expansion-panel\n        [(expanded)]=\"expanded\"\n        [title]=\"title\"\n        [subtitle]=\"subtitle\"\n        [icon]=\"icon\"\n        [disabled]=\"disabled\"\n        [hideToggle]=\"hideToggle\"\n        [variant]=\"variant\"\n        [size]=\"size\">\n        <p\n            style=\"margin: 0;\">\n            Standard delivery takes 3 to 5 business days. Express delivery arrives next business day.\n        </p>\n    </ds-expansion-panel>`,\n})\nexport class DemoComponent {\n  title = 'Delivery options';\n  subtitle = 'Choose when and how your order arrives.';\n  icon = 'inbox';\n  expanded = false;\n  disabled = false;\n  hideToggle = false;\n  variant = 'default';\n  size = 'md';\n  expandedChange(event: unknown) {}\n}"
+        },
+        "disclosure-expansion-panel--disabled": {
+          "id": "disclosure-expansion-panel--disabled",
+          "name": "Disabled",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsExpansionPanel } from './expansion-panel';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsExpansionPanel],\n  template: `\n    <ds-expansion-panel\n        [(expanded)]=\"expanded\"\n        [title]=\"title\"\n        [subtitle]=\"subtitle\"\n        [icon]=\"icon\"\n        [disabled]=\"disabled\"\n        [hideToggle]=\"hideToggle\"\n        [variant]=\"variant\"\n        [size]=\"size\">\n        <p\n            style=\"margin: 0;\">\n            Standard delivery takes 3 to 5 business days. Express delivery arrives next business day.\n        </p>\n    </ds-expansion-panel>`,\n})\nexport class DemoComponent {\n  title = 'Delivery options';\n  subtitle = 'Choose when and how your order arrives.';\n  icon = 'inbox';\n  expanded = true;\n  disabled = true;\n  hideToggle = false;\n  variant = 'default';\n  size = 'md';\n  expandedChange(event: unknown) {}\n}"
+        },
+        "disclosure-expansion-panel--accordion": {
+          "id": "disclosure-expansion-panel--accordion",
+          "name": "Accordion",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsExpansionPanel } from './expansion-panel';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsExpansionPanel],\n  template: `\n    <ds-accordion [multi]=\"multi\">\n        <ds-expansion-panel\n            title=\"Account\"\n            subtitle=\"Profile and login details\"\n            [(expanded)]=\"accountOpen\">\n            <p\n                style=\"margin: 0;\">\n                Manage your profile, email address, and password.\n            </p>\n        </ds-expansion-panel>\n        <ds-expansion-panel\n            title=\"Billing\"\n            subtitle=\"Plans and invoices\"\n            [(expanded)]=\"billingOpen\">\n            <p style=\"margin: 0;\">Update payment methods and download invoices.</p>\n        </ds-expansion-panel>\n        <ds-expansion-panel title=\"Notifications\" subtitle=\"Email preferences\">\n            <p style=\"margin: 0;\">Choose which updates you want to receive.</p>\n        </ds-expansion-panel>\n    </ds-accordion>`,\n})\nexport class DemoComponent {\n  expandedChange(event: unknown) {}\n}",
+          "warning": "Incomplete snippet: `multi`, `accountOpen`, `billingOpen` could not be provided, since the story declares no such arg."
+        }
+      }
+    }
+  }
+}

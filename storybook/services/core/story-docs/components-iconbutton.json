@@ -1,0 +1,41 @@
+{
+  "components": {
+    "components-iconbutton": {
+      "id": "components-iconbutton",
+      "name": "DsIconButton",
+      "path": "./libs/design-system/ui/src/lib/components/icon-button/icon-button.stories.ts",
+      "stories": {
+        "components-iconbutton--default": {
+          "id": "components-iconbutton--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsIconButton } from './icon-button';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsIconButton],\n  template: `\n    <ds-icon-button\n        [icon]=\"'bell'\"\n        [label]=\"'Notifications'\"\n        [variant]=\"'ghost'\"\n        [shape]=\"'circle'\"\n        [size]=\"'md'\"\n        [type]=\"'button'\"\n        [disabled]=\"false\"\n        [loading]=\"false\"\n        (blurred)=\"blurred($event)\"\n        (clicked)=\"clicked($event)\"\n        (focused)=\"focused($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  clicked(event: unknown) {}\n  focused(event: unknown) {}\n}"
+        },
+        "components-iconbutton--with-badge": {
+          "id": "components-iconbutton--with-badge",
+          "name": "With Badge",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsIconButton } from './icon-button';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsIconButton],\n  template: `\n    <ds-icon-button\n        [icon]=\"'inbox'\"\n        [label]=\"'Inbox, 3 unread'\"\n        [variant]=\"'ghost'\"\n        [shape]=\"'circle'\"\n        [size]=\"'md'\"\n        [type]=\"'button'\"\n        [disabled]=\"false\"\n        [loading]=\"false\"\n        [badge]=\"3\"\n        (blurred)=\"blurred($event)\"\n        (clicked)=\"clicked($event)\"\n        (focused)=\"focused($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  clicked(event: unknown) {}\n  focused(event: unknown) {}\n}"
+        },
+        "components-iconbutton--square": {
+          "id": "components-iconbutton--square",
+          "name": "Square",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsIconButton } from './icon-button';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsIconButton],\n  template: `\n    <ds-icon-button\n        [icon]=\"'settings'\"\n        [label]=\"'Settings'\"\n        [variant]=\"'outline'\"\n        [shape]=\"'square'\"\n        [size]=\"'md'\"\n        [type]=\"'button'\"\n        [disabled]=\"false\"\n        [loading]=\"false\"\n        (blurred)=\"blurred($event)\"\n        (clicked)=\"clicked($event)\"\n        (focused)=\"focused($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  clicked(event: unknown) {}\n  focused(event: unknown) {}\n}"
+        },
+        "components-iconbutton--loading": {
+          "id": "components-iconbutton--loading",
+          "name": "Loading",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsIconButton } from './icon-button';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsIconButton],\n  template: `\n    <ds-icon-button\n        [icon]=\"'bell'\"\n        [label]=\"'Notifications'\"\n        [variant]=\"'ghost'\"\n        [shape]=\"'circle'\"\n        [size]=\"'md'\"\n        [type]=\"'button'\"\n        [disabled]=\"false\"\n        [loading]=\"true\"\n        (blurred)=\"blurred($event)\"\n        (clicked)=\"clicked($event)\"\n        (focused)=\"focused($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  clicked(event: unknown) {}\n  focused(event: unknown) {}\n}"
+        },
+        "components-iconbutton--disabled": {
+          "id": "components-iconbutton--disabled",
+          "name": "Disabled",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsIconButton } from './icon-button';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsIconButton],\n  template: `\n    <ds-icon-button\n        [icon]=\"'bell'\"\n        [label]=\"'Notifications'\"\n        [variant]=\"'ghost'\"\n        [shape]=\"'circle'\"\n        [size]=\"'md'\"\n        [type]=\"'button'\"\n        [disabled]=\"true\"\n        [loading]=\"false\"\n        (blurred)=\"blurred($event)\"\n        (clicked)=\"clicked($event)\"\n        (focused)=\"focused($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  clicked(event: unknown) {}\n  focused(event: unknown) {}\n}"
+        },
+        "components-iconbutton--toggle-pressed": {
+          "id": "components-iconbutton--toggle-pressed",
+          "name": "Toggle Pressed",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsIconButton } from './icon-button';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsIconButton],\n  template: `\n    <ds-icon-button\n        [icon]=\"'star'\"\n        [label]=\"'Favorite'\"\n        [variant]=\"'ghost'\"\n        [shape]=\"'circle'\"\n        [size]=\"'md'\"\n        [type]=\"'button'\"\n        [disabled]=\"false\"\n        [loading]=\"false\"\n        [pressed]=\"true\"\n        (blurred)=\"blurred($event)\"\n        (clicked)=\"clicked($event)\"\n        (focused)=\"focused($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  clicked(event: unknown) {}\n  focused(event: unknown) {}\n}"
+        }
+      }
+    }
+  }
+}

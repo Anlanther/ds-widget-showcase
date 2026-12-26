@@ -1,0 +1,330 @@
+{
+  "components": {
+    "forms-toggle": {
+      "id": "forms-toggle",
+      "name": "DsToggle",
+      "path": "./libs/design-system/forms/src/lib/toggle/toggle.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "descriptionId": {
+          "name": "descriptionId",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "isDisabled": {
+          "name": "isDisabled",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "labelId": {
+          "name": "labelId",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "switchId": {
+          "name": "switchId",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "ariaLabel": {
+          "name": "ariaLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "checked": {
+          "name": "checked",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "description": {
+          "name": "description",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "disabled": {
+          "name": "disabled",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "id": {
+          "name": "id",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "label": {
+          "name": "label",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "name": {
+          "name": "name",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "blurred": {
+          "name": "blurred",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "blurred",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "FocusEvent"
+            },
+            "defaultValue": {}
+          }
+        },
+        "changed": {
+          "name": "changed",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "changed",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {}
+          }
+        },
+        "focused": {
+          "name": "focused",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "focused",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "FocusEvent"
+            },
+            "defaultValue": {}
+          }
+        },
+        "checkedChange": {
+          "name": "checkedChange",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "checkedChange",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "(e: boolean) => void"
+            }
+          }
+        },
+        "registerOnChange": {
+          "name": "registerOnChange",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(fn: (value: boolean) => void) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "registerOnTouched": {
+          "name": "registerOnTouched",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(fn: () => void) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "setDisabledState": {
+          "name": "setDisabledState",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(isDisabled: boolean) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "toggle": {
+          "name": "toggle",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "() => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "writeValue": {
+          "name": "writeValue",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(value: boolean | null | undefined) => void"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsToggleInputs = {\n  ariaLabel?: string | undefined;\n  /** @default false */\n  checked?: boolean; // two-way: [(checked)]\n  description?: string | undefined;\n  /** @default false */\n  disabled?: boolean;\n  id?: string | undefined;\n  label?: string | undefined;\n  name?: string | undefined;\n  size?: DsSize | undefined;\n}\n```\n\n## Outputs\n\n```\nexport type DsToggleOutputs = {\n  blurred: FocusEvent;\n  changed: boolean;\n  focused: FocusEvent;\n  checkedChange: (e: boolean) => void;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsToggle",
+        "selector": "ds-toggle",
+        "standalone": true,
+        "inputs": [
+          "ariaLabel",
+          "checked",
+          "description",
+          "disabled",
+          "id",
+          "label",
+          "name",
+          "size"
+        ],
+        "outputs": [
+          "blurred",
+          "changed",
+          "checkedChange",
+          "focused"
+        ],
+        "enums": []
+      }
+    }
+  }
+}

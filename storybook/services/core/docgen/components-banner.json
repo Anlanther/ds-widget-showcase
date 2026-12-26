@@ -1,0 +1,95 @@
+{
+  "components": {
+    "components-banner": {
+      "id": "components-banner",
+      "name": "DsBanner",
+      "path": "./libs/design-system/ui/src/lib/components/banner/banner.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "icon": {
+          "name": "icon",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "role": {
+          "name": "role",
+          "type": {
+            "name": "enum",
+            "value": [
+              "status",
+              "alert",
+              "note"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsBannerRole"
+            },
+            "defaultValue": {
+              "summary": "status"
+            }
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "tone": {
+          "name": "tone",
+          "type": {
+            "name": "enum",
+            "value": [
+              "info",
+              "success",
+              "warning",
+              "danger"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsBannerTone"
+            },
+            "defaultValue": {
+              "summary": "info"
+            }
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsBannerInputs = {\n  icon?: string | undefined;\n  /** @default status */\n  role?: DsBannerRole;\n  size?: DsSize | undefined;\n  /** @default info */\n  tone?: DsBannerTone;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsBanner",
+        "selector": "ds-banner",
+        "standalone": true,
+        "inputs": [
+          "icon",
+          "role",
+          "size",
+          "tone"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

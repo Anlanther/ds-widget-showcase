@@ -1,0 +1,21 @@
+{
+  "components": {
+    "layout-inline": {
+      "id": "layout-inline",
+      "name": "DsInline",
+      "path": "./libs/design-system/layout/src/lib/inline/inline.stories.ts",
+      "stories": {
+        "layout-inline--default": {
+          "id": "layout-inline--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsInline } from './inline';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsInline],\n  template: `\n    <ds-inline\n        [gap]=\"gap\"\n        [align]=\"align\"\n        [justify]=\"justify\"\n        [wrap]=\"wrap\"\n        [size]=\"size\">\n        <span\n            style=\"padding: var(--ds-space-2) var(--ds-space-3); border: 1px solid var(--ds-color-primary-border); border-radius: var(--ds-radius-full); background: var(--ds-color-primary-subtle); color: var(--ds-color-primary);\">\n            Primary\n        </span>\n        <span\n            style=\"padding: var(--ds-space-2) var(--ds-space-3); border: 1px solid var(--ds-color-info-border); border-radius: var(--ds-radius-full); background: var(--ds-color-info-subtle); color: var(--ds-color-info);\">\n            Info\n        </span>\n        <span\n            style=\"padding: var(--ds-space-2) var(--ds-space-3); border: 1px solid var(--ds-color-border-strong); border-radius: var(--ds-radius-full); color: var(--ds-color-text-muted);\">\n            Outline\n        </span>\n    </ds-inline>`,\n})\nexport class DemoComponent {\n  gap = 2;\n  align = 'center';\n  justify = 'start';\n  wrap = false;\n  size = 'md';\n}"
+        },
+        "layout-inline--wrapped": {
+          "id": "layout-inline--wrapped",
+          "name": "Wrapped",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsInline } from './inline';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsInline],\n  template: `\n    <ds-inline\n        [gap]=\"gap\"\n        [align]=\"align\"\n        [justify]=\"justify\"\n        [wrap]=\"wrap\"\n        [size]=\"size\">\n        <span\n            style=\"padding: var(--ds-space-2) var(--ds-space-3); border: 1px solid var(--ds-color-primary-border); border-radius: var(--ds-radius-full); background: var(--ds-color-primary-subtle); color: var(--ds-color-primary);\">\n            Primary\n        </span>\n        <span\n            style=\"padding: var(--ds-space-2) var(--ds-space-3); border: 1px solid var(--ds-color-info-border); border-radius: var(--ds-radius-full); background: var(--ds-color-info-subtle); color: var(--ds-color-info);\">\n            Info\n        </span>\n        <span\n            style=\"padding: var(--ds-space-2) var(--ds-space-3); border: 1px solid var(--ds-color-border-strong); border-radius: var(--ds-radius-full); color: var(--ds-color-text-muted);\">\n            Outline\n        </span>\n    </ds-inline>`,\n})\nexport class DemoComponent {\n  gap = 2;\n  align = 'center';\n  justify = 'between';\n  wrap = true;\n  size = 'md';\n}"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "components": {
+    "components-progress": {
+      "id": "components-progress",
+      "name": "DsProgress",
+      "path": "./libs/design-system/ui/src/lib/components/progress/progress.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "displayValue": {
+          "name": "displayValue",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<number>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "percent": {
+          "name": "percent",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<number>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "ariaLabel": {
+          "name": "ariaLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "indeterminate": {
+          "name": "indeterminate",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "label": {
+          "name": "label",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "max": {
+          "name": "max",
+          "type": {
+            "name": "number"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "number"
+            },
+            "defaultValue": {
+              "summary": 100
+            }
+          }
+        },
+        "showValue": {
+          "name": "showValue",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "value": {
+          "name": "value",
+          "type": {
+            "name": "number"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "number"
+            },
+            "defaultValue": {
+              "summary": 0
+            }
+          }
+        },
+        "variant": {
+          "name": "variant",
+          "type": {
+            "name": "enum",
+            "value": [
+              "primary",
+              "success",
+              "warning",
+              "danger"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsProgressVariant"
+            },
+            "defaultValue": {
+              "summary": "primary"
+            }
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsProgressInputs = {\n  ariaLabel?: string | undefined;\n  /** @default false */\n  indeterminate?: boolean;\n  label?: string | undefined;\n  /** @default 100 */\n  max?: number;\n  /** @default false */\n  showValue?: boolean;\n  size?: DsSize | undefined;\n  /** @default 0 */\n  value?: number;\n  /** @default primary */\n  variant?: DsProgressVariant;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsProgress",
+        "selector": "ds-progress",
+        "standalone": true,
+        "inputs": [
+          "ariaLabel",
+          "indeterminate",
+          "label",
+          "max",
+          "showValue",
+          "size",
+          "value",
+          "variant"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

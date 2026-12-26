@@ -1,0 +1,15 @@
+{
+  "components": {
+    "components-ripple": {
+      "id": "components-ripple",
+      "name": "Ripple",
+      "path": "./libs/design-system/ui/src/lib/components/ripple/ripple.stories.ts",
+      "stories": {
+        "components-ripple--default": {
+          "id": "components-ripple--default",
+          "name": "Default"
+        }
+      }
+    }
+  }
+}

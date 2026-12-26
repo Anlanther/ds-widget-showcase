@@ -1,0 +1,26 @@
+{
+  "components": {
+    "forms-radio-group": {
+      "id": "forms-radio-group",
+      "name": "DsRadioGroup",
+      "path": "./libs/design-system/forms/src/lib/radio/radio.stories.ts",
+      "stories": {
+        "forms-radio-group--default": {
+          "id": "forms-radio-group--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsRadioGroup } from './radio';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsRadioGroup],\n  template: `\n    <ds-radio-group\n        [label]=\"'Notification frequency'\"\n        [value]=\"'weekly'\"\n        [orientation]=\"'vertical'\"\n        [required]=\"true\"\n        [disabled]=\"false\"\n        [invalid]=\"false\"\n        [size]=\"'md'\"\n        [options]=\"[{value: 'daily', label: 'Daily'}, {value: 'weekly', label: 'Weekly', description: 'Every Monday morning.'}, {value: 'monthly', label: 'Monthly'}, {value: 'never', label: 'Never', disabled: true}]\"\n        (blurred)=\"blurred($event)\"\n        (changed)=\"changed($event)\"\n        (focused)=\"focused($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  changed(event: unknown) {}\n  focused(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        },
+        "forms-radio-group--horizontal": {
+          "id": "forms-radio-group--horizontal",
+          "name": "Horizontal",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsRadioGroup } from './radio';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsRadioGroup],\n  template: `\n    <ds-radio-group\n        [label]=\"'Notification frequency'\"\n        [value]=\"'weekly'\"\n        [orientation]=\"'horizontal'\"\n        [required]=\"true\"\n        [disabled]=\"false\"\n        [invalid]=\"false\"\n        [size]=\"'md'\"\n        [options]=\"[{value: 'daily', label: 'Daily'}, {value: 'weekly', label: 'Weekly', description: 'Every Monday morning.'}, {value: 'monthly', label: 'Monthly'}, {value: 'never', label: 'Never', disabled: true}]\"\n        (blurred)=\"blurred($event)\"\n        (changed)=\"changed($event)\"\n        (focused)=\"focused($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  changed(event: unknown) {}\n  focused(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        },
+        "forms-radio-group--with-error": {
+          "id": "forms-radio-group--with-error",
+          "name": "With Error",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsRadioGroup } from './radio';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsRadioGroup],\n  template: `\n    <ds-radio-group\n        [label]=\"'Notification frequency'\"\n        [value]=\"null\"\n        [orientation]=\"'vertical'\"\n        [required]=\"true\"\n        [disabled]=\"false\"\n        [invalid]=\"false\"\n        [size]=\"'md'\"\n        [options]=\"[{value: 'daily', label: 'Daily'}, {value: 'weekly', label: 'Weekly', description: 'Every Monday morning.'}, {value: 'monthly', label: 'Monthly'}, {value: 'never', label: 'Never', disabled: true}]\"\n        [error]=\"'Choose a notification frequency.'\"\n        (blurred)=\"blurred($event)\"\n        (changed)=\"changed($event)\"\n        (focused)=\"focused($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  changed(event: unknown) {}\n  focused(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        }
+      }
+    }
+  }
+}

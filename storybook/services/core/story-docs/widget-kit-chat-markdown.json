@@ -1,0 +1,21 @@
+{
+  "components": {
+    "widget-kit-chat-markdown": {
+      "id": "widget-kit-chat-markdown",
+      "name": "WkMarkdown",
+      "path": "./libs/widget-kit/chat/src/lib/markdown/wk-markdown.stories.ts",
+      "stories": {
+        "widget-kit-chat-markdown--default": {
+          "id": "widget-kit-chat-markdown--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { WkMarkdown } from './wk-markdown';\n\n@Component({\n  selector: 'app-demo',\n  imports: [WkMarkdown],\n  template: `\n    <wk-markdown\n        [streaming]=\"false\"\n        [content]=\"'# Heading\\\\n\\\\nA paragraph with **bold**, *italic*, and a [link](https://example.com).\\\\n\\\\n> A blockquote with a list:\\\\n\\\\n- First item\\\\n- Second item\\\\n\\\\n\\`\\`\\`ts\\\\nexport function greet(name: string): string {\\\\n    return \\`Hello, \\${name}\\`;\\\\n}\\\\n\\`\\`\\`\\\\n'\"\n    />`,\n})\nexport class DemoComponent {}"
+        },
+        "widget-kit-chat-markdown--streaming-unclosed-fence": {
+          "id": "widget-kit-chat-markdown--streaming-unclosed-fence",
+          "name": "Streaming Unclosed Fence",
+          "snippet": "import { Component } from '@angular/core';\nimport { WkMarkdown } from './wk-markdown';\n\n@Component({\n  selector: 'app-demo',\n  imports: [WkMarkdown],\n  template: `\n    <wk-markdown\n        [streaming]=\"true\"\n        [content]=\"'Streaming a code block:\\\\n\\\\n\\`\\`\\`ts\\\\nconst answer = 42;'\"\n    />`,\n})\nexport class DemoComponent {}"
+        }
+      }
+    }
+  }
+}

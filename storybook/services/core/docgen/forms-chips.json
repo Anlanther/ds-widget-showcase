@@ -1,0 +1,499 @@
+{
+  "components": {
+    "forms-chips": {
+      "id": "forms-chips",
+      "name": "DsChipList",
+      "path": "./libs/design-system/forms/src/lib/chips/chips.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "describedBy": {
+          "name": "describedBy",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string | null>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "errorId": {
+          "name": "errorId",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "hintId": {
+          "name": "hintId",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "isDisabled": {
+          "name": "isDisabled",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "isInvalid": {
+          "name": "isInvalid",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "isMultiple": {
+          "name": "isMultiple",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "labelId": {
+          "name": "labelId",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "ariaLabel": {
+          "name": "ariaLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "disabled": {
+          "name": "disabled",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "error": {
+          "name": "error",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "hint": {
+          "name": "hint",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "invalid": {
+          "name": "invalid",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "label": {
+          "name": "label",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "options": {
+          "name": "options",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "readonly DsChipOption[]"
+            },
+            "defaultValue": {
+              "summary": "[]"
+            }
+          }
+        },
+        "readonly": {
+          "name": "readonly",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "removable": {
+          "name": "removable",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "removeLabel": {
+          "name": "removeLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Remove"
+            }
+          }
+        },
+        "required": {
+          "name": "required",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "selectionMode": {
+          "name": "selectionMode",
+          "type": {
+            "name": "enum",
+            "value": [
+              "single",
+              "multiple"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsChipSelectionMode"
+            },
+            "defaultValue": {
+              "summary": "multiple"
+            }
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "value": {
+          "name": "value",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsChipListValue"
+            },
+            "defaultValue": {
+              "summary": null
+            }
+          }
+        },
+        "changed": {
+          "name": "changed",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "changed",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "DsChipListValue"
+            },
+            "defaultValue": {}
+          }
+        },
+        "removed": {
+          "name": "removed",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "removed",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "DsChipOption"
+            },
+            "defaultValue": {}
+          }
+        },
+        "valueChange": {
+          "name": "valueChange",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "valueChange",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "(e: DsChipListValue) => void"
+            }
+          }
+        },
+        "isOptionDisabled": {
+          "name": "isOptionDisabled",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(option: DsChipOption) => boolean"
+            },
+            "defaultValue": {}
+          }
+        },
+        "isSelected": {
+          "name": "isSelected",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(value: string) => boolean"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onChipRemoved": {
+          "name": "onChipRemoved",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(option: DsChipOption) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onChipSelected": {
+          "name": "onChipSelected",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(selected: boolean, option: DsChipOption) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "registerOnChange": {
+          "name": "registerOnChange",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(fn: (value: DsChipListValue) => void) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "registerOnTouched": {
+          "name": "registerOnTouched",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(fn: () => void) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "setDisabledState": {
+          "name": "setDisabledState",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(isDisabled: boolean) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "writeValue": {
+          "name": "writeValue",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(value: unknown) => void"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsChipListInputs = {\n  ariaLabel?: string | undefined;\n  /** @default false */\n  disabled?: boolean;\n  error?: string | undefined;\n  hint?: string | undefined;\n  /** @default false */\n  invalid?: boolean;\n  label?: string | undefined;\n  /** @default [] */\n  options?: readonly DsChipOption[];\n  /** @default false */\n  readonly?: boolean;\n  /** @default false */\n  removable?: boolean;\n  /** @default Remove */\n  removeLabel?: string;\n  /** @default false */\n  required?: boolean;\n  /** @default multiple */\n  selectionMode?: DsChipSelectionMode;\n  size?: DsSize | undefined;\n  /** @default null */\n  value?: DsChipListValue; // two-way: [(value)]\n}\n```\n\n## Outputs\n\n```\nexport type DsChipListOutputs = {\n  changed: DsChipListValue;\n  removed: DsChipOption;\n  valueChange: (e: DsChipListValue) => void;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsChipList",
+        "selector": "ds-chip-list",
+        "standalone": true,
+        "inputs": [
+          "ariaLabel",
+          "disabled",
+          "error",
+          "hint",
+          "invalid",
+          "label",
+          "options",
+          "readonly",
+          "removable",
+          "removeLabel",
+          "required",
+          "selectionMode",
+          "size",
+          "value"
+        ],
+        "outputs": [
+          "changed",
+          "removed",
+          "valueChange"
+        ],
+        "enums": []
+      }
+    }
+  }
+}

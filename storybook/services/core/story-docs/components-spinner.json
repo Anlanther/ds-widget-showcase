@@ -1,0 +1,26 @@
+{
+  "components": {
+    "components-spinner": {
+      "id": "components-spinner",
+      "name": "DsSpinner",
+      "path": "./libs/design-system/ui/src/lib/components/spinner/spinner.stories.ts",
+      "stories": {
+        "components-spinner--default": {
+          "id": "components-spinner--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsSpinner } from './spinner';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsSpinner],\n  template: `<ds-spinner [label]=\"'Loading'\" [size]=\"'md'\" />`,\n})\nexport class DemoComponent {}"
+        },
+        "components-spinner--small": {
+          "id": "components-spinner--small",
+          "name": "Small",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsSpinner } from './spinner';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsSpinner],\n  template: `<ds-spinner [label]=\"'Loading small'\" [size]=\"'sm'\" />`,\n})\nexport class DemoComponent {}"
+        },
+        "components-spinner--large": {
+          "id": "components-spinner--large",
+          "name": "Large",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsSpinner } from './spinner';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsSpinner],\n  template: `<ds-spinner [label]=\"'Loading large'\" [size]=\"'xl'\" />`,\n})\nexport class DemoComponent {}"
+        }
+      }
+    }
+  }
+}

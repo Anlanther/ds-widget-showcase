@@ -1,0 +1,21 @@
+{
+  "components": {
+    "widget-kit-chat-attachment-list": {
+      "id": "widget-kit-chat-attachment-list",
+      "name": "WkAttachmentList",
+      "path": "./libs/widget-kit/chat/src/lib/attachment-list/wk-attachment-list.stories.ts",
+      "stories": {
+        "widget-kit-chat-attachment-list--removable": {
+          "id": "widget-kit-chat-attachment-list--removable",
+          "name": "Removable",
+          "snippet": "import { Component } from '@angular/core';\nimport { WkAttachmentList } from './wk-attachment-list';\n\n@Component({\n  selector: 'app-demo',\n  imports: [WkAttachmentList],\n  template: `\n    <wk-attachment-list\n        [removable]=\"true\"\n        [attachments]=\"[{id: 'att-1', name: 'report.pdf', size: 184320}, {id: 'att-2', name: 'diagram.png', size: 5242880}]\"\n        (previewed)=\"previewed($event)\"\n        (removed)=\"removed($event)\"\n    />`,\n})\nexport class DemoComponent {\n  previewed(event: unknown) {}\n  removed(event: unknown) {}\n}"
+        },
+        "widget-kit-chat-attachment-list--read-only": {
+          "id": "widget-kit-chat-attachment-list--read-only",
+          "name": "Read Only",
+          "snippet": "import { Component } from '@angular/core';\nimport { WkAttachmentList } from './wk-attachment-list';\n\n@Component({\n  selector: 'app-demo',\n  imports: [WkAttachmentList],\n  template: `\n    <wk-attachment-list\n        [removable]=\"false\"\n        [attachments]=\"[{id: 'att-1', name: 'report.pdf', size: 184320}, {id: 'att-2', name: 'diagram.png', size: 5242880}]\"\n        (previewed)=\"previewed($event)\"\n        (removed)=\"removed($event)\"\n    />`,\n})\nexport class DemoComponent {\n  previewed(event: unknown) {}\n  removed(event: unknown) {}\n}"
+        }
+      }
+    }
+  }
+}

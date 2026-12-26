@@ -1,0 +1,31 @@
+{
+  "components": {
+    "forms-slider": {
+      "id": "forms-slider",
+      "name": "DsSlider",
+      "path": "./libs/design-system/forms/src/lib/slider/slider.stories.ts",
+      "stories": {
+        "forms-slider--default": {
+          "id": "forms-slider--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsSlider } from './slider';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsSlider],\n  template: `\n    <ds-slider\n        [label]=\"'Volume'\"\n        [value]=\"40\"\n        [min]=\"0\"\n        [max]=\"100\"\n        [step]=\"1\"\n        [range]=\"false\"\n        [showValue]=\"true\"\n        [disabled]=\"false\"\n        [readonly]=\"false\"\n        [required]=\"false\"\n        [invalid]=\"false\"\n        [size]=\"'md'\"\n        (blurred)=\"blurred($event)\"\n        (changed)=\"changed($event)\"\n        (focused)=\"focused($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  changed(event: unknown) {}\n  focused(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        },
+        "forms-slider--range": {
+          "id": "forms-slider--range",
+          "name": "Range",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsSlider } from './slider';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsSlider],\n  template: `\n    <ds-slider\n        [label]=\"'Price range'\"\n        [value]=\"[25, 75]\"\n        [min]=\"0\"\n        [max]=\"100\"\n        [step]=\"1\"\n        [range]=\"true\"\n        [showValue]=\"true\"\n        [disabled]=\"false\"\n        [readonly]=\"false\"\n        [required]=\"false\"\n        [invalid]=\"false\"\n        [size]=\"'md'\"\n        (blurred)=\"blurred($event)\"\n        (changed)=\"changed($event)\"\n        (focused)=\"focused($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  changed(event: unknown) {}\n  focused(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        },
+        "forms-slider--with-error": {
+          "id": "forms-slider--with-error",
+          "name": "With Error",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsSlider } from './slider';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsSlider],\n  template: `\n    <ds-slider\n        [label]=\"'Budget'\"\n        [value]=\"0\"\n        [min]=\"0\"\n        [max]=\"100\"\n        [step]=\"1\"\n        [range]=\"false\"\n        [showValue]=\"true\"\n        [disabled]=\"false\"\n        [readonly]=\"false\"\n        [required]=\"false\"\n        [invalid]=\"true\"\n        [size]=\"'md'\"\n        [error]=\"'Budget must be greater than zero.'\"\n        (blurred)=\"blurred($event)\"\n        (changed)=\"changed($event)\"\n        (focused)=\"focused($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  changed(event: unknown) {}\n  focused(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        },
+        "forms-slider--disabled": {
+          "id": "forms-slider--disabled",
+          "name": "Disabled",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsSlider } from './slider';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsSlider],\n  template: `\n    <ds-slider\n        [label]=\"'Volume'\"\n        [value]=\"40\"\n        [min]=\"0\"\n        [max]=\"100\"\n        [step]=\"1\"\n        [range]=\"false\"\n        [showValue]=\"true\"\n        [disabled]=\"true\"\n        [readonly]=\"false\"\n        [required]=\"false\"\n        [invalid]=\"false\"\n        [size]=\"'md'\"\n        (blurred)=\"blurred($event)\"\n        (changed)=\"changed($event)\"\n        (focused)=\"focused($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  changed(event: unknown) {}\n  focused(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "components": {
+    "forms-checkbox": {
+      "id": "forms-checkbox",
+      "name": "DsCheckbox",
+      "path": "./libs/design-system/forms/src/lib/checkbox/checkbox.stories.ts",
+      "stories": {
+        "forms-checkbox--default": {
+          "id": "forms-checkbox--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsCheckbox } from './checkbox';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsCheckbox],\n  template: `\n    <ds-checkbox\n        [label]=\"'Email notifications'\"\n        [description]=\"'Send weekly summary updates.'\"\n        [checked]=\"true\"\n        [indeterminate]=\"false\"\n        [disabled]=\"false\"\n        [readonly]=\"false\"\n        [required]=\"false\"\n        [invalid]=\"false\"\n        [size]=\"'md'\"\n        (blurred)=\"blurred($event)\"\n        (changed)=\"changed($event)\"\n        (checkedChange)=\"checkedChange($event)\"\n        (focused)=\"focused($event)\"\n        (indeterminateChange)=\"indeterminateChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  changed(event: unknown) {}\n  checkedChange(event: unknown) {}\n  focused(event: unknown) {}\n  indeterminateChange(event: unknown) {}\n}"
+        },
+        "forms-checkbox--indeterminate": {
+          "id": "forms-checkbox--indeterminate",
+          "name": "Indeterminate",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsCheckbox } from './checkbox';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsCheckbox],\n  template: `\n    <ds-checkbox\n        [label]=\"'Email notifications'\"\n        [description]=\"'Send weekly summary updates.'\"\n        [checked]=\"false\"\n        [indeterminate]=\"true\"\n        [disabled]=\"false\"\n        [readonly]=\"false\"\n        [required]=\"false\"\n        [invalid]=\"false\"\n        [size]=\"'md'\"\n        (blurred)=\"blurred($event)\"\n        (changed)=\"changed($event)\"\n        (checkedChange)=\"checkedChange($event)\"\n        (focused)=\"focused($event)\"\n        (indeterminateChange)=\"indeterminateChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  changed(event: unknown) {}\n  checkedChange(event: unknown) {}\n  focused(event: unknown) {}\n  indeterminateChange(event: unknown) {}\n}"
+        },
+        "forms-checkbox--with-error": {
+          "id": "forms-checkbox--with-error",
+          "name": "With Error",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsCheckbox } from './checkbox';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsCheckbox],\n  template: `\n    <ds-checkbox\n        [label]=\"'Email notifications'\"\n        [description]=\"undefined\"\n        [checked]=\"false\"\n        [indeterminate]=\"false\"\n        [disabled]=\"false\"\n        [readonly]=\"false\"\n        [required]=\"false\"\n        [invalid]=\"false\"\n        [size]=\"'md'\"\n        [error]=\"'You must accept the terms to continue.'\"\n        (blurred)=\"blurred($event)\"\n        (changed)=\"changed($event)\"\n        (checkedChange)=\"checkedChange($event)\"\n        (focused)=\"focused($event)\"\n        (indeterminateChange)=\"indeterminateChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  changed(event: unknown) {}\n  checkedChange(event: unknown) {}\n  focused(event: unknown) {}\n  indeterminateChange(event: unknown) {}\n}"
+        },
+        "forms-checkbox--with-hint": {
+          "id": "forms-checkbox--with-hint",
+          "name": "With Hint",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsCheckbox } from './checkbox';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsCheckbox],\n  template: `\n    <ds-checkbox\n        [label]=\"'Email notifications'\"\n        [description]=\"undefined\"\n        [checked]=\"false\"\n        [indeterminate]=\"false\"\n        [disabled]=\"false\"\n        [readonly]=\"false\"\n        [required]=\"false\"\n        [invalid]=\"false\"\n        [size]=\"'md'\"\n        [hint]=\"'You can change this later in settings.'\"\n        (blurred)=\"blurred($event)\"\n        (changed)=\"changed($event)\"\n        (checkedChange)=\"checkedChange($event)\"\n        (focused)=\"focused($event)\"\n        (indeterminateChange)=\"indeterminateChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  changed(event: unknown) {}\n  checkedChange(event: unknown) {}\n  focused(event: unknown) {}\n  indeterminateChange(event: unknown) {}\n}"
+        },
+        "forms-checkbox--disabled": {
+          "id": "forms-checkbox--disabled",
+          "name": "Disabled",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsCheckbox } from './checkbox';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsCheckbox],\n  template: `\n    <ds-checkbox\n        [label]=\"'Email notifications'\"\n        [description]=\"'Send weekly summary updates.'\"\n        [checked]=\"true\"\n        [indeterminate]=\"false\"\n        [disabled]=\"true\"\n        [readonly]=\"false\"\n        [required]=\"false\"\n        [invalid]=\"false\"\n        [size]=\"'md'\"\n        (blurred)=\"blurred($event)\"\n        (changed)=\"changed($event)\"\n        (checkedChange)=\"checkedChange($event)\"\n        (focused)=\"focused($event)\"\n        (indeterminateChange)=\"indeterminateChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  changed(event: unknown) {}\n  checkedChange(event: unknown) {}\n  focused(event: unknown) {}\n  indeterminateChange(event: unknown) {}\n}"
+        }
+      }
+    }
+  }
+}

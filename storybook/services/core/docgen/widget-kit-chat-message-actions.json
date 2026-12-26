@@ -1,0 +1,315 @@
+{
+  "components": {
+    "widget-kit-chat-message-actions": {
+      "id": "widget-kit-chat-message-actions",
+      "name": "WkMessageActions",
+      "path": "./libs/widget-kit/chat/src/lib/message-actions/wk-message-actions.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "copiedState": {
+          "name": "copiedState",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "WritableSignal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "content": {
+          "name": "content",
+          "type": {
+            "name": "string",
+            "required": true
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "copiedLabel": {
+          "name": "copiedLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Copied"
+            }
+          }
+        },
+        "copyLabel": {
+          "name": "copyLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Copy message"
+            }
+          }
+        },
+        "feedback": {
+          "name": "feedback",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "WkMessageFeedback | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "messageId": {
+          "name": "messageId",
+          "type": {
+            "name": "string",
+            "required": true
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "regenerateLabel": {
+          "name": "regenerateLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Regenerate response"
+            }
+          }
+        },
+        "showCopy": {
+          "name": "showCopy",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": true
+            }
+          }
+        },
+        "showFeedback": {
+          "name": "showFeedback",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": true
+            }
+          }
+        },
+        "showRegenerate": {
+          "name": "showRegenerate",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": true
+            }
+          }
+        },
+        "testId": {
+          "name": "testId",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "thumbsDownLabel": {
+          "name": "thumbsDownLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Bad response"
+            }
+          }
+        },
+        "thumbsUpLabel": {
+          "name": "thumbsUpLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Good response"
+            }
+          }
+        },
+        "copied": {
+          "name": "copied",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "copied",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "feedbackSelected": {
+          "name": "feedbackSelected",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "feedbackSelected",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "WkMessageFeedback"
+            },
+            "defaultValue": {}
+          }
+        },
+        "regenerateRequested": {
+          "name": "regenerateRequested",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "regenerateRequested",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "copy": {
+          "name": "copy",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "() => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "regenerate": {
+          "name": "regenerate",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "() => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "selectFeedback": {
+          "name": "selectFeedback",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(feedback: WkMessageFeedback) => void"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type WkMessageActionsInputs = {\n  content: string;\n  /** @default Copied */\n  copiedLabel?: string;\n  /** @default Copy message */\n  copyLabel?: string;\n  feedback?: WkMessageFeedback | undefined;\n  messageId: string;\n  /** @default Regenerate response */\n  regenerateLabel?: string;\n  /** @default true */\n  showCopy?: boolean;\n  /** @default true */\n  showFeedback?: boolean;\n  /** @default true */\n  showRegenerate?: boolean;\n  testId?: string | undefined;\n  /** @default Bad response */\n  thumbsDownLabel?: string;\n  /** @default Good response */\n  thumbsUpLabel?: string;\n}\n```\n\n## Outputs\n\n```\nexport type WkMessageActionsOutputs = {\n  copied: void;\n  feedbackSelected: WkMessageFeedback;\n  regenerateRequested: void;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "WkMessageActions",
+        "selector": "wk-message-actions",
+        "standalone": true,
+        "inputs": [
+          "content",
+          "copiedLabel",
+          "copyLabel",
+          "feedback",
+          "messageId",
+          "regenerateLabel",
+          "showCopy",
+          "showFeedback",
+          "showRegenerate",
+          "testId",
+          "thumbsDownLabel",
+          "thumbsUpLabel"
+        ],
+        "outputs": [
+          "copied",
+          "feedbackSelected",
+          "regenerateRequested"
+        ],
+        "enums": []
+      }
+    }
+  }
+}

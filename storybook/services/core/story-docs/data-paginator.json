@@ -1,0 +1,23 @@
+{
+  "components": {
+    "data-paginator": {
+      "id": "data-paginator",
+      "name": "Paginator",
+      "path": "./libs/design-system/data/src/lib/paginator/paginator.stories.ts",
+      "stories": {
+        "data-paginator--default": {
+          "id": "data-paginator--default",
+          "name": "Default"
+        },
+        "data-paginator--empty": {
+          "id": "data-paginator--empty",
+          "name": "Empty"
+        },
+        "data-paginator--disabled": {
+          "id": "data-paginator--disabled",
+          "name": "Disabled"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,522 @@
+{
+  "components": {
+    "forms-composer": {
+      "id": "forms-composer",
+      "name": "DsComposer",
+      "path": "./libs/design-system/forms/src/lib/composer/composer.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "canSubmit": {
+          "name": "canSubmit",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "isDisabled": {
+          "name": "isDisabled",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "ariaLabel": {
+          "name": "ariaLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Message"
+            }
+          }
+        },
+        "attachLabel": {
+          "name": "attachLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Attach files"
+            }
+          }
+        },
+        "clearOnSubmit": {
+          "name": "clearOnSubmit",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": true
+            }
+          }
+        },
+        "disabled": {
+          "name": "disabled",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "maxlength": {
+          "name": "maxlength",
+          "type": {
+            "name": "number"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "number | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "placeholder": {
+          "name": "placeholder",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Write a message"
+            }
+          }
+        },
+        "readonly": {
+          "name": "readonly",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "rows": {
+          "name": "rows",
+          "type": {
+            "name": "number"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "number"
+            },
+            "defaultValue": {
+              "summary": 1
+            }
+          }
+        },
+        "sendLabel": {
+          "name": "sendLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Send"
+            }
+          }
+        },
+        "showAttach": {
+          "name": "showAttach",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": true
+            }
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "stopLabel": {
+          "name": "stopLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Stop generating"
+            }
+          }
+        },
+        "streaming": {
+          "name": "streaming",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "value": {
+          "name": "value",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": ""
+            }
+          }
+        },
+        "attachRequested": {
+          "name": "attachRequested",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "attachRequested",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "blurred": {
+          "name": "blurred",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "blurred",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "FocusEvent"
+            },
+            "defaultValue": {}
+          }
+        },
+        "focused": {
+          "name": "focused",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "focused",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "FocusEvent"
+            },
+            "defaultValue": {}
+          }
+        },
+        "stopped": {
+          "name": "stopped",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "stopped",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "submitted": {
+          "name": "submitted",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "submitted",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "valueChange": {
+          "name": "valueChange",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "valueChange",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "(e: string) => void"
+            }
+          }
+        },
+        "onBlur": {
+          "name": "onBlur",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(event: FocusEvent) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onFocus": {
+          "name": "onFocus",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(event: FocusEvent) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onInput": {
+          "name": "onInput",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(event: Event) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onKeydown": {
+          "name": "onKeydown",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(event: KeyboardEvent) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "registerOnChange": {
+          "name": "registerOnChange",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(fn: (value: string) => void) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "registerOnTouched": {
+          "name": "registerOnTouched",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(fn: () => void) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "requestAttach": {
+          "name": "requestAttach",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "() => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "setDisabledState": {
+          "name": "setDisabledState",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(isDisabled: boolean) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "stop": {
+          "name": "stop",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "() => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "submit": {
+          "name": "submit",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "() => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "writeValue": {
+          "name": "writeValue",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(value: string | null | undefined) => void"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsComposerInputs = {\n  /** @default Message */\n  ariaLabel?: string;\n  /** @default Attach files */\n  attachLabel?: string;\n  /** @default true */\n  clearOnSubmit?: boolean;\n  /** @default false */\n  disabled?: boolean;\n  maxlength?: number | undefined;\n  /** @default Write a message */\n  placeholder?: string;\n  /** @default false */\n  readonly?: boolean;\n  /** @default 1 */\n  rows?: number;\n  /** @default Send */\n  sendLabel?: string;\n  /** @default true */\n  showAttach?: boolean;\n  size?: DsSize | undefined;\n  /** @default Stop generating */\n  stopLabel?: string;\n  /** @default false */\n  streaming?: boolean;\n  /** @default '' */\n  value?: string; // two-way: [(value)]\n}\n```\n\n## Outputs\n\n```\nexport type DsComposerOutputs = {\n  attachRequested: void;\n  blurred: FocusEvent;\n  focused: FocusEvent;\n  stopped: void;\n  submitted: string;\n  valueChange: (e: string) => void;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsComposer",
+        "selector": "ds-composer",
+        "standalone": true,
+        "inputs": [
+          "ariaLabel",
+          "attachLabel",
+          "clearOnSubmit",
+          "disabled",
+          "maxlength",
+          "placeholder",
+          "readonly",
+          "rows",
+          "sendLabel",
+          "showAttach",
+          "size",
+          "stopLabel",
+          "streaming",
+          "value"
+        ],
+        "outputs": [
+          "attachRequested",
+          "blurred",
+          "focused",
+          "stopped",
+          "submitted",
+          "valueChange"
+        ],
+        "enums": []
+      }
+    }
+  }
+}

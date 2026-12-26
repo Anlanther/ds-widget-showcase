@@ -1,0 +1,211 @@
+{
+  "components": {
+    "components-navlist": {
+      "id": "components-navlist",
+      "name": "DsNavList",
+      "path": "./libs/design-system/navigation/src/lib/nav-list/nav-list.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "activeId": {
+          "name": "activeId",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | null"
+            },
+            "defaultValue": {
+              "summary": null
+            }
+          }
+        },
+        "ariaLabel": {
+          "name": "ariaLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Navigation"
+            }
+          }
+        },
+        "collapsed": {
+          "name": "collapsed",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "heading": {
+          "name": "heading",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "items": {
+          "name": "items",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "readonly DsNavItem[]"
+            },
+            "defaultValue": {
+              "summary": "[]"
+            }
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "variant": {
+          "name": "variant",
+          "type": {
+            "name": "enum",
+            "value": [
+              "pill",
+              "plain"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsNavListVariant"
+            },
+            "defaultValue": {
+              "summary": "pill"
+            }
+          }
+        },
+        "itemSelect": {
+          "name": "itemSelect",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "itemSelect",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "DsNavItem"
+            },
+            "defaultValue": {}
+          }
+        },
+        "activeIdChange": {
+          "name": "activeIdChange",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "activeIdChange",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "(e: string | null) => void"
+            }
+          }
+        },
+        "itemAriaLabel": {
+          "name": "itemAriaLabel",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(item: DsNavItem) => string | null"
+            },
+            "defaultValue": {}
+          }
+        },
+        "itemTitle": {
+          "name": "itemTitle",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(item: DsNavItem) => string | null"
+            },
+            "defaultValue": {}
+          }
+        },
+        "select": {
+          "name": "select",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(item: DsNavItem) => void"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsNavListInputs = {\n  /** @default null */\n  activeId?: string | null; // two-way: [(activeId)]\n  /** @default Navigation */\n  ariaLabel?: string;\n  /** @default false */\n  collapsed?: boolean;\n  heading?: string | undefined;\n  /** @default [] */\n  items?: readonly DsNavItem[];\n  size?: DsSize | undefined;\n  /** @default pill */\n  variant?: DsNavListVariant;\n}\n```\n\n## Outputs\n\n```\nexport type DsNavListOutputs = {\n  itemSelect: DsNavItem;\n  activeIdChange: (e: string | null) => void;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsNavList",
+        "selector": "ds-nav-list",
+        "standalone": true,
+        "inputs": [
+          "activeId",
+          "ariaLabel",
+          "collapsed",
+          "heading",
+          "items",
+          "size",
+          "variant"
+        ],
+        "outputs": [
+          "activeIdChange",
+          "itemSelect"
+        ],
+        "enums": []
+      }
+    }
+  }
+}

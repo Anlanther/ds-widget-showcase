@@ -1,0 +1,51 @@
+{
+  "components": {
+    "components-icon-tile": {
+      "id": "components-icon-tile",
+      "name": "DsIconTile",
+      "path": "./libs/design-system/ui/src/lib/components/icon-tile/icon-tile.stories.ts",
+      "stories": {
+        "components-icon-tile--primary": {
+          "id": "components-icon-tile--primary",
+          "name": "Primary",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsIconTile } from './icon-tile';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsIconTile],\n  template: `\n    <ds-icon-tile\n        [icon]=\"'sparkles'\"\n        [tone]=\"'primary'\"\n        [scale]=\"'md'\"\n        [size]=\"'md'\"\n    />`,\n})\nexport class DemoComponent {}"
+        },
+        "components-icon-tile--neutral": {
+          "id": "components-icon-tile--neutral",
+          "name": "Neutral",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsIconTile } from './icon-tile';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsIconTile],\n  template: `<ds-icon-tile [icon]=\"'grid'\" [tone]=\"'neutral'\" [scale]=\"'md'\" [size]=\"'md'\" />`,\n})\nexport class DemoComponent {}"
+        },
+        "components-icon-tile--success": {
+          "id": "components-icon-tile--success",
+          "name": "Success",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsIconTile } from './icon-tile';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsIconTile],\n  template: `\n    <ds-icon-tile\n        [icon]=\"'check'\"\n        [tone]=\"'success'\"\n        [scale]=\"'md'\"\n        [size]=\"'md'\"\n    />`,\n})\nexport class DemoComponent {}"
+        },
+        "components-icon-tile--warning": {
+          "id": "components-icon-tile--warning",
+          "name": "Warning",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsIconTile } from './icon-tile';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsIconTile],\n  template: `\n    <ds-icon-tile\n        [icon]=\"'alert-triangle'\"\n        [tone]=\"'warning'\"\n        [scale]=\"'md'\"\n        [size]=\"'md'\"\n    />`,\n})\nexport class DemoComponent {}"
+        },
+        "components-icon-tile--danger": {
+          "id": "components-icon-tile--danger",
+          "name": "Danger",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsIconTile } from './icon-tile';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsIconTile],\n  template: `<ds-icon-tile [icon]=\"'trash'\" [tone]=\"'danger'\" [scale]=\"'md'\" [size]=\"'md'\" />`,\n})\nexport class DemoComponent {}"
+        },
+        "components-icon-tile--outline": {
+          "id": "components-icon-tile--outline",
+          "name": "Outline",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsIconTile } from './icon-tile';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsIconTile],\n  template: `<ds-icon-tile [icon]=\"'star'\" [tone]=\"'outline'\" [scale]=\"'md'\" [size]=\"'md'\" />`,\n})\nexport class DemoComponent {}"
+        },
+        "components-icon-tile--small": {
+          "id": "components-icon-tile--small",
+          "name": "Small",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsIconTile } from './icon-tile';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsIconTile],\n  template: `<ds-icon-tile [icon]=\"'plus'\" [tone]=\"'primary'\" [scale]=\"'sm'\" [size]=\"'md'\" />`,\n})\nexport class DemoComponent {}"
+        },
+        "components-icon-tile--large": {
+          "id": "components-icon-tile--large",
+          "name": "Large",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsIconTile } from './icon-tile';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsIconTile],\n  template: `\n    <ds-icon-tile\n        [icon]=\"'alert-triangle'\"\n        [tone]=\"'danger'\"\n        [scale]=\"'lg'\"\n        [size]=\"'md'\"\n    />`,\n})\nexport class DemoComponent {}"
+        }
+      }
+    }
+  }
+}

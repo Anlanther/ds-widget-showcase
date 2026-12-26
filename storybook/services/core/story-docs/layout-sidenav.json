@@ -1,0 +1,19 @@
+{
+  "components": {
+    "layout-sidenav": {
+      "id": "layout-sidenav",
+      "name": "Sidenav",
+      "path": "./libs/design-system/layout/src/lib/sidenav/sidenav.stories.ts",
+      "stories": {
+        "layout-sidenav--over": {
+          "id": "layout-sidenav--over",
+          "name": "Over"
+        },
+        "layout-sidenav--docked": {
+          "id": "layout-sidenav--docked",
+          "name": "Docked"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "components": {
+    "forms-checkbox-tree": {
+      "id": "forms-checkbox-tree",
+      "name": "Checkboxtree",
+      "path": "./libs/design-system/forms/src/lib/checkbox-tree/checkbox-tree.stories.ts",
+      "stories": {
+        "forms-checkbox-tree--default": {
+          "id": "forms-checkbox-tree--default",
+          "name": "Default"
+        },
+        "forms-checkbox-tree--expanded": {
+          "id": "forms-checkbox-tree--expanded",
+          "name": "Expanded"
+        },
+        "forms-checkbox-tree--with-selection": {
+          "id": "forms-checkbox-tree--with-selection",
+          "name": "With Selection"
+        },
+        "forms-checkbox-tree--indeterminate": {
+          "id": "forms-checkbox-tree--indeterminate",
+          "name": "Indeterminate"
+        },
+        "forms-checkbox-tree--filtered": {
+          "id": "forms-checkbox-tree--filtered",
+          "name": "Filtered"
+        },
+        "forms-checkbox-tree--no-results": {
+          "id": "forms-checkbox-tree--no-results",
+          "name": "No Results"
+        },
+        "forms-checkbox-tree--small": {
+          "id": "forms-checkbox-tree--small",
+          "name": "Small"
+        },
+        "forms-checkbox-tree--large": {
+          "id": "forms-checkbox-tree--large",
+          "name": "Large"
+        },
+        "forms-checkbox-tree--disabled": {
+          "id": "forms-checkbox-tree--disabled",
+          "name": "Disabled"
+        },
+        "forms-checkbox-tree--readonly": {
+          "id": "forms-checkbox-tree--readonly",
+          "name": "Readonly"
+        },
+        "forms-checkbox-tree--with-error": {
+          "id": "forms-checkbox-tree--with-error",
+          "name": "With Error"
+        },
+        "forms-checkbox-tree--empty": {
+          "id": "forms-checkbox-tree--empty",
+          "name": "Empty"
+        }
+      }
+    }
+  }
+}

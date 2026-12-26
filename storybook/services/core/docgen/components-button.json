@@ -1,0 +1,279 @@
+{
+  "components": {
+    "components-button": {
+      "id": "components-button",
+      "name": "DsButton",
+      "path": "./libs/design-system/ui/src/lib/components/button/button.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "isDisabled": {
+          "name": "isDisabled",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "ariaLabel": {
+          "name": "ariaLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "disabled": {
+          "name": "disabled",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "fullWidth": {
+          "name": "fullWidth",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "iconEnd": {
+          "name": "iconEnd",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "iconStart": {
+          "name": "iconStart",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "loading": {
+          "name": "loading",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "loadingLabel": {
+          "name": "loadingLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Loading"
+            }
+          }
+        },
+        "pressed": {
+          "name": "pressed",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "type": {
+          "name": "type",
+          "type": {
+            "name": "enum",
+            "value": [
+              "button",
+              "submit",
+              "reset"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "\"button\" | \"submit\" | \"reset\""
+            },
+            "defaultValue": {
+              "summary": "button"
+            }
+          }
+        },
+        "variant": {
+          "name": "variant",
+          "type": {
+            "name": "enum",
+            "value": [
+              "primary",
+              "secondary",
+              "outline",
+              "ghost",
+              "danger"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsButtonVariant"
+            },
+            "defaultValue": {
+              "summary": "primary"
+            }
+          }
+        },
+        "blurred": {
+          "name": "blurred",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "blurred",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "FocusEvent"
+            },
+            "defaultValue": {}
+          }
+        },
+        "clicked": {
+          "name": "clicked",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "clicked",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "MouseEvent"
+            },
+            "defaultValue": {}
+          }
+        },
+        "focused": {
+          "name": "focused",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "focused",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "FocusEvent"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onClick": {
+          "name": "onClick",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(event: MouseEvent) => void"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsButtonInputs = {\n  ariaLabel?: string | undefined;\n  /** @default false */\n  disabled?: boolean;\n  /** @default false */\n  fullWidth?: boolean;\n  iconEnd?: string | undefined;\n  iconStart?: string | undefined;\n  /** @default false */\n  loading?: boolean;\n  /** @default Loading */\n  loadingLabel?: string;\n  pressed?: boolean | undefined;\n  size?: DsSize | undefined;\n  /** @default button */\n  type?: \"button\" | \"submit\" | \"reset\";\n  /** @default primary */\n  variant?: DsButtonVariant;\n}\n```\n\n## Outputs\n\n```\nexport type DsButtonOutputs = {\n  blurred: FocusEvent;\n  clicked: MouseEvent;\n  focused: FocusEvent;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsButton",
+        "selector": "ds-button",
+        "standalone": true,
+        "inputs": [
+          "ariaLabel",
+          "disabled",
+          "fullWidth",
+          "iconEnd",
+          "iconStart",
+          "loading",
+          "loadingLabel",
+          "pressed",
+          "size",
+          "type",
+          "variant"
+        ],
+        "outputs": [
+          "blurred",
+          "clicked",
+          "focused"
+        ],
+        "enums": []
+      }
+    }
+  }
+}

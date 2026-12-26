@@ -1,0 +1,92 @@
+{
+  "components": {
+    "layout-toolbar": {
+      "id": "layout-toolbar",
+      "name": "DsToolbar",
+      "path": "./libs/design-system/layout/src/lib/toolbar/toolbar.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "ariaLabel": {
+          "name": "ariaLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Toolbar"
+            }
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "sticky": {
+          "name": "sticky",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "variant": {
+          "name": "variant",
+          "type": {
+            "name": "enum",
+            "value": [
+              "default",
+              "flat",
+              "raised",
+              "sunken"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsToolbarVariant"
+            },
+            "defaultValue": {
+              "summary": "default"
+            }
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsToolbarInputs = {\n  /** @default Toolbar */\n  ariaLabel?: string;\n  size?: DsSize | undefined;\n  /** @default false */\n  sticky?: boolean;\n  /** @default default */\n  variant?: DsToolbarVariant;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsToolbar",
+        "selector": "ds-toolbar",
+        "standalone": true,
+        "inputs": [
+          "ariaLabel",
+          "size",
+          "sticky",
+          "variant"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

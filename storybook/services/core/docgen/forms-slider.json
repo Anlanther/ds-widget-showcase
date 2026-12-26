@@ -1,0 +1,641 @@
+{
+  "components": {
+    "forms-slider": {
+      "id": "forms-slider",
+      "name": "DsSlider",
+      "path": "./libs/design-system/forms/src/lib/slider/slider.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "describedBy": {
+          "name": "describedBy",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string | null>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "endPercent": {
+          "name": "endPercent",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "errorId": {
+          "name": "errorId",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "hintId": {
+          "name": "hintId",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "inputId": {
+          "name": "inputId",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "isDisabled": {
+          "name": "isDisabled",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "isInvalid": {
+          "name": "isInvalid",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "labelId": {
+          "name": "labelId",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "rangeValue": {
+          "name": "rangeValue",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<readonly [number, number]>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "singleValue": {
+          "name": "singleValue",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<number>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "startPercent": {
+          "name": "startPercent",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "valueText": {
+          "name": "valueText",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "ariaLabel": {
+          "name": "ariaLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "disabled": {
+          "name": "disabled",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "endLabel": {
+          "name": "endLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Maximum"
+            }
+          }
+        },
+        "error": {
+          "name": "error",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "formatValue": {
+          "name": "formatValue",
+          "type": {
+            "name": "function"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "((value: number) => string) | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "hint": {
+          "name": "hint",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "invalid": {
+          "name": "invalid",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "label": {
+          "name": "label",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "max": {
+          "name": "max",
+          "type": {
+            "name": "number"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "number"
+            },
+            "defaultValue": {
+              "summary": 100
+            }
+          }
+        },
+        "min": {
+          "name": "min",
+          "type": {
+            "name": "number"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "number"
+            },
+            "defaultValue": {
+              "summary": 0
+            }
+          }
+        },
+        "range": {
+          "name": "range",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "readonly": {
+          "name": "readonly",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "required": {
+          "name": "required",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "showValue": {
+          "name": "showValue",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "startLabel": {
+          "name": "startLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Minimum"
+            }
+          }
+        },
+        "step": {
+          "name": "step",
+          "type": {
+            "name": "number"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "number"
+            },
+            "defaultValue": {
+              "summary": 1
+            }
+          }
+        },
+        "value": {
+          "name": "value",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSliderValue"
+            },
+            "defaultValue": {
+              "summary": 0
+            }
+          }
+        },
+        "blurred": {
+          "name": "blurred",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "blurred",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "FocusEvent"
+            },
+            "defaultValue": {}
+          }
+        },
+        "changed": {
+          "name": "changed",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "changed",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "DsSliderValue"
+            },
+            "defaultValue": {}
+          }
+        },
+        "focused": {
+          "name": "focused",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "focused",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "FocusEvent"
+            },
+            "defaultValue": {}
+          }
+        },
+        "valueChange": {
+          "name": "valueChange",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "valueChange",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "(e: DsSliderValue) => void"
+            }
+          }
+        },
+        "onBlur": {
+          "name": "onBlur",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(event: FocusEvent) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onFocus": {
+          "name": "onFocus",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(event: FocusEvent) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onRangeInput": {
+          "name": "onRangeInput",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(index: 0 | 1, event: Event) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onSingleInput": {
+          "name": "onSingleInput",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(event: Event) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "registerOnChange": {
+          "name": "registerOnChange",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(fn: (value: DsSliderValue) => void) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "registerOnTouched": {
+          "name": "registerOnTouched",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(fn: () => void) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "setDisabledState": {
+          "name": "setDisabledState",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(isDisabled: boolean) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "writeValue": {
+          "name": "writeValue",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(value: unknown) => void"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsSliderInputs = {\n  ariaLabel?: string | undefined;\n  /** @default false */\n  disabled?: boolean;\n  /** @default Maximum */\n  endLabel?: string;\n  error?: string | undefined;\n  formatValue?: ((value: number) => string) | undefined;\n  hint?: string | undefined;\n  /** @default false */\n  invalid?: boolean;\n  label?: string | undefined;\n  /** @default 100 */\n  max?: number;\n  /** @default 0 */\n  min?: number;\n  /** @default false */\n  range?: boolean;\n  /** @default false */\n  readonly?: boolean;\n  /** @default false */\n  required?: boolean;\n  /** @default false */\n  showValue?: boolean;\n  size?: DsSize | undefined;\n  /** @default Minimum */\n  startLabel?: string;\n  /** @default 1 */\n  step?: number;\n  /** @default 0 */\n  value?: DsSliderValue; // two-way: [(value)]\n}\n```\n\n## Outputs\n\n```\nexport type DsSliderOutputs = {\n  blurred: FocusEvent;\n  changed: DsSliderValue;\n  focused: FocusEvent;\n  valueChange: (e: DsSliderValue) => void;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsSlider",
+        "selector": "ds-slider",
+        "standalone": true,
+        "inputs": [
+          "ariaLabel",
+          "disabled",
+          "endLabel",
+          "error",
+          "formatValue",
+          "hint",
+          "invalid",
+          "label",
+          "max",
+          "min",
+          "range",
+          "readonly",
+          "required",
+          "showValue",
+          "size",
+          "startLabel",
+          "step",
+          "value"
+        ],
+        "outputs": [
+          "blurred",
+          "changed",
+          "focused",
+          "valueChange"
+        ],
+        "enums": []
+      }
+    }
+  }
+}

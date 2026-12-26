@@ -1,0 +1,14 @@
+import{n as e}from"./rolldown-runtime-vtgMY1y5.js";import{B as t,F as n,Nt as r,Ot as i,T as a,j as o,w as s}from"./angular-platform-T79an1Ps.js";var c;function init_vite_plugin_angular_raw_L2hvbWUvcnVubmVyL3dvcmsvZHMtd2lkZ2V0LXNob3djYXNlL2RzLXdpZGdldC1zaG93Y2FzZS9saWJzL2Rlc2lnbi1zeXN0ZW0vbGF5b3V0L3NyYy9saWIvc3RhY2svc3RhY2suaHRtbA(){return(init_vite_plugin_angular_raw_L2hvbWUvcnVubmVyL3dvcmsvZHMtd2lkZ2V0LXNob3djYXNlL2RzLXdpZGdldC1zaG93Y2FzZS9saWJzL2Rlc2lnbi1zeXN0ZW0vbGF5b3V0L3NyYy9saWIvc3RhY2svc3RhY2suaHRtbA=e((()=>{c=`<ng-content />
+`})))()}var l;function init_stack(){return(init_stack=e((()=>{l=`:host{gap:var(--ds-stack-gap,var(--ds-space-3));flex-direction:column;min-width:0;display:flex}`})))()}var u,d;function init_stack$1(){return(init_stack$1=e((()=>{r(),init_vite_plugin_angular_raw_L2hvbWUvcnVubmVyL3dvcmsvZHMtd2lkZ2V0LXNob3djYXNlL2RzLXdpZGdldC1zaG93Y2FzZS9saWJzL2Rlc2lnbi1zeXN0ZW0vbGF5b3V0L3NyYy9saWIvc3RhY2svc3RhY2suaHRtbA(),init_stack(),s(),u={stretch:`stretch`,start:`flex-start`,center:`center`,end:`flex-end`},d=class DsStack{gap=a(3);align=a(`stretch`);size=a(void 0);gapCss=o(()=>`var(--ds-space-${this.gap()})`);alignCss=o(()=>u[this.align()]);static propDecorators={gap:[{type:t,args:[{isSignal:!0,alias:`gap`,required:!1}]}],align:[{type:t,args:[{isSignal:!0,alias:`align`,required:!1}]}],size:[{type:t,args:[{isSignal:!0,alias:`size`,required:!1}]}]}},d=i([n({selector:`ds-stack`,template:c,host:{"[attr.data-ds-density]":`size() ?? null`,"[style.align-items]":`alignCss()`,"[style.--ds-stack-gap]":`gapCss()`},styles:[l]})],d)})))()}var f,p,m;function init_stack_stories(){return(init_stack_stories=e((()=>{init_stack$1(),f={title:`Layout/Stack`,component:d,args:{gap:3,align:`stretch`,size:`md`},argTypes:{gap:{control:`select`,options:[1,2,3,4,5,6,7,8]},align:{control:`select`,options:[`stretch`,`start`,`center`,`end`]},size:{control:`select`,options:[`sm`,`md`,`lg`]}},render:e=>({props:e,moduleMetadata:{imports:[d]},template:`
+            <ds-stack [gap]="gap" [align]="align" [size]="size">
+                <div style="padding: var(--ds-space-3); border: 1px solid var(--ds-color-border); border-radius: var(--ds-radius-md); background: var(--ds-color-surface);">
+                    First item
+                </div>
+                <div style="padding: var(--ds-space-3); border: 1px solid var(--ds-color-border); border-radius: var(--ds-radius-md); background: var(--ds-color-surface);">
+                    Second item
+                </div>
+                <div style="padding: var(--ds-space-3); border: 1px solid var(--ds-color-border); border-radius: var(--ds-radius-md); background: var(--ds-color-surface);">
+                    Third item
+                </div>
+            </ds-stack>
+        `})},p={},m=[`Default`]})))()}init_stack_stories();export{p as Default,m as __namedExportsOrder,f as default};

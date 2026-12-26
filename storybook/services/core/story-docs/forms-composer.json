@@ -1,0 +1,31 @@
+{
+  "components": {
+    "forms-composer": {
+      "id": "forms-composer",
+      "name": "DsComposer",
+      "path": "./libs/design-system/forms/src/lib/composer/composer.stories.ts",
+      "stories": {
+        "forms-composer--default": {
+          "id": "forms-composer--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsComposer } from './composer';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsComposer],\n  template: `\n    <ds-composer\n        [placeholder]=\"'Write a message'\"\n        [ariaLabel]=\"'Message'\"\n        [streaming]=\"false\"\n        [disabled]=\"false\"\n        [readonly]=\"false\"\n        [showAttach]=\"true\"\n        [clearOnSubmit]=\"true\"\n        [rows]=\"1\"\n        [size]=\"'md'\"\n        [value]=\"''\"\n        (attachRequested)=\"attachRequested($event)\"\n        (blurred)=\"blurred($event)\"\n        (focused)=\"focused($event)\"\n        (stopped)=\"stopped($event)\"\n        (submitted)=\"submitted($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  attachRequested(event: unknown) {}\n  blurred(event: unknown) {}\n  focused(event: unknown) {}\n  stopped(event: unknown) {}\n  submitted(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        },
+        "forms-composer--with-draft": {
+          "id": "forms-composer--with-draft",
+          "name": "With Draft",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsComposer } from './composer';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsComposer],\n  template: `\n    <ds-composer\n        [placeholder]=\"'Write a message'\"\n        [ariaLabel]=\"'Message'\"\n        [streaming]=\"false\"\n        [disabled]=\"false\"\n        [readonly]=\"false\"\n        [showAttach]=\"true\"\n        [clearOnSubmit]=\"true\"\n        [rows]=\"1\"\n        [size]=\"'md'\"\n        [value]=\"'Draft a short project update.'\"\n        (attachRequested)=\"attachRequested($event)\"\n        (blurred)=\"blurred($event)\"\n        (focused)=\"focused($event)\"\n        (stopped)=\"stopped($event)\"\n        (submitted)=\"submitted($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  attachRequested(event: unknown) {}\n  blurred(event: unknown) {}\n  focused(event: unknown) {}\n  stopped(event: unknown) {}\n  submitted(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        },
+        "forms-composer--streaming": {
+          "id": "forms-composer--streaming",
+          "name": "Streaming",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsComposer } from './composer';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsComposer],\n  template: `\n    <ds-composer\n        [placeholder]=\"'Write a message'\"\n        [ariaLabel]=\"'Message'\"\n        [streaming]=\"true\"\n        [disabled]=\"false\"\n        [readonly]=\"false\"\n        [showAttach]=\"true\"\n        [clearOnSubmit]=\"true\"\n        [rows]=\"1\"\n        [size]=\"'md'\"\n        [value]=\"''\"\n        (attachRequested)=\"attachRequested($event)\"\n        (blurred)=\"blurred($event)\"\n        (focused)=\"focused($event)\"\n        (stopped)=\"stopped($event)\"\n        (submitted)=\"submitted($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  attachRequested(event: unknown) {}\n  blurred(event: unknown) {}\n  focused(event: unknown) {}\n  stopped(event: unknown) {}\n  submitted(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        },
+        "forms-composer--disabled": {
+          "id": "forms-composer--disabled",
+          "name": "Disabled",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsComposer } from './composer';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsComposer],\n  template: `\n    <ds-composer\n        [placeholder]=\"'Write a message'\"\n        [ariaLabel]=\"'Message'\"\n        [streaming]=\"false\"\n        [disabled]=\"true\"\n        [readonly]=\"false\"\n        [showAttach]=\"true\"\n        [clearOnSubmit]=\"true\"\n        [rows]=\"1\"\n        [size]=\"'md'\"\n        [value]=\"''\"\n        (attachRequested)=\"attachRequested($event)\"\n        (blurred)=\"blurred($event)\"\n        (focused)=\"focused($event)\"\n        (stopped)=\"stopped($event)\"\n        (submitted)=\"submitted($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  attachRequested(event: unknown) {}\n  blurred(event: unknown) {}\n  focused(event: unknown) {}\n  stopped(event: unknown) {}\n  submitted(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        }
+      }
+    }
+  }
+}

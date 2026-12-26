@@ -1,0 +1,482 @@
+{
+  "components": {
+    "overlays-menu": {
+      "id": "overlays-menu",
+      "name": "DsMenu",
+      "path": "./libs/design-system/overlays/src/lib/menu/menu.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "activeIndex": {
+          "name": "activeIndex",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "WritableSignal<number>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "isCheckable": {
+          "name": "isCheckable",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "itemRole": {
+          "name": "itemRole",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<\"menuitemradio\" | \"menuitem\">"
+            },
+            "defaultValue": {}
+          }
+        },
+        "panelId": {
+          "name": "panelId",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "ariaLabel": {
+          "name": "ariaLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Menu"
+            }
+          }
+        },
+        "closeOnSelect": {
+          "name": "closeOnSelect",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": true
+            }
+          }
+        },
+        "heading": {
+          "name": "heading",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "items": {
+          "name": "items",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "readonly DsMenuItem[]"
+            },
+            "defaultValue": {
+              "summary": "[]"
+            }
+          }
+        },
+        "minWidth": {
+          "name": "minWidth",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "open": {
+          "name": "open",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "placement": {
+          "name": "placement",
+          "type": {
+            "name": "enum",
+            "value": [
+              "bottom-start",
+              "bottom-end",
+              "top-start",
+              "top-end"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsMenuPlacement"
+            },
+            "defaultValue": {
+              "summary": "bottom-end"
+            }
+          }
+        },
+        "selectedId": {
+          "name": "selectedId",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | null"
+            },
+            "defaultValue": {
+              "summary": null
+            }
+          }
+        },
+        "selectionMode": {
+          "name": "selectionMode",
+          "type": {
+            "name": "enum",
+            "value": [
+              "none",
+              "single"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsMenuSelectionMode"
+            },
+            "defaultValue": {
+              "summary": "none"
+            }
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "triggerBadge": {
+          "name": "triggerBadge",
+          "type": {
+            "name": "number"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | number | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "triggerIcon": {
+          "name": "triggerIcon",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "more-horizontal"
+            }
+          }
+        },
+        "triggerLabel": {
+          "name": "triggerLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Open menu"
+            }
+          }
+        },
+        "triggerShape": {
+          "name": "triggerShape",
+          "type": {
+            "name": "enum",
+            "value": [
+              "circle",
+              "square"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsIconButtonShape"
+            },
+            "defaultValue": {
+              "summary": "circle"
+            }
+          }
+        },
+        "triggerVariant": {
+          "name": "triggerVariant",
+          "type": {
+            "name": "enum",
+            "value": [
+              "primary",
+              "secondary",
+              "outline",
+              "ghost",
+              "danger"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsButtonVariant"
+            },
+            "defaultValue": {
+              "summary": "ghost"
+            }
+          }
+        },
+        "closed": {
+          "name": "closed",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "closed",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "itemSelect": {
+          "name": "itemSelect",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "itemSelect",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "DsMenuItem"
+            },
+            "defaultValue": {}
+          }
+        },
+        "opened": {
+          "name": "opened",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "opened",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "openChange": {
+          "name": "openChange",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "openChange",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "(e: boolean) => void"
+            }
+          }
+        },
+        "selectedIdChange": {
+          "name": "selectedIdChange",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "selectedIdChange",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "(e: string | null) => void"
+            }
+          }
+        },
+        "close": {
+          "name": "close",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(restoreFocus: boolean) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onItemFocus": {
+          "name": "onItemFocus",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(index: number) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onPanelKeydown": {
+          "name": "onPanelKeydown",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(event: KeyboardEvent) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "selectItem": {
+          "name": "selectItem",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(item: DsMenuItem) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "toggleFromTrigger": {
+          "name": "toggleFromTrigger",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "() => void"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsMenuInputs = {\n  /** @default Menu */\n  ariaLabel?: string;\n  /** @default true */\n  closeOnSelect?: boolean;\n  heading?: string | undefined;\n  /** @default [] */\n  items?: readonly DsMenuItem[];\n  minWidth?: string | undefined;\n  /** @default false */\n  open?: boolean; // two-way: [(open)]\n  /** @default bottom-end */\n  placement?: DsMenuPlacement;\n  /** @default null */\n  selectedId?: string | null; // two-way: [(selectedId)]\n  /** @default none */\n  selectionMode?: DsMenuSelectionMode;\n  size?: DsSize | undefined;\n  triggerBadge?: string | number | undefined;\n  /** @default more-horizontal */\n  triggerIcon?: string;\n  /** @default Open menu */\n  triggerLabel?: string;\n  /** @default circle */\n  triggerShape?: DsIconButtonShape;\n  /** @default ghost */\n  triggerVariant?: DsButtonVariant;\n}\n```\n\n## Outputs\n\n```\nexport type DsMenuOutputs = {\n  closed: void;\n  itemSelect: DsMenuItem;\n  opened: void;\n  openChange: (e: boolean) => void;\n  selectedIdChange: (e: string | null) => void;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsMenu",
+        "selector": "ds-menu",
+        "standalone": true,
+        "inputs": [
+          "ariaLabel",
+          "closeOnSelect",
+          "heading",
+          "items",
+          "minWidth",
+          "open",
+          "placement",
+          "selectedId",
+          "selectionMode",
+          "size",
+          "triggerBadge",
+          "triggerIcon",
+          "triggerLabel",
+          "triggerShape",
+          "triggerVariant"
+        ],
+        "outputs": [
+          "closed",
+          "itemSelect",
+          "openChange",
+          "opened",
+          "selectedIdChange"
+        ],
+        "enums": []
+      }
+    }
+  }
+}

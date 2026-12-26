@@ -1,0 +1,35 @@
+{
+  "components": {
+    "components-header": {
+      "id": "components-header",
+      "name": "Header",
+      "path": "./libs/design-system/ui/src/lib/components/header/header.stories.ts",
+      "stories": {
+        "components-header--default": {
+          "id": "components-header--default",
+          "name": "Default"
+        },
+        "components-header--heading-styles": {
+          "id": "components-header--heading-styles",
+          "name": "Heading Styles"
+        },
+        "components-header--centered": {
+          "id": "components-header--centered",
+          "name": "Centered"
+        },
+        "components-header--truncated": {
+          "id": "components-header--truncated",
+          "name": "Truncated"
+        },
+        "components-header--density-small": {
+          "id": "components-header--density-small",
+          "name": "Density Small"
+        },
+        "components-header--density-large": {
+          "id": "components-header--density-large",
+          "name": "Density Large"
+        }
+      }
+    }
+  }
+}

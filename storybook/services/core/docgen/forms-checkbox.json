@@ -1,0 +1,507 @@
+{
+  "components": {
+    "forms-checkbox": {
+      "id": "forms-checkbox",
+      "name": "DsCheckbox",
+      "path": "./libs/design-system/forms/src/lib/checkbox/checkbox.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "checkboxId": {
+          "name": "checkboxId",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "describedBy": {
+          "name": "describedBy",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string | null>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "descriptionId": {
+          "name": "descriptionId",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "errorId": {
+          "name": "errorId",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "hintId": {
+          "name": "hintId",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "isDisabled": {
+          "name": "isDisabled",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "isInvalid": {
+          "name": "isInvalid",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "ariaLabel": {
+          "name": "ariaLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "checked": {
+          "name": "checked",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "description": {
+          "name": "description",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "disabled": {
+          "name": "disabled",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "error": {
+          "name": "error",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "hint": {
+          "name": "hint",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "id": {
+          "name": "id",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "indeterminate": {
+          "name": "indeterminate",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "invalid": {
+          "name": "invalid",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "label": {
+          "name": "label",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "name": {
+          "name": "name",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "readonly": {
+          "name": "readonly",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "required": {
+          "name": "required",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "blurred": {
+          "name": "blurred",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "blurred",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "FocusEvent"
+            },
+            "defaultValue": {}
+          }
+        },
+        "changed": {
+          "name": "changed",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "changed",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {}
+          }
+        },
+        "focused": {
+          "name": "focused",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "focused",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "FocusEvent"
+            },
+            "defaultValue": {}
+          }
+        },
+        "checkedChange": {
+          "name": "checkedChange",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "checkedChange",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "(e: boolean) => void"
+            }
+          }
+        },
+        "indeterminateChange": {
+          "name": "indeterminateChange",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "indeterminateChange",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "(e: boolean) => void"
+            }
+          }
+        },
+        "onBlur": {
+          "name": "onBlur",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(event: FocusEvent) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onChange_": {
+          "name": "onChange_",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(event: Event) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onFocus": {
+          "name": "onFocus",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(event: FocusEvent) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "registerOnChange": {
+          "name": "registerOnChange",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(fn: (value: boolean) => void) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "registerOnTouched": {
+          "name": "registerOnTouched",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(fn: () => void) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "setDisabledState": {
+          "name": "setDisabledState",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(isDisabled: boolean) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "writeValue": {
+          "name": "writeValue",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(value: boolean | null | undefined) => void"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsCheckboxInputs = {\n  ariaLabel?: string | undefined;\n  /** @default false */\n  checked?: boolean; // two-way: [(checked)]\n  description?: string | undefined;\n  /** @default false */\n  disabled?: boolean;\n  error?: string | undefined;\n  hint?: string | undefined;\n  id?: string | undefined;\n  /** @default false */\n  indeterminate?: boolean; // two-way: [(indeterminate)]\n  /** @default false */\n  invalid?: boolean;\n  label?: string | undefined;\n  name?: string | undefined;\n  /** @default false */\n  readonly?: boolean;\n  /** @default false */\n  required?: boolean;\n  size?: DsSize | undefined;\n}\n```\n\n## Outputs\n\n```\nexport type DsCheckboxOutputs = {\n  blurred: FocusEvent;\n  changed: boolean;\n  focused: FocusEvent;\n  checkedChange: (e: boolean) => void;\n  indeterminateChange: (e: boolean) => void;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsCheckbox",
+        "selector": "ds-checkbox",
+        "standalone": true,
+        "inputs": [
+          "ariaLabel",
+          "checked",
+          "description",
+          "disabled",
+          "error",
+          "hint",
+          "id",
+          "indeterminate",
+          "invalid",
+          "label",
+          "name",
+          "readonly",
+          "required",
+          "size"
+        ],
+        "outputs": [
+          "blurred",
+          "changed",
+          "checkedChange",
+          "focused",
+          "indeterminateChange"
+        ],
+        "enums": []
+      }
+    }
+  }
+}

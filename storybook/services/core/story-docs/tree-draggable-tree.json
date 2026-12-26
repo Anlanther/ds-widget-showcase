@@ -1,0 +1,55 @@
+{
+  "components": {
+    "tree-draggable-tree": {
+      "id": "tree-draggable-tree",
+      "name": "Draggabletree",
+      "path": "./libs/design-system/tree/src/lib/tree/tree.stories.ts",
+      "stories": {
+        "tree-draggable-tree--default": {
+          "id": "tree-draggable-tree--default",
+          "name": "Default"
+        },
+        "tree-draggable-tree--crud": {
+          "id": "tree-draggable-tree--crud",
+          "name": "Crud"
+        },
+        "tree-draggable-tree--node-items": {
+          "id": "tree-draggable-tree--node-items",
+          "name": "Node Items"
+        },
+        "tree-draggable-tree--node-items-crud": {
+          "id": "tree-draggable-tree--node-items-crud",
+          "name": "Node Items Crud"
+        },
+        "tree-draggable-tree--sibling-drop-only": {
+          "id": "tree-draggable-tree--sibling-drop-only",
+          "name": "Sibling Drop Only"
+        },
+        "tree-draggable-tree--selection": {
+          "id": "tree-draggable-tree--selection",
+          "name": "Selection"
+        },
+        "tree-draggable-tree--readonly": {
+          "id": "tree-draggable-tree--readonly",
+          "name": "Readonly"
+        },
+        "tree-draggable-tree--disabled": {
+          "id": "tree-draggable-tree--disabled",
+          "name": "Disabled"
+        },
+        "tree-draggable-tree--small": {
+          "id": "tree-draggable-tree--small",
+          "name": "Small"
+        },
+        "tree-draggable-tree--large": {
+          "id": "tree-draggable-tree--large",
+          "name": "Large"
+        },
+        "tree-draggable-tree--empty": {
+          "id": "tree-draggable-tree--empty",
+          "name": "Empty"
+        }
+      }
+    }
+  }
+}

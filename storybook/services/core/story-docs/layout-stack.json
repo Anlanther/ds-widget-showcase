@@ -1,0 +1,16 @@
+{
+  "components": {
+    "layout-stack": {
+      "id": "layout-stack",
+      "name": "DsStack",
+      "path": "./libs/design-system/layout/src/lib/stack/stack.stories.ts",
+      "stories": {
+        "layout-stack--default": {
+          "id": "layout-stack--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsStack } from './stack';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsStack],\n  template: `\n    <ds-stack [gap]=\"gap\" [align]=\"align\" [size]=\"size\">\n        <div\n            style=\"padding: var(--ds-space-3); border: 1px solid var(--ds-color-border); border-radius: var(--ds-radius-md); background: var(--ds-color-surface);\">\n            First item\n        </div>\n        <div\n            style=\"padding: var(--ds-space-3); border: 1px solid var(--ds-color-border); border-radius: var(--ds-radius-md); background: var(--ds-color-surface);\">\n            Second item\n        </div>\n        <div\n            style=\"padding: var(--ds-space-3); border: 1px solid var(--ds-color-border); border-radius: var(--ds-radius-md); background: var(--ds-color-surface);\">\n            Third item\n        </div>\n    </ds-stack>`,\n})\nexport class DemoComponent {\n  gap = 3;\n  align = 'stretch';\n  size = 'md';\n}"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "components": {
+    "widget-kit-chat-message-actions": {
+      "id": "widget-kit-chat-message-actions",
+      "name": "WkMessageActions",
+      "path": "./libs/widget-kit/chat/src/lib/message-actions/wk-message-actions.stories.ts",
+      "stories": {
+        "widget-kit-chat-message-actions--default": {
+          "id": "widget-kit-chat-message-actions--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { WkMessageActions } from './wk-message-actions';\n\n@Component({\n  selector: 'app-demo',\n  imports: [WkMessageActions],\n  template: `\n    <wk-message-actions\n        [messageId]=\"'msg-1'\"\n        [content]=\"'Copy this message.'\"\n        [feedback]=\"undefined\"\n        [showCopy]=\"true\"\n        [showFeedback]=\"true\"\n        [showRegenerate]=\"true\"\n        (copied)=\"copied($event)\"\n        (feedbackSelected)=\"feedbackSelected($event)\"\n        (regenerateRequested)=\"regenerateRequested($event)\"\n    />`,\n})\nexport class DemoComponent {\n  copied(event: unknown) {}\n  feedbackSelected(event: unknown) {}\n  regenerateRequested(event: unknown) {}\n}"
+        },
+        "widget-kit-chat-message-actions--liked": {
+          "id": "widget-kit-chat-message-actions--liked",
+          "name": "Liked",
+          "snippet": "import { Component } from '@angular/core';\nimport { WkMessageActions } from './wk-message-actions';\n\n@Component({\n  selector: 'app-demo',\n  imports: [WkMessageActions],\n  template: `\n    <wk-message-actions\n        [messageId]=\"'msg-1'\"\n        [content]=\"'Copy this message.'\"\n        [feedback]=\"'up'\"\n        [showCopy]=\"true\"\n        [showFeedback]=\"true\"\n        [showRegenerate]=\"true\"\n        (copied)=\"copied($event)\"\n        (feedbackSelected)=\"feedbackSelected($event)\"\n        (regenerateRequested)=\"regenerateRequested($event)\"\n    />`,\n})\nexport class DemoComponent {\n  copied(event: unknown) {}\n  feedbackSelected(event: unknown) {}\n  regenerateRequested(event: unknown) {}\n}"
+        },
+        "widget-kit-chat-message-actions--copy-only": {
+          "id": "widget-kit-chat-message-actions--copy-only",
+          "name": "Copy Only",
+          "snippet": "import { Component } from '@angular/core';\nimport { WkMessageActions } from './wk-message-actions';\n\n@Component({\n  selector: 'app-demo',\n  imports: [WkMessageActions],\n  template: `\n    <wk-message-actions\n        [messageId]=\"'msg-1'\"\n        [content]=\"'Copy this message.'\"\n        [feedback]=\"undefined\"\n        [showCopy]=\"true\"\n        [showFeedback]=\"false\"\n        [showRegenerate]=\"false\"\n        (copied)=\"copied($event)\"\n        (feedbackSelected)=\"feedbackSelected($event)\"\n        (regenerateRequested)=\"regenerateRequested($event)\"\n    />`,\n})\nexport class DemoComponent {\n  copied(event: unknown) {}\n  feedbackSelected(event: unknown) {}\n  regenerateRequested(event: unknown) {}\n}"
+        }
+      }
+    }
+  }
+}

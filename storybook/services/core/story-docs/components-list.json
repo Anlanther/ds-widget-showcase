@@ -1,0 +1,21 @@
+{
+  "components": {
+    "components-list": {
+      "id": "components-list",
+      "name": "DsList",
+      "path": "./libs/design-system/navigation/src/lib/list/list.stories.ts",
+      "stories": {
+        "components-list--default": {
+          "id": "components-list--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsList } from './list';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsList],\n  template: `\n    <ds-list\n        [dense]=\"dense\"\n        [bordered]=\"bordered\"\n        [divided]=\"divided\"\n        [inset]=\"inset\"\n        [size]=\"size\"\n        ariaLabel=\"Workspace actions\">\n        <ds-list-item\n            heading=\"Overview\"\n            description=\"Project summary and activity\"\n            icon=\"home\"\n            [clickable]=\"true\"\n            [selected]=\"true\" />\n        <ds-list-item\n            heading=\"Members\"\n            description=\"Invite and manage access\"\n            icon=\"users\"\n            meta=\"12\"\n            [clickable]=\"true\"\n            trailingIcon=\"chevron-right\" />\n        <ds-list-item\n            heading=\"Settings\"\n            icon=\"settings\"\n            href=\"#settings\"\n            trailingIcon=\"chevron-right\" />\n        <ds-list-item\n            heading=\"Disabled item\"\n            icon=\"lock\"\n            [clickable]=\"true\"\n            [disabled]=\"true\" />\n    </ds-list>`,\n})\nexport class DemoComponent {\n  dense = false;\n  bordered = true;\n  divided = true;\n  inset = 'none';\n  size = 'md';\n}"
+        },
+        "components-list--dense": {
+          "id": "components-list--dense",
+          "name": "Dense",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsList } from './list';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsList],\n  template: `\n    <ds-list\n        [dense]=\"dense\"\n        [bordered]=\"bordered\"\n        [divided]=\"divided\"\n        [inset]=\"inset\"\n        [size]=\"size\"\n        ariaLabel=\"Workspace actions\">\n        <ds-list-item\n            heading=\"Overview\"\n            description=\"Project summary and activity\"\n            icon=\"home\"\n            [clickable]=\"true\"\n            [selected]=\"true\" />\n        <ds-list-item\n            heading=\"Members\"\n            description=\"Invite and manage access\"\n            icon=\"users\"\n            meta=\"12\"\n            [clickable]=\"true\"\n            trailingIcon=\"chevron-right\" />\n        <ds-list-item\n            heading=\"Settings\"\n            icon=\"settings\"\n            href=\"#settings\"\n            trailingIcon=\"chevron-right\" />\n        <ds-list-item\n            heading=\"Disabled item\"\n            icon=\"lock\"\n            [clickable]=\"true\"\n            [disabled]=\"true\" />\n    </ds-list>`,\n})\nexport class DemoComponent {\n  dense = true;\n  bordered = true;\n  divided = true;\n  inset = 'none';\n  size = 'md';\n}"
+        }
+      }
+    }
+  }
+}

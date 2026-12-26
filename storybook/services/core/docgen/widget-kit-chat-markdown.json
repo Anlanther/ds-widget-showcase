@@ -1,0 +1,69 @@
+{
+  "components": {
+    "widget-kit-chat-markdown": {
+      "id": "widget-kit-chat-markdown",
+      "name": "WkMarkdown",
+      "path": "./libs/widget-kit/chat/src/lib/markdown/wk-markdown.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "renderedHtml": {
+          "name": "renderedHtml",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "WritableSignal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "content": {
+          "name": "content",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": ""
+            }
+          }
+        },
+        "streaming": {
+          "name": "streaming",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type WkMarkdownInputs = {\n  /** @default '' */\n  content?: string;\n  /** @default false */\n  streaming?: boolean;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "WkMarkdown",
+        "selector": "wk-markdown",
+        "standalone": true,
+        "inputs": [
+          "content",
+          "streaming"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

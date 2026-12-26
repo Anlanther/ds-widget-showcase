@@ -1,0 +1,149 @@
+{
+  "components": {
+    "components-avatar": {
+      "id": "components-avatar",
+      "name": "DsAvatar",
+      "path": "./libs/design-system/ui/src/lib/components/avatar/avatar.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "ariaText": {
+          "name": "ariaText",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "initials": {
+          "name": "initials",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "ariaLabel": {
+          "name": "ariaLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "icon": {
+          "name": "icon",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "name": {
+          "name": "name",
+          "type": {
+            "name": "string",
+            "required": true
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "status": {
+          "name": "status",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsAvatarStatus | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "tone": {
+          "name": "tone",
+          "type": {
+            "name": "enum",
+            "value": [
+              "primary",
+              "accent",
+              "success",
+              "warning",
+              "danger",
+              "info",
+              "neutral"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsAvatarTone"
+            },
+            "defaultValue": {
+              "summary": "primary"
+            }
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsAvatarInputs = {\n  ariaLabel?: string | undefined;\n  icon?: string | undefined;\n  name: string;\n  size?: DsSize | undefined;\n  status?: DsAvatarStatus | undefined;\n  /** @default primary */\n  tone?: DsAvatarTone;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsAvatar",
+        "selector": "ds-avatar",
+        "standalone": true,
+        "inputs": [
+          "ariaLabel",
+          "icon",
+          "name",
+          "size",
+          "status",
+          "tone"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

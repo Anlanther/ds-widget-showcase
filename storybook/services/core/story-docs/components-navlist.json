@@ -1,0 +1,21 @@
+{
+  "components": {
+    "components-navlist": {
+      "id": "components-navlist",
+      "name": "DsNavList",
+      "path": "./libs/design-system/navigation/src/lib/nav-list/nav-list.stories.ts",
+      "stories": {
+        "components-navlist--default": {
+          "id": "components-navlist--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsNavList } from './nav-list';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsNavList],\n  template: `\n    <ds-nav-list\n        [heading]=\"'Workspace'\"\n        [ariaLabel]=\"'Workspace navigation'\"\n        [variant]=\"'pill'\"\n        [size]=\"'md'\"\n        [activeId]=\"'overview'\"\n        [items]=\"[{id: 'overview', label: 'Overview', icon: 'home', description: 'Summary and recent activity'}, {id: 'members', label: 'Members', icon: 'users', badge: 12}, {id: 'billing', label: 'Billing', icon: 'database', badge: 'Pro', badgeVariant: 'success'}, {id: 'settings', label: 'Settings', icon: 'settings', disabled: true}]\"\n        (activeIdChange)=\"activeIdChange($event)\"\n        (itemSelect)=\"itemSelect($event)\"\n    />`,\n})\nexport class DemoComponent {\n  activeIdChange(event: unknown) {}\n  itemSelect(event: unknown) {}\n}"
+        },
+        "components-navlist--plain": {
+          "id": "components-navlist--plain",
+          "name": "Plain",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsNavList } from './nav-list';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsNavList],\n  template: `\n    <ds-nav-list\n        [heading]=\"'Workspace'\"\n        [ariaLabel]=\"'Workspace navigation'\"\n        [variant]=\"'plain'\"\n        [size]=\"'md'\"\n        [activeId]=\"'overview'\"\n        [items]=\"[{id: 'overview', label: 'Overview', icon: 'home', description: 'Summary and recent activity'}, {id: 'members', label: 'Members', icon: 'users', badge: 12}, {id: 'billing', label: 'Billing', icon: 'database', badge: 'Pro', badgeVariant: 'success'}, {id: 'settings', label: 'Settings', icon: 'settings', disabled: true}]\"\n        (activeIdChange)=\"activeIdChange($event)\"\n        (itemSelect)=\"itemSelect($event)\"\n    />`,\n})\nexport class DemoComponent {\n  activeIdChange(event: unknown) {}\n  itemSelect(event: unknown) {}\n}"
+        }
+      }
+    }
+  }
+}

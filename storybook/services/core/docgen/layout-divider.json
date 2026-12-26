@@ -1,0 +1,78 @@
+{
+  "components": {
+    "layout-divider": {
+      "id": "layout-divider",
+      "name": "DsDivider",
+      "path": "./libs/design-system/layout/src/lib/divider/divider.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "inset": {
+          "name": "inset",
+          "type": {
+            "name": "enum",
+            "value": [
+              "none",
+              "sm",
+              "md"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsDividerInset"
+            },
+            "defaultValue": {
+              "summary": "none"
+            }
+          }
+        },
+        "label": {
+          "name": "label",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "orientation": {
+          "name": "orientation",
+          "type": {
+            "name": "enum",
+            "value": [
+              "horizontal",
+              "vertical"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsDividerOrientation"
+            },
+            "defaultValue": {
+              "summary": "horizontal"
+            }
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsDividerInputs = {\n  /** @default none */\n  inset?: DsDividerInset;\n  label?: string | undefined;\n  /** @default horizontal */\n  orientation?: DsDividerOrientation;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsDivider",
+        "selector": "ds-divider",
+        "standalone": true,
+        "inputs": [
+          "inset",
+          "label",
+          "orientation"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

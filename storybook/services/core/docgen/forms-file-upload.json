@@ -1,0 +1,805 @@
+{
+  "components": {
+    "forms-file-upload": {
+      "id": "forms-file-upload",
+      "name": "DsFileUpload",
+      "path": "./libs/design-system/forms/src/lib/file-upload/file-upload.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "describedBy": {
+          "name": "describedBy",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string | null>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "displayError": {
+          "name": "displayError",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string | undefined>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "errorId": {
+          "name": "errorId",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "hintId": {
+          "name": "hintId",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "inputId": {
+          "name": "inputId",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "isDisabled": {
+          "name": "isDisabled",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "isDragging": {
+          "name": "isDragging",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "WritableSignal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "isInteractive": {
+          "name": "isInteractive",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "isInvalid": {
+          "name": "isInvalid",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "labelId": {
+          "name": "labelId",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "accept": {
+          "name": "accept",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "ariaLabel": {
+          "name": "ariaLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "browseLabel": {
+          "name": "browseLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Browse files"
+            }
+          }
+        },
+        "disabled": {
+          "name": "disabled",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "dropHint": {
+          "name": "dropHint",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "dropLabel": {
+          "name": "dropLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Drag and drop files here"
+            }
+          }
+        },
+        "error": {
+          "name": "error",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "fileListLabel": {
+          "name": "fileListLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Selected files"
+            }
+          }
+        },
+        "hint": {
+          "name": "hint",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "id": {
+          "name": "id",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "invalid": {
+          "name": "invalid",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "label": {
+          "name": "label",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "loading": {
+          "name": "loading",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "loadingLabel": {
+          "name": "loadingLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Uploading"
+            }
+          }
+        },
+        "maxFiles": {
+          "name": "maxFiles",
+          "type": {
+            "name": "number"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "number | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "maxSize": {
+          "name": "maxSize",
+          "type": {
+            "name": "number"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "number | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "multiple": {
+          "name": "multiple",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "name": {
+          "name": "name",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "readonly": {
+          "name": "readonly",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "removeLabel": {
+          "name": "removeLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Remove"
+            }
+          }
+        },
+        "required": {
+          "name": "required",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "value": {
+          "name": "value",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "readonly File[]"
+            },
+            "defaultValue": {
+              "summary": "[]"
+            }
+          }
+        },
+        "added": {
+          "name": "added",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "added",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "readonly File[]"
+            },
+            "defaultValue": {}
+          }
+        },
+        "blurred": {
+          "name": "blurred",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "blurred",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "FocusEvent"
+            },
+            "defaultValue": {}
+          }
+        },
+        "changed": {
+          "name": "changed",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "changed",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "readonly File[]"
+            },
+            "defaultValue": {}
+          }
+        },
+        "focused": {
+          "name": "focused",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "focused",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "FocusEvent"
+            },
+            "defaultValue": {}
+          }
+        },
+        "rejected": {
+          "name": "rejected",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "rejected",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "readonly DsFileUploadRejection[]"
+            },
+            "defaultValue": {}
+          }
+        },
+        "removed": {
+          "name": "removed",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "removed",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "File"
+            },
+            "defaultValue": {}
+          }
+        },
+        "valueChange": {
+          "name": "valueChange",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "valueChange",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "(e: readonly File[]) => void"
+            }
+          }
+        },
+        "formatSize": {
+          "name": "formatSize",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(size: number) => string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onBlur": {
+          "name": "onBlur",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(event: FocusEvent) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onDragEnter": {
+          "name": "onDragEnter",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(event: DragEvent) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onDragLeave": {
+          "name": "onDragLeave",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "() => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onDragOver": {
+          "name": "onDragOver",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(event: DragEvent) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onDrop": {
+          "name": "onDrop",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(event: DragEvent) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onFileInputChange": {
+          "name": "onFileInputChange",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(event: Event) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onFocus": {
+          "name": "onFocus",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(event: FocusEvent) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "registerOnChange": {
+          "name": "registerOnChange",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(fn: (value: readonly File[]) => void) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "registerOnTouched": {
+          "name": "registerOnTouched",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(fn: () => void) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "removeFile": {
+          "name": "removeFile",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(file: File) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "setDisabledState": {
+          "name": "setDisabledState",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(isDisabled: boolean) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "writeValue": {
+          "name": "writeValue",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(value: unknown) => void"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsFileUploadInputs = {\n  accept?: string | undefined;\n  ariaLabel?: string | undefined;\n  /** @default Browse files */\n  browseLabel?: string;\n  /** @default false */\n  disabled?: boolean;\n  dropHint?: string | undefined;\n  /** @default Drag and drop files here */\n  dropLabel?: string;\n  error?: string | undefined;\n  /** @default Selected files */\n  fileListLabel?: string;\n  hint?: string | undefined;\n  id?: string | undefined;\n  /** @default false */\n  invalid?: boolean;\n  label?: string | undefined;\n  /** @default false */\n  loading?: boolean;\n  /** @default Uploading */\n  loadingLabel?: string;\n  maxFiles?: number | undefined;\n  maxSize?: number | undefined;\n  /** @default false */\n  multiple?: boolean;\n  name?: string | undefined;\n  /** @default false */\n  readonly?: boolean;\n  /** @default Remove */\n  removeLabel?: string;\n  /** @default false */\n  required?: boolean;\n  size?: DsSize | undefined;\n  /** @default [] */\n  value?: readonly File[]; // two-way: [(value)]\n}\n```\n\n## Outputs\n\n```\nexport type DsFileUploadOutputs = {\n  added: readonly File[];\n  blurred: FocusEvent;\n  changed: readonly File[];\n  focused: FocusEvent;\n  rejected: readonly DsFileUploadRejection[];\n  removed: File;\n  valueChange: (e: readonly File[]) => void;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsFileUpload",
+        "selector": "ds-file-upload",
+        "standalone": true,
+        "inputs": [
+          "accept",
+          "ariaLabel",
+          "browseLabel",
+          "disabled",
+          "dropHint",
+          "dropLabel",
+          "error",
+          "fileListLabel",
+          "hint",
+          "id",
+          "invalid",
+          "label",
+          "loading",
+          "loadingLabel",
+          "maxFiles",
+          "maxSize",
+          "multiple",
+          "name",
+          "readonly",
+          "removeLabel",
+          "required",
+          "size",
+          "value"
+        ],
+        "outputs": [
+          "added",
+          "blurred",
+          "changed",
+          "focused",
+          "rejected",
+          "removed",
+          "valueChange"
+        ],
+        "enums": []
+      }
+    }
+  }
+}

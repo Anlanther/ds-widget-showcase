@@ -1,0 +1,31 @@
+{
+  "components": {
+    "forms-select": {
+      "id": "forms-select",
+      "name": "DsSelect",
+      "path": "./libs/design-system/forms/src/lib/select/select.stories.ts",
+      "stories": {
+        "forms-select--default": {
+          "id": "forms-select--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsSelect } from './select';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsSelect],\n  template: `\n    <ds-select\n        [label]=\"'Environment'\"\n        [placeholder]=\"'Select an environment'\"\n        [value]=\"'staging'\"\n        [multiple]=\"false\"\n        [clearable]=\"true\"\n        [disabled]=\"false\"\n        [readonly]=\"false\"\n        [required]=\"false\"\n        [invalid]=\"false\"\n        [size]=\"'md'\"\n        [options]=\"[{value: 'production', label: 'Production', description: 'Live traffic'}, {value: 'staging', label: 'Staging', description: 'Pre-release checks'}, {value: 'development', label: 'Development', description: 'Local testing'}, {value: 'legacy', label: 'Legacy', disabled: true}]\"\n        (blurred)=\"blurred($event)\"\n        (changed)=\"changed($event)\"\n        (cleared)=\"cleared($event)\"\n        (closed)=\"closed($event)\"\n        (focused)=\"focused($event)\"\n        (openChange)=\"openChange($event)\"\n        (opened)=\"opened($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  changed(event: unknown) {}\n  cleared(event: unknown) {}\n  closed(event: unknown) {}\n  focused(event: unknown) {}\n  openChange(event: unknown) {}\n  opened(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        },
+        "forms-select--multiple": {
+          "id": "forms-select--multiple",
+          "name": "Multiple",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsSelect } from './select';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsSelect],\n  template: `\n    <ds-select\n        [label]=\"'Regions'\"\n        [placeholder]=\"'Select an environment'\"\n        [value]=\"['us-east', 'eu-west']\"\n        [multiple]=\"true\"\n        [clearable]=\"true\"\n        [disabled]=\"false\"\n        [readonly]=\"false\"\n        [required]=\"false\"\n        [invalid]=\"false\"\n        [size]=\"'md'\"\n        [options]=\"[{value: 'us-east', label: 'US East'}, {value: 'eu-west', label: 'EU West'}, {value: 'ap-south', label: 'AP South'}]\"\n        (blurred)=\"blurred($event)\"\n        (changed)=\"changed($event)\"\n        (cleared)=\"cleared($event)\"\n        (closed)=\"closed($event)\"\n        (focused)=\"focused($event)\"\n        (openChange)=\"openChange($event)\"\n        (opened)=\"opened($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  changed(event: unknown) {}\n  cleared(event: unknown) {}\n  closed(event: unknown) {}\n  focused(event: unknown) {}\n  openChange(event: unknown) {}\n  opened(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        },
+        "forms-select--with-error": {
+          "id": "forms-select--with-error",
+          "name": "With Error",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsSelect } from './select';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsSelect],\n  template: `\n    <ds-select\n        [label]=\"'Environment'\"\n        [placeholder]=\"'Select an environment'\"\n        [value]=\"null\"\n        [multiple]=\"false\"\n        [clearable]=\"true\"\n        [disabled]=\"false\"\n        [readonly]=\"false\"\n        [required]=\"true\"\n        [invalid]=\"false\"\n        [size]=\"'md'\"\n        [options]=\"[{value: 'production', label: 'Production', description: 'Live traffic'}, {value: 'staging', label: 'Staging', description: 'Pre-release checks'}, {value: 'development', label: 'Development', description: 'Local testing'}, {value: 'legacy', label: 'Legacy', disabled: true}]\"\n        [error]=\"'Select an environment to continue.'\"\n        (blurred)=\"blurred($event)\"\n        (changed)=\"changed($event)\"\n        (cleared)=\"cleared($event)\"\n        (closed)=\"closed($event)\"\n        (focused)=\"focused($event)\"\n        (openChange)=\"openChange($event)\"\n        (opened)=\"opened($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  changed(event: unknown) {}\n  cleared(event: unknown) {}\n  closed(event: unknown) {}\n  focused(event: unknown) {}\n  openChange(event: unknown) {}\n  opened(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        },
+        "forms-select--disabled": {
+          "id": "forms-select--disabled",
+          "name": "Disabled",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsSelect } from './select';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsSelect],\n  template: `\n    <ds-select\n        [label]=\"'Environment'\"\n        [placeholder]=\"'Select an environment'\"\n        [value]=\"'staging'\"\n        [multiple]=\"false\"\n        [clearable]=\"true\"\n        [disabled]=\"true\"\n        [readonly]=\"false\"\n        [required]=\"false\"\n        [invalid]=\"false\"\n        [size]=\"'md'\"\n        [options]=\"[{value: 'production', label: 'Production', description: 'Live traffic'}, {value: 'staging', label: 'Staging', description: 'Pre-release checks'}, {value: 'development', label: 'Development', description: 'Local testing'}, {value: 'legacy', label: 'Legacy', disabled: true}]\"\n        (blurred)=\"blurred($event)\"\n        (changed)=\"changed($event)\"\n        (cleared)=\"cleared($event)\"\n        (closed)=\"closed($event)\"\n        (focused)=\"focused($event)\"\n        (openChange)=\"openChange($event)\"\n        (opened)=\"opened($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  changed(event: unknown) {}\n  cleared(event: unknown) {}\n  closed(event: unknown) {}\n  focused(event: unknown) {}\n  openChange(event: unknown) {}\n  opened(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "components": {
+    "widget-kit-chat-attachment-list": {
+      "id": "widget-kit-chat-attachment-list",
+      "name": "WkAttachmentList",
+      "path": "./libs/widget-kit/chat/src/lib/attachment-list/wk-attachment-list.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "ariaLabel": {
+          "name": "ariaLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Attachments"
+            }
+          }
+        },
+        "attachments": {
+          "name": "attachments",
+          "type": {
+            "name": "other",
+            "value": "empty-enum",
+            "required": true
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "readonly ChatAttachment[]"
+            },
+            "defaultValue": {}
+          }
+        },
+        "removable": {
+          "name": "removable",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "removeLabel": {
+          "name": "removeLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Remove attachment"
+            }
+          }
+        },
+        "testId": {
+          "name": "testId",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "previewed": {
+          "name": "previewed",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "previewed",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "ChatAttachment"
+            },
+            "defaultValue": {}
+          }
+        },
+        "removed": {
+          "name": "removed",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "removed",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "labelFor": {
+          "name": "labelFor",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(attachment: ChatAttachment) => string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "preview": {
+          "name": "preview",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(attachment: ChatAttachment) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "remove": {
+          "name": "remove",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(id: string) => void"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type WkAttachmentListInputs = {\n  /** @default Attachments */\n  ariaLabel?: string;\n  attachments: readonly ChatAttachment[];\n  /** @default false */\n  removable?: boolean;\n  /** @default Remove attachment */\n  removeLabel?: string;\n  testId?: string | undefined;\n}\n```\n\n## Outputs\n\n```\nexport type WkAttachmentListOutputs = {\n  previewed: ChatAttachment;\n  removed: string;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "WkAttachmentList",
+        "selector": "wk-attachment-list",
+        "standalone": true,
+        "inputs": [
+          "ariaLabel",
+          "attachments",
+          "removable",
+          "removeLabel",
+          "testId"
+        ],
+        "outputs": [
+          "previewed",
+          "removed"
+        ],
+        "enums": []
+      }
+    }
+  }
+}

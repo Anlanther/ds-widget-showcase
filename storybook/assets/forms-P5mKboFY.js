@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-vtgMY1y5.js";import{tt as t,w as n}from"./angular-platform-T79an1Ps.js";var r;function init_forms(){return(init_forms=e((()=>{n(),r=new t(``)})))()}export{init_forms as n,r as t};

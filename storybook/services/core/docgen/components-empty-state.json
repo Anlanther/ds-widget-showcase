@@ -1,0 +1,169 @@
+{
+  "components": {
+    "components-empty-state": {
+      "id": "components-empty-state",
+      "name": "DsEmptyState",
+      "path": "./libs/design-system/ui/src/lib/components/empty-state/empty-state.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "description": {
+          "name": "description",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "fill": {
+          "name": "fill",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "framed": {
+          "name": "framed",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "heading": {
+          "name": "heading",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "icon": {
+          "name": "icon",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "loading": {
+          "name": "loading",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "loadingLabel": {
+          "name": "loadingLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Loading"
+            }
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "tone": {
+          "name": "tone",
+          "type": {
+            "name": "enum",
+            "value": [
+              "neutral",
+              "primary",
+              "success",
+              "warning",
+              "danger",
+              "info",
+              "outline"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsBadgeVariant"
+            },
+            "defaultValue": {
+              "summary": "neutral"
+            }
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsEmptyStateInputs = {\n  description?: string | undefined;\n  /** @default false */\n  fill?: boolean;\n  /** @default false */\n  framed?: boolean;\n  heading?: string | undefined;\n  icon?: string | undefined;\n  /** @default false */\n  loading?: boolean;\n  /** @default Loading */\n  loadingLabel?: string;\n  size?: DsSize | undefined;\n  /** @default neutral */\n  tone?: DsBadgeVariant;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsEmptyState",
+        "selector": "ds-empty-state",
+        "standalone": true,
+        "inputs": [
+          "description",
+          "fill",
+          "framed",
+          "heading",
+          "icon",
+          "loading",
+          "loadingLabel",
+          "size",
+          "tone"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

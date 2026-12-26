@@ -1,0 +1,26 @@
+{
+  "components": {
+    "widget-kit-chat-message-list": {
+      "id": "widget-kit-chat-message-list",
+      "name": "WkMessageList",
+      "path": "./libs/widget-kit/chat/src/lib/message-list/wk-message-list.stories.ts",
+      "stories": {
+        "widget-kit-chat-message-list--default": {
+          "id": "widget-kit-chat-message-list--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { WkMessageList } from './wk-message-list';\n\n@Component({\n  selector: 'app-demo',\n  imports: [WkMessageList],\n  template: `\n    <div style=\"height: 420px; border: 1px solid var(--ds-color-border);\">\n        <wk-message-list\n            [messages]=\"messages\"\n            [assistantName]=\"assistantName\"\n            [userName]=\"userName\"\n            [logLabel]=\"logLabel\"\n            [showActions]=\"showActions\"\n            [showDateDividers]=\"showDateDividers\" />\n    </div>`,\n})\nexport class DemoComponent {\n  assistantName = 'Assistant';\n  userName = 'You';\n  logLabel = 'Conversation';\n  showActions = true;\n  showDateDividers = true;\n  messages = [{id: 'msg-1', role: 'user', content: 'Can you summarize the workspace?', createdAt: '2026-12-22T10:15:00.000Z', status: 'complete'}, {id: 'msg-2', role: 'assistant', content: 'Here is a **mock summary** with a code block:\\n\\n```ts\\nconst ready = true;\\n```', createdAt: '2026-12-22T10:15:02.000Z', status: 'complete', reasoning: 'Checking the workspace records before summarizing.', sources: [{id: 'source-1', title: 'Workspace notes'}]}];\n}"
+        },
+        "widget-kit-chat-message-list--streaming": {
+          "id": "widget-kit-chat-message-list--streaming",
+          "name": "Streaming",
+          "snippet": "import { Component } from '@angular/core';\nimport { WkMessageList } from './wk-message-list';\n\n@Component({\n  selector: 'app-demo',\n  imports: [WkMessageList],\n  template: `\n    <div style=\"height: 420px; border: 1px solid var(--ds-color-border);\">\n        <wk-message-list\n            [messages]=\"messages\"\n            [assistantName]=\"assistantName\"\n            [userName]=\"userName\"\n            [logLabel]=\"logLabel\"\n            [showActions]=\"showActions\"\n            [showDateDividers]=\"showDateDividers\" />\n    </div>`,\n})\nexport class DemoComponent {\n  assistantName = 'Assistant';\n  userName = 'You';\n  logLabel = 'Conversation';\n  showActions = true;\n  showDateDividers = true;\n  messages = [{id: 'msg-1', role: 'user', content: 'Stream a reply.', createdAt: '2026-12-22T10:15:00.000Z', status: 'complete'}, {id: 'msg-2', role: 'assistant', content: 'Streaming a partial reply', createdAt: '2026-12-22T10:15:02.000Z', status: 'streaming'}];\n}"
+        },
+        "widget-kit-chat-message-list--error-state": {
+          "id": "widget-kit-chat-message-list--error-state",
+          "name": "Error State",
+          "snippet": "import { Component } from '@angular/core';\nimport { WkMessageList } from './wk-message-list';\n\n@Component({\n  selector: 'app-demo',\n  imports: [WkMessageList],\n  template: `\n    <div style=\"height: 420px; border: 1px solid var(--ds-color-border);\">\n        <wk-message-list\n            [messages]=\"messages\"\n            [assistantName]=\"assistantName\"\n            [userName]=\"userName\"\n            [logLabel]=\"logLabel\"\n            [showActions]=\"showActions\"\n            [showDateDividers]=\"showDateDividers\" />\n    </div>`,\n})\nexport class DemoComponent {\n  assistantName = 'Assistant';\n  userName = 'You';\n  logLabel = 'Conversation';\n  showActions = true;\n  showDateDividers = true;\n  messages = [{id: 'msg-1', role: 'user', content: 'Trigger an error.', createdAt: '2026-12-22T10:15:00.000Z', status: 'complete'}, {id: 'msg-2', role: 'assistant', content: 'I started working on a reply', createdAt: '2026-12-22T10:15:02.000Z', status: 'error', error: 'The mock assistant stream failed.'}];\n}"
+        }
+      }
+    }
+  }
+}

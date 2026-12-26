@@ -1,0 +1,19 @@
+{
+  "components": {
+    "overlays-dialog": {
+      "id": "overlays-dialog",
+      "name": "Dialog",
+      "path": "./libs/design-system/overlays/src/lib/dialog/dialog.stories.ts",
+      "stories": {
+        "overlays-dialog--default": {
+          "id": "overlays-dialog--default",
+          "name": "Default"
+        },
+        "overlays-dialog--alert-dialog": {
+          "id": "overlays-dialog--alert-dialog",
+          "name": "Alert Dialog"
+        }
+      }
+    }
+  }
+}

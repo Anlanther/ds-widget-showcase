@@ -1,0 +1,23 @@
+{
+  "components": {
+    "overlays-snackbar": {
+      "id": "overlays-snackbar",
+      "name": "Snackbar",
+      "path": "./libs/design-system/overlays/src/lib/snackbar/snackbar.stories.ts",
+      "stories": {
+        "overlays-snackbar--default": {
+          "id": "overlays-snackbar--default",
+          "name": "Default"
+        },
+        "overlays-snackbar--success": {
+          "id": "overlays-snackbar--success",
+          "name": "Success"
+        },
+        "overlays-snackbar--danger": {
+          "id": "overlays-snackbar--danger",
+          "name": "Danger"
+        }
+      }
+    }
+  }
+}

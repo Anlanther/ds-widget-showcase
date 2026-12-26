@@ -1,0 +1,26 @@
+{
+  "components": {
+    "components-icon": {
+      "id": "components-icon",
+      "name": "DsIcon",
+      "path": "./libs/design-system/ui/src/lib/components/icon/icon.stories.ts",
+      "stories": {
+        "components-icon--default": {
+          "id": "components-icon--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsIcon } from './icon';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsIcon],\n  template: `<ds-icon [name]=\"'bell'\" [size]=\"'md'\" [strokeWidth]=\"1.75\" />`,\n})\nexport class DemoComponent {}"
+        },
+        "components-icon--large": {
+          "id": "components-icon--large",
+          "name": "Large",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsIcon } from './icon';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsIcon],\n  template: `<ds-icon [name]=\"'sparkles'\" [size]=\"'lg'\" [strokeWidth]=\"1.75\" />`,\n})\nexport class DemoComponent {}"
+        },
+        "components-icon--with-label": {
+          "id": "components-icon--with-label",
+          "name": "With Label",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsIcon } from './icon';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsIcon],\n  template: `\n    <ds-icon\n        [name]=\"'info'\"\n        [size]=\"'lg'\"\n        [strokeWidth]=\"1.75\"\n        [label]=\"'Information'\"\n    />`,\n})\nexport class DemoComponent {}"
+        }
+      }
+    }
+  }
+}

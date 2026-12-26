@@ -1,0 +1,46 @@
+{
+  "components": {
+    "components-card": {
+      "id": "components-card",
+      "name": "DsCard",
+      "path": "./libs/design-system/ui/src/lib/components/card/card.stories.ts",
+      "stories": {
+        "components-card--default": {
+          "id": "components-card--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsCard } from './card';\nimport { DsBadge } from '../badge/badge';\nimport { DsButton } from '../button/button';\nimport { DsCardFooter, DsCardHeaderAction } from './card';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsCard, DsBadge, DsButton, DsCardFooter, DsCardHeaderAction],\n  template: `\n    <ds-card\n        [heading]=\"'Collaborators'\"\n        [subheading]=\"'People with access to this workspace'\"\n        [icon]=\"'users'\"\n        [variant]=\"'default'\"\n        [padding]=\"'md'\"\n        [size]=\"'md'\"\n        [interactive]=\"false\"\n        [selected]=\"false\"\n        [disabled]=\"false\">\n        @if (headerActionBadge) {\n        <ds-badge\n            dsCardHeaderAction\n            variant=\"info\">\n            {{ headerActionBadge }}\n        </ds-badge>\n        }\n        <p>{{ body }}</p>\n        @if (footerButton) {\n        <ds-button dsCardFooter variant=\"outline\">{{ footerButton }}</ds-button>\n        }\n    </ds-card>`,\n})\nexport class DemoComponent {\n  body = 'Invite teammates and manage their permissions.';\n  headerActionBadge = '4';\n  footerButton = 'Invite';\n}"
+        },
+        "components-card--elevated": {
+          "id": "components-card--elevated",
+          "name": "Elevated",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsCard } from './card';\nimport { DsBadge } from '../badge/badge';\nimport { DsButton } from '../button/button';\nimport { DsCardFooter, DsCardHeaderAction } from './card';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsCard, DsBadge, DsButton, DsCardFooter, DsCardHeaderAction],\n  template: `\n    <ds-card\n        [heading]=\"'Collaborators'\"\n        [subheading]=\"'People with access to this workspace'\"\n        [icon]=\"'users'\"\n        [variant]=\"'elevated'\"\n        [padding]=\"'md'\"\n        [size]=\"'md'\"\n        [interactive]=\"false\"\n        [selected]=\"false\"\n        [disabled]=\"false\">\n        @if (headerActionBadge) {\n        <ds-badge\n            dsCardHeaderAction\n            variant=\"info\">\n            {{ headerActionBadge }}\n        </ds-badge>\n        }\n        <p>{{ body }}</p>\n        @if (footerButton) {\n        <ds-button dsCardFooter variant=\"outline\">{{ footerButton }}</ds-button>\n        }\n    </ds-card>`,\n})\nexport class DemoComponent {\n  body = 'Invite teammates and manage their permissions.';\n}",
+          "warning": "Incomplete snippet: `headerActionBadge`, `footerButton` could not be provided, since the story declares no such arg."
+        },
+        "components-card--outlined": {
+          "id": "components-card--outlined",
+          "name": "Outlined",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsCard } from './card';\nimport { DsBadge } from '../badge/badge';\nimport { DsButton } from '../button/button';\nimport { DsCardFooter, DsCardHeaderAction } from './card';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsCard, DsBadge, DsButton, DsCardFooter, DsCardHeaderAction],\n  template: `\n    <ds-card\n        [heading]=\"'Collaborators'\"\n        [subheading]=\"'People with access to this workspace'\"\n        [icon]=\"'users'\"\n        [variant]=\"'outlined'\"\n        [padding]=\"'md'\"\n        [size]=\"'md'\"\n        [interactive]=\"false\"\n        [selected]=\"false\"\n        [disabled]=\"false\">\n        @if (headerActionBadge) {\n        <ds-badge\n            dsCardHeaderAction\n            variant=\"info\">\n            {{ headerActionBadge }}\n        </ds-badge>\n        }\n        <p>{{ body }}</p>\n        @if (footerButton) {\n        <ds-button dsCardFooter variant=\"outline\">{{ footerButton }}</ds-button>\n        }\n    </ds-card>`,\n})\nexport class DemoComponent {\n  body = 'Invite teammates and manage their permissions.';\n}",
+          "warning": "Incomplete snippet: `headerActionBadge`, `footerButton` could not be provided, since the story declares no such arg."
+        },
+        "components-card--filled": {
+          "id": "components-card--filled",
+          "name": "Filled",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsCard } from './card';\nimport { DsBadge } from '../badge/badge';\nimport { DsButton } from '../button/button';\nimport { DsCardFooter, DsCardHeaderAction } from './card';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsCard, DsBadge, DsButton, DsCardFooter, DsCardHeaderAction],\n  template: `\n    <ds-card\n        [heading]=\"'Collaborators'\"\n        [subheading]=\"'People with access to this workspace'\"\n        [icon]=\"'users'\"\n        [variant]=\"'filled'\"\n        [padding]=\"'lg'\"\n        [size]=\"'md'\"\n        [interactive]=\"false\"\n        [selected]=\"false\"\n        [disabled]=\"false\">\n        @if (headerActionBadge) {\n        <ds-badge\n            dsCardHeaderAction\n            variant=\"info\">\n            {{ headerActionBadge }}\n        </ds-badge>\n        }\n        <p>{{ body }}</p>\n        @if (footerButton) {\n        <ds-button dsCardFooter variant=\"outline\">{{ footerButton }}</ds-button>\n        }\n    </ds-card>`,\n})\nexport class DemoComponent {\n  body = 'Invite teammates and manage their permissions.';\n}",
+          "warning": "Incomplete snippet: `headerActionBadge`, `footerButton` could not be provided, since the story declares no such arg."
+        },
+        "components-card--interactive": {
+          "id": "components-card--interactive",
+          "name": "Interactive",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsCard } from './card';\nimport { DsBadge } from '../badge/badge';\nimport { DsButton } from '../button/button';\nimport { DsCardFooter, DsCardHeaderAction } from './card';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsCard, DsBadge, DsButton, DsCardFooter, DsCardHeaderAction],\n  template: `\n    <ds-card\n        [heading]=\"'Collaborators'\"\n        [subheading]=\"'People with access to this workspace'\"\n        [icon]=\"'users'\"\n        [variant]=\"'default'\"\n        [padding]=\"'md'\"\n        [size]=\"'md'\"\n        [interactive]=\"true\"\n        [selected]=\"false\"\n        [disabled]=\"false\"\n        [ariaLabel]=\"'Collaborators card'\">\n        @if (headerActionBadge) {\n        <ds-badge\n            dsCardHeaderAction\n            variant=\"info\">\n            {{ headerActionBadge }}\n        </ds-badge>\n        }\n        <p>{{ body }}</p>\n        @if (footerButton) {\n        <ds-button dsCardFooter variant=\"outline\">{{ footerButton }}</ds-button>\n        }\n    </ds-card>`,\n})\nexport class DemoComponent {\n  body = 'Invite teammates and manage their permissions.';\n  footerButton = 'Open';\n}",
+          "warning": "Incomplete snippet: `headerActionBadge` could not be provided, since the story declares no such arg."
+        },
+        "components-card--selected": {
+          "id": "components-card--selected",
+          "name": "Selected",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsCard } from './card';\nimport { DsBadge } from '../badge/badge';\nimport { DsButton } from '../button/button';\nimport { DsCardFooter, DsCardHeaderAction } from './card';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsCard, DsBadge, DsButton, DsCardFooter, DsCardHeaderAction],\n  template: `\n    <ds-card\n        [heading]=\"'Collaborators'\"\n        [subheading]=\"'People with access to this workspace'\"\n        [icon]=\"'users'\"\n        [variant]=\"'default'\"\n        [padding]=\"'md'\"\n        [size]=\"'md'\"\n        [interactive]=\"true\"\n        [selected]=\"true\"\n        [disabled]=\"false\">\n        @if (headerActionBadge) {\n        <ds-badge\n            dsCardHeaderAction\n            variant=\"info\">\n            {{ headerActionBadge }}\n        </ds-badge>\n        }\n        <p>{{ body }}</p>\n        @if (footerButton) {\n        <ds-button dsCardFooter variant=\"outline\">{{ footerButton }}</ds-button>\n        }\n    </ds-card>`,\n})\nexport class DemoComponent {\n  body = 'Invite teammates and manage their permissions.';\n  footerButton = 'Open';\n}",
+          "warning": "Incomplete snippet: `headerActionBadge` could not be provided, since the story declares no such arg."
+        }
+      }
+    }
+  }
+}

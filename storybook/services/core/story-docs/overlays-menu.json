@@ -1,0 +1,31 @@
+{
+  "components": {
+    "overlays-menu": {
+      "id": "overlays-menu",
+      "name": "DsMenu",
+      "path": "./libs/design-system/overlays/src/lib/menu/menu.stories.ts",
+      "stories": {
+        "overlays-menu--default": {
+          "id": "overlays-menu--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsMenu } from './menu';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsMenu],\n  template: `\n    <ds-menu\n        [heading]=\"'Workspace actions'\"\n        [ariaLabel]=\"'Workspace actions'\"\n        [triggerLabel]=\"'Open workspace menu'\"\n        [triggerIcon]=\"'more-horizontal'\"\n        [triggerVariant]=\"'ghost'\"\n        [triggerShape]=\"'circle'\"\n        [placement]=\"'bottom-end'\"\n        [selectionMode]=\"'none'\"\n        [closeOnSelect]=\"true\"\n        [size]=\"'md'\"\n        [open]=\"false\"\n        [selectedId]=\"null\"\n        [items]=\"[{id: 'rename', label: 'Rename workspace', description: 'Change the display name', icon: 'edit'}, {id: 'duplicate', label: 'Duplicate', icon: 'layers'}, {id: 'export', label: 'Export data', icon: 'download', meta: 'CSV'}, {id: 'delete', label: 'Delete workspace', icon: 'trash', danger: true, separatorBefore: true}]\"\n        (closed)=\"closed($event)\"\n        (itemSelect)=\"itemSelect($event)\"\n        (openChange)=\"openChange($event)\"\n        (opened)=\"opened($event)\"\n        (selectedIdChange)=\"selectedIdChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  closed(event: unknown) {}\n  itemSelect(event: unknown) {}\n  openChange(event: unknown) {}\n  opened(event: unknown) {}\n  selectedIdChange(event: unknown) {}\n}"
+        },
+        "overlays-menu--open": {
+          "id": "overlays-menu--open",
+          "name": "Open",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsMenu } from './menu';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsMenu],\n  template: `\n    <ds-menu\n        [heading]=\"'Workspace actions'\"\n        [ariaLabel]=\"'Workspace actions'\"\n        [triggerLabel]=\"'Open workspace menu'\"\n        [triggerIcon]=\"'more-horizontal'\"\n        [triggerVariant]=\"'ghost'\"\n        [triggerShape]=\"'circle'\"\n        [placement]=\"'bottom-end'\"\n        [selectionMode]=\"'none'\"\n        [closeOnSelect]=\"true\"\n        [size]=\"'md'\"\n        [open]=\"true\"\n        [selectedId]=\"null\"\n        [items]=\"[{id: 'rename', label: 'Rename workspace', description: 'Change the display name', icon: 'edit'}, {id: 'duplicate', label: 'Duplicate', icon: 'layers'}, {id: 'export', label: 'Export data', icon: 'download', meta: 'CSV'}, {id: 'delete', label: 'Delete workspace', icon: 'trash', danger: true, separatorBefore: true}]\"\n        (closed)=\"closed($event)\"\n        (itemSelect)=\"itemSelect($event)\"\n        (openChange)=\"openChange($event)\"\n        (opened)=\"opened($event)\"\n        (selectedIdChange)=\"selectedIdChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  closed(event: unknown) {}\n  itemSelect(event: unknown) {}\n  openChange(event: unknown) {}\n  opened(event: unknown) {}\n  selectedIdChange(event: unknown) {}\n}"
+        },
+        "overlays-menu--single-selection": {
+          "id": "overlays-menu--single-selection",
+          "name": "Single Selection",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsMenu } from './menu';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsMenu],\n  template: `\n    <ds-menu\n        [heading]=\"'Component size'\"\n        [ariaLabel]=\"'Workspace actions'\"\n        [triggerLabel]=\"'Open workspace menu'\"\n        [triggerIcon]=\"'more-horizontal'\"\n        [triggerVariant]=\"'ghost'\"\n        [triggerShape]=\"'circle'\"\n        [placement]=\"'bottom-end'\"\n        [selectionMode]=\"'single'\"\n        [closeOnSelect]=\"true\"\n        [size]=\"'md'\"\n        [open]=\"true\"\n        [selectedId]=\"'md'\"\n        [items]=\"[{id: 'sm', label: 'Small', description: '16px control height'}, {id: 'md', label: 'Normal', description: '24px control height'}, {id: 'lg', label: 'Large', description: '32px control height'}]\"\n        (closed)=\"closed($event)\"\n        (itemSelect)=\"itemSelect($event)\"\n        (openChange)=\"openChange($event)\"\n        (opened)=\"opened($event)\"\n        (selectedIdChange)=\"selectedIdChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  closed(event: unknown) {}\n  itemSelect(event: unknown) {}\n  openChange(event: unknown) {}\n  opened(event: unknown) {}\n  selectedIdChange(event: unknown) {}\n}"
+        },
+        "overlays-menu--top-start": {
+          "id": "overlays-menu--top-start",
+          "name": "Top Start",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsMenu } from './menu';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsMenu],\n  template: `\n    <ds-menu\n        [heading]=\"'Workspace actions'\"\n        [ariaLabel]=\"'Workspace actions'\"\n        [triggerLabel]=\"'Open workspace menu'\"\n        [triggerIcon]=\"'more-horizontal'\"\n        [triggerVariant]=\"'ghost'\"\n        [triggerShape]=\"'circle'\"\n        [placement]=\"'top-start'\"\n        [selectionMode]=\"'none'\"\n        [closeOnSelect]=\"true\"\n        [size]=\"'md'\"\n        [open]=\"true\"\n        [selectedId]=\"null\"\n        [items]=\"[{id: 'rename', label: 'Rename workspace', description: 'Change the display name', icon: 'edit'}, {id: 'duplicate', label: 'Duplicate', icon: 'layers'}, {id: 'export', label: 'Export data', icon: 'download', meta: 'CSV'}, {id: 'delete', label: 'Delete workspace', icon: 'trash', danger: true, separatorBefore: true}]\"\n        (closed)=\"closed($event)\"\n        (itemSelect)=\"itemSelect($event)\"\n        (openChange)=\"openChange($event)\"\n        (opened)=\"opened($event)\"\n        (selectedIdChange)=\"selectedIdChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  closed(event: unknown) {}\n  itemSelect(event: unknown) {}\n  openChange(event: unknown) {}\n  opened(event: unknown) {}\n  selectedIdChange(event: unknown) {}\n}"
+        }
+      }
+    }
+  }
+}

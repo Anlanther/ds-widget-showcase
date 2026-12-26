@@ -1,0 +1,21 @@
+{
+  "components": {
+    "widget-kit-chat-conversation-list": {
+      "id": "widget-kit-chat-conversation-list",
+      "name": "WkConversationList",
+      "path": "./libs/widget-kit/chat/src/lib/conversation-list/wk-conversation-list.stories.ts",
+      "stories": {
+        "widget-kit-chat-conversation-list--default": {
+          "id": "widget-kit-chat-conversation-list--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { WkConversationList } from './wk-conversation-list';\n\n@Component({\n  selector: 'app-demo',\n  imports: [WkConversationList],\n  template: `\n    <wk-conversation-list\n        [heading]=\"'Conversations'\"\n        [newLabel]=\"'New chat'\"\n        [showCreate]=\"true\"\n        [activeId]=\"'conv-1'\"\n        [conversations]=\"[{id: 'conv-1', title: 'Streaming markdown', preview: 'The lookup completed...', updatedAt: '2026-12-22T10:15:00.000Z'}, {id: 'conv-2', title: 'Tool call demo', preview: 'Three matching records.', updatedAt: '2026-12-21T16:40:00.000Z'}]\"\n        (activeIdChange)=\"activeIdChange($event)\"\n        (created)=\"created($event)\"\n        (selected)=\"selected($event)\"\n    />`,\n})\nexport class DemoComponent {\n  activeIdChange(event: unknown) {}\n  created(event: unknown) {}\n  selected(event: unknown) {}\n}"
+        },
+        "widget-kit-chat-conversation-list--empty": {
+          "id": "widget-kit-chat-conversation-list--empty",
+          "name": "Empty",
+          "snippet": "import { Component } from '@angular/core';\nimport { WkConversationList } from './wk-conversation-list';\n\n@Component({\n  selector: 'app-demo',\n  imports: [WkConversationList],\n  template: `\n    <wk-conversation-list\n        [heading]=\"'Conversations'\"\n        [newLabel]=\"'New chat'\"\n        [showCreate]=\"true\"\n        [activeId]=\"null\"\n        [conversations]=\"[]\"\n        (activeIdChange)=\"activeIdChange($event)\"\n        (created)=\"created($event)\"\n        (selected)=\"selected($event)\"\n    />`,\n})\nexport class DemoComponent {\n  activeIdChange(event: unknown) {}\n  created(event: unknown) {}\n  selected(event: unknown) {}\n}"
+        }
+      }
+    }
+  }
+}

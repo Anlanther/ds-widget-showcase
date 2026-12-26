@@ -1,0 +1,126 @@
+{
+  "components": {
+    "components-draghandle": {
+      "id": "components-draghandle",
+      "name": "DsDragHandle",
+      "path": "./libs/design-system/ui/src/lib/components/drag-handle/drag-handle.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "interactive": {
+          "name": "interactive",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "active": {
+          "name": "active",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "disabled": {
+          "name": "disabled",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "label": {
+          "name": "label",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "title": {
+          "name": "title",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "focus": {
+          "name": "focus",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(options?: FocusOptions) => void"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsDragHandleInputs = {\n  /** @default false */\n  active?: boolean;\n  /** @default false */\n  disabled?: boolean;\n  label?: string | undefined;\n  size?: DsSize | undefined;\n  title?: string | undefined;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsDragHandle",
+        "selector": "ds-drag-handle",
+        "standalone": true,
+        "inputs": [
+          "active",
+          "disabled",
+          "label",
+          "size",
+          "title"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

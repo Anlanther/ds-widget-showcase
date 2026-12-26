@@ -1,0 +1,125 @@
+{
+  "components": {
+    "components-icon": {
+      "id": "components-icon",
+      "name": "DsIcon",
+      "path": "./libs/design-system/ui/src/lib/components/icon/icon.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "icon": {
+          "name": "icon",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<DsIconDefinition | null>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "sizeCss": {
+          "name": "sizeCss",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string | null>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "color": {
+          "name": "color",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "label": {
+          "name": "label",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "name": {
+          "name": "name",
+          "type": {
+            "name": "string",
+            "required": true
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsIconSize | number | string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "strokeWidth": {
+          "name": "strokeWidth",
+          "type": {
+            "name": "number"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "number"
+            },
+            "defaultValue": {
+              "summary": 1.75
+            }
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsIconInputs = {\n  color?: string | undefined;\n  label?: string | undefined;\n  name: string;\n  size?: DsIconSize | number | string | undefined;\n  /** @default 1.75 */\n  strokeWidth?: number;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsIcon",
+        "selector": "ds-icon",
+        "standalone": true,
+        "inputs": [
+          "color",
+          "label",
+          "name",
+          "size",
+          "strokeWidth"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

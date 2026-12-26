@@ -1,0 +1,121 @@
+{
+  "components": {
+    "components-list": {
+      "id": "components-list",
+      "name": "DsList",
+      "path": "./libs/design-system/navigation/src/lib/list/list.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "ariaLabel": {
+          "name": "ariaLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "bordered": {
+          "name": "bordered",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "dense": {
+          "name": "dense",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "divided": {
+          "name": "divided",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "inset": {
+          "name": "inset",
+          "type": {
+            "name": "enum",
+            "value": [
+              "none",
+              "sm",
+              "md"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsListInset"
+            },
+            "defaultValue": {
+              "summary": "none"
+            }
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsListInputs = {\n  ariaLabel?: string | undefined;\n  /** @default false */\n  bordered?: boolean;\n  /** @default false */\n  dense?: boolean;\n  /** @default false */\n  divided?: boolean;\n  /** @default none */\n  inset?: DsListInset;\n  size?: DsSize | undefined;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsList",
+        "selector": "ds-list",
+        "standalone": true,
+        "inputs": [
+          "ariaLabel",
+          "bordered",
+          "dense",
+          "divided",
+          "inset",
+          "size"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

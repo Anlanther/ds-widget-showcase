@@ -1,0 +1,296 @@
+{
+  "components": {
+    "disclosure-expansion-panel": {
+      "id": "disclosure-expansion-panel",
+      "name": "DsExpansionPanel",
+      "path": "./libs/design-system/disclosure/src/lib/expansion-panel/expansion-panel.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "contentId": {
+          "name": "contentId",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "headerAction": {
+          "name": "headerAction",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<DsExpansionPanelAction | undefined>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "triggerId": {
+          "name": "triggerId",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "disabled": {
+          "name": "disabled",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "expanded": {
+          "name": "expanded",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "hideToggle": {
+          "name": "hideToggle",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "icon": {
+          "name": "icon",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "subtitle": {
+          "name": "subtitle",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "title": {
+          "name": "title",
+          "type": {
+            "name": "string",
+            "required": true
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "variant": {
+          "name": "variant",
+          "type": {
+            "name": "enum",
+            "value": [
+              "default",
+              "flat",
+              "outlined"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsExpansionPanelVariant"
+            },
+            "defaultValue": {
+              "summary": "default"
+            }
+          }
+        },
+        "closed": {
+          "name": "closed",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "closed",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "opened": {
+          "name": "opened",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "opened",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "toggled": {
+          "name": "toggled",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "toggled",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {}
+          }
+        },
+        "expandedChange": {
+          "name": "expandedChange",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "expandedChange",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "(e: boolean) => void"
+            }
+          }
+        },
+        "collapse": {
+          "name": "collapse",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "() => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "expand": {
+          "name": "expand",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "() => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "toggle": {
+          "name": "toggle",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "() => void"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsExpansionPanelInputs = {\n  /** @default false */\n  disabled?: boolean;\n  /** @default false */\n  expanded?: boolean; // two-way: [(expanded)]\n  /** @default false */\n  hideToggle?: boolean;\n  icon?: string | undefined;\n  size?: DsSize | undefined;\n  subtitle?: string | undefined;\n  title: string;\n  /** @default default */\n  variant?: DsExpansionPanelVariant;\n}\n```\n\n## Outputs\n\n```\nexport type DsExpansionPanelOutputs = {\n  closed: void;\n  opened: void;\n  toggled: boolean;\n  expandedChange: (e: boolean) => void;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsExpansionPanel",
+        "selector": "ds-expansion-panel",
+        "standalone": true,
+        "inputs": [
+          "disabled",
+          "expanded",
+          "hideToggle",
+          "icon",
+          "size",
+          "subtitle",
+          "title",
+          "variant"
+        ],
+        "outputs": [
+          "closed",
+          "expandedChange",
+          "opened",
+          "toggled"
+        ],
+        "enums": []
+      }
+    }
+  }
+}

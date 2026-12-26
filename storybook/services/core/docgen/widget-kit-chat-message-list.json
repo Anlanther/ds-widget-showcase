@@ -1,0 +1,505 @@
+{
+  "components": {
+    "widget-kit-chat-message-list": {
+      "id": "widget-kit-chat-message-list",
+      "name": "WkMessageList",
+      "path": "./libs/widget-kit/chat/src/lib/message-list/wk-message-list.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "announcement": {
+          "name": "announcement",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "WritableSignal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "atBottom": {
+          "name": "atBottom",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "WritableSignal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "hasStreaming": {
+          "name": "hasStreaming",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "unread": {
+          "name": "unread",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "WritableSignal<number>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "assistantName": {
+          "name": "assistantName",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Assistant"
+            }
+          }
+        },
+        "completionAnnouncement": {
+          "name": "completionAnnouncement",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Assistant finished responding."
+            }
+          }
+        },
+        "emptyLabel": {
+          "name": "emptyLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "No messages yet"
+            }
+          }
+        },
+        "errorAnnouncement": {
+          "name": "errorAnnouncement",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Assistant response failed."
+            }
+          }
+        },
+        "interruptedAnnouncement": {
+          "name": "interruptedAnnouncement",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Response interrupted."
+            }
+          }
+        },
+        "logLabel": {
+          "name": "logLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Conversation"
+            }
+          }
+        },
+        "messages": {
+          "name": "messages",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "readonly WkChatMessage[]"
+            },
+            "defaultValue": {
+              "summary": "[]"
+            }
+          }
+        },
+        "retryLabel": {
+          "name": "retryLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Retry"
+            }
+          }
+        },
+        "showActions": {
+          "name": "showActions",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": true
+            }
+          }
+        },
+        "showDateDividers": {
+          "name": "showDateDividers",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": true
+            }
+          }
+        },
+        "testId": {
+          "name": "testId",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "typingLabel": {
+          "name": "typingLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Assistant is typing"
+            }
+          }
+        },
+        "userName": {
+          "name": "userName",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "You"
+            }
+          }
+        },
+        "attachmentPreviewed": {
+          "name": "attachmentPreviewed",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "attachmentPreviewed",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "ChatAttachment"
+            },
+            "defaultValue": {}
+          }
+        },
+        "feedbackSelected": {
+          "name": "feedbackSelected",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "feedbackSelected",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "WkMessageFeedbackEvent"
+            },
+            "defaultValue": {}
+          }
+        },
+        "regenerateRequested": {
+          "name": "regenerateRequested",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "regenerateRequested",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "retryRequested": {
+          "name": "retryRequested",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "retryRequested",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "jumpToLatest": {
+          "name": "jumpToLatest",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "() => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onAttachmentPreview": {
+          "name": "onAttachmentPreview",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(attachment: ChatAttachment) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onFeedback": {
+          "name": "onFeedback",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(messageId: string, feedback: WkMessageFeedback) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onRegenerate": {
+          "name": "onRegenerate",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(messageId: string) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onRetry": {
+          "name": "onRetry",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(messageId: string) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onScroll": {
+          "name": "onScroll",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "() => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "roleLabel": {
+          "name": "roleLabel",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(message: WkChatMessage) => string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "showDateDivider": {
+          "name": "showDateDivider",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(index: number) => boolean"
+            },
+            "defaultValue": {}
+          }
+        },
+        "status": {
+          "name": "status",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(message: WkChatMessage) => \"complete\" | \"streaming\" | \"interrupted\" | \"error\""
+            },
+            "defaultValue": {}
+          }
+        },
+        "toolSubtitle": {
+          "name": "toolSubtitle",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(tool: ChatToolCall) => string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "toolTitle": {
+          "name": "toolTitle",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(tool: ChatToolCall) => string"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type WkMessageListInputs = {\n  /** @default Assistant */\n  assistantName?: string;\n  /** @default Assistant finished responding. */\n  completionAnnouncement?: string;\n  /** @default No messages yet */\n  emptyLabel?: string;\n  /** @default Assistant response failed. */\n  errorAnnouncement?: string;\n  /** @default Response interrupted. */\n  interruptedAnnouncement?: string;\n  /** @default Conversation */\n  logLabel?: string;\n  /** @default [] */\n  messages?: readonly WkChatMessage[];\n  /** @default Retry */\n  retryLabel?: string;\n  /** @default true */\n  showActions?: boolean;\n  /** @default true */\n  showDateDividers?: boolean;\n  testId?: string | undefined;\n  /** @default Assistant is typing */\n  typingLabel?: string;\n  /** @default You */\n  userName?: string;\n}\n```\n\n## Outputs\n\n```\nexport type WkMessageListOutputs = {\n  attachmentPreviewed: ChatAttachment;\n  feedbackSelected: WkMessageFeedbackEvent;\n  regenerateRequested: string;\n  retryRequested: string;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "WkMessageList",
+        "selector": "wk-message-list",
+        "standalone": true,
+        "inputs": [
+          "assistantName",
+          "completionAnnouncement",
+          "emptyLabel",
+          "errorAnnouncement",
+          "interruptedAnnouncement",
+          "logLabel",
+          "messages",
+          "retryLabel",
+          "showActions",
+          "showDateDividers",
+          "testId",
+          "typingLabel",
+          "userName"
+        ],
+        "outputs": [
+          "attachmentPreviewed",
+          "feedbackSelected",
+          "regenerateRequested",
+          "retryRequested"
+        ],
+        "enums": []
+      }
+    }
+  }
+}

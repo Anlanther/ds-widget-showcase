@@ -1,0 +1,21 @@
+{
+  "components": {
+    "widget-kit-chat-scroll-to-bottom": {
+      "id": "widget-kit-chat-scroll-to-bottom",
+      "name": "WkScrollToBottom",
+      "path": "./libs/widget-kit/chat/src/lib/scroll-to-bottom/wk-scroll-to-bottom.stories.ts",
+      "stories": {
+        "widget-kit-chat-scroll-to-bottom--default": {
+          "id": "widget-kit-chat-scroll-to-bottom--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { WkScrollToBottom } from './wk-scroll-to-bottom';\n\n@Component({\n  selector: 'app-demo',\n  imports: [WkScrollToBottom],\n  template: `\n    <div\n        style=\"position: relative; height: 120px; border: 1px solid var(--ds-color-border);\">\n        <wk-scroll-to-bottom [label]=\"label\" [unread]=\"unread\" />\n    </div>`,\n})\nexport class DemoComponent {\n  label = 'Jump to latest';\n  unread = 0;\n}"
+        },
+        "widget-kit-chat-scroll-to-bottom--with-unread": {
+          "id": "widget-kit-chat-scroll-to-bottom--with-unread",
+          "name": "With Unread",
+          "snippet": "import { Component } from '@angular/core';\nimport { WkScrollToBottom } from './wk-scroll-to-bottom';\n\n@Component({\n  selector: 'app-demo',\n  imports: [WkScrollToBottom],\n  template: `\n    <div\n        style=\"position: relative; height: 120px; border: 1px solid var(--ds-color-border);\">\n        <wk-scroll-to-bottom [label]=\"label\" [unread]=\"unread\" />\n    </div>`,\n})\nexport class DemoComponent {\n  label = 'Jump to latest';\n  unread = 2;\n}"
+        }
+      }
+    }
+  }
+}

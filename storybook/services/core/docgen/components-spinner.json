@@ -1,0 +1,68 @@
+{
+  "components": {
+    "components-spinner": {
+      "id": "components-spinner",
+      "name": "DsSpinner",
+      "path": "./libs/design-system/ui/src/lib/components/spinner/spinner.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "sizeCss": {
+          "name": "sizeCss",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string | null>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "label": {
+          "name": "label",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Loading"
+            }
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsIconSize | number | string | undefined"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsSpinnerInputs = {\n  /** @default Loading */\n  label?: string;\n  size?: DsIconSize | number | string | undefined;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsSpinner",
+        "selector": "ds-spinner",
+        "standalone": true,
+        "inputs": [
+          "label",
+          "size"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

@@ -1,0 +1,302 @@
+{
+  "components": {
+    "components-card": {
+      "id": "components-card",
+      "name": "DsCard",
+      "path": "./libs/design-system/ui/src/lib/components/card/card.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "hasHeader": {
+          "name": "hasHeader",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "paddingCss": {
+          "name": "paddingCss",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<\"0px\" | \"var(--ds-space-3)\" | \"var(--ds-space-6)\" | null>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "ariaLabel": {
+          "name": "ariaLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "disabled": {
+          "name": "disabled",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "heading": {
+          "name": "heading",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "icon": {
+          "name": "icon",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "iconTone": {
+          "name": "iconTone",
+          "type": {
+            "name": "enum",
+            "value": [
+              "neutral",
+              "primary",
+              "success",
+              "warning",
+              "danger",
+              "info",
+              "outline"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsCardIconTone"
+            },
+            "defaultValue": {
+              "summary": "primary"
+            }
+          }
+        },
+        "interactive": {
+          "name": "interactive",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "padding": {
+          "name": "padding",
+          "type": {
+            "name": "enum",
+            "value": [
+              "none",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsCardPadding"
+            },
+            "defaultValue": {
+              "summary": "md"
+            }
+          }
+        },
+        "selected": {
+          "name": "selected",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "subheading": {
+          "name": "subheading",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "variant": {
+          "name": "variant",
+          "type": {
+            "name": "enum",
+            "value": [
+              "default",
+              "outlined",
+              "elevated",
+              "filled"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsCardVariant"
+            },
+            "defaultValue": {
+              "summary": "default"
+            }
+          }
+        },
+        "blurred": {
+          "name": "blurred",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "blurred",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "FocusEvent"
+            },
+            "defaultValue": {}
+          }
+        },
+        "cardClick": {
+          "name": "cardClick",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "cardClick",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "Event"
+            },
+            "defaultValue": {}
+          }
+        },
+        "focused": {
+          "name": "focused",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "focused",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "FocusEvent"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onActivate": {
+          "name": "onActivate",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(event: Event) => void"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsCardInputs = {\n  ariaLabel?: string | undefined;\n  /** @default false */\n  disabled?: boolean;\n  heading?: string | undefined;\n  icon?: string | undefined;\n  /** @default primary */\n  iconTone?: DsCardIconTone;\n  /** @default false */\n  interactive?: boolean;\n  /** @default md */\n  padding?: DsCardPadding;\n  /** @default false */\n  selected?: boolean;\n  size?: DsSize | undefined;\n  subheading?: string | undefined;\n  /** @default default */\n  variant?: DsCardVariant;\n}\n```\n\n## Outputs\n\n```\nexport type DsCardOutputs = {\n  blurred: FocusEvent;\n  cardClick: Event;\n  focused: FocusEvent;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsCard",
+        "selector": "ds-card",
+        "standalone": true,
+        "inputs": [
+          "ariaLabel",
+          "disabled",
+          "heading",
+          "icon",
+          "iconTone",
+          "interactive",
+          "padding",
+          "selected",
+          "size",
+          "subheading",
+          "variant"
+        ],
+        "outputs": [
+          "blurred",
+          "cardClick",
+          "focused"
+        ],
+        "enums": []
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "components": {
+    "components-badge": {
+      "id": "components-badge",
+      "name": "DsBadge",
+      "path": "./libs/design-system/ui/src/lib/components/badge/badge.stories.ts",
+      "stories": {
+        "components-badge--primary": {
+          "id": "components-badge--primary",
+          "name": "Primary",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsBadge } from './badge';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsBadge],\n  template: `\n    <ds-badge\n        [label]=\"'Beta'\"\n        [variant]=\"'primary'\"\n        [size]=\"'md'\"\n        [pill]=\"true\"\n        [dot]=\"false\"\n        [removable]=\"false\"\n        (removed)=\"removed($event)\"\n    />`,\n})\nexport class DemoComponent {\n  removed(event: unknown) {}\n}"
+        },
+        "components-badge--neutral": {
+          "id": "components-badge--neutral",
+          "name": "Neutral",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsBadge } from './badge';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsBadge],\n  template: `\n    <ds-badge\n        [label]=\"'Draft'\"\n        [variant]=\"'neutral'\"\n        [size]=\"'md'\"\n        [pill]=\"true\"\n        [dot]=\"false\"\n        [removable]=\"false\"\n        (removed)=\"removed($event)\"\n    />`,\n})\nexport class DemoComponent {\n  removed(event: unknown) {}\n}"
+        },
+        "components-badge--success": {
+          "id": "components-badge--success",
+          "name": "Success",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsBadge } from './badge';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsBadge],\n  template: `\n    <ds-badge\n        [label]=\"'Active'\"\n        [variant]=\"'success'\"\n        [size]=\"'md'\"\n        [pill]=\"true\"\n        [dot]=\"false\"\n        [removable]=\"false\"\n        [icon]=\"'check'\"\n        (removed)=\"removed($event)\"\n    />`,\n})\nexport class DemoComponent {\n  removed(event: unknown) {}\n}"
+        },
+        "components-badge--warning": {
+          "id": "components-badge--warning",
+          "name": "Warning",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsBadge } from './badge';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsBadge],\n  template: `\n    <ds-badge\n        [label]=\"'Pending'\"\n        [variant]=\"'warning'\"\n        [size]=\"'md'\"\n        [pill]=\"true\"\n        [dot]=\"true\"\n        [removable]=\"false\"\n        (removed)=\"removed($event)\"\n    />`,\n})\nexport class DemoComponent {\n  removed(event: unknown) {}\n}"
+        },
+        "components-badge--danger": {
+          "id": "components-badge--danger",
+          "name": "Danger",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsBadge } from './badge';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsBadge],\n  template: `\n    <ds-badge\n        [label]=\"'Failed'\"\n        [variant]=\"'danger'\"\n        [size]=\"'md'\"\n        [pill]=\"true\"\n        [dot]=\"true\"\n        [removable]=\"false\"\n        (removed)=\"removed($event)\"\n    />`,\n})\nexport class DemoComponent {\n  removed(event: unknown) {}\n}"
+        },
+        "components-badge--info": {
+          "id": "components-badge--info",
+          "name": "Info",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsBadge } from './badge';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsBadge],\n  template: `\n    <ds-badge\n        [label]=\"'New'\"\n        [variant]=\"'info'\"\n        [size]=\"'md'\"\n        [pill]=\"true\"\n        [dot]=\"false\"\n        [removable]=\"false\"\n        [icon]=\"'sparkles'\"\n        (removed)=\"removed($event)\"\n    />`,\n})\nexport class DemoComponent {\n  removed(event: unknown) {}\n}"
+        },
+        "components-badge--outline": {
+          "id": "components-badge--outline",
+          "name": "Outline",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsBadge } from './badge';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsBadge],\n  template: `\n    <ds-badge\n        [label]=\"'Archived'\"\n        [variant]=\"'outline'\"\n        [size]=\"'md'\"\n        [pill]=\"true\"\n        [dot]=\"false\"\n        [removable]=\"false\"\n        (removed)=\"removed($event)\"\n    />`,\n})\nexport class DemoComponent {\n  removed(event: unknown) {}\n}"
+        },
+        "components-badge--removable": {
+          "id": "components-badge--removable",
+          "name": "Removable",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsBadge } from './badge';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsBadge],\n  template: `\n    <ds-badge\n        [label]=\"'Filter: active'\"\n        [variant]=\"'primary'\"\n        [size]=\"'md'\"\n        [pill]=\"true\"\n        [dot]=\"false\"\n        [removable]=\"true\"\n        (removed)=\"removed($event)\"\n    />`,\n})\nexport class DemoComponent {\n  removed(event: unknown) {}\n}"
+        },
+        "components-badge--square": {
+          "id": "components-badge--square",
+          "name": "Square",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsBadge } from './badge';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsBadge],\n  template: `\n    <ds-badge\n        [label]=\"'v2'\"\n        [variant]=\"'neutral'\"\n        [size]=\"'md'\"\n        [pill]=\"false\"\n        [dot]=\"false\"\n        [removable]=\"false\"\n        (removed)=\"removed($event)\"\n    />`,\n})\nexport class DemoComponent {\n  removed(event: unknown) {}\n}"
+        }
+      }
+    }
+  }
+}

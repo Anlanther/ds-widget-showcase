@@ -1,0 +1,173 @@
+{
+  "components": {
+    "forms-checkbox-tree-summary": {
+      "id": "forms-checkbox-tree-summary",
+      "name": "DsCheckboxTreeSummary",
+      "path": "./libs/design-system/forms/src/lib/checkbox-tree/checkbox-tree-summary.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "groups": {
+          "name": "groups",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<readonly DsCheckboxTreeSummaryGroup[]>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "emptyText": {
+          "name": "emptyText",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "No filters selected"
+            }
+          }
+        },
+        "hideLabel": {
+          "name": "hideLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Hide"
+            }
+          }
+        },
+        "selection": {
+          "name": "selection",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsCheckboxTreeSelection"
+            },
+            "defaultValue": {
+              "summary": "{}"
+            }
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "viewLabel": {
+          "name": "viewLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "View"
+            }
+          }
+        },
+        "isExpanded": {
+          "name": "isExpanded",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(rootId: string) => boolean"
+            },
+            "defaultValue": {}
+          }
+        },
+        "itemNames": {
+          "name": "itemNames",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(items: readonly DsCheckboxTreeSelectedItem[]) => string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "toggleGroup": {
+          "name": "toggleGroup",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(rootId: string) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "toggleLabel": {
+          "name": "toggleLabel",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(group: DsCheckboxTreeSummaryGroup) => string"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsCheckboxTreeSummaryInputs = {\n  /** @default No filters selected */\n  emptyText?: string;\n  /** @default Hide */\n  hideLabel?: string;\n  /** @default {} */\n  selection?: DsCheckboxTreeSelection;\n  size?: DsSize | undefined;\n  /** @default View */\n  viewLabel?: string;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsCheckboxTreeSummary",
+        "selector": "ds-checkbox-tree-summary",
+        "standalone": true,
+        "inputs": [
+          "emptyText",
+          "hideLabel",
+          "selection",
+          "size",
+          "viewLabel"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

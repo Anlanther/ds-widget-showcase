@@ -1,0 +1,31 @@
+{
+  "components": {
+    "pickers-datepicker": {
+      "id": "pickers-datepicker",
+      "name": "Datepicker",
+      "path": "./libs/design-system/pickers/src/lib/datepicker/datepicker.stories.ts",
+      "stories": {
+        "pickers-datepicker--default": {
+          "id": "pickers-datepicker--default",
+          "name": "Default"
+        },
+        "pickers-datepicker--open": {
+          "id": "pickers-datepicker--open",
+          "name": "Open"
+        },
+        "pickers-datepicker--range": {
+          "id": "pickers-datepicker--range",
+          "name": "Range"
+        },
+        "pickers-datepicker--range-open": {
+          "id": "pickers-datepicker--range-open",
+          "name": "Range Open"
+        },
+        "pickers-datepicker--with-error": {
+          "id": "pickers-datepicker--with-error",
+          "name": "With Error"
+        }
+      }
+    }
+  }
+}

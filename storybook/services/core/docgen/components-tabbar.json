@@ -1,0 +1,88 @@
+{
+  "components": {
+    "components-tabbar": {
+      "id": "components-tabbar",
+      "name": "DsTabBar",
+      "path": "./libs/design-system/navigation/src/lib/tab-bar/tab-bar.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "ariaLabel": {
+          "name": "ariaLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "elevated": {
+          "name": "elevated",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "position": {
+          "name": "position",
+          "type": {
+            "name": "enum",
+            "value": [
+              "static",
+              "sticky"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsTabBarPosition"
+            },
+            "defaultValue": {
+              "summary": "static"
+            }
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsTabBarInputs = {\n  ariaLabel?: string | undefined;\n  /** @default false */\n  elevated?: boolean;\n  /** @default static */\n  position?: DsTabBarPosition;\n  size?: DsSize | undefined;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsTabBar",
+        "selector": "ds-tab-bar",
+        "standalone": true,
+        "inputs": [
+          "ariaLabel",
+          "elevated",
+          "position",
+          "size"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

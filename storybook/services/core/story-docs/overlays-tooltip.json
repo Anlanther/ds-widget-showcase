@@ -1,0 +1,19 @@
+{
+  "components": {
+    "overlays-tooltip": {
+      "id": "overlays-tooltip",
+      "name": "Tooltip",
+      "path": "./libs/design-system/overlays/src/lib/tooltip/tooltip.stories.ts",
+      "stories": {
+        "overlays-tooltip--default": {
+          "id": "overlays-tooltip--default",
+          "name": "Default"
+        },
+        "overlays-tooltip--placements": {
+          "id": "overlays-tooltip--placements",
+          "name": "Placements"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "components": {
+    "components-page-header": {
+      "id": "components-page-header",
+      "name": "DsPageHeader",
+      "path": "./libs/design-system/ui/src/lib/components/page-header/page-header.stories.ts",
+      "stories": {
+        "components-page-header--default": {
+          "id": "components-page-header--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsPageHeader } from './page-header';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsPageHeader],\n  template: `\n    <ds-page-header\n        [heading]=\"heading\"\n        [description]=\"description\"\n        [level]=\"level\"\n        [size]=\"size\">\n        <ds-badge variant=\"outline\" [pill]=\"true\">12 apps</ds-badge>\n        <ds-button variant=\"primary\" iconStart=\"plus\">Create app</ds-button>\n    </ds-page-header>`,\n})\nexport class DemoComponent {\n  heading = 'App directory';\n  description = 'Browse and discover every app available in this showcase.';\n  level = 1;\n  size = 'md';\n}"
+        },
+        "components-page-header--section": {
+          "id": "components-page-header--section",
+          "name": "Section",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsPageHeader } from './page-header';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsPageHeader],\n  template: `\n    <ds-page-header\n        [heading]=\"heading\"\n        [description]=\"description\"\n        [level]=\"level\"\n        [size]=\"size\">\n        <ds-badge variant=\"outline\" [pill]=\"true\">12 apps</ds-badge>\n        <ds-button variant=\"primary\" iconStart=\"plus\">Create app</ds-button>\n    </ds-page-header>`,\n})\nexport class DemoComponent {\n  heading = 'Favourites';\n  description = 'Apps you starred for quick access.';\n  level = 2;\n  size = 'md';\n}"
+        }
+      }
+    }
+  }
+}

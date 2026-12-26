@@ -1,0 +1,16 @@
+{
+  "components": {
+    "layout-grid-list": {
+      "id": "layout-grid-list",
+      "name": "DsGridList",
+      "path": "./libs/design-system/layout/src/lib/grid-list/grid-list.stories.ts",
+      "stories": {
+        "layout-grid-list--default": {
+          "id": "layout-grid-list--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsGridList } from './grid-list';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsGridList],\n  template: `\n    <ds-grid-list\n        [cols]=\"cols\"\n        [gutter]=\"gutter\"\n        [rowHeight]=\"rowHeight\"\n        [size]=\"size\">\n        <ds-grid-tile [colspan]=\"2\">\n            <div\n                style=\"padding: var(--ds-space-4); border: 1px solid var(--ds-color-border); border-radius: var(--ds-radius-md); background: var(--ds-color-surface);\">\n                Featured tile spanning two columns\n            </div>\n        </ds-grid-tile>\n        <ds-grid-tile>\n            <div\n                style=\"padding: var(--ds-space-4); border: 1px solid var(--ds-color-border); border-radius: var(--ds-radius-md); background: var(--ds-color-surface);\">\n                Tile two\n            </div>\n        </ds-grid-tile>\n        <ds-grid-tile>\n            <div\n                style=\"padding: var(--ds-space-4); border: 1px solid var(--ds-color-border); border-radius: var(--ds-radius-md); background: var(--ds-color-surface);\">\n                Tile three\n            </div>\n        </ds-grid-tile>\n        <ds-grid-tile>\n            <div\n                style=\"padding: var(--ds-space-4); border: 1px solid var(--ds-color-border); border-radius: var(--ds-radius-md); background: var(--ds-color-surface);\">\n                Tile four\n            </div>\n        </ds-grid-tile>\n    </ds-grid-list>`,\n})\nexport class DemoComponent {\n  cols = 3;\n  gutter = 'md';\n  rowHeight = 'auto';\n  size = 'md';\n}"
+        }
+      }
+    }
+  }
+}

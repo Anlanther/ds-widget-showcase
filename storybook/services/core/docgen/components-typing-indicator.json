@@ -1,0 +1,74 @@
+{
+  "components": {
+    "components-typing-indicator": {
+      "id": "components-typing-indicator",
+      "name": "DsTypingIndicator",
+      "path": "./libs/design-system/ui/src/lib/components/typing-indicator/typing-indicator.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "label": {
+          "name": "label",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Assistant is typing"
+            }
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "variant": {
+          "name": "variant",
+          "type": {
+            "name": "enum",
+            "value": [
+              "dots",
+              "caret"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsTypingIndicatorVariant"
+            },
+            "defaultValue": {
+              "summary": "dots"
+            }
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsTypingIndicatorInputs = {\n  /** @default Assistant is typing */\n  label?: string;\n  size?: DsSize | undefined;\n  /** @default dots */\n  variant?: DsTypingIndicatorVariant;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsTypingIndicator",
+        "selector": "ds-typing-indicator",
+        "standalone": true,
+        "inputs": [
+          "label",
+          "size",
+          "variant"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

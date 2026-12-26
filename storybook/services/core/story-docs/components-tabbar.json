@@ -1,0 +1,23 @@
+{
+  "components": {
+    "components-tabbar": {
+      "id": "components-tabbar",
+      "name": "DsTabBar",
+      "path": "./libs/design-system/navigation/src/lib/tab-bar/tab-bar.stories.ts",
+      "stories": {
+        "components-tabbar--default": {
+          "id": "components-tabbar--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsTabBar } from './tab-bar';\nimport { DsTabs } from '../tabs/tabs';\nimport { DsIconButton } from '@design-system/ui';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsTabBar, DsTabs, DsIconButton],\n  template: `\n    <ds-tab-bar\n        [size]=\"'md'\"\n        [position]=\"'static'\"\n        [elevated]=\"false\"\n        [ariaLabel]=\"'Primary navigation'\">\n        <span dsTabBarStart>\n            <strong>Acme</strong>\n        </span>\n        <ds-tabs\n            dsTabBarEnd\n            [tabs]=\"tabs\"\n            [activeId]=\"'overview'\"\n            [variant]=\"'pill'\"\n            [size]=\"'sm'\" />\n        <ds-icon-button\n            dsTabBarEnd\n            icon=\"bell\"\n            label=\"Notifications\"\n            size=\"sm\" />\n        <ds-icon-button\n            dsTabBarEnd\n            icon=\"user\"\n            label=\"Account\"\n            size=\"sm\" />\n    </ds-tab-bar>`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `tabs` could not be provided, since the story declares no such arg."
+        },
+        "components-tabbar--elevated": {
+          "id": "components-tabbar--elevated",
+          "name": "Elevated",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsTabBar } from './tab-bar';\nimport { DsTabs } from '../tabs/tabs';\nimport { DsIconButton } from '@design-system/ui';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsTabBar, DsTabs, DsIconButton],\n  template: `\n    <ds-tab-bar\n        [size]=\"'md'\"\n        [position]=\"'static'\"\n        [elevated]=\"true\"\n        [ariaLabel]=\"'Primary navigation'\">\n        <span dsTabBarStart>\n            <strong>Acme</strong>\n        </span>\n        <ds-tabs\n            dsTabBarEnd\n            [tabs]=\"tabs\"\n            [activeId]=\"'overview'\"\n            [variant]=\"'pill'\"\n            [size]=\"'sm'\" />\n        <ds-icon-button\n            dsTabBarEnd\n            icon=\"bell\"\n            label=\"Notifications\"\n            size=\"sm\" />\n        <ds-icon-button\n            dsTabBarEnd\n            icon=\"user\"\n            label=\"Account\"\n            size=\"sm\" />\n    </ds-tab-bar>`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `tabs` could not be provided, since the story declares no such arg."
+        }
+      }
+    }
+  }
+}

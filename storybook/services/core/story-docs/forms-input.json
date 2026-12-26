@@ -1,0 +1,41 @@
+{
+  "components": {
+    "forms-input": {
+      "id": "forms-input",
+      "name": "DsInput",
+      "path": "./libs/design-system/forms/src/lib/input/input.stories.ts",
+      "stories": {
+        "forms-input--default": {
+          "id": "forms-input--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsInput } from './input';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsInput],\n  template: `\n    <ds-input\n        [label]=\"'Email address'\"\n        [placeholder]=\"'name@example.com'\"\n        [hint]=\"'We will never share your email.'\"\n        [type]=\"'email'\"\n        [value]=\"''\"\n        [size]=\"'md'\"\n        [disabled]=\"false\"\n        [readonly]=\"false\"\n        [required]=\"false\"\n        [clearable]=\"false\"\n        (blurred)=\"blurred($event)\"\n        (cleared)=\"cleared($event)\"\n        (focused)=\"focused($event)\"\n        (submitted)=\"submitted($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  cleared(event: unknown) {}\n  focused(event: unknown) {}\n  submitted(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        },
+        "forms-input--with-icon": {
+          "id": "forms-input--with-icon",
+          "name": "With Icon",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsInput } from './input';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsInput],\n  template: `\n    <ds-input\n        [label]=\"'Search'\"\n        [placeholder]=\"'Search projects'\"\n        [hint]=\"undefined\"\n        [type]=\"'search'\"\n        [value]=\"''\"\n        [size]=\"'md'\"\n        [disabled]=\"false\"\n        [readonly]=\"false\"\n        [required]=\"false\"\n        [clearable]=\"false\"\n        [prefixIcon]=\"'search'\"\n        (blurred)=\"blurred($event)\"\n        (cleared)=\"cleared($event)\"\n        (focused)=\"focused($event)\"\n        (submitted)=\"submitted($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  cleared(event: unknown) {}\n  focused(event: unknown) {}\n  submitted(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        },
+        "forms-input--clearable": {
+          "id": "forms-input--clearable",
+          "name": "Clearable",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsInput } from './input';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsInput],\n  template: `\n    <ds-input\n        [label]=\"'Project name'\"\n        [placeholder]=\"'name@example.com'\"\n        [hint]=\"undefined\"\n        [type]=\"'text'\"\n        [value]=\"'Design system'\"\n        [size]=\"'md'\"\n        [disabled]=\"false\"\n        [readonly]=\"false\"\n        [required]=\"false\"\n        [clearable]=\"true\"\n        (blurred)=\"blurred($event)\"\n        (cleared)=\"cleared($event)\"\n        (focused)=\"focused($event)\"\n        (submitted)=\"submitted($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  cleared(event: unknown) {}\n  focused(event: unknown) {}\n  submitted(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        },
+        "forms-input--with-error": {
+          "id": "forms-input--with-error",
+          "name": "With Error",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsInput } from './input';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsInput],\n  template: `\n    <ds-input\n        [label]=\"'Email address'\"\n        [placeholder]=\"'name@example.com'\"\n        [hint]=\"undefined\"\n        [type]=\"'email'\"\n        [value]=\"'not-an-email'\"\n        [size]=\"'md'\"\n        [disabled]=\"false\"\n        [readonly]=\"false\"\n        [required]=\"true\"\n        [clearable]=\"false\"\n        [error]=\"'Enter a valid email address.'\"\n        (blurred)=\"blurred($event)\"\n        (cleared)=\"cleared($event)\"\n        (focused)=\"focused($event)\"\n        (submitted)=\"submitted($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  cleared(event: unknown) {}\n  focused(event: unknown) {}\n  submitted(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        },
+        "forms-input--disabled": {
+          "id": "forms-input--disabled",
+          "name": "Disabled",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsInput } from './input';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsInput],\n  template: `\n    <ds-input\n        [label]=\"'Email address'\"\n        [placeholder]=\"'name@example.com'\"\n        [hint]=\"'We will never share your email.'\"\n        [type]=\"'email'\"\n        [value]=\"'ada@example.com'\"\n        [size]=\"'md'\"\n        [disabled]=\"true\"\n        [readonly]=\"false\"\n        [required]=\"false\"\n        [clearable]=\"false\"\n        (blurred)=\"blurred($event)\"\n        (cleared)=\"cleared($event)\"\n        (focused)=\"focused($event)\"\n        (submitted)=\"submitted($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  cleared(event: unknown) {}\n  focused(event: unknown) {}\n  submitted(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        },
+        "forms-input--read-only": {
+          "id": "forms-input--read-only",
+          "name": "Read Only",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsInput } from './input';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsInput],\n  template: `\n    <ds-input\n        [label]=\"'Email address'\"\n        [placeholder]=\"'name@example.com'\"\n        [hint]=\"'We will never share your email.'\"\n        [type]=\"'email'\"\n        [value]=\"'ada@example.com'\"\n        [size]=\"'md'\"\n        [disabled]=\"false\"\n        [readonly]=\"true\"\n        [required]=\"false\"\n        [clearable]=\"false\"\n        (blurred)=\"blurred($event)\"\n        (cleared)=\"cleared($event)\"\n        (focused)=\"focused($event)\"\n        (submitted)=\"submitted($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  cleared(event: unknown) {}\n  focused(event: unknown) {}\n  submitted(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        }
+      }
+    }
+  }
+}

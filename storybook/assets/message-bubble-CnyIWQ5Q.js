@@ -1,0 +1,27 @@
+import{n as e}from"./rolldown-runtime-vtgMY1y5.js";import{B as t,F as n,I as r,Nt as i,Ot as a,T as o,j as s,m as c,w as l,y as u}from"./angular-platform-T79an1Ps.js";var d;function init_vite_plugin_angular_raw_L2hvbWUvcnVubmVyL3dvcmsvZHMtd2lkZ2V0LXNob3djYXNlL2RzLXdpZGdldC1zaG93Y2FzZS9saWJzL2Rlc2lnbi1zeXN0ZW0vdWkvc3JjL2xpYi9jb21wb25lbnRzL21lc3NhZ2UtYnViYmxlL21lc3NhZ2UtYnViYmxlLmh0bWw(){return(init_vite_plugin_angular_raw_L2hvbWUvcnVubmVyL3dvcmsvZHMtd2lkZ2V0LXNob3djYXNlL2RzLXdpZGdldC1zaG93Y2FzZS9saWJzL2Rlc2lnbi1zeXN0ZW0vdWkvc3JjL2xpYi9jb21wb25lbnRzL21lc3NhZ2UtYnViYmxlL21lc3NhZ2UtYnViYmxlLmh0bWw=e((()=>{d=`<div class="ds-message-bubble">
+    @if (hasAvatar()) {
+    <div class="ds-message-bubble__avatar">
+        <ng-content select="[dsMessageBubbleAvatar]" />
+    </div>
+    }
+    <div class="ds-message-bubble__body">
+        @if (label() || meta()) {
+        <div class="ds-message-bubble__header">
+            @if (label()) {
+            <span class="ds-message-bubble__label">{{ label() }}</span>
+            } @if (meta()) {
+            <span class="ds-message-bubble__meta">{{ meta() }}</span>
+            }
+        </div>
+        }
+        <div class="ds-message-bubble__content">
+            <ng-content />
+        </div>
+        @if (hasActions()) {
+        <div class="ds-message-bubble__actions">
+            <ng-content select="[dsMessageBubbleActions]" />
+        </div>
+        }
+    </div>
+</div>
+`})))()}var f;function init_message_bubble(){return(init_message_bubble=e((()=>{f=`:host{width:100%;min-width:0;font-family:var(--ds-font-family);display:flex}:host([data-align=end]){justify-content:flex-end}.ds-message-bubble{gap:var(--ds-space-2);min-width:0;max-width:min(100%,72ch);display:flex}:host([data-align=end]) .ds-message-bubble{flex-direction:row-reverse}.ds-message-bubble__avatar{flex:none;align-items:flex-start;display:flex}.ds-message-bubble__body{gap:var(--ds-space-2);box-sizing:border-box;min-width:0;max-width:100%;padding:var(--ds-space-3) var(--ds-space-4);border:1px solid var(--ds-color-border);border-radius:var(--ds-radius-lg);background:var(--ds-color-surface);color:var(--ds-color-text);flex-direction:column;display:flex}:host([data-role=user]) .ds-message-bubble__body{border-color:var(--ds-color-primary-border);border-bottom-right-radius:var(--ds-radius-xs);background:var(--ds-color-primary-subtle)}:host([data-role=assistant]) .ds-message-bubble__body{border-bottom-left-radius:var(--ds-radius-xs);background:var(--ds-color-surface-raised)}:host([data-role=system]) .ds-message-bubble__body,:host([data-role=tool]) .ds-message-bubble__body{background:var(--ds-color-surface-muted);border-style:dashed}:host([data-status=interrupted]) .ds-message-bubble__body{border-color:var(--ds-color-warning-border);background:var(--ds-color-warning-subtle)}:host([data-status=error]) .ds-message-bubble__body{border-color:var(--ds-color-danger-border);background:var(--ds-color-danger-subtle)}.ds-message-bubble__header{align-items:baseline;gap:var(--ds-space-2);flex-wrap:wrap;min-width:0;display:flex}.ds-message-bubble__label{font-weight:var(--ds-font-weight-medium);line-height:var(--ds-line-height-tight);color:var(--ds-color-text);font-size:var(--ds-font-size-sm)}.ds-message-bubble__meta{color:var(--ds-color-text-subtle);font-size:var(--ds-font-size-xs);line-height:var(--ds-line-height-normal)}.ds-message-bubble__content{overflow-wrap:anywhere;min-width:0;font-size:var(--ds-font-size-md);line-height:var(--ds-line-height-normal)}.ds-message-bubble__actions{align-items:center;gap:var(--ds-space-1);padding-top:var(--ds-space-2);border-top:1px solid var(--ds-color-border);flex-wrap:wrap;display:flex}`})))()}var p,m,h;function init_message_bubble$1(){return(init_message_bubble$1=e((()=>{i(),init_vite_plugin_angular_raw_L2hvbWUvcnVubmVyL3dvcmsvZHMtd2lkZ2V0LXNob3djYXNlL2RzLXdpZGdldC1zaG93Y2FzZS9saWJzL2Rlc2lnbi1zeXN0ZW0vdWkvc3JjL2xpYi9jb21wb25lbnRzL21lc3NhZ2UtYnViYmxlL21lc3NhZ2UtYnViYmxlLmh0bWw(),init_message_bubble(),l(),p=class DsMessageBubbleAvatar{},p=a([r({selector:`[dsMessageBubbleAvatar]`})],p),m=class DsMessageBubbleActions{},m=a([r({selector:`[dsMessageBubbleActions]`})],m),h=class DsMessageBubble{avatar=u(p);actions=u(m);role=o(`assistant`);alignment=o(`auto`);status=o(`complete`);label=o(void 0);meta=o(void 0);size=o(void 0);hasAvatar=s(()=>!!this.avatar());hasActions=s(()=>!!this.actions());resolvedAlignment=s(()=>{let e=this.alignment();return e===`auto`?this.role()===`user`?`end`:`start`:e});static propDecorators={avatar:[{type:c,args:[p,{isSignal:!0}]}],actions:[{type:c,args:[m,{isSignal:!0}]}],role:[{type:t,args:[{isSignal:!0,alias:`role`,required:!1}]}],alignment:[{type:t,args:[{isSignal:!0,alias:`alignment`,required:!1}]}],status:[{type:t,args:[{isSignal:!0,alias:`status`,required:!1}]}],label:[{type:t,args:[{isSignal:!0,alias:`label`,required:!1}]}],meta:[{type:t,args:[{isSignal:!0,alias:`meta`,required:!1}]}],size:[{type:t,args:[{isSignal:!0,alias:`size`,required:!1}]}]}},h=a([n({selector:`ds-message-bubble`,template:d,host:{"[attr.data-ds-density]":`size() ?? null`,"[attr.data-role]":`role()`,"[attr.data-align]":`resolvedAlignment()`,"[attr.data-status]":`status()`,"[attr.aria-busy]":`status() === 'streaming' ? 'true' : null`},styles:[f]})],h)})))()}export{init_message_bubble$1 as i,m as n,p as r,h as t};

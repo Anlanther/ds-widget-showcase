@@ -1,0 +1,36 @@
+{
+  "components": {
+    "components-avatar": {
+      "id": "components-avatar",
+      "name": "DsAvatar",
+      "path": "./libs/design-system/ui/src/lib/components/avatar/avatar.stories.ts",
+      "stories": {
+        "components-avatar--initials": {
+          "id": "components-avatar--initials",
+          "name": "Initials",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsAvatar } from './avatar';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsAvatar],\n  template: `<ds-avatar [name]=\"'Ada Lovelace'\" [size]=\"'md'\" [tone]=\"'primary'\" />`,\n})\nexport class DemoComponent {}"
+        },
+        "components-avatar--single-name": {
+          "id": "components-avatar--single-name",
+          "name": "Single Name",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsAvatar } from './avatar';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsAvatar],\n  template: `<ds-avatar [name]=\"'Grace'\" [size]=\"'md'\" [tone]=\"'primary'\" />`,\n})\nexport class DemoComponent {}"
+        },
+        "components-avatar--with-status": {
+          "id": "components-avatar--with-status",
+          "name": "With Status",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsAvatar } from './avatar';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsAvatar],\n  template: `\n    <ds-avatar\n        [name]=\"'Ada Lovelace'\"\n        [size]=\"'md'\"\n        [tone]=\"'success'\"\n        [status]=\"'online'\"\n    />`,\n})\nexport class DemoComponent {}"
+        },
+        "components-avatar--busy": {
+          "id": "components-avatar--busy",
+          "name": "Busy",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsAvatar } from './avatar';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsAvatar],\n  template: `\n    <ds-avatar\n        [name]=\"'Alan Turing'\"\n        [size]=\"'md'\"\n        [tone]=\"'warning'\"\n        [status]=\"'busy'\"\n    />`,\n})\nexport class DemoComponent {}"
+        },
+        "components-avatar--icon": {
+          "id": "components-avatar--icon",
+          "name": "Icon",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsAvatar } from './avatar';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsAvatar],\n  template: `\n    <ds-avatar\n        [name]=\"'Support team'\"\n        [size]=\"'md'\"\n        [tone]=\"'accent'\"\n        [icon]=\"'users'\"\n    />`,\n})\nexport class DemoComponent {}"
+        }
+      }
+    }
+  }
+}

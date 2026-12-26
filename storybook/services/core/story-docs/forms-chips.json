@@ -1,0 +1,31 @@
+{
+  "components": {
+    "forms-chips": {
+      "id": "forms-chips",
+      "name": "DsChipList",
+      "path": "./libs/design-system/forms/src/lib/chips/chips.stories.ts",
+      "stories": {
+        "forms-chips--default": {
+          "id": "forms-chips--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsChipList } from './chip-list';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsChipList],\n  template: `\n    <ds-chip-list\n        [label]=\"'Filters'\"\n        [selectionMode]=\"'multiple'\"\n        [value]=\"['design']\"\n        [removable]=\"true\"\n        [size]=\"'md'\"\n        [disabled]=\"false\"\n        [required]=\"false\"\n        [invalid]=\"false\"\n        [options]=\"[{value: 'design', label: 'Design'}, {value: 'engineering', label: 'Engineering'}, {value: 'marketing', label: 'Marketing'}, {value: 'archived', label: 'Archived', disabled: true}]\"\n        (changed)=\"changed($event)\"\n        (removed)=\"removed($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  changed(event: unknown) {}\n  removed(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        },
+        "forms-chips--single-selection": {
+          "id": "forms-chips--single-selection",
+          "name": "Single Selection",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsChipList } from './chip-list';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsChipList],\n  template: `\n    <ds-chip-list\n        [label]=\"'Filters'\"\n        [selectionMode]=\"'single'\"\n        [value]=\"'engineering'\"\n        [removable]=\"false\"\n        [size]=\"'md'\"\n        [disabled]=\"false\"\n        [required]=\"false\"\n        [invalid]=\"false\"\n        [options]=\"[{value: 'design', label: 'Design'}, {value: 'engineering', label: 'Engineering'}, {value: 'marketing', label: 'Marketing'}]\"\n        (changed)=\"changed($event)\"\n        (removed)=\"removed($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  changed(event: unknown) {}\n  removed(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        },
+        "forms-chips--with-error": {
+          "id": "forms-chips--with-error",
+          "name": "With Error",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsChipList } from './chip-list';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsChipList],\n  template: `\n    <ds-chip-list\n        [label]=\"'Filters'\"\n        [selectionMode]=\"'multiple'\"\n        [value]=\"[]\"\n        [removable]=\"true\"\n        [size]=\"'md'\"\n        [disabled]=\"false\"\n        [required]=\"false\"\n        [invalid]=\"false\"\n        [options]=\"[{value: 'design', label: 'Design'}, {value: 'engineering', label: 'Engineering'}, {value: 'marketing', label: 'Marketing'}, {value: 'archived', label: 'Archived', disabled: true}]\"\n        [error]=\"'Select at least one tag.'\"\n        (changed)=\"changed($event)\"\n        (removed)=\"removed($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  changed(event: unknown) {}\n  removed(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        },
+        "forms-chips--standalone-chip": {
+          "id": "forms-chips--standalone-chip",
+          "name": "Standalone Chip",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsChipList } from './chip-list';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsChipList],\n  template: `\n    <div style=\"display: flex; gap: var(--ds-space-3); flex-wrap: wrap;\">\n        <ds-chip label=\"Default\" />\n        <ds-chip label=\"Selected\" [selected]=\"true\" />\n        <ds-chip label=\"With icon\" icon=\"tag\" />\n        <ds-chip label=\"Removable\" [removable]=\"true\" />\n        <ds-chip label=\"Disabled\" [disabled]=\"true\" />\n        <ds-chip label=\"Primary\" variant=\"primary\" />\n    </div>`,\n})\nexport class DemoComponent {}"
+        }
+      }
+    }
+  }
+}

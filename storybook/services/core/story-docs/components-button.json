@@ -1,0 +1,56 @@
+{
+  "components": {
+    "components-button": {
+      "id": "components-button",
+      "name": "DsButton",
+      "path": "./libs/design-system/ui/src/lib/components/button/button.stories.ts",
+      "stories": {
+        "components-button--primary": {
+          "id": "components-button--primary",
+          "name": "Primary",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsButton } from './button';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsButton],\n  template: `\n    <ds-button\n        [variant]=\"'primary'\"\n        [size]=\"'md'\"\n        [type]=\"'button'\"\n        [disabled]=\"false\"\n        [loading]=\"false\"\n        [fullWidth]=\"false\">\n        {{ content }}\n    </ds-button>`,\n})\nexport class DemoComponent {\n  content = 'Save changes';\n}"
+        },
+        "components-button--secondary": {
+          "id": "components-button--secondary",
+          "name": "Secondary",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsButton } from './button';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsButton],\n  template: `\n    <ds-button\n        [variant]=\"'secondary'\"\n        [size]=\"'md'\"\n        [type]=\"'button'\"\n        [disabled]=\"false\"\n        [loading]=\"false\"\n        [fullWidth]=\"false\">\n        {{ content }}\n    </ds-button>`,\n})\nexport class DemoComponent {\n  content = 'Cancel';\n}"
+        },
+        "components-button--outline": {
+          "id": "components-button--outline",
+          "name": "Outline",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsButton } from './button';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsButton],\n  template: `\n    <ds-button\n        [variant]=\"'outline'\"\n        [size]=\"'md'\"\n        [type]=\"'button'\"\n        [disabled]=\"false\"\n        [loading]=\"false\"\n        [fullWidth]=\"false\">\n        {{ content }}\n    </ds-button>`,\n})\nexport class DemoComponent {\n  content = 'View details';\n}"
+        },
+        "components-button--ghost": {
+          "id": "components-button--ghost",
+          "name": "Ghost",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsButton } from './button';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsButton],\n  template: `\n    <ds-button\n        [variant]=\"'ghost'\"\n        [size]=\"'md'\"\n        [type]=\"'button'\"\n        [disabled]=\"false\"\n        [loading]=\"false\"\n        [fullWidth]=\"false\">\n        {{ content }}\n    </ds-button>`,\n})\nexport class DemoComponent {\n  content = 'Dismiss';\n}"
+        },
+        "components-button--danger": {
+          "id": "components-button--danger",
+          "name": "Danger",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsButton } from './button';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsButton],\n  template: `\n    <ds-button\n        [variant]=\"'danger'\"\n        [size]=\"'md'\"\n        [type]=\"'button'\"\n        [disabled]=\"false\"\n        [loading]=\"false\"\n        [fullWidth]=\"false\">\n        {{ content }}\n    </ds-button>`,\n})\nexport class DemoComponent {\n  content = 'Delete workspace';\n}"
+        },
+        "components-button--with-icons": {
+          "id": "components-button--with-icons",
+          "name": "With Icons",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsButton } from './button';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsButton],\n  template: `\n    <ds-button\n        [variant]=\"'primary'\"\n        [size]=\"'md'\"\n        [type]=\"'button'\"\n        [disabled]=\"false\"\n        [loading]=\"false\"\n        [fullWidth]=\"false\"\n        [iconStart]=\"'download'\"\n        [iconEnd]=\"'chevron-down'\">\n        {{ content }}\n    </ds-button>`,\n})\nexport class DemoComponent {\n  content = 'Download report';\n}"
+        },
+        "components-button--loading": {
+          "id": "components-button--loading",
+          "name": "Loading",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsButton } from './button';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsButton],\n  template: `\n    <ds-button\n        [variant]=\"'primary'\"\n        [size]=\"'md'\"\n        [type]=\"'button'\"\n        [disabled]=\"false\"\n        [loading]=\"true\"\n        [fullWidth]=\"false\">\n        {{ content }}\n    </ds-button>`,\n})\nexport class DemoComponent {\n  content = 'Saving';\n}"
+        },
+        "components-button--disabled": {
+          "id": "components-button--disabled",
+          "name": "Disabled",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsButton } from './button';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsButton],\n  template: `\n    <ds-button\n        [variant]=\"'primary'\"\n        [size]=\"'md'\"\n        [type]=\"'button'\"\n        [disabled]=\"true\"\n        [loading]=\"false\"\n        [fullWidth]=\"false\">\n        {{ content }}\n    </ds-button>`,\n})\nexport class DemoComponent {\n  content = 'Unavailable';\n}"
+        },
+        "components-button--full-width": {
+          "id": "components-button--full-width",
+          "name": "Full Width",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsButton } from './button';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsButton],\n  template: `\n    <ds-button\n        [variant]=\"'primary'\"\n        [size]=\"'md'\"\n        [type]=\"'button'\"\n        [disabled]=\"false\"\n        [loading]=\"false\"\n        [fullWidth]=\"true\">\n        {{ content }}\n    </ds-button>`,\n})\nexport class DemoComponent {\n  content = 'Continue';\n}"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "components": {
+    "forms-button-toggle": {
+      "id": "forms-button-toggle",
+      "name": "DsButtonToggleGroup",
+      "path": "./libs/design-system/forms/src/lib/button-toggle/button-toggle.stories.ts",
+      "stories": {
+        "forms-button-toggle--default": {
+          "id": "forms-button-toggle--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsButtonToggleGroup } from './button-toggle';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsButtonToggleGroup],\n  template: `\n    <ds-button-toggle-group\n        [label]=\"'Text alignment'\"\n        [value]=\"'left'\"\n        [selectionMode]=\"'single'\"\n        [orientation]=\"'horizontal'\"\n        [size]=\"'md'\"\n        [disabled]=\"false\"\n        [required]=\"false\"\n        [invalid]=\"false\"\n        [options]=\"[{value: 'left', label: 'Left', icon: 'chevron-left'}, {value: 'center', label: 'Center'}, {value: 'right', label: 'Right', icon: 'chevron-right'}]\"\n        (blurred)=\"blurred($event)\"\n        (changed)=\"changed($event)\"\n        (focused)=\"focused($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  changed(event: unknown) {}\n  focused(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        },
+        "forms-button-toggle--vertical": {
+          "id": "forms-button-toggle--vertical",
+          "name": "Vertical",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsButtonToggleGroup } from './button-toggle';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsButtonToggleGroup],\n  template: `\n    <ds-button-toggle-group\n        [label]=\"'Text alignment'\"\n        [value]=\"'left'\"\n        [selectionMode]=\"'single'\"\n        [orientation]=\"'vertical'\"\n        [size]=\"'md'\"\n        [disabled]=\"false\"\n        [required]=\"false\"\n        [invalid]=\"false\"\n        [options]=\"[{value: 'left', label: 'Left', icon: 'chevron-left'}, {value: 'center', label: 'Center'}, {value: 'right', label: 'Right', icon: 'chevron-right'}]\"\n        (blurred)=\"blurred($event)\"\n        (changed)=\"changed($event)\"\n        (focused)=\"focused($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  changed(event: unknown) {}\n  focused(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        },
+        "forms-button-toggle--multiple": {
+          "id": "forms-button-toggle--multiple",
+          "name": "Multiple",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsButtonToggleGroup } from './button-toggle';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsButtonToggleGroup],\n  template: `\n    <ds-button-toggle-group\n        [label]=\"'Formatting'\"\n        [value]=\"['bold']\"\n        [selectionMode]=\"'multiple'\"\n        [orientation]=\"'horizontal'\"\n        [size]=\"'md'\"\n        [disabled]=\"false\"\n        [required]=\"false\"\n        [invalid]=\"false\"\n        [options]=\"[{value: 'bold', label: 'Bold'}, {value: 'italic', label: 'Italic'}, {value: 'underline', label: 'Underline'}]\"\n        (blurred)=\"blurred($event)\"\n        (changed)=\"changed($event)\"\n        (focused)=\"focused($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  changed(event: unknown) {}\n  focused(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        },
+        "forms-button-toggle--with-error": {
+          "id": "forms-button-toggle--with-error",
+          "name": "With Error",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsButtonToggleGroup } from './button-toggle';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsButtonToggleGroup],\n  template: `\n    <ds-button-toggle-group\n        [label]=\"'Text alignment'\"\n        [value]=\"null\"\n        [selectionMode]=\"'single'\"\n        [orientation]=\"'horizontal'\"\n        [size]=\"'md'\"\n        [disabled]=\"false\"\n        [required]=\"false\"\n        [invalid]=\"false\"\n        [options]=\"[{value: 'left', label: 'Left', icon: 'chevron-left'}, {value: 'center', label: 'Center'}, {value: 'right', label: 'Right', icon: 'chevron-right'}]\"\n        [error]=\"'Pick an alignment.'\"\n        (blurred)=\"blurred($event)\"\n        (changed)=\"changed($event)\"\n        (focused)=\"focused($event)\"\n        (valueChange)=\"valueChange($event)\"\n    />`,\n})\nexport class DemoComponent {\n  blurred(event: unknown) {}\n  changed(event: unknown) {}\n  focused(event: unknown) {}\n  valueChange(event: unknown) {}\n}"
+        }
+      }
+    }
+  }
+}

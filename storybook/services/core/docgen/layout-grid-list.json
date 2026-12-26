@@ -1,0 +1,160 @@
+{
+  "components": {
+    "layout-grid-list": {
+      "id": "layout-grid-list",
+      "name": "DsGridList",
+      "path": "./libs/design-system/layout/src/lib/grid-list/grid-list.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "columnsCss": {
+          "name": "columnsCss",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "gutterCss": {
+          "name": "gutterCss",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "rowHeightCss": {
+          "name": "rowHeightCss",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "ariaLabel": {
+          "name": "ariaLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "cols": {
+          "name": "cols",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "number | \"auto\""
+            },
+            "defaultValue": {
+              "summary": 2
+            }
+          }
+        },
+        "gutter": {
+          "name": "gutter",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsGridGutter"
+            },
+            "defaultValue": {
+              "summary": "md"
+            }
+          }
+        },
+        "minColWidth": {
+          "name": "minColWidth",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "calc(var(--ds-size-base) * 8)"
+            }
+          }
+        },
+        "rowHeight": {
+          "name": "rowHeight",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "auto"
+            }
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsGridListInputs = {\n  ariaLabel?: string | undefined;\n  /** @default 2 */\n  cols?: number | \"auto\";\n  /** @default md */\n  gutter?: DsGridGutter;\n  /** @default calc(var(--ds-size-base) * 8) */\n  minColWidth?: string;\n  /** @default auto */\n  rowHeight?: string;\n  size?: DsSize | undefined;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsGridList",
+        "selector": "ds-grid-list",
+        "standalone": true,
+        "inputs": [
+          "ariaLabel",
+          "cols",
+          "gutter",
+          "minColWidth",
+          "rowHeight",
+          "size"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

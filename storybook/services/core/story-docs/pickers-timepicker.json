@@ -1,0 +1,27 @@
+{
+  "components": {
+    "pickers-timepicker": {
+      "id": "pickers-timepicker",
+      "name": "Timepicker",
+      "path": "./libs/design-system/pickers/src/lib/timepicker/timepicker.stories.ts",
+      "stories": {
+        "pickers-timepicker--default": {
+          "id": "pickers-timepicker--default",
+          "name": "Default"
+        },
+        "pickers-timepicker--twelve-hour": {
+          "id": "pickers-timepicker--twelve-hour",
+          "name": "Twelve Hour"
+        },
+        "pickers-timepicker--with-seconds": {
+          "id": "pickers-timepicker--with-seconds",
+          "name": "With Seconds"
+        },
+        "pickers-timepicker--with-error": {
+          "id": "pickers-timepicker--with-error",
+          "name": "With Error"
+        }
+      }
+    }
+  }
+}

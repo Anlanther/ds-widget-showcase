@@ -1,0 +1,173 @@
+{
+  "components": {
+    "components-message-bubble": {
+      "id": "components-message-bubble",
+      "name": "DsMessageBubble",
+      "path": "./libs/design-system/ui/src/lib/components/message-bubble/message-bubble.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "hasActions": {
+          "name": "hasActions",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "hasAvatar": {
+          "name": "hasAvatar",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "resolvedAlignment": {
+          "name": "resolvedAlignment",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<\"start\" | \"end\">"
+            },
+            "defaultValue": {}
+          }
+        },
+        "alignment": {
+          "name": "alignment",
+          "type": {
+            "name": "enum",
+            "value": [
+              "auto",
+              "start",
+              "end"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsMessageAlignment"
+            },
+            "defaultValue": {
+              "summary": "auto"
+            }
+          }
+        },
+        "label": {
+          "name": "label",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "meta": {
+          "name": "meta",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "role": {
+          "name": "role",
+          "type": {
+            "name": "enum",
+            "value": [
+              "user",
+              "assistant",
+              "system",
+              "tool"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsMessageRole"
+            },
+            "defaultValue": {
+              "summary": "assistant"
+            }
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "status": {
+          "name": "status",
+          "type": {
+            "name": "enum",
+            "value": [
+              "complete",
+              "streaming",
+              "interrupted",
+              "error"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsMessageStatus"
+            },
+            "defaultValue": {
+              "summary": "complete"
+            }
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsMessageBubbleInputs = {\n  /** @default auto */\n  alignment?: DsMessageAlignment;\n  label?: string | undefined;\n  meta?: string | undefined;\n  /** @default assistant */\n  role?: DsMessageRole;\n  size?: DsSize | undefined;\n  /** @default complete */\n  status?: DsMessageStatus;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsMessageBubble",
+        "selector": "ds-message-bubble",
+        "standalone": true,
+        "inputs": [
+          "alignment",
+          "label",
+          "meta",
+          "role",
+          "size",
+          "status"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

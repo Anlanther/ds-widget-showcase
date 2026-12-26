@@ -1,0 +1,23 @@
+{
+  "components": {
+    "data-table": {
+      "id": "data-table",
+      "name": "Table",
+      "path": "./libs/design-system/data/src/lib/table/table.stories.ts",
+      "stories": {
+        "data-table--default": {
+          "id": "data-table--default",
+          "name": "Default"
+        },
+        "data-table--loading": {
+          "id": "data-table--loading",
+          "name": "Loading"
+        },
+        "data-table--empty": {
+          "id": "data-table--empty",
+          "name": "Empty"
+        }
+      }
+    }
+  }
+}

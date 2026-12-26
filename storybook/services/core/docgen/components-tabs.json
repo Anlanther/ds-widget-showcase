@@ -1,0 +1,257 @@
+{
+  "components": {
+    "components-tabs": {
+      "id": "components-tabs",
+      "name": "DsTabs",
+      "path": "./libs/design-system/navigation/src/lib/tabs/tabs.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "activeId": {
+          "name": "activeId",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | null"
+            },
+            "defaultValue": {
+              "summary": null
+            }
+          }
+        },
+        "ariaLabel": {
+          "name": "ariaLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Tabs"
+            }
+          }
+        },
+        "closeLabel": {
+          "name": "closeLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Close"
+            }
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "stretch": {
+          "name": "stretch",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "tabs": {
+          "name": "tabs",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "readonly DsTabItem[]"
+            },
+            "defaultValue": {
+              "summary": "[]"
+            }
+          }
+        },
+        "variant": {
+          "name": "variant",
+          "type": {
+            "name": "enum",
+            "value": [
+              "line",
+              "pill"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsTabsVariant"
+            },
+            "defaultValue": {
+              "summary": "line"
+            }
+          }
+        },
+        "tabChange": {
+          "name": "tabChange",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "tabChange",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "DsTabItem"
+            },
+            "defaultValue": {}
+          }
+        },
+        "tabClose": {
+          "name": "tabClose",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "tabClose",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "DsTabItem"
+            },
+            "defaultValue": {}
+          }
+        },
+        "activeIdChange": {
+          "name": "activeIdChange",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "activeIdChange",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "(e: string | null) => void"
+            }
+          }
+        },
+        "closeAriaLabel": {
+          "name": "closeAriaLabel",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(tab: DsTabItem) => string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "isGroupStart": {
+          "name": "isGroupStart",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(index: number) => boolean"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onKeydown": {
+          "name": "onKeydown",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(event: KeyboardEvent, index: number) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "requestClose": {
+          "name": "requestClose",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(tab: DsTabItem, index: number) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "select": {
+          "name": "select",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(tab: DsTabItem) => void"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsTabsInputs = {\n  /** @default null */\n  activeId?: string | null; // two-way: [(activeId)]\n  /** @default Tabs */\n  ariaLabel?: string;\n  /** @default Close */\n  closeLabel?: string;\n  size?: DsSize | undefined;\n  /** @default false */\n  stretch?: boolean;\n  /** @default [] */\n  tabs?: readonly DsTabItem[];\n  /** @default line */\n  variant?: DsTabsVariant;\n}\n```\n\n## Outputs\n\n```\nexport type DsTabsOutputs = {\n  tabChange: DsTabItem;\n  tabClose: DsTabItem;\n  activeIdChange: (e: string | null) => void;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsTabs",
+        "selector": "ds-tabs",
+        "standalone": true,
+        "inputs": [
+          "activeId",
+          "ariaLabel",
+          "closeLabel",
+          "size",
+          "stretch",
+          "tabs",
+          "variant"
+        ],
+        "outputs": [
+          "activeIdChange",
+          "tabChange",
+          "tabClose"
+        ],
+        "enums": []
+      }
+    }
+  }
+}

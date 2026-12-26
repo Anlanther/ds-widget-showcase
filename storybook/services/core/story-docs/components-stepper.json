@@ -1,0 +1,23 @@
+{
+  "components": {
+    "components-stepper": {
+      "id": "components-stepper",
+      "name": "Stepper",
+      "path": "./libs/design-system/navigation/src/lib/stepper/stepper.stories.ts",
+      "stories": {
+        "components-stepper--default": {
+          "id": "components-stepper--default",
+          "name": "Default"
+        },
+        "components-stepper--vertical": {
+          "id": "components-stepper--vertical",
+          "name": "Vertical"
+        },
+        "components-stepper--linear": {
+          "id": "components-stepper--linear",
+          "name": "Linear"
+        }
+      }
+    }
+  }
+}
