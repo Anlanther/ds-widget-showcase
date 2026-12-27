@@ -10,17 +10,17 @@ Each app and library has its own `README.md` and `docs/` folder with package-spe
 
 ## Run
 
+Quick commands to run app with basic widgets:
+
 ```sh
 npm install
-npx nx build design-system-tokens
-npx nx build design-system-styles
-npx nx build design-system-icons
-npx nx build design-system
-npx nx build date-service
-npx nx build showcase
-npx nx run local-backend:serve
-npx nx run-many -t serve -p showcase widgets-send-message
+npm run serve:backend
+npm run serve:gateway
+npm run serve:widgets:core
+npm run serve:showcase
 ```
+
+Quick commands to run while in a devcontainer to see components:
 
 ```sh
 npx nx run design-system:storybook --host 0.0.0.0

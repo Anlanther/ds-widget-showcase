@@ -103,6 +103,7 @@ render: (args) => ({
 ```
 
 Start every widget story set with a resizable widget frame story and add compact, collapsed, manageable, and mobile viewport stories where those states are meaningful.
+Every existing widget remote keeps this story set, its mocks, and its `storybook/tsconfig.json` under its own `storybook/` folder.
 Do not duplicate behavior assertions from widget-local or showcase Playwright suites in stories; use the stories for visual inspection, docs, and Actions.
 
 See [widget-stories.md](../.agents/skills/widget-manager/references/widget-stories.md) for the widget story recipe and [core-grid.md](../apps/widgets/core/data-display/core-grid/docs/core-grid.md) for the Core Grid story set.
@@ -126,5 +127,5 @@ npm run test:tools
 npm run docs:check
 ```
 
-The Storybook deployment gate in `tests/storybook/storybook.spec.ts` checks the manager page, generated docs entries, the Core Grid resizable widget frame story, and that every story renders without page or console errors.
+The Storybook deployment gate in `tests/storybook/storybook.spec.ts` checks the manager page, that every widget story and generated docs entry is indexed with its resizable widget frame story, the Core Grid resizable widget frame story render, and that every story renders without page or console errors.
 See [ADR 0013](./adr/0013-storybook-docs-and-widget-stories.md) for the tooling decision and [storybook-instructions.md](../.github/instructions/storybook-instructions.md) for agent rules.

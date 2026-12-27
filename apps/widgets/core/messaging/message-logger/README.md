@@ -12,4 +12,5 @@ See [docs/index.md](./docs/index.md) for the full list of documents and summarie
 npm install
 npx nx build widgets-message-logger
 npx nx serve widgets-message-logger
+npx nx run design-system:storybook
 ```

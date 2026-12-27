@@ -1,4 +1,4 @@
-import { expect, request, test } from "@playwright/test";
+import { expect, request, test, type ConsoleMessage } from "@playwright/test";
 
 const rawBasePath =
     process.env["DEPLOY_BASE_PATH"] ?? "/ds-widget-showcase/storybook/";
@@ -15,6 +15,21 @@ interface StorybookEntry {
 const CORE_GRID_STORY_TITLE = "Widgets/Core/Data Display/Core Grid";
 const CORE_GRID_RESIZABLE_STORY_ID =
     "widgets-core-data-display-core-grid--resizable-widget-frame";
+
+const WIDGET_STORY_TITLES = [
+    CORE_GRID_STORY_TITLE,
+    "Widgets/Core/Collaboration/Core Chat",
+    "Widgets/Core/Data Discovery/Core Filter",
+    "Widgets/Core/Data Display/Core Chart",
+    "Widgets/Core/Diagnostics/Showcase Console",
+    "Widgets/Core/Messaging/Message Logger",
+    "Widgets/Core/Messaging/Receive Message",
+    "Widgets/Core/Messaging/Send Message",
+    "Widgets/Investment Research/Issuer Research/Credit Ratings",
+    "Widgets/Investment Research/Issuer Research/Security Search",
+    "Widgets/Portfolio Management/Portfolio Analysis/Portfolio Exposure",
+    "Widgets/Trading Execution/Order Management/Order Blotter",
+] as const;
 
 interface StorybookIndex {
     readonly entries: Readonly<Record<string, StorybookEntry>>;
@@ -52,7 +67,7 @@ test.describe("storybook deployment build", () => {
         expect(pageErrors).toEqual([]);
     });
 
-    test("core grid stories and generated docs are indexed", () => {
+    test("widget stories and generated docs are indexed", () => {
         expect(
             stories.some(
                 (entry) =>
@@ -60,11 +75,20 @@ test.describe("storybook deployment build", () => {
                     entry.id === CORE_GRID_RESIZABLE_STORY_ID,
             ),
         ).toBe(true);
-        expect(
-            documentationEntries.some(
-                (entry) => entry.title === CORE_GRID_STORY_TITLE,
-            ),
-        ).toBe(true);
+        for (const title of WIDGET_STORY_TITLES) {
+            expect(
+                stories.some(
+                    (entry) =>
+                        entry.title === title &&
+                        entry.name === "Resizable Widget Frame",
+                ),
+                `${title} resizable widget frame story is indexed`,
+            ).toBe(true);
+            expect(
+                documentationEntries.some((entry) => entry.title === title),
+                `${title} generated docs entry is indexed`,
+            ).toBe(true);
+        }
     });
 
     test("core grid resizable widget frame story renders", async ({ page }) => {
@@ -82,23 +106,24 @@ test.describe("storybook deployment build", () => {
     });
 
     test("every story renders without errors", async ({ browser }) => {
-        test.setTimeout(240000);
+        test.setTimeout(600000);
         const context = await browser.newContext({
             viewport: { width: 1440, height: 900 },
         });
+        const page = await context.newPage();
         const failures: string[] = [];
         try {
             for (const story of stories) {
-                const page = await context.newPage();
                 const errors: string[] = [];
-                page.on("pageerror", (error) =>
-                    errors.push(`pageerror: ${error.message}`),
-                );
-                page.on("console", (message) => {
+                const onPageError = (error: Error) =>
+                    errors.push(`pageerror: ${error.message}`);
+                const onConsole = (message: ConsoleMessage) => {
                     if (message.type() === "error") {
                         errors.push(`console: ${message.text()}`);
                     }
-                });
+                };
+                page.on("pageerror", onPageError);
+                page.on("console", onConsole);
                 try {
                     const response = await page.goto(
                         `iframe.html?id=${encodeURIComponent(story.id)}&viewMode=story`,
@@ -121,11 +146,13 @@ test.describe("storybook deployment build", () => {
                     errors.push(
                         error instanceof Error ? error.message : String(error),
                     );
+                } finally {
+                    page.off("pageerror", onPageError);
+                    page.off("console", onConsole);
                 }
                 if (errors.length > 0) {
                     failures.push(`${story.id}: ${errors.join(" | ")}`);
                 }
-                await page.close();
             }
         } finally {
             await context.close();

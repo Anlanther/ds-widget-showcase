@@ -20,6 +20,16 @@ The widget resolves the identifier through `@portfolio-service/portfolio-service
 `portfolio-exposure.metadata.ts` declares `publishes: []` and `subscribes: ["research.instrument-selected.v1"]`.
 Composition validation checks this subscription against the candidate widget catalogue before saving a workflow.
 
+## Storybook
+
+Widget Storybook files live under [storybook](../storybook/) and render the real `PortfolioExposure` with `WidgetStoryHost` from `@workspace/storybook`.
+[portfolio-exposure.mocks.ts](../storybook/portfolio-exposure.mocks.ts) owns Portfolio Exposure story args, frame presets, and the `portfolio-exposure.host.onAction` Actions spy.
+[portfolio-exposure.stories.ts](../storybook/portfolio-exposure.stories.ts) surfaces the widget under `Widgets/Portfolio Management/Portfolio Analysis/Portfolio Exposure` with global autodocs, a `ResizableWidgetFrame` story, `CompactFrame`, `Collapsed`, `Manageable`, and `MobileViewport` stories.
+`ResizableWidgetFrame` exposes pixel `frameWidth` and `frameHeight` controls, a canvas drag-resize handle, independent `cols` and `rows` controls for the frame header size readout, and frame chrome controls so the shared instrument panel states can be inspected at different frame sizes.
+Host intents emitted by the frame appear in Storybook's Actions panel through the mock `onAction` spy.
+Stories import the widget directly and need no backend or Module Federation runtime; root services run in memory, so the widget shows its `No instrument selected` state until a selection message is published in the story canvas.
+Run `npx nx run design-system:storybook` and see [storybook.md](../../../../../../docs/storybook.md) for the shared catalog, docs addon, and validation conventions.
+
 ## Test IDs
 
 `pfexpo-root`, `pfexpo-empty`, `pfexpo-loading`, `pfexpo-error`, `pfexpo-retry`, `pfexpo-exposure`, `pfexpo-instrument`, `pfexpo-weight`, `pfexpo-portfolio`, `pfexpo-value`, and `pfexpo-missing`.

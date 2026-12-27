@@ -7,4 +7,4 @@ Keep this file up to date whenever documents are added, renamed, or removed.
 
 | Document                                 | Summary                                                                               | Read when                                    |
 | ---------------------------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------- |
-| [message-logger.md](./message-logger.md) | Message logger widget behavior, all-type subscription, log history, and related code. | Working on the message logger widget remote. |
+| [message-logger.md](./message-logger.md) | Message logger widget behavior, all-type subscription, log history, Storybook stories and mocks, and related code. | Working on the message logger widget remote or its Storybook stories. |

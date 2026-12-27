@@ -14,4 +14,5 @@ npx nx run local-backend:serve
 npx nx run local-widget-host:serve
 npx nx run showcase:local
 npx nx run local-widget-host:serve-widgets
+npx nx run design-system:storybook
 ```

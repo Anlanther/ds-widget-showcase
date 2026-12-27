@@ -7,4 +7,4 @@ Keep this file up to date whenever documents are added, renamed, or removed.
 
 | Document                               | Summary                                                                                                           | Read when                                                           |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| [order-blotter.md](./order-blotter.md) | Order Blotter widget layout, mock order loading, execution summary, table columns, states, metadata and test IDs. | Working on the Order Blotter widget or its mock order presentation. |
+| [order-blotter.md](./order-blotter.md) | Order Blotter widget layout, mock order loading, execution summary, table columns, states, metadata, Storybook stories and mocks, and test IDs. | Working on the Order Blotter widget, its mock order presentation, or its Storybook stories. |

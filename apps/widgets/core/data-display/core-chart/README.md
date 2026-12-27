@@ -14,4 +14,5 @@ npm install
 npx nx build widgets-core-chart
 npx nx serve widgets-core-chart
 npx nx run widgets-core-chart:e2e
+npx nx run design-system:storybook
 ```

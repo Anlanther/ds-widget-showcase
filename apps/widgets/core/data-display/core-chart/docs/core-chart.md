@@ -10,6 +10,10 @@ The widget metadata is defined in [core-chart.metadata.ts](../src/app/constants/
 apps/widgets/core/data-display/core-chart/
   playwright.config.ts
   tests/core-chart.spec.ts
+  storybook/
+    core-chart.stories.ts
+    core-chart.mocks.ts
+    tsconfig.json
   src/app/
     core-chart.{ts,html,scss}
     components/core-chart-view/core-chart-view.{ts,html,scss}
@@ -50,6 +54,16 @@ When dialog context carries `orderId`, `reference`, `instrumentId`, or `symbol`,
 When `dialog` is absent, or when context identifiers do not match loaded data, the widget renders its normal full dataset and remains usable in workspace placements and the standalone preview.
 Because dialog context is optional and the widget is content-only under host contract `2.0.0`, `core-chart` declares `hostContractRange: "^2.0.0"`; the host renders the frame and window chrome.
 The host dialog behavior lives in [widget-dialogs.md](../../../../../../apps/showcase/docs/widget-dialogs.md).
+
+## Storybook
+
+Widget Storybook files live under [storybook](../storybook/) and render the real `CoreChart` with `WidgetStoryHost` from `@workspace/storybook`.
+[core-chart.mocks.ts](../storybook/core-chart.mocks.ts) owns Core Chart story args, frame presets, and the `core-chart.host.onAction` Actions spy.
+[core-chart.stories.ts](../storybook/core-chart.stories.ts) surfaces the widget under `Widgets/Core/Data Display/Core Chart` with global autodocs, a `ResizableWidgetFrame` story, `CompactFrame`, `Collapsed`, `Manageable`, and `MobileViewport` stories.
+`ResizableWidgetFrame` exposes pixel `frameWidth` and `frameHeight` controls, a canvas drag-resize handle, independent `cols` and `rows` controls for the frame header size readout, and frame chrome controls so chart modes, toolbar wrapping, and chart resizing can be inspected at different frame sizes.
+Host intents emitted by the frame appear in Storybook's Actions panel through the mock `onAction` spy.
+Stories import the widget directly and need no backend or Module Federation runtime; root services run in memory and widget state stays session-only.
+Run `npx nx run design-system:storybook` and see [storybook.md](../../../../../../docs/storybook.md) for the shared catalog, docs addon, and validation conventions.
 
 ## Seeded placement and tests
 
