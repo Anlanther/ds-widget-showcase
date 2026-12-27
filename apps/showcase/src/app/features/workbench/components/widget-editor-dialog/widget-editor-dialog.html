@@ -92,6 +92,37 @@
             hint="Stable identifier for this widget"
             [readonly]="true"
         />
+
+        <section
+            class="widget-editor-dialog__section"
+            aria-label="Frame"
+            data-test="wgedit-frame"
+        >
+            <h3 class="widget-editor-dialog__section-title">Frame</h3>
+            <ds-toggle
+                data-test="wgedit-hide-header"
+                label="Hide header"
+                description="Removes the entire frame header, including the drag handle and actions."
+                [checked]="hideHeader()"
+                (changed)="hideHeader.set($event)"
+            />
+            <ds-toggle
+                data-test="wgedit-transparent-background"
+                label="Transparent background"
+                description="Removes the frame surface, border, shadow, and divider lines."
+                [checked]="transparentBackground()"
+                (changed)="transparentBackground.set($event)"
+            />
+            <ds-button
+                variant="ghost"
+                size="sm"
+                iconStart="refresh"
+                data-test="wgedit-frame-reset"
+                (clicked)="onResetFrame()"
+            >
+                Reset to widget default
+            </ds-button>
+        </section>
     </ds-stack>
 
     <div dsDialogFooter>

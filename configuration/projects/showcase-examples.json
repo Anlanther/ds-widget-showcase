@@ -60,6 +60,12 @@
             "tier": "impacted"
         },
         {
+            "suiteId": "widget-frame-config",
+            "specs": ["tests/widgets/widget-frame-config.spec.ts"],
+            "config": "root",
+            "tier": "impacted"
+        },
+        {
             "suiteId": "showcase-console",
             "specs": ["tests/widgets/showcase-console.spec.ts"],
             "config": "root",

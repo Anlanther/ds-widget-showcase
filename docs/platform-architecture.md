@@ -42,7 +42,7 @@ flowchart TB
 
 The host owns app and workspace navigation, layout, shared chrome, theme, density, session presentation, access presentation and host commands.
 It never imports a business widget source file.
-Widget remotes expose `./Widget` and `./Metadata` and declare `publishes`, `subscribes`, `hostContractRange`, `requiredSingletons` and `stateSchemaVersion` in their metadata.
+Widget remotes expose `./Widget` and `./Metadata` and declare `frame`, `publishes`, `subscribes`, `hostContractRange`, `requiredSingletons` and `stateSchemaVersion` in their metadata.
 
 There are two discovery paths:
 

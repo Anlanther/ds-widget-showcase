@@ -15,6 +15,18 @@ const ICON_TONES = new Set([
     "outline",
 ]);
 
+const WIDGET_FRAME_KEYS = new Set(["hideHeader", "transparentBackground"]);
+
+function isWidgetFrameConfig(value) {
+    return (
+        isRecord(value) &&
+        Object.entries(value).every(
+            ([key, flag]) =>
+                WIDGET_FRAME_KEYS.has(key) && typeof flag === "boolean",
+        )
+    );
+}
+
 function isWorkspaceWidget(value) {
     if (!isRecord(value)) {
         return false;
@@ -28,6 +40,7 @@ function isWorkspaceWidget(value) {
         (value["badge"] === undefined || typeof value["badge"] === "string") &&
         (value["badgeVariant"] === undefined ||
             typeof value["badgeVariant"] === "string") &&
+        (value["frame"] === undefined || isWidgetFrameConfig(value["frame"])) &&
         isRecord(metadata) &&
         isNonEmptyString(metadata["uuid"]) &&
         isNonEmptyString(metadata["name"]) &&

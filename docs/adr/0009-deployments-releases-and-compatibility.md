@@ -41,7 +41,7 @@ Production hosting, endpoints, credentials, storage, and named release approvers
 
 ### Released widget catalogue and per-project pointers
 
-- Add `configuration/host/runtime-profile.json` and versioned release descriptors at `configuration/releases/<project-id>/<release-id>.json` pinning `schemaVersion`, `projectId`, `releaseId`, `buildCommit`, passed `testEvidence`, and widget release entries with stable widget identity, version, immutable `remoteEntry` URL, digests, display metadata, `hostContractRange`, `requiredSingletons`, `stateSchemaVersion`, `publishes`, and `subscribes`.
+- Add `configuration/host/runtime-profile.json` and versioned release descriptors at `configuration/releases/<project-id>/<release-id>.json` pinning `schemaVersion`, `projectId`, `releaseId`, `buildCommit`, passed `testEvidence`, and widget release entries with stable widget identity, version, immutable `remoteEntry` URL, digests, display metadata, normalized `frame` defaults, `hostContractRange`, `requiredSingletons`, `stateSchemaVersion`, `publishes`, and `subscribes`.
 - Require registered integration suites to appear in passed test evidence, publish built widget assets to immutable paths `dist/widgets-registry/widgets/<project>/<widget>/<version>/` with digest verification and no overwrites, serve them through the local gateway under `/releases/...` with immutable caching, and keep witness environment pointers under `configuration/environments/<environment>/pointers.json`.
 - Store release descriptors, environment pointers, catalogue snapshots, disabled widgets, and release audit entries as separate backend state records seeded from `configuration/` and restored by `POST /api/dev/reset`.
 - Register descriptors through validated `POST /api/releases` requiring project maintainer or reviewer teams, promote with `PUT /api/environments/:environment/pointers/:projectId` requiring `expectedRevision` and release approver teams (stale revisions `409`, non-approvers `403`, invalid releases `400`), updating only that `(environment, projectId)` pointer and that environment's catalogue revision.
@@ -53,7 +53,7 @@ Production hosting, endpoints, credentials, storage, and named release approvers
 
 ### Release compatibility policy
 
-- Export `WIDGET_HOST_CONTRACT_VERSION` from `@shared-state/shared-state`, extend `WidgetMetadata` with `hostContractRange`, `requiredSingletons`, and `stateSchemaVersion`, declare them in every widget metadata file and generator template, and validate all optional fields in `isWidgetMetadata()` and the data-only metadata reader.
+- Export `WIDGET_HOST_CONTRACT_VERSION` from `@shared-state/shared-state`, extend `WidgetMetadata` with `hostContractRange`, `requiredSingletons`, `stateSchemaVersion`, and `frame`, declare them in every widget metadata file and generator template, and validate all optional fields in `isWidgetMetadata()` and the data-only metadata reader.
 - Record the current host contract version, installed shared-runtime singleton versions, and approved remote origins in `configuration/host/runtime-profile.json`, and require `projects:check` and `releases:check` to keep the profile and `WIDGET_HOST_CONTRACT_VERSION` aligned.
 - Validate release entries against the widget inventory so widget type, container, owning project, display metadata, capabilities, host contract, singleton requirements, and state schema version match metadata.
 - Require immutable remote-entry paths `/releases/widgets/<project>/<widget>/<version>/remoteEntry.js` on approved origins without query strings or fragments.

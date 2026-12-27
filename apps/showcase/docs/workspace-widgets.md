@@ -9,7 +9,8 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 [workspace-grid-canvas.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid-canvas/workspace-grid-canvas.ts) owns the Gridster canvas, its options, host size observation, and layout change events.
 [workspace-grid-stack.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid-stack/workspace-grid-stack.ts) owns the compact stacked widget feed, card height, and move up and move down controls.
 [workspace-widget-slot.ts](../src/app/features/workbench/components/workspace-grid/workspace-widget-slot/workspace-widget-slot.ts) renders the shared loading state or `RemoteWidget` for both the stack and the canvas.
-[remote-widget.ts](../src/app/features/workbench/components/remote-widget/remote-widget.ts) passes the shared host contract as the single `host` input, including the widget frame chrome fields `tags`, `cols`, `rows`, `manageable`, `collapsible`, and `collapsed`, to each remote widget, and every widget renders the shared `app-widget-frame` from [@widget-frame/widget-frame](../../../libs/widget-frame/docs/widget-frame.md).
+[remote-widget.ts](../src/app/features/workbench/components/remote-widget/remote-widget.ts) passes the shared host contract as the single `host` input, including the widget frame chrome fields `tags`, `cols`, `rows`, `manageable`, `collapsible`, `collapsed`, `hideHeader`, and `transparentBackground`, to each remote widget, and every widget renders the shared `app-widget-frame` from [@widget-frame/widget-frame](../../../libs/widget-frame/docs/widget-frame.md).
+The host resolves `hideHeader` and `transparentBackground` from the placement override, then the widget metadata `frame` default, then `DEFAULT_WIDGET_FRAME_CONFIG`.
 [widget-menu.ts](../src/app/features/workbench/components/widget-menu/widget-menu.ts) owns the floating, movable widget menu opened from the workspace sidebar, including widget metadata, access filtering, placed counts, retry, and widget additions.
 [widget-editor-dialog.ts](../src/app/features/workbench/components/widget-editor-dialog/widget-editor-dialog.ts) owns the add and edit dialog for widget metadata and size.
 [workspace-editor-dialog.ts](../src/app/features/workbench/components/workspace-editor-dialog/workspace-editor-dialog.ts) owns the add and edit dialog for workspace catalog metadata.
@@ -17,18 +18,19 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 
 ## Widget metadata and layout
 
-- Widget-level metadata is defined by `WidgetMetadata` in [widget-metadata.ts](../../../libs/shared-state/src/lib/widget-metadata.ts) with `type`, `name`, `description`, `category`, `tags`, `icon`, `iconTone`, `defaultCols`, `defaultRows`, optional `publishes` and `subscribes` versioned interop wire values, and optional `hostContractRange`, `requiredSingletons` and `stateSchemaVersion` release compatibility fields.
+- Widget-level metadata is defined by `WidgetMetadata` in [widget-metadata.ts](../../../libs/shared-state/src/lib/widget-metadata.ts) with `type`, `name`, `description`, `category`, `tags`, `icon`, `iconTone`, `defaultCols`, `defaultRows`, optional `publishes` and `subscribes` versioned interop wire values, optional `hostContractRange`, `requiredSingletons` and `stateSchemaVersion` release compatibility fields, and an optional `frame` default with boolean `hideHeader` and `transparentBackground` values.
+- Widget metadata `frame` defaults are copied into release descriptors and deployed catalogue entries, and the host resolves effective frame configuration as placement override, then widget metadata default, then the global default of both values `false`.
 - Every widget remote defines its metadata in `src/app/constants/<widget-name>.metadata.ts` and exposes it as a default export through `./Metadata` in its `module-federation.config.ts`.
 - [widget-catalog.ts](../src/app/core/federation/widget-catalog.ts) reads the manifest containers at runtime, loads each `./Metadata` expose with `loadRemote`, validates it with `isWidgetMetadata`, and exposes the discovered entries through a `resource()`. In deployed catalogue mode it uses data-only metadata from the active release catalogue instead, and disabled entries are omitted from the widget menu and render a `widget-unavailable` placeholder while preserving placement and persisted state.
 - Capability grouping is not part of compiled `WidgetMetadata`; the catalog supplies `domainId`, `widgetGroupId` and `widgetGroupName` from host discovery, as described in [module-federation.md](./module-federation.md).
 - Adding a new widget remote does not require editing a static kind list, remote mapping, or workspace tab metadata in showcase.
-- Workspace widget instances carry `WidgetInstanceMetadata` in [workbench.model.ts](../src/app/features/workbench/models/workbench.model.ts) with `uuid`, `name`, `description`, and `tags`.
+- Workspace widget instances carry `WidgetInstanceMetadata` in [workbench.model.ts](../src/app/features/workbench/models/workbench.model.ts) with `uuid`, `name`, `description`, and `tags`, plus an optional placement `frame` override that is persisted with the workspace widget and omitted when it matches the widget-type default.
 - Added and seeded widget instances start from their widget metadata, then editable instance metadata stays independent per workspace widget.
 - `metadata.name` and `metadata.description` map to the `title` and `subtitle` fields of the `host` object passed to remote widgets.
 - `metadata.tags`, `layout.cols`, `layout.rows`, and the role-and-lock-derived `manageable` flag map to the frame toolbar fields of the `host` object.
 - `metadata.uuid` is the widget instance identity passed as `host().widgetId` to remote widgets and used as the shared and persisted widget state key.
 - `WidgetLayout` stores the gridster `x`, `y`, `cols`, and `rows` for the widget instance.
-- Seeded entries in [workspace-tabs.constants.ts](../src/app/features/workbench/constants/workspace-tabs.constants.ts) can contain only the instance `uuid`, widget `type`, optional badge, and optional mock `preset`; their metadata, icon, and default size come from the widget remote metadata. `WORKSPACE_TABS` is empty, so app tabs open from app cards and their widgets are ensured from catalog workspace `widgetTypes` definitions.
+- Seeded entries in [workspace-tabs.constants.ts](../src/app/features/workbench/constants/workspace-tabs.constants.ts) can contain only the instance `uuid`, widget `type`, optional badge, optional placement `frame` override, and optional mock `preset`; their metadata, icon, and default size come from the widget remote metadata. `WORKSPACE_TABS` is empty, so app tabs open from app cards and their widgets are ensured from catalog workspace `widgetTypes` definitions.
 - [widget-grid.constants.ts](../src/app/features/workbench/constants/widget-grid.constants.ts) defines the 12-column grid bounds, target row height, margin, computed minimum rows for the available grid height, and size limits shared by the grid and dialog.
 
 ## Widget collapse
@@ -36,7 +38,8 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 - Every widget frame shows a header collapse toggle and forwards the `toggle-collapse` `WidgetAction` to the host; the toggle remains available to every role and on locked widgets because collapse is a personal view preference rather than a layout mutation.
 - Collapse is keyed per user by stable widget type ID through `WidgetCollapseStore`, so collapsing one placement collapses every placement of that type across apps and workspaces, and newly placed widgets of that type start collapsed.
 - Widgets send `collapsible` and `collapsed` through `host`, and the frame hides the toolbar, widget-level header slot, body, and footer while keeping the body mounted so widget state, data, and subscriptions survive collapse and expand.
-- `WorkspaceGrid` passes the collapsed flag through `WorkspaceWidgetSlot` and derives it in `WorkspaceWidgetView` from `WidgetCollapseStore.isCollapsed(widget.type)`.
+- When a placement hides its frame header, effective collapse is disabled in both `WorkspaceGrid` and `WidgetFrame`, so the placement stays expanded with visible content and no collapse toggle.
+- `WorkspaceGrid` passes the collapsed flag through `WorkspaceWidgetSlot` and derives it in `WorkspaceWidgetView` from `WidgetCollapseStore.isCollapsed(widget.type)`, except that placements configured with `hideHeader` stay expanded.
 - In the desktop Gridster canvas, collapsed widgets render at one row with per-item `minItemRows` and `maxItemRows` of `1`, while drag and resize are disabled and the expanded `WidgetLayout` stays untouched.
 - Gridster layout change events for collapsed items are ignored so a programmatic one-row shrink never overwrites the saved expanded row count.
 - Collapsing does not reflow other widgets; with `CompactType.None` the collapsed item simply occupies fewer rows until the user expands it or changes the layout.
@@ -114,11 +117,13 @@ Collapsed widget types are stored per user by `WidgetCollapseStore` in [widget-c
 Because collapse is type-scoped rather than placement-scoped, removing a widget or workspace intentionally leaves the user's collapsed type preference in place for future placements of that type.
 Removing a widget deletes it from the store, clears its entry in `SharedStateService`, and calls `WidgetStateStore.removeWidget({ appId, workspaceId, widgetId })` so every saved widget state slice, including grid snapshots, for that placement is pruned.
 Removing one placement leaves widget state for other placements of the same widget type in the same or other workspaces untouched, because state keys include the widget instance UUID, while widget collapse preferences are shared by widget type.
-Every widget edit saves the full workspace widget map to `/api/me/workspace-widgets` through a serialized, debounced write queue, so edits survive tab switches and reloads for the signed-in user.
-The store exposes `loading`, `loadError`, and `saveError` signals for debugging and retry decisions.
-Workspace metadata and workspace add, edit, and delete actions save through `AppCatalogStore` to the shared backend catalog and survive reloads for every user.
-When the catalog changes, `AppShell` reconciles open app tabs; removed workspaces drop their `WorkbenchStore` widgets and `WidgetStateStore` slices, and removed apps also drop their `AppChannelStore` selection and `InteropService` routing.
-Deleting a workspace or app in the backend also prunes matching per-user workspace widgets, migrated workspace metadata overrides, and widget state snapshot entries.
+
+- Every widget edit saves the full workspace widget map to `/api/me/workspace-widgets` through a serialized, debounced write queue, so edits survive tab switches and reloads for the signed-in user.
+- `WorkbenchPersistence` parses and serializes the optional placement `frame` object with boolean `hideHeader` and `transparentBackground` keys, and the local backend rejects malformed frame payloads with HTTP `400` while preserving valid overrides.
+  The store exposes `loading`, `loadError`, and `saveError` signals for debugging and retry decisions.
+  Workspace metadata and workspace add, edit, and delete actions save through `AppCatalogStore` to the shared backend catalog and survive reloads for every user.
+  When the catalog changes, `AppShell` reconciles open app tabs; removed workspaces drop their `WorkbenchStore` widgets and `WidgetStateStore` slices, and removed apps also drop their `AppChannelStore` selection and `InteropService` routing.
+  Deleting a workspace or app in the backend also prunes matching per-user workspace widgets, migrated workspace metadata overrides, and widget state snapshot entries.
 
 ## Keep-alive and grid behavior
 
@@ -136,6 +141,8 @@ Deleting a workspace or app in the backend also prunes matching per-user workspa
 ## Grid and dialog behavior
 
 - Widget drag starts only from the `.widget-drag-handle` drag handle inside the widget frame header because `draggable.ignoreContent` is enabled, keeping widget controls and inputs interactive.
+- A placement with `hideHeader` has no drag handle, so it cannot be dragged from the header; resize handles and the widget editor remain available through the host.
+- The `workspace-widget-slot` loading placeholder uses the same transparent change for placements configured with `transparentBackground`, so the placeholder matches the frame that appears after the remote loads.
 - Resize handles are enabled on the east, south, and southeast edges for expanded widgets; gridster resize callbacks write the updated layout into `WorkbenchStore`.
 - Collapsed Gridster items use one row through per-item row bounds and disable drag and resize, while the persisted expanded layout stays unchanged and expanding restores it.
 - Drag, resize, edit, remove, and add interactions require `manageWidgets` (the `workspace-admin` role in the mock backend); other roles see the grid read-only, while collapsing remains available to every role.
@@ -147,8 +154,10 @@ Deleting a workspace or app in the backend also prunes matching per-user workspa
 - In fit mode, grid rows fit the viewport-height workspace instead of scrolling, so dragging a widget to the available bottom fills the workspace without an overflow scrollbar at short and tall viewport heights; persisted layouts store only row counts rather than pixel heights.
 - In scroll mode, fixed rows provide comparable widget heights across viewports, and dragging into lower rows grows the scrollable grid content.
 - The shell stays exactly viewport height at every breakpoint, workspace pages and grids stay constrained with `min-height: 0`, and the sidebar scrolls internally on short screens instead of expanding the workspace.
-- `WidgetEditorDialog` provides widget type options from `WidgetCatalog`, metadata fields, and column and row inputs for add and edit modes; edit mode keeps and shows the UUID read-only, and the current workspace page opens the dialog for edits while widget menu additions bypass the dialog.
+- `WidgetEditorDialog` provides widget type options from `WidgetCatalog`, metadata fields, column and row inputs, and a Frame section with Hide header and Transparent background toggles plus Reset to widget default for add and edit modes; it initializes the toggles from the effective configuration and saves only values that differ from the widget-type metadata default.
+  Edit mode keeps and shows the UUID read-only, and the current workspace page opens the dialog for edits while widget menu additions bypass the dialog.
 - Each expanded widget frame toolbar shows its tags and current grid size, plus Edit and Remove actions for workspace admins; the collapsed frame hides the toolbar and shows only the heading and collapse toggle.
+- A headerless frame removes the entire header including the drag handle, actions, size readout, and collapse toggle, and a transparent frame removes the surface, border, shadow, and header and footer dividers.
 - The widget frame header houses the toolbar, widget heading, and widget-level header content, fills the Gridster item, and stretches widget content to the available frame space.
   Widgets available in the floating menu include Core Grid, which uses AG Grid directly through `@widget-kit/grid` and demonstrates editable client-side and server-paged grids.
 - Editing keeps the widget UUID, updates metadata, and repositions the widget only when the requested size does not fit its current cell.

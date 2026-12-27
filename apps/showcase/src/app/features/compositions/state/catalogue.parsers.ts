@@ -1,3 +1,4 @@
+import type { WidgetFrameConfig } from "@shared-state/shared-state";
 import type {
     CatalogueSearchEntry,
     CatalogueSearchResponse,
@@ -42,7 +43,9 @@ function parseProjectSummary(value: unknown): ProjectSummary | undefined {
     });
 }
 
-export function parseProjectsPayload(value: unknown): readonly ProjectSummary[] {
+export function parseProjectsPayload(
+    value: unknown,
+): readonly ProjectSummary[] {
     return parsePayload(
         value,
         (record) => parseList(record["projects"], parseProjectSummary),
@@ -50,7 +53,37 @@ export function parseProjectsPayload(value: unknown): readonly ProjectSummary[] 
     );
 }
 
-function parseMetadata(value: unknown): CatalogueWidgetCapabilities | undefined {
+function parseFrameConfig(value: unknown): WidgetFrameConfig | undefined {
+    return parseRecord(value, (record) => {
+        if (
+            Object.keys(record).some(
+                (key) =>
+                    key !== "hideHeader" && key !== "transparentBackground",
+            )
+        ) {
+            return undefined;
+        }
+        const hideHeader = record["hideHeader"];
+        const transparentBackground = record["transparentBackground"];
+        if (
+            (hideHeader !== undefined && typeof hideHeader !== "boolean") ||
+            (transparentBackground !== undefined &&
+                typeof transparentBackground !== "boolean")
+        ) {
+            return undefined;
+        }
+        return {
+            ...(typeof hideHeader === "boolean" ? { hideHeader } : {}),
+            ...(typeof transparentBackground === "boolean"
+                ? { transparentBackground }
+                : {}),
+        };
+    });
+}
+
+function parseMetadata(
+    value: unknown,
+): CatalogueWidgetCapabilities | undefined {
     return parseRecord(value, (record) => {
         const {
             type,
@@ -64,7 +97,10 @@ function parseMetadata(value: unknown): CatalogueWidgetCapabilities | undefined 
             defaultRows,
             publishes,
             subscribes,
+            frame,
         } = record;
+        const parsedFrame =
+            frame === undefined ? undefined : parseFrameConfig(frame);
         if (
             !isNonEmptyString(type) ||
             !isNonEmptyString(name) ||
@@ -76,7 +112,8 @@ function parseMetadata(value: unknown): CatalogueWidgetCapabilities | undefined 
             !isInteger(defaultCols) ||
             !isInteger(defaultRows) ||
             !isStringArray(publishes) ||
-            !isStringArray(subscribes)
+            !isStringArray(subscribes) ||
+            (frame !== undefined && parsedFrame === undefined)
         ) {
             return undefined;
         }
@@ -92,13 +129,12 @@ function parseMetadata(value: unknown): CatalogueWidgetCapabilities | undefined 
             defaultRows,
             publishes: trimAll(publishes),
             subscribes: trimAll(subscribes),
+            ...(parsedFrame ? { frame: parsedFrame } : {}),
         };
     });
 }
 
-function parseCatalogueEntry(
-    value: unknown,
-): CatalogueSearchEntry | undefined {
+function parseCatalogueEntry(value: unknown): CatalogueSearchEntry | undefined {
     return parseRecord(value, (record) => {
         const {
             widgetType,
@@ -124,7 +160,8 @@ function parseCatalogueEntry(
             !isNonEmptyString(remoteEntry) ||
             !parsedMetadata ||
             typeof disabled !== "boolean" ||
-            (disabledReason !== undefined && typeof disabledReason !== "string") ||
+            (disabledReason !== undefined &&
+                typeof disabledReason !== "string") ||
             typeof available !== "boolean"
         ) {
             return undefined;
@@ -133,7 +170,9 @@ function parseCatalogueEntry(
             widgetType: widgetType.trim(),
             container: container.trim(),
             projectId: projectId.trim(),
-            ...(isNonEmptyString(domainId) ? { domainId: domainId.trim() } : {}),
+            ...(isNonEmptyString(domainId)
+                ? { domainId: domainId.trim() }
+                : {}),
             releaseId: releaseId.trim(),
             version: version.trim(),
             remoteEntry: remoteEntry.trim(),

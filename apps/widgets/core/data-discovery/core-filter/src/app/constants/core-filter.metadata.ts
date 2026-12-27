@@ -22,6 +22,10 @@ export const CORE_FILTER_METADATA: WidgetMetadata = {
         "@shared-state/shared-state": "^0.0.0",
     },
     stateSchemaVersion: 1,
+    frame: {
+        hideHeader: false,
+        transparentBackground: false,
+    },
 };
 
 export default CORE_FILTER_METADATA;

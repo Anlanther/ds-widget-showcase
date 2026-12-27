@@ -30,7 +30,9 @@ AG Grid is used directly as `ag-grid-angular` without an Enterprise dependency t
 - Size the frame to fill the Gridster item with an internally scrolling content region, make every remote use `app-widget-frame` instead of `ds-card`, and remove the host tile wrapper and toolbar from `WorkspaceGrid`.
 - Keep the `widget-drag-handle` class so Gridster drag handles keep working, and extend `WidgetAction` with `edit` and `remove` mapped to host outputs.
 - Add `collapsible`/`collapsed` inputs and a `toggleCollapse` output to the frame, show a header toggle with `aria-expanded` and `aria-controls`, hide the toolbar, header slot, body, and footer while collapsed, and keep the body mounted so widget state survives collapse and expand.
-- Discover `widget-frame` stories in the shared design-system Storybook globs and TypeScript includes, with stories covering states, slots, long content, and a mobile viewport preset.
+- Add `hideHeader` and `transparentBackground` inputs to the frame; `hideHeader` omits the entire header and disables effective collapse so content is never hidden without a control, while `transparentBackground` removes surface, border, shadow, header and footer backgrounds, and divider lines through a modifier class after the base rules.
+- Model widget-type frame defaults as `WidgetMetadata.frame` with `WidgetFrameConfig` and `DEFAULT_WIDGET_FRAME_CONFIG` in `@shared-state/shared-state`, and allow per-placement overrides in workspace widget state and the widget editor.
+- Discover `widget-frame` stories in the shared design-system Storybook globs and TypeScript includes, with stories covering states, slots, headerless and transparent presentation, collapse behavior, long content, and a mobile viewport preset.
 
 ### Shared widget components in widget-kit
 
@@ -77,6 +79,8 @@ AG Grid is used directly as `ag-grid-angular` without an Enterprise dependency t
 ## Alternatives considered
 
 - **Put the frame or shared widget components in the design system or shared-state** - rejected because those packages stay product-agnostic or contract-only.
+- **Hide the frame header or transparent styling per widget template instead of through frame inputs** - rejected because presentation would drift between widgets and the host could not offer per-placement overrides or metadata defaults.
+- **Keep a minimal collapsed header when `hideHeader` is true** - rejected because a headerless placement should have no residual chrome and collapse must not hide content without an expand control.
 - **Duplicate frames or components per widget, or import a component from another remote** - rejected because they drift and couple deployment.
 - **Expose shared components through a dedicated remote** - rejected because rendering would depend on another remote being deployed.
 - **Wrap AG Grid or create a general grid directive with one global module bundle** - rejected because widgets would lose direct AG Grid control and ship unused or Enterprise modules.

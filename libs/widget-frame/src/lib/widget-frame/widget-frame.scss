@@ -111,3 +111,19 @@
     padding: var(--ds-space-3) var(--ds-card-padding);
     border-top: 1px solid var(--ds-color-border);
 }
+
+.widget-frame--transparent {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+}
+
+.widget-frame--transparent .widget-frame__header {
+    border-bottom-color: transparent;
+    background: transparent;
+}
+
+.widget-frame--transparent .widget-frame__footer {
+    border-top-color: transparent;
+    background: transparent;
+}

@@ -22,6 +22,10 @@ export const ORDER_BLOTTER_WIDGET_METADATA: WidgetMetadata = {
         "@shared-state/shared-state": "^0.0.0",
     },
     stateSchemaVersion: 1,
+    frame: {
+        hideHeader: false,
+        transparentBackground: false,
+    },
 };
 
 export default ORDER_BLOTTER_WIDGET_METADATA;

@@ -1,4 +1,5 @@
 import type { DsBadgeVariant, DsCardIconTone } from "@design-system/ui";
+import type { WidgetFrameConfig } from "@shared-state/shared-state";
 import type { WorkspaceLayoutMode } from "../../apps/models/catalog-app.model";
 
 export type { WorkspaceLayoutMode } from "../../apps/models/catalog-app.model";
@@ -29,6 +30,7 @@ export interface WorkspaceWidget {
     readonly iconTone: DsCardIconTone;
     readonly badge?: string;
     readonly badgeVariant?: DsBadgeVariant;
+    readonly frame?: WidgetFrameConfig;
     readonly layout: WidgetLayout;
 }
 
@@ -36,6 +38,7 @@ export interface WidgetEditorValue {
     readonly type: string;
     readonly metadata: WidgetInstanceMetadata;
     readonly size: WidgetSize;
+    readonly frame?: WidgetFrameConfig;
 }
 
 export interface WidgetSeedConfig {
@@ -43,6 +46,7 @@ export interface WidgetSeedConfig {
     readonly type: string;
     readonly badge?: string;
     readonly badgeVariant?: DsBadgeVariant;
+    readonly frame?: WidgetFrameConfig;
     readonly preset?: string;
 }
 

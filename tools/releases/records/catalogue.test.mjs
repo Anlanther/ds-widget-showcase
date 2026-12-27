@@ -17,6 +17,44 @@ test("catalogue entries carry capability grouping from the widget inventory", ()
     assert.equal(entry.widgetGroupId, "issuer-research");
     assert.equal(entry.widgetGroupName, "Issuer research");
     assert.equal(entry.metadata.widgetGroupId, undefined);
+    assert.deepEqual(entry.metadata.frame, {
+        hideHeader: false,
+        transparentBackground: false,
+    });
+});
+
+test("catalogue entries copy frame presentation config from release entries", () => {
+    const { state, context } = fixtureContext();
+    const descriptor = structuredClone(state.releases.descriptors[0]);
+    const widget = descriptor.widgets.find(
+        (candidate) => candidate.widgetType === "credit-ratings",
+    );
+    widget.frame = {
+        hideHeader: true,
+        transparentBackground: true,
+    };
+    const { snapshot, errors } = buildCatalogueSnapshot({
+        environment: "preview",
+        releaseDescriptors: [descriptor],
+        pointers: [
+            {
+                projectId: descriptor.projectId,
+                releaseId: descriptor.releaseId,
+            },
+        ],
+        disabledEntries: [],
+        hostProfile: context.hostProfile,
+        revision: 1,
+        generatedAt: NOW,
+    });
+    assert.deepEqual(errors, []);
+    const entry = snapshot.entries.find(
+        (candidate) => candidate.widgetType === "credit-ratings",
+    );
+    assert.deepEqual(entry.metadata.frame, {
+        hideHeader: true,
+        transparentBackground: true,
+    });
 });
 
 test("deployed catalogue access filtering hides restricted widgets from the viewer persona", () => {

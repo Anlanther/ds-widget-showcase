@@ -12,3 +12,9 @@
     @include ds.surface();
     height: 100%;
 }
+
+.workspace-widget-slot__loading--transparent {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+}

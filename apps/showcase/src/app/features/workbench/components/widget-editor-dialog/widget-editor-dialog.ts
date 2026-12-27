@@ -9,7 +9,7 @@ import {
     signal,
 } from "@angular/core";
 import { DsBadge, DsButton } from "@design-system/ui";
-import { DsInput, DsSelect } from "@design-system/forms";
+import { DsInput, DsSelect, DsToggle } from "@design-system/forms";
 import {
     DsGridList,
     DsGridTile,
@@ -18,7 +18,11 @@ import {
 } from "@design-system/layout";
 import type { DsSelectOption, DsSelectValue } from "@design-system/forms";
 import { DsDialog, DsDialogFooter } from "@design-system/overlays";
-import type { WidgetMetadata } from "@shared-state/shared-state";
+import {
+    DEFAULT_WIDGET_FRAME_CONFIG,
+    type WidgetFrameConfig,
+    type WidgetMetadata,
+} from "@shared-state/shared-state";
 import {
     WIDGET_DEFAULT_COLS,
     WIDGET_DEFAULT_ROWS,
@@ -32,6 +36,10 @@ import type {
     WorkspaceWidget,
 } from "../../models/workbench.model";
 import { WidgetCatalog } from "../../../../core/federation/widget-catalog";
+import {
+    resolveWidgetFrameConfig,
+    widgetFrameOverride,
+} from "../../state/workbench/widget-frame-config";
 import { createWidgetUuid } from "../../state/workbench/widget-layout";
 
 interface WidgetEditorSource {
@@ -86,6 +94,7 @@ function parseWholeNumber(
         DsInline,
         DsInput,
         DsSelect,
+        DsToggle,
         DsBadge,
         DsButton,
         DsStack,
@@ -224,6 +233,28 @@ export class WidgetEditorDialog {
             debugName: "widgetEditorDialog.rowsText",
         },
     );
+    protected readonly hideHeader = linkedSignal<
+        WidgetEditorFieldSource,
+        boolean
+    >({
+        source: this.fieldSource,
+        computation: ({ widget, definition }) =>
+            widget?.frame?.hideHeader ??
+            definition?.frame?.hideHeader ??
+            DEFAULT_WIDGET_FRAME_CONFIG.hideHeader,
+        debugName: "widgetEditorDialog.hideHeader",
+    });
+    protected readonly transparentBackground = linkedSignal<
+        WidgetEditorFieldSource,
+        boolean
+    >({
+        source: this.fieldSource,
+        computation: ({ widget, definition }) =>
+            widget?.frame?.transparentBackground ??
+            definition?.frame?.transparentBackground ??
+            DEFAULT_WIDGET_FRAME_CONFIG.transparentBackground,
+        debugName: "widgetEditorDialog.transparentBackground",
+    });
     protected readonly uuid = linkedSignal<WidgetEditorSource, string>({
         source: this.source,
         computation: ({ widget }) =>
@@ -304,6 +335,15 @@ export class WidgetEditorDialog {
         }
     }
 
+    protected onResetFrame(): void {
+        const defaults = resolveWidgetFrameConfig(
+            undefined,
+            this.fieldSource().definition?.frame,
+        );
+        this.hideHeader.set(defaults.hideHeader);
+        this.transparentBackground.set(defaults.transparentBackground);
+    }
+
     protected onSave(): void {
         this.attempted.set(true);
         if (!this.isValid()) {
@@ -314,6 +354,13 @@ export class WidgetEditorDialog {
         if (cols === undefined || rows === undefined) {
             return;
         }
+        const frame: WidgetFrameConfig | undefined = widgetFrameOverride(
+            {
+                hideHeader: this.hideHeader(),
+                transparentBackground: this.transparentBackground(),
+            },
+            this.fieldSource().definition?.frame,
+        );
         this.saved.emit({
             type: this.kind(),
             metadata: {
@@ -323,6 +370,7 @@ export class WidgetEditorDialog {
                 tags: this.tags(),
             },
             size: { cols, rows },
+            ...(frame ? { frame } : {}),
         });
         this.open.set(false);
     }

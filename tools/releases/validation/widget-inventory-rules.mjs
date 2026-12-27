@@ -1,4 +1,7 @@
-import { isNonEmptyString, isRecord } from "../../shared/validation/validation.mjs";
+import {
+    isNonEmptyString,
+    isRecord,
+} from "../../shared/validation/validation.mjs";
 
 function sameStringList(first, second) {
     return (
@@ -6,6 +9,15 @@ function sameStringList(first, second) {
         Array.isArray(second) &&
         first.length === second.length &&
         first.every((value, index) => value === second[index])
+    );
+}
+
+function sameFrameConfig(first, second) {
+    return (
+        isRecord(first) &&
+        isRecord(second) &&
+        first["hideHeader"] === second["hideHeader"] &&
+        first["transparentBackground"] === second["transparentBackground"]
     );
 }
 
@@ -71,6 +83,9 @@ function compareWithInventoryMetadata(entry, widget) {
         errors.push(
             "widget entry requiredSingletons must match widget metadata.",
         );
+    }
+    if (!sameFrameConfig(metadata.frame, entry["frame"])) {
+        errors.push("widget entry frame must match widget metadata.");
     }
     return errors;
 }

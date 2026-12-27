@@ -1,7 +1,19 @@
 import type { DsCardIconTone } from "@design-system/ui";
 
 /** Host widget contract version implemented by the showcase host. */
-export const WIDGET_HOST_CONTRACT_VERSION = "1.0.0";
+export const WIDGET_HOST_CONTRACT_VERSION = "1.1.0";
+
+/** Frame presentation configuration declared by widget metadata or a placement. */
+export interface WidgetFrameConfig {
+    readonly hideHeader?: boolean;
+    readonly transparentBackground?: boolean;
+}
+
+/** Global frame defaults used when neither a placement nor metadata sets a value. */
+export const DEFAULT_WIDGET_FRAME_CONFIG: Required<WidgetFrameConfig> = {
+    hideHeader: false,
+    transparentBackground: false,
+};
 
 /**
  * Catalog metadata published by each widget remote through its `./Metadata` expose.
@@ -27,6 +39,8 @@ export interface WidgetMetadata {
     readonly requiredSingletons?: Readonly<Record<string, string>>;
     /** Schema version of persisted widget state written by this widget. */
     readonly stateSchemaVersion?: number;
+    /** Default frame presentation for placements of this widget type. */
+    readonly frame?: WidgetFrameConfig;
 }
 
 const WIDGET_ICON_TONES: ReadonlySet<string> = new Set([
@@ -68,6 +82,26 @@ function isOptionalSingletonRecord(
     );
 }
 
+const WIDGET_FRAME_CONFIG_KEYS: ReadonlySet<string> = new Set([
+    "hideHeader",
+    "transparentBackground",
+]);
+
+function isOptionalWidgetFrameConfig(
+    value: unknown,
+): value is WidgetFrameConfig {
+    if (value === undefined) {
+        return true;
+    }
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+        return false;
+    }
+    return Object.entries(value).every(
+        ([key, flag]) =>
+            WIDGET_FRAME_CONFIG_KEYS.has(key) && typeof flag === "boolean",
+    );
+}
+
 export function isWidgetMetadata(value: unknown): value is WidgetMetadata {
     if (typeof value !== "object" || value === null) {
         return false;
@@ -91,6 +125,7 @@ export function isWidgetMetadata(value: unknown): value is WidgetMetadata {
             isNonEmptyString(candidate["hostContractRange"])) &&
         isOptionalSingletonRecord(candidate["requiredSingletons"]) &&
         (candidate["stateSchemaVersion"] === undefined ||
-            isPositiveInteger(candidate["stateSchemaVersion"]))
+            isPositiveInteger(candidate["stateSchemaVersion"])) &&
+        isOptionalWidgetFrameConfig(candidate["frame"])
     );
 }

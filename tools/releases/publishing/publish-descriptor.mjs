@@ -79,6 +79,10 @@ export function descriptorFromBuild({
             hostContractRange: metadata.hostContractRange,
             requiredSingletons: { ...metadata.requiredSingletons },
             stateSchemaVersion: metadata.stateSchemaVersion,
+            frame: {
+                hideHeader: metadata.frame.hideHeader,
+                transparentBackground: metadata.frame.transparentBackground,
+            },
         };
     });
     const descriptor = {

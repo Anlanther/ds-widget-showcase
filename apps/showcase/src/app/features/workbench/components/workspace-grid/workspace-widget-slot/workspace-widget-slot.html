@@ -1,6 +1,9 @@
 @if (loading()) {
 <ds-empty-state
     class="workspace-widget-slot__loading"
+    [class.workspace-widget-slot__loading--transparent]="
+        frameConfig().transparentBackground
+    "
     data-test="wsgrid-widget-loading"
     [fill]="true"
     [loading]="true"
