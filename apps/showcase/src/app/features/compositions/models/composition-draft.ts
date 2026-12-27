@@ -11,10 +11,7 @@ import type {
 
 const MAX_COLUMNS = 12;
 
-export type CatalogueEntryLookup = ReadonlyMap<
-    string,
-    CatalogueSearchEntry
->;
+export type CatalogueEntryLookup = ReadonlyMap<string, CatalogueSearchEntry>;
 
 export function catalogueEntryLookup(
     entries: readonly CatalogueSearchEntry[],
@@ -72,6 +69,53 @@ export function appendPlacements(
         rowHeight = Math.max(rowHeight, rows);
     }
     return placements;
+}
+
+export function addWidgetToWorkspace(
+    workspace: CompositionWorkspace,
+    widgetType: string,
+    entries: CatalogueEntryLookup,
+): CompositionWorkspace {
+    if (workspace.widgetTypes.includes(widgetType)) {
+        return workspace;
+    }
+    const widgetTypes = [...workspace.widgetTypes, widgetType];
+    return {
+        ...workspace,
+        widgetTypes,
+        placements: appendPlacements(
+            workspace.placements,
+            [widgetType],
+            entries,
+        ),
+        requiredLinks: mergeDerivedLinks(
+            workspace.requiredLinks,
+            deriveRequiredLinks(widgetTypes, entries),
+        ),
+    };
+}
+
+export function removePlacementFromWorkspace(
+    workspace: CompositionWorkspace,
+    placementId: string,
+): CompositionWorkspace {
+    const placement = workspace.placements.find(
+        (item) => item.placementId === placementId,
+    );
+    if (!placement) {
+        return workspace;
+    }
+    const widgetTypes = workspace.widgetTypes.filter(
+        (widgetType) => widgetType !== placement.widgetType,
+    );
+    return {
+        ...workspace,
+        widgetTypes,
+        placements: workspace.placements.filter(
+            (item) => item.placementId !== placementId,
+        ),
+        requiredLinks: pruneLinks(workspace.requiredLinks, widgetTypes),
+    };
 }
 
 export function deriveRequiredLinks(
@@ -142,9 +186,7 @@ export function pruneLinks(
         const subscribers = link.subscribers.filter((subscriber) =>
             placed.has(subscriber),
         );
-        return subscribers.length > 0
-            ? [{ ...link, subscribers }]
-            : [];
+        return subscribers.length > 0 ? [{ ...link, subscribers }] : [];
     });
 }
 

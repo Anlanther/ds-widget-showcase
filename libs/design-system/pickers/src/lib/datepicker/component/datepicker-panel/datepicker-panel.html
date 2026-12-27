@@ -1,0 +1,76 @@
+<div
+    class="ds-datepicker__panel"
+    role="dialog"
+    [id]="panelId()"
+    [attr.aria-label]="dialogLabel()"
+>
+    <div class="ds-datepicker__header">
+        <div class="ds-datepicker__nav">
+            <ds-icon-button
+                icon="chevrons-left"
+                [label]="previousYearLabel()"
+                (clicked)="move(-12)"
+            />
+            <ds-icon-button
+                icon="chevron-left"
+                [label]="previousMonthLabel()"
+                (clicked)="move(-1)"
+            />
+        </div>
+        <span class="ds-datepicker__month-label" aria-live="polite">
+            {{ monthLabel() }}
+        </span>
+        <div class="ds-datepicker__nav">
+            <ds-icon-button
+                icon="chevron-right"
+                [label]="nextMonthLabel()"
+                (clicked)="move(1)"
+            />
+            <ds-icon-button
+                icon="chevrons-right"
+                [label]="nextYearLabel()"
+                (clicked)="move(12)"
+            />
+        </div>
+    </div>
+
+    <ds-datepicker-calendar
+        [weeks]="weeks()"
+        [weekdays]="weekdays()"
+        [mode]="mode()"
+        [singleValue]="singleValue()"
+        [rangeValue]="rangeValue()"
+        [previewRange]="previewRange()"
+        [rovingIso]="rovingIso()"
+        [minIso]="minIso()"
+        [maxIso]="maxIso()"
+        [weekStartsOn]="weekStartsOn()"
+        [locale]="locale()"
+        (daySelected)="onDaySelected($event)"
+        (dayFocused)="onDayFocused($event)"
+        (dayHovered)="onDayHovered($event)"
+        (dayNavigated)="onDayNavigated($event)"
+    />
+
+    <div class="ds-datepicker__footer">
+        <ds-button
+            variant="ghost"
+            [disabled]="actionsDisabled()"
+            (clicked)="selectToday()"
+        >
+            {{ todayLabel() }}
+        </ds-button>
+        @if (showClear()) {
+        <ds-button
+            variant="ghost"
+            [disabled]="actionsDisabled()"
+            (clicked)="clear()"
+        >
+            {{ clearLabel() }}
+        </ds-button>
+        }
+        <ds-button variant="secondary" (clicked)="done()">
+            {{ doneLabel() }}
+        </ds-button>
+    </div>
+</div>

@@ -1,0 +1,33 @@
+<ds-card
+    variant="outlined"
+    heading="Lifecycle"
+    data-test="lifecycle-lifecycle-card"
+>
+    <ds-definition-list>
+        <ng-template dsDefinitionItem label="Status">
+            {{ lifecycle().status }}
+        </ng-template>
+        @if (lifecycle().since) {
+        <ng-template dsDefinitionItem label="Since">
+            {{ lifecycle().since }}
+        </ng-template>
+        } @if (lifecycle().reviewBy) {
+        <ng-template dsDefinitionItem label="Review by">
+            {{ lifecycle().reviewBy }}
+        </ng-template>
+        } @if (lifecycle().disposition; as disposition) {
+        <ng-template dsDefinitionItem label="Disposition">
+            <span>
+                {{ disposition.kind }} @if (disposition.targetWidgetType) {
+                <span>to {{ disposition.targetWidgetType }}</span>
+                } @if (disposition.targetDate) {
+                <span>by {{ disposition.targetDate }}</span>
+                }
+            </span>
+        </ng-template>
+        }
+    </ds-definition-list>
+    @if (lifecycle().notes) {
+    <p class="meta">{{ lifecycle().notes }}</p>
+    }
+</ds-card>

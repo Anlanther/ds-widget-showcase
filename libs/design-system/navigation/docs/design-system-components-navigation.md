@@ -8,12 +8,14 @@ They share the component conventions and density behavior documented in [design-
 `src/index.ts` re-exports:
 
 - Components: `DsList`, `DsListItem`, `DsNavList`, `DsTabs`, `DsTabBar`, `DsStepper`, `DsStep`
+- Directives: `DsListItemTrailing`
 - Types: `DsListInset`, `DsNavItem`, `DsNavListVariant`, `DsTabItem`, `DsTabsVariant`, `DsTabBarPosition`, `DsStepperOrientation`
 
 ```ts
 import {
     DsList,
     DsListItem,
+    DsListItemTrailing,
     DsNavList,
     DsStep,
     DsStepper,
@@ -101,30 +103,32 @@ Container for `ds-list-item` rows with density-aware spacing and optional visual
 
 Row component for `ds-list` with text, icon, metadata, link, and keyboard-activatable modes.
 
-| Kind   | Name           | Type            | Notes                                                                                 |
-| ------ | -------------- | --------------- | ------------------------------------------------------------------------------------- |
-| Input  | `heading`      | `string`        | Primary text.                                                                         |
-| Input  | `description`  | `string`        | Secondary text.                                                                       |
-| Input  | `meta`         | `string`        | Trailing metadata text.                                                               |
-| Input  | `icon`         | `string`        | Leading icon name.                                                                    |
-| Input  | `trailingIcon` | `string`        | Trailing icon name.                                                                   |
-| Input  | `href`         | `string`        | Renders the row as a link with this href.                                             |
-| Input  | `target`       | `self \| blank` | Sets `target="_blank"` when `blank`.                                                  |
-| Input  | `rel`          | `string`        | Default `noopener noreferrer` when `target` is `blank`; otherwise omitted unless set. |
-| Input  | `clickable`    | `boolean`       | Default `false`; makes the row interactive without a link.                            |
-| Input  | `selected`     | `boolean`       | Default `false`; sets `aria-selected="true"`.                                         |
-| Input  | `current`      | `boolean`       | Default `false`; sets `aria-current="page"`.                                          |
-| Input  | `disabled`     | `boolean`       | Default `false`; blocks interaction for interactive rows.                             |
-| Input  | `size`         | `DsSize`        | Inherits surrounding density when omitted.                                            |
-| Output | `activated`    | `Event`         | Emitted on click, or on Enter or Space for non-link clickable rows.                   |
-| Output | `focused`      | `FocusEvent`    | Emitted on focus.                                                                     |
-| Output | `blurred`      | `FocusEvent`    | Emitted on blur.                                                                      |
+| Kind   | Name           | Type            | Notes                                                                                                        |
+| ------ | -------------- | --------------- | ------------------------------------------------------------------------------------------------------------ |
+| Input  | `heading`      | `string`        | Primary text.                                                                                                |
+| Input  | `description`  | `string`        | Secondary text.                                                                                              |
+| Input  | `meta`         | `string`        | Trailing metadata text.                                                                                      |
+| Input  | `icon`         | `string`        | Leading icon name.                                                                                           |
+| Input  | `trailingIcon` | `string`        | Trailing icon name.                                                                                          |
+| Input  | `href`         | `string`        | Renders the row as a link with this href.                                                                    |
+| Input  | `target`       | `self \| blank` | Sets `target="_blank"` when `blank`.                                                                         |
+| Input  | `rel`          | `string`        | Default `noopener noreferrer` when `target` is `blank`; otherwise omitted unless set.                        |
+| Input  | `clickable`    | `boolean`       | Default `false`; makes the row interactive without a link.                                                   |
+| Input  | `selected`     | `boolean`       | Default `false`; applies the selected style and sets `aria-pressed="true"` on clickable rows without `href`. |
+| Input  | `current`      | `boolean`       | Default `false`; sets `aria-current="page"`.                                                                 |
+| Input  | `disabled`     | `boolean`       | Default `false`; blocks interaction for interactive rows.                                                    |
+| Input  | `size`         | `DsSize`        | Inherits surrounding density when omitted.                                                                   |
+| Output | `activated`    | `Event`         | Emitted on click, or on Enter or Space for non-link clickable rows.                                          |
+| Output | `focused`      | `FocusEvent`    | Emitted on focus.                                                                                            |
+| Output | `blurred`      | `FocusEvent`    | Emitted on blur.                                                                                             |
 
 A row is interactive when `href` or `clickable` is set.
-Clickable rows without `href` use `role="button"` and handle Enter and Space.
 Rows with `href` render an anchor and rely on native link behavior.
-Disabled interactive rows receive `aria-disabled="true"` and ignore activation.
+Clickable rows without `href` render a native `<button type="button">`, so Enter and Space activation is native.
+Non-interactive rows render a plain container without interactive semantics.
+Disabled interactive rows use the native disabled state or `aria-disabled="true"` and ignore activation.
 Default projected content renders inside the text area after `heading` and `description`.
+Project trailing content with `dsListItemTrailing` on a projected element, such as a badge or static indicator; it renders after `meta` and before `trailingIcon`.
 Both icons render with `aria-hidden="true"`.
 
 ### `ds-stepper`

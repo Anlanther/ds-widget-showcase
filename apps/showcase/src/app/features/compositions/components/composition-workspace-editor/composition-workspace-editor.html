@@ -1,0 +1,37 @@
+<div class="compedit__workspaces">
+    <ds-chip-list
+        data-test="compedit-workspace-select"
+        ariaLabel="Workspace"
+        selectionMode="single"
+        [options]="workspaceOptions()"
+        [value]="activeWorkspaceId()"
+        (valueChange)="onWorkspaceSelect($event)"
+    />
+
+    @if (activeWorkspace(); as workspace) {
+    <div class="compedit__workspace" data-test="compedit-workspace">
+        <header class="compedit__section-header">
+            <h3>Placements</h3>
+            <span class="compedit-meta" data-test="compedit-placement-count">
+                {{ workspace.placements.length }} widget placement{{
+                workspace.placements.length === 1 ? "" : "s" }}
+            </span>
+        </header>
+
+        <app-composition-placement-list
+            [placements]="workspace.placements"
+            [catalogueEntries]="catalogueEntries()"
+            (placementRemoved)="placementRemoved.emit($event)"
+            (placementsChanged)="placementsChanged.emit($event)"
+        />
+
+        <app-composition-link-list
+            [links]="workspace.requiredLinks"
+            [widgetTypes]="workspace.widgetTypes"
+            [widgetOptions]="placementWidgetOptions()"
+            [catalogueEntries]="catalogueEntries()"
+            (linksChanged)="requiredLinksChanged.emit($event)"
+        />
+    </div>
+    }
+</div>

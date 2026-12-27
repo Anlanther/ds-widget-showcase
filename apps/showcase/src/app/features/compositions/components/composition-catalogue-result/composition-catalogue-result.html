@@ -1,0 +1,56 @@
+<ds-card
+    variant="outlined"
+    padding="sm"
+    [heading]="entry().metadata.name"
+    [subheading]="entry().widgetType"
+    [attr.data-test]="'compcat-result-' + entry().widgetType"
+>
+    <ds-inline [wrap]="true" [gap]="1" align="center">
+        <ds-badge variant="outline" size="sm"
+            >{{ entry().metadata.category }}</ds-badge
+        >
+        @if (entry().domainId) {
+        <ds-badge variant="info" size="sm">{{ entry().domainId }}</ds-badge>
+        }
+        <ds-badge variant="neutral" size="sm">{{ entry().projectId }}</ds-badge>
+        <ds-badge variant="outline" size="sm">v{{ entry().version }}</ds-badge>
+    </ds-inline>
+    <p class="compedit-result__description">
+        {{ entry().metadata.description }}
+    </p>
+    <ds-inline [wrap]="true" [gap]="1" align="center">
+        @for (tag of entry().metadata.tags; track tag) {
+        <ds-badge variant="outline" size="sm">{{ tag }}</ds-badge>
+        } @for ( message of entry().metadata.publishes; track message ) {
+        <ds-badge variant="info" size="sm">publishes {{ message }}</ds-badge>
+        } @for ( message of entry().metadata.subscribes; track message ) {
+        <ds-badge variant="outline" size="sm"
+            >subscribes {{ message }}</ds-badge
+        >
+        }
+    </ds-inline>
+    <ds-inline
+        dsCardFooter
+        class="compedit-result__footer"
+        [wrap]="true"
+        [gap]="2"
+        align="center"
+        justify="between"
+    >
+        @if (entry().disabled) {
+        <ds-badge variant="danger" size="sm">
+            Unavailable: {{ entry().disabledReason ?? "disabled" }}
+        </ds-badge>
+        }
+        <ds-button
+            variant="outline"
+            size="sm"
+            iconStart="plus"
+            [attr.data-test]="'compcat-add-' + entry().widgetType"
+            [disabled]="entry().disabled || placed() || !canAdd()"
+            (clicked)="addRequested.emit(entry())"
+        >
+            {{ placed() ? "Added" : "Add to workspace" }}
+        </ds-button>
+    </ds-inline>
+</ds-card>

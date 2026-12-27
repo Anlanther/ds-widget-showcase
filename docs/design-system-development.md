@@ -38,7 +38,7 @@ No package deep-imports another package's source files.
 1. Edit a token library in `libs/design-system/tokens/themes/`, for example `indigo-slate.json`, `amber-sand.json`, or `sage-mist.json`, including its `dark` overrides and its `accents` and `dark.accents` palettes.
 2. Edit `libs/design-system/tokens/density.json` when changing shared density scales, including `accentWidth`.
 3. Run `npx nx run design-system-tokens:generate`.
-4. Review the updated `libs/design-system/tokens/src/lib/generated/themes.ts` and `libs/design-system/tokens/tokens.css`.
+4. Review the updated `libs/design-system/tokens/src/lib/generated/themes/` files and `libs/design-system/tokens/tokens.css`.
 5. Run `npx nx run design-system-tokens:check-generated` to confirm generated artifacts match the source.
 6. Start the local backend with `npx nx run local-backend:serve`, serve the showcase host with one or more widget remotes that display tokens, for example `npx nx run-many -t serve -p showcase widgets-send-message`, and verify the density, token libraries, light and dark mode, accent tones, and contrast behavior.
 

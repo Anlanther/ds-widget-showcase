@@ -4,6 +4,8 @@ import type {
     DateInput,
     DateOptions,
     DiffUnit,
+    MonthGridDay,
+    MonthGridOptions,
     Weekday,
     WeekendOptions,
     WeekOptions,
@@ -294,5 +296,32 @@ export abstract class CalendarMathDateService extends CalendarDateService {
             days.push(startDt.plus({ days: offset }));
         }
         return days;
+    }
+
+    /**
+     * Calendar grid for the month containing `value`, starting at `weekStartsOn`.
+     * Each entry reports whether the date belongs to that month.
+     */
+    static monthGrid(
+        value: DateInput,
+        options: MonthGridOptions = {},
+    ): MonthGridDay[] {
+        const dt = resolveDateTime(value, options.zone);
+        if (!dt.isValid) return [];
+        const weekCount = options.weekCount ?? 6;
+        if (!Number.isInteger(weekCount) || weekCount < 1) {
+            throw new RangeError("weekCount must be a positive integer.");
+        }
+        const monthStart = dt.startOf("month");
+        const start = CalendarMathDateService.startOfWeek(monthStart, options);
+        const end = start.plus({ days: weekCount * 7 - 1 });
+        return CalendarMathDateService.eachDay(start, end, options).map(
+            (date) => ({
+                date,
+                inMonth:
+                    date.year === monthStart.year &&
+                    date.month === monthStart.month,
+            }),
+        );
     }
 }

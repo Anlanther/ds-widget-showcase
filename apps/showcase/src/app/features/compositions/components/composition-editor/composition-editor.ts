@@ -7,37 +7,29 @@ import {
     output,
     signal,
 } from "@angular/core";
+import { DsEmptyState } from "@design-system/ui";
+import type { DsSelectValue } from "@design-system/forms";
+import { AppCatalogStore } from "../../../apps/state/app-catalog/app-catalog.store";
 import {
-    DsBadge,
-    DsBanner,
-    DsButton,
-    DsEmptyState,
-    DsIconButton,
-} from "@design-system/ui";
-import { DsChipList, DsInput, DsSelect } from "@design-system/forms";
-import type { DsChipListValue, DsSelectValue } from "@design-system/forms";
-import { DsGridList, DsGridTile, DsInline } from "@design-system/layout";
-import { AppCatalogStore } from "../../apps/state/app-catalog/app-catalog.store";
-import {
-    appendPlacements,
+    addWidgetToWorkspace,
     catalogueEntryLookup,
     createDraftDefinition,
-    deriveRequiredLinks,
-    mergeDerivedLinks,
     portableDefinition,
-    pruneLinks,
+    removePlacementFromWorkspace,
     workspacesForApp,
-} from "../models/composition-draft";
+} from "../../models/composition-draft";
 import type {
     CatalogueSearchEntry,
     CompositionDefinition,
     CompositionLink,
     CompositionPlacement,
     CompositionWorkspace,
-} from "../models/composition.model";
-import { CompositionsStore } from "../state/compositions.store";
-
-type PlacementField = "x" | "y" | "cols" | "rows";
+} from "../../models/composition.model";
+import { CompositionsStore } from "../../state/compositions.store";
+import { CompositionCatalogue } from "../composition-catalogue/composition-catalogue";
+import { CompositionEditorActions } from "../composition-editor-actions/composition-editor-actions";
+import { CompositionEditorMeta } from "../composition-editor-meta/composition-editor-meta";
+import { CompositionWorkspaceEditor } from "../composition-workspace-editor/composition-workspace-editor";
 
 interface EditorSource {
     readonly definition: CompositionDefinition | undefined;
@@ -53,17 +45,11 @@ function cloneDefinition(
 @Component({
     selector: "app-composition-editor",
     imports: [
-        DsBadge,
-        DsBanner,
-        DsButton,
-        DsChipList,
+        CompositionCatalogue,
+        CompositionEditorActions,
+        CompositionEditorMeta,
+        CompositionWorkspaceEditor,
         DsEmptyState,
-        DsGridList,
-        DsGridTile,
-        DsIconButton,
-        DsInline,
-        DsInput,
-        DsSelect,
     ],
     templateUrl: "./composition-editor.html",
     styleUrl: "./composition-editor.scss",
@@ -111,12 +97,6 @@ export class CompositionEditor {
     protected readonly environment = this.store.environment;
     protected readonly saving = this.store.saving;
     protected readonly catalogueEntries = this.store.catalogueEntries;
-    protected readonly catalogueLoading = this.store.catalogueLoading;
-    protected readonly catalogueError = this.store.catalogueError;
-    protected readonly catalogueQuery = this.store.catalogueQuery;
-    protected readonly catalogueDomain = this.store.catalogueDomain;
-    protected readonly catalogueProject = this.store.catalogueProject;
-    protected readonly catalogueRevision = this.store.catalogueRevision;
     protected readonly publication = computed(() => {
         const definition = this.definition();
         return definition
@@ -151,26 +131,6 @@ export class CompositionEditor {
             })),
         { debugName: "compositionEditor.ownerOptions" },
     );
-    protected readonly domainOptions = computed(
-        () => [
-            { value: "", label: "All domains" },
-            ...this.store.domainOptions().map((domainId) => ({
-                value: domainId,
-                label: domainId,
-            })),
-        ],
-        { debugName: "compositionEditor.domainOptions" },
-    );
-    protected readonly projectFilterOptions = computed(
-        () => [
-            { value: "", label: "All projects" },
-            ...this.store.projects().map((project) => ({
-                value: project.projectId,
-                label: project.projectId,
-            })),
-        ],
-        { debugName: "compositionEditor.projectFilterOptions" },
-    );
     protected readonly selectedApp = computed(() => {
         const appId = this.draft().appId;
         return this.apps().find((app) => app.id === appId);
@@ -198,13 +158,6 @@ export class CompositionEditor {
         () => this.activeWorkspace()?.key ?? "",
         { debugName: "compositionEditor.activeWorkspaceId" },
     );
-    protected readonly placementWidgetOptions = computed(() => {
-        const workspace = this.activeWorkspace();
-        return (workspace?.widgetTypes ?? []).map((widgetType) => ({
-            value: widgetType,
-            label: this.widgetLabel(widgetType),
-        }));
-    });
     protected readonly workflowIdError = computed(() => {
         const workflowId = this.draft().workflowId.trim();
         if (!this.isNew() || workflowId.length === 0) {
@@ -252,25 +205,22 @@ export class CompositionEditor {
         );
     });
 
-    protected widgetLabel(widgetType: string): string {
-        return this.entryFor(widgetType)?.metadata.name ?? widgetType;
-    }
+    private readonly catalogueLookup = computed(
+        () => catalogueEntryLookup(this.catalogueEntries()),
+        { debugName: "compositionEditor.catalogueLookup" },
+    );
 
-    protected entryFor(widgetType: string): CatalogueSearchEntry | undefined {
-        return catalogueEntryLookup(this.catalogueEntries()).get(widgetType);
-    }
+    protected readonly placementWidgetOptions = computed(() => {
+        const workspace = this.activeWorkspace();
+        const lookup = this.catalogueLookup();
+        return (workspace?.widgetTypes ?? []).map((widgetType) => ({
+            value: widgetType,
+            label: lookup.get(widgetType)?.metadata.name ?? widgetType,
+        }));
+    });
 
-    protected isPlaced(widgetType: string): boolean {
-        return (
-            this.activeWorkspace()?.widgetTypes.includes(widgetType) ?? false
-        );
-    }
-
-    protected selectWorkspace(value: DsChipListValue): void {
-        const selected = Array.isArray(value) ? value[0] : value;
-        if (typeof selected === "string") {
-            this.activeWorkspaceKey.set(selected);
-        }
+    protected selectWorkspace(workspaceKey: string): void {
+        this.activeWorkspaceKey.set(workspaceKey);
     }
 
     protected onWorkflowIdChange(value: string): void {
@@ -282,7 +232,7 @@ export class CompositionEditor {
             return;
         }
         const app = this.apps().find((item) => item.id === value);
-        const lookup = catalogueEntryLookup(this.catalogueEntries());
+        const lookup = this.catalogueLookup();
         this.updateDraft((draft) => ({
             ...draft,
             appId: value,
@@ -301,165 +251,44 @@ export class CompositionEditor {
         }
     }
 
-    protected onCatalogueQuery(value: string): void {
-        this.store.setCatalogueQuery(value);
-    }
-
-    protected onCatalogueDomain(value: DsSelectValue): void {
-        this.store.setCatalogueDomain(typeof value === "string" ? value : "");
-    }
-
-    protected onCatalogueProject(value: DsSelectValue): void {
-        this.store.setCatalogueProject(typeof value === "string" ? value : "");
-    }
-
-    protected clearCatalogueFilters(): void {
-        this.store.clearCatalogueFilters();
-    }
-
     protected addWidget(entry: CatalogueSearchEntry): void {
         const workspaceKey = this.activeWorkspace()?.key;
         if (!workspaceKey || entry.disabled) {
             return;
         }
-        const lookup = catalogueEntryLookup(this.catalogueEntries());
+        const lookup = this.catalogueLookup();
         this.updateWorkspaces((workspaces) =>
-            workspaces.map((workspace) => {
-                if (
-                    workspace.key !== workspaceKey ||
-                    workspace.widgetTypes.includes(entry.widgetType)
-                ) {
-                    return workspace;
-                }
-                const widgetTypes = [
-                    ...workspace.widgetTypes,
-                    entry.widgetType,
-                ];
-                return {
-                    ...workspace,
-                    widgetTypes,
-                    placements: appendPlacements(
-                        workspace.placements,
-                        [entry.widgetType],
-                        lookup,
-                    ),
-                    requiredLinks: mergeDerivedLinks(
-                        workspace.requiredLinks,
-                        deriveRequiredLinks(widgetTypes, lookup),
-                    ),
-                };
-            }),
+            workspaces.map((workspace) =>
+                workspace.key === workspaceKey
+                    ? addWidgetToWorkspace(workspace, entry.widgetType, lookup)
+                    : workspace,
+            ),
         );
     }
 
     protected removePlacement(placementId: string): void {
         this.updateWorkspaces((workspaces) =>
-            workspaces.map((workspace) => {
-                const placement = workspace.placements.find(
-                    (item) => item.placementId === placementId,
-                );
-                if (!placement) {
-                    return workspace;
-                }
-                const widgetTypes = workspace.widgetTypes.filter(
-                    (widgetType) => widgetType !== placement.widgetType,
-                );
-                return {
-                    ...workspace,
-                    widgetTypes,
-                    placements: workspace.placements.filter(
-                        (item) => item.placementId !== placementId,
-                    ),
-                    requiredLinks: pruneLinks(
-                        workspace.requiredLinks,
-                        widgetTypes,
-                    ),
-                };
-            }),
+            workspaces.map((workspace) =>
+                removePlacementFromWorkspace(workspace, placementId),
+            ),
         );
     }
 
-    protected updatePlacementField(
-        placementId: string,
-        field: PlacementField,
-        value: string,
+    protected onPlacementsChanged(
+        placements: readonly CompositionPlacement[],
     ): void {
-        const parsed = Number.parseInt(value, 10);
-        if (!Number.isFinite(parsed)) {
-            return;
-        }
-        this.updateWorkspaces((workspaces) =>
-            workspaces.map((workspace) => ({
-                ...workspace,
-                placements: workspace.placements.map((placement) =>
-                    placement.placementId === placementId
-                        ? { ...placement, [field]: parsed }
-                        : placement,
-                ),
-            })),
-        );
-    }
-
-    protected updateLinkMessage(linkIndex: number, message: string): void {
         this.updateActiveWorkspace((workspace) => ({
             ...workspace,
-            requiredLinks: workspace.requiredLinks.map((link, index) =>
-                index === linkIndex ? { ...link, message } : link,
-            ),
+            placements,
         }));
     }
 
-    protected updateLinkPublisher(
-        linkIndex: number,
-        value: DsSelectValue,
+    protected onRequiredLinksChanged(
+        requiredLinks: readonly CompositionLink[],
     ): void {
-        if (typeof value !== "string") {
-            return;
-        }
         this.updateActiveWorkspace((workspace) => ({
             ...workspace,
-            requiredLinks: workspace.requiredLinks.map((link, index) =>
-                index === linkIndex ? { ...link, publisher: value } : link,
-            ),
-        }));
-    }
-
-    protected updateLinkSubscribers(
-        linkIndex: number,
-        value: DsSelectValue,
-    ): void {
-        const subscribers = Array.isArray(value)
-            ? value.filter((item): item is string => typeof item === "string")
-            : typeof value === "string"
-              ? [value]
-              : [];
-        this.updateActiveWorkspace((workspace) => ({
-            ...workspace,
-            requiredLinks: workspace.requiredLinks.map((link, index) =>
-                index === linkIndex ? { ...link, subscribers } : link,
-            ),
-        }));
-    }
-
-    protected addDerivedLink(): void {
-        this.updateActiveWorkspace((workspace) => {
-            const lookup = catalogueEntryLookup(this.catalogueEntries());
-            return {
-                ...workspace,
-                requiredLinks: mergeDerivedLinks(
-                    workspace.requiredLinks,
-                    deriveRequiredLinks(workspace.widgetTypes, lookup),
-                ),
-            };
-        });
-    }
-
-    protected removeLink(linkIndex: number): void {
-        this.updateActiveWorkspace((workspace) => ({
-            ...workspace,
-            requiredLinks: workspace.requiredLinks.filter(
-                (_, index) => index !== linkIndex,
-            ),
+            requiredLinks,
         }));
     }
 
@@ -497,34 +326,6 @@ export class CompositionEditor {
             return;
         }
         this.exportRequested.emit(this.draft().workflowId);
-    }
-
-    protected placementSubtitle(placement: CompositionPlacement): string {
-        const entry = this.entryFor(placement.widgetType);
-        const parts = [placement.widgetType];
-        if (entry?.domainId) {
-            parts.push(entry.domainId);
-        }
-        if (entry?.disabled) {
-            parts.push("unavailable");
-        }
-        return parts.join(" - ");
-    }
-
-    protected placementPublishes(
-        placement: CompositionPlacement,
-    ): readonly string[] {
-        return this.entryFor(placement.widgetType)?.metadata.publishes ?? [];
-    }
-
-    protected placementSubscribes(
-        placement: CompositionPlacement,
-    ): readonly string[] {
-        return this.entryFor(placement.widgetType)?.metadata.subscribes ?? [];
-    }
-
-    protected linkLabel(link: CompositionLink): string {
-        return `${link.message} from ${link.publisher}`;
     }
 
     private updateDraft(

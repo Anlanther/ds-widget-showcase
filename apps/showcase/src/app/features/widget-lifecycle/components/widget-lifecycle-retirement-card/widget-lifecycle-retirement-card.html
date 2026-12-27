@@ -1,0 +1,24 @@
+<ds-card
+    variant="outlined"
+    heading="Retirement readiness"
+    data-test="lifecycle-retirement-card"
+>
+    <ds-badge
+        [variant]="blockers().length === 0 ? 'success' : 'outline'"
+        data-test="lifecycle-readiness"
+    >
+        {{ readiness() }}
+    </ds-badge>
+    @if (blockers().length > 0) {
+    <ul class="detail-list" data-test="lifecycle-blockers">
+        @for (blocker of blockers(); track blocker) {
+        <li>{{ blocker }}</li>
+        }
+    </ul>
+    } @else {
+    <p class="meta">
+        No active release, composition, saved placement or usage signal blocks
+        retirement in this environment.
+    </p>
+    }
+</ds-card>

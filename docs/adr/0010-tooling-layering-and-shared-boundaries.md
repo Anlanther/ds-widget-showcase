@@ -42,6 +42,7 @@ Shared primitives in `tools/shared/` contain only policy-free helpers that have 
 - Keep every existing public entrypoint as a thin permanent facade with unchanged exports and paths referenced by `package.json`, `project.json`, workflows, docs, skills, tests and generator `requireFromHere` calls.
 - Guard executable scripts with an `isMain` check and avoid module-load side effects such as reading, parsing or validating files on import.
 - Keep route modules as declarative route tables with shared route helpers and named handler functions, splitting further only when a route module approaches 160 to 180 lines or a single handler approaches 60 to 80 lines.
+- Enforce the runtime module line ceiling with the dependency-free `tools/check-tool-module-size.mjs` guard, run through `npm run test:tools` and directly through `npm run tool-conventions:check`, with an explicit allowlist for justified exceptions.
 - Record the detailed working conventions in [tool-conventions.md](../../tools/docs/tool-conventions.md).
 
 ## Alternatives considered
@@ -52,6 +53,7 @@ Shared primitives in `tools/shared/` contain only policy-free helpers that have 
 - **Create a broad utility dumping ground** - rejected because shared modules need clear admission, ownership and policy-free boundaries to avoid coupling unrelated tools.
 - **Move shared helpers without updating consumers in the same change** - rejected because permanent shims and partial migrations leave two sources of truth.
 - **Expand the first refactor pass to every tool module** - rejected because validating the layering and shared boundary on the largest modules first keeps the change reviewable and lets later work reuse the same conventions.
+- **Rely only on manual review for runtime module size** - rejected because documentation alone lets oversized modules accumulate silently; a small dependency-free guard in the existing tooling test path provides a clear report without adding a package or framework.
 
 ## Consequences
 
@@ -59,7 +61,7 @@ Shared primitives in `tools/shared/` contain only policy-free helpers that have 
 - Shared primitives remove duplicated predicates, argument parsers and selection helpers while keeping package policy local to the owning tool.
 - CLI flags, error ordering, messages, responses and exit codes remain stable during extraction because existing entrypoints stay as facades.
 - Adding a path category, validation rule or release action requires changing one focused module or rule table instead of editing a monolith.
-- The first pass covers the ten largest tool modules, and the remaining tool modules are reassessed after that pass.
+- All Node tooling runtime modules follow these conventions, and the module-size guard prevents silent growth above the documented ceiling.
 
 ## References
 
@@ -74,6 +76,7 @@ Shared primitives in `tools/shared/` contain only policy-free helpers that have 
 - [local-backend.md](../../tools/local-backend/docs/local-backend.md)
 - [deployment.md](../deployment.md)
 - `tools/shared/`
+- `tools/check-tool-module-size.mjs`
 - `tools/docs-check/check-docs.mjs`
 - `tools/releases/release-validation.mjs`
 - `tools/releases/release-state.mjs`

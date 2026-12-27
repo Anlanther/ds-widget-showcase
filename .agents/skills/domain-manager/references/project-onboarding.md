@@ -11,7 +11,7 @@ Create `configuration/projects/<project-id>.json` with the same fields as the te
 - `projectId`: kebab-case, equal to the file name, never derived from a team name.
 - `domainId`: one of the IDs in `tools/projects/domains.mjs`.
 - `description`: one line naming the capability or workflow the project owns.
-- `maintainers` and `reviewers`: team IDs that exist in `tools/local-backend/mock-identity.mjs`.
+- `maintainers` and `reviewers`: team IDs that exist in `tools/local-backend/auth/mock-identity.mjs`.
 - `supportedEnvironments` and `releaseApprovers`: every environment in `supportedEnvironments` needs explicit approver teams in `releaseApprovers`; add `production` only with explicit user approval and matching evidence in `configuration/launch-gates.json`.
 - `e2eSuites`: structured suite entries with `suiteId`, `specs`, `config`, `tier` and optional `integration: true`, for example `tests/compositions/workflow-expansion.spec.ts`. Register every root spec owned by the project and keep suite descriptors identical when multiple projects share a spec.
 - `supportRunbook`: the doc that tells support who to contact.
@@ -33,7 +33,7 @@ Add `configuration/apps/<workflow-id>/app.json` and `configuration/apps/<workflo
 - `composition.json` names the owning project in `ownerProjectId` and uses stable placement IDs, the 12-column grid and required versioned message links.
 - Fixtures reuse widget remotes owned by other projects.
 - Follow `apps/showcase/docs/compositions.md` and `tools/local-backend/docs/recipes.md` for exact record shapes.
-- Add fixture teams to `tools/local-backend/mock-identity.mjs` only when authoring in the local backend needs them.
+- Add fixture teams to `tools/local-backend/auth/mock-identity.mjs` only when authoring in the local backend needs them.
 
 ## 4. CODEOWNERS
 

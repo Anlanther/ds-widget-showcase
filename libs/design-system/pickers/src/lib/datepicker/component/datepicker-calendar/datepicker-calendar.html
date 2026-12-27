@@ -1,0 +1,42 @@
+<table class="ds-datepicker__calendar" role="grid">
+    <thead>
+        <tr>
+            @for (weekday of weekdays(); track weekday.short) {
+                <th scope="col" [attr.abbr]="weekday.long">
+                    <abbr [attr.title]="weekday.long">{{ weekday.short }}</abbr>
+                </th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @for (week of weeks(); track $index) {
+            <tr>
+                @for (day of week; track day.iso) {
+                    <td class="ds-datepicker__cell">
+                        <button
+                            type="button"
+                            class="ds-datepicker__day"
+                            [class.ds-datepicker__day--selected]="isDaySelected(day.iso)"
+                            [class.ds-datepicker__day--in-range]="isDayInRange(day.iso)"
+                            [class.ds-datepicker__day--today]="isToday(day.iso)"
+                            [class.ds-datepicker__day--other-month]="!day.inMonth"
+                            [attr.data-date]="day.iso"
+                            [attr.data-ds-overlay-focus]="dayDataFocus(day.iso)"
+                            [attr.tabindex]="dayTabIndex(day.iso)"
+                            [disabled]="isDayDisabled(day.iso)"
+                            [attr.aria-selected]="isDaySelected(day.iso) ? 'true' : null"
+                            [attr.aria-current]="isToday(day.iso) ? 'date' : null"
+                            [attr.aria-label]="longDate(day.iso)"
+                            (click)="onDayClick(day)"
+                            (focus)="onDayFocus(day.iso)"
+                            (pointerenter)="onDayHover(day.iso)"
+                            (keydown)="onDayKeydown($event, day.iso)"
+                        >
+                            {{ day.day }}
+                        </button>
+                    </td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>

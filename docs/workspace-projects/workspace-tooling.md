@@ -10,8 +10,9 @@ It validates docs index hierarchies, local Markdown links, ADR index rows, packa
 Key paths:
 
 - `tools/docs-check/check-docs.mjs` - dependency-free documentation checker CLI and `checkRepository` facade using file and line diagnostics.
-- `tools/docs-check/check-repository.mjs`, `index-check.mjs`, `markdown.mjs`, `index-table-rules.mjs`, `index-placement-rules.mjs`, `adr-index-check.mjs`, `docs-hierarchy-check.mjs`, `coverage-checks.mjs`, `text-checks.mjs` and `workspace-files.mjs` - focused check composition, index orchestration, Markdown parsing, index rule validation and filesystem discovery modules.
-- `tools/docs-check/check-docs.test.mjs` and focused `markdown.test.mjs`, `index-table-rules.test.mjs` and `index-placement-rules.test.mjs` - repository tests and pure rule tests for index hierarchies, group hubs, links, duplicates, ADR rows, README pointers, coverage and dash detection.
+- `tools/docs-check/checks/check-repository.mjs`, `checks/index-check.mjs`, `checks/adr-index-check.mjs`, `checks/docs-hierarchy-check.mjs`, `checks/coverage-checks.mjs` and `checks/text-checks.mjs` - focused check composition, index orchestration and repository checks.
+- `tools/docs-check/rules/index-table-rules.mjs` and `rules/index-placement-rules.mjs`, plus `tools/docs-check/support/markdown.mjs` and `support/workspace-files.mjs` - pure index rule validation, Markdown parsing and filesystem discovery modules.
+- `tools/docs-check/checks/check-repository.test.mjs`, `index-check.test.mjs`, `adr-index-check.test.mjs`, `docs-hierarchy-check.test.mjs`, `coverage-checks.test.mjs` and `text-checks.test.mjs`, with shared fixtures in `tools/docs-check/support/docs-check-test-helpers.mjs`, plus focused `tools/docs-check/support/markdown.test.mjs`, `tools/docs-check/rules/index-table-rules.test.mjs` and `tools/docs-check/rules/index-placement-rules.test.mjs` - repository tests for each check module and pure rule tests for index hierarchies, group hubs, links, duplicates, ADR rows, README pointers, coverage and dash detection.
 - `tools/docs-check/project.json` - `check` and `test` targets under the `docs` Nx project name.
 - `tools/docs-check/docs/check-docs.md` - validation rules, behavior and commands.
 - `tools/docs/index.md` - tooling group docs hub linking every tooling package docs index.
@@ -25,29 +26,37 @@ It serves JSON endpoints under `/api` on port `4400`, stores state in `tmp/local
 Key paths:
 
 - `tools/local-backend/server.mjs` - startup entry point and port parsing.
-- `tools/local-backend/request-handler.mjs` - CORS, route matching with path parameters, session lookup, and error handling.
-- `tools/local-backend/oauth-routes.mjs` - health and OAuth routes.
-- `tools/local-backend/catalog-routes.mjs` - route composition facade for the shared app and workspace catalog routes.
-- `tools/local-backend/app-category-routes.mjs` - authenticated `/api/app-categories` endpoint serving the canonical category registry.
-- `tools/local-backend/catalog-route-helpers.mjs`, `catalog-app-routes.mjs` and `catalog-workspace-routes.mjs` - capability checks, visibility filtering, lookup and cleanup helpers plus app and workspace route handlers.
-- `tools/local-backend/catalog.mjs` - catalog validators, app category canonicalization, slug and workspace-key helpers, and default workspace creation.
-- `tools/local-backend/app-catalog.seed.mjs` - seeded built-in app and workspace catalog records.
-- `tools/local-backend/composition-routes.mjs` - access-filtered `/api/compositions` reads and exports, revision-checked writes and imports, environment composition publications and `/api/catalogues/:environment/search`.
+- `tools/local-backend/http/request-handler.mjs` - CORS, route matching with path parameters, session lookup, and error handling.
+- `tools/local-backend/auth/oauth-routes.mjs` - health and OAuth routes.
+- `tools/local-backend/catalog/catalog-routes.mjs` - route composition facade for the shared app and workspace catalog routes.
+- `tools/local-backend/catalog/app-category-routes.mjs` - authenticated `/api/app-categories` endpoint serving the canonical category registry.
+- `tools/local-backend/catalog/catalog-route-helpers.mjs`, `catalog/catalog-app-routes.mjs` and `catalog/catalog-workspace-routes.mjs` - capability checks, visibility filtering, lookup and cleanup helpers plus app and workspace route handlers.
+- `tools/local-backend/catalog.mjs` - public facade for app category registry loading and canonicalization, catalog value helpers, input payload normalizers and stored catalog normalizers.
+- `tools/local-backend/catalog/catalog-category-registry.mjs`, `catalog/catalog-values.mjs`, `catalog/catalog-input-normalizers.mjs` and `catalog/catalog-stored-normalizers.mjs` - category registry loading and stored category canonicalization, icon tone and layout-mode checks, kebab-case slug and workspace-key helpers, default workspace creation, payload normalizers with HTTP 400 errors, and legacy stored app and workspace normalizers.
+- `tools/local-backend/catalog/app-categories.test.mjs`, `catalog-values.test.mjs`, `catalog-input-normalizers.test.mjs` and `catalog-stored-normalizers.test.mjs` - category registry route and canonicalization tests plus catalog value, input normalizer and stored normalizer tests.
+- `tools/local-backend/catalog/app-catalog.seed.mjs` - seeded built-in app and workspace catalog records.
+- `tools/local-backend/composition/composition-routes.mjs` - declarative route table for access-filtered `/api/compositions` reads and exports, revision-checked writes and imports, environment composition publications and `/api/catalogues/:environment/search`.
+- `tools/local-backend/composition/composition-authoring-handlers.mjs`, `composition/composition-publication-handlers.mjs`, `composition/composition-visibility.mjs` and `composition/composition-route-helpers.mjs` - named composition authoring and publication route handlers, session visibility filtering and route context, payload, result and catalogue snapshot helpers.
 - `tools/local-backend/composition-state.mjs` - public facade for workflow maintainer checks, composition records, import validation, publish-time validation and publication state transitions.
-- `tools/local-backend/composition-records.mjs`, `composition-authorization.mjs`, `composition-write-pipeline.mjs`, `composition-import.mjs`, `composition-publish.mjs` and `composition-publish-rules.mjs` - composition record access, authorization, shared write and import update pipeline, import use case, publication use case and pure publish validation rules.
-- `tools/local-backend/composition-search.mjs` - catalogue search filtering over access-filtered snapshots.
+- `tools/local-backend/composition/composition-records.mjs`, `composition/composition-authorization.mjs`, `composition/composition-write-pipeline.mjs`, `composition/composition-import.mjs`, `composition/composition-publish.mjs` and `composition/composition-publish-rules.mjs` - composition record access, authorization, shared write and import update pipeline, import use case, publication use case and pure publish validation rules.
+- `tools/local-backend/composition/composition-search.mjs` - catalogue search filtering over access-filtered snapshots.
 - `tools/local-backend/widget-lifecycle.mjs` - public facade for widget usage state and lifecycle report construction.
-- `tools/local-backend/widget-usage-state.mjs`, `widget-references.mjs` and `widget-lifecycle-report.mjs` - usage aggregates, composition and saved placement references, retirement blockers and report assembly.
-- `tools/local-backend/composition-state.test.mjs`, `composition-records.test.mjs`, `composition-authorization.test.mjs`, `composition-publish-rules.test.mjs`, `widget-lifecycle.test.mjs` and `widget-references.test.mjs` - import idempotency, revision, workflow maintainer, publication validation, pure rule, reference and lifecycle report tests.
-- `tools/local-backend/project-routes.mjs` - authenticated project summary and workflow maintainer flags for authoring.
+- `tools/local-backend/widget-lifecycle/widget-usage-state.mjs`, `widget-lifecycle/widget-references.mjs` and `widget-lifecycle/widget-lifecycle-report.mjs` - usage aggregates, composition and saved placement references, retirement blockers and report assembly.
+- `tools/local-backend/composition-state.test.mjs` plus `tools/local-backend/composition/composition-import.test.mjs`, `composition-write-pipeline.test.mjs`, `composition-publish.test.mjs` and `composition-search.test.mjs`, with shared fixtures in `tools/local-backend/composition/composition-test-helpers.mjs` - seed restoration, import idempotency, revision, workflow maintainer, write, publication validation and catalogue search tests.
+- `tools/local-backend/composition/composition-records.test.mjs`, `composition-authorization.test.mjs` and `composition-publish-rules.test.mjs`, plus `tools/local-backend/widget-lifecycle/widget-usage-state.test.mjs`, `widget-lifecycle-report.test.mjs` and `widget-references.test.mjs` - record access, pure authorization, publish rule, usage state, lifecycle report and reference tests.
+- `tools/local-backend/composition/composition-routes.test.mjs`, `composition-authoring-handlers.test.mjs`, `composition-publication-handlers.test.mjs` and `composition-visibility.test.mjs` - route table, request validation, session visibility filtering, write, import and publication handler tests.
+- `tools/local-backend/catalog/project-routes.mjs` - authenticated project summary and workflow maintainer flags for authoring.
 - `tools/local-backend/compositions.mjs` - shared composition fixture loading, versioned export validation, seeding, publication seeding, and normalization from `configuration/apps/<workflow-id>/composition.json`.
-- `tools/local-backend/release-routes.mjs` - release descriptor registration and reads, environment pointer promotion and rollback, availability controls, audit reads and access-filtered catalogue snapshots.
-- `tools/local-backend/releases.mjs` - release descriptor, pointer, catalogue snapshot, disabled widget and audit seeding and normalization from `configuration/` fixtures.
-- `tools/local-backend/user-routes.mjs` - authenticated user state routes, including `/api/me/widget-state` and `/api/me/apps` favourites, and capability checks.
-- `tools/local-backend/normalizers.mjs` - public facade plus focused preference, workspace, widget-state and user normalizer modules.
-- `tools/local-backend/http.mjs` - JSON responses, CORS headers, cookies, and body reading.
-- `tools/local-backend/mock-oauth.mjs`, `mock-identity.mjs` and `access-rules.mjs` - OAuth flow, personas and capabilities, and access rules.
-- `tools/local-backend/state-store.mjs`, `state-normalization.mjs` and `legacy-state-migration.mjs` - atomic serialized JSON state persistence, normalization and compatibility state migration.
+- `tools/local-backend/release/release-routes.mjs` - declarative route table for release descriptor registration and reads, environment pointer promotion and rollback, availability controls, audit reads and access-filtered catalogue snapshots.
+- `tools/local-backend/release/release-query-handlers.mjs`, `release/release-authoring-handlers.mjs` and `release/release-route-helpers.mjs` - named release query and authoring route handlers plus route context, payload, result and disabled-widget helpers.
+- `tools/local-backend/releases.mjs` - public facade for release state seeding and stored release-state normalization.
+- `tools/local-backend/release/release-seed-state.mjs`, `release/release-record-normalizers.mjs`, `release/release-catalogue-normalizer.mjs` and `release/release-state-normalization.mjs` - release descriptor, pointer, catalogue snapshot, disabled widget and audit seeding and reset from `configuration/` fixtures, pure stored record normalization rules, catalogue snapshot normalization and the release-state normalization use case.
+- `tools/local-backend/releases.test.mjs` plus `tools/local-backend/release/release-record-normalizers.test.mjs`, `release-catalogue-normalizer.test.mjs`, `release-routes.test.mjs`, `release-query-handlers.test.mjs`, `release-registration-handlers.test.mjs`, `release-pointer-handlers.test.mjs` and `release-availability-handlers.test.mjs`, with shared route fixtures in `tools/local-backend/release/release-test-helpers.mjs` - release seeding, stored record normalization, catalogue snapshot, route table, query handler and authoring handler tests.
+- `tools/local-backend/auth/user-routes.mjs` - authenticated user state routes, including `/api/me/widget-state` and `/api/me/apps` favourites, and capability checks.
+- `tools/local-backend/normalizers.mjs` - public facade over `tools/local-backend/normalizers/normalizers-preferences.mjs`, `normalizers/normalizers-workspace.mjs`, `normalizers/normalizers-widget-state.mjs`, `normalizers/normalizers-widget-collapse.mjs` and `normalizers/normalizers-user.mjs`, with shared guards in `normalizers/normalizer-primitives.mjs`, for preference, workspace widget, widget state, collapsed widget, app channel and user app favourite payloads.
+- `tools/local-backend/http/http.mjs` - JSON responses, CORS headers, cookies, and body reading.
+- `tools/local-backend/auth/mock-oauth.mjs`, `auth/mock-identity.mjs` and `auth/access-rules.mjs` - OAuth flow, personas and capabilities, and access rules.
+- `tools/local-backend/state/state-store.mjs`, `state/state-normalization.mjs` and `state/legacy-state-migration.mjs` - atomic serialized JSON state persistence, normalization and compatibility state migration.
 - `tools/local-backend/project.json` - `serve` and `test` targets; `serve` depends on `date-service:node-build`.
 - `tools/local-backend/docs/local-backend.md` and `recipes.md` - endpoints, shared app catalog, shared compositions and publications, catalogue search, state file, fixture and authoring test recipes, access rules, commands, options and devcontainer requirements.
 - `configuration/app-categories.json` - canonical app category registry, default category and category-to-accent palette mapping.
@@ -62,10 +71,18 @@ It reads each widget project's container name, dev server port, ownership metada
 
 Key paths:
 
-- `tools/local-widget-host/server.mjs` - gateway manifest, availability probing, CORS, and path-prefixed proxy.
+- `tools/local-widget-host/server.mjs` - gateway CLI entrypoint, port and public origin resolution, discovery startup and gateway lifecycle.
+- `tools/local-widget-host/gateway/gateway-server.mjs` - gateway HTTP server lifecycle, coalesced widget refresh and handler wiring.
+- `tools/local-widget-host/gateway/gateway-router.mjs` - ordered route table and request dispatch for manifest, summary, inventory, release asset and widget proxy paths.
+- `tools/local-widget-host/gateway/gateway-handlers.mjs` - named manifest, summary, inventory, release asset and widget proxy handlers plus manifest and widget summary payload builders.
+- `tools/local-widget-host/gateway/gateway-release-assets.mjs` - release asset path resolution, content types, cache headers and file streaming under `/releases/`.
+- `tools/local-widget-host/gateway/gateway-widget-proxy.mjs` - widget proxy target parsing and dev server request forwarding.
+- `tools/local-widget-host/gateway/gateway-widget-availability.mjs` - widget dev server port probing.
+- `tools/local-widget-host/gateway/gateway-http.mjs` - CORS headers and JSON, text and preflight response helpers.
+- `tools/local-widget-host/gateway/gateway-router.test.mjs`, `gateway-handlers.test.mjs`, `gateway-release-assets.test.mjs`, `gateway-widget-proxy.test.mjs`, `gateway-widget-availability.test.mjs`, `gateway-server.test.mjs` and `server.test.mjs` - routing, handler payload, release asset, proxy, availability, lifecycle and port resolution tests.
 - `tools/local-widget-host/serve-widgets.mjs` - selected widget dev server runner.
-- `tools/local-widget-host/widget-discovery.mjs` - validated widget inventory consumption and development manifest builder for grouped roots.
-- `tools/local-widget-host/widget-selection.mjs` - widget and project selection parsing and matching.
+- `tools/local-widget-host/discovery/widget-discovery.mjs` - validated widget inventory consumption and development manifest builder for grouped roots.
+- `tools/local-widget-host/discovery/widget-selection.mjs` - widget and project selection parsing and matching.
 - `tools/local-widget-host/sync-manifest.mjs` - writes `apps/showcase/public/module-federation.manifest.json` from the inventory.
 - `tools/local-widget-host/project.json` - `serve`, `serve-widgets`, `sync-manifest`, and `test` targets.
 - `tools/local-widget-host/docs/local-widget-host.md` - behavior, commands, flags, development manifest rules, and devcontainer requirements.
@@ -81,9 +98,11 @@ Key paths:
 
 - `tools/ports/ports.json` - shared workspace port registry.
 - `tools/ports/ports.mjs` and `ports.ts` - Node and typed TypeScript port accessors.
-- `tools/ports/check-ports.mjs` - registry and inventory validation, manifest sync validation, and optional `--fix` local devcontainer synchronization.
+- `tools/ports/check-ports.mjs` - registry and inventory validation, manifest sync validation, and optional `--fix` local devcontainer synchronization entrypoint.
+- `tools/ports/checks/port-checks.mjs` and `checks/devcontainer-sync.mjs`, plus `tools/ports/rules/port-registry-rules.mjs`, `rules/manifest-port-rules.mjs`, `rules/project-config-rules.mjs` and `rules/devcontainer-port-rules.mjs` - check use case, devcontainer forward-port synchronization and pure registry, manifest, project configuration and devcontainer rules.
+- `tools/ports/rules/port-registry-rules.test.mjs`, `manifest-port-rules.test.mjs`, `project-config-rules.test.mjs` and `devcontainer-port-rules.test.mjs`, plus `tools/ports/checks/devcontainer-sync.test.mjs` and `tools/ports/check-ports.test.mjs` - pure rule, devcontainer synchronization and CLI entrypoint tests.
 - `tools/ports/graph.mjs` - Nx project graph launcher.
-- `tools/ports/project.json` - `check`, `sync-devcontainer`, and `graph` targets.
+- `tools/ports/project.json` - `check`, `sync-devcontainer`, `graph`, and `test` targets.
 - `tools/ports/docs/port-registry.md` - allocated ports, consumers, commands, and change steps.
 
 ## projects
@@ -91,23 +110,25 @@ Key paths:
 `projects` is the project registry and ownership validation tooling in `tools/projects`.
 It validates the project registry, shared package maintainer records, ownership tags, widget inventory and capability metadata, the canonical app category registry and configured app seeds, shared composition fixtures, launch gates, pilot measurements and generated `.github/CODEOWNERS`.
 The shared widget inventory requires grouped widget roots, rejects unregistered groups and duplicate Nx project, widget type, container or port IDs, and checks domain folders against ownership tags.
-`npx nx run projects:check` validates all records without writing, `npx nx run projects:sync-codeowners` regenerates `.github/CODEOWNERS`, and `npx nx run projects:test` runs the registry, inventory, versioned composition export, launch gate and pilot measurement tests.
+`npx nx run projects:check` validates all records without writing, `npx nx run projects:sync-codeowners` regenerates `.github/CODEOWNERS`, and `npx nx run projects:test` runs the registry, inventory and widget metadata, versioned composition export, launch gate and pilot measurement tests.
 See [domain-ownership.md](../../configuration/docs/domain-ownership.md) and [launch-gates.md](../../configuration/docs/launch-gates.md).
 
 Key paths:
 
 - `tools/projects/check-projects.mjs` - validation entry point, error aggregation, and CODEOWNERS write flag.
-- `tools/projects/ownership-checks.mjs`, `widget-metadata-checks.mjs` and `composition-checks.mjs` - focused validation modules used by the entry point.
-- `tools/projects/project-registry.mjs`, `project-record-validation.mjs`, `shared-package-validation.mjs`, `team-validation.mjs` and `codeowners.mjs` - registry reading, record and shared-package validation, and CODEOWNERS generation.
-- `tools/projects/widget-inventory.mjs`, `widget-inventory-scan.mjs`, `widget-metadata.mjs`, `widget-config-readers.mjs` and `interop-wire-values.mjs` - grouped inventory facade, scanning, metadata AST parsing, config readers and message wire-value collection.
-- `tools/projects/app-categories.mjs` - canonical app category registry loading, validation and label resolution.
-- `tools/projects/app-seeds.mjs` - configured app seed loading and validation using canonical categories.
-- `tools/projects/composition.mjs` and focused `composition-*-validation.mjs` modules - shared composition definition validation orchestration and workspace, placement and link validators.
-- `tools/projects/composition-export.mjs` and `composition-export.test.mjs` - versioned composition export creation and validation plus canonical content comparison for idempotent imports.
-- `tools/projects/launch-gates.mjs` and `launch-gates.test.mjs` - launch-gate evidence, production approval and release reference validation.
-- `tools/projects/release-paths.mjs` - shared workspace file and release descriptor existence checks.
-- `tools/projects/pilot-measurements.mjs` plus `pilot-schema.mjs`, `cross-domain-reuse.mjs`, `pilot-timed-metrics.mjs` and `pilot-startup-metrics.mjs` - facade and loader over record schema, cross-domain reuse computation, timing budgets and startup request validation.
-- `tools/projects/pilot-measurements.test.mjs`, `cross-domain-reuse.test.mjs` and `release-paths.test.mjs` - pilot measurement tests and focused rule helper tests.
+- `tools/projects/ownership/ownership-checks.mjs` and `tools/projects/widgets/widget-metadata-checks.mjs` and `tools/projects/composition/composition-checks.mjs` - focused validation modules used by the entry point.
+- `tools/projects/project-registry.mjs` plus `tools/projects/records/project-record-validation.mjs`, `records/shared-package-validation.mjs` and `tools/projects/ownership/team-validation.mjs` and `ownership/codeowners.mjs` - registry reading, registry membership checks, record and shared-package validation, and CODEOWNERS generation.
+- `tools/projects/widget-inventory.mjs` plus `tools/projects/widgets/widget-inventory-scan.mjs`, `widgets/widget-metadata.mjs`, `widgets/widget-metadata-readers.mjs`, `widgets/widget-metadata-rules.mjs`, `widgets/widget-config-readers.mjs` and `widgets/interop-wire-values.mjs` - grouped inventory facade, scanning, metadata constants loader, AST literal readers, metadata literal rules and defaults, config readers and message wire-value collection.
+- `tools/projects/records/app-categories.mjs` - canonical app category registry loading, validation and label resolution.
+- `tools/projects/records/app-seeds.mjs` - configured app seed loading and validation using canonical categories.
+- `tools/projects/composition/composition.mjs`, `composition/composition-workspace-validation.mjs`, `composition/composition-placement-validation.mjs` and `composition/composition-link-validation.mjs` - shared composition definition validation orchestration and workspace, placement and link validators.
+- `tools/projects/widgets/widget-grouping.mjs` - widget type to domain and widget group metadata from the widget and domain group inventories for catalogue snapshots and backend reports.
+- `tools/projects/composition/composition-export.mjs` and `composition-export.test.mjs` - versioned composition export creation and validation plus canonical content comparison for idempotent imports.
+- `tools/projects/launch/launch-gates.mjs` plus `launch/launch-gate-rules.mjs`, `launch/launch-evidence-rules.mjs` and `launch/production-onboarding-rules.mjs` - launch-gate facade and loader over gate declaration, pilot evidence and production onboarding rules.
+- `tools/projects/launch/launch-gates.test.mjs`, `launch-gate-rules.test.mjs`, `launch-evidence-rules.test.mjs` and `production-onboarding-rules.test.mjs` - launch-gate loader, facade and pure rule tests.
+- `tools/projects/records/release-paths.mjs` - shared workspace file and release descriptor existence checks.
+- `tools/projects/pilot-measurements.mjs` plus `tools/projects/pilot/pilot-schema.mjs`, `pilot/cross-domain-reuse.mjs`, `pilot/pilot-timed-metrics.mjs` and `pilot/pilot-startup-metrics.mjs` - facade and loader over record schema, cross-domain reuse computation, timing budgets and startup request validation.
+- `tools/projects/pilot-measurements.test.mjs`, `tools/projects/pilot/cross-domain-reuse.test.mjs` and `tools/projects/records/release-paths.test.mjs` - pilot measurement tests and focused rule helper tests.
 - `tools/projects/domains.mjs` - domain identifier set.
 - `tools/projects/project.json` - `check`, `sync-codeowners`, and `test` targets.
 - `configuration/projects/` - one reviewed ownership record per project including shared package records.
@@ -128,16 +149,18 @@ See [widget-release-model.md](../../configuration/docs/widget-release-model.md) 
 Key paths:
 
 - `tools/releases/release-validation.mjs` - public facade for release descriptor, widget entry, test evidence and pointer fixture validation.
-- `tools/releases/release-constants.mjs`, `release-descriptor-rules.mjs`, `widget-release-rules.mjs`, `widget-compatibility-rules.mjs`, `widget-inventory-rules.mjs` and `pointer-fixture-rules.mjs` - focused validation rules for descriptor fields, widget entries, host compatibility, inventory alignment and pointer fixtures.
-- `tools/releases/release-validation.test.mjs`, `widget-compatibility-rules.test.mjs`, `widget-inventory-rules.test.mjs` and `releases.test.mjs` - facade, fixture and pure rule tests.
-- `tools/releases/host-profile.mjs` and `tools/releases/semver.mjs` - host runtime profile loading and semver range compatibility.
-- `tools/releases/catalogue.mjs` - deployed catalogue snapshot building and session access filtering.
+- `tools/releases/validation/release-constants.mjs`, `validation/release-descriptor-rules.mjs`, `validation/widget-release-rules.mjs`, `validation/widget-compatibility-rules.mjs`, `validation/widget-inventory-rules.mjs` and `validation/pointer-fixture-rules.mjs` - focused validation rules for descriptor fields, widget entries, host compatibility, inventory alignment and pointer fixtures.
+- `tools/releases/release-validation.test.mjs` plus `tools/releases/validation/release-descriptor-rules.test.mjs`, `widget-release-rules.test.mjs`, `pointer-fixture-rules.test.mjs`, `widget-compatibility-rules.test.mjs` and `widget-inventory-rules.test.mjs` - validation facade, fixture validation and pure rule tests.
+- `tools/releases/records/host-profile.mjs` and `tools/releases/records/semver.mjs` - host runtime profile loading and semver range compatibility, with range matching covered by `semver.test.mjs`.
+- `tools/releases/records/catalogue.mjs` and `catalogue.test.mjs` - deployed catalogue snapshot building, capability grouping, session access filtering and their tests.
+- `tools/releases/records/release-fixtures.mjs` and `release-fixtures.test.mjs` - release descriptor and pointer fixture readers, configuration loading and validation with collected errors, seed pointer environment shaping and fixture loading tests.
 - `tools/releases/release-state.mjs` - public facade for descriptor registration, promotion, rollback, availability and audit state transitions.
-- `tools/releases/release-state-access.mjs`, `release-action-pipeline.mjs`, `promote-release.mjs`, `rollback-release.mjs`, `disable-widget.mjs` and `register-release.mjs` - release record access, shared authorization, pointer, catalogue and commit pipeline, and focused action use cases.
-- `tools/releases/release-state.test.mjs` and `release-action-pipeline.test.mjs` - state facade, fixture workflow and shared pipeline tests.
-- `tools/releases/registry-assets.mjs` and `tools/releases/publish-release.mjs` - immutable asset digesting and publication.
+- `tools/releases/state/release-state-access.mjs`, `state/release-action-pipeline.mjs`, `state/promote-release.mjs`, `state/rollback-release.mjs`, `state/disable-widget.mjs` and `state/register-release.mjs` - release record access, shared authorization, pointer, catalogue and commit pipeline, and focused action use cases.
+- `tools/releases/state/release-state-access.test.mjs`, `register-release.test.mjs`, `promote-release.test.mjs`, `rollback-release.test.mjs`, `disable-widget.test.mjs` and `release-action-pipeline.test.mjs` - state access, registration, promotion, rollback, availability and shared pipeline tests.
+- `tools/releases/state/release-test-helpers.mjs` - shared package-local fixture context, session and descriptor lookup helpers for the release tests.
+- `tools/releases/publishing/registry-assets.mjs`, `publish-release.mjs`, `publishing/publish-release-options.mjs`, `publishing/publish-descriptor.mjs`, `publishing/publish-release-use-case.mjs` and `publishing/publish-release-cli.mjs` - immutable asset digesting and publication; `publish-release.mjs` is the guarded CLI entrypoint over options parsed through `tools/shared/cli/cli-args.mjs`, descriptor preparation, the publish use case and the text adapter.
+- `tools/releases/publishing/publish-release.test.mjs`, `publish-release-options.test.mjs`, `publish-descriptor.test.mjs`, `publish-release-use-case.test.mjs` and `registry-assets.test.mjs` - publish CLI, option parsing, descriptor, descriptor writing and directory digest tests.
 - `tools/releases/check-releases.mjs` - fixture and optional published asset verification entry point.
-- `tools/releases/releases.test.mjs` - compatibility, pointer, catalogue, access and digest tests.
 - `tools/releases/project.json` - `check`, `publish`, and `test` targets.
 - `tools/releases/docs/releases.md` - record schemas, commands, compatibility rules and activation behavior.
 - `configuration/host/runtime-profile.json`, `configuration/releases/` and `configuration/environments/` - host profile and release fixture records.
@@ -152,16 +175,22 @@ See [plan-e2e.md](../../tools/test-plan/docs/plan-e2e.md).
 Key paths:
 
 - `tools/test-plan/plan-e2e.mjs` - stable CLI entrypoint and `resolveE2ePlan` facade.
-- `tools/test-plan/plan-catalog.mjs`, `plan-context.mjs`, `plan-loader.mjs` and `plan-resolver.mjs` - catalog and context loading plus ordered path rule resolution.
-- `tools/test-plan/path-rules/` - one module per path category and the ordered registry in `index.mjs`.
-- `tools/test-plan/plan-cli.mjs`, `plan-filter.mjs` and `git-changed-paths.mjs` - CLI options and output, suite filtering and git changed paths.
-- `tools/test-plan/plan-e2e.test.mjs`, `plan-resolver.test.mjs`, `plan-catalog.test.mjs` and `plan-filter.test.mjs` - integration, resolver rule, plan formatting and filter tests.
+- `tools/test-plan/plan/plan-catalog.mjs`, `plan/plan-context.mjs`, `plan/plan-loader.mjs` and `plan/plan-resolver.mjs` - catalog and context loading plus ordered path rule resolution.
+- `tools/test-plan/path-rules/` - one module per path category and the ordered registry in `path-rules/index.mjs`.
+- `tools/test-plan/plan/plan-cli.mjs` and `plan/plan-filter.mjs`, plus `tools/test-plan/git/git-changed-paths.mjs` - CLI options and output, suite filtering and git changed paths.
+- `tools/test-plan/plan-e2e.test.mjs`, `tools/test-plan/plan/plan-resolver.test.mjs`, `tools/test-plan/path-rules/*.test.mjs`, `tools/test-plan/plan/plan-catalog.test.mjs` and `tools/test-plan/plan/plan-filter.test.mjs`, with shared read model fixtures in `tools/test-plan/plan/plan-test-helpers.mjs` - integration, resolver precedence, path rule, plan formatting and filter tests.
 - `tools/test-plan/project.json` - `plan` and `test` targets.
 - `tools/test-plan/docs/plan-e2e.md` - change classification table, module layout, commands and related docs.
 
+## tooling-conventions
+
+`tools/docs/tool-conventions.md` defines the layering, module boundaries, contracts, shared-layer admission and validation rules for Node tooling under `tools/`.
+`tools/check-tool-module-size.mjs` enforces the 250-line hard ceiling for runtime `.mjs` modules under `tools/`, ignores `*.test.mjs` files and uses `OVERSIZED_MODULE_ALLOWLIST` for justified exceptions; `npm run test:tools` runs its guard test and `npm run tool-conventions:check` reports oversized runtime tool modules directly.
+
 ## shared
 
-`tools/shared` contains policy-free primitives shared by tool packages: validation guards in `validation.mjs`, declarative CLI parsing in `cli-args.mjs`, failure results in `results.mjs`, selection token helpers in `selection-tokens.mjs` and text helpers in `text.mjs`.
+`tools/shared` contains policy-free primitives shared by tool packages: validation guards in `validation/validation.mjs`, declarative CLI parsing in `cli/cli-args.mjs`, failure results in `results/results.mjs`, selection token helpers in `selection/selection-tokens.mjs` and text helpers in `text/text.mjs`.
+Domain helpers such as project registry membership checks stay in their owning package, and the deploy and release CLIs parse arguments through `parseCliArgs`.
 Tests for the shared primitives live beside the modules and run through `npm run test:tools`.
 Admission and contracts are defined in [tool-conventions.md](../../tools/docs/tool-conventions.md).
 

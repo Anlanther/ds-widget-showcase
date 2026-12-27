@@ -17,6 +17,7 @@ Templates and styles use `templateUrl` and `styleUrl` paths relative to the comp
 - `ds-badge`
 - `ds-avatar`
 - `ds-card`
+- `ds-definition-list`
 - `ds-header`
 - `ds-icon-tile`
 - `ds-empty-state`
@@ -212,6 +213,34 @@ The card header composes `ds-header` for the icon tile, heading, subheading, and
 When `accentTone` is set, the card renders a decorative top accent line with a `.ds-card[data-accent]::before` pseudo-element.
 The line uses `var(--ds-accent-width)` for its height, inherits the card's top corner radii, stays non-interactive with `pointer-events: none`, and uses `var(--ds-accent-color-<key>)` with a neutral fallback.
 It does not change the card border width or layout and preserves variant, selected, hover, disabled, and box-shadow behavior; the category badge or other text content remains responsible for exposing meaning.
+
+### `ds-definition-list`
+
+Semantic definition list built on `<dl>`, `<dt>`, and `<dd>` for label and value facts.
+`DsDefinitionItem` is a template directive projected as `<ng-template dsDefinitionItem>` children.
+
+| Kind      | Name               | Type                 | Notes                                                    |
+| --------- | ------------------ | -------------------- | -------------------------------------------------------- |
+| Component | `DsDefinitionList` | `ds-definition-list` | Renders the definition list container.                   |
+| Directive | `DsDefinitionItem` | `[dsDefinitionItem]` | Provides the `label` input and projected value template. |
+
+| Kind  | Name    | Type                | Notes                                                                       |
+| ----- | ------- | ------------------- | --------------------------------------------------------------------------- |
+| Input | `label` | `string` (required) | Item label rendered in `<dt>`.                                              |
+| Input | `size`  | `DsSize`            | Container-only density override; inherits surrounding density when omitted. |
+
+```html
+<ds-definition-list>
+    <ng-template dsDefinitionItem label="Status">{{ status() }}</ng-template>
+    <ng-template dsDefinitionItem label="Owners">
+        <ds-badge variant="info">{{ owners() }}</ds-badge>
+    </ng-template>
+</ds-definition-list>
+```
+
+The value template renders inside `<dd>`, so callers keep conditional blocks, pipes, badges, and `data-test` attributes on their own elements.
+Labels and values sit side by side at `md` breakpoint and above, and stack in a single column below `md`.
+Spacing and typography use density tokens and the shared responsive mixins.
 
 ### `ds-header`
 

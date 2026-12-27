@@ -57,7 +57,7 @@ Production hosting, endpoints, credentials, storage, and named release approvers
 - Record the current host contract version, installed shared-runtime singleton versions, and approved remote origins in `configuration/host/runtime-profile.json`, and require `projects:check` and `releases:check` to keep the profile and `WIDGET_HOST_CONTRACT_VERSION` aligned.
 - Validate release entries against the widget inventory so widget type, container, owning project, display metadata, capabilities, host contract, singleton requirements, and state schema version match metadata.
 - Require immutable remote-entry paths `/releases/widgets/<project>/<widget>/<version>/remoteEntry.js` on approved origins without query strings or fragments.
-- Implement minimal semver range satisfaction in `tools/releases/semver.mjs` and require the host contract version and every installed singleton version to satisfy its range; reject unknown singletons, invalid ranges, duplicate widget types or containers, unapproved origins, mismatched ownership, and missing or failed integration evidence before catalogue publication.
+- Implement minimal semver range satisfaction in `tools/releases/records/semver.mjs` and require the host contract version and every installed singleton version to satisfy its range; reject unknown singletons, invalid ranges, duplicate widget types or containers, unapproved origins, mismatched ownership, and missing or failed integration evidence before catalogue publication.
 - Keep state schema versions in release descriptors and require rollback procedures to keep widget state readable across the rollback window or document recovery; treat `loaded-first` sharing as local preview behavior only.
 
 ### Manual widget deployment workflow and mock environment
@@ -108,7 +108,7 @@ Production hosting, endpoints, credentials, storage, and named release approvers
 - `tools/deploy/environments.mjs`
 - `tools/deploy/widget-selection.mjs`
 - `tools/deploy/deploy-widgets.mjs`
-- `tools/releases/semver.mjs`
+- `tools/releases/records/semver.mjs`
 - `.github/workflows/manual-deploy-showcase.yml`
 - `.github/workflows/manual-deploy-storybook.yml`
 - `.github/workflows/manual-deploy-widgets.yml`

@@ -1,0 +1,47 @@
+@use "index" as ds;
+
+:host {
+    display: contents;
+}
+
+.compedit__catalogue {
+    @include ds.surface();
+    @include ds.stack(3);
+    padding: var(--ds-space-4);
+}
+
+.compedit__section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-2);
+}
+
+.compedit__section-header h3 {
+    @include ds.heading(lg);
+    margin: 0;
+}
+
+.compedit__section-header p {
+    margin: var(--ds-space-1) 0 0;
+}
+
+.compedit-meta {
+    @include ds.muted-text(sm);
+}
+
+.compedit__catalogue-search {
+    flex: 1 1 280px;
+    min-width: 0;
+}
+
+.compedit__catalogue-list {
+    @include ds.stack(3);
+}
+
+@include ds.breakpoint-down(md) {
+    .compedit__catalogue {
+        padding: var(--ds-space-3);
+    }
+}

@@ -15,6 +15,7 @@ export * from "./lib/components/drag-handle/drag-handle";
 export * from "./lib/components/badge/badge";
 export * from "./lib/components/avatar/avatar";
 export * from "./lib/components/card/card";
+export * from "./lib/components/definition-list/definition-list";
 export * from "./lib/components/header/header";
 export * from "./lib/components/progress/progress";
 export * from "./lib/components/ripple/ripple";

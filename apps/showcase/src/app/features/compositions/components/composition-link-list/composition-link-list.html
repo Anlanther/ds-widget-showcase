@@ -1,0 +1,62 @@
+<ds-card
+    variant="outlined"
+    padding="md"
+    heading="Required message links"
+    data-test="compedit-links"
+>
+    <ds-button
+        dsCardHeaderAction
+        variant="outline"
+        size="sm"
+        iconStart="plus"
+        data-test="compedit-link-add"
+        [disabled]="widgetTypes().length === 0"
+        (clicked)="addDerivedLink()"
+    >
+        Add derived link
+    </ds-button>
+    @if (links().length === 0) {
+    <p class="compedit-meta" data-test="compedit-links-empty">
+        No required versioned message links yet. Adding widgets with matching
+        publish and subscribe capabilities suggests links automatically.
+    </p>
+    } @else {
+    <div class="compedit__link-list">
+        @for (link of links(); track $index) {
+        <ds-card variant="outlined" padding="sm" data-test="compedit-link">
+            <ds-stack [gap]="2" align="end">
+                <ds-input
+                    data-test="compedit-link-message"
+                    label="Message"
+                    placeholder="research.instrument-selected.v1"
+                    [value]="link.message"
+                    (valueChange)="updateMessage($index, $event)"
+                />
+                <ds-select
+                    data-test="compedit-link-publisher"
+                    label="Publisher"
+                    [options]="widgetOptions()"
+                    [value]="link.publisher || null"
+                    (valueChange)="updatePublisher($index, $event)"
+                />
+                <ds-select
+                    data-test="compedit-link-subscribers"
+                    label="Subscribers"
+                    [multiple]="true"
+                    [options]="widgetOptions()"
+                    [value]="link.subscribers"
+                    (valueChange)="updateSubscribers($index, $event)"
+                />
+                <ds-icon-button
+                    icon="trash"
+                    label="Remove message link"
+                    variant="ghost"
+                    data-test="compedit-link-remove"
+                    (clicked)="removeLink($index)"
+                />
+            </ds-stack>
+        </ds-card>
+        }
+    </div>
+    }
+</ds-card>

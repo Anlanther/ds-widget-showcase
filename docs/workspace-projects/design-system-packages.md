@@ -47,8 +47,8 @@ Key paths:
 
 - `libs/design-system/tokens/themes/` - source files for the `indigo-slate`, `amber-sand`, and `sage-mist` token libraries, including light and dark accent palettes.
 - `libs/design-system/tokens/density.json` - source of truth for shared density token values including `accentWidth`.
-- `libs/design-system/tokens/scripts/generate.mjs` - generator for typed token libraries and static CSS, including accent key and color validation.
-- `libs/design-system/tokens/src/lib/generated/themes.ts` - generated token library definitions and default token objects.
+- `libs/design-system/tokens/scripts/generate.mjs` - generator entry point for typed token libraries and static CSS, including accent key and color validation, with modules under `scripts/lib/`.
+- `libs/design-system/tokens/src/lib/generated/themes/` - generated per-theme token objects, shared density scales, and barrel with token library definitions and default token objects.
 - `libs/design-system/tokens/tokens.css` - generated static CSS custom properties for every token library, accent palette, color scheme, and density.
 - `libs/design-system/tokens/src/lib/css.ts` - runtime CSS generation for token overrides, including accent replacements and additions.
 - `libs/design-system/tokens/src/lib/types.ts` - token group interfaces including `DsAccentTokens` and `DsDensityTokens`.

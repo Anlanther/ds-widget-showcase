@@ -70,7 +70,7 @@ Access control must be backend-authoritative with groups, roles, and capabilitie
 
 ### Admin-managed app and workspace catalog
 
-- Store the shared catalog in backend state at `state.catalog` as `{ seeded, apps }`, seeded from `tools/local-backend/app-catalog.seed.mjs`, with seeded apps using stable IDs (`builtin:interopability-test`, `builtin:console-lab`, `builtin:orders`, `origin: "builtin"`), workspace keys, and widget placements.
+- Store the shared catalog in backend state at `state.catalog` as `{ seeded, apps }`, seeded from `tools/local-backend/catalog/app-catalog.seed.mjs`, with seeded apps using stable IDs (`builtin:interopability-test`, `builtin:console-lab`, `builtin:orders`, `origin: "builtin"`), workspace keys, and widget placements.
 - Create managed apps with `managed:<uuid>` IDs, an `origin: "managed"` marker, a default `workspace` key, and immutable slugs and workspace keys generated with `uniqueSlug()` and `uniqueWorkspaceKey()`.
 - Keep per-user records to preferences, workspace widgets, favourites, channel selections, collapse, and widget state; migrate legacy `createdApps`, `created:` IDs, and `workspaceMetadata` overrides into the shared catalog, and keep legacy `created:` IDs visible through `AccessService`.
 - Expose CRUD routes for `/api/apps` and `/api/apps/:appId/workspaces`, return visible apps only, require `manageApps` or `manageWorkspaces`, return `401`, `403`, `404`, `400`, and `409` (deleting the last workspace), and cascade app deletion by pruning every user's matching favourites, channel selections, workspace widgets, legacy metadata, and widget state keys.
@@ -115,5 +115,5 @@ Access control must be backend-authoritative with groups, roles, and capabilitie
 - `apps/showcase/src/app/core/state/auth.service.ts`
 - `apps/showcase/src/app/core/state/access.service.ts`
 - `apps/showcase/src/app/features/apps/state/app-catalog/app-catalog.store.ts`
-- `tools/local-backend/user-routes.mjs`
-- `tools/local-backend/catalog-routes.mjs`
+- `tools/local-backend/auth/user-routes.mjs`
+- `tools/local-backend/catalog/catalog-routes.mjs`

@@ -106,7 +106,7 @@ Each named token library defines light and dark palettes, and libraries may chan
 - Treat `accents` as an open-ended palette group: resolve categorical `accentTone` keys to `var(--ds-accent-color-<key>)` with a neutral fallback instead of hardcoding a finite list, and keep keys generic so token libraries stay product-agnostic; runtime overrides may replace or add keys.
 - Use `--ds-accent-width` for accent lines and similar indicators instead of per-component widths, and keep accent keys out of progress or slider tracks.
 - When a new shared dimension is required, add it to `libs/design-system/tokens/density.json` and run `npx nx run design-system-tokens:generate`.
-- Do not edit the generated `libs/design-system/tokens` artifacts by hand: `src/lib/generated/themes.ts`, `tokens.css`, `base.css`, and `themes/*.css`.
+- Do not edit the generated `libs/design-system/tokens` artifacts by hand: `src/lib/generated/themes/`, `tokens.css`, `base.css`, and `themes/*.css`.
 - Verify every token library in both light and dark color schemes through `provideDesignSystem({ theme, colorScheme })`, the showcase switches, or `DsDesignSystemService.setTheme()` and `setColorScheme()`.
 - Verify runtime overrides through `provideDesignSystem({ tokens, densityScales })` or `DsDesignSystemService.setThemeTokens()` and `setDensityScale()`, including replacing an accent key and adding a custom accent key.
 - Verify accent components with multiple configured accent keys, the neutral fallback, and the no-accent default across token libraries, light and dark schemes, and all densities.
@@ -117,6 +117,9 @@ Each named token library defines light and dark palettes, and libraries may chan
 - Follow `.github/instructions/angular-instructions.md` for Angular conventions: omit `standalone: true`, do not set `changeDetection` explicitly because `OnPush` is the default in Angular v22+, use signals and `computed()`, use `inject()`, put host bindings in the `host` object, use native control flow, and use `class`/`style` bindings instead of `ngClass`/`ngStyle`.
 - Use the `ds-` selector prefix, `Ds` class prefix, and kebab-case file names.
 - Place components in a component family folder under the package's `src/lib/` (for `@design-system/ui`, under `src/lib/components/`).
+- Split a component that exceeds 500 lines or combines several responsibilities into focused subcomponents, keeping orchestration and the public API in the parent component.
+  Place each subcomponent in its own folder under `<component-family>/component/<subcomponent-name>/`, for example `src/lib/datepicker/component/datepicker-panel/datepicker-panel.ts`, with colocated `.html` and `.scss` files.
+  Keep subcomponents internal unless they are intentionally exported, and move pure logic into sibling `<component>.utils.ts` and shared types into `<component>.types.ts` files.
 - Split templates and styles into `.html` and `.scss` files with `templateUrl` and `styleUrl` relative to the component TS file; template-free primitives such as `ds-ripple` may omit them.
 - Export the component from `libs/design-system/<domain>/src/index.ts`.
 - Form controls in `@design-system/forms` implement `ControlValueAccessor` and handle disabled, readonly, required, invalid, and touched states.

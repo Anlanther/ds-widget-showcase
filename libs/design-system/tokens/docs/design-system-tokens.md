@@ -17,9 +17,11 @@ Every token library also defines a `dark` palette with matching keys for its col
 ## Source and generated files
 
 Token library sources live in `libs/design-system/tokens/themes/*.json` and the shared density scales live in `libs/design-system/tokens/density.json`.
-The generator script reads those files and writes two artifacts:
+The generator entry point is `libs/design-system/tokens/scripts/generate.mjs`, with modules under `scripts/lib/`. It reads those files and writes:
 
-- `libs/design-system/tokens/src/lib/generated/themes.ts` with typed token library definitions, light and dark token objects, and defaults.
+- `libs/design-system/tokens/src/lib/generated/themes/index.ts` with the ordered token library definitions, defaults, and `GeneratedDsThemeId`.
+- `libs/design-system/tokens/src/lib/generated/themes/density.ts` with the shared density scale tokens.
+- `libs/design-system/tokens/src/lib/generated/themes/theme-<id>.ts` with one token library's light and dark token objects.
 - `libs/design-system/tokens/tokens.css` with static CSS custom properties for `:root`, every `[data-ds-theme='<id>']` selector, light and dark colour scheme selectors, and every density selector.
 - `libs/design-system/tokens/base.css` with `:root` defaults and the `[data-ds-color-scheme]` fallbacks only.
 - `libs/design-system/tokens/themes/<id>.css` with the `[data-ds-theme='<id>']` light and dark blocks plus the density blocks for that token library.
@@ -36,6 +38,8 @@ Verify that generated files are current, for example in CI:
 ```sh
 npx nx run design-system-tokens:check-generated
 ```
+
+Generating also removes stale `generated/themes/theme-<id>.ts` files, and `check-generated` fails if any unexpected generated file remains.
 
 The generator validates that the required theme sections exist, that every token library defines the same keys, that every library defines `dark.colors` with the same keys as `theme.colors` plus optional matching `dark` sections, that `sm`, `md`, and `lg` density scales define the same keys, and that every colour token in both schemes is a non-empty string.
 It also validates that `accents` keys are safe kebab-case identifiers, that accent values are non-empty color strings, that every token library defines the same accent keys, and that `dark.accents` overrides match the light accent keys.

@@ -99,7 +99,7 @@ export class AppCatalogStore {
 }
 ```
 
-- Seed built-in catalog records in the backend, such as `tools/local-backend/app-catalog.seed.mjs`, instead of defining apps or workspaces in showcase constants.
+- Seed built-in catalog records in the backend, such as `tools/local-backend/catalog/app-catalog.seed.mjs`, instead of defining apps or workspaces in showcase constants.
 - Check `AccessService` capability signals such as `canManageApps` and `canManageWorkspaces` before offering mutations in components, and enforce the same capabilities in the backend with `403` responses.
 - Keep per-user state such as favourites in a separate store that references catalog IDs; do not copy shared catalog records into per-user snapshots.
 - When a catalog record is deleted, prune dependent per-user state through backend cascade cleanup and shell reconciliation, including favourites, widget state, channel selections, and open tabs.

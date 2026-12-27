@@ -4,7 +4,7 @@ import { DsBanner, DsButton } from "@design-system/ui";
 import { DsStack } from "@design-system/layout";
 import { DsDialog, DsDialogFooter } from "@design-system/overlays";
 import { of } from "rxjs";
-import { CompositionsPersistence } from "../state/compositions.persistence";
+import { CompositionsPersistence } from "../../state/compositions.persistence";
 
 @Component({
     selector: "app-composition-export-dialog",

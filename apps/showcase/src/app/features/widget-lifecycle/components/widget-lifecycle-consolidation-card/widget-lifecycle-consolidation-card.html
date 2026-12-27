@@ -1,0 +1,35 @@
+<ds-card
+    variant="outlined"
+    heading="Consolidation signals"
+    data-test="lifecycle-consolidation-card"
+>
+    @if (candidates().length === 0) {
+    <p class="meta">
+        No overlapping capability, tag, channel or workflow signals were found
+        for this widget.
+    </p>
+    } @else {
+    <p class="meta">
+        Advisory signals only. Record replacement or merge intent in the
+        reviewed lifecycle registry before acting.
+    </p>
+    <ds-list
+        data-test="lifecycle-candidates"
+        [dense]="true"
+        [divided]="true"
+        ariaLabel="Consolidation candidates"
+    >
+        @for (candidate of candidates(); track candidate.widget.widgetType) {
+        <ds-list-item
+            [heading]="candidate.widget.name"
+            [description]="candidate.reasons.join(' / ')"
+            [clickable]="true"
+            [attr.data-test]="
+                'lifecycle-candidate-' + candidate.widget.widgetType
+            "
+            (activated)="candidateSelected.emit(candidate.widget.widgetType)"
+        />
+        }
+    </ds-list>
+    }
+</ds-card>

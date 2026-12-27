@@ -1,0 +1,62 @@
+<div class="compedit__meta">
+    <ds-grid-list cols="auto" minColWidth="220px" gutter="md">
+        <ds-grid-tile>
+            <ds-input
+                data-test="compedit-workflow-id"
+                label="Workflow ID"
+                hint="Stable kebab-case identifier used by the composition API"
+                [value]="workflowId()"
+                [readonly]="!isNew()"
+                [required]="isNew()"
+                [error]="workflowIdError()"
+                (valueChange)="workflowIdChange.emit($event)"
+            />
+        </ds-grid-tile>
+        <ds-grid-tile>
+            <ds-select
+                data-test="compedit-app"
+                label="App"
+                placeholder="Select an app"
+                [options]="appOptions()"
+                [value]="appId() || null"
+                (valueChange)="appChange.emit($event)"
+            />
+        </ds-grid-tile>
+        <ds-grid-tile>
+            <ds-select
+                data-test="compedit-owner"
+                label="Owner project"
+                placeholder="Select a project you maintain"
+                [options]="ownerOptions()"
+                [value]="ownerProjectId() || null"
+                (valueChange)="ownerChange.emit($event)"
+            />
+        </ds-grid-tile>
+    </ds-grid-list>
+    @if (publication(); as published) {
+    <ds-inline [wrap]="true" [gap]="2" align="center">
+        <ds-badge
+            variant="success"
+            icon="check"
+            data-test="compedit-publication"
+        >
+            Published revision {{ published.definitionRevision }} in {{
+            published.environment }} (publication {{ published.publicationRevision
+            }}, catalogue {{ published.catalogueRevision }})
+        </ds-badge>
+        @if (hasUnpublishedChanges()) {
+        <ds-badge variant="warning" data-test="compedit-unpublished">
+            Draft changes not yet published
+        </ds-badge>
+        } @else {
+        <ds-badge variant="outline" data-test="compedit-published-current">
+            Published revision matches the saved draft
+        </ds-badge>
+        }
+    </ds-inline>
+    } @else if (definition()) {
+    <ds-badge variant="warning" data-test="compedit-unpublished">
+        Not yet published to {{ environment() }}
+    </ds-badge>
+    }
+</div>

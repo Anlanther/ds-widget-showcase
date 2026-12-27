@@ -1,0 +1,57 @@
+<div
+    class="widget-lifecycle__toolbar"
+    role="search"
+    aria-label="Search and filter widgets"
+>
+    <ds-inline [wrap]="true" [gap]="2" align="end">
+        <ds-input
+            class="widget-lifecycle__search"
+            data-test="lifecycle-search"
+            type="search"
+            ariaLabel="Search widgets"
+            placeholder="Search by name, type, project, group or tag"
+            prefixIcon="search"
+            [clearable]="true"
+            [value]="query()"
+            (valueChange)="queryChange.emit($event)"
+        />
+        <ds-select
+            data-test="lifecycle-domain-filter"
+            ariaLabel="Filter widgets by domain"
+            [options]="domainOptions()"
+            [value]="domainId()"
+            (valueChange)="onDomainChange($event)"
+        />
+        <ds-select
+            data-test="lifecycle-capability-group-filter"
+            ariaLabel="Filter widgets by capability group"
+            [options]="groupOptions()"
+            [value]="groupId()"
+            (valueChange)="onGroupChange($event)"
+        />
+        <ds-select
+            data-test="lifecycle-status-filter"
+            ariaLabel="Filter widgets by lifecycle status"
+            [options]="statusOptions"
+            [value]="status()"
+            (valueChange)="onStatusChange($event)"
+        />
+        <ds-select
+            data-test="lifecycle-attention-filter"
+            ariaLabel="Filter widgets by attention signal"
+            [options]="attentionOptions"
+            [value]="attention()"
+            (valueChange)="onAttentionChange($event)"
+        />
+        @if (hasFilters()) {
+        <ds-button
+            variant="outline"
+            iconStart="x"
+            data-test="lifecycle-clear-filters"
+            (clicked)="clearFilters.emit()"
+        >
+            Clear filters
+        </ds-button>
+        }
+    </ds-inline>
+</div>

@@ -3,8 +3,8 @@ import { DsBanner, DsButton } from "@design-system/ui";
 import { DsInput } from "@design-system/forms";
 import { DsStack } from "@design-system/layout";
 import { DsDialog, DsDialogFooter } from "@design-system/overlays";
-import { workflowIdFromExportDocument } from "../models/composition-document";
-import type { CompositionDefinition } from "../models/composition.model";
+import { workflowIdFromExportDocument } from "../../models/composition-document";
+import type { CompositionDefinition } from "../../models/composition.model";
 
 export interface CompositionImportSubmission {
     readonly document: unknown;

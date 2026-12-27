@@ -9,9 +9,10 @@ It reads the authenticated `GET /api/widget-lifecycle` report through `WidgetLif
 - `shell-routes.ts` maps `/widget-lifecycle` to the tab and route reconciliation treats it as a permanent tab.
 - `WidgetLifecycleStore` is route-scoped and loads the report with `rxResource()` for the selected `development` or `preview` environment.
 - `WidgetLifecyclePersistence` and `widget-lifecycle.parsers.ts` validate the response before the page uses it.
-- Search, domain, capability group, status and attention filters are component-local signals.
+- Search, domain, capability group, status and attention filters are component-local signals owned by [widget-lifecycle-page.ts](../src/app/features/widget-lifecycle/widget-lifecycle-page.ts).
 - The capability group filter offers the registered groups for the selected domain, resets its selection when the domain changes, and offers all registered groups across domains while no domain is selected.
 - The page selects a widget from the filtered inventory and derives consolidation candidates from shared capability group, category, tags, message channels and workflow reach.
+- Filter matching and option derivation live in [widget-lifecycle-filters.ts](../src/app/features/widget-lifecycle/models/widget-lifecycle-filters.ts), consolidation scoring lives in [widget-lifecycle-analysis.ts](../src/app/features/widget-lifecycle/models/widget-lifecycle-analysis.ts), and grouping, status, review, usage and readiness labels live in [widget-lifecycle-presenters.ts](../src/app/features/widget-lifecycle/models/widget-lifecycle-presenters.ts).
 
 ## Usage telemetry
 
@@ -21,7 +22,8 @@ The service does not read widget content or message payloads, ignores telemetry 
 
 ## Lifecycle and retirement views
 
-The detail panel shows ownership, release availability, composition placements, saved user placements, usage counts and host-recorded usage recency.
+The page composes [widget-lifecycle-metrics.ts](../src/app/features/widget-lifecycle/components/widget-lifecycle-metrics/widget-lifecycle-metrics.ts), [widget-lifecycle-toolbar.ts](../src/app/features/widget-lifecycle/components/widget-lifecycle-toolbar/widget-lifecycle-toolbar.ts), [widget-lifecycle-inventory.ts](../src/app/features/widget-lifecycle/components/widget-lifecycle-inventory/widget-lifecycle-inventory.ts) and [widget-lifecycle-detail.ts](../src/app/features/widget-lifecycle/components/widget-lifecycle-detail/widget-lifecycle-detail.ts).
+The detail panel shows ownership, release availability, composition placements, saved user placements, usage counts and host-recorded usage recency through dedicated lifecycle, usage, adoption, ownership, retirement and consolidation card components.
 Retirement blockers come from the backend report and avoid treating catalogue availability or composition declarations as active usage.
 Consolidation candidates are advisory signals only; reviewed replacement, merge and removal decisions live in `configuration/widgets/<widget-type>.json`.
 Lifecycle changes, retirement and deletion follow the manual checklist in [widget-lifecycle.md](../../../configuration/docs/widget-lifecycle.md).

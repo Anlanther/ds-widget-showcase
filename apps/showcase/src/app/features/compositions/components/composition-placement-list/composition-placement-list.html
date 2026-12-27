@@ -1,0 +1,104 @@
+@if (placements().length === 0) {
+<ds-empty-state
+    data-test="compedit-placements-empty"
+    [framed]="true"
+    icon="grid"
+    heading="No widgets placed"
+    description="Add a widget from the catalogue search below."
+/>
+} @else {
+<div class="compedit__placements">
+    @for (placement of placements(); track placement.placementId) {
+    <ds-card
+        variant="outlined"
+        padding="sm"
+        [heading]="widgetLabel(placement.widgetType)"
+        [subheading]="placementSubtitle(placement)"
+        [attr.data-test]="'compedit-placement-' + placement.placementId"
+    >
+        <ds-icon-button
+            dsCardHeaderAction
+            icon="trash"
+            label="Remove widget"
+            variant="ghost"
+            [attr.data-test]="'compedit-remove-' + placement.placementId"
+            (clicked)="removePlacement(placement.placementId)"
+        />
+        @if ( placementPublishes(placement).length > 0 ||
+        placementSubscribes(placement).length > 0 ) {
+        <ds-inline [wrap]="true" [gap]="1" align="center">
+            @for ( message of placementPublishes(placement); track message ) {
+            <ds-badge variant="info" size="sm"
+                >publishes {{ message }}</ds-badge
+            >
+            } @for ( message of placementSubscribes(placement); track message )
+            {
+            <ds-badge variant="outline" size="sm"
+                >subscribes {{ message }}</ds-badge
+            >
+            }
+        </ds-inline>
+        }
+        <ds-grid-list cols="auto" minColWidth="88px" gutter="sm">
+            <ds-grid-tile>
+                <ds-input
+                    data-test="compedit-placement-x"
+                    label="X"
+                    type="number"
+                    [min]="0"
+                    [value]="placement.x.toString()"
+                    (valueChange)="
+                        updatePlacementField(placement.placementId, 'x', $event)
+                    "
+                />
+            </ds-grid-tile>
+            <ds-grid-tile>
+                <ds-input
+                    data-test="compedit-placement-y"
+                    label="Y"
+                    type="number"
+                    [min]="0"
+                    [value]="placement.y.toString()"
+                    (valueChange)="
+                        updatePlacementField(placement.placementId, 'y', $event)
+                    "
+                />
+            </ds-grid-tile>
+            <ds-grid-tile>
+                <ds-input
+                    data-test="compedit-placement-cols"
+                    label="Columns"
+                    type="number"
+                    [min]="1"
+                    [max]="12"
+                    [value]="placement.cols.toString()"
+                    (valueChange)="
+                        updatePlacementField(
+                            placement.placementId,
+                            'cols',
+                            $event
+                        )
+                    "
+                />
+            </ds-grid-tile>
+            <ds-grid-tile>
+                <ds-input
+                    data-test="compedit-placement-rows"
+                    label="Rows"
+                    type="number"
+                    [min]="1"
+                    [value]="placement.rows.toString()"
+                    (valueChange)="
+                        updatePlacementField(
+                            placement.placementId,
+                            'rows',
+                            $event
+                        )
+                    "
+                />
+            </ds-grid-tile>
+        </ds-grid-list>
+    </ds-card>
+    }
+</div>
+}

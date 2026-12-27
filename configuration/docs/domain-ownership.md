@@ -130,7 +130,7 @@ A maintainer transfer updates registry maintainers, reviewers and release approv
 
 Access decisions come from backend capabilities, workflow maintainer teams and access rules, not from domain ownership or widget presence.
 Workflow maintainers author and publish compositions through their owner project's maintainer and reviewer teams; see [ADR 0008](../../docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md).
-The local backend applies pilot rules keyed by catalog app, workspace and widget IDs in `tools/local-backend/access-rules.mjs`: the Portfolio Desk app is hidden from viewers, the Research workspace is locked read-only for viewers, and its Credit Ratings and Portfolio Exposure widgets are hidden from viewers; see [auth-and-access.md](../../apps/showcase/docs/auth-and-access.md).
+The local backend applies pilot rules keyed by catalog app, workspace and widget IDs in `tools/local-backend/auth/access-rules.mjs`: the Portfolio Desk app is hidden from viewers, the Research workspace is locked read-only for viewers, and its Credit Ratings and Portfolio Exposure widgets are hidden from viewers; see [auth-and-access.md](../../apps/showcase/docs/auth-and-access.md).
 
 - Release permissions come from the project registry and environment pointer rules, not from workspace capabilities or domain ownership; production identity, entitlements and release approvers remain explicit launch decisions.
 

@@ -152,7 +152,7 @@ npx nx run design-system-tokens:generate
 npx nx run design-system-tokens:check-generated
 ```
 
-Do not edit `libs/design-system/tokens/src/lib/generated/themes.ts` or `libs/design-system/tokens/tokens.css` by hand.
+Do not edit `libs/design-system/tokens/src/lib/generated/themes/` or `libs/design-system/tokens/tokens.css` by hand.
 When adding a new token key, update the matching interface in `libs/design-system/tokens/src/lib/types.ts` as well.
 
 ## Consume tokens in widgets

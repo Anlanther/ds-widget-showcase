@@ -1,0 +1,59 @@
+<section class="compedit" data-test="compedit-root">
+    <app-composition-editor-meta
+        [workflowId]="draft().workflowId"
+        [appId]="draft().appId"
+        [ownerProjectId]="draft().ownerProjectId"
+        [isNew]="isNew()"
+        [workflowIdError]="workflowIdError()"
+        [appOptions]="appOptions()"
+        [ownerOptions]="ownerOptions()"
+        [publication]="publication()"
+        [hasUnpublishedChanges]="hasUnpublishedChanges()"
+        [definition]="definition()"
+        [environment]="environment()"
+        (workflowIdChange)="onWorkflowIdChange($event)"
+        (appChange)="onAppChange($event)"
+        (ownerChange)="onOwnerChange($event)"
+    />
+
+    @if (draft().workspaces.length === 0) {
+    <ds-empty-state
+        data-test="compedit-empty"
+        [framed]="true"
+        icon="layers"
+        heading="Choose an app to compose"
+        description="Selecting an app creates its workspaces with default widget placements that you can edit."
+    />
+    } @else {
+    <app-composition-workspace-editor
+        [workspaceOptions]="workspaceOptions()"
+        [activeWorkspaceId]="activeWorkspaceId()"
+        [activeWorkspace]="activeWorkspace()"
+        [placementWidgetOptions]="placementWidgetOptions()"
+        [catalogueEntries]="catalogueEntries()"
+        (workspaceSelected)="selectWorkspace($event)"
+        (placementRemoved)="removePlacement($event)"
+        (placementsChanged)="onPlacementsChanged($event)"
+        (requiredLinksChanged)="onRequiredLinksChanged($event)"
+    />
+    }
+
+    <app-composition-editor-actions
+        [isNew]="isNew()"
+        [environment]="environment()"
+        [canExport]="canExport()"
+        [canSave]="canSave()"
+        [canPublish]="canPublish()"
+        [saving]="saving()"
+        [publishReason]="publishReason()"
+        (exportRequested)="onExport()"
+        (saveRequested)="onSave()"
+        (publishRequested)="onPublish()"
+        (publishReasonChange)="onPublishReasonChange($event)"
+    />
+
+    <app-composition-catalogue
+        [activeWorkspace]="activeWorkspace()"
+        (widgetAdded)="addWidget($event)"
+    />
+</section>
