@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isNonEmptyString, isRecord } from "../shared/validation.mjs";
+import { isNonEmptyString, isRecord } from "../shared/validation/validation.mjs";
 import {
     summarizeCrossDomainReuse,
     validateCrossDomainReuse,
-} from "./cross-domain-reuse.mjs";
-import { validatePilotHeader, validateMetricKeys } from "./pilot-schema.mjs";
-import { validateCatalogueStartupRequests } from "./pilot-startup-metrics.mjs";
-import { validateTimedMetrics } from "./pilot-timed-metrics.mjs";
+} from "./pilot/cross-domain-reuse.mjs";
+import { validatePilotHeader, validateMetricKeys } from "./pilot/pilot-schema.mjs";
+import { validateCatalogueStartupRequests } from "./pilot/pilot-startup-metrics.mjs";
+import { validateTimedMetrics } from "./pilot/pilot-timed-metrics.mjs";
 
 export { summarizeCrossDomainReuse };
 

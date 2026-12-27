@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DOMAIN_ID_SET } from "./domains.mjs";
-import { isNonEmptyString, isRecord } from "../shared/validation.mjs";
+import { isNonEmptyString, isRecord } from "../shared/validation/validation.mjs";
 
 export const DEFAULT_WORKSPACE_ROOT = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),

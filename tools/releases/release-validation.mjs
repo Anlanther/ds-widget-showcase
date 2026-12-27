@@ -1,12 +1,12 @@
 import fs from "node:fs";
-import { validatePointerFixture as validatePointerFixtureRules } from "./pointer-fixture-rules.mjs";
+import { validatePointerFixture as validatePointerFixtureRules } from "./validation/pointer-fixture-rules.mjs";
 import {
     findReleaseDescriptor,
     validateReleaseCompatibility as validateReleaseCompatibilityRules,
     validateReleaseDescriptor as validateReleaseDescriptorRules,
     validateTestEvidence as validateTestEvidenceRules,
-} from "./release-descriptor-rules.mjs";
-import { validateWidgetReleaseEntry } from "./widget-release-rules.mjs";
+} from "./validation/release-descriptor-rules.mjs";
+import { validateWidgetReleaseEntry } from "./validation/widget-release-rules.mjs";
 
 export { findReleaseDescriptor, validateWidgetReleaseEntry };
 

@@ -5,7 +5,7 @@ For endpoint and state behavior, see [local-backend.md](./local-backend.md).
 
 ## Reviewed app seeds
 
-Reviewed app seeds live under `configuration/apps/<workflow-id>/app.json` and are loaded by [app-catalog.seed.mjs](../app-catalog.seed.mjs).
+Reviewed app seeds live under `configuration/apps/<workflow-id>/app.json` and are loaded by [app-catalog.seed.mjs](../catalog/app-catalog.seed.mjs).
 Each seed declares a stable `id`, `slug`, `name`, `description`, `category`, `tags`, `icon`, `iconTone` and one or more `workspaces`.
 The `category` must be a canonical label from [app-categories.json](../../../configuration/app-categories.json); seeds are matched after trimming and case normalization, and unknown categories fail validation. See [app-categories.md](../../../configuration/docs/app-categories.md) for the registry schema and accent mapping.
 
@@ -40,7 +40,7 @@ Workflow-only project owners follow the same reviewed record pattern as other wo
 
 1. Add `configuration/projects/<project-id>.json` with the workflow maintainer team, preview and development environments, explicit release approvers, the integration suite and support runbook.
 2. Add `configuration/apps/<workflow-id>/app.json` and `composition.json` that reuse existing widget types and stable placement IDs.
-3. Add the fixture team to the admin and analyst personas in [mock-identity.mjs](../mock-identity.mjs) when the workflow authoring flow needs to exercise the new owner.
+3. Add the fixture team to the admin and analyst personas in [auth/mock-identity.mjs](../auth/mock-identity.mjs) when the workflow authoring flow needs to exercise the new owner.
 4. Run `npx nx run projects:sync-codeowners` and `npx nx run projects:check`; the reviewed app folder gets its owner project in CODEOWNERS.
 5. Call `POST /api/dev/reset` before testing the new seeds and remember that `GET /api/environments/development/compositions` lists the seeded publications.
 
@@ -70,7 +70,7 @@ Release fixtures live under `configuration/releases/<project-id>/<release-id>.js
 
 ## Access rules
 
-Mock personas, groups and roles live in [mock-identity.mjs](../mock-identity.mjs), and access rules live in [access-rules.mjs](../access-rules.mjs).
+Mock personas, groups and roles live in [auth/mock-identity.mjs](../auth/mock-identity.mjs), and access rules live in [auth/access-rules.mjs](../auth/access-rules.mjs).
 Access decisions use `visible`, `locked` and `hidden` levels with optional reasons.
 
 - App rules are keyed by the catalog app ID, for example `builtin:portfolio-desk`.

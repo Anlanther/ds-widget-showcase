@@ -1,6 +1,12 @@
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { workspaceRoot, configureCommitter, currentCommit, git } from "./git.mjs";
+import { parseCliArgs } from "../shared/cli/cli-args.mjs";
+import {
+    workspaceRoot,
+    configureCommitter,
+    currentCommit,
+    git,
+} from "./repository/git.mjs";
 import { resolveEnvironment } from "./environments.mjs";
 import { DateService } from "../date-service.mjs";
 import {
@@ -8,26 +14,36 @@ import {
     ensureTagAvailable,
     fetchTags,
     nextTag,
-} from "./tags.mjs";
+} from "./repository/tags.mjs";
+
+const PUBLISH_OPTION_DEFINITIONS = [
+    {
+        key: "target",
+        flags: ["--target"],
+        type: "string",
+        defaultValue: null,
+        missingValue: "allow",
+    },
+    {
+        key: "source",
+        flags: ["--source"],
+        type: "string",
+        defaultValue: null,
+        missingValue: "allow",
+    },
+    {
+        key: "tag",
+        flags: ["--tag"],
+        type: "string",
+        defaultValue: null,
+        missingValue: "allow",
+    },
+];
 
 function parseArguments(argv) {
-    const options = { target: null, source: null, tag: null };
-    for (let index = 0; index < argv.length; index += 1) {
-        const argument = argv[index];
-        const next = argv[index + 1];
-        if (argument === "--target") {
-            options.target = next;
-            index += 1;
-        } else if (argument === "--source") {
-            options.source = next;
-            index += 1;
-        } else if (argument === "--tag") {
-            options.tag = next;
-            index += 1;
-        } else {
-            throw new Error(`Unknown argument "${argument}".`);
-        }
-    }
+    const options = parseCliArgs(argv, PUBLISH_OPTION_DEFINITIONS, {
+        allowInlineValues: false,
+    });
     if (!options.target || !/^[a-z0-9-]+$/.test(options.target)) {
         throw new Error("Provide a lowercase --target such as showcase.");
     }
@@ -147,9 +163,12 @@ try {
     git(["add", "-A"], { cwd: worktreePath });
     const changes = git(["status", "--porcelain"], { cwd: worktreePath });
     if (changes.stdout) {
-        git(["commit", "-m", `deploy(github-pages/${options.target}): ${tag}`], {
-            cwd: worktreePath,
-        });
+        git(
+            ["commit", "-m", `deploy(github-pages/${options.target}): ${tag}`],
+            {
+                cwd: worktreePath,
+            },
+        );
     } else {
         console.log(
             `[deploy] No artifact changes for ${options.target}; keeping existing commit.`,

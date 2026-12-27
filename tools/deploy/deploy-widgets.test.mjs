@@ -9,8 +9,8 @@ import {
     parseArguments,
 } from "./deploy-widgets.mjs";
 import { buildWidgetDeploymentPlan } from "./resolve-widget-deployment.mjs";
-import { workspaceRoot } from "./git.mjs";
-import { computeDirectoryDigest } from "../releases/registry-assets.mjs";
+import { workspaceRoot } from "./repository/git.mjs";
+import { computeDirectoryDigest } from "../releases/publishing/registry-assets.mjs";
 
 function withTempDirectory(callback) {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), "deploy-widgets-"));

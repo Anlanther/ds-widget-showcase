@@ -6,8 +6,8 @@ export {
     pointersForEnvironment,
     refreshCatalogueSnapshot,
     releaseDescriptorsFromState,
-} from "./release-state-access.mjs";
-export { promoteProjectRelease } from "./promote-release.mjs";
-export { rollbackProjectRelease } from "./rollback-release.mjs";
-export { setWidgetDisabled } from "./disable-widget.mjs";
-export { registerReleaseDescriptor } from "./register-release.mjs";
+} from "./state/release-state-access.mjs";
+export { promoteProjectRelease } from "./state/promote-release.mjs";
+export { rollbackProjectRelease } from "./state/rollback-release.mjs";
+export { setWidgetDisabled } from "./state/disable-widget.mjs";
+export { registerReleaseDescriptor } from "./state/register-release.mjs";

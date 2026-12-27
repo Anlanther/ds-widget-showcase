@@ -27,17 +27,21 @@ The Nx project is named `docs` even though its source path is `tools/docs-check`
 
 ## Module layout
 
+Modules are grouped into `checks/` for repository and rule checks, `rules/` for pure docs index rules and `support/` for parsing, filesystem discovery and test fixtures; `check-docs.mjs` stays at the package root as the CLI entry point and facade.
+
 - `check-docs.mjs` is the CLI entry point and the `checkRepository` facade.
-- `check-repository.mjs` composes the Markdown link, dash-character, index, ADR, hierarchy and coverage checks.
-- `markdown.mjs` parses code fences, tables and local links without filesystem access.
-- `index-table-rules.mjs` validates the Document, Summary and Read when table schema and row cells.
-- `index-placement-rules.mjs` validates docs index kinds, child sections, duplicate targets and missing or extra documents.
-- `index-check.mjs` orchestrates index table and placement rules for each docs index.
-- `adr-index-check.mjs`, `docs-hierarchy-check.mjs`, `coverage-checks.mjs` and `text-checks.mjs` own the focused ADR, hierarchy, project coverage and dash-character checks.
-- `workspace-files.mjs` walks workspace Markdown files and discovers docs indexes and sibling documents.
+- `checks/check-repository.mjs` composes the Markdown link, dash-character, index, ADR, hierarchy and coverage checks.
+- `support/markdown.mjs` parses code fences, tables and local links without filesystem access.
+- `rules/index-table-rules.mjs` validates the Document, Summary and Read when table schema and row cells.
+- `rules/index-placement-rules.mjs` validates docs index kinds, child sections, duplicate targets and missing or extra documents.
+- `checks/index-check.mjs` orchestrates index table and placement rules for each docs index.
+- `checks/adr-index-check.mjs`, `checks/docs-hierarchy-check.mjs`, `checks/coverage-checks.mjs` and `checks/text-checks.mjs` own the focused ADR, hierarchy, project coverage and dash-character checks.
+- `support/workspace-files.mjs` walks workspace Markdown files and discovers docs indexes and sibling documents.
+- `support/docs-check-test-helpers.mjs` writes temporary fixture workspaces and grouped package fixtures for the tests.
 
 ## Tests
 
 `npm run test:tools` runs the documentation checker tests and focused module tests.
 `npx nx run docs:test` executes the documentation checker tests.
-`markdown.test.mjs`, `index-table-rules.test.mjs` and `index-placement-rules.test.mjs` cover the pure parsing and rule modules, and `check-docs.test.mjs` covers repository-level behavior.
+`support/markdown.test.mjs`, `rules/index-table-rules.test.mjs` and `rules/index-placement-rules.test.mjs` cover the pure parsing and rule modules.
+`checks/check-repository.test.mjs`, `checks/index-check.test.mjs`, `checks/adr-index-check.test.mjs`, `checks/docs-hierarchy-check.test.mjs`, `checks/coverage-checks.test.mjs` and `checks/text-checks.test.mjs` cover repository-level behavior for each check module, with shared fixtures in `support/docs-check-test-helpers.mjs`.

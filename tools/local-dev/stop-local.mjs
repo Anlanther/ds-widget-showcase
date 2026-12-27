@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { FIXED_PORTS } from "../ports/ports.mjs";
-import { readWidgetInventory } from "../local-widget-host/widget-discovery.mjs";
+import { readWidgetInventory } from "../local-widget-host/discovery/widget-discovery.mjs";
 
 const execFileAsync = promisify(execFile);
 const FIXED_SERVICE_NAMES = ["showcase", "localWidgetHost", "localBackend"];

@@ -5,22 +5,30 @@ It discovers widget remotes dynamically from the validated workspace inventory, 
 
 ## Behavior
 
-1. [widget-discovery.mjs](../widget-discovery.mjs) reads the shared inventory in [widget-inventory.mjs](../../projects/widget-inventory.mjs), which scans grouped `apps/widgets/<domain>/<widget-group>/<widget>` directories containing `project.json`, `module-federation.config.ts`, and `rspack.config.ts`.
-2. The shared inventory rejects duplicate Nx project names, widget type IDs, federation container names or dev server ports, rejects unsupported widget directory depth, rejects unregistered capability groups and rejects a domain folder whose name differs from its `domain:<id>` tag. `serve-widgets`, the gateway and `ports:check` consume the same validated inventory.
+1. [discovery/widget-discovery.mjs](../discovery/widget-discovery.mjs) reads the shared inventory in [widget-inventory.mjs](../../projects/widget-inventory.mjs), which scans grouped `apps/widgets/<domain>/<widget-group>/<widget>` directories containing `project.json`, `module-federation.config.ts`, and `rspack.config.ts`.
+2. The shared inventory rejects duplicate Nx project names, widget type IDs, federation container names or dev server ports, rejects unsupported widget directory depth, rejects unregistered capability groups and rejects a domain folder whose name differs from its `domain:<id>` tag.
+   `serve-widgets`, the gateway and `ports:check` consume the same validated inventory.
 3. Each discovered widget contributes its directory name, relative path, Nx project name, owning project and domain IDs, Module Federation container name, dev server port and widget type.
-4. [server.mjs](../server.mjs) serves `/module-federation.manifest.json` with only the widgets whose dev server port is reachable, mapping each container to `http://localhost:4300/widgets/<container>/remoteEntry.js`.
-5. The gateway re-discovers widgets and probes dev server ports on manifest and gateway summary requests, so it can stay running while widget dev servers start, stop, or change.
-6. Requests under `/widgets/<container>/...` are proxied to that widget's dev server on its internal port from the widget port range in [ports.json](../../ports/ports.json).
+4. [server.mjs](../server.mjs) is the gateway CLI entrypoint; it resolves the port and public origin, discovers widgets and starts [gateway/gateway-server.mjs](../gateway/gateway-server.mjs), which owns gateway lifecycle and coalesced widget refresh.
+5. [gateway/gateway-router.mjs](../gateway/gateway-router.mjs) defines the ordered route table for `/module-federation.manifest.json`, the summary and inventory paths, `/releases/...` and `/widgets/<container>/...`, answering `OPTIONS` preflight requests and mapping handler failures to `500` responses.
+6. [gateway/gateway-handlers.mjs](../gateway/gateway-handlers.mjs) owns the named manifest, summary, inventory, release asset and widget proxy handlers; [gateway/gateway-widget-availability.mjs](../gateway/gateway-widget-availability.mjs) probes dev server ports; [gateway/gateway-http.mjs](../gateway/gateway-http.mjs) owns CORS headers and JSON, text and preflight responses.
+7. [gateway/gateway-release-assets.mjs](../gateway/gateway-release-assets.mjs) resolves and streams `/releases/...` files from `dist/widgets-registry` (or `WIDGET_REGISTRY_ROOT`) with extension-based content types and immutable cache headers for versioned widget paths.
+8. [gateway/gateway-widget-proxy.mjs](../gateway/gateway-widget-proxy.mjs) parses `/widgets/<container>/...` targets and proxies them to that widget's dev server on its internal port from the widget port range in [ports.json](../../ports/ports.json), rewriting `Host` and `Origin` headers.
    This also serves each widget's standalone preview at `http://localhost:4300/widgets/<container>/`, because generated widget entry pages use a relative base href.
-   Requests under `/releases/...` serve immutable published release assets from `dist/widgets-registry` (or `WIDGET_REGISTRY_ROOT`) with immutable cache headers and CORS headers, for deployed catalogue mode.
-7. The gateway adds CORS and private-network preflight headers and returns `502` responses with a clear message until a widget dev server is listening, so a GitHub Pages Showcase can load local remotes.
-8. The gateway also serves `/` with a JSON summary of every discovered widget, its dev server port, an `available` flag, and its widget, ownership and capability grouping metadata, and serves the same discovery list at `/widget-inventory.json` for the Showcase widget catalog. Each entry includes `domainId`, `widgetGroupId` and `widgetGroupName` from the validated inventory and domain group registry.
-9. [serve-widgets.mjs](../serve-widgets.mjs) resolves the `serve-widgets` widget and project selection and starts the selected widget projects through Nx `serve` with `--excludeTaskDependencies`.
+   The proxy returns `502` responses with a clear message until a widget dev server is listening, so a GitHub Pages Showcase can load local remotes.
+9. The gateway serves `/module-federation.manifest.json` with only the widgets whose dev server port is reachable, mapping each container to `http://localhost:4300/widgets/<container>/remoteEntry.js`.
+   It re-discovers widgets and probes dev server ports on manifest and gateway summary requests, so it can stay running while widget dev servers start, stop, or change.
+   The gateway also serves `/` with a JSON summary of every discovered widget, its dev server port, an `available` flag, and its widget, ownership and capability grouping metadata, and serves the same discovery list at `/widget-inventory.json` for the Showcase widget catalog.
+   Each entry includes `domainId`, `widgetGroupId` and `widgetGroupName` from the validated inventory and domain group registry.
+10. The gateway adds CORS and private-network preflight headers to HTTP responses.
+11. [serve-widgets.mjs](../serve-widgets.mjs) resolves the `serve-widgets` widget and project selection and starts the selected widget projects through Nx `serve` with `--excludeTaskDependencies`.
+
+Internal modules are grouped into `gateway/` for HTTP gateway modules and `discovery/` for widget discovery and selection, while `server.mjs`, `serve-widgets.mjs` and `sync-manifest.mjs` stay at the package root as entrypoints.
 
 ## Immutable release assets
 
 `tools/releases/publish-release.mjs` copies built widget assets to `dist/widgets-registry/widgets/<project>/<widget>/<version>/` and verifies their digests.
-The gateway serves those files at `http://localhost:4300/releases/widgets/<project>/<widget>/<version>/...` using immutable cache headers.
+[gateway/gateway-release-assets.mjs](../gateway/gateway-release-assets.mjs) serves those files at `http://localhost:4300/releases/widgets/<project>/<widget>/<version>/...` using immutable cache headers.
 Set `WIDGET_REGISTRY_ROOT` or pass `--registry-root` to the release publisher when a different directory is needed.
 This path supports the deployed catalogue and release smoke test; it does not change widget dev server discovery or the development manifest.
 

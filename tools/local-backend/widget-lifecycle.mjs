@@ -5,5 +5,5 @@ export {
     recordWidgetUsage,
     resetWidgetUsageState,
     widgetUsageRecord,
-} from "./widget-usage-state.mjs";
-export { buildWidgetLifecycleReport } from "./widget-lifecycle-report.mjs";
+} from "./widget-lifecycle/widget-usage-state.mjs";
+export { buildWidgetLifecycleReport } from "./widget-lifecycle/widget-lifecycle-report.mjs";

@@ -22,17 +22,18 @@ npx nx run test-plan:test
 
 ## Module layout
 
-`plan-e2e.mjs` is the stable CLI entrypoint and `resolveE2ePlan` facade.
+Plan modules live under `plan/`, path rules under `path-rules/` and git access in `git/`, while `plan-e2e.mjs` stays at the package root as the stable CLI entrypoint and `resolveE2ePlan` facade.
 It composes focused modules that keep filesystem reads at the edges and path classification in pure rules:
 
-- `plan-catalog.mjs` - loads registered `e2eSuites` and widget `e2e` targets and formats plan suites and commands.
-- `plan-context.mjs` - builds lookup maps from the project registry and widget inventory and loads app compositions.
-- `plan-loader.mjs` - validates the registry and inventory and assembles the read model passed to the resolver.
-- `plan-resolver.mjs` - applies the ordered path rules to changed paths and assembles the plan.
-- `plan-filter.mjs` - applies explicit `--suite` filtering.
-- `plan-cli.mjs` - declares and parses CLI arguments, prints the text summary and runs planned commands.
-- `git-changed-paths.mjs` - reads changed paths from git for the default `--base` range.
-- `path-rules/index.mjs` - ordered rule registry. Each path category is one module: `docs-rule.mjs`, `test-infrastructure-rule.mjs`, `global-config-rule.mjs`, `direct-spec-rule.mjs`, `host-shared-rule.mjs`, `release-rule.mjs`, `composition-rule.mjs`, `lifecycle-rule.mjs`, `widget-rule.mjs`, `library-rule.mjs` and `fallback-rule.mjs`.
+- `plan/plan-catalog.mjs` - loads registered `e2eSuites` and widget `e2e` targets and formats plan suites and commands.
+- `plan/plan-context.mjs` - builds lookup maps from the project registry and widget inventory and loads app compositions.
+- `plan/plan-loader.mjs` - validates the registry and inventory and assembles the read model passed to the resolver.
+- `plan/plan-resolver.mjs` - applies the ordered path rules to changed paths and assembles the plan.
+- `plan/plan-filter.mjs` - applies explicit `--suite` filtering.
+- `plan/plan-cli.mjs` - declares and parses CLI arguments, prints the text summary and runs planned commands.
+- `git/git-changed-paths.mjs` - reads changed paths from git for the default `--base` range.
+- `path-rules/index.mjs` - ordered rule registry. Each path category is one module: `path-rules/docs-rule.mjs`, `path-rules/test-infrastructure-rule.mjs`, `path-rules/global-config-rule.mjs`, `path-rules/direct-spec-rule.mjs`, `path-rules/host-shared-rule.mjs`, `path-rules/release-rule.mjs`, `path-rules/composition-rule.mjs`, `path-rules/lifecycle-rule.mjs`, `path-rules/widget-rule.mjs`, `path-rules/library-rule.mjs` and `path-rules/fallback-rule.mjs`.
+- `path-rules/*.test.mjs` - one test file per path rule module, sharing read model fixtures from `plan/plan-test-helpers.mjs`; `plan/plan-resolver.test.mjs` covers full runs, empty change sets and rule precedence.
 
 Rules inspect plain data from the read model and record selections on the resolver selection without importing `node:fs` or spawning commands.
 The first matching rule handles a changed path, so rule order in `path-rules/index.mjs` defines precedence.

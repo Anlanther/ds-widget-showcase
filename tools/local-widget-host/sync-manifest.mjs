@@ -4,7 +4,7 @@ import {
     buildDevelopmentManifest,
     discoverWidgets,
     workspaceRoot,
-} from "./widget-discovery.mjs";
+} from "./discovery/widget-discovery.mjs";
 
 const manifestPath = path.join(
     workspaceRoot,

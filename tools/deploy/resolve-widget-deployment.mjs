@@ -1,16 +1,16 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { runResolveDeploymentCli } from "./deployment-cli.mjs";
-import { resolveDeploymentVersion as resolveVersion } from "./deployment-version.mjs";
+import { runResolveDeploymentCli } from "./plan/deployment-cli.mjs";
+import { resolveDeploymentVersion as resolveVersion } from "./plan/deployment-version.mjs";
 
-export { loadDeploymentApps } from "./deployment-apps.mjs";
-export { parseArguments } from "./deployment-cli.mjs";
-export { loadDeploymentConfiguration } from "./deployment-config.mjs";
-export { buildWidgetDeploymentPlan } from "./deployment-plan.mjs";
+export { loadDeploymentApps } from "./plan/deployment-apps.mjs";
+export { parseArguments } from "./plan/deployment-cli.mjs";
+export { loadDeploymentConfiguration } from "./plan/deployment-config.mjs";
+export { buildWidgetDeploymentPlan } from "./plan/deployment-plan.mjs";
 export {
     deploymentPlanOutputs,
     formatDeploymentPlanSummary,
-} from "./deployment-plan-output.mjs";
+} from "./plan/deployment-plan-output.mjs";
 
 export function resolveDeploymentVersion({
     environment,

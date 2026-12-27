@@ -1,6 +1,6 @@
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { checkRepository } from "./check-repository.mjs";
+import { checkRepository } from "./checks/check-repository.mjs";
 
 export { checkRepository };
 

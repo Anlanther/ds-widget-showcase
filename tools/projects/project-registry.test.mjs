@@ -5,6 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import {
     buildCodeownersContent,
+    hasProject,
     readProjectRegistry,
     validateProjectRecord,
 } from "./project-registry.mjs";
@@ -191,6 +192,17 @@ test("rejects duplicate shared packages across records", () => {
             ),
         );
     });
+});
+
+test("hasProject supports maps and object registries", () => {
+    const map = new Map([["alpha", {}]]);
+    assert.equal(hasProject(map, "alpha"), true);
+    assert.equal(hasProject(map, "beta"), false);
+    const registry = { alpha: {} };
+    assert.equal(hasProject(registry, "alpha"), true);
+    assert.equal(hasProject(registry, "beta"), false);
+    assert.equal(hasProject(Object.create(null), "toString"), false);
+    assert.equal(hasProject(null, "alpha"), false);
 });
 
 test("workflow-owned app folders get their owner project in generated CODEOWNERS", () => {

@@ -5,9 +5,9 @@ import { DateService } from "../date-service.mjs";
 import {
     createCompositionExport,
     validateCompositionExportDocument,
-} from "../projects/composition-export.mjs";
-import { validateCompositionDefinition } from "../projects/composition.mjs";
-import { loadConfiguredAppSeeds } from "../projects/app-seeds.mjs";
+} from "../projects/composition/composition-export.mjs";
+import { validateCompositionDefinition } from "../projects/composition/composition.mjs";
+import { loadConfiguredAppSeeds } from "../projects/records/app-seeds.mjs";
 import { loadProjectRegistry } from "../projects/project-registry.mjs";
 import { loadWidgetCatalogue } from "../projects/widget-inventory.mjs";
 

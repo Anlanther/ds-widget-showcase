@@ -19,10 +19,18 @@ flowchart TD
 - Rules and pure domain modules take plain data and return `string[]` errors or result data without importing `node:fs`, `node:child_process` or reading `process`, environment variables or git state.
 - Shared primitives live in `tools/shared/` and contain only policy-free helpers.
 
+## Package folder layout
+
+- Keep CLI and Nx entrypoints, executable scripts and stable public facades at the package root with their names and paths unchanged.
+- Group internal runtime modules and their `*.test.mjs` tests into focused category subfolders such as `plan/`, `widget-deployment/`, `selection/`, `environments/`, `repository/`, `checks/`, `rules/`, `support/`, `auth/`, `catalog/`, `composition/`, `http/`, `normalizers/`, `release/`, `state/`, `widget-lifecycle/`, `gateway/`, `discovery/`, `launch/`, `ownership/`, `pilot/`, `records/`, `widgets/`, `validation/`, `publishing/`, `cli/`, `results/`, `text/` and `git/`.
+- Keep package configuration, docs and generated assets in their existing folders; do not add new category levels beyond what the package needs.
+- Update relative imports, path-reference tests, package test globs (`tools/<package>/**/*.test.mjs`) and documentation links whenever modules move between folders.
+
 ## Module boundaries
 
 - Split modules by reason to change: argument parsing, validation rules, state transitions, transport and CLI output each belong in their own focused module.
 - Keep rule modules typically between 60 and 150 lines, non-entry runtime modules at or below 200 lines with a hard ceiling near 250 lines, and entrypoints at or below 80 lines.
+- `tools/check-tool-module-size.mjs` enforces the 250-line hard ceiling for runtime `.mjs` modules under `tools/`, excluding `*.test.mjs` files; add a justified entry to `OVERSIZED_MODULE_ALLOWLIST` only for an exception agreed in review.
 - Avoid one-function files unless the module has a distinct contract that makes the boundary meaningful.
 - Keep existing public entrypoints as thin permanent facades with unchanged exports and paths referenced by `package.json`, `project.json`, workflows, docs, skills, tests and generator `requireFromHere` calls.
 - Re-export extracted public functions from the original facade when existing callers import them.
@@ -52,13 +60,17 @@ A helper belongs in `tools/shared/` only when all three conditions hold:
 Keep domain helpers local to their package, including release file existence checks, catalogue app lookups, route helpers and authorization or team policy.
 The shared layer contains only these policy-free modules:
 
-- `validation.mjs` with record, string, non-negative integer, positive integer and registry guards.
-- `cli-args.mjs` with `parseCliArgs`, a declarative string, boolean and list option parser supporting flags, aliases, defaults, environment fallbacks, inline values, missing-value modes and repeated-token merging.
-- `results.mjs` with `failure(status, error, errors?)` for state use cases.
-- `selection-tokens.mjs` with comma token splitting, `all` and `*` detection and unconstrained selector checks.
-- `text.mjs` with `compareText`, `uniqueSorted`, `toPosixPath` and `escapeMarkdownCell`.
+- `validation/validation.mjs` with record, string, non-negative integer and positive integer guards.
+- `cli/cli-args.mjs` with `parseCliArgs`, a declarative string, boolean and list option parser supporting flags, aliases, defaults, environment fallbacks, inline values, missing-value modes and repeated-token merging or raw value appending.
+- `results/results.mjs` with `failure(status, error, errors?)` for state use cases.
+- `selection/selection-tokens.mjs` with comma token splitting and unconstrained selector checks that treat `all` and `*` as unconstrained.
+
+Keep package-specific helpers such as project registry membership checks inside their owning package.
+
+- `text/text.mjs` with `compareText`, `uniqueSorted`, `toPosixPath` and `escapeMarkdownCell`.
 
 Do not create a utility dumping ground or add shared modules for a single consumer.
+Disable inline `--flag=value` parsing with `allowInlineValues: false` when an entrypoint only accepts space-separated flag values, so rejected arguments keep their existing error messages.
 
 ## Stable public paths
 
@@ -74,4 +86,5 @@ The following paths are public entrypoints or module facades and stay stable thr
 - Keep tests beside the modules they own and split test files alongside module splits while keeping package-local fixture helpers.
 - Keep package test globs in `package.json` and each `project.json` covering new `*.test.mjs` files.
 - Run the package test target and `npm run test:tools` when a tool package changes, then run the relevant workspace checks such as `projects:check`, `releases:check`, `ports:check` and `docs:check`.
+- `npm run test:tools` runs the module-size guard test; run `npm run tool-conventions:check` to report oversized runtime tool modules directly.
 - Update the package `docs/index.md` and its module layout description when modules are added, split or removed, and run `npm run docs:check` after documentation or index changes.

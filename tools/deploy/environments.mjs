@@ -1,4 +1,4 @@
-import { repositoryInfo } from "./git.mjs";
+import { repositoryInfo } from "./repository/git.mjs";
 
 export const DEPLOY_ENVIRONMENTS = ["github-pages", "production"];
 export const DEPLOY_TARGETS = ["showcase", "storybook"];

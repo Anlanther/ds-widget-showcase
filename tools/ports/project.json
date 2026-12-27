@@ -23,6 +23,12 @@
             "options": {
                 "command": "node tools/ports/graph.mjs"
             }
+        },
+        "test": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "node --test 'tools/ports/**/*.test.mjs'"
+            }
         }
     }
 }

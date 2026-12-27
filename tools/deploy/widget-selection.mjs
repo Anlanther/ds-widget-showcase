@@ -1,21 +1,21 @@
 import path from "node:path";
 import { listIntegrationSuitePaths } from "../projects/project-registry.mjs";
-import { isSelectionUnconstrained as isSelectorUnconstrained } from "../shared/selection-tokens.mjs";
-import { compareText } from "../shared/text.mjs";
+import { isSelectionUnconstrained as isSelectorUnconstrained } from "../shared/selection/selection-tokens.mjs";
+import { compareText } from "../shared/text/text.mjs";
 import {
     applyAppSelection,
     applyWidgetDimensionSelection,
     collectSelectionProblems,
     formatSelectionError,
     WIDGET_SELECTION_DIMENSIONS,
-} from "./selection-matchers.mjs";
+} from "./selection/selection-matchers.mjs";
 import {
     appFolderId,
     buildAvailableSelectionValues,
     normalizeSelectionTokens,
     normalizeWidgetSelection,
     sortWidgets,
-} from "./selection-values.mjs";
+} from "./selection/selection-values.mjs";
 
 const RELEASE_ID_PATTERN = /^[a-z0-9]+(?:[.-][a-z0-9]+)*$/;
 

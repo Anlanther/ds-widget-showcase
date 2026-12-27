@@ -1,4 +1,4 @@
-import { createCompositionExport } from "../projects/composition-export.mjs";
+import { createCompositionExport } from "../projects/composition/composition-export.mjs";
 
 export {
     compositionDefinitions,
@@ -11,10 +11,10 @@ export {
     teamsForSession,
     workflowMaintainerProjects,
     workflowMaintainerTeams,
-} from "./composition-records.mjs";
-export { writeCompositionDefinition } from "./composition-write-pipeline.mjs";
-export { importComposition } from "./composition-import.mjs";
-export { publishComposition } from "./composition-publish.mjs";
+} from "./composition/composition-records.mjs";
+export { writeCompositionDefinition } from "./composition/composition-write-pipeline.mjs";
+export { importComposition } from "./composition/composition-import.mjs";
+export { publishComposition } from "./composition/composition-publish.mjs";
 
 export function createCompositionExportDocument(definition, options) {
     return createCompositionExport(definition, options);

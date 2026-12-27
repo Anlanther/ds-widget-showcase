@@ -1,10 +1,10 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadReleaseConfiguration } from "./release-fixtures.mjs";
+import { loadReleaseConfiguration } from "./records/release-fixtures.mjs";
 import {
     resolveRegistryRoot,
     verifyPublishedAssets,
-} from "./registry-assets.mjs";
+} from "./publishing/registry-assets.mjs";
 
 const workspaceRoot = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
