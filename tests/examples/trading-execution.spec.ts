@@ -19,7 +19,7 @@ test.describe("trading execution example", () => {
         await expect(
             page.getByTestId("shell-tab-trading-execution"),
         ).toBeVisible();
-        await expect(page.getByTestId("widget-loading")).toHaveCount(0);
+        await expect(page.getByTestId("wframe-loading")).toHaveCount(0);
 
         const blotter = page.locator('[data-test="ordblot-root"]:visible');
         await expect(blotter).toBeVisible();

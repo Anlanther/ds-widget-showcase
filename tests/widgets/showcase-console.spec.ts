@@ -26,10 +26,7 @@ test.describe("showcase console", () => {
         await consolePage.openApp();
         await expect(page).toHaveURL(/\/interopability-test$/);
         await expect(
-            page
-                .locator('[data-test="sendmsg-root"]:visible')
-                .getByRole("heading", { name: "Send Message" })
-                .first(),
+            page.locator('[data-test="sendmsg-root"]:visible'),
         ).toBeVisible();
 
         await page.getByTestId("shell-tab-console-lab").click();
@@ -39,10 +36,7 @@ test.describe("showcase console", () => {
 
         await expect(page).toHaveURL(/\/console-lab$/);
         await expect(
-            page
-                .locator('[data-test="sendmsg-root"]:visible')
-                .getByRole("heading", { name: "Send Message" })
-                .first(),
+            page.locator('[data-test="sendmsg-root"]:visible'),
         ).toBeVisible();
         await expect(page.getByTestId("wsidebar-nav-activity")).toHaveAttribute(
             "aria-current",
@@ -122,11 +116,7 @@ test.describe("showcase console", () => {
         await expect(page).toHaveURL(/\/console-lab$/);
 
         await page.getByTestId("wsidebar-nav-activity").click();
-        await expect(
-            page.getByTestId("sconsole-root").getByRole("heading", {
-                name: "Showcase Console",
-            }),
-        ).toBeVisible();
+        await expect(page.getByTestId("sconsole-root")).toBeVisible();
         await expect(page.getByTestId("wsidebar-nav-console")).toHaveAttribute(
             "aria-current",
             "page",
@@ -153,10 +143,7 @@ test.describe("showcase console", () => {
             "page",
         );
         await expect(
-            page
-                .locator('[data-test="sendmsg-root"]:visible')
-                .getByRole("heading", { name: "Send Message" })
-                .first(),
+            page.locator('[data-test="sendmsg-root"]:visible'),
         ).toBeVisible();
     });
 });

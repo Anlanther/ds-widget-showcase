@@ -12,7 +12,7 @@ export const CORE_CHAT_WIDGET_METADATA: WidgetMetadata = {
     defaultRows: 10,
     publishes: [],
     subscribes: [],
-    hostContractRange: "^1.0.0",
+    hostContractRange: "^2.0.0",
     requiredSingletons: {
         "@angular/core": "~22.3.0",
         rxjs: "~7.8.0",

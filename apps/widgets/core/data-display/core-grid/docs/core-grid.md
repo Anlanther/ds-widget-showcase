@@ -28,7 +28,7 @@ apps/widgets/core/data-display/core-grid/
     constants/core-grid.metadata.ts
 ```
 
-The widget shell in [core-grid.ts](../src/app/core-grid.ts) keeps the single `host` input, frame chrome, `ds-button-toggle-group` mode switch toolbar, Edit mode action with Cancel and Send controls, interop channel and host action adaptation, and renders one grid component at a time.
+The widget content in [core-grid.ts](../src/app/core-grid.ts) keeps the single content `host` input, mode switch toolbar, Edit mode action with Cancel and Send controls, interop channel and host action adaptation, and renders one grid component at a time inside `app-widget-content`; the host owns the frame and frame actions.
 The editable grid presentation lives in [core-grid-editable-grid.ts](../src/app/components/core-grid-editable-grid/core-grid-editable-grid.ts): the edit bar, validation and save banners, and the editable `<ag-grid-angular>` with its modules, pagination configuration, and theme.
 The server grid presentation lives in [core-grid-server-grid.ts](../src/app/components/core-grid-server-grid/core-grid-server-grid.ts): the query error banner, the Infinite Row Model `<ag-grid-angular>`, and the external `ds-paginator`.
 Both child components inject the component-provided `CoreGridStore` and `CoreGridGridSession`, which are listed in `CoreGrid`'s `providers` array so each widget placement gets its own isolated state and lifetime, and they receive the grid action context as an input.
@@ -109,6 +109,12 @@ Removing the widget from a workspace prunes its widget and grid state through sh
 Action cells use the shared Broadcast button renderer.
 Clicking Broadcast publishes an `InteropMessageType.Info` message through `injectInterop()` with the row reference and emits a `notify` widget action.
 
+Clicking a non-action cell in the editable or server-paged grid executes `HostCommandType.WidgetDialogOpen` through `HostCommandService` to open `core-chart` in a host-owned dialog.
+The payload sets the dialog title to `Order <reference>`, passes `orderId`, `reference`, `instrumentId`, and `symbol` identifiers in `context`, and requests a `760` by `560` dialog.
+Action-column clicks and clicks while edit mode is active are ignored so inline editing and action cells keep working.
+A failed host command surfaces through `host().onAction({ type: "notify", message: result.reason })`.
+The dialog behavior lives in [widget-dialogs.md](../../../../../../apps/showcase/docs/widget-dialogs.md).
+
 ## Tests
 
 Widget-local Playwright coverage lives in [tests/core-grid.spec.ts](../tests/core-grid.spec.ts) and runs with `npx nx run widgets-core-grid:e2e`.
@@ -123,3 +129,4 @@ Showcase E2E coverage lives in [tests/core-grid.spec.ts](../../../../../../tests
 
 - Orders app test verifies the seeded catalog app opens with a Core Grid placement.
 - Host test covers adding two Core Grid placements, column visibility and header definition edits, per-placement isolation, backend widget-state payload without pagination, reload restoration, action broadcast to the message logger, widget removal, and widget state pruning.
+- Widget dialog coverage in [tests/shell/widget-dialogs.spec.ts](../../../../../../tests/shell/widget-dialogs.spec.ts) verifies the cell-click trigger, ignored action and edit-mode clicks, dialog heading, context consumption by `core-chart`, resize and maximize behavior, and transient state pruning.

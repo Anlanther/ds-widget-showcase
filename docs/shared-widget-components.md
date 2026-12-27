@@ -12,7 +12,7 @@ Choose the first location that fits:
 | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------- |
 | Generic UI with no domain, workbench, or API knowledge                                    | `libs/design-system/<domain>`                                      | `@design-system/<domain>`             |
 | Component used identically by multiple widgets with domain or workbench-adjacent behavior | `libs/widget-kit/<domain>`                                         | `@widget-kit/<domain>`                |
-| Widget shell chrome tied to the host contract                                             | `libs/widget-frame`                                                | `@widget-frame/widget-frame`          |
+| Host-owned widget presentation chrome, window frame, and content layout                   | `libs/widget-frame`                                                | `@widget-frame/widget-frame`          |
 | Shared domain models and API calls                                                        | `libs/<domain>-service`                                            | `@<domain>-service/<domain>-service>` |
 | Cross-widget messaging, app channels, or host commands                                    | `libs/interop`                                                     | `@interop/interop`                    |
 | Widget contracts, metadata, shared widget seed state, and persisted widget state          | `libs/shared-state`                                                | `@shared-state/shared-state`          |
@@ -30,7 +30,7 @@ graph TD
   showcase["apps/showcase (host)"] --> widgets["apps/widgets/<domain>/<widget-group>/<widget>"]
   widgets --> kit["@widget-kit/#lt;domain#gt;"]
   widgets --> service["@#lt;domain#gt;-service (models + API calls)"]
-  widgets --> frame["@widget-frame/widget-frame (widget shell and host chrome)"]
+  frame["@widget-frame/widget-frame (host-owned frame and content layout)"]
   widgets --> interop["@interop/interop (messaging and host commands)"]
   widgets --> state["@shared-state/shared-state (contracts and shared runtime state)"]
   widgets --> ds["@design-system/* (generic UI, tokens, styles)"]
@@ -111,7 +111,7 @@ Agent-facing implementation rules for these families live in `.agents/skills/wid
 - Widgets adapt shared component outputs to `onAction`, frame inputs, and channel identity.
 - Shared widget components do not inject `SharedStateService`, `WidgetStateService`, or depend on `WidgetHostInputs` unless they are explicitly designed to accept identity inputs from the widget.
 - Cross-widget communication uses the typed channels and clients in `@interop/interop`; shared components never add widget-specific contracts or defaults there.
-- Each widget renders `app-widget-frame` around shared content; widget-kit components do not import `@widget-frame/widget-frame`.
+- The host renders `app-widget-frame` around remote widget content; widget remotes use `app-widget-content` for content layout and widget-kit components do not import `@widget-frame/widget-frame`.
 
 ## Promoting a widget-local component
 

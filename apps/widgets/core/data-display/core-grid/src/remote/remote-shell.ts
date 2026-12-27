@@ -1,14 +1,17 @@
 import { Component } from "@angular/core";
+import { WidgetPreviewShell } from "@widget-frame/widget-frame";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
 import { CoreGrid } from "../app/core-grid";
 import CORE_GRID_WIDGET_METADATA from "../app/constants/core-grid.metadata";
 
 @Component({
     selector: "app-remote-root",
-    imports: [CoreGrid],
+    imports: [WidgetPreviewShell, CoreGrid],
     template: `
         <main class="remote-shell">
-            <app-core-grid [host]="host" />
+            <app-widget-preview-shell [metadata]="metadata">
+                <app-core-grid [host]="host" />
+            </app-widget-preview-shell>
         </main>
     `,
     styles: `
@@ -22,6 +25,7 @@ import CORE_GRID_WIDGET_METADATA from "../app/constants/core-grid.metadata";
         .remote-shell {
             max-width: 720px;
             margin: 0 auto;
+            height: 640px;
         }
     `,
 })
@@ -31,20 +35,6 @@ export class RemoteShell {
         widgetId: "preview",
         workspaceId: "preview",
         appId: "preview",
-        title: "Core Grid Widget",
-        subtitle: "Standalone remote preview",
-        icon: "grid",
-        iconTone: "primary",
-        badgeVariant: "neutral",
-        tags: this.metadata.tags,
-        cols: this.metadata.defaultCols,
-        rows: this.metadata.defaultRows,
-        manageable: false,
-        collapsible: false,
-        collapsed: false,
-        hideHeader: this.metadata.frame?.hideHeader ?? false,
-        transparentBackground:
-            this.metadata.frame?.transparentBackground ?? false,
         onAction: () => undefined,
     };
 }

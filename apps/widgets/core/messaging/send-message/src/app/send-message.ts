@@ -12,11 +12,7 @@ import {
 import type { TextInteropMessageType } from "@interop/interop";
 import { widgetHostIdentity } from "@shared-state/shared-state";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
-import {
-    WidgetFrame,
-    WidgetFrameFooter,
-    WidgetFrameHeader,
-} from "@widget-frame/widget-frame";
+import { WidgetContent, WidgetContentFooter } from "@widget-frame/widget-frame";
 import {
     SEND_MESSAGE_DEFAULT_STATE,
     SEND_MESSAGE_TYPE_OPTIONS,
@@ -25,13 +21,11 @@ import {
 @Component({
     selector: "app-send-message",
     imports: [
+        WidgetContent, WidgetContentFooter,
         DsBadge,
         DsButton,
         DsInput,
         DsSelect,
-        WidgetFrame,
-        WidgetFrameFooter,
-        WidgetFrameHeader,
     ],
     templateUrl: "./send-message.html",
     styleUrl: "./send-message.scss",
@@ -72,17 +66,8 @@ export class SendMessage {
         return lastSent ? `Last sent: ${lastSent}` : `${this.sentCount()} sent`;
     });
 
-    protected requestEdit(): void {
-        this.host().onAction({ type: "edit" });
-    }
 
-    protected requestRemove(): void {
-        this.host().onAction({ type: "remove" });
-    }
 
-    protected requestToggleCollapse(): void {
-        this.host().onAction({ type: "toggle-collapse" });
-    }
 
     protected onTypeChange(value: DsSelectValue): void {
         if (typeof value === "string" && isTextInteropMessageType(value)) {

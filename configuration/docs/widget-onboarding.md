@@ -30,7 +30,8 @@ npx nx run local-widget-host:sync-manifest
 
 ## 3. Implement the widget contract
 
-- Keep the generated `src/app/constants/<name>.metadata.ts` as the `./Metadata` source, keep its `hostContractRange`, `requiredSingletons`, `stateSchemaVersion`, and `frame` defaults, and declare `publishes` and `subscribes` when the widget uses interop.
+- Keep the generated `src/app/constants/<name>.metadata.ts` as the `./Metadata` source, keep its `hostContractRange` at `^2.0.0`, `requiredSingletons`, `stateSchemaVersion`, and `frame` defaults, and declare `publishes` and `subscribes` when the widget uses interop.
+- Render widget content only inside `app-widget-content`; the host owns `app-widget-frame` across workspace, dialog, and preview variants and handles frame actions.
 - Review the generated `configuration/widgets/<widget-type>.json` lifecycle record before release; active records require a review date and replacement, merge or removal intent belongs there rather than in compiled metadata.
 - Add or update versioned message contracts through `@interop/interop` and the `interop-manager` skill.
 - Remove or replace the generated persisted-state scaffold when the widget intentionally keeps only transient placement state.

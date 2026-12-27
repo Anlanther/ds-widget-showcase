@@ -25,14 +25,14 @@ AG Grid is used directly as `ag-grid-angular` without an Enterprise dependency t
 
 ### Shared widget frame
 
-- Add `@widget-frame/widget-frame` under `libs/widget-frame` exporting `app-widget-frame`, `WidgetFrameHeader`, and `WidgetFrameFooter`.
-- The frame is workbench chrome rather than a design system component; it holds the widget toolbar, icon, title, subtitle, optional widget-level header slot, and footer slot.
-- Size the frame to fill the Gridster item with an internally scrolling content region, make every remote use `app-widget-frame` instead of `ds-card`, and remove the host tile wrapper and toolbar from `WorkspaceGrid`.
-- Keep the `widget-drag-handle` class so Gridster drag handles keep working, and extend `WidgetAction` with `edit` and `remove` mapped to host outputs.
+- Add `@widget-frame/widget-frame` under `libs/widget-frame` exporting host-owned `app-widget-frame` workspace, window, and preview variants plus `app-widget-content`, `[widgetContentFooter]`, and `app-widget-preview-shell`.
+- The frame is host-owned presentation chrome rather than a design system component or widget responsibility; widget remotes render content only and the host supplies title, badge, placement or window controls, loading/error states, and frame actions.
+- Size the frame to fill the Gridster item or dialog window, let `app-widget-content` own widget content padding, scrolling, and optional footer content, and keep the host tile wrapper and toolbar out of `WorkspaceGrid`.
+- Keep the `widget-drag-handle` class so Gridster drag handles keep working; workspace frame actions emit directly to the host instead of round-tripping through `WidgetAction`. Dialog frames expose move, maximize, and close actions to `ds-dialog` and the dialog host.
 - Add `collapsible`/`collapsed` inputs and a `toggleCollapse` output to the frame, show a header toggle with `aria-expanded` and `aria-controls`, hide the toolbar, header slot, body, and footer while collapsed, and keep the body mounted so widget state survives collapse and expand.
-- Add `hideHeader` and `transparentBackground` inputs to the frame; `hideHeader` omits the entire header and disables effective collapse so content is never hidden without a control, while `transparentBackground` removes surface, border, shadow, header and footer backgrounds, and divider lines through a modifier class after the base rules.
+- Add `hideHeader` and `transparentBackground` inputs to the frame; `hideHeader` omits the entire header and disables effective collapse so content is never hidden without a control, while `transparentBackground` removes surface, border, shadow, header backgrounds, and divider lines through a modifier class after the base rules.
 - Model widget-type frame defaults as `WidgetMetadata.frame` with `WidgetFrameConfig` and `DEFAULT_WIDGET_FRAME_CONFIG` in `@shared-state/shared-state`, and allow per-placement overrides in workspace widget state and the widget editor.
-- Discover `widget-frame` stories in the shared design-system Storybook globs and TypeScript includes, with stories covering states, slots, headerless and transparent presentation, collapse behavior, long content, and a mobile viewport preset.
+- Discover `widget-frame` stories in the shared design-system Storybook globs and TypeScript includes, with stories covering workspace, window, and preview variants, loading and error states, headerless and transparent presentation, collapse behavior, long content, and a mobile viewport preset.
 
 ### Shared widget components in widget-kit
 

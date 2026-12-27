@@ -32,10 +32,7 @@ export class ShellPage {
         await this.expectAppsDirectory();
         await this.page.getByTestId("app-card-interopability-test").click();
         await expect(
-            this.page
-                .getByTestId("sendmsg-root")
-                .getByRole("heading", { name: "Send Message" })
-                .first(),
+            this.page.locator('[data-test="sendmsg-root"]:visible'),
         ).toBeVisible();
     }
 
@@ -90,7 +87,7 @@ export class ShellPage {
 
     async expectWidgetsLoaded(): Promise<void> {
         await expect(this.page.getByTestId("wframe-root")).toHaveCount(3);
-        await expect(this.page.getByTestId("widget-loading")).toHaveCount(0);
+        await expect(this.page.getByTestId("wframe-loading")).toHaveCount(0);
         await expect(
             this.page
                 .getByTestId("wframe-root")

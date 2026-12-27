@@ -1,121 +1,39 @@
-import { Component, signal } from "@angular/core";
-import {
-    moduleMetadata,
-    type Meta,
-    type StoryObj,
-} from "@storybook/angular-vite";
-import { DsBadge, DsButton, type DsCardIconTone } from "@design-system/ui";
-import {
-    WidgetFrame,
-    WidgetFrameFooter,
-    WidgetFrameHeader,
-} from "./widget-frame";
-
-@Component({
-    selector: "app-widget-frame-collapsible-story",
-    imports: [
-        WidgetFrame,
-        WidgetFrameHeader,
-        WidgetFrameFooter,
-        DsBadge,
-        DsButton,
-    ],
-    template: `
-        <app-widget-frame
-            title="Portfolio Exposure"
-            subtitle="Collapsible widget frame preview"
-            icon="layers"
-            iconTone="primary"
-            [tags]="['portfolio', 'live']"
-            [cols]="4"
-            [rows]="4"
-            [collapsible]="true"
-            [collapsed]="collapsed()"
-            (toggleCollapse)="toggle()"
-        >
-            <ds-badge widgetFrameHeader variant="success" size="sm">
-                Live
-            </ds-badge>
-            <p>
-                Press the header toggle to collapse and expand this frame. The
-                body stays mounted while collapsed.
-            </p>
-            <ds-button
-                widgetFrameFooter
-                variant="secondary"
-                size="sm"
-                iconStart="refresh"
-            >
-                Refresh
-            </ds-button>
-        </app-widget-frame>
-    `,
-    styles: [
-        `
-            :host {
-                display: block;
-                width: 100%;
-                max-width: 720px;
-                height: 360px;
-            }
-        `,
-    ],
-})
-export class WidgetFrameCollapsibleStory {
-    protected readonly collapsed = signal(false, {
-        debugName: "widgetFrameStory.collapsed",
-    });
-
-    protected toggle(): void {
-        this.collapsed.update((value) => !value);
-    }
-}
+import type { Meta, StoryObj } from "@storybook/angular-vite";
+import type { WidgetFrameVariant } from "./widget-frame";
+import { WidgetFrame } from "./widget-frame";
+import { WidgetContent } from "./widget-content";
 
 interface WidgetFrameArgs {
+    variant: WidgetFrameVariant;
     title: string;
-    subtitle?: string;
-    icon?: string;
-    iconTone: DsCardIconTone;
-    tags: readonly string[];
-    cols?: number;
-    rows?: number;
+    subtitle: string;
+    icon: string;
+    badge: string;
+    cols: number;
+    rows: number;
     manageable: boolean;
     collapsible: boolean;
     collapsed: boolean;
     hideHeader: boolean;
     transparentBackground: boolean;
+    movable: boolean;
+    maximized: boolean;
+    canMaximize: boolean;
+    canClose: boolean;
     loading: boolean;
-    loadingLabel: string;
-    error?: string;
-    errorTitle: string;
+    error: string;
     showRetry: boolean;
-    retryLabel: string;
-    showHeaderSlot: boolean;
-    showFooter: boolean;
     bodyText: string;
-    bodyMinHeight: number;
 }
 
 const meta: Meta<WidgetFrameArgs> = {
     title: "Widget Frame/Widget Frame",
-    decorators: [
-        moduleMetadata({
-            imports: [
-                WidgetFrame,
-                WidgetFrameHeader,
-                WidgetFrameFooter,
-                DsBadge,
-                DsButton,
-                WidgetFrameCollapsibleStory,
-            ],
-        }),
-    ],
     args: {
+        variant: "workspace",
         title: "Portfolio Exposure",
         subtitle: "Net exposure by sector",
         icon: "layers",
-        iconTone: "primary",
-        tags: ["portfolio", "live"],
+        badge: "Live",
         cols: 4,
         rows: 4,
         manageable: false,
@@ -123,29 +41,20 @@ const meta: Meta<WidgetFrameArgs> = {
         collapsed: false,
         hideHeader: false,
         transparentBackground: false,
+        movable: false,
+        maximized: false,
+        canMaximize: false,
+        canClose: false,
         loading: false,
-        loadingLabel: "Loading holdings",
-        errorTitle: "Exposure could not be loaded",
+        error: "",
         showRetry: true,
-        retryLabel: "Retry",
-        showHeaderSlot: true,
-        showFooter: true,
         bodyText:
             "Widget content stretches to the available frame height and scrolls inside the frame when it overflows.",
-        bodyMinHeight: 0,
     },
     argTypes: {
-        iconTone: {
+        variant: {
             control: "select",
-            options: [
-                "neutral",
-                "primary",
-                "success",
-                "warning",
-                "danger",
-                "info",
-                "outline",
-            ],
+            options: ["workspace", "window", "preview"],
         },
     },
     render: (args) => ({
@@ -155,15 +64,20 @@ const meta: Meta<WidgetFrameArgs> = {
             onRemove: () => undefined,
             onRetry: () => undefined,
             onToggleCollapse: () => undefined,
+            onClose: () => undefined,
+            onToggleMaximize: () => undefined,
+        },
+        moduleMetadata: {
+            imports: [WidgetFrame, WidgetContent],
         },
         template: `
             <div style="height: 360px; max-width: 720px;">
                 <app-widget-frame
+                    [variant]="variant"
                     [title]="title"
                     [subtitle]="subtitle"
                     [icon]="icon"
-                    [iconTone]="iconTone"
-                    [tags]="tags"
+                    [badge]="badge"
                     [cols]="cols"
                     [rows]="rows"
                     [manageable]="manageable"
@@ -171,33 +85,23 @@ const meta: Meta<WidgetFrameArgs> = {
                     [collapsed]="collapsed"
                     [hideHeader]="hideHeader"
                     [transparentBackground]="transparentBackground"
+                    [movable]="movable"
+                    [maximized]="maximized"
+                    [canMaximize]="canMaximize"
+                    [canClose]="canClose"
                     [loading]="loading"
-                    [loadingLabel]="loadingLabel"
-                    [error]="error"
-                    [errorTitle]="errorTitle"
+                    [error]="error || undefined"
                     [showRetry]="showRetry"
-                    [retryLabel]="retryLabel"
                     (edit)="onEdit()"
                     (remove)="onRemove()"
                     (retry)="onRetry()"
                     (toggleCollapse)="onToggleCollapse()"
+                    (close)="onClose()"
+                    (toggleMaximize)="onToggleMaximize()"
                 >
-                    @if (showHeaderSlot) {
-                        <ds-badge widgetFrameHeader variant="success" size="sm">
-                            Live
-                        </ds-badge>
-                    }
-                    <p [style.min-height.px]="bodyMinHeight">{{ bodyText }}</p>
-                    @if (showFooter) {
-                        <ds-button
-                            widgetFrameFooter
-                            variant="secondary"
-                            size="sm"
-                            iconStart="refresh"
-                        >
-                            Refresh
-                        </ds-button>
-                    }
+                    <app-widget-content>
+                        <p>{{ bodyText }}</p>
+                    </app-widget-content>
                 </app-widget-frame>
             </div>
         `,
@@ -209,34 +113,50 @@ type Story = StoryObj<WidgetFrameArgs>;
 
 export const Default: Story = {};
 
+export const Manageable: Story = {
+    args: { manageable: true },
+};
+
 export const Collapsed: Story = {
     args: { collapsed: true },
 };
 
 export const NonCollapsible: Story = {
-    args: { collapsible: false, showHeaderSlot: false },
+    args: { collapsible: false },
 };
 
-export const Manageable: Story = {
-    args: { manageable: true },
+export const Window: Story = {
+    args: {
+        variant: "window",
+        manageable: false,
+        collapsible: false,
+        movable: true,
+        canMaximize: true,
+        canClose: true,
+    },
+};
+
+export const Preview: Story = {
+    args: {
+        variant: "preview",
+        collapsible: false,
+    },
 };
 
 export const Loading: Story = {
-    args: { loading: true, showFooter: false },
+    args: { loading: true },
 };
 
 export const ErrorState: Story = {
     args: {
         error: "The exposure service did not respond within the expected time.",
-        showFooter: false,
     },
 };
 
 export const LongContent: Story = {
     args: {
-        bodyMinHeight: 640,
         bodyText:
-            "Long widget content scrolls inside the frame content area while the header and footer stay fixed.",
+            "Long widget content scrolls inside the frame content area while the header stays fixed.",
     },
 };
 
@@ -246,12 +166,6 @@ export const LongTitle: Story = {
         subtitle:
             "A long subtitle that truncates against the header action toggle",
     },
-};
-
-export const InteractiveCollapse: Story = {
-    render: () => ({
-        template: "<app-widget-frame-collapsible-story />",
-    }),
 };
 
 export const Headerless: Story = {
@@ -275,14 +189,13 @@ export const HeaderlessTransparent: Story = {
 };
 
 export const HeaderlessLoading: Story = {
-    args: { hideHeader: true, loading: true, showFooter: false },
+    args: { hideHeader: true, loading: true },
 };
 
 export const HeaderlessErrorState: Story = {
     args: {
         hideHeader: true,
         error: "The exposure service did not respond within the expected time.",
-        showFooter: false,
     },
 };
 

@@ -1,14 +1,17 @@
 import { Component } from "@angular/core";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
+import { WidgetPreviewShell } from "@widget-frame/widget-frame";
 import { <%= widgetClassName %> } from "../app/<%= widgetName %>";
 import <%= metadataConstantName %> from "../app/constants/<%= baseName %>.metadata";
 
 @Component({
     selector: "app-remote-root",
-    imports: [<%= widgetClassName %>],
+    imports: [WidgetPreviewShell, <%= widgetClassName %>],
     template: `
         <main class="remote-shell">
-            <app-<%= widgetName %> [host]="host" />
+            <app-widget-preview-shell [metadata]="metadata">
+                <app-<%= widgetName %> [host]="host" />
+            </app-widget-preview-shell>
         </main>
     `,
     styles: `
@@ -21,6 +24,7 @@ import <%= metadataConstantName %> from "../app/constants/<%= baseName %>.metada
 
         .remote-shell {
             max-width: 720px;
+            height: 640px;
             margin: 0 auto;
         }
     `,
@@ -31,20 +35,6 @@ export class RemoteShell {
         widgetId: "preview",
         workspaceId: "preview",
         appId: "preview",
-        title: "<%= widgetTitle %>",
-        subtitle: "Standalone remote preview",
-        icon: "<%= icon %>",
-        iconTone: "primary",
-        badgeVariant: "neutral",
-        tags: this.metadata.tags,
-        cols: this.metadata.defaultCols,
-        rows: this.metadata.defaultRows,
-        manageable: false,
-        collapsible: false,
-        collapsed: false,
-        hideHeader: this.metadata.frame?.hideHeader ?? false,
-        transparentBackground:
-            this.metadata.frame?.transparentBackground ?? false,
         onAction: () => undefined,
     };
 }

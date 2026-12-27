@@ -1,26 +1,4 @@
-<app-widget-frame
-    data-test="wframe-root"
-    [title]="host().title"
-    [subtitle]="host().subtitle"
-    [icon]="host().icon"
-    [iconTone]="host().iconTone"
-    [tags]="host().tags"
-    [cols]="host().cols"
-    [rows]="host().rows"
-    [manageable]="host().manageable"
-    [collapsible]="host().collapsible"
-    [collapsed]="host().collapsed"
-    [hideHeader]="host().hideHeader"
-    [transparentBackground]="host().transparentBackground"
-    (edit)="requestEdit()"
-    (remove)="requestRemove()"
-    (toggleCollapse)="requestToggleCollapse()"
->
-    @if (host().badge) {
-    <ds-badge widgetFrameHeader size="sm" [variant]="host().badgeVariant">
-        {{ host().badge }}
-    </ds-badge>
-    }
+<app-widget-content>
 
     <div class="send-message__channel" data-test="sendmsg-channel">
         <span class="send-message__channel-label">Channel</span>
@@ -43,11 +21,11 @@
         (valueChange)="draftText.set($event)"
     />
 
-    <span widgetFrameFooter class="send-message__note" data-test="sendmsg-note">
+    <span widgetContentFooter class="send-message__note" data-test="sendmsg-note">
         {{ headingNote() }}
     </span>
     <ds-button
-        widgetFrameFooter
+        widgetContentFooter
         variant="primary"
         data-test="sendmsg-send"
         iconStart="mail"
@@ -56,4 +34,4 @@
     >
         Send
     </ds-button>
-</app-widget-frame>
+</app-widget-content>

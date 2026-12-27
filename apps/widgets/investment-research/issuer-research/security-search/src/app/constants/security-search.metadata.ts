@@ -13,7 +13,7 @@ export const SECURITY_SEARCH_WIDGET_METADATA: WidgetMetadata = {
     defaultRows: 4,
     publishes: ["research.instrument-selected.v1"],
     subscribes: [],
-    hostContractRange: "^1.0.0",
+    hostContractRange: "^2.0.0",
     requiredSingletons: {
         "@angular/core": "~22.3.0",
         rxjs: "~7.8.0",

@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, signal } from "@angular/core";
-import { DsBadge, DsBanner, DsBannerAction, DsButton } from "@design-system/ui";
+import { DsBanner, DsBannerAction, DsButton } from "@design-system/ui";
 import {
     InteropMessageType,
     createInteropMessage,
@@ -7,7 +7,7 @@ import {
 } from "@interop/interop";
 import { widgetHostIdentity, widgetStateKey } from "@shared-state/shared-state";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
-import { WidgetFrame, WidgetFrameHeader } from "@widget-frame/widget-frame";
+import { WidgetContent } from "@widget-frame/widget-frame";
 import { chartStateKey } from "@widget-kit/chart";
 import { CoreChartView } from "./components/core-chart-view/core-chart-view";
 import {
@@ -20,14 +20,13 @@ import type {
     CoreChartMode,
     CoreChartPointSelection,
 } from "./models/core-chart.model";
+import { coreChartContextLabel } from "./state/core-chart-options";
 import { CoreChartStore } from "./state/core-chart.store";
 
 @Component({
     selector: "app-core-chart",
     imports: [
-        WidgetFrame,
-        WidgetFrameHeader,
-        DsBadge,
+        WidgetContent,
         DsBanner,
         DsBannerAction,
         DsButton,
@@ -52,6 +51,14 @@ export class CoreChart {
     );
     protected readonly modes = CORE_CHART_MODES;
     protected readonly modeLabels = CORE_CHART_MODE_LABELS;
+    protected readonly dialogContext = computed(
+        () => this.host().dialog?.context,
+        { debugName: "coreChart.dialogContext" },
+    );
+    protected readonly contextLabel = computed(
+        () => coreChartContextLabel(this.dialogContext()),
+        { debugName: "coreChart.contextLabel" },
+    );
     protected readonly chartKeys = computed<
         Readonly<Record<CoreChartMode, string>>
     >(
@@ -100,15 +107,6 @@ export class CoreChart {
         this.host().onAction({ type: "notify", message });
     }
 
-    protected requestEdit(): void {
-        this.host().onAction({ type: "edit" });
-    }
 
-    protected requestRemove(): void {
-        this.host().onAction({ type: "remove" });
-    }
 
-    protected requestToggleCollapse(): void {
-        this.host().onAction({ type: "toggle-collapse" });
-    }
 }

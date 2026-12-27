@@ -1,6 +1,6 @@
 # widget-frame
 
-Shared Angular widget frame shell used by showcase widget remotes, with a widget toolbar header, widget-level header and footer slots, loading and error states, and stretchable content.
+Host-owned Angular widget presentation shell used by showcase for workspace placements, widget dialogs, and standalone previews, with widget content layout primitives, loading and error states, and window controls.
 Published as `@widget-frame/widget-frame`.
 
 ## Documentation

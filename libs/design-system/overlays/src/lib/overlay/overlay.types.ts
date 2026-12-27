@@ -45,6 +45,8 @@ export interface DsOverlayBaseOptions {
     readonly zIndex?: DsOverlayZIndex;
     /** Explicit density for portaled content. Omit to inherit from the trigger context. */
     readonly density?: string | null;
+    /** Return false to prevent user-initiated close before the overlay is removed. */
+    readonly beforeClose?: (reason: string) => boolean;
     /** Called after the overlay has closed, whether from user action or programmatic close. */
     readonly onClose?: (reason: string) => void;
 }
@@ -83,6 +85,7 @@ export interface ResolvedOverlayOptions {
     readonly matchAnchorWidth: boolean;
     readonly zIndex: DsOverlayZIndex;
     readonly density?: string | null;
+    readonly beforeClose?: (reason: string) => boolean;
     readonly onClose?: (reason: string) => void;
 }
 
@@ -110,6 +113,7 @@ export function resolveOverlayOptions(
             options.zIndex ??
             (modal ? "modal" : hasAnchor ? "dropdown" : "overlay"),
         density: options.density,
+        beforeClose: options.beforeClose,
         onClose: options.onClose,
     };
 }

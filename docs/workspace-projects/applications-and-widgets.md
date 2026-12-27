@@ -7,7 +7,8 @@ Part of the [Workspace Projects](../workspace-projects.md) reference.
 Each showcase widget is an independently deployable Angular Module Federation remote under `apps/widgets/<domain>/<widget-group>/<widget-name>` with Nx project name `widgets-<widget-name>`, where the domain folder matches its `domain:<id>` tag, the group matches `configuration/domains/<domain>.json`, and the widget type ID remains stable through moves.
 Each remote exposes `./Widget` from `src/widget.ts` and `./Metadata` from `src/app/constants/<widget-name>.metadata.ts`, builds `remoteEntry.js` to the stable artifact path `dist/apps/widgets/<widget-name>/browser`, and keeps its main component at `src/app/<widget-name>.{ts,html,scss}`, child components under `src/app/components/`, models under `src/app/models/`, constants under `src/app/constants/`, and state services and helpers under `src/app/state/` for complex widgets.
 The shared widget inventory requires grouped paths, validates registered capability groups and rejects duplicate Nx project, widget type, container or port entries.
-Widgets use the single `host` input typed as `WidgetHostInputs` from `@shared-state/shared-state` (`appId`, `widgetId`, `workspaceId`, `onAction`, and widget frame chrome fields), render `app-widget-frame` from `@widget-frame/widget-frame` instead of `ds-card`, persist widget-owned state through `PersistedWidgetState<T>` and `WidgetStateService`, and keep non-persisted host seed state in `SharedStateService` as a fallback.
+Widgets use the single content `host` input typed as `WidgetHostInputs` from `@shared-state/shared-state` (`appId`, `widgetId`, `workspaceId`, `onAction`, and optional `dialog` context), render content inside `app-widget-content` from `@widget-frame/widget-frame`, persist widget-owned state through `PersistedWidgetState<T>` and `WidgetStateService`, and keep non-persisted host seed state in `SharedStateService` as a fallback. The host owns `app-widget-frame` across workspace, window, and preview variants.
+Widgets can open another widget in a host-owned resizable dialog through `HostCommandType.WidgetDialogOpen`; the host resolves the target by `widgetType` and passes optional read-only context through `host().dialog.context`; see [widget-dialogs.md](../../apps/showcase/docs/widget-dialogs.md).
 Widgets own transient view state in signals and use `linkedSignal()` for state that resets when its source changes.
 Each widget keeps its state interfaces, defaults, and type guards in its own `src/app/models/` and `src/app/constants/` folders so widget projects stay decoupled.
 Components needed identically by multiple widgets belong in `libs/widget-kit/<domain>` through the `widget-kit-manager` skill, never in another widget; see [shared-widget-components.md](../shared-widget-components.md).
@@ -101,8 +102,8 @@ Key paths:
 - `apps/showcase/src/app/shell/components/notification-center/` - notification bell trigger, panel, and unread state UI.
 - `apps/showcase/src/app/features/apps/` - combined Apps page, Directory and My apps views, app cards, app editor dialog, catalog model, app catalog store and persistence, app category registry model and route-scoped store and persistence, and user app favourites store and persistence.
 - `apps/showcase/src/app/features/workbench/workspace-page.ts` - active workspace tab page, workspace selection, and widget handlers.
-- `apps/showcase/src/app/features/workbench/components/` - workspace sidebar, channel selector, workspace grid, remote widget, widget menu, and widget and workspace editor dialogs.
-- `apps/showcase/src/app/features/workbench/state/` - workbench, widget layout, workspace selection, workspace sidebar, and app channel stores and persistence.
+- `apps/showcase/src/app/features/workbench/components/` - workspace sidebar, channel selector, workspace grid, remote widget, widget dialog host and card, widget menu, and widget and workspace editor dialogs.
+- `apps/showcase/src/app/features/workbench/state/` - workbench, widget layout, workspace selection, workspace sidebar, app channel, and widget dialog stores and persistence.
 
 - `apps/showcase/src/app/features/workbench/models/workbench.model.ts` - tab, workspace, widget instance, editor, and seed types.
 - `apps/showcase/proxy.local.config.cjs` and `apps/showcase/rspack.config.ts` - local manifest and `/api` proxy used by `showcase:local`.
@@ -110,5 +111,6 @@ Key paths:
 - `tools/releases` - release descriptor, pointer, catalogue and immutable asset validation and publication tooling; see [widget-release-model.md](../../configuration/docs/widget-release-model.md).
 - `apps/showcase/docs/index.md` - package docs index, including state management, Module Federation host setup, runtime configuration, top bar controls, auth, host commands, app channels, and workspace behavior.
 - `tests/shell/mobile.spec.ts` - Playwright coverage for phone portrait and landscape shell, compact workbench, dialogs, and menus.
+- `tests/shell/widget-dialogs.spec.ts` - Playwright coverage for host-owned widget dialogs, resizing, maximize behavior, cleanup, and mobile bottom sheets.
 
 The application build uses Rspack through `@nx/angular-rspack` and `@nx/rspack/plugin` inferred targets, and writes output to `dist/apps/showcase/browser`.

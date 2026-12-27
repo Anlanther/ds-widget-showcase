@@ -33,6 +33,7 @@ Use the existing scope for an owner. Add a new short alias to this table when an
 | `wsgrid`     | Workspace grid and Gridster host                   |
 | `wsedit`     | Workspace editor dialog                            |
 | `wgedit`     | Widget editor dialog                               |
+| `wdialog`    | Host-owned widget dialog host and content          |
 | `channel`    | Channel selector                                   |
 | `widget`     | Remote widget wrapper and unavailable placeholder  |
 | `wframe`     | Shared widget frame                                |
@@ -61,10 +62,12 @@ Use the existing scope for an owner. Add a new short alias to this table when an
 ## Placement rules
 
 - Put `data-test` on the interactive or asserted element, not an unrelated wrapper.
-- Do not assert visibility on a `data-test` host that uses `display: contents`, such as `ds-dialog` or dialog wrapper components; locate the open dialog by role with its heading, for example `getByRole("dialog", { name: "Create app" })`, or target elements inside it.
+- Do not assert visibility on a `data-test` host that uses `display: contents`, such as `ds-dialog`, `wdialog-root`, or dialog wrapper components; locate the open dialog by role with its heading, for example `getByRole("dialog", { name: "Create app" })` or `getByRole("dialog", { name: "Order ORD-2026-1001" })`, or target elements inside it.
+- Locate widget dialog resize controls by their accessible separator names, such as `Resize dialog width`, `Resize dialog height`, and `Resize dialog width and height`; locate window frame controls (`wframe-move`, `wframe-maximize`, `wframe-close`) and maximize, restore, and close actions by their accessible button labels.
+- Keep `wdialog-content` on the remote widget mount inside the dialog window and `wframe-root` on the host-owned frame root.
 - For a design system component, place `data-test` on the component host. When the test must interact with an inner native control, scope from that host, for example `page.getByTestId("sconsole-message").locator("input")`.
 - Keep `role`, `aria-label`, and visible text intact. `data-test` is additive and does not replace accessibility names.
-- Widget components set their root test ID through the component host metadata, using `<scope>-root`, and annotate the shared frame with `data-test="wframe-root"`.
+- Widget components set their content root test ID through the component host metadata using `<scope>-root`; the host-owned frame carries `data-test="wframe-root"` and widget content uses `app-widget-content`.
 - `ds-tabs` and `ds-nav-list` items accept an optional `testId`, and `ds-button-toggle-group` options accept an optional `testId`; set it from the owner so tabs, navigation entries, and toggle options render `data-test` on their interactive buttons. Interact with those test IDs directly instead of using a nested `button` locator.
 - Dynamic keys use stable model IDs, slugs, or metadata types, never array indexes.
 - Use `widget-unavailable` for the disabled or unavailable widget placeholder so release and disable tests can assert it without matching visible text.

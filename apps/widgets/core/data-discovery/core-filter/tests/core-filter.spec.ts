@@ -28,12 +28,7 @@ test.describe("core filter widget", () => {
             .locator("button");
 
         await page.goto(CORE_FILTER_URL);
-        await expect(
-            page
-                .getByTestId("cfilter-root")
-                .getByRole("heading", { name: "Core Filter" })
-                .first(),
-        ).toBeVisible();
+        await expect(page.getByTestId("cfilter-root")).toBeVisible();
         await expect(page.getByTestId("cfilter-empty")).toBeVisible();
         await expect(broadcastButton).toBeDisabled();
 

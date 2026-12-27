@@ -12,6 +12,9 @@ Applies to SCSS, Sass helpers, and visual styling in apps, widgets, and librarie
 - Load shared Sass helpers with `@use "index" as ds;` and use them for focus rings, typography, surfaces, tones, transitions, reduced motion, breakpoints, density-relative sizes, button resets, interactive rows, touch targets, mobile form text, hover and pointer media, and safe areas.
 - Use `pointer-coarse` and `hover-capable` instead of raw pointer or hover media queries, and use `touch-target`, `touch-target-square`, `touch-hit-area`, and `form-text-size` instead of fixed mobile dimensions.
 - Use `100dvh` with an `@supports` fallback and the safe-area helpers for full-height or bottom-anchored surfaces.
+- Style resizable dialogs with token-only surfaces, handle hit areas, focus rings, and transitions; expose pointer, keyboard, and move-handle behavior above `sm`, clamp dimensions and position against the viewport and minimum sizes, keep maximize inside the safe viewport area, and hide resize and maximize controls below `sm`.
+- Keep dialog fill layouts free of body padding and body scroll so host-owned window frames and embedded widgets use their own internal scrolling, and never use native CSS `resize` for dialog sizing.
+- Keep widget frame variants token-only: workspace frames own placement chrome, window frames own the visible dialog surface and move/maximize/close controls while frameless `ds-dialog` owns overlay geometry, and preview frames mirror host presentation without management actions.
 - Configure the `libs/design-system/styles/scss` Sass include path when creating an app, widget remote, or Angular package: set `stylePreprocessorOptions.includePaths` in `rspack.config.ts` and `lib.styleIncludePaths` in `ng-package.json`.
 - Include `@include ds.base-reset;` in global app and widget stylesheets instead of duplicating resets.
 - Use `@use` and `@forward` only; do not use `@import` or `@extend`.
@@ -27,3 +30,4 @@ Applies to SCSS, Sass helpers, and visual styling in apps, widgets, and librarie
 - Run `npm run lint:styles` and build affected projects after styling changes.
 - Run `npm run test:visual` when showcase or widget visuals change, and run `npx nx run widgets-core-grid:e2e` plus `tests/widgets/core-grid.spec.ts` for grid theming, pagination, editing, and workspace changes; update snapshots with `npm run test:visual:update` only for reviewed intentional changes.
 - Verify affected surfaces across token libraries, light and dark schemes, `sm`/`md`/`lg` density, keyboard focus, reduced motion, and coarse-pointer mobile viewports where interactive controls or overlays change; follow `.github/instructions/mobile-instructions.md` for the full mobile rule set.
+- Verify resizable dialogs across themes and densities for handle hit areas, focus rings, viewport clamping, maximize and restore, fill scrolling, and bottom-sheet behavior below `sm`.

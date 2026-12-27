@@ -1,0 +1,10 @@
+<div class="widget-content" data-test="wcontent-shell">
+    <div class="widget-content__body" data-test="wcontent-body">
+        <ng-content />
+    </div>
+    @if (hasFooter()) {
+    <footer class="widget-content__footer" data-test="wcontent-footer">
+        <ng-content select="[widgetContentFooter]" />
+    </footer>
+    }
+</div>

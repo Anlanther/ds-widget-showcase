@@ -1,20 +1,17 @@
 import { Component, inject, input } from "@angular/core";
-import { DsBadge, DsButton } from "@design-system/ui";
+import { DsButton } from "@design-system/ui";
 import {
     widgetHostIdentity,
     widgetStateKey,
 } from "@shared-state/shared-state";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
-import {
-    WidgetFrame,
-    WidgetFrameHeader,
-} from "@widget-frame/widget-frame";
+import { WidgetContent } from "@widget-frame/widget-frame";
 import { <%= constantName %>_STATE_KEY } from "./constants/<%= baseName %>.constants";
 import { <%= widgetClassName %>Store } from "./state/<%= baseName %>.store";
 
 @Component({
     selector: "app-<%= widgetName %>",
-    imports: [WidgetFrame, WidgetFrameHeader, DsBadge, DsButton],
+    imports: [WidgetContent, DsButton],
     providers: [<%= widgetClassName %>Store],
     templateUrl: "./<%= widgetName %>.html",
     styleUrl: "./<%= widgetName %>.scss",
@@ -40,17 +37,5 @@ export class <%= widgetClassName %> {
 
     protected increment(): void {
         this.store.increment();
-    }
-
-    protected requestEdit(): void {
-        this.host().onAction({ type: "edit" });
-    }
-
-    protected requestRemove(): void {
-        this.host().onAction({ type: "remove" });
-    }
-
-    protected requestToggleCollapse(): void {
-        this.host().onAction({ type: "toggle-collapse" });
     }
 }

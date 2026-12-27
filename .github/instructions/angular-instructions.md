@@ -24,6 +24,9 @@ Applies to Angular applications, libraries and widget remotes in `apps/` and `li
 - When not using Signal Forms, prefer Reactive forms instead of Template-driven ones
 - Put components shared by multiple widgets in `@widget-kit/<domain>` through `widget-kit-manager`, record maintainers, reviewers and supported consumers in the owning project's `sharedPackages` registry entry, and keep widget-specific adapters in each widget; never import one widget remote from another or from a shared library
 - Keep host context at the widget boundary: pass IDs and data to shared widget components through inputs and adapt their outputs to `host().onAction`
+- Widgets read optional dialog context only from `host().dialog?.context`, validate identifiers before querying data, and render normally when `dialog` is absent; never import a peer widget or render a widget dialog directly.
+- Widget remotes render content only and never render `app-widget-frame`; the host wraps remote widgets in host-owned `WidgetFrame` workspace, window, or preview variants and supplies all chrome and frame actions.
+- Host-owned widget dialogs use `WidgetDialogStore`, `WidgetDialogHost`, `WidgetDialogWindow`, and `RemoteWidget` with a headerless `ds-dialog` and window frame; host code owns dialog sizing, movement, maximize state, close confirmation, active-workspace validation, and transient widget-state pruning.
 - Do NOT use `ngClass`, use `class` bindings instead
 - Do NOT use `ngStyle`, use `style` bindings instead
 - Do NOT import `CommonModule`, import only the directives and pipes the template uses, such as `AsyncPipe` or `DatePipe` for template-only formatting
@@ -51,6 +54,7 @@ Applies to Angular applications, libraries and widget remotes in `apps/` and `li
 - Keep shared app and workspace catalog data in the route-scoped `AppCatalogStore` and per-user state such as favourites in separate stores; mutate catalog records only through store intent methods and persistence facades, and never edit catalog arrays in place.
 - Keep app categories canonical from `configuration/app-categories.json`, load them through `/api/app-categories` into the route-scoped `AppCategoriesStore`, use `ds-select` with registry options for category editing, and resolve app card accents through the registry with neutral fallback.
 - Gate admin app and workspace UI with `AccessService` capability signals such as `canManageApps` and `canManageWorkspaces`; never check role or group names in components or stores, and rely on backend `403` responses for enforcement.
+- Give route-scoped widget dialog state its own `state/widget-dialog/` store, transient `dialog:<uuid>` identities, shell-session size memory, and destroy-time state pruning after target components flush; close dialogs when the active tab or workspace changes.
 
 - Grid action cells map to `injectInterop()` with typed catalog messages for cross-widget messages and `onAction` for host intents
 

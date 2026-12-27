@@ -29,6 +29,7 @@
         [canManageWidgets]="canManageWidgets()"
         [views]="widgetViews()"
         (widgetAction)="onWidgetAction($event)"
+        (frameAction)="onFrameAction($event)"
         (reorder)="onStackReorder($event)"
     />
     } @else {
@@ -41,6 +42,7 @@
         [canManageWidgets]="canManageWidgets()"
         [views]="widgetViews()"
         (widgetAction)="onWidgetAction($event)"
+        (frameAction)="onFrameAction($event)"
         (layoutChange)="onLayoutChange($event)"
     />
     }

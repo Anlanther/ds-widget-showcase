@@ -32,7 +32,7 @@
             "projectId": "showcase-examples",
             "version": "1.1.0",
             "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/core-chart/1.1.0/remoteEntry.js",
-            "digest": "sha256:dcb59897caeabfb82b97d79dd278755b082f4e7f7e807e9b13d0f9ac1731f9d0",
+            "digest": "sha256:ec4c174670c0111eae5a427f881bd5bd35c732cc0582443d2f7020f3ec6516b9",
             "name": "Core Chart",
             "description": "Highcharts demo with shared design-system theming, chart rules, and persisted chart state.",
             "category": "Data",
@@ -50,7 +50,7 @@
                 "message.info"
             ],
             "subscribes": [],
-            "hostContractRange": "^1.0.0",
+            "hostContractRange": "^2.0.0",
             "requiredSingletons": {
                 "@angular/core": "~22.3.0",
                 "rxjs": "~7.8.0",
@@ -70,7 +70,7 @@
             "projectId": "showcase-examples",
             "version": "1.1.0",
             "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/core-chat/1.1.0/remoteEntry.js",
-            "digest": "sha256:882603d737da1c4c577d103d111c35b4d42d3bace542e58faf06509187bc02fa",
+            "digest": "sha256:da822fed73bd04625c0b73e618e5b90facfcd0480f2057b05a1846dff972ed2c",
             "name": "Core Chat",
             "description": "Streams a conversation with a local mock assistant.",
             "category": "Assistant",
@@ -86,7 +86,7 @@
             "defaultRows": 10,
             "publishes": [],
             "subscribes": [],
-            "hostContractRange": "^1.0.0",
+            "hostContractRange": "^2.0.0",
             "requiredSingletons": {
                 "@angular/core": "~22.3.0",
                 "rxjs": "~7.8.0",
@@ -106,7 +106,7 @@
             "projectId": "showcase-examples",
             "version": "1.1.0",
             "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/core-filter/1.1.0/remoteEntry.js",
-            "digest": "sha256:67c0c73b5d6446c3a0d82485832b13c904df3372ad8f242edc52c25427b283d5",
+            "digest": "sha256:796d79a34fe77bd9401b7d40cbf13a5ff69793e8308d8057b688237c139e91fa",
             "name": "Core Filter",
             "description": "Composes country, date, industry, company, and rating filters in a collapsible form.",
             "category": "Forms",
@@ -123,7 +123,7 @@
                 "message.info"
             ],
             "subscribes": [],
-            "hostContractRange": "^1.0.0",
+            "hostContractRange": "^2.0.0",
             "requiredSingletons": {
                 "@angular/core": "~22.3.0",
                 "rxjs": "~7.8.0",
@@ -143,7 +143,7 @@
             "projectId": "showcase-examples",
             "version": "1.1.0",
             "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/core-grid/1.1.0/remoteEntry.js",
-            "digest": "sha256:8281518e93097321c73e2808fe04c7946f67151d39ad10fb94e98b8bd96f141f",
+            "digest": "sha256:f5c6ec57c1acd45e7abfafa5778cd56b737acd661e2c85bba481a4088619dccb",
             "name": "Core Grid",
             "description": "AG Grid demo with shared column rules, server paging, editing, persisted state, and widget actions.",
             "category": "Data",
@@ -161,7 +161,7 @@
                 "message.info"
             ],
             "subscribes": [],
-            "hostContractRange": "^1.0.0",
+            "hostContractRange": "^2.0.0",
             "requiredSingletons": {
                 "@angular/core": "~22.3.0",
                 "rxjs": "~7.8.0",
@@ -181,7 +181,7 @@
             "projectId": "showcase-examples",
             "version": "1.1.0",
             "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/message-logger/1.1.0/remoteEntry.js",
-            "digest": "sha256:4eddcb08476c84e4cd10726a45de7b4138fe7f22137f7d7287e900ff213168d4",
+            "digest": "sha256:1a25e4d15310d78aedc8ee04d7f3205485eefbbb49853408a635c5d301725e3c",
             "name": "Message Logger",
             "description": "Logs all typed messages seen on the app channel.",
             "category": "Messaging",
@@ -200,7 +200,7 @@
                 "message.warning",
                 "message.alert"
             ],
-            "hostContractRange": "^1.0.0",
+            "hostContractRange": "^2.0.0",
             "requiredSingletons": {
                 "@angular/core": "~22.3.0",
                 "rxjs": "~7.8.0",
@@ -220,7 +220,7 @@
             "projectId": "showcase-examples",
             "version": "1.1.0",
             "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/receive-message/1.1.0/remoteEntry.js",
-            "digest": "sha256:e995758ec0fc2eac940adad6843d178d9fcf6093319f6de4e8813344e9b1e48f",
+            "digest": "sha256:7bdc9bc4d4c754a15126ba0f361d46b0a3023e28cf73e14252f0dceb80bcb5a2",
             "name": "Receive Message",
             "description": "Subscribes to selected message types and shows received messages.",
             "category": "Messaging",
@@ -239,7 +239,7 @@
                 "message.warning",
                 "message.alert"
             ],
-            "hostContractRange": "^1.0.0",
+            "hostContractRange": "^2.0.0",
             "requiredSingletons": {
                 "@angular/core": "~22.3.0",
                 "rxjs": "~7.8.0",
@@ -259,7 +259,7 @@
             "projectId": "showcase-examples",
             "version": "1.1.0",
             "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/send-message/1.1.0/remoteEntry.js",
-            "digest": "sha256:e72c6932e1903e18ebbd08418d73beb8037e79e23713d5d41b0f8b897b890e05",
+            "digest": "sha256:baae112bc6434d5ab444e97ecd865f99e05cefc9356c56810474c535d6d6c9e6",
             "name": "Send Message",
             "description": "Broadcasts typed messages on the app channel.",
             "category": "Messaging",
@@ -278,7 +278,7 @@
                 "message.alert"
             ],
             "subscribes": [],
-            "hostContractRange": "^1.0.0",
+            "hostContractRange": "^2.0.0",
             "requiredSingletons": {
                 "@angular/core": "~22.3.0",
                 "rxjs": "~7.8.0",
@@ -298,7 +298,7 @@
             "projectId": "showcase-examples",
             "version": "1.1.0",
             "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/showcase-console/1.1.0/remoteEntry.js",
-            "digest": "sha256:00e56d10c9e24ff120ce6357c66c1d02b3f3a5949591b974b1e0c1b8e530f838",
+            "digest": "sha256:55c614d80990f37f4c687afc50ad7965603bde399c0b25598e1b36796ce82005",
             "name": "Showcase Console",
             "description": "Triggers showcase navigation, navigation lock, and notifications.",
             "category": "Developer tools",
@@ -314,7 +314,7 @@
             "defaultRows": 8,
             "publishes": [],
             "subscribes": [],
-            "hostContractRange": "^1.0.0",
+            "hostContractRange": "^2.0.0",
             "requiredSingletons": {
                 "@angular/core": "~22.3.0",
                 "rxjs": "~7.8.0",

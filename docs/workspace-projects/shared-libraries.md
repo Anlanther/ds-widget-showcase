@@ -5,7 +5,7 @@ Part of the [Workspace Projects](../workspace-projects.md) reference.
 ## interop
 
 `interop` is the typed interop library in `libs/interop`, packaged as `@interop/interop`.
-It owns all cross-widget messaging and widget-to-host command contracts and runtime: app channel selections, workspace-scoped private channel key resolution, message type enums and per-type payload interfaces, the exhaustive message catalog, `InteropService`, `injectInterop`, `HostCommandService`, and channel wire-format helpers.
+It owns all cross-widget messaging and widget-to-host command contracts and runtime: app channel selections, workspace-scoped private channel key resolution, message type enums and per-type payload interfaces, the exhaustive message catalog, `InteropService`, `injectInterop`, `HostCommandService` including widget dialog opening, and channel wire-format helpers.
 Showcase host adapters, route-scoped channel persistence, the channel selector, `ShowcaseHostBridge`, navigation lock, and notifications remain in `apps/showcase`.
 Runtime services from this package are shared as singletons through `tools/module-federation/shared.ts`.
 
@@ -14,7 +14,7 @@ Key paths:
 - `libs/interop/src/lib/channels/channel.model.ts` and `channel-wire.ts` - `AppChannelSelection`, `SHARED_CHANNEL_COLORS`, workspace-scoped private key resolution, labels, guards, and map parsing and serialization.
 - `libs/interop/src/lib/messages/message-type.ts`, `message-payloads.ts`, `message-catalog.ts`, and `message.model.ts` - `InteropMessageType` enum, per-type payload interfaces, `INTEROP_MESSAGE_CATALOG`, `InteropMessage`, `InteropMessageEnvelope`, guards, and `createInteropMessage()`.
 - `libs/interop/src/lib/runtime/interop.service.ts` and `interop-client.ts` - `InteropService` routing registry with `channelKeyFor()` workspace resolution and `injectInterop()` client with `subscribeMany()` and `subscribeAll()`.
-- `libs/interop/src/lib/host-command/host-command.model.ts` and `host-command.service.ts` - `HostCommandType` enum, payload interfaces, command union, and `HostCommandService` connection lifecycle and results.
+- `libs/interop/src/lib/host-command/host-command.model.ts` and `host-command.service.ts` - `HostCommandType` enum including `WidgetDialogOpen`, `HostWidgetDialogOpenPayload`, payload interfaces, command union, and `HostCommandService` connection lifecycle and results.
 - `libs/interop/src/index.ts` - public API entry point.
 - `libs/interop/docs/index.md` - package documentation index for channels and messaging, the message catalog, and host commands.
 - `libs/interop/scripts/check-message-docs.mjs` and the `interop:check-docs` target - verifies every message and host command type is documented.
@@ -30,9 +30,9 @@ Runtime state services added here are shared as singletons through `tools/module
 
 Key paths:
 
-- `libs/shared-state/src/lib/widget-contract.ts` - `WidgetChromeInputs`, `WidgetInstanceInputs`, `WidgetAction`, `WidgetActionHandler`, and `WidgetHostInputs`.
+- `libs/shared-state/src/lib/widget-contract.ts` - `WidgetInstanceInputs`, `WidgetDialogInputs`, `WidgetAction`, `WidgetActionHandler`, and content-only `WidgetHostInputs` including optional `dialog` context.
 - `libs/shared-state/src/lib/widget-host-identity.ts` - `widgetHostIdentity()` helper deriving `appId`, `workspaceId`, and `widgetId` signals from the host input for shared state and interop.
-- `libs/shared-state/src/lib/widget-metadata.ts` - `WidgetMetadata` contract and `isWidgetMetadata` validation guard.
+- `libs/shared-state/src/lib/widget-metadata.ts` - `WidgetMetadata` contract, `WIDGET_HOST_CONTRACT_VERSION` (`2.0.0`), and `isWidgetMetadata` validation guard.
 - `libs/shared-state/src/lib/shared-state.service.ts` - `SharedStateService` shared singleton store for non-persisted host-supplied widget seed state.
 - `libs/shared-state/src/lib/widget-state.ts` - `WidgetStateSeed<TState>` host seed contract; widget state interfaces and defaults live with each widget remote.
 - `libs/shared-state/src/lib/widget-state.model.ts`, `widget-state.service.ts`, and `persisted-widget-state.ts` - generic persisted widget state keys, `WidgetStateSnapshot`, `WidgetStateService`, and `PersistedWidgetState<T>`.
@@ -45,14 +45,14 @@ The library builds with the `@nx/angular:package` executor and writes output to 
 ## widget-frame
 
 `widget-frame` is the shared widget shell component library in `libs/widget-frame`, packaged as `@widget-frame/widget-frame`.
-It owns `app-widget-frame`, the widget toolbar header, widget-level header and footer projection slots, loading and error states, and the stretchable content layout used by every widget remote instead of `ds-card`.
+It owns the host-rendered `app-widget-frame` workspace, window, and preview variants, `app-widget-content` layout with optional footer content, `app-widget-preview-shell`, and loading and error states. Widget remotes render content only.
 It is a shared widget library rather than a design system component; see [ADR 0004](../adr/0004-shared-widget-libraries-and-toolkits.md).
 Shared widget content that is not shell chrome belongs in `libs/widget-kit/<domain>` packages; see [shared-widget-components.md](../shared-widget-components.md) and [ADR 0004](../adr/0004-shared-widget-libraries-and-toolkits.md).
 
 Key paths:
 
 - `libs/widget-frame/src/lib/widget-frame/widget-frame.ts`, `widget-frame.html`, and `widget-frame.scss` - frame component, toolbar, heading, slots, and stretchable content layout.
-- `libs/widget-frame/src/index.ts` - public API entry point for `WidgetFrame`, `WidgetFrameHeader`, and `WidgetFrameFooter`.
+- `libs/widget-frame/src/index.ts` - public API entry point for `WidgetFrame`, `WidgetContent`, `WidgetContentFooter`, and `WidgetPreviewShell`.
 - `libs/widget-frame/docs/widget-frame.md` - component API, layout, host integration, and styling docs.
 - `tsconfig.base.json` - defines the `@widget-frame/widget-frame` path alias to `libs/widget-frame/src/index.ts`.
 - `tools/module-federation/shared.ts` - shares `@widget-frame/widget-frame` across the host and widget remotes.

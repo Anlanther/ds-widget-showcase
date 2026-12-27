@@ -7,15 +7,33 @@
 
     <div
         class="ds-dialog"
+        [class.ds-dialog--resizable]="resizable() && !compact()"
+        [class.ds-dialog--maximizable]="maximizable() && !compact()"
+        [class.ds-dialog--maximized]="maximized() && !compact()"
+        [class.ds-dialog--positioned]="appliedPosition() !== null"
+        [class.ds-dialog--resizing]="resizing()"
+        [class.ds-dialog--fill]="fill()"
+        [class.ds-dialog--frameless]="frameless()"
+        [class.ds-dialog--moving]="moving()"
         [attr.role]="role()"
         aria-modal="true"
         tabindex="-1"
         data-ds-overlay-focus
-        [attr.aria-labelledby]="heading() ? headingId : null"
+        (pointermove)="onMoveMove($event)"
+        (pointerup)="onMoveEnd($event)"
+        (pointercancel)="onMoveEnd($event)"
+        [attr.aria-labelledby]="
+            heading() && !frameless() ? headingId : null
+        "
         [attr.aria-label]="heading() ? null : (ariaLabel() ?? 'Dialog')"
         [attr.aria-describedby]="description() ? descriptionId : null"
         [style.--ds-dialog-max-width]="maxWidth() ?? null"
+        [style.width.px]="appliedWidth()"
+        [style.height.px]="appliedHeight()"
+        [style.left.px]="appliedPosition()?.left"
+        [style.top.px]="appliedPosition()?.top"
     >
+        @if (!frameless()) {
         <header class="ds-dialog__header">
             <ds-header
                 [heading]="heading()"
@@ -30,6 +48,14 @@
                 <div dsHeaderAction class="ds-dialog__header-actions">
                     <ng-content select="[dsDialogHeaderAction]" />
                 </div>
+                } @if (canMaximize()) {
+                <ds-icon-button
+                    dsHeaderAction
+                    [icon]="maximizeButtonIcon()"
+                    [label]="maximizeButtonLabel()"
+                    shape="circle"
+                    (clicked)="onMaximizeToggle()"
+                />
                 } @if (showClose()) {
                 <ds-icon-button
                     dsHeaderAction
@@ -41,6 +67,7 @@
                 }
             </ds-header>
         </header>
+        }
 
         <div class="ds-dialog__body">
             <ng-content />
@@ -50,6 +77,57 @@
         <footer class="ds-dialog__footer">
             <ng-content select="[dsDialogFooter]" />
         </footer>
+        } @if (canResize()) {
+        <div
+            class="ds-dialog__resize ds-dialog__resize--east"
+            role="separator"
+            aria-orientation="vertical"
+            [attr.aria-label]="resizeWidthLabel()"
+            [attr.aria-valuemin]="minWidth()"
+            [attr.aria-valuemax]="maxViewportWidth()"
+            [attr.aria-valuenow]="displayWidth()"
+            [attr.aria-valuetext]="displayWidth() + ' pixels'"
+            tabindex="0"
+            (pointerdown)="onResizeStart($event, 'east')"
+            (pointermove)="onResizeMove($event)"
+            (pointerup)="onResizeEnd($event)"
+            (pointercancel)="onResizeEnd($event)"
+            (keydown)="onResizeKeydown($event, 'east')"
+        ></div>
+        <div
+            class="ds-dialog__resize ds-dialog__resize--south"
+            role="separator"
+            aria-orientation="horizontal"
+            [attr.aria-label]="resizeHeightLabel()"
+            [attr.aria-valuemin]="minHeight()"
+            [attr.aria-valuemax]="maxViewportHeight()"
+            [attr.aria-valuenow]="displayHeight()"
+            [attr.aria-valuetext]="displayHeight() + ' pixels'"
+            tabindex="0"
+            (pointerdown)="onResizeStart($event, 'south')"
+            (pointermove)="onResizeMove($event)"
+            (pointerup)="onResizeEnd($event)"
+            (pointercancel)="onResizeEnd($event)"
+            (keydown)="onResizeKeydown($event, 'south')"
+        ></div>
+        <div
+            class="ds-dialog__resize ds-dialog__resize--corner"
+            role="separator"
+            aria-orientation="vertical"
+            [attr.aria-label]="resizeCornerLabel()"
+            [attr.aria-valuemin]="minWidth()"
+            [attr.aria-valuemax]="maxViewportWidth()"
+            [attr.aria-valuenow]="displayWidth()"
+            [attr.aria-valuetext]="
+                displayWidth() + ' by ' + displayHeight() + ' pixels'
+            "
+            tabindex="0"
+            (pointerdown)="onResizeStart($event, 'corner')"
+            (pointermove)="onResizeMove($event)"
+            (pointerup)="onResizeEnd($event)"
+            (pointercancel)="onResizeEnd($event)"
+            (keydown)="onResizeKeydown($event, 'corner')"
+        ></div>
         }
     </div>
 </ng-template>

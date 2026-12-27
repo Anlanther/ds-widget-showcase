@@ -180,7 +180,7 @@ test.describe("widget frame configuration", () => {
         await workspacePage.expectNoHorizontalOverflow();
     });
 
-    test("applies transparent styling to header and footer dividers and resets overrides", async ({
+    test("applies transparent styling to the header divider and resets overrides", async ({
         page,
         authorizePage,
         workspacePage,
@@ -197,7 +197,7 @@ test.describe("widget frame configuration", () => {
 
         const sendShell = sendItem.getByTestId("wframe-shell");
         await expect(sendItem.getByTestId("wframe-header")).toBeVisible();
-        await expect(sendItem.getByTestId("wframe-footer")).toBeVisible();
+        await expect(sendItem.getByTestId("wcontent-footer")).toBeVisible();
 
         const dialog = await openWidgetEditor(page, sendItem);
         const transparentSwitch = dialog.getByRole("switch", {
@@ -208,7 +208,7 @@ test.describe("widget frame configuration", () => {
         await expect(dialog).toBeHidden();
 
         const header = sendItem.getByTestId("wframe-header");
-        const footer = sendItem.getByTestId("wframe-footer");
+        const footer = sendItem.getByTestId("wcontent-footer");
         await expect(header).toBeVisible();
         await expect(footer).toBeVisible();
         await expect
@@ -225,7 +225,7 @@ test.describe("widget frame configuration", () => {
             .toBe(TRANSPARENT);
         await expect
             .poll(async () => (await stylesOf(footer)).borderTopColor)
-            .toBe(TRANSPARENT);
+            .not.toBe(TRANSPARENT);
         await expect
             .poll(() => readFrameOverride(page, workspaceId, "send-message"))
             .toEqual({ transparentBackground: true });
@@ -244,7 +244,7 @@ test.describe("widget frame configuration", () => {
         await expect(reopen).toBeHidden();
 
         await expect(sendItem.getByTestId("wframe-header")).toHaveCount(0);
-        await expect(sendItem.getByTestId("wframe-footer")).toBeVisible();
+        await expect(sendItem.getByTestId("wcontent-footer")).toBeVisible();
         await expect(sendItem.getByTestId("wframe-content")).toBeVisible();
         await expect
             .poll(() => readFrameOverride(page, workspaceId, "send-message"))
@@ -271,7 +271,7 @@ test.describe("widget frame configuration", () => {
         await expect(resetDialog).toBeHidden();
 
         await expect(sendItem.getByTestId("wframe-header")).toBeVisible();
-        await expect(sendItem.getByTestId("wframe-footer")).toBeVisible();
+        await expect(sendItem.getByTestId("wcontent-footer")).toBeVisible();
         await expect
             .poll(async () => (await stylesOf(sendShell)).backgroundColor)
             .not.toBe(TRANSPARENT);

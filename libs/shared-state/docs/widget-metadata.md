@@ -12,10 +12,12 @@ The showcase host loads these objects at runtime in manifest preview mode and re
 - `name` and `description` identify the widget in the floating widget menu and seed instance chrome.
 - `category` groups widgets in the menu.
 - `tags` provide search and filter keys.
-- `icon` and `iconTone` control menu and widget frame chrome.
+- `icon` and `iconTone` control menu and host-owned widget frame chrome.
 - `defaultCols` and `defaultRows` set the initial grid size; the host clamps values to its grid bounds.
 - `publishes` and `subscribes` optionally list versioned interop message wire values the widget publishes or subscribes to, so composition validation can check publisher and subscriber links without loading the remote.
-- `hostContractRange` declares the semver range of host widget contracts the widget supports; the current host contract version is `WIDGET_HOST_CONTRACT_VERSION` (`1.1.0`) and must match `configuration/host/runtime-profile.json`.
+- `hostContractRange` declares the semver range of host widget contracts the widget supports; the current host contract version is `WIDGET_HOST_CONTRACT_VERSION` (`2.0.0`) and must match `configuration/host/runtime-profile.json`.
+- Host contract `2.0.0` makes widget remotes content-only: the host owns the widget frame, window chrome, and frame actions, while widgets receive identity, optional dialog context, and `onAction`. Widget metadata declares `hostContractRange: "^2.0.0"`.
+- The optional `host().dialog` context remains part of the content contract, and widgets that treat dialog context as optional fall back to normal behavior when it is absent.
 - `requiredSingletons` maps shared runtime packages to semver ranges that must be satisfied by the host runtime profile before a release can activate.
 - `stateSchemaVersion` records the persisted widget state schema version so release descriptors and rollback decisions keep migrations readable across a rollback window.
 - `frame` optionally sets the default `WidgetFrameConfig` for placements of the widget type, with boolean `hideHeader` and `transparentBackground` fields.
@@ -47,7 +49,7 @@ export const NOTES_WIDGET_METADATA: WidgetMetadata = {
     defaultRows: 4,
     publishes: [],
     subscribes: [],
-    hostContractRange: "^1.0.0",
+    hostContractRange: "^2.0.0",
     requiredSingletons: {
         "@angular/core": "~22.3.0",
         rxjs: "~7.8.0",

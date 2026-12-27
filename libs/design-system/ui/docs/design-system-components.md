@@ -280,7 +280,7 @@ Compact heading block with an optional leading icon tile, heading, subtitle, and
 | Input | `size`         | `DsSize`                               | Inherits surrounding density when omitted.                       |
 
 Use the `dsHeaderAction` directive on projected trailing controls, badges, or status content.
-`ds-card`, `ds-dialog`, `ds-bottom-sheet`, and `app-widget-frame` compose `ds-header` for their headers.
+`ds-card`, `ds-dialog`, and `ds-bottom-sheet` compose `ds-header` for their headers; the host-owned `app-widget-frame` window variant owns the compact dialog title bar.
 
 ### `ds-icon-tile`
 

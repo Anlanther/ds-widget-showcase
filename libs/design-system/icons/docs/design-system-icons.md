@@ -44,13 +44,15 @@ export const brand: DsIconDefinition = {
 
 ## Built-in icon categories
 
-The built-in registry defines 64 icons across six functional categories.
+The built-in registry defines 66 icons across six functional categories.
 Categories describe intended UI and workflow usage for the built-in set:
 
 | Category        | Purpose                                                   | Icons                                                                                                                                                                                   |
 | --------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `navigation`    | Orientation, menus, containers, and layout controls.      | `arrow-down`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`, `chevrons-left`, `chevrons-right`, `folder`, `grid`, `home`, `layers`, `menu`, `more-horizontal`, `square` |
-| `actions`       | Commands, editing, toolbars, settings, and data actions.  | `check`, `copy`, `download`, `drag-handle`, `edit`, `eye`, `minus`, `paperclip`, `plus`, `refresh`, `search`, `send`, `settings`, `sliders`, `trash`, `upload`, `x`                     |
+| `actions`       | Commands, editing, toolbars, settings, and data actions.  | `check`, `copy`, `download`, `drag-handle`, `edit`, `eye`, `maximize`, `minimize`, `minus`, `paperclip`, `plus`, `refresh`, `search`, `send`, `settings`, `sliders`, `trash`, `upload`, `x` |
+
+`maximize` and `minimize` support resizable dialog controls.
 | `status`        | State, feedback, security, favourites, and signals.       | `activity`, `alert-triangle`, `circle`, `heart`, `help-circle`, `info`, `lock`, `shield`, `star`, `star-filled`, `target`, `thumbs-down`, `thumbs-up`, `zap`                            |
 | `data`          | Data, analytics, reporting, and time-oriented workflows.  | `calendar`, `chart`, `clock`, `database`, `file`, `inbox`, `tag`, `trend-down`, `trend-up`                                                                                              |
 | `collaboration` | People, messaging, and notifications.                     | `bell`, `mail`, `message-square`, `user`, `users`                                                                                                                                       |

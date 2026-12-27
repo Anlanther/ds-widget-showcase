@@ -1,10 +1,7 @@
 import { Component, inject, input } from "@angular/core";
 import { AgGridAngular } from "ag-grid-angular";
-import {
-    DsBanner,
-    DsBannerAction,
-    DsButton,
-} from "@design-system/ui";
+import type { CellClickedEvent } from "ag-grid-community";
+import { DsBanner, DsBannerAction, DsButton } from "@design-system/ui";
 import { DsCheckbox, DsInput, DsSelect } from "@design-system/forms";
 import type { Order } from "@order-service/order-service";
 import {
@@ -54,4 +51,18 @@ export class CoreGridEditableGrid {
     protected readonly defaultColDef = CORE_GRID_DEFAULT_COL_DEF;
     protected readonly getRowId = CORE_GRID_GET_ROW_ID;
     protected readonly overlayComponentSelector = CORE_GRID_OVERLAY_SELECTOR;
+
+    protected onCellClicked(event: CellClickedEvent<Order>): void {
+        if (this.store.editMode()) {
+            return;
+        }
+        if (event.column?.getColId() === "actions") {
+            return;
+        }
+        const order = event.data;
+        if (!order) {
+            return;
+        }
+        this.store.openOrderDialog(order);
+    }
 }

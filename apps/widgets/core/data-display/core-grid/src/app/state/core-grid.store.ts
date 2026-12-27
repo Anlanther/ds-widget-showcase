@@ -318,6 +318,24 @@ export class CoreGridStore {
         this.ordersResource.reload();
     }
 
+    openOrderDialog(order: Order): void {
+        const result = this.hostCommands.execute({
+            type: HostCommandType.WidgetDialogOpen,
+            widgetType: "core-chart",
+            title: `Order ${order.reference}`,
+            context: {
+                orderId: order.id,
+                reference: order.reference,
+                instrumentId: order.instrumentId,
+                symbol: order.instrumentSymbol,
+            },
+            size: { width: 760, height: 560 },
+        });
+        if (!result.ok) {
+            this.host().onAction({ type: "notify", message: result.reason });
+        }
+    }
+
     private get host(): Signal<WidgetHostInputs> {
         if (!this.hostInputs) {
             throw new Error(

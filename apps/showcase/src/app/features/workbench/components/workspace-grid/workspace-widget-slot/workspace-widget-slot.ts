@@ -5,7 +5,11 @@ import { WidgetCatalog } from "../../../../../core/federation/widget-catalog";
 import type { WorkspaceWidget } from "../../../models/workbench.model";
 import { resolveWidgetFrameConfig } from "../../../state/workbench/widget-frame-config";
 import { RemoteWidget } from "../../remote-widget/remote-widget";
-import type { WorkspaceGridWidgetAction } from "../workspace-grid.model";
+import type {
+    WorkspaceGridWidgetAction,
+    WorkspaceGridWidgetFrameAction,
+    WorkspaceWidgetFrameAction,
+} from "../workspace-grid.model";
 
 @Component({
     selector: "app-workspace-widget-slot",
@@ -23,6 +27,7 @@ export class WorkspaceWidgetSlot {
     readonly manageable = input<boolean>(false);
     readonly collapsed = input<boolean>(false);
     readonly action = output<WorkspaceGridWidgetAction>();
+    readonly frameAction = output<WorkspaceGridWidgetFrameAction>();
 
     protected readonly frameConfig = computed(() =>
         resolveWidgetFrameConfig(
@@ -33,5 +38,21 @@ export class WorkspaceWidgetSlot {
 
     protected onAction(action: WidgetAction): void {
         this.action.emit({ widget: this.widget(), action });
+    }
+
+    protected onEdit(): void {
+        this.emitFrameAction("edit");
+    }
+
+    protected onRemove(): void {
+        this.emitFrameAction("remove");
+    }
+
+    protected onToggleCollapse(): void {
+        this.emitFrameAction("toggle-collapse");
+    }
+
+    private emitFrameAction(action: WorkspaceWidgetFrameAction): void {
+        this.frameAction.emit({ widget: this.widget(), action });
     }
 }

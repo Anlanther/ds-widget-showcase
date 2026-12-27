@@ -17,6 +17,7 @@ import type {
     WorkspaceGridLayoutChange,
     WorkspaceGridStackReorder,
     WorkspaceGridWidgetAction,
+    WorkspaceGridWidgetFrameAction,
     WorkspaceWidgetView,
 } from "./workspace-grid.model";
 
@@ -79,15 +80,18 @@ export class WorkspaceGrid {
     );
 
     protected onWidgetAction(event: WorkspaceGridWidgetAction): void {
-        switch (event.action.type) {
+        if (event.action.type === "notify") {
+            this.widgetAction.emit(event.action);
+        }
+    }
+
+    protected onFrameAction(event: WorkspaceGridWidgetFrameAction): void {
+        switch (event.action) {
             case "edit":
                 this.editWidget.emit(event.widget);
                 break;
             case "remove":
                 this.removeWidget.emit(event.widget);
-                break;
-            case "notify":
-                this.widgetAction.emit(event.action);
                 break;
             case "toggle-collapse":
                 this.collapse.toggle(event.widget.type);

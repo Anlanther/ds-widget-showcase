@@ -9,7 +9,8 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 [workspace-grid-canvas.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid-canvas/workspace-grid-canvas.ts) owns the Gridster canvas, its options, host size observation, and layout change events.
 [workspace-grid-stack.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid-stack/workspace-grid-stack.ts) owns the compact stacked widget feed, card height, and move up and move down controls.
 [workspace-widget-slot.ts](../src/app/features/workbench/components/workspace-grid/workspace-widget-slot/workspace-widget-slot.ts) renders the shared loading state or `RemoteWidget` for both the stack and the canvas.
-[remote-widget.ts](../src/app/features/workbench/components/remote-widget/remote-widget.ts) passes the shared host contract as the single `host` input, including the widget frame chrome fields `tags`, `cols`, `rows`, `manageable`, `collapsible`, `collapsed`, `hideHeader`, and `transparentBackground`, to each remote widget, and every widget renders the shared `app-widget-frame` from [@widget-frame/widget-frame](../../../libs/widget-frame/docs/widget-frame.md).
+[remote-widget.ts](../src/app/features/workbench/components/remote-widget/remote-widget.ts) wraps the loaded remote content in the host-owned `app-widget-frame` from [@widget-frame/widget-frame](../../../libs/widget-frame/docs/widget-frame.md), including placement chrome, metadata badge, loading/error states, and frame actions.
+It passes only the content contract as the single `host` input, including identity and `onAction`, and forwards optional `dialog` context only when present so host-owned widget dialogs can render a remote widget without changing workspace placements.
 The host resolves `hideHeader` and `transparentBackground` from the placement override, then the widget metadata `frame` default, then `DEFAULT_WIDGET_FRAME_CONFIG`.
 [widget-menu.ts](../src/app/features/workbench/components/widget-menu/widget-menu.ts) owns the floating, movable widget menu opened from the workspace sidebar, including widget metadata, access filtering, placed counts, retry, and widget additions.
 [widget-editor-dialog.ts](../src/app/features/workbench/components/widget-editor-dialog/widget-editor-dialog.ts) owns the add and edit dialog for widget metadata and size.
@@ -26,8 +27,8 @@ The host resolves `hideHeader` and `transparentBackground` from the placement ov
 - Adding a new widget remote does not require editing a static kind list, remote mapping, or workspace tab metadata in showcase.
 - Workspace widget instances carry `WidgetInstanceMetadata` in [workbench.model.ts](../src/app/features/workbench/models/workbench.model.ts) with `uuid`, `name`, `description`, and `tags`, plus an optional placement `frame` override that is persisted with the workspace widget and omitted when it matches the widget-type default.
 - Added and seeded widget instances start from their widget metadata, then editable instance metadata stays independent per workspace widget.
-- `metadata.name` and `metadata.description` map to the `title` and `subtitle` fields of the `host` object passed to remote widgets.
-- `metadata.tags`, `layout.cols`, `layout.rows`, and the role-and-lock-derived `manageable` flag map to the frame toolbar fields of the `host` object.
+- `metadata.name` and `metadata.description` map to the host-owned frame title and subtitle; workspace frames show the instance title and metadata description.
+- `metadata.tags`, `metadata.badge`, `layout.cols`, `layout.rows`, and the role-and-lock-derived `manageable` flag map to the host-owned frame chrome; widgets do not receive frame chrome fields.
 - `metadata.uuid` is the widget instance identity passed as `host().widgetId` to remote widgets and used as the shared and persisted widget state key.
 - `WidgetLayout` stores the gridster `x`, `y`, `cols`, and `rows` for the widget instance.
 - App tabs open from catalog app cards, and their widgets are ensured from catalog workspace `widgetTypes` definitions after persisted workspace widgets and widget catalog metadata are ready; metadata, icon, and default size come from the widget remote metadata.
@@ -35,9 +36,9 @@ The host resolves `hideHeader` and `transparentBackground` from the placement ov
 
 ## Widget collapse
 
-- Every widget frame shows a header collapse toggle and forwards the `toggle-collapse` `WidgetAction` to the host; the toggle remains available to every role and on locked widgets because collapse is a personal view preference rather than a layout mutation.
+- Every host-owned workspace frame shows a header collapse toggle and forwards the collapse action directly to the host; the toggle remains available to every role and on locked widgets because collapse is a personal view preference rather than a layout mutation.
 - Collapse is keyed per user by stable widget type ID through `WidgetCollapseStore`, so collapsing one placement collapses every placement of that type across apps and workspaces, and newly placed widgets of that type start collapsed.
-- Widgets send `collapsible` and `collapsed` through `host`, and the frame hides the toolbar, widget-level header slot, body, and footer while keeping the body mounted so widget state, data, and subscriptions survive collapse and expand.
+- `WorkspaceWidgetSlot` supplies `collapsible` and `collapsed` to the host frame, and the frame hides the toolbar, body, and content while keeping the body mounted so widget state, data, and subscriptions survive collapse and expand.
 - When a placement hides its frame header, effective collapse is disabled in both `WorkspaceGrid` and `WidgetFrame`, so the placement stays expanded with visible content and no collapse toggle.
 - `WorkspaceGrid` passes the collapsed flag through `WorkspaceWidgetSlot` and derives it in `WorkspaceWidgetView` from `WidgetCollapseStore.isCollapsed(widget.type)`, except that placements configured with `hideHeader` stay expanded.
 - In the desktop Gridster canvas, collapsed widgets render at one row with per-item `minItemRows` and `maxItemRows` of `1`, while drag and resize are disabled and the expanded `WidgetLayout` stays untouched.
@@ -76,7 +77,7 @@ The host resolves `hideHeader` and `transparentBackground` from the placement ov
 - [access.service.ts](../src/app/core/state/access.service.ts) exposes readonly `role`, `canManageWidgets`, `canManageWorkspaces`, `canManageApps`, and `canSwitchAppChannel` computed signals derived from the session, so components do not check group or role names.
 - The sidebar renders the `Actions` section with `Widgets`, `Add workspace`, `Edit workspace`, and `Delete workspace` only when the signed-in role has `manageWidgets` or `manageWorkspaces`; roles without those capabilities do not see the section.
 - The workspace editor dialog, sidebar workspace actions, scrolling layout toggle, and workspace delete confirmation are gated by `canManageWorkspaces()`, and the add, edit, and layout toggle actions save through `AppCatalogStore`.
-- The widget frame toolbar hides drag handles, edit, and remove actions for roles without `manageWidgets` and for locked widgets, because the workspace grid passes `manageable` only when management is allowed and the widget is not locked.
+- The host-owned workspace frame hides drag handles, edit, and remove actions for roles without `manageWidgets` and for locked widgets, because the workspace grid passes `manageable` only when management is allowed and the widget is not locked.
 - The workspace grid is read-only for roles without `manageWidgets`, so widget layout changes stay under the same role; `WorkspaceGrid` omits hidden widgets and the Gridster canvas disables drag and resize for locked widgets.
 - The local backend rejects `PUT /api/me/workspace-widgets` without `manageWidgets`, workspace catalog writes under `/api/apps/:appId/workspaces` without `manageWorkspaces`, and app catalog writes under `/api/apps` without `manageApps` with HTTP `403`; see [auth-and-access.md](./auth-and-access.md) for the access model.
 
@@ -124,6 +125,12 @@ Removing one placement leaves widget state for other placements of the same widg
   Workspace metadata and workspace add, edit, and delete actions save through `AppCatalogStore` to the shared backend catalog and survive reloads for every user.
   When the catalog changes, open app tabs derive from catalog cards in [shell-navigation.store.ts](../src/app/shell/state/shell-navigation.store.ts) and catalog cleanup prunes dependent state; removed workspaces drop their `WorkbenchStore` widgets, `WidgetStateStore` slices, and `WorkspaceSelectionStore` selections, and removed apps also drop their `AppChannelStore` selection and `InteropService` routing.
   Deleting a workspace or app in the backend also prunes matching per-user workspace widgets, migrated workspace metadata overrides, and widget state snapshot entries.
+
+## Widget dialogs
+
+- Widgets open another widget in a host-owned resizable dialog through `HostCommandType.WidgetDialogOpen`, targeting the widget by its stable `widgetType`; the host resolves it through `WidgetCatalog` and renders it with `RemoteWidget`.
+- Dialog instances use transient `dialog:<uuid>` identities, remember resized dimensions for the shell session by app and widget type, and prune their transient widget state when the dialog closes.
+- Dialogs stack, close on the active app tab or workspace change, remain bottom sheets below `sm`, and never reuse workspace placement IDs; see [widget-dialogs.md](./widget-dialogs.md).
 
 ## Keep-alive and grid behavior
 

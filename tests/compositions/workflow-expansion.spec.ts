@@ -77,7 +77,7 @@ test.describe("Workflow expansion", () => {
         await expect(
             page.locator('[data-test="secsearch-root"]:visible'),
         ).toBeVisible();
-        await expect(page.getByTestId("widget-loading")).toHaveCount(0);
+        await expect(page.getByTestId("wframe-loading")).toHaveCount(0);
 
         const securitySearch = page.locator(
             '[data-test="secsearch-root"]:visible',
@@ -109,7 +109,7 @@ test.describe("Workflow expansion", () => {
         await expect(
             page.locator('[data-test="core-chart-root"]:visible'),
         ).toBeVisible();
-        await expect(page.getByTestId("widget-loading")).toHaveCount(0);
+        await expect(page.getByTestId("wframe-loading")).toHaveCount(0);
     });
 
     test("admin authors a workflow from the Compositions tab", async ({

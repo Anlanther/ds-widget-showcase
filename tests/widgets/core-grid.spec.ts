@@ -158,12 +158,14 @@ test.describe("core grid workspace", () => {
 
         await coreGrids
             .nth(0)
+            .locator('xpath=ancestor::*[@data-test="wframe-root"]')
             .getByTestId("wframe-remove")
             .locator("button")
             .click();
         await expect(coreGrids).toHaveCount(1);
         await coreGrids
             .nth(0)
+            .locator('xpath=ancestor::*[@data-test="wframe-root"]')
             .getByTestId("wframe-remove")
             .locator("button")
             .click();

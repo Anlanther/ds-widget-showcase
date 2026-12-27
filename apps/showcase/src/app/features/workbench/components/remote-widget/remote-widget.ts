@@ -8,12 +8,14 @@ import {
     output,
     resource,
 } from "@angular/core";
-import { DsButton, DsEmptyState } from "@design-system/ui";
 import type {
     WidgetAction,
     WidgetActionHandler,
+    WidgetDialogInputs,
     WidgetHostInputs,
 } from "@shared-state/shared-state";
+import type { WidgetFrameVariant } from "@widget-frame/widget-frame";
+import { WidgetFrame } from "@widget-frame/widget-frame";
 import { WidgetCatalog } from "../../../../core/federation/widget-catalog";
 import { WidgetUsageService } from "../../../../core/federation/widget-usage.service";
 import type { WorkspaceWidget } from "../../models/workbench.model";
@@ -22,7 +24,7 @@ import { resolveWidgetFrameConfig } from "../../state/workbench/widget-frame-con
 
 @Component({
     selector: "app-remote-widget",
-    imports: [NgComponentOutlet, DsButton, DsEmptyState],
+    imports: [NgComponentOutlet, WidgetFrame],
     templateUrl: "./remote-widget.html",
     styleUrl: "./remote-widget.scss",
 })
@@ -35,9 +37,24 @@ export class RemoteWidget {
     readonly widget = input.required<WorkspaceWidget>();
     readonly workspaceId = input.required<string>();
     readonly appId = input.required<string>();
+    readonly frameVariant = input<WidgetFrameVariant>("workspace");
+    readonly title = input<string | undefined>(undefined);
     readonly manageable = input<boolean>(false);
+    readonly collapsible = input<boolean>(true);
     readonly collapsed = input<boolean>(false);
+    readonly movable = input<boolean>(false);
+    readonly maximized = input<boolean>(false);
+    readonly canMaximize = input<boolean>(false);
+    readonly canClose = input<boolean>(false);
+    readonly dialog = input<WidgetDialogInputs | undefined>(undefined);
+
     readonly action = output<WidgetAction>();
+    readonly edit = output<void>();
+    readonly remove = output<void>();
+    readonly toggleCollapse = output<void>();
+    readonly close = output<void>();
+    readonly toggleMaximize = output<void>();
+    readonly moveStart = output<PointerEvent>();
 
     private readonly forwardAction: WidgetActionHandler = (action) =>
         this.action.emit(action);
@@ -47,11 +64,15 @@ export class RemoteWidget {
         return entry?.disabled ? entry : undefined;
     });
 
-    private readonly frameConfig = computed(() =>
+    protected readonly frameConfig = computed(() =>
         resolveWidgetFrameConfig(
             this.widget().frame,
             this.catalog.entryFor(this.type())?.metadata.frame,
         ),
+    );
+
+    protected readonly frameTitle = computed(
+        () => this.title() ?? this.widget().metadata.name,
     );
 
     protected readonly loadedComponent = resource({
@@ -59,29 +80,48 @@ export class RemoteWidget {
         loader: ({ params }) => this.loader.load(params),
         debugName: "remoteWidget.loadedComponent",
     });
+
+    protected readonly loading = computed(
+        () =>
+            !this.unavailableEntry() &&
+            (this.loadedComponent.isLoading() ||
+                (!this.loadedComponent.error() &&
+                    !this.loadedComponent.value())),
+        { debugName: "remoteWidget.loading" },
+    );
+
+    protected readonly error = computed(
+        () => {
+            const unavailable = this.unavailableEntry();
+            if (unavailable) {
+                return (
+                    unavailable.disabledReason ??
+                    "This widget is disabled in the active release catalogue."
+                );
+            }
+            if (this.loadedComponent.error()) {
+                return `The ${this.type()} widget remote could not be loaded.`;
+            }
+            return undefined;
+        },
+        { debugName: "remoteWidget.error" },
+    );
+
+    protected readonly showRetry = computed(
+        () => !this.unavailableEntry() && Boolean(this.loadedComponent.error()),
+        { debugName: "remoteWidget.showRetry" },
+    );
+
     protected readonly componentInputs = computed<Record<string, unknown>>(
         () => {
             const widget = this.widget();
-            const frame = this.frameConfig();
+            const dialog = this.dialog();
             const inputs: WidgetHostInputs = {
                 widgetId: widget.metadata.uuid,
                 workspaceId: this.workspaceId(),
                 appId: this.appId(),
-                title: widget.metadata.name,
-                subtitle: widget.metadata.description,
-                icon: widget.icon,
-                iconTone: widget.iconTone ?? "primary",
-                badge: widget.badge,
-                badgeVariant: widget.badgeVariant ?? "neutral",
-                tags: widget.metadata.tags,
-                cols: widget.layout.cols,
-                rows: widget.layout.rows,
-                manageable: this.manageable(),
-                collapsible: true,
-                collapsed: this.collapsed(),
-                hideHeader: frame.hideHeader,
-                transparentBackground: frame.transparentBackground,
                 onAction: this.forwardAction,
+                ...(dialog ? { dialog } : {}),
             };
             return { host: inputs };
         },

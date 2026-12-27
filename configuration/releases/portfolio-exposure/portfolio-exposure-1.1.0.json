@@ -17,7 +17,7 @@
             "projectId": "portfolio-exposure",
             "version": "1.1.0",
             "remoteEntry": "http://localhost:4300/releases/widgets/portfolio-exposure/portfolio-exposure/1.1.0/remoteEntry.js",
-            "digest": "sha256:28b5af4339422b197fb22386961e080dc00e87cf67bee9ca5e3248374a79acfc",
+            "digest": "sha256:dbacc641da7c7c0c5634e5fd61a4076df54ba1ed2bb39a9d22f7948d5c25fb20",
             "name": "Portfolio Exposure",
             "description": "Shows mock portfolio exposure for the selected research instrument.",
             "category": "Portfolio",
@@ -34,7 +34,7 @@
             "subscribes": [
                 "research.instrument-selected.v1"
             ],
-            "hostContractRange": "^1.0.0",
+            "hostContractRange": "^2.0.0",
             "requiredSingletons": {
                 "@angular/core": "~22.3.0",
                 "rxjs": "~7.8.0",

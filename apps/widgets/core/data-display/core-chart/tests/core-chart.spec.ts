@@ -27,9 +27,7 @@ test.describe("core chart widget", () => {
         await page.goto(CORE_CHART_URL);
 
         const root = page.getByTestId("core-chart-root");
-        await expect(
-            root.getByRole("heading", { name: "Core Chart Widget" }).first(),
-        ).toBeVisible();
+        await expect(root).toBeVisible();
         const chart = root.getByTestId("wkchart-root");
         const rootSvg = chart.locator(".highcharts-root");
         await expect(rootSvg).toBeVisible({ timeout: 15000 });

@@ -6,7 +6,7 @@ import {
     linkedSignal,
     signal,
 } from "@angular/core";
-import { DsBadge, DsBanner, DsButton } from "@design-system/ui";
+import { DsBanner, DsButton } from "@design-system/ui";
 import { DsInput, DsSelect, DsToggle } from "@design-system/forms";
 import type { DsSelectOption, DsSelectValue } from "@design-system/forms";
 import { HostCommandService, HostCommandType } from "@interop/interop";
@@ -17,7 +17,7 @@ import type {
     HostNotificationVariant,
 } from "@interop/interop";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
-import { WidgetFrame, WidgetFrameHeader } from "@widget-frame/widget-frame";
+import { WidgetContent } from "@widget-frame/widget-frame";
 import {
     SHOWCASE_CONSOLE_DEFAULT_SURFACE,
     SHOWCASE_CONSOLE_DEFAULT_VARIANT,
@@ -31,14 +31,12 @@ import type { ShowcaseConsoleStatus } from "./models/showcase-console.model";
 @Component({
     selector: "app-showcase-console",
     imports: [
-        DsBadge,
+        WidgetContent,
         DsBanner,
         DsButton,
         DsInput,
         DsSelect,
         DsToggle,
-        WidgetFrame,
-        WidgetFrameHeader,
     ],
     templateUrl: "./showcase-console.html",
     styleUrl: "./showcase-console.scss",
@@ -138,17 +136,8 @@ export class ShowcaseConsole {
         { debugName: "showcaseConsole.canSendNotification" },
     );
 
-    protected requestEdit(): void {
-        this.host().onAction({ type: "edit" });
-    }
 
-    protected requestRemove(): void {
-        this.host().onAction({ type: "remove" });
-    }
 
-    protected requestToggleCollapse(): void {
-        this.host().onAction({ type: "toggle-collapse" });
-    }
 
     protected onAppSelect(value: DsSelectValue): void {
         if (typeof value === "string") {

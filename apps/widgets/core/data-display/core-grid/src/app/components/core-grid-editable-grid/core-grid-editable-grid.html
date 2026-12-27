@@ -100,6 +100,7 @@
         [tooltipShowDelay]="300"
         [overlayComponentSelector]="overlayComponentSelector"
         (gridReady)="grid.onEditableGridReady($event)"
+        (cellClicked)="onCellClicked($event)"
         (cellValueChanged)="grid.onEditableCellValueChanged($event)"
         (stateUpdated)="grid.onEditableStateUpdated($event)"
     />

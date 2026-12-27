@@ -25,12 +25,7 @@ test.describe("core grid widget", () => {
     }) => {
         const diagnostics = collectDiagnostics(page);
         await page.goto(CORE_GRID_URL);
-        await expect(
-            page
-                .getByTestId("core-grid-root")
-                .getByRole("heading", { name: "Core Grid Widget" })
-                .first(),
-        ).toBeVisible();
+        await expect(page.getByTestId("core-grid-root")).toBeVisible();
         await expect(page.locator(".ag-row").first()).toBeVisible({
             timeout: 15000,
         });

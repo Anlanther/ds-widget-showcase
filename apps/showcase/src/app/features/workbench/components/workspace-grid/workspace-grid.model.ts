@@ -15,6 +15,13 @@ export interface WorkspaceGridWidgetAction {
     readonly action: WidgetAction;
 }
 
+export type WorkspaceWidgetFrameAction = "edit" | "remove" | "toggle-collapse";
+
+export interface WorkspaceGridWidgetFrameAction {
+    readonly widget: WorkspaceWidget;
+    readonly action: WorkspaceWidgetFrameAction;
+}
+
 export interface WorkspaceGridLayoutChange {
     readonly widgetId: string;
     readonly layout: WidgetLayout;

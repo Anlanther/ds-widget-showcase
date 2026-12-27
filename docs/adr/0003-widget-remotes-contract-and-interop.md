@@ -32,14 +32,14 @@ Message type, payload, capability metadata, and channel routing decisions evolve
 
 ### Widget host contract and state seeds
 
-- Let `@shared-state/shared-state` own the generic typed widget contract: `WidgetHostInputs` (with `WidgetChromeInputs`, `WidgetInstanceInputs`, and required `onAction`), `WidgetAction`, `WidgetMetadata`, `WidgetFrameConfig`, `DEFAULT_WIDGET_FRAME_CONFIG`, `SharedStateService`, and host state seeds.
+- Let `@shared-state/shared-state` own the generic typed widget contract under host contract `2.0.0`: content-only `WidgetHostInputs` (`WidgetInstanceInputs`, `appId`, optional `dialog` context, and required `onAction`), `WidgetAction` for content intents, `WidgetMetadata`, `WidgetFrameConfig`, `DEFAULT_WIDGET_FRAME_CONFIG`, `SharedStateService`, and host state seeds.
 - Declare one signal input, `readonly host = input.required<WidgetHostInputs>()`, in every remote widget, and pass the flat contract as a single `host` entry from `RemoteWidget`.
 - Provide `widgetHostIdentity(host)` returning `computed()` `appId`, `workspaceId`, and `widgetId` signals for shared state and interop identity.
-- Keep `WidgetFrame`'s individual inputs because the frame also owns loading, error, and retry state.
+- Keep `WidgetFrame` host-owned with explicit workspace, window, and preview variants because the frame owns presentation chrome plus loading, error, retry, move, maximize, and close state.
 - Keep each widget's state interfaces, defaults, and type guards inside that remote, and keep `WidgetMetadata` and `isWidgetMetadata` in shared-state because metadata is the catalog contract.
-- Include required `hideHeader` and `transparentBackground` booleans in `WidgetChromeInputs` and bump `WIDGET_HOST_CONTRACT_VERSION` to `1.1.0` in step with `configuration/host/runtime-profile.json`; existing `^1.0.0` ranges remain compatible because the contract change is additive.
-- Resolve placement frame configuration as per-placement override, then widget metadata `frame` default, then `DEFAULT_WIDGET_FRAME_CONFIG`; the host always passes concrete booleans to widgets.
-- Let widgets fall back to their own defaults when the host has no seed, keep `onAction` required, and give standalone previews a full `host` object with explicit chrome defaults for `hideHeader` and `transparentBackground` from widget metadata and a no-op handler.
+- Keep `hideHeader` and `transparentBackground` as host frame configuration rather than widget chrome, and bump `WIDGET_HOST_CONTRACT_VERSION` to `2.0.0` for the content-only contract in step with `configuration/host/runtime-profile.json`.
+- Resolve placement frame configuration as per-placement override, then widget metadata `frame` default, then `DEFAULT_WIDGET_FRAME_CONFIG`; the host always passes concrete booleans to `WidgetFrame`.
+- Let widgets fall back to their own defaults when the host has no seed, keep `onAction` required, and give standalone previews a `host` object with preview identity and a no-op handler while the preview shell renders frame chrome from widget metadata.
 - Pass IDs and read-only context instead of mutable objects, never import showcase code from a widget, and extend `WidgetAction` plus host handling for new intents.
 - Keep `SharedStateService` as the non-persisted host seed store; persisted widget state is owned by the generic state service in [ADR 0007](./0007-state-persistence-auth-and-app-catalog.md).
 
@@ -54,6 +54,7 @@ Message type, payload, capability metadata, and channel routing decisions evolve
 - Add an exhaustive `INTEROP_MESSAGE_CATALOG` typed by `InteropMessageType` with label, description, icon, and severity metadata, and use it as the source for messaging widget options and labels.
 - Keep new payloads to identifiers only; widgets never publish holdings, ratings, exposures, or entitlements, and subscribers resolve identifiers through their own domain services.
 - Model host commands with `HostCommandType`, per-command payload interfaces, `HostCommandPayloadMap`, and a discriminated union; expose `HostCommandService` with `connected`, `apps`, `navigationLocked`, and `execute(command)`, and return a typed failure when no host is connected.
+- Add `HostCommandType.WidgetDialogOpen` with concrete `HostWidgetDialogOpenPayload` for host-owned widget dialog opening instead of a new interop message type, and keep optional dialog context on the content-only `WidgetHostInputs`; see [ADR 0012](./0012-widget-dialogs.md). Host contract `2.0.0` makes widget remotes content-only and moves frame ownership and frame actions to the host.
 - Keep `InteropService` as the root singleton owning selections, publish-time routing, subscriptions, self-echo exclusion, and subscriber error isolation, and `injectInterop(identity)` as the widget client with `publish`, `subscribe`, `subscribeMany`, `subscribeAll`, reactive `selection`, and `DestroyRef` cleanup.
 - Do not add broadcast or subscribe decorators; the typed service and builder cover lifecycle, lazy identity, and dynamic subscription sets.
 - Document every message type and host command in `libs/interop/docs/` and enforce completeness with the `interop:check-docs` target.
@@ -65,7 +66,7 @@ Message type, payload, capability metadata, and channel routing decisions evolve
 - Resolve private selections to `private:<appId>:<workspaceId>` for publish and subscriber routing through `InteropService.channelKeyFor(appId, workspaceId)`, while shared colours resolve to `shared:<color>` app-wide; keep `private:<appId>` only for callers without a workspace ID.
 - Keep the app channel selector controlling the app-level selection across its workspaces, persist selections per user in the local backend, and require the `switchAppChannel` capability granted only to `workspace-admin` with HTTP `403` on backend rejection.
 - Isolate widget instances per placement, deliver messages from other instances of the same type, exclude self-echo by default, isolate subscriber errors, and clean up subscriptions with `DestroyRef`.
-- Keep app-scoped channels as widget pub/sub and host commands as host control; register one `ShowcaseHostBridge` through the shell route providers, keep `WidgetAction` for per-widget frame and transient feedback intents, and target shell navigation through route-scoped shell stores.
+- Keep app-scoped channels as widget pub/sub and host commands as host control; register one `ShowcaseHostBridge` through the shell route providers, keep `WidgetAction` for per-widget content and notice intents, emit host frame actions directly from the host-owned frame, and target shell navigation through route-scoped shell stores.
 - Keep notifications and navigation lock session-only: `NavigationLockService` blocks tab changes, app opening, URL and history changes, active-tab closing, and `app.open` from widgets, restores the canonical URL on blocked changes, allows closing inactive tabs and logout, and resets on logout; `NotificationCenterService` and `NotificationCenter` in `ds-tab-bar` provide unread counts, per-item mark-read and remove, mark all read, clear, and snackbar surfaces.
 
 ## Alternatives considered
@@ -103,7 +104,9 @@ Message type, payload, capability metadata, and channel routing decisions evolve
 - [host-commands.md](../../libs/interop/docs/host-commands.md)
 - [app-channels.md](../../apps/showcase/docs/app-channels.md)
 - [host-commands.md](../../apps/showcase/docs/host-commands.md)
+- [widget-dialogs.md](../../apps/showcase/docs/widget-dialogs.md)
 - [state-management.md](../../apps/showcase/docs/state-management.md)
+- [ADR 0012](./0012-widget-dialogs.md)
 - [interop-manager skill](../../.agents/skills/interop-manager/SKILL.md)
 - [interop-instructions.md](../../.github/instructions/interop-instructions.md)
 - `tools/module-federation/shared.ts`

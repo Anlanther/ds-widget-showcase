@@ -18,6 +18,7 @@
             [manageable]="canManageWidgets() && !entry.locked"
             [collapsed]="entry.collapsed"
             (action)="widgetAction.emit($event)"
+            (frameAction)="frameAction.emit($event)"
         />
     </gridster-item>
     }

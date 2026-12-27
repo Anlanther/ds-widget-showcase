@@ -166,6 +166,12 @@ npm run test:tools
 npm run test:release
 ```
 
+## Widget dialog coverage
+
+`tests/shell/widget-dialogs.spec.ts` is registered as the `widget-dialogs` suite in [showcase-examples.json](../configuration/projects/showcase-examples.json) and runs with the root config.
+It covers opening `core-chart` from a `core-grid` cell, payload titles, `host().dialog.context` consumption, ignored action and edit-mode clicks, pointer and keyboard resize, move-handle dragging and disabled movement, maximize and restore, close confirmation, close button, Escape, backdrop, focus restoration, stacked dialogs, rejected missing, disabled, hidden, and invalid payloads, locked read-only targets, transient widget-state pruning, tab and workspace switches, and active workspace channel publish and subscribe behavior.
+The spec adds the `wdialog` test ID scope for host wrapper and content elements while locating dialogs by role and heading, frame actions by accessible name and window frame test IDs, and resize separators by accessible name.
+
 ## Lifecycle console and widget menu coverage
 
 `tests/widgets/widget-lifecycle.spec.ts` opens the Research Workspace so host-side usage is recorded, then opens the Lifecycle tab as `analyst`.
@@ -180,3 +186,4 @@ It uses `data-test` attributes for the compact workspace bar, stacked widget gri
 Compact workspace assertions in `tests/shell/workbench-layout.spec.ts` use the `wsgrid-stack` test ID, while desktop Gridster assertions continue to use `wsgrid-gridster` and `wsgrid-item`.
 Composition authoring mobile coverage checks the page and editor fit the portrait viewport without horizontal overflow and that editor actions meet the touch target minimum.
 Lifecycle mobile coverage checks the stacked inventory fits the portrait viewport without horizontal overflow and uses touch-sized rows.
+Widget dialog mobile coverage verifies the dialog remains a full-width bottom sheet aligned to the viewport bottom, renders no resize separators, move handle, or maximize control, keeps the close button at least 44px, and has no horizontal overflow.

@@ -30,8 +30,8 @@ apps/widgets/core/data-discovery/core-filter/
     constants/core-filter.metadata.ts
 ```
 
-The widget shell in [core-filter.ts](../src/app/core-filter.ts) keeps the single `host` input, frame chrome, add-filter select, Clear all action, accordion of active filters, footer summary, Broadcast filters action, interop channel publishing, and host action adaptation.
-It renders `app-widget-frame` from `@widget-frame/widget-frame` with the badge in the header slot and the summary and Broadcast action in the footer slot.
+The widget content in [core-filter.ts](../src/app/core-filter.ts) keeps the single content `host` input, add-filter select, Clear all action, accordion of active filters, footer summary, Broadcast filters action, interop channel publishing, and host action adaptation.
+It renders `app-widget-content` from `@widget-frame/widget-frame` with the summary and Broadcast action in the content footer slot; the host owns the workspace, window, and preview frame variants and metadata badge.
 
 ## Filters
 

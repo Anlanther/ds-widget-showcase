@@ -76,7 +76,7 @@ test("release descriptors reject duplicates, unapproved origins and incompatible
     );
 
     const incompatibleContract = structuredClone(base);
-    incompatibleContract.widgets[0].hostContractRange = "^2.0.0";
+    incompatibleContract.widgets[0].hostContractRange = "^3.0.0";
     assert.ok(
         validate(incompatibleContract).some((error) =>
             error.includes("does not support host contract"),

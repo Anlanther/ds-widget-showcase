@@ -13,7 +13,7 @@ import { ResearchService } from "@research-service/research-service";
 import type { CreditRating } from "@research-service/research-service";
 import { widgetHostIdentity } from "@shared-state/shared-state";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
-import { WidgetFrame } from "@widget-frame/widget-frame";
+import { WidgetContent } from "@widget-frame/widget-frame";
 import { WkInstrumentPanel } from "@widget-kit/instrument";
 import { firstValueFrom } from "rxjs";
 import { CREDIT_RATINGS_NO_SELECTION_MESSAGE } from "./constants/credit-ratings.constants";
@@ -21,12 +21,12 @@ import { CREDIT_RATINGS_NO_SELECTION_MESSAGE } from "./constants/credit-ratings.
 @Component({
     selector: "app-credit-ratings",
     imports: [
+        WidgetContent,
         DsBadge,
         DsCard,
         DsDatePipe,
         DsEmptyState,
         DsInline,
-        WidgetFrame,
         WkInstrumentPanel,
     ],
     templateUrl: "./credit-ratings.html",
@@ -71,15 +71,6 @@ export class CreditRatings {
         this.ratingResource.reload();
     }
 
-    protected requestEdit(): void {
-        this.host().onAction({ type: "edit" });
-    }
 
-    protected requestRemove(): void {
-        this.host().onAction({ type: "remove" });
-    }
 
-    protected requestToggleCollapse(): void {
-        this.host().onAction({ type: "toggle-collapse" });
-    }
 }

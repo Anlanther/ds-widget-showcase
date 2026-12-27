@@ -1,31 +1,4 @@
-<app-widget-frame
-    data-test="wframe-root"
-    [title]="host().title"
-    [subtitle]="host().subtitle"
-    [icon]="host().icon"
-    [iconTone]="host().iconTone"
-    [tags]="host().tags"
-    [cols]="host().cols"
-    [rows]="host().rows"
-    [manageable]="host().manageable"
-    [collapsible]="host().collapsible"
-    [collapsed]="host().collapsed"
-    [hideHeader]="host().hideHeader"
-    [transparentBackground]="host().transparentBackground"
-    (edit)="requestEdit()"
-    (remove)="requestRemove()"
-    (toggleCollapse)="requestToggleCollapse()"
->
-    @if (host().badge) {
-    <ds-badge
-        widgetFrameHeader
-        size="sm"
-        [variant]="host().badgeVariant"
-        [dot]="host().badgeVariant === 'success'"
-    >
-        {{ host().badge }}
-    </ds-badge>
-    }
+<app-widget-content>
 
     <div class="core-chart__layout" data-test="core-chart-layout">
         <div class="core-chart__toolbar" data-test="core-chart-toolbar">
@@ -59,6 +32,10 @@
                 Retry
             </ds-button>
         </ds-banner>
+        } @if (contextLabel(); as label) {
+        <p class="core-chart__selection" data-test="core-chart-dialog-context">
+            {{ label }}
+        </p>
         } @if (selectedPoint(); as selection) {
         <p class="core-chart__selection" data-test="core-chart-selection">
             Selected {{ selection.pointName }} ({{ selection.seriesName }}): {{
@@ -72,6 +49,7 @@
                 class="core-chart__view"
                 [mode]="'order-flow'"
                 [chartKey]="chartKeys()['order-flow']"
+                [context]="dialogContext()"
                 (pointSelected)="onPointSelected($event)"
             />
             } @case ("quote-volume") {
@@ -79,6 +57,7 @@
                 class="core-chart__view"
                 [mode]="'quote-volume'"
                 [chartKey]="chartKeys()['quote-volume']"
+                [context]="dialogContext()"
                 (pointSelected)="onPointSelected($event)"
             />
             } @case ("order-mix") {
@@ -86,9 +65,10 @@
                 class="core-chart__view"
                 [mode]="'order-mix'"
                 [chartKey]="chartKeys()['order-mix']"
+                [context]="dialogContext()"
                 (pointSelected)="onPointSelected($event)"
             />
             } }
         </div>
     </div>
-</app-widget-frame>
+</app-widget-content>

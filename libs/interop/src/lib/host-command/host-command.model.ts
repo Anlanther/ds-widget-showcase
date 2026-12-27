@@ -13,11 +13,7 @@ export interface HostAppTarget {
 }
 
 export type HostNotificationVariant =
-    | "neutral"
-    | "info"
-    | "success"
-    | "warning"
-    | "danger";
+    "neutral" | "info" | "success" | "warning" | "danger";
 
 export type HostNotificationSurface = "bell" | "snackbar" | "both";
 
@@ -32,6 +28,7 @@ export enum HostCommandType {
     AppOpen = "app.open",
     NavigationSetLocked = "navigation.setLocked",
     NotificationShow = "notification.show",
+    WidgetDialogOpen = "widget.openDialog",
 }
 
 export interface HostAppOpenPayload {
@@ -47,23 +44,33 @@ export interface HostNotificationShowPayload {
     readonly notification: HostNotificationRequest;
 }
 
+export interface HostWidgetDialogOpenPayload {
+    readonly widgetType: string;
+    readonly title?: string;
+    readonly context?: Readonly<Record<string, string>>;
+    readonly size?: {
+        readonly width: number;
+        readonly height: number;
+    };
+    readonly movable?: boolean;
+    readonly confirmClose?: boolean;
+}
+
 export interface HostCommandPayloadMap {
     readonly [HostCommandType.AppOpen]: HostAppOpenPayload;
     readonly [HostCommandType.NavigationSetLocked]: HostNavigationSetLockedPayload;
     readonly [HostCommandType.NotificationShow]: HostNotificationShowPayload;
+    readonly [HostCommandType.WidgetDialogOpen]: HostWidgetDialogOpenPayload;
 }
 
-export type HostCommand<
-    TType extends HostCommandType = HostCommandType,
-> = {
+export type HostCommand<TType extends HostCommandType = HostCommandType> = {
     readonly [TKey in TType]: {
         readonly type: TKey;
     } & HostCommandPayloadMap[TKey];
 }[TType];
 
 export type HostCommandResult =
-    | { readonly ok: true }
-    | { readonly ok: false; readonly reason: string };
+    { readonly ok: true } | { readonly ok: false; readonly reason: string };
 
 export interface HostCommandHandler {
     readonly apps: Signal<readonly HostAppTarget[]>;
