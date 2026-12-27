@@ -57,7 +57,7 @@ The auth feature lives in [features/auth](../src/app/features/auth/auth.routes.t
 
 ## Where access is applied
 
-- The Apps directory and My Apps filter hidden apps out of their lists and suggestions, and [app-access.ts](../src/app/features/apps/state/app-access.ts) decorates locked cards with `locked` and `lockReason`.
+- The Apps Directory and My apps views filter hidden apps out of their lists and suggestions, and [app-access.ts](../src/app/features/apps/state/app-access.ts) decorates locked cards with `locked` and `lockReason`.
 - Locked app cards render disabled with the lock reason, and card open handlers ignore locked cards; `created:` apps resolve visible.
 - The Apps directory gates `New app`, app edit, and app delete controls with `canManageApps()`, and the workspace page and sidebar gate workspace add, edit, and delete controls with `canManageWorkspaces()`.
 - Shared composition reads at `/api/compositions` and exports omit definitions for hidden apps and workspaces, publications at `/api/environments/:environment/compositions` apply the same filtering, and composition writes, imports and publishes require a matching workflow maintainer team and expected revision; publish validation also rejects hidden or locked app, workspace and widget references as restricted before any publication record changes; see [ADR 0008](../../../docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md).

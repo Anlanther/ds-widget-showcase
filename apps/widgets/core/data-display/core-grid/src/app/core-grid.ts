@@ -1,6 +1,11 @@
 import { Component, effect, inject, input } from "@angular/core";
 import { DsBadge, DsButton, DsDesignSystemService } from "@design-system/ui";
 import {
+    DsButtonToggleGroup,
+    type DsButtonToggleOption,
+    type DsButtonToggleValue,
+} from "@design-system/forms";
+import {
     InteropMessageType,
     createInteropMessage,
     injectInterop,
@@ -28,6 +33,7 @@ enableGridDevValidations();
         WidgetFrameHeader,
         DsBadge,
         DsButton,
+        DsButtonToggleGroup,
         CoreGridEditableGrid,
         CoreGridServerGrid,
     ],
@@ -46,6 +52,18 @@ export class CoreGrid {
     private readonly designSystem = inject(DsDesignSystemService);
     protected readonly store = inject(CoreGridStore);
     protected readonly grid = inject(CoreGridGridSession);
+    protected readonly modeOptions: readonly DsButtonToggleOption[] = [
+        {
+            value: "editable",
+            label: "Editable grid",
+            testId: "core-grid-mode-editable",
+        },
+        {
+            value: "server",
+            label: "Server-paged grid",
+            testId: "core-grid-mode-server",
+        },
+    ];
     protected readonly gridContext: GridActionContext<Order> = {
         onCellAction: (event) => this.onCellAction(event),
         getRowId: (data) => data.id,
@@ -81,6 +99,12 @@ export class CoreGrid {
 
     protected requestToggleCollapse(): void {
         this.host().onAction({ type: "toggle-collapse" });
+    }
+
+    protected onModeChange(value: DsButtonToggleValue): void {
+        if (value === "editable" || value === "server") {
+            this.grid.setMode(value);
+        }
     }
 
     private onCellAction(event: GridCellActionEvent<Order>): void {

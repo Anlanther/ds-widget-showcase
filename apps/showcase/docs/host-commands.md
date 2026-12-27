@@ -21,8 +21,8 @@ Host command failures return `{ ok: false, reason }` so widgets can display inli
 While locked, showcase blocks:
 
 - top tab bar tab changes and active tab close
-- opening apps from Apps and My Apps
-- switching between Apps and My Apps
+- opening apps from the Apps Directory and My apps views
+- switching between the Apps Directory and My apps views in the Apps tab
 - workspace switches in the workspace sidebar
 - direct URL changes and browser back and forward via URL reconciliation
 - `app.open` commands from every widget
@@ -34,7 +34,7 @@ Blocked `app.open` commands return a failure result instead of showing the user 
 
 State ownership:
 
-- [ShellNavigationStore](../src/app/shell/state/shell-navigation.store.ts) owns open tabs, the active tab, app opening, tab close, URL reconciliation, widget ensuring, and lock checks.
+- [ShellNavigationStore](../src/app/shell/state/shell-navigation.store.ts) owns open tabs, the active tab, the Apps Directory/My apps view, app opening, tab close, URL reconciliation, widget ensuring, and lock checks.
 - [WorkspaceSelectionStore](../src/app/features/workbench/state/workspace-selection/workspace-selection.store.ts) stores selected workspace IDs keyed by tab ID.
 - [WorkspacePage](../src/app/features/workbench/workspace-page.ts) reads its workspace selection from the store and checks the lock before changing workspace.
 
@@ -65,7 +65,7 @@ Admins can add, edit, or delete workspaces in the catalog, and host app targets 
 ## Debugging
 
 The `__showcase` dev bridge exposes `hostBridge`, `navigationLock`, and `notifications` alongside existing services.
-Useful intent methods to break on include `ShowcaseHostBridge.execute`, `NavigationLockService.setLocked`, `NotificationCenterService.push`, `ShellNavigationStore.openApp`, `ShellNavigationStore.selectTab`, and `ShellNavigationStore.closeTab`.
+Useful intent methods to break on include `ShowcaseHostBridge.execute`, `NavigationLockService.setLocked`, `NotificationCenterService.push`, `ShellNavigationStore.openApp`, `ShellNavigationStore.selectTab`, `ShellNavigationStore.selectAppsView`, and `ShellNavigationStore.closeTab`.
 
 ## Related code
 

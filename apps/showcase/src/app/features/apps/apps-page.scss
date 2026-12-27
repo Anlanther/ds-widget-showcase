@@ -1,0 +1,22 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+    min-width: 0;
+    min-height: 0;
+    color: var(--ds-color-text);
+    font-family: var(--ds-font-family);
+}
+
+.apps-page {
+    @include ds.stack(4);
+}
+
+.apps-page__view {
+    display: block;
+    min-width: 0;
+}
+
+.apps-page__view[hidden] {
+    display: none;
+}

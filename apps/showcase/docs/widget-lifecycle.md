@@ -5,7 +5,7 @@ It reads the authenticated `GET /api/widget-lifecycle` report through `WidgetLif
 
 ## Navigation and state
 
-- `WIDGET_LIFECYCLE_TAB_ID` adds the fixed Lifecycle tab beside Apps, My Apps and Compositions.
+- `WIDGET_LIFECYCLE_TAB_ID` adds the fixed Lifecycle tab beside Apps and Compositions.
 - `shell-routes.ts` maps `/widget-lifecycle` to the tab and route reconciliation treats it as a permanent tab.
 - `WidgetLifecycleStore` is route-scoped and loads the report with `rxResource()` for the selected `development` or `preview` environment.
 - `WidgetLifecyclePersistence` and `widget-lifecycle.parsers.ts` validate the response before the page uses it.

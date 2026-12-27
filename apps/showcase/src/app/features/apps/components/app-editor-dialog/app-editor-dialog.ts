@@ -119,7 +119,7 @@ export class AppEditorDialog {
     protected readonly description = computed(
         () =>
             this.isEditing()
-                ? "Update the app details shown in the directory and My Apps."
+                ? "Update the app details shown in the Directory and My apps views."
                 : "Create an app in the shared catalog. Every app starts with one workspace.",
         { debugName: "appEditorDialog.description" },
     );

@@ -64,6 +64,17 @@ Widget composition layers such as `@widget-kit/<domain>` (grid, chart, chat and 
 Each widget-kit family records its maintainers, reviewers, supported consumers, compatibility window and consumer validation commands in the owning project's `sharedPackages` registry entry and is registered in `createSharedConfig()`.
 Chat UI composition follows the same split: generic primitives (`ds-message-bubble`, `ds-typing-indicator`, `ds-composer`, `ds-chip`, `ds-avatar`, `ds-banner`, `ds-expansion-panel`) stay in the design system, while the message list, message actions, markdown rendering, conversation list, and attachment list live in `@widget-kit/chat`; see [shared-widget-components.md](./shared-widget-components.md).
 
+## Choosing tabs, buttons, and toggles
+
+Choose controls by navigation and state intent rather than appearance:
+
+- Use `ds-tabs` for peer content destinations or page-level sections that switch the main content region, where the selection is navigational and usually route-addressable or shell-tab state, such as the shell tabs and the Apps page Directory and My apps views.
+- Use `ds-button-toggle-group` for a mutually exclusive local mode or presentation choice inside one widget or toolbar where the destination does not change and the state is component-local, such as the Core Grid editable and server-paged grid modes.
+- Use `ds-button` for commands and actions such as Edit, Cancel, Send, New app, Clear filters, or Browse apps, or for an independent toggle with `pressed`.
+- Use filter controls (`ds-chip-list`, `ds-select`, `ds-input`) to narrow a collection or data set, not to switch views.
+
+Do not use buttons as a segmented navigation control or restyle buttons to look like tabs. See the [navigation component docs](../libs/design-system/navigation/docs/design-system-components-navigation.md), [form control docs](../libs/design-system/forms/docs/design-system-components-forms-controls.md), and [button docs](../libs/design-system/ui/docs/design-system-components.md).
+
 ## Mobile and touch
 
 Components support mobile and coarse-pointer input through shared tokens, Sass helpers, and responsive utilities; see [ADR 0006](./adr/0006-showcase-shell-workbench-and-mobile.md) and [mobile-instructions.md](../.github/instructions/mobile-instructions.md).
@@ -146,9 +157,9 @@ import { DsTabs, DsNavList } from "@design-system/navigation";
 `apps/showcase` is the Angular Module Federation host application built from the design system packages, shared widget libraries, and widget remotes.
 It demonstrates the design system at work:
 
-- The top `ds-tab-bar` holds the brand, the permanent Apps and My Apps tabs, closable app tabs in visually separated groups, and right-aligned help, notification center, and user menu actions.
+- The top `ds-tab-bar` holds the brand, the permanent Apps, Compositions and Lifecycle tabs, closable app tabs in visually separated groups, and right-aligned help, notification center, and user menu actions.
 - The user menu switches the token library, light and dark mode, and component density, and logs out; preferences persist per user in the local backend.
-- The Apps directory lists apps from the shared backend catalog and opens them as route-addressable closable tabs at kebab-case routes such as `/interopability-test`, `/console-lab`, and `/orders`; app cards use canonical category-based accent lines from the category registry and My Apps lists favourites and suggestions.
+- The Apps tab hosts route-addressable Directory and My apps views: the Directory lists apps from the shared backend catalog, My apps lists favourites and suggestions, and both open apps as route-addressable closable tabs at kebab-case routes such as `/interopability-test`, `/console-lab`, and `/orders`; app cards use canonical category-based accent lines from the category registry.
 - Admins can create, edit, and delete apps and workspaces through the shared catalog, and the catalog seeds built-in apps with workspaces and initial widgets: `Interopability Test` hosts the messaging widgets, `Console Lab` demonstrates host commands, navigation lock, notifications, and app channels, `Orders` hosts `core-grid` and `core-chart`, and `AI Chat` hosts the streaming `core-chat` assistant widget.
 - Each workspace renders a resizable, collapsible sidebar beside an angular-gridster2 grid with drag and resize, a floating widget menu, editor dialogs, and keep-alive tabs and workspaces so widgets keep local state and channel subscriptions.
 - Below `lg`, the workspace switches to a compact layout with a drawer sidebar, a fixed-height stacked widget feed, reorder controls, a docked widget menu, and safe-area shell padding for phones.

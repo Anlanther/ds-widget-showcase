@@ -172,6 +172,41 @@ test.describe("admin app and workspace catalog", () => {
         ).toBeLessThanOrEqual(1);
     });
 
+    test("switches apps views by route and keeps directory filters", async ({
+        page,
+        authorizePage,
+        shellPage,
+    }) => {
+        await page.goto(APP_URLS.root);
+        await authorizePage.signIn();
+        await shellPage.expectAppsDirectory();
+        const search = page.getByTestId("apps-search").locator("input");
+        await search.fill("interopability");
+        await expect(
+            page.getByTestId("apps-grid").locator(".ds-card"),
+        ).toHaveCount(1);
+
+        await page.getByTestId("apps-view-my-apps").click();
+        await expect(page).toHaveURL(/\/apps\/my-apps$/);
+        await expect(page.getByTestId("apps-view-my-apps")).toHaveAttribute(
+            "aria-selected",
+            "true",
+        );
+        await expect(page.getByTestId("my-apps-heading")).toBeVisible();
+        await expect(page.getByTestId("apps-heading")).toBeHidden();
+
+        await page.getByTestId("apps-view-directory").click();
+        await expect(page).toHaveURL(/\/apps$/);
+        await expect(search).toHaveValue("interopability");
+        await expect(
+            page.getByTestId("apps-grid").locator(".ds-card"),
+        ).toHaveCount(1);
+
+        await page.goto(APP_URLS.myApps);
+        await expect(page).toHaveURL(/\/apps\/my-apps$/);
+        await expect(page.getByTestId("my-apps-heading")).toBeVisible();
+    });
+
     test("app name and description lengths are validated in the editor", async ({
         page,
         authorizePage,

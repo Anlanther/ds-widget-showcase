@@ -134,6 +134,8 @@ The spinner slows its animation under `prefers-reduced-motion: reduce`.
 
 `DsIconButton` also exposes a `focus()` method for returning focus programmatically.
 
+Use `ds-button` for command actions or independent pressed toggles. Use `ds-tabs` for navigable peer sections and `ds-button-toggle-group` for mutually exclusive local modes; see [design-system.md](../../../../docs/design-system.md#choosing-tabs-buttons-and-toggles).
+
 ### `ds-drag-handle`
 
 Shared drag handle rendered with the built-in 6-dot `drag-handle` icon.

@@ -75,7 +75,7 @@ For a targeted update, run:
 node tests/utils/reset-state.mjs && npx playwright test tests/visual/showcase.visual.spec.ts --update-snapshots=changed
 ```
 
-Adding or moving a widget remote changes `apps/showcase/public/module-federation.manifest.json`; seeding a new catalog app changes the `apps-directory` visual baseline.
+Adding or moving a widget remote changes `apps/showcase/public/module-federation.manifest.json`; seeding a new catalog app changes the `apps-directory` visual baseline, and changing the combined Apps page tabs changes both the `apps-directory` and `my-apps` view baselines.
 
 ## Research workspace pilot coverage
 

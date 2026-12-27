@@ -6,6 +6,8 @@ import {
     NavigationLockService,
 } from "../../core/state/navigation-lock.service";
 import type { AppCardItem } from "../../features/apps/models/app-card.model";
+import type { AppsView } from "../../features/apps/models/apps-view.model";
+import { DEFAULT_APPS_VIEW } from "../../features/apps/models/apps-view.model";
 import { AppCatalogStore } from "../../features/apps/state/app-catalog/app-catalog.store";
 
 import { WORKSPACE_TABS } from "../../features/workbench/constants/workspace-tabs.constants";
@@ -14,12 +16,15 @@ import { WorkspaceSelectionStore } from "../../features/workbench/state/workspac
 import {
     APPS_TAB_ID,
     COMPOSITIONS_TAB_ID,
-    MY_APPS_TAB_ID,
     WIDGET_LIFECYCLE_TAB_ID,
 } from "../constants/shell-tabs.constants";
 import type { ShellTab } from "../models/shell-tab.model";
 import { appTabId, createAppTab } from "../utils/app-tab";
-import { parseShellRoute, routePathForTab } from "../utils/shell-routes";
+import {
+    parseShellRoute,
+    routePathForAppsView,
+    routePathForTab,
+} from "../utils/shell-routes";
 import type { ShellRoute } from "../utils/shell-routes";
 import {
     isRouteForActivePage,
@@ -51,7 +56,6 @@ export class ShellNavigationStore {
     private readonly tabs: readonly ShellTab[] = WORKSPACE_TABS;
     private readonly permanentTabIds = new Set<string>([
         APPS_TAB_ID,
-        MY_APPS_TAB_ID,
         COMPOSITIONS_TAB_ID,
         WIDGET_LIFECYCLE_TAB_ID,
     ]);
@@ -63,9 +67,13 @@ export class ShellNavigationStore {
     private readonly activeTabIdState = signal<string>(this.defaultTabId, {
         debugName: "shellNavigation.activeTabId",
     });
+    private readonly appsViewState = signal<AppsView>(DEFAULT_APPS_VIEW, {
+        debugName: "shellNavigation.appsView",
+    });
 
     readonly openTabs = this.openTabsState.asReadonly();
     readonly activeTabId = this.activeTabIdState.asReadonly();
+    readonly appsView = this.appsViewState.asReadonly();
     readonly activeTab = computed<ShellTab | undefined>(
         () => this.openTabs().find((tab) => tab.id === this.activeTabId()),
         { debugName: "shellNavigation.activeTab" },
@@ -73,10 +81,6 @@ export class ShellNavigationStore {
     readonly isAppsActive = computed(() => this.activeTabId() === APPS_TAB_ID, {
         debugName: "shellNavigation.isAppsActive",
     });
-    readonly isMyAppsActive = computed(
-        () => this.activeTabId() === MY_APPS_TAB_ID,
-        { debugName: "shellNavigation.isMyAppsActive" },
-    );
     readonly isCompositionsActive = computed(
         () => this.activeTabId() === COMPOSITIONS_TAB_ID,
         { debugName: "shellNavigation.isCompositionsActive" },
@@ -98,6 +102,19 @@ export class ShellNavigationStore {
         }
         this.activeTabIdState.set(tabId);
         this.navigateToTab(tabId);
+        return { ok: true };
+    }
+
+    selectAppsView(view: AppsView): ShellNavigationResult {
+        if (this.appsView() === view && this.activeTabId() === APPS_TAB_ID) {
+            return { ok: true };
+        }
+        if (this.navigationLock.locked()) {
+            return this.lockedResult();
+        }
+        this.activeTabIdState.set(APPS_TAB_ID);
+        this.appsViewState.set(view);
+        this.navigateToPath(routePathForAppsView(view));
         return { ok: true };
     }
 
@@ -151,9 +168,12 @@ export class ShellNavigationStore {
                 return { ok: true };
             case "apps":
                 this.activateExistingTab(APPS_TAB_ID);
-                return { ok: true };
-            case "my-apps":
-                this.activateExistingTab(MY_APPS_TAB_ID);
+                this.appsViewState.set(route.view);
+                if (route.canonicalize) {
+                    this.navigateToPath(routePathForAppsView(route.view), {
+                        replaceUrl: true,
+                    });
+                }
                 return { ok: true };
             case "compositions":
                 this.activateExistingTab(COMPOSITIONS_TAB_ID);
@@ -211,6 +231,7 @@ export class ShellNavigationStore {
             this.activeTab(),
             this.activeTabId(),
             this.defaultTabId,
+            this.appsView(),
         );
         if (this.router.url === path) {
             return;
@@ -282,10 +303,10 @@ export class ShellNavigationStore {
         return isRouteForActivePage({
             route,
             activeTabId: this.activeTabId(),
+            appsView: this.appsView(),
             openTabs: this.openTabs(),
             defaultTabId: this.defaultTabId,
             appsTabId: APPS_TAB_ID,
-            myAppsTabId: MY_APPS_TAB_ID,
             compositionsTabId: COMPOSITIONS_TAB_ID,
             widgetLifecycleTabId: WIDGET_LIFECYCLE_TAB_ID,
         });
@@ -294,7 +315,6 @@ export class ShellNavigationStore {
     private activateExistingTab(tabId: string): void {
         const exists =
             tabId === APPS_TAB_ID ||
-            tabId === MY_APPS_TAB_ID ||
             tabId === COMPOSITIONS_TAB_ID ||
             tabId === WIDGET_LIFECYCLE_TAB_ID ||
             this.openTabs().some((tab) => tab.id === tabId);
@@ -338,14 +358,19 @@ export class ShellNavigationStore {
 
     private navigateToTab(tabId: string): void {
         const tab = this.openTabs().find((item) => item.id === tabId);
-        this.navigateToPath(routePathForTab(tab, tabId, this.defaultTabId));
+        this.navigateToPath(
+            routePathForTab(tab, tabId, this.defaultTabId, this.appsView()),
+        );
     }
 
-    private navigateToPath(path: string): void {
+    private navigateToPath(
+        path: string,
+        options?: { readonly replaceUrl?: boolean },
+    ): void {
         if (this.router.url === path) {
             return;
         }
-        void this.router.navigateByUrl(path);
+        void this.router.navigateByUrl(path, options);
     }
 
     private redirectToDefault(): void {
@@ -359,7 +384,6 @@ export class ShellNavigationStore {
     private tabExists(tabId: string): boolean {
         return (
             tabId === APPS_TAB_ID ||
-            tabId === MY_APPS_TAB_ID ||
             tabId === COMPOSITIONS_TAB_ID ||
             tabId === WIDGET_LIFECYCLE_TAB_ID ||
             this.openTabs().some((tab) => tab.id === tabId)

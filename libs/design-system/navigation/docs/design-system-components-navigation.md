@@ -50,6 +50,8 @@ import {
 | Output | `tabChange`  | `DsTabItem`                | Emitted when selection changes.                        |
 | Output | `tabClose`   | `DsTabItem`                | Emitted when a tab marked `closable` requests closure. |
 
+Use `ds-tabs` for peer content destinations or page-level sections that switch the main content region, where the selection is navigational and usually route-addressable or shell-tab state, such as the shell tabs and the Apps page Directory and My apps views.
+Do not use tabs for local component modes, actions, or filters: use `ds-button-toggle-group` for mutually exclusive local modes, `ds-button` for commands, and filter controls for narrowing data; see [design-system.md](../../../../docs/design-system.md#choosing-tabs-buttons-and-toggles).
 Tabs use `role="tablist"` and `role="tab"` with roving `tabindex` and `aria-selected`.
 Arrow Left, Arrow Right, Arrow Up, Arrow Down, Home, and End move focus and selection between enabled tabs.
 Tabs with `closable: true` render a sibling close button labelled `<closeLabel> <label>`; `DsTabs` only emits `tabClose` and leaves removal to the consumer.

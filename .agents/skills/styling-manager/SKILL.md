@@ -74,6 +74,7 @@ Export new helpers through `scss/_index.scss`, document them in the package docs
 - Use `ds-stack`, `ds-inline`, and `ds-grid-list` from `@design-system/layout` before writing flex or grid layout CSS.
 - Use `ds-empty-state`, `ds-banner`, `ds-icon-tile`, `ds-page-header`, `ds-card`, `ds-header`, `ds-badge`, `ds-icon`, and `ds-spinner` from `@design-system/ui` before custom markup.
 - Use `ds-nav-list` for navigation lists, including collapsed mode, instead of reimplementing item states.
+- Use `ds-tabs` for navigable peer sections or page destinations, `ds-button-toggle-group` for mutually exclusive local modes inside a widget or toolbar, and `ds-button` for command actions; do not restyle buttons as tabs or use filter chips for view navigation.
 - Use `@design-system/styles` mixins for typography, surfaces, tones, focus, transitions, reduced motion, breakpoints, truncation, button resets, interactive rows, touch targets, form text sizes, pointer and hover media, and safe areas.
 - Use categorical accent tokens (`--ds-accent-color-<key>`) for identity colors such as app card accent lines instead of semantic status tones, and use `--ds-accent-width` for accent lines and similar indicators instead of per-component widths or progress and slider tracks.
 - Shared widget components in `libs/widget-kit` use the same token-only rules, `@use "index" as ds;` helpers, and minimal composition SCSS, with `styleIncludePaths` configured in `ng-package.json`.

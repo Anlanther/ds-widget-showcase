@@ -46,7 +46,7 @@ App cards also need category accent identity that stays separate from semantic s
 - Consume the styles package through `lib.styleIncludePaths` in `ng-package.json` and `stylePreprocessorOptions.includePaths` in `rspack.config.ts`, using Sass modules with `@use` and `@forward` and never `@import` or `@extend`.
 - Add and extend design system primitives where shared markup is needed, including stack/inline/grid layout, `ds-icon-tile`, `ds-empty-state`, `ds-banner`, `ds-page-header`, `ds-card` primary-action overlay, and `ds-nav-list` collapsed and accessible states.
 - Enforce token-only styling with `stylelint.config.mjs` and `npm run lint:styles`, rejecting raw colours, untokenized fonts, radii and letter spacing, `@import`, `@extend`, `!important`, deep selectors, and duplicate declarations or selectors.
-- Keep minimal Playwright visual baselines for the authorize page, apps directory, My Apps, and the messaging workspace.
+- Keep minimal Playwright visual baselines for the authorize page, the Apps Directory and My apps views, and the messaging workspace.
 
 ### Configurable accent palette and app categories
 

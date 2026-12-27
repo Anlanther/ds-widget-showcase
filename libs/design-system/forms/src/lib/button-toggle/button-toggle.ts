@@ -17,6 +17,7 @@ export interface DsButtonToggleOption {
     readonly icon?: string;
     readonly disabled?: boolean;
     readonly ariaLabel?: string;
+    readonly testId?: string;
 }
 
 export type DsButtonToggleSelectionMode = "single" | "multiple";
@@ -49,6 +50,7 @@ export class DsButtonToggleGroup implements ControlValueAccessor {
     readonly options = input<readonly DsButtonToggleOption[]>([]);
     readonly value = model<DsButtonToggleValue>(null);
     readonly selectionMode = input<DsButtonToggleSelectionMode>("single");
+    readonly allowDeselect = input<boolean>(true);
     readonly label = input<string | undefined>(undefined);
     readonly hint = input<string | undefined>(undefined);
     readonly error = input<string | undefined>(undefined);
@@ -138,8 +140,13 @@ export class DsButtonToggleGroup implements ControlValueAccessor {
                 current.push(option.value);
             }
             next = current;
+        } else if (this.value() === option.value) {
+            if (!this.allowDeselect()) {
+                return;
+            }
+            next = null;
         } else {
-            next = this.value() === option.value ? null : option.value;
+            next = option.value;
         }
 
         this.value.set(next);

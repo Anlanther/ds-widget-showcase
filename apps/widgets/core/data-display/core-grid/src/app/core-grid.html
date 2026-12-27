@@ -27,22 +27,14 @@
 
     <div class="core-grid__layout" data-test="core-grid-layout">
         <div class="core-grid__toolbar" data-test="core-grid-toolbar">
-            <ds-button
+            <ds-button-toggle-group
                 size="sm"
-                data-test="core-grid-mode-editable"
-                [variant]="store.mode() === 'editable' ? 'primary' : 'ghost'"
-                (clicked)="grid.setMode('editable')"
-            >
-                Editable grid
-            </ds-button>
-            <ds-button
-                size="sm"
-                data-test="core-grid-mode-server"
-                [variant]="store.mode() === 'server' ? 'primary' : 'ghost'"
-                (clicked)="grid.setMode('server')"
-            >
-                Server-paged grid
-            </ds-button>
+                ariaLabel="Grid mode"
+                [allowDeselect]="false"
+                [options]="modeOptions"
+                [value]="store.mode()"
+                (changed)="onModeChange($event)"
+            />
             <span class="core-grid__spacer"></span>
             @if (store.mode() === 'editable') { @if (store.editMode()) {
             <ds-button

@@ -46,6 +46,7 @@ Choose the narrowest owner before writing code:
 - Widget grid bindings: keep AG Grid APIs, `GridStateController` instances, and transactions in a companion component-provided binding service; keep state, signals, resources, and controllers in the widget's state store.
 - Server data and async loading: `resource()` or a repository or cache service in `services/`; do not copy server data into long-lived widget signals.
 - Navigation state that should be shareable or survive reload: router URL params or query params rather than duplicated signals.
+- In-page view selection inside a shell tab, such as the Apps page Directory and My apps views, is route-backed in the shell navigation store rather than a duplicated component signal; keep both views mounted with `hidden` and `inert` so local filter state survives switches.
 
 Use `state/` as the folder name, not `store/`, because the project does not use NgRx stores.
 Do not create empty `state/` or `store/` folders before shared state exists; keep component-local state in the component.

@@ -85,8 +85,8 @@ export const Grouped: Story = {
         tabs: [
             { id: "apps", label: "Apps", icon: "grid", group: "apps" },
             {
-                id: "my-apps",
-                label: "My Apps",
+                id: "favorites",
+                label: "Favorites",
                 icon: "user",
                 group: "personal",
             },

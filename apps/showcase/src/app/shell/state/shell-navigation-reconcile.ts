@@ -1,4 +1,5 @@
 import type { AppCardItem } from "../../features/apps/models/app-card.model";
+import type { AppsView } from "../../features/apps/models/apps-view.model";
 import type { ShellTab } from "../models/shell-tab.model";
 import { createAppTab } from "../utils/app-tab";
 import { sameTab } from "./shell-tab-comparison";
@@ -47,19 +48,19 @@ export function reconcileShellTabs(
 export function isRouteForActivePage({
     route,
     activeTabId,
+    appsView,
     openTabs,
     defaultTabId,
     appsTabId,
-    myAppsTabId,
     compositionsTabId,
     widgetLifecycleTabId,
 }: {
     readonly route: ShellRoute;
     readonly activeTabId: string;
+    readonly appsView: AppsView;
     readonly openTabs: readonly ShellTab[];
     readonly defaultTabId: string;
     readonly appsTabId: string;
-    readonly myAppsTabId: string;
     readonly compositionsTabId: string;
     readonly widgetLifecycleTabId: string;
 }): boolean {
@@ -67,9 +68,7 @@ export function isRouteForActivePage({
         case "default":
             return activeTabId === defaultTabId;
         case "apps":
-            return activeTabId === appsTabId;
-        case "my-apps":
-            return activeTabId === myAppsTabId;
+            return activeTabId === appsTabId && appsView === route.view;
         case "compositions":
             return activeTabId === compositionsTabId;
         case "widget-lifecycle":

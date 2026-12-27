@@ -63,6 +63,7 @@ See `libs/widget-kit/instrument/docs/index.md`.
 ### Core Grid
 
 - Demonstrates two grid presentations in one widget: an editable client-side grid with themed built-in pagination, and a Community server-paged grid using the Infinite Row Model and external `ds-paginator`.
+- The widget shell switches presentation modes with a single-select `ds-button-toggle-group` (`allowDeselect: false`) and option `testId` values that keep the `core-grid-mode-editable` and `core-grid-mode-server` test IDs; Edit, Cancel, and Send remain `ds-button` actions.
 - `CoreGrid` is the widget shell; `CoreGridEditableGrid` lives in `src/app/components/core-grid-editable-grid/` and `CoreGridServerGrid` lives in `src/app/components/core-grid-server-grid/`; they own the two grid presentations, inject the shared component-provided store and grid session, and receive the grid action context as an input.
 - State lives in `src/app/state/core-grid.store.ts` as the component-provided `CoreGridStore`, with imperative AG Grid binding in `src/app/state/core-grid-grid-session.ts` as the component-provided `CoreGridGridSession`; keep both in the widget component's `providers` array so placements stay isolated. Both use the generic `WidgetStateService`; `gridStateKey()` comes from `@widget-kit/grid`.
 - Pure state helpers stay alongside the store: bulk edit validation in `core-grid-bulk-edit.ts`, editable column gating, highlights, and header toggles in `core-grid-columns.ts`, and edit-to-update mapping in `order-edit.mapper.ts`.

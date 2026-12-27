@@ -146,7 +146,7 @@ Changes are reverted when the group or option is disabled, or when `readonly` is
 Group of selectable buttons that implements `ControlValueAccessor` in single or multiple selection mode.
 Supporting types:
 
-- `DsButtonToggleOption`: interface with `value: string`, `label: string`, optional `icon: string`, optional `disabled: boolean`, and optional `ariaLabel: string`.
+- `DsButtonToggleOption`: interface with `value: string`, `label: string`, optional `icon: string`, optional `disabled: boolean`, optional `ariaLabel: string`, and optional `testId: string`.
 - `DsButtonToggleSelectionMode`: `"single" | "multiple"`.
 - `DsButtonToggleValue`: `string | readonly string[] | null`.
 
@@ -155,6 +155,7 @@ Supporting types:
 | Input  | `options`       | `readonly DsButtonToggleOption[]` | Default `[]`.                                                                                |
 | Input  | `value`         | `DsButtonToggleValue` (two-way)   | Default `null`; supports `[(value)]` and Angular forms.                                      |
 | Input  | `selectionMode` | `DsButtonToggleSelectionMode`     | Default `single`.                                                                            |
+| Input  | `allowDeselect` | `boolean`                         | Default `true`; in single mode, whether clicking the selected option clears the value.       |
 | Input  | `label`         | `string \| undefined`             | Default `undefined`; visible label and group label, with an asterisk when `required`.        |
 | Input  | `hint`          | `string \| undefined`             | Default `undefined`; helper text linked with `aria-describedby` when no error is present.    |
 | Input  | `error`         | `string \| undefined`             | Default `undefined`; error text; sets invalid state and takes `aria-describedby` precedence. |
@@ -173,9 +174,11 @@ Supporting types:
 Projection: no content projection slots.
 
 `writeValue` copies array values, accepts string values, and normalizes any other value to `null`; `setDisabledState` merges the form disabled state with `disabled`.
+Use `ds-button-toggle-group` for a mutually exclusive local mode or presentation choice inside one widget or toolbar where the destination does not change and the state is component-local, such as the Core Grid editable and server-paged modes.
+Do not use it for navigable page sections; use `ds-tabs` for peer destinations, `ds-button` for command actions, and filter controls for narrowing data; see [design-system.md](../../../../docs/design-system.md#choosing-tabs-buttons-and-toggles).
 The group exposes `role="group"`, `aria-label` or `aria-labelledby`, `aria-describedby`, and `aria-invalid`.
-Each option is a `<button type="button">` with `aria-pressed` reflecting selection, and `aria-label` is only applied when the option label is empty.
-In `single` mode, clicking the selected option clears the value to `null`; in `multiple` mode, selection toggles an array of values.
+Each option is a `<button type="button">` with `aria-pressed` reflecting selection, `aria-label` only applied when the option label is empty, and `data-test` from `testId` when provided.
+In `single` mode, clicking the selected option clears the value to `null` unless `allowDeselect` is `false`, in which case the selection is retained; in `multiple` mode, selection toggles an array of values.
 Option icons render inside the button with `aria-hidden="true"`.
 Clicks are ignored when the option or group is disabled, or when `readonly` is set.
 Focus and blur on option buttons emit `focused` and `blurred`; blur also marks the control touched.

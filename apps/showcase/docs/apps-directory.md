@@ -1,7 +1,8 @@
 # App Directory and Tabs
 
-Showcase exposes four permanent tabs in the top `ds-tab-bar`: Apps, My Apps, Compositions and Lifecycle.
-All four tabs stay first in the tab bar and have no close button.
+Showcase exposes three permanent tabs in the top `ds-tab-bar`: Apps, Compositions and Lifecycle.
+All three tabs stay first in the tab bar and have no close button.
+The Apps tab hosts the combined [apps-page.ts](../src/app/features/apps/apps-page.ts) page with secondary `ds-tabs` for the Directory and My apps views.
 The Compositions tab hosts workflow maintainer authoring and is documented in [compositions.md](./compositions.md).
 The Lifecycle tab hosts widget governance and usage review and is documented in [widget-lifecycle.md](./widget-lifecycle.md).
 [apps-directory.ts](../src/app/features/apps/apps-directory.ts) owns the search, category, and tag filters and renders every available app as a card with a name, description, tags, category, icon, category accent line, and footer label.
@@ -15,24 +16,24 @@ The seeded `Orders` app declares an `Orders` workspace that automatically places
 The seeded `AI Chat` app declares an `Assistant` workspace that automatically places `core-chat`, demonstrating the mock streaming assistant and shared chat components.
 Reviewed app seeds under `configuration/apps/<workflow-id>/app.json` add the pilot apps and workflow apps such as `Operational Risk`, `Analytics Workbench` and `Case Management` to the same catalog; see [launch-gates.md](../../../configuration/docs/launch-gates.md).
 Clicking an app card opens the app in a closable workspace tab, and opening an app whose tab is already open activates that tab.
-Hidden apps are filtered out by `GET /api/apps` and filtered again in the Apps and My Apps pages, while locked apps stay visible as disabled cards with a lock reason; see [auth-and-access.md](./auth-and-access.md).
+Hidden apps are filtered out by `GET /api/apps` and filtered again in the Apps Directory and My apps views, while locked apps stay visible as disabled cards with a lock reason; see [auth-and-access.md](./auth-and-access.md).
 
 ## Showcase feature layout
 
 [shell.ts](../src/app/shell/shell.ts) is the application shell: it owns the top `ds-tab-bar`, top-bar controls, tab open and close state, and page switching.
-The shell composes `features/apps`, `features/compositions`, `features/widget-lifecycle` and `features/workbench` as peer features, so the Apps, My Apps, Compositions and Lifecycle pages are not nested inside the workbench feature.
+The shell composes `features/apps`, `features/compositions`, `features/widget-lifecycle` and `features/workbench` as peer features, so the Apps, Compositions and Lifecycle pages are not nested inside the workbench feature.
 [workspace-page.ts](../src/app/features/workbench/workspace-page.ts) renders the active workspace tab inside the workbench feature, and shared remote metadata discovery lives in `core/federation/`.
 
 ## Tab bar behavior
 
 [shell.ts](../src/app/shell/shell.ts) keeps the closable workspace tabs in `ShellNavigationStore.openTabs`, initialized from [workspace-tabs.constants.ts](../src/app/features/workbench/constants/workspace-tabs.constants.ts); `WORKSPACE_TABS` is empty, so tabs are opened from app cards rather than seeded at startup.
-`APPS_TAB_ID`, `MY_APPS_TAB_ID`, `COMPOSITIONS_TAB_ID` and `WIDGET_LIFECYCLE_TAB_ID` in [shell-tabs.constants.ts](../src/app/shell/constants/shell-tabs.constants.ts) identify the permanent Apps, My Apps, Compositions and Lifecycle tabs, which are always first in `tabItems` and have no close button.
+`APPS_TAB_ID`, `COMPOSITIONS_TAB_ID` and `WIDGET_LIFECYCLE_TAB_ID` in [shell-tabs.constants.ts](../src/app/shell/constants/shell-tabs.constants.ts) identify the permanent Apps, Compositions and Lifecycle tabs, which are always first in `tabItems` and have no close button.
 App tabs are mapped with `closable: true`, and the default tab falls back to Apps when `WORKSPACE_TABS` is empty, so `/` activates the Apps directory.
-The tabs are visually segregated in the tab bar with `DsTabItem.group`: Apps, My Apps, Compositions and Lifecycle use the shared `fixed` group, and workspace tabs use the `workspaces` group.
+The tabs are visually segregated in the tab bar with `DsTabItem.group`: Apps, Compositions and Lifecycle use the shared `fixed` group, and workspace tabs use the `workspaces` group.
 `ds-tabs` renders a divider between adjacent tabs whose group differs, so the permanent directory tabs stay distinct from workspace tabs.
 Closing a workspace tab removes it from `openTabs`; when the closed tab was active, `onTabClose()` activates the next remaining tab, or the previous tab when closing the last one, and falls back to the Apps tab when no workspace tabs remain.
 Open workspace tabs stay mounted and hidden rather than being destroyed when another tab is active, so their widgets keep their state and app channel subscriptions; closing a tab destroys its workspace page.
-The Apps and My Apps pages render without the workspace sidebar and their main region scrolls independently of the grid views.
+The Apps page and its Directory and My apps views render without the workspace sidebar and their main region scrolls independently of the grid views.
 The shell waits for `AppCatalogStore.loaded()` before applying the initial route and reconciling tabs, so catalog-backed slugs and tabs resolve after the shared catalog loads.
 
 ## Search and discovery
@@ -73,7 +74,7 @@ The search and tag filters stack below `md` so the toolbar does not scroll horiz
 
 [app-card.model.ts](../src/app/features/apps/models/app-card.model.ts) converts each `CatalogApp` from [catalog-app.model.ts](../src/app/features/apps/models/catalog-app.model.ts) into an `AppCardItem` carrying the server-assigned `slug`, origin, and workspace definitions.
 The backend generates unique kebab-case slugs with `uniqueSlug()`, so `Interopability Test` has slug `interopability-test`, and slugs stay stable when an app is renamed.
-[AppsDirectory](../src/app/features/apps/apps-directory.ts) and [MyApps](../src/app/features/apps/my-apps.ts) forward card `open` events through their `openApp` outputs to [shell.ts](../src/app/shell/shell.ts).
+[AppsDirectory](../src/app/features/apps/apps-directory.ts) and [MyApps](../src/app/features/apps/my-apps.ts) forward card `open` events through their `openApp` outputs to [AppsPage](../src/app/features/apps/apps-page.ts), which re-emits them to [shell.ts](../src/app/shell/shell.ts).
 `AppShell.onOpenApp()` delegates to `ShellNavigationStore.openApp()`, which opens one closable tab per app keyed with the `app:` prefix from [app-tab.ts](../src/app/shell/utils/app-tab.ts).
 The tab contains one workspace per catalog workspace definition, with IDs of the form `app:<appId>:<workspaceKey>` and the workspace `key` preserved on `WorkspaceConfig`.
 Every catalog app has at least one workspace because the backend creates a default workspace for new apps and rejects deletion of the last workspace.
@@ -85,35 +86,41 @@ When a tab for that app already exists, the shell activates it instead of adding
 
 [shell-routes.ts](../src/app/shell/utils/shell-routes.ts) parses the browser URL and maps tabs back to canonical paths.
 `/<kebab-app-name>` opens or activates the matching app by stable catalog `slug`; for example `/interopability-test` lands in the Interopability Test app.
-`/apps` opens the Apps directory, `/my-apps` opens My Apps, `/compositions` opens the composition authoring page, `/workspaces/<tab-id>` is the fallback route for open non-app workspace tabs, and unknown paths redirect to `/`.
+`/apps` opens the Apps Directory view, `/apps/my-apps` opens the My apps view, and `/my-apps` is a compatibility alias that canonicalizes to `/apps/my-apps`; `/compositions` opens the composition authoring page, `/workspaces/<tab-id>` is the fallback route for open non-app workspace tabs, and unknown paths redirect to `/`.
 The shell listens to `NavigationEnd`, keeps the URL in sync when tabs change, open, or close, and uses one wildcard route in [app.routes.ts](../src/app/app.routes.ts) so the shell and its open tabs survive navigation.
 Unknown app slugs redirect to `/`.
 
-## My Apps tab
+## My apps view
 
-[my-apps.ts](../src/app/features/apps/my-apps.ts) renders the user-specific page with Favourites and Suggested for you sections, and the header summary counts favourites and available apps.
+[apps-page.ts](../src/app/features/apps/apps-page.ts) renders the secondary `ds-tabs` for Directory and My apps inside the permanent Apps tab and keeps both child views mounted with `hidden` and `inert`, so Directory filters and My apps state survive switching views.
+The view selection is route-backed in `ShellNavigationStore`, follows `/apps` and `/apps/my-apps`, and the My apps view is deep-linkable and preserved when returning to the Apps tab.
+[my-apps.ts](../src/app/features/apps/my-apps.ts) renders the user-specific view with Favourites and Suggested for you sections, and the header summary counts favourites and available apps.
 The page reads visible apps from `AppCatalogStore` and per-user favourites from [user-apps.store.ts](../src/app/features/apps/state/user-apps.store.ts), both route-scoped stores provided in [app.routes.ts](../src/app/app.routes.ts).
 `UserAppsStore` owns only favourite app IDs, loads them through `resource()`, mutates them through `toggleFavourite()` and `removeFavourite()`, and persists them through [user-apps.persistence.ts](../src/app/features/apps/state/user-apps.persistence.ts).
 The persistence service validates backend responses and saves `{ favouriteAppIds }` snapshots to `/api/me/apps`, scoped to the authenticated user by the backend session cookie.
 
 Favourites store catalog app IDs such as `builtin:orders` and `managed:<uuid>`.
-The star toggle is available on every app card in both the Apps directory and the My Apps tab, and toggling it updates the store immediately.
+The star toggle is available on every app card in both the Directory and My apps views, and toggling it updates the store immediately.
 The Favourites section lists matching visible catalog apps sorted by name, and deleting an app removes its ID from every user's favourites.
 
 Suggested apps are computed in [suggested-apps.ts](../src/app/features/apps/state/suggested-apps.ts) from visible catalog apps that are not already favourites.
 Each candidate scores three points for sharing a category with a favourite app and one point for each shared tag, then sorts by score and name and keeps up to four apps.
 Cards show the strongest match as a reason such as `More in Messaging`, `Matches messaging`, or the fallback `You might also like`.
 With no favourites, visible catalog apps show as `Good starting point`; the empty state explains whether no apps are available or every available app is already favourited.
-The Favourites empty state links back to the Apps tab through the `openDirectory` output, which switches the active tab to `APPS_TAB_ID`.
+The Favourites empty state links back to the Directory view through the `openDirectory` output, which AppsPage turns into a Directory view selection inside the Apps tab.
 
 ## Related code
 
+- [apps-page.ts](../src/app/features/apps/apps-page.ts) - combined Apps tab host, Directory/My apps secondary tabs, keep-alive view panels, and open-app forwarding.
+- [apps-page.html](../src/app/features/apps/apps-page.html) - secondary tabs and hidden/inert directory and My apps panels.
+- [apps-page.scss](../src/app/features/apps/apps-page.scss) - token-driven page and view panel styles.
 - [apps-directory.ts](../src/app/features/apps/apps-directory.ts) - app directory component, filters, derived counts, admin dialogs, and app open events.
 - [apps-directory.html](../src/app/features/apps/apps-directory.html) - toolbar, banners, empty states, card grid, app editor host, and delete confirmation dialog.
 - [apps-directory.scss](../src/app/features/apps/apps-directory.scss) - token-driven page, toolbar, state, and card grid styles.
-- [my-apps.ts](../src/app/features/apps/my-apps.ts) - personal app page, favourites, and suggestions.
+- [my-apps.ts](../src/app/features/apps/my-apps.ts) - personal app view, favourites, and suggestions.
 - [my-apps.html](../src/app/features/apps/my-apps.html) - personal app sections and empty states.
 - [my-apps.scss](../src/app/features/apps/my-apps.scss) - token-driven section, empty state, and card grid styles.
+- [apps-view.model.ts](../src/app/features/apps/models/apps-view.model.ts) - `AppsView` type and guard for route-backed Directory and My apps view state.
 - [app-card.ts](../src/app/features/apps/components/app-card/app-card.ts) - shared app card with open overlay action, category badge, favourite toggle, tags, footer, and optional edit and delete actions.
 - [app-card.html](../src/app/features/apps/components/app-card/app-card.html) - card layout and dynamic `app-card-*` test IDs.
 - [app-editor-dialog.ts](../src/app/features/apps/components/app-editor-dialog/app-editor-dialog.ts) - create and edit app form dialog with `appedit-*` test IDs.

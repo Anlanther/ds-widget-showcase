@@ -12,8 +12,19 @@ export class ShellPage {
     }
 
     async openMyApps(): Promise<void> {
-        await this.page.goto(APP_URLS.myApps);
+        await this.page.goto(APP_URLS.appsMyApps);
+        await expect(
+            this.page.getByTestId("apps-view-my-apps"),
+        ).toHaveAttribute("aria-selected", "true");
         await expect(this.page.getByTestId("my-apps-heading")).toBeVisible();
+    }
+
+    async openAppsDirectory(): Promise<void> {
+        await this.page.goto(APP_URLS.apps);
+        await expect(
+            this.page.getByTestId("apps-view-directory"),
+        ).toHaveAttribute("aria-selected", "true");
+        await expect(this.page.getByTestId("apps-heading")).toBeVisible();
     }
 
     async openBuiltInApp(): Promise<void> {

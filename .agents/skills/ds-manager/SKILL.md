@@ -47,6 +47,7 @@ All date and time logic follows `.github/instructions/dates-instructions.md`; sh
   `@design-system/styles` is framework-agnostic, has no JavaScript runtime entry point, and is not added to `createSharedConfig()`.
   Never deep-import another package's source files.
 - Read `references/placement-guide.md` for the full package table, dependency rules, and new-library steps.
+- When choosing, documenting, or reviewing navigation and mode controls, apply the control-selection rule in `docs/design-system.md`: `ds-tabs` for navigable peer sections or page destinations, `ds-button-toggle-group` for mutually exclusive local modes inside a widget or toolbar, `ds-button` for commands and actions, and filter controls for narrowing data; update the owning component docs and Storybook stories when an API such as `testId` or `allowDeselect` changes.
 
 ## 2. Requirements for every component
 
