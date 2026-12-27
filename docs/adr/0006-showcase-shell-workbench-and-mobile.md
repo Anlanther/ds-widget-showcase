@@ -17,7 +17,7 @@ Accepted
 
 ## Context
 
-Showcase hosts a permanent Apps tab with Directory and My apps views, Compositions and Lifecycle tabs, and closable workspace tabs; users add, move, resize, collapse, and configure widgets per workspace.
+Showcase hosts a permanent Apps tab with Directory and My apps views, admin-only Compositions and Lifecycle tabs, and closable workspace tabs; users add, move, resize, collapse, and configure widgets per workspace.
 Open apps and workspaces must stay mounted so widgets in hidden tabs keep receiving messages and preserving local state.
 Workspaces need viewport-fit and optional scrolling layouts, free placement, responsive compact behavior on phones, and type-scoped widget collapse.
 Workspace layout mode and metadata belong to shared workspace catalog configuration rather than per-user preference state.
@@ -34,6 +34,7 @@ Workspace layout mode and metadata belong to shared workspace catalog configurat
 - Make app cards open closable shell tabs keyed by app ID with kebab-case routes derived from the app name, reusing the existing tab when open, and ensure catalog app tabs contain one instance of their widget.
 - Use one wildcard shell route so the shell stays mounted across URL changes, parse and sync routes with shell utilities, and keep tab and navigation state in a route-scoped `ShellNavigationStore` with workspace selection in a route-scoped `WorkspaceSelectionStore` keyed by tab ID.
 - Keep reserved route segments `apps`, `compositions`, `widget-lifecycle`, and `workspaces` ahead of app slugs, use `/apps/my-apps` as the My apps deep link with `/my-apps` retained as a compatibility alias, and redirect unknown paths to the default tab.
+- Show the Compositions and Lifecycle tabs only to workspace admins, redirect non-admin admin-tab routes to Apps, and show the session role and groups in the user menu; see [ADR 0011](./0011-admin-only-shell-tabs-and-role-group-display.md).
 
 ### Keep open workbenches mounted
 
@@ -101,6 +102,7 @@ Workspace layout mode and metadata belong to shared workspace catalog configurat
 
 ## References
 
+- [ADR 0011](./0011-admin-only-shell-tabs-and-role-group-display.md)
 - [workspace-widgets.md](../../apps/showcase/docs/workspace-widgets.md)
 - [apps-directory.md](../../apps/showcase/docs/apps-directory.md)
 - [state-management.md](../../apps/showcase/docs/state-management.md)

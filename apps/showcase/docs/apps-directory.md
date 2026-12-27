@@ -1,10 +1,12 @@
 # App Directory and Tabs
 
-Showcase exposes three permanent tabs in the top `ds-tab-bar`: Apps, Compositions and Lifecycle.
-All three tabs stay first in the tab bar and have no close button.
+Showcase exposes three fixed tabs in the top `ds-tab-bar`: Apps, Compositions and Lifecycle.
+The Apps tab is visible to every signed-in role and is the fallback tab.
+The Compositions and Lifecycle tabs are visible and selectable only when `AccessService.isWorkspaceAdmin()` is true.
+The fixed tabs stay first in the tab bar when visible and have no close button.
 The Apps tab hosts the combined [apps-page.ts](../src/app/features/apps/apps-page.ts) page with secondary `ds-tabs` for the Directory and My apps views.
-The Compositions tab hosts workflow maintainer authoring and is documented in [compositions.md](./compositions.md).
-The Lifecycle tab hosts widget governance and usage review and is documented in [widget-lifecycle.md](./widget-lifecycle.md).
+The admin-only Compositions tab hosts composition authoring and is documented in [compositions.md](./compositions.md).
+The admin-only Lifecycle tab hosts widget governance and usage review and is documented in [widget-lifecycle.md](./widget-lifecycle.md).
 [apps-directory.ts](../src/app/features/apps/apps-directory.ts) owns the search, category, and tag filters and renders every available app as a card with a name, description, tags, category, icon, category accent line, and footer label.
 Apps and workspaces are shared backend catalog data owned by [tools/local-backend](../../../tools/local-backend/docs/local-backend.md) and loaded through [app-catalog.store.ts](../src/app/features/apps/state/app-catalog/app-catalog.store.ts); see [ADR 0007](../../../docs/adr/0007-state-persistence-auth-and-app-catalog.md).
 The backend seeds built-in apps from [app-catalog.seed.mjs](../../../tools/local-backend/catalog/app-catalog.seed.mjs) with IDs `builtin:interopability-test`, `builtin:console-lab`, `builtin:orders`, and `builtin:ai-chat`, and admins create managed apps with IDs `managed:<uuid>`.
@@ -27,10 +29,12 @@ The shell composes `features/apps`, `features/compositions`, `features/widget-li
 ## Tab bar behavior
 
 [shell.ts](../src/app/shell/shell.ts) keeps the closable workspace tabs in `ShellNavigationStore.openTabs`, initialized from [workspace-tabs.constants.ts](../src/app/features/workbench/constants/workspace-tabs.constants.ts); `WORKSPACE_TABS` is empty, so tabs are opened from app cards rather than seeded at startup.
-`APPS_TAB_ID`, `COMPOSITIONS_TAB_ID` and `WIDGET_LIFECYCLE_TAB_ID` in [shell-tabs.constants.ts](../src/app/shell/constants/shell-tabs.constants.ts) identify the permanent Apps, Compositions and Lifecycle tabs, which are always first in `tabItems` and have no close button.
+`APPS_TAB_ID`, `COMPOSITIONS_TAB_ID` and `WIDGET_LIFECYCLE_TAB_ID` in [shell-tabs.constants.ts](../src/app/shell/constants/shell-tabs.constants.ts) identify the fixed Apps, Compositions and Lifecycle tabs, and `isAdminOnlyTab()` marks the admin-only pair.
+Non-admin sessions receive only the Apps tab in `tabItems`; admin sessions receive Apps followed by Compositions and Lifecycle.
+`ShellNavigationStore` rejects admin-only tab selection for non-admins, redirects direct `/compositions` and `/widget-lifecycle` visits to `/apps`, and reconciles the active tab when the admin state changes.
 App tabs are mapped with `closable: true`, and the default tab falls back to Apps when `WORKSPACE_TABS` is empty, so `/` activates the Apps directory.
-The tabs are visually segregated in the tab bar with `DsTabItem.group`: Apps, Compositions and Lifecycle use the shared `fixed` group, and workspace tabs use the `workspaces` group.
-`ds-tabs` renders a divider between adjacent tabs whose group differs, so the permanent directory tabs stay distinct from workspace tabs.
+The tabs are visually segregated in the tab bar with `DsTabItem.group`: the visible fixed tabs use the `fixed` group, and workspace tabs use the `workspaces` group.
+`ds-tabs` renders a divider between adjacent tabs whose group differs, so the fixed tabs stay distinct from workspace tabs.
 Closing a workspace tab removes it from `openTabs`; when the closed tab was active, `onTabClose()` activates the next remaining tab, or the previous tab when closing the last one, and falls back to the Apps tab when no workspace tabs remain.
 Open workspace tabs stay mounted and hidden rather than being destroyed when another tab is active, so their widgets keep their state and app channel subscriptions; closing a tab destroys its workspace page.
 The Apps page and its Directory and My apps views render without the workspace sidebar and their main region scrolls independently of the grid views.

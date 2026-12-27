@@ -68,11 +68,11 @@
                 (openApp)="onOpenApp($event)"
             />
         </main>
-        } @else if (isCompositionsActive()) {
+        } @else if (isCompositionsActive() && isWorkspaceAdmin()) {
         <main class="shell__page">
             <app-compositions-page />
         </main>
-        } @else if (isWidgetLifecycleActive()) {
+        } @else if (isWidgetLifecycleActive() && isWorkspaceAdmin()) {
         <main class="shell__page">
             <app-widget-lifecycle-page />
         </main>

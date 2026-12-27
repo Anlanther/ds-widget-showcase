@@ -55,7 +55,7 @@ Apply each change in a focused pull request with the owning team and the affecte
 
 ### Shared preconditions
 
-1. Open the Lifecycle tab at `/widget-lifecycle` or read `GET /api/widget-lifecycle?environment=<environment>` and record the widget's lifecycle status, release availability, composition placements, saved placements, recorded usage and retirement blockers for every environment.
+1. As a workspace admin, open the Lifecycle tab at `/widget-lifecycle`, or read `GET /api/widget-lifecycle?environment=<environment>`, and record the widget's lifecycle status, release availability, composition placements, saved placements, recorded usage and retirement blockers for every environment.
 2. Update `configuration/widgets/<widget-type>.json` with `lifecycle.status`, `since`, `reviewBy`, `notes` and any disposition.
    `reviewBy` is required unless the widget is retired.
    A `replace` or `merge` target must be an active or experimental widget type and must not be the widget itself.

@@ -157,8 +157,8 @@ import { DsTabs, DsNavList } from "@design-system/navigation";
 `apps/showcase` is the Angular Module Federation host application built from the design system packages, shared widget libraries, and widget remotes.
 It demonstrates the design system at work:
 
-- The top `ds-tab-bar` holds the brand, the permanent Apps, Compositions and Lifecycle tabs, closable app tabs in visually separated groups, and right-aligned help, notification center, and user menu actions.
-- The user menu switches the token library, light and dark mode, and component density, and logs out; preferences persist per user in the local backend.
+- The top `ds-tab-bar` holds the brand, the permanent Apps tab, the admin-only Compositions and Lifecycle tabs, closable app tabs in visually separated groups, and right-aligned help, notification center, and user menu actions.
+- The user menu shows the signed-in workspace role and session groups as read-only entries, switches the token library, light and dark mode, and component density, and logs out; preferences persist per user in the local backend.
 - The Apps tab hosts route-addressable Directory and My apps views: the Directory lists apps from the shared backend catalog, My apps lists favourites and suggestions, and both open apps as route-addressable closable tabs at kebab-case routes such as `/interopability-test`, `/console-lab`, and `/orders`; app cards use canonical category-based accent lines from the category registry.
 - Admins can create, edit, and delete apps and workspaces through the shared catalog, and the catalog seeds built-in apps with workspaces and initial widgets: `Interopability Test` hosts the messaging widgets, `Console Lab` demonstrates host commands, navigation lock, notifications, and app channels, `Orders` hosts `core-grid` and `core-chart`, and `AI Chat` hosts the streaming `core-chat` assistant widget.
 - Each workspace renders a resizable, collapsible sidebar beside an angular-gridster2 grid with drag and resize, a floating widget menu, editor dialogs, and keep-alive tabs and workspaces so widgets keep local state and channel subscriptions.

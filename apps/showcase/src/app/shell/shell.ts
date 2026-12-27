@@ -56,6 +56,7 @@ import {
 import { ShellNavigationStore } from "./state/shell-navigation.store";
 import { appTabId, appWorkspaceId } from "./utils/app-tab";
 import { installShowcaseDebugBridge } from "./utils/debug-bridge";
+import { buildSessionRoleMenuItems } from "./utils/shell-menu-items";
 
 @Component({
     selector: "app-shell",
@@ -124,6 +125,7 @@ export class AppShell {
         this.navigation.isCompositionsActive;
     protected readonly isWidgetLifecycleActive =
         this.navigation.isWidgetLifecycleActive;
+    protected readonly isWorkspaceAdmin = this.access.isWorkspaceAdmin;
     protected readonly navigationLocked = this.navigationLock.locked;
     protected readonly notice = signal("", { debugName: "shell.notice" });
 
@@ -226,42 +228,57 @@ export class AppShell {
             },
             { debugName: "shell.ensureAppWidgets" },
         );
+        effect(
+            () => {
+                this.isWorkspaceAdmin();
+                this.activeTabId();
+                untracked(() => this.navigation.reconcileAccess());
+            },
+            { debugName: "shell.reconcileAccess" },
+        );
     }
 
     protected readonly tabItems = computed<readonly DsTabItem[]>(
-        () => [
-            {
-                id: APPS_TAB_ID,
-                label: "Apps",
-                icon: "grid",
-                group: SHELL_TAB_GROUPS.fixed,
-                testId: `shell-tab-${APPS_TAB_ID}`,
-            },
-            {
-                id: COMPOSITIONS_TAB_ID,
-                label: "Compositions",
-                icon: "sliders",
-                group: SHELL_TAB_GROUPS.fixed,
-                testId: `shell-tab-${COMPOSITIONS_TAB_ID}`,
-            },
-            {
-                id: WIDGET_LIFECYCLE_TAB_ID,
-                label: "Lifecycle",
-                icon: "activity",
-                group: SHELL_TAB_GROUPS.fixed,
-                testId: `shell-tab-${WIDGET_LIFECYCLE_TAB_ID}`,
-            },
-            ...this.openTabs().map((tab) => ({
-                id: tab.id,
-                label: tab.label,
-                icon: tab.icon,
-                badge: tab.badge,
-                badgeVariant: tab.badgeVariant,
-                closable: true,
-                group: SHELL_TAB_GROUPS.workspaces,
-                testId: `shell-tab-${tab.slug ?? tab.id}`,
-            })),
-        ],
+        () => {
+            const adminTabs: readonly DsTabItem[] = this.isWorkspaceAdmin()
+                ? [
+                      {
+                          id: COMPOSITIONS_TAB_ID,
+                          label: "Compositions",
+                          icon: "sliders",
+                          group: SHELL_TAB_GROUPS.fixed,
+                          testId: `shell-tab-${COMPOSITIONS_TAB_ID}`,
+                      },
+                      {
+                          id: WIDGET_LIFECYCLE_TAB_ID,
+                          label: "Lifecycle",
+                          icon: "activity",
+                          group: SHELL_TAB_GROUPS.fixed,
+                          testId: `shell-tab-${WIDGET_LIFECYCLE_TAB_ID}`,
+                      },
+                  ]
+                : [];
+            return [
+                {
+                    id: APPS_TAB_ID,
+                    label: "Apps",
+                    icon: "grid",
+                    group: SHELL_TAB_GROUPS.fixed,
+                    testId: `shell-tab-${APPS_TAB_ID}`,
+                },
+                ...adminTabs,
+                ...this.openTabs().map((tab) => ({
+                    id: tab.id,
+                    label: tab.label,
+                    icon: tab.icon,
+                    badge: tab.badge,
+                    badgeVariant: tab.badgeVariant,
+                    closable: true,
+                    group: SHELL_TAB_GROUPS.workspaces,
+                    testId: `shell-tab-${tab.slug ?? tab.id}`,
+                })),
+            ];
+        },
         { debugName: "shell.tabItems" },
     );
 
@@ -295,16 +312,23 @@ export class AppShell {
         }),
     );
 
+    protected readonly sessionRoleMenuItems = computed<readonly DsMenuItem[]>(
+        () => buildSessionRoleMenuItems(this.access.role(), this.auth.groups()),
+        { debugName: "shell.sessionRoleMenuItems" },
+    );
+
     protected readonly userMenuItems = computed<readonly DsMenuItem[]>(
         () => {
             const themeId = this.themeId();
             const density = this.density();
             const darkMode = this.isDarkMode();
             return [
-                ...this.themeMenuItems.map((item) => ({
+                ...this.sessionRoleMenuItems(),
+                ...this.themeMenuItems.map((item, index) => ({
                     ...item,
                     id: `theme:${item.id}`,
                     icon: item.id === themeId ? "check" : "palette",
+                    separatorBefore: index === 0,
                 })),
                 {
                     id: "toggle-color-scheme",

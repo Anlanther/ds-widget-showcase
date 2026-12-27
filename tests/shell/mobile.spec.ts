@@ -62,7 +62,7 @@ test.describe("showcase mobile portrait", () => {
         workspacePage,
     }) => {
         await page.goto(APP_URLS.root);
-        await authorizePage.signInAs("analyst");
+        await authorizePage.signIn();
         await expect(page.getByTestId("apps-heading")).toBeVisible();
         await compositionsPage.open();
         await workspacePage.expectNoHorizontalOverflow();
@@ -81,7 +81,7 @@ test.describe("showcase mobile portrait", () => {
         workspacePage,
     }) => {
         await page.goto(APP_URLS.root);
-        await authorizePage.signInAs("analyst");
+        await authorizePage.signIn();
         await expect(page.getByTestId("apps-heading")).toBeVisible();
         await lifecyclePage.open();
         await expect(

@@ -23,7 +23,7 @@ test.describe("widget lifecycle console", () => {
             countCompositionPlacements("security-search");
         expect(securitySearchCompositions).toBeGreaterThan(0);
 
-        await workspacePage.openResearchWorkspace(authorizePage, "analyst");
+        await workspacePage.openResearchWorkspace(authorizePage, "admin");
 
         await page.getByTestId("shell-tab-widget-lifecycle").click();
         await expect(page.getByTestId("lifecycle-heading")).toBeVisible();

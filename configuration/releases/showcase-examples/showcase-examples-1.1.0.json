@@ -10,6 +10,11 @@
             "status": "passed"
         },
         {
+            "suite": "tests/shell/admin-tabs.spec.ts",
+            "command": "npm run test:visual -- tests/shell/admin-tabs.spec.ts",
+            "status": "passed"
+        },
+        {
             "suite": "tests/shell/workbench-layout.spec.ts",
             "command": "npm run test:visual -- tests/shell/workbench-layout.spec.ts",
             "status": "passed"

@@ -47,7 +47,7 @@ Production onboarding needs a reviewed gate record and measured pilot evidence w
 - Expose `GET /api/catalogues/:environment/search` over the active deployed catalogue with access filtering, `available` flags, disabled reasons, and text, `domainId`, `projectId`, `publishes`, `subscribes`, and `available` filters; treat domain and project as discovery filters only.
 - Expose `PUT /api/environments/:environment/compositions/:workflowId` with `expectedRevision`, `expectedPublicationRevision`, optional `reason`, and optional `dryRun`; require workflow maintainer access and a supported environment; validate the entire composition against the candidate catalogue and session access and return all errors with `400` without mutating state.
 - Record successful promotions in a separate `compositionPublications` record keyed by environment with `definitionRevision`, `publicationRevision`, validated `catalogueRevision`, publisher, approved teams, timestamp, and optional reason; seed and normalize deterministically and expose `GET /api/environments/:environment/compositions`.
-- Add a `Compositions` showcase tab for catalogue search, placement and link editing, versioned import and export, draft saves, and environment publishing with responsive coverage.
+- Add an admin-only `Compositions` showcase tab for catalogue search, placement and link editing, versioned import and export, draft saves, and environment publishing with responsive coverage; see [ADR 0011](./0011-admin-only-shell-tabs-and-role-group-display.md).
 - Register workflow-only projects and fixtures for Batch 2 to Batch 5 workflows (for example `research-task-routing`, `client-reporting`, `operational-risk`, `regulatory-filings`, `finance-ledger`, `treasury-ops`, `people-rewards`, `data-catalog`, `analytics-workbench`) that reuse existing widget remotes, keep stable placements and required links, and need no new widget remotes or release descriptors; mature `workflow-automation` through a `case-management` app owned by `research-task-routing`.
 
 ### Widget lifecycle registry and console
@@ -57,7 +57,7 @@ Production onboarding needs a reviewed gate record and measured pilot evidence w
 - Validate complete one-to-one coverage between lifecycle records and the widget inventory with `projects:check`, and keep lifecycle records separate from compiled `WidgetMetadata`, release descriptors, and catalogue disable controls.
 - Record host-side `render` and `load-failure` usage through an authenticated `POST /api/widget-usage`, aggregated by environment and widget type with render counts, unique signed-in users, load failures, and last-used time, capturing no widget content or payload data.
 - Keep composition references and saved placements as declared-use and retention signals rather than active usage.
-- Add a read-only Showcase Lifecycle tab at `/widget-lifecycle` backed by `GET /api/widget-lifecycle?environment=...`, joining lifecycle records, inventory grouping, ownership, release availability, compositions, saved placements, and usage, with portfolio filters, retirement blockers derived from active releases, compositions, saved placements, and recorded users, and advisory consolidation candidates.
+- Add an admin-only read-only Showcase Lifecycle tab at `/widget-lifecycle` backed by `GET /api/widget-lifecycle?environment=...`, joining lifecycle records, inventory grouping, ownership, release availability, compositions, saved placements, and usage, with portfolio filters, retirement blockers derived from active releases, compositions, saved placements, and recorded users, and advisory consolidation candidates; see [ADR 0011](./0011-admin-only-shell-tabs-and-role-group-display.md).
 - Keep lifecycle transitions, replacement, merge, retirement, and deletion as reviewed configuration and release changes with the documented manual procedure in `configuration/docs/widget-lifecycle.md`; retired widgets remain tombstones and widget types, Nx project names, and containers are never reused.
 
 ### Launch gates and pilot measurements
@@ -86,12 +86,14 @@ Production onboarding needs a reviewed gate record and measured pilot evidence w
 
 - Ownership, review, support, and release rights have one reviewed source, and widgets compose across domains without violating boundaries.
 - Workflow maintainers can author, import, export, and promote validated compositions without widget deployment rights, and failed promotions return all errors without partial state.
+- The shell exposes composition authoring and lifecycle review tabs only to workspace admins while workflow maintainer authorization remains API-level; see [ADR 0011](./0011-admin-only-shell-tabs-and-role-group-display.md).
 - Lifecycle intent is reviewable and yields retirement blockers and advisory consolidation candidates, while active usage requires traffic through host telemetry.
 - Production onboarding has a validated gate record, and deterministic cross-domain counts cannot drift from compositions.
 - Adding a widget or workflow requires updating registry, manifest, and CODEOWNERS and running `projects:check`.
 
 ## References
 
+- [ADR 0011](./0011-admin-only-shell-tabs-and-role-group-display.md)
 - [domain-ownership.md](../../configuration/docs/domain-ownership.md)
 - [domain-onboarding.md](../../configuration/docs/domain-onboarding.md)
 - [widget-lifecycle.md](../../configuration/docs/widget-lifecycle.md)

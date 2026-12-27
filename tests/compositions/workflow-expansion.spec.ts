@@ -112,13 +112,13 @@ test.describe("Workflow expansion", () => {
         await expect(page.getByTestId("widget-loading")).toHaveCount(0);
     });
 
-    test("analyst authors a workflow while maintainer access stays separate from widget releases", async ({
+    test("admin authors a workflow from the Compositions tab", async ({
         page,
         authorizePage,
         compositionsPage,
     }) => {
         await page.goto(APP_URLS.root);
-        await authorizePage.signInAs("analyst");
+        await authorizePage.signInAs("admin");
         await expect(page.getByTestId("apps-heading")).toBeVisible();
 
         const projects = await fetchJson<ProjectSummaryResponse>(

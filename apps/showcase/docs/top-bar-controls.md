@@ -1,7 +1,7 @@
 # Top Bar Controls
 
 The showcase top `ds-tab-bar` exposes right-aligned utility controls: help and notification actions and a user menu.
-The user menu contains the token library selection, the light/dark mode toggle, the component size options, and log out.
+The user menu contains read-only session role and group entries, the token library selection, the light/dark mode toggle, the component size options, and log out.
 For token library configuration and token source files, see [widget-design-tokens.md](./widget-design-tokens.md).
 
 ## Compact and mobile behavior
@@ -14,7 +14,8 @@ For token library configuration and token source files, see [widget-design-token
 ## User menu
 
 The `user` icon opens a `ds-menu` with the signed-in user's name as its heading, falling back to `Account`.
-The menu is built from the `userMenuItems` computed in [shell.ts](../src/app/shell/shell.ts) and uses `selectionMode="none"` because it mixes three groups of options plus a destructive action.
+The menu is built from the `userMenuItems` computed in [shell.ts](../src/app/shell/shell.ts) and uses `selectionMode="none"` because it mixes read-only session entries, option groups, and a destructive action.
+The top section lists the formatted workspace role from `AccessService.role()` and one read-only item for every group in `AuthService.groups()`, using `disabled: true` so they cannot be selected.
 The menu triggers `onUserMenuSelect(item)` for item selection and shows a check icon on the active token library and density items.
 Selecting `Log out` calls `AuthService.logout(router.url)` and navigates to the returned authorize route; see [auth-and-access.md](./auth-and-access.md).
 
@@ -114,7 +115,8 @@ Runtime density scale values can be overridden through `provideDesignSystem({ de
 ## Related code
 
 - [shell.html](../src/app/shell/shell.html) - top bar help and notification buttons and the user menu bindings.
-- [shell.ts](../src/app/shell/shell.ts) - user menu items, toggle state, density and theme handlers, logout, and notices.
+- [shell.ts](../src/app/shell/shell.ts) - user menu items including session role and groups, toggle state, density and theme handlers, logout, and notices.
+- [access.model.ts](../src/app/core/state/access.model.ts) and [access.service.ts](../src/app/core/state/access.service.ts) - workspace role labels and the `isWorkspaceAdmin` signal.
 - [app.config.ts](../src/app/app.config.ts) - initial theme, color scheme, and density configuration.
 - [design-system-preferences.ts](../src/app/core/state/design-system-preferences.ts) - validated preference payload parsing.
 - [design-system-preferences.service.ts](../src/app/core/state/design-system-preferences.service.ts) - runtime preference updates and backend persistence.

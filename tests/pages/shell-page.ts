@@ -39,6 +39,49 @@ export class ShellPage {
         ).toBeVisible();
     }
 
+    async openUserMenu(): Promise<void> {
+        await this.page
+            .getByRole("button", { name: "Account and display settings" })
+            .click();
+        await expect(
+            this.page.getByRole("menu", { name: "User menu" }),
+        ).toBeVisible();
+    }
+
+    async closeUserMenu(): Promise<void> {
+        await this.page
+            .getByRole("button", { name: "Account and display settings" })
+            .click();
+        await expect(
+            this.page.getByRole("menu", { name: "User menu" }),
+        ).toHaveCount(0);
+    }
+
+    async expectUserMenuSession(
+        role: string,
+        groups: readonly string[],
+    ): Promise<void> {
+        const menu = this.page.getByRole("menu", { name: "User menu" });
+        await expect(menu.getByText(role, { exact: true })).toBeVisible();
+        for (const group of groups) {
+            await expect(menu.getByText(group, { exact: true })).toBeVisible();
+        }
+    }
+
+    async expectAdminTabs(visible: boolean): Promise<void> {
+        const tabs = [
+            this.page.getByTestId("shell-tab-compositions"),
+            this.page.getByTestId("shell-tab-widget-lifecycle"),
+        ];
+        for (const tab of tabs) {
+            if (visible) {
+                await expect(tab).toBeVisible();
+            } else {
+                await expect(tab).toHaveCount(0);
+            }
+        }
+    }
+
     async expectWidgetsLoaded(): Promise<void> {
         await expect(this.page.getByTestId("wframe-root")).toHaveCount(3);
         await expect(this.page.getByTestId("widget-loading")).toHaveCount(0);

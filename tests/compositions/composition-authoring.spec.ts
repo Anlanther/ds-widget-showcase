@@ -28,16 +28,23 @@ interface CatalogueSearchResponse {
     readonly entries?: readonly { readonly widgetType?: string }[];
 }
 
+interface ProjectSummaryResponse {
+    readonly projects?: readonly {
+        readonly projectId?: string;
+        readonly workflowMaintainer?: boolean;
+    }[];
+}
+
 test.describe("composition authoring", () => {
     test.describe.configure({ timeout: 180000 });
 
-    test("workflow maintainers author, export, import and promote a multi-domain composition without widget release rights", async ({
+    test("admins author, export, import and promote a multi-domain composition", async ({
         page,
         authorizePage,
         compositionsPage,
     }) => {
         await page.goto(APP_URLS.root);
-        await authorizePage.signInAs("analyst");
+        await authorizePage.signInAs("admin");
         await expect(page.getByTestId("apps-heading")).toBeVisible();
 
         await page.getByTestId("shell-tab-compositions").click();
@@ -95,20 +102,6 @@ test.describe("composition authoring", () => {
             publicationRevision: 2,
         });
 
-        const releasePromotion = await fetchApi<{ readonly error?: string }>(
-            page,
-            "/api/environments/development/pointers/portfolio-exposure",
-            {
-                method: "PUT",
-                headers: { "content-type": "application/json" },
-                body: JSON.stringify({
-                    expectedRevision: 1,
-                    releaseId: "portfolio-exposure-1.1.0",
-                }),
-            },
-        );
-        expect(releasePromotion.status).toBe(403);
-
         const exported = JSON.parse(
             (await compositionsPage.export("research-task-routing")).text,
         ) as ExportResponse;
@@ -134,6 +127,44 @@ test.describe("composition authoring", () => {
             },
         );
         expect(staleImport.status).toBe(409);
+    });
+
+    test("workflow maintainers retain composition API access without widget release rights", async ({
+        page,
+        authorizePage,
+    }) => {
+        await page.goto(APP_URLS.root);
+        await authorizePage.signInAs("analyst");
+        await expect(page.getByTestId("apps-heading")).toBeVisible();
+        await expect(page.getByTestId("shell-tab-compositions")).toHaveCount(0);
+        await expect(
+            page.getByTestId("shell-tab-widget-lifecycle"),
+        ).toHaveCount(0);
+
+        const projects = await fetchApi<ProjectSummaryResponse>(
+            page,
+            "/api/projects",
+        );
+        expect(projects.status).toBe(200);
+        expect(
+            projects.body.projects?.find(
+                (project) => project.projectId === "research-task-routing",
+            )?.workflowMaintainer,
+        ).toBe(true);
+
+        const releasePromotion = await fetchApi<{ readonly error?: string }>(
+            page,
+            "/api/environments/development/pointers/portfolio-exposure",
+            {
+                method: "PUT",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({
+                    expectedRevision: 1,
+                    releaseId: "portfolio-exposure-1.1.0",
+                }),
+            },
+        );
+        expect(releasePromotion.status).toBe(403);
     });
 
     test("rejects unavailable and invalid references before a partial publish", async ({

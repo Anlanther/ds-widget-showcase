@@ -1,12 +1,12 @@
 # Widget Lifecycle Console
 
-The Lifecycle console is the Showcase tab at `/widget-lifecycle` for reviewing widget ownership, lifecycle intent, release availability, declared use and recorded usage.
-It reads the authenticated `GET /api/widget-lifecycle` report through `WidgetLifecycleStore` and never mutates lifecycle records from the browser.
+The Lifecycle console is the admin-only Showcase tab at `/widget-lifecycle` for reviewing widget ownership, lifecycle intent, release availability, declared use and recorded usage.
+It reads the authenticated `GET /api/widget-lifecycle` report through `WidgetLifecycleStore` and never mutates lifecycle records from the browser; non-admin shell navigation redirects to `/apps`.
 
 ## Navigation and state
 
-- `WIDGET_LIFECYCLE_TAB_ID` adds the fixed Lifecycle tab beside Apps and Compositions.
-- `shell-routes.ts` maps `/widget-lifecycle` to the tab and route reconciliation treats it as a permanent tab.
+- `WIDGET_LIFECYCLE_TAB_ID` adds the fixed Lifecycle tab beside Apps and Compositions for workspace admins only.
+- `shell-routes.ts` maps `/widget-lifecycle` to the tab and route reconciliation treats it as a permanent tab for admins while `ShellNavigationStore` redirects non-admins to `/apps`.
 - `WidgetLifecycleStore` is route-scoped and loads the report with `rxResource()` for the selected `development` or `preview` environment.
 - `WidgetLifecyclePersistence` and `widget-lifecycle.parsers.ts` validate the response before the page uses it.
 - Search, domain, capability group, status and attention filters are component-local signals owned by [widget-lifecycle-page.ts](../src/app/features/widget-lifecycle/widget-lifecycle-page.ts).

@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from "@angular/core";
 import { Router } from "@angular/router";
 import { WidgetCatalog } from "../../core/federation/widget-catalog";
+import { AccessService } from "../../core/state/access.service";
 import {
     NAVIGATION_LOCKED_REASON,
     NavigationLockService,
@@ -17,6 +18,7 @@ import {
     APPS_TAB_ID,
     COMPOSITIONS_TAB_ID,
     WIDGET_LIFECYCLE_TAB_ID,
+    isAdminOnlyTab,
 } from "../constants/shell-tabs.constants";
 import type { ShellTab } from "../models/shell-tab.model";
 import { appTabId, createAppTab } from "../utils/app-tab";
@@ -53,6 +55,7 @@ export class ShellNavigationStore {
 
     private readonly workspaceSelection = inject(WorkspaceSelectionStore);
     private readonly navigationLock = inject(NavigationLockService);
+    private readonly access = inject(AccessService);
     private readonly tabs: readonly ShellTab[] = WORKSPACE_TABS;
     private readonly permanentTabIds = new Set<string>([
         APPS_TAB_ID,
@@ -91,6 +94,12 @@ export class ShellNavigationStore {
     );
 
     selectTab(tabId: string): ShellNavigationResult {
+        if (!this.canAccessTab(tabId)) {
+            return {
+                ok: false,
+                reason: `Tab "${tabId}" is only available to workspace admins.`,
+            };
+        }
         if (!this.tabExists(tabId)) {
             return { ok: false, reason: `Unknown tab "${tabId}".` };
         }
@@ -226,6 +235,13 @@ export class ShellNavigationStore {
         }
     }
 
+    reconcileAccess(): void {
+        if (this.canAccessTab(this.activeTabId())) {
+            return;
+        }
+        this.redirectToApps();
+    }
+
     restoreActivePageUrl(): void {
         const path = routePathForTab(
             this.activeTab(),
@@ -313,6 +329,10 @@ export class ShellNavigationStore {
     }
 
     private activateExistingTab(tabId: string): void {
+        if (!this.canAccessTab(tabId)) {
+            this.redirectToApps();
+            return;
+        }
         const exists =
             tabId === APPS_TAB_ID ||
             tabId === COMPOSITIONS_TAB_ID ||
@@ -381,12 +401,27 @@ export class ShellNavigationStore {
         this.activeTabIdState.set(this.defaultTabId);
     }
 
+    private redirectToApps(): void {
+        this.appsViewState.set(DEFAULT_APPS_VIEW);
+        if (this.activeTabId() !== APPS_TAB_ID) {
+            this.activeTabIdState.set(APPS_TAB_ID);
+        }
+        this.navigateToPath(routePathForAppsView(DEFAULT_APPS_VIEW), {
+            replaceUrl: true,
+        });
+    }
+
+    private canAccessTab(tabId: string): boolean {
+        return !isAdminOnlyTab(tabId) || this.access.isWorkspaceAdmin();
+    }
+
     private tabExists(tabId: string): boolean {
         return (
-            tabId === APPS_TAB_ID ||
-            tabId === COMPOSITIONS_TAB_ID ||
-            tabId === WIDGET_LIFECYCLE_TAB_ID ||
-            this.openTabs().some((tab) => tab.id === tabId)
+            this.canAccessTab(tabId) &&
+            (tabId === APPS_TAB_ID ||
+                tabId === COMPOSITIONS_TAB_ID ||
+                tabId === WIDGET_LIFECYCLE_TAB_ID ||
+                this.openTabs().some((tab) => tab.id === tabId))
         );
     }
 

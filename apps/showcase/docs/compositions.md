@@ -1,11 +1,12 @@
 # Composition Authoring
 
-The `Compositions` tab lets authorised workflow maintainers author shared app compositions, search the deployed widget catalogue across domains and publish versioned workflow definitions without widget release rights.
-The feature lives in `src/app/features/compositions/` and is opened from the permanent `Compositions` shell tab at `/compositions`; see [apps-directory.md](./apps-directory.md) for shell tab navigation.
-The backend contract and state model live in [local-backend.md](../../../tools/local-backend/docs/local-backend.md), [widget-release-model.md](../../../configuration/docs/widget-release-model.md) and [ADR 0008](../../../docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md).
+The `Compositions` tab lets workspace admins author shared app compositions, search the deployed widget catalogue across domains and publish versioned workflow definitions without widget release rights.
+The feature lives in `src/app/features/compositions/` and is opened from the admin-only `Compositions` shell tab at `/compositions`; non-admin shell navigation redirects to `/apps`; see [apps-directory.md](./apps-directory.md) for shell tab navigation.
+The backend contract and state model live in [local-backend.md](../../../tools/local-backend/docs/local-backend.md), [widget-release-model.md](../../../configuration/docs/widget-release-model.md), [auth-and-access.md](./auth-and-access.md) and [ADR 0008](../../../docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md).
 
 ## Access and workflow maintainers
 
+- The shell exposes the Compositions tab and page only to `workspace-admin` sessions through `AccessService.isWorkspaceAdmin()`; non-admin sessions keep API-level workflow maintainer behavior without the shell authoring UI.
 - Workflow maintainer authority comes from the composition owner project's `maintainers` and `reviewers` teams in `configuration/projects/<project-id>.json`.
 - The shared session response includes `teams` and `workflowMaintainerProjects`, and `GET /api/projects` returns project summaries with a per-session `workflowMaintainer` flag.
 - `AccessService` exposes `teams`, `workflowMaintainerProjects` and `canAuthorComposition(projectId)`, and the editor offers only maintainable owner projects.

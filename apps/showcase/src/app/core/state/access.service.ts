@@ -23,6 +23,10 @@ export class AccessService {
     readonly role = computed(() => this.auth.session()?.role ?? null, {
         debugName: "access.role",
     });
+    readonly isWorkspaceAdmin = computed(
+        () => this.role() === "workspace-admin",
+        { debugName: "access.isWorkspaceAdmin" },
+    );
     readonly teams = computed(() => this.auth.session()?.teams ?? [], {
         debugName: "access.teams",
     });

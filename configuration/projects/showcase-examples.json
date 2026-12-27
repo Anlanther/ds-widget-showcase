@@ -14,7 +14,10 @@
         {
             "suiteId": "shell",
             "integration": true,
-            "specs": ["tests/shell/workbench-layout.spec.ts"],
+            "specs": [
+                "tests/shell/workbench-layout.spec.ts",
+                "tests/shell/admin-tabs.spec.ts"
+            ],
             "config": "root",
             "tier": "impacted"
         },
