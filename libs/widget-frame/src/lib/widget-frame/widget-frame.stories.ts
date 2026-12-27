@@ -258,6 +258,10 @@ export const Headerless: Story = {
     args: { hideHeader: true },
 };
 
+export const HeaderlessManageable: Story = {
+    args: { hideHeader: true, manageable: true },
+};
+
 export const HeaderlessCollapsed: Story = {
     args: { hideHeader: true, collapsed: true },
 };
