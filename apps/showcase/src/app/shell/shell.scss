@@ -72,6 +72,34 @@
     @include ds.truncate();
 }
 
+.shell__user-summary {
+    @include ds.stack(2);
+}
+
+.shell__user-identity {
+    @include ds.inline(2);
+}
+
+.shell__user-avatar {
+    display: inline-flex;
+    flex: none;
+}
+
+.shell__user-name {
+    @include ds.truncate();
+    color: var(--ds-color-text);
+    font-size: var(--ds-font-size-md);
+    font-weight: var(--ds-font-weight-semibold);
+    line-height: var(--ds-line-height-tight);
+}
+
+.shell__user-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-space-1);
+    min-width: 0;
+}
+
 @include ds.breakpoint-down(md) {
     .shell__lock-status-label {
         display: none;

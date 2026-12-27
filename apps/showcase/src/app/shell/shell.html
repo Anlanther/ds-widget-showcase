@@ -44,7 +44,6 @@
             <ds-menu
                 data-test="shell-user-menu"
                 [items]="userMenuItems()"
-                [heading]="userMenuHeading()"
                 selectionMode="none"
                 triggerIcon="user"
                 triggerLabel="Account and display settings"
@@ -54,7 +53,47 @@
                 ariaLabel="User menu"
                 [minWidth]="'288px'"
                 (itemSelect)="onUserMenuSelect($event)"
-            />
+            >
+                <div
+                    dsMenuHeader
+                    class="shell__user-summary"
+                    data-test="shell-user-summary"
+                >
+                    <div class="shell__user-identity">
+                        <span class="shell__user-avatar" aria-hidden="true">
+                            <ds-avatar [name]="userMenuHeading()" />
+                        </span>
+                        <span class="shell__user-name">
+                            {{ userMenuHeading() }}
+                        </span>
+                    </div>
+                    <div class="shell__user-chips">
+                        <ds-chip
+                            label="{{ sessionSummary().roleLabel }}"
+                            icon="shield"
+                            variant="primary"
+                            [interactive]="false"
+                            [selectable]="false"
+                            [disabled]="!sessionSummary().hasRole"
+                            data-test="shell-user-role"
+                        />
+                        @for (group of sessionSummary().groups; track group) {
+                        <ds-chip
+                            [label]="group"
+                            [interactive]="false"
+                            [selectable]="false"
+                        />
+                        } @empty {
+                        <ds-chip
+                            label="No groups"
+                            [interactive]="false"
+                            [selectable]="false"
+                            [disabled]="true"
+                        />
+                        }
+                    </div>
+                </div>
+            </ds-menu>
         </div>
     </ds-tab-bar>
 

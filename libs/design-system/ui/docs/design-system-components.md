@@ -16,6 +16,7 @@ Templates and styles use `templateUrl` and `styleUrl` paths relative to the comp
 - `ds-drag-handle`
 - `ds-badge`
 - `ds-avatar`
+- `ds-switch-indicator`
 - `ds-card`
 - `ds-definition-list`
 - `ds-header`
@@ -175,6 +176,16 @@ The component exposes a `focus(options?)` method for returning focus to its inte
 | Input | `icon`      | `string`                                                               | Shows an icon instead of initials.                               |
 | Input | `status`    | `online \| away \| busy \| offline`                                    | Adds a status indicator and includes it in the accessible label. |
 | Input | `ariaLabel` | `string`                                                               | Overrides the generated accessible label.                        |
+
+### `ds-switch-indicator`
+
+Presentational switch track and thumb used by switch-like controls such as `ds-toggle` and toggle menu items.
+The host is decorative (`aria-hidden="true"`); the owning control provides the role, checked state, and keyboard behavior.
+
+| Kind  | Name      | Type      | Notes                                                       |
+| ----- | --------- | --------- | ----------------------------------------------------------- |
+| Input | `checked` | `boolean` | Default `false`; moves the thumb and switches the track on. |
+| Input | `size`    | `DsSize`  | Inherits surrounding density when omitted.                  |
 
 ### `ds-card`
 

@@ -61,11 +61,17 @@ export class ShellPage {
         role: string,
         groups: readonly string[],
     ): Promise<void> {
-        const menu = this.page.getByRole("menu", { name: "User menu" });
-        await expect(menu.getByText(role, { exact: true })).toBeVisible();
+        const summary = this.page.getByTestId("shell-user-summary");
+        await expect(summary).toBeVisible();
+        await expect(summary.getByTestId("shell-user-role")).toContainText(
+            role,
+        );
         for (const group of groups) {
-            await expect(menu.getByText(group, { exact: true })).toBeVisible();
+            await expect(
+                summary.getByText(group, { exact: true }),
+            ).toBeVisible();
         }
+        await expect(summary.locator("button, [tabindex]")).toHaveCount(0);
     }
 
     async expectAdminTabs(visible: boolean): Promise<void> {

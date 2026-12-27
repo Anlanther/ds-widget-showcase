@@ -51,7 +51,7 @@ Valid `theme` values come from `DS_THEMES`: `indigo-slate`, `ember-clay`, and `t
 
 ## Switch or override at runtime
 
-The showcase user menu in the top bar exposes token library items that route through `DesignSystemPreferencesService.setTheme()` and a light/dark toggle item that routes through `DesignSystemPreferencesService.setColorScheme()`; the preference service updates `DsDesignSystemService` and persists the change.
+The showcase user menu in the top bar exposes token library items that route through `DesignSystemPreferencesService.setTheme()` and a checked `Dark mode` toggle item that stays open and routes through `DesignSystemPreferencesService.setColorScheme()`; the preference service updates `DsDesignSystemService` and persists the change.
 For the complete top bar interaction flow, see [top-bar-controls.md](./top-bar-controls.md).
 Use the service directly when a widget or feature needs runtime control.
 

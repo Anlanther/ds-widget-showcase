@@ -1,7 +1,7 @@
 # Top Bar Controls
 
 The showcase top `ds-tab-bar` exposes right-aligned utility controls: help and notification actions and a user menu.
-The user menu contains read-only session role and group entries, the token library selection, the light/dark mode toggle, the component size options, and log out.
+The user menu contains a session summary header with the signed-in user's avatar, name, workspace role, and groups as non-interactive chips, followed by the token library selection, the light/dark mode switch item, the component size options, and log out.
 For token library configuration and token source files, see [widget-design-tokens.md](./widget-design-tokens.md).
 
 ## Compact and mobile behavior
@@ -13,22 +13,24 @@ For token library configuration and token source files, see [widget-design-token
 
 ## User menu
 
-The `user` icon opens a `ds-menu` with the signed-in user's name as its heading, falling back to `Account`.
-The menu is built from the `userMenuItems` computed in [shell.ts](../src/app/shell/shell.ts) and uses `selectionMode="none"` because it mixes read-only session entries, option groups, and a destructive action.
-The top section lists the formatted workspace role from `AccessService.role()` and one read-only item for every group in `AuthService.groups()`, using `disabled: true` so they cannot be selected.
+The `user` icon opens a `ds-menu` with a projected `[dsMenuHeader]` region instead of a heading.
+The header shows the signed-in user's avatar and name, falling back to `Account`, in one row and the workspace role and session groups as non-interactive `ds-chip` controls in a wrapping row.
+The summary is built by `buildSessionSummary()` in [shell-menu-items.ts](../src/app/shell/utils/shell-menu-items.ts) from `AccessService.role()`, `userRoleLabel()`, and `AuthService.groups()`, with `No workspace role` and `No groups` chips when values are missing.
+Chips set `[interactive]="false"` and `[selectable]="false"` so they stay out of menu focus handling, and the avatar wrapper is hidden from assistive technology because the visible name already conveys identity.
+The menu is built from the `userMenuItems` computed in [shell.ts](../src/app/shell/shell.ts) and uses `selectionMode="none"` because it mixes option groups, a toggle item, and a destructive action.
 The menu triggers `onUserMenuSelect(item)` for item selection and shows a check icon on the active token library and density items.
 Selecting `Log out` calls `AuthService.logout(router.url)` and navigates to the returned authorize route; see [auth-and-access.md](./auth-and-access.md).
 
 ## Light and dark mode toggle
 
-The user menu contains a light/dark toggle item that shows a moon icon with `Switch to dark mode` in light mode and a sun icon with `Switch to light mode` in dark mode.
-The item description repeats the current mode.
+The user menu contains a `Dark mode` item with a `moon` icon, a trailing `ds-switch-indicator`, and `checked: isDarkMode()`.
+The item renders as a `menuitemcheckbox` with `aria-checked`, and `closeOnSelect: false` keeps the menu open so the switch updates in place.
 Selecting it calls `toggleColorScheme()` in [shell.ts](../src/app/shell/shell.ts).
 
 ### Click flow
 
-1. Selecting the toggle item calls `toggleColorScheme()` through `onUserMenuSelect()`.
-2. `isDarkMode` is a computed signal over `DsDesignSystemService.colorScheme()`, and `toggleColorScheme()` selects the opposite `DsColorScheme`.
+1. Selecting the toggle item calls `toggleColorScheme()` through `onUserMenuSelect()` while the menu stays open.
+2. `isDarkMode` is a computed signal over `DsDesignSystemService.colorScheme()` that drives the item's `checked` state, and `toggleColorScheme()` selects the opposite `DsColorScheme`.
 3. The handler calls `DesignSystemPreferencesService.setColorScheme(nextScheme)`, which updates `DsDesignSystemService` and saves the preferences to the backend.
 4. The handler sets the workspace notice to `Dark mode enabled` or `Light mode enabled`.
 
@@ -114,8 +116,9 @@ Runtime density scale values can be overridden through `provideDesignSystem({ de
 
 ## Related code
 
-- [shell.html](../src/app/shell/shell.html) - top bar help and notification buttons and the user menu bindings.
-- [shell.ts](../src/app/shell/shell.ts) - user menu items including session role and groups, toggle state, density and theme handlers, logout, and notices.
+- [shell.html](../src/app/shell/shell.html) - top bar help and notification buttons, the user menu bindings, and the projected session summary header.
+- [shell.ts](../src/app/shell/shell.ts) - user menu items, session summary state, toggle state, density and theme handlers, logout, and notices.
+- [shell-menu-items.ts](../src/app/shell/utils/shell-menu-items.ts) - session role and group summary model.
 - [access.model.ts](../src/app/core/state/access.model.ts) and [access.service.ts](../src/app/core/state/access.service.ts) - workspace role labels and the `isWorkspaceAdmin` signal.
 - [app.config.ts](../src/app/app.config.ts) - initial theme, color scheme, and density configuration.
 - [design-system-preferences.ts](../src/app/core/state/design-system-preferences.ts) - validated preference payload parsing.

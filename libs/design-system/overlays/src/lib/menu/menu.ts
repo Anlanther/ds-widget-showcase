@@ -1,9 +1,11 @@
 import {
     Component,
     DestroyRef,
+    Directive,
     ElementRef,
     TemplateRef,
     computed,
+    contentChild,
     effect,
     inject,
     input,
@@ -18,6 +20,7 @@ import {
     DsIcon,
     DsIconButton,
     DsIconButtonShape,
+    DsSwitchIndicator,
 } from "@design-system/ui";
 import { DsOverlayRef, DsOverlayService } from "../overlay/overlay";
 
@@ -35,13 +38,20 @@ export interface DsMenuItem {
     readonly disabled?: boolean;
     readonly danger?: boolean;
     readonly separatorBefore?: boolean;
+    readonly checked?: boolean;
+    readonly closeOnSelect?: boolean;
 }
+
+@Directive({
+    selector: "[dsMenuHeader]",
+})
+export class DsMenuHeader {}
 
 let nextMenuId = 0;
 
 @Component({
     selector: "ds-menu",
-    imports: [DsIconButton, DsIcon],
+    imports: [DsIconButton, DsIcon, DsSwitchIndicator],
     templateUrl: "./menu.html",
     styleUrl: "./menu.scss",
     host: {
@@ -79,11 +89,9 @@ export class DsMenu {
 
     protected readonly panelId = `${this.fallbackId}-panel`;
     protected readonly activeIndex = signal(0);
+    protected readonly header = contentChild(DsMenuHeader);
     protected readonly isCheckable = computed(
         () => this.selectionMode() === "single",
-    );
-    protected readonly itemRole = computed(() =>
-        this.isCheckable() ? "menuitemradio" : "menuitem",
     );
 
     constructor() {
@@ -131,9 +139,29 @@ export class DsMenu {
             this.selectedId.set(item.id);
         }
         this.itemSelect.emit(item);
-        if (this.closeOnSelect()) {
+        if (item.closeOnSelect ?? this.closeOnSelect()) {
             this.close(true);
         }
+    }
+
+    protected itemRole(
+        item: DsMenuItem,
+    ): "menuitem" | "menuitemradio" | "menuitemcheckbox" {
+        if (this.isCheckable()) {
+            return "menuitemradio";
+        }
+        return item.checked === undefined ? "menuitem" : "menuitemcheckbox";
+    }
+
+    protected itemChecked(item: DsMenuItem): boolean | null {
+        if (this.isCheckable()) {
+            return item.id === this.selectedId();
+        }
+        return item.checked ?? null;
+    }
+
+    protected itemHasSwitch(item: DsMenuItem): boolean {
+        return !this.isCheckable() && item.checked !== undefined;
     }
 
     protected onItemFocus(index: number): void {

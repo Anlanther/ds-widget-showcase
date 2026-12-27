@@ -11,14 +11,16 @@ import { toSignal } from "@angular/core/rxjs-interop";
 import { NavigationEnd, Router } from "@angular/router";
 import {
     DS_THEMES,
+    DsAvatar,
     DsColorScheme,
     DsDesignSystemService,
     DsIcon,
     DsIconButton,
     isDsThemeId,
 } from "@design-system/ui";
+import { DsChip } from "@design-system/forms";
 import { DsTabBar, DsTabItem, DsTabs } from "@design-system/navigation";
-import { DsMenu, DsMenuItem } from "@design-system/overlays";
+import { DsMenu, DsMenuItem, DsMenuHeader } from "@design-system/overlays";
 import { InteropService } from "@interop/interop";
 import { SharedStateService } from "@shared-state/shared-state";
 import { createMockWidgetStates } from "@testing-utils/testing-utils";
@@ -56,16 +58,19 @@ import {
 import { ShellNavigationStore } from "./state/shell-navigation.store";
 import { appTabId, appWorkspaceId } from "./utils/app-tab";
 import { installShowcaseDebugBridge } from "./utils/debug-bridge";
-import { buildSessionRoleMenuItems } from "./utils/shell-menu-items";
+import { buildSessionSummary } from "./utils/shell-menu-items";
 
 @Component({
     selector: "app-shell",
     imports: [
         DsTabBar,
         DsTabs,
+        DsAvatar,
+        DsChip,
         DsIcon,
         DsIconButton,
         DsMenu,
+        DsMenuHeader,
         AppsPage,
         CompositionsPage,
         WidgetLifecyclePage,
@@ -312,9 +317,9 @@ export class AppShell {
         }),
     );
 
-    protected readonly sessionRoleMenuItems = computed<readonly DsMenuItem[]>(
-        () => buildSessionRoleMenuItems(this.access.role(), this.auth.groups()),
-        { debugName: "shell.sessionRoleMenuItems" },
+    protected readonly sessionSummary = computed(
+        () => buildSessionSummary(this.access.role(), this.auth.groups()),
+        { debugName: "shell.sessionSummary" },
     );
 
     protected readonly userMenuItems = computed<readonly DsMenuItem[]>(
@@ -323,7 +328,6 @@ export class AppShell {
             const density = this.density();
             const darkMode = this.isDarkMode();
             return [
-                ...this.sessionRoleMenuItems(),
                 ...this.themeMenuItems.map((item, index) => ({
                     ...item,
                     id: `theme:${item.id}`,
@@ -332,13 +336,10 @@ export class AppShell {
                 })),
                 {
                     id: "toggle-color-scheme",
-                    label: darkMode
-                        ? "Switch to light mode"
-                        : "Switch to dark mode",
-                    description: darkMode
-                        ? "Dark mode is on"
-                        : "Light mode is on",
-                    icon: darkMode ? "sun" : "moon",
+                    label: "Dark mode",
+                    icon: "moon",
+                    checked: darkMode,
+                    closeOnSelect: false,
                     separatorBefore: true,
                 },
                 ...this.sizeMenuItems.map((item, index) => ({

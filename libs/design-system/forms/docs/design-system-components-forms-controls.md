@@ -48,7 +48,7 @@ The error message sets `aria-invalid="true"`, and `aria-describedby` points only
 
 ## `ds-toggle`
 
-Switch control that implements `ControlValueAccessor` and renders a `<button role="switch">`.
+Switch control that implements `ControlValueAccessor` and renders a `<button role="switch">` containing the shared `ds-switch-indicator` from `@design-system/ui`.
 No exported supporting types.
 
 | Kind   | Name          | Type                  | Notes                                                                    |

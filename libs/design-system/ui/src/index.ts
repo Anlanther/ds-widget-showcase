@@ -14,6 +14,7 @@ export * from "./lib/components/icon-button/icon-button";
 export * from "./lib/components/drag-handle/drag-handle";
 export * from "./lib/components/badge/badge";
 export * from "./lib/components/avatar/avatar";
+export * from "./lib/components/switch-indicator/switch-indicator";
 export * from "./lib/components/card/card";
 export * from "./lib/components/definition-list/definition-list";
 export * from "./lib/components/header/header";

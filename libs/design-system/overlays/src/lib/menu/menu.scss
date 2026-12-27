@@ -65,6 +65,15 @@
     padding: var(--ds-space-2) var(--ds-space-3);
 }
 
+.ds-menu__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-2);
+    flex: none;
+    min-width: 0;
+    padding: var(--ds-space-2) var(--ds-space-3) var(--ds-space-3);
+}
+
 .ds-menu__separator {
     flex: none;
     height: 1px;
@@ -161,4 +170,8 @@
 .ds-menu__item-check {
     flex: none;
     color: var(--ds-color-primary);
+}
+
+.ds-menu__item-switch {
+    flex: none;
 }
