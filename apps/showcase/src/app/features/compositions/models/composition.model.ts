@@ -1,3 +1,5 @@
+import type { WidgetFrameConfig } from "@shared-state/shared-state";
+
 export interface CompositionPlacement {
     readonly placementId: string;
     readonly widgetType: string;
@@ -86,6 +88,7 @@ export interface CatalogueWidgetCapabilities {
     readonly defaultRows: number;
     readonly publishes: readonly string[];
     readonly subscribes: readonly string[];
+    readonly frame?: WidgetFrameConfig;
 }
 
 export interface CatalogueSearchEntry {

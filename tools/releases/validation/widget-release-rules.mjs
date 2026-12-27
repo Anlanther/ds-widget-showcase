@@ -18,6 +18,27 @@ import {
 } from "./widget-compatibility-rules.mjs";
 import { validateInventoryAlignment } from "./widget-inventory-rules.mjs";
 
+function validateFrameConfig(frame) {
+    const errors = [];
+    if (!isRecord(frame)) {
+        return [
+            "frame must be an object with boolean hideHeader and transparentBackground fields.",
+        ];
+    }
+    for (const key of Object.keys(frame)) {
+        if (key !== "hideHeader" && key !== "transparentBackground") {
+            errors.push(`frame.${key} is not a supported frame field.`);
+        }
+    }
+    if (typeof frame["hideHeader"] !== "boolean") {
+        errors.push("frame.hideHeader must be a boolean.");
+    }
+    if (typeof frame["transparentBackground"] !== "boolean") {
+        errors.push("frame.transparentBackground must be a boolean.");
+    }
+    return errors;
+}
+
 function validateRemoteEntry(entry, hostProfile) {
     const errors = [];
     let parsed;
@@ -131,12 +152,11 @@ export function validateWidgetReleaseEntry(
         errors.push(prefixed("defaultRows must be a positive integer."));
     }
     errors.push(...validateCapabilities(entry).map(prefixed));
-    errors.push(
-        ...validateHostCompatibility(entry, hostProfile).map(prefixed),
-    );
+    errors.push(...validateHostCompatibility(entry, hostProfile).map(prefixed));
     if (!isPositiveInteger(entry["stateSchemaVersion"])) {
         errors.push(prefixed("stateSchemaVersion must be a positive integer."));
     }
+    errors.push(...validateFrameConfig(entry["frame"]).map(prefixed));
     errors.push(
         ...validateInventoryAlignment(entry, {
             projectId,

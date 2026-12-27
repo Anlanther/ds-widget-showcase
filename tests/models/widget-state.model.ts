@@ -24,6 +24,11 @@ export interface WidgetStateSnapshotPayload {
 }
 
 export interface WorkspaceWidgetEntry {
+    readonly type?: string;
+    readonly frame?: {
+        readonly hideHeader?: boolean;
+        readonly transparentBackground?: boolean;
+    };
     readonly metadata?: {
         readonly uuid?: string;
     };

@@ -1,12 +1,14 @@
 import { Component, computed, inject, input, output } from "@angular/core";
 import { DsEmptyState } from "@design-system/ui";
 import type { WidgetAction } from "@shared-state/shared-state";
+import { WidgetCatalog } from "../../../../core/federation/widget-catalog";
 import { AccessService } from "../../../../core/state/access.service";
 import { WidgetCollapseStore } from "../../../../core/state/widget-collapse.store";
 import type {
     WorkspaceLayoutMode,
     WorkspaceWidget,
 } from "../../models/workbench.model";
+import { resolveWidgetFrameConfig } from "../../state/workbench/widget-frame-config";
 import { findAvailableLayout } from "../../state/workbench/widget-layout";
 import { WorkbenchStore } from "../../state/workbench/workbench.store";
 import { WorkspaceGridCanvas } from "./workspace-grid-canvas/workspace-grid-canvas";
@@ -28,6 +30,7 @@ export class WorkspaceGrid {
     private readonly store = inject(WorkbenchStore);
     private readonly access = inject(AccessService);
     private readonly collapse = inject(WidgetCollapseStore);
+    private readonly catalog = inject(WidgetCatalog);
 
     readonly appId = input.required<string>();
     readonly workspaceId = input.required<string>();
@@ -54,11 +57,17 @@ export class WorkspaceGrid {
                 if (decision.level === "hidden") {
                     return [];
                 }
+                const frame = resolveWidgetFrameConfig(
+                    widget.frame,
+                    this.catalog.entryFor(widget.type)?.metadata.frame,
+                );
                 return [
                     {
                         widget,
                         locked: decision.level === "locked",
-                        collapsed: this.collapse.isCollapsed(widget.type),
+                        collapsed:
+                            !frame.hideHeader &&
+                            this.collapse.isCollapsed(widget.type),
                     },
                 ];
             }),

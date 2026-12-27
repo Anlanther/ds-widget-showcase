@@ -143,6 +143,7 @@ export class WorkbenchStore {
                 ),
                 icon: entry.metadata.icon,
                 iconTone: entry.metadata.iconTone,
+                frame: value.frame,
             },
             value.size,
         );
@@ -213,6 +214,7 @@ export class WorkbenchStore {
                 return {
                     ...existing,
                     metadata,
+                    frame: value.frame,
                     layout: updateWidgetLayout(
                         existing,
                         widgets,

@@ -42,7 +42,11 @@
                 "@interop/interop": "^0.0.0",
                 "@shared-state/shared-state": "^0.0.0"
             },
-            "stateSchemaVersion": 1
+            "stateSchemaVersion": 1,
+            "frame": {
+                "hideHeader": false,
+                "transparentBackground": false
+            }
         },
         {
             "widgetType": "security-search",
@@ -75,7 +79,11 @@
                 "@interop/interop": "^0.0.0",
                 "@shared-state/shared-state": "^0.0.0"
             },
-            "stateSchemaVersion": 1
+            "stateSchemaVersion": 1,
+            "frame": {
+                "hideHeader": false,
+                "transparentBackground": false
+            }
         }
     ]
 }

@@ -22,6 +22,7 @@ test("validates literal fields in rule order", () => {
             hostContractRange: "^1.0.0",
             requiredSingletons: {},
             stateSchemaVersion: 1,
+            frame: { hideHeader: false, transparentBackground: false },
         }),
         undefined,
     );
@@ -47,6 +48,13 @@ test("validates literal fields in rule order", () => {
             requiredSingletons: null,
         }),
         "tags, publishes, subscribes, hostContractRange, requiredSingletons, and stateSchemaVersion must use literal values when present.",
+    );
+    assert.equal(
+        validateMetadataLiterals({
+            defaultCols: 2,
+            frame: null,
+        }),
+        "frame must be an object of boolean hideHeader and transparentBackground literals when present.",
     );
 });
 
@@ -77,6 +85,10 @@ test("applies defaults without replacing provided values", () => {
             hostContractRange: "^1.0.0",
             requiredSingletons: {},
             stateSchemaVersion: 1,
+            frame: {
+                hideHeader: false,
+                transparentBackground: false,
+            },
         },
     );
     const provided = {
@@ -87,6 +99,7 @@ test("applies defaults without replacing provided values", () => {
         hostContractRange: "^2.0.0",
         requiredSingletons: { rxjs: "~7.8.0" },
         stateSchemaVersion: 2,
+        frame: { hideHeader: true, transparentBackground: false },
     };
     const result = applyMetadataDefaults(provided);
     assert.deepEqual(result.tags, ["demo"]);
@@ -95,4 +108,8 @@ test("applies defaults without replacing provided values", () => {
     assert.equal(result.hostContractRange, "^2.0.0");
     assert.deepEqual(result.requiredSingletons, { rxjs: "~7.8.0" });
     assert.equal(result.stateSchemaVersion, 2);
+    assert.deepEqual(result.frame, {
+        hideHeader: true,
+        transparentBackground: false,
+    });
 });

@@ -48,6 +48,8 @@ export class WidgetFrame {
     readonly manageable = input<boolean>(false);
     readonly collapsible = input<boolean>(false);
     readonly collapsed = input<boolean>(false);
+    readonly hideHeader = input<boolean>(false);
+    readonly transparentBackground = input<boolean>(false);
     readonly loading = input<boolean>(false);
     readonly loadingLabel = input<string>("Loading");
     readonly error = input<string | undefined>(undefined);
@@ -60,6 +62,9 @@ export class WidgetFrame {
     readonly retry = output<void>();
     readonly toggleCollapse = output<void>();
 
+    protected readonly effectiveCollapsed = computed(
+        () => !this.hideHeader() && this.collapsed(),
+    );
     protected readonly hasHeaderContent = computed(() =>
         Boolean(this.headerContent()),
     );

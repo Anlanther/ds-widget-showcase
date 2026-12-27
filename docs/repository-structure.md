@@ -60,7 +60,7 @@ It owns app and workspace navigation, layout, shared chrome, theme, density, acc
 It consumes design system components and shared contracts, and it loads widget remotes only at runtime.
 
 Each widget remote lives under `apps/widgets/<domain>/<widget-group>/<widget>` and exposes `./Widget` and `./Metadata`.
-Its metadata file declares display metadata and compatibility capabilities: `publishes`, `subscribes`, `hostContractRange`, `requiredSingletons` and `stateSchemaVersion`.
+Its metadata file declares display metadata, frame defaults with `frame`, and compatibility capabilities: `publishes`, `subscribes`, `hostContractRange`, `requiredSingletons` and `stateSchemaVersion`.
 Its main component uses the single `host` input, renders `app-widget-frame`, keeps transient state in signals and persists widget-owned state through `WidgetStateService`.
 Its generated README, docs index and widget docs stay with the package; widget-local Playwright suites live beside the widget when the widget owns one.
 See [widget-onboarding.md](../configuration/docs/widget-onboarding.md) for the full creation checklist and [applications-and-widgets.md](./workspace-projects/applications-and-widgets.md) for the widget inventory and key paths.

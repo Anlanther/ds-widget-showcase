@@ -1,14 +1,17 @@
 <section
     class="widget-frame"
-    [class.widget-frame--collapsed]="collapsed()"
+    [class.widget-frame--collapsed]="effectiveCollapsed()"
+    [class.widget-frame--transparent]="transparentBackground()"
     data-test="wframe-shell"
-    [attr.data-collapsed]="collapsed() ? 'true' : null"
+    [attr.data-collapsed]="effectiveCollapsed() ? 'true' : null"
+    [attr.data-headerless]="hideHeader() ? 'true' : null"
     [attr.aria-label]="title()"
     [attr.aria-busy]="loading() ? 'true' : null"
 >
+    @if (!hideHeader()) {
     <header class="widget-frame__header" data-test="wframe-header">
         <div class="widget-frame__heading" data-test="wframe-heading">
-            @if (!collapsed() && manageable()) {
+            @if (!effectiveCollapsed() && manageable()) {
             <ds-drag-handle
                 class="widget-drag-handle"
                 [label]="'Move ' + title()"
@@ -24,17 +27,17 @@
             >
                 {{ title() }}
             </h2>
-            @if (!collapsed() && hasHeaderContent()) {
+            @if (!effectiveCollapsed() && hasHeaderContent()) {
             <div class="widget-frame__header-slot">
                 <ng-content select="[widgetFrameHeader]" />
             </div>
             }
             <div class="widget-frame__heading-actions">
-                @if (!collapsed() && hasSize()) {
+                @if (!effectiveCollapsed() && hasSize()) {
                 <span class="widget-frame__size">
                     {{ cols() }} × {{ rows() }}
                 </span>
-                } @if (!collapsed() && manageable()) {
+                } @if (!effectiveCollapsed() && manageable()) {
                 <div class="widget-frame__toolbar-actions">
                     <ds-icon-button
                         icon="edit"
@@ -54,14 +57,14 @@
                 } @if (collapsible()) {
                 <ds-icon-button
                     data-test="wframe-collapse-toggle"
-                    [icon]="collapsed() ? 'chevron-down' : 'chevron-up'"
+                    [icon]="effectiveCollapsed() ? 'chevron-down' : 'chevron-up'"
                     [label]="
-                        collapsed()
+                        effectiveCollapsed()
                             ? 'Expand ' + title()
                             : 'Collapse ' + title()
                     "
                     size="sm"
-                    [expanded]="!collapsed()"
+                    [expanded]="!effectiveCollapsed()"
                     [controls]="contentId"
                     (clicked)="onToggleCollapse()"
                 />
@@ -69,8 +72,20 @@
             </div>
         </div>
     </header>
+    } @if (hideHeader() && manageable()) {
+    <div class="widget-frame__floating-actions">
+        <ds-icon-button
+            icon="edit"
+            variant="secondary"
+            size="sm"
+            data-test="wframe-edit"
+            [label]="'Edit ' + title()"
+            (clicked)="onEdit()"
+        />
+    </div>
+    }
 
-    <div class="widget-frame__body" [hidden]="collapsed()">
+    <div class="widget-frame__body" [hidden]="effectiveCollapsed()">
         @if (loading()) {
         <ds-empty-state
             data-test="wframe-loading"

@@ -16,6 +16,8 @@ export interface WidgetChromeInputs {
     readonly manageable: boolean;
     readonly collapsible: boolean;
     readonly collapsed: boolean;
+    readonly hideHeader: boolean;
+    readonly transparentBackground: boolean;
 }
 
 /**

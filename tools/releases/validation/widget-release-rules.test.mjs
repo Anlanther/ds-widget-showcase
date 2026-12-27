@@ -49,6 +49,7 @@ test("validates widget release entry fields", () => {
         "Bad_Widget@bad: hostContractRange must declare a valid semver range.",
         "Bad_Widget@bad: requiredSingletons must map shared runtime packages to semver ranges.",
         "Bad_Widget@bad: stateSchemaVersion must be a positive integer.",
+        "Bad_Widget@bad: frame must be an object with boolean hideHeader and transparentBackground fields.",
         'Bad_Widget@bad: projectId "Bad_Project" is not registered in configuration/projects.',
         'Bad_Widget@bad: widgetType "Bad_Widget" is not in the workspace widget inventory.',
     ]);
@@ -64,6 +65,33 @@ test("validates widget release entry fields", () => {
             "widget entry: requiredSingletons must map shared runtime packages to semver ranges.",
         ),
     );
+    assert.ok(
+        minimal.includes(
+            "widget entry: frame must be an object with boolean hideHeader and transparentBackground fields.",
+        ),
+    );
+});
+
+test("validates widget release frame config fields", () => {
+    const badFrame = validateWidgetReleaseEntry(
+        {
+            widgetType: "alpha",
+            version: "1.0.0",
+            frame: {
+                hideHeader: "yes",
+                transparentBackground: 1,
+                extra: true,
+            },
+        },
+        {},
+    );
+    for (const expected of [
+        "alpha@1.0.0: frame.extra is not a supported frame field.",
+        "alpha@1.0.0: frame.hideHeader must be a boolean.",
+        "alpha@1.0.0: frame.transparentBackground must be a boolean.",
+    ]) {
+        assert.ok(badFrame.includes(expected), expected);
+    }
 });
 
 test("validates remote entry URLs, origins, paths and required singleton ranges", () => {
@@ -154,6 +182,7 @@ test("compares widget entries with inventory metadata and message catalog", () =
     entry.defaultCols = 9;
     entry.defaultRows = 9;
     entry.stateSchemaVersion = 2;
+    entry.frame = { hideHeader: true, transparentBackground: true };
     entry.tags = ["wrong"];
     entry.publishes = ["unknown.message.v1"];
     entry.subscribes = [];
@@ -165,6 +194,7 @@ test("compares widget entries with inventory metadata and message catalog", () =
         'credit-ratings@1.0.0: widget entry icon must match widget metadata ("target").',
         'credit-ratings@1.0.0: widget entry iconTone must match widget metadata ("primary").',
         "credit-ratings@1.0.0: widget entry stateSchemaVersion must match widget metadata (1).",
+        "credit-ratings@1.0.0: widget entry frame must match widget metadata.",
         "credit-ratings@1.0.0: widget entry tags must match widget metadata.",
         "credit-ratings@1.0.0: widget entry publishes must match widget metadata.",
         "credit-ratings@1.0.0: widget entry subscribes must match widget metadata.",

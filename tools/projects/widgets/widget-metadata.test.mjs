@@ -36,6 +36,7 @@ const fullMetadataSource = `export const DEMO_WIDGET_METADATA = {
     hostContractRange: "^1.0.0",
     requiredSingletons: { "@angular/core": "~22.3.0", rxjs: "~7.8.0" },
     stateSchemaVersion: 2,
+    frame: { hideHeader: true, transparentBackground: false },
 };
 export default DEMO_WIDGET_METADATA;
 `;
@@ -108,31 +109,36 @@ test("reads full metadata and normalizes its path", () => {
             hostContractRange: "^1.0.0",
             requiredSingletons: { "@angular/core": "~22.3.0", rxjs: "~7.8.0" },
             stateSchemaVersion: 2,
+            frame: { hideHeader: true, transparentBackground: false },
         });
     });
 });
 
 test("applies defaults for omitted optional metadata fields", () => {
-    withConstants({ "demo.metadata.ts": minimalMetadataSource }, (directory) => {
-        const result = readMetadataFromConstants(directory);
-        assert.equal(result.error, undefined);
-        assert.deepEqual(result.metadata, {
-            type: "demo",
-            name: "Demo",
-            description: "Demo widget.",
-            category: "Core",
-            tags: [],
-            icon: "grid",
-            iconTone: "primary",
-            defaultCols: 2,
-            defaultRows: 2,
-            publishes: [],
-            subscribes: [],
-            hostContractRange: "^1.0.0",
-            requiredSingletons: {},
-            stateSchemaVersion: 1,
-        });
-    });
+    withConstants(
+        { "demo.metadata.ts": minimalMetadataSource },
+        (directory) => {
+            const result = readMetadataFromConstants(directory);
+            assert.equal(result.error, undefined);
+            assert.deepEqual(result.metadata, {
+                type: "demo",
+                name: "Demo",
+                description: "Demo widget.",
+                category: "Core",
+                tags: [],
+                icon: "grid",
+                iconTone: "primary",
+                defaultCols: 2,
+                defaultRows: 2,
+                publishes: [],
+                subscribes: [],
+                hostContractRange: "^1.0.0",
+                requiredSingletons: {},
+                stateSchemaVersion: 1,
+                frame: { hideHeader: false, transparentBackground: false },
+            });
+        },
+    );
 });
 
 test("accepts template literals and identifier record keys", () => {
@@ -159,15 +165,18 @@ test("accepts template literals and identifier record keys", () => {
 });
 
 test("reports files without a typed metadata object", () => {
-    withConstants({ "demo.metadata.ts": "export const VALUE = {};" }, (directory) => {
-        assert.deepEqual(readMetadataFromConstants(directory), {
-            metadata: undefined,
-            metadataFile: path
-                .join(directory, "demo.metadata.ts")
-                .replaceAll(path.sep, "/"),
-            error: "no widget metadata object with a string type was found.",
-        });
-    });
+    withConstants(
+        { "demo.metadata.ts": "export const VALUE = {};" },
+        (directory) => {
+            assert.deepEqual(readMetadataFromConstants(directory), {
+                metadata: undefined,
+                metadataFile: path
+                    .join(directory, "demo.metadata.ts")
+                    .replaceAll(path.sep, "/"),
+                error: "no widget metadata object with a string type was found.",
+            });
+        },
+    );
 });
 
 test("reports non-literal required string fields", () => {
@@ -241,6 +250,25 @@ test("reports non-literal optional fields and collection entries", () => {
             assert.equal(result.error, expected, extraField);
         });
     }
+    const source = `export const DEMO_WIDGET_METADATA = {
+    type: "demo",
+    name: "Demo",
+    description: "Demo widget.",
+    category: "Core",
+    icon: "grid",
+    iconTone: "primary",
+    defaultCols: 2,
+    defaultRows: 2,
+    frame: { hideHeader: "yes" },
+};`;
+    withConstants({ "demo.metadata.ts": source }, (directory) => {
+        const result = readMetadataFromConstants(directory);
+        assert.equal(result.metadata, undefined);
+        assert.equal(
+            result.error,
+            "frame must be an object of boolean hideHeader and transparentBackground literals when present.",
+        );
+    });
 });
 
 test("reports metadata file read errors with the resolved metadata path", () => {

@@ -21,6 +21,7 @@ function widget() {
             publishes: ["risk.updated.v1"],
             subscribes: [],
             requiredSingletons: { "@angular/core": "^22.0.0" },
+            frame: { hideHeader: false, transparentBackground: true },
         },
     };
 }
@@ -42,6 +43,7 @@ function entry() {
         publishes: ["risk.updated.v1"],
         subscribes: [],
         requiredSingletons: { "@angular/core": "^22.0.0" },
+        frame: { hideHeader: false, transparentBackground: true },
     };
 }
 
@@ -68,6 +70,7 @@ test("validates widget entry alignment with inventory metadata and message catal
         name: "Wrong",
         tags: ["other"],
         publishes: ["unknown.v1"],
+        frame: { hideHeader: true, transparentBackground: false },
     };
     const errors = validateInventoryAlignment(mismatchedEntry, {
         projectId: "other-project",
@@ -83,6 +86,7 @@ test("validates widget entry alignment with inventory metadata and message catal
         'widget entry name must match widget metadata ("Credit Ratings").',
         "widget entry tags must match widget metadata.",
         "widget entry publishes must match widget metadata.",
+        "widget entry frame must match widget metadata.",
         'message "unknown.v1" is not in the interop message catalog.',
     ]) {
         assert.ok(errors.includes(expected), expected);

@@ -60,6 +60,46 @@ export function readNumberProperty(node, sourceFile, propertyName) {
     return null;
 }
 
+const WIDGET_FRAME_CONFIG_KEYS = new Set([
+    "hideHeader",
+    "transparentBackground",
+]);
+
+export function readBooleanRecordProperty(
+    node,
+    sourceFile,
+    propertyName,
+    allowedKeys,
+) {
+    const initializer = findPropertyInitializer(node, sourceFile, propertyName);
+    if (initializer === undefined) {
+        return undefined;
+    }
+    if (!ts.isObjectLiteralExpression(initializer)) {
+        return null;
+    }
+    const values = {};
+    for (const entry of initializer.properties) {
+        if (!ts.isPropertyAssignment(entry)) {
+            return null;
+        }
+        const key = entry.name.getText(sourceFile);
+        const normalizedKey = key.replace(/["`]/g, "");
+        if (!allowedKeys.has(normalizedKey)) {
+            return null;
+        }
+        const value = entry.initializer;
+        if (value.kind === ts.SyntaxKind.TrueKeyword) {
+            values[normalizedKey] = true;
+        } else if (value.kind === ts.SyntaxKind.FalseKeyword) {
+            values[normalizedKey] = false;
+        } else {
+            return null;
+        }
+    }
+    return values;
+}
+
 export function readStringRecordProperty(node, sourceFile, propertyName) {
     const initializer = findPropertyInitializer(node, sourceFile, propertyName);
     if (initializer === undefined) {
@@ -149,6 +189,12 @@ export function readMetadataSource(filePath, text) {
                         node,
                         sourceFile,
                         "stateSchemaVersion",
+                    ),
+                    frame: readBooleanRecordProperty(
+                        node,
+                        sourceFile,
+                        "frame",
+                        WIDGET_FRAME_CONFIG_KEYS,
                     ),
                 };
                 return;

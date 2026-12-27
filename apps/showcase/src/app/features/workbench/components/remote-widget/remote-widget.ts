@@ -18,6 +18,7 @@ import { WidgetCatalog } from "../../../../core/federation/widget-catalog";
 import { WidgetUsageService } from "../../../../core/federation/widget-usage.service";
 import type { WorkspaceWidget } from "../../models/workbench.model";
 import { RemoteWidgetLoader } from "../../services/remote-widget-loader";
+import { resolveWidgetFrameConfig } from "../../state/workbench/widget-frame-config";
 
 @Component({
     selector: "app-remote-widget",
@@ -46,6 +47,13 @@ export class RemoteWidget {
         return entry?.disabled ? entry : undefined;
     });
 
+    private readonly frameConfig = computed(() =>
+        resolveWidgetFrameConfig(
+            this.widget().frame,
+            this.catalog.entryFor(this.type())?.metadata.frame,
+        ),
+    );
+
     protected readonly loadedComponent = resource({
         params: () => this.type(),
         loader: ({ params }) => this.loader.load(params),
@@ -54,6 +62,7 @@ export class RemoteWidget {
     protected readonly componentInputs = computed<Record<string, unknown>>(
         () => {
             const widget = this.widget();
+            const frame = this.frameConfig();
             const inputs: WidgetHostInputs = {
                 widgetId: widget.metadata.uuid,
                 workspaceId: this.workspaceId(),
@@ -70,6 +79,8 @@ export class RemoteWidget {
                 manageable: this.manageable(),
                 collapsible: true,
                 collapsed: this.collapsed(),
+                hideHeader: frame.hideHeader,
+                transparentBackground: frame.transparentBackground,
                 onAction: this.forwardAction,
             };
             return { host: inputs };

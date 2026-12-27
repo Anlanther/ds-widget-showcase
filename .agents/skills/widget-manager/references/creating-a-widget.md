@@ -76,7 +76,7 @@ app/constants/<name>.metadata.ts
 - From child components in `src/app/components/<child>/`, use `../../models/...`, `../../constants/...` and `../../state/...`.
 - From files in `src/app/state/`, use `../models/...` and `../constants/...`.
 - Keep component files free of inline interfaces and large static data.
-- Render every widget template with `app-widget-frame` from `@widget-frame/widget-frame` instead of `ds-card`, and pass the frame chrome fields from `host()`.
+- Render every widget template with `app-widget-frame` from `@widget-frame/widget-frame` instead of `ds-card`, pass the frame chrome fields from `host()` including `[hideHeader]="host().hideHeader"` and `[transparentBackground]="host().transparentBackground"`, and declare `frame` defaults in widget metadata and the standalone remote preview host.
 - When a second widget needs the same child component, promote it through `widget-kit-manager` instead of copying it or importing another widget.
 
 ## Federation and styles

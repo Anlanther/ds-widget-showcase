@@ -32,12 +32,14 @@ Message type, payload, capability metadata, and channel routing decisions evolve
 
 ### Widget host contract and state seeds
 
-- Let `@shared-state/shared-state` own the generic typed widget contract: `WidgetHostInputs` (with `WidgetChromeInputs`, `WidgetInstanceInputs`, and required `onAction`), `WidgetAction`, `WidgetMetadata`, `SharedStateService`, and host state seeds.
+- Let `@shared-state/shared-state` own the generic typed widget contract: `WidgetHostInputs` (with `WidgetChromeInputs`, `WidgetInstanceInputs`, and required `onAction`), `WidgetAction`, `WidgetMetadata`, `WidgetFrameConfig`, `DEFAULT_WIDGET_FRAME_CONFIG`, `SharedStateService`, and host state seeds.
 - Declare one signal input, `readonly host = input.required<WidgetHostInputs>()`, in every remote widget, and pass the flat contract as a single `host` entry from `RemoteWidget`.
 - Provide `widgetHostIdentity(host)` returning `computed()` `appId`, `workspaceId`, and `widgetId` signals for shared state and interop identity.
 - Keep `WidgetFrame`'s individual inputs because the frame also owns loading, error, and retry state.
 - Keep each widget's state interfaces, defaults, and type guards inside that remote, and keep `WidgetMetadata` and `isWidgetMetadata` in shared-state because metadata is the catalog contract.
-- Let widgets fall back to their own defaults when the host has no seed, keep `onAction` required, and give standalone previews a full `host` object with explicit chrome defaults and a no-op handler.
+- Include required `hideHeader` and `transparentBackground` booleans in `WidgetChromeInputs` and bump `WIDGET_HOST_CONTRACT_VERSION` to `1.1.0` in step with `configuration/host/runtime-profile.json`; existing `^1.0.0` ranges remain compatible because the contract change is additive.
+- Resolve placement frame configuration as per-placement override, then widget metadata `frame` default, then `DEFAULT_WIDGET_FRAME_CONFIG`; the host always passes concrete booleans to widgets.
+- Let widgets fall back to their own defaults when the host has no seed, keep `onAction` required, and give standalone previews a full `host` object with explicit chrome defaults for `hideHeader` and `transparentBackground` from widget metadata and a no-op handler.
 - Pass IDs and read-only context instead of mutable objects, never import showcase code from a widget, and extend `WidgetAction` plus host handling for new intents.
 - Keep `SharedStateService` as the non-persisted host seed store; persisted widget state is owned by the generic state service in [ADR 0007](./0007-state-persistence-auth-and-app-catalog.md).
 
@@ -55,7 +57,7 @@ Message type, payload, capability metadata, and channel routing decisions evolve
 - Keep `InteropService` as the root singleton owning selections, publish-time routing, subscriptions, self-echo exclusion, and subscriber error isolation, and `injectInterop(identity)` as the widget client with `publish`, `subscribe`, `subscribeMany`, `subscribeAll`, reactive `selection`, and `DestroyRef` cleanup.
 - Do not add broadcast or subscribe decorators; the typed service and builder cover lifecycle, lazy identity, and dynamic subscription sets.
 - Document every message type and host command in `libs/interop/docs/` and enforce completeness with the `interop:check-docs` target.
-- Extend `WidgetMetadata` with optional `publishes`, `subscribes`, `hostContractRange`, `requiredSingletons`, and `stateSchemaVersion`, validated in `isWidgetMetadata()` and the data-only inventory; declare them in every widget metadata file and generator template.
+- Extend `WidgetMetadata` with optional `publishes`, `subscribes`, `hostContractRange`, `requiredSingletons`, `stateSchemaVersion`, and `frame`, validated in `isWidgetMetadata()` and the data-only inventory; declare them in every widget metadata file and generator template.
 
 ### Channels and host behavior
 
@@ -71,6 +73,7 @@ Message type, payload, capability metadata, and channel routing decisions evolve
 - **Keep widgets as libraries compiled into showcase** - rejected because widgets could not deploy independently.
 - **Use iframes or a runtime loader outside Module Federation** - rejected because shared singletons, typed inputs, and container loading come from Module Federation.
 - **Let each remote bundle its own runtime or share only Angular and RxJS** - rejected because service and design system identity would duplicate.
+- **Add separate per-presentation host fields for header and background mode** - rejected because two booleans in the shared chrome contract keep the additive host contract simple and let the frame own all visual treatment.
 - **Keep one `host` contract as many separate inputs** - rejected because contract changes touched every remote and generator.
 - **Put every widget's state interfaces or messages in shared-state** - rejected because the shared package would depend on every widget's domain.
 - **Use an untyped event bus or DOM events** - rejected because the contract would lose type safety and discoverability.

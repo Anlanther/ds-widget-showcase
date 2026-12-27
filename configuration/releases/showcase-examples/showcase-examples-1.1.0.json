@@ -32,7 +32,7 @@
             "projectId": "showcase-examples",
             "version": "1.1.0",
             "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/core-chart/1.1.0/remoteEntry.js",
-            "digest": "sha256:c997f29b273b3ab006f58d66fe57a0697dfe475ce14f8ab531cdc5399f371e87",
+            "digest": "sha256:dcb59897caeabfb82b97d79dd278755b082f4e7f7e807e9b13d0f9ac1731f9d0",
             "name": "Core Chart",
             "description": "Highcharts demo with shared design-system theming, chart rules, and persisted chart state.",
             "category": "Data",
@@ -58,7 +58,11 @@
                 "@interop/interop": "^0.0.0",
                 "@shared-state/shared-state": "^0.0.0"
             },
-            "stateSchemaVersion": 1
+            "stateSchemaVersion": 1,
+            "frame": {
+                "hideHeader": false,
+                "transparentBackground": false
+            }
         },
         {
             "widgetType": "core-chat",
@@ -66,7 +70,7 @@
             "projectId": "showcase-examples",
             "version": "1.1.0",
             "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/core-chat/1.1.0/remoteEntry.js",
-            "digest": "sha256:7253863927a3d63ab1989b30a96c5218bbbb3d11123f98167c4c98f3e95673b3",
+            "digest": "sha256:882603d737da1c4c577d103d111c35b4d42d3bace542e58faf06509187bc02fa",
             "name": "Core Chat",
             "description": "Streams a conversation with a local mock assistant.",
             "category": "Assistant",
@@ -90,7 +94,11 @@
                 "@interop/interop": "^0.0.0",
                 "@shared-state/shared-state": "^0.0.0"
             },
-            "stateSchemaVersion": 1
+            "stateSchemaVersion": 1,
+            "frame": {
+                "hideHeader": false,
+                "transparentBackground": false
+            }
         },
         {
             "widgetType": "core-filter",
@@ -98,7 +106,7 @@
             "projectId": "showcase-examples",
             "version": "1.1.0",
             "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/core-filter/1.1.0/remoteEntry.js",
-            "digest": "sha256:df3b11d56bbed82a8818588be63d27a68dc57b87714806e065d85e42659a07cd",
+            "digest": "sha256:67c0c73b5d6446c3a0d82485832b13c904df3372ad8f242edc52c25427b283d5",
             "name": "Core Filter",
             "description": "Composes country, date, industry, company, and rating filters in a collapsible form.",
             "category": "Forms",
@@ -123,7 +131,11 @@
                 "@interop/interop": "^0.0.0",
                 "@shared-state/shared-state": "^0.0.0"
             },
-            "stateSchemaVersion": 1
+            "stateSchemaVersion": 1,
+            "frame": {
+                "hideHeader": false,
+                "transparentBackground": false
+            }
         },
         {
             "widgetType": "core-grid",
@@ -131,7 +143,7 @@
             "projectId": "showcase-examples",
             "version": "1.1.0",
             "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/core-grid/1.1.0/remoteEntry.js",
-            "digest": "sha256:ee77bb40d89cf326b303d4a96dc40e9707e494d36b54b3093e2d588d456e7eef",
+            "digest": "sha256:8281518e93097321c73e2808fe04c7946f67151d39ad10fb94e98b8bd96f141f",
             "name": "Core Grid",
             "description": "AG Grid demo with shared column rules, server paging, editing, persisted state, and widget actions.",
             "category": "Data",
@@ -157,7 +169,11 @@
                 "@interop/interop": "^0.0.0",
                 "@shared-state/shared-state": "^0.0.0"
             },
-            "stateSchemaVersion": 1
+            "stateSchemaVersion": 1,
+            "frame": {
+                "hideHeader": false,
+                "transparentBackground": false
+            }
         },
         {
             "widgetType": "message-logger",
@@ -165,7 +181,7 @@
             "projectId": "showcase-examples",
             "version": "1.1.0",
             "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/message-logger/1.1.0/remoteEntry.js",
-            "digest": "sha256:e47057c5c76cdd00cedfb9432dd2ea01d3937557a9689e1726b7b566b79f6eca",
+            "digest": "sha256:4eddcb08476c84e4cd10726a45de7b4138fe7f22137f7d7287e900ff213168d4",
             "name": "Message Logger",
             "description": "Logs all typed messages seen on the app channel.",
             "category": "Messaging",
@@ -192,7 +208,11 @@
                 "@interop/interop": "^0.0.0",
                 "@shared-state/shared-state": "^0.0.0"
             },
-            "stateSchemaVersion": 1
+            "stateSchemaVersion": 1,
+            "frame": {
+                "hideHeader": false,
+                "transparentBackground": false
+            }
         },
         {
             "widgetType": "receive-message",
@@ -200,7 +220,7 @@
             "projectId": "showcase-examples",
             "version": "1.1.0",
             "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/receive-message/1.1.0/remoteEntry.js",
-            "digest": "sha256:a6adffe8068c90a8f90a4d54a9092de8c5dbe6765294461e8cf1c84f9b38587e",
+            "digest": "sha256:e995758ec0fc2eac940adad6843d178d9fcf6093319f6de4e8813344e9b1e48f",
             "name": "Receive Message",
             "description": "Subscribes to selected message types and shows received messages.",
             "category": "Messaging",
@@ -227,7 +247,11 @@
                 "@interop/interop": "^0.0.0",
                 "@shared-state/shared-state": "^0.0.0"
             },
-            "stateSchemaVersion": 1
+            "stateSchemaVersion": 1,
+            "frame": {
+                "hideHeader": false,
+                "transparentBackground": false
+            }
         },
         {
             "widgetType": "send-message",
@@ -235,7 +259,7 @@
             "projectId": "showcase-examples",
             "version": "1.1.0",
             "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/send-message/1.1.0/remoteEntry.js",
-            "digest": "sha256:bd4aec698579e8e9ddedf2cb3e009d7f85aa862a27f4d6dc0a363589da49a927",
+            "digest": "sha256:e72c6932e1903e18ebbd08418d73beb8037e79e23713d5d41b0f8b897b890e05",
             "name": "Send Message",
             "description": "Broadcasts typed messages on the app channel.",
             "category": "Messaging",
@@ -262,7 +286,11 @@
                 "@interop/interop": "^0.0.0",
                 "@shared-state/shared-state": "^0.0.0"
             },
-            "stateSchemaVersion": 1
+            "stateSchemaVersion": 1,
+            "frame": {
+                "hideHeader": false,
+                "transparentBackground": false
+            }
         },
         {
             "widgetType": "showcase-console",
@@ -270,7 +298,7 @@
             "projectId": "showcase-examples",
             "version": "1.1.0",
             "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/showcase-console/1.1.0/remoteEntry.js",
-            "digest": "sha256:6b0f696d919bf22fa6d22d60688f5f632c14291204a34335af53e7cd84d2b0ff",
+            "digest": "sha256:00e56d10c9e24ff120ce6357c66c1d02b3f3a5949591b974b1e0c1b8e530f838",
             "name": "Showcase Console",
             "description": "Triggers showcase navigation, navigation lock, and notifications.",
             "category": "Developer tools",
@@ -294,7 +322,11 @@
                 "@interop/interop": "^0.0.0",
                 "@shared-state/shared-state": "^0.0.0"
             },
-            "stateSchemaVersion": 1
+            "stateSchemaVersion": 1,
+            "frame": {
+                "hideHeader": false,
+                "transparentBackground": false
+            }
         }
     ]
 }

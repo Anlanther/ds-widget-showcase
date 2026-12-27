@@ -7,7 +7,7 @@ Its public entry point is [src/index.ts](../src/index.ts), which exports the con
 
 `WidgetHostInputs` is the complete host input contract passed to a remote widget as its single `host` signal input.
 
-- `WidgetChromeInputs` carries `title`, `subtitle`, `icon`, `iconTone`, `badge`, and `badgeVariant` for the widget frame heading, plus `tags`, `cols`, `rows`, `manageable`, `collapsible`, and `collapsed` for the widget frame toolbar and collapse state.
+- `WidgetChromeInputs` carries `title`, `subtitle`, `icon`, `iconTone`, `badge`, and `badgeVariant` for the widget frame heading, plus `tags`, `cols`, `rows`, `manageable`, `collapsible`, `collapsed`, `hideHeader`, and `transparentBackground` for the widget frame toolbar, collapse state, and frame presentation.
 - `WidgetInstanceInputs` carries `widgetId` and `workspaceId` so a widget can identify its instance and scope persisted or lifted state.
 - `WidgetHostInputs` also carries `appId`, the stable workbench app identity used for app channel routing; `WidgetInstanceInputs` stays unchanged so shared state keys remain `workspaceId::widgetId`.
 - `onAction` is a typed callback property on the host object because `NgComponentOutlet` supports input bindings but not output bindings.
@@ -16,7 +16,8 @@ Its public entry point is [src/index.ts](../src/index.ts), which exports the con
 Every remote widget declares `readonly host = input.required<WidgetHostInputs>()` and reads frame chrome, identity, and `onAction` from `host()`.
 The host passes the contract as `{ host: inputs }` through `NgComponentOutlet`.
 Widget data and host seed state come from `SharedStateService`, while widget-owned persisted state uses `WidgetStateService` and `PersistedWidgetState<TState>`; see [widget-state.md](./widget-state.md) and [widget-state-persistence.md](./widget-state-persistence.md).
-The standalone remote preview in `src/remote/remote-shell.ts` passes one `host` object with `widgetId`, `workspaceId`, and `appId` set to `preview`, the widget's metadata tags and default grid size as frame chrome, explicit `iconTone` and `badgeVariant` defaults, `manageable: false`, `collapsible: false`, `collapsed: false`, and a no-op `onAction`.
+The standalone remote preview in `src/remote/remote-shell.ts` passes one `host` object with `widgetId`, `workspaceId`, and `appId` set to `preview`, the widget's metadata tags and default grid size as frame chrome, explicit `iconTone` and `badgeVariant` defaults, `manageable: false`, `collapsible: false`, `collapsed: false`, the widget metadata `frame` defaults for `hideHeader` and `transparentBackground`, and a no-op `onAction`.
+The host resolves `hideHeader` and `transparentBackground` as concrete booleans from the placement override, then the widget metadata `frame` default, then the global defaults of `false`.
 
 ## Actions
 

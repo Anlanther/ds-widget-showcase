@@ -27,7 +27,7 @@ npm run test:release
 | `configuration/environments/<environment>/pointers.json` | Per-environment active release pointers with `projectId`, `releaseId`, `revision`, `previousReleaseId`, `updatedAt`, `updatedBy` and optional `reason`.                                                                |
 
 A widget release entry extends the widget metadata fields with `widgetType`, `container`, `projectId`, `version`, an immutable `remoteEntry` URL under `/releases/widgets/<project>/<widget>/<version>/remoteEntry.js`, and a `sha256:<hex>` `digest`.
-It also records `hostContractRange`, `requiredSingletons`, `stateSchemaVersion`, `publishes` and `subscribes`.
+It also records `hostContractRange`, `requiredSingletons`, `stateSchemaVersion`, `frame` with boolean `hideHeader` and `transparentBackground` values, `publishes` and `subscribes`.
 Validation rejects duplicate widget types or containers, unapproved remote origins, mismatched ownership, missing or failed integration-suite evidence, invalid remote-entry paths, incompatible host-contract ranges and unsatisfied singleton ranges.
 
 `configuration/projects/<project-id>.json` must mark the combined research workflow suite with `integration: true` in `e2eSuites`.
@@ -73,7 +73,7 @@ Internal modules are grouped into `validation/` for pure rules, `records/` for f
 - `validation/pointer-fixture-rules.mjs` validates environment pointer fixtures and pointer coverage, covered by `validation/pointer-fixture-rules.test.mjs`.
 - `records/release-fixtures.mjs` reads release descriptor and pointer fixture directories, loads the workspace inventory, project registry and host profile, validates descriptors and pointer fixtures with collected errors, and shapes seed pointer environments, covered by `records/release-fixtures.test.mjs`.
 - `records/host-profile.mjs` and `records/semver.mjs` load the host runtime profile and evaluate semver range compatibility, with range matching covered by `records/semver.test.mjs`.
-- `records/catalogue.mjs` builds deployed catalogue snapshots and applies session access filtering, covered by `records/catalogue.test.mjs`.
+- `records/catalogue.mjs` builds deployed catalogue snapshots and applies session access filtering, using `records/catalogue-metadata.mjs` to copy normalized widget metadata into catalogue entries, covered by `records/catalogue.test.mjs`.
 - `release-validation.test.mjs`, `validation/release-descriptor-rules.test.mjs`, `validation/widget-release-rules.test.mjs`, `validation/widget-compatibility-rules.test.mjs` and `validation/widget-inventory-rules.test.mjs` cover the validation facade and the pure rules.
 - `release-state.mjs` is the public facade re-exporting state accessors, descriptor registration, promotion, rollback and availability use cases.
 - `state/release-state-access.mjs` owns release state record creation, descriptor and pointer lookups, disabled widget entries, catalogue snapshots, audit entries and snapshot refresh.

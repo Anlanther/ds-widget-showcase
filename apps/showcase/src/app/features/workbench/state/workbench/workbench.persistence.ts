@@ -1,6 +1,7 @@
 import { HttpClient } from "@angular/common/http";
 import { Service, inject } from "@angular/core";
 import type { DsBadgeVariant, DsCardIconTone } from "@design-system/ui";
+import type { WidgetFrameConfig } from "@shared-state/shared-state";
 import { map } from "rxjs";
 import type { Observable } from "rxjs";
 import type {
@@ -36,6 +37,37 @@ function isBadgeVariant(value: unknown): value is DsBadgeVariant {
 
 function isIconTone(value: unknown): value is DsCardIconTone {
     return isBadgeVariant(value);
+}
+
+const WIDGET_FRAME_KEYS: readonly string[] = [
+    "hideHeader",
+    "transparentBackground",
+];
+
+function parseFrameConfig(value: unknown): {
+    readonly valid: boolean;
+    readonly frame?: WidgetFrameConfig;
+} {
+    if (value === undefined) {
+        return { valid: true };
+    }
+    if (!isRecord(value)) {
+        return { valid: false };
+    }
+    const frame: { hideHeader?: boolean; transparentBackground?: boolean } = {};
+    for (const [key, flag] of Object.entries(value)) {
+        if (!WIDGET_FRAME_KEYS.includes(key) || typeof flag !== "boolean") {
+            return { valid: false };
+        }
+        if (key === "hideHeader") {
+            frame.hideHeader = flag;
+        } else {
+            frame.transparentBackground = flag;
+        }
+    }
+    return Object.keys(frame).length > 0
+        ? { valid: true, frame }
+        : { valid: true };
 }
 
 function parseLayout(value: unknown): WidgetLayout | undefined {
@@ -97,12 +129,14 @@ function parseWorkspaceWidget(value: unknown): WorkspaceWidget | undefined {
     const iconTone = value["iconTone"];
     const badge = value["badge"];
     const badgeVariant = value["badgeVariant"];
+    const parsedFrame = parseFrameConfig(value["frame"]);
     const layout = parseLayout(value["layout"]);
     if (
         !isNonEmptyString(type) ||
         !metadata ||
         !isNonEmptyString(icon) ||
         !isIconTone(iconTone) ||
+        !parsedFrame.valid ||
         !layout ||
         (badge !== undefined && typeof badge !== "string") ||
         (badgeVariant !== undefined && !isBadgeVariant(badgeVariant))
@@ -116,6 +150,7 @@ function parseWorkspaceWidget(value: unknown): WorkspaceWidget | undefined {
         iconTone,
         badge: badge || undefined,
         badgeVariant: badgeVariant as DsBadgeVariant | undefined,
+        ...(parsedFrame.frame ? { frame: parsedFrame.frame } : {}),
         layout,
     };
 }

@@ -20,6 +20,7 @@ test("builds descriptor widgets from inventory metadata copies", () => {
         hostContractRange: "^1.0.0",
         requiredSingletons: { "@scope/state": "^1.0.0" },
         stateSchemaVersion: 1,
+        frame: { hideHeader: true, transparentBackground: true },
     };
     const descriptorWidget = buildDescriptorWidget({
         planWidget: {
@@ -52,15 +53,18 @@ test("builds descriptor widgets from inventory metadata copies", () => {
         hostContractRange: "^1.0.0",
         requiredSingletons: { "@scope/state": "^1.0.0" },
         stateSchemaVersion: 1,
+        frame: { hideHeader: true, transparentBackground: true },
     });
     descriptorWidget.tags.push("mutated");
     descriptorWidget.publishes.push("mutated");
     descriptorWidget.subscribes.push("mutated");
     descriptorWidget.requiredSingletons["@scope/state"] = "mutated";
+    descriptorWidget.frame.hideHeader = false;
     assert.deepEqual(metadata.tags, ["tag"]);
     assert.deepEqual(metadata.publishes, ["topic"]);
     assert.deepEqual(metadata.subscribes, ["other-topic"]);
     assert.equal(metadata.requiredSingletons["@scope/state"], "^1.0.0");
+    assert.equal(metadata.frame.hideHeader, true);
 });
 
 test("builds proposed release descriptors with empty test evidence", () => {

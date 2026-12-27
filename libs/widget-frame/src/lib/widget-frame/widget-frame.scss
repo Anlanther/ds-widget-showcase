@@ -12,6 +12,7 @@
 .widget-frame {
     @include ds.surface();
     @include ds.transition(border-color, box-shadow, background-color);
+    position: relative;
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -42,6 +43,16 @@
     gap: var(--ds-space-2);
     min-width: 0;
     color: var(--ds-color-text-muted);
+}
+
+.widget-frame__floating-actions {
+    position: absolute;
+    inset-block-start: var(--ds-space-2);
+    inset-inline-end: var(--ds-space-2);
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-space-1);
 }
 
 .widget-frame__toolbar-actions {
@@ -110,4 +121,20 @@
     gap: var(--ds-space-2);
     padding: var(--ds-space-3) var(--ds-card-padding);
     border-top: 1px solid var(--ds-color-border);
+}
+
+.widget-frame--transparent {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+}
+
+.widget-frame--transparent .widget-frame__header {
+    border-bottom-color: transparent;
+    background: transparent;
+}
+
+.widget-frame--transparent .widget-frame__footer {
+    border-top-color: transparent;
+    background: transparent;
 }

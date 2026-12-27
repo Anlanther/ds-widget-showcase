@@ -82,6 +82,8 @@ interface WidgetFrameArgs {
     manageable: boolean;
     collapsible: boolean;
     collapsed: boolean;
+    hideHeader: boolean;
+    transparentBackground: boolean;
     loading: boolean;
     loadingLabel: string;
     error?: string;
@@ -119,6 +121,8 @@ const meta: Meta<WidgetFrameArgs> = {
         manageable: false,
         collapsible: true,
         collapsed: false,
+        hideHeader: false,
+        transparentBackground: false,
         loading: false,
         loadingLabel: "Loading holdings",
         errorTitle: "Exposure could not be loaded",
@@ -165,6 +169,8 @@ const meta: Meta<WidgetFrameArgs> = {
                     [manageable]="manageable"
                     [collapsible]="collapsible"
                     [collapsed]="collapsed"
+                    [hideHeader]="hideHeader"
+                    [transparentBackground]="transparentBackground"
                     [loading]="loading"
                     [loadingLabel]="loadingLabel"
                     [error]="error"
@@ -246,6 +252,47 @@ export const InteractiveCollapse: Story = {
     render: () => ({
         template: "<app-widget-frame-collapsible-story />",
     }),
+};
+
+export const Headerless: Story = {
+    args: { hideHeader: true },
+};
+
+export const HeaderlessManageable: Story = {
+    args: { hideHeader: true, manageable: true },
+};
+
+export const HeaderlessCollapsed: Story = {
+    args: { hideHeader: true, collapsed: true },
+};
+
+export const Transparent: Story = {
+    args: { transparentBackground: true },
+};
+
+export const HeaderlessTransparent: Story = {
+    args: { hideHeader: true, transparentBackground: true },
+};
+
+export const HeaderlessLoading: Story = {
+    args: { hideHeader: true, loading: true, showFooter: false },
+};
+
+export const HeaderlessErrorState: Story = {
+    args: {
+        hideHeader: true,
+        error: "The exposure service did not respond within the expected time.",
+        showFooter: false,
+    },
+};
+
+export const HeaderlessMobile: Story = {
+    args: { hideHeader: true },
+    parameters: {
+        viewport: {
+            defaultViewport: "mobilePortrait",
+        },
+    },
 };
 
 export const Mobile: Story = {

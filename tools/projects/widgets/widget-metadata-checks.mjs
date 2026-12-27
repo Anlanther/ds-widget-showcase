@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { isWidgetFrameConfig } from "./widget-metadata-rules.mjs";
 
 export function checkWidgetMetadata(widgets, knownMessages) {
     const errors = [];
@@ -61,6 +62,11 @@ export function checkWidgetMetadata(widgets, knownMessages) {
         ) {
             errors.push(
                 `${widget.directory}: widget metadata stateSchemaVersion must be a positive integer.`,
+            );
+        }
+        if (!isWidgetFrameConfig(metadata.frame)) {
+            errors.push(
+                `${widget.directory}: widget metadata frame must declare boolean hideHeader and transparentBackground values.`,
             );
         }
         for (const message of [...metadata.publishes, ...metadata.subscribes]) {

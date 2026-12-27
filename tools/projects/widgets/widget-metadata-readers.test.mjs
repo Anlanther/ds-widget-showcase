@@ -20,6 +20,7 @@ test("reads raw metadata from a typed object literal", () => {
     hostContractRange: "^1.0.0",
     requiredSingletons: { "@angular/core": "~22.3.0", rxjs: "~7.8.0" },
     stateSchemaVersion: 2,
+    frame: { hideHeader: true, transparentBackground: false },
 };`,
     );
     assert.deepEqual(metadata, {
@@ -37,6 +38,7 @@ test("reads raw metadata from a typed object literal", () => {
         hostContractRange: "^1.0.0",
         requiredSingletons: { "@angular/core": "~22.3.0", rxjs: "~7.8.0" },
         stateSchemaVersion: 2,
+        frame: { hideHeader: true, transparentBackground: false },
     });
 });
 
@@ -80,6 +82,45 @@ test("marks non-literal values as null", () => {
         hostContractRange: undefined,
         requiredSingletons: null,
         stateSchemaVersion: undefined,
+        frame: undefined,
+    });
+});
+
+test("marks malformed frame configs as null and accepts boolean pairs", () => {
+    const malformed = readMetadataSource(
+        "demo.metadata.ts",
+        `export const DEMO_WIDGET_METADATA = {
+    type: "demo",
+    frame: { hideHeader: "yes", transparentBackground: false },
+};`,
+    );
+    assert.equal(malformed.frame, null);
+    const unknownKey = readMetadataSource(
+        "demo.metadata.ts",
+        `export const DEMO_WIDGET_METADATA = {
+    type: "demo",
+    frame: { hideHeader: true, other: false },
+};`,
+    );
+    assert.equal(unknownKey.frame, null);
+    const nonObject = readMetadataSource(
+        "demo.metadata.ts",
+        `export const DEMO_WIDGET_METADATA = {
+    type: "demo",
+    frame: FRAME_CONFIG,
+};`,
+    );
+    assert.equal(nonObject.frame, null);
+    const valid = readMetadataSource(
+        "demo.metadata.ts",
+        `export const DEMO_WIDGET_METADATA = {
+    type: "demo",
+    frame: { "hideHeader": false, transparentBackground: true },
+};`,
+    );
+    assert.deepEqual(valid.frame, {
+        hideHeader: false,
+        transparentBackground: true,
     });
 });
 

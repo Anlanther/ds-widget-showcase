@@ -43,6 +43,9 @@ export class RemoteShell {
         manageable: false,
         collapsible: false,
         collapsed: false,
+        hideHeader: this.metadata.frame?.hideHeader ?? false,
+        transparentBackground:
+            this.metadata.frame?.transparentBackground ?? false,
         onAction: () => undefined,
     };
 }
