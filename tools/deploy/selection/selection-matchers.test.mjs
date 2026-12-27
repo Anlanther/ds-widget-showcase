@@ -124,6 +124,7 @@ test("expands app selections and reports invalid app widget types", () => {
         'app "demo" references unknown widget type "missing".',
     ]);
 
+    const emptySelection = new Set();
     applyAppSelection({
         tokens: ["empty"],
         apps: [
@@ -135,11 +136,12 @@ test("expands app selections and reports invalid app widget types", () => {
             },
         ],
         widgetsByType,
-        add: () => {},
+        add: (item) => emptySelection.add(item.metadata.type),
         matchedApps,
         unknown,
         appErrors,
     });
+    assert.deepEqual([...emptySelection], []);
     assert.deepEqual(appErrors, [
         'app "demo" references unknown widget type "missing".',
         'app "empty" has no workspace widget types.',

@@ -28,7 +28,7 @@ export function normalizeWidgetUsageState(value) {
     }
     const entries = {};
     let changed = false;
-    for (const [key, raw] of Object.entries(value["entries"])) {
+    for (const raw of Object.values(value["entries"])) {
         if (
             !isRecord(raw) ||
             !isNonEmptyString(raw["environment"]) ||

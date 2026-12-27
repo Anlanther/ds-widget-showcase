@@ -8,7 +8,11 @@ function createSession() {
 }
 
 function createStore() {
-    return { async save() {} };
+    return {
+        async save(state) {
+            this.state = state;
+        },
+    };
 }
 
 function createRequest(method) {
@@ -17,8 +21,14 @@ function createRequest(method) {
 
 function createResponse() {
     return {
-        writeHead() {},
-        end() {},
+        writeHead(statusCode, headers) {
+            this.statusCode = statusCode;
+            this.headers = headers;
+            return this;
+        },
+        end(body) {
+            this.body = body;
+        },
     };
 }
 
