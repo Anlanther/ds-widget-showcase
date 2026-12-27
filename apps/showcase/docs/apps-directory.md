@@ -6,7 +6,7 @@ The Compositions tab hosts workflow maintainer authoring and is documented in [c
 The Lifecycle tab hosts widget governance and usage review and is documented in [widget-lifecycle.md](./widget-lifecycle.md).
 [apps-directory.ts](../src/app/features/apps/apps-directory.ts) owns the search, category, and tag filters and renders every available app as a card with a name, description, tags, category, icon, category accent line, and footer label.
 Apps and workspaces are shared backend catalog data owned by [tools/local-backend](../../../tools/local-backend/docs/local-backend.md) and loaded through [app-catalog.store.ts](../src/app/features/apps/state/app-catalog/app-catalog.store.ts); see [ADR 0007](../../../docs/adr/0007-state-persistence-auth-and-app-catalog.md).
-The backend seeds built-in apps from [app-catalog.seed.mjs](../../../tools/local-backend/app-catalog.seed.mjs) with IDs `builtin:interopability-test`, `builtin:console-lab`, `builtin:orders`, and `builtin:ai-chat`, and admins create managed apps with IDs `managed:<uuid>`.
+The backend seeds built-in apps from [app-catalog.seed.mjs](../../../tools/local-backend/catalog/app-catalog.seed.mjs) with IDs `builtin:interopability-test`, `builtin:console-lab`, `builtin:orders`, and `builtin:ai-chat`, and admins create managed apps with IDs `managed:<uuid>`.
 Each catalog app owns one or more workspaces with a stable key, label, icon, description, optional badge, layout mode (`fit` or `scroll`), and widget type list.
 `WidgetCatalog` supplies widget metadata for placement in workspaces, not app cards.
 The seeded `Interopability Test` app places `send-message`, `receive-message`, and `message-logger` together in one workspace.

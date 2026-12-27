@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildCodeownersContent, validateCodeowners } from "./codeowners.mjs";
-import { validateProjectRecord } from "./project-record-validation.mjs";
-import { validateSharedPackageRegistry } from "./shared-package-validation.mjs";
-import { TEAM_HANDLE_PREFIX } from "./team-validation.mjs";
+import { buildCodeownersContent, validateCodeowners } from "./ownership/codeowners.mjs";
+import { validateProjectRecord } from "./records/project-record-validation.mjs";
+import { validateSharedPackageRegistry } from "./records/shared-package-validation.mjs";
+import { TEAM_HANDLE_PREFIX } from "./ownership/team-validation.mjs";
 
 export const DEFAULT_WORKSPACE_ROOT = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
@@ -12,6 +12,13 @@ export const DEFAULT_WORKSPACE_ROOT = path.resolve(
 );
 export { TEAM_HANDLE_PREFIX, validateProjectRecord };
 export { buildCodeownersContent, validateCodeowners };
+
+export function hasProject(registry, projectId) {
+    if (registry instanceof Map) {
+        return registry.has(projectId);
+    }
+    return Object.hasOwn(registry ?? {}, projectId);
+}
 
 export function listIntegrationSuitePaths(record) {
     const paths = new Set();

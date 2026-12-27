@@ -97,7 +97,14 @@ Required integration suites are recorded in the deployment plan so future real-e
 `preview`, `development` and `production` fail fast with an environment-adapter-not-configured error before any build.
 Non-mock environments enforce each selected project's `supportedEnvironments`.
 Production additionally checks `productionOnboarding.approvedProjects`, production release approvers and passed required launch gates in [launch-gates.md](../configuration/docs/launch-gates.md) before reporting that the production adapter is not configured.
-Implement a real environment adapter in `tools/deploy/widget-environments.mjs` and `tools/deploy/deploy-widgets.mjs` before publishing real widget assets, and keep release descriptor, pointer and tag changes behind the release validation and launch gate process.
+Implement a real environment adapter in `tools/deploy/widget-environments.mjs` and wire it through `tools/deploy/deploy-project-widgets.mjs` before publishing real widget assets, and keep release descriptor, pointer and tag changes behind the release validation and launch gate process.
+
+### Module layout
+
+`tools/deploy/widget-selection.mjs` is the stable selection facade over `selection-values.mjs` for token normalization, app identifiers, available values and deterministic ordering, and `selection-matchers.mjs` for ordered widget dimension matching, app expansion and problem formatting.
+`tools/deploy/resolve-widget-deployment.mjs` is the stable plan CLI and facade over `deployment-config.mjs`, `deployment-apps.mjs`, `deployment-version.mjs`, `deployment-plan.mjs`, `deployment-plan-output.mjs` and `deployment-cli.mjs`.
+`tools/deploy/deploy-widgets.mjs` is the stable deployment CLI and facade over `deploy-project-widgets.mjs`, `widget-build-verification.mjs`, `deployment-staging.mjs`, `proposed-descriptor.mjs`, `deployment-manifest.mjs` and `deploy-widgets-cli.mjs`.
+Selection values, matchers, plan outputs, version resolution, manifest records and proposed descriptor records are pure modules that take plain data and return values without reading files or process state; filesystem access, staging and CLI output stay in the loader, use-case and CLI modules.
 
 ## Environment configuration
 

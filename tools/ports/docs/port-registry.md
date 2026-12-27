@@ -18,6 +18,19 @@ Every numeric top-level key in `ports.json` is treated as a reserved port.
 Widget remotes are allocated from the `widgets` range and never use a reserved port.
 Only the fixed reserved ports are forwarded from the container to the host; widget dev server ports are reached through the local widget gateway on port `4300`.
 
+## Module layout
+
+Pure rules live under `rules/` and the check and synchronization use cases under `checks/`; `check-ports.mjs`, `graph.mjs`, `ports.mjs`, `ports.ts` and `ports.json` stay at the package root.
+
+- [check-ports.mjs](../check-ports.mjs) is the `ports:check` and `ports:sync-devcontainer` CLI entrypoint; it parses `--fix`, runs the checks and optional devcontainer synchronization, and reports the result.
+- [checks/port-checks.mjs](../checks/port-checks.mjs) is the check use case; it reads the shared widget inventory, local development manifest, showcase project and Storybook project, then runs the registry, manifest and project configuration rules.
+- [rules/port-registry-rules.mjs](../rules/port-registry-rules.mjs) holds pure port parsing and the `ports.json` fixed-port, duplicate, widget-range and overlap rules.
+- [rules/manifest-port-rules.mjs](../rules/manifest-port-rules.mjs) holds pure widget inventory, development manifest entry, coverage and sync rules.
+- [rules/project-config-rules.mjs](../rules/project-config-rules.mjs) holds pure showcase `serve-static`, local environment and Storybook port checks.
+- [rules/devcontainer-port-rules.mjs](../rules/devcontainer-port-rules.mjs) parses `forwardPorts` entries and computes the missing forwarded port plan.
+- [checks/devcontainer-sync.mjs](../checks/devcontainer-sync.mjs) reads and writes the local `.devcontainer/devcontainer.json` using that plan.
+- `rules/port-registry-rules.test.mjs`, `rules/manifest-port-rules.test.mjs`, `rules/project-config-rules.test.mjs`, `rules/devcontainer-port-rules.test.mjs`, `checks/devcontainer-sync.test.mjs` and `check-ports.test.mjs` cover the pure rules, synchronization use case and CLI entrypoint.
+
 ## Consumers
 
 - `tools/local-widget-host` reads the validated widget inventory from `tools/projects/widget-inventory.mjs` for grouped widget roots, rejects duplicate Nx project names, widget types, containers or ports, and generates the local development manifest from that inventory.

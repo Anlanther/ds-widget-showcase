@@ -1,11 +1,11 @@
-export { normalizePreferences } from "./normalizers-preferences.mjs";
+export { normalizePreferences } from "./normalizers/normalizers-preferences.mjs";
 export {
     normalizeWorkspaceMetadataMap,
     normalizeWorkspaceWidgets,
-} from "./normalizers-workspace.mjs";
-export { normalizeWidgetState } from "./normalizers-widget-state.mjs";
-export { normalizeWidgetCollapse } from "./normalizers-widget-collapse.mjs";
+} from "./normalizers/normalizers-workspace.mjs";
+export { normalizeWidgetState } from "./normalizers/normalizers-widget-state.mjs";
+export { normalizeWidgetCollapse } from "./normalizers/normalizers-widget-collapse.mjs";
 export {
     normalizeAppChannels,
     normalizeUserApps,
-} from "./normalizers-user.mjs";
+} from "./normalizers/normalizers-user.mjs";

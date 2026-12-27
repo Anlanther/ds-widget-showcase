@@ -149,6 +149,26 @@ jobs:
                   fi
                   fc-cache --force
                   test "$(fc-match --format='%{family[0]}' system-ui)" = "WenQuanYi Zen Hei"
+            - name: Build deployment assets
+              if: matrix.config == 'deployment'
+              run: node tools/deploy/build-showcase.mjs
+            - name: Verify deployment assets
+              if: matrix.config == 'deployment'
+              run: |
+                  if [ ! -f dist/apps/showcase/browser/index.html ] || [ ! -f dist/apps/showcase/browser/runtime-config.json ]; then
+                      echo "Deployment assets are missing from dist/apps/showcase/browser. Run node tools/deploy/build-showcase.mjs." >&2
+                      exit 1
+                  fi
+            - name: Build Storybook assets
+              if: matrix.config == 'storybook'
+              run: node tools/deploy/build-storybook.mjs
+            - name: Verify Storybook assets
+              if: matrix.config == 'storybook'
+              run: |
+                  if [ ! -f dist/storybook/design-system/index.json ]; then
+                      echo "Storybook assets are missing from dist/storybook/design-system. Run node tools/deploy/build-storybook.mjs." >&2
+                      exit 1
+                  fi
             - name: Run ${{ matrix.suiteId }}
               env:
                   SUITE_COMMAND: ${{ matrix.command }}

@@ -17,6 +17,11 @@ Use the `release-manager` skill when triggering or explaining workflows, deploym
 `reusable-build-and-deploy.yml` is not directly dispatchable.
 Widget release descriptor publication, environment pointer promotion, rollback and widget disable are not GitHub Actions workflows; they use local commands and authenticated local-backend API requests as described in [widget-release-playbook.md](./widget-release-playbook.md).
 
+## Workflow constraints
+
+- New and existing workflows must stay independent of developer-local devcontainer configuration: never read or depend on `.devcontainer/devcontainer.json` or `.devcontainer/` in a workflow, and never make CI or validation gates depend on it. Declare the runner, image and environment explicitly in the workflow instead; see [ADR 0005](./adr/0005-widget-layout-generator-local-development-and-tests.md).
+- Devcontainer port synchronization stays an optional local command (`npx nx run ports:sync-devcontainer`), not a CI step, and `npx nx run ports:check` must continue to validate ports without reading devcontainer configuration.
+
 ## `ci.yml`
 
 `CI` validates changes and runs the affected E2E suites.

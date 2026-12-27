@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
-import { discoverWidgets, workspaceRoot } from "./widget-discovery.mjs";
-import { parseWidgetSelection, selectWidgets } from "./widget-selection.mjs";
+import { discoverWidgets, workspaceRoot } from "./discovery/widget-discovery.mjs";
+import { parseWidgetSelection, selectWidgets } from "./discovery/widget-selection.mjs";
 
 function startWidgetServers(projects) {
     const npxCommand = process.platform === "win32" ? "npx.cmd" : "npx";

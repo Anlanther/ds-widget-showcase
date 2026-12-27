@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { workspaceRoot } from "./git.mjs";
+import { workspaceRoot } from "./repository/git.mjs";
 import { resolveEnvironment } from "./environments.mjs";
 
 function parseEnvironment(argv) {

@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { workspaceRoot } from "./git.mjs";
+import { workspaceRoot } from "./repository/git.mjs";
 import { resolveEnvironment } from "./environments.mjs";
 
 function parseEnvironment(argv) {

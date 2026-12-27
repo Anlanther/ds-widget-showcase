@@ -6,11 +6,11 @@ import test from "node:test";
 import {
     deployProjectWidgets,
     formatDeployedProjectSummary,
-    verifyWidgetBuildOutputs,
+    parseArguments,
 } from "./deploy-widgets.mjs";
 import { buildWidgetDeploymentPlan } from "./resolve-widget-deployment.mjs";
-import { workspaceRoot } from "./git.mjs";
-import { computeDirectoryDigest } from "../releases/registry-assets.mjs";
+import { workspaceRoot } from "./repository/git.mjs";
+import { computeDirectoryDigest } from "../releases/publishing/registry-assets.mjs";
 
 function withTempDirectory(callback) {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), "deploy-widgets-"));
@@ -129,7 +129,10 @@ test("mock publisher writes manifest, proposed descriptor and staged assets with
             manifest.run.runUrl,
             "https://github.com/owner/repository/actions/runs/123",
         );
-        assert.equal(manifest.destination.origin, "https://widgets.mock.invalid");
+        assert.equal(
+            manifest.destination.origin,
+            "https://widgets.mock.invalid",
+        );
         assert.deepEqual(
             manifest.widgets.map((widget) => widget.widgetType),
             ["credit-ratings", "security-search"],
@@ -235,23 +238,6 @@ test("mock publisher rejects missing widget build outputs", () => {
     });
 });
 
-test("verifyWidgetBuildOutputs reports existing output paths", () => {
-    withTempDirectory((tempRoot) => {
-        const buildRoot = path.join(tempRoot, "build");
-        writeWidgetBuild(buildRoot, "credit-ratings", "credit");
-        writeWidgetBuild(buildRoot, "security-search", "security");
-        const plan = issuerPlan();
-        const verified = verifyWidgetBuildOutputs({
-            project: plan.projects[0],
-            buildRootPath: buildRoot,
-        });
-        assert.deepEqual(
-            verified.map((item) => item.widget.widgetType),
-            ["credit-ratings", "security-search"],
-        );
-    });
-});
-
 test("deploy entry point rejects unimplemented environments with an adapter error", () => {
     withTempDirectory((tempRoot) => {
         const plan = issuerPlan();
@@ -267,6 +253,167 @@ test("deploy entry point rejects unimplemented environments with an adapter erro
                     outputRootPath: path.join(tempRoot, "output"),
                 }),
             /Widget deployment environment "preview" is not configured/,
+        );
+    });
+});
+
+test("parses deploy arguments, environment fallbacks and rejects invalid input", () => {
+    assert.deepEqual(
+        parseArguments([], {
+            DEPLOY_PROJECT_ID: "issuer-research",
+            WIDGET_DEPLOY_ENVIRONMENT: "mock",
+        }),
+        {
+            plan: "deployment-plan.json",
+            project: "issuer-research",
+            environment: "mock",
+            verifyBuilds: false,
+            githubSummary: false,
+            json: false,
+            buildRoot: null,
+            outputRoot: null,
+        },
+    );
+    assert.deepEqual(
+        parseArguments(
+            [
+                "--plan",
+                "plan.json",
+                "--project=issuer-research",
+                "--environment",
+                "mock",
+                "--build-root=build",
+                "--output-root",
+                "out",
+                "--verify-builds",
+                "--github-summary",
+                "--json",
+            ],
+            {},
+        ),
+        {
+            plan: "plan.json",
+            project: "issuer-research",
+            environment: "mock",
+            verifyBuilds: true,
+            githubSummary: true,
+            json: true,
+            buildRoot: "build",
+            outputRoot: "out",
+        },
+    );
+    assert.throws(
+        () => parseArguments(["--plan"], {}),
+        /Missing value for --plan\./,
+    );
+    assert.throws(
+        () => parseArguments(["--project"], {}),
+        /Missing value for --project\./,
+    );
+    assert.throws(
+        () => parseArguments(["--bogus"], { DEPLOY_PROJECT_ID: "p" }),
+        /Unknown argument "--bogus"\./,
+    );
+    assert.throws(
+        () => parseArguments(["positional"], { DEPLOY_PROJECT_ID: "p" }),
+        /Unknown argument "positional"\./,
+    );
+    assert.throws(
+        () => parseArguments([], {}),
+        /Provide --project <projectId> or DEPLOY_PROJECT_ID\./,
+    );
+    assert.throws(
+        () => parseArguments(["--project="], {}),
+        /Provide --project <projectId> or DEPLOY_PROJECT_ID\./,
+    );
+});
+
+test("deploy rejects invalid plans, missing projects and unknown widget types", () => {
+    assert.throws(
+        () => deployProjectWidgets({}),
+        /Provide a widget deployment plan object\./,
+    );
+    const plan = issuerPlan();
+    assert.throws(
+        () => deployProjectWidgets({ plan, projectId: "" }),
+        /Provide a projectId to deploy\./,
+    );
+    assert.throws(
+        () =>
+            deployProjectWidgets({
+                plan,
+                projectId: "issuer-research",
+                environment: "preview",
+                env: {},
+            }),
+        /Environment "preview" does not match the deployment plan environment "mock"\./,
+    );
+    assert.throws(
+        () =>
+            deployProjectWidgets({
+                plan,
+                projectId: "missing-project",
+                environment: "mock",
+                env: {},
+            }),
+        /Project "missing-project" is not part of the deployment plan\. Available projects: issuer-research\./,
+    );
+    withTempDirectory((tempRoot) => {
+        const buildRoot = path.join(tempRoot, "build");
+        writeWidgetBuild(buildRoot, "missing-widget", "missing");
+        writeWidgetBuild(buildRoot, "credit-ratings", "credit");
+        const unknownWidgetPlan = {
+            ...plan,
+            projects: [
+                {
+                    ...plan.projects[0],
+                    widgets: [
+                        {
+                            ...plan.projects[0].widgets[0],
+                            widgetType: "missing-widget",
+                        },
+                    ],
+                },
+            ],
+        };
+        assert.throws(
+            () =>
+                deployProjectWidgets({
+                    plan: unknownWidgetPlan,
+                    projectId: "issuer-research",
+                    environment: "mock",
+                    env: {},
+                    buildRootPath: buildRoot,
+                    outputRootPath: path.join(tempRoot, "output"),
+                }),
+            /Widget type "missing-widget" is not in the workspace widget inventory\./,
+        );
+        const invalidVersionPlan = {
+            ...plan,
+            projects: [
+                {
+                    ...plan.projects[0],
+                    widgets: [
+                        {
+                            ...plan.projects[0].widgets[0],
+                            widgetType: "credit-ratings",
+                            version: "not-semver",
+                        },
+                    ],
+                },
+            ],
+        };
+        assert.throws(
+            () =>
+                deployProjectWidgets({
+                    plan: invalidVersionPlan,
+                    projectId: "issuer-research",
+                    environment: "mock",
+                    env: {},
+                    buildRootPath: buildRoot,
+                    outputRootPath: path.join(tempRoot, "output"),
+                }),
+            /Proposed release descriptor for project "issuer-research" is invalid:[\s\S]*version must be a semver version/,
         );
     });
 });

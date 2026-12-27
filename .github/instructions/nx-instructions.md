@@ -14,6 +14,7 @@ Applies to Nx workspace configuration, project configuration, generators, shared
 - Run `npx nx run projects:sync-codeowners` after changing the project registry or workflow composition owner, and commit the generated `.github/CODEOWNERS`.
 - Keep `projects:check`, `releases:check`, `ports:check`, `interop:check-docs`, `docs:check` and `npm run test:tools` in CI; do not hand-edit CI project lists when a project is added.
 - Read `docs/workflows.md` before changing `.github/workflows/`, and use the `release-manager` skill to dispatch workflows or answer release and deployment questions.
+- Keep new and existing workflows independent of developer-local devcontainer configuration: never read or depend on `.devcontainer/`, declare runners, images and environments explicitly in the workflow, and keep devcontainer synchronization an optional local command; see ADR 0005.
 - Run `npm run stop:local` before Playwright when backend code, seeds, compositions, release fixtures or widget inventory changed.
 
 ## Generators and build configuration

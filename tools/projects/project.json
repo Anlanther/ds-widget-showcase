@@ -20,7 +20,7 @@
         "test": {
             "executor": "nx:run-commands",
             "options": {
-                "command": "node --test tools/projects/*.test.mjs"
+                "command": "node --test 'tools/projects/**/*.test.mjs'"
             }
         }
     }

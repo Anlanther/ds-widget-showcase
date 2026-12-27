@@ -3,40 +3,51 @@ import { stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseCliArgs } from "../shared/cli/cli-args.mjs";
 
 const workspaceRoot = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
     "../..",
 );
 
+const SERVE_OPTION_DEFINITIONS = [
+    {
+        key: "root",
+        flags: ["--root"],
+        type: "string",
+        defaultValue: null,
+        missingValue: "allow",
+    },
+    {
+        key: "basePath",
+        flags: ["--base-path"],
+        type: "string",
+        defaultValue: "/",
+        missingValue: "allow",
+    },
+    {
+        key: "port",
+        flags: ["--port"],
+        type: "string",
+        defaultValue: 4174,
+        missingValue: "allow",
+    },
+    {
+        key: "spa",
+        flags: ["--spa"],
+        type: "boolean",
+        defaultValue: false,
+    },
+];
+
 function parseArguments(argv) {
-    const options = {
-        root: null,
-        basePath: "/",
-        port: 4174,
-        spa: false,
-    };
-    for (let index = 0; index < argv.length; index += 1) {
-        const argument = argv[index];
-        const next = argv[index + 1];
-        if (argument === "--root") {
-            options.root = next;
-            index += 1;
-        } else if (argument === "--base-path") {
-            options.basePath = next;
-            index += 1;
-        } else if (argument === "--port") {
-            options.port = Number(next);
-            index += 1;
-        } else if (argument === "--spa") {
-            options.spa = true;
-        } else {
-            throw new Error(`Unknown argument "${argument}".`);
-        }
-    }
+    const options = parseCliArgs(argv, SERVE_OPTION_DEFINITIONS, {
+        allowInlineValues: false,
+    });
     if (!options.root) {
         throw new Error("Missing required --root argument.");
     }
+    options.port = Number(options.port);
     if (!Number.isInteger(options.port) || options.port <= 0) {
         throw new Error(`Invalid port "${options.port}".`);
     }

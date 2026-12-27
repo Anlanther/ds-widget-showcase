@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readAppCategoryRegistry } from "./app-categories.mjs";
-import { checkCompositions } from "./composition-checks.mjs";
-import { readLaunchGates } from "./launch-gates.mjs";
-import { checkOwnership } from "./ownership-checks.mjs";
+import { readAppCategoryRegistry } from "./records/app-categories.mjs";
+import { checkCompositions } from "./composition/composition-checks.mjs";
+import { readLaunchGates } from "./launch/launch-gates.mjs";
+import { checkOwnership } from "./ownership/ownership-checks.mjs";
 import { readPilotMeasurements } from "./pilot-measurements.mjs";
 import {
     buildCodeownersContent,
@@ -14,12 +14,12 @@ import {
 import {
     checkSharedPackageCoverage,
     checkWidgetMetadata,
-} from "./widget-metadata-checks.mjs";
+} from "./widgets/widget-metadata-checks.mjs";
 import { loadWorkspaceInventory } from "./widget-inventory.mjs";
 import {
     readWidgetLifecycleRegistry,
     validateWidgetLifecycle,
-} from "./widget-lifecycle.mjs";
+} from "./widgets/widget-lifecycle.mjs";
 
 const workspaceRoot = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),

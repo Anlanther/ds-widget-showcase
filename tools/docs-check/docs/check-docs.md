@@ -25,7 +25,23 @@ The Nx project is named `docs` even though its source path is `tools/docs-check`
 - A package index must not be duplicated in both the root index and a group index.
 - Links inside fenced code blocks and inline code are ignored.
 
+## Module layout
+
+Modules are grouped into `checks/` for repository and rule checks, `rules/` for pure docs index rules and `support/` for parsing, filesystem discovery and test fixtures; `check-docs.mjs` stays at the package root as the CLI entry point and facade.
+
+- `check-docs.mjs` is the CLI entry point and the `checkRepository` facade.
+- `checks/check-repository.mjs` composes the Markdown link, dash-character, index, ADR, hierarchy and coverage checks.
+- `support/markdown.mjs` parses code fences, tables and local links without filesystem access.
+- `rules/index-table-rules.mjs` validates the Document, Summary and Read when table schema and row cells.
+- `rules/index-placement-rules.mjs` validates docs index kinds, child sections, duplicate targets and missing or extra documents.
+- `checks/index-check.mjs` orchestrates index table and placement rules for each docs index.
+- `checks/adr-index-check.mjs`, `checks/docs-hierarchy-check.mjs`, `checks/coverage-checks.mjs` and `checks/text-checks.mjs` own the focused ADR, hierarchy, project coverage and dash-character checks.
+- `support/workspace-files.mjs` walks workspace Markdown files and discovers docs indexes and sibling documents.
+- `support/docs-check-test-helpers.mjs` writes temporary fixture workspaces and grouped package fixtures for the tests.
+
 ## Tests
 
-`npm run test:tools` runs `tools/docs-check/check-docs.test.mjs` beside the local widget host, project registry and generator tests.
-Run `npx nx run docs:test` to execute only the documentation checker tests.
+`npm run test:tools` runs the documentation checker tests and focused module tests.
+`npx nx run docs:test` executes the documentation checker tests.
+`support/markdown.test.mjs`, `rules/index-table-rules.test.mjs` and `rules/index-placement-rules.test.mjs` cover the pure parsing and rule modules.
+`checks/check-repository.test.mjs`, `checks/index-check.test.mjs`, `checks/adr-index-check.test.mjs`, `checks/docs-hierarchy-check.test.mjs`, `checks/coverage-checks.test.mjs` and `checks/text-checks.test.mjs` cover repository-level behavior for each check module, with shared fixtures in `support/docs-check-test-helpers.mjs`.

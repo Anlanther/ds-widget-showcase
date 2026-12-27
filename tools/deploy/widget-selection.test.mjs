@@ -274,3 +274,114 @@ test("groups selected widgets into per-project matrix entries", () => {
         ]);
     }
 });
+
+test("reports app selection problems and unconstrained empty selections", () => {
+    const widgets = [
+        {
+            domainId: "core",
+            projectId: "project-a",
+            metadata: { type: "alpha" },
+            container: "widgets_alpha",
+            projectName: "widgets-alpha",
+            widgetName: "alpha",
+            widgetGroupDirectory: "examples",
+        },
+    ];
+    const apps = [
+        {
+            folderId: "empty-app",
+            id: "builtin:empty-app",
+            slug: "empty-app",
+            widgetTypes: [],
+        },
+        {
+            folderId: "bad-app",
+            id: "builtin:bad-app",
+            slug: "bad-app",
+            widgetTypes: ["alpha", "missing-widget"],
+        },
+    ];
+    assert.throws(
+        () =>
+            resolveWidgetSelection({
+                widgets,
+                apps,
+                selection: { app: "empty-app" },
+            }),
+        /- app "empty-app" has no workspace widget types\./,
+    );
+    assert.throws(
+        () =>
+            resolveWidgetSelection({
+                widgets,
+                apps,
+                selection: { app: "bad-app" },
+            }),
+        /- app "bad-app" references unknown widget type "missing-widget"\./,
+    );
+    assert.throws(
+        () => resolveWidgetSelection({ widgets: [], apps: [], selection: {} }),
+        /Widget deployment selection matched no widgets\.\nAvailable domains: \(none\)\.\nAvailable widgets: \(none\)\./,
+    );
+});
+
+test("groups widgets by project with validated versions and normalized build roots", () => {
+    const widget = {
+        metadata: { type: "alpha" },
+        projectId: "project-a",
+        widgetName: "alpha",
+        projectName: "widgets-alpha",
+        container: "widgets_alpha",
+        widgetGroupDirectory: "examples",
+        domainId: "core",
+        directory: "apps/widgets/core/examples/alpha",
+    };
+    const registry = new Map([
+        [
+            "project-a",
+            { projectId: "project-a", domainId: "core", e2eSuites: [] },
+        ],
+    ]);
+    assert.throws(
+        () =>
+            groupWidgetsByProject({
+                widgets: [widget],
+                registry,
+                version: "   ",
+            }),
+        /A deployment version is required to group widgets\./,
+    );
+    assert.throws(
+        () =>
+            groupWidgetsByProject({
+                widgets: [widget],
+                registry: new Map(),
+                version: "1.0.0",
+            }),
+        /Widget "alpha" belongs to unregistered project "project-a"\./,
+    );
+    assert.throws(
+        () =>
+            groupWidgetsByProject({
+                widgets: [widget],
+                registry,
+                version: "1.0.0+build",
+            }),
+        /Proposed release ID "project-a-1\.0\.0\+build" for project "project-a" is invalid\. Use a semver version without build metadata\./,
+    );
+    const grouped = groupWidgetsByProject({
+        widgets: [widget],
+        registry,
+        version: "1.0.0",
+        buildRootDirectory: "dist\\apps\\widgets\\",
+    });
+    assert.equal(
+        grouped[0].widgets[0].buildOutputPath,
+        "dist/apps/widgets/alpha/browser",
+    );
+    assert.equal(
+        grouped[0].widgets[0].sourceDirectory,
+        "apps/widgets/core/examples/alpha",
+    );
+    assert.deepEqual(grouped[0].requiredIntegrationSuites, []);
+});

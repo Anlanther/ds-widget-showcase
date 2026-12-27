@@ -1,33 +1,45 @@
 import { appendFileSync } from "node:fs";
+import { parseCliArgs } from "../shared/cli/cli-args.mjs";
 import {
     deploymentEnvironmentVariables,
     resolveEnvironment,
 } from "./environments.mjs";
 
+const RESOLVE_OPTION_DEFINITIONS = [
+    {
+        key: "environment",
+        flags: ["--environment"],
+        type: "string",
+        env: "DEPLOY_ENVIRONMENT",
+        defaultValue: "github-pages",
+        missingValue: "allow",
+    },
+    {
+        key: "target",
+        flags: ["--target"],
+        type: "string",
+        defaultValue: null,
+        missingValue: "allow",
+    },
+    {
+        key: "githubEnv",
+        flags: ["--github-env"],
+        type: "boolean",
+        defaultValue: false,
+    },
+    {
+        key: "json",
+        flags: ["--json"],
+        type: "boolean",
+        defaultValue: false,
+    },
+];
+
 function parseArguments(argv) {
-    const options = {
-        environment: process.env["DEPLOY_ENVIRONMENT"] ?? "github-pages",
-        target: null,
-        githubEnv: false,
-        json: false,
-    };
-    for (let index = 0; index < argv.length; index += 1) {
-        const argument = argv[index];
-        const next = argv[index + 1];
-        if (argument === "--environment") {
-            options.environment = next;
-            index += 1;
-        } else if (argument === "--target") {
-            options.target = next;
-            index += 1;
-        } else if (argument === "--github-env") {
-            options.githubEnv = true;
-        } else if (argument === "--json") {
-            options.json = true;
-        } else {
-            throw new Error(`Unknown argument "${argument}".`);
-        }
-    }
+    const options = parseCliArgs(argv, RESOLVE_OPTION_DEFINITIONS, {
+        env: process.env,
+        allowInlineValues: false,
+    });
     if (!options.target) {
         throw new Error("Provide --target showcase or --target storybook.");
     }

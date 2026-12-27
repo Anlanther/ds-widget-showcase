@@ -4,13 +4,11 @@ import { fileURLToPath } from "node:url";
 import {
     readContainedName,
     readDevServerPort,
-} from "./widget-config-readers.mjs";
-import { readMetadataFromConstants } from "./widget-metadata.mjs";
-import {
-    scanWorkspaceProjects,
-    toPosixPath,
-} from "./widget-inventory-scan.mjs";
-import { readInteropMessageWireValues } from "./interop-wire-values.mjs";
+} from "./widgets/widget-config-readers.mjs";
+import { readMetadataFromConstants } from "./widgets/widget-metadata.mjs";
+import { toPosixPath } from "../shared/text/text.mjs";
+import { scanWorkspaceProjects } from "./widgets/widget-inventory-scan.mjs";
+import { readInteropMessageWireValues } from "./widgets/interop-wire-values.mjs";
 import { readDomainGroupRegistry } from "./domain-groups.mjs";
 
 export const DEFAULT_WORKSPACE_ROOT = path.resolve(
