@@ -1,10 +1,10 @@
 import { Component, inject } from "@angular/core";
 import { WidgetDialogStore } from "../../state/widget-dialog/widget-dialog.store";
-import { WidgetDialogCard } from "./widget-dialog-card";
+import { WidgetDialogWindow } from "./widget-dialog-window";
 
 @Component({
     selector: "app-widget-dialog-host",
-    imports: [WidgetDialogCard],
+    imports: [WidgetDialogWindow],
     templateUrl: "./widget-dialog-host.html",
     styleUrl: "./widget-dialog-host.scss",
 })

@@ -28,7 +28,7 @@ apps/widgets/core/data-display/core-grid/
     constants/core-grid.metadata.ts
 ```
 
-The widget shell in [core-grid.ts](../src/app/core-grid.ts) keeps the single `host` input, frame chrome, `ds-button-toggle-group` mode switch toolbar, Edit mode action with Cancel and Send controls, interop channel and host action adaptation, and renders one grid component at a time.
+The widget content in [core-grid.ts](../src/app/core-grid.ts) keeps the single content `host` input, mode switch toolbar, Edit mode action with Cancel and Send controls, interop channel and host action adaptation, and renders one grid component at a time inside `app-widget-content`; the host owns the frame and frame actions.
 The editable grid presentation lives in [core-grid-editable-grid.ts](../src/app/components/core-grid-editable-grid/core-grid-editable-grid.ts): the edit bar, validation and save banners, and the editable `<ag-grid-angular>` with its modules, pagination configuration, and theme.
 The server grid presentation lives in [core-grid-server-grid.ts](../src/app/components/core-grid-server-grid/core-grid-server-grid.ts): the query error banner, the Infinite Row Model `<ag-grid-angular>`, and the external `ds-paginator`.
 Both child components inject the component-provided `CoreGridStore` and `CoreGridGridSession`, which are listed in `CoreGrid`'s `providers` array so each widget placement gets its own isolated state and lifetime, and they receive the grid action context as an input.

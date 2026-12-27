@@ -10,7 +10,7 @@ See [ADR 0003](../../../docs/adr/0003-widget-remotes-contract-and-interop.md) an
 - `HostCommandType.AppOpen` (`app.open`) validates the target app and optional workspace, checks the navigation lock, opens or activates the app tab, and selects the target workspace.
 - `HostCommandType.NavigationSetLocked` (`navigation.setLocked`) updates `NavigationLockService.locked`.
 - `HostCommandType.NotificationShow` (`notification.show`) validates the message, variant, and surface, adds bell notifications to `NotificationCenterService`, and shows snackbars through `DsSnackbarService`.
-- `HostCommandType.WidgetDialogOpen` (`widget.openDialog`) validates the payload, resolves the target widget by `widgetType` through `WidgetCatalog`, checks access for the active workspace, and opens a host-owned resizable dialog rendered with `RemoteWidget`; see [widget-dialogs.md](./widget-dialogs.md).
+- `HostCommandType.WidgetDialogOpen` (`widget.openDialog`) validates the payload including optional `movable` and `confirmClose` booleans, resolves the target widget by `widgetType` through `WidgetCatalog`, checks access for the active workspace, and opens a host-owned resizable window rendered with `RemoteWidget` and the host-owned window frame; see [widget-dialogs.md](./widget-dialogs.md).
 
 The host advertises apps from the shared backend catalog through `AppCatalogStore.cards()`, merging open tab workspaces or `createAppTab(card)` workspaces into `HostAppTarget` entries.
 Catalog edits and deletions update host targets reactively, and `app.open` resolves cards from the catalog, so a deleted app returns `{ ok: false, reason }`.

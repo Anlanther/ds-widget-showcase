@@ -35,7 +35,7 @@ Access control must be backend-authoritative with groups, roles, and capabilitie
 ### Widget-local state and generic persistence
 
 - Give complex widget-local state a component-provided store at `src/app/state/<name>.store.ts`, listed in the widget `providers` so each placement gets an isolated instance destroyed with the component; keep simple widgets on component-local signals.
-- Have the store own signals, resources, and stateful controllers, expose readonly signals and intent methods, and keep host inputs, frame chrome, channel adaptation, templates, and imperative AG Grid bindings in the component or a companion binding service.
+- Have the store own signals, resources, and stateful controllers, expose readonly signals and intent methods, and keep host inputs, channel adaptation, templates, and imperative AG Grid bindings in the component or a companion binding service; the host owns frame chrome and frame actions.
 - Pass host identity signals and `onAction` to the store, prefix `debugName` values with the store name, and keep pure helpers alongside the store.
 - Persist widget-owned state per signed-in user in the local backend under `users[userId].widgetState` via `GET`/`PUT /api/me/widget-state`, keyed by `widgetStateKey({ appId, workspaceId, widgetId, key })` with `encodeURIComponent` segments joined by `:`.
 - Enforce a generic `{ schemaVersion: number, state: object }` envelope with backend validation of key length, finite version, object state, per-entry and total payload size; never validate widget-specific fields in the backend, and allow any authenticated user to read and write their own widget state.

@@ -59,6 +59,7 @@ Production hosting, endpoints, credentials, storage, and named release approvers
 - Require immutable remote-entry paths `/releases/widgets/<project>/<widget>/<version>/remoteEntry.js` on approved origins without query strings or fragments.
 - Implement minimal semver range satisfaction in `tools/releases/records/semver.mjs` and require the host contract version and every installed singleton version to satisfy its range; reject unknown singletons, invalid ranges, duplicate widget types or containers, unapproved origins, mismatched ownership, and missing or failed integration evidence before catalogue publication.
 - Keep state schema versions in release descriptors and require rollback procedures to keep widget state readable across the rollback window or document recovery; treat `loaded-first` sharing as local preview behavior only.
+- When the host contract changes across a major version, update widget metadata, release fixture descriptors, pointers, and compatibility tests together as a coordinated cutover; keep incompatible historical records out of active pointers and document any archival policy.
 
 ### Manual widget deployment workflow and mock environment
 

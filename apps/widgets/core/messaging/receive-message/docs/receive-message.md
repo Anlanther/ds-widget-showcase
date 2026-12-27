@@ -5,7 +5,7 @@ It is an independent Module Federation remote under `apps/widgets/core/messaging
 
 ## Behavior
 
-- Declares the single `host` input typed as `WidgetHostInputs`, including `appId`, `widgetId`, `workspaceId`, `onAction`, and widget frame chrome fields.
+- Declares the single content `host` input typed as `WidgetHostInputs`, including `appId`, `widgetId`, `workspaceId`, and `onAction`; the host owns the widget frame.
 - Creates an interop client with `injectInterop(widgetHostIdentity(this.host))`.
 - Shows the current app channel using `appChannelSelectionLabel()`.
 - Lets the user choose which message types to subscribe to with a multiple chip list; by default all message types are selected.

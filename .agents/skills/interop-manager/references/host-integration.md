@@ -5,15 +5,15 @@ The guiding rule is that interop contracts and runtime are shared, while showcas
 
 ## Ownership boundary
 
-| Concern                                                                                                                         | Owner                 |
-| ------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| `InteropService`, `injectInterop`, message catalog, channel model, channel wire helpers, `HostCommandService`                   | `libs/interop`        |
-| `AppChannelStore`, `AppChannelPersistence`, channel selector and option constants                                               | `apps/showcase`       |
-| `AppCatalogStore`, `AppCatalogPersistence`, shell catalog reconciliation                                                        | `apps/showcase`       |
-| Shared app and workspace catalog records and `/api/apps` routes                                                                 | `tools/local-backend` |
-| `ShowcaseHostBridge`, `NavigationLockService`, `NotificationCenterService`, notification UI                                     | `apps/showcase`       |
-| `WidgetDialogStore`, `WidgetDialogHost`, `WidgetDialogCard`, host dialog validation, sizing memory, and transient state cleanup | `apps/showcase`       |
-| `WidgetAction`, `onAction`, widget contract, metadata, non-persisted shared widget seed state, generic persisted widget state   | `libs/shared-state`   |
+| Concern                                                                                                                                                   | Owner                 |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `InteropService`, `injectInterop`, message catalog, channel model, channel wire helpers, `HostCommandService`                                             | `libs/interop`        |
+| `AppChannelStore`, `AppChannelPersistence`, channel selector and option constants                                                                         | `apps/showcase`       |
+| `AppCatalogStore`, `AppCatalogPersistence`, shell catalog reconciliation                                                                                  | `apps/showcase`       |
+| Shared app and workspace catalog records and `/api/apps` routes                                                                                           | `tools/local-backend` |
+| `ShowcaseHostBridge`, `NavigationLockService`, `NotificationCenterService`, notification UI                                                               | `apps/showcase`       |
+| `WidgetDialogStore`, `WidgetDialogHost`, `WidgetDialogWindow`, host dialog validation, movement, confirmation, sizing memory, and transient state cleanup | `apps/showcase`       |
+| `WidgetAction`, `onAction`, content-only widget contract, metadata, non-persisted shared widget seed state, generic persisted widget state                | `libs/shared-state`   |
 
 Keep pure helpers in `interop` only when they operate on the interop contracts without importing showcase services.
 Do not move showcase stores, routes, capability checks, notification UI, or backend endpoint paths into `libs/interop`.
@@ -36,14 +36,14 @@ Do not move showcase stores, routes, capability checks, notification UI, or back
 4. Keep validation and user-facing failure reasons in the host adapter so widgets can show inline feedback.
 5. Return `{ ok: false, reason }` when no host is connected or when a handler throws.
 6. Update `libs/interop/docs/host-commands.md`, `apps/showcase/docs/host-commands.md`, and the showcase console demo when its behavior changes.
-7. For `WidgetDialogOpen`, validate `widgetType`, bounded `title`, bounded flat string `context`, and finite positive `size` in `WidgetDialogStore`; require an active workspace; reject missing, disabled, or hidden targets with `{ ok: false, reason }`; allow locked targets read-only; and finalize transient `dialog:<uuid>` state after the target component destroys.
+7. For `WidgetDialogOpen`, validate `widgetType`, bounded `title`, bounded flat string `context`, finite positive `size`, and optional boolean `movable` and `confirmClose` in `WidgetDialogStore`; require an active workspace; reject missing, disabled, or hidden targets with `{ ok: false, reason }`; allow locked targets read-only; render a host-owned headerless `ds-dialog` with the window frame; and finalize transient `dialog:<uuid>` state after the target component destroys.
 
 ## Widget-side usage
 
 - Inject `HostCommandService` from `@interop/interop` for host capabilities.
 - Build commands with `HostCommandType` enum members, not raw wire strings.
 - Read `connected`, `apps`, and `navigationLocked` signals for reactive host state.
-- Keep `onAction` for per-widget frame and notice intents; do not route host commands through `onAction` or channels.
+- Keep `onAction` for per-widget content and notice intents such as `notify`; host frame actions are emitted directly by the host-owned frame, and host commands are not routed through `onAction` or channels.
 - Open another widget in a host dialog only through `HostCommandType.WidgetDialogOpen` with a stable `widgetType`; read optional context from `host().dialog?.context` in the target widget and never import a peer widget or add a dialog message type.
 
 ## Validation

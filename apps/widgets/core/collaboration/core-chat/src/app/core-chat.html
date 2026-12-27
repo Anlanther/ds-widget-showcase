@@ -1,21 +1,4 @@
-<app-widget-frame
-    data-test="wframe-root"
-    [title]="host().title"
-    [subtitle]="host().subtitle"
-    [icon]="host().icon"
-    [iconTone]="host().iconTone"
-    [tags]="host().tags"
-    [cols]="host().cols"
-    [rows]="host().rows"
-    [manageable]="host().manageable"
-    [collapsible]="host().collapsible"
-    [collapsed]="host().collapsed"
-    [hideHeader]="host().hideHeader"
-    [transparentBackground]="host().transparentBackground"
-    (edit)="requestEdit()"
-    (remove)="requestRemove()"
-    (toggleCollapse)="requestToggleCollapse()"
->
+<app-widget-content>
     <div class="core-chat" data-test="core-chat">
         <div class="core-chat__layout">
             <aside class="core-chat__history" data-test="core-chat-history">
@@ -125,4 +108,4 @@
         </p>
         } }
     </ds-dialog>
-</app-widget-frame>
+</app-widget-content>

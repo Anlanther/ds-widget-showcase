@@ -1,14 +1,17 @@
 import { Component } from "@angular/core";
+import { WidgetPreviewShell } from "@widget-frame/widget-frame";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
 import { ShowcaseConsole } from "../app/showcase-console";
 import SHOWCASE_CONSOLE_WIDGET_METADATA from "../app/constants/showcase-console.metadata";
 
 @Component({
     selector: "app-remote-root",
-    imports: [ShowcaseConsole],
+    imports: [WidgetPreviewShell, ShowcaseConsole],
     template: `
         <main class="remote-shell">
-            <app-showcase-console [host]="host" />
+            <app-widget-preview-shell [metadata]="metadata">
+                <app-showcase-console [host]="host" />
+            </app-widget-preview-shell>
         </main>
     `,
     styles: `
@@ -22,6 +25,7 @@ import SHOWCASE_CONSOLE_WIDGET_METADATA from "../app/constants/showcase-console.
         .remote-shell {
             max-width: 720px;
             margin: 0 auto;
+            height: 640px;
         }
     `,
 })
@@ -31,20 +35,6 @@ export class RemoteShell {
         widgetId: "preview",
         workspaceId: "preview",
         appId: "preview",
-        title: "Showcase Console Widget",
-        subtitle: "Standalone remote preview",
-        icon: "code",
-        iconTone: "primary",
-        badgeVariant: "neutral",
-        tags: this.metadata.tags,
-        cols: this.metadata.defaultCols,
-        rows: this.metadata.defaultRows,
-        manageable: false,
-        collapsible: false,
-        collapsed: false,
-        hideHeader: this.metadata.frame?.hideHeader ?? false,
-        transparentBackground:
-            this.metadata.frame?.transparentBackground ?? false,
         onAction: () => undefined,
     };
 }

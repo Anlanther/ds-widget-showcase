@@ -22,6 +22,7 @@ import type { WorkspaceLayoutMode } from "../../../models/workbench.model";
 import type {
     WorkspaceGridLayoutChange,
     WorkspaceGridWidgetAction,
+    WorkspaceGridWidgetFrameAction,
     WorkspaceWidgetView,
 } from "../workspace-grid.model";
 import { WorkspaceWidgetSlot } from "../workspace-widget-slot/workspace-widget-slot";
@@ -59,6 +60,7 @@ export class WorkspaceGridCanvas {
 
     readonly layoutChange = output<WorkspaceGridLayoutChange>();
     readonly widgetAction = output<WorkspaceGridWidgetAction>();
+    readonly frameAction = output<WorkspaceGridWidgetFrameAction>();
 
     protected readonly entries = linkedSignal<
         {

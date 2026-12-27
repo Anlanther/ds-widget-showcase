@@ -18,6 +18,7 @@
                 [manageable]="canManageWidgets() && !view.locked"
                 [collapsed]="view.collapsed"
                 (action)="widgetAction.emit($event)"
+                (frameAction)="frameAction.emit($event)"
             />
         </div>
         @if (canManageWidgets() && !view.locked) {

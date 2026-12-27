@@ -4,7 +4,7 @@ import { DsBadge, DsButton, DsEmptyState } from "@design-system/ui";
 import { OrderService } from "@order-service/order-service";
 import type { Order } from "@order-service/order-service";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
-import { WidgetFrame } from "@widget-frame/widget-frame";
+import { WidgetContent } from "@widget-frame/widget-frame";
 import { firstValueFrom } from "rxjs";
 import {
     ORDER_BLOTTER_COLUMNS,
@@ -40,12 +40,12 @@ function toOrderBlotterRow(order: Order): OrderBlotterRow {
 @Component({
     selector: "app-order-blotter",
     imports: [
+        WidgetContent,
         DsBadge,
         DsButton,
         DsEmptyState,
         DsTable,
         DsTableCell,
-        WidgetFrame,
     ],
     templateUrl: "./order-blotter.html",
     styleUrl: "./order-blotter.scss",
@@ -101,15 +101,6 @@ export class OrderBlotter {
         this.ordersResource.reload();
     }
 
-    protected requestEdit(): void {
-        this.host().onAction({ type: "edit" });
-    }
 
-    protected requestRemove(): void {
-        this.host().onAction({ type: "remove" });
-    }
 
-    protected requestToggleCollapse(): void {
-        this.host().onAction({ type: "toggle-collapse" });
-    }
 }

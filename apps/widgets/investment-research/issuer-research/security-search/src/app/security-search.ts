@@ -19,13 +19,13 @@ import {
 import type { ResearchInstrumentSelectedPayload } from "@interop/interop";
 import { widgetHostIdentity } from "@shared-state/shared-state";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
-import { WidgetFrame } from "@widget-frame/widget-frame";
+import { WidgetContent } from "@widget-frame/widget-frame";
 import { firstValueFrom } from "rxjs";
 import { SECURITY_SEARCH_PAYLOAD_SCHEME } from "./constants/security-search.constants";
 
 @Component({
     selector: "app-security-search",
-    imports: [DsButton, DsEmptyState, DsInput, WidgetFrame],
+    imports: [WidgetContent, DsButton, DsEmptyState, DsInput],
     templateUrl: "./security-search.html",
     styleUrl: "./security-search.scss",
     host: {
@@ -117,17 +117,5 @@ export class SecuritySearch {
 
     protected reload(): void {
         this.instrumentsResource.reload();
-    }
-
-    protected requestEdit(): void {
-        this.host().onAction({ type: "edit" });
-    }
-
-    protected requestRemove(): void {
-        this.host().onAction({ type: "remove" });
-    }
-
-    protected requestToggleCollapse(): void {
-        this.host().onAction({ type: "toggle-collapse" });
     }
 }

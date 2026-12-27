@@ -1,5 +1,5 @@
 import { Component, effect, inject, input } from "@angular/core";
-import { DsBadge, DsButton, DsDesignSystemService } from "@design-system/ui";
+import { DsButton, DsDesignSystemService } from "@design-system/ui";
 import {
     DsButtonToggleGroup,
     type DsButtonToggleOption,
@@ -12,7 +12,7 @@ import {
 } from "@interop/interop";
 import { widgetHostIdentity } from "@shared-state/shared-state";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
-import { WidgetFrame, WidgetFrameHeader } from "@widget-frame/widget-frame";
+import { WidgetContent } from "@widget-frame/widget-frame";
 import type { Order } from "@order-service/order-service";
 import {
     enableGridDevValidations,
@@ -29,9 +29,7 @@ enableGridDevValidations();
 @Component({
     selector: "app-core-grid",
     imports: [
-        WidgetFrame,
-        WidgetFrameHeader,
-        DsBadge,
+        WidgetContent,
         DsButton,
         DsButtonToggleGroup,
         CoreGridEditableGrid,
@@ -89,17 +87,8 @@ export class CoreGrid {
         );
     }
 
-    protected requestEdit(): void {
-        this.host().onAction({ type: "edit" });
-    }
 
-    protected requestRemove(): void {
-        this.host().onAction({ type: "remove" });
-    }
 
-    protected requestToggleCollapse(): void {
-        this.host().onAction({ type: "toggle-collapse" });
-    }
 
     protected onModeChange(value: DsButtonToggleValue): void {
         if (value === "editable" || value === "server") {

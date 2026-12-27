@@ -19,7 +19,7 @@ test("validates literal fields in rule order", () => {
             tags: [],
             publishes: [],
             subscribes: [],
-            hostContractRange: "^1.0.0",
+            hostContractRange: "^2.0.0",
             requiredSingletons: {},
             stateSchemaVersion: 1,
             frame: { hideHeader: false, transparentBackground: false },
@@ -82,7 +82,7 @@ test("applies defaults without replacing provided values", () => {
             tags: [],
             publishes: [],
             subscribes: [],
-            hostContractRange: "^1.0.0",
+            hostContractRange: "^2.0.0",
             requiredSingletons: {},
             stateSchemaVersion: 1,
             frame: {

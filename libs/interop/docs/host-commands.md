@@ -6,12 +6,12 @@ See [ADR 0003](../../../docs/adr/0003-widget-remotes-contract-and-interop.md) fo
 
 ## Command types
 
-| Enum member                           | Wire value             | Payload interface                | Payload shape                                                                                                                                                                        |
-| ------------------------------------- | ---------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `HostCommandType.AppOpen`             | `app.open`             | `HostAppOpenPayload`             | `{ readonly appId: string; readonly workspaceId?: string }`                                                                                                                          |
-| `HostCommandType.NavigationSetLocked` | `navigation.setLocked` | `HostNavigationSetLockedPayload` | `{ readonly locked: boolean }`                                                                                                                                                       |
-| `HostCommandType.NotificationShow`    | `notification.show`    | `HostNotificationShowPayload`    | `{ readonly notification: HostNotificationRequest }`                                                                                                                                 |
-| `HostCommandType.WidgetDialogOpen`    | `widget.openDialog`    | `HostWidgetDialogOpenPayload`    | `{ readonly widgetType: string; readonly title?: string; readonly context?: Readonly<Record<string, string>>; readonly size?: { readonly width: number; readonly height: number } }` |
+| Enum member                           | Wire value             | Payload interface                | Payload shape                                                                                                                                                                                                                                     |
+| ------------------------------------- | ---------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `HostCommandType.AppOpen`             | `app.open`             | `HostAppOpenPayload`             | `{ readonly appId: string; readonly workspaceId?: string }`                                                                                                                                                                                       |
+| `HostCommandType.NavigationSetLocked` | `navigation.setLocked` | `HostNavigationSetLockedPayload` | `{ readonly locked: boolean }`                                                                                                                                                                                                                    |
+| `HostCommandType.NotificationShow`    | `notification.show`    | `HostNotificationShowPayload`    | `{ readonly notification: HostNotificationRequest }`                                                                                                                                                                                              |
+| `HostCommandType.WidgetDialogOpen`    | `widget.openDialog`    | `HostWidgetDialogOpenPayload`    | `{ readonly widgetType: string; readonly title?: string; readonly context?: Readonly<Record<string, string>>; readonly size?: { readonly width: number; readonly height: number }; readonly movable?: boolean; readonly confirmClose?: boolean }` |
 
 `HostCommand` is a discriminated union built from `HostCommandType` and `HostCommandPayloadMap`.
 `HostCommandResult` is `{ ok: true }` or `{ ok: false, reason }`.
@@ -22,7 +22,7 @@ See [ADR 0003](../../../docs/adr/0003-widget-remotes-contract-and-interop.md) fo
 - `HostAppWorkspace` describes an addressable workspace with `id` and `label`.
 - `HostAppTarget` describes an addressable app with `appId`, `name`, `icon`, and its `HostAppWorkspace` list.
 - `HostNotificationRequest` carries an optional `title`, a `message`, a `variant` from `neutral`, `info`, `success`, `warning`, or `danger`, and a `surface` of `bell`, `snackbar`, or `both`.
-- `HostWidgetDialogOpenPayload` carries the target `widgetType`, an optional dialog `title`, an optional flat string `context` map, and an optional preferred `size` with finite positive `width` and `height`.
+- `HostWidgetDialogOpenPayload` carries the target `widgetType`, an optional dialog `title`, an optional flat string `context` map, an optional preferred `size` with finite positive `width` and `height`, and optional `movable` and `confirmClose` booleans. `movable` defaults to `true`; `confirmClose` defaults to `false`.
 
 ## `HostCommandService`
 
@@ -39,12 +39,12 @@ Showcase connects [`ShowcaseHostBridge`](../../../apps/showcase/src/app/core/hos
 The bridge switches on `HostCommandType`, handles workspace-targeted app opening, session navigation lock updates, notification delivery to the tab bar notification center and snackbar service, and widget dialog opening through the route-scoped showcase `WidgetDialogStore`.
 The bridge, navigation lock, notification center, and widget dialogs remain showcase-owned because they depend on showcase navigation, capabilities, and UI.
 `widget.openDialog` targets a widget by its stable `WidgetMetadata.type`, requires an active workspace, and rejects missing, disabled, or hidden targets with `{ ok: false, reason }`.
-The host resolves the target through `WidgetCatalog`, renders it with `RemoteWidget` in a host-owned `ds-dialog`, creates a transient `dialog:<uuid>` instance, and passes optional read-only context through `host().dialog.context`.
+The host resolves the target through `WidgetCatalog`, renders it with `RemoteWidget` in a host-owned headerless `ds-dialog` with the host-owned window frame, creates a transient `dialog:<uuid>` instance, and passes optional read-only context through `host().dialog.context`.
 Opening a widget dialog is a host command rather than a new interop message type.
 See [showcase host commands](../../../apps/showcase/docs/host-commands.md) and [showcase widget dialogs](../../../apps/showcase/docs/widget-dialogs.md) for the host behaviour and the navigation lock rules.
 
 ## Relationship to other contracts
 
-- `WidgetAction` and `onAction` remain the per-widget intent path for frame edit, remove, and local transient feedback actions in `@shared-state/shared-state`.
+- `WidgetAction` and `onAction` remain the per-widget content intent path, such as `notify`, in `@shared-state/shared-state`; host frame actions are emitted directly by the host-owned frame.
 - `InteropService` owns the app-scoped pub/sub channel for widget-to-widget messages; see [channels and messaging](./channels-and-messaging.md).
 - `HostCommandService` owns host-level navigation, lock, notification, and widget dialog capabilities without widget-specific state types.

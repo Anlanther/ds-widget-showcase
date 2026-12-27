@@ -1,14 +1,17 @@
 import { Component } from "@angular/core";
+import { WidgetPreviewShell } from "@widget-frame/widget-frame";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
 import { CreditRatings } from "../app/credit-ratings";
 import CREDIT_RATINGS_WIDGET_METADATA from "../app/constants/credit-ratings.metadata";
 
 @Component({
     selector: "app-remote-root",
-    imports: [CreditRatings],
+    imports: [WidgetPreviewShell, CreditRatings],
     template: `
         <main class="remote-shell">
-            <app-credit-ratings [host]="host" />
+            <app-widget-preview-shell [metadata]="metadata">
+                <app-credit-ratings [host]="host" />
+            </app-widget-preview-shell>
         </main>
     `,
     styles: `
@@ -22,6 +25,7 @@ import CREDIT_RATINGS_WIDGET_METADATA from "../app/constants/credit-ratings.meta
         .remote-shell {
             max-width: 720px;
             margin: 0 auto;
+            height: 640px;
         }
     `,
 })
@@ -31,20 +35,6 @@ export class RemoteShell {
         widgetId: "preview",
         workspaceId: "preview",
         appId: "preview",
-        title: "Credit Ratings Widget",
-        subtitle: "Standalone remote preview",
-        icon: "target",
-        iconTone: "primary",
-        badgeVariant: "neutral",
-        tags: this.metadata.tags,
-        cols: this.metadata.defaultCols,
-        rows: this.metadata.defaultRows,
-        manageable: false,
-        collapsible: false,
-        collapsed: false,
-        hideHeader: this.metadata.frame?.hideHeader ?? false,
-        transparentBackground:
-            this.metadata.frame?.transparentBackground ?? false,
         onAction: () => undefined,
     };
 }

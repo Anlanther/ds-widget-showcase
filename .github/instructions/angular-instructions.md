@@ -25,7 +25,8 @@ Applies to Angular applications, libraries and widget remotes in `apps/` and `li
 - Put components shared by multiple widgets in `@widget-kit/<domain>` through `widget-kit-manager`, record maintainers, reviewers and supported consumers in the owning project's `sharedPackages` registry entry, and keep widget-specific adapters in each widget; never import one widget remote from another or from a shared library
 - Keep host context at the widget boundary: pass IDs and data to shared widget components through inputs and adapt their outputs to `host().onAction`
 - Widgets read optional dialog context only from `host().dialog?.context`, validate identifiers before querying data, and render normally when `dialog` is absent; never import a peer widget or render a widget dialog directly.
-- Host-owned widget dialogs use `WidgetDialogStore`, `WidgetDialogHost`, and `RemoteWidget` with `ds-dialog` `fill`, `resizable`, and `maximizable` inputs; host code owns dialog sizing, maximize state, active-workspace validation, and transient widget-state pruning.
+- Widget remotes render content only and never render `app-widget-frame`; the host wraps remote widgets in host-owned `WidgetFrame` workspace, window, or preview variants and supplies all chrome and frame actions.
+- Host-owned widget dialogs use `WidgetDialogStore`, `WidgetDialogHost`, `WidgetDialogWindow`, and `RemoteWidget` with a headerless `ds-dialog` and window frame; host code owns dialog sizing, movement, maximize state, close confirmation, active-workspace validation, and transient widget-state pruning.
 - Do NOT use `ngClass`, use `class` bindings instead
 - Do NOT use `ngStyle`, use `style` bindings instead
 - Do NOT import `CommonModule`, import only the directives and pipes the template uses, such as `AsyncPipe` or `DatePipe` for template-only formatting

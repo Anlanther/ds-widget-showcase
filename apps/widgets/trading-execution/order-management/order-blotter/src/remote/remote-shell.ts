@@ -1,14 +1,17 @@
 import { Component } from "@angular/core";
+import { WidgetPreviewShell } from "@widget-frame/widget-frame";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
 import { OrderBlotter } from "../app/order-blotter";
 import ORDER_BLOTTER_WIDGET_METADATA from "../app/constants/order-blotter.metadata";
 
 @Component({
     selector: "app-remote-root",
-    imports: [OrderBlotter],
+    imports: [WidgetPreviewShell, OrderBlotter],
     template: `
         <main class="remote-shell">
-            <app-order-blotter [host]="host" />
+            <app-widget-preview-shell [metadata]="metadata">
+                <app-order-blotter [host]="host" />
+            </app-widget-preview-shell>
         </main>
     `,
     styles: `
@@ -22,6 +25,7 @@ import ORDER_BLOTTER_WIDGET_METADATA from "../app/constants/order-blotter.metada
         .remote-shell {
             max-width: 720px;
             margin: 0 auto;
+            height: 640px;
         }
     `,
 })
@@ -31,20 +35,6 @@ export class RemoteShell {
         widgetId: "preview",
         workspaceId: "preview",
         appId: "preview",
-        title: "Order Blotter Widget",
-        subtitle: "Standalone remote preview",
-        icon: "activity",
-        iconTone: "primary",
-        badgeVariant: "neutral",
-        tags: this.metadata.tags,
-        cols: this.metadata.defaultCols,
-        rows: this.metadata.defaultRows,
-        manageable: false,
-        collapsible: false,
-        collapsed: false,
-        hideHeader: this.metadata.frame?.hideHeader ?? false,
-        transparentBackground:
-            this.metadata.frame?.transparentBackground ?? false,
         onAction: () => undefined,
     };
 }

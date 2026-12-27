@@ -1,21 +1,4 @@
-<app-widget-frame
-    data-test="wframe-root"
-    [title]="host().title"
-    [subtitle]="host().subtitle"
-    [icon]="host().icon"
-    [iconTone]="host().iconTone"
-    [tags]="host().tags"
-    [cols]="host().cols"
-    [rows]="host().rows"
-    [manageable]="host().manageable"
-    [collapsible]="host().collapsible"
-    [collapsed]="host().collapsed"
-    [hideHeader]="host().hideHeader"
-    [transparentBackground]="host().transparentBackground"
-    (edit)="requestEdit()"
-    (remove)="requestRemove()"
-    (toggleCollapse)="requestToggleCollapse()"
->
+<app-widget-content>
     <ds-input
         type="search"
         data-test="secsearch-query"
@@ -85,4 +68,4 @@
         }
     </ul>
     }
-</app-widget-frame>
+</app-widget-content>

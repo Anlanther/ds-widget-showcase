@@ -1,43 +1,60 @@
 <section
     class="widget-frame"
-    [class.widget-frame--collapsed]="effectiveCollapsed()"
+    [class.widget-frame--window]="isWindow()"
+    [class.widget-frame--preview]="variant() === 'preview'"
+    [class.widget-frame--collapsed]="isCollapsed()"
     [class.widget-frame--transparent]="transparentBackground()"
     data-test="wframe-shell"
-    [attr.data-collapsed]="effectiveCollapsed() ? 'true' : null"
-    [attr.data-headerless]="hideHeader() ? 'true' : null"
+    [attr.data-variant]="variant()"
+    [attr.data-collapsed]="isCollapsed() ? 'true' : null"
+    [attr.data-headerless]="isHeaderless() ? 'true' : null"
     [attr.aria-label]="title()"
     [attr.aria-busy]="loading() ? 'true' : null"
 >
-    @if (!hideHeader()) {
+    @if (!isHeaderless()) {
     <header class="widget-frame__header" data-test="wframe-header">
         <div class="widget-frame__heading" data-test="wframe-heading">
-            @if (!effectiveCollapsed() && manageable()) {
+            @if (isWorkspace() && !isCollapsed() && manageable()) {
             <ds-drag-handle
                 class="widget-drag-handle"
                 [label]="'Move ' + title()"
             />
+            } @if (showMoveHandle()) {
+            <span
+                class="widget-frame__move-handle"
+                data-test="wframe-move"
+                (pointerdown)="onMoveStart($event)"
+            >
+                <ds-drag-handle [label]="'Move ' + title()" />
+            </span>
             } @if (icon()) {
             <ds-icon-tile [icon]="icon()!" [tone]="iconTone()" scale="sm" />
             }
             <h2
                 class="widget-frame__title"
+                data-test="wframe-title"
                 [attr.title]="
                     subtitle() ? title() + ' – ' + subtitle() : title()
                 "
             >
                 {{ title() }}
             </h2>
-            @if (!effectiveCollapsed() && hasHeaderContent()) {
-            <div class="widget-frame__header-slot">
-                <ng-content select="[widgetFrameHeader]" />
-            </div>
+            @if (!isCollapsed() && badge()) {
+            <ds-badge
+                class="widget-frame__badge"
+                size="sm"
+                [variant]="badgeVariant()"
+                [dot]="badgeVariant() === 'success'"
+            >
+                {{ badge() }}
+            </ds-badge>
             }
             <div class="widget-frame__heading-actions">
-                @if (!effectiveCollapsed() && hasSize()) {
+                @if (!isCollapsed() && hasSize()) {
                 <span class="widget-frame__size">
                     {{ cols() }} × {{ rows() }}
                 </span>
-                } @if (!effectiveCollapsed() && manageable()) {
+                } @if (isWorkspace() && !isCollapsed() && manageable()) {
                 <div class="widget-frame__toolbar-actions">
                     <ds-icon-button
                         icon="edit"
@@ -54,25 +71,44 @@
                         (clicked)="onRemove()"
                     />
                 </div>
-                } @if (collapsible()) {
+                } @if (isWorkspace() && collapsible()) {
                 <ds-icon-button
                     data-test="wframe-collapse-toggle"
-                    [icon]="effectiveCollapsed() ? 'chevron-down' : 'chevron-up'"
+                    [icon]="isCollapsed() ? 'chevron-down' : 'chevron-up'"
                     [label]="
-                        effectiveCollapsed()
+                        isCollapsed()
                             ? 'Expand ' + title()
                             : 'Collapse ' + title()
                     "
                     size="sm"
-                    [expanded]="!effectiveCollapsed()"
+                    [expanded]="!isCollapsed()"
                     [controls]="contentId"
                     (clicked)="onToggleCollapse()"
                 />
-                }
+                } @if (isWindow()) { @if (canMaximize()) {
+                <ds-icon-button
+                    class="widget-frame__maximize"
+                    data-test="wframe-maximize"
+                    size="sm"
+                    shape="circle"
+                    [icon]="maximizeIcon()"
+                    [label]="maximizeLabel()"
+                    (clicked)="onToggleMaximize()"
+                />
+                } @if (canClose()) {
+                <ds-icon-button
+                    data-test="wframe-close"
+                    size="sm"
+                    shape="circle"
+                    icon="x"
+                    label="Close dialog"
+                    (clicked)="onClose()"
+                />
+                } }
             </div>
         </div>
     </header>
-    } @if (hideHeader() && manageable()) {
+    } @if (isHeaderless() && manageable()) {
     <div class="widget-frame__floating-actions">
         <ds-icon-button
             icon="edit"
@@ -85,7 +121,11 @@
     </div>
     }
 
-    <div class="widget-frame__body" [hidden]="effectiveCollapsed()">
+    <div
+        class="widget-frame__body"
+        [hidden]="isCollapsed()"
+        data-test="wframe-body"
+    >
         @if (loading()) {
         <ds-empty-state
             data-test="wframe-loading"
@@ -123,11 +163,6 @@
         >
             <ng-content />
         </div>
-
-        @if (hasFooter()) {
-        <footer class="widget-frame__footer" data-test="wframe-footer">
-            <ng-content select="[widgetFrameFooter]" />
-        </footer>
-        } }
+        }
     </div>
 </section>

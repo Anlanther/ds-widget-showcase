@@ -1,6 +1,5 @@
 import { Component, computed, inject, input, signal } from "@angular/core";
 import {
-    DsBadge,
     DsButton,
     DsEmptyState,
     DsIconButton,
@@ -24,11 +23,7 @@ import {
     widgetStateKey,
 } from "@shared-state/shared-state";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
-import {
-    WidgetFrame,
-    WidgetFrameFooter,
-    WidgetFrameHeader,
-} from "@widget-frame/widget-frame";
+import { WidgetContent, WidgetContentFooter } from "@widget-frame/widget-frame";
 import { CoreCompanyFilter } from "./components/company-filter/company-filter";
 import { CoreCountryFilter } from "./components/country-filter/country-filter";
 import { CoreDateFilter } from "./components/date-filter/date-filter";
@@ -45,11 +40,8 @@ import { CoreFilterStore } from "./state/core-filter.store";
 @Component({
     selector: "app-core-filter",
     imports: [
-        WidgetFrame,
-        WidgetFrameFooter,
-        WidgetFrameHeader,
+        WidgetContent, WidgetContentFooter,
         DsAccordion,
-        DsBadge,
         DsButton,
         DsEmptyState,
         DsExpansionPanel,
@@ -107,17 +99,8 @@ export class CoreFilter {
         );
     }
 
-    protected requestEdit(): void {
-        this.host().onAction({ type: "edit" });
-    }
 
-    protected requestRemove(): void {
-        this.host().onAction({ type: "remove" });
-    }
 
-    protected requestToggleCollapse(): void {
-        this.host().onAction({ type: "toggle-collapse" });
-    }
 
     protected onAddFilter(value: DsSelectValue): void {
         if (typeof value === "string" && isCoreFilterKey(value)) {

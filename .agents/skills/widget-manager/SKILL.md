@@ -59,8 +59,8 @@ Use `configuration/docs/widget-onboarding.md` for the complete onboarding sequen
 
 ## 3. Implement the widget
 
-Open `references/component-and-token-conventions.md` for the single `host` input contract, primitives, accessibility and token requirements.
-Widgets declare the single `host` input and derive `appId`, `widgetId` and `workspaceId` signals with `widgetHostIdentity(this.host)`.
+Open `references/component-and-token-conventions.md` for the content-only `host` input contract, `app-widget-content` layout, primitives, accessibility and token requirements.
+Widgets declare the single `host` input, derive `appId`, `widgetId` and `workspaceId` signals with `widgetHostIdentity(this.host)`, and render content only; the host owns `app-widget-frame` across workspace, dialog, and preview variants.
 Use `injectInterop()` and the `@interop/interop` message catalog for typed pub/sub instead of importing peer widgets or using DOM events.
 Open another widget only through `HostCommandType.WidgetDialogOpen` from `HostCommandService`, targeting its stable `widgetType`; read optional context from `host().dialog?.context` and never import or render a peer widget directly; see `references/widget-dialogs.md`.
 Keep all date and time logic in `DateService` from `@date-service/date-service`; format templates with `dsDate` from `@design-system/pipes` or template-only Angular `DatePipe`, and never use native Date APIs or direct Luxon in widget code.
@@ -92,7 +92,7 @@ Unavailable or failed remotes surface through the existing catalog and loading e
 4. Run ownership, port, interop and docs checks after metadata, tags, shared packages or docs change.
 5. Run `npm run stop:local` before showcase Playwright runs when backend, seed, composition or inventory changed.
 6. Follow `configuration/docs/widget-onboarding.md` for fixture setup, access rules, mobile checks and final validation.
-7. Run `tests/shell/widget-dialogs.spec.ts` and update `tests/shell/mobile.spec.ts` when widget dialog triggering, context consumption, resizing, or bottom-sheet behavior changes.
+7. Run `tests/shell/widget-dialogs.spec.ts` and update `tests/shell/mobile.spec.ts` when widget dialog triggering, context consumption, resizing, movement, close confirmation, or bottom-sheet behavior changes.
 
 ## 6. Report
 

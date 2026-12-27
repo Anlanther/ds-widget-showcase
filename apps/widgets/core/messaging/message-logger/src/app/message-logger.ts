@@ -20,21 +20,20 @@ import type {
 } from "@interop/interop";
 import { widgetHostIdentity } from "@shared-state/shared-state";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
-import { WidgetFrame, WidgetFrameHeader } from "@widget-frame/widget-frame";
+import { WidgetContent } from "@widget-frame/widget-frame";
 import { MESSAGE_LOGGER_HISTORY_LIMIT } from "./constants/message-logger.constants";
 import type { LoggedWidgetMessage } from "./models/message-logger.model";
 
 @Component({
     selector: "app-message-logger",
     imports: [
+        WidgetContent,
         DsDatePipe,
         DsBadge,
         DsButton,
         DsCard,
         DsEmptyState,
         DsInline,
-        WidgetFrame,
-        WidgetFrameHeader,
     ],
     templateUrl: "./message-logger.html",
     styleUrl: "./message-logger.scss",
@@ -62,17 +61,8 @@ export class MessageLogger {
         this.interop.subscribeAll((message) => this.log(message));
     }
 
-    protected requestEdit(): void {
-        this.host().onAction({ type: "edit" });
-    }
 
-    protected requestRemove(): void {
-        this.host().onAction({ type: "remove" });
-    }
 
-    protected requestToggleCollapse(): void {
-        this.host().onAction({ type: "toggle-collapse" });
-    }
 
     protected typeLabel(type: InteropMessageType): string {
         return INTEROP_MESSAGE_CATALOG[type].label;

@@ -104,6 +104,13 @@ export class DsDialog {
     private overlayRef: DsOverlayRef | null = null;
     private resizeObserver: ResizeObserver | null = null;
     private resizeGesture: DsDialogResizeGesture | null = null;
+    private moveGesture: {
+        pointerId: number;
+        startX: number;
+        startY: number;
+        startLeft: number;
+        startTop: number;
+    } | null = null;
     private viewportListener: (() => void) | null = null;
 
     readonly open = model<boolean>(false);
@@ -124,6 +131,11 @@ export class DsDialog {
     readonly minWidth = input<number>(DEFAULT_MIN_WIDTH);
     readonly minHeight = input<number>(DEFAULT_MIN_HEIGHT);
     readonly fill = input<boolean>(false);
+    readonly frameless = input<boolean>(false);
+    readonly movable = input<boolean>(false);
+    readonly beforeClose = input<
+        ((reason: DsDialogDismissReason) => boolean) | undefined
+    >(undefined);
     readonly maximizeLabel = input<string>("Maximize dialog");
     readonly restoreLabel = input<string>("Restore dialog");
     readonly resizeWidthLabel = input<string>("Resize dialog width");
@@ -177,12 +189,19 @@ export class DsDialog {
     protected readonly resizing = signal(false, {
         debugName: "dialog.resizing",
     });
+    protected readonly moving = signal(false, {
+        debugName: "dialog.moving",
+    });
     protected readonly compact = this.mediaQueries.matches(
         dsBreakpointDownQuery("sm"),
     );
     protected readonly canResize = computed(
         () => this.resizable() && !this.compact() && !this.maximized(),
         { debugName: "dialog.canResize" },
+    );
+    protected readonly canMove = computed(
+        () => this.movable() && !this.compact() && !this.maximized(),
+        { debugName: "dialog.canMove" },
     );
     protected readonly canMaximize = computed(
         () => this.maximizable() && !this.compact(),
@@ -264,6 +283,61 @@ export class DsDialog {
         this.overlayRef?.close(reason);
     }
 
+    startMove(event: PointerEvent): void {
+        if (!this.canMove() || event.button !== 0 || !event.isPrimary) {
+            return;
+        }
+        const element = this.dialogElement();
+        if (!element) {
+            return;
+        }
+        event.preventDefault();
+        this.pinPosition();
+        const rect = element.getBoundingClientRect();
+        element.setPointerCapture(event.pointerId);
+        this.moveGesture = {
+            pointerId: event.pointerId,
+            startX: event.clientX,
+            startY: event.clientY,
+            startLeft: rect.left,
+            startTop: rect.top,
+        };
+        this.moving.set(true);
+    }
+
+    protected onMoveMove(event: PointerEvent): void {
+        const gesture = this.moveGesture;
+        if (!gesture || gesture.pointerId !== event.pointerId) {
+            return;
+        }
+        const element = this.dialogElement();
+        if (!element) {
+            return;
+        }
+        const rect = element.getBoundingClientRect();
+        const left = gesture.startLeft + (event.clientX - gesture.startX);
+        const top = gesture.startTop + (event.clientY - gesture.startY);
+        this.positionState.set(
+            this.clampPosition(left, top, rect.width, rect.height),
+        );
+    }
+
+    protected onMoveEnd(event: PointerEvent): void {
+        const gesture = this.moveGesture;
+        if (!gesture || gesture.pointerId !== event.pointerId) {
+            return;
+        }
+        const element = this.dialogElement();
+        if (
+            element?.isConnected &&
+            element.hasPointerCapture(event.pointerId)
+        ) {
+            element.releasePointerCapture(event.pointerId);
+        }
+        this.moveGesture = null;
+        this.moving.set(false);
+    }
+
     protected onBackdropClick(): void {
         if (this.closeOnBackdrop()) {
             this.close("backdrop");
@@ -275,6 +349,7 @@ export class DsDialog {
             return;
         }
         this.cancelResize();
+        this.cancelMove();
         this.positionState.set(null);
         this.maximized.update((value) => !value);
     }
@@ -435,12 +510,15 @@ export class DsDialog {
             closeOnEscape: this.closeOnEscape(),
             closeOnOutsidePointer: false,
             density: this.size() ?? undefined,
+            beforeClose: (reason) =>
+                this.allowClose(reason as DsDialogDismissReason),
             onClose: (reason) => {
                 if (this.overlayRef !== ref) {
                     return;
                 }
                 this.overlayRef = null;
                 this.cancelResize();
+                this.cancelMove();
                 this.detachObservers();
                 untracked(() => {
                     this.resetInteractionState();
@@ -533,6 +611,21 @@ export class DsDialog {
         }
     }
 
+    private clampPosition(
+        left: number,
+        top: number,
+        width: number,
+        height: number,
+    ): DsDialogPosition {
+        const viewport = this.viewportSize();
+        const maxLeft = Math.max(0, viewport.width - width);
+        const maxTop = Math.max(0, viewport.height - height);
+        return {
+            left: Math.round(clamp(left, 0, maxLeft)),
+            top: Math.round(clamp(top, 0, maxTop)),
+        };
+    }
+
     private clampSize(
         width: number,
         height: number,
@@ -569,6 +662,14 @@ export class DsDialog {
         this.resized.emit({ width, height });
     }
 
+    private allowClose(reason: DsDialogDismissReason): boolean {
+        if (reason === "programmatic") {
+            return true;
+        }
+        const guard = this.beforeClose();
+        return guard ? guard(reason) : true;
+    }
+
     private cancelResize(): void {
         const gesture = this.resizeGesture;
         if (
@@ -581,10 +682,26 @@ export class DsDialog {
         this.resizing.set(false);
     }
 
+    private cancelMove(): void {
+        const gesture = this.moveGesture;
+        const element = this.dialogElement();
+        if (
+            gesture &&
+            element?.isConnected &&
+            element.hasPointerCapture(gesture.pointerId)
+        ) {
+            element.releasePointerCapture(gesture.pointerId);
+        }
+        this.moveGesture = null;
+        this.moving.set(false);
+    }
+
     private resetInteractionState(): void {
         this.positionState.set(null);
         this.observedSize.set(null);
         this.resizing.set(false);
         this.resizeGesture = null;
+        this.moving.set(false);
+        this.moveGesture = null;
     }
 }

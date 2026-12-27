@@ -13,11 +13,18 @@
         [class.ds-dialog--positioned]="appliedPosition() !== null"
         [class.ds-dialog--resizing]="resizing()"
         [class.ds-dialog--fill]="fill()"
+        [class.ds-dialog--frameless]="frameless()"
+        [class.ds-dialog--moving]="moving()"
         [attr.role]="role()"
         aria-modal="true"
         tabindex="-1"
         data-ds-overlay-focus
-        [attr.aria-labelledby]="heading() ? headingId : null"
+        (pointermove)="onMoveMove($event)"
+        (pointerup)="onMoveEnd($event)"
+        (pointercancel)="onMoveEnd($event)"
+        [attr.aria-labelledby]="
+            heading() && !frameless() ? headingId : null
+        "
         [attr.aria-label]="heading() ? null : (ariaLabel() ?? 'Dialog')"
         [attr.aria-describedby]="description() ? descriptionId : null"
         [style.--ds-dialog-max-width]="maxWidth() ?? null"
@@ -26,6 +33,7 @@
         [style.left.px]="appliedPosition()?.left"
         [style.top.px]="appliedPosition()?.top"
     >
+        @if (!frameless()) {
         <header class="ds-dialog__header">
             <ds-header
                 [heading]="heading()"
@@ -59,6 +67,7 @@
                 }
             </ds-header>
         </header>
+        }
 
         <div class="ds-dialog__body">
             <ng-content />

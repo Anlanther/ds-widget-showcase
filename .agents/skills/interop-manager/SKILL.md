@@ -30,7 +30,7 @@ Read only the files a step needs.
 - App channel model, routing, or client change: work in `libs/interop/src/lib/channels`, `runtime`, and `messages`.
 - Host command contract or service change: work in `libs/interop/src/lib/host-command`.
 - Showcase host adapter, persistence, selector, navigation lock, or notification change: follow `references/host-integration.md`.
-- Keep `WidgetAction` and `onAction` in `@shared-state/shared-state`; they are per-widget frame and notice intents, not interop pub/sub or host commands.
+- Keep `WidgetAction` and `onAction` in `@shared-state/shared-state`; they are per-widget content and notice intents, not interop pub/sub or host commands. Host frame actions such as edit, remove, collapse, close, and maximize are emitted directly by the host-owned frame.
 - Keep widget-specific state interfaces, defaults, types, and widget kind maps out of `libs/interop`.
 
 ## 2. Implement interop contracts and runtime
@@ -46,8 +46,8 @@ Register any new shared runtime package in `createSharedConfig()` in `tools/modu
 - Keep showcase host logic in `apps/showcase`: `AppChannelStore`, `AppChannelPersistence`, the channel selector and option constants, `ShowcaseHostBridge`, `NavigationLockService`, `NotificationCenterService`, and notification UI.
 - Keep pure channel contract helpers such as `parseAppChannelMap` and `serializeAppChannelMap` in `libs/interop/src/lib/channels/channel-wire.ts`.
 - When a host command changes, update `HostCommandType` and its payload in interop, update `ShowcaseHostBridge` to switch on the enum member, update `showcase-console` if the demo should expose it, and update both host command docs.
-- `HostCommandType.WidgetDialogOpen` (`widget.openDialog`) delegates to the showcase route-scoped `WidgetDialogStore`; the host validates payloads, requires an active workspace, resolves targets by `widgetType` through `WidgetCatalog`, checks access, and renders the target with `RemoteWidget` in a host-owned `ds-dialog`. Do not add an interop message type for dialog opening; publish a separate domain message when widgets need the selected record.
-- Keep `WidgetDialogStore`, `WidgetDialogHost`, and `WidgetDialogCard` in showcase because target resolution, active-workspace policy, transient `dialog:<uuid>` cleanup, and resizable dialog presentation depend on host navigation, access, state stores, and UI.
+- `HostCommandType.WidgetDialogOpen` (`widget.openDialog`) delegates to the showcase route-scoped `WidgetDialogStore`; the host validates payloads including `movable` and `confirmClose`, requires an active workspace, resolves targets by `widgetType` through `WidgetCatalog`, checks access, and renders the target with `RemoteWidget` in a host-owned headerless `ds-dialog` and window frame. Do not add an interop message type for dialog opening; publish a separate domain message when widgets need the selected record.
+- Keep `WidgetDialogStore`, `WidgetDialogHost`, `WidgetDialogWindow`, and `WidgetDialogCloseConfirm` in showcase because target resolution, active-workspace policy, transient `dialog:<uuid>` cleanup, movement, close confirmation, and resizable dialog presentation depend on host navigation, access, state stores, and UI.
 - Keep the no-host fallback returning `{ ok: false, reason }` for standalone remote previews.
 
 ## 4. Update documentation and agent guidance

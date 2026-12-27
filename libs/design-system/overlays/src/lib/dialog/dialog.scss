@@ -72,8 +72,20 @@
     transform: none;
 }
 
-.ds-dialog--resizing {
+.ds-dialog--resizing,
+.ds-dialog--moving {
     user-select: none;
+}
+
+.ds-dialog--frameless {
+    border: none;
+    background: transparent;
+    box-shadow: none;
+}
+
+.ds-dialog--frameless .ds-dialog__body {
+    padding: 0;
+    overflow: hidden;
 }
 
 .ds-dialog--fill .ds-dialog__body {

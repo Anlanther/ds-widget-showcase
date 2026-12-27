@@ -19,6 +19,8 @@ export interface WidgetDialogInstance {
     readonly width: number;
     readonly height: number;
     readonly maximized: boolean;
+    readonly movable: boolean;
+    readonly confirmClose: boolean;
 }
 
 export interface NormalizedWidgetDialogRequest {
@@ -26,6 +28,8 @@ export interface NormalizedWidgetDialogRequest {
     readonly title?: string;
     readonly context: Readonly<Record<string, string>>;
     readonly size?: WidgetDialogSize;
+    readonly movable?: boolean;
+    readonly confirmClose?: boolean;
 }
 
 export type WidgetDialogRequestValidation =
@@ -198,6 +202,22 @@ export function validateWidgetDialogRequest(
         return sizeResult;
     }
 
+    const rawMovable = (request as { readonly movable?: unknown }).movable;
+    if (rawMovable !== undefined && typeof rawMovable !== "boolean") {
+        return {
+            ok: false,
+            reason: "Widget dialog movable must be a boolean.",
+        };
+    }
+    const rawConfirmClose = (request as { readonly confirmClose?: unknown })
+        .confirmClose;
+    if (rawConfirmClose !== undefined && typeof rawConfirmClose !== "boolean") {
+        return {
+            ok: false,
+            reason: "Widget dialog confirmClose must be a boolean.",
+        };
+    }
+
     return {
         ok: true,
         value: {
@@ -205,6 +225,10 @@ export function validateWidgetDialogRequest(
             ...(title ? { title } : {}),
             context: contextResult.context,
             ...(sizeResult.size ? { size: sizeResult.size } : {}),
+            ...(rawMovable !== undefined ? { movable: rawMovable } : {}),
+            ...(rawConfirmClose !== undefined
+                ? { confirmClose: rawConfirmClose }
+                : {}),
         },
     };
 }

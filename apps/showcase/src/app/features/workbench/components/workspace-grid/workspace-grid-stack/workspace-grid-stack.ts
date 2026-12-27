@@ -8,6 +8,7 @@ import { WorkspaceWidgetSlot } from "../workspace-widget-slot/workspace-widget-s
 import type {
     WorkspaceGridStackReorder,
     WorkspaceGridWidgetAction,
+    WorkspaceGridWidgetFrameAction,
     WorkspaceWidgetView,
 } from "../workspace-grid.model";
 
@@ -25,6 +26,7 @@ export class WorkspaceGridStack {
     readonly views = input.required<readonly WorkspaceWidgetView[]>();
 
     readonly widgetAction = output<WorkspaceGridWidgetAction>();
+    readonly frameAction = output<WorkspaceGridWidgetFrameAction>();
     readonly reorder = output<WorkspaceGridStackReorder>();
 
     protected readonly orderedViews = computed<readonly WorkspaceWidgetView[]>(

@@ -48,7 +48,7 @@ Point clicks publish an `InteropMessageType.Info` message through `injectInterop
 `CoreChart` reads optional read-only context from `host().dialog?.context` without subscribing to any dialog-specific interop message type.
 When dialog context carries `orderId`, `reference`, `instrumentId`, or `symbol`, the widget labels its heading readout and subtitles with the order or instrument identifiers and scopes chart data to the matching order and instrument records.
 When `dialog` is absent, or when context identifiers do not match loaded data, the widget renders its normal full dataset and remains usable in workspace placements and the standalone preview.
-Because dialog context is optional, `core-chart` keeps `hostContractRange: "^1.0.0"` and remains compatible with host contract `1.1.0`.
+Because dialog context is optional and the widget is content-only under host contract `2.0.0`, `core-chart` declares `hostContractRange: "^2.0.0"`; the host renders the frame and window chrome.
 The host dialog behavior lives in [widget-dialogs.md](../../../../../../apps/showcase/docs/widget-dialogs.md).
 
 ## Seeded placement and tests

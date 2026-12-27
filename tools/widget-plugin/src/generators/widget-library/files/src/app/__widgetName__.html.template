@@ -1,31 +1,4 @@
-<app-widget-frame
-    [title]="host().title"
-    [subtitle]="host().subtitle"
-    [icon]="host().icon"
-    [iconTone]="host().iconTone"
-    [tags]="host().tags"
-    [cols]="host().cols"
-    [rows]="host().rows"
-    [manageable]="host().manageable"
-    [collapsible]="host().collapsible"
-    [collapsed]="host().collapsed"
-    [hideHeader]="host().hideHeader"
-    [transparentBackground]="host().transparentBackground"
-    (edit)="requestEdit()"
-    (remove)="requestRemove()"
-    (toggleCollapse)="requestToggleCollapse()"
->
-    @if (host().badge) {
-        <ds-badge
-            widgetFrameHeader
-            size="sm"
-            [variant]="host().badgeVariant"
-            [dot]="host().badgeVariant === 'success'"
-        >
-            {{ host().badge }}
-        </ds-badge>
-    }
-
+<app-widget-content>
     <p class="<%= baseName %>__state">Saved count: {{ state().count }}</p>
     <ds-button size="sm" (clicked)="increment()">Increment</ds-button>
-</app-widget-frame>
+</app-widget-content>

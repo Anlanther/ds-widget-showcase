@@ -49,6 +49,9 @@ class OverlayRefImpl implements DsOverlayRef {
         if (this.closedState) {
             return;
         }
+        if (this.options.beforeClose && !this.options.beforeClose(reason)) {
+            return;
+        }
         this.closedState = true;
         for (const cleanup of this.cleanupCallbacks.reverse()) {
             cleanup();

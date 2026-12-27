@@ -1,7 +1,7 @@
 {
     "name": "@widget-frame/widget-frame",
     "version": "0.0.1",
-    "description": "Shared widget frame shell with a widget toolbar header, widget-level header and footer slots, and stretchable content.",
+    "description": "Host-owned widget presentation shell for workspace, dialog, and preview variants with content layout and status states.",
     "peerDependencies": {
         "@angular/core": "^22.0.0",
         "@design-system/ui": "0.0.1"

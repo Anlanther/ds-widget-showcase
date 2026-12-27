@@ -61,7 +61,7 @@ Workspace layout mode and metadata belong to shared workspace catalog configurat
 ### Type-scoped widget collapse
 
 - Store collapsed state per user keyed by stable widget type ID in a root `WidgetCollapseStore`, persisted through an ungated per-user `/api/me/widget-collapse` resource, hydrated during session initialization, and reset on logout.
-- Expose `collapsible` and `collapsed` through `WidgetHostInputs` and a `toggle-collapse` `WidgetAction` handled in `WorkspaceGrid`; allow collapse for every role and for locked widgets.
+- Expose `collapsible` and `collapsed` as host-owned workspace frame state handled directly in `WorkspaceGrid`; allow collapse for every role and for locked widgets.
 - Render collapsed Gridster items at one row with per-item bounds, disable drag and resize for them, ignore layout events for collapsed items, and leave the saved `WidgetLayout` untouched so expanding restores geometry.
 - Render collapsed compact stack cards at `WIDGET_STACK_COLLAPSED_HEIGHT` with full width and reorder controls, and do not reflow other widgets on collapse.
 - Keep type-level collapse preferences independent of catalog deletion cascade cleanup and treat entries for retired types as harmless.

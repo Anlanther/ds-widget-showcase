@@ -39,7 +39,7 @@ export function applyMetadataDefaults(metadata) {
         tags: metadata.tags ?? [],
         publishes: metadata.publishes ?? [],
         subscribes: metadata.subscribes ?? [],
-        hostContractRange: metadata.hostContractRange ?? "^1.0.0",
+        hostContractRange: metadata.hostContractRange ?? "^2.0.0",
         requiredSingletons: metadata.requiredSingletons ?? {},
         stateSchemaVersion: metadata.stateSchemaVersion ?? 1,
         frame: {

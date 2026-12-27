@@ -24,7 +24,7 @@ import type {
 } from "@interop/interop";
 import { widgetHostIdentity, widgetStateKey } from "@shared-state/shared-state";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
-import { WidgetFrame, WidgetFrameHeader } from "@widget-frame/widget-frame";
+import { WidgetContent } from "@widget-frame/widget-frame";
 import {
     RECEIVE_MESSAGE_STATE_KEY,
     RECEIVE_MESSAGE_TYPE_OPTIONS,
@@ -34,6 +34,7 @@ import { ReceiveMessageStore } from "./state/receive-message.store";
 @Component({
     selector: "app-receive-message",
     imports: [
+        WidgetContent,
         DsDatePipe,
         DsBadge,
         DsButton,
@@ -41,8 +42,6 @@ import { ReceiveMessageStore } from "./state/receive-message.store";
         DsChipList,
         DsEmptyState,
         DsInline,
-        WidgetFrame,
-        WidgetFrameHeader,
     ],
     providers: [ReceiveMessageStore],
     templateUrl: "./receive-message.html",
@@ -91,17 +90,8 @@ export class ReceiveMessage {
         );
     }
 
-    protected requestEdit(): void {
-        this.host().onAction({ type: "edit" });
-    }
 
-    protected requestRemove(): void {
-        this.host().onAction({ type: "remove" });
-    }
 
-    protected requestToggleCollapse(): void {
-        this.host().onAction({ type: "toggle-collapse" });
-    }
 
     protected onSelectionChange(value: DsChipListValue): void {
         let next: readonly InteropMessageType[];

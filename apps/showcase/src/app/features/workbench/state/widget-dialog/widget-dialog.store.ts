@@ -18,14 +18,12 @@ import type {
     WidgetDialogInputs,
 } from "@shared-state/shared-state";
 import { WidgetCatalog } from "../../../../core/federation/widget-catalog";
-import { appIdForTabId } from "../../../../core/state/access.model";
+import { appIdForTabId } from "../../../../core/state/app-identity";
 import { AccessService } from "../../../../core/state/access.service";
 import { WidgetStateStore } from "../../../../core/state/widget-state.store";
 import { createUuid } from "../../../../core/utils/create-uuid";
 import { ShellNavigationStore } from "../../../../shell/state/shell-navigation.store";
-import type {
-    WorkspaceWidget,
-} from "../../models/workbench.model";
+import type { WorkspaceWidget } from "../../models/workbench.model";
 import { WorkspaceSelectionStore } from "../workspace-selection/workspace-selection.store";
 import type {
     WidgetDialogInstance,
@@ -191,6 +189,8 @@ export class WidgetDialogStore {
             width: size.width,
             height: size.height,
             maximized: false,
+            movable: payload.movable ?? true,
+            confirmClose: payload.confirmClose ?? false,
         };
         this.finalized.delete(this.instanceKey(instance));
         this.instancesState.update((items) => [...items, instance]);
@@ -211,7 +211,9 @@ export class WidgetDialogStore {
     }
 
     onResized(instanceId: string, size: WidgetDialogSize): void {
-        const instance = this.instances().find((item) => item.id === instanceId);
+        const instance = this.instances().find(
+            (item) => item.id === instanceId,
+        );
         if (!instance) {
             return;
         }

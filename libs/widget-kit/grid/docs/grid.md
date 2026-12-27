@@ -11,7 +11,7 @@ The architecture decision is recorded in [ADR 0004](../../../../docs/adr/0004-sh
 The library lives in `libs/widget-kit/grid`, builds to `dist/libs/widget-kit/grid`, and is imported through the `@widget-kit/grid` path alias.
 It has Nx tags `scope:widgets` and `type:widget-lib`, so it can depend on design system packages, `@interop/interop`, `@shared-state/shared-state`, service libraries, and other widget-kit libraries, but never on showcase or a widget remote.
 `@widget-kit/grid` is registered as a shared singleton in `createSharedConfig()` in [shared.ts](../../../../tools/module-federation/shared.ts), along with `ag-grid-angular` and `ag-grid-community`.
-`@widget-kit/grid` does not render an `app-widget-frame`; each widget keeps rendering the frame around its grid content.
+`@widget-kit/grid` does not render an `app-widget-frame`; the host renders the frame around remote grid content, and widgets use `app-widget-content` for content layout.
 
 ## Per-grid module registration
 
@@ -137,7 +137,7 @@ import {
 } from "@widget-kit/grid";
 import { injectInterop } from "@interop/interop";
 import { WidgetStateService } from "@shared-state/shared-state";
-import { WidgetFrame } from "@widget-frame/widget-frame";
+import { WidgetContent } from "@widget-frame/widget-frame";
 
 const SPECS = [
     { id: "reference", header: "Reference", kinds: "text" as const },
@@ -151,9 +151,9 @@ const SPECS = [
 
 @Component({
     selector: "app-orders-grid",
-    imports: [AgGridAngular, WidgetFrame],
+    imports: [AgGridAngular, WidgetContent],
     template: `
-        <app-widget-frame title="Orders">
+        <app-widget-content>
             <ag-grid-angular
                 [modules]="modules"
                 [theme]="theme"
@@ -162,7 +162,7 @@ const SPECS = [
                 [initialState]="initialState()"
                 (stateUpdated)="onStateUpdated($event)"
             />
-        </app-widget-frame>
+        </app-widget-content>
     `,
 })
 export class OrdersGrid {

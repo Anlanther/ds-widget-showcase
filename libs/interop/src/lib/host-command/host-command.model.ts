@@ -52,6 +52,8 @@ export interface HostWidgetDialogOpenPayload {
         readonly width: number;
         readonly height: number;
     };
+    readonly movable?: boolean;
+    readonly confirmClose?: boolean;
 }
 
 export interface HostCommandPayloadMap {

@@ -547,6 +547,74 @@ test.describe("widget dialogs", () => {
         await chartDialog.getByRole("button", { name: "Close dialog" }).click();
     });
 
+    test("moves the dialog from the frame handle and supports disabling movement", async ({
+        page,
+        authorizePage,
+    }) => {
+        await openOrdersWorkspace(page, authorizePage);
+        await clickOrderCell(page);
+        const { dialog, box } = await dialogBox(page, "Order ORD-2026-1001");
+        const moveHandle = dialog.getByTestId("wframe-move");
+        await expect(moveHandle).toBeVisible();
+        const handleBox = await moveHandle.boundingBox();
+        if (!handleBox) {
+            throw new Error("The dialog move handle has no bounding box.");
+        }
+        await page.mouse.move(
+            handleBox.x + handleBox.width / 2,
+            handleBox.y + handleBox.height / 2,
+        );
+        await page.mouse.down();
+        await page.mouse.move(
+            handleBox.x + handleBox.width / 2 + 40,
+            handleBox.y + handleBox.height / 2 + 30,
+        );
+        await page.mouse.up();
+        await expect
+            .poll(async () => (await dialog.boundingBox())?.x ?? 0)
+            .toBeGreaterThan(box.x);
+        await dialog.getByRole("button", { name: "Close dialog" }).click();
+        await expect(dialog).toHaveCount(0);
+
+        const fixed = await executeCommand(page, {
+            type: "widget.openDialog",
+            widgetType: "core-chart",
+            title: "Fixed dialog",
+            movable: false,
+        });
+        expect(fixed).toEqual({ ok: true });
+        const fixedDialog = page.getByRole("dialog", { name: "Fixed dialog" });
+        await expect(fixedDialog).toBeVisible();
+        await expect(fixedDialog.getByTestId("wframe-move")).toHaveCount(0);
+        await fixedDialog.getByRole("button", { name: "Close dialog" }).click();
+    });
+
+    test("prompts for confirmation before closing and allows cancellation", async ({
+        page,
+        authorizePage,
+    }) => {
+        await openOrdersWorkspace(page, authorizePage);
+        const result = await executeCommand(page, {
+            type: "widget.openDialog",
+            widgetType: "core-chart",
+            title: "Guarded dialog",
+            confirmClose: true,
+        });
+        expect(result).toEqual({ ok: true });
+        const dialog = page.getByRole("dialog", { name: "Guarded dialog" });
+        await expect(dialog).toBeVisible();
+        await dialog.getByRole("button", { name: "Close dialog" }).click();
+        const confirm = page.getByRole("dialog", { name: "Close dialog?" });
+        await expect(confirm).toBeVisible();
+        await confirm.getByTestId("wdialog-confirm-cancel").click();
+        await expect(confirm).toHaveCount(0);
+        await expect(dialog).toBeVisible();
+        await dialog.getByRole("button", { name: "Close dialog" }).click();
+        await page.getByTestId("wdialog-confirm-close").click();
+        await expect(dialog).toHaveCount(0);
+        await expect(confirm).toHaveCount(0);
+    });
+
     test("surfaces widget action notices through the snackbar", async ({
         page,
         authorizePage,

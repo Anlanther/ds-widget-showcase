@@ -41,6 +41,7 @@ Each record is validated through one shared boundary and covered by positive and
 - Reject duplicate widget types or containers, unapproved origins, mismatched ownership, missing or failed integration-suite evidence and incompatible runtime requirements before activation.
 - Keep discovery metadata and compiled remote registration tied to the same release descriptor so a valid card cannot resolve to a different build.
 - Keep widget state migrations readable across a rollback window or document an explicit recovery procedure; `stateSchemaVersion` is recorded on every release entry.
+- Major host contract changes are coordinated cutovers: update widget metadata and release fixture descriptors together, keep incompatible releases out of active pointers, and publish new release versions rather than rewriting immutable production descriptors.
 
 ## Promotion and rollback path
 

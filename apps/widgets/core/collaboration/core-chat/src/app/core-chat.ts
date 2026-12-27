@@ -13,7 +13,7 @@ import { DsComposer, DsChip } from "@design-system/forms";
 import { DsDialog } from "@design-system/overlays";
 import { DsEmptyState } from "@design-system/ui";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
-import { WidgetFrame } from "@widget-frame/widget-frame";
+import { WidgetContent } from "@widget-frame/widget-frame";
 import {
     WkAttachmentList,
     WkConversationList,
@@ -28,6 +28,7 @@ import { CoreChatStore } from "./state/core-chat.store";
 @Component({
     selector: "app-core-chat",
     imports: [
+        WidgetContent,
         DsChip,
         DsComposer,
         DsDialog,
@@ -35,7 +36,6 @@ import { CoreChatStore } from "./state/core-chat.store";
         WkAttachmentList,
         WkConversationList,
         WkMessageList,
-        WidgetFrame,
     ],
     providers: [CoreChatStore, provideWkChatTransport(CoreChatStore)],
     templateUrl: "./core-chat.html",
@@ -72,17 +72,8 @@ export class CoreChat {
         });
     }
 
-    protected requestEdit(): void {
-        this.host().onAction({ type: "edit" });
-    }
 
-    protected requestRemove(): void {
-        this.host().onAction({ type: "remove" });
-    }
 
-    protected requestToggleCollapse(): void {
-        this.host().onAction({ type: "toggle-collapse" });
-    }
 
     protected onSelectConversation(conversationId: string | null): void {
         this.store.selectConversation(conversationId);

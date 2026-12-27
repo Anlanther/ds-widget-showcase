@@ -1,7 +1,7 @@
 import type { DsCardIconTone } from "@design-system/ui";
 
 /** Host widget contract version implemented by the showcase host. */
-export const WIDGET_HOST_CONTRACT_VERSION = "1.1.0";
+export const WIDGET_HOST_CONTRACT_VERSION = "2.0.0";
 
 /** Frame presentation configuration declared by widget metadata or a placement. */
 export interface WidgetFrameConfig {

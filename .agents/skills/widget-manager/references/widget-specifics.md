@@ -82,7 +82,7 @@ See `libs/widget-kit/instrument/docs/index.md`.
 - `CoreChartStore` is component-provided and uses `resource()` from `@angular/core` with `firstValueFrom(forkJoin(...))`; mode persists with `PersistedWidgetState<CoreChartState>` under local key `state`.
 - `CoreChartView` renders `<wk-chart>` per mode and owns `ChartStateController` with `chartStateKey()` chart ids `orders-flow`, `quote-volume`, and `order-mix`.
 - Chart point clicks publish an `InteropMessageType.Info` message through `injectInterop()`, emit a host `notify` action, and update a transient selected-point readout.
-- `CoreChart` reads optional `host().dialog?.context` identifiers to label its context readout and subtitles and to scope orders and quotes; it renders the full dataset normally without context and keeps `hostContractRange: "^1.0.0"`.
+- `CoreChart` reads optional `host().dialog?.context` identifiers to label its context readout and subtitles and to scope orders and quotes; it renders the full dataset normally without context and keeps `hostContractRange: "^2.0.0"`.
 - Widget-local Playwright coverage lives in `apps/widgets/core/data-display/core-chart/tests/core-chart.spec.ts` and runs with `npx nx run widgets-core-chart:e2e`; showcase coverage lives in `tests/widgets/core-chart.spec.ts`. Keep Highcharts console errors and warnings treated as test failures.
 
 ### Research pilot widgets

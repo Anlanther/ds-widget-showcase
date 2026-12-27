@@ -33,7 +33,7 @@ const fullMetadataSource = `export const DEMO_WIDGET_METADATA = {
     defaultRows: 2,
     publishes: ["demo.selected.v1"],
     subscribes: ["demo.refreshed.v1"],
-    hostContractRange: "^1.0.0",
+    hostContractRange: "^2.0.0",
     requiredSingletons: { "@angular/core": "~22.3.0", rxjs: "~7.8.0" },
     stateSchemaVersion: 2,
     frame: { hideHeader: true, transparentBackground: false },
@@ -106,7 +106,7 @@ test("reads full metadata and normalizes its path", () => {
             defaultRows: 2,
             publishes: ["demo.selected.v1"],
             subscribes: ["demo.refreshed.v1"],
-            hostContractRange: "^1.0.0",
+            hostContractRange: "^2.0.0",
             requiredSingletons: { "@angular/core": "~22.3.0", rxjs: "~7.8.0" },
             stateSchemaVersion: 2,
             frame: { hideHeader: true, transparentBackground: false },
@@ -115,30 +115,27 @@ test("reads full metadata and normalizes its path", () => {
 });
 
 test("applies defaults for omitted optional metadata fields", () => {
-    withConstants(
-        { "demo.metadata.ts": minimalMetadataSource },
-        (directory) => {
-            const result = readMetadataFromConstants(directory);
-            assert.equal(result.error, undefined);
-            assert.deepEqual(result.metadata, {
-                type: "demo",
-                name: "Demo",
-                description: "Demo widget.",
-                category: "Core",
-                tags: [],
-                icon: "grid",
-                iconTone: "primary",
-                defaultCols: 2,
-                defaultRows: 2,
-                publishes: [],
-                subscribes: [],
-                hostContractRange: "^1.0.0",
-                requiredSingletons: {},
-                stateSchemaVersion: 1,
-                frame: { hideHeader: false, transparentBackground: false },
-            });
-        },
-    );
+    withConstants({ "demo.metadata.ts": minimalMetadataSource }, (directory) => {
+        const result = readMetadataFromConstants(directory);
+        assert.equal(result.error, undefined);
+        assert.deepEqual(result.metadata, {
+            type: "demo",
+            name: "Demo",
+            description: "Demo widget.",
+            category: "Core",
+            tags: [],
+            icon: "grid",
+            iconTone: "primary",
+            defaultCols: 2,
+            defaultRows: 2,
+            publishes: [],
+            subscribes: [],
+            hostContractRange: "^2.0.0",
+            requiredSingletons: {},
+            stateSchemaVersion: 1,
+            frame: { hideHeader: false, transparentBackground: false },
+        });
+    });
 });
 
 test("accepts template literals and identifier record keys", () => {

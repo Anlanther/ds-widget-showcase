@@ -30,9 +30,9 @@ Runtime state services added here are shared as singletons through `tools/module
 
 Key paths:
 
-- `libs/shared-state/src/lib/widget-contract.ts` - `WidgetChromeInputs`, `WidgetInstanceInputs`, `WidgetDialogInputs`, `WidgetAction`, `WidgetActionHandler`, and `WidgetHostInputs` including optional `dialog` context.
+- `libs/shared-state/src/lib/widget-contract.ts` - `WidgetInstanceInputs`, `WidgetDialogInputs`, `WidgetAction`, `WidgetActionHandler`, and content-only `WidgetHostInputs` including optional `dialog` context.
 - `libs/shared-state/src/lib/widget-host-identity.ts` - `widgetHostIdentity()` helper deriving `appId`, `workspaceId`, and `widgetId` signals from the host input for shared state and interop.
-- `libs/shared-state/src/lib/widget-metadata.ts` - `WidgetMetadata` contract, `WIDGET_HOST_CONTRACT_VERSION` (`1.1.0`), and `isWidgetMetadata` validation guard.
+- `libs/shared-state/src/lib/widget-metadata.ts` - `WidgetMetadata` contract, `WIDGET_HOST_CONTRACT_VERSION` (`2.0.0`), and `isWidgetMetadata` validation guard.
 - `libs/shared-state/src/lib/shared-state.service.ts` - `SharedStateService` shared singleton store for non-persisted host-supplied widget seed state.
 - `libs/shared-state/src/lib/widget-state.ts` - `WidgetStateSeed<TState>` host seed contract; widget state interfaces and defaults live with each widget remote.
 - `libs/shared-state/src/lib/widget-state.model.ts`, `widget-state.service.ts`, and `persisted-widget-state.ts` - generic persisted widget state keys, `WidgetStateSnapshot`, `WidgetStateService`, and `PersistedWidgetState<T>`.
@@ -45,14 +45,14 @@ The library builds with the `@nx/angular:package` executor and writes output to 
 ## widget-frame
 
 `widget-frame` is the shared widget shell component library in `libs/widget-frame`, packaged as `@widget-frame/widget-frame`.
-It owns `app-widget-frame`, the widget toolbar header, widget-level header and footer projection slots, loading and error states, and the stretchable content layout used by every widget remote instead of `ds-card`.
+It owns the host-rendered `app-widget-frame` workspace, window, and preview variants, `app-widget-content` layout with optional footer content, `app-widget-preview-shell`, and loading and error states. Widget remotes render content only.
 It is a shared widget library rather than a design system component; see [ADR 0004](../adr/0004-shared-widget-libraries-and-toolkits.md).
 Shared widget content that is not shell chrome belongs in `libs/widget-kit/<domain>` packages; see [shared-widget-components.md](../shared-widget-components.md) and [ADR 0004](../adr/0004-shared-widget-libraries-and-toolkits.md).
 
 Key paths:
 
 - `libs/widget-frame/src/lib/widget-frame/widget-frame.ts`, `widget-frame.html`, and `widget-frame.scss` - frame component, toolbar, heading, slots, and stretchable content layout.
-- `libs/widget-frame/src/index.ts` - public API entry point for `WidgetFrame`, `WidgetFrameHeader`, and `WidgetFrameFooter`.
+- `libs/widget-frame/src/index.ts` - public API entry point for `WidgetFrame`, `WidgetContent`, `WidgetContentFooter`, and `WidgetPreviewShell`.
 - `libs/widget-frame/docs/widget-frame.md` - component API, layout, host integration, and styling docs.
 - `tsconfig.base.json` - defines the `@widget-frame/widget-frame` path alias to `libs/widget-frame/src/index.ts`.
 - `tools/module-federation/shared.ts` - shares `@widget-frame/widget-frame` across the host and widget remotes.

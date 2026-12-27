@@ -12,14 +12,14 @@ import { PortfolioService } from "@portfolio-service/portfolio-service";
 import type { PortfolioExposure as PortfolioExposureRecord } from "@portfolio-service/portfolio-service";
 import { widgetHostIdentity } from "@shared-state/shared-state";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
-import { WidgetFrame } from "@widget-frame/widget-frame";
+import { WidgetContent } from "@widget-frame/widget-frame";
 import { WkInstrumentPanel } from "@widget-kit/instrument";
 import { firstValueFrom } from "rxjs";
 import { PORTFOLIO_EXPOSURE_NO_SELECTION_MESSAGE } from "./constants/portfolio-exposure.constants";
 
 @Component({
     selector: "app-portfolio-exposure",
-    imports: [DsCard, DsEmptyState, DsInline, WidgetFrame, WkInstrumentPanel],
+    imports: [WidgetContent, DsCard, DsEmptyState, DsInline, WkInstrumentPanel],
     templateUrl: "./portfolio-exposure.html",
     styleUrl: "./portfolio-exposure.scss",
     host: {
@@ -61,17 +61,5 @@ export class PortfolioExposure {
 
     protected reload(): void {
         this.exposureResource.reload();
-    }
-
-    protected requestEdit(): void {
-        this.host().onAction({ type: "edit" });
-    }
-
-    protected requestRemove(): void {
-        this.host().onAction({ type: "remove" });
-    }
-
-    protected requestToggleCollapse(): void {
-        this.host().onAction({ type: "toggle-collapse" });
     }
 }

@@ -1,6 +1,6 @@
 ---
 name: widget-kit-manager
-description: Creates, moves, and refactors shared widget components under libs/widget-kit, keeping widget remotes decoupled through type:widget-lib boundaries, explicit inputs and slots, and domain services for API calls. Use when a component is duplicated or shared by multiple widgets, when promoting a widget-local component, or when choosing between design system, widget-kit, widget-frame, and service placement.
+description: Creates, moves, and refactors shared widget components under libs/widget-kit, keeping widget remotes decoupled through type:widget-lib boundaries, explicit inputs and slots, and domain services for API calls. Use when a component is duplicated or shared by multiple widgets, when promoting a widget-local component, or when choosing between design system, widget-kit, host-owned widget-frame, and service placement.
 ---
 
 # Widget Kit Manager

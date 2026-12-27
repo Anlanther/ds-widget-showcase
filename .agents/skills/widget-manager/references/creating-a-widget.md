@@ -76,13 +76,13 @@ app/constants/<name>.metadata.ts
 - From child components in `src/app/components/<child>/`, use `../../models/...`, `../../constants/...` and `../../state/...`.
 - From files in `src/app/state/`, use `../models/...` and `../constants/...`.
 - Keep component files free of inline interfaces and large static data.
-- Render every widget template with `app-widget-frame` from `@widget-frame/widget-frame` instead of `ds-card`, pass the frame chrome fields from `host()` including `[hideHeader]="host().hideHeader"` and `[transparentBackground]="host().transparentBackground"`, and declare `frame` defaults in widget metadata and the standalone remote preview host.
+- Render widget content only inside `app-widget-content` from `@widget-frame/widget-frame`; never render `app-widget-frame` in a remote because the host owns workspace, window, and preview frame variants. Standalone previews wrap content in `app-widget-preview-shell` from `remote-shell.ts`.
 - When a second widget needs the same child component, promote it through `widget-kit-manager` instead of copying it or importing another widget.
 
 ## Federation and styles
 
 - Generated `project.json` files use tags `scope:widgets`, `type:widget-remote`, one `project:<id>` and one `domain:<id>` backed by `configuration/projects/<project-id>.json`.
-- Remotes may depend on `type:widget-lib` libraries such as `@widget-kit/*` and `@widget-frame/widget-frame`.
+- Remotes may depend on `type:widget-lib` libraries such as `@widget-kit/*` and `@widget-frame/widget-frame` for content layout and the standalone preview shell.
 - Remotes may depend on declared public `type:util` libraries across domains.
 - Remotes never depend on another `type:widget-remote` or on `type:app`.
 - Shared Angular and design system singletons come from `tools/module-federation/shared.ts`.
