@@ -97,7 +97,7 @@ test.describe("widget frame configuration", () => {
         await expect(chartShell).toHaveAttribute("data-headerless", "true");
         await expect(chartShell).not.toHaveAttribute("data-collapsed", "true");
         await expect(chartItem.getByTestId("wframe-header")).toHaveCount(0);
-        await expect(chartItem.getByTestId("wframe-edit")).toHaveCount(0);
+        await expect(chartItem.getByTestId("wframe-edit")).toBeVisible();
         await expect(chartItem.getByTestId("wframe-remove")).toHaveCount(0);
         await expect(
             chartItem.getByTestId("wframe-collapse-toggle"),
