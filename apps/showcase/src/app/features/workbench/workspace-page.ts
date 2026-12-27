@@ -4,9 +4,9 @@ import {
     inject,
     input,
     linkedSignal,
-    model,
     signal,
 } from "@angular/core";
+import { DsSnackbarService } from "@design-system/overlays";
 import {
     DsBanner,
     DsMediaQueryService,
@@ -17,8 +17,8 @@ import type { AppChannelSelection } from "@interop/interop";
 import { SharedStateService } from "@shared-state/shared-state";
 import type { WidgetAction } from "@shared-state/shared-state";
 import { WidgetCatalog } from "../../core/federation/widget-catalog";
-import { appIdForTabId } from "../../core/state/access.model";
 import { AccessService } from "../../core/state/access.service";
+import { appIdForTabId } from "../../core/state/app-identity";
 import { NavigationLockService } from "../../core/state/navigation-lock.service";
 import { WidgetStateStore } from "../../core/state/widget-state.store";
 import { WidgetEditorDialog } from "./components/widget-editor-dialog/widget-editor-dialog";
@@ -70,12 +70,12 @@ export class WorkspacePage {
     private readonly widgetStateStore = inject(WidgetStateStore);
     private readonly mediaQueries = inject(DsMediaQueryService);
     private readonly widgetCatalog = inject(WidgetCatalog);
+    private readonly snackbar = inject(DsSnackbarService);
 
     protected readonly sidebar = inject(WorkspaceSidebarStore);
 
     readonly tab = input.required<TabConfig>();
     readonly visible = input(true);
-    readonly notice = model<string>("");
 
     protected readonly compact = this.mediaQueries.matches(
         dsBreakpointDownQuery("lg"),
@@ -145,14 +145,14 @@ export class WorkspacePage {
         this.workspaceSelection.selectWorkspace(this.tab().id, workspace.id);
         this.widgetMenuOpen.set(false);
         this.drawerOpen.set(false);
-        this.notice.set(`${workspace.label} workspace opened`);
+        this.showNotice(`${workspace.label} workspace opened`);
     }
 
     protected onChannelSelect(selection: AppChannelSelection): void {
         if (!this.channelStore.setAppChannel(this.appId(), selection)) {
             return;
         }
-        this.notice.set(
+        this.showNotice(
             selection.kind === "private"
                 ? "Using the private channel for this workspace"
                 : `${appChannelSelectionLabel(selection)} channel joined`,
@@ -194,14 +194,14 @@ export class WorkspacePage {
                 ...metadata,
                 layoutMode: editing.layoutMode,
             });
-            this.notice.set(`Updated ${metadata.label} workspace`);
+            this.showNotice(`Updated ${metadata.label} workspace`);
             return;
         }
         this.appCatalog.createWorkspace(appId, {
             ...metadata,
             layoutMode: DEFAULT_WORKSPACE_LAYOUT_MODE,
         });
-        this.notice.set(`Added ${metadata.label} workspace`);
+        this.showNotice(`Added ${metadata.label} workspace`);
     }
 
     protected onScrollLayoutChange(scrollLayout: boolean): void {
@@ -225,7 +225,7 @@ export class WorkspacePage {
                   }
                 : {}),
         });
-        this.notice.set(
+        this.showNotice(
             scrollLayout
                 ? `Enabled scrolling layout for ${workspace.label}`
                 : `Disabled scrolling layout for ${workspace.label}`,
@@ -246,13 +246,20 @@ export class WorkspacePage {
             return;
         }
         this.appCatalog.deleteWorkspace(this.appId(), workspace.key);
-        this.notice.set(`Deleted ${workspace.label} workspace`);
+        this.showNotice(`Deleted ${workspace.label} workspace`);
     }
 
     protected onWidgetAction(action: WidgetAction): void {
         if (action.type === "notify") {
-            this.notice.set(action.message);
+            this.showNotice(action.message);
         }
+    }
+
+    protected showNotice(message: string): void {
+        if (!this.visible()) {
+            return;
+        }
+        this.snackbar.show(message);
     }
 
     protected openEditWidget(widget: WorkspaceWidget): void {
@@ -278,7 +285,7 @@ export class WorkspacePage {
         if (
             this.store.updateWidget(workspace.id, editing.metadata.uuid, value)
         ) {
-            this.notice.set(`Updated ${value.metadata.name}`);
+            this.showNotice(`Updated ${value.metadata.name}`);
         }
     }
 
@@ -303,7 +310,7 @@ export class WorkspacePage {
             workspaceId: workspace.id,
             widgetId: widget.metadata.uuid,
         });
-        this.notice.set(`Removed ${widget.metadata.name}`);
+        this.showNotice(`Removed ${widget.metadata.name}`);
     }
 
     private closeWorkspaceEditor(): void {

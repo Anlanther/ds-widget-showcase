@@ -11,6 +11,8 @@ import { AppChannelStore } from "./features/workbench/state/app-channel/app-chan
 import { WorkspaceSelectionStore } from "./features/workbench/state/workspace-selection/workspace-selection.store";
 import { WorkspaceSidebarStore } from "./features/workbench/state/workspace-sidebar/workspace-sidebar.store";
 import { WorkbenchStore } from "./features/workbench/state/workbench/workbench.store";
+import { ShowcaseDebugBridgeService } from "./shell/services/showcase-debug-bridge.service";
+import { ShellRouteService } from "./shell/services/shell-route.service";
 import { ShellNavigationStore } from "./shell/state/shell-navigation.store";
 
 export const appRoutes: Route[] = [
@@ -29,7 +31,9 @@ export const appRoutes: Route[] = [
             CompositionsStore,
             WidgetLifecycleStore,
             ShellNavigationStore,
+            ShellRouteService,
             ShowcaseHostBridge,
+            ShowcaseDebugBridgeService,
         ],
         loadComponent: () =>
             import("./shell/shell").then((component) => component.AppShell),

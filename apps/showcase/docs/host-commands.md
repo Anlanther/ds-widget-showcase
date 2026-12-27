@@ -34,7 +34,7 @@ Blocked `app.open` commands return a failure result instead of showing the user 
 
 State ownership:
 
-- [ShellNavigationStore](../src/app/shell/state/shell-navigation.store.ts) owns open tabs, the active tab, the Apps Directory/My apps view, app opening, tab close, URL reconciliation, widget ensuring, and lock checks.
+- [ShellNavigationStore](../src/app/shell/state/shell-navigation.store.ts) owns ordered open app IDs, the active tab, the Apps Directory/My apps view, derived open tabs and active fixed pages, app opening, tab close, URL reconciliation, catalog cleanup, widget ensuring, admin-only tab checks, and lock checks.
 - [WorkspaceSelectionStore](../src/app/features/workbench/state/workspace-selection/workspace-selection.store.ts) stores selected workspace IDs keyed by tab ID.
 - [WorkspacePage](../src/app/features/workbench/workspace-page.ts) reads its workspace selection from the store and checks the lock before changing workspace.
 
@@ -59,8 +59,8 @@ The shared app catalog seeds per-workspace definitions with workspace keys, labe
 
 The seeded `Interopability Test` app keeps its existing workspace ID `app:builtin:interopability-test:workspace` while using the same catalog workspace model.
 Admins can add, edit, or delete workspaces in the catalog, and host app targets reflect the updated catalog workspaces.
-[app-tab.ts](../src/app/shell/utils/app-tab.ts) creates app workspaces with stable IDs `app:<appId>:<workspaceKey>` and exports the workspace ID helper.
-`ShellNavigationStore.ensureAppWidgets()` ensures widgets for every workspace in a tab, not only the first workspace.
+[app-identity.ts](../src/app/core/state/app-identity.ts) exports the stable `app:<appId>` tab ID, `app:<appId>:<workspaceKey>` workspace ID, and app ID helpers used by the shell and host bridge.
+`ShellNavigationStore.ensureAppWidgets()` ensures widgets for every workspace in a tab, not only the first workspace, once persisted workspace widgets and widget catalog metadata are ready.
 
 ## Debugging
 

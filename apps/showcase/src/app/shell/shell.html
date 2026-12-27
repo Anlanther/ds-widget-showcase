@@ -12,13 +12,12 @@
                 <span class="brand__name">Showcase</span>
             </div>
 
-            <ds-tabs
-                [tabs]="tabItems()"
+            <app-shell-tabs
+                [openTabs]="openTabs()"
                 [activeId]="activeTabId()"
+                [showAdminTabs]="isWorkspaceAdmin()"
                 (activeIdChange)="onTabChange($event)"
                 (tabClose)="onTabClose($event)"
-                variant="line"
-                ariaLabel="Primary sections"
             />
         </div>
 
@@ -38,67 +37,16 @@
                 label="Help and documentation"
                 variant="ghost"
                 data-test="shell-help"
-                (clicked)="setNotice('Help center opened')"
+                (clicked)="showFeedback('Help center opened')"
             />
             <app-notification-center data-test="notif-root" />
-            <ds-menu
-                data-test="shell-user-menu"
-                [items]="userMenuItems()"
-                selectionMode="none"
-                triggerIcon="user"
-                triggerLabel="Account and display settings"
-                triggerVariant="ghost"
-                triggerShape="circle"
-                placement="bottom-end"
-                ariaLabel="User menu"
-                [minWidth]="'288px'"
-                (itemSelect)="onUserMenuSelect($event)"
-            >
-                <div
-                    dsMenuHeader
-                    class="shell__user-summary"
-                    data-test="shell-user-summary"
-                >
-                    <div class="shell__user-identity">
-                        <span class="shell__user-avatar" aria-hidden="true">
-                            <ds-avatar [name]="userMenuHeading()" />
-                        </span>
-                        <span class="shell__user-name">
-                            {{ userMenuHeading() }}
-                        </span>
-                    </div>
-                    <div class="shell__user-chips">
-                        <ds-chip
-                            label="{{ sessionSummary().roleLabel }}"
-                            icon="shield"
-                            variant="primary"
-                            [interactive]="false"
-                            [selectable]="false"
-                            [disabled]="!sessionSummary().hasRole"
-                            data-test="shell-user-role"
-                        />
-                        @for (group of sessionSummary().groups; track group) {
-                        <ds-chip
-                            [label]="group"
-                            [interactive]="false"
-                            [selectable]="false"
-                        />
-                        } @empty {
-                        <ds-chip
-                            label="No groups"
-                            [interactive]="false"
-                            [selectable]="false"
-                            [disabled]="true"
-                        />
-                        }
-                    </div>
-                </div>
-            </ds-menu>
+            <app-shell-user-menu />
         </div>
     </ds-tab-bar>
 
     <div class="shell__body">
-        @if (isAppsActive()) {
+        @if (activeFixedTab(); as fixedTab) { @switch (fixedTab.kind) { @case
+        ("apps") {
         <main class="shell__page">
             <app-apps-page
                 [view]="appsView()"
@@ -107,35 +55,29 @@
                 (openApp)="onOpenApp($event)"
             />
         </main>
-        } @else if (isCompositionsActive() && isWorkspaceAdmin()) {
+        } @case ("compositions") {
         <main class="shell__page">
+            @if (isWorkspaceAdmin()) {
             <app-compositions-page />
+            }
         </main>
-        } @else if (isWidgetLifecycleActive() && isWorkspaceAdmin()) {
+        } @case ("widget-lifecycle") {
         <main class="shell__page">
+            @if (isWorkspaceAdmin()) {
             <app-widget-lifecycle-page />
+            }
         </main>
-        }
+        } } }
         <div
             class="shell__workspaces"
             data-test="shell-workspaces"
             [hidden]="!activeTab()"
         >
             @for (tab of openTabs(); track tab.id) {
-            <div
-                class="shell__workspace-panel"
-                data-test="shell-workspace-panel"
-                [hidden]="tab.id !== activeTabId()"
-                [attr.inert]="tab.id !== activeTabId() ? '' : null"
-            >
-                <app-workspace-page
-                    data-test="workspace-page"
-                    [tab]="tab"
-                    [visible]="tab.id === activeTabId()"
-                    [notice]="tab.id === activeTabId() ? notice() : ''"
-                    (noticeChange)="onWorkspaceNoticeChange(tab.id, $event)"
-                />
-            </div>
+            <app-shell-app-tab
+                [tab]="tab"
+                [active]="tab.id === activeTabId()"
+            />
             }
         </div>
     </div>

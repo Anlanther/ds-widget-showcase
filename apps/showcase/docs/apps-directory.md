@@ -22,23 +22,25 @@ Hidden apps are filtered out by `GET /api/apps` and filtered again in the Apps D
 
 ## Showcase feature layout
 
-[shell.ts](../src/app/shell/shell.ts) is the application shell: it owns the top `ds-tab-bar`, top-bar controls, tab open and close state, and page switching.
+[shell.ts](../src/app/shell/shell.ts) is the application shell: it composes [ShellTabs](../src/app/shell/components/shell-tabs/shell-tabs.ts), [ShellUserMenu](../src/app/shell/components/shell-user-menu/shell-user-menu.ts), and [ShellAppTab](../src/app/shell/components/shell-app-tab/shell-app-tab.ts), and delegates to [shell-navigation.store.ts](../src/app/shell/state/shell-navigation.store.ts) for ordered open app IDs, the active tab, derived tabs and active pages, route synchronization, and catalog cleanup.
 The shell composes `features/apps`, `features/compositions`, `features/widget-lifecycle` and `features/workbench` as peer features, so the Apps, Compositions and Lifecycle pages are not nested inside the workbench feature.
 [workspace-page.ts](../src/app/features/workbench/workspace-page.ts) renders the active workspace tab inside the workbench feature, and shared remote metadata discovery lives in `core/federation/`.
 
 ## Tab bar behavior
 
-[shell.ts](../src/app/shell/shell.ts) keeps the closable workspace tabs in `ShellNavigationStore.openTabs`, initialized from [workspace-tabs.constants.ts](../src/app/features/workbench/constants/workspace-tabs.constants.ts); `WORKSPACE_TABS` is empty, so tabs are opened from app cards rather than seeded at startup.
+`ShellNavigationStore` stores the ordered open app IDs and derives `openTabs` from `AppCatalogStore.cards()`, so catalog label, icon, badge, slug, and workspace changes apply without copying catalog records into tab state.
 `APPS_TAB_ID`, `COMPOSITIONS_TAB_ID` and `WIDGET_LIFECYCLE_TAB_ID` in [shell-tabs.constants.ts](../src/app/shell/constants/shell-tabs.constants.ts) identify the fixed Apps, Compositions and Lifecycle tabs, and `isAdminOnlyTab()` marks the admin-only pair.
+`SHELL_FIXED_TABS` in [shell-tabs.constants.ts](../src/app/shell/constants/shell-tabs.constants.ts) is the single descriptor source for the permanent Apps, Compositions and Lifecycle tabs, including their ids, page kinds, route segments, labels, and icons.
+[ShellTabs](../src/app/shell/components/shell-tabs/shell-tabs.ts) renders the tab strip, assigns the fixed tab group, places the fixed descriptors first with no close button, hides the admin-only pair unless the session is a workspace admin, and maps open app tabs with `closable: true`.
 Non-admin sessions receive only the Apps tab in `tabItems`; admin sessions receive Apps followed by Compositions and Lifecycle.
 `ShellNavigationStore` rejects admin-only tab selection for non-admins, redirects direct `/compositions` and `/widget-lifecycle` visits to `/apps`, and reconciles the active tab when the admin state changes.
-App tabs are mapped with `closable: true`, and the default tab falls back to Apps when `WORKSPACE_TABS` is empty, so `/` activates the Apps directory.
-The tabs are visually segregated in the tab bar with `DsTabItem.group`: the visible fixed tabs use the `fixed` group, and workspace tabs use the `workspaces` group.
+The default route `/` redirects to `/apps`, so Apps is the canonical starting page.
+The tabs are visually segregated in the tab bar with `DsTabItem.group`: Apps, Compositions and Lifecycle use the shared `fixed` group, and workspace tabs use the `workspaces` group.
 `ds-tabs` renders a divider between adjacent tabs whose group differs, so the fixed tabs stay distinct from workspace tabs.
-Closing a workspace tab removes it from `openTabs`; when the closed tab was active, `onTabClose()` activates the next remaining tab, or the previous tab when closing the last one, and falls back to the Apps tab when no workspace tabs remain.
+Closing a workspace tab removes its app ID from the open list; when the closed tab was active, `onTabClose()` activates the next remaining tab, or the previous tab when closing the last one, and falls back to the Apps tab when no workspace tabs remain.
 Open workspace tabs stay mounted and hidden rather than being destroyed when another tab is active, so their widgets keep their state and app channel subscriptions; closing a tab destroys its workspace page.
 The Apps page and its Directory and My apps views render without the workspace sidebar and their main region scrolls independently of the grid views.
-The shell waits for `AppCatalogStore.loaded()` before applying the initial route and reconciling tabs, so catalog-backed slugs and tabs resolve after the shared catalog loads.
+The route and catalog synchronization effects in [shell-navigation.store.ts](../src/app/shell/state/shell-navigation.store.ts) wait for `AppCatalogStore.loaded()` before applying the initial route and cleaning up removed catalog state, so catalog-backed slugs and tabs resolve after the shared catalog loads.
 
 ## Search and discovery
 
@@ -58,7 +60,7 @@ The category field is a `ds-select` backed by the canonical registry loaded from
 Catalog mutations are queued and applied from validated server responses, and the page shows `apps-load-error` and `apps-save-error` banners when catalog loading or saving fails.
 Creating an app lets the backend assign a unique stable slug from the name and automatically creates a default `workspace` workspace copied from the app details; editing an app updates its metadata without changing its slug or workspaces.
 The delete action on a card opens a confirmation dialog, and confirming calls `UserAppsStore.removeFavourite()` and `AppCatalogStore.deleteApp()`.
-Deleting an app removes its workspaces and prunes every user's favourite ID, channel selection, workspace widget layout, and widget state for that app through backend cascade cleanup; the shell then reconciles open tabs and removes app-level state for the deleted app.
+Deleting an app removes its workspaces and prunes every user's favourite ID, channel selection, workspace widget layout, and widget state for that app through backend cascade cleanup; derived shell tabs drop the deleted app automatically and shell catalog cleanup removes app-level state for the deleted app.
 The catalog store exposes `loading`, `loadError`, `saveError`, and `saving` signals plus `createApp`, `updateApp`, `deleteApp`, `createWorkspace`, `updateWorkspace`, `deleteWorkspace`, and `reload` intent methods.
 
 ## Card layout
@@ -79,20 +81,20 @@ The search and tag filters stack below `md` so the toolbar does not scroll horiz
 [app-card.model.ts](../src/app/features/apps/models/app-card.model.ts) converts each `CatalogApp` from [catalog-app.model.ts](../src/app/features/apps/models/catalog-app.model.ts) into an `AppCardItem` carrying the server-assigned `slug`, origin, and workspace definitions.
 The backend generates unique kebab-case slugs with `uniqueSlug()`, so `Interopability Test` has slug `interopability-test`, and slugs stay stable when an app is renamed.
 [AppsDirectory](../src/app/features/apps/apps-directory.ts) and [MyApps](../src/app/features/apps/my-apps.ts) forward card `open` events through their `openApp` outputs to [AppsPage](../src/app/features/apps/apps-page.ts), which re-emits them to [shell.ts](../src/app/shell/shell.ts).
-`AppShell.onOpenApp()` delegates to `ShellNavigationStore.openApp()`, which opens one closable tab per app keyed with the `app:` prefix from [app-tab.ts](../src/app/shell/utils/app-tab.ts).
+`AppShell.onOpenApp()` passes the card ID to `ShellNavigationStore.openApp()`, which resolves the catalog card, records the app ID, and derives a closable tab keyed with the `app:` prefix from [app-identity.ts](../src/app/core/state/app-identity.ts) and [shell-tab.model.ts](../src/app/shell/models/shell-tab.model.ts).
 The tab contains one workspace per catalog workspace definition, with IDs of the form `app:<appId>:<workspaceKey>` and the workspace `key` preserved on `WorkspaceConfig`.
 Every catalog app has at least one workspace because the backend creates a default workspace for new apps and rejects deletion of the last workspace.
-The shell ensures each configured widget type per workspace through `WorkbenchStore.ensureWidgetFromDefinition()` once widget catalog metadata is available.
-`ShellNavigationStore.reconcileCatalog()` updates open app tabs with catalog label, icon, badge, slug, and workspace changes including workspace layout mode, closes tabs for apps removed from the catalog, and falls back to the next tab or Apps when the active tab was removed.
-The shell cleanup effect removes workspace widget layouts and persisted widget state for removed workspaces and removes app channel selections for deleted apps.
+The shell ensures each configured widget type per workspace through `WorkbenchStore.ensureWidgetFromDefinition()` after both widget catalog metadata and persisted workspace widgets are ready.
+Open app tabs are derived from the catalog, so label, icon, badge, slug, and workspace changes including workspace layout mode apply automatically; the store removes missing open app IDs, closes tabs for apps removed from the catalog, and falls back to the next tab or Apps when the active tab was removed.
+Catalog cleanup removes workspace widget layouts, persisted widget state, and workspace selections for removed workspaces, and removes app channel selections for deleted apps.
 The shell app route lookup does not consult `AccessService`, so a direct URL can still open a locked app tab, while card clicks are blocked for locked apps and hidden apps are omitted from the catalog response and lists.
 When a tab for that app already exists, the shell activates it instead of adding a duplicate tab.
 
-[shell-routes.ts](../src/app/shell/utils/shell-routes.ts) parses the browser URL and maps tabs back to canonical paths.
+[shell-route.service.ts](../src/app/shell/services/shell-route.service.ts) parses the browser URL and maps tabs back to canonical paths.
 `/<kebab-app-name>` opens or activates the matching app by stable catalog `slug`; for example `/interopability-test` lands in the Interopability Test app.
-`/apps` opens the Apps Directory view, `/apps/my-apps` opens the My apps view, and `/my-apps` is a compatibility alias that canonicalizes to `/apps/my-apps`; `/compositions` opens the composition authoring page, `/workspaces/<tab-id>` is the fallback route for open non-app workspace tabs, and unknown paths redirect to `/`.
+`/apps` opens the Apps Directory view, `/apps/my-apps` opens the My apps view, and `/my-apps` is a compatibility alias that canonicalizes to `/apps/my-apps`; `/compositions` opens the composition authoring page, `/widget-lifecycle` opens the Lifecycle page, `/` redirects to `/apps`, and unknown paths redirect to `/apps`.
 The shell listens to `NavigationEnd`, keeps the URL in sync when tabs change, open, or close, and uses one wildcard route in [app.routes.ts](../src/app/app.routes.ts) so the shell and its open tabs survive navigation.
-Unknown app slugs redirect to `/`.
+Unknown app slugs redirect to `/apps`.
 
 ## My apps view
 
@@ -139,13 +141,17 @@ The Favourites empty state links back to the Directory view through the `openDir
 - [user-apps.persistence.ts](../src/app/features/apps/state/user-apps.persistence.ts) - validated `/api/me/apps` reads and writes.
 - [suggested-apps.ts](../src/app/features/apps/state/suggested-apps.ts) - scoring and reason strings for suggested apps.
 - [app-access.ts](../src/app/features/apps/state/app-access.ts) - locked card decoration from effective access decisions.
-- [shell.ts](../src/app/shell/shell.ts) - open tab state, app opening, URL sync, catalog reconciliation, and cleanup effects.
-- [shell-navigation.store.ts](../src/app/shell/state/shell-navigation.store.ts) - open tabs, route reconciliation, app opening, and catalog tab reconciliation.
-- [shell-routes.ts](../src/app/shell/utils/shell-routes.ts) - URL parsing and canonical tab route paths.
-- [app-tab.ts](../src/app/shell/utils/app-tab.ts) - app tab and workspace IDs and tab creation.
-- [shell-tab.model.ts](../src/app/shell/models/shell-tab.model.ts) - shell tab type with optional app slug and workspace types.
-- [shell.html](../src/app/shell/shell.html) - tab bar bindings and peer page switching.
-- [shell-tabs.constants.ts](../src/app/shell/constants/shell-tabs.constants.ts) - permanent tab IDs and tab group values.
+- [shell.ts](../src/app/shell/shell.ts) - shell composition, top bar bindings, page switching, and help snackbar feedback.
+- [shell-tabs.ts](../src/app/shell/components/shell-tabs/shell-tabs.ts) - tab strip component and fixed and app tab item builder.
+- [shell-user-menu.ts](../src/app/shell/components/shell-user-menu/shell-user-menu.ts) - user menu component, menu items, preference actions, logout, and snackbar feedback.
+- [shell-app-tab.ts](../src/app/shell/components/shell-app-tab/shell-app-tab.ts) - keep-alive workspace tab panel component.
+- [shell-navigation.store.ts](../src/app/shell/state/shell-navigation.store.ts) - open app IDs, active tab, derived tabs and active fixed page, route synchronization, app opening, catalog cleanup, app widget ensuring, and navigation lock checks.
+- [shell-catalog-snapshot.ts](../src/app/shell/state/shell-catalog-snapshot.ts) - catalog ID snapshots and removed app and workspace ID diffs.
+- [shell-route.service.ts](../src/app/shell/services/shell-route.service.ts) - descriptor-driven URL parsing, active-route matching, and canonical tab route paths.
+- [shell-tabs.constants.ts](../src/app/shell/constants/shell-tabs.constants.ts) - fixed tab descriptors, permanent tab IDs, and tab group values.
+- [app-identity.ts](../src/app/core/state/app-identity.ts) - stable app tab, app, and workspace ID helpers.
+- [shell-tab.model.ts](../src/app/shell/models/shell-tab.model.ts) - fixed tab descriptor, app tab types, and catalog card to app tab conversion.
+- [shell.html](../src/app/shell/shell.html) - shell layout, tab bar bindings, and peer page switching.
 - [workspace-page.ts](../src/app/features/workbench/workspace-page.ts) - active workspace tab page, workspace selection, and workspace catalog actions.
 - [tabs.ts](../../../libs/design-system/navigation/src/lib/tabs/tabs.ts) - `closable`, `group` divider, and `tabClose` support.
 - [local-backend.md](../../../tools/local-backend/docs/local-backend.md) - catalog endpoints, seeding, capabilities, and cleanup rules.

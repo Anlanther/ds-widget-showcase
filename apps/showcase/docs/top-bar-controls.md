@@ -15,24 +15,24 @@ For token library configuration and token source files, see [widget-design-token
 
 The `user` icon opens a `ds-menu` with a projected `[dsMenuHeader]` region instead of a heading.
 The header shows the signed-in user's avatar and name, falling back to `Account`, in one row and the workspace role and session groups as non-interactive `ds-chip` controls in a wrapping row.
-The summary is built by `buildSessionSummary()` in [shell-menu-items.ts](../src/app/shell/utils/shell-menu-items.ts) from `AccessService.role()`, `userRoleLabel()`, and `AuthService.groups()`, with `No workspace role` and `No groups` chips when values are missing.
+The summary is built by `buildSessionSummary()` in [shell-user-menu.ts](../src/app/shell/components/shell-user-menu/shell-user-menu.ts) from `AccessService.role()`, `userRoleLabel()`, and `AuthService.groups()`, with `No workspace role` and `No groups` chips when values are missing.
 Chips set `[interactive]="false"` and `[selectable]="false"` so they stay out of menu focus handling, and the avatar wrapper is hidden from assistive technology because the visible name already conveys identity.
-The menu is built from the `userMenuItems` computed in [shell.ts](../src/app/shell/shell.ts) and uses `selectionMode="none"` because it mixes option groups, a toggle item, and a destructive action.
-The menu triggers `onUserMenuSelect(item)` for item selection and shows a check icon on the active token library and density items.
+The menu is rendered and owned by [ShellUserMenu](../src/app/shell/components/shell-user-menu/shell-user-menu.ts), which builds the item list from `DS_THEMES` and the size options and uses `selectionMode="none"` because it mixes three groups of options plus a destructive action.
+The menu triggers `onItemSelect(item)`, which validates typed theme and density ids, shows a check icon on the active token library and density items, applies and persists preferences, and shows snackbar feedback.
 Selecting `Log out` calls `AuthService.logout(router.url)` and navigates to the returned authorize route; see [auth-and-access.md](./auth-and-access.md).
 
 ## Light and dark mode toggle
 
 The user menu contains a `Dark mode` item with a `moon` icon, a trailing `ds-switch-indicator`, and `checked: isDarkMode()`.
 The item renders as a `menuitemcheckbox` with `aria-checked`, and `closeOnSelect: false` keeps the menu open so the switch updates in place.
-Selecting it calls `toggleColorScheme()` in [shell.ts](../src/app/shell/shell.ts).
+Selecting it calls `toggleColorScheme()` in [shell-user-menu.ts](../src/app/shell/components/shell-user-menu/shell-user-menu.ts).
 
 ### Click flow
 
-1. Selecting the toggle item calls `toggleColorScheme()` through `onUserMenuSelect()` while the menu stays open.
+1. Selecting the toggle item calls `toggleColorScheme()` through `onItemSelect()` while the menu stays open.
 2. `isDarkMode` is a computed signal over `DsDesignSystemService.colorScheme()` that drives the item's `checked` state, and `toggleColorScheme()` selects the opposite `DsColorScheme`.
 3. The handler calls `DesignSystemPreferencesService.setColorScheme(nextScheme)`, which updates `DsDesignSystemService` and saves the preferences to the backend.
-4. The handler sets the workspace notice to `Dark mode enabled` or `Light mode enabled`.
+4. The handler shows a snackbar with `Dark mode enabled` or `Light mode enabled`.
 
 ### Service and CSS flow
 
@@ -67,17 +67,17 @@ Switching a token library clears runtime token and density overrides, while swit
 
 ## Density and component size options
 
-The user menu includes a `Component size` group built from `sizeMenuItems` in [shell.ts](../src/app/shell/shell.ts).
+The user menu includes a `Component size` group built from `SHELL_SIZE_MENU_ITEMS` in [shell-user-menu.ts](../src/app/shell/components/shell-user-menu/shell-user-menu.ts).
 It reads the active `density()` signal exposed by `DsDesignSystemService`, shows a check icon on the current density item, and exposes these options:
 
-| Menu item | Id  | Base size | Selection notice                    |
+| Menu item | Id  | Base size | Selection snackbar                  |
 | --------- | --- | --------- | ----------------------------------- |
 | Small     | sm  | 16px      | Component size set to Small (16px)  |
 | Normal    | md  | 24px      | Component size set to Normal (24px) |
 | Large     | lg  | 32px      | Component size set to Large (32px)  |
 
-`onUserMenuSelect()` routes `density:<id>` items through the density validation helper, which calls `DesignSystemPreferencesService.setDensity(id)` so the change is applied and persisted.
-The handler also writes the notice shown in the workspace header.
+`ShellUserMenu` validates `theme:<id>` and `density:<id>` items with typed theme and density guards, and `onItemSelect()` calls `DesignSystemPreferencesService.setDensity(id)` so the change is applied and persisted.
+The handler also shows a snackbar with the selected size label and base size.
 
 ### Root density application
 
@@ -116,9 +116,9 @@ Runtime density scale values can be overridden through `provideDesignSystem({ de
 
 ## Related code
 
-- [shell.html](../src/app/shell/shell.html) - top bar help and notification buttons, the user menu bindings, and the projected session summary header.
-- [shell.ts](../src/app/shell/shell.ts) - user menu items, session summary state, toggle state, density and theme handlers, logout, and notices.
-- [shell-menu-items.ts](../src/app/shell/utils/shell-menu-items.ts) - session role and group summary model.
+- [shell.html](../src/app/shell/shell.html) - shell layout, top bar help and notification buttons, and component bindings including `<app-shell-user-menu />`.
+- [shell.ts](../src/app/shell/shell.ts) - shell composition, page switching, and help snackbar feedback.
+- [shell-user-menu.ts](../src/app/shell/components/shell-user-menu/shell-user-menu.ts) - user menu component, session summary header, token library and size menu definitions, item builder, typed selection handling, preference actions, logout, and snackbar feedback.
 - [access.model.ts](../src/app/core/state/access.model.ts) and [access.service.ts](../src/app/core/state/access.service.ts) - workspace role labels and the `isWorkspaceAdmin` signal.
 - [app.config.ts](../src/app/app.config.ts) - initial theme, color scheme, and density configuration.
 - [design-system-preferences.ts](../src/app/core/state/design-system-preferences.ts) - validated preference payload parsing.

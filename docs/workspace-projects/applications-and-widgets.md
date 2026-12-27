@@ -95,14 +95,15 @@ Key paths:
 - `apps/showcase/src/app/core/state/design-system-preferences.ts` and `design-system-preferences.service.ts` - validated design system preferences loaded from and saved to `/api/me/preferences`.
 - `apps/showcase/src/app/core/state/widget-state.persistence.ts` and `widget-state.store.ts` - `/api/me/widget-state` persistence helper and host store that connects, hydrates, saves, resets, and prunes widget state.
 - `apps/showcase/src/app/core/state/navigation-lock.service.ts` and `notification-center.service.ts` - session navigation lock and notification center state.
-- `apps/showcase/src/app/shell/shell.ts` and `shell/state/shell-navigation.store.ts` - application shell, top-bar controls, grouped tabs, app opening, URL reconciliation, and navigation lock checks.
-- `apps/showcase/src/app/shell/utils/shell-routes.ts`, `app-tab.ts`, and `debug-bridge.ts` - route parsing and canonical paths, app tab workspace IDs, and the dev-only `__showcase` console bridge.
+- `apps/showcase/src/app/shell/shell.ts`, `shell/state/shell-navigation.store.ts`, `shell/components/shell-tabs/shell-tabs.ts`, `shell/components/shell-user-menu/shell-user-menu.ts`, and `shell/components/shell-app-tab/shell-app-tab.ts` - application shell composition, tab strip, user menu, keep-alive app tab panel, open app ID state, derived tabs, app opening, URL reconciliation, navigation lock checks, catalog cleanup, and snackbar feedback.
+- `apps/showcase/src/app/shell/constants/shell-tabs.constants.ts`, `shell/models/shell-tab.model.ts`, and `shell/services/shell-route.service.ts` - fixed tab descriptors, app tab types and conversion, route parsing, active-route matching, and canonical paths.
+- `apps/showcase/src/app/shell/state/shell-catalog-snapshot.ts`, `core/state/app-identity.ts`, and `shell/services/showcase-debug-bridge.service.ts` - catalog ID diffs, stable app and workspace IDs, and the dev-only `__showcase` console bridge.
 - `apps/showcase/src/app/shell/components/notification-center/` - notification bell trigger, panel, and unread state UI.
 - `apps/showcase/src/app/features/apps/` - combined Apps page, Directory and My apps views, app cards, app editor dialog, catalog model, app catalog store and persistence, app category registry model and route-scoped store and persistence, and user app favourites store and persistence.
 - `apps/showcase/src/app/features/workbench/workspace-page.ts` - active workspace tab page, workspace selection, and widget handlers.
 - `apps/showcase/src/app/features/workbench/components/` - workspace sidebar, channel selector, workspace grid, remote widget, widget menu, and widget and workspace editor dialogs.
 - `apps/showcase/src/app/features/workbench/state/` - workbench, widget layout, workspace selection, workspace sidebar, and app channel stores and persistence.
-- `apps/showcase/src/app/features/workbench/constants/workspace-tabs.constants.ts` - seeded tabs, workspaces, and seed widget references; `WORKSPACE_TABS` is empty.
+
 - `apps/showcase/src/app/features/workbench/models/workbench.model.ts` - tab, workspace, widget instance, editor, and seed types.
 - `apps/showcase/proxy.local.config.cjs` and `apps/showcase/rspack.config.ts` - local manifest and `/api` proxy used by `showcase:local`.
 - `apps/showcase/src/app/core/federation/deployed-widget-catalogue.ts` - data-only deployed catalogue snapshot parser and validation.

@@ -74,7 +74,3 @@ export function combineAccess(
     }
     return result;
 }
-
-export function appIdForTabId(tabId: string): string {
-    return tabId.startsWith("app:") ? tabId.slice(4) : `seed:${tabId}`;
-}

@@ -13,8 +13,8 @@ Each widget owns its state interface and default state, so mock fixtures can cha
 
 ## Showcase usage
 
-AppShell calls `createMockWidgetStates(WORKSPACE_TABS)` and passes the result to `SharedStateService.seedWidgetStates()` as non-persisted fallback seeds; widgets resolve valid persisted widget state before falling back to these seeds.
-`WORKSPACE_TABS` is defined in [workspace-tabs.constants.ts](../../../apps/showcase/src/app/features/workbench/constants/workspace-tabs.constants.ts).
+The shell does not call `createMockWidgetStates()` at startup; app tabs derive from catalog cards and widgets resolve persisted widget state before falling back to their own defaults.
+Hosts and tests can still use `createMockWidgetStates(tabs)` with `SharedStateService.seedWidgetStates()` to supply non-persisted fallback seeds.
 Each widget seed provides `uuid`, widget `type`, and an optional `preset`, where `preset` selects the mock data variant for that instance.
 When no fixture matches, the widget falls back to its own default state.
 

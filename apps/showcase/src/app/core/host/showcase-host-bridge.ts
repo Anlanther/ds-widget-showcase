@@ -10,8 +10,9 @@ import type {
     HostNotificationSurface,
     HostNotificationVariant,
 } from "@interop/interop";
+import { appTabId } from "../state/app-identity";
+import { createAppTab } from "../../shell/models/shell-tab.model";
 import { ShellNavigationStore } from "../../shell/state/shell-navigation.store";
-import { appTabId, createAppTab } from "../../shell/utils/app-tab";
 import { AppCatalogStore } from "../../features/apps/state/app-catalog/app-catalog.store";
 import {
     NAVIGATION_LOCKED_REASON,
@@ -89,11 +90,7 @@ export class ShowcaseHostBridge implements HostCommandHandler {
         if (this.navigationLock.locked()) {
             return { ok: false, reason: NAVIGATION_LOCKED_REASON };
         }
-        const card = this.appCatalog.cards().find((item) => item.id === appId);
-        if (!card) {
-            return { ok: false, reason: `App "${appId}" was not found.` };
-        }
-        return this.navigation.openApp(card, {
+        return this.navigation.openApp(appId, {
             navigate: true,
             workspaceId,
         });

@@ -194,7 +194,7 @@ npx nx run-many -t build --skip-nx-cache
 
 `run-many` runs every project that defines the target when `-p` is omitted, so new projects are covered without editing the workflow.
 The `e2e-plan` job computes affected suites with `tools/test-plan/plan-e2e.mjs`, and the `e2e` matrix job runs each selected root suite or widget-local `e2e` target with its own backend state file.
-Host, shared runtime, shared test infrastructure, inventory and unknown changes select the full set; release, deployment and Storybook suites run on release changes, nightly schedules or manual dispatch.
+Shell and workbench changes select the suites that mount the shell; host bootstrap, shared runtime, shared test infrastructure, inventory and unknown changes select the full set; release, deployment and Storybook suites run on release changes, nightly schedules or manual dispatch.
 Manual Showcase and Storybook deployments use separate `workflow_dispatch` workflows with `github-pages` and `production` environment options that run the same checks plus target and built-artifact tests before publishing; see [deployment.md](./deployment.md).
 
 Use [workspace-commands.md](./workspace-commands.md) for local build, serve, test, lint, validation and generation commands.

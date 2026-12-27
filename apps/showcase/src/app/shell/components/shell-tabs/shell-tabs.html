@@ -1,0 +1,8 @@
+<ds-tabs
+    [tabs]="tabItems()"
+    [activeId]="activeId()"
+    (activeIdChange)="onActiveIdChange($event)"
+    (tabClose)="onTabClose($event)"
+    variant="line"
+    ariaLabel="Primary sections"
+/>
