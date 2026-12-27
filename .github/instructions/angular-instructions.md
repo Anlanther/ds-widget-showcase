@@ -49,6 +49,7 @@ Applies to Angular applications, libraries and widget remotes in `apps/` and `li
 - Grid widgets own `<ag-grid-angular>` directly and compose `@widget-kit/grid` controllers, rules, cells, theme, and helpers; do not add a grid wrapper component or general grid directive
 - Register AG Grid modules per grid with `[modules]`; include `EventApiModule` when using `GridStateController`, `LocaleModule` when binding `dsGridLocaleText`, and only the features that grid uses; never register a global module bundle or Enterprise modules by default.
 - Keep shared app and workspace catalog data in the route-scoped `AppCatalogStore` and per-user state such as favourites in separate stores; mutate catalog records only through store intent methods and persistence facades, and never edit catalog arrays in place.
+- Keep app categories canonical from `configuration/app-categories.json`, load them through `/api/app-categories` into the route-scoped `AppCategoriesStore`, use `ds-select` with registry options for category editing, and resolve app card accents through the registry with neutral fallback.
 - Gate admin app and workspace UI with `AccessService` capability signals such as `canManageApps` and `canManageWorkspaces`; never check role or group names in components or stores, and rely on backend `403` responses for enforcement.
 
 - Grid action cells map to `injectInterop()` with typed catalog messages for cross-widget messages and `onAction` for host intents

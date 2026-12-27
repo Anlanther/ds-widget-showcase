@@ -4,7 +4,7 @@ Read this when adding or changing a grid in a widget remote.
 
 ## Rules
 
-- Read [ADR 0006](../../../../docs/adr/0006-shared-widget-libraries-and-grid-toolkit.md) and `libs/widget-kit/grid/docs/index.md` before adding or changing a grid.
+- Read [ADR 0004](../../../../docs/adr/0004-shared-widget-libraries-and-toolkits.md) and `libs/widget-kit/grid/docs/index.md` before adding or changing a grid.
 - Widgets own `<ag-grid-angular>` directly: declare column specs and grid options in the widget, render the grid in its template, and opt into shared capabilities from `@widget-kit/grid`.
 - Do not wrap AG Grid in a shared grid component or directive.
 - Register AG Grid modules per grid with `[modules]` and only the modules that grid uses.

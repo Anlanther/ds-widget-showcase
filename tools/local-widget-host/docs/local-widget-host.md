@@ -45,25 +45,27 @@ Only ports `4200` for showcase, `4300` for the widget gateway, and `4400` for th
 Start the local backend on port `4400`:
 
 ```sh
-npx nx run local-backend:serve
+npm run serve:backend
 ```
 
 Start only the widget gateway on port `4300`:
 
 ```sh
-npx nx run local-widget-host:serve
+npm run serve:gateway
 ```
 
 Start showcase on port `4200` with the local manifest proxy:
 
 ```sh
-npx nx run showcase:local
+npm run serve:showcase
 ```
 
 Start the selected widget dev servers in a separate terminal:
 
 ```sh
-npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-message
+npm run serve:widgets -- --widgets=send-message,receive-message
+npm run serve:widgets -- --projects=issuer-research
+npm run serve:widgets -- --domains=investment-research
 ```
 
 Run those commands in separate terminals for local development.
@@ -71,10 +73,11 @@ Run those commands in separate terminals for local development.
 [apps/showcase/rspack.config.ts](../../../apps/showcase/rspack.config.ts) then uses [proxy.local.config.cjs](../../../apps/showcase/proxy.local.config.cjs) to proxy `/api` to the local backend and `/module-federation.manifest.json` to the gateway, and excludes the static manifest from local assets, so showcase receives the combined manifest from the single widget server.
 Showcase loads widget components and metadata from the gateway URLs at `http://localhost:4300/widgets/<container>/...`.
 
-`local-widget-host:serve-widgets` starts every discovered widget when neither `--widgets` nor `--projects` is provided.
-`--widgets=<names>` and the `LOCAL_WIDGETS` environment variable accept comma-separated widget directory names, relative nested paths such as `core/send-message`, Nx project names, container names or widget types.
+`local-widget-host:serve-widgets` starts every discovered widget when `--widgets`, `--projects` and `--domains` are all omitted.
+`--widgets=<names>` and the `LOCAL_WIDGETS` environment variable accept comma-separated widget directory names, relative nested paths such as `core/messaging/send-message`, Nx project names, container names or widget types.
 `--projects=<ids>` (also `--project=<id>`) and the `LOCAL_PROJECTS` environment variable accept comma-separated registered project IDs such as `issuer-research` and start every widget owned by those projects.
-`--widgets=all` and `--projects=all` start every discovered widget.
+`--domains=<ids>` (also `--domain=<id>`) and the `LOCAL_DOMAINS` environment variable accept comma-separated registered domain IDs such as `investment-research` and start every widget in those domains.
+`--widgets=all`, `--projects=all` and `--domains=all` start every discovered widget.
 `curl http://localhost:4300/` lists the discovered widget names, ownership metadata and whether each dev server is available.
 The command uses Nx `serve` with `--excludeTaskDependencies` so it starts only the selected widget dev servers and does not start showcase.
 
@@ -93,6 +96,7 @@ Optional flags and environment variables:
 - `WIDGET_REGISTRY_ROOT` changes the immutable release asset directory served under `/releases/`, defaulting to `dist/widgets-registry`.
 - `--widgets=<names>` or `LOCAL_WIDGETS` selects widget dev servers for `serve-widgets`.
 - `--projects=<ids>` (or `--project=<ids>`) or `LOCAL_PROJECTS` selects widget dev servers by owning project ID for `serve-widgets`.
+- `--domains=<ids>` (or `--domain=<ids>`) or `LOCAL_DOMAINS` selects widget dev servers by domain ID for `serve-widgets`.
 
 ## Devcontainer
 

@@ -1,6 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+    canonicalAppCategoryLabel,
+    readAppCategoryRegistry,
+} from "./app-categories.mjs";
 
 export const DEFAULT_WORKSPACE_ROOT = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
@@ -17,6 +21,7 @@ const ICON_TONES = new Set([
     "outline",
 ]);
 const KEBAB_CASE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const WORKSPACE_LAYOUT_MODES = new Set(["fit", "scroll"]);
 
 function isRecord(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -56,11 +61,14 @@ function validateWorkspace(workspace, index) {
     ) {
         errors.push(`${prefix}.badgeVariant is invalid.`);
     }
-    const widgetTypes = workspace["widgetTypes"];
     if (
-        !Array.isArray(widgetTypes) ||
-        !widgetTypes.every(isNonEmptyString)
+        workspace["layoutMode"] !== undefined &&
+        !WORKSPACE_LAYOUT_MODES.has(workspace["layoutMode"])
     ) {
+        errors.push(`${prefix}.layoutMode is invalid.`);
+    }
+    const widgetTypes = workspace["widgetTypes"];
+    if (!Array.isArray(widgetTypes) || !widgetTypes.every(isNonEmptyString)) {
         errors.push(`${prefix}.widgetTypes must be an array of strings.`);
     } else if (new Set(widgetTypes).size !== widgetTypes.length) {
         errors.push(`${prefix}.widgetTypes must not contain duplicates.`);
@@ -68,7 +76,7 @@ function validateWorkspace(workspace, index) {
     return errors;
 }
 
-export function validateConfiguredAppSeed(app, folderName) {
+export function validateConfiguredAppSeed(app, folderName, registry) {
     const errors = [];
     if (!isRecord(app)) {
         return ["App seed must be a JSON object."];
@@ -81,7 +89,9 @@ export function validateConfiguredAppSeed(app, folderName) {
         !KEBAB_CASE.test(app["slug"]) ||
         app["slug"] !== folderName
     ) {
-        errors.push("slug must be kebab-case and match the configuration folder name.");
+        errors.push(
+            "slug must be kebab-case and match the configuration folder name.",
+        );
     }
     if (!isNonEmptyString(app["name"])) {
         errors.push("name must be a non-empty string.");
@@ -91,11 +101,12 @@ export function validateConfiguredAppSeed(app, folderName) {
     }
     if (!isNonEmptyString(app["category"])) {
         errors.push("category must be a non-empty string.");
+    } else if (!canonicalAppCategoryLabel(registry, app["category"])) {
+        errors.push(
+            `category "${app["category"].trim()}" must be a canonical category from configuration/app-categories.json.`,
+        );
     }
-    if (
-        !Array.isArray(app["tags"]) ||
-        !app["tags"].every(isNonEmptyString)
-    ) {
+    if (!Array.isArray(app["tags"]) || !app["tags"].every(isNonEmptyString)) {
         errors.push("tags must be an array of non-empty strings.");
     }
     if (!isNonEmptyString(app["icon"])) {
@@ -127,6 +138,9 @@ export function loadConfiguredAppSeeds(workspaceRoot = DEFAULT_WORKSPACE_ROOT) {
     const appsRoot = path.join(workspaceRoot, "configuration", "apps");
     const errors = [];
     const apps = [];
+    const { registry, errors: categoryRegistryErrors } =
+        readAppCategoryRegistry(workspaceRoot);
+    errors.push(...categoryRegistryErrors);
     if (!fs.existsSync(appsRoot)) {
         return { apps, errors };
     }
@@ -148,7 +162,7 @@ export function loadConfiguredAppSeeds(workspaceRoot = DEFAULT_WORKSPACE_ROOT) {
             );
             continue;
         }
-        const seedErrors = validateConfiguredAppSeed(app, entry.name);
+        const seedErrors = validateConfiguredAppSeed(app, entry.name, registry);
         for (const error of seedErrors) {
             errors.push(`configuration/apps/${entry.name}/app.json: ${error}`);
         }
@@ -158,7 +172,7 @@ export function loadConfiguredAppSeeds(workspaceRoot = DEFAULT_WORKSPACE_ROOT) {
                 slug: app["slug"].trim(),
                 name: app["name"].trim(),
                 description: String(app["description"]).trim(),
-                category: app["category"].trim(),
+                category: canonicalAppCategoryLabel(registry, app["category"]),
                 tags: app["tags"].map((tag) => tag.trim()),
                 icon: app["icon"].trim(),
                 iconTone: app["iconTone"],
@@ -168,6 +182,7 @@ export function loadConfiguredAppSeeds(workspaceRoot = DEFAULT_WORKSPACE_ROOT) {
                         label: workspace["label"].trim(),
                         icon: workspace["icon"].trim(),
                         description: String(workspace["description"]).trim(),
+                        layoutMode: workspace["layoutMode"] ?? "fit",
                         widgetTypes: workspace["widgetTypes"].map((type) =>
                             type.trim(),
                         ),

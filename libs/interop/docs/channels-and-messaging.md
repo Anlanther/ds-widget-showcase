@@ -12,7 +12,7 @@ The full list of message types and payload shapes lives in the [message catalog]
 - Shared colour selections resolve to `shared:<color>` and match across every app and workspace that selected that colour.
 - An app has one active channel selection at a time: private selections isolate each workspace inside the app, and selecting a shared colour applies to every workspace in the app.
 - `resolveAppChannelKey(appId, selection, workspaceId)` includes the workspace segment for private selections and omits it for shared colours; runtime routing always supplies sender and subscriber workspace IDs.
-- The source of workspace-scoped private routing is [ADR 0030](../../../docs/adr/0030-workspace-scoped-private-channel-routing.md).
+- The source of workspace-scoped private routing is [ADR 0003](../../../docs/adr/0003-widget-remotes-contract-and-interop.md).
 - `parseAppChannelMap()` and `serializeAppChannelMap()` convert persisted `Record<string, AppChannelSelection>` payloads to and from `ReadonlyMap` values.
 
 ## Messages
@@ -78,7 +78,7 @@ The client exposes:
 - `subscribeAll(handler, options?)`: subscribes to every type in `INTEROP_MESSAGE_TYPES`, used by `message-logger`.
 
 The client is service-based and does not use decorators.
-Static and dynamic subscription needs are covered by the typed client methods, and a decorator layer was explicitly rejected in [ADR 0015](../../../docs/adr/0015-interop-library-and-message-catalog.md).
+Static and dynamic subscription needs are covered by the typed client methods, and a decorator layer was explicitly rejected in [ADR 0003](../../../docs/adr/0003-widget-remotes-contract-and-interop.md).
 
 ## Host flow
 
@@ -87,7 +87,7 @@ Static and dynamic subscription needs are covered by the typed client methods, a
 - Switching requires the `switchAppChannel` capability, which only `workspace-admin` receives; the backend also rejects writes without it with `403`.
 - [`channel-selector.ts`](../../../apps/showcase/src/app/features/workbench/components/channel-selector/channel-selector.ts) renders the `Private (this workspace)` and colour options in the workspace sidebar, disabled for roles without the capability.
 - Logout and route teardown reset runtime selections; widget subscriptions clean up when their components are destroyed.
-- [ADR 0005](../../../docs/adr/0005-widget-contract-messaging-and-host-commands.md) records the channel and persistence decisions, and [ADR 0009](../../../docs/adr/0009-showcase-shell-and-workbench.md) records the keep-alive mounting that makes cross-app delivery live.
+- [ADR 0003](../../../docs/adr/0003-widget-remotes-contract-and-interop.md) records the channel and persistence decisions, and [ADR 0006](../../../docs/adr/0006-showcase-shell-workbench-and-mobile.md) records the keep-alive mounting that makes cross-app delivery live.
 
 ## Messaging widgets
 

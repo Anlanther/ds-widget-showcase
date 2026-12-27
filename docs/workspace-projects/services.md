@@ -6,7 +6,7 @@ Part of the [Workspace Projects](../workspace-projects.md) reference.
 
 `date-service` is published as the `@date-service/date-service` npm package.
 It provides stateless static date utilities built on Luxon for general calendar operations and financial dates.
-All workspace date and time logic routes through `DateService`; see [ADR 0014](../adr/0014-date-handling-through-date-service.md).
+All workspace date and time logic routes through `DateService`; see [ADR 0001](../adr/0001-architecture-decisions-dependency-boundaries-and-dates.md).
 
 Key paths:
 

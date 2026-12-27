@@ -1,97 +1,118 @@
 <section
     class="widget-frame"
+    [class.widget-frame--collapsed]="collapsed()"
     data-test="wframe-shell"
+    [attr.data-collapsed]="collapsed() ? 'true' : null"
     [attr.aria-label]="title()"
     [attr.aria-busy]="loading() ? 'true' : null"
 >
     <header class="widget-frame__header" data-test="wframe-header">
-        @if (hasToolbar()) {
-        <div class="widget-frame__toolbar">
-            @if (manageable()) {
+        <div class="widget-frame__heading" data-test="wframe-heading">
+            @if (!collapsed() && manageable()) {
             <ds-drag-handle
                 class="widget-drag-handle"
                 [label]="'Move ' + title()"
             />
-            } @if (tags().length > 0) {
-            <div class="widget-frame__tags">
-                @for (tag of tags(); track tag) {
-                <ds-badge variant="outline" size="sm">{{ tag }}</ds-badge>
-                }
-            </div>
-            } @if (cols() !== undefined && rows() !== undefined) {
-            <span class="widget-frame__size">{{ cols() }} × {{ rows() }}</span>
-            } @if (manageable()) {
-            <ds-icon-button
-                icon="edit"
-                size="sm"
-                data-test="wframe-edit"
-                [label]="'Edit ' + title()"
-                (clicked)="onEdit()"
-            />
-            <ds-icon-button
-                icon="trash"
-                size="sm"
-                data-test="wframe-remove"
-                [label]="'Remove ' + title()"
-                (clicked)="onRemove()"
-            />
+            } @if (icon()) {
+            <ds-icon-tile [icon]="icon()!" [tone]="iconTone()" scale="sm" />
             }
-        </div>
-        }
-
-        <ds-header
-            [heading]="title()"
-            [subtitle]="subtitle()"
-            [icon]="icon()"
-            [iconTone]="iconTone()"
-            [gap]="2"
-            [truncate]="true"
-        >
-            @if (hasHeaderContent()) {
-            <div dsHeaderAction class="widget-frame__header-content">
+            <h2
+                class="widget-frame__title"
+                [attr.title]="
+                    subtitle() ? title() + ' – ' + subtitle() : title()
+                "
+            >
+                {{ title() }}
+            </h2>
+            @if (!collapsed() && hasHeaderContent()) {
+            <div class="widget-frame__header-slot">
                 <ng-content select="[widgetFrameHeader]" />
             </div>
             }
-        </ds-header>
+            <div class="widget-frame__heading-actions">
+                @if (!collapsed() && hasSize()) {
+                <span class="widget-frame__size">
+                    {{ cols() }} × {{ rows() }}
+                </span>
+                } @if (!collapsed() && manageable()) {
+                <div class="widget-frame__toolbar-actions">
+                    <ds-icon-button
+                        icon="edit"
+                        size="sm"
+                        data-test="wframe-edit"
+                        [label]="'Edit ' + title()"
+                        (clicked)="onEdit()"
+                    />
+                    <ds-icon-button
+                        icon="trash"
+                        size="sm"
+                        data-test="wframe-remove"
+                        [label]="'Remove ' + title()"
+                        (clicked)="onRemove()"
+                    />
+                </div>
+                } @if (collapsible()) {
+                <ds-icon-button
+                    data-test="wframe-collapse-toggle"
+                    [icon]="collapsed() ? 'chevron-down' : 'chevron-up'"
+                    [label]="
+                        collapsed()
+                            ? 'Expand ' + title()
+                            : 'Collapse ' + title()
+                    "
+                    size="sm"
+                    [expanded]="!collapsed()"
+                    [controls]="contentId"
+                    (clicked)="onToggleCollapse()"
+                />
+                }
+            </div>
+        </div>
     </header>
 
-    @if (loading()) {
-    <ds-empty-state
-        data-test="wframe-loading"
-        [fill]="true"
-        [loading]="true"
-        [loadingLabel]="loadingLabel()"
-        [description]="loadingLabel()"
-    />
-    } @else if (error()) {
-    <ds-empty-state
-        data-test="wframe-error"
-        [fill]="true"
-        icon="alert-triangle"
-        tone="danger"
-        [heading]="errorTitle()"
-        [description]="error()"
-    >
-        @if (showRetry()) {
-        <ds-button
-            variant="secondary"
-            size="sm"
-            iconStart="refresh"
-            data-test="wframe-retry"
-            (clicked)="onRetry()"
+    <div class="widget-frame__body" [hidden]="collapsed()">
+        @if (loading()) {
+        <ds-empty-state
+            data-test="wframe-loading"
+            [fill]="true"
+            [loading]="true"
+            [loadingLabel]="loadingLabel()"
+            [description]="loadingLabel()"
+        />
+        } @else if (error()) {
+        <ds-empty-state
+            data-test="wframe-error"
+            [fill]="true"
+            icon="alert-triangle"
+            tone="danger"
+            [heading]="errorTitle()"
+            [description]="error()"
         >
-            {{ retryLabel() }}
-        </ds-button>
-        }
-    </ds-empty-state>
-    } @else {
-    <div class="widget-frame__content" data-test="wframe-content">
-        <ng-content />
-    </div>
+            @if (showRetry()) {
+            <ds-button
+                variant="secondary"
+                size="sm"
+                iconStart="refresh"
+                data-test="wframe-retry"
+                (clicked)="onRetry()"
+            >
+                {{ retryLabel() }}
+            </ds-button>
+            }
+        </ds-empty-state>
+        } @else {
+        <div
+            class="widget-frame__content"
+            data-test="wframe-content"
+            [id]="contentId"
+        >
+            <ng-content />
+        </div>
 
-    @if (hasFooter()) {
-    <footer class="widget-frame__footer" data-test="wframe-footer">
-        <ng-content select="[widgetFrameFooter]" />
-    </footer>
-    } }
+        @if (hasFooter()) {
+        <footer class="widget-frame__footer" data-test="wframe-footer">
+            <ng-content select="[widgetFrameFooter]" />
+        </footer>
+        } }
+    </div>
 </section>

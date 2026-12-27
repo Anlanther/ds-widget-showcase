@@ -4,7 +4,7 @@
     "recordedAt": "2026-12-26",
     "commands": [
         "npm run test:release",
-        "npm run test:visual -- tests/composition-authoring.spec.ts tests/workflow-expansion.spec.ts",
+        "npm run test:visual -- tests/compositions/composition-authoring.spec.ts tests/compositions/workflow-expansion.spec.ts",
         "npx nx run projects:check"
     ],
     "metrics": {
@@ -19,8 +19,8 @@
             "workflowId": "research-task-routing",
             "valueMs": 1234,
             "budgetMs": 30000,
-            "source": "tests/composition-authoring.spec.ts",
-            "command": "npm run test:visual -- tests/composition-authoring.spec.ts"
+            "source": "tests/compositions/composition-authoring.spec.ts",
+            "command": "npm run test:visual -- tests/compositions/composition-authoring.spec.ts"
         },
         "releaseLeadTime": {
             "projectId": "issuer-research",

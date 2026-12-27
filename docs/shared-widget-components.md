@@ -1,23 +1,23 @@
 # Shared Widget Components
 
 This guide covers where components shared by multiple widgets live and how to keep widgets decoupled from each other and from the host.
-It applies the decision recorded in [ADR 0006](./adr/0006-shared-widget-libraries-and-grid-toolkit.md).
+It applies the decision recorded in [ADR 0004](./adr/0004-shared-widget-libraries-and-toolkits.md).
 For agent-facing rules, see the `widget-kit-manager`, `widget-manager`, `ds-manager`, `state-management`, `interop-manager`, `mock-services-manager`, and `styling-manager` skills.
 
 ## Placement
 
 Choose the first location that fits:
 
-| What you have                                                                             | Location                                            | Package or project                    |
-| ----------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------- |
-| Generic UI with no domain, workbench, or API knowledge                                    | `libs/design-system/<domain>`                       | `@design-system/<domain>`             |
-| Component used identically by multiple widgets with domain or workbench-adjacent behavior | `libs/widget-kit/<domain>`                          | `@widget-kit/<domain>`                |
-| Widget shell chrome tied to the host contract                                             | `libs/widget-frame`                                 | `@widget-frame/widget-frame`          |
-| Shared domain models and API calls                                                        | `libs/<domain>-service`                             | `@<domain>-service/<domain>-service>` |
-| Cross-widget messaging, app channels, or host commands                                    | `libs/interop`                                      | `@interop/interop`                    |
-| Widget contracts, metadata, shared widget seed state, and persisted widget state          | `libs/shared-state`                                 | `@shared-state/shared-state`          |
+| What you have                                                                             | Location                                                           | Package or project                    |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------- |
+| Generic UI with no domain, workbench, or API knowledge                                    | `libs/design-system/<domain>`                                      | `@design-system/<domain>`             |
+| Component used identically by multiple widgets with domain or workbench-adjacent behavior | `libs/widget-kit/<domain>`                                         | `@widget-kit/<domain>`                |
+| Widget shell chrome tied to the host contract                                             | `libs/widget-frame`                                                | `@widget-frame/widget-frame`          |
+| Shared domain models and API calls                                                        | `libs/<domain>-service`                                            | `@<domain>-service/<domain>-service>` |
+| Cross-widget messaging, app channels, or host commands                                    | `libs/interop`                                                     | `@interop/interop`                    |
+| Widget contracts, metadata, shared widget seed state, and persisted widget state          | `libs/shared-state`                                                | `@shared-state/shared-state`          |
 | Child component used by only one widget                                                   | `apps/widgets/<domain>/<widget-group>/<widget>/src/app/components` | widget local                          |
-| Host-only composition                                                                     | `apps/showcase`                                     | host                                  |
+| Host-only composition                                                                     | `apps/showcase`                                                    | host                                  |
 
 - Do not import one widget remote from another.
 - Do not put shared widget components in `apps/showcase`, `@interop/interop`, `@shared-state/shared-state`, or another widget.
@@ -70,15 +70,16 @@ Do not add release or publishing configuration unless publishing is explicitly d
 Each shared widget-kit package is owned by one registered project through its `sharedPackages` records.
 `npx nx run projects:check` requires a record for every `libs/widget-kit/<family>` package and generates a CODEOWNERS entry from its maintainers.
 
-| Field                 | Purpose                                                                                                     |
-| --------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `package`             | Published workspace package name, for example `@widget-kit/grid`; must match its `package.json` name.       |
-| `path`                | Workspace path containing `project.json`, for example `libs/widget-kit/grid`.                               |
-| `maintainers`         | Accountable team IDs for the package, used for CODEOWNERS ownership.                                        |
-| `reviewers`           | Additional teams that review changes, including cross-domain consumer representatives where relevant.       |
-| `supportedConsumers`  | Registered project IDs that may consume the package across domains.                                         |
-| `compatibilityWindow` | Human-readable compatibility guarantee for deprecated public APIs, for example `Two minor releases`.        |
-| `consumerValidation`  | Commands that must pass for the supported consumers before releasing a breaking or shared behaviour change. |
+| Field                 | Purpose                                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `package`             | Published workspace package name, for example `@widget-kit/grid`; must match its `package.json` name.              |
+| `path`                | Workspace path containing `project.json`, for example `libs/widget-kit/grid`.                                      |
+| `maintainers`         | Accountable team IDs for the package, used for CODEOWNERS ownership.                                               |
+| `reviewers`           | Additional teams that review changes, including cross-domain consumer representatives where relevant.              |
+| `supportedConsumers`  | Registered project IDs that may consume the package across domains.                                                |
+| `compatibilityWindow` | Human-readable compatibility guarantee for deprecated public APIs, for example `Two minor releases`.               |
+| `consumerValidation`  | Commands that must pass for the supported consumers before releasing a breaking or shared behaviour change.        |
+| `consumerSuites`      | End-to-end specs owned by supported consumers that validate the package and are selected when the package changes. |
 
 Maintainers keep package APIs, tests and docs current; consumers keep their widget adapters and host flows passing and report incompatibilities during the compatibility window.
 Changing maintainers or reviewers updates the registry and CODEOWNERS without renaming the package, its import alias or its consumers.
@@ -99,10 +100,10 @@ Changing maintainers or reviewers updates the registry and CODEOWNERS without re
 Package APIs, key paths and build outputs live in [shared-libraries.md](./workspace-projects/shared-libraries.md) and the package docs.
 Agent-facing implementation rules for these families live in `.agents/skills/widget-kit-manager/references/toolkit-exemplars.md`.
 
-- `@widget-kit/grid` is a composable AG Grid toolkit of controllers, helpers, rule packs, cells, overlays and theming rather than a grid wrapper component; see [grid docs](../libs/widget-kit/grid/docs/index.md) and [ADR 0006](./adr/0006-shared-widget-libraries-and-grid-toolkit.md).
+- `@widget-kit/grid` is a composable AG Grid toolkit of controllers, helpers, rule packs, cells, overlays and theming rather than a grid wrapper component; see [grid docs](../libs/widget-kit/grid/docs/index.md) and [ADR 0004](./adr/0004-shared-widget-libraries-and-toolkits.md).
 - `@widget-kit/chat` owns chat-specific composition over generic design system primitives and a consumer-owned `ChatTransport` boundary; see [chat docs](../libs/widget-kit/chat/docs/chat.md).
-- `@widget-kit/chart` exposes the shared `WkChart` component and design-system Highcharts theme, licensing, date-axis and state helpers; see [chart docs](../libs/widget-kit/chart/docs/index.md), [charts.md](./charts.md) and [ADR 0021](./adr/0021-highcharts-chart-toolkit.md).
-- `@widget-kit/instrument` exposes `WkInstrumentPanel` and the versioned instrument-selection contract for its two registered consumers; see [instrument docs](../libs/widget-kit/instrument/docs/instrument.md) and [ADR 0025](./adr/0025-domain-nested-widget-layout-and-stable-identity.md).
+- `@widget-kit/chart` exposes the shared `WkChart` component and design-system Highcharts theme, licensing, date-axis and state helpers; see [chart docs](../libs/widget-kit/chart/docs/index.md), [charts.md](./charts.md) and [ADR 0004](./adr/0004-shared-widget-libraries-and-toolkits.md).
+- `@widget-kit/instrument` exposes `WkInstrumentPanel` and the versioned instrument-selection contract for its two registered consumers; see [instrument docs](../libs/widget-kit/instrument/docs/instrument.md) and [ADR 0005](./adr/0005-widget-layout-generator-local-development-and-tests.md).
 
 ## Keeping the host boundary clean
 

@@ -8,8 +8,11 @@
     [cols]="host().cols"
     [rows]="host().rows"
     [manageable]="host().manageable"
+    [collapsible]="host().collapsible"
+    [collapsed]="host().collapsed"
     (edit)="requestEdit()"
     (remove)="requestRemove()"
+    (toggleCollapse)="requestToggleCollapse()"
 >
     <ds-input
         type="search"

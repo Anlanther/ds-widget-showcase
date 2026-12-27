@@ -35,6 +35,7 @@ export class RemoteWidget {
     readonly workspaceId = input.required<string>();
     readonly appId = input.required<string>();
     readonly manageable = input<boolean>(false);
+    readonly collapsed = input<boolean>(false);
     readonly action = output<WidgetAction>();
 
     private readonly forwardAction: WidgetActionHandler = (action) =>
@@ -67,6 +68,8 @@ export class RemoteWidget {
                 cols: widget.layout.cols,
                 rows: widget.layout.rows,
                 manageable: this.manageable(),
+                collapsible: true,
+                collapsed: this.collapsed(),
                 onAction: this.forwardAction,
             };
             return { host: inputs };

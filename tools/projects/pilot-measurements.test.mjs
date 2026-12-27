@@ -135,7 +135,7 @@ function measurementsRecord(summary) {
                 budgetMs: 30000,
                 source: "tests/evidence.spec.ts",
                 command:
-                    "npm run test:visual -- tests/workflow-expansion.spec.ts",
+                    "npm run test:visual -- tests/compositions/workflow-expansion.spec.ts",
             },
             releaseLeadTime: {
                 projectId: "issuer-research",

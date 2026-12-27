@@ -99,6 +99,10 @@ export class ReceiveMessage {
         this.host().onAction({ type: "remove" });
     }
 
+    protected requestToggleCollapse(): void {
+        this.host().onAction({ type: "toggle-collapse" });
+    }
+
     protected onSelectionChange(value: DsChipListValue): void {
         let next: readonly InteropMessageType[];
         if (Array.isArray(value)) {

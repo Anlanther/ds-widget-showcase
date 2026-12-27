@@ -65,6 +65,7 @@ export function createCatalogWorkspaceRoutes({ store, requireSession }) {
                 workspace.label = input.label;
                 workspace.icon = input.icon;
                 workspace.description = input.description;
+                workspace.layoutMode = input.layoutMode;
                 delete workspace.badge;
                 delete workspace.badgeVariant;
                 if (input.badge) {
@@ -100,9 +101,7 @@ export function createCatalogWorkspaceRoutes({ store, requireSession }) {
                 );
                 app.updatedAt = DateService.nowISO();
                 pruneUserStateForRemoval(state, {
-                    workspaceIds: [
-                        appWorkspaceId(app.id, workspace.key),
-                    ],
+                    workspaceIds: [appWorkspaceId(app.id, workspace.key)],
                 });
                 await store.save();
                 respondJson(req, res, 200, { ok: true });

@@ -41,6 +41,8 @@ export class RemoteShell {
         cols: this.metadata.defaultCols,
         rows: this.metadata.defaultRows,
         manageable: false,
+        collapsible: false,
+        collapsed: false,
         onAction: () => undefined,
     };
 }

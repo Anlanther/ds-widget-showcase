@@ -1,6 +1,9 @@
 import { request, test as base } from "@playwright/test";
 import { AuthorizePage } from "../pages/authorize-page";
+import { CompositionsPage } from "../pages/compositions-page";
+import { LifecyclePage } from "../pages/lifecycle-page";
 import { ShellPage } from "../pages/shell-page";
+import { WorkspacePage } from "../pages/workspace-page";
 
 const LOCAL_BACKEND_URL =
     process.env["LOCAL_BACKEND_URL"] ?? "http://localhost:4400";
@@ -25,6 +28,9 @@ export const test = base.extend<{
     _resetBackend: void;
     authorizePage: AuthorizePage;
     shellPage: ShellPage;
+    workspacePage: WorkspacePage;
+    compositionsPage: CompositionsPage;
+    lifecyclePage: LifecyclePage;
 }>({
     _resetBackend: [
         async ({ page }, use) => {
@@ -39,6 +45,15 @@ export const test = base.extend<{
     },
     shellPage: async ({ page }, use) => {
         await use(new ShellPage(page));
+    },
+    workspacePage: async ({ page }, use) => {
+        await use(new WorkspacePage(page));
+    },
+    compositionsPage: async ({ page }, use) => {
+        await use(new CompositionsPage(page));
+    },
+    lifecyclePage: async ({ page }, use) => {
+        await use(new LifecyclePage(page));
     },
 });
 

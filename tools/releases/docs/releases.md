@@ -30,7 +30,7 @@ A widget release entry extends the widget metadata fields with `widgetType`, `co
 It also records `hostContractRange`, `requiredSingletons`, `stateSchemaVersion`, `publishes` and `subscribes`.
 Validation rejects duplicate widget types or containers, unapproved remote origins, mismatched ownership, missing or failed integration-suite evidence, invalid remote-entry paths, incompatible host-contract ranges and unsatisfied singleton ranges.
 
-`configuration/projects/<project-id>.json` must list the combined research workflow suite in `integrationSuites`.
+`configuration/projects/<project-id>.json` must mark the combined research workflow suite with `integration: true` in `e2eSuites`.
 Every descriptor for that project must include matching passed `testEvidence` before it can be activated.
 Names, paths, containers and versions remain stable through moves; a new build creates a new release descriptor and version path instead of overwriting an existing one.
 

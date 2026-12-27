@@ -1,0 +1,30 @@
+{
+    "schemaVersion": 1,
+    "defaultCategory": "General",
+    "categories": [
+        { "id": "analytics", "label": "Analytics", "accentTone": "cyan" },
+        { "id": "workflow", "label": "Workflow", "accentTone": "amber" },
+        { "id": "reporting", "label": "Reporting", "accentTone": "blue" },
+        {
+            "id": "data-governance",
+            "label": "Data Governance",
+            "accentTone": "teal"
+        },
+        { "id": "finance", "label": "Finance", "accentTone": "green" },
+        { "id": "risk", "label": "Risk", "accentTone": "red" },
+        { "id": "people", "label": "People", "accentTone": "pink" },
+        { "id": "portfolio", "label": "Portfolio", "accentTone": "indigo" },
+        { "id": "regulatory", "label": "Regulatory", "accentTone": "violet" },
+        { "id": "research", "label": "Research", "accentTone": "sky" },
+        { "id": "trading", "label": "Trading", "accentTone": "orange" },
+        { "id": "treasury", "label": "Treasury", "accentTone": "emerald" },
+        { "id": "messaging", "label": "Messaging", "accentTone": "magenta" },
+        {
+            "id": "developer-tools",
+            "label": "Developer tools",
+            "accentTone": "purple"
+        },
+        { "id": "assistant", "label": "Assistant", "accentTone": "rose" },
+        { "id": "general", "label": "General", "accentTone": "neutral" }
+    ]
+}

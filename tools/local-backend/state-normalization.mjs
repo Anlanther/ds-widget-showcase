@@ -13,6 +13,7 @@ export function defaultUserState() {
         workspaceWidgets: {},
         appChannels: {},
         widgetState: {},
+        widgetCollapse: {},
         userApps: {
             favouriteAppIds: [],
         },
@@ -40,6 +41,9 @@ export function normalizeUserState(value) {
     const widgetState = isRecord(value["widgetState"])
         ? { ...value["widgetState"] }
         : {};
+    const widgetCollapse = isRecord(value["widgetCollapse"])
+        ? { ...value["widgetCollapse"] }
+        : defaults.widgetCollapse;
     if (isRecord(value["gridState"])) {
         for (const [key, entry] of Object.entries(value["gridState"])) {
             if (!(key in widgetState)) {
@@ -63,6 +67,7 @@ export function normalizeUserState(value) {
             workspaceWidgets,
             appChannels,
             widgetState,
+            widgetCollapse,
             userApps: { favouriteAppIds },
         },
         legacyCreatedApps,
@@ -108,6 +113,9 @@ export function normalizeState(value) {
         for (const rawApp of rawApps) {
             const app = normalizeStoredApp(rawApp);
             if (app) {
+                if (!isRecord(rawApp) || rawApp["category"] !== app.category) {
+                    changed = true;
+                }
                 apps.push(app);
             } else {
                 changed = true;

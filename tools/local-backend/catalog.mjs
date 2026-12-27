@@ -1,3 +1,8 @@
+import {
+    canonicalAppCategoryLabel,
+    defaultAppCategoryLabel,
+    readAppCategoryRegistry,
+} from "../projects/app-categories.mjs";
 import { HttpError } from "./http.mjs";
 
 const ICON_TONES = new Set([
@@ -10,6 +15,25 @@ const ICON_TONES = new Set([
     "outline",
 ]);
 const APP_ORIGINS = new Set(["builtin", "managed"]);
+const WORKSPACE_LAYOUT_MODES = new Set(["fit", "scroll"]);
+const { registry: APP_CATEGORY_REGISTRY, errors: categoryRegistryErrors } =
+    readAppCategoryRegistry();
+if (categoryRegistryErrors.length > 0) {
+    throw new Error(
+        `configuration/app-categories.json is invalid:\n- ${categoryRegistryErrors.join("\n- ")}`,
+    );
+}
+
+export function getAppCategoryRegistry() {
+    return APP_CATEGORY_REGISTRY;
+}
+
+export function canonicalizeStoredAppCategory(value) {
+    return (
+        canonicalAppCategoryLabel(APP_CATEGORY_REGISTRY, value) ??
+        defaultAppCategoryLabel(APP_CATEGORY_REGISTRY)
+    );
+}
 
 export function isRecord(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -91,16 +115,25 @@ export function normalizeAppInput(value) {
     if (
         !isNonEmptyString(name) ||
         typeof description !== "string" ||
-        !isNonEmptyString(category) ||
         !isNonEmptyString(icon) ||
         !isIconTone(iconTone)
     ) {
         throw new HttpError(400, "App metadata is invalid.");
     }
+    if (!isNonEmptyString(category)) {
+        throw new HttpError(400, "App category is required.");
+    }
+    const canonicalCategory = canonicalAppCategoryLabel(
+        APP_CATEGORY_REGISTRY,
+        category,
+    );
+    if (!canonicalCategory) {
+        throw new HttpError(400, "App category is invalid.");
+    }
     return {
         name: name.trim(),
         description: description.trim(),
-        category: category.trim(),
+        category: canonicalCategory,
         tags: normalizeTags(tags),
         icon: icon.trim(),
         iconTone,
@@ -116,12 +149,14 @@ export function normalizeWorkspaceInput(value) {
     const description = value["description"];
     const badge = value["badge"];
     const badgeVariant = value["badgeVariant"];
+    const layoutMode = value["layoutMode"];
     if (
         !isNonEmptyString(label) ||
         !isNonEmptyString(icon) ||
         typeof description !== "string" ||
         (badge !== undefined && typeof badge !== "string") ||
-        (badgeVariant !== undefined && !isIconTone(badgeVariant))
+        (badgeVariant !== undefined && !isIconTone(badgeVariant)) ||
+        (layoutMode !== undefined && !WORKSPACE_LAYOUT_MODES.has(layoutMode))
     ) {
         throw new HttpError(400, "Workspace metadata is invalid.");
     }
@@ -129,6 +164,7 @@ export function normalizeWorkspaceInput(value) {
         label: label.trim(),
         icon: icon.trim(),
         description: description.trim(),
+        layoutMode: layoutMode ?? "fit",
     };
     const trimmedBadge = typeof badge === "string" ? badge.trim() : "";
     if (trimmedBadge) {
@@ -152,6 +188,7 @@ export function normalizeStoredWorkspace(value) {
     if (!isRecord(value)) {
         return undefined;
     }
+    const layoutMode = value["layoutMode"];
     if (
         !isNonEmptyString(value["key"]) ||
         !isNonEmptyString(value["label"]) ||
@@ -160,6 +197,7 @@ export function normalizeStoredWorkspace(value) {
         (value["badge"] !== undefined && typeof value["badge"] !== "string") ||
         (value["badgeVariant"] !== undefined &&
             !isIconTone(value["badgeVariant"])) ||
+        (layoutMode !== undefined && !WORKSPACE_LAYOUT_MODES.has(layoutMode)) ||
         !isNonEmptyString(value["createdAt"]) ||
         !isNonEmptyString(value["updatedAt"])
     ) {
@@ -174,11 +212,13 @@ export function normalizeStoredWorkspace(value) {
         label: value["label"].trim(),
         icon: value["icon"].trim(),
         description: value["description"].trim(),
+        layoutMode: layoutMode ?? "fit",
         widgetTypes,
         createdAt: value["createdAt"],
         updatedAt: value["updatedAt"],
     };
-    const badge = typeof value["badge"] === "string" ? value["badge"].trim() : "";
+    const badge =
+        typeof value["badge"] === "string" ? value["badge"].trim() : "";
     if (badge) {
         workspace.badge = badge;
         workspace.badgeVariant = value["badgeVariant"] ?? "neutral";
@@ -195,7 +235,6 @@ export function normalizeStoredApp(value) {
         !isNonEmptyString(value["slug"]) ||
         !isNonEmptyString(value["name"]) ||
         typeof value["description"] !== "string" ||
-        !isNonEmptyString(value["category"]) ||
         !Array.isArray(value["tags"]) ||
         !value["tags"].every(isNonEmptyString) ||
         !isNonEmptyString(value["icon"]) ||
@@ -221,7 +260,7 @@ export function normalizeStoredApp(value) {
         slug: value["slug"].trim(),
         name: value["name"].trim(),
         description: value["description"].trim(),
-        category: value["category"].trim(),
+        category: canonicalizeStoredAppCategory(value["category"]),
         tags: value["tags"].map((tag) => tag.trim()),
         icon: value["icon"].trim(),
         iconTone: value["iconTone"],
@@ -238,6 +277,7 @@ export function createDefaultWorkspace(name, icon, description, timestamp) {
         label: name,
         icon,
         description,
+        layoutMode: "fit",
         widgetTypes: [],
         createdAt: timestamp,
         updatedAt: timestamp,

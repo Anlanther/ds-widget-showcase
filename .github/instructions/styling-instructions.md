@@ -3,6 +3,9 @@
 Applies to SCSS, Sass helpers, and visual styling in apps, widgets, and libraries.
 
 - Style with semantic `--ds-*` tokens from `@design-system/tokens`.
+- Use categorical accent tokens (`--ds-accent-color-<key>`) for identity colors such as card accent lines; do not use semantic status tones (`success`, `warning`, `danger`, `info`) for identity colors.
+- Use `--ds-accent-width` for accent lines and similar indicators instead of hardcoded widths or progress and slider tracks.
+- Use `ds-card` `accentTone` for top card accent lines instead of custom pseudo-elements or `border-top` overrides.
 - Do not hardcode colors, rgb or hsl values, font families, radii, shadows, or design spacing.
 - Use design-system components and primitives before custom markup, including `ds-card`, `ds-header`, `ds-empty-state`, `ds-banner`, `ds-icon-tile`, `ds-page-header`, `ds-stack`, `ds-inline`, `ds-grid-list`, `ds-nav-list`, `ds-badge`, `ds-icon`, and `ds-button`.
 - Load shared Sass helpers with `@use "index" as ds;` and use them for focus rings, typography, surfaces, tones, transitions, reduced motion, breakpoints, density-relative sizes, button resets, interactive rows, touch targets, mobile form text, hover and pointer media, and safe areas.
@@ -21,5 +24,5 @@ Applies to SCSS, Sass helpers, and visual styling in apps, widgets, and librarie
 - Do not use `::ng-deep` or `!important`; fix specificity with component inputs, host bindings, or CSS custom properties, including for AG Grid.
 - Add a shared mixin only when it is reused or encodes a design-system rule; add shared markup and behavior as a generic design-system component through `ds-manager`, or as a domain-aware shared widget component in `libs/widget-kit/<domain>` through `widget-kit-manager`.
 - Run `npm run lint:styles` and build affected projects after styling changes.
-- Run `npm run test:visual` when showcase or widget visuals change, and run `npx nx run widgets-core-grid:e2e` plus `tests/core-grid.spec.ts` for grid theming, pagination, editing, and workspace changes; update snapshots with `npm run test:visual:update` only for reviewed intentional changes.
+- Run `npm run test:visual` when showcase or widget visuals change, and run `npx nx run widgets-core-grid:e2e` plus `tests/widgets/core-grid.spec.ts` for grid theming, pagination, editing, and workspace changes; update snapshots with `npm run test:visual:update` only for reviewed intentional changes.
 - Verify affected surfaces across token libraries, light and dark schemes, `sm`/`md`/`lg` density, keyboard focus, reduced motion, and coarse-pointer mobile viewports where interactive controls or overlays change; follow `.github/instructions/mobile-instructions.md` for the full mobile rule set.

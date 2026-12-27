@@ -1,6 +1,7 @@
 import { DateService } from "../date-service.mjs";
 import {
     appWorkspaceId,
+    canonicalizeStoredAppCategory,
     createDefaultWorkspace,
     isIconTone,
     isNonEmptyString,
@@ -37,9 +38,7 @@ export function migrateLegacyCatalogData(state, legacyUsers) {
                 typeof rawApp["description"] === "string"
                     ? rawApp["description"].trim()
                     : "";
-            const category = isNonEmptyString(rawApp["category"])
-                ? rawApp["category"].trim()
-                : "Personal";
+            const category = canonicalizeStoredAppCategory(rawApp["category"]);
             const tags = Array.isArray(rawApp["tags"])
                 ? rawApp["tags"].filter(isNonEmptyString)
                 : [];

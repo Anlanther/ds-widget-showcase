@@ -36,7 +36,7 @@ In a monorepo:
 - Every docs index except the root appears exactly once in its nearest parent docs index.
   A package listed in a group index must not also be listed at the root.
 - Root and group child index rows use the child index's workspace-relative path as link text.
-- Index new ownership, release, shared package and configuration documents from the root or owning group docs index and keep moved package docs linked from the nearest group index; see `docs/domain-ownership.md` for ownership docs.
+- Index new ownership, release, shared package and configuration documents from the root or owning group docs index and keep moved package docs linked from the nearest group index; configuration record docs live under `configuration/docs/` with `configuration/docs/index.md` as their group index, including `configuration/docs/domain-ownership.md` for ownership docs.
 - When a widget, package or group moves, update its package README docs pointer, docs index, nearest parent group index and root index only when a top-level group changes.
 - If package-specific documents already sit in a parent docs folder, move them into the correct package `docs/` folder, update inbound links and refresh both indexes.
   This migration is part of the monorepo rule, not an unsolicited rename.

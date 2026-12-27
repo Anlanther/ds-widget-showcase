@@ -7,12 +7,14 @@ For endpoint and state behavior, see [local-backend.md](./local-backend.md).
 
 Reviewed app seeds live under `configuration/apps/<workflow-id>/app.json` and are loaded by [app-catalog.seed.mjs](../app-catalog.seed.mjs).
 Each seed declares a stable `id`, `slug`, `name`, `description`, `category`, `tags`, `icon`, `iconTone` and one or more `workspaces`.
+The `category` must be a canonical label from [app-categories.json](../../../configuration/app-categories.json); seeds are matched after trimming and case normalization, and unknown categories fail validation. See [app-categories.md](../../../configuration/docs/app-categories.md) for the registry schema and accent mapping.
 
 1. Choose a folder name that matches the workflow ID.
-2. Give every workspace a stable `key` and list the widget types it may place.
-3. Keep built-in app IDs in the `builtin:<workflow-id>` namespace.
-4. Run `npx nx run projects:check` to validate app seeds, ownership and compositions.
-5. Call `POST /api/dev/reset` or delete `tmp/local-backend/state.json` and restart the backend to reseed.
+2. Set `category` to a canonical label from `configuration/app-categories.json`.
+3. Give every workspace a stable `key` and list the widget types it may place.
+4. Keep built-in app IDs in the `builtin:<workflow-id>` namespace.
+5. Run `npx nx run projects:check` to validate app seeds, categories, ownership and compositions.
+6. Call `POST /api/dev/reset` or delete `tmp/local-backend/state.json` and restart the backend to reseed.
 
 Synthetic changes to `configuration/apps/research-workspace/app.json` and `configuration/apps/portfolio-desk/app.json` show the pilot pattern.
 
@@ -42,7 +44,7 @@ Workflow-only project owners follow the same reviewed record pattern as other wo
 4. Run `npx nx run projects:sync-codeowners` and `npx nx run projects:check`; the reviewed app folder gets its owner project in CODEOWNERS.
 5. Call `POST /api/dev/reset` before testing the new seeds and remember that `GET /api/environments/development/compositions` lists the seeded publications.
 
-Launch gates and pilot measurements live in `configuration/launch-gates.json` and `configuration/measurements/pilot.json`; see [launch-gates.md](../../../docs/launch-gates.md) for their fields and validation rules.
+Launch gates and pilot measurements live in `configuration/launch-gates.json` and `configuration/measurements/pilot.json`; see [launch-gates.md](../../../configuration/docs/launch-gates.md) for their fields and validation rules.
 
 ## Composition authoring and publication API tests
 
@@ -60,7 +62,7 @@ Use the seeded fixtures and local personas to cover workflow maintainer authorin
 Release fixtures live under `configuration/releases/<project-id>/<release-id>.json`, environment pointers under `configuration/environments/<environment>/pointers.json`, and the host compatibility profile at `configuration/host/runtime-profile.json`.
 
 1. Build the widget projects and publish immutable assets with `node tools/releases/publish-release.mjs --project <project-id> --version <semver> --evidence "<suite>|<command>" --write-descriptor` for a new release, or `--descriptor <path>` to publish an existing fixture.
-2. Keep `testEvidence` entries passed and include every suite listed in the project record's `integrationSuites`.
+2. Keep `testEvidence` entries passed and include every suite marked `integration: true` in the project record's `e2eSuites`.
 3. Keep `remoteEntry` on an approved origin under `/releases/widgets/<project-id>/<widget-type>/<version>/remoteEntry.js` and keep its digest in sync with the published asset directory.
 4. Keep pointer `revision` values positive and unique per project, and set `previousReleaseId` only to an existing release for the same project.
 5. Run `npx nx run releases:check` and call `POST /api/dev/reset` after editing fixtures.

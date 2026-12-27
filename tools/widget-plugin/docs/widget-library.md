@@ -56,7 +56,7 @@ The generator does not edit `tsconfig.base.json`: widgets are application remote
 
 ## Follow-up
 
-Use [widget-onboarding.md](../../../docs/widget-onboarding.md) for the complete onboarding checklist, fixture setup and validation sequence.
+Use [widget-onboarding.md](../../../configuration/docs/widget-onboarding.md) for the complete onboarding checklist, fixture setup and validation sequence.
 The generated remote is discovered automatically from the shared widget inventory and its `./Metadata` expose, and through the local development manifest or gateway, so no showcase kind, remote mapping, global widget metadata registration, or local host command edit is needed.
 Add workspace seed entries in `tools/local-backend/app-catalog.seed.mjs` or `configuration/apps/<workflow-id>/app.json` only when the widget should appear in seeded workspaces.
 Update `docs/workspace.md`, `docs/workspace-projects/applications-and-widgets.md`, `docs/design-system-development.md`, and the root `docs/index.md` package list when the new remote should appear in workspace project lists.

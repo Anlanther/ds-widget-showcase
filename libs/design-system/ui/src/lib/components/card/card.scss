@@ -16,6 +16,19 @@
     padding: var(--ds-card-inset, var(--ds-card-padding));
 }
 
+.ds-card[data-accent]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    inset-inline: 0;
+    height: var(--ds-accent-width);
+    border-radius: inherit;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    background: var(--ds-card-accent);
+    pointer-events: none;
+}
+
 .ds-card[data-variant="outlined"] {
     background: var(--ds-color-surface);
     border-color: var(--ds-color-border-strong);

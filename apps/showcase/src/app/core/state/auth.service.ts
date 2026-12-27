@@ -14,6 +14,7 @@ import {
 import { firstValueFrom } from "rxjs";
 import { OAuthApi } from "../backend/oauth-api";
 import { DesignSystemPreferencesService } from "./design-system-preferences.service";
+import { WidgetCollapseStore } from "./widget-collapse.store";
 import { WidgetStateStore } from "./widget-state.store";
 import { NavigationLockService } from "./navigation-lock.service";
 import { NotificationCenterService } from "./notification-center.service";
@@ -38,6 +39,7 @@ export class AuthService {
     private readonly router = inject(Router);
     private readonly oauth = inject(OAuthApi);
     private readonly preferences = inject(DesignSystemPreferencesService);
+    private readonly widgetCollapse = inject(WidgetCollapseStore);
     private readonly widgetState = inject(WidgetStateStore);
     private readonly sharedState = inject(SharedStateService);
     private readonly channels = inject(InteropService);
@@ -161,6 +163,7 @@ export class AuthService {
             this.errorState.set(null);
             await this.preferences.load();
             await firstValueFrom(this.widgetState.load());
+            await firstValueFrom(this.widgetCollapse.load());
             return request.returnUrl;
         } catch (error: unknown) {
             this.statusState.set("error");
@@ -181,6 +184,7 @@ export class AuthService {
         this.errorState.set(null);
         this.sharedState.clearAllWidgetStates();
         this.widgetState.reset();
+        this.widgetCollapse.reset();
         this.channels.resetAppChannels();
         this.navigationLock.reset();
         this.notifications.clear();
@@ -202,6 +206,7 @@ export class AuthService {
             this.errorState.set(null);
             await this.preferences.load();
             await firstValueFrom(this.widgetState.load());
+            await firstValueFrom(this.widgetCollapse.load());
             return session;
         } catch (error: unknown) {
             this.errorState.set(toErrorMessage(error));

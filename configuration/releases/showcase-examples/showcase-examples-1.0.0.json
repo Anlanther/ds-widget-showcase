@@ -5,18 +5,18 @@
     "buildCommit": "a46caf4d90e79860479c40166aa4fdc5024c0de6",
     "testEvidence": [
         {
-            "suite": "tests/interop.spec.ts",
-            "command": "npm run test:visual -- tests/interop.spec.ts",
+            "suite": "tests/interop/interop.spec.ts",
+            "command": "npm run test:visual -- tests/interop/interop.spec.ts",
             "status": "passed"
         },
         {
-            "suite": "tests/workbench-layout.spec.ts",
-            "command": "npm run test:visual -- tests/workbench-layout.spec.ts",
+            "suite": "tests/shell/workbench-layout.spec.ts",
+            "command": "npm run test:visual -- tests/shell/workbench-layout.spec.ts",
             "status": "passed"
         },
         {
-            "suite": "tests/widget-state.spec.ts",
-            "command": "npm run test:visual -- tests/widget-state.spec.ts",
+            "suite": "tests/widgets/widget-state.spec.ts",
+            "command": "npm run test:visual -- tests/widgets/widget-state.spec.ts",
             "status": "passed"
         }
     ],

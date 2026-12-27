@@ -1,8 +1,16 @@
 import { expect, type Page } from "@playwright/test";
 import { APP_URLS } from "../models/url.model";
+import {
+    NotificationForm,
+    type NotificationOptions,
+} from "./components/notification-form";
 
 export class ConsolePage {
-    constructor(readonly page: Page) {}
+    readonly notifications: NotificationForm;
+
+    constructor(readonly page: Page) {
+        this.notifications = new NotificationForm(page, () => this.widget);
+    }
 
     get widget() {
         return this.page.getByTestId("sconsole-root");
@@ -55,43 +63,7 @@ export class ConsolePage {
         }
     }
 
-    async sendNotification(options: {
-        readonly title?: string;
-        readonly message: string;
-        readonly variant?: string;
-        readonly surface?: string;
-    }): Promise<void> {
-        if (options.title) {
-            await this.widget
-                .getByTestId("sconsole-notify-title")
-                .locator("input")
-                .fill(options.title);
-        }
-        await this.widget
-            .getByTestId("sconsole-notify-message")
-            .locator("input")
-            .fill(options.message);
-        if (options.variant) {
-            await this.widget
-                .getByTestId("sconsole-notify-variant")
-                .getByRole("combobox")
-                .click();
-            await this.page
-                .getByRole("option", { name: options.variant })
-                .click();
-        }
-        if (options.surface) {
-            await this.widget
-                .getByTestId("sconsole-notify-surface")
-                .getByRole("combobox")
-                .click();
-            await this.page
-                .getByRole("option", { name: options.surface })
-                .click();
-        }
-        await this.widget
-            .getByTestId("sconsole-notify-send")
-            .locator("button")
-            .click();
+    async sendNotification(options: NotificationOptions): Promise<void> {
+        await this.notifications.send(options);
     }
 }

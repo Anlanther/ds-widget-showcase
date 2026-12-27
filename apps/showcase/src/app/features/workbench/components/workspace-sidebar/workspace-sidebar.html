@@ -99,6 +99,38 @@
             }
         </div>
     </section>
+    } @if (!drawer()) {
+    <section class="workspace-sidebar__section" aria-label="Workspace layout">
+        @if (!collapsed()) {
+        <h2 class="workspace-sidebar__section-title">Layout</h2>
+        }
+        <div class="workspace-sidebar__actions">
+            @if (collapsed()) {
+            <ds-icon-button
+                data-test="wsidebar-scroll-layout"
+                icon="arrow-down"
+                label="Scrolling layout"
+                shape="square"
+                [pressed]="scrollLayout()"
+                [disabled]="!canManageWorkspaces() || layoutSaving()"
+                (clicked)="onScrollLayoutToggle()"
+            />
+            } @else {
+            <ds-button
+                variant="ghost"
+                iconStart="arrow-down"
+                data-test="wsidebar-scroll-layout"
+                [fullWidth]="true"
+                [pressed]="scrollLayout()"
+                [disabled]="!canManageWorkspaces() || layoutSaving()"
+                (clicked)="onScrollLayoutToggle()"
+            >
+                Scrolling layout
+            </ds-button>
+            <p class="workspace-sidebar__hint">{{ hint() }}</p>
+            }
+        </div>
+    </section>
     }
 
     <app-channel-selector

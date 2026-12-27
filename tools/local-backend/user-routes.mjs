@@ -3,6 +3,7 @@ import {
     normalizeAppChannels,
     normalizePreferences,
     normalizeUserApps,
+    normalizeWidgetCollapse,
     normalizeWidgetState,
     normalizeWorkspaceWidgets,
 } from "./normalizers.mjs";
@@ -35,6 +36,11 @@ const RESOURCES = [
         field: "widgetState",
         path: "/api/me/widget-state",
         normalize: normalizeWidgetState,
+    },
+    {
+        field: "widgetCollapse",
+        path: "/api/me/widget-collapse",
+        normalize: normalizeWidgetCollapse,
     },
     {
         field: "userApps",

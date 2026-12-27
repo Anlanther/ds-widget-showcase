@@ -9,7 +9,7 @@ This skill owns Highcharts chart work for showcase widgets through `@widget-kit/
 The guiding principle is that widgets render `<wk-chart>`, pass domain options, and inherit shared theme, rules, state, date, accessibility, and licensing behavior from one library.
 
 Read `AGENTS.md`, `.github/instructions/angular-instructions.md`, `.github/instructions/mobile-instructions.md`, and `.github/instructions/charts-instructions.md` first.
-Read `docs/adr/0021-highcharts-chart-toolkit.md` and `libs/widget-kit/chart/docs/index.md` before changing chart APIs, theme rules, or licensing behavior.
+Read `docs/adr/0004-shared-widget-libraries-and-toolkits.md` and `libs/widget-kit/chart/docs/index.md` before changing chart APIs, theme rules, or licensing behavior.
 Read `libs/widget-kit/grid/docs/index.md` only when comparing toolkit patterns; AG Grid stays owned by `ag-dev`.
 Shared widget components and library placement belong to `widget-kit-manager`, styling rules to `styling-manager`, widget remotes to `widget-manager`, state ownership to `state-management`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and decision records to `adr-creator`.
 Every path is relative to the project root.
@@ -62,7 +62,7 @@ Highcharts credits stay enabled unless a license is active.
 
     ```sh
     npx nx run widgets-<name>:e2e
-    npx playwright test tests/<chart-spec>.spec.ts
+    npx playwright test tests/widgets/<chart-spec>.spec.ts
     ```
 
 3. Treat Highcharts console errors and warnings as test failures.

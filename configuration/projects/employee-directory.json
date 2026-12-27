@@ -10,6 +10,6 @@
         "preview": ["team-people-rewards"],
         "development": ["team-people-rewards"]
     },
-    "integrationSuites": [],
-    "supportRunbook": "docs/domain-ownership.md"
+    "e2eSuites": [],
+    "supportRunbook": "configuration/docs/domain-ownership.md"
 }

@@ -15,11 +15,12 @@ Start the gateway on port `4300`:
 npx nx run local-widget-host:serve
 ```
 
-Start selected widget dev servers in another terminal by widget or owning project:
+Start selected widget dev servers in another terminal by widget, owning project or domain:
 
 ```sh
 npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-message
 npx nx run local-widget-host:serve-widgets --projects=issuer-research
+npx nx run local-widget-host:serve-widgets --domains=investment-research
 ```
 
 Start showcase separately with `npx nx run showcase:local`.

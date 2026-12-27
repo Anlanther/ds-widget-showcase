@@ -82,6 +82,12 @@
     gap: var(--ds-space-2);
 }
 
+.workspace-sidebar__hint {
+    @include ds.subtle-text(xs);
+    margin: 0;
+    padding-inline: var(--ds-space-2);
+}
+
 :host(.workspace-sidebar-host--collapsed) .workspace-sidebar__actions {
     align-items: center;
 }

@@ -19,5 +19,5 @@ Use these rules whenever a task touches cross-widget messaging, app channels, me
 - Do not import one widget remote from another or use DOM events for interop.
 - Keep `@interop/interop` free of design system UI, showcase imports, routes, capabilities, and backend endpoint paths.
 - Register shared interop runtime through `createSharedConfig()` in `tools/module-federation/shared.ts`.
-- Keep channel selections per app, resolve private channels per app and workspace as `private:<appId>:<workspaceId>`, and keep shared colour selections app-wide as `shared:<color>`; route subscribers with their own workspace ID through `InteropService.channelKeyFor()`, and follow [ADR 0030](../../docs/adr/0030-workspace-scoped-private-channel-routing.md).
+- Keep channel selections per app, resolve private channels per app and workspace as `private:<appId>:<workspaceId>`, and keep shared colour selections app-wide as `shared:<color>`; route subscribers with their own workspace ID through `InteropService.channelKeyFor()`, and follow [ADR 0003](../../docs/adr/0003-widget-remotes-contract-and-interop.md).
 - Load the `interop-manager` skill before changing interop contracts, catalog entries, host commands, or interop documentation.

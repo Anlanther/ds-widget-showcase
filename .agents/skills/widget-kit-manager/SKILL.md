@@ -9,7 +9,7 @@ This skill owns shared widget component libraries under `libs/widget-kit` and th
 The guiding principle is to share code through libraries, never by importing one widget from another, and to keep transport and host context at the boundaries.
 
 Read `AGENTS.md`, `.github/instructions/angular-instructions.md`, and `.github/instructions/mobile-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration, `.github/instructions/dates-instructions.md` when touching date or time behavior, and `.github/instructions/test-ids-instructions.md` when adding or changing `data-test` attributes.
-Read `docs/adr/0006-shared-widget-libraries-and-grid-toolkit.md`, `docs/shared-widget-components.md`, and `docs/design-system.md` before placing, creating, or moving shared widget components.
+Read `docs/adr/0004-shared-widget-libraries-and-toolkits.md`, `docs/shared-widget-components.md`, and `docs/design-system.md` before placing, creating, or moving shared widget components.
 Shared domain services belong to `mock-services-manager` and `state-management`, interop messaging, channels, and host commands to `interop-manager`, generic design system primitives to `ds-manager`, widget remotes and workbench wiring to `widget-manager`, shared SCSS and styling rules to `styling-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and decision records to `adr-creator`.
 Every path is relative to the project root.
 
@@ -43,13 +43,13 @@ Follow [Promoting a widget-local component](../../../docs/shared-widget-componen
     npx nx run-many -t build -p widget-kit-<domain>,widgets-<name>,showcase --skip-nx-cache
     ```
 
-    Run the record's `consumerValidation` commands for every supported consumer, for example `npm run test:visual -- tests/research-workspace.spec.ts` for `@widget-kit/instrument`.
+    Run the record's `consumerValidation` commands and `consumerSuites` for every supported consumer, for example `npm run test:visual -- tests/compositions/research-workspace.spec.ts` for `@widget-kit/instrument`.
 
 2. Confirm `@nx/enforce-module-boundaries` reports no imports of showcase or widget remotes in the new library and no widget-to-widget imports.
 3. Serve showcase with each consuming widget remote and verify the shared component in the host and in standalone previews at `sm`, `md`, and `lg` density, in every token library, and in both color schemes.
 4. Verify loading, error, retry, empty, keyboard focus, accessible names and reduced motion states.
 5. Verify coarse-pointer portrait and landscape mobile behavior in narrow containers, including 44px touch targets, 16px form text, viewport-contained overlays and no horizontal overflow.
-6. For grid changes, run `tests/core-grid.spec.ts`, keep AG Grid development validations enabled in development, treat AG Grid console errors and warnings as failures, and verify edited definitions and pagination against `ds-paginator`.
+6. For grid changes, run `tests/widgets/core-grid.spec.ts`, keep AG Grid development validations enabled in development, treat AG Grid console errors and warnings as failures, and verify edited definitions and pagination against `ds-paginator`.
 7. For chart changes, run `npx nx run widgets-core-chart:e2e` and affected chart specs, verify chart modes, theme and density updates, persisted state, credits and mobile sizing, and treat Highcharts console errors and warnings as failures.
 8. Update docs with `doc-manager`, package README with `readme-manager`, and the widget-kit references when conventions change.
 

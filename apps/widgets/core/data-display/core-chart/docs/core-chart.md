@@ -48,4 +48,4 @@ Point clicks publish an `InteropMessageType.Info` message through `injectInterop
 The built-in `Orders` app's `Orders` workspace seeds both `core-grid` and `core-chart`.
 Widget-local coverage lives in [tests/core-chart.spec.ts](../tests/core-chart.spec.ts) and runs with `npx nx run widgets-core-chart:e2e`.
 It verifies chart rendering in all modes, Highcharts credits visibility, point selection, pie legend persistence across mode switches, and empty Highcharts console diagnostics.
-Showcase coverage lives in [tests/core-chart.spec.ts](../../../../../../tests/core-chart.spec.ts) and runs with the root Playwright suite.
+Showcase coverage lives in [tests/core-chart.spec.ts](../../../../../../tests/widgets/core-chart.spec.ts) and runs with the root Playwright suite.

@@ -3,6 +3,7 @@ import { authGuard } from "./core/auth/auth.guard";
 import { ShowcaseHostBridge } from "./core/host/showcase-host-bridge";
 import { authRoutes } from "./features/auth/auth.routes";
 import { AppCatalogStore } from "./features/apps/state/app-catalog/app-catalog.store";
+import { AppCategoriesStore } from "./features/apps/state/app-categories/app-categories.store";
 import { UserAppsStore } from "./features/apps/state/user-apps.store";
 import { CompositionsStore } from "./features/compositions/state/compositions.store";
 import { WidgetLifecycleStore } from "./features/widget-lifecycle/state/widget-lifecycle.store";
@@ -23,6 +24,7 @@ export const appRoutes: Route[] = [
             WorkspaceSelectionStore,
             AppChannelStore,
             AppCatalogStore,
+            AppCategoriesStore,
             UserAppsStore,
             CompositionsStore,
             WidgetLifecycleStore,

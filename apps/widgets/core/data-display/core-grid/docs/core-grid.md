@@ -119,7 +119,7 @@ The suite covers:
 - Server grid: page navigation, descending sort across the full dataset, filtering a row from page two, clearing the filter, and changing page size.
 - Tooltips: styled plain tooltip surface, structured content title, description, badges and detail rows, and server-paged grid parity.
 
-Showcase E2E coverage lives in [tests/core-grid.spec.ts](../../../../../../tests/core-grid.spec.ts) and runs with `npx playwright test tests/core-grid.spec.ts`:
+Showcase E2E coverage lives in [tests/core-grid.spec.ts](../../../../../../tests/widgets/core-grid.spec.ts) and runs with `npx playwright test tests/widgets/core-grid.spec.ts`:
 
 - Orders app test verifies the seeded catalog app opens with a Core Grid placement.
 - Host test covers adding two Core Grid placements, column visibility and header definition edits, per-placement isolation, backend widget-state payload without pagination, reload restoration, action broadcast to the message logger, widget removal, and widget state pruning.

@@ -14,6 +14,8 @@ export interface WidgetChromeInputs {
     readonly cols: number;
     readonly rows: number;
     readonly manageable: boolean;
+    readonly collapsible: boolean;
+    readonly collapsed: boolean;
 }
 
 /**
@@ -38,6 +40,9 @@ export type WidgetAction =
       }
     | {
           readonly type: "remove";
+      }
+    | {
+          readonly type: "toggle-collapse";
       };
 
 export type WidgetActionHandler = (action: WidgetAction) => void;

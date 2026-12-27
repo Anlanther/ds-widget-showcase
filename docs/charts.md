@@ -1,7 +1,7 @@
 # Charts
 
 This guide explains how widgets render charts with Highcharts through `@widget-kit/chart`.
-The decision is recorded in [ADR 0021](./adr/0021-highcharts-chart-toolkit.md).
+The decision is recorded in [ADR 0004](./adr/0004-shared-widget-libraries-and-toolkits.md).
 Detailed rendering, theme, licensing, date and state rules live in [charts-instructions.md](../.github/instructions/charts-instructions.md), the `chart-manager` skill and the [chart toolkit docs](../libs/widget-kit/chart/docs/index.md).
 
 ## Architecture
@@ -58,4 +58,4 @@ The built-in `Orders` app seeds `core-chart` alongside `core-grid` in its `Order
 - [Chart theming and licensing](../libs/widget-kit/chart/docs/charts-theming.md)
 - [Chart state](../libs/widget-kit/chart/docs/charts-state.md)
 - [Core Chart widget](../apps/widgets/core/data-display/core-chart/docs/core-chart.md)
-- [ADR 0021](./adr/0021-highcharts-chart-toolkit.md)
+- [ADR 0004](./adr/0004-shared-widget-libraries-and-toolkits.md)

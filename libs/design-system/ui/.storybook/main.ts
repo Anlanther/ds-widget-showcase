@@ -12,6 +12,7 @@ const config: StorybookConfig = {
     stories: [
         "../../**/*.@(mdx|stories.@(js|jsx|ts|tsx))",
         "../../../widget-kit/**/*.@(mdx|stories.@(js|jsx|ts|tsx))",
+        "../../../widget-frame/**/*.@(mdx|stories.@(js|jsx|ts|tsx))",
     ],
     addons: [],
     framework: {

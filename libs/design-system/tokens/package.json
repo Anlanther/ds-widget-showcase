@@ -11,10 +11,13 @@
             "default": "./src/index.js"
         },
         "./tokens.css": "./tokens.css",
+        "./base.css": "./base.css",
+        "./themes/*.css": "./themes/*.css",
         "./package.json": "./package.json"
     },
     "sideEffects": [
-        "*.css"
+        "*.css",
+        "themes/*.css"
     ],
     "dependencies": {
         "tslib": "^2.3.0"

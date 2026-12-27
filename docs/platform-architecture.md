@@ -5,7 +5,7 @@ A researcher can assemble a workspace from any compatible widgets they are autho
 The repository keeps one Nx monorepo and one core-owned Showcase host so every widget follows the same rules without every change requiring a host release.
 
 For directory placement, naming and team boundaries, see [repository-structure.md](./repository-structure.md).
-For domain and project records and review rules, see [domain-ownership.md](./domain-ownership.md).
+For domain and project records and review rules, see [domain-ownership.md](../configuration/docs/domain-ownership.md).
 
 ## Core concepts
 
@@ -58,7 +58,7 @@ A disabled catalogue entry renders the `widget-unavailable` placeholder with its
 A failed remote renders the retryable `widget-loading-error` placeholder without throwing or blocking sibling widgets or unrelated workspaces.
 The host checks `resource.error()` before reading `resource.value()` so a failed remote cannot throw during change detection.
 
-See [module-federation.md](../apps/showcase/docs/module-federation.md), [widget-metadata.md](../libs/shared-state/docs/widget-metadata.md), [ADR 0026](./adr/0026-deployed-widget-catalogue-and-per-project-release-pointers.md) and [ADR 0031](./adr/0031-workflow-expansion-launch-gates-and-pilot-measurements.md).
+See [module-federation.md](../apps/showcase/docs/module-federation.md), [widget-metadata.md](../libs/shared-state/docs/widget-metadata.md), [ADR 0009](./adr/0009-deployments-releases-and-compatibility.md) and [ADR 0008](./adr/0008-project-ownership-workflows-compositions-and-lifecycle.md).
 
 ## State and backend separation
 
@@ -94,7 +94,7 @@ Domain and project tags are ownership labels, not permission rules.
 Access decisions come from backend capabilities, access rules, workflow maintainer team membership and release approver team membership.
 A widget's presence or project tag grants no data access; each subscriber checks access at its own backend.
 
-See [message-catalog.md](../libs/interop/docs/message-catalog.md), [channels-and-messaging.md](../libs/interop/docs/channels-and-messaging.md), [auth-and-access.md](../apps/showcase/docs/auth-and-access.md), [ADR 0023](./adr/0023-versioned-interop-contracts-and-capability-metadata.md) and [ADR 0030](./adr/0030-workspace-scoped-private-channel-routing.md).
+See [message-catalog.md](../libs/interop/docs/message-catalog.md), [channels-and-messaging.md](../libs/interop/docs/channels-and-messaging.md), [auth-and-access.md](../apps/showcase/docs/auth-and-access.md) and [ADR 0003](./adr/0003-widget-remotes-contract-and-interop.md).
 
 ## Compositions and authoring
 
@@ -110,22 +110,23 @@ Publication validates the complete definition against the candidate environment 
 A successful publication records a separate monotonic `publicationRevision`, `definitionRevision`, validated `catalogueRevision`, publisher, approved teams and timestamp.
 The `Compositions` page at `/compositions` provides access-filtered catalogue search, placement and required-link editing, versioned import and export, saving and environment publication.
 
-See [compositions.md](../apps/showcase/docs/compositions.md), [widget-release-model.md](./widget-release-model.md), [ADR 0024](./adr/0024-shared-composition-definitions-and-revisioned-authoring.md) and [ADR 0029](./adr/0029-workflow-maintainer-composition-authoring-and-promotion.md).
+See [compositions.md](../apps/showcase/docs/compositions.md), [widget-release-model.md](../configuration/docs/widget-release-model.md) and [ADR 0008](./adr/0008-project-ownership-workflows-compositions-and-lifecycle.md).
 
 ## Release model and deployment
 
 Host and shared runtime, widget remotes, compositions and domain APIs release independently so a change in one stream does not force the others to rebuild.
-Widget release records, record contracts, promotion and rollback rules live in [widget-release-model.md](./widget-release-model.md).
+Widget release records, record contracts, promotion and rollback rules live in [widget-release-model.md](../configuration/docs/widget-release-model.md).
 Host compatibility is validated against the runtime profile and catalogue before activation, and rollback restores only the failed project's previous pointer when that release is current.
 Build once, publish immutable assets under `dist/widgets-registry/widgets/<project>/<widget>/<version>/`, and promote the same artefacts through environments.
 GitHub Pages deployments are demos and previews, not the production widget registry.
-Production identity, hosting, storage, credentials, named release approvers and production promotion are launch decisions governed by [launch-gates.md](./launch-gates.md); production approval requires passed `hosted-cross-domain-smoke` and `project-scoped-rollback` evidence.
-See [deployment.md](./deployment.md), [releases.md](../tools/releases/docs/releases.md) and [ADR 0027](./adr/0027-release-compatibility-policy.md).
+Production identity, hosting, storage, credentials, named release approvers and production promotion are launch decisions governed by [launch-gates.md](../configuration/docs/launch-gates.md); production approval requires passed `hosted-cross-domain-smoke` and `project-scoped-rollback` evidence.
+See [deployment.md](./deployment.md), [releases.md](../tools/releases/docs/releases.md) and [ADR 0009](./adr/0009-deployments-releases-and-compatibility.md).
 
 ## Local development and CI
 
 The local stack runs the backend on port `4400` with state in `tmp/local-backend/state.json`, the widget gateway on port `4300` and Showcase on port `4200`; run `npm run stop:local` before E2E suites when backend code, seeds, compositions, release fixtures or widget inventory change.
-Commands live in [workspace-commands.md](./workspace-commands.md), checks and CI coverage in [design-system-development.md](./design-system-development.md#checks-and-ci) and Playwright coverage in [testing.md](./testing.md).
+CI derives its E2E matrix from project records, ownership tags, compositions and shared package records through `tools/test-plan/plan-e2e.mjs`, runs affected suites per tier on pull requests and protected-branch pushes, and selects the full set for host, shared runtime, inventory or unknown changes and on the nightly schedule.
+Commands live in [workspace-commands.md](./workspace-commands.md), checks and CI coverage in [design-system-development.md](./design-system-development.md#checks-and-ci), dynamic E2E selection in [tools/test-plan/docs/plan-e2e.md](../tools/test-plan/docs/plan-e2e.md) and Playwright coverage in [testing.md](./testing.md).
 Manual Showcase and Storybook deployments use the reusable build-and-deploy workflow for `github-pages` and `production`; configure the production hosting adapter before publishing to production.
 
 ## Rules every widget must follow
@@ -145,28 +146,25 @@ Manual Showcase and Storybook deployments use the reusable build-and-deploy work
 - Channel selection is per app, with private routing scoped to a workspace and shared colour channels spanning workspaces and apps.
 - Widget release management uses backend APIs and audit records; lifecycle review uses the read-only Lifecycle console, and release administration has no dedicated UI.
 - `libs/instrument-service` and `libs/chat-service` are shared mock services without `project:` or `domain:` ownership tags; move domain-specific fixtures into a domain service before assigning ownership.
-- Shared package `consumerValidation` commands live in the project registry and run for release checks; CI runs shared lint, build, tooling and registry checks.
+- Shared package `consumerValidation` commands and `consumerSuites` live in the project registry; E2E selection triggers `consumerSuites` for shared package changes, and CI runs shared lint, build, tooling and registry checks.
 - Host compatibility is gated against `configuration/host/runtime-profile.json` and the deployed catalogue; production activation must mount candidate artefacts against live host builds and the deployed widget matrix.
 - Composition authoring and publication use the local backend state contract; configure production persistence, identity, named approvers and storage before enabling production authoring.
 - Pilot timing measurements are local observations with review budgets rather than production service-level objectives; release catalogue tests assert deterministic request counts and remote failure isolation.
-- Domain and project onboarding status, including domains without registered projects or widget consumers, lives in [domain-onboarding.md](./domain-onboarding.md).
+- Domain and project onboarding status, including domains without registered projects or widget consumers, lives in [domain-onboarding.md](../configuration/docs/domain-onboarding.md).
 
 ## Related documents
 
 - [Repository structure and team boundaries](./repository-structure.md)
-- [Domain, project and ownership model](./domain-ownership.md)
-- [Domain and project onboarding](./domain-onboarding.md)
-- [Widget release model](./widget-release-model.md)
-- [Widget lifecycle](./widget-lifecycle.md)
-- [Launch gates and pilot measurements](./launch-gates.md)
+- [Domain, project and ownership model](../configuration/docs/domain-ownership.md)
+- [Domain and project onboarding](../configuration/docs/domain-onboarding.md)
+- [Widget release model](../configuration/docs/widget-release-model.md)
+- [Widget lifecycle](../configuration/docs/widget-lifecycle.md)
+- [Launch gates and pilot measurements](../configuration/docs/launch-gates.md)
 - [Deployment](./deployment.md)
 - [Testing conventions](./testing.md)
 - [Local backend](../tools/local-backend/docs/local-backend.md)
 - [Module Federation host](../apps/showcase/docs/module-federation.md)
 - [Composition authoring](../apps/showcase/docs/compositions.md)
-- [ADR 0022](./adr/0022-project-registry-ownership-tags-and-codeowners.md)
-- [ADR 0025](./adr/0025-domain-nested-widget-layout-and-stable-identity.md)
-- [ADR 0026](./adr/0026-deployed-widget-catalogue-and-per-project-release-pointers.md)
-- [ADR 0027](./adr/0027-release-compatibility-policy.md)
-- [ADR 0029](./adr/0029-workflow-maintainer-composition-authoring-and-promotion.md)
-- [ADR 0031](./adr/0031-workflow-expansion-launch-gates-and-pilot-measurements.md)
+- [ADR 0008](./adr/0008-project-ownership-workflows-compositions-and-lifecycle.md)
+- [ADR 0005](./adr/0005-widget-layout-generator-local-development-and-tests.md)
+- [ADR 0009](./adr/0009-deployments-releases-and-compatibility.md)

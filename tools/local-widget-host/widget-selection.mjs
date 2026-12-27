@@ -39,9 +39,14 @@ export function parseWidgetSelection(
     if (projectValues.length === 0 && environment["LOCAL_PROJECTS"]) {
         projectValues.push(environment["LOCAL_PROJECTS"]);
     }
+    const domainValues = readOption(argv, ["--domains", "--domain"]);
+    if (domainValues.length === 0 && environment["LOCAL_DOMAINS"]) {
+        domainValues.push(environment["LOCAL_DOMAINS"]);
+    }
     return {
         widgets: splitSelection(widgetValues),
         projects: splitSelection(projectValues),
+        domains: splitSelection(domainValues),
     };
 }
 
@@ -69,10 +74,14 @@ function matchesWidget(widget, normalized) {
 export function selectWidgets(widgets, selection) {
     const widgetSelection = selection.widgets ?? [];
     const projectSelection = selection.projects ?? [];
+    const domainSelection = selection.domains ?? [];
     const selectsEverything =
-        (widgetSelection.length === 0 && projectSelection.length === 0) ||
+        (widgetSelection.length === 0 &&
+            projectSelection.length === 0 &&
+            domainSelection.length === 0) ||
         (widgetSelection.length > 0 && wantsAll(widgetSelection)) ||
-        (projectSelection.length > 0 && wantsAll(projectSelection));
+        (projectSelection.length > 0 && wantsAll(projectSelection)) ||
+        (domainSelection.length > 0 && wantsAll(domainSelection));
     if (selectsEverything) {
         return widgets;
     }
@@ -80,6 +89,7 @@ export function selectWidgets(widgets, selection) {
     const selected = [];
     const unknownWidgets = [];
     const unknownProjects = [];
+    const unknownDomains = [];
     const add = (widget) => {
         if (!selected.includes(widget)) {
             selected.push(widget);
@@ -115,7 +125,26 @@ export function selectWidgets(widgets, selection) {
         }
     }
 
-    if (unknownWidgets.length > 0 || unknownProjects.length > 0) {
+    const domainIds = new Set(widgets.map((widget) => widget.domainId));
+    for (const requested of domainSelection) {
+        const normalized = requested.toLowerCase();
+        const matches = widgets.filter(
+            (widget) => widget.domainId.toLowerCase() === normalized,
+        );
+        if (matches.length === 0) {
+            unknownDomains.push(requested);
+            continue;
+        }
+        for (const match of matches) {
+            add(match);
+        }
+    }
+
+    if (
+        unknownWidgets.length > 0 ||
+        unknownProjects.length > 0 ||
+        unknownDomains.length > 0
+    ) {
         const problems = [];
         if (unknownWidgets.length > 0) {
             problems.push(
@@ -127,6 +156,11 @@ export function selectWidgets(widgets, selection) {
                 `unknown project selection: ${unknownProjects.join(", ")}`,
             );
         }
+        if (unknownDomains.length > 0) {
+            problems.push(
+                `unknown domain selection: ${unknownDomains.join(", ")}`,
+            );
+        }
         const availableWidgets =
             widgets
                 .map(
@@ -135,8 +169,9 @@ export function selectWidgets(widgets, selection) {
                 )
                 .join(", ") || "(none)";
         const availableProjects = [...projectIds].sort().join(", ") || "(none)";
+        const availableDomains = [...domainIds].sort().join(", ") || "(none)";
         throw new Error(
-            `${problems.join("; ")}. Available widgets: ${availableWidgets}. Available projects: ${availableProjects}.`,
+            `${problems.join("; ")}. Available widgets: ${availableWidgets}. Available projects: ${availableProjects}. Available domains: ${availableDomains}.`,
         );
     }
     return selected;

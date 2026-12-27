@@ -3,6 +3,7 @@ import path from "node:path";
 import { currentCommit, workspaceRoot } from "../deploy/git.mjs";
 import { loadReleaseConfigurationOrThrow } from "./release-fixtures.mjs";
 import { validateReleaseDescriptor } from "./release-validation.mjs";
+import { listIntegrationSuitePaths } from "../projects/project-registry.mjs";
 import {
     computeDirectoryDigest,
     builtWidgetDirectory,
@@ -79,7 +80,7 @@ function parseEvidence(values, registryRecord) {
     });
     if (parsed.length === 0 && registryRecord) {
         throw new Error(
-            `Provide at least one --evidence "<suite>|<command>" entry; registered integration suites: ${(registryRecord.integrationSuites ?? []).join(", ") || "(none)"}.`,
+            `Provide at least one --evidence "<suite>|<command>" entry; registered integration suites: ${listIntegrationSuitePaths(registryRecord).join(", ") || "(none)"}.`,
         );
     }
     return parsed;

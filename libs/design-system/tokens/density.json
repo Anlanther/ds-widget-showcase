@@ -25,6 +25,7 @@
         "iconSizeXl": "20px",
         "cardPadding": "8px",
         "tabBarHeight": "40px",
+        "accentWidth": "2px",
         "touchTargetMin": "44px",
         "formFontSizeMin": "16px"
     },
@@ -54,6 +55,7 @@
         "iconSizeXl": "24px",
         "cardPadding": "16px",
         "tabBarHeight": "56px",
+        "accentWidth": "3px",
         "touchTargetMin": "44px",
         "formFontSizeMin": "16px"
     },
@@ -83,6 +85,7 @@
         "iconSizeXl": "28px",
         "cardPadding": "24px",
         "tabBarHeight": "72px",
+        "accentWidth": "4px",
         "touchTargetMin": "44px",
         "formFontSizeMin": "16px"
     }

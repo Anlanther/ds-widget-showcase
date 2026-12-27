@@ -99,6 +99,23 @@ export function validateSharedPackages(value, workspaceRoot) {
                 `${label}.consumerValidation must be a non-empty array of consumer build or test commands.`,
             );
         }
+        const consumerSuites = entry["consumerSuites"];
+        if (
+            !Array.isArray(consumerSuites) ||
+            !consumerSuites.every(isNonEmptyString)
+        ) {
+            errors.push(
+                `${label}.consumerSuites must be an array of spec paths.`,
+            );
+        } else {
+            for (const spec of consumerSuites) {
+                if (!fs.existsSync(path.join(workspaceRoot, spec))) {
+                    errors.push(
+                        `${label}.consumerSuites entry "${spec}" does not exist.`,
+                    );
+                }
+            }
+        }
     });
     return errors;
 }
@@ -107,6 +124,16 @@ export function validateSharedPackageRegistry(registry) {
     const errors = [];
     const seenPackages = new Map();
     const seenPaths = new Map();
+    const suiteOwners = new Map();
+    for (const record of registry.values()) {
+        for (const suite of record.e2eSuites ?? []) {
+            for (const spec of suite.specs ?? []) {
+                const owners = suiteOwners.get(spec) ?? new Set();
+                owners.add(record.projectId);
+                suiteOwners.set(spec, owners);
+            }
+        }
+    }
     for (const record of registry.values()) {
         for (const sharedPackage of record.sharedPackages ?? []) {
             if (seenPackages.has(sharedPackage.package)) {
@@ -127,6 +154,20 @@ export function validateSharedPackageRegistry(registry) {
                 if (!registry.has(consumer)) {
                     errors.push(
                         `configuration/projects/${record.projectId}.json: shared package "${sharedPackage.package}" lists unregistered supported consumer "${consumer}".`,
+                    );
+                }
+            }
+            for (const spec of sharedPackage.consumerSuites ?? []) {
+                if (typeof spec !== "string") {
+                    continue;
+                }
+                const owners = suiteOwners.get(spec) ?? new Set();
+                const covered = [...owners].some((owner) =>
+                    sharedPackage.supportedConsumers.includes(owner),
+                );
+                if (!covered) {
+                    errors.push(
+                        `configuration/projects/${record.projectId}.json: shared package "${sharedPackage.package}" consumer suite "${spec}" is not owned by a supported consumer.`,
                     );
                 }
             }

@@ -295,6 +295,21 @@ test("selects widgets by widget, project and environment selection", () => {
         }).map((widget) => widget.widgetType),
         ["send-message", "security-search"],
     );
+    assert.deepEqual(
+        selectWidgets(widgets, {
+            widgets: [],
+            projects: [],
+            domains: ["investment-research"],
+        }).map((widget) => widget.widgetType),
+        ["security-search"],
+    );
+    assert.deepEqual(
+        selectWidgets(widgets, {
+            widgets: ["send-message"],
+            domains: ["investment-research"],
+        }).map((widget) => widget.widgetType),
+        ["send-message", "security-search"],
+    );
     assert.equal(
         selectWidgets(widgets, { widgets: [], projects: [] }).length,
         2,
@@ -303,21 +318,40 @@ test("selects widgets by widget, project and environment selection", () => {
         () => selectWidgets(widgets, { widgets: [], projects: ["missing"] }),
         /unknown project selection: missing/,
     );
+    assert.throws(
+        () =>
+            selectWidgets(widgets, {
+                widgets: [],
+                projects: [],
+                domains: ["missing"],
+            }),
+        /unknown domain selection: missing/,
+    );
     assert.deepEqual(
         parseWidgetSelection(
-            ["--widgets=send-message", "--project=issuer-research"],
+            [
+                "--widgets=send-message",
+                "--project=issuer-research",
+                "--domain=core",
+            ],
             {},
         ),
-        { widgets: ["send-message"], projects: ["issuer-research"] },
+        {
+            widgets: ["send-message"],
+            projects: ["issuer-research"],
+            domains: ["core"],
+        },
     );
     assert.deepEqual(
         parseWidgetSelection([], {
             LOCAL_WIDGETS: "send-message,core-grid",
             LOCAL_PROJECTS: "issuer-research",
+            LOCAL_DOMAINS: "investment-research",
         }),
         {
             widgets: ["send-message", "core-grid"],
             projects: ["issuer-research"],
+            domains: ["investment-research"],
         },
     );
 });

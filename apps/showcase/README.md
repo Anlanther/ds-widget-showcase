@@ -16,10 +16,10 @@ npm install
 Start the local backend, local widget gateway, showcase, and selected widget dev servers in separate terminals:
 
 ```sh
-npx nx run local-backend:serve
-npx nx run local-widget-host:serve
-npx nx run showcase:local
-npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-message,core-grid,core-chart,message-logger,showcase-console,core-filter,core-chat
+npm run serve:backend
+npm run serve:gateway
+npm run serve:widgets:core
+npm run serve:showcase
 ```
 
 `local-backend` stores OAuth sessions, the shared app and workspace catalog, and per-user state in `tmp/local-backend/state.json` and serves `/api` on port `4400`.

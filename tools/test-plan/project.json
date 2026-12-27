@@ -1,0 +1,21 @@
+{
+    "name": "test-plan",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "tools/test-plan",
+    "projectType": "library",
+    "tags": ["scope:workspace", "type:util"],
+    "targets": {
+        "plan": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "node tools/test-plan/plan-e2e.mjs --base origin/main"
+            }
+        },
+        "test": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "node --test tools/test-plan/*.test.mjs"
+            }
+        }
+    }
+}

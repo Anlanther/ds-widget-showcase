@@ -7,6 +7,18 @@ import { validateSharedPackages } from "./shared-package-validation.mjs";
 
 const ENVIRONMENT_PATTERN = /^[a-z][a-z0-9-]*$/;
 const KEBAB_CASE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+export const SUITE_CONFIGS = new Set([
+    "root",
+    "release",
+    "deployment",
+    "storybook",
+]);
+export const SUITE_TIERS = new Set([
+    "impacted",
+    "visual",
+    "release",
+    "nightly",
+]);
 
 export function validateProjectRecord(record, fileName, workspaceRoot) {
     const errors = [];
@@ -79,20 +91,67 @@ export function validateProjectRecord(record, fileName, workspaceRoot) {
             }
         }
     }
-    const integrationSuites = record["integrationSuites"];
-    if (
-        !Array.isArray(integrationSuites) ||
-        !integrationSuites.every(isNonEmptyString)
-    ) {
-        errors.push("integrationSuites must be an array of suite paths.");
+    if (record["integrationSuites"] !== undefined) {
+        errors.push(
+            "integrationSuites is replaced by structured e2eSuites entries.",
+        );
+    }
+    const e2eSuites = record["e2eSuites"];
+    if (!Array.isArray(e2eSuites)) {
+        errors.push("e2eSuites must be an array of structured suite entries.");
     } else {
-        for (const suite of integrationSuites) {
-            if (!fs.existsSync(path.join(workspaceRoot, suite))) {
+        const seenSuiteIds = new Set();
+        e2eSuites.forEach((suite, index) => {
+            const label = `e2eSuites[${index}]`;
+            if (!isRecord(suite)) {
+                errors.push(`${label} must be an object.`);
+                return;
+            }
+            const suiteId = suite["suiteId"];
+            if (!isNonEmptyString(suiteId) || !KEBAB_CASE.test(suiteId)) {
+                errors.push(`${label}.suiteId must be a kebab-case string.`);
+            } else if (seenSuiteIds.has(suiteId)) {
                 errors.push(
-                    `integrationSuites entry "${suite}" does not exist.`,
+                    `${label}.suiteId "${suiteId}" is duplicated in this record.`,
+                );
+            } else {
+                seenSuiteIds.add(suiteId);
+            }
+            const specs = suite["specs"];
+            if (
+                !Array.isArray(specs) ||
+                specs.length === 0 ||
+                !specs.every(isNonEmptyString)
+            ) {
+                errors.push(
+                    `${label}.specs must be a non-empty array of spec paths.`,
+                );
+            } else {
+                for (const spec of specs) {
+                    if (!fs.existsSync(path.join(workspaceRoot, spec))) {
+                        errors.push(
+                            `${label}.specs entry "${spec}" does not exist.`,
+                        );
+                    }
+                }
+            }
+            if (!SUITE_CONFIGS.has(suite["config"])) {
+                errors.push(
+                    `${label}.config must be one of ${[...SUITE_CONFIGS].join(", ")}.`,
                 );
             }
-        }
+            if (!SUITE_TIERS.has(suite["tier"])) {
+                errors.push(
+                    `${label}.tier must be one of ${[...SUITE_TIERS].join(", ")}.`,
+                );
+            }
+            if (
+                suite["integration"] !== undefined &&
+                typeof suite["integration"] !== "boolean"
+            ) {
+                errors.push(`${label}.integration must be a boolean.`);
+            }
+        });
     }
     const supportRunbook = record["supportRunbook"];
     if (!isNonEmptyString(supportRunbook)) {

@@ -69,11 +69,13 @@ Export new helpers through `scss/_index.scss`, document them in the package docs
 
 ## 4. Apply styles in apps, widgets, and shared widget components
 
+- Include the generated token CSS in every app and widget remote's `rspack.config.ts` `styles` array before `./src/styles.scss`: `libs/design-system/tokens/tokens.css` for the all-themes aggregate, or `libs/design-system/tokens/base.css` followed by only the `themes/<id>.css` files the surface can switch between. Load `base.css` first; each theme file appends its density blocks, so density order is guaranteed within that file. Token sources, generation, and the full artifact list belong to `ds-manager`; see `libs/design-system/tokens/docs/design-system-tokens.md`.
 - Use global base styles from `ds.base-reset` instead of duplicating document, box-sizing, form font, or selection resets.
 - Use `ds-stack`, `ds-inline`, and `ds-grid-list` from `@design-system/layout` before writing flex or grid layout CSS.
 - Use `ds-empty-state`, `ds-banner`, `ds-icon-tile`, `ds-page-header`, `ds-card`, `ds-header`, `ds-badge`, `ds-icon`, and `ds-spinner` from `@design-system/ui` before custom markup.
 - Use `ds-nav-list` for navigation lists, including collapsed mode, instead of reimplementing item states.
 - Use `@design-system/styles` mixins for typography, surfaces, tones, focus, transitions, reduced motion, breakpoints, truncation, button resets, interactive rows, touch targets, form text sizes, pointer and hover media, and safe areas.
+- Use categorical accent tokens (`--ds-accent-color-<key>`) for identity colors such as app card accent lines instead of semantic status tones, and use `--ds-accent-width` for accent lines and similar indicators instead of per-component widths or progress and slider tracks.
 - Shared widget components in `libs/widget-kit` use the same token-only rules, `@use "index" as ds;` helpers, and minimal composition SCSS, with `styleIncludePaths` configured in `ng-package.json`.
 - Widget grids style AG Grid through the Theming API (`dsGridTheme` or `createDsGridTheme()` from `@widget-kit/grid`) with `--ds-*` variables, not legacy themes or widget-level overrides.
   Put reusable AG Grid styling in a `createPart()` theme part in `libs/widget-kit/grid/src/lib/theming/ds-grid-theme.ts`; the pagination part aligns AG Grid's panel with `ds-paginator`.
@@ -92,12 +94,12 @@ Export new helpers through `scss/_index.scss`, document them in the package docs
     npx nx run-many -t lint -p <affected-projects>
     npx nx run-many -t build -p <affected-projects>
     ```
-2. When styles affect showcase or widgets, verify the visual matrix in a browser or with the visual suite, including `npx nx run widgets-core-grid:e2e` for widget grid theming and pagination parity, `npx nx run widgets-core-chart:e2e` for chart theming and responsive sizing, and `tests/core-grid.spec.ts` / `tests/core-chart.spec.ts` for showcase persisted widget state:
+2. When styles affect showcase or widgets, verify the visual matrix in a browser or with the visual suite, including `npx nx run widgets-core-grid:e2e` for widget grid theming and pagination parity, `npx nx run widgets-core-chart:e2e` for chart theming and responsive sizing, and `tests/widgets/core-grid.spec.ts` / `tests/widgets/core-chart.spec.ts` for showcase persisted widget state:
     ```sh
     npm run test:visual
     ```
     Use `npm run test:visual:update` only when the visual change is intentional.
-3. Verify the affected surfaces at `sm`, `md`, and `lg` density, in every token library, and in light and dark color schemes where relevant.
+3. Verify the affected surfaces at `sm`, `md`, and `lg` density, in every token library, and in light and dark color schemes where relevant, including accent palette keys, neutral fallback, and runtime accent overrides when accents change.
 4. Verify keyboard focus, reduced motion, and accessible names remain intact.
 5. Verify coarse-pointer mobile behavior where interactions or overlays change, including 44px touch targets, 16px form text, viewport-contained overlays, and no horizontal overflow at 320px width.
 6. Update docs and indexes with `doc-manager`, package READMEs with `readme-manager`, design-system component docs with `ds-manager` when primitives change, and shared widget component docs when widget-kit components change.

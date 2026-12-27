@@ -35,14 +35,14 @@ No package deep-imports another package's source files.
 
 ## Token workflow
 
-1. Edit a token library in `libs/design-system/tokens/themes/`, for example `indigo-slate.json`, `amber-sand.json`, or `sage-mist.json`, including its `dark` overrides.
-2. Edit `libs/design-system/tokens/density.json` when changing shared density scales.
+1. Edit a token library in `libs/design-system/tokens/themes/`, for example `indigo-slate.json`, `amber-sand.json`, or `sage-mist.json`, including its `dark` overrides and its `accents` and `dark.accents` palettes.
+2. Edit `libs/design-system/tokens/density.json` when changing shared density scales, including `accentWidth`.
 3. Run `npx nx run design-system-tokens:generate`.
 4. Review the updated `libs/design-system/tokens/src/lib/generated/themes.ts` and `libs/design-system/tokens/tokens.css`.
 5. Run `npx nx run design-system-tokens:check-generated` to confirm generated artifacts match the source.
-6. Start the local backend with `npx nx run local-backend:serve`, serve the showcase host with one or more widget remotes that display tokens, for example `npx nx run-many -t serve -p showcase widgets-send-message`, and verify the density, token libraries, light and dark mode, and contrast behavior.
+6. Start the local backend with `npx nx run local-backend:serve`, serve the showcase host with one or more widget remotes that display tokens, for example `npx nx run-many -t serve -p showcase widgets-send-message`, and verify the density, token libraries, light and dark mode, accent tones, and contrast behavior.
 
-The generator validates required theme sections, matching keys across every token library, matching `dark` override keys, matching density scale keys, and non-empty colour token strings in both schemes.
+The generator validates required theme sections, matching keys across every token library, matching `dark` override keys, matching density scale keys, kebab-case accent keys, valid accent colour values, and non-empty colour token strings in both schemes.
 The generated files are committed so builds and applications do not need to run generation first.
 Do not hand-edit generated token libraries or static CSS.
 
@@ -56,6 +56,7 @@ Do not hand-edit generated token libraries or static CSS.
 - Support mobile and touch input in every component: apply touch target and form text size helpers, gate hover styling, use shared breakpoints and `DsMediaQueryService` for responsive structure, keep overlays viewport-capped, and verify coarse-pointer viewports; see [mobile-instructions.md](../.github/instructions/mobile-instructions.md).
 - Import token types from `@design-system/tokens` and icon types from `@design-system/icons`.
 - Consume semantic token CSS custom properties only; components must render correctly with every token library in `DS_THEMES` and with both light and dark schemes.
+- Use categorical accent tokens (`--ds-accent-color-<key>`) for identity accents such as `ds-card` `accentTone`, resolve unknown or unsafe accent keys to neutral, and use `--ds-accent-width` for accent lines and indicators instead of hardcoded widths.
 - Add the component to the owning package's public API file:
     - Core and foundational primitives: `libs/design-system/ui/src/index.ts`.
     - Navigation components: `libs/design-system/navigation/src/index.ts`.
@@ -87,9 +88,10 @@ See [design-system-icons.md](../libs/design-system/icons/docs/design-system-icon
 ## Storybook
 
 Components are previewed through colocated `*.stories.ts` files in Storybook.
-Storybook configuration lives in `libs/design-system/ui/.storybook` and discovers stories from every design system component package.
+Storybook configuration lives in `libs/design-system/ui/.storybook` and discovers stories from every design system component package, the `widget-kit` packages, and `libs/widget-frame`.
 Storybook bundles with Vite through `@storybook/angular-vite`, and the `@design-system/styles` Sass include path is configured through `stylePreprocessorOptions.includePaths` on the `storybook` and `build-storybook` targets.
 The preview registers `provideDesignSystem({ density: "md" })` and includes the static token stylesheet with all token libraries, with mobile viewport presets for checking compact layouts.
+Accent changes should be verified in Storybook with multiple configured accent keys, the neutral fallback, and the no-accent default across every token library, light and dark schemes, and all densities.
 Start the component catalog on port `4500`:
 
 ```sh
@@ -121,7 +123,7 @@ This table is the canonical tag reference; other workspace docs and skills link 
 | `type:app`           | `type:app`, `type:widget-lib`, `type:ui`, `type:tokens`, `type:icons`, `type:styles`, `type:util` |
 
 The workspace uses `scope:design-system`, `scope:widgets`, `scope:showcase`, and `scope:workspace` tags in addition to the type tags.
-Widget remotes and domain-owned service libraries also carry one `project:<id>` and one `domain:<id>` tag validated by `npx nx run projects:check`; these tags classify ownership and are intentionally not import constraints, so declared public libraries remain importable across domains while remotes cannot import another remote or the host; see [domain-ownership.md](./domain-ownership.md).
+Widget remotes and domain-owned service libraries also carry one `project:<id>` and one `domain:<id>` tag validated by `npx nx run projects:check`; these tags classify ownership and are intentionally not import constraints, so declared public libraries remain importable across domains while remotes cannot import another remote or the host; see [domain-ownership.md](../configuration/docs/domain-ownership.md).
 Shared widget-kit packages record their maintainers, reviewers, supported consumers, compatibility window and consumer validation commands in the owning project's `sharedPackages` registry entry and are registered in `createSharedConfig()`; see [shared-widget-components.md](./shared-widget-components.md#shared-package-registry-records).
 Do not add Angular or UI imports to tokens, styles, or icons.
 Do not add app imports to the design system packages.
@@ -175,11 +177,12 @@ See [local-registry.md](./local-registry.md) for local publishing details.
 
 ## Checks and CI
 
-The GitHub Actions workflow `.github/workflows/ci.yml` runs:
+The GitHub Actions workflow `.github/workflows/ci.yml` runs a `verify` job with:
 
 ```sh
 npx nx run design-system-tokens:check-generated
 npx nx run projects:check
+npx nx run releases:check
 npx nx run ports:check
 npx nx run interop:check-docs
 npm run docs:check
@@ -190,13 +193,15 @@ npx nx run-many -t build --skip-nx-cache
 ```
 
 `run-many` runs every project that defines the target when `-p` is omitted, so new projects are covered without editing the workflow.
+The `e2e-plan` job computes affected suites with `tools/test-plan/plan-e2e.mjs`, and the `e2e` matrix job runs each selected root suite or widget-local `e2e` target with its own backend state file.
+Host, shared runtime, shared test infrastructure, inventory and unknown changes select the full set; release, deployment and Storybook suites run on release changes, nightly schedules or manual dispatch.
 Manual Showcase and Storybook deployments use separate `workflow_dispatch` workflows with `github-pages` and `production` environment options that run the same checks plus target and built-artifact tests before publishing; see [deployment.md](./deployment.md).
 
 Use [workspace-commands.md](./workspace-commands.md) for local build, serve, test, lint, validation and generation commands.
 Run the gateway, showcase, widget dev server and backend commands in separate terminals.
 
 The workspace has no unit test targets for Angular components yet.
-Node tooling tests run through `npm run test:tools` and the `test` targets on `local-widget-host`, `projects`, `widget-plugin` and `docs`.
+Node tooling tests run through `npm run test:tools` and the `test` targets on `local-widget-host`, `projects`, `test-plan`, `widget-plugin` and `docs`.
 Storybook stories provide interactive component previews, and Playwright covers host and widget-remote flows.
-The root Playwright suite runs all specs under `tests/`, including mobile portrait and landscape coverage in `tests/mobile.spec.ts`.
+The root Playwright specs are grouped by concern under `tests/`, including mobile portrait and landscape coverage in `tests/shell/mobile.spec.ts`.
 Add unit, accessibility, mobile and end-to-end tests before treating component contracts as stable across many applications.

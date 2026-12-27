@@ -1,6 +1,7 @@
 @if (unavailableEntry(); as unavailable) {
 <ds-empty-state
     data-test="widget-unavailable"
+    [fill]="true"
     [framed]="true"
     icon="alert-triangle"
     tone="warning"
@@ -13,6 +14,7 @@
 } @else if (loadedComponent.isLoading()) {
 <ds-empty-state
     data-test="widget-loading"
+    [fill]="true"
     [framed]="true"
     [loading]="true"
     [heading]="widget().metadata.name"
@@ -21,6 +23,7 @@
 } @else if (loadedComponent.error()) {
 <ds-empty-state
     data-test="widget-loading-error"
+    [fill]="true"
     [framed]="true"
     icon="alert-triangle"
     tone="danger"
@@ -44,6 +47,7 @@
 } @else {
 <ds-empty-state
     data-test="widget-loading"
+    [fill]="true"
     [framed]="true"
     [loading]="true"
     [heading]="widget().metadata.name"

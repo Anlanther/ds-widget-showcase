@@ -10,6 +10,14 @@
         "preview": ["team-treasury-capital"],
         "development": ["team-treasury-capital"]
     },
-    "integrationSuites": ["tests/workflow-expansion.spec.ts"],
-    "supportRunbook": "docs/domain-ownership.md"
+    "e2eSuites": [
+        {
+            "suiteId": "compositions-workflow-expansion",
+            "integration": true,
+            "specs": ["tests/compositions/workflow-expansion.spec.ts"],
+            "config": "root",
+            "tier": "impacted"
+        }
+    ],
+    "supportRunbook": "configuration/docs/domain-ownership.md"
 }

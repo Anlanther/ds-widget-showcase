@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readAppCategoryRegistry } from "./app-categories.mjs";
 import { checkCompositions } from "./composition-checks.mjs";
 import { readLaunchGates } from "./launch-gates.mjs";
 import { checkOwnership } from "./ownership-checks.mjs";
@@ -30,6 +31,9 @@ const errors = [];
 
 const inventory = loadWorkspaceInventory(workspaceRoot);
 errors.push(...inventory.errors);
+
+const categoryRegistry = readAppCategoryRegistry(workspaceRoot);
+errors.push(...categoryRegistry.errors);
 
 const { registry, errors: registryErrors } = readProjectRegistry(workspaceRoot);
 errors.push(...registryErrors);

@@ -2,7 +2,7 @@
 
 The `Compositions` tab lets authorised workflow maintainers author shared app compositions, search the deployed widget catalogue across domains and publish versioned workflow definitions without widget release rights.
 The feature lives in `src/app/features/compositions/` and is opened from the permanent `Compositions` shell tab at `/compositions`; see [apps-directory.md](./apps-directory.md) for shell tab navigation.
-The backend contract and state model live in [local-backend.md](../../../tools/local-backend/docs/local-backend.md), [widget-release-model.md](../../../docs/widget-release-model.md) and [ADR 0029](../../../docs/adr/0029-workflow-maintainer-composition-authoring-and-promotion.md).
+The backend contract and state model live in [local-backend.md](../../../tools/local-backend/docs/local-backend.md), [widget-release-model.md](../../../configuration/docs/widget-release-model.md) and [ADR 0008](../../../docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md).
 
 ## Access and workflow maintainers
 
@@ -12,7 +12,7 @@ The backend contract and state model live in [local-backend.md](../../../tools/l
 - Composition writes and publication require an owner project maintainer or reviewer team; a write that transfers `ownerProjectId` requires access to both the current and target owner projects.
 - Workflow maintainers do not gain widget release rights: widget release descriptor registration, environment pointer promotion and rollback require the owning project's release teams.
 - `GET /api/compositions` and the editor hide definitions for hidden apps and hidden workspaces, and catalogue search omits hidden widgets for the signed-in session.
-  Seeded definitions cover `research-workspace` and the workflow owners `research-task-routing`, `client-reporting`, `operational-risk`, `regulatory-filings`, `finance-ledger`, `treasury-ops`, `people-rewards`, `data-catalog`, `analytics-workbench` and `case-management`; see [launch-gates.md](../../../docs/launch-gates.md).
+  Seeded definitions cover `research-workspace` and the workflow owners `research-task-routing`, `client-reporting`, `operational-risk`, `regulatory-filings`, `finance-ledger`, `treasury-ops`, `people-rewards`, `data-catalog`, `analytics-workbench` and `case-management`; see [launch-gates.md](../../../configuration/docs/launch-gates.md).
 
 ## Page layout
 
@@ -64,7 +64,7 @@ Publication records are read from `GET /api/environments/:environment/compositio
 `CompositionsStore` is provided on the shell route in [app.routes.ts](../src/app/app.routes.ts) next to `AppCatalogStore`.
 It loads shared definitions, project summaries, environment publications and catalogue search with `rxResource()`, serializes save, import and publish mutations through [compositions.mutations.ts](../src/app/features/compositions/state/compositions.mutations.ts) with RxJS, and exposes readonly state plus intent methods.
 The editor uses `linkedSignal()` for draft, dirty and publish reason state so form values reset when the selected definition changes.
-On mobile, the page and editor stack to one column, controls wrap, inputs retain mobile form text sizes and touch targets use the design system helpers; `tests/mobile.spec.ts` checks the composition authoring page at portrait size.
+On mobile, the page and editor stack to one column, controls wrap, inputs retain mobile form text sizes and touch targets use the design system helpers; `tests/shell/mobile.spec.ts` checks the composition authoring page at portrait size.
 
 ## Validation
 
@@ -72,8 +72,8 @@ On mobile, the page and editor stack to one column, controls wrap, inputs retain
 npx nx run projects:check
 npx nx run local-backend:test
 npm run test:tools
-npm run test:visual -- tests/composition-authoring.spec.ts tests/research-workspace.spec.ts
-npm run test:visual -- tests/mobile.spec.ts
+npm run test:visual -- tests/compositions/composition-authoring.spec.ts tests/compositions/research-workspace.spec.ts
+npm run test:visual -- tests/shell/mobile.spec.ts
 ```
 
 ## Related code

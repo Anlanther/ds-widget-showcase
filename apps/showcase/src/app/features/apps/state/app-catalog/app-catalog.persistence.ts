@@ -4,6 +4,10 @@ import type { DsBadgeVariant, DsCardIconTone } from "@design-system/ui";
 import type { Observable } from "rxjs";
 import { map } from "rxjs";
 import { isAppIconTone } from "../../constants/create-app.constants";
+import {
+    DEFAULT_WORKSPACE_LAYOUT_MODE,
+    isWorkspaceLayoutMode,
+} from "../../models/catalog-app.model";
 import type {
     AppEditorValue,
     CatalogApp,
@@ -24,9 +28,7 @@ function isCatalogAppOrigin(value: unknown): value is CatalogAppOrigin {
     return value === "builtin" || value === "managed";
 }
 
-function parseBadgeVariant(
-    value: unknown,
-): DsBadgeVariant | undefined {
+function parseBadgeVariant(value: unknown): DsBadgeVariant | undefined {
     return isAppIconTone(value) ? value : undefined;
 }
 
@@ -40,6 +42,7 @@ function parseWorkspace(value: unknown): CatalogWorkspace | undefined {
     const description = value["description"];
     const badge = value["badge"];
     const badgeVariant = value["badgeVariant"];
+    const layoutMode = value["layoutMode"];
     const widgetTypes = value["widgetTypes"];
     const createdAt = value["createdAt"];
     const updatedAt = value["updatedAt"];
@@ -51,6 +54,7 @@ function parseWorkspace(value: unknown): CatalogWorkspace | undefined {
         (badge !== undefined && typeof badge !== "string") ||
         (badgeVariant !== undefined &&
             parseBadgeVariant(badgeVariant) === undefined) ||
+        (layoutMode !== undefined && !isWorkspaceLayoutMode(layoutMode)) ||
         !isNonEmptyString(createdAt) ||
         !isNonEmptyString(updatedAt)
     ) {
@@ -73,6 +77,7 @@ function parseWorkspace(value: unknown): CatalogWorkspace | undefined {
         label: label.trim(),
         icon: icon.trim(),
         description: description.trim(),
+        layoutMode: layoutMode ?? DEFAULT_WORKSPACE_LAYOUT_MODE,
         widgetTypes: parsedWidgetTypes,
         createdAt,
         updatedAt,

@@ -4,7 +4,7 @@ Read this when adding or changing a chart in a widget remote.
 
 ## Rules
 
-- Read [ADR 0021](../../../../docs/adr/0021-highcharts-chart-toolkit.md), `docs/charts.md`, and `libs/widget-kit/chart/docs/index.md` before adding or changing a chart.
+- Read [ADR 0004](../../../../docs/adr/0004-shared-widget-libraries-and-toolkits.md), `docs/charts.md`, and `libs/widget-kit/chart/docs/index.md` before adding or changing a chart.
 - Render charts with `<wk-chart>` from `@widget-kit/chart`.
 - Keep chart options in a pure builder and do not import Highcharts runtime modules directly in widget code.
 - Provide a chart title or accessibility description, give the host a definite height, and keep widget SCSS to sizing and layout.

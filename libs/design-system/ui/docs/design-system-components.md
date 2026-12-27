@@ -175,22 +175,23 @@ The component exposes a `focus(options?)` method for returning focus to its inte
 
 ### `ds-card`
 
-| Kind   | Name          | Type                                        | Notes                                                                      |
-| ------ | ------------- | ------------------------------------------- | -------------------------------------------------------------------------- |
-| Input  | `variant`     | `default \| outlined \| elevated \| filled` | Default `default`.                                                         |
-| Input  | `size`        | `DsSize`                                    | Inherits surrounding density when omitted.                                 |
-| Input  | `padding`     | `none \| sm \| md \| lg`                    | Default `md`; maps to density spacing tokens.                              |
-| Input  | `heading`     | `string`                                    | Renders an `h2` heading.                                                   |
-| Input  | `subheading`  | `string`                                    | Secondary header text.                                                     |
-| Input  | `icon`        | `string`                                    | Header icon name.                                                          |
-| Input  | `iconTone`    | `DsBadgeVariant`                            | Default `primary`.                                                         |
-| Input  | `interactive` | `boolean`                                   | Renders an accessible primary action button overlay over the card.         |
-| Input  | `selected`    | `boolean`                                   | Shows the selected border and ring treatment.                              |
-| Input  | `disabled`    | `boolean`                                   | Disables the primary action, dims the card, and sets the button disabled.  |
-| Input  | `ariaLabel`   | `string`                                    | Accessible label for the primary action button; falls back to `heading`.   |
-| Output | `cardClick`   | `Event`                                     | Emitted when the primary action is activated and the card is not disabled. |
-| Output | `focused`     | `FocusEvent`                                | Emitted on focus.                                                          |
-| Output | `blurred`     | `FocusEvent`                                | Emitted on blur.                                                           |
+| Kind   | Name          | Type                                        | Notes                                                                                                                   |
+| ------ | ------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Input  | `variant`     | `default \| outlined \| elevated \| filled` | Default `default`.                                                                                                      |
+| Input  | `size`        | `DsSize`                                    | Inherits surrounding density when omitted.                                                                              |
+| Input  | `padding`     | `none \| sm \| md \| lg`                    | Default `md`; maps to density spacing tokens.                                                                           |
+| Input  | `heading`     | `string`                                    | Renders an `h2` heading.                                                                                                |
+| Input  | `subheading`  | `string`                                    | Secondary header text.                                                                                                  |
+| Input  | `icon`        | `string`                                    | Header icon name.                                                                                                       |
+| Input  | `iconTone`    | `DsBadgeVariant`                            | Default `primary`.                                                                                                      |
+| Input  | `accentTone`  | `string`                                    | Optional accent palette key for a top accent line; resolves unknown or unsafe keys to `neutral`; unset renders no line. |
+| Input  | `interactive` | `boolean`                                   | Renders an accessible primary action button overlay over the card.                                                      |
+| Input  | `selected`    | `boolean`                                   | Shows the selected border and ring treatment.                                                                           |
+| Input  | `disabled`    | `boolean`                                   | Disables the primary action, dims the card, and sets the button disabled.                                               |
+| Input  | `ariaLabel`   | `string`                                    | Accessible label for the primary action button; falls back to `heading`.                                                |
+| Output | `cardClick`   | `Event`                                     | Emitted when the primary action is activated and the card is not disabled.                                              |
+| Output | `focused`     | `FocusEvent`                                | Emitted on focus.                                                                                                       |
+| Output | `blurred`     | `FocusEvent`                                | Emitted on blur.                                                                                                        |
 
 Card projection slots use attribute directives:
 
@@ -207,6 +208,10 @@ Keep secondary controls such as favourite, delete, or menu buttons in the header
 The primary action button receives focus and handles click and keyboard activation.
 
 The card header composes `ds-header` for the icon tile, heading, subheading, and header action slot.
+
+When `accentTone` is set, the card renders a decorative top accent line with a `.ds-card[data-accent]::before` pseudo-element.
+The line uses `var(--ds-accent-width)` for its height, inherits the card's top corner radii, stays non-interactive with `pointer-events: none`, and uses `var(--ds-accent-color-<key>)` with a neutral fallback.
+It does not change the card border width or layout and preserves variant, selected, hover, disabled, and box-shadow behavior; the category badge or other text content remains responsible for exposing meaning.
 
 ### `ds-header`
 
@@ -325,8 +330,8 @@ Message surface for chat, comments, and thread views, with role-based tone, star
 
 | Kind  | Name        | Type                                            | Notes                                                                                     |
 | ----- | ----------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Input | `role`      | `user \| assistant \| system \| tool`           | Default `assistant`; selects bubble tone and border radius.                              |
-| Input | `alignment` | `auto \| start \| end`                          | Default `auto`; `auto` aligns `user` to the end and other roles to the start.            |
+| Input | `role`      | `user \| assistant \| system \| tool`           | Default `assistant`; selects bubble tone and border radius.                               |
+| Input | `alignment` | `auto \| start \| end`                          | Default `auto`; `auto` aligns `user` to the end and other roles to the start.             |
 | Input | `status`    | `complete \| streaming \| interrupted \| error` | Default `complete`; streaming sets `aria-busy`, interrupted and error use warning/danger. |
 | Input | `label`     | `string`                                        | Optional sender label in the header.                                                      |
 | Input | `meta`      | `string`                                        | Optional subtle header metadata.                                                          |

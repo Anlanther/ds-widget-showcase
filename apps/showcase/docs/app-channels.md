@@ -12,7 +12,7 @@ Showcase-specific behavior:
 - Private is the default selection and resolves to `private:<appId>:<workspaceId>`, so neither two apps nor two workspaces in the same app share a private channel key.
 - Shared channels are `red`, `amber`, `green`, `blue`, and `violet`, resolved to `shared:<color>` so apps or workspaces that choose the same colour communicate.
 - An app has one active channel selection at a time: private selections isolate each workspace inside the app, while a shared colour applies to every workspace in the app and matches other apps on that colour.
-- Multi-workspace apps such as `Research Task Routing` keep their `Screening` and `Routing` workspaces isolated on the default private channel; see [ADR 0030](../../../docs/adr/0030-workspace-scoped-private-channel-routing.md).
+- Multi-workspace apps such as `Research Task Routing` keep their `Screening` and `Routing` workspaces isolated on the default private channel; see [ADR 0003](../../../docs/adr/0003-widget-remotes-contract-and-interop.md).
 - Private workspace channels keep the `Research Workspace` app and the private `Portfolio Desk` app isolated even when both place the `portfolio-exposure` widget.
 
 ## Switching app channels
@@ -31,7 +31,7 @@ Showcase-specific behavior:
 ## Keep-alive mounting for live delivery
 
 Cross-app delivery depends on open workbenches staying mounted rather than being destroyed when another tab is active.
-The shell, workspace page, and grid keep-alive behavior and Gridster reveal handling are documented in [workspace-widgets.md](./workspace-widgets.md), and [ADR 0009](../../../docs/adr/0009-showcase-shell-and-workbench.md) records the decision.
+The shell, workspace page, and grid keep-alive behavior and Gridster reveal handling are documented in [workspace-widgets.md](./workspace-widgets.md), and [ADR 0006](../../../docs/adr/0006-showcase-shell-workbench-and-mobile.md) records the decision.
 Closing an app tab destroys its page, unsubscribes its widgets, and resets their local state.
 
 ## Messaging widgets
@@ -48,11 +48,9 @@ The seeded `Research Workspace` catalog app places `security-search`, `credit-ra
 
 ## Related decisions and code
 
-- [ADR 0005](../../../docs/adr/0005-widget-contract-messaging-and-host-commands.md) records the typed pub/sub channel and persistence decisions.
-- [ADR 0009](../../../docs/adr/0009-showcase-shell-and-workbench.md) records the keep-alive mounting decision.
-- [ADR 0015](../../../docs/adr/0015-interop-library-and-message-catalog.md) records the interop library extraction and message catalog decisions.
-- [ADR 0030](../../../docs/adr/0030-workspace-scoped-private-channel-routing.md) records workspace-scoped private routing.
-- [ADR 0019](../../../docs/adr/0019-admin-managed-app-and-workspace-catalog.md) records the shared app catalog, app ID model, and deletion cleanup decisions.
+- [ADR 0003](../../../docs/adr/0003-widget-remotes-contract-and-interop.md) records the typed pub/sub channels, interop library, message catalog, and workspace-scoped private routing decisions.
+- [ADR 0006](../../../docs/adr/0006-showcase-shell-workbench-and-mobile.md) records the keep-alive mounting decision.
+- [ADR 0007](../../../docs/adr/0007-state-persistence-auth-and-app-catalog.md) records the shared app catalog, app ID model, and deletion cleanup decisions.
 - [channels-and-messaging.md](../../../libs/interop/docs/channels-and-messaging.md) documents the shared channel contracts and service.
 - [message-catalog.md](../../../libs/interop/docs/message-catalog.md) documents every message type and payload shape.
 - [auth-and-access.md](./auth-and-access.md) documents session capabilities and access decisions.

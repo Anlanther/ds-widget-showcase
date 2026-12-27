@@ -5,6 +5,7 @@ import {
     isPositiveInteger,
     isRecord,
 } from "../projects/validation-primitives.mjs";
+import { listIntegrationSuitePaths } from "../projects/project-registry.mjs";
 import { isApprovedRemoteOrigin } from "./host-profile.mjs";
 import { isValidRange, isValidVersion, satisfyVersion } from "./semver.mjs";
 
@@ -408,7 +409,7 @@ export function validateTestEvidence(
         }
     });
     if (registryRecord) {
-        for (const suite of registryRecord.integrationSuites ?? []) {
+        for (const suite of listIntegrationSuitePaths(registryRecord)) {
             if (!suites.has(suite)) {
                 errors.push(
                     `testEvidence must include the registered integration suite "${suite}".`,

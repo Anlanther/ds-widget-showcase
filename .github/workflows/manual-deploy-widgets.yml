@@ -1,0 +1,144 @@
+name: Manual - Deploy Widgets
+
+on:
+    workflow_dispatch:
+        inputs:
+            environment:
+                description: Deployment environment; only mock is implemented today.
+                required: true
+                type: choice
+                default: mock
+                options:
+                    - mock
+                    - preview
+                    - development
+                    - production
+            domain:
+                description: Comma-separated domain IDs or all.
+                required: true
+                type: string
+                default: all
+            project:
+                description: Comma-separated project IDs or all.
+                required: true
+                type: string
+                default: all
+            app:
+                description: Comma-separated configuration/apps folder IDs, app slugs or builtin app IDs, or all.
+                required: true
+                type: string
+                default: all
+            widget_group:
+                description: Comma-separated widget group IDs or all.
+                required: true
+                type: string
+                default: all
+            widget:
+                description: Comma-separated widget types, federation containers or Nx project names, or all.
+                required: true
+                type: string
+                default: all
+            version:
+                description: Optional semver used to build proposed release IDs per selected project; mock uses 0.0.0-mock.<run_number> when empty.
+                required: false
+                type: string
+                default: ""
+            reason:
+                description: Optional deployment reason for mock metadata and future audit records.
+                required: false
+                type: string
+                default: ""
+
+permissions:
+    contents: read
+
+concurrency:
+    group: manual-deploy-widgets-${{ inputs.environment }}
+    cancel-in-progress: false
+
+jobs:
+    resolve:
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+        outputs:
+            selected: ${{ steps.resolve.outputs.selected }}
+            project_count: ${{ steps.resolve.outputs.project_count }}
+            widget_count: ${{ steps.resolve.outputs.widget_count }}
+            matrix: ${{ steps.resolve.outputs.matrix }}
+        env:
+            WIDGET_DEPLOY_ENVIRONMENT: ${{ inputs.environment }}
+            WIDGET_DEPLOY_DOMAIN: ${{ inputs.domain }}
+            WIDGET_DEPLOY_PROJECT: ${{ inputs.project }}
+            WIDGET_DEPLOY_APP: ${{ inputs.app }}
+            WIDGET_DEPLOY_WIDGET_GROUP: ${{ inputs.widget_group }}
+            WIDGET_DEPLOY_WIDGET: ${{ inputs.widget }}
+            WIDGET_DEPLOY_VERSION: ${{ inputs.version }}
+            WIDGET_DEPLOY_REASON: ${{ inputs.reason }}
+            WIDGETS_MOCK_ORIGIN: ${{ vars.WIDGETS_MOCK_ORIGIN }}
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+                  cache: npm
+            - run: npm ci
+            - name: Validate project records
+              run: NX_TUI=false NX_DAEMON=false npx nx run projects:check
+            - name: Validate release records
+              run: NX_TUI=false NX_DAEMON=false npx nx run releases:check
+            - name: Resolve widget deployment plan
+              id: resolve
+              run: node tools/deploy/resolve-widget-deployment.mjs --plan deployment-plan.json --github-output --github-summary
+            - name: Upload deployment plan
+              uses: actions/upload-artifact@v4
+              with:
+                  name: widget-deployment-plan
+                  path: deployment-plan.json
+                  if-no-files-found: error
+                  retention-days: 1
+
+    deploy:
+        needs: resolve
+        if: needs.resolve.outputs.selected == 'true'
+        runs-on: ubuntu-latest
+        timeout-minutes: 60
+        strategy:
+            fail-fast: false
+            matrix: ${{ fromJson(needs.resolve.outputs.matrix) }}
+        env:
+            WIDGET_DEPLOY_ENVIRONMENT: ${{ inputs.environment }}
+            WIDGET_DEPLOY_DOMAIN: ${{ inputs.domain }}
+            WIDGET_DEPLOY_PROJECT: ${{ inputs.project }}
+            WIDGET_DEPLOY_APP: ${{ inputs.app }}
+            WIDGET_DEPLOY_WIDGET_GROUP: ${{ inputs.widget_group }}
+            WIDGET_DEPLOY_WIDGET: ${{ inputs.widget }}
+            WIDGET_DEPLOY_VERSION: ${{ inputs.version }}
+            WIDGET_DEPLOY_REASON: ${{ inputs.reason }}
+            WIDGETS_MOCK_ORIGIN: ${{ vars.WIDGETS_MOCK_ORIGIN }}
+            DEPLOY_PROJECT_ID: ${{ matrix.projectId }}
+            DEPLOY_NX_PROJECTS: ${{ matrix.nxProjects }}
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+                  cache: npm
+            - run: npm ci
+            - name: Download deployment plan
+              uses: actions/download-artifact@v4
+              with:
+                  name: widget-deployment-plan
+                  path: .
+            - name: Build selected widget projects
+              run: NX_TUI=false NX_DAEMON=false npx nx run-many -t build -p "$DEPLOY_NX_PROJECTS"
+            - name: Verify widget build outputs
+              run: node tools/deploy/deploy-widgets.mjs --plan deployment-plan.json --project "$DEPLOY_PROJECT_ID" --environment "$WIDGET_DEPLOY_ENVIRONMENT" --verify-builds
+            - name: Deploy widgets to mock environment
+              run: node tools/deploy/deploy-widgets.mjs --plan deployment-plan.json --project "$DEPLOY_PROJECT_ID" --environment "$WIDGET_DEPLOY_ENVIRONMENT" --github-summary
+            - name: Upload mock widget deployment artifact
+              uses: actions/upload-artifact@v4
+              with:
+                  name: widgets-deploy-${{ inputs.environment }}-${{ matrix.projectId }}
+                  path: dist/widgets-deploy/${{ inputs.environment }}/${{ matrix.projectId }}
+                  if-no-files-found: error
+                  retention-days: 1

@@ -14,15 +14,16 @@ npx nx run local-backend:test
 
 `projects:check` validates all records and exits with a non-zero status on errors.
 `projects:sync-codeowners` rewrites `.github/CODEOWNERS` after record, app composition or path changes.
-`projects:test` runs the registry, grouped inventory, domain group, lifecycle, CODEOWNERS, composition export, launch gate and pilot measurement tests.
+`projects:test` runs the registry, grouped inventory, domain group, lifecycle, CODEOWNERS, app category registry and seed, composition export, launch gate and pilot measurement tests.
 
 ## Validated records
 
-- Project records in `configuration/projects/<project-id>.json`, including domain IDs, maintainers, reviewers, environments, release approvers, integration suites and support runbooks.
-- Shared package records with package names, paths, maintainers, reviewers, supported consumers, compatibility windows and consumer validation commands.
+- Project records in `configuration/projects/<project-id>.json`, including domain IDs, maintainers, reviewers, environments, release approvers, structured `e2eSuites` entries, support runbooks and complete root spec coverage.
+- Shared package records with package names, paths, maintainers, reviewers, supported consumers, compatibility windows, `consumerValidation` commands and `consumerSuites` specs.
 - `project:<id>` and `domain:<id>` ownership tags, grouped widget paths, registered domain widget groups, lifecycle record coverage and dispositions, and duplicate Nx project, widget type, container or port entries.
 - Widget metadata capabilities, including known interop message wire values.
-- Reviewed app seeds under `configuration/apps/<workflow-id>/app.json`.
+- The canonical app category registry in `configuration/app-categories.json`, including schema version, default category, unique kebab-case IDs, unique canonical labels, valid accent palette keys and seed category matches.
+- Reviewed app seeds under `configuration/apps/<workflow-id>/app.json`, including canonical category validation.
 - Shared composition definitions under `configuration/apps/<workflow-id>/composition.json`, including app and workspace references, placement IDs, layout bounds, required message links and versioned `composition-export` document validation.
 - Generated `.github/CODEOWNERS` content, including workflow-owned `configuration/apps/<workflow-id>/` entries derived from composition owner projects.
 - Launch gates in `configuration/launch-gates.json`, including required gate evidence, existing suites and releases, and explicit production onboarding approval for projects that declare production support.
@@ -32,9 +33,11 @@ npx nx run local-backend:test
 ## Module layout
 
 - `widget-inventory.mjs` is the public inventory facade over scanning, metadata parsing, config readers and interop wire-value collection.
+- `app-categories.mjs` loads and validates the canonical app category registry in `configuration/app-categories.json`, resolves canonical labels and is shared by app seed validation, the local backend and `check-projects.mjs`.
 - `domain-groups.mjs` validates controlled capability groups in `configuration/domains/<domain>.json` for grouped widget paths.
 - `widget-lifecycle.mjs` validates lifecycle status, review dates and replace, merge or removal dispositions in `configuration/widgets/<widget-type>.json`.
-- `project-registry.mjs` is the public registry facade over record validation, shared package validation, team validation and CODEOWNERS generation.
+- `project-registry.mjs` is the public registry facade over record validation, shared package validation, suite catalog validation, team validation and CODEOWNERS generation.
+- The suite catalog check rejects root specs without an owning `e2eSuites` entry, conflicting suite descriptors, consumer suites not owned by supported consumers and missing specs.
 - `check-projects.mjs` orchestrates ownership, widget metadata, shared package coverage, composition and CODEOWNERS checks.
 - `composition.mjs` validates composition definitions through focused workspace, placement and link validators.
 - `composition-export.mjs` creates and validates versioned `composition-export` documents and compares canonical composition content for idempotent imports; `composition-export.test.mjs` covers versioning, workflow ID matching and metadata-independent comparison.
@@ -43,8 +46,9 @@ npx nx run local-backend:test
 
 ## Related docs
 
-See [domain-ownership.md](../../../docs/domain-ownership.md) for the domain taxonomy, registry schema and review rules.
-See [widget-onboarding.md](../../../docs/widget-onboarding.md) for the onboarding sequence that runs these checks.
+See [app-categories.md](../../../configuration/docs/app-categories.md) for the app category registry schema, canonical labels, accent mapping and change procedure.
+See [domain-ownership.md](../../../configuration/docs/domain-ownership.md) for the domain taxonomy, registry schema and review rules.
+See [widget-onboarding.md](../../../configuration/docs/widget-onboarding.md) for the onboarding sequence that runs these checks.
 See [releases.md](../../releases/docs/releases.md) for release descriptor, pointer and catalogue compatibility validation.
-See [launch-gates.md](../../../docs/launch-gates.md) for launch-gate policy, pilot measurements and workflow-only project onboarding.
-See [compositions.md](../../../apps/showcase/docs/compositions.md), [local-backend.md](../../local-backend/docs/local-backend.md) and [ADR 0029](../../../docs/adr/0029-workflow-maintainer-composition-authoring-and-promotion.md) for workflow maintainer composition authoring, import, catalogue search and publication validation.
+See [launch-gates.md](../../../configuration/docs/launch-gates.md) for launch-gate policy, pilot measurements and workflow-only project onboarding.
+See [compositions.md](../../../apps/showcase/docs/compositions.md), [local-backend.md](../../local-backend/docs/local-backend.md) and [ADR 0008](../../../docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md) for workflow maintainer composition authoring, import, catalogue search and publication validation.

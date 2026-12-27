@@ -75,6 +75,7 @@ export class ExampleComponent {
     overrideTokens(): void {
         this.designSystem.setThemeTokens({
             colors: { primary: "#0f766e" },
+            accents: { brand: "#0f766e" },
         });
     }
 
@@ -86,6 +87,7 @@ export class ExampleComponent {
 ```
 
 `setThemeTokens()` merges overrides into the active token library and color scheme and writes a runtime override stylesheet, `setDensity()` updates the root density, `setDensityScale()` overrides one density scale, and `reset()` returns to the defaults and removes runtime overrides.
+Accent overrides through `setThemeTokens({ accents: { brand: "#0f766e" } })` can replace existing accent keys or add new palette keys; the runtime stylesheet emits validated `--ds-accent-color-<key>` properties so theme switches and dark mode keep working.
 The service exposes read-only `theme`, `colorScheme`, `tokens`, `densityScales`, `icons`, and `density` signals; switching behavior and persistence for theme and color scheme are documented in [top-bar-controls.md](./top-bar-controls.md).
 
 ## Scope tokens to a subtree
@@ -137,10 +139,11 @@ Shared dimension values live in:
 libs/design-system/tokens/density.json
 ```
 
-Each theme file contains `label`, `description`, and a `theme` object with `colors`, `typography`, `radius`, `shadow`, `motion`, and `zIndex`.
-Each theme file also contains a `dark` object with `colors` and `shadow` overrides for dark mode.
+Each theme file contains `label`, `description`, and a `theme` object with `colors`, `accents`, `typography`, `radius`, `shadow`, `motion`, and `zIndex`.
+Each theme file also contains a `dark` object with `colors`, `accents`, and `shadow` overrides for dark mode.
 All theme files must define the same token keys, and dark overrides must match the keys of their light counterparts.
-The density file contains matching keys for `sm`, `md`, and `lg`.
+The `accents` palette uses generic kebab-case color keys and emits `--ds-accent-color-<key>` custom properties; app categories map to these keys through [app-categories.json](../../../configuration/app-categories.json), and app cards fall back to the neutral accent for missing or unknown categories.
+The density file contains matching keys for `sm`, `md`, and `lg`, including `accentWidth` for `--ds-accent-width`.
 
 After editing token sources, regenerate and verify the committed artifacts:
 
@@ -196,5 +199,5 @@ Widget components use the single `host` input from `@shared-state/shared-state`,
 
 Run lint, build, and serve validation for the host and affected widget remotes as described in [module-federation.md](./module-federation.md) and the `widget-manager` skill.
 In the running showcase, verify every affected widget at `sm`, `md`, and `lg` density, in both light and dark mode, and across all token libraries.
-Confirm that colors, typography, radii, shadows, and motion update when the token library or color scheme changes.
+Confirm that colors, accents, typography, radii, shadows, and motion update when the token library or color scheme changes, including runtime accent overrides and neutral fallback for unknown accent keys.
 Also verify that keyboard focus and accessible names remain intact.

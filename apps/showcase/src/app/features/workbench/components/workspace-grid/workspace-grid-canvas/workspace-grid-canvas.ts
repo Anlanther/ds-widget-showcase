@@ -18,6 +18,7 @@ import {
     type GridsterConfig,
     type GridsterItemConfig,
 } from "angular-gridster2";
+import type { WorkspaceLayoutMode } from "../../../models/workbench.model";
 import type {
     WorkspaceGridLayoutChange,
     WorkspaceGridWidgetAction,
@@ -52,6 +53,7 @@ export class WorkspaceGridCanvas {
     readonly workspaceId = input.required<string>();
     readonly active = input<boolean>(true);
     readonly loading = input<boolean>(false);
+    readonly layoutMode = input<WorkspaceLayoutMode>("fit");
     readonly canManageWidgets = input<boolean>(false);
     readonly views = input.required<readonly WorkspaceWidgetView[]>();
 
@@ -74,7 +76,7 @@ export class WorkspaceGridCanvas {
         debugName: "workspaceGridCanvas.entries",
     });
     protected readonly options = computed<GridsterConfig>(
-        () => createGridsterOptions(this.gridHeight()),
+        () => createGridsterOptions(this.gridHeight(), this.layoutMode()),
         { debugName: "workspaceGridCanvas.options" },
     );
 
@@ -118,6 +120,12 @@ export class WorkspaceGridCanvas {
         }
         const widgetId = event.item["id"];
         if (typeof widgetId !== "string") {
+            return;
+        }
+        const entry = this.entries().find(
+            (candidate) => candidate.widget.metadata.uuid === widgetId,
+        );
+        if (entry?.collapsed) {
             return;
         }
         this.layoutChange.emit({

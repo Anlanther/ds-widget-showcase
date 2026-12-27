@@ -1,7 +1,27 @@
 name: CI
 
 on:
+    pull_request:
     push:
+        branches:
+            - main
+    schedule:
+        - cron: "0 3 * * *"
+    workflow_dispatch:
+        inputs:
+            suite:
+                description: Suite ID to run, or all.
+                required: false
+                default: all
+            full:
+                description: Run every E2E suite and widget-local e2e target.
+                type: boolean
+                required: false
+                default: true
+
+concurrency:
+    group: ci-${{ github.ref }}
+    cancel-in-progress: true
 
 jobs:
     verify:
@@ -34,11 +54,82 @@ jobs:
             - name: Build
               run: npx nx run-many -t build --skip-nx-cache
 
+    e2e-plan:
+        needs: verify
+        runs-on: ubuntu-latest
+        outputs:
+            suites: ${{ steps.plan.outputs.suites }}
+            has_suites: ${{ steps.plan.outputs.has_suites }}
+            full: ${{ steps.plan.outputs.full }}
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+                  cache: npm
+            - run: npm ci
+            - name: Compute E2E plan
+              id: plan
+              env:
+                  BASE_SHA: ${{ github.event.pull_request.base.sha }}
+                  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+                  EVENT_NAME: ${{ github.event_name }}
+                  INPUT_FULL: ${{ inputs.full }}
+                  INPUT_SUITE: ${{ inputs.suite }}
+                  LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+              run: |
+                  args=()
+                  if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "$INPUT_SUITE" ] && [ "$INPUT_SUITE" != "all" ]; then
+                      args+=(--suite "$INPUT_SUITE")
+                  elif [ "$EVENT_NAME" = "schedule" ] || [ "$INPUT_FULL" = "true" ]; then
+                      args+=(--full)
+                  elif [ "$EVENT_NAME" = "pull_request" ]; then
+                      if [[ "$LABELS" == *"run-all-e2e"* ]]; then
+                          args+=(--full)
+                      else
+                          args+=(--base "$BASE_SHA" --head "$HEAD_SHA")
+                      fi
+                  else
+                      args+=(--base HEAD~1 --head HEAD)
+                  fi
+                  node tools/test-plan/plan-e2e.mjs "${args[@]}" --json > e2e-plan.json
+                  LABELS="$LABELS" node - <<'NODE' >> "$GITHUB_OUTPUT"
+                  const fs = require("node:fs");
+                  const plan = JSON.parse(fs.readFileSync("e2e-plan.json", "utf8"));
+                  const labels = (process.env.LABELS ?? "").split(",").map((label) => label.trim());
+                  const releaseCritical = plan.suites.some((suite) => suite.tier === "release");
+                  const skip = labels.includes("skip-e2e") && !releaseCritical && !plan.full;
+                  const matrix = plan.suites.map((suite) => ({
+                      suiteId: suite.suiteId,
+                      command: suite.command,
+                      tier: suite.tier,
+                      config: suite.config,
+                  }));
+                  const widgetMatrix = plan.widgetE2e.map((target) => ({
+                      suiteId: target.projectName,
+                      command: target.command ?? `npx nx run ${target.projectName}:e2e`,
+                      tier: "widget-local",
+                      config: "widget",
+                  }));
+                  const entries = skip ? [] : [...matrix, ...widgetMatrix];
+                  console.log(`suites=${JSON.stringify({ include: entries })}`);
+                  console.log(`has_suites=${entries.length > 0}`);
+                  console.log(`full=${plan.full}`);
+                  NODE
+                  cat e2e-plan.json >> "$GITHUB_STEP_SUMMARY"
+
     e2e:
+        needs: e2e-plan
+        if: needs.e2e-plan.outputs.has_suites == 'true'
         runs-on: ubuntu-24.04-arm
         container:
             image: node:24-bookworm
         timeout-minutes: 60
+        strategy:
+            fail-fast: false
+            matrix: ${{ fromJson(needs.e2e-plan.outputs.suites) }}
         steps:
             - uses: actions/checkout@v4
             - uses: actions/setup-node@v4
@@ -49,6 +140,7 @@ jobs:
             - name: Install Playwright Chromium
               run: npx playwright install --with-deps chromium
             - name: Prepare Debian test dependencies and font fallback
+              if: matrix.config == 'root' || matrix.config == 'release' || matrix.config == 'deployment'
               run: |
                   apt-get update
                   apt-get install -y --no-install-recommends iproute2
@@ -57,11 +149,17 @@ jobs:
                   fi
                   fc-cache --force
                   test "$(fc-match --format='%{family[0]}' system-ui)" = "WenQuanYi Zen Hei"
-            - name: Run visual and integration tests
+            - name: Run ${{ matrix.suiteId }}
+              env:
+                  SUITE_COMMAND: ${{ matrix.command }}
               run: |
-                  npm run test:visual
+                  bash -lc "$SUITE_COMMAND"
                   npm run stop:local
-                  npx nx run widgets-core-grid:e2e
-                  npm run stop:local
-                  npx nx run widgets-showcase-console:e2e
-                  npm run stop:local
+            - name: Upload Playwright report
+              if: ${{ !cancelled() }}
+              uses: actions/upload-artifact@v4
+              with:
+                  name: playwright-report-${{ matrix.suiteId }}
+                  path: playwright-report/
+                  if-no-files-found: ignore
+                  retention-days: 7

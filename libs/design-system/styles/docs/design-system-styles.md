@@ -86,6 +86,8 @@ Global application stylesheets include the shared base reset instead of repeatin
 - Use mixins for small repeated declarations and design-system components or primitives for shared markup and output CSS.
 - Add a new mixin only when it is reused or encodes a design-system rule; otherwise keep the style local to the component or feature.
 - Do not hardcode colors, fonts, radii, shadows, or design spacing. Extend `@design-system/tokens` when a new shared value is required.
+- Use categorical accent tokens (`--ds-accent-color-<key>`) for identity accents such as card accent lines and reserve semantic status tones (`success`, `warning`, `danger`, `info`) for status meaning.
+- Use `var(--ds-accent-width)` for accent lines and similar indicators instead of hardcoded widths; do not use it for progress or slider tracks.
 - Use `pointer-coarse` and `hover-capable` instead of raw pointer or hover media queries, and use the touch target and form text mixins instead of fixed mobile dimensions.
 - Use the safe-area helpers and `100dvh` with an `@supports` fallback for full-height or bottom-anchored surfaces.
 

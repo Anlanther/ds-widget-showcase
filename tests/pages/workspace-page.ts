@@ -1,0 +1,290 @@
+import { expect, type Page } from "@playwright/test";
+import {
+    ACTIVE_GRID,
+    type LayoutMetrics,
+    type WidgetPosition,
+} from "../models/layout.model";
+import { APP_URLS } from "../models/url.model";
+import type { AuthorizePage } from "./authorize-page";
+import { WidgetMenu } from "./components/widget-menu";
+import { ConsolePage } from "./console-page";
+
+export interface CompactMetrics {
+    readonly viewportWidth: number;
+    readonly viewportHeight: number;
+    readonly documentWidth: number;
+    readonly documentHeight: number;
+    readonly shellHeight: number;
+    readonly stackClientHeight: number;
+    readonly stackBottom: number;
+    readonly stackOverflowY: string;
+    readonly hasGridster: boolean;
+    readonly hasDrawerTrigger: boolean;
+}
+
+export class WorkspacePage {
+    readonly widgetMenu: WidgetMenu;
+
+    constructor(readonly page: Page) {
+        this.widgetMenu = new WidgetMenu(page);
+    }
+
+    get activeGrid() {
+        return this.page.locator(ACTIVE_GRID);
+    }
+
+    get consolePage() {
+        return new ConsolePage(this.page);
+    }
+
+    async openInteropabilityWorkspace(
+        authorizePage: AuthorizePage,
+        persona = "admin",
+    ): Promise<void> {
+        await this.page.goto(APP_URLS.root);
+        if (persona === "admin") {
+            await authorizePage.signIn();
+        } else {
+            await authorizePage.signInAs(persona);
+        }
+        await this.page.getByTestId("app-card-interopability-test").click();
+        await expect(
+            this.page
+                .locator('[data-test="sendmsg-root"]:visible')
+                .getByRole("heading", { name: "Send Message" })
+                .first(),
+        ).toBeVisible();
+        await expect(this.page.getByTestId("widget-loading")).toHaveCount(0);
+    }
+
+    async openOrdersWorkspace(authorizePage: AuthorizePage): Promise<void> {
+        await this.page.goto(APP_URLS.root);
+        await authorizePage.signIn();
+        await this.page.getByTestId("app-card-orders").click();
+        await expect(
+            this.page.getByTestId("core-grid-root").locator(".ag-row").first(),
+        ).toBeVisible({ timeout: 15000 });
+    }
+
+    async openResearchWorkspace(
+        authorizePage: AuthorizePage,
+        persona = "analyst",
+    ): Promise<void> {
+        await this.page.goto(APP_URLS.root);
+        if (persona === "admin") {
+            await authorizePage.signIn();
+        } else {
+            await authorizePage.signInAs(persona);
+        }
+        await expect(this.page.getByTestId("apps-heading")).toBeVisible();
+        await this.page.getByTestId("app-card-research-workspace").click();
+        await expect(
+            this.page.getByTestId("shell-tab-research-workspace"),
+        ).toBeVisible();
+        await expect(
+            this.page.locator('[data-test="secsearch-root"]:visible'),
+        ).toBeVisible();
+        await expect(this.page.getByTestId("widget-loading")).toHaveCount(0);
+    }
+
+    async openConsoleLab(authorizePage: AuthorizePage): Promise<void> {
+        await this.page.goto(APP_URLS.root);
+        await authorizePage.signIn();
+        await this.consolePage.openConsoleLab();
+    }
+
+    async selectChannel(label: string): Promise<void> {
+        const combobox = this.page
+            .locator('[data-test="shell-workspace-panel"]:not([hidden])')
+            .getByTestId("channel-select")
+            .getByRole("combobox");
+        await expect(combobox).toBeVisible();
+        await combobox.click();
+        await this.page
+            .getByRole("option", { name: new RegExp(`^${label}`) })
+            .click();
+    }
+
+    async addWidget(widgetType: string): Promise<void> {
+        await this.widgetMenu.add(widgetType);
+    }
+
+    async mockWidgetSave(): Promise<void> {
+        await this.page.route("**/api/me/workspace-widgets", async (route) => {
+            if (route.request().method() === "PUT") {
+                await route.fulfill({
+                    status: 200,
+                    contentType: "application/json",
+                    body: "{}",
+                });
+                return;
+            }
+            await route.continue();
+        });
+    }
+
+    async enableScrollLayout(): Promise<void> {
+        const toggle = this.page
+            .getByTestId("wsidebar-scroll-layout")
+            .locator("button");
+        await toggle.click();
+        await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    }
+
+    async readLayoutMetrics(): Promise<LayoutMetrics> {
+        return this.page.evaluate((gridSelector) => {
+            const shell = document.querySelector<HTMLElement>(
+                '[data-test="shell-root"]',
+            );
+            const gridster = document.querySelector<HTMLElement>(
+                `${gridSelector} [data-test="wsgrid-gridster"]`,
+            );
+            const item = document.querySelector<HTMLElement>(
+                `${gridSelector} [data-test="wsgrid-item"]`,
+            );
+            if (!shell || !gridster || !item) {
+                throw new Error("Workspace layout elements are not rendered.");
+            }
+            const shellRect = shell.getBoundingClientRect();
+            const gridRect = gridster.getBoundingClientRect();
+            const itemRect = item.getBoundingClientRect();
+            return {
+                viewportWidth: window.innerWidth,
+                viewportHeight: window.innerHeight,
+                documentWidth: document.documentElement.scrollWidth,
+                documentHeight: document.documentElement.scrollHeight,
+                shellHeight: shellRect.height,
+                gridWidth: gridRect.width,
+                gridClientHeight: gridster.clientHeight,
+                gridScrollHeight: gridster.scrollHeight,
+                gridOverflowY: getComputedStyle(gridster).overflowY,
+                gridClass: gridster.className,
+                itemTop: itemRect.top - gridRect.top,
+                itemHeight: itemRect.height,
+                itemWidth: itemRect.width,
+                itemBottom: itemRect.bottom,
+                gridBottom: gridRect.bottom,
+            };
+        }, ACTIVE_GRID);
+    }
+
+    async readCompactMetrics(): Promise<CompactMetrics> {
+        return this.page.evaluate((gridSelector) => {
+            const shell = document.querySelector<HTMLElement>(".shell");
+            const grid = document.querySelector<HTMLElement>(gridSelector);
+            const stack = document.querySelector<HTMLElement>(
+                `${gridSelector} [data-test="wsgrid-stack"]`,
+            );
+            const bar = document.querySelector<HTMLElement>(
+                ".workspace-page__compact-bar",
+            );
+            if (!shell || !grid || !stack || !bar) {
+                throw new Error(
+                    "Compact workspace layout elements are not rendered.",
+                );
+            }
+            const shellRect = shell.getBoundingClientRect();
+            const stackRect = stack.getBoundingClientRect();
+            return {
+                viewportWidth: window.innerWidth,
+                viewportHeight: window.innerHeight,
+                documentWidth: document.documentElement.scrollWidth,
+                documentHeight: document.documentElement.scrollHeight,
+                shellHeight: shellRect.height,
+                stackClientHeight: stack.clientHeight,
+                stackBottom: stackRect.bottom,
+                stackOverflowY: getComputedStyle(stack).overflowY,
+                hasGridster: Boolean(grid.querySelector("gridster")),
+                hasDrawerTrigger: Boolean(
+                    bar.querySelector(
+                        '[aria-label="Open workspace navigation"]',
+                    ),
+                ),
+            };
+        }, ACTIVE_GRID);
+    }
+
+    async readFirstWidgetPosition(
+        workspaceId: string,
+    ): Promise<WidgetPosition | undefined> {
+        return this.page.evaluate(async (id) => {
+            const response = await fetch("/api/me/workspace-widgets");
+            const payload = (await response.json()) as Record<
+                string,
+                ReadonlyArray<{
+                    readonly layout?: {
+                        readonly y?: number;
+                        readonly rows?: number;
+                    };
+                }>
+            >;
+            const layout = payload[id]?.[0]?.layout;
+            if (
+                typeof layout?.y !== "number" ||
+                typeof layout.rows !== "number"
+            ) {
+                return undefined;
+            }
+            return { y: layout.y, rows: layout.rows };
+        }, workspaceId);
+    }
+
+    async dragFirstWidgetDown(targetFraction: number): Promise<void> {
+        const gridster = this.page.locator(
+            `${ACTIVE_GRID} [data-test="wsgrid-gridster"]`,
+        );
+        const handle = gridster
+            .locator('[data-test="wsgrid-item"]')
+            .first()
+            .locator(".widget-drag-handle button");
+        await handle.scrollIntoViewIfNeeded();
+        const handleBox = await handle.boundingBox();
+        const gridBox = await gridster.boundingBox();
+        if (!handleBox || !gridBox) {
+            throw new Error("Unable to measure the grid or drag handle.");
+        }
+        await this.page.mouse.move(
+            handleBox.x + handleBox.width / 2,
+            handleBox.y + handleBox.height / 2,
+        );
+        await this.page.mouse.down();
+        await this.page.mouse.move(
+            handleBox.x + handleBox.width / 2,
+            gridBox.y + gridBox.height * targetFraction,
+            { steps: 20 },
+        );
+        await this.page.mouse.up();
+    }
+
+    async resizeFirstWidgetToBottom(): Promise<void> {
+        const gridster = this.page.locator(
+            `${ACTIVE_GRID} [data-test="wsgrid-gridster"]`,
+        );
+        const item = gridster.locator('[data-test="wsgrid-item"]').first();
+        const handle = item.locator(".handle-s");
+        await handle.scrollIntoViewIfNeeded();
+        const handleBox = await handle.boundingBox();
+        const gridBox = await gridster.boundingBox();
+        if (!handleBox || !gridBox) {
+            throw new Error("Unable to measure the grid or resize handle.");
+        }
+        await this.page.mouse.move(
+            handleBox.x + handleBox.width / 2,
+            handleBox.y + handleBox.height / 2,
+        );
+        await this.page.mouse.down();
+        await this.page.mouse.move(
+            handleBox.x + handleBox.width / 2,
+            gridBox.y + gridBox.height - 2,
+            { steps: 12 },
+        );
+        await this.page.mouse.up();
+    }
+
+    async expectNoHorizontalOverflow(): Promise<void> {
+        const overflow = await this.page.evaluate(
+            () => document.documentElement.scrollWidth - window.innerWidth,
+        );
+        expect(overflow).toBeLessThanOrEqual(1);
+    }
+}

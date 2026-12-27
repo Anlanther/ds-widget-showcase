@@ -1,14 +1,14 @@
 # Styling
 
 This guide explains how styling is shared across the design system, showcase, widget remotes, the widget frame, and widget-kit libraries.
-It applies the decisions recorded in [ADR 0002](./adr/0002-design-system-packages-tokens-and-styling.md).
+It applies the decisions recorded in [ADR 0002](./adr/0002-design-system-tokens-styling-and-accents.md).
 Detailed agent rules live in [styling-instructions.md](../.github/instructions/styling-instructions.md) and [mobile-instructions.md](../.github/instructions/mobile-instructions.md); the helper API lives in [design-system-styles.md](../libs/design-system/styles/docs/design-system-styles.md).
 
 ## Styling layers
 
 | Layer                     | Location                                                                           | Owns                                                                                                                                                                      |
 | ------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Runtime tokens            | `libs/design-system/tokens`                                                        | Semantic `--ds-*` custom properties for themes, color schemes, and density.                                                                                               |
+| Runtime tokens            | `libs/design-system/tokens`                                                        | Semantic `--ds-*` custom properties for themes, accent palettes, color schemes, and density.                                                                              |
 | Sass helpers              | `libs/design-system/styles`                                                        | Framework-agnostic mixins, functions, breakpoints, and base reset.                                                                                                        |
 | Components and primitives | `libs/design-system/<domain>`, `libs/widget-frame`, and `libs/widget-kit/<domain>` | Shared markup, behavior, accessibility, and compiled component CSS; the design system stays product-agnostic while widget-kit owns domain-aware shared widget components. |
 | Local composition         | `apps/showcase`, `apps/widgets`                                                    | Positioning and screen-specific layout only.                                                                                                                              |
@@ -28,6 +28,13 @@ See [design-system-styles.md](../libs/design-system/styles/docs/design-system-st
 Choose design-system components and primitives before custom markup.
 The authoritative primitive catalog lives in [design-system.md](./design-system.md) and the package docs under `libs/design-system/*/docs/`.
 Keep local SCSS to layout and composition, and move reusable markup, behavior or compiled CSS to `@design-system/*` through `ds-manager` or to `libs/widget-kit/<domain>` through `widget-kit-manager`.
+
+## Categorical accents
+
+Use the configurable accent palette from `@design-system/tokens` for identity colors such as app category accent lines instead of semantic status tones (`success`, `warning`, `danger`, `info`), which carry status meaning.
+Accent keys live in `theme.accents` and `dark.accents`, generate `--ds-accent-color-<key>` custom properties, and can be replaced or extended at runtime through `setThemeTokens({ accents: { ... } })`.
+Use `var(--ds-accent-width)` for accent lines and similar indicators instead of per-component widths; do not use it for progress or slider tracks.
+`ds-card` exposes `accentTone` for this palette, keeps `undefined` as the no-accent default, and resolves unknown or unsafe keys to neutral; see [design-system-tokens.md](../libs/design-system/tokens/docs/design-system-tokens.md) and [design-system-components.md](../libs/design-system/ui/docs/design-system-components.md).
 
 ## Markdown and prose
 
