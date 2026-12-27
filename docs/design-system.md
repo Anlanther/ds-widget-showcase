@@ -149,7 +149,8 @@ import { DsTabs, DsNavList } from "@design-system/navigation";
 - [design-system-styles.md](../libs/design-system/styles/docs/design-system-styles.md) covers shared Sass mixins, functions, breakpoints, base reset, and include path setup.
 - [styling.md](./styling.md) covers styling layers, primitive selection, and styling validation.
 - [design-system-components.md](../libs/design-system/ui/docs/design-system-components.md) covers shared component conventions and the foundational `@design-system/ui` primitives.
-- [design-system-development.md](./design-system-development.md) covers workspace layout, token and component workflows, Storybook, boundary rules, release configuration, and checks.
+- [design-system-development.md](./design-system-development.md) covers workspace layout, token and component workflows, Storybook boundaries, release configuration, and checks.
+- [storybook.md](./storybook.md) covers the workspace Storybook catalog, docs addon, global autodocs, Actions, widget storybook folders, shared widget story helper, and validation.
 - [shared-widget-components.md](./shared-widget-components.md) covers placement, dependency rules, library layout, service integration, and promotion for components shared by multiple widgets.
 
 ## Showcase application

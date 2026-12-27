@@ -131,8 +131,8 @@ Each named token library defines light and dark palettes, and libraries may chan
 - Overlay components use the shared overlay infrastructure in `libs/design-system/overlays/src/lib/overlay/` for portal mounting, positioning, dismissal, focus handling, and scroll locking instead of component-local positioning.
 - Keep accessibility first: semantic HTML, accessible names, keyboard behavior, focus management, ARIA state, reduced motion, and correct contrast.
 - Add or update a colocated `<component>.stories.ts` file covering key states and variants, including resizable, maximized, and fill dialog layouts where relevant.
-  Storybook discovers stories under `libs/design-system/**` through `libs/design-system/ui/.storybook/main.ts`.
-  If a new library lives outside `libs/design-system`, update the Storybook stories glob and the include patterns in `libs/design-system/ui/.storybook/tsconfig.json`.
+  Storybook discovers stories under `libs/design-system/**` through `libs/design-system/ui/.storybook/main.ts`, registers `@storybook/addon-docs`, and enables global autodocs through `preview.ts`.
+  If a new library lives outside `libs/design-system`, update the Storybook stories glob and the include patterns in `libs/design-system/ui/.storybook/tsconfig.json`; follow [storybook.md](../../../docs/storybook.md) for docs addon, autodocs, Actions, and widget story rules.
 - For a new component library, mirror `libs/design-system/layout/` and follow `references/placement-guide.md`.
   Required files include `project.json` with release manifest configuration and an `nx-release-publish` target, `package.json`, `ng-package.json` with `allowedNonPeerDependencies` for every `@design-system/*` dependency, `tsconfig.json`, `tsconfig.lib.json`, `tsconfig.lib.prod.json`, `src/index.ts`, `README.md`, `docs/index.md`, and the package component doc.
   Also add a `tsconfig.base.json` path alias, tags `scope:design-system` and `type:ui`, the project in the fixed `design-system` release group in `nx.json`, the package to `createSharedConfig()` in `tools/module-federation/shared.ts` so the showcase host and widget remotes share one singleton instance, and the project in the workspace doc project lists. `.github/workflows/ci.yml` runs `npx nx run-many -t lint` and `-t build` over every project without a `-p` list, so it needs no edit.
@@ -152,7 +152,7 @@ Each named token library defines light and dark palettes, and libraries may chan
     ```
     `run-many` targets all projects when `-p` is omitted, so new packages need no edits here or in `.github/workflows/ci.yml`.
     For icon changes, also run `npx nx build design-system-icons` and confirm every built-in icon appears in exactly one `DS_ICON_CATEGORIES` entry.
-3. Run `npx nx run design-system:storybook` or serve showcase with the widget remotes that use the component:
+3. Run `npx nx run design-system:storybook` and verify the story canvas, generated Docs page, controls, Actions, and a clean console, or serve showcase with the widget remotes that use the component:
    When a change affects showcase or widget visuals, run `npm run test:visual` and update snapshots only for reviewed intentional differences with `npm run test:visual:update`.
 
     ```sh

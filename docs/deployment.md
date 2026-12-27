@@ -249,7 +249,8 @@ The Showcase entry also defines `globalThis.ngDevMode` when missing so a product
 
 Storybook is built with `STORYBOOK_BASE_PATH` set to the environment base path through Vite `base` in [the Storybook config](../libs/design-system/ui/.storybook/main.ts).
 The static output is written to `dist/storybook/design-system`, and the explicit `static-storybook` target serves that directory locally.
-The deployment gate verifies that the manager page loads and opens every story from `index.json` to confirm it renders without page or console errors.
+The catalog includes widget remote stories and generated docs entries; widget stories import components directly and use in-memory mock services, so the deployment gate needs no backend or Module Federation runtime.
+The deployment gate verifies that the manager page loads, generated docs entries exist, and every story from `index.json` renders without page or console errors.
 
 ## Local verification commands
 

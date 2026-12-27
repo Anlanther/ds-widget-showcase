@@ -92,5 +92,7 @@ The window variant owns the dialog visual surface while `ds-dialog` provides pos
 
 ## Storybook
 
-Colocated stories in `widget-frame.stories.ts` preview workspace, window, and preview variants, loading and error states, manageable, collapsed, headerless, and transparent states, long content, and mobile width.
-Run `npx nx run design-system:storybook`, or `npx nx run design-system:build-storybook` and `npm run test:deploy-storybook` for the static build smoke test; see [ADR 0006](../../../docs/adr/0006-showcase-shell-workbench-and-mobile.md).
+Colocated stories in `widget-frame.stories.ts` preview the frame through the shared workspace Storybook configured in `libs/design-system/ui/.storybook`.
+The stories cover workspace, window, and preview variants, expanded and collapsed states, interactive collapse toggling, non-collapsible, manageable toolbar, loading and error states, headerless and transparent presentation, projected header and footer slots, long content, long titles, and a mobile viewport preset.
+The shared Storybook registers `@storybook/addon-docs`, enables global autodocs, and uses `@storybook/angular-vite` in-process Angular metadata extraction without Compodoc; widget remotes render the frame through the shared widget story helper, with frame actions visible in the Actions panel.
+Run `npx nx run design-system:storybook`, or `npx nx run design-system:build-storybook` and `npm run test:deploy-storybook` for the static build smoke test; see [storybook.md](../../../docs/storybook.md) and [ADR 0006](../../../docs/adr/0006-showcase-shell-workbench-and-mobile.md).

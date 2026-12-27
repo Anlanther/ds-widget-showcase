@@ -2,7 +2,7 @@
 
 Every component is standalone, uses the default `OnPush` change detection, uses signal inputs and outputs, and is split into `.ts`, `.html`, and `.scss` files.
 Components consume semantic token CSS custom properties and must render correctly with every token library exposed by `@design-system/tokens`.
-Components are previewed through colocated `.stories.ts` files in Storybook.
+Components are previewed through colocated `.stories.ts` files in the shared workspace Storybook with `@storybook/addon-docs`, global autodocs, and built-in Actions; see [storybook.md](../../../../docs/storybook.md).
 Templates and styles use `templateUrl` and `styleUrl` paths relative to the component TypeScript file.
 
 ## Packages

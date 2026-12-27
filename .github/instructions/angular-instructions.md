@@ -32,7 +32,7 @@ Applies to Angular applications, libraries and widget remotes in `apps/` and `li
 - Do NOT import `CommonModule`, import only the directives and pipes the template uses, such as `AsyncPipe` or `DatePipe` for template-only formatting
 - Follow `.github/instructions/dates-instructions.md` for all date and time handling, and use `dsDate` from `@design-system/pipes` for template date formatting.
 - When using external templates or styles, use paths relative to the component TS file.
-- Follow `.github/instructions/styling-instructions.md` for SCSS and visual styling, and `.github/instructions/mobile-instructions.md` for responsive behavior, touch controls and hover gating.
+- Follow `.github/instructions/styling-instructions.md` for SCSS and visual styling, `.github/instructions/mobile-instructions.md` for responsive behavior, touch controls and hover gating, and `.github/instructions/storybook-instructions.md` for Storybook stories, docs and widget `storybook/` folders.
 
 ## State Management
 

@@ -1,0 +1,16 @@
+import {
+    createWidgetStoryHostArgs,
+    type WidgetStoryHostArgs,
+} from "@workspace/storybook";
+import { fn } from "storybook/test";
+import <%= metadataConstantName %> from "../src/app/constants/<%= baseName %>.metadata";
+
+export const <%= basePropertyName %>HostAction = fn().mockName(
+    "<%= widgetName %>.host.onAction",
+);
+
+export function create<%= baseClassName %>StoryArgs(
+    overrides: Partial<WidgetStoryHostArgs> = {},
+): WidgetStoryHostArgs {
+    return createWidgetStoryHostArgs(<%= metadataConstantName %>, overrides);
+}

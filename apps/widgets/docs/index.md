@@ -9,6 +9,8 @@ Keep this file up to date whenever widget domains are added, moved or removed.
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | [serving-widgets.md](./serving-widgets.md) | Inventory of serveable widget remotes with ports, ownership and shortcut commands for local serving and testing. | Serving widgets locally, selecting widgets by project or domain, or choosing local testing commands. |
 
+For widget Storybook conventions, shared story helpers, and mocks under widget `storybook/` folders, see [docs/storybook.md](../../docs/storybook.md).
+
 ## Groups
 
 | Document                                                                                 | Summary                                                                               | Read when                                                                        |

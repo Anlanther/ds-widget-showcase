@@ -24,9 +24,10 @@ The recommendation should state, in order:
 1. Whether interactive local serving or automated Playwright testing fits the user's goal, and why.
 2. The exact commands to run, including the widget selector for `npm run serve:widgets -- ...` when interactive serving is suggested.
 3. The cleanup command `npm run stop:local`, where needed, and when to run it before Playwright when backend code, seeds, compositions, release fixtures, or widget inventory changed.
-4. The targeted verification commands, such as `npm run test:visual -- <spec>`, `npx nx run widgets-<name>:e2e`, `npm run test:release`, `npx nx run ports:check`, `npx nx run projects:check`, and `npm run docs:check`.
+4. The targeted verification commands, such as `npm run test:visual -- <spec>`, `npx nx run widgets-<name>:e2e`, `npm run test:release`, `npx nx run design-system:build-storybook`, `npm run test:deploy-storybook`, `npx nx run ports:check`, `npx nx run projects:check`, and `npm run docs:check`.
 5. The specific URL to open or the specific behavior, widget, or test to check.
 
+When the change is Storybook config, docs, or widget stories, recommend `npx nx run design-system:storybook` for interactive preview on port `4500`, then `npx nx run design-system:build-storybook` and `npm run test:deploy-storybook` for the static catalog check.
 When the user also asks to start the environment, continue with the remaining steps after giving the brief recommendation.
 
 ## 2. Determine the target widgets

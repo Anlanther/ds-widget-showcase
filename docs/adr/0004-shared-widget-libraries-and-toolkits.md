@@ -33,6 +33,7 @@ AG Grid is used directly as `ag-grid-angular` without an Enterprise dependency t
 - Add `hideHeader` and `transparentBackground` inputs to the frame; `hideHeader` omits the entire header and disables effective collapse so content is never hidden without a control, while `transparentBackground` removes surface, border, shadow, header backgrounds, and divider lines through a modifier class after the base rules.
 - Model widget-type frame defaults as `WidgetMetadata.frame` with `WidgetFrameConfig` and `DEFAULT_WIDGET_FRAME_CONFIG` in `@shared-state/shared-state`, and allow per-placement overrides in workspace widget state and the widget editor.
 - Discover `widget-frame` stories in the shared design-system Storybook globs and TypeScript includes, with stories covering workspace, window, and preview variants, loading and error states, headerless and transparent presentation, collapse behavior, long content, and a mobile viewport preset.
+- Discover widget remote stories from their `storybook/` folders in the same catalog; see [ADR 0013](./0013-storybook-docs-and-widget-stories.md).
 
 ### Shared widget components in widget-kit
 
