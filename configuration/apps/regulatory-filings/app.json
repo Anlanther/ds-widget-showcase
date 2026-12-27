@@ -2,7 +2,7 @@
     "id": "builtin:regulatory-filings",
     "slug": "regulatory-filings",
     "name": "Regulatory Filings",
-    "description": "Assemble exposure, performance charts and filing data for regulatory submissions.",
+    "description": "Assemble exposure, charts and filing data for regulatory submissions.",
     "category": "Regulatory",
     "tags": ["regulatory", "filings", "reporting", "exposure"],
     "icon": "folder",

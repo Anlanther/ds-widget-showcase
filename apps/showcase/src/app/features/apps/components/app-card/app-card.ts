@@ -56,4 +56,11 @@ export class AppCard {
             } favourites`,
         { debugName: "appCard.favouriteLabel" },
     );
+
+    protected requestOpen(): void {
+        if (this.app().locked) {
+            return;
+        }
+        this.open.emit();
+    }
 }

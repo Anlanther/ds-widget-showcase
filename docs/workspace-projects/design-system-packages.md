@@ -45,7 +45,7 @@ It owns the framework-agnostic token contract, named token libraries with light 
 
 Key paths:
 
-- `libs/design-system/tokens/themes/` - source files for the `indigo-slate`, `amber-sand`, and `sage-mist` token libraries, including light and dark accent palettes.
+- `libs/design-system/tokens/themes/` - source files for the `indigo-slate`, `ember-clay`, and `teal-pine` token libraries, including light and dark accent palettes.
 - `libs/design-system/tokens/density.json` - source of truth for shared density token values including `accentWidth`.
 - `libs/design-system/tokens/scripts/generate.mjs` - generator entry point for typed token libraries and static CSS, including accent key and color validation, with modules under `scripts/lib/`.
 - `libs/design-system/tokens/src/lib/generated/themes/` - generated per-theme token objects, shared density scales, and barrel with token library definitions and default token objects.

@@ -7,8 +7,8 @@ The package hosts three named token libraries:
 | Token library  | Source                     | Description                                    |
 | -------------- | -------------------------- | ---------------------------------------------- |
 | `indigo-slate` | `themes/indigo-slate.json` | Default cool indigo palette on slate neutrals. |
-| `amber-sand`   | `themes/amber-sand.json`   | Warm amber palette on soft sand neutrals.      |
-| `sage-mist`    | `themes/sage-mist.json`    | Calm sage-teal palette on cool mist neutrals.  |
+| `ember-clay`   | `themes/ember-clay.json`   | Rich ember palette on warm clay neutrals.      |
+| `teal-pine`    | `themes/teal-pine.json`    | Deep teal palette on cool pine neutrals.       |
 
 All token libraries share `density.json` so component sizing stays identical across themes.
 Each token library can define its own colours, accents, typography, radii, shadows, motion, and z-index values as long as it keeps the same token keys.
@@ -39,7 +39,7 @@ Verify that generated files are current, for example in CI:
 npx nx run design-system-tokens:check-generated
 ```
 
-Generating also removes stale `generated/themes/theme-<id>.ts` files, and `check-generated` fails if any unexpected generated file remains.
+Generating also removes stale `generated/themes/theme-<id>.ts` files and stale `themes/<id>.css` files, and `check-generated` fails if any unexpected generated file remains.
 
 The generator validates that the required theme sections exist, that every token library defines the same keys, that every library defines `dark.colors` with the same keys as `theme.colors` plus optional matching `dark` sections, that `sm`, `md`, and `lg` density scales define the same keys, and that every colour token in both schemes is a non-empty string.
 It also validates that `accents` keys are safe kebab-case identifiers, that accent values are non-empty color strings, that every token library defines the same accent keys, and that `dark.accents` overrides match the light accent keys.
@@ -49,7 +49,7 @@ It also requires `themes/indigo-slate.json` to exist as the default token librar
 
 Baseline CSS is static, so the default token library paints before JavaScript boots and without inline style injection.
 The generated CSS includes the default `indigo-slate` theme, its accent palette, and the default `md` density tokens at `:root` as a first-paint fallback.
-It also emits `[data-ds-theme='indigo-slate']`, `[data-ds-theme='amber-sand']`, and `[data-ds-theme='sage-mist']` blocks for theme switching, plus `[data-ds-theme='<id>'][data-ds-color-scheme='dark']` blocks for dark mode and `[data-ds-color-scheme='light' | 'dark']` fallbacks for the default token library.
+It also emits `[data-ds-theme='indigo-slate']`, `[data-ds-theme='ember-clay']`, and `[data-ds-theme='teal-pine']` blocks for theme switching, plus `[data-ds-theme='<id>'][data-ds-color-scheme='dark']` blocks for dark mode and `[data-ds-color-scheme='light' | 'dark']` fallbacks for the default token library.
 Accent custom properties are emitted in every light, dark, and theme block.
 Density blocks are emitted for `[data-ds-density='sm']`, `[data-ds-density='md']`, and `[data-ds-density='lg']`.
 The colour scheme blocks also set the native CSS `color-scheme` property.
@@ -132,7 +132,7 @@ import { provideDesignSystem } from "@design-system/ui";
 export const appConfig: ApplicationConfig = {
     providers: [
         provideDesignSystem({
-            theme: "amber-sand",
+            theme: "ember-clay",
             colorScheme: "dark",
             density: "md",
             tokens: {

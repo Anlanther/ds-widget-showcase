@@ -47,7 +47,8 @@ The page shows empty app and empty filter-result states.
 
 The Apps directory offers app creation, editing, and deletion only when `AccessService.canManageApps()` is true, which the backend grants to the `workspace-admin` role through the `manageApps` capability.
 The `New app` button opens [app-editor-dialog.ts](../src/app/features/apps/components/app-editor-dialog/app-editor-dialog.ts) in create mode, and the edit action on a card opens the same dialog in edit mode.
-The dialog collects a required name plus description, category, tags, icon, and icon tone, and the Apps directory calls `AppCatalogStore.createApp()` or `updateApp()` from the `saved` output.
+The dialog collects a required name of up to 40 characters plus a description of up to 80 characters, category, tags, icon, and icon tone, and the Apps directory calls `AppCatalogStore.createApp()` or `updateApp()` from the `saved` output.
+The editor prevents creating or saving apps whose name or description exceeds those limits.
 The category field is a `ds-select` backed by the canonical registry loaded from `GET /api/app-categories`, defaults to `General`, and prevents arbitrary category values; see [app-categories.md](../../../configuration/docs/app-categories.md).
 Catalog mutations are queued and applied from validated server responses, and the page shows `apps-load-error` and `apps-save-error` banners when catalog loading or saving fails.
 Creating an app lets the backend assign a unique stable slug from the name and automatically creates a default `workspace` workspace copied from the app details; editing an app updates its metadata without changing its slug or workspaces.
@@ -59,12 +60,12 @@ The catalog store exposes `loading`, `loadError`, `saveError`, and `saving` sign
 
 Each app renders through the shared [app-card.ts](../src/app/features/apps/components/app-card/app-card.ts) component inside an interactive `ds-card` with the app icon and icon tone, the app name as heading, and the app description as subheading.
 The card click emits `open` and its accessible label is `Open <app name>`, or `<app name> is locked` when the card is locked.
-The category appears in the card header action next to a favourite star toggle, tags appear as outline badges in the card body, and the footer label and icon describe the app origin.
+The category appears in the card header action next to a favourite star toggle, tags appear in a single-line horizontally scrollable row of outline badges in the card body, and the footer label and icon describe the app origin.
 Each app card renders a decorative top accent line through `ds-card` `accentTone`, resolved from the app category through the route-scoped `AppCategoriesStore`; missing or unknown categories fall back to the neutral accent, while the category badge continues to expose the category text.
 The footer shows `Built-in app` with a layers icon for seeded apps and `Managed app` with a sparkles icon for admin-created apps.
 Locked cards disable the card and show the lock reason, suggested cards show a reason line, and admin users see edit and delete actions in the footer when the card is editable or removable.
 The favourite, edit, and delete controls sit inside the card chrome and remain independently clickable without opening the app.
-Cards wrap in a responsive auto-fill grid, so a large app list stays scannable in dense and large density modes and in every token library and color scheme.
+Cards use `ds-card` fill sizing to stretch to equal-height grid rows in a responsive auto-fill grid, so a large app list stays scannable in dense and large density modes and in every token library and color scheme.
 On mobile, cards fill the available width, the toolbar stacks below `md`, and card actions such as favourite, edit, delete, and open use touch-sized hit areas from the design system.
 The search and tag filters stack below `md` so the toolbar does not scroll horizontally.
 

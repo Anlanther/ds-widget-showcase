@@ -5,6 +5,19 @@
     font-family: var(--ds-font-family);
 }
 
+:host([data-sizing="fill"]) {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+}
+
+:host([data-sizing="fill"]) .ds-card {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
 .ds-card {
     @include ds.surface();
     @include ds.transition(border-color, box-shadow, background-color);
@@ -19,13 +32,10 @@
 .ds-card[data-accent]::before {
     content: "";
     position: absolute;
-    top: 0;
-    inset-inline: 0;
-    height: var(--ds-accent-width);
+    inset: -1px;
     border-radius: inherit;
-    border-end-start-radius: 0;
-    border-end-end-radius: 0;
-    background: var(--ds-card-accent);
+    background: linear-gradient(var(--ds-card-accent), var(--ds-card-accent))
+        top / 100% var(--ds-accent-width) no-repeat;
     pointer-events: none;
 }
 

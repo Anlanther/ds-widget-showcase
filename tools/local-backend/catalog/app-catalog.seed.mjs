@@ -63,7 +63,7 @@ export function createSeedCatalog() {
                 slug: "console-lab",
                 name: "Console Lab",
                 description:
-                    "Exercise host navigation, workspace targeting, and notifications from one workspace.",
+                    "Exercise navigation, workspace targeting, and notifications from one workspace.",
                 category: "Developer tools",
                 tags: ["console", "navigation", "notifications", "demo"],
                 icon: "code",
@@ -117,7 +117,7 @@ export function createSeedCatalog() {
                         label: "Orders",
                         icon: "grid",
                         description:
-                            "Editable and server-paged order grids with persisted column state beside order charts.",
+                            "Editable, server-paged order grids beside persisted order charts.",
                         layoutMode: "fit",
                         widgetTypes: ["core-grid", "core-chart"],
                         createdAt: now,

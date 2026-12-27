@@ -7,18 +7,18 @@ import {
   GENERATED_INDIGO_SLATE_DARK_TOKENS,
 } from './theme-indigo-slate';
 import {
-  GENERATED_AMBER_SAND_TOKENS,
-  GENERATED_AMBER_SAND_DARK_TOKENS,
-} from './theme-amber-sand';
+  GENERATED_EMBER_CLAY_TOKENS,
+  GENERATED_EMBER_CLAY_DARK_TOKENS,
+} from './theme-ember-clay';
 import {
-  GENERATED_SAGE_MIST_TOKENS,
-  GENERATED_SAGE_MIST_DARK_TOKENS,
-} from './theme-sage-mist';
+  GENERATED_TEAL_PINE_TOKENS,
+  GENERATED_TEAL_PINE_DARK_TOKENS,
+} from './theme-teal-pine';
 
 export { GENERATED_DENSITY_SCALES } from './density';
 export * from './theme-indigo-slate';
-export * from './theme-amber-sand';
-export * from './theme-sage-mist';
+export * from './theme-ember-clay';
+export * from './theme-teal-pine';
 
 export const GENERATED_DEFAULT_THEME_ID = 'indigo-slate' as const;
 
@@ -38,19 +38,19 @@ export const GENERATED_THEME_DEFINITIONS = [
     densityScales: GENERATED_DENSITY_SCALES,
   },
   {
-    id: 'amber-sand',
-    label: "Amber Sand",
-    description: "Warm amber primary with soft sand neutrals.",
-    tokens: GENERATED_AMBER_SAND_TOKENS,
-    darkTokens: GENERATED_AMBER_SAND_DARK_TOKENS,
+    id: 'ember-clay',
+    label: "Ember Clay",
+    description: "Rich ember primary with warm clay neutrals.",
+    tokens: GENERATED_EMBER_CLAY_TOKENS,
+    darkTokens: GENERATED_EMBER_CLAY_DARK_TOKENS,
     densityScales: GENERATED_DENSITY_SCALES,
   },
   {
-    id: 'sage-mist',
-    label: "Sage Mist",
-    description: "Calm sage-teal primary with cool mist neutrals.",
-    tokens: GENERATED_SAGE_MIST_TOKENS,
-    darkTokens: GENERATED_SAGE_MIST_DARK_TOKENS,
+    id: 'teal-pine',
+    label: "Teal Pine",
+    description: "Deep teal primary with cool pine neutrals.",
+    tokens: GENERATED_TEAL_PINE_TOKENS,
+    darkTokens: GENERATED_TEAL_PINE_DARK_TOKENS,
     densityScales: GENERATED_DENSITY_SCALES,
   },
 ] as const satisfies readonly DsThemeDefinition[];

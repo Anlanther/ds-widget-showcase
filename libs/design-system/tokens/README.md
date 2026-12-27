@@ -1,6 +1,6 @@
 # @design-system/tokens
 
-Framework-agnostic design tokens for the design system, packaged as three named token libraries: `indigo-slate` (default), `amber-sand`, and `sage-mist`.
+Framework-agnostic design tokens for the design system, packaged as three named token libraries: `indigo-slate` (default), `ember-clay`, and `teal-pine`.
 
 - `themes/*.json` are the sources of truth for each token library's light and dark theme values, including light and dark accent palettes.
 - `density.json` is the shared source of truth for density values including `accentWidth`.
@@ -53,7 +53,7 @@ export default createConfig({
 });
 ```
 
-Select a token library through `provideDesignSystem({ theme: "amber-sand" })` from `@design-system/ui` or at runtime with `DsDesignSystemService.setTheme()`.
+Select a token library through `provideDesignSystem({ theme: "ember-clay" })` from `@design-system/ui` or at runtime with `DsDesignSystemService.setTheme()`.
 Select light or dark mode through `provideDesignSystem({ colorScheme: "dark" })` or at runtime with `DsDesignSystemService.setColorScheme()`.
 
 ## Documentation

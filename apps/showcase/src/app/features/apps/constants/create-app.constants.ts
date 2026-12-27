@@ -3,6 +3,8 @@ import type { DsCardIconTone } from "@design-system/ui";
 
 export const CREATE_APP_DEFAULT_ICON = "grid";
 export const CREATE_APP_DEFAULT_ICON_TONE: DsCardIconTone = "primary";
+export const APP_NAME_MAX_LENGTH = 40;
+export const APP_DESCRIPTION_MAX_LENGTH = 80;
 
 export const CREATE_APP_ICON_OPTIONS: readonly DsSelectOption[] = [
     { value: "grid", label: "Grid", icon: "grid" },

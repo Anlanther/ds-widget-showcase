@@ -104,7 +104,7 @@ The spinner slows its animation under `prefers-reduced-motion: reduce`.
 | Input  | `iconEnd`      | `string`                                             | Icon name shown after the label.                           |
 | Input  | `fullWidth`    | `boolean`                                            | Stretches the button to fill its container.                |
 | Input  | `ariaLabel`    | `string`                                             | Use when the button has no visible text.                   |
-| Input  | `pressed`      | `boolean`                                            | Sets `aria-pressed` for toggle buttons.                    |
+| Input  | `pressed`      | `boolean`                                            | Sets `aria-pressed` and applies the pressed treatment.     |
 | Input  | `loadingLabel` | `string`                                             | Default `Loading`; used by the loading spinner.            |
 | Output | `clicked`      | `MouseEvent`                                         | Emitted only when not disabled or loading.                 |
 | Output | `focused`      | `FocusEvent`                                         | Emitted on focus.                                          |
@@ -181,6 +181,7 @@ The component exposes a `focus(options?)` method for returning focus to its inte
 | Input  | `variant`     | `default \| outlined \| elevated \| filled` | Default `default`.                                                                                                      |
 | Input  | `size`        | `DsSize`                                    | Inherits surrounding density when omitted.                                                                              |
 | Input  | `padding`     | `none \| sm \| md \| lg`                    | Default `md`; maps to density spacing tokens.                                                                           |
+| Input  | `sizing`      | `content \| fill`                           | Default `content`; `fill` stretches the card to its container height and pins the footer.                               |
 | Input  | `heading`     | `string`                                    | Renders an `h2` heading.                                                                                                |
 | Input  | `subheading`  | `string`                                    | Secondary header text.                                                                                                  |
 | Input  | `icon`        | `string`                                    | Header icon name.                                                                                                       |
@@ -209,6 +210,7 @@ Keep secondary controls such as favourite, delete, or menu buttons in the header
 The primary action button receives focus and handles click and keyboard activation.
 
 The card header composes `ds-header` for the icon tile, heading, subheading, and header action slot.
+With `sizing="fill"`, the card host stretches to its container height and the footer stays at the bottom.
 
 When `accentTone` is set, the card renders a decorative top accent line with a `.ds-card[data-accent]::before` pseudo-element.
 The line uses `var(--ds-accent-width)` for its height, inherits the card's top corner radii, stays non-interactive with `pointer-events: none`, and uses `var(--ds-accent-color-<key>)` with a neutral fallback.

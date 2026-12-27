@@ -33,7 +33,7 @@ All date and time logic follows `.github/instructions/dates-instructions.md`; sh
     - `@design-system/pipes` (`libs/design-system/pipes`) for shared standalone pipes, including `dsDate` date formatting backed by `@date-service/date-service`.
     - `@design-system/tree` (`libs/design-system/tree`) for the draggable tree with CRUD editing and node start and end slot directives.
 - Nx project names match `design-system-<domain>`, except the `@design-system/ui` package whose Nx project is `design-system`.
-- The default token library is `indigo-slate`; `amber-sand` and `sage-mist` are also available.
+- The default token library is `indigo-slate`; `ember-clay` and `teal-pine` are also available.
   Treat `DS_THEMES` and `DS_THEME_IDS` as the source of truth instead of hardcoding the list.
 - Do not add secondary entry points to an existing component library.
   Create a new Angular library under `libs/design-system/<domain>` for a new component family.

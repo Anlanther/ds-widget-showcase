@@ -8,6 +8,7 @@ import {
     viewChild,
 } from "@angular/core";
 import { DsButton, DsIconButton } from "@design-system/ui";
+import { DsToggle } from "@design-system/forms";
 import { DsNavList } from "@design-system/navigation";
 import type { DsNavItem } from "@design-system/navigation";
 import {
@@ -29,7 +30,7 @@ interface SidebarResize {
 
 @Component({
     selector: "app-workspace-sidebar",
-    imports: [ChannelSelector, DsButton, DsIconButton, DsNavList],
+    imports: [ChannelSelector, DsButton, DsIconButton, DsNavList, DsToggle],
     templateUrl: "./workspace-sidebar.html",
     styleUrl: "./workspace-sidebar.scss",
     host: {
@@ -132,11 +133,15 @@ export class WorkspaceSidebar {
         this.widgetMenuToggle.emit();
     }
 
-    protected onScrollLayoutToggle(): void {
+    protected onScrollLayoutChange(scrollLayout: boolean): void {
         if (!this.canManageWorkspaces() || this.layoutSaving()) {
             return;
         }
-        this.scrollLayoutChange.emit(!this.scrollLayout());
+        this.scrollLayoutChange.emit(scrollLayout);
+    }
+
+    protected onScrollLayoutToggle(): void {
+        this.onScrollLayoutChange(!this.scrollLayout());
     }
 
     protected onAddWorkspace(): void {

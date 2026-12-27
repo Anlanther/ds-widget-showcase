@@ -19,6 +19,8 @@ import {
 import type { DsSelectValue } from "@design-system/forms";
 import { DsDialog, DsDialogFooter } from "@design-system/overlays";
 import {
+    APP_DESCRIPTION_MAX_LENGTH,
+    APP_NAME_MAX_LENGTH,
     CREATE_APP_DEFAULT_ICON,
     CREATE_APP_DEFAULT_ICON_TONE,
     CREATE_APP_ICON_OPTIONS,
@@ -89,6 +91,8 @@ export class AppEditorDialog {
     );
     protected readonly iconOptions = CREATE_APP_ICON_OPTIONS;
     protected readonly iconToneOptions = CREATE_APP_ICON_TONE_OPTIONS;
+    protected readonly nameMaxLength = APP_NAME_MAX_LENGTH;
+    protected readonly descriptionMaxLength = APP_DESCRIPTION_MAX_LENGTH;
 
     private readonly source = computed<AppEditorSource>(
         () => ({
@@ -170,17 +174,41 @@ export class AppEditorDialog {
             if (!this.attempted()) {
                 return undefined;
             }
-            return this.name().trim().length === 0
-                ? "Name is required"
-                : undefined;
+            const length = this.name().trim().length;
+            if (length === 0) {
+                return "Name is required";
+            }
+            if (length > APP_NAME_MAX_LENGTH) {
+                return `Name must be ${APP_NAME_MAX_LENGTH} characters or fewer`;
+            }
+            return undefined;
         },
         { debugName: "appEditorDialog.nameError" },
     );
+    protected readonly descriptionError = computed(
+        () => {
+            if (!this.attempted()) {
+                return undefined;
+            }
+            return this.descriptionText().trim().length >
+                APP_DESCRIPTION_MAX_LENGTH
+                ? `Description must be ${APP_DESCRIPTION_MAX_LENGTH} characters or fewer`
+                : undefined;
+        },
+        { debugName: "appEditorDialog.descriptionError" },
+    );
     private readonly isValid = computed(
-        () =>
-            this.name().trim().length > 0 &&
-            this.icon().length > 0 &&
-            this.appCategories.isCategory(this.category()),
+        () => {
+            const nameLength = this.name().trim().length;
+            const descriptionLength = this.descriptionText().trim().length;
+            return (
+                nameLength > 0 &&
+                nameLength <= APP_NAME_MAX_LENGTH &&
+                descriptionLength <= APP_DESCRIPTION_MAX_LENGTH &&
+                this.icon().length > 0 &&
+                this.appCategories.isCategory(this.category())
+            );
+        },
         { debugName: "appEditorDialog.isValid" },
     );
 

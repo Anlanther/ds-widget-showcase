@@ -7,6 +7,7 @@ For endpoint and state behavior, see [local-backend.md](./local-backend.md).
 
 Reviewed app seeds live under `configuration/apps/<workflow-id>/app.json` and are loaded by [app-catalog.seed.mjs](../catalog/app-catalog.seed.mjs).
 Each seed declares a stable `id`, `slug`, `name`, `description`, `category`, `tags`, `icon`, `iconTone` and one or more `workspaces`.
+Keep seed names within 40 characters and descriptions within 80 characters so they fit the app cards.
 The `category` must be a canonical label from [app-categories.json](../../../configuration/app-categories.json); seeds are matched after trimming and case normalization, and unknown categories fail validation. See [app-categories.md](../../../configuration/docs/app-categories.md) for the registry schema and accent mapping.
 
 1. Choose a folder name that matches the workflow ID.

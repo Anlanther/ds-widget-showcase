@@ -37,7 +37,7 @@ Use this when writing or reviewing widget component code, SCSS, or token usage.
 - Never hardcode colors, rgb values, fonts, radii, shadows, or design spacing in widget SCSS or TS.
 - Follow `styling-manager` and its `references/review-checklist.md` for mixin versus primitive selection, lint rules, and visual verification.
 - Widgets must render at `sm` 16px, `md` 24px, and `lg` 32px density.
-- Widgets must respond correctly to every token library in `DS_THEMES` (`indigo-slate`, `amber-sand`, `sage-mist`) and both light and dark color schemes.
+- Widgets must respond correctly to every token library in `DS_THEMES` (`indigo-slate`, `ember-clay`, `teal-pine`) and both light and dark color schemes.
 - Widgets must work on coarse-pointer portrait and landscape mobile viewports with touch-sized controls, 16px text-entry text, viewport-contained overlays, and no horizontal overflow.
 - Read live values from `DsDesignSystemService` or `getDsTheme()` when displaying token values; bind CSS variables for visual styling.
 - The host and remote share one singleton Angular and design system runtime, so the host's `DsDesignSystemService` and root CSS variables drive remote widget rendering without remote-specific theme wiring.

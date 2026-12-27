@@ -11,6 +11,7 @@ import {
     baseCssPath,
     generatedThemesDir,
     themeCssPath,
+    themesDir,
     tokensCssPath,
 } from "./config.mjs";
 import {
@@ -40,16 +41,23 @@ export function allArtifacts(libraries, scales, defaultThemeId) {
     ];
 }
 
-function unexpectedGeneratedTsFiles(artifacts) {
-    if (!existsSync(generatedThemesDir)) {
+function unexpectedGeneratedFiles(artifacts) {
+    const expected = new Set(artifacts.map((artifact) => artifact.path));
+
+    return [
+        ...unexpectedFilesIn(generatedThemesDir, ".ts", expected),
+        ...unexpectedFilesIn(themesDir, ".css", expected),
+    ];
+}
+
+function unexpectedFilesIn(dir, extension, expected) {
+    if (!existsSync(dir)) {
         return [];
     }
 
-    const expected = new Set(artifacts.map((artifact) => artifact.path));
-
-    return readdirSync(generatedThemesDir)
-        .filter((file) => file.endsWith(".ts"))
-        .map((file) => resolve(generatedThemesDir, file))
+    return readdirSync(dir)
+        .filter((file) => file.endsWith(extension))
+        .map((file) => resolve(dir, file))
         .filter((path) => !expected.has(path));
 }
 
@@ -72,7 +80,7 @@ export function checkArtifacts(artifacts) {
         }
     }
 
-    for (const path of unexpectedGeneratedTsFiles(artifacts)) {
+    for (const path of unexpectedGeneratedFiles(artifacts)) {
         console.error(
             `Unexpected generated token artifact: ${path}. Run generate.mjs.`,
         );
@@ -91,7 +99,7 @@ export function writeArtifacts(artifacts) {
 }
 
 export function pruneStaleGeneratedTs(artifacts) {
-    for (const path of unexpectedGeneratedTsFiles(artifacts)) {
+    for (const path of unexpectedGeneratedFiles(artifacts)) {
         rmSync(path);
         console.log(`Removed stale ${path}`);
     }

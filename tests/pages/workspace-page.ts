@@ -128,7 +128,7 @@ export class WorkspacePage {
             .getByTestId("wsidebar-scroll-layout")
             .locator("button");
         await toggle.click();
-        await expect(toggle).toHaveAttribute("aria-pressed", "true");
+        await expect(toggle).toHaveAttribute("aria-checked", "true");
     }
 
     async readLayoutMetrics(): Promise<LayoutMetrics> {
