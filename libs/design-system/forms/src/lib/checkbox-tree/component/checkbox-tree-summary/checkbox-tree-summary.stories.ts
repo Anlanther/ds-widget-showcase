@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/angular-vite";
 import { DsCheckboxTreeSummary } from "./checkbox-tree-summary";
-import type { DsCheckboxTreeSelection } from "./checkbox-tree.types";
+import type { DsCheckboxTreeSelection } from "../../checkbox-tree.types";
 
 const SELECTION: DsCheckboxTreeSelection = {
     electronics: [

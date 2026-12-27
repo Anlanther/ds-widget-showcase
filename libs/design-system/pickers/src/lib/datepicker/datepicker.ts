@@ -1,7 +1,6 @@
 import {
     Component,
     DestroyRef,
-    ElementRef,
     TemplateRef,
     computed,
     effect,
@@ -14,35 +13,19 @@ import {
     viewChild,
 } from "@angular/core";
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
-import { DateService } from "@date-service/date-service";
 import { DsSize } from "@design-system/tokens";
-import { DsIcon } from "@design-system/ui";
 import { DsOverlayRef, DsOverlayService } from "@design-system/overlays";
-import { DsDatepickerPanel } from "./component/datepicker-panel/datepicker-panel";
+import { DsDatepickerContent } from "./component/datepicker-content/datepicker-content";
+import { DsDatepickerTrigger } from "./component/datepicker-trigger/datepicker-trigger";
+import { DsDatepickerMode, DsDatepickerValue } from "./datepicker.types";
 import {
-    DsCalendarDay,
-    DsDatepickerMode,
-    DsDatepickerValue,
-    DsMonthView,
-} from "./datepicker.types";
-import {
-    buildCalendarDays,
     formatDisplayDate,
-    formatMonthYear,
     formatRangeDisplay,
-    groupCalendarWeeks,
     hasDateSelection,
-    initialMonthView,
-    isDateDisabled,
-    monthViewForIso,
-    navigateMonth,
-    nextRangeSelection,
     normalizeDateInput,
     normalizeDatepickerValue,
     normalizeWeekStartsOn,
-    previewDateRange,
     rangeDateValue,
-    selectionCandidate,
     singleDateValue,
 } from "./datepicker.utils";
 
@@ -56,7 +39,7 @@ let nextDatepickerId = 0;
 
 @Component({
     selector: "ds-datepicker",
-    imports: [DsDatepickerPanel, DsIcon],
+    imports: [DsDatepickerContent, DsDatepickerTrigger],
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,
@@ -73,10 +56,7 @@ let nextDatepickerId = 0;
 export class DsDatepicker implements ControlValueAccessor {
     private readonly overlayService = inject(DsOverlayService);
     private readonly fallbackId = `ds-datepicker-${++nextDatepickerId}`;
-    private readonly controlRef =
-        viewChild<ElementRef<HTMLDivElement>>("controlEl");
-    private readonly triggerRef =
-        viewChild<ElementRef<HTMLButtonElement>>("triggerEl");
+    private readonly trigger = viewChild(DsDatepickerTrigger);
     private readonly templateRef =
         viewChild<TemplateRef<unknown>>("overlayTemplate");
     private readonly formDisabled = signal(false);
@@ -121,10 +101,6 @@ export class DsDatepicker implements ControlValueAccessor {
     readonly focused = output<FocusEvent>();
     readonly blurred = output<FocusEvent>();
 
-    protected readonly viewMonth = signal<DsMonthView>(initialMonthView());
-    protected readonly focusedIso = signal<string | null>(null);
-    protected readonly hoveredIso = signal<string | null>(null);
-
     protected readonly inputId = computed(
         () => this.id() ?? `${this.fallbackId}-trigger`,
     );
@@ -147,28 +123,6 @@ export class DsDatepicker implements ControlValueAccessor {
     protected readonly weekStartsOn = computed(() =>
         normalizeWeekStartsOn(this.firstDayOfWeek()),
     );
-    protected readonly monthLabel = computed(() =>
-        formatMonthYear(
-            this.viewMonth().year,
-            this.viewMonth().month,
-            this.locale(),
-        ),
-    );
-    protected readonly weekdays = computed(() =>
-        DateService.weekdayLabels({
-            locale: this.locale(),
-            weekStartsOn: this.weekStartsOn(),
-        }),
-    );
-    protected readonly weeks = computed(() =>
-        groupCalendarWeeks(
-            buildCalendarDays(
-                this.viewMonth().year,
-                this.viewMonth().month,
-                this.weekStartsOn(),
-            ),
-        ),
-    );
     protected readonly singleValue = computed(() =>
         singleDateValue(this.mode(), this.value()),
     );
@@ -177,9 +131,6 @@ export class DsDatepicker implements ControlValueAccessor {
     );
     protected readonly hasSelection = computed(() =>
         hasDateSelection(this.mode(), this.singleValue(), this.rangeValue()),
-    );
-    protected readonly previewRange = computed(() =>
-        previewDateRange(this.mode(), this.rangeValue(), this.hoveredIso()),
     );
     protected readonly placeholderText = computed(
         () =>
@@ -214,26 +165,13 @@ export class DsDatepicker implements ControlValueAccessor {
             !this.isDisabled() &&
             !this.readonly(),
     );
-    protected readonly rovingIso = computed(() => {
-        const focused = this.focusedIso();
-        if (focused) {
-            return focused;
-        }
-        const candidate = selectionCandidate(
-            this.mode(),
-            this.singleValue(),
-            this.rangeValue(),
-        );
-        return candidate ?? DateService.todayISO();
-    });
 
     constructor() {
         effect(() => {
             const open = this.open();
             const template = this.templateRef();
-            const control = this.controlRef()?.nativeElement;
+            const control = this.trigger()?.anchorElement() ?? null;
             if (open && template && control && !this.overlayRef) {
-                this.prepareForOpen();
                 this.openOverlay(template, control);
             } else if (!open && this.overlayRef) {
                 this.overlayRef.close("programmatic");
@@ -273,91 +211,21 @@ export class DsDatepicker implements ControlValueAccessor {
         }
     }
 
-    protected onTriggerKeydown(event: KeyboardEvent): void {
-        if (this.isDisabled()) {
-            return;
-        }
-        if (event.key === "ArrowDown") {
-            event.preventDefault();
-            if (!this.open()) {
-                this.open.set(true);
-            }
+    protected onOpenRequested(): void {
+        if (!this.open()) {
+            this.open.set(true);
         }
     }
 
-    protected onNavigate(delta: number): void {
-        const next = navigateMonth(this.viewMonth(), delta, this.rovingIso());
-        if (!next) {
-            return;
+    protected onValueSelected(next: DsDatepickerValue): void {
+        this.commit(next);
+        const selectionComplete =
+            this.mode() === "single" ||
+            (next !== null && typeof next === "object" && Boolean(next.end));
+        if (selectionComplete && this.closeOnSelect()) {
+            this.closeOverlay("select");
+            this.trigger()?.focusTrigger();
         }
-        this.viewMonth.set(next.view);
-        this.focusedIso.set(next.focusedIso);
-    }
-
-    protected onDayFocus(iso: string): void {
-        this.focusedIso.set(iso);
-    }
-
-    protected onDayHover(iso: string): void {
-        if (this.mode() !== "range") {
-            return;
-        }
-        const range = this.rangeValue();
-        if (range.start && !range.end) {
-            this.hoveredIso.set(iso);
-        }
-    }
-
-    protected onDayClick(day: DsCalendarDay): void {
-        if (
-            this.isDisabled() ||
-            this.readonly() ||
-            this.isDayDisabled(day.iso)
-        ) {
-            return;
-        }
-        if (!day.inMonth) {
-            const view = monthViewForIso(day.iso);
-            if (view) {
-                this.viewMonth.set(view);
-            }
-        }
-        this.focusedIso.set(day.iso);
-        this.selectIso(day.iso);
-    }
-
-    protected onDayNavigate(iso: string): void {
-        this.focusedIso.set(iso);
-        const view = monthViewForIso(iso);
-        if (view) {
-            const current = this.viewMonth();
-            if (current.year !== view.year || current.month !== view.month) {
-                this.viewMonth.set(view);
-            }
-        }
-        window.setTimeout(() => {
-            const button =
-                this.overlayRef?.element.querySelector<HTMLButtonElement>(
-                    `[data-date="${iso}"]`,
-                );
-            button?.focus();
-        }, 0);
-    }
-
-    protected selectToday(): void {
-        if (this.isDisabled() || this.readonly()) {
-            return;
-        }
-        const iso = DateService.todayISO();
-        if (this.isDayDisabled(iso)) {
-            return;
-        }
-        const view = monthViewForIso(iso);
-        if (view) {
-            this.viewMonth.set(view);
-        }
-        this.focusedIso.set(iso);
-        this.selectIso(iso);
     }
 
     protected clearInternal(): void {
@@ -369,20 +237,13 @@ export class DsDatepicker implements ControlValueAccessor {
         this.onTouched();
         this.changed.emit(null);
         this.cleared.emit();
-        this.hoveredIso.set(null);
-        this.focusedIso.set(null);
         this.closeOverlay("clear");
-        this.triggerRef()?.nativeElement.focus();
+        this.trigger()?.focusTrigger();
     }
 
     protected onDone(): void {
         this.closeOverlay("done");
-        this.triggerRef()?.nativeElement.focus();
-    }
-
-    protected clear(event: MouseEvent): void {
-        event.stopPropagation();
-        this.clearInternal();
+        this.trigger()?.focusTrigger();
     }
 
     protected onBlur(event: FocusEvent): void {
@@ -392,44 +253,6 @@ export class DsDatepicker implements ControlValueAccessor {
 
     protected onFocus(event: FocusEvent): void {
         this.focused.emit(event);
-    }
-
-    private isDayDisabled(iso: string): boolean {
-        return isDateDisabled(iso, this.minIso(), this.maxIso());
-    }
-
-    private prepareForOpen(): void {
-        const candidate =
-            selectionCandidate(
-                this.mode(),
-                this.singleValue(),
-                this.rangeValue(),
-            ) ?? DateService.todayISO();
-        const view = monthViewForIso(candidate);
-        if (view) {
-            this.viewMonth.set(view);
-        }
-        this.focusedIso.set(candidate);
-        this.hoveredIso.set(null);
-    }
-
-    private selectIso(iso: string): void {
-        if (this.mode() === "single") {
-            this.commit(iso);
-            if (this.closeOnSelect()) {
-                this.closeOverlay("select");
-                this.triggerRef()?.nativeElement.focus();
-            }
-            return;
-        }
-
-        const next = nextRangeSelection(this.rangeValue(), iso);
-        this.commit(next);
-        this.hoveredIso.set(null);
-        if (next.end && this.closeOnSelect()) {
-            this.closeOverlay("select");
-            this.triggerRef()?.nativeElement.focus();
-        }
     }
 
     private commit(next: DsDatepickerValue): void {

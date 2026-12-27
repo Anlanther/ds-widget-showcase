@@ -1,0 +1,45 @@
+<div
+    class="ds-select__panel"
+    role="listbox"
+    [id]="panelId()"
+    [attr.aria-label]="ariaLabel()"
+    [attr.aria-labelledby]="labelledBy()"
+    [attr.aria-multiselectable]="multiple() ? 'true' : null"
+>
+    @if (options().length === 0) {
+    <div class="ds-select__empty">{{ emptyText() }}</div>
+    } @for (option of options(); track option.value; let i = $index) {
+    <div
+        class="ds-select__option"
+        role="option"
+        [id]="optionId(i)"
+        [attr.aria-selected]="isSelected(option.value)"
+        [attr.aria-disabled]="option.disabled ? 'true' : null"
+        [class.ds-select__option--active]="i === activeIndex()"
+        [class.ds-select__option--selected]="isSelected(option.value)"
+        [class.ds-select__option--disabled]="option.disabled"
+        (click)="onOptionClick(option)"
+        (pointermove)="onOptionPointerEnter(i, option)"
+    >
+        @if (option.icon) {
+        <ds-icon
+            class="ds-select__option-icon"
+            [name]="option.icon"
+            size="sm"
+            aria-hidden="true"
+        />
+        }
+        <span class="ds-select__option-text">
+            <span class="ds-select__option-label">{{ option.label }}</span>
+            @if (option.description) {
+            <span class="ds-select__option-description">
+                {{ option.description }}
+            </span>
+            }
+        </span>
+        @if (isSelected(option.value)) {
+        <ds-icon class="ds-select__option-check" name="check" size="sm" />
+        }
+    </div>
+    }
+</div>

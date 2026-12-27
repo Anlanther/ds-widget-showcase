@@ -15,26 +15,30 @@ import {
 } from "@angular/core";
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import { DsSize } from "@design-system/tokens";
-import { DsIcon, DsSpinner } from "@design-system/ui";
+import { DsOverlayPlacement, DsOverlayService } from "@design-system/overlays";
+import { DsAutocompleteField } from "./component/autocomplete-field/autocomplete-field";
+import { DsAutocompletePanel } from "./component/autocomplete-panel/autocomplete-panel";
+import { DsAutocompleteOverlay } from "./autocomplete-overlay";
+import type {
+    DsAutocompleteBoundary,
+    DsAutocompleteOption,
+} from "./autocomplete.types";
 import {
-    DsOverlayPlacement,
-    DsOverlayRef,
-    DsOverlayService,
-} from "@design-system/overlays";
+    autocompleteFilterTerm,
+    boundaryOptionIndex,
+    filterAutocompleteOptions,
+    initialActiveIndex,
+    nextActiveIndex,
+    shouldShowAutocompletePanel,
+} from "./autocomplete.utils";
 
-export interface DsAutocompleteOption {
-    readonly value: string;
-    readonly label: string;
-    readonly description?: string;
-    readonly icon?: string;
-    readonly disabled?: boolean;
-}
+export type { DsAutocompleteOption } from "./autocomplete.types";
 
 let nextAutocompleteId = 0;
 
 @Component({
     selector: "ds-autocomplete",
-    imports: [DsIcon, DsSpinner],
+    imports: [DsAutocompleteField, DsAutocompletePanel],
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,
@@ -49,19 +53,15 @@ let nextAutocompleteId = 0;
     },
 })
 export class DsAutocomplete implements ControlValueAccessor {
-    private readonly overlayService = inject(DsOverlayService);
+    private readonly overlay: DsAutocompleteOverlay;
     private readonly fallbackId = `ds-autocomplete-${++nextAutocompleteId}`;
-    private readonly controlRef =
-        viewChild<ElementRef<HTMLDivElement>>("controlEl");
-    private readonly inputRef =
-        viewChild<ElementRef<HTMLInputElement>>("inputEl");
+    private readonly fieldRef = viewChild(DsAutocompleteField);
     private readonly templateRef =
         viewChild<TemplateRef<unknown>>("overlayTemplate");
     private readonly formDisabled = signal(false);
     private readonly selectedOption = signal<DsAutocompleteOption | null>(null);
     private onChange: (value: string) => void = () => undefined;
     private onTouched: () => void = () => undefined;
-    private overlayRef: DsOverlayRef | null = null;
 
     readonly options = input<readonly DsAutocompleteOption[]>([]);
     readonly value = model<string>("");
@@ -108,76 +108,49 @@ export class DsAutocomplete implements ControlValueAccessor {
     protected readonly isDisabled = computed(
         () => this.disabled() || this.formDisabled(),
     );
-    protected readonly isInvalid = computed(
-        () => Boolean(this.error()) || this.invalid(),
-    );
     protected readonly displayText = computed(
         () => this.selectedOption()?.label ?? this.value(),
     );
-    protected readonly filterTerm = computed(() => {
-        const selected = this.selectedOption();
-        if (selected && selected.value === this.value()) {
-            return "";
-        }
-        return this.value().trim().toLowerCase();
-    });
-    protected readonly filteredOptions = computed(() => {
-        const options = this.options();
-        const term = this.filterTerm();
-        if (!term) {
-            return options;
-        }
-        return options.filter(
-            (option) =>
-                option.label.toLowerCase().includes(term) ||
-                option.value.toLowerCase().includes(term),
-        );
-    });
+    protected readonly filterTerm = computed(() =>
+        autocompleteFilterTerm(this.value(), this.selectedOption()),
+    );
+    protected readonly filteredOptions = computed(() =>
+        filterAutocompleteOptions(this.options(), this.filterTerm()),
+    );
+    protected readonly optionId = (index: number): string =>
+        `${this.fallbackId}-option-${index}`;
     protected readonly activeOptionId = computed(() => {
         const index = this.activeIndex();
         return this.open() && index >= 0 ? this.optionId(index) : null;
     });
-    protected readonly describedBy = computed(() => {
-        if (this.error()) {
-            return this.errorId;
-        }
-        if (this.hint()) {
-            return this.hintId;
-        }
-        return null;
-    });
-    protected readonly showClear = computed(
-        () =>
-            this.clearable() &&
-            this.value().length > 0 &&
-            !this.isDisabled() &&
-            !this.readonly(),
-    );
 
     constructor() {
-        effect(() => {
-            const input = this.inputRef()?.nativeElement;
-            const text = this.displayText();
-            if (input && input.value !== text) {
-                input.value = text;
-            }
-        });
+        this.overlay = new DsAutocompleteOverlay(inject(DsOverlayService));
 
         effect(() => {
             const open = this.open();
             const template = this.templateRef();
-            const control = this.controlRef()?.nativeElement;
-            if (open && template && control && !this.overlayRef) {
-                this.openOverlay(template, control);
-            } else if (!open && this.overlayRef) {
-                this.overlayRef.close("programmatic");
+            const control = this.fieldRef()?.controlElement() ?? null;
+            if (open && template && control && !this.overlay.active) {
+                const opened = this.overlay.open(template, control, {
+                    placement: this.placement(),
+                    size: this.size() ?? undefined,
+                    onClosed: () => {
+                        if (this.open()) {
+                            this.open.set(false);
+                        }
+                        this.closed.emit();
+                    },
+                });
+                if (opened) {
+                    this.opened.emit();
+                }
+            } else if (!open) {
+                this.overlay.close("programmatic");
             }
         });
 
-        inject(DestroyRef).onDestroy(() => {
-            this.overlayRef?.close("programmatic");
-            this.overlayRef = null;
-        });
+        inject(DestroyRef).onDestroy(() => this.overlay.destroy());
     }
 
     writeValue(value: string | null | undefined): void {
@@ -200,17 +173,7 @@ export class DsAutocomplete implements ControlValueAccessor {
         this.formDisabled.set(isDisabled);
     }
 
-    protected optionId(index: number): string {
-        return `${this.fallbackId}-option-${index}`;
-    }
-
-    protected onInput(event: Event): void {
-        const input = event.target as HTMLInputElement;
-        if (this.isDisabled() || this.readonly()) {
-            input.value = this.displayText();
-            return;
-        }
-        const next = input.value;
+    protected onValueChanged(next: string): void {
         this.selectedOption.set(null);
         this.value.set(next);
         this.onChange(next);
@@ -222,7 +185,7 @@ export class DsAutocomplete implements ControlValueAccessor {
                 this.openPanel();
             }
         } else if (this.open()) {
-            this.closeOverlay("input");
+            this.overlay.close("input");
         }
     }
 
@@ -238,82 +201,42 @@ export class DsAutocomplete implements ControlValueAccessor {
         this.blurred.emit(event);
     }
 
-    protected onInputClick(): void {
-        if (
-            !this.isDisabled() &&
-            !this.readonly() &&
-            !this.open() &&
-            this.shouldOpen()
-        ) {
+    protected onInputClicked(): void {
+        if (!this.open() && this.shouldOpen()) {
             this.openPanel();
         }
     }
 
-    protected onKeydown(event: KeyboardEvent): void {
-        if (this.isDisabled()) {
+    protected onNavigate(delta: number): void {
+        if (!this.open()) {
+            this.openPanel();
             return;
         }
-        switch (event.key) {
-            case "ArrowDown": {
-                event.preventDefault();
-                if (this.open()) {
-                    this.moveActive(1);
-                } else {
-                    this.openPanel();
-                }
-                return;
-            }
-            case "ArrowUp": {
-                event.preventDefault();
-                if (this.open()) {
-                    this.moveActive(-1);
-                } else {
-                    this.openPanel();
-                }
-                return;
-            }
-            case "Home": {
-                if (this.open()) {
-                    event.preventDefault();
-                    this.focusBoundary("first");
-                }
-                return;
-            }
-            case "End": {
-                if (this.open()) {
-                    event.preventDefault();
-                    this.focusBoundary("last");
-                }
-                return;
-            }
-            case "Enter": {
-                if (this.open()) {
-                    const option = this.filteredOptions()[this.activeIndex()];
-                    if (option) {
-                        event.preventDefault();
-                        this.selectOption(option);
-                    }
-                }
-                return;
-            }
-            case "Tab": {
-                if (this.open()) {
-                    this.closeOverlay("blur");
-                }
-                return;
-            }
-            default:
-                return;
+        this.activeIndex.set(
+            nextActiveIndex(this.filteredOptions(), this.activeIndex(), delta),
+        );
+    }
+
+    protected onBoundary(boundary: DsAutocompleteBoundary): void {
+        const index = boundaryOptionIndex(this.filteredOptions(), boundary);
+        if (index >= 0) {
+            this.activeIndex.set(index);
         }
     }
 
-    protected onOptionPointerEnter(
-        index: number,
-        option: DsAutocompleteOption,
-    ): void {
-        if (!option.disabled) {
-            this.activeIndex.set(index);
+    protected onEnter(): void {
+        const option = this.filteredOptions()[this.activeIndex()];
+        if (option) {
+            this.selectOption(option);
         }
+    }
+
+    protected onTab(): void {
+        this.overlay.close("blur");
+    }
+
+    protected onOptionHovered(index: number): void {
+        this.activeIndex.set(index);
     }
 
     protected selectOption(option: DsAutocompleteOption): void {
@@ -326,12 +249,11 @@ export class DsAutocomplete implements ControlValueAccessor {
         this.onTouched();
         this.changed.emit(option.value);
         this.optionSelected.emit(option);
-        this.closeOverlay("select");
-        this.inputRef()?.nativeElement.focus();
+        this.overlay.close("select");
+        this.fieldRef()?.focusInput();
     }
 
-    protected clear(event: MouseEvent): void {
-        event.stopPropagation();
+    protected clear(): void {
         if (this.isDisabled() || this.readonly()) {
             return;
         }
@@ -341,20 +263,19 @@ export class DsAutocomplete implements ControlValueAccessor {
         this.onTouched();
         this.changed.emit("");
         this.cleared.emit();
-        this.closeOverlay("clear");
+        this.overlay.close("clear");
         this.resetActive();
-        this.inputRef()?.nativeElement.focus();
+        this.fieldRef()?.focusInput();
     }
 
     private shouldOpen(): boolean {
-        if (this.filterTerm().length < this.minLength()) {
-            return false;
-        }
-        return (
-            this.loading() ||
-            this.filteredOptions().length > 0 ||
-            this.options().length > 0
-        );
+        return shouldShowAutocompletePanel({
+            termLength: this.filterTerm().length,
+            minLength: this.minLength(),
+            loading: this.loading(),
+            visibleCount: this.filteredOptions().length,
+            totalCount: this.options().length,
+        });
     }
 
     private openPanel(): void {
@@ -369,87 +290,9 @@ export class DsAutocomplete implements ControlValueAccessor {
     }
 
     private resetActive(): void {
-        this.activeIndex.set(
-            this.autoActiveFirstOption() ? this.firstEnabledIndex() : -1,
-        );
-    }
-
-    private openOverlay(
-        template: TemplateRef<unknown>,
-        control: HTMLElement,
-    ): void {
-        let ref: DsOverlayRef | null = null;
-        ref = this.overlayService.openTemplate({
-            template,
-            anchor: control,
-            placement: this.placement(),
-            matchAnchorWidth: true,
-            modal: false,
-            interactive: true,
-            lockScroll: false,
-            trapFocus: false,
-            focusOnOpen: false,
-            restoreFocus: false,
-            closeOnEscape: true,
-            closeOnOutsidePointer: true,
-            density: this.size() ?? undefined,
-            onClose: () => {
-                if (this.overlayRef !== ref) {
-                    return;
-                }
-                this.overlayRef = null;
-                if (this.open()) {
-                    this.open.set(false);
-                }
-                this.closed.emit();
-            },
-        });
-        this.overlayRef = ref;
-        this.opened.emit();
-    }
-
-    private closeOverlay(reason: string): void {
-        this.overlayRef?.close(reason);
-    }
-
-    private firstEnabledIndex(): number {
-        return this.filteredOptions().findIndex((option) => !option.disabled);
-    }
-
-    private lastEnabledIndex(): number {
         const options = this.filteredOptions();
-        for (let i = options.length - 1; i >= 0; i -= 1) {
-            if (!options[i].disabled) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    private enabledIndexes(): number[] {
-        return this.filteredOptions()
-            .map((option, index) => (option.disabled ? -1 : index))
-            .filter((index) => index >= 0);
-    }
-
-    private moveActive(delta: number): void {
-        const enabled = this.enabledIndexes();
-        if (enabled.length === 0) {
-            return;
-        }
-        const current = enabled.indexOf(this.activeIndex());
-        const start = current >= 0 ? current : delta > 0 ? -1 : 0;
-        const next = (start + delta + enabled.length) % enabled.length;
-        this.activeIndex.set(enabled[next]);
-    }
-
-    private focusBoundary(boundary: "first" | "last"): void {
-        const index =
-            boundary === "first"
-                ? this.firstEnabledIndex()
-                : this.lastEnabledIndex();
-        if (index >= 0) {
-            this.activeIndex.set(index);
-        }
+        this.activeIndex.set(
+            initialActiveIndex(options, this.autoActiveFirstOption()),
+        );
     }
 }

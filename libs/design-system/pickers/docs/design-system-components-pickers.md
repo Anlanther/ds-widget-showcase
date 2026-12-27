@@ -34,7 +34,7 @@ import { DsDatepicker, DsTimepicker } from "@design-system/pickers";
 ### `ds-datepicker`
 
 Date picker that implements `ControlValueAccessor`, supports single date and date range modes, and opens a calendar dialog overlay through `DsOverlayService`.
-Internally it composes `DsDatepickerPanel` for the overlay header and footer and `DsDatepickerCalendar` for the month grid; only `DsDatepicker` and the value types are exported from the package.
+Internally it composes `DsDatepickerTrigger` for the label, trigger control, clear button, and messages, `DsDatepickerContent` for overlay session state, and `DsDatepickerPanel` with `DsDatepickerCalendar` for the overlay header, footer, and month grid; only `DsDatepicker` and the value types are exported from the package.
 
 `DsDatepickerMode` is `"single" | "range"`.
 `DsDateRange` has the readonly fields `start: string | null` and `end: string | null`, each holding an ISO date string or `null`.

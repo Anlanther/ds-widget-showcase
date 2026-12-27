@@ -8,35 +8,34 @@ import {
     forwardRef,
     inject,
     input,
-    linkedSignal,
     model,
     output,
     signal,
 } from "@angular/core";
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import { DsSize } from "@design-system/tokens";
-import { DsIcon } from "@design-system/ui";
 import { DsInput } from "../input/input";
-import { DsCheckboxTreeSummary } from "./checkbox-tree-summary";
+import { DsCheckboxTreeList } from "./component/checkbox-tree-list/checkbox-tree-list";
+import type {
+    DsCheckboxTreeNodeFocus,
+    DsCheckboxTreeNodeKeydown,
+} from "./component/checkbox-tree-list/checkbox-tree-list";
+import { DsCheckboxTreeSummary } from "./component/checkbox-tree-summary/checkbox-tree-summary";
+import { CheckboxTreeFocusController } from "./checkbox-tree-focus";
 import {
-    DsCheckboxTreeChange,
-    DsCheckboxTreeSelection,
-    DsTreeNode,
-} from "./checkbox-tree.types";
-import {
-    DsCheckboxTreeNodeView,
-    buildCheckboxTreeModel,
-    buildVisibleCheckboxTree,
-    createCheckboxTreeSelection,
-    filterCheckboxTree,
-    toggleCheckboxTreeNode,
-} from "./checkbox-tree.utils";
+    findFirstCheckboxTreeChild,
+    isCheckboxTreeNavigationKey,
+    resolveCheckboxTreeKeydown,
+} from "./checkbox-tree-keyboard.utils";
+import { CheckboxTreeState } from "./checkbox-tree.state";
+import { DsCheckboxTreeChange, DsTreeNode } from "./checkbox-tree.types";
+import { DsCheckboxTreeNodeView } from "./checkbox-tree.utils";
 
 let nextCheckboxTreeId = 0;
 
 @Component({
     selector: "ds-checkbox-tree",
-    imports: [DsIcon, DsInput, DsCheckboxTreeSummary],
+    imports: [DsInput, DsCheckboxTreeList, DsCheckboxTreeSummary],
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,
@@ -57,9 +56,6 @@ export class DsCheckboxTree implements ControlValueAccessor {
     private readonly instanceId = ++nextCheckboxTreeId;
     private readonly fallbackId = `ds-checkbox-tree-${this.instanceId}`;
     private readonly formDisabled = signal(false);
-    private readonly focusedId = signal<string | null>(null);
-    private typeaheadBuffer = "";
-    private typeaheadTimer: ReturnType<typeof setTimeout> | null = null;
     private onChange: (value: readonly string[]) => void = () => undefined;
     private onTouched: () => void = () => undefined;
 
@@ -90,26 +86,12 @@ export class DsCheckboxTree implements ControlValueAccessor {
     readonly focused = output<FocusEvent>();
     readonly blurred = output<FocusEvent>();
 
-    private readonly model = computed(() =>
-        buildCheckboxTreeModel(this.nodes(), new Set(this.value())),
-    );
-    private readonly normalizedQuery = computed(() =>
-        this.query().trim().toLowerCase(),
-    );
-    private readonly expandedSet = computed(
-        () => new Set(this.expandedIds()),
-    );
-    private readonly collapsedDuringFilter = linkedSignal<
-        string,
-        ReadonlySet<string>
-    >({
-        source: this.query,
-        computation: () => new Set<string>(),
-        debugName: "dsCheckboxTree.collapsedDuringFilter",
+    private readonly state = new CheckboxTreeState({
+        nodes: this.nodes,
+        value: this.value,
+        expandedIds: this.expandedIds,
+        query: this.query,
     });
-    private readonly selectionState = computed(() =>
-        createCheckboxTreeSelection(this.model(), this.value()),
-    );
 
     protected readonly isDisabled = computed(
         () => this.disabled() || this.formDisabled(),
@@ -121,9 +103,9 @@ export class DsCheckboxTree implements ControlValueAccessor {
     protected readonly labelId = computed(() => `${this.treeId()}-label`);
     protected readonly hintId = computed(() => `${this.treeId()}-hint`);
     protected readonly errorId = computed(() => `${this.treeId()}-error`);
-    protected readonly isFiltering = computed(
-        () => this.normalizedQuery().length > 0,
-    );
+    protected readonly isFiltering = this.state.isFiltering;
+    protected readonly visibleNodes = this.state.visibleNodes;
+    protected readonly activeNodeId = this.state.activeNodeId;
     protected readonly describedBy = computed(() => {
         if (this.error()) {
             return this.errorId();
@@ -133,47 +115,37 @@ export class DsCheckboxTree implements ControlValueAccessor {
         }
         return null;
     });
-    protected readonly visibleNodes = computed(() => {
-        const query = this.normalizedQuery();
-        const filtered = filterCheckboxTree(this.model().roots, query);
-        return buildVisibleCheckboxTree(
-            filtered,
-            this.expandedSet(),
-            query.length > 0,
-            this.collapsedDuringFilter(),
-        );
-    });
-    protected readonly activeNodeId = computed(() => {
-        const visible = this.visibleNodes();
-        const current = this.focusedId();
-        if (current && visible.some((node) => node.id === current)) {
-            return current;
-        }
-        return visible[0]?.id ?? null;
-    });
     protected readonly emptyMessage = computed(() => {
         if (this.nodes().length === 0 || !this.isFiltering()) {
             return this.emptyText();
         }
         return this.noResultsText();
     });
-
-    readonly selection = computed<DsCheckboxTreeSelection>(
-        () => this.selectionState().selection,
+    protected readonly treeAriaLabel = computed(() =>
+        this.label() ? null : (this.ariaLabel() ?? "Options"),
+    );
+    protected readonly treeLabelledBy = computed(() =>
+        this.label() ? this.labelId() : null,
+    );
+    protected readonly nodeElementId = (nodeId: string): string =>
+        `${this.treeId()}-node-${encodeURIComponent(nodeId)}`;
+    private readonly focusController = new CheckboxTreeFocusController(
+        this.host.nativeElement,
+        this.nodeElementId,
+        (nodeId) => this.state.setActiveNode(nodeId),
     );
 
+    readonly selection = this.state.selection;
+
     constructor() {
-        this.destroyRef.onDestroy(() => this.clearTypeaheadTimer());
+        this.destroyRef.onDestroy(() => this.focusController.dispose());
     }
 
     writeValue(value: unknown): void {
-        if (Array.isArray(value)) {
-            this.value.set(
-                value.filter((item): item is string => typeof item === "string"),
-            );
-            return;
-        }
-        this.value.set([]);
+        const selected = Array.isArray(value)
+            ? value.filter((item): item is string => typeof item === "string")
+            : [];
+        this.value.set(selected);
     }
 
     registerOnChange(fn: (value: readonly string[]) => void): void {
@@ -188,27 +160,13 @@ export class DsCheckboxTree implements ControlValueAccessor {
         this.formDisabled.set(isDisabled);
     }
 
-    protected nodeElementId(nodeId: string): string {
-        return `${this.treeId()}-node-${encodeURIComponent(nodeId)}`;
-    }
-
-    protected tabIndex(node: DsCheckboxTreeNodeView): number {
-        return !this.isDisabled() && this.activeNodeId() === node.id
-            ? 0
-            : -1;
-    }
-
-    protected isNodeDisabled(node: DsCheckboxTreeNodeView): boolean {
-        return this.isDisabled() || this.readonly() || node.isDisabled;
-    }
-
     protected onQueryChange(query: string): void {
-        this.query.set(query);
+        this.state.setQuery(query);
     }
 
-    protected onRowFocus(event: FocusEvent, nodeId: string): void {
-        this.focusedId.set(nodeId);
-        this.focused.emit(event);
+    protected onRowFocus(payload: DsCheckboxTreeNodeFocus): void {
+        this.state.setActiveNode(payload.nodeId);
+        this.focused.emit(payload.event);
     }
 
     protected onFocusOut(event: FocusEvent): void {
@@ -220,227 +178,103 @@ export class DsCheckboxTree implements ControlValueAccessor {
         this.blurred.emit(event);
     }
 
-    protected onToggleExpanded(
-        event: MouseEvent,
-        node: DsCheckboxTreeNodeView,
-    ): void {
-        event.stopPropagation();
+    protected onToggleExpanded(node: DsCheckboxTreeNodeView): void {
         if (this.isDisabled() || node.isLeaf) {
             return;
         }
-        this.focusNode(node);
-        this.setExpanded(node.id, !node.isExpanded);
+        this.focusController.focus(node);
+        this.state.setExpanded(node.id, !node.isExpanded);
     }
 
-    protected onToggleSelected(
-        event: MouseEvent,
-        node: DsCheckboxTreeNodeView,
-    ): void {
-        event.stopPropagation();
+    protected onToggleSelected(node: DsCheckboxTreeNodeView): void {
         if (this.isDisabled()) {
             return;
         }
-        this.focusNode(node);
+        this.focusController.focus(node);
         this.toggleNode(node);
     }
 
-    protected onNodeKeydown(
-        event: KeyboardEvent,
-        node: DsCheckboxTreeNodeView,
-    ): void {
+    protected onNodeKeydown(payload: DsCheckboxTreeNodeKeydown): void {
+        const { event, node } = payload;
         if (this.isDisabled()) {
             return;
         }
 
         const visible = this.visibleNodes();
         const index = visible.findIndex((item) => item.id === node.id);
+        const allowTypeahead =
+            event.key.length === 1 &&
+            !event.ctrlKey &&
+            !event.metaKey &&
+            !event.altKey;
+        const action = resolveCheckboxTreeKeydown(
+            event.key,
+            node,
+            visible,
+            index,
+            allowTypeahead,
+        );
+        if (isCheckboxTreeNavigationKey(event.key)) {
+            event.preventDefault();
+        }
+        if (!action) {
+            return;
+        }
 
-        switch (event.key) {
-            case "ArrowDown": {
-                event.preventDefault();
-                if (index >= 0 && index < visible.length - 1) {
-                    this.focusNode(visible[index + 1]);
-                }
+        switch (action.type) {
+            case "focus":
+                this.focusController.focus(action.node);
                 return;
-            }
-            case "ArrowUp": {
-                event.preventDefault();
-                if (index > 0) {
-                    this.focusNode(visible[index - 1]);
-                }
-                return;
-            }
-            case "Home": {
-                event.preventDefault();
-                if (visible.length > 0) {
-                    this.focusNode(visible[0]);
-                }
-                return;
-            }
-            case "End": {
-                event.preventDefault();
-                if (visible.length > 0) {
-                    this.focusNode(visible[visible.length - 1]);
-                }
-                return;
-            }
-            case "ArrowRight": {
-                event.preventDefault();
-                if (node.isLeaf) {
-                    return;
-                }
-                if (!node.isExpanded) {
-                    this.setExpanded(node.id, true);
-                    const updated = this.visibleNodes();
-                    const currentIndex = updated.findIndex(
-                        (item) => item.id === node.id,
-                    );
-                    const firstChild =
-                        currentIndex >= 0
-                            ? updated[currentIndex + 1]
-                            : undefined;
-                    if (firstChild) {
-                        afterNextRender(
-                            () => this.focusNode(firstChild),
-                            { injector: this.injector },
-                        );
-                    }
+            case "expand":
+                if (action.focusFirstChild) {
+                    this.expandAndFocusChild(node);
                 } else {
-                    const next = visible[index + 1];
-                    if (next && next.parentId === node.id) {
-                        this.focusNode(next);
-                    }
+                    this.state.setExpanded(action.nodeId, action.expanded);
                 }
                 return;
-            }
-            case "ArrowLeft": {
-                event.preventDefault();
-                if (!node.isLeaf && node.isExpanded) {
-                    this.setExpanded(node.id, false);
-                } else if (node.parentId) {
-                    const parent = visible.find(
-                        (item) => item.id === node.parentId,
-                    );
-                    if (parent) {
-                        this.focusNode(parent);
-                    }
-                }
+            case "toggle":
+                this.toggleNode(action.node);
                 return;
-            }
-            case " ": {
-                event.preventDefault();
-                this.toggleNode(node);
+            case "typeahead":
+                this.focusController.typeahead(
+                    action.character,
+                    visible,
+                    index,
+                );
                 return;
-            }
-            case "Enter": {
-                event.preventDefault();
-                if (!node.isLeaf) {
-                    this.setExpanded(node.id, !node.isExpanded);
-                } else {
-                    this.toggleNode(node);
-                }
-                return;
-            }
-            default: {
-                if (
-                    event.key.length === 1 &&
-                    !event.ctrlKey &&
-                    !event.metaKey &&
-                    !event.altKey
-                ) {
-                    this.typeahead(event.key, visible, index);
-                }
-            }
         }
     }
 
-    private setExpanded(nodeId: string, expanded: boolean): void {
-        if (this.isFiltering()) {
-            const next = new Set(this.collapsedDuringFilter());
-            if (expanded) {
-                next.delete(nodeId);
-            } else {
-                next.add(nodeId);
-            }
-            this.collapsedDuringFilter.set(next);
-            return;
-        }
-
-        const current = this.expandedIds();
-        const isExpanded = current.includes(nodeId);
-        if (expanded === isExpanded) {
-            return;
-        }
-        this.expandedIds.set(
-            expanded
-                ? [...current, nodeId]
-                : current.filter((id) => id !== nodeId),
+    private expandAndFocusChild(node: DsCheckboxTreeNodeView): void {
+        this.state.setExpanded(node.id, true);
+        const updated = this.visibleNodes();
+        const currentIndex = updated.findIndex((item) => item.id === node.id);
+        const firstChild = findFirstCheckboxTreeChild(
+            updated,
+            node.id,
+            currentIndex,
         );
+        if (firstChild) {
+            afterNextRender(() => this.focusController.focus(firstChild), {
+                injector: this.injector,
+            });
+        }
     }
 
     private toggleNode(node: DsCheckboxTreeNodeView): void {
         if (this.isNodeDisabled(node)) {
             return;
         }
-
-        const model = this.model();
-        const normalized = this.selectionState().selectedIds;
-        const next = toggleCheckboxTreeNode(model, normalized, node.id);
-        if (next === normalized) {
+        const change = this.state.toggleNode(node.id);
+        if (!change) {
             return;
         }
-
-        const state = createCheckboxTreeSelection(model, next);
-        this.value.set(state.selectedIds);
-        this.onChange(state.selectedIds);
+        this.onChange(change.selectedIds);
         this.onTouched();
-        this.changed.emit({
-            selectedIds: state.selectedIds,
-            selectedItems: state.selectedItems,
-            selection: state.selection,
-        });
+        this.changed.emit(change);
     }
 
-    private focusNode(node: DsCheckboxTreeNodeView): void {
-        this.focusedId.set(node.id);
-        const element = this.host.nativeElement.ownerDocument.getElementById(
-            this.nodeElementId(node.id),
-        );
-        element?.focus();
-    }
-
-    private typeahead(
-        character: string,
-        visible: readonly DsCheckboxTreeNodeView[],
-        currentIndex: number,
-    ): void {
-        this.typeaheadBuffer += character.toLowerCase();
-        this.clearTypeaheadTimer();
-        this.typeaheadTimer = setTimeout(() => {
-            this.typeaheadBuffer = "";
-            this.typeaheadTimer = null;
-        }, 500);
-
-        if (visible.length === 0) {
-            return;
-        }
-        const start = currentIndex >= 0 ? currentIndex + 1 : 0;
-        const ordered = [
-            ...visible.slice(start),
-            ...visible.slice(0, start),
-        ];
-        const match = ordered.find((item) =>
-            item.name.toLowerCase().startsWith(this.typeaheadBuffer),
-        );
-        if (match) {
-            this.focusNode(match);
-        }
-    }
-
-    private clearTypeaheadTimer(): void {
-        if (this.typeaheadTimer !== null) {
-            clearTimeout(this.typeaheadTimer);
-            this.typeaheadTimer = null;
-        }
+    private isNodeDisabled(node: DsCheckboxTreeNodeView): boolean {
+        return this.isDisabled() || this.readonly() || node.isDisabled;
     }
 }

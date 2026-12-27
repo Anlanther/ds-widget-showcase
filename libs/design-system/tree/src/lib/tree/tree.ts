@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from "@angular/common";
 import {
     Component,
     DestroyRef,
@@ -13,14 +12,14 @@ import {
     output,
     signal,
 } from "@angular/core";
-import { DsInput } from "@design-system/forms";
 import { DsSize } from "@design-system/tokens";
+import { DsButton } from "@design-system/ui";
+import { DsTreeNode } from "./component/tree-node/tree-node";
 import {
-    DsButton,
-    DsDragHandle,
-    DsIcon,
-    DsIconButton,
-} from "@design-system/ui";
+    DsTreeNodeLabels,
+    DsTreeNodeSlots,
+    DsTreeNodeView,
+} from "./component/tree-node/tree-node.types";
 import { DsTreeDragController } from "./tree.drag";
 import { DsTreeKeyboardController } from "./tree.keyboard";
 import { DsTreeModelController } from "./tree.model";
@@ -33,28 +32,21 @@ import {
     DsTreeItemFactory,
     DsTreeMoveEvent,
     DsTreeRenameEvent,
-    DsTreeSlotContext,
     DsTreeToggleEvent,
 } from "./tree.types";
 import {
     DsTreeViewNode,
     buildTreeView,
     collectTreeIds,
-    isTreeInteractiveTarget,
+    treeNodeElementId,
+    treeRenameElementId,
 } from "./tree.utils";
 
 let nextTreeId = 0;
 
 @Component({
     selector: "ds-tree",
-    imports: [
-        NgTemplateOutlet,
-        DsButton,
-        DsDragHandle,
-        DsIcon,
-        DsIconButton,
-        DsInput,
-    ],
+    imports: [DsButton, DsTreeNode],
     templateUrl: "./tree.html",
     styleUrl: "./tree.scss",
     host: {
@@ -65,7 +57,7 @@ export class DsTree {
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly injector = inject(Injector);
     private readonly destroyRef = inject(DestroyRef);
-    private readonly treeId = `ds-tree-${++nextTreeId}`;
+    protected readonly treeId = `ds-tree-${++nextTreeId}`;
     private readonly startDirective = contentChild(DsTreeStart);
     private readonly endDirective = contentChild(DsTreeEnd);
     private readonly focusedId = signal<string | null>(null);
@@ -129,11 +121,36 @@ export class DsTree {
         return visible[0]?.id ?? null;
     });
 
-    protected readonly startTemplate = computed(
-        () => this.startDirective()?.template ?? null,
-    );
-    protected readonly endTemplate = computed(
-        () => this.endDirective()?.template ?? null,
+    protected readonly slots = computed<DsTreeNodeSlots>(() => ({
+        start: this.startDirective()?.template ?? null,
+        end: this.endDirective()?.template ?? null,
+    }));
+
+    protected readonly labels = computed<DsTreeNodeLabels>(() => ({
+        addChild: this.addChildLabel(),
+        rename: this.renameLabel(),
+        delete: this.deleteLabel(),
+        newItem: this.newItemLabel(),
+    }));
+
+    protected readonly rows = computed<readonly DsTreeNodeView[]>(() =>
+        this.visibleNodes().map((node) => ({
+            node,
+            selected: this.selectedId() === node.id,
+            disabled: this.isDisabled() || Boolean(node.item.disabled),
+            tabIndex:
+                !this.isDisabled() && this.activeId() === node.id ? 0 : -1,
+            canDrag: this.canDrag(node),
+            canAddChild: this.canAddChild(node),
+            canEdit: this.canEdit(node),
+            canDelete: this.canDelete(node),
+            showStart: this.showStart(node),
+            showEnd: this.showEnd(node),
+            editing: this.editingId() === node.id,
+            draftLabel: this.draftLabel(),
+            dragging: this.drag.isDragging(node.id),
+            dropPosition: this.drag.dropPosition(node.id),
+        })),
     );
 
     constructor() {
@@ -218,26 +235,6 @@ export class DsTree {
         return this.model.moveNode(itemId, targetId, position);
     }
 
-    protected nodeElementId(nodeId: string): string {
-        return `${this.treeId}-node-${encodeURIComponent(nodeId)}`;
-    }
-
-    protected renameElementId(nodeId: string): string {
-        return `${this.treeId}-rename-${encodeURIComponent(nodeId)}`;
-    }
-
-    protected tabIndex(node: DsTreeViewNode): number {
-        return !this.isDisabled() && this.activeId() === node.id ? 0 : -1;
-    }
-
-    protected isNodeDisabled(node: DsTreeViewNode): boolean {
-        return this.isDisabled() || Boolean(node.item.disabled);
-    }
-
-    protected isSelected(node: DsTreeViewNode): boolean {
-        return this.selectedId() === node.id;
-    }
-
     protected canDrag(node: DsTreeViewNode): boolean {
         return (
             this.draggable() &&
@@ -281,7 +278,7 @@ export class DsTree {
 
     protected showStart(node: DsTreeViewNode): boolean {
         return (
-            this.startTemplate() !== null &&
+            this.slots().start !== null &&
             this.showStartItems() &&
             node.item.showStartItems !== false
         );
@@ -289,15 +286,9 @@ export class DsTree {
 
     protected showEnd(node: DsTreeViewNode): boolean {
         return (
-            this.endTemplate() !== null &&
+            this.slots().end !== null &&
             this.showEndItems() &&
             node.item.showEndItems !== false
-        );
-    }
-
-    protected hasActions(node: DsTreeViewNode): boolean {
-        return (
-            this.canAddChild(node) || this.canEdit(node) || this.canDelete(node)
         );
     }
 
@@ -310,71 +301,18 @@ export class DsTree {
         );
     }
 
-    protected addChildAriaLabel(node: DsTreeViewNode): string {
-        return `${this.addChildLabel()}: ${node.item.label}`;
-    }
-
-    protected editAriaLabel(node: DsTreeViewNode): string {
-        return `${this.renameLabel()}: ${node.item.label}`;
-    }
-
-    protected deleteAriaLabel(node: DsTreeViewNode): string {
-        return `${this.deleteLabel()}: ${node.item.label}`;
-    }
-
-    protected renameInputAriaLabel(node: DsTreeViewNode): string {
-        return `${this.renameLabel()}: ${node.item.label}`;
-    }
-
-    protected slotContext(node: DsTreeViewNode): DsTreeSlotContext {
-        return {
-            $implicit: node.item,
-            item: node.item,
-            level: node.level,
-            expanded: node.isExpanded,
-            hasChildren: node.hasChildren,
-        };
-    }
-
-    protected isEditing(nodeId: string): boolean {
-        return this.editingId() === nodeId;
-    }
-
     protected onRowFocus(nodeId: string): void {
         if (this.focusedId() !== nodeId) {
             this.focusedId.set(nodeId);
         }
     }
 
-    protected onRowClick(event: MouseEvent, node: DsTreeViewNode): void {
-        if (this.isDisabled() || node.item.disabled) {
-            return;
-        }
-        if (isTreeInteractiveTarget(event)) {
-            return;
-        }
-        this.selectNode(node);
-    }
-
-    protected onToggleExpanded(event: MouseEvent, node: DsTreeViewNode): void {
-        event.stopPropagation();
+    protected onToggleExpanded(node: DsTreeViewNode): void {
         if (this.isDisabled() || node.isLeaf) {
             return;
         }
         this.focusNode(node.id);
         this.toggleExpanded(node);
-    }
-
-    protected onAddChild(node: DsTreeViewNode): void {
-        this.addNode(node.id);
-    }
-
-    protected onStartEdit(node: DsTreeViewNode): void {
-        this.beginEditing(node.item);
-    }
-
-    protected onDelete(node: DsTreeViewNode): void {
-        this.deleteNode(node.id);
     }
 
     protected onAddRoot(): void {
@@ -409,7 +347,7 @@ export class DsTree {
         }
     }
 
-    private selectNode(node: DsTreeViewNode): void {
+    protected selectNode(node: DsTreeViewNode): void {
         this.selectedId.set(node.id);
         this.nodeSelect.emit(node.item);
         this.focusNode(node.id);
@@ -433,11 +371,11 @@ export class DsTree {
         this.expandedIds.set([...this.expandedIds(), id]);
     }
 
-    private beginEditing(item: DsTreeItem): void {
+    protected beginEditing(item: DsTreeItem): void {
         this.focusedId.set(item.id);
         this.editingId.set(item.id);
         this.draftLabel.set(item.label);
-        const inputId = this.renameElementId(item.id);
+        const inputId = treeRenameElementId(this.treeId, item.id);
         afterNextRender(
             () => {
                 const input =
@@ -470,7 +408,7 @@ export class DsTree {
     private focusNode(nodeId: string): void {
         this.focusedId.set(nodeId);
         const element = this.host.nativeElement.ownerDocument.getElementById(
-            this.nodeElementId(nodeId),
+            treeNodeElementId(this.treeId, nodeId),
         );
         element?.focus();
     }

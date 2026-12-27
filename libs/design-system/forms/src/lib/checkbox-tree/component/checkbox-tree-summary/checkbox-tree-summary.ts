@@ -5,7 +5,7 @@ import {
     DsCheckboxTreeSelection,
     DsCheckboxTreeSelectedItem,
     DsCheckboxTreeSummaryGroup,
-} from "./checkbox-tree.types";
+} from "../../checkbox-tree.types";
 
 @Component({
     selector: "ds-checkbox-tree-summary",
@@ -25,23 +25,23 @@ export class DsCheckboxTreeSummary {
     readonly hideLabel = input<string>("Hide");
     readonly size = input<DsSize | undefined>(undefined);
 
-    protected readonly groups = computed<
-        readonly DsCheckboxTreeSummaryGroup[]
-    >(() => {
-        const groups: DsCheckboxTreeSummaryGroup[] = [];
-        for (const items of Object.values(this.selection())) {
-            if (!items || items.length === 0) {
-                continue;
+    protected readonly groups = computed<readonly DsCheckboxTreeSummaryGroup[]>(
+        () => {
+            const groups: DsCheckboxTreeSummaryGroup[] = [];
+            for (const items of Object.values(this.selection())) {
+                if (!items || items.length === 0) {
+                    continue;
+                }
+                const first = items[0];
+                groups.push({
+                    rootId: first.rootId,
+                    rootName: first.rootName,
+                    items,
+                });
             }
-            const first = items[0];
-            groups.push({
-                rootId: first.rootId,
-                rootName: first.rootName,
-                items,
-            });
-        }
-        return groups;
-    });
+            return groups;
+        },
+    );
 
     protected isExpanded(rootId: string): boolean {
         return this.expandedGroups().has(rootId);

@@ -35,7 +35,7 @@ Components that implement `ControlValueAccessor` work with both two-way model bi
 - `lib/select/select`: `DsSelect`, `DsSelectOption`, `DsSelectValue`
 - `lib/autocomplete/autocomplete`: `DsAutocomplete`, `DsAutocompleteOption`
 - `lib/checkbox-tree/checkbox-tree`: `DsCheckboxTree`
-- `lib/checkbox-tree/checkbox-tree-summary`: `DsCheckboxTreeSummary`
+- `lib/checkbox-tree/component/checkbox-tree-summary/checkbox-tree-summary`: `DsCheckboxTreeSummary`
 - `lib/checkbox-tree/checkbox-tree.types`: `DsTreeNode`, `DsCheckboxTreeSelectedItem`, `DsCheckboxTreeSelection`, `DsCheckboxTreeChange`, `DsCheckboxTreeSummaryGroup`
 - `lib/file-upload/file-upload`: `DsFileUpload`, `DsFileUploadRejection`, `DsFileUploadRejectReason`
 - `lib/composer/composer`: `DsComposer`

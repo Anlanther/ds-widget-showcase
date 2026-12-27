@@ -1,0 +1,85 @@
+<div class="ds-autocomplete" [class.ds-autocomplete--invalid]="isInvalid()">
+    @if (label()) {
+        <label class="ds-autocomplete__label" [id]="labelId()" [for]="inputId()">
+            {{ label() }}
+            @if (required()) {
+                <span class="ds-autocomplete__required" aria-hidden="true">*</span>
+            }
+        </label>
+    }
+
+    <div
+        #controlEl
+        class="ds-autocomplete__control"
+        [class.ds-autocomplete__control--open]="open()"
+        [class.ds-autocomplete__control--disabled]="disabled()"
+    >
+        @if (prefixIcon()) {
+            <ds-icon
+                class="ds-autocomplete__icon"
+                [name]="prefixIcon()!"
+                size="sm"
+                aria-hidden="true"
+            />
+        }
+
+        <input
+            #inputEl
+            class="ds-autocomplete__input"
+            type="text"
+            role="combobox"
+            autocomplete="off"
+            aria-autocomplete="list"
+            [id]="inputId()"
+            [attr.name]="name() || null"
+            [attr.placeholder]="placeholder() || null"
+            [attr.aria-expanded]="open()"
+            [attr.aria-controls]="open() ? panelId() : null"
+            [attr.aria-activedescendant]="activeOptionId()"
+            [attr.aria-labelledby]="label() ? labelId() : null"
+            [attr.aria-label]="label() ? null : (ariaLabel() ?? null)"
+            [attr.aria-invalid]="isInvalid() ? 'true' : null"
+            [attr.aria-required]="required() ? 'true' : null"
+            [attr.aria-readonly]="readonly() ? 'true' : null"
+            [attr.aria-describedby]="describedBy()"
+            [disabled]="disabled()"
+            [readOnly]="readonly()"
+            [required]="required()"
+            (input)="onInput($event)"
+            (focus)="onFocus($event)"
+            (blur)="onBlur($event)"
+            (keydown)="onKeydown($event)"
+            (click)="onInputClick()"
+        />
+
+        @if (showClear()) {
+            <button
+                type="button"
+                class="ds-autocomplete__clear"
+                [attr.aria-label]="clearLabel()"
+                (click)="clear($event)"
+            >
+                <ds-icon name="x" size="sm" />
+            </button>
+        }
+
+        <ds-icon
+            class="ds-autocomplete__chevron"
+            [class.ds-autocomplete__chevron--open]="open()"
+            [name]="open() ? 'chevron-up' : 'chevron-down'"
+            size="sm"
+            aria-hidden="true"
+        />
+    </div>
+
+    @if (error()) {
+        <p
+            class="ds-autocomplete__message ds-autocomplete__message--error"
+            [id]="errorId()"
+        >
+            {{ error() }}
+        </p>
+    } @else if (hint()) {
+        <p class="ds-autocomplete__message" [id]="hintId()">{{ hint() }}</p>
+    }
+</div>

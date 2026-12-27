@@ -1,0 +1,57 @@
+<div
+    class="ds-checkbox-tree__panel"
+    [class.ds-checkbox-tree__panel--invalid]="invalid()"
+    [class.ds-checkbox-tree__panel--disabled]="treeDisabled()"
+    [style.max-height]="maxHeight() ?? null"
+>
+    @if (nodes().length === 0) {
+        <div class="ds-checkbox-tree__empty">{{ emptyMessage() }}</div>
+    } @else {
+        <ul
+            class="ds-checkbox-tree__tree"
+            role="tree"
+            aria-multiselectable="true"
+            [attr.aria-label]="treeAriaLabel()"
+            [attr.aria-labelledby]="treeLabelledBy()"
+            [attr.aria-describedby]="treeDescribedBy()"
+            [attr.aria-invalid]="invalid() ? 'true' : null"
+            [attr.aria-disabled]="treeDisabled() ? 'true' : null"
+        >
+            @for (node of nodes(); track node.id) {
+                <li
+                    class="ds-checkbox-tree__item"
+                    role="treeitem"
+                    [id]="nodeElementId()(node.id)"
+                    [attr.aria-level]="node.level + 1"
+                    [attr.aria-posinset]="node.position"
+                    [attr.aria-setsize]="node.setSize"
+                    [attr.aria-expanded]="
+                        node.isLeaf ? null : node.isExpanded
+                    "
+                    [attr.aria-checked]="
+                        node.isChecked
+                            ? 'true'
+                            : node.isIndeterminate
+                              ? 'mixed'
+                              : 'false'
+                    "
+                    [attr.aria-disabled]="
+                        treeDisabled() || node.isDisabled ? 'true' : null
+                    "
+                    [attr.tabindex]="tabIndex(node)"
+                    [style.--ds-tree-level]="node.level"
+                    (focus)="onNodeFocus($event, node)"
+                    (keydown)="onNodeKeydown($event, node)"
+                >
+                    <ds-checkbox-tree-node
+                        [node]="node"
+                        [showCounts]="showCounts()"
+                        [treeDisabled]="treeDisabled()"
+                        (expandedToggle)="onExpandedToggle(node)"
+                        (selectedToggle)="onSelectedToggle(node)"
+                    />
+                </li>
+            }
+        </ul>
+    }
+</div>

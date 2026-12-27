@@ -1,0 +1,98 @@
+<div
+    class="ds-tree__row"
+    [class.ds-tree__row--selected]="view().selected"
+    [class.ds-tree__row--disabled]="view().disabled"
+    [attr.draggable]="view().canDrag ? 'true' : null"
+    [attr.data-tree-node-id]="view().node.id"
+    [attr.data-dragging]="view().dragging ? 'true' : null"
+    [attr.data-drop]="view().dropPosition"
+    (click)="rowClick($event)"
+    (dragstart)="dragStart.emit($event)"
+    (dragover)="dragOver.emit($event)"
+    (dragleave)="dragLeave.emit($event)"
+    (drop)="drop.emit($event)"
+    (dragend)="dragEnd.emit()"
+>
+    @if (view().canDrag) {
+    <ds-drag-handle
+        [active]="view().dragging"
+        [size]="size()"
+        (pointerdown)="pointerDragStart.emit($event)"
+        (pointermove)="pointerDragMove.emit($event)"
+        (pointerup)="pointerDragEnd.emit($event)"
+        (pointercancel)="pointerDragEnd.emit($event)"
+    />
+    } @if (view().node.isLeaf) {
+    <span
+        class="ds-tree__toggle ds-tree__toggle--spacer"
+        aria-hidden="true"
+    ></span>
+    } @else {
+    <span class="ds-tree__toggle" aria-hidden="true" (click)="toggle($event)">
+        <ds-icon
+            [name]="view().node.isExpanded ? 'chevron-down' : 'chevron-right'"
+            size="sm"
+        />
+    </span>
+    } @if (view().showStart) {
+    <span class="ds-tree__start" (click)="$event.stopPropagation()">
+        <ng-container
+            [ngTemplateOutlet]="slots().start"
+            [ngTemplateOutletContext]="slotContext()"
+        />
+    </span>
+    } @if (view().node.item.icon; as icon) {
+    <ds-icon class="ds-tree__icon" [name]="icon" size="sm" />
+    } @if (view().editing) {
+    <ds-input
+        class="ds-tree__rename"
+        [id]="renameElementId()"
+        [value]="view().draftLabel"
+        [size]="size()"
+        [ariaLabel]="renameInputAriaLabel()"
+        [placeholder]="labels().newItem"
+        (valueChange)="renameValue.emit($event)"
+        (submitted)="commitEdit.emit()"
+        (blurred)="commitEdit.emit()"
+        (keydown.escape)="cancelEdit.emit($event)"
+        (click)="$event.stopPropagation()"
+    />
+    } @else {
+    <span class="ds-tree__label">{{ view().node.item.label }}</span>
+    } @if (view().showEnd) {
+    <span class="ds-tree__end" (click)="$event.stopPropagation()">
+        <ng-container
+            [ngTemplateOutlet]="slots().end"
+            [ngTemplateOutletContext]="slotContext()"
+        />
+    </span>
+    } @if (hasActions()) {
+    <span class="ds-tree__actions" (click)="$event.stopPropagation()">
+        @if (view().canAddChild) {
+        <ds-icon-button
+            icon="plus"
+            variant="ghost"
+            [label]="addChildAriaLabel()"
+            [size]="size()"
+            (clicked)="addChild.emit()"
+        />
+        } @if (view().canEdit) {
+        <ds-icon-button
+            icon="edit"
+            variant="ghost"
+            [label]="editAriaLabel()"
+            [size]="size()"
+            (clicked)="startEdit.emit()"
+        />
+        } @if (view().canDelete) {
+        <ds-icon-button
+            icon="trash"
+            variant="ghost"
+            [label]="deleteAriaLabel()"
+            [size]="size()"
+            (clicked)="deleteNode.emit()"
+        />
+        }
+    </span>
+    }
+</div>

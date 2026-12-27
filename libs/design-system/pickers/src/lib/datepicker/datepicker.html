@@ -1,100 +1,44 @@
-<div class="ds-datepicker" [class.ds-datepicker--invalid]="isInvalid()">
-    @if (label()) {
-    <label class="ds-datepicker__label" [id]="labelId" [for]="inputId()">
-        {{ label() }} @if (required()) {
-        <span class="ds-datepicker__required" aria-hidden="true">*</span>
-        }
-    </label>
-    }
-
-    <div
-        #controlEl
-        class="ds-datepicker__control"
-        [class.ds-datepicker__control--open]="open()"
-        [class.ds-datepicker__control--disabled]="isDisabled()"
-    >
-        <button
-            #triggerEl
-            type="button"
-            class="ds-datepicker__trigger"
-            role="combobox"
-            aria-haspopup="dialog"
-            [id]="inputId()"
-            [attr.name]="name() || null"
-            [attr.aria-expanded]="open()"
-            [attr.aria-controls]="open() ? panelId : null"
-            [attr.aria-labelledby]="label() ? labelId : null"
-            [attr.aria-label]="label() ? null : (ariaLabel() ?? null)"
-            [attr.aria-invalid]="isInvalid() ? 'true' : null"
-            [attr.aria-required]="required() ? 'true' : null"
-            [attr.aria-readonly]="readonly() ? 'true' : null"
-            [attr.aria-describedby]="describedBy()"
-            [disabled]="isDisabled()"
-            (click)="onTriggerClick()"
-            (keydown)="onTriggerKeydown($event)"
-            (focus)="onFocus($event)"
-            (blur)="onBlur($event)"
-        >
-            <ds-icon
-                class="ds-datepicker__icon"
-                name="calendar"
-                size="sm"
-                aria-hidden="true"
-            />
-            <span
-                class="ds-datepicker__value"
-                [class.ds-datepicker__value--placeholder]="!hasSelection()"
-            >
-                {{ displayText() }}
-            </span>
-            <ds-icon
-                class="ds-datepicker__chevron"
-                name="chevron-down"
-                size="sm"
-                aria-hidden="true"
-            />
-        </button>
-
-        @if (showClear()) {
-        <button
-            type="button"
-            class="ds-datepicker__clear"
-            [attr.aria-label]="clearLabel()"
-            (click)="clear($event)"
-        >
-            <ds-icon name="x" size="sm" />
-        </button>
-        }
-    </div>
-
-    @if (error()) {
-    <p
-        class="ds-datepicker__message ds-datepicker__message--error"
-        [id]="errorId"
-    >
-        {{ error() }}
-    </p>
-    } @else if (hint()) {
-    <p class="ds-datepicker__message" [id]="hintId">{{ hint() }}</p>
-    }
-</div>
+<ds-datepicker-trigger
+    [triggerId]="inputId()"
+    [labelId]="labelId"
+    [panelId]="panelId"
+    [hintId]="hintId"
+    [errorId]="errorId"
+    [label]="label()"
+    [hint]="hint()"
+    [error]="error()"
+    [name]="name()"
+    [ariaLabel]="ariaLabel()"
+    [displayText]="displayText()"
+    [hasSelection]="hasSelection()"
+    [describedBy]="describedBy()"
+    [open]="open()"
+    [disabled]="isDisabled()"
+    [readonly]="readonly()"
+    [required]="required()"
+    [invalid]="isInvalid()"
+    [showClear]="showClear()"
+    [clearLabel]="clearLabel()"
+    (toggled)="onTriggerClick()"
+    (openRequested)="onOpenRequested()"
+    (cleared)="clearInternal()"
+    (focused)="onFocus($event)"
+    (blurred)="onBlur($event)"
+/>
 
 <ng-template #overlayTemplate>
-    <ds-datepicker-panel
+    <ds-datepicker-content
         [panelId]="panelId"
         [dialogLabel]="dialogLabel()"
-        [monthLabel]="monthLabel()"
         [previousYearLabel]="previousYearLabel()"
         [previousMonthLabel]="previousMonthLabel()"
         [nextMonthLabel]="nextMonthLabel()"
         [nextYearLabel]="nextYearLabel()"
-        [weeks]="weeks()"
-        [weekdays]="weekdays()"
+        [todayLabel]="todayLabel()"
+        [clearLabel]="clearLabel()"
+        [doneLabel]="doneLabel()"
         [mode]="mode()"
-        [singleValue]="singleValue()"
-        [rangeValue]="rangeValue()"
-        [previewRange]="previewRange()"
-        [rovingIso]="rovingIso()"
+        [value]="value()"
         [minIso]="minIso()"
         [maxIso]="maxIso()"
         [weekStartsOn]="weekStartsOn()"
@@ -102,17 +46,8 @@
         [disabled]="isDisabled()"
         [readonly]="readonly()"
         [clearable]="clearable()"
-        [hasSelection]="hasSelection()"
-        [todayLabel]="todayLabel()"
-        [clearLabel]="clearLabel()"
-        [doneLabel]="doneLabel()"
-        (navigate)="onNavigate($event)"
-        (daySelected)="onDayClick($event)"
-        (dayFocused)="onDayFocus($event)"
-        (dayHovered)="onDayHover($event)"
-        (dayNavigated)="onDayNavigate($event)"
-        (todaySelected)="selectToday()"
-        (clearRequested)="clearInternal()"
+        (selected)="onValueSelected($event)"
+        (cleared)="clearInternal()"
         (doneRequested)="onDone()"
     />
 </ng-template>

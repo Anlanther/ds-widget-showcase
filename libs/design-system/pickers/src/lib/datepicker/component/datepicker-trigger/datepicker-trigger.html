@@ -1,0 +1,80 @@
+<div class="ds-datepicker" [class.ds-datepicker--invalid]="invalid()">
+    @if (label()) {
+    <label class="ds-datepicker__label" [id]="labelId()" [for]="triggerId()">
+        {{ label() }} @if (required()) {
+        <span class="ds-datepicker__required" aria-hidden="true">*</span>
+        }
+    </label>
+    }
+
+    <div
+        #controlEl
+        class="ds-datepicker__control"
+        [class.ds-datepicker__control--open]="open()"
+        [class.ds-datepicker__control--disabled]="disabled()"
+    >
+        <button
+            #triggerEl
+            type="button"
+            class="ds-datepicker__trigger"
+            role="combobox"
+            aria-haspopup="dialog"
+            [id]="triggerId()"
+            [attr.name]="name() || null"
+            [attr.aria-expanded]="open()"
+            [attr.aria-controls]="open() ? panelId() : null"
+            [attr.aria-labelledby]="label() ? labelId() : null"
+            [attr.aria-label]="label() ? null : (ariaLabel() ?? null)"
+            [attr.aria-invalid]="invalid() ? 'true' : null"
+            [attr.aria-required]="required() ? 'true' : null"
+            [attr.aria-readonly]="readonly() ? 'true' : null"
+            [attr.aria-describedby]="describedBy()"
+            [disabled]="disabled()"
+            (click)="onTriggerClick()"
+            (keydown)="onTriggerKeydown($event)"
+            (focus)="onFocus($event)"
+            (blur)="onBlur($event)"
+        >
+            <ds-icon
+                class="ds-datepicker__icon"
+                name="calendar"
+                size="sm"
+                aria-hidden="true"
+            />
+            <span
+                class="ds-datepicker__value"
+                [class.ds-datepicker__value--placeholder]="!hasSelection()"
+            >
+                {{ displayText() }}
+            </span>
+            <ds-icon
+                class="ds-datepicker__chevron"
+                name="chevron-down"
+                size="sm"
+                aria-hidden="true"
+            />
+        </button>
+
+        @if (showClear()) {
+        <button
+            type="button"
+            class="ds-datepicker__clear"
+            [attr.aria-label]="clearLabel()"
+            (click)="onClearClick($event)"
+        >
+            <ds-icon name="x" size="sm" />
+        </button>
+        }
+    </div>
+
+    @if (error()) {
+    <p
+        class="ds-datepicker__message ds-datepicker__message--error"
+        [id]="errorId()"
+    >
+        {{ error() }}
+    </p>
+    } @else if (hint()) {
+    <p class="ds-datepicker__message" [id]="hintId()">{{ hint() }}</p>
+    }
+</div>
