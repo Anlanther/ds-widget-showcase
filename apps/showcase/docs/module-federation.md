@@ -63,7 +63,7 @@ A disabled catalogue entry stays in the catalog with `disabled: true`, is omitte
 [remote-widget.ts](../src/app/features/workbench/components/remote-widget/remote-widget.ts) models loading, resolved, and error states with `resource()`, renders the loaded component with `NgComponentOutlet`, and reports host-side `render` and `load-failure` usage through `WidgetUsageService` without reading widget payloads.
 It passes the shared host contract from `@shared-state/shared-state` as the single `host` input: `appId` from the active workbench tab, `widgetId` from `metadata.uuid`, `workspaceId`, the widget frame chrome fields mapped from metadata and widget config (`tags`, `cols`, `rows`, `manageable`, `hideHeader`, and `transparentBackground` included), and the `onAction` callback.
 `hideHeader` and `transparentBackground` resolve from the workspace placement override, then the widget metadata `frame` default, then `DEFAULT_WIDGET_FRAME_CONFIG`.
-[shell.ts](../src/app/shell/shell.ts) calls `createMockWidgetStates(WORKSPACE_TABS)` to seed non-persisted widget state into `SharedStateService` from per-widget mock data in the [testing-utils](../../../libs/testing-utils/src/lib/mock-data/) library when fixtures exist; `WORKSPACE_TABS` is empty, so no seed state is applied, and [workspace-page.ts](../src/app/features/workbench/workspace-page.ts) renders the grids through [workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts) and the floating [widget menu](../src/app/features/workbench/components/widget-menu/widget-menu.ts).
+The shell no longer seeds widget state at startup; app tabs open from catalog cards and widget defaults come from each widget remote. [workspace-page.ts](../src/app/features/workbench/workspace-page.ts) renders the grids through [workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts) and the floating [widget menu](../src/app/features/workbench/components/widget-menu/widget-menu.ts).
 `AuthService` loads persisted widget state through `WidgetStateStore` after preferences and before workspace widgets mount, and widgets read and write typed state slices through `PersistedWidgetState<T>` and the shared `WidgetStateService`.
 Widget metadata, menu, grid, and layout behavior is documented in [workspace-widgets.md](./workspace-widgets.md).
 Widget actions are emitted through the `RemoteWidget` `action` output; `WorkspaceGrid` maps frame `edit` and `remove` actions to its layout management outputs, and `WorkspacePage` handles `notify` actions.
@@ -129,17 +129,20 @@ For core grid state persistence, action broadcast, and relay behaviour, see [tes
 - [local-backend](../../../tools/local-backend/docs/local-backend.md) - local mock OAuth, shared app and workspace catalog, and per-user state backend.
 - [remote-widget.ts](../src/app/features/workbench/components/remote-widget/remote-widget.ts) - loads remote components and renders them with their inputs.
 - [workbench.model.ts](../src/app/features/workbench/models/workbench.model.ts) - tab, workspace, widget instance, and editor types.
-- [shell.ts](../src/app/shell/shell.ts) - application shell, top bar, grouped tabs, URL sync, and widget state seeding.
+- [shell.ts](../src/app/shell/shell.ts) - application shell composition, top bar, page switching, and snackbar feedback.
+- [shell-tabs.ts](../src/app/shell/components/shell-tabs/shell-tabs.ts), [shell-user-menu.ts](../src/app/shell/components/shell-user-menu/shell-user-menu.ts), and [shell-app-tab.ts](../src/app/shell/components/shell-app-tab/shell-app-tab.ts) - tab strip, user menu, and keep-alive workspace tab panel components.
+- [shell-navigation.store.ts](../src/app/shell/state/shell-navigation.store.ts) - open app IDs, active tab, derived tabs, route sync, catalog cleanup, and app widget ensuring effects.
+- [showcase-debug-bridge.service.ts](../src/app/shell/services/showcase-debug-bridge.service.ts) - route-scoped dev-only `__showcase` console bridge.
 - [workspace-page.ts](../src/app/features/workbench/workspace-page.ts) - active workspace tab page and widget host.
 - [widget-catalog.ts](../src/app/core/federation/widget-catalog.ts) - runtime widget metadata discovery across manifest remotes or the data-only deployed catalogue.
 - [deployed-widget-catalogue.ts](../src/app/core/federation/deployed-widget-catalogue.ts) - parser for data-only deployed catalogue snapshots and metadata validation.
 - [widget-catalog.model.ts](../src/app/core/federation/widget-catalog.model.ts) - catalog entry, failure, revision and deployed catalogue snapshot types.
 - [widget-remote.constants.ts](../src/app/core/federation/widget-remote.constants.ts) - `Widget` and `Metadata` expose names.
-- [workspace-tabs.constants.ts](../src/app/features/workbench/constants/workspace-tabs.constants.ts) - tabs, workspaces, and seed widget references.
+
 - [remote-widget-loader.ts](../src/app/features/workbench/services/remote-widget-loader.ts) - cached `loadRemote` component loader.
 - [tools/module-federation/shared.ts](../../../tools/module-federation/shared.ts) - shared singleton runtime config for the host and remotes.
 - [widget-contract.md](../../../libs/shared-state/docs/widget-contract.md) - shared widget input, identity, and action contract.
-- [widget-state.md](../../../libs/shared-state/docs/widget-state.md) - non-persisted host seed state service and mock seeding.
+- [widget-state.md](../../../libs/shared-state/docs/widget-state.md) - non-persisted host seed state service and mock fixture seeds.
 - [widget-state-persistence.md](../../../libs/shared-state/docs/widget-state-persistence.md) - generic persisted widget state service, helper, and host persistence flow.
 - [tools/module-federation/rspack.ts](../../../tools/module-federation/rspack.ts) - Rspack Module Federation overrides for the host and remotes, including the federated index transformer and `AG_GRID_LICENSE_KEY` define.
 - [widget-library.md](../../../tools/widget-plugin/docs/widget-library.md) - generator that scaffolds a widget remote.

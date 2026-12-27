@@ -27,19 +27,19 @@ Workspace layout mode and metadata belong to shared workspace catalog configurat
 ### Shell, grouped tabs, and app routes
 
 - Use `angular-gridster2` for workspace layout with a 12-column grid, drag only from `.widget-drag-handle`, resize on east, south, and southeast edges, and `pushItems` enabled so widgets cannot overlap.
-- Keep layout algorithms in pure helpers (`widget-layout.ts`) and place states in route-scoped stores, seeding widgets from workspace tabs and discovered catalog metadata.
+- Keep layout algorithms in pure helpers (`widget-layout.ts`) and place states in route-scoped stores, ensuring widgets from catalog workspace widget types and discovered catalog metadata after persisted workspace widgets are hydrated.
 - Give `DsTabItem` an optional `group` field rendering a presentation-only divider between adjacent groups while keeping one `role="tablist"` and existing keyboard and ARIA behavior.
-- Group showcase tabs into `fixed` and `workspaces`, and extract `AppShell` under `apps/showcase/src/app/shell/` owning the tab bar, tab state, top-bar controls, notice, and widget state seeding.
+- Group showcase tabs into `fixed` and `workspaces`, and extract `AppShell` under `apps/showcase/src/app/shell/` composing the tab strip, user menu, and keep-alive workspace tab panels while owning top-bar controls, page switching, and snackbar feedback.
 - Keep `features/apps` and `features/workbench` as peer features, with `WorkspacePage` owning workspace content and shared federation metadata discovery in `core/federation/`.
 - Make app cards open closable shell tabs keyed by app ID with kebab-case routes derived from the app name, reusing the existing tab when open, and ensure catalog app tabs contain one instance of their widget.
-- Use one wildcard shell route so the shell stays mounted across URL changes, parse and sync routes with shell utilities, and keep tab and navigation state in a route-scoped `ShellNavigationStore` with workspace selection in a route-scoped `WorkspaceSelectionStore` keyed by tab ID.
-- Keep reserved route segments `apps`, `compositions`, `widget-lifecycle`, and `workspaces` ahead of app slugs, use `/apps/my-apps` as the My apps deep link with `/my-apps` retained as a compatibility alias, and redirect unknown paths to the default tab.
+- Use one wildcard shell route so the shell stays mounted across URL changes, parse and sync routes with shell utilities, keep ordered open app IDs and the active tab in a route-scoped `ShellNavigationStore`, derive open tabs from `AppCatalogStore.cards()` and fixed tab descriptors, and keep workspace selection in a route-scoped `WorkspaceSelectionStore` keyed by tab ID.
+- Keep reserved route segments `apps`, `my-apps`, `compositions`, `widget-lifecycle`, and `workspaces` ahead of app slugs, use `/apps/my-apps` as the My apps deep link with `/my-apps` retained as a compatibility alias, redirect `/` to `/apps`, and redirect unknown paths to `/apps`.
 - Show the Compositions and Lifecycle tabs only to workspace admins, redirect non-admin admin-tab routes to Apps, and show the session role and groups in the user menu; see [ADR 0011](./0011-admin-only-shell-tabs-and-role-group-display.md).
 
 ### Keep open workbenches mounted
 
 - Render every open tab's `WorkspacePage` and every workspace grid at once, hiding inactive panels with `hidden` and `inert` and recalculating Gridster layout when a hidden grid becomes visible.
-- Keep widget local state alive across tab and workspace switches and reset it only on tab close or page reload, and isolate the active workbench notice from hidden pages.
+- Keep widget local state alive across tab and workspace switches and reset it only on tab close or page reload, and show transient snackbar feedback only for the active workspace while hidden pages stay silent.
 - Keep the state debugging aid additive and dev-only: use Angular DevTools as the primary tool, keep `debugName` on signals, computeds, linked signals, effects, and resources, and expose a dev-only `__showcase` bridge behind `isDevMode()`.
 
 ### Workspace sidebar and metadata
@@ -78,6 +78,8 @@ Workspace layout mode and metadata belong to shared workspace catalog configurat
 ## Alternatives considered
 
 - **Render only the active tab or workspace** - rejected because hidden widgets must stay subscribed and keep local state.
+- **Store full catalog-backed tab objects and reconcile them manually** - rejected because open tabs are a projection of ordered open app IDs and catalog cards, so derived tabs avoid copying server data and manual tab equality checks.
+- **Keep a shell notice model isolated per tab** - rejected because no surface rendered it; transient user feedback uses the snackbar service on the active workspace.
 - **Keep inactive panels offscreen or use retained messages or cross-window channels** - rejected because `hidden` and `inert` remove hidden UI from focus and accessibility trees while keeping subscriptions.
 - **Add a tab `variant` or `kind` or separate tablists per group** - rejected because page-type names are app-specific and multiple tablists complicate keyboard navigation.
 - **Add separate route components per app or leave the URL unchanged** - rejected because the shell would unmount and tabs would not be shareable.

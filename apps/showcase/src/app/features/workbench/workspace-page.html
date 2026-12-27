@@ -67,7 +67,7 @@
             [workspaceId]="workspace.id"
             [workspaceLabel]="workspace.label"
             [docked]="compact()"
-            (notice)="notice.set($event)"
+            (notice)="showNotice($event)"
             (close)="widgetMenuOpen.set(false)"
         />
         }

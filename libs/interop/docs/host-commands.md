@@ -40,6 +40,6 @@ See [showcase host commands](../../../apps/showcase/docs/host-commands.md) for t
 
 ## Relationship to other contracts
 
-- `WidgetAction` and `onAction` remain the per-widget intent path for frame edit, remove, and local notice actions in `@shared-state/shared-state`.
+- `WidgetAction` and `onAction` remain the per-widget intent path for frame edit, remove, and local transient feedback actions in `@shared-state/shared-state`.
 - `InteropService` owns the app-scoped pub/sub channel for widget-to-widget messages; see [channels and messaging](./channels-and-messaging.md).
 - `HostCommandService` owns host-level navigation, lock, and notification capabilities without widget-specific state types.

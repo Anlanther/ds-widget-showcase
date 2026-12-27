@@ -6,7 +6,7 @@ It reads the authenticated `GET /api/widget-lifecycle` report through `WidgetLif
 ## Navigation and state
 
 - `WIDGET_LIFECYCLE_TAB_ID` adds the fixed Lifecycle tab beside Apps and Compositions for workspace admins only.
-- `shell-routes.ts` maps `/widget-lifecycle` to the tab and route reconciliation treats it as a permanent tab for admins while `ShellNavigationStore` redirects non-admins to `/apps`.
+- [shell-route.service.ts](../src/app/shell/services/shell-route.service.ts) maps `/widget-lifecycle` through its fixed tab descriptor, and `isShellFixedTabId()` keeps it permanent and non-closable while `ShellNavigationStore` redirects non-admins to `/apps`.
 - `WidgetLifecycleStore` is route-scoped and loads the report with `rxResource()` for the selected `development` or `preview` environment.
 - `WidgetLifecyclePersistence` and `widget-lifecycle.parsers.ts` validate the response before the page uses it.
 - Search, domain, capability group, status and attention filters are component-local signals owned by [widget-lifecycle-page.ts](../src/app/features/widget-lifecycle/widget-lifecycle-page.ts).

@@ -22,14 +22,14 @@ The host resolves `hideHeader` and `transparentBackground` as concrete booleans 
 ## Actions
 
 `WidgetAction` describes an intent a widget sends to the host instead of mutating host-owned state.
-The `notify` action carries a message for the host workspace notice.
+The `notify` action carries a message for the host to show as transient snackbar feedback.
 The `edit` and `remove` actions are emitted by the widget frame toolbar and let the host open the widget editor or remove the widget instance.
 The `toggle-collapse` action is emitted by the widget frame collapse toggle and lets the host toggle the collapsed presentation for that widget type.
 `WidgetActionHandler` types the `onAction` callback on the `host` object.
 
 `WorkspaceGrid` maps `edit` and `remove` actions to its `editWidget` and `removeWidget` outputs, which `WorkspacePage` handles with the existing editor and removal flows.
 `WorkspaceGrid` handles `toggle-collapse` locally through the host-owned collapse store, which keys collapsed state per user by widget type.
-`WorkspacePage` handles `notify` actions by setting the workspace notice.
+`WorkspacePage` handles `notify` actions by showing a snackbar when the workspace page is visible.
 Widgets send host intents through `host().onAction` and keep local view state, such as form drafts, filters, and temporary status, inside their own signals.
 Add new action variants to `WidgetAction` when a widget needs the host to navigate, persist, or perform work outside the widget.
 
@@ -37,7 +37,7 @@ Add new action variants to `WidgetAction` when a widget needs the host to naviga
 
 Widget-to-widget pub/sub messaging and widget-to-host command capabilities live in `@interop/interop`.
 Message types, payload shapes, channel selections, `InteropService`, `injectInterop`, and `HostCommandService` are documented in the [interop message catalog](../../interop/docs/message-catalog.md), [channels and messaging](../../interop/docs/channels-and-messaging.md), and [host commands](../../interop/docs/host-commands.md).
-`WidgetAction` and `onAction` remain the per-widget frame and notice intent path in this library.
+`WidgetAction` and `onAction` remain the per-widget frame and feedback intent path in this library.
 
 ## State guidelines
 

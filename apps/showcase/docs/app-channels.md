@@ -1,7 +1,7 @@
 # App Channels and Messaging Widgets
 
-Each workbench tab is an app with a stable app ID from `appIdForTabId(tab.id)` in [access.model.ts](../src/app/core/state/access.model.ts).
-The app ID is `builtin:<slug>` for seeded built-in catalog apps, `managed:<uuid>` for admin-created catalog apps, `created:<uuid>` for migrated created apps and `seed:<tabId>` for seeded tabs; `WORKSPACE_TABS` is empty.
+Each workbench tab is an app with a stable app ID from `appIdForTabId(tab.id)` in [app-identity.ts](../src/app/core/state/app-identity.ts).
+The app ID is `builtin:<slug>` for seeded built-in catalog apps, `managed:<uuid>` for admin-created catalog apps, and `created:<uuid>` for migrated created apps; `seed:<tabId>` remains the helper fallback for legacy seeded tab IDs, while the shell opens tabs only for catalog apps.
 Every app has one active pub/sub channel that all widgets placed in that app connect to.
 
 ## Channel behavior
@@ -19,13 +19,13 @@ Showcase-specific behavior:
 
 - [app-channel.store.ts](../src/app/features/workbench/state/app-channel/app-channel.store.ts) is a route-scoped store provided in [app.routes.ts](../src/app/app.routes.ts).
 - It loads per-user selections through [app-channel.persistence.ts](../src/app/features/workbench/state/app-channel/app-channel.persistence.ts) from `GET /api/me/app-channels`, saves through `PUT /api/me/app-channels`, and syncs effective selections into `InteropService`.
-- Deleting an app from the shared catalog removes its channel selection through the shell catalog reconciliation (`AppChannelStore.removeApp()`), drops its runtime routing, and the backend prunes `appChannels` for that app ID for every user.
+- Deleting an app from the shared catalog removes its channel selection through shell catalog cleanup (`AppChannelStore.removeApp()`), drops its runtime routing, and the backend prunes `appChannels` for that app ID for every user.
 - Only the `workspace-admin` role receives the `switchAppChannel` capability in the session response; see [auth-and-access.md](./auth-and-access.md).
 - [access.service.ts](../src/app/core/state/access.service.ts) exposes `canSwitchAppChannel`, and the backend rejects writes without the capability with `403`.
 - [channel-selector.ts](../src/app/features/workbench/components/channel-selector/channel-selector.ts) renders the selector in the workspace sidebar for the active app.
 - Expanded sidebars show a `Private (this workspace)` option plus the five colour channels, with the control disabled for roles without the capability.
 - Collapsed sidebars show a colour or private icon button, or a menu with the same options for admins.
-- Selecting a channel updates the app notice and immediately reroutes mounted widgets through the shared channel service, resolving each subscriber's workspace at publish time.
+- Selecting a channel shows snackbar feedback and immediately reroutes mounted widgets through the shared channel service, resolving each subscriber's workspace at publish time.
 - Runtime channel assignments reset on logout and route teardown.
 
 ## Keep-alive mounting for live delivery

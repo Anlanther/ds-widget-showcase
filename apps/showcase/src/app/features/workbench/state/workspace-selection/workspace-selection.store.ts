@@ -40,4 +40,19 @@ export class WorkspaceSelectionStore {
             return next;
         });
     }
+
+    clearWorkspace(workspaceId: string): void {
+        if (![...this.selections().values()].includes(workspaceId)) {
+            return;
+        }
+        this.selections.update((current) => {
+            const next = new Map<string, string>();
+            for (const [tabId, selectedId] of current) {
+                if (selectedId !== workspaceId) {
+                    next.set(tabId, selectedId);
+                }
+            }
+            return next;
+        });
+    }
 }

@@ -30,7 +30,7 @@ The host resolves `hideHeader` and `transparentBackground` from the placement ov
 - `metadata.tags`, `layout.cols`, `layout.rows`, and the role-and-lock-derived `manageable` flag map to the frame toolbar fields of the `host` object.
 - `metadata.uuid` is the widget instance identity passed as `host().widgetId` to remote widgets and used as the shared and persisted widget state key.
 - `WidgetLayout` stores the gridster `x`, `y`, `cols`, and `rows` for the widget instance.
-- Seeded entries in [workspace-tabs.constants.ts](../src/app/features/workbench/constants/workspace-tabs.constants.ts) can contain only the instance `uuid`, widget `type`, optional badge, optional placement `frame` override, and optional mock `preset`; their metadata, icon, and default size come from the widget remote metadata. `WORKSPACE_TABS` is empty, so app tabs open from app cards and their widgets are ensured from catalog workspace `widgetTypes` definitions.
+- App tabs open from catalog app cards, and their widgets are ensured from catalog workspace `widgetTypes` definitions after persisted workspace widgets and widget catalog metadata are ready; metadata, icon, and default size come from the widget remote metadata.
 - [widget-grid.constants.ts](../src/app/features/workbench/constants/widget-grid.constants.ts) defines the 12-column grid bounds, target row height, margin, computed minimum rows for the available grid height, and size limits shared by the grid and dialog.
 
 ## Widget collapse
@@ -122,7 +122,7 @@ Removing one placement leaves widget state for other placements of the same widg
 - `WorkbenchPersistence` parses and serializes the optional placement `frame` object with boolean `hideHeader` and `transparentBackground` keys, and the local backend rejects malformed frame payloads with HTTP `400` while preserving valid overrides.
   The store exposes `loading`, `loadError`, and `saveError` signals for debugging and retry decisions.
   Workspace metadata and workspace add, edit, and delete actions save through `AppCatalogStore` to the shared backend catalog and survive reloads for every user.
-  When the catalog changes, `AppShell` reconciles open app tabs; removed workspaces drop their `WorkbenchStore` widgets and `WidgetStateStore` slices, and removed apps also drop their `AppChannelStore` selection and `InteropService` routing.
+  When the catalog changes, open app tabs derive from catalog cards in [shell-navigation.store.ts](../src/app/shell/state/shell-navigation.store.ts) and catalog cleanup prunes dependent state; removed workspaces drop their `WorkbenchStore` widgets, `WidgetStateStore` slices, and `WorkspaceSelectionStore` selections, and removed apps also drop their `AppChannelStore` selection and `InteropService` routing.
   Deleting a workspace or app in the backend also prunes matching per-user workspace widgets, migrated workspace metadata overrides, and widget state snapshot entries.
 
 ## Keep-alive and grid behavior
@@ -135,7 +135,7 @@ Removing one placement leaves widget state for other placements of the same widg
 - In compact mode [workspace-grid-stack.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid-stack/workspace-grid-stack.ts) renders the stacked widget feed and emits reorder intents, and [workspace-grid.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid.ts) swaps the pair layouts through `findAvailableLayout` while skipping Gridster; the layout test for compact viewports runs at 800px wide.
 - [workspace-grid-canvas.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid-canvas/workspace-grid-canvas.ts) also recalculates Gridster when a hidden grid becomes active so layout, drag, resize, and hit testing remain aligned.
 - Closing an app tab destroys its workspace page, unsubscribes its widgets, and resets widget local state.
-- Hidden workbench pages cannot overwrite the active workbench notice.
+- Hidden workbench pages do not show transient snackbar feedback.
 - See [app-channels.md](./app-channels.md) and [ADR 0006](../../../docs/adr/0006-showcase-shell-workbench-and-mobile.md).
 
 ## Grid and dialog behavior

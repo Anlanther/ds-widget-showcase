@@ -15,9 +15,10 @@ The host passes state as an opaque payload and each widget interprets it with it
 
 ## Host flow
 
-[AppShell](../../../apps/showcase/src/app/shell/shell.ts) injects `SharedStateService` and seeds state in its constructor with `createMockWidgetStates(WORKSPACE_TABS)` from `@testing-utils/testing-utils`.
+The shell does not seed widget state at startup; app tabs derive from catalog cards and widgets start from their own defaults unless persisted state exists.
+Hosts can supply non-persisted seeds through `SharedStateService.seedWidgetStates()` and the `createMockWidgetStates()` fixture helper from `@testing-utils/testing-utils` when fixture data provides configured widget instances.
 Mock data files live one per widget remote under [mock-data](../../testing-utils/src/lib/mock-data/) in the `testing-utils` library as opaque host fixtures, when a widget needs seeded mock state.
-`createMockWidgetStates()` walks the workspace tab sources and resolves state for each configured widget instance using its widget `type` and `preset`; see [testing-utils.md](../../testing-utils/docs/testing-utils.md).
+`createMockWidgetStates()` walks workspace tab sources and resolves state for each configured widget instance using its widget `type` and `preset`; see [testing-utils.md](../../testing-utils/docs/testing-utils.md).
 When no fixture matches, the host seeds nothing and the widget falls back to its own default state.
 Host seeds are fallback initial state only; persisted widget state takes precedence over a host seed, and saved state such as an explicitly cleared filter set or message list remains authoritative.
 State is keyed by `workspaceId` and `widgetId`, so the same widget type can have different state in different workspaces.
