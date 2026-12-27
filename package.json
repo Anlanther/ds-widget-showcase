@@ -98,5 +98,17 @@
     },
     "nx": {
         "includedScripts": []
+    },
+    "overrides": {
+        "@emnapi/core@2.0.0-alpha.6": "1.11.3",
+        "@emnapi/runtime@2.0.0-alpha.6": "1.11.3"
+    },
+    "allowScripts": {
+        "@nx/angular-rspack-compiler@24.1.1": true,
+        "@parcel/watcher@2.6.0": true,
+        "esbuild@0.28.2": true,
+        "lmdb@3.5.9": true,
+        "msgpackr-extract@3.0.7": true,
+        "nx@24.1.1": true
     }
 }
