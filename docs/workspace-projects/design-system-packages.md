@@ -76,11 +76,13 @@ Angular packages set `lib.styleIncludePaths` to `../styles/scss` in `ng-package.
 ## design-system-icons
 
 `design-system-icons` is published as `@design-system/icons`.
-It owns icon definition types and the built-in SVG icon registry.
+It owns icon definition types and the categorized built-in SVG icon registry.
 
 Key paths:
 
-- `libs/design-system/icons/src/lib/icons.ts` - icon types, built-in registry, and fallback icon.
+- `libs/design-system/icons/src/lib/icons.ts` - public registry composition, category map, and fallback icon.
+- `libs/design-system/icons/src/lib/icon-types.ts` - icon types and internal freeze and duplicate-name helpers.
+- `libs/design-system/icons/src/lib/categories/` - one registry file per functional category: `navigation`, `actions`, `status`, `data`, `collaboration`, and `general`.
 - `libs/design-system/icons/src/index.ts` - public API entry point.
 
 The build uses `@nx/js:tsc` and writes output to `dist/libs/design-system/icons`.

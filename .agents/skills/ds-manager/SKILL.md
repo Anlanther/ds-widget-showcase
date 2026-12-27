@@ -19,7 +19,10 @@ All date and time logic follows `.github/instructions/dates-instructions.md`; sh
 
 - Keep app-specific workflows, data fetching, routing, business copy, and feature composition in an app or feature library.
 - Put components used by multiple widgets that carry domain models, API calls, or workbench-adjacent behavior in `libs/widget-kit/<domain>` through `widget-kit-manager`, not in a design system package.
-- Put token values in `libs/design-system/tokens` (`themes/<token-library>.json` and `density.json`) and icon definitions in `libs/design-system/icons`, not in an Angular component package.
+- Put token values in `libs/design-system/tokens` (`themes/<token-library>.json` and `density.json`) and built-in icon definitions in `libs/design-system/icons/src/lib/categories/`, not in an Angular component package.
+- Place each built-in icon in the matching functional category file under `libs/design-system/icons/src/lib/categories/`: `navigation`, `actions`, `status`, `data`, `collaboration`, or `general`.
+- Keep `DS_ICON_CATEGORIES` and `DS_DEFAULT_ICONS` composed in `libs/design-system/icons/src/lib/icons.ts`, and do not rename existing built-in icon keys.
+- Register app- or domain-specific icons through `provideDesignSystem({ icons })` or `DsDesignSystemService.registerIcons`; `DS_ICON_CATEGORIES` describes the built-in set only.
 - Put reusable Angular components in the matching Angular domain library under `libs/design-system/<domain>`, published as `@design-system/<domain>`:
     - `@design-system/ui` (`libs/design-system/ui`) for the provider, service, density directive, and foundational primitives `ds-icon`, `ds-icon-button`, `ds-spinner`, `ds-button`, `ds-badge`, `ds-avatar`, `ds-card`, `ds-header`, `ds-icon-tile`, `ds-empty-state`, `ds-banner`, `ds-page-header`, `ds-progress`, `ds-ripple`, `ds-message-bubble`, and `ds-typing-indicator`.
     - `@design-system/navigation` (`libs/design-system/navigation`) for lists, navigation lists, tabs, tab bars, and steppers.
@@ -147,6 +150,7 @@ Each named token library defines light and dark palettes, and libraries may chan
     npx nx run-many -t build --skip-nx-cache
     ```
     `run-many` targets all projects when `-p` is omitted, so new packages need no edits here or in `.github/workflows/ci.yml`.
+    For icon changes, also run `npx nx build design-system-icons` and confirm every built-in icon appears in exactly one `DS_ICON_CATEGORIES` entry.
 3. Run `npx nx run design-system:storybook` or serve showcase with the widget remotes that use the component:
    When a change affects showcase or widget visuals, run `npm run test:visual` and update snapshots only for reviewed intentional differences with `npm run test:visual:update`.
 

@@ -83,6 +83,8 @@
 - Colocated `<component>.stories.ts` added or updated with key states and variants.
 - Accent stories cover multiple configured accent keys, the neutral fallback, and the no-accent default, including every token library in light and dark schemes and all three densities.
 - Package component doc updated in `libs/design-system/<domain>/docs/` with inputs, outputs, and behavior.
+- Icon changes place each built-in definition in exactly one category under `libs/design-system/icons/src/lib/categories/` and keep `DS_ICON_CATEGORIES` and `DS_DEFAULT_ICONS` in sync.
+- Icon changes update `libs/design-system/icons/docs/design-system-icons.md` and pass `npx nx build design-system-icons`.
 - Package and root `docs/index.md` kept current through the `doc-manager` workflow.
 - Package `README.md` kept current through the `readme-manager` workflow.
 - Tokens regenerated and checked if changed.

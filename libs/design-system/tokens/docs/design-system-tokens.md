@@ -207,5 +207,5 @@ Verify component changes against all token libraries in both light and dark mode
 
 ## Icons
 
-The `@design-system/icons` package owns icon definition types and the built-in registry.
-See [design-system-icons.md](../../icons/docs/design-system-icons.md) for definition shapes, built-in icons, rendering through `ds-icon`, and extending or replacing the registry.
+The `@design-system/icons` package owns icon definition types and the categorized built-in registry.
+See [design-system-icons.md](../../icons/docs/design-system-icons.md) for definition shapes, icon categories, built-in icons, rendering through `ds-icon`, and extending or replacing the registry.

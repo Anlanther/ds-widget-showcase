@@ -6,7 +6,7 @@ This document covers working on the design system packages and the workspace gua
 
 - `libs/design-system/tokens` is the framework-agnostic `@design-system/tokens` package with named token libraries and light/dark palettes in `themes/`.
 - `libs/design-system/styles` is the framework-agnostic Sass `@design-system/styles` package with shared mixins, functions, breakpoints, touch and safe-area helpers, and base reset; it is consumed through Sass include paths and has no JavaScript runtime entry point.
-- `libs/design-system/icons` is the framework-agnostic `@design-system/icons` package.
+- `libs/design-system/icons` is the framework-agnostic `@design-system/icons` package with categorized built-in icon definitions.
 - `libs/design-system/ui` is the Angular `@design-system/ui` package for the provider, service, density directive, and foundational primitives.
 - `libs/design-system/navigation` is the Angular `@design-system/navigation` package for navigation lists, tabs, tab bars, lists, and steppers.
 - `libs/design-system/forms` is the Angular `@design-system/forms` package for form controls.
@@ -78,12 +78,12 @@ Do not hand-edit generated token libraries or static CSS.
 
 ### Adding an icon
 
-See [design-system-icons.md](../libs/design-system/icons/docs/design-system-icons.md) for the icon package API, built-in registry, and rendering and fallback behavior.
+See [design-system-icons.md](../libs/design-system/icons/docs/design-system-icons.md) for the icon package API, categorized built-in registry, and rendering and fallback behavior.
 
-1. Add the definition to `libs/design-system/icons/src/lib/icons.ts`.
+1. Add the definition to the matching functional category file under `libs/design-system/icons/src/lib/categories/`: `navigation`, `actions`, `status`, `data`, `collaboration`, or `general`.
 2. Keep the `paths` array and optional `viewBox` or `filled` properties on the definition.
-3. Rely on the existing `DsIconRegistry` types and deep-frozen default export.
-4. Prefer semantic names that are independent of a specific visual rendering.
+3. Rely on the existing `DsIconRegistry` types, category registries, duplicate-name guard, and deep-frozen default export.
+4. Prefer semantic names that are independent of a specific visual rendering, and do not rename existing built-in icon keys.
 
 ## Storybook
 

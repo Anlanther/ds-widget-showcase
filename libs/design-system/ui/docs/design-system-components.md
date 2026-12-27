@@ -72,6 +72,7 @@ Explicit `size="sm" | "md" | "lg"` values apply a local density scale for that c
 ### `ds-icon`
 
 Registry-driven SVG icon from `@design-system/icons`.
+Built-in icons are grouped by functional category in `DS_ICON_CATEGORIES`.
 
 | Kind  | Name          | Type                             | Notes                                                  |
 | ----- | ------------- | -------------------------------- | ------------------------------------------------------ |
