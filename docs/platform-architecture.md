@@ -125,7 +125,7 @@ See [deployment.md](./deployment.md), [releases.md](../tools/releases/docs/relea
 ## Local development and CI
 
 The local stack runs the backend on port `4400` with state in `tmp/local-backend/state.json`, the widget gateway on port `4300` and Showcase on port `4200`; run `npm run stop:local` before E2E suites when backend code, seeds, compositions, release fixtures or widget inventory change.
-CI derives its E2E matrix from project records, ownership tags, compositions and shared package records through `tools/test-plan/plan-e2e.mjs`, runs affected suites per tier on pull requests and protected-branch pushes, and selects the full set for host, shared runtime, inventory or unknown changes and on the nightly schedule.
+CI derives its E2E matrix from project records, ownership tags, compositions and shared package records through `tools/test-plan/plan-e2e.mjs`, runs affected suites per tier on pull requests and protected-branch pushes, narrows shell and workbench changes to the suites that mount the shell, and selects the full set for host bootstrap, shared runtime, inventory or unknown changes and on the nightly schedule.
 Commands live in [workspace-commands.md](./workspace-commands.md), checks and CI coverage in [design-system-development.md](./design-system-development.md#checks-and-ci), dynamic E2E selection in [tools/test-plan/docs/plan-e2e.md](../tools/test-plan/docs/plan-e2e.md) and Playwright coverage in [testing.md](./testing.md).
 Manual Showcase and Storybook deployments use the reusable build-and-deploy workflow for `github-pages` and `production`; configure the production hosting adapter before publishing to production.
 

@@ -52,7 +52,8 @@ See [tools/test-plan/docs/plan-e2e.md](../tools/test-plan/docs/plan-e2e.md) for 
 CI runs three tiers.
 The `verify` job runs static checks and tooling tests on every pull request and protected-branch push.
 The `e2e-plan` job computes the affected suites and emits a matrix; the `e2e` matrix job runs one suite or widget-local target per runner with its own backend state file.
-The nightly schedule, manual full runs, `run-all-e2e` labels, host and shared runtime changes, shared test infrastructure changes and unknown paths select the full set.
+The nightly schedule, manual full runs, `run-all-e2e` labels, host bootstrap and shared runtime changes, shared test infrastructure changes and unknown paths select the full set.
+Shell and workbench changes select the root suites that mount the shell (`shell`, `mobile`, `visual`, `catalog`, `interop` and `widget-lifecycle`) without widget-local targets.
 Release, deployment and Storybook suites run when their configuration changes, on the nightly schedule or on manual dispatch.
 
 ## Playwright configuration
