@@ -11,8 +11,10 @@ test("full runs select every suite and widget target with full-run reasons", () 
     assert.deepEqual(suiteIds(plan), [
         "compositions-authoring",
         "compositions-research-workspace",
+        "deployment",
         "release",
         "shell",
+        "storybook",
         "visual",
         "widget-lifecycle",
         "widgets-core-grid",

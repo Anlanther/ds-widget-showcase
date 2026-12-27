@@ -8,6 +8,7 @@ import { libraryRule } from "./library-rule.mjs";
 import { lifecycleRule } from "./lifecycle-rule.mjs";
 import { releaseRule } from "./release-rule.mjs";
 import { testInfrastructureRule } from "./test-infrastructure-rule.mjs";
+import { toolingRule } from "./tooling-rule.mjs";
 import { widgetRule } from "./widget-rule.mjs";
 
 export const PATH_RULES = [
@@ -15,6 +16,7 @@ export const PATH_RULES = [
     testInfrastructureRule,
     globalConfigRule,
     directSpecRule,
+    toolingRule,
     hostSharedRule,
     releaseRule,
     compositionRule,

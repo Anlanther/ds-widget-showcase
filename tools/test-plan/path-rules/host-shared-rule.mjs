@@ -5,13 +5,7 @@ const HOST_AND_SHARED_PREFIXES = [
     "libs/widget-frame/",
     "libs/design-system",
     "libs/date-service/",
-    "tools/local-backend/",
-    "tools/local-widget-host/",
     "tools/module-federation/",
-    "tools/projects/",
-    "tools/ports/",
-    "tools/docs-check/",
-    "tools/local-dev/",
 ];
 
 export const hostSharedRule = {

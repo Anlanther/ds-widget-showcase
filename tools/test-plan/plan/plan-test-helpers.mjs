@@ -61,6 +61,12 @@ export function baseReadModel() {
                 owners: ["issuer-research"],
                 specs: ["tests/compositions/research-workspace.spec.ts"],
             }),
+            createSuite("deployment", {
+                owners: ["showcase-examples"],
+                tier: "nightly",
+                specs: ["tests/deployment/showcase.spec.ts"],
+                config: "deployment",
+            }),
             createSuite("release", {
                 owners: ["releases"],
                 tier: "release",
@@ -70,6 +76,12 @@ export function baseReadModel() {
             createSuite("shell", {
                 owners: ["showcase"],
                 specs: ["tests/shell.spec.ts"],
+            }),
+            createSuite("storybook", {
+                owners: ["showcase-examples"],
+                tier: "nightly",
+                specs: ["tests/storybook/storybook.spec.ts"],
+                config: "storybook",
             }),
             createSuite("visual", {
                 owners: ["showcase"],

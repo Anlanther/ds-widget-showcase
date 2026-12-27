@@ -30,8 +30,31 @@ function suiteIds(plan) {
 }
 
 test("docs-only changes select no suites", () => {
-    const plan = planFor(["docs/testing.md", "README.md"]);
+    const plan = planFor([
+        "docs/testing.md",
+        "README.md",
+        "configuration/docs/app-categories.md",
+    ]);
     assert.deepEqual(plan.suites, []);
+    assert.deepEqual(plan.widgetE2e, []);
+});
+
+test("verification tooling changes select no suites", () => {
+    for (const changed of [
+        "tools/docs-check/check-docs.mjs",
+        "tools/test-plan/plan-e2e.mjs",
+        "tools/projects/project-registry.mjs",
+    ]) {
+        const plan = planFor([changed]);
+        assert.deepEqual(plan.suites, [], changed);
+        assert.deepEqual(plan.widgetE2e, [], changed);
+        assert.ok(plan.reasons.includes(`${changed} -> tooling only`), changed);
+    }
+});
+
+test("deployment tooling changes select deployment, storybook and release", () => {
+    const plan = planFor(["tools/deploy/serve-static.mjs"]);
+    assert.deepEqual(suiteIds(plan), ["deployment", "release", "storybook"]);
     assert.deepEqual(plan.widgetE2e, []);
 });
 
