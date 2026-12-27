@@ -19,6 +19,7 @@ import { WidgetCollapseStore } from "../../core/state/widget-collapse.store";
 import { WidgetStateStore } from "../../core/state/widget-state.store";
 import { AppCatalogStore } from "../../features/apps/state/app-catalog/app-catalog.store";
 import { UserAppsStore } from "../../features/apps/state/user-apps.store";
+import { WidgetDialogStore } from "../../features/workbench/state/widget-dialog/widget-dialog.store";
 import { WorkbenchStore } from "../../features/workbench/state/workbench/workbench.store";
 
 export interface ShowcaseDebugBridge {
@@ -35,6 +36,7 @@ export interface ShowcaseDebugBridge {
     readonly widgetCollapse: WidgetCollapseStore;
     readonly widgetState: WidgetStateStore;
     readonly hostBridge: ShowcaseHostBridge;
+    readonly widgetDialogs: WidgetDialogStore;
     readonly navigationLock: NavigationLockService;
     readonly notifications: NotificationCenterService;
 }
@@ -95,6 +97,9 @@ export class ShowcaseDebugBridgeService {
             },
             get hostBridge() {
                 return injector.get(ShowcaseHostBridge);
+            },
+            get widgetDialogs() {
+                return injector.get(WidgetDialogStore);
             },
             get navigationLock() {
                 return injector.get(NavigationLockService);

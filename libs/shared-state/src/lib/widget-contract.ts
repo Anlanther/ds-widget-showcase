@@ -50,6 +50,14 @@ export type WidgetAction =
 export type WidgetActionHandler = (action: WidgetAction) => void;
 
 /**
+ * Read-only context supplied when a widget renders inside a host-owned dialog.
+ * Widgets treat it as optional and keep their standalone behavior when absent.
+ */
+export interface WidgetDialogInputs {
+    readonly context: Readonly<Record<string, string>>;
+}
+
+/**
  * Complete input contract shared by the host remote loader and every widget remote.
  */
 export interface WidgetHostInputs
@@ -57,4 +65,6 @@ export interface WidgetHostInputs
     /** Stable ID of the app (workbench tab) that hosts this widget instance. */
     readonly appId: string;
     readonly onAction: WidgetActionHandler;
+    /** Present only when the widget is rendered inside a host-owned dialog. */
+    readonly dialog?: WidgetDialogInputs;
 }

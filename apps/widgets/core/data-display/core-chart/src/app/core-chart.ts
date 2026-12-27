@@ -20,6 +20,7 @@ import type {
     CoreChartMode,
     CoreChartPointSelection,
 } from "./models/core-chart.model";
+import { coreChartContextLabel } from "./state/core-chart-options";
 import { CoreChartStore } from "./state/core-chart.store";
 
 @Component({
@@ -52,6 +53,14 @@ export class CoreChart {
     );
     protected readonly modes = CORE_CHART_MODES;
     protected readonly modeLabels = CORE_CHART_MODE_LABELS;
+    protected readonly dialogContext = computed(
+        () => this.host().dialog?.context,
+        { debugName: "coreChart.dialogContext" },
+    );
+    protected readonly contextLabel = computed(
+        () => coreChartContextLabel(this.dialogContext()),
+        { debugName: "coreChart.contextLabel" },
+    );
     protected readonly chartKeys = computed<
         Readonly<Record<CoreChartMode, string>>
     >(

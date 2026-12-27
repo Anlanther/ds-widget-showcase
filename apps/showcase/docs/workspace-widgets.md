@@ -11,6 +11,7 @@ Showcase renders every workspace's widgets on an angular-gridster2 grid with dra
 [workspace-widget-slot.ts](../src/app/features/workbench/components/workspace-grid/workspace-widget-slot/workspace-widget-slot.ts) renders the shared loading state or `RemoteWidget` for both the stack and the canvas.
 [remote-widget.ts](../src/app/features/workbench/components/remote-widget/remote-widget.ts) passes the shared host contract as the single `host` input, including the widget frame chrome fields `tags`, `cols`, `rows`, `manageable`, `collapsible`, `collapsed`, `hideHeader`, and `transparentBackground`, to each remote widget, and every widget renders the shared `app-widget-frame` from [@widget-frame/widget-frame](../../../libs/widget-frame/docs/widget-frame.md).
 The host resolves `hideHeader` and `transparentBackground` from the placement override, then the widget metadata `frame` default, then `DEFAULT_WIDGET_FRAME_CONFIG`.
+It also accepts an optional `dialog` context input that is forwarded only when present, so host-owned widget dialogs can render a remote widget without changing workspace placements.
 [widget-menu.ts](../src/app/features/workbench/components/widget-menu/widget-menu.ts) owns the floating, movable widget menu opened from the workspace sidebar, including widget metadata, access filtering, placed counts, retry, and widget additions.
 [widget-editor-dialog.ts](../src/app/features/workbench/components/widget-editor-dialog/widget-editor-dialog.ts) owns the add and edit dialog for widget metadata and size.
 [workspace-editor-dialog.ts](../src/app/features/workbench/components/workspace-editor-dialog/workspace-editor-dialog.ts) owns the add and edit dialog for workspace catalog metadata.
@@ -124,6 +125,12 @@ Removing one placement leaves widget state for other placements of the same widg
   Workspace metadata and workspace add, edit, and delete actions save through `AppCatalogStore` to the shared backend catalog and survive reloads for every user.
   When the catalog changes, open app tabs derive from catalog cards in [shell-navigation.store.ts](../src/app/shell/state/shell-navigation.store.ts) and catalog cleanup prunes dependent state; removed workspaces drop their `WorkbenchStore` widgets, `WidgetStateStore` slices, and `WorkspaceSelectionStore` selections, and removed apps also drop their `AppChannelStore` selection and `InteropService` routing.
   Deleting a workspace or app in the backend also prunes matching per-user workspace widgets, migrated workspace metadata overrides, and widget state snapshot entries.
+
+## Widget dialogs
+
+- Widgets open another widget in a host-owned resizable dialog through `HostCommandType.WidgetDialogOpen`, targeting the widget by its stable `widgetType`; the host resolves it through `WidgetCatalog` and renders it with `RemoteWidget`.
+- Dialog instances use transient `dialog:<uuid>` identities, remember resized dimensions for the shell session by app and widget type, and prune their transient widget state when the dialog closes.
+- Dialogs stack, close on the active app tab or workspace change, remain bottom sheets below `sm`, and never reuse workspace placement IDs; see [widget-dialogs.md](./widget-dialogs.md).
 
 ## Keep-alive and grid behavior
 

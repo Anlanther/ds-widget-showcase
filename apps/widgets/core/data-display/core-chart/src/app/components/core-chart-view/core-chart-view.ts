@@ -34,6 +34,9 @@ export class CoreChartView {
 
     readonly mode = input.required<CoreChartMode>();
     readonly chartKey = input.required<string>();
+    readonly context = input<Readonly<Record<string, string>> | undefined>(
+        undefined,
+    );
     readonly pointSelected = output<CoreChartPointSelection>();
 
     protected readonly loading = this.store.loading;
@@ -41,6 +44,7 @@ export class CoreChartView {
         const data = this.store.data();
         return buildCoreChartOptions(this.mode(), data, {
             onPointSelect: (selection) => this.pointSelected.emit(selection),
+            context: this.context(),
         });
     });
 

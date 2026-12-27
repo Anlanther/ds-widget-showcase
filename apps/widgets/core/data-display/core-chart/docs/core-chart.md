@@ -43,9 +43,18 @@ Per-mode chart state uses `chartStateKey({ appId, workspaceId, widgetId, chartId
 `WkChart` defers initial chart creation while loading, so restored pie point visibility applies to real chart points after data arrives.
 Point clicks publish an `InteropMessageType.Info` message through `injectInterop()`, emit a host `notify` action, and update a transient selected-point readout.
 
+## Dialog context
+
+`CoreChart` reads optional read-only context from `host().dialog?.context` without subscribing to any dialog-specific interop message type.
+When dialog context carries `orderId`, `reference`, `instrumentId`, or `symbol`, the widget labels its heading readout and subtitles with the order or instrument identifiers and scopes chart data to the matching order and instrument records.
+When `dialog` is absent, or when context identifiers do not match loaded data, the widget renders its normal full dataset and remains usable in workspace placements and the standalone preview.
+Because dialog context is optional, `core-chart` keeps `hostContractRange: "^1.0.0"` and remains compatible with host contract `1.1.0`.
+The host dialog behavior lives in [widget-dialogs.md](../../../../../../apps/showcase/docs/widget-dialogs.md).
+
 ## Seeded placement and tests
 
 The built-in `Orders` app's `Orders` workspace seeds both `core-grid` and `core-chart`.
 Widget-local coverage lives in [tests/core-chart.spec.ts](../tests/core-chart.spec.ts) and runs with `npx nx run widgets-core-chart:e2e`.
 It verifies chart rendering in all modes, Highcharts credits visibility, point selection, pie legend persistence across mode switches, and empty Highcharts console diagnostics.
 Showcase coverage lives in [tests/core-chart.spec.ts](../../../../../../tests/widgets/core-chart.spec.ts) and runs with the root Playwright suite.
+Widget dialog coverage in [tests/shell/widget-dialogs.spec.ts](../../../../../../tests/shell/widget-dialogs.spec.ts) verifies that a dialog-mounted `core-chart` receives order context, labels its context readout, keeps workspace channel behavior, and leaves no dialog state after close.

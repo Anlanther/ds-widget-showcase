@@ -101,8 +101,8 @@ Key paths:
 - `apps/showcase/src/app/shell/components/notification-center/` - notification bell trigger, panel, and unread state UI.
 - `apps/showcase/src/app/features/apps/` - combined Apps page, Directory and My apps views, app cards, app editor dialog, catalog model, app catalog store and persistence, app category registry model and route-scoped store and persistence, and user app favourites store and persistence.
 - `apps/showcase/src/app/features/workbench/workspace-page.ts` - active workspace tab page, workspace selection, and widget handlers.
-- `apps/showcase/src/app/features/workbench/components/` - workspace sidebar, channel selector, workspace grid, remote widget, widget menu, and widget and workspace editor dialogs.
-- `apps/showcase/src/app/features/workbench/state/` - workbench, widget layout, workspace selection, workspace sidebar, and app channel stores and persistence.
+- `apps/showcase/src/app/features/workbench/components/` - workspace sidebar, channel selector, workspace grid, remote widget, widget dialog host and card, widget menu, and widget and workspace editor dialogs.
+- `apps/showcase/src/app/features/workbench/state/` - workbench, widget layout, workspace selection, workspace sidebar, app channel, and widget dialog stores and persistence.
 
 - `apps/showcase/src/app/features/workbench/models/workbench.model.ts` - tab, workspace, widget instance, editor, and seed types.
 - `apps/showcase/proxy.local.config.cjs` and `apps/showcase/rspack.config.ts` - local manifest and `/api` proxy used by `showcase:local`.
@@ -110,5 +110,6 @@ Key paths:
 - `tools/releases` - release descriptor, pointer, catalogue and immutable asset validation and publication tooling; see [widget-release-model.md](../../configuration/docs/widget-release-model.md).
 - `apps/showcase/docs/index.md` - package docs index, including state management, Module Federation host setup, runtime configuration, top bar controls, auth, host commands, app channels, and workspace behavior.
 - `tests/shell/mobile.spec.ts` - Playwright coverage for phone portrait and landscape shell, compact workbench, dialogs, and menus.
+- `tests/shell/widget-dialogs.spec.ts` - Playwright coverage for host-owned widget dialogs, resizing, maximize behavior, cleanup, and mobile bottom sheets.
 
 The application build uses Rspack through `@nx/angular-rspack` and `@nx/rspack/plugin` inferred targets, and writes output to `dist/apps/showcase/browser`.

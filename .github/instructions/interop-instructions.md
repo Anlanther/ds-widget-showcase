@@ -6,6 +6,9 @@ Use these rules whenever a task touches cross-widget messaging, app channels, me
 - Use `InteropMessageType`, `createInteropMessage`, `INTEROP_MESSAGE_CATALOG`, `INTEROP_MESSAGE_TYPES`, `isInteropMessageType`, `injectInterop`, and `InteropService` for widget messaging.
 - Use `INTEROP_TEXT_MESSAGE_TYPES` and `isTextInteropMessageType()` for generic text-message selectors, and `interopMessageText()` for display summaries of any catalog message.
 - Use `HostCommandType`, `HostCommandService`, and the typed `HostCommand` union for widget-to-host commands.
+- Open another widget in a host-owned dialog only through `HostCommandType.WidgetDialogOpen` with wire value `widget.openDialog`; target the widget by stable `widgetType` from `WidgetMetadata.type`, do not add an interop message type for dialog opening, and publish a separate domain message when widgets need the selected record.
+- Keep host command payload validation in the showcase host adapter: validate `widgetType`, bounded `title`, flat bounded string `context`, and finite positive `size`, require an active workspace, reject missing, disabled, or hidden targets with `{ ok: false, reason }`, and allow locked targets read-only.
+- Document every host command in `libs/interop/docs/host-commands.md`, including target resolution, validation, and active-workspace behavior, and keep host commands distinct from pub/sub messages in `INTEROP_MESSAGE_CATALOG`.
 - Keep widget contracts, `WidgetAction` and `onAction`, widget metadata, non-persisted seed state, and generic persisted widget state contracts and services in `@shared-state/shared-state`.
 - Keep showcase host adapters in `apps/showcase`: `AppChannelStore`, `AppChannelPersistence`, the channel selector, `ShowcaseHostBridge`, `NavigationLockService`, `NotificationCenterService`, and notification UI.
 - Keep only pure host-agnostic helpers such as `parseAppChannelMap()` and `serializeAppChannelMap()` in `libs/interop`.

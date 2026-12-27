@@ -22,6 +22,12 @@
             "tier": "impacted"
         },
         {
+            "suiteId": "widget-dialogs",
+            "specs": ["tests/shell/widget-dialogs.spec.ts"],
+            "config": "root",
+            "tier": "impacted"
+        },
+        {
             "suiteId": "mobile",
             "specs": ["tests/shell/mobile.spec.ts"],
             "config": "root",

@@ -109,6 +109,12 @@ Removing the widget from a workspace prunes its widget and grid state through sh
 Action cells use the shared Broadcast button renderer.
 Clicking Broadcast publishes an `InteropMessageType.Info` message through `injectInterop()` with the row reference and emits a `notify` widget action.
 
+Clicking a non-action cell in the editable or server-paged grid executes `HostCommandType.WidgetDialogOpen` through `HostCommandService` to open `core-chart` in a host-owned dialog.
+The payload sets the dialog title to `Order <reference>`, passes `orderId`, `reference`, `instrumentId`, and `symbol` identifiers in `context`, and requests a `760` by `560` dialog.
+Action-column clicks and clicks while edit mode is active are ignored so inline editing and action cells keep working.
+A failed host command surfaces through `host().onAction({ type: "notify", message: result.reason })`.
+The dialog behavior lives in [widget-dialogs.md](../../../../../../apps/showcase/docs/widget-dialogs.md).
+
 ## Tests
 
 Widget-local Playwright coverage lives in [tests/core-grid.spec.ts](../tests/core-grid.spec.ts) and runs with `npx nx run widgets-core-grid:e2e`.
@@ -123,3 +129,4 @@ Showcase E2E coverage lives in [tests/core-grid.spec.ts](../../../../../../tests
 
 - Orders app test verifies the seeded catalog app opens with a Core Grid placement.
 - Host test covers adding two Core Grid placements, column visibility and header definition edits, per-placement isolation, backend widget-state payload without pagination, reload restoration, action broadcast to the message logger, widget removal, and widget state pruning.
+- Widget dialog coverage in [tests/shell/widget-dialogs.spec.ts](../../../../../../tests/shell/widget-dialogs.spec.ts) verifies the cell-click trigger, ignored action and edit-mode clicks, dialog heading, context consumption by `core-chart`, resize and maximize behavior, and transient state pruning.

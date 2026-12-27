@@ -46,6 +46,8 @@ Register any new shared runtime package in `createSharedConfig()` in `tools/modu
 - Keep showcase host logic in `apps/showcase`: `AppChannelStore`, `AppChannelPersistence`, the channel selector and option constants, `ShowcaseHostBridge`, `NavigationLockService`, `NotificationCenterService`, and notification UI.
 - Keep pure channel contract helpers such as `parseAppChannelMap` and `serializeAppChannelMap` in `libs/interop/src/lib/channels/channel-wire.ts`.
 - When a host command changes, update `HostCommandType` and its payload in interop, update `ShowcaseHostBridge` to switch on the enum member, update `showcase-console` if the demo should expose it, and update both host command docs.
+- `HostCommandType.WidgetDialogOpen` (`widget.openDialog`) delegates to the showcase route-scoped `WidgetDialogStore`; the host validates payloads, requires an active workspace, resolves targets by `widgetType` through `WidgetCatalog`, checks access, and renders the target with `RemoteWidget` in a host-owned `ds-dialog`. Do not add an interop message type for dialog opening; publish a separate domain message when widgets need the selected record.
+- Keep `WidgetDialogStore`, `WidgetDialogHost`, and `WidgetDialogCard` in showcase because target resolution, active-workspace policy, transient `dialog:<uuid>` cleanup, and resizable dialog presentation depend on host navigation, access, state stores, and UI.
 - Keep the no-host fallback returning `{ ok: false, reason }` for standalone remote previews.
 
 ## 4. Update documentation and agent guidance
@@ -55,6 +57,7 @@ Register any new shared runtime package in `createSharedConfig()` in `tools/modu
 - Update `libs/interop/docs/index.md` and `libs/interop/README.md` when files, behavior, or commands change.
 - Update the root `docs/index.md`, `docs/workspace-projects/shared-libraries.md`, `docs/workspace.md`, showcase docs, widget docs, widget-kit grid docs, and tooling docs when package placement, API names, or links change.
 - Update `.github/instructions/interop-instructions.md`, `AGENTS.md`, and related skills when conventions or boundaries change.
+- Document widget dialog host command validation, target resolution, active-workspace behavior, optional `host().dialog.context`, and transient cleanup in `libs/interop/docs/host-commands.md`, `libs/shared-state/docs/widget-contract.md`, and `apps/showcase/docs/widget-dialogs.md`.
 - Record a new decision with `adr-creator` instead of contradicting ADR 0003 silently.
 
 ## 5. Validate

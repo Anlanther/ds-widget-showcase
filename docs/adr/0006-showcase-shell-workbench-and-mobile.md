@@ -71,9 +71,11 @@ Workspace layout mode and metadata belong to shared workspace catalog configurat
 - Add `DsMediaQueryService` in `@design-system/ui` as a cached signal-based `matchMedia` wrapper and use it to switch the workbench into compact mode at up to `lg` (900px).
 - Apply shared touch sizing under `pointer: coarse` to buttons, icon buttons, drag handles, tabs, menus, form controls, pickers, paginator, list and nav items, chips, tree rows, stepper headers, and switch hit areas, and keep hover styling behind `hover-capable`.
 - Make `ds-dialog` a full-width bottom sheet below `sm` with `dvh` height, internal scrolling, safe-area padding, and reduced motion; make `ds-bottom-sheet` `dvh` and safe-area aware; cap menu, select, autocomplete, and picker panels to the viewport; make snackbars safe-area aware; skip hover tooltips on touch; and listen to `visualViewport` for anchored overlays.
+- Above `sm`, `ds-dialog` supports pointer and keyboard resizing from edge and corner separators and maximize and restore to the safe viewport area; below `sm`, resize and maximize controls stay hidden and explicit dialog dimensions are ignored; see [ADR 0012](./0012-widget-dialogs.md).
 - Scroll the active tab into view, compact tab-bar padding below `sm`, wrap toolbars below `md`, allow horizontal stepper scrolling below `md`, reflow paginator controls below `sm`, and add pointer-based tree drag handling for touch and pen.
 - Replace the stacked sidebar in compact mode with a compact workspace bar and overlay drawer built from `ds-sidenav-container`, render widgets as a vertically scrolling full-width stack ordered by layout `y` then `x`, and derive card heights from saved row counts; keep the 12-column persisted layout unchanged.
 - Let workspace admins reorder stacked widgets with move up and down buttons that swap layouts through `findAvailableLayout`, present the widget menu as a docked panel in compact mode, present dialogs as bottom sheets, add safe-area padding and `100dvh` to shell and auth pages, and add `viewport-fit=cover` and `interactive-widget=resizes-content` to the viewport meta tag.
+- Render host-owned widget dialogs through `WidgetDialogHost` in the shell, close them on active tab or workspace changes, and keep their mobile presentation as bottom sheets; see [widget-dialogs.md](../../apps/showcase/docs/widget-dialogs.md).
 
 ## Alternatives considered
 
@@ -108,7 +110,9 @@ Workspace layout mode and metadata belong to shared workspace catalog configurat
 - [workspace-widgets.md](../../apps/showcase/docs/workspace-widgets.md)
 - [apps-directory.md](../../apps/showcase/docs/apps-directory.md)
 - [state-management.md](../../apps/showcase/docs/state-management.md)
+- [widget-dialogs.md](../../apps/showcase/docs/widget-dialogs.md)
 - [app-channels.md](../../apps/showcase/docs/app-channels.md)
+- [ADR 0012](./0012-widget-dialogs.md)
 - [widget-frame.md](../../libs/widget-frame/docs/widget-frame.md)
 - [styling.md](../styling.md)
 - [design-system-styles.md](../../libs/design-system/styles/docs/design-system-styles.md)

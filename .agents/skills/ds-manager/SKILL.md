@@ -87,6 +87,7 @@ Every app configures its component size at the top level, and every component mu
 - Use `ds.pointer-coarse` and `ds.hover-capable` instead of raw pointer or hover media queries, and keep active and focus states outside hover-only blocks.
 - Use `ds.breakpoint-down` and `ds.breakpoint-up` in SCSS, and `DS_BREAKPOINTS`, `dsBreakpointDownQuery`, `dsBreakpointUpQuery`, and `DsMediaQueryService` in TypeScript instead of reading viewport dimensions directly.
 - Keep overlay panels viewport-capped and scrollable, clamp menus inside the viewport, and present dialogs as bottom sheets below `sm`.
+- Support resizable and maximizable `ds-dialog` above `sm` with pointer capture, keyboard-operable `role="separator"` handles, accessible min, max, and current values, viewport clamping, safe-area maximize, and a `fill` layout for embedded widgets; hide resize and maximize controls, ignore explicit dimensions, and keep body scrolling below `sm`.
 - Use `100dvh` with an `@supports` fallback and the safe-area helpers for full-height or bottom-anchored surfaces.
 - Provide pointer-based drag or explicit move controls for touch when desktop behavior uses HTML5 drag-and-drop, and avoid hover-only actions.
 - Ensure essential controls remain reachable and layouts do not overflow horizontally at narrow widths; wrap or stack toolbars and action rows instead of hiding controls.
@@ -129,7 +130,7 @@ Each named token library defines light and dark palettes, and libraries may chan
 - Form controls in `@design-system/forms` implement `ControlValueAccessor` and handle disabled, readonly, required, invalid, and touched states.
 - Overlay components use the shared overlay infrastructure in `libs/design-system/overlays/src/lib/overlay/` for portal mounting, positioning, dismissal, focus handling, and scroll locking instead of component-local positioning.
 - Keep accessibility first: semantic HTML, accessible names, keyboard behavior, focus management, ARIA state, reduced motion, and correct contrast.
-- Add or update a colocated `<component>.stories.ts` file covering key states and variants.
+- Add or update a colocated `<component>.stories.ts` file covering key states and variants, including resizable, maximized, and fill dialog layouts where relevant.
   Storybook discovers stories under `libs/design-system/**` through `libs/design-system/ui/.storybook/main.ts`.
   If a new library lives outside `libs/design-system`, update the Storybook stories glob and the include patterns in `libs/design-system/ui/.storybook/tsconfig.json`.
 - For a new component library, mirror `libs/design-system/layout/` and follow `references/placement-guide.md`.

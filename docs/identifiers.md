@@ -15,6 +15,7 @@ For directory and naming rules, see [repository-structure.md](./repository-struc
 | Shell tab ID         | `app:builtin:research-workspace`               | `appTabId(appId)`                          | Derived                  |
 | Widget type ID       | `security-search`                              | Widget metadata `./Metadata` `type` field  | Widget remote            |
 | Widget instance ID   | `<uuid>`                                       | `createWidgetUuid()` or seed fixture       | Per-user workspace       |
+| Dialog widget ID     | `dialog:<uuid>`                                | `WidgetDialogStore.open()`                 | Route-scoped dialog      |
 | Placement ID         | `a0000000-0000-4000-8000-000000000001`         | `createUuid()` or composition fixture      | Composition definition   |
 | Workflow ID          | `research-workspace`                           | Configuration folder name                  | `configuration/apps/`    |
 | Project ID           | `issuer-research`                              | `configuration/projects/<project-id>.json` | Project registry         |
@@ -71,6 +72,7 @@ Do not parse workspace IDs by splitting on every `:`; treat the full string as a
 
 - A **widget type ID** is the `type` field of a widget remote's `./Metadata` expose, for example `security-search` or `core-grid`. It is the stable key used for placement definitions, compositions, access rules, widget lifecycle records, and collapse preferences.
 - A **widget instance ID** is the `metadata.uuid` of one placement inside a workspace, generated with `createWidgetUuid()` in [widget-layout.ts](../apps/showcase/src/app/features/workbench/state/workbench/widget-layout.ts) or supplied by a seed fixture. Multiple placements of the same widget type have different instance IDs.
+- A **synthetic dialog widget ID** is an ephemeral `dialog:<uuid>` identity created for one host-owned widget dialog instance. It is passed as `host().widgetId` to the dialog target, is never reused for a workspace placement, and is discarded when the dialog closes.
 - A **placement ID** is the stable identifier stored on a composition placement in [composition.json](../configuration/apps/research-workspace/composition.json) and validated for uniqueness by [composition-placement-validation.mjs](../tools/projects/composition/composition-placement-validation.mjs). Composition placement IDs are independent of per-user workspace widget instance IDs; the grid editor creates fresh instance UUIDs while shared compositions keep their authored placement IDs.
 
 The widget identity tuple `{ appId, workspaceId, widgetId }` is what widgets receive through the host contract and what per-placement state is keyed on.
@@ -102,6 +104,7 @@ encode(appId):encode(workspaceId):encode(widgetId):encode(key)
 
 Because segments are URI-encoded, `appId = "builtin:orders"` becomes `builtin%3Aorders` and the full key contains no raw colons inside a segment.
 Grid state uses the same helper through `gridStateKey()` in [grid-state.keys.ts](../libs/widget-kit/grid/src/lib/state/grid-state.keys.ts).
+Closing a dialog destroys the target widget, clears `SharedStateService` state for the synthetic `dialog:<uuid>` instance, and prunes its persisted slices through `WidgetStateStore.removeWidget()` so no dialog slices remain in `/api/me/widget-state`.
 
 Two cleanups intentionally inspect encoded segments rather than treating the string as opaque:
 

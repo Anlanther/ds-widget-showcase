@@ -45,6 +45,7 @@ Access control must be backend-authoritative with groups, roles, and capabilitie
 - Provide `WidgetStateStore` and `WidgetStatePersistence` in showcase to load state after design system preferences and before workspace widgets mount, debounce serialized writes, expose load and save errors, prune all state for a widget placement on removal, and reset on logout.
 - Keep `SharedStateService` as non-persisted host seed state, and keep grid state in `@widget-kit/grid` using `gridStateKey` delegating to `widgetStateKey`; migrate legacy `gridState` entries into `widgetState`.
 - Keep standalone previews usable without a host persistence handler, with session-only state.
+- Treat host-owned widget dialog instances as transient route-scoped state: use synthetic `dialog:<uuid>` identities, remember resized dimensions for the shell session only, clear `SharedStateService` state and prune persisted widget-state slices after target component destruction on close, and close dialogs when the active app tab or workspace changes; see [ADR 0012](./0012-widget-dialogs.md).
 
 ### Mock state seeding and local backend
 
@@ -109,7 +110,9 @@ Access control must be backend-authoritative with groups, roles, and capabilitie
 - [auth-and-access.md](../../apps/showcase/docs/auth-and-access.md)
 - [apps-directory.md](../../apps/showcase/docs/apps-directory.md)
 - [workspace-widgets.md](../../apps/showcase/docs/workspace-widgets.md)
+- [widget-dialogs.md](../../apps/showcase/docs/widget-dialogs.md)
 - [widget-state-persistence.md](../../libs/shared-state/docs/widget-state-persistence.md)
+- [ADR 0012](./0012-widget-dialogs.md)
 - [local-backend.md](../../tools/local-backend/docs/local-backend.md)
 - [testing-utils.md](../../libs/testing-utils/docs/testing-utils.md)
 - [state-management skill](../../.agents/skills/state-management/SKILL.md)

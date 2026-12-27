@@ -70,6 +70,7 @@ See `libs/widget-kit/instrument/docs/index.md`.
 - State keys use grid ids `orders-editable` and `orders-server`; saved column order, definitions, and view state are restored before mount through the generic widget state map, and removing the widget prunes every slice for that placement through `WidgetStateStore`.
 - Uses `resource()` from `@angular/core` with `firstValueFrom(this.orders.listOrders())`; do not switch it to `rxResource()`.
 - The Broadcast action cell publishes an `InteropMessageType.Info` message through `injectInterop()` and emits a `notify` widget action.
+- Clicking a non-action cell in the editable or server-paged grid outside edit mode executes `HostCommandType.WidgetDialogOpen` for `core-chart` with order identifiers in `context` and a `760` by `560` preferred size; action-column clicks and clicks while edit mode is active are ignored, and failure results surface through `notify`.
 - Date and datetime column formatting and date filter values go through `DateService` in the grid rules and order service.
 - Widget-local Playwright coverage lives in `apps/widgets/core/data-display/core-grid/tests/core-grid.spec.ts` and runs with `npx nx run widgets-core-grid:e2e`; workspace E2E coverage lives in `tests/widgets/core-grid.spec.ts`. Keep AG Grid console errors and warnings treated as test failures.
 - The seeded Orders workspace places `core-chart` beside `core-grid`.
@@ -81,6 +82,7 @@ See `libs/widget-kit/instrument/docs/index.md`.
 - `CoreChartStore` is component-provided and uses `resource()` from `@angular/core` with `firstValueFrom(forkJoin(...))`; mode persists with `PersistedWidgetState<CoreChartState>` under local key `state`.
 - `CoreChartView` renders `<wk-chart>` per mode and owns `ChartStateController` with `chartStateKey()` chart ids `orders-flow`, `quote-volume`, and `order-mix`.
 - Chart point clicks publish an `InteropMessageType.Info` message through `injectInterop()`, emit a host `notify` action, and update a transient selected-point readout.
+- `CoreChart` reads optional `host().dialog?.context` identifiers to label its context readout and subtitles and to scope orders and quotes; it renders the full dataset normally without context and keeps `hostContractRange: "^1.0.0"`.
 - Widget-local Playwright coverage lives in `apps/widgets/core/data-display/core-chart/tests/core-chart.spec.ts` and runs with `npx nx run widgets-core-chart:e2e`; showcase coverage lives in `tests/widgets/core-chart.spec.ts`. Keep Highcharts console errors and warnings treated as test failures.
 
 ### Research pilot widgets

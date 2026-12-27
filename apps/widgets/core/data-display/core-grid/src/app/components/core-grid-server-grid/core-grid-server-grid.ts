@@ -1,5 +1,6 @@
 import { Component, inject, input } from "@angular/core";
 import { AgGridAngular } from "ag-grid-angular";
+import type { CellClickedEvent } from "ag-grid-community";
 import { DsBanner, DsBannerAction, DsButton } from "@design-system/ui";
 import { DsPaginator, type DsPageEvent } from "@design-system/data";
 import type { Order } from "@order-service/order-service";
@@ -41,5 +42,16 @@ export class CoreGridServerGrid {
 
     protected onServerPage(event: DsPageEvent): void {
         this.store.setServerPage(event.pageIndex, event.pageSize);
+    }
+
+    protected onCellClicked(event: CellClickedEvent<Order>): void {
+        if (event.column?.getColId() === "actions") {
+            return;
+        }
+        const order = event.data;
+        if (!order) {
+            return;
+        }
+        this.store.openOrderDialog(order);
     }
 }

@@ -139,6 +139,18 @@ Keep the host `input`, template bindings, and host action and channel adaptation
 Keep imperative AG Grid API access, `GridStateController` instances, and transactions in a companion component-provided binding service so the store owns state and intents rather than grid option wiring.
 Do not register a widget-local state service with `@Service()` or in showcase or `@shared-state/shared-state`; `@Service()` is for intentionally shared app-wide singletons.
 
+## Route-scoped widget dialog state
+
+Host-owned widget dialogs use a route-scoped `WidgetDialogStore` in `apps/showcase/src/app/features/workbench/state/widget-dialog/`.
+The store owns open dialog instances, synthetic `dialog:<uuid>` widget IDs, session-only size memory keyed by `(appId, widgetType)`, and finalization.
+
+- Derive the active app and workspace from `ShellNavigationStore.activeTab()` and `WorkspaceSelectionStore` with selected-or-first workspace fallback.
+- Create a transient `WorkspaceWidget` from catalog metadata when `WidgetDialogOpen` succeeds; never reuse a workspace placement UUID.
+- Close open dialogs when the active app tab or selected workspace changes, and finalize remaining instances on route teardown.
+- Remember resized dialog dimensions in memory for the shell session; do not persist dialog sizes to the backend in v1.
+- Render each instance through a per-instance card that calls `WidgetDialogStore.finalize()` on destroy, after Angular destroys the target widget and its grid and chart controllers flush.
+- Clear `SharedStateService` state for `{ widgetId, workspaceId }` and call `WidgetStateStore.removeWidget({ appId, workspaceId, widgetId })` so no dialog state remains in `/api/me/widget-state`.
+
 ## Resettable state with linkedSignal
 
 Use `linkedSignal()` when local state is derived from host-supplied widget state but stays writable and must reset when the host state changes.
@@ -318,6 +330,7 @@ private readonly persisted = new PersistedWidgetState<ReceiveMessageState>({
 - The widget owns the state interface, default, schema version, parser, migrations, and local key.
 - `PersistedWidgetState.state` returns valid saved state or the fallback; `set()`, `update()`, and `reset()` write through `WidgetStateService`.
 - The host `WidgetStateStore` debounces and serializes backend writes, hydrates before widgets mount, prunes all slices for a removed placement, and resets on logout.
+- Dialog instances use the same generic persistence path only while mounted and prune every slice for their synthetic `dialog:<uuid>` identity on close; widgets must treat dialog state as transient.
 - Pass a host seed signal through the helper fallback only when a fixture should apply when no saved state exists.
 - Grid view state uses the same system through `GridStateController`, `gridStateKey({ appId, workspaceId, widgetId, gridId })`, and `@widget-kit/grid` payload sanitization; do not persist pagination, scroll, focus, selection, or find state.
 - Keep AG Grid types inside `@widget-kit/grid`; `@shared-state/shared-state` stays widget-agnostic.

@@ -8,6 +8,7 @@ import { UserAppsStore } from "./features/apps/state/user-apps.store";
 import { CompositionsStore } from "./features/compositions/state/compositions.store";
 import { WidgetLifecycleStore } from "./features/widget-lifecycle/state/widget-lifecycle.store";
 import { AppChannelStore } from "./features/workbench/state/app-channel/app-channel.store";
+import { WidgetDialogStore } from "./features/workbench/state/widget-dialog/widget-dialog.store";
 import { WorkspaceSelectionStore } from "./features/workbench/state/workspace-selection/workspace-selection.store";
 import { WorkspaceSidebarStore } from "./features/workbench/state/workspace-sidebar/workspace-sidebar.store";
 import { WorkbenchStore } from "./features/workbench/state/workbench/workbench.store";
@@ -25,6 +26,7 @@ export const appRoutes: Route[] = [
             WorkspaceSidebarStore,
             WorkspaceSelectionStore,
             AppChannelStore,
+            WidgetDialogStore,
             AppCatalogStore,
             AppCategoriesStore,
             UserAppsStore,

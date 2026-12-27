@@ -18,6 +18,7 @@ The host passes the contract as `{ host: inputs }` through `NgComponentOutlet`.
 Widget data and host seed state come from `SharedStateService`, while widget-owned persisted state uses `WidgetStateService` and `PersistedWidgetState<TState>`; see [widget-state.md](./widget-state.md) and [widget-state-persistence.md](./widget-state-persistence.md).
 The standalone remote preview in `src/remote/remote-shell.ts` passes one `host` object with `widgetId`, `workspaceId`, and `appId` set to `preview`, the widget's metadata tags and default grid size as frame chrome, explicit `iconTone` and `badgeVariant` defaults, `manageable: false`, `collapsible: false`, `collapsed: false`, the widget metadata `frame` defaults for `hideHeader` and `transparentBackground`, and a no-op `onAction`.
 The host resolves `hideHeader` and `transparentBackground` as concrete booleans from the placement override, then the widget metadata `frame` default, then the global defaults of `false`.
+Dialog instances use a synthetic `dialog:<uuid>` widget instance ID that is never reused for a workspace placement and is pruned when the dialog closes; widgets treat dialog context as optional input rather than persistent identity.
 
 ## Actions
 

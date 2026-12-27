@@ -12,6 +12,7 @@ import { DsButton, DsEmptyState } from "@design-system/ui";
 import type {
     WidgetAction,
     WidgetActionHandler,
+    WidgetDialogInputs,
     WidgetHostInputs,
 } from "@shared-state/shared-state";
 import { WidgetCatalog } from "../../../../core/federation/widget-catalog";
@@ -36,7 +37,9 @@ export class RemoteWidget {
     readonly workspaceId = input.required<string>();
     readonly appId = input.required<string>();
     readonly manageable = input<boolean>(false);
+    readonly collapsible = input<boolean>(true);
     readonly collapsed = input<boolean>(false);
+    readonly dialog = input<WidgetDialogInputs | undefined>(undefined);
     readonly action = output<WidgetAction>();
 
     private readonly forwardAction: WidgetActionHandler = (action) =>
@@ -63,6 +66,7 @@ export class RemoteWidget {
         () => {
             const widget = this.widget();
             const frame = this.frameConfig();
+            const dialog = this.dialog();
             const inputs: WidgetHostInputs = {
                 widgetId: widget.metadata.uuid,
                 workspaceId: this.workspaceId(),
@@ -77,11 +81,12 @@ export class RemoteWidget {
                 cols: widget.layout.cols,
                 rows: widget.layout.rows,
                 manageable: this.manageable(),
-                collapsible: true,
+                collapsible: this.collapsible(),
                 collapsed: this.collapsed(),
                 hideHeader: frame.hideHeader,
                 transparentBackground: frame.transparentBackground,
                 onAction: this.forwardAction,
+                ...(dialog ? { dialog } : {}),
             };
             return { host: inputs };
         },

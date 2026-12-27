@@ -85,6 +85,7 @@ Export new helpers through `scss/_index.scss`, document them in the package docs
 - Markdown and prose styles live with the renderer that owns them, such as `wk-markdown` in `libs/widget-kit/chat`; style them with semantic tokens and `@design-system/styles` mixins, scope dynamically decorated code block DOM under a prefixed class when `ViewEncapsulation.None` is required, and never add global markdown CSS to apps or themes.
 - Style charts through `@widget-kit/chart` (`WkChart`, `createDsChartTheme()`, and `resolveChartOptions()`) with design-system tokens; keep widget SCSS to chart host sizing with a definite height, do not override Highcharts SVG styles with `::ng-deep` or `!important`, and keep Highcharts credits enabled unless a license is configured.
 - Use `ds.pointer-coarse`, `ds.hover-capable`, `ds.touch-target`, `ds.touch-target-square`, `ds.touch-hit-area`, and `ds.form-text-size` instead of raw media queries or fixed mobile sizes.
+- Style resizable dialogs with token-only surfaces, handle hit areas, focus rings, and transitions; keep pointer and keyboard resize handles above `sm`, viewport clamping, safe-area maximize, and zero-padding fill bodies, and hide resize and maximize controls below `sm`.
 - Use `100dvh` with an `@supports` fallback and the safe-area helpers from `_viewport.scss` for full-height or bottom-anchored surfaces.
 
 ## 5. Validate
@@ -102,7 +103,9 @@ Export new helpers through `scss/_index.scss`, document them in the package docs
     Use `npm run test:visual:update` only when the visual change is intentional.
 3. Verify the affected surfaces at `sm`, `md`, and `lg` density, in every token library, and in light and dark color schemes where relevant, including accent palette keys, neutral fallback, and runtime accent overrides when accents change.
 4. Verify keyboard focus, reduced motion, and accessible names remain intact.
-5. Verify coarse-pointer mobile behavior where interactions or overlays change, including 44px touch targets, 16px form text, viewport-contained overlays, and no horizontal overflow at 320px width.
+
+- Verify coarse-pointer mobile behavior where interactions or overlays change, including 44px touch targets, 16px form text, viewport-contained overlays, no horizontal overflow at 320px width, and resizable dialog bottom-sheet behavior and hidden resize and maximize controls below `sm`.
+
 6. Update docs and indexes with `doc-manager`, package READMEs with `readme-manager`, design-system component docs with `ds-manager` when primitives change, and shared widget component docs when widget-kit components change.
 
 Read `references/review-checklist.md` for the full pre-merge checklist.

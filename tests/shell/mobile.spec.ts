@@ -200,6 +200,58 @@ test.describe("showcase mobile portrait", () => {
         expect(metrics.inputFontSize).toBeGreaterThanOrEqual(16);
     });
 
+    test("widget dialogs remain bottom sheets without resize or maximize controls", async ({
+        page,
+        authorizePage,
+        workspacePage,
+    }) => {
+        await page.goto(APP_URLS.root);
+        await authorizePage.signIn();
+        await page.getByTestId("app-card-orders").click();
+        await expect(
+            page.getByTestId("core-grid-root").locator(".ag-row").first(),
+        ).toBeVisible({ timeout: 15000 });
+        await page
+            .getByTestId("core-grid-root")
+            .locator(".ag-row")
+            .first()
+            .locator('.ag-cell[col-id="reference"]')
+            .click();
+
+        const dialog = page.getByRole("dialog", {
+            name: "Order ORD-2026-1001",
+        });
+        await expect(dialog).toBeVisible();
+        await expect(dialog.getByRole("separator")).toHaveCount(0);
+        await expect(
+            dialog.getByRole("button", { name: "Maximize dialog" }),
+        ).toHaveCount(0);
+        await workspacePage.expectNoHorizontalOverflow();
+
+        const metrics = await dialog.evaluate((element) => {
+            const rect = element.getBoundingClientRect();
+            return {
+                bottom: rect.bottom,
+                width: rect.width,
+                viewportWidth: window.innerWidth,
+                viewportHeight: window.innerHeight,
+            };
+        });
+        expect(metrics.width).toBeGreaterThanOrEqual(metrics.viewportWidth - 1);
+        expect(
+            Math.abs(metrics.bottom - metrics.viewportHeight),
+        ).toBeLessThanOrEqual(1);
+
+        const closeButton = dialog.getByRole("button", {
+            name: "Close dialog",
+        });
+        const closeBox = await closeButton.boundingBox();
+        expect(closeBox?.width).toBeGreaterThanOrEqual(44);
+        expect(closeBox?.height).toBeGreaterThanOrEqual(44);
+        await closeButton.click();
+        await expect(dialog).toHaveCount(0);
+    });
+
     test("user menu stays within the viewport", async ({
         page,
         authorizePage,

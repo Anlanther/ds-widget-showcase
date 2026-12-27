@@ -44,6 +44,7 @@ Local SCSS may keep:
 Local SCSS must not:
 
 - hardcode colors, fonts, radii, shadows, or design spacing
+- use native CSS `resize` for dialog sizing or hide resize and maximize controls only visually when they should not be interactive
 - use `@import`, `@extend`, `::ng-deep`, or `!important`
 - duplicate tokens, focus rings, surfaces, tone maps, typography recipes, resets, or empty states
 - hide focus states or omit reduced-motion handling for transitions and animations
@@ -62,6 +63,7 @@ Check affected surfaces at:
 - runtime token and density overrides, including accent key replacement and custom accent additions, when the change touches tokens or dense layouts
 - accent palette keys, neutral fallback, and the no-accent default when the change touches categorical accents or indicator widths
 - coarse-pointer mobile portrait and landscape viewports, with 44px touch targets, at least 16px text-entry text, viewport-contained overlays, and no horizontal overflow at 320px width
+- resizable dialog handle hit areas, focus rings, viewport clamping, maximize and restore, fill scrolling, and bottom-sheet behavior with hidden resize and maximize controls below `sm`
 
 Run:
 

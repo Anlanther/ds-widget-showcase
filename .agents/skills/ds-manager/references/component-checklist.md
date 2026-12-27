@@ -33,6 +33,8 @@
 - Pointer and hover media use `ds.pointer-coarse` and `ds.hover-capable`; active and focus states remain visible on touch devices.
 - Responsive structure uses `ds.breakpoint-down`, `ds.breakpoint-up`, `DS_BREAKPOINTS`, `dsBreakpointDownQuery`, `dsBreakpointUpQuery`, and `DsMediaQueryService` instead of direct viewport reads or duplicated breakpoints.
 - Overlay panels are viewport-capped and scrollable, menus clamp inside the viewport, and dialogs present as bottom sheets below `sm`.
+- Resizable dialogs keep eastern, southern, and corner `role="separator"` handles with pointer capture, keyboard arrows, `Home` and `End`, accessible names, and min, max, and current values; maximize expands to the safe viewport area and restores the remembered size.
+- Below `sm`, dialog resize and maximize controls are hidden, explicit dimensions are ignored, body scrolling and safe areas remain intact, and `fill` layouts still scroll internally.
 - Full-height and bottom-anchored surfaces use `100dvh` with an `@supports` fallback and the safe-area helpers.
 - Touch drag uses pointer events or explicit move controls when desktop uses HTML5 drag-and-drop, and no essential action depends on hover.
 - Essential controls remain reachable without horizontal page overflow at 320px width, and toolbars or action rows wrap or stack.
@@ -69,7 +71,8 @@
 - Test attributes follow `.github/instructions/test-ids-instructions.md`; components that render an interactive target either expose a `testId` input for list items or forward a `data-test` attribute to the target element.
 
 - Semantic HTML and appropriate ARIA roles and state.
-- Accessible names for controls and icon-only buttons.
+- Accessible names for controls, icon-only buttons, maximize and restore actions, and resize separators.
+- Resize handles use pointer move, up, and cancel handling with viewport and minimum clamping, and maximize returns focus and state cleanly.
 - Complete keyboard behavior and visible focus.
 - Focus managed on open, close, and removal.
 - Disabled content not keyboard reachable.
@@ -80,7 +83,7 @@
 
 ## Stories, documentation, and validation
 
-- Colocated `<component>.stories.ts` added or updated with key states and variants.
+- Colocated `<component>.stories.ts` added or updated with key states and variants, including resizable, maximized, and fill dialog stories when dialog behavior changes.
 - Accent stories cover multiple configured accent keys, the neutral fallback, and the no-accent default, including every token library in light and dark schemes and all three densities.
 - Package component doc updated in `libs/design-system/<domain>/docs/` with inputs, outputs, and behavior.
 - Icon changes place each built-in definition in exactly one category under `libs/design-system/icons/src/lib/categories/` and keep `DS_ICON_CATEGORIES` and `DS_DEFAULT_ICONS` in sync.

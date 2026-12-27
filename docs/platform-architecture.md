@@ -57,6 +57,8 @@ There are two discovery paths:
 A disabled catalogue entry renders the `widget-unavailable` placeholder with its recorded reason while preserving the placement and persisted state.
 A failed remote renders the retryable `widget-loading-error` placeholder without throwing or blocking sibling widgets or unrelated workspaces.
 The host checks `resource.error()` before reading `resource.value()` so a failed remote cannot throw during change detection.
+Widgets can open another widget in a host-owned dialog through `HostCommandType.WidgetDialogOpen` (`widget.openDialog`) on `HostCommandService`.
+The host resolves the target by stable `WidgetMetadata.type` through `WidgetCatalog`, renders it with `RemoteWidget` in a resizable `ds-dialog` above `sm`, keeps a bottom sheet below `sm`, passes optional read-only context through `host().dialog.context`, and prunes transient `dialog:<uuid>` state when the dialog closes; see [widget-dialogs.md](../apps/showcase/docs/widget-dialogs.md) and [ADR 0012](./adr/0012-widget-dialogs.md).
 
 See [module-federation.md](../apps/showcase/docs/module-federation.md), [widget-metadata.md](../libs/shared-state/docs/widget-metadata.md), [ADR 0009](./adr/0009-deployments-releases-and-compatibility.md) and [ADR 0008](./adr/0008-project-ownership-workflows-compositions-and-lifecycle.md).
 
@@ -70,6 +72,7 @@ State is kept in separate ownership layers:
   Widget state and layouts key on app, workspace and placement identity so path moves and transfers preserve user state.
 - **Widget-local transient state** stays in component signals.
   Persisted widget state uses the shared widget state contract instead of ad hoc storage.
+- **Dialog widget state** is transient: `dialog:<uuid>` instances clear `SharedStateService` state and prune persisted widget-state slices when the dialog closes, and dialog size preferences stay in shell-session memory.
 
 The backend enforces capabilities, workflow maintainer teams, release approver teams, session access rules and expected-revision writes.
 Stale revisions return `409`, unauthorised writes return `403`, and validation failures return `400` with `details` without applying partial state.
@@ -84,6 +87,7 @@ See [local-backend.md](../tools/local-backend/docs/local-backend.md), [state-man
 
 All cross-widget messaging, app channels and widget-to-host commands go through `@interop/interop`.
 Messages use versioned wire values, for example `research.instrument-selected.v1`, and payloads stay minimal; never publish holdings, ratings, exposures or entitlements on shared channels.
+Widget-to-host capabilities use typed `HostCommandType` values such as `app.open`, `navigation.setLocked`, `notification.show`, and `widget.openDialog`; opening a widget dialog does not add an interop message type.
 Each widget declares `publishes` and `subscribes` capability metadata, which the registry validates against known interop wire values and composition authoring uses to derive required links.
 
 Private app channels are workspace-scoped as `private:<appId>:<workspaceId>` so independent workspaces inside one app do not share private context.
@@ -94,7 +98,7 @@ Domain and project tags are ownership labels, not permission rules.
 Access decisions come from backend capabilities, access rules, workflow maintainer team membership and release approver team membership.
 A widget's presence or project tag grants no data access; each subscriber checks access at its own backend.
 
-See [message-catalog.md](../libs/interop/docs/message-catalog.md), [channels-and-messaging.md](../libs/interop/docs/channels-and-messaging.md), [auth-and-access.md](../apps/showcase/docs/auth-and-access.md) and [ADR 0003](./adr/0003-widget-remotes-contract-and-interop.md).
+See [message-catalog.md](../libs/interop/docs/message-catalog.md), [channels-and-messaging.md](../libs/interop/docs/channels-and-messaging.md), [host-commands.md](../libs/interop/docs/host-commands.md), [auth-and-access.md](../apps/showcase/docs/auth-and-access.md) and [ADR 0003](./adr/0003-widget-remotes-contract-and-interop.md).
 
 ## Compositions and authoring
 
@@ -161,10 +165,13 @@ Manual Showcase and Storybook deployments use the reusable build-and-deploy work
 - [Widget lifecycle](../configuration/docs/widget-lifecycle.md)
 - [Launch gates and pilot measurements](../configuration/docs/launch-gates.md)
 - [Deployment](./deployment.md)
+- [Identifiers](./identifiers.md)
 - [Testing conventions](./testing.md)
 - [Local backend](../tools/local-backend/docs/local-backend.md)
 - [Module Federation host](../apps/showcase/docs/module-federation.md)
+- [Widget dialogs](../apps/showcase/docs/widget-dialogs.md)
 - [Composition authoring](../apps/showcase/docs/compositions.md)
 - [ADR 0008](./adr/0008-project-ownership-workflows-compositions-and-lifecycle.md)
+- [ADR 0012](./adr/0012-widget-dialogs.md)
 - [ADR 0005](./adr/0005-widget-layout-generator-local-development-and-tests.md)
 - [ADR 0009](./adr/0009-deployments-releases-and-compatibility.md)

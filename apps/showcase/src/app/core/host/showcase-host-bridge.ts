@@ -14,6 +14,7 @@ import { appTabId } from "../state/app-identity";
 import { createAppTab } from "../../shell/models/shell-tab.model";
 import { ShellNavigationStore } from "../../shell/state/shell-navigation.store";
 import { AppCatalogStore } from "../../features/apps/state/app-catalog/app-catalog.store";
+import { WidgetDialogStore } from "../../features/workbench/state/widget-dialog/widget-dialog.store";
 import {
     NAVIGATION_LOCKED_REASON,
     NavigationLockService,
@@ -36,8 +37,9 @@ const NOTIFICATION_SURFACES: ReadonlySet<string> = new Set([
 
 /**
  * Showcase implementation of the host command handler.
- * Bridges widget commands to shell navigation, the navigation lock, and
- * host notifications for any widget that injects HostCommandService.
+ * Bridges widget commands to shell navigation, the navigation lock, host
+ * notifications, and host-owned widget dialogs for any widget that injects
+ * HostCommandService.
  */
 @Injectable()
 export class ShowcaseHostBridge implements HostCommandHandler {
@@ -48,6 +50,7 @@ export class ShowcaseHostBridge implements HostCommandHandler {
     private readonly navigationLock = inject(NavigationLockService);
     private readonly notifications = inject(NotificationCenterService);
     private readonly snackbar = inject(DsSnackbarService);
+    private readonly widgetDialogs = inject(WidgetDialogStore);
 
     readonly apps = computed<readonly HostAppTarget[]>(() => {
         const openTabs = this.navigation.openTabs();
@@ -83,6 +86,8 @@ export class ShowcaseHostBridge implements HostCommandHandler {
                 return { ok: true };
             case HostCommandType.NotificationShow:
                 return this.showNotification(command.notification);
+            case HostCommandType.WidgetDialogOpen:
+                return this.widgetDialogs.open(command);
         }
     }
 

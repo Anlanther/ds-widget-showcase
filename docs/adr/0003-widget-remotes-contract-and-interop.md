@@ -54,6 +54,7 @@ Message type, payload, capability metadata, and channel routing decisions evolve
 - Add an exhaustive `INTEROP_MESSAGE_CATALOG` typed by `InteropMessageType` with label, description, icon, and severity metadata, and use it as the source for messaging widget options and labels.
 - Keep new payloads to identifiers only; widgets never publish holdings, ratings, exposures, or entitlements, and subscribers resolve identifiers through their own domain services.
 - Model host commands with `HostCommandType`, per-command payload interfaces, `HostCommandPayloadMap`, and a discriminated union; expose `HostCommandService` with `connected`, `apps`, `navigationLocked`, and `execute(command)`, and return a typed failure when no host is connected.
+- Add `HostCommandType.WidgetDialogOpen` with concrete `HostWidgetDialogOpenPayload` for host-owned widget dialog opening instead of a new interop message type, and keep optional dialog context additive on `WidgetHostInputs`; see [ADR 0012](./0012-widget-dialogs.md).
 - Keep `InteropService` as the root singleton owning selections, publish-time routing, subscriptions, self-echo exclusion, and subscriber error isolation, and `injectInterop(identity)` as the widget client with `publish`, `subscribe`, `subscribeMany`, `subscribeAll`, reactive `selection`, and `DestroyRef` cleanup.
 - Do not add broadcast or subscribe decorators; the typed service and builder cover lifecycle, lazy identity, and dynamic subscription sets.
 - Document every message type and host command in `libs/interop/docs/` and enforce completeness with the `interop:check-docs` target.
@@ -103,7 +104,9 @@ Message type, payload, capability metadata, and channel routing decisions evolve
 - [host-commands.md](../../libs/interop/docs/host-commands.md)
 - [app-channels.md](../../apps/showcase/docs/app-channels.md)
 - [host-commands.md](../../apps/showcase/docs/host-commands.md)
+- [widget-dialogs.md](../../apps/showcase/docs/widget-dialogs.md)
 - [state-management.md](../../apps/showcase/docs/state-management.md)
+- [ADR 0012](./0012-widget-dialogs.md)
 - [interop-manager skill](../../.agents/skills/interop-manager/SKILL.md)
 - [interop-instructions.md](../../.github/instructions/interop-instructions.md)
 - `tools/module-federation/shared.ts`

@@ -5,7 +5,7 @@ Part of the [Workspace Projects](../workspace-projects.md) reference.
 ## interop
 
 `interop` is the typed interop library in `libs/interop`, packaged as `@interop/interop`.
-It owns all cross-widget messaging and widget-to-host command contracts and runtime: app channel selections, workspace-scoped private channel key resolution, message type enums and per-type payload interfaces, the exhaustive message catalog, `InteropService`, `injectInterop`, `HostCommandService`, and channel wire-format helpers.
+It owns all cross-widget messaging and widget-to-host command contracts and runtime: app channel selections, workspace-scoped private channel key resolution, message type enums and per-type payload interfaces, the exhaustive message catalog, `InteropService`, `injectInterop`, `HostCommandService` including widget dialog opening, and channel wire-format helpers.
 Showcase host adapters, route-scoped channel persistence, the channel selector, `ShowcaseHostBridge`, navigation lock, and notifications remain in `apps/showcase`.
 Runtime services from this package are shared as singletons through `tools/module-federation/shared.ts`.
 
@@ -14,7 +14,7 @@ Key paths:
 - `libs/interop/src/lib/channels/channel.model.ts` and `channel-wire.ts` - `AppChannelSelection`, `SHARED_CHANNEL_COLORS`, workspace-scoped private key resolution, labels, guards, and map parsing and serialization.
 - `libs/interop/src/lib/messages/message-type.ts`, `message-payloads.ts`, `message-catalog.ts`, and `message.model.ts` - `InteropMessageType` enum, per-type payload interfaces, `INTEROP_MESSAGE_CATALOG`, `InteropMessage`, `InteropMessageEnvelope`, guards, and `createInteropMessage()`.
 - `libs/interop/src/lib/runtime/interop.service.ts` and `interop-client.ts` - `InteropService` routing registry with `channelKeyFor()` workspace resolution and `injectInterop()` client with `subscribeMany()` and `subscribeAll()`.
-- `libs/interop/src/lib/host-command/host-command.model.ts` and `host-command.service.ts` - `HostCommandType` enum, payload interfaces, command union, and `HostCommandService` connection lifecycle and results.
+- `libs/interop/src/lib/host-command/host-command.model.ts` and `host-command.service.ts` - `HostCommandType` enum including `WidgetDialogOpen`, `HostWidgetDialogOpenPayload`, payload interfaces, command union, and `HostCommandService` connection lifecycle and results.
 - `libs/interop/src/index.ts` - public API entry point.
 - `libs/interop/docs/index.md` - package documentation index for channels and messaging, the message catalog, and host commands.
 - `libs/interop/scripts/check-message-docs.mjs` and the `interop:check-docs` target - verifies every message and host command type is documented.
@@ -30,9 +30,9 @@ Runtime state services added here are shared as singletons through `tools/module
 
 Key paths:
 
-- `libs/shared-state/src/lib/widget-contract.ts` - `WidgetChromeInputs`, `WidgetInstanceInputs`, `WidgetAction`, `WidgetActionHandler`, and `WidgetHostInputs`.
+- `libs/shared-state/src/lib/widget-contract.ts` - `WidgetChromeInputs`, `WidgetInstanceInputs`, `WidgetDialogInputs`, `WidgetAction`, `WidgetActionHandler`, and `WidgetHostInputs` including optional `dialog` context.
 - `libs/shared-state/src/lib/widget-host-identity.ts` - `widgetHostIdentity()` helper deriving `appId`, `workspaceId`, and `widgetId` signals from the host input for shared state and interop.
-- `libs/shared-state/src/lib/widget-metadata.ts` - `WidgetMetadata` contract and `isWidgetMetadata` validation guard.
+- `libs/shared-state/src/lib/widget-metadata.ts` - `WidgetMetadata` contract, `WIDGET_HOST_CONTRACT_VERSION` (`1.1.0`), and `isWidgetMetadata` validation guard.
 - `libs/shared-state/src/lib/shared-state.service.ts` - `SharedStateService` shared singleton store for non-persisted host-supplied widget seed state.
 - `libs/shared-state/src/lib/widget-state.ts` - `WidgetStateSeed<TState>` host seed contract; widget state interfaces and defaults live with each widget remote.
 - `libs/shared-state/src/lib/widget-state.model.ts`, `widget-state.service.ts`, and `persisted-widget-state.ts` - generic persisted widget state keys, `WidgetStateSnapshot`, `WidgetStateService`, and `PersistedWidgetState<T>`.

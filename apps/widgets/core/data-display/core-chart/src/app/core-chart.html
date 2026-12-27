@@ -59,6 +59,10 @@
                 Retry
             </ds-button>
         </ds-banner>
+        } @if (contextLabel(); as label) {
+        <p class="core-chart__selection" data-test="core-chart-dialog-context">
+            {{ label }}
+        </p>
         } @if (selectedPoint(); as selection) {
         <p class="core-chart__selection" data-test="core-chart-selection">
             Selected {{ selection.pointName }} ({{ selection.seriesName }}): {{
@@ -72,6 +76,7 @@
                 class="core-chart__view"
                 [mode]="'order-flow'"
                 [chartKey]="chartKeys()['order-flow']"
+                [context]="dialogContext()"
                 (pointSelected)="onPointSelected($event)"
             />
             } @case ("quote-volume") {
@@ -79,6 +84,7 @@
                 class="core-chart__view"
                 [mode]="'quote-volume'"
                 [chartKey]="chartKeys()['quote-volume']"
+                [context]="dialogContext()"
                 (pointSelected)="onPointSelected($event)"
             />
             } @case ("order-mix") {
@@ -86,6 +92,7 @@
                 class="core-chart__view"
                 [mode]="'order-mix'"
                 [chartKey]="chartKeys()['order-mix']"
+                [context]="dialogContext()"
                 (pointSelected)="onPointSelected($event)"
             />
             } }

@@ -37,6 +37,7 @@
         [tooltipShowDelay]="300"
         [overlayComponentSelector]="overlayComponentSelector"
         (gridReady)="grid.onServerGridReady($event)"
+        (cellClicked)="onCellClicked($event)"
         (stateUpdated)="grid.onServerStateUpdated($event)"
     />
 </div>

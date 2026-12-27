@@ -16,6 +16,8 @@ The showcase host loads these objects at runtime in manifest preview mode and re
 - `defaultCols` and `defaultRows` set the initial grid size; the host clamps values to its grid bounds.
 - `publishes` and `subscribes` optionally list versioned interop message wire values the widget publishes or subscribes to, so composition validation can check publisher and subscriber links without loading the remote.
 - `hostContractRange` declares the semver range of host widget contracts the widget supports; the current host contract version is `WIDGET_HOST_CONTRACT_VERSION` (`1.1.0`) and must match `configuration/host/runtime-profile.json`.
+- The optional `host().dialog` context added in host contract `1.1.0` is additive, so widgets that treat dialog context as optional and fall back to normal behavior can keep `hostContractRange: "^1.0.0"`.
+- A widget that requires dialog context to function correctly must declare `hostContractRange: "^1.1.0"`, which may require a new immutable release descriptor rather than editing existing descriptors.
 - `requiredSingletons` maps shared runtime packages to semver ranges that must be satisfied by the host runtime profile before a release can activate.
 - `stateSchemaVersion` records the persisted widget state schema version so release descriptors and rollback decisions keep migrations readable across a rollback window.
 - `frame` optionally sets the default `WidgetFrameConfig` for placements of the widget type, with boolean `hideHeader` and `transparentBackground` fields.
