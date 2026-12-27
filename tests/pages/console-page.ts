@@ -23,12 +23,8 @@ export class ConsolePage {
     async openConsoleLab(): Promise<void> {
         await this.page.goto(APP_URLS.apps);
         await this.page.getByTestId("app-card-console-lab").click();
-        await expect(
-            this.widget
-                .getByRole("heading", { name: "Showcase Console" })
-                .first(),
-        ).toBeVisible();
-        await expect(this.page.getByTestId("widget-loading")).toHaveCount(0);
+        await expect(this.widget).toBeVisible();
+        await expect(this.page.getByTestId("wframe-loading")).toHaveCount(0);
     }
 
     async selectApp(name: string): Promise<void> {

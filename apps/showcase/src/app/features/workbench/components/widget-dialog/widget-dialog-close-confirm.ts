@@ -1,10 +1,10 @@
 import { Component, input, output, signal } from "@angular/core";
-import { DsDialog } from "@design-system/overlays";
+import { DsDialog, DsDialogFooter } from "@design-system/overlays";
 import { DsButton } from "@design-system/ui";
 
 @Component({
     selector: "app-widget-dialog-close-confirm",
-    imports: [DsDialog, DsButton],
+    imports: [DsButton, DsDialog, DsDialogFooter],
     template: `
         <ds-dialog
             [open]="open()"
@@ -15,10 +15,7 @@ import { DsButton } from "@design-system/ui";
                 'Close ' + title() + '? Any unsaved changes may be lost.'
             "
         >
-            <div
-                dsDialogFooter
-                style="display: flex; gap: var(--ds-space-2);"
-            >
+            <div dsDialogFooter style="display: flex; gap: var(--ds-space-2);">
                 <ds-button
                     variant="secondary"
                     data-test="wdialog-confirm-cancel"

@@ -205,6 +205,7 @@ test.describe("showcase mobile portrait", () => {
         authorizePage,
         workspacePage,
     }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
         await page.goto(APP_URLS.root);
         await authorizePage.signIn();
         await page.getByTestId("app-card-orders").click();

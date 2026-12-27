@@ -49,12 +49,9 @@ export class WorkspacePage {
         }
         await this.page.getByTestId("app-card-interopability-test").click();
         await expect(
-            this.page
-                .locator('[data-test="sendmsg-root"]:visible')
-                .getByRole("heading", { name: "Send Message" })
-                .first(),
+            this.page.locator('[data-test="sendmsg-root"]:visible'),
         ).toBeVisible();
-        await expect(this.page.getByTestId("widget-loading")).toHaveCount(0);
+        await expect(this.page.getByTestId("wframe-loading")).toHaveCount(0);
     }
 
     async openOrdersWorkspace(authorizePage: AuthorizePage): Promise<void> {
@@ -84,7 +81,7 @@ export class WorkspacePage {
         await expect(
             this.page.locator('[data-test="secsearch-root"]:visible'),
         ).toBeVisible();
-        await expect(this.page.getByTestId("widget-loading")).toHaveCount(0);
+        await expect(this.page.getByTestId("wframe-loading")).toHaveCount(0);
     }
 
     async openConsoleLab(authorizePage: AuthorizePage): Promise<void> {

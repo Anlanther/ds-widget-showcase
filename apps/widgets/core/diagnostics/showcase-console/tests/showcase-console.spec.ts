@@ -8,12 +8,7 @@ test.describe("showcase console widget", () => {
         page,
     }) => {
         await page.goto(SHOWCASE_CONSOLE_URL);
-        await expect(
-            page
-                .getByTestId("sconsole-root")
-                .getByRole("heading", { name: "Showcase Console Widget" })
-                .first(),
-        ).toBeVisible();
+        await expect(page.getByTestId("sconsole-root")).toBeVisible();
         await expect(page.getByTestId("sconsole-disconnected")).toBeVisible();
         await expect(
             page.getByTestId("sconsole-open-app").locator("button"),

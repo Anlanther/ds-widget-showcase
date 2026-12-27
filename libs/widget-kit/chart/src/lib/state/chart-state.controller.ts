@@ -124,15 +124,17 @@ export class ChartStateController {
      * Captures the current series visibility and user x-axis extremes.
      */
     capture(): PersistedChartStatePayload {
+        const chart = this.options.chart;
+        const seriesList = chart.series ?? [];
         const seriesVisibility: Record<string, boolean> = {};
-        this.options.chart.series.forEach((series, index) => {
+        seriesList.forEach((series, index) => {
             seriesVisibility[seriesVisibilityKey(series, index)] =
                 series.visible !== false;
         });
         const pointVisibility: Record<string, boolean> = {};
-        this.options.chart.series.forEach((series, seriesIndex) => {
+        seriesList.forEach((series, seriesIndex) => {
             const seriesKey = seriesVisibilityKey(series, seriesIndex);
-            series.points.forEach((point, pointIndex) => {
+            series.points?.forEach((point, pointIndex) => {
                 const access = point as PointVisibilityAccess;
                 if (access.visible === false) {
                     pointVisibility[
@@ -141,7 +143,7 @@ export class ChartStateController {
                 }
             });
         });
-        const axis = this.options.chart.xAxis[0];
+        const axis = chart.xAxis?.[0];
         const extremes = axis?.getExtremes();
         const min = extremes?.userMin;
         const max = extremes?.userMax;

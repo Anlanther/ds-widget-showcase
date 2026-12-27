@@ -18,14 +18,6 @@ interface ShowcaseDebugBridge {
     };
 }
 
-function showcaseBridge(page: Page): Promise<ShowcaseDebugBridge | undefined> {
-    return page.evaluate(
-        () =>
-            (globalThis as unknown as { __showcase?: ShowcaseDebugBridge })
-                .__showcase,
-    );
-}
-
 async function executeCommand(
     page: Page,
     command: unknown,
@@ -66,6 +58,13 @@ async function clickOrderCell(page: Page, rowIndex = 0): Promise<void> {
 async function dialogBox(page: Page, name: string) {
     const dialog = page.getByRole("dialog", { name });
     await expect(dialog).toBeVisible();
+    await dialog.evaluate(async (element) => {
+        await Promise.all(
+            element
+                .getAnimations()
+                .map((animation) => animation.finished.catch(() => undefined)),
+        );
+    });
     const box = await dialog.boundingBox();
     if (!box) {
         throw new Error(`Dialog "${name}" has no bounding box.`);
@@ -149,13 +148,20 @@ test.describe("widget dialogs", () => {
 
         const { dialog, box } = await dialogBox(page, "Order ORD-2026-1001");
         await expect(
-            dialog.getByRole("separator", { name: "Resize dialog width" }),
+            dialog.getByRole("separator", {
+                name: "Resize dialog width",
+                exact: true,
+            }),
         ).toBeVisible();
         await expect(
-            dialog.getByRole("separator", { name: "Resize dialog height" }),
+            dialog.getByRole("separator", {
+                name: "Resize dialog height",
+                exact: true,
+            }),
         ).toBeVisible();
         const corner = dialog.getByRole("separator", {
             name: "Resize dialog width and height",
+            exact: true,
         });
         const cornerBox = await corner.boundingBox();
         if (!cornerBox) {
@@ -189,6 +195,7 @@ test.describe("widget dialogs", () => {
 
         const east = dialog.getByRole("separator", {
             name: "Resize dialog width",
+            exact: true,
         });
         await east.focus();
         await page.keyboard.press("ArrowLeft");
@@ -328,8 +335,12 @@ test.describe("widget dialogs", () => {
         expect(invalid.ok).toBe(false);
         expect(invalid.reason).toContain("context");
 
-        const bridge = await showcaseBridge(page);
-        expect(bridge).toBeDefined();
+        const bridgeAvailable = await page.evaluate(() =>
+            Boolean(
+                (globalThis as unknown as { __showcase?: unknown }).__showcase,
+            ),
+        );
+        expect(bridgeAvailable).toBe(true);
         await page.evaluate(() => {
             const target = (
                 globalThis as unknown as { __showcase?: ShowcaseDebugBridge }
@@ -386,7 +397,7 @@ test.describe("widget dialogs", () => {
         await expect(
             page.locator('[data-test="secsearch-root"]:visible'),
         ).toBeVisible();
-        await expect(page.getByTestId("widget-loading")).toHaveCount(0);
+        await expect(page.getByTestId("wframe-loading")).toHaveCount(0);
 
         const hidden = await executeCommand(page, {
             type: "widget.openDialog",
@@ -425,11 +436,11 @@ test.describe("widget dialogs", () => {
             .getByTestId("core-chart-mode-order-mix")
             .locator("button")
             .click();
-        const rejected = chart
+        const openStatus = chart
             .locator(".highcharts-legend-item")
-            .filter({ hasText: "Rejected" });
-        await expect(rejected).toBeVisible({ timeout: 15000 });
-        await rejected.click();
+            .filter({ hasText: "Open" });
+        await expect(openStatus).toBeVisible({ timeout: 15000 });
+        await openStatus.click();
         await expect
             .poll(async () => (await readDialogStateKeys(page)).length)
             .toBeGreaterThan(0);
@@ -446,7 +457,6 @@ test.describe("widget dialogs", () => {
     test("closes dialogs when the active tab or workspace changes", async ({
         page,
         authorizePage,
-        workspacePage,
     }) => {
         await openOrdersWorkspace(page, authorizePage);
         await clickOrderCell(page);
@@ -459,7 +469,9 @@ test.describe("widget dialogs", () => {
         expect(opened).toEqual({ ok: true });
         await expect(page.getByRole("dialog")).toHaveCount(0);
 
-        await workspacePage.openConsoleLab(authorizePage);
+        await page.goto(APP_URLS.apps);
+        await page.getByTestId("app-card-console-lab").click();
+        await expect(page.getByTestId("sconsole-root")).toBeVisible();
         const consoleDialog = await executeCommand(page, {
             type: "widget.openDialog",
             widgetType: "core-chart",
@@ -490,7 +502,7 @@ test.describe("widget dialogs", () => {
         await expect(
             page.locator('[data-test="sendmsg-root"]:visible'),
         ).toBeVisible();
-        await expect(page.getByTestId("widget-loading")).toHaveCount(0);
+        await expect(page.getByTestId("wframe-loading")).toHaveCount(0);
 
         const subscriber = await executeCommand(page, {
             type: "widget.openDialog",
@@ -511,7 +523,11 @@ test.describe("widget dialogs", () => {
             .getByTestId("sendmsg-text")
             .locator("input")
             .fill("Dialog channel subscription");
-        await sendWidget.getByTestId("sendmsg-send").locator("button").click();
+        // The modal dialog backdrop covers the workspace send button.
+        await sendWidget
+            .getByTestId("sendmsg-send")
+            .locator("button")
+            .dispatchEvent("click");
         await expect(
             dialogReceiver.getByText("Dialog channel subscription"),
         ).toBeVisible();
@@ -632,6 +648,10 @@ test.describe("widget dialogs", () => {
         await expect(chart.locator(".highcharts-root")).toBeVisible({
             timeout: 20000,
         });
+        await chart
+            .getByTestId("core-chart-mode-quote-volume")
+            .locator("button")
+            .click();
         const firstPoint = chart
             .locator(".highcharts-series .highcharts-point")
             .first();

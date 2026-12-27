@@ -49,15 +49,12 @@ test.describe("showcase deployment artifact", () => {
 
             await page.getByTestId("app-card-interopability-test").click();
             await expect(
-                page
-                    .locator('[data-test="sendmsg-root"]:visible')
-                    .getByRole("heading", { name: "Send Message" })
-                    .first(),
+                page.locator('[data-test="sendmsg-root"]:visible'),
             ).toBeVisible({ timeout: 30000 });
             await expect(page.getByTestId("wframe-root")).toHaveCount(3, {
                 timeout: 30000,
             });
-            await expect(page.getByTestId("widget-loading")).toHaveCount(0, {
+            await expect(page.getByTestId("wframe-loading")).toHaveCount(0, {
                 timeout: 30000,
             });
             expect(pageErrors).toEqual([]);

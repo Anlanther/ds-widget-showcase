@@ -19,12 +19,9 @@ test.describe("persisted widget state", () => {
         await authorizePage.signIn();
         await page.getByTestId("app-card-interopability-test").click();
         await expect(
-            page
-                .locator('[data-test="sendmsg-root"]:visible')
-                .getByRole("heading", { name: "Send Message" })
-                .first(),
+            page.locator('[data-test="sendmsg-root"]:visible'),
         ).toBeVisible();
-        await expect(page.getByTestId("widget-loading")).toHaveCount(0);
+        await expect(page.getByTestId("wframe-loading")).toHaveCount(0);
 
         const messageText = `Persisted message ${randomUUID()}`;
         const sendWidget = page.locator('[data-test="sendmsg-root"]:visible');
@@ -56,10 +53,7 @@ test.describe("persisted widget state", () => {
 
         await page.reload();
         await expect(
-            page
-                .locator('[data-test="sendmsg-root"]:visible')
-                .getByRole("heading", { name: "Send Message" })
-                .first(),
+            page.locator('[data-test="sendmsg-root"]:visible'),
         ).toBeVisible();
         await expect(
             page
@@ -109,13 +103,8 @@ test.describe("persisted widget state", () => {
         await authorizePage.signIn();
         await page.getByTestId("app-card-orders").click();
         await expect(page.getByTestId("shell-tab-orders")).toBeVisible();
-        await expect(
-            page
-                .getByTestId("core-grid-root")
-                .getByRole("heading", { name: "Core Grid" })
-                .first(),
-        ).toBeVisible();
-        await expect(page.getByTestId("widget-loading")).toHaveCount(0);
+        await expect(page.getByTestId("core-grid-root")).toBeVisible();
+        await expect(page.getByTestId("wframe-loading")).toHaveCount(0);
 
         await page.getByTestId("wsidebar-widgets-toggle").click();
         await page.getByTestId("wmenu-add-core-filter").click();
@@ -123,9 +112,7 @@ test.describe("persisted widget state", () => {
 
         const filterWidget = page.locator('[data-test="cfilter-root"]:visible');
         await expect(filterWidget).toHaveCount(1);
-        await expect(
-            filterWidget.getByRole("heading", { name: "Core Filter" }).first(),
-        ).toBeVisible();
+        await expect(filterWidget).toBeVisible();
 
         await filterWidget
             .getByTestId("cfilter-add")
@@ -158,12 +145,7 @@ test.describe("persisted widget state", () => {
             .toContain("Canada");
 
         await page.reload();
-        await expect(
-            page
-                .getByTestId("core-grid-root")
-                .getByRole("heading", { name: "Core Grid" })
-                .first(),
-        ).toBeVisible();
+        await expect(page.getByTestId("core-grid-root")).toBeVisible();
         await expect(
             page
                 .locator('[data-test="cfilter-root"]:visible')

@@ -94,7 +94,7 @@ test.describe("release resilience", () => {
 
         await openResearchWorkspaceApp(page);
         const unavailable = page
-            .getByTestId("widget-unavailable")
+            .getByTestId("wframe-error")
             .filter({ hasText: "Security Search" });
         await expect(unavailable).toBeVisible();
         await expect(unavailable).toContainText("Simulated broken remote");
@@ -209,11 +209,11 @@ test.describe("release resilience", () => {
         );
         await expect(securitySearch).toBeVisible();
         const failedCreditRatings = page
-            .getByTestId("widget-loading-error")
+            .getByTestId("wframe-error")
             .filter({ hasText: "Credit Ratings" });
         await expect(failedCreditRatings).toBeVisible({ timeout: 15000 });
         await expect(
-            failedCreditRatings.getByTestId("widget-retry"),
+            failedCreditRatings.getByTestId("wframe-retry"),
         ).toBeVisible();
         await expectWidgetStateFillsHost(failedCreditRatings);
         const exposure = page.locator('[data-test="pfexpo-root"]:visible');
@@ -264,16 +264,16 @@ test.describe("release resilience", () => {
             page.locator('[data-test="core-chart-root"]:visible'),
         ).toBeVisible();
         await expect(
-            page.locator('[data-test="widget-loading-error"]:visible'),
+            page.locator('[data-test="wframe-error"]:visible'),
         ).toHaveCount(0);
 
         await page.getByTestId("shell-tab-research-workspace").click();
         failCreditRatings = false;
         const errorCard = page
-            .locator('[data-test="widget-loading-error"]:visible')
+            .locator('[data-test="wframe-error"]:visible')
             .filter({ hasText: "Credit Ratings" });
         await expect(errorCard).toBeVisible();
-        await errorCard.getByTestId("widget-retry").click();
+        await errorCard.getByTestId("wframe-retry").click();
         const creditRatings = page.locator(
             '[data-test="credrat-root"]:visible',
         );

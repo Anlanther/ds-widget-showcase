@@ -44,7 +44,7 @@ test.describe("research workspace composition", () => {
         await expect(
             page.locator('[data-test="secsearch-root"]:visible'),
         ).toBeVisible();
-        await expect(page.getByTestId("widget-loading")).toHaveCount(0);
+        await expect(page.getByTestId("wframe-loading")).toHaveCount(0);
 
         const creditRatings = page.locator(
             '[data-test="credrat-root"]:visible',
@@ -216,7 +216,7 @@ test.describe("research workspace composition", () => {
         await expect(
             page.locator('[data-test="secsearch-root"]:visible'),
         ).toBeVisible();
-        await expect(page.getByTestId("widget-loading")).toHaveCount(0);
+        await expect(page.getByTestId("wframe-loading")).toHaveCount(0);
         await expect(page.locator('[data-test="credrat-root"]')).toHaveCount(0);
         await expect(page.locator('[data-test="pfexpo-root"]')).toHaveCount(0);
 

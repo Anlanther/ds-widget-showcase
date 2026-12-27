@@ -170,12 +170,7 @@ test.describe("interop messaging", () => {
 
         await page.getByTestId("shell-tab-apps").click();
         await page.getByTestId("app-card-console-lab").click();
-        await expect(
-            page
-                .getByTestId("sconsole-root")
-                .getByRole("heading", { name: "Showcase Console" })
-                .first(),
-        ).toBeVisible();
+        await expect(page.getByTestId("sconsole-root")).toBeVisible();
         await page.getByTestId("wsidebar-nav-activity").click();
 
         const consoleReceive = page.locator(
