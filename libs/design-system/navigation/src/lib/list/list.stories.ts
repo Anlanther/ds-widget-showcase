@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/angular-vite";
+import { DsBadge } from "@design-system/ui";
 import { DsList } from "./list";
-import { DsListItem } from "./list-item";
+import { DsListItem, DsListItemTrailing } from "./list-item";
 
 const meta: Meta<DsList> = {
     title: "Components/List",
@@ -18,7 +19,9 @@ const meta: Meta<DsList> = {
     },
     render: (args) => ({
         props: args,
-        moduleMetadata: { imports: [DsList, DsListItem] },
+        moduleMetadata: {
+            imports: [DsBadge, DsList, DsListItem, DsListItemTrailing],
+        },
         template: `
             <ds-list
                 [dense]="dense"
@@ -43,6 +46,19 @@ const meta: Meta<DsList> = {
                     [clickable]="true"
                     trailingIcon="chevron-right"
                 />
+                <ds-list-item
+                    heading="Alerts"
+                    description="Unread notifications"
+                    icon="bell"
+                    [clickable]="true"
+                >
+                    <ds-badge
+                        dsListItemTrailing
+                        variant="danger"
+                        size="sm"
+                        label="3"
+                    />
+                </ds-list-item>
                 <ds-list-item
                     heading="Settings"
                     icon="settings"

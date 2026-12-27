@@ -1,4 +1,8 @@
-import { DsTreeDropPosition, DsTreeItem } from "./tree.types";
+import {
+    DsTreeDropPosition,
+    DsTreeItem,
+    DsTreeSlotContext,
+} from "./tree.types";
 
 const INTERACTIVE_SELECTOR =
     "button, input, textarea, select, a, [contenteditable='true'], [data-ds-tree-no-drag]";
@@ -37,6 +41,24 @@ export interface DsTreeRemoval {
     readonly index: number;
 }
 
+export function treeNodeElementId(treeId: string, nodeId: string): string {
+    return `${treeId}-node-${encodeURIComponent(nodeId)}`;
+}
+
+export function treeRenameElementId(treeId: string, nodeId: string): string {
+    return `${treeId}-rename-${encodeURIComponent(nodeId)}`;
+}
+
+export function treeSlotContext(node: DsTreeViewNode): DsTreeSlotContext {
+    return {
+        $implicit: node.item,
+        item: node.item,
+        level: node.level,
+        expanded: node.isExpanded,
+        hasChildren: node.hasChildren,
+    };
+}
+
 export function buildTreeView(
     items: readonly DsTreeItem[],
     expandedIds: ReadonlySet<string>,
@@ -49,7 +71,9 @@ export function buildTreeView(
         level: number,
     ): void => {
         siblings.forEach((item, index) => {
-            const hasChildren = Boolean(item.children && item.children.length > 0);
+            const hasChildren = Boolean(
+                item.children && item.children.length > 0,
+            );
             const isExpanded = hasChildren && expandedIds.has(item.id);
             nodes.push({
                 item,
@@ -213,7 +237,12 @@ function insertSibling(
         if (!entry.children?.length) {
             return entry;
         }
-        const children = insertSibling(entry.children, item, targetId, position);
+        const children = insertSibling(
+            entry.children,
+            item,
+            targetId,
+            position,
+        );
         if (children !== entry.children) {
             changed = true;
             return { ...entry, children };

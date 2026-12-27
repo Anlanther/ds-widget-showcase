@@ -6,6 +6,16 @@ export const USER_ROLES = [
 
 export type UserRole = (typeof USER_ROLES)[number];
 
+export const USER_ROLE_LABELS: Readonly<Record<UserRole, string>> = {
+    "workspace-admin": "Workspace admin",
+    "workspace-member": "Workspace member",
+    "workspace-viewer": "Workspace viewer",
+};
+
+export function userRoleLabel(role: UserRole): string {
+    return USER_ROLE_LABELS[role];
+}
+
 export interface WorkspaceCapabilities {
     readonly manageWidgets: boolean;
     readonly manageWorkspaces: boolean;

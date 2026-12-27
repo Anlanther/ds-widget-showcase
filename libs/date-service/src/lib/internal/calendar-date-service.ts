@@ -4,6 +4,9 @@ import type {
     DateOptions,
     FormatOptions,
     ParseOptions,
+    Weekday,
+    WeekdayLabel,
+    WeekdayLabelsOptions,
 } from "../date-service.types";
 import {
     extremeDate,
@@ -11,7 +14,10 @@ import {
     requireValid,
     resolveDateTime,
     resolvePair,
+    validateWeekStartsOn,
 } from "./helpers";
+
+const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /**
  * Creation, parsing, conversion, formatting, comparison, and selection methods.
@@ -28,12 +34,53 @@ export abstract class CalendarDateService {
         return CalendarDateService.now(zone).startOf("day");
     }
 
+    /** Current calendar date in ISO `yyyy-MM-dd` format, optionally in a zone. */
+    static todayISO(zone?: string): string {
+        return (
+            CalendarDateService.toISODate(CalendarDateService.today(zone)) ?? ""
+        );
+    }
+
     /**
      * Parse a date input into a `DateTime`. ISO strings are tried first, followed by
      * RFC 2822, HTTP, and SQL formats, unless an explicit `format` is provided.
      */
     static parse(value: DateInput, options: ParseOptions = {}): DateTime {
         return parseDateTime(value, options);
+    }
+
+    /**
+     * Parse a strict ISO calendar date (`yyyy-MM-dd`). Returns an invalid `DateTime`
+     * when the input is not an exact calendar date.
+     */
+    static parseISODate(value: string, options: DateOptions = {}): DateTime {
+        const trimmed = value.trim();
+        if (!ISO_DATE_PATTERN.test(trimmed)) {
+            return DateTime.invalid("Unable to parse ISO date", value);
+        }
+        const dt = parseDateTime(trimmed, {
+            format: "yyyy-MM-dd",
+            zone: options.zone,
+        });
+        if (!dt.isValid || dt.toISODate() !== trimmed) {
+            return DateTime.invalid("Unable to parse ISO date", value);
+        }
+        return dt;
+    }
+
+    /**
+     * Create a date from calendar parts. `month` is 1 (January) through 12 (December).
+     */
+    static fromParts(
+        year: number,
+        month: number,
+        day: number,
+        options: DateOptions = {},
+    ): DateTime {
+        return DateTime.fromObject(
+            { year, month, day },
+            { zone: options.zone },
+        );
     }
 
     /** Whether the input can be parsed into a valid date. */
@@ -143,6 +190,38 @@ export abstract class CalendarDateService {
         options: FormatOptions = {},
     ): string {
         return CalendarDateService.toLocaleString(value, format, options);
+    }
+
+    /** Short and long weekday names ordered from `weekStartsOn`. */
+    static weekdayLabels(options: WeekdayLabelsOptions = {}): WeekdayLabel[] {
+        const weekStartsOn: Weekday = options.weekStartsOn ?? 1;
+        validateWeekStartsOn(weekStartsOn);
+        const reference = DateTime.fromISO("2024-01-07", {
+            zone: options.zone ?? "UTC",
+        });
+        const formatOptions: FormatOptions = {
+            locale: options.locale,
+            zone: options.zone,
+        };
+        const labels: WeekdayLabel[] = [];
+        for (let index = 0; index < 7; index += 1) {
+            const date = reference.plus({
+                days: (weekStartsOn + index) % 7,
+            });
+            labels.push({
+                short: CalendarDateService.toLocaleString(
+                    date,
+                    { weekday: "short" },
+                    formatOptions,
+                ),
+                long: CalendarDateService.toLocaleString(
+                    date,
+                    { weekday: "long" },
+                    formatOptions,
+                ),
+            });
+        }
+        return labels;
     }
 
     static isBefore(start: DateInput, end: DateInput): boolean {

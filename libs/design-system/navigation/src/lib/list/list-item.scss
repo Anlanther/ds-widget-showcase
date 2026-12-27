@@ -10,15 +10,20 @@
     display: flex;
     align-items: center;
     gap: var(--ds-space-3);
+    width: 100%;
     min-width: 0;
     min-height: var(--ds-control-height);
     @include ds.touch-target;
     padding: var(--ds-list-item-padding-block, var(--ds-control-padding-y))
         calc(var(--ds-space-3) + var(--ds-list-inline-inset, 0px));
+    border: 0;
     border-bottom: var(--ds-list-item-border, 0);
+    background: transparent;
     color: var(--ds-color-text);
+    font: inherit;
     font-size: var(--ds-font-size-md);
     line-height: var(--ds-line-height-normal);
+    text-align: left;
     text-decoration: none;
     transition:
         background-color var(--ds-motion-duration-fast)
@@ -68,6 +73,13 @@
 .ds-list-item__trailing {
     flex: none;
     color: var(--ds-color-text-muted);
+}
+
+.ds-list-item__trailing-slot {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ds-space-2);
 }
 
 .ds-list-item__text {

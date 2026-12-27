@@ -26,7 +26,7 @@ import { provideDesignSystem } from "@design-system/ui";
 export const appConfig: ApplicationConfig = {
     providers: [
         provideDesignSystem({
-            theme: "amber-sand",
+            theme: "ember-clay",
             colorScheme: "dark",
             density: "md",
             tokens: {
@@ -44,14 +44,14 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-Valid `theme` values come from `DS_THEMES`: `indigo-slate`, `amber-sand`, and `sage-mist`.
+Valid `theme` values come from `DS_THEMES`: `indigo-slate`, `ember-clay`, and `teal-pine`.
 `colorScheme` accepts `light` or `dark`.
 `density` accepts `sm` (16px), `md` (24px), or `lg` (32px).
 `tokens` and `densityScales` are deep partial overrides merged over the selected token library and color scheme.
 
 ## Switch or override at runtime
 
-The showcase user menu in the top bar exposes token library items that route through `DesignSystemPreferencesService.setTheme()` and a light/dark toggle item that routes through `DesignSystemPreferencesService.setColorScheme()`; the preference service updates `DsDesignSystemService` and persists the change.
+The showcase user menu in the top bar exposes token library items that route through `DesignSystemPreferencesService.setTheme()` and a checked `Dark mode` toggle item that stays open and routes through `DesignSystemPreferencesService.setColorScheme()`; the preference service updates `DsDesignSystemService` and persists the change.
 For the complete top bar interaction flow, see [top-bar-controls.md](./top-bar-controls.md).
 Use the service directly when a widget or feature needs runtime control.
 
@@ -92,12 +92,12 @@ The service exposes read-only `theme`, `colorScheme`, `tokens`, `densityScales`,
 
 ## Scope tokens to a subtree
 
-The generated static CSS includes `[data-ds-theme='indigo-slate']`, `[data-ds-theme='amber-sand']`, and `[data-ds-theme='sage-mist']` blocks.
+The generated static CSS includes `[data-ds-theme='indigo-slate']`, `[data-ds-theme='ember-clay']`, and `[data-ds-theme='teal-pine']` blocks.
 It also includes `[data-ds-color-scheme='light']` and `[data-ds-color-scheme='dark']` blocks plus combined theme and dark scheme selectors.
 Setting `data-ds-theme` or `data-ds-color-scheme` on any subtree applies those tokens below it, including to remotely loaded widgets rendered inside that subtree.
 
 ```html
-<section data-ds-theme="sage-mist">
+<section data-ds-theme="teal-pine">
     <app-remote-widget
         [type]="'send-message'"
         [widget]="widget"
@@ -129,8 +129,8 @@ Theme values live in one JSON file per token library:
 
 ```text
 libs/design-system/tokens/themes/indigo-slate.json
-libs/design-system/tokens/themes/amber-sand.json
-libs/design-system/tokens/themes/sage-mist.json
+libs/design-system/tokens/themes/ember-clay.json
+libs/design-system/tokens/themes/teal-pine.json
 ```
 
 Shared dimension values live in:
@@ -152,7 +152,7 @@ npx nx run design-system-tokens:generate
 npx nx run design-system-tokens:check-generated
 ```
 
-Do not edit `libs/design-system/tokens/src/lib/generated/themes.ts` or `libs/design-system/tokens/tokens.css` by hand.
+Do not edit `libs/design-system/tokens/src/lib/generated/themes/` or `libs/design-system/tokens/tokens.css` by hand.
 When adding a new token key, update the matching interface in `libs/design-system/tokens/src/lib/types.ts` as well.
 
 ## Consume tokens in widgets

@@ -12,6 +12,7 @@ import { DsHeader, DsHeaderAction } from "../header/header";
 
 export type DsCardVariant = "default" | "outlined" | "elevated" | "filled";
 export type DsCardPadding = "none" | "sm" | "md" | "lg";
+export type DsCardSizing = "content" | "fill";
 export type DsCardIconTone = DsBadgeVariant;
 
 const ACCENT_TONE_KEY = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -52,6 +53,7 @@ export class DsCardHeaderAction {}
     styleUrl: "./card.scss",
     host: {
         "[attr.data-ds-density]": "size() ?? null",
+        "[attr.data-sizing]": "sizing()",
         "[style.--ds-card-inset]": "paddingCss()",
     },
 })
@@ -62,6 +64,7 @@ export class DsCard {
     readonly variant = input<DsCardVariant>("default");
     readonly size = input<DsSize | undefined>(undefined);
     readonly padding = input<DsCardPadding>("md");
+    readonly sizing = input<DsCardSizing>("content");
     readonly heading = input<string | undefined>(undefined);
     readonly subheading = input<string | undefined>(undefined);
     readonly icon = input<string | undefined>(undefined);

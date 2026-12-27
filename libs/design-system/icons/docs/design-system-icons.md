@@ -1,24 +1,28 @@
 # Design System Icons
 
 `@design-system/icons` is the framework-agnostic icon package for the design system.
-It owns the icon definition types, the built-in SVG icon registry, and the fallback icon name.
+It owns the icon definition types, the categorized built-in SVG icon registry, and the fallback icon name.
 It has no Angular dependency and depends only on `tslib`.
 
 ## Package layout
 
 - `src/index.ts` is the public API entry point and re-exports `src/lib/icons.ts`.
-- `src/lib/icons.ts` defines the icon types, the built-in icon registry, and the fallback icon name.
+- `src/lib/icons.ts` composes the category registries, publishes `DS_ICON_CATEGORIES` and `DS_DEFAULT_ICONS`, and defines the fallback icon name.
+- `src/lib/icon-types.ts` defines `DsIconDefinition`, `DsIconRegistry`, and the internal freeze and duplicate-name helpers.
+- `src/lib/categories/` contains one registry per functional category: `navigation.ts`, `actions.ts`, `status.ts`, `data.ts`, `collaboration.ts`, and `general.ts`.
 - `docs/design-system-icons.md` is this document.
 
 ## Public API
 
-| Export                  | Kind      | Purpose                                                                             |
-| ----------------------- | --------- | ----------------------------------------------------------------------------------- |
-| `DsIconDefinition`      | Interface | One icon definition: SVG path data plus optional `viewBox` and `filled` properties. |
-| `DsIconRegistry`        | Type      | Read-only map from icon name to `DsIconDefinition`.                                 |
-| `DsBuiltInIconName`     | Type      | Union of the names defined in the built-in registry.                                |
-| `DS_DEFAULT_ICONS`      | Constant  | Deep-frozen built-in `DsIconRegistry` used as the default icon set.                 |
-| `DS_FALLBACK_ICON_NAME` | Constant  | Name of the fallback icon, `circle`, resolved when a requested icon is unknown.     |
+| Export                  | Kind      | Purpose                                                                                |
+| ----------------------- | --------- | -------------------------------------------------------------------------------------- |
+| `DsIconDefinition`      | Interface | One icon definition: SVG path data plus optional `viewBox` and `filled` properties.    |
+| `DsIconRegistry`        | Type      | Read-only map from icon name to `DsIconDefinition`.                                    |
+| `DsBuiltInIconName`     | Type      | Union of the names defined in the composed built-in registry.                          |
+| `DsIconCategory`        | Type      | Union of the built-in category IDs defined by `DS_ICON_CATEGORIES`.                    |
+| `DS_ICON_CATEGORIES`    | Constant  | Deep-frozen map from category ID to the built-in registries in that category.          |
+| `DS_DEFAULT_ICONS`      | Constant  | Deep-frozen built-in `DsIconRegistry` containing every icon from `DS_ICON_CATEGORIES`. |
+| `DS_FALLBACK_ICON_NAME` | Constant  | Name of the fallback icon, `circle`, resolved when a requested icon is unknown.        |
 
 ## Icon definitions
 
@@ -38,23 +42,25 @@ export const brand: DsIconDefinition = {
 - `filled` defaults to stroked rendering; set it to `true` for icons that fill with the current text color instead of stroking.
 - Every built-in icon is a 24x24 stroked definition except `drag-handle` and `star-filled`, which set `filled: true`.
 
-## Built-in icons
+## Built-in icon categories
 
-The built-in registry defines the following names:
+The built-in registry defines 64 icons across six functional categories.
+Categories describe intended UI and workflow usage for the built-in set:
 
-```text
-activity, alert-triangle, bell, calendar, chart, check, chevron-down,
-chevron-left, chevron-right, chevron-up, chevrons-left, chevrons-right,
-circle, clock, code, database, download, drag-handle, edit, eye, file,
-folder, grid, heart, help-circle, home, inbox, info, layers, lock, mail,
-menu, minus, moon, more-horizontal, palette, plus, refresh, search, settings,
-shield, sliders, sparkles, star, star-filled, sun, tag, target, trash,
-trend-down, trend-up, upload, user, users, x, zap
-```
+| Category        | Purpose                                                   | Icons                                                                                                                                                                                   |
+| --------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `navigation`    | Orientation, menus, containers, and layout controls.      | `arrow-down`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`, `chevrons-left`, `chevrons-right`, `folder`, `grid`, `home`, `layers`, `menu`, `more-horizontal`, `square` |
+| `actions`       | Commands, editing, toolbars, settings, and data actions.  | `check`, `copy`, `download`, `drag-handle`, `edit`, `eye`, `minus`, `paperclip`, `plus`, `refresh`, `search`, `send`, `settings`, `sliders`, `trash`, `upload`, `x`                     |
+| `status`        | State, feedback, security, favourites, and signals.       | `activity`, `alert-triangle`, `circle`, `heart`, `help-circle`, `info`, `lock`, `shield`, `star`, `star-filled`, `target`, `thumbs-down`, `thumbs-up`, `zap`                            |
+| `data`          | Data, analytics, reporting, and time-oriented workflows.  | `calendar`, `chart`, `clock`, `database`, `file`, `inbox`, `tag`, `trend-down`, `trend-up`                                                                                              |
+| `collaboration` | People, messaging, and notifications.                     | `bell`, `mail`, `message-square`, `user`, `users`                                                                                                                                       |
+| `general`       | Appearance, assistant/AI, and developer-tool affordances. | `code`, `moon`, `palette`, `sparkles`, `sun`                                                                                                                                            |
 
-`src/lib/icons.ts` is the canonical source for these names.
-The registry is declared with `as const satisfies DsIconRegistry`, so `DsBuiltInIconName` stays in sync with the definitions.
-`DS_DEFAULT_ICONS` is deep-frozen to prevent consumers from mutating the shared default definitions.
+`DS_ICON_CATEGORIES` is the deep-frozen map of category ID to category registry.
+`DS_DEFAULT_ICONS` merges every category registry and is deep-frozen to prevent consumers from mutating the shared default definitions.
+`src/lib/icons.ts` guards against duplicate icon names across categories when the package is loaded.
+Category metadata describes the built-in icons only; custom icons registered by applications remain plain `DsIconRegistry` entries.
+`src/lib/icons.ts` and the files under `src/lib/categories/` are the canonical source for these names.
 
 ## Rendering with `ds-icon`
 
@@ -90,15 +96,17 @@ export const appConfig: ApplicationConfig = {
 `provideDesignSystem({ icons })` merges the provided definitions over `DS_DEFAULT_ICONS`.
 To add or replace icons at runtime, use `DsDesignSystemService.registerIcons(icons)`, which merges into the current registry and updates consumers reactively.
 `DsDesignSystemService.configure({ icons })` resets the registry to `DS_DEFAULT_ICONS` merged with the configured icons, and `reset()` restores the default registry.
+Custom icons do not appear in `DS_ICON_CATEGORIES`; that map describes the built-in icon set.
 Prefer semantic icon names that are independent of a specific visual rendering.
 
 ## Adding an icon
 
-1. Add the definition to the `ICONS` object in `libs/design-system/icons/src/lib/icons.ts`.
-2. Provide a `paths` array and include `viewBox` or `filled` only when the icon needs a non-default value.
-3. Rely on `DsIconRegistry` typing, the `as const satisfies` check, and the deep-frozen `DS_DEFAULT_ICONS` export.
+1. Choose the matching functional category file under `libs/design-system/icons/src/lib/categories/`: `navigation`, `actions`, `status`, `data`, `collaboration`, or `general`.
+2. Add the definition to that file's exported category registry.
+3. Rely on `DsIconRegistry` typing, the `as const satisfies` check, the duplicate-name guard, and the deep-frozen `DS_DEFAULT_ICONS` export.
 4. Keep built-in icons framework-agnostic and do not import Angular or UI code into this package.
-5. Verify consumers that reference the new icon through `ds-icon` or `DsBuiltInIconName`.
+5. Prefer semantic names independent of a specific visual rendering, and do not rename existing built-in icon keys.
+6. Verify consumers that reference the new icon through `ds-icon` or `DsBuiltInIconName`, and confirm the icon appears in the `AllByCategory` Storybook story.
 
 ## Dependency and release
 
@@ -116,4 +124,5 @@ npx nx run-many -t lint
 npx nx run-many -t build --skip-nx-cache
 ```
 
-The workspace has no unit test target for this package yet; verify rendering changes in Storybook and showcase using the affected icon names.
+Verify each built-in icon appears in exactly one `DS_ICON_CATEGORIES` entry and that `DsBuiltInIconName` still resolves to the expected union.
+The workspace has no unit test target for this package yet; verify rendering and category changes in Storybook and showcase using the affected icon names.

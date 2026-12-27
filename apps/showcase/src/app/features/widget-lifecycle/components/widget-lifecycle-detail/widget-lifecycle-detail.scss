@@ -1,0 +1,38 @@
+@use "index" as ds;
+
+:host {
+    display: contents;
+}
+
+.widget-lifecycle__detail {
+    @include ds.surface();
+    @include ds.stack(4);
+    min-width: 0;
+    padding: var(--ds-space-5);
+}
+
+.detail-header {
+    @include ds.stack(2);
+}
+
+.detail-header__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--ds-space-3);
+}
+
+.detail-header__title h2 {
+    margin: 0;
+}
+
+.meta {
+    @include ds.muted-text(sm);
+}
+
+@include ds.breakpoint-down(md) {
+    .widget-lifecycle__detail {
+        padding: var(--ds-space-3);
+    }
+}

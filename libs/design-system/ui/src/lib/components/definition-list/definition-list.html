@@ -1,0 +1,10 @@
+<dl class="ds-definition-list">
+    @for (item of items(); track item) {
+    <div class="ds-definition-list__item">
+        <dt class="ds-definition-list__label">{{ item.label() }}</dt>
+        <dd class="ds-definition-list__value">
+            <ng-container [ngTemplateOutlet]="item.template" />
+        </dd>
+    </div>
+    }
+</dl>

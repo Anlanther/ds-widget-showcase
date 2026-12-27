@@ -1,0 +1,14 @@
+@use "index" as ds;
+
+:host {
+    display: contents;
+}
+
+.compedit-result__description {
+    @include ds.muted-text(sm);
+    margin: 0;
+}
+
+.compedit-result__footer {
+    width: 100%;
+}

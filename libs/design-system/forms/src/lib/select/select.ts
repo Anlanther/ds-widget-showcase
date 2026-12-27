@@ -1,7 +1,6 @@
 import {
     Component,
     DestroyRef,
-    ElementRef,
     TemplateRef,
     computed,
     effect,
@@ -15,28 +14,35 @@ import {
 } from "@angular/core";
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import { DsSize } from "@design-system/tokens";
-import { DsIcon } from "@design-system/ui";
+import { DsOverlayPlacement, DsOverlayService } from "@design-system/overlays";
+import { DsSelectPanel } from "./component/select-panel/select-panel";
+import { DsSelectTrigger } from "./component/select-trigger/select-trigger";
+import { DsSelectOverlay } from "./select-overlay";
+import type { DsSelectOption, DsSelectValue } from "./select.types";
+import { DsSelectTypeahead } from "./select-typeahead";
 import {
-    DsOverlayPlacement,
-    DsOverlayRef,
-    DsOverlayService,
-} from "@design-system/overlays";
+    boundaryActiveIndex,
+    clearedSelectionValue,
+    initialActiveIndex,
+    moveActiveIndex,
+    nextSelectionValue,
+    normalizeSelectValue,
+    resolveSelectKeyAction,
+    runSelectKeyAction,
+    selectDisplayText,
+    selectOptionId,
+    selectSelectedIcon,
+    selectedSelectOptions,
+    selectedSelectValues,
+} from "./select.utils";
 
-export interface DsSelectOption {
-    readonly value: string;
-    readonly label: string;
-    readonly description?: string;
-    readonly icon?: string;
-    readonly disabled?: boolean;
-}
-
-export type DsSelectValue = string | readonly string[] | null;
+export type { DsSelectOption, DsSelectValue } from "./select.types";
 
 let nextSelectId = 0;
 
 @Component({
     selector: "ds-select",
-    imports: [DsIcon],
+    imports: [DsSelectPanel, DsSelectTrigger],
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,
@@ -51,20 +57,15 @@ let nextSelectId = 0;
     },
 })
 export class DsSelect implements ControlValueAccessor {
-    private readonly overlayService = inject(DsOverlayService);
+    private readonly overlay = new DsSelectOverlay(inject(DsOverlayService));
+    private readonly typeahead = new DsSelectTypeahead();
     private readonly fallbackId = `ds-select-${++nextSelectId}`;
-    private readonly controlRef =
-        viewChild<ElementRef<HTMLDivElement>>("controlEl");
-    private readonly triggerRef =
-        viewChild<ElementRef<HTMLButtonElement>>("triggerEl");
+    private readonly triggerRef = viewChild(DsSelectTrigger);
     private readonly templateRef =
         viewChild<TemplateRef<unknown>>("overlayTemplate");
     private readonly formDisabled = signal(false);
     private onChange: (value: DsSelectValue) => void = () => undefined;
     private onTouched: () => void = () => undefined;
-    private overlayRef: DsOverlayRef | null = null;
-    private typeaheadBuffer = "";
-    private typeaheadTimer: ReturnType<typeof setTimeout> | null = null;
 
     readonly options = input<readonly DsSelectOption[]>([]);
     readonly value = model<DsSelectValue>(null);
@@ -101,6 +102,7 @@ export class DsSelect implements ControlValueAccessor {
     );
     protected readonly labelId = `${this.fallbackId}-label`;
     protected readonly panelId = `${this.fallbackId}-panel`;
+    protected readonly optionIdPrefix = this.fallbackId;
     protected readonly hintId = `${this.fallbackId}-hint`;
     protected readonly errorId = `${this.fallbackId}-error`;
     protected readonly isDisabled = computed(
@@ -109,75 +111,48 @@ export class DsSelect implements ControlValueAccessor {
     protected readonly isInvalid = computed(
         () => Boolean(this.error()) || this.invalid(),
     );
-    protected readonly selectedValues = computed<readonly string[]>(() => {
-        const current = this.value();
-        if (Array.isArray(current)) {
-            return current;
-        }
-        if (typeof current === "string" && current.length > 0) {
-            return [current];
-        }
-        return [];
-    });
-    protected readonly selectedOptions = computed(() => {
-        const values = this.selectedValues();
-        return this.options().filter((option) => values.includes(option.value));
-    });
-    protected readonly hasValue = computed(
-        () => this.selectedOptions().length > 0,
-    );
-    protected readonly displayText = computed(() => {
-        const selected = this.selectedOptions();
-        if (selected.length === 0) {
-            return this.placeholder();
-        }
-        return selected.map((option) => option.label).join(", ");
-    });
-    protected readonly selectedIcon = computed(() => {
-        const selected = this.selectedOptions();
-        return selected.length === 1 ? selected[0].icon : undefined;
+    protected readonly selection = computed(() => {
+        const values = selectedSelectValues(this.value());
+        const selected = selectedSelectOptions(this.options(), values);
+        return {
+            values,
+            hasValue: selected.length > 0,
+            showClear:
+                this.clearable() &&
+                selected.length > 0 &&
+                !this.isDisabled() &&
+                !this.readonly(),
+            displayText: selectDisplayText(selected, this.placeholder()),
+            icon: selectSelectedIcon(selected),
+        };
     });
     protected readonly activeOptionId = computed(() => {
         const index = this.activeIndex();
-        return this.open() && index >= 0 ? this.optionId(index) : null;
-    });
-    protected readonly describedBy = computed(() => {
-        if (this.error()) {
-            return this.errorId;
-        }
-        if (this.hint()) {
-            return this.hintId;
-        }
-        return null;
+        return this.open() && index >= 0
+            ? selectOptionId(this.optionIdPrefix, index)
+            : null;
     });
 
     constructor() {
         effect(() => {
             const open = this.open();
             const template = this.templateRef();
-            const control = this.controlRef()?.nativeElement;
-            if (open && template && control && !this.overlayRef) {
-                this.openOverlay(template, control);
-            } else if (!open && this.overlayRef) {
-                this.overlayRef.close("programmatic");
+            const trigger = this.triggerRef();
+            if (open && template && trigger && !this.overlay.isOpen) {
+                this.openOverlay(template, trigger.hostElement);
+            } else if (!open && this.overlay.isOpen) {
+                this.overlay.close("programmatic");
             }
         });
 
         inject(DestroyRef).onDestroy(() => {
-            this.clearTypeaheadTimer();
-            this.overlayRef?.close("programmatic");
-            this.overlayRef = null;
+            this.typeahead.destroy();
+            this.overlay.destroy();
         });
     }
 
     writeValue(value: unknown): void {
-        if (Array.isArray(value)) {
-            this.value.set([...value] as string[]);
-        } else if (typeof value === "string") {
-            this.value.set(value);
-        } else {
-            this.value.set(null);
-        }
+        this.value.set(normalizeSelectValue(value));
     }
 
     registerOnChange(fn: (value: DsSelectValue) => void): void {
@@ -192,20 +167,12 @@ export class DsSelect implements ControlValueAccessor {
         this.formDisabled.set(isDisabled);
     }
 
-    protected optionId(index: number): string {
-        return `${this.fallbackId}-option-${index}`;
-    }
-
-    protected isSelected(value: string): boolean {
-        return this.selectedValues().includes(value);
-    }
-
     protected onTriggerClick(): void {
         if (this.isDisabled() || this.readonly()) {
             return;
         }
         if (this.open()) {
-            this.closeOverlay("trigger");
+            this.overlay.close("trigger");
         } else {
             this.openPanel();
         }
@@ -215,122 +182,61 @@ export class DsSelect implements ControlValueAccessor {
         if (this.isDisabled()) {
             return;
         }
-        switch (event.key) {
-            case "ArrowDown": {
-                event.preventDefault();
-                if (this.open()) {
-                    this.moveActive(1);
-                } else {
-                    this.openPanel();
+        const action = resolveSelectKeyAction(event, this.open());
+        if (!action) {
+            return;
+        }
+        if (action.type !== "typeahead" && action.type !== "close") {
+            event.preventDefault();
+        }
+        runSelectKeyAction(action, {
+            open: () => this.openPanel(),
+            close: () => this.overlay.close("blur"),
+            move: (delta) =>
+                this.activeIndex.set(
+                    moveActiveIndex(this.options(), this.activeIndex(), delta),
+                ),
+            boundary: (boundary) => {
+                const index = boundaryActiveIndex(this.options(), boundary);
+                if (index >= 0) {
+                    this.activeIndex.set(index);
                 }
-                return;
-            }
-            case "ArrowUp": {
-                event.preventDefault();
-                if (this.open()) {
-                    this.moveActive(-1);
-                } else {
-                    this.openPanel();
-                }
-                return;
-            }
-            case "Home": {
-                if (this.open()) {
-                    event.preventDefault();
-                    this.focusBoundary("first");
-                }
-                return;
-            }
-            case "End": {
-                if (this.open()) {
-                    event.preventDefault();
-                    this.focusBoundary("last");
-                }
-                return;
-            }
-            case "Enter":
-            case " ": {
-                event.preventDefault();
-                if (!this.open()) {
-                    this.openPanel();
-                    return;
-                }
+            },
+            select: () => {
                 const option = this.options()[this.activeIndex()];
                 if (option) {
                     this.selectOption(option);
                 }
-                return;
-            }
-            case "Tab": {
-                if (this.open()) {
-                    this.closeOverlay("blur");
-                }
-                return;
-            }
-            default: {
-                if (
-                    event.key.length === 1 &&
-                    !event.ctrlKey &&
-                    !event.metaKey &&
-                    !event.altKey
-                ) {
-                    this.typeahead(event.key);
-                }
-            }
-        }
+            },
+            typeahead: (character) => this.startTypeahead(character),
+        });
     }
 
-    protected onOptionPointerEnter(
-        index: number,
-        option: DsSelectOption,
-    ): void {
-        if (!option.disabled) {
-            this.activeIndex.set(index);
-        }
+    protected onOptionHover(index: number): void {
+        this.activeIndex.set(index);
     }
 
     protected selectOption(option: DsSelectOption): void {
         if (option.disabled || this.isDisabled() || this.readonly()) {
             return;
         }
-        let next: DsSelectValue;
-        if (this.multiple()) {
-            const current = [...this.selectedValues()];
-            const index = current.indexOf(option.value);
-            if (index >= 0) {
-                current.splice(index, 1);
-            } else {
-                current.push(option.value);
-            }
-            next = current;
-        } else {
-            next = option.value;
-        }
-
-        this.value.set(next);
-        this.onChange(next);
-        this.onTouched();
-        this.changed.emit(next);
+        const next = nextSelectionValue(this.value(), option, this.multiple());
+        this.commitValue(next);
 
         const shouldClose = this.closeOnSelect() ?? !this.multiple();
         if (shouldClose) {
-            this.closeOverlay("select");
-            this.triggerRef()?.nativeElement.focus();
+            this.overlay.close("select");
+            this.triggerRef()?.focus();
         }
     }
 
-    protected clear(event: MouseEvent): void {
-        event.stopPropagation();
+    protected clear(): void {
         if (this.isDisabled() || this.readonly()) {
             return;
         }
-        const next: DsSelectValue = this.multiple() ? [] : null;
-        this.value.set(next);
-        this.onChange(next);
-        this.onTouched();
-        this.changed.emit(next);
+        this.commitValue(clearedSelectionValue(this.multiple()));
         this.cleared.emit();
-        this.triggerRef()?.nativeElement.focus();
+        this.triggerRef()?.focus();
     }
 
     protected onBlur(event: FocusEvent): void {
@@ -342,137 +248,49 @@ export class DsSelect implements ControlValueAccessor {
         this.focused.emit(event);
     }
 
+    private commitValue(next: DsSelectValue): void {
+        this.value.set(next);
+        this.onChange(next);
+        this.onTouched();
+        this.changed.emit(next);
+    }
+
     private openPanel(): void {
         if (this.isDisabled() || this.readonly()) {
             return;
         }
-        this.activeIndex.set(this.initialActiveIndex());
+        this.activeIndex.set(
+            initialActiveIndex(this.options(), this.selection().values),
+        );
         this.open.set(true);
     }
 
     private openOverlay(
         template: TemplateRef<unknown>,
-        control: HTMLElement,
+        anchor: HTMLElement,
     ): void {
-        let ref: DsOverlayRef | null = null;
-        ref = this.overlayService.openTemplate({
+        this.overlay.open({
             template,
-            anchor: control,
+            anchor,
             placement: this.placement(),
-            matchAnchorWidth: true,
-            modal: false,
-            interactive: true,
-            lockScroll: false,
-            trapFocus: false,
-            focusOnOpen: false,
-            restoreFocus: false,
-            closeOnEscape: true,
-            closeOnOutsidePointer: true,
             density: this.size() ?? undefined,
-            onClose: () => {
-                if (this.overlayRef !== ref) {
-                    return;
-                }
-                this.overlayRef = null;
+            onOpened: () => this.opened.emit(),
+            onClosed: () => {
                 if (this.open()) {
                     this.open.set(false);
                 }
                 this.closed.emit();
             },
         });
-        this.overlayRef = ref;
-        this.opened.emit();
     }
 
-    private closeOverlay(reason: string): void {
-        this.overlayRef?.close(reason);
-    }
-
-    private initialActiveIndex(): number {
-        const options = this.options();
-        const selectedIndex = options.findIndex(
-            (option) => !option.disabled && this.isSelected(option.value),
-        );
-        if (selectedIndex >= 0) {
-            return selectedIndex;
-        }
-        return this.firstEnabledIndex();
-    }
-
-    private firstEnabledIndex(): number {
-        return this.options().findIndex((option) => !option.disabled);
-    }
-
-    private lastEnabledIndex(): number {
-        const options = this.options();
-        for (let i = options.length - 1; i >= 0; i -= 1) {
-            if (!options[i].disabled) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    private enabledIndexes(): number[] {
-        return this.options()
-            .map((option, index) => (option.disabled ? -1 : index))
-            .filter((index) => index >= 0);
-    }
-
-    private moveActive(delta: number): void {
-        const enabled = this.enabledIndexes();
-        if (enabled.length === 0) {
-            return;
-        }
-        const current = enabled.indexOf(this.activeIndex());
-        const start = current >= 0 ? current : delta > 0 ? -1 : 0;
-        const next = (start + delta + enabled.length) % enabled.length;
-        this.activeIndex.set(enabled[next]);
-    }
-
-    private focusBoundary(boundary: "first" | "last"): void {
-        const index =
-            boundary === "first"
-                ? this.firstEnabledIndex()
-                : this.lastEnabledIndex();
-        if (index >= 0) {
-            this.activeIndex.set(index);
-        }
-    }
-
-    private typeahead(character: string): void {
+    private startTypeahead(character: string): void {
         if (this.readonly()) {
             return;
         }
-        this.typeaheadBuffer += character.toLowerCase();
-        this.clearTypeaheadTimer();
-        this.typeaheadTimer = setTimeout(() => {
-            this.typeaheadBuffer = "";
-            this.typeaheadTimer = null;
-        }, 500);
-
-        if (!this.open()) {
-            this.open.set(true);
-        }
-
-        const options = this.options();
-        const start = this.activeIndex() >= 0 ? this.activeIndex() + 1 : 0;
-        const ordered = [...options.slice(start), ...options.slice(0, start)];
-        const match = ordered.find(
-            (option) =>
-                !option.disabled &&
-                option.label.toLowerCase().startsWith(this.typeaheadBuffer),
+        this.open.set(true);
+        this.activeIndex.set(
+            this.typeahead.match(this.options(), character, this.activeIndex()),
         );
-        if (match) {
-            const index = options.indexOf(match);
-            this.activeIndex.set(index);
-        }
-    }
-
-    private clearTypeaheadTimer(): void {
-        if (this.typeaheadTimer !== null) {
-            clearTimeout(this.typeaheadTimer);
-            this.typeaheadTimer = null;
-        }
     }
 }

@@ -14,14 +14,30 @@ const meta: Meta<DsButtonToggleGroup> = {
         required: false,
         invalid: false,
         options: [
-            { value: "left", label: "Left", icon: "chevron-left" },
-            { value: "center", label: "Center" },
-            { value: "right", label: "Right", icon: "chevron-right" },
+            {
+                value: "left",
+                label: "Left",
+                icon: "chevron-left",
+                testId: "alignment-left",
+            },
+            { value: "center", label: "Center", testId: "alignment-center" },
+            {
+                value: "right",
+                label: "Right",
+                icon: "chevron-right",
+                testId: "alignment-right",
+            },
         ],
     },
     argTypes: {
-        selectionMode: { control: "inline-radio", options: ["single", "multiple"] },
-        orientation: { control: "inline-radio", options: ["horizontal", "vertical"] },
+        selectionMode: {
+            control: "inline-radio",
+            options: ["single", "multiple"],
+        },
+        orientation: {
+            control: "inline-radio",
+            options: ["horizontal", "vertical"],
+        },
         size: { control: "select", options: ["sm", "md", "lg"] },
         options: { control: "object" },
         value: { control: "object" },
@@ -35,6 +51,10 @@ export const Default: Story = {};
 
 export const Vertical: Story = {
     args: { orientation: "vertical" },
+};
+
+export const RequiredSelection: Story = {
+    args: { allowDeselect: false },
 };
 
 export const Multiple: Story = {

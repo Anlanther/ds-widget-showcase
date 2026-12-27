@@ -1,0 +1,106 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+}
+
+.ds-datepicker__calendar {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.ds-datepicker__calendar th {
+    padding: var(--ds-space-1) 0;
+    color: var(--ds-color-text-subtle);
+    font-size: var(--ds-font-size-xs);
+    font-weight: var(--ds-font-weight-semibold);
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.ds-datepicker__calendar th abbr {
+    text-decoration: none;
+}
+
+.ds-datepicker__cell {
+    padding: 1px;
+    text-align: center;
+}
+
+.ds-datepicker__day {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--ds-size-base) * 1.25);
+    height: calc(var(--ds-size-base) * 1.25);
+    @include ds.pointer-coarse {
+        width: 100%;
+        max-width: var(--ds-touch-target-min);
+        height: auto;
+        aspect-ratio: 1 / 1;
+    }
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--ds-radius-full);
+    background: transparent;
+    color: var(--ds-color-text);
+    font-family: inherit;
+    font-size: var(--ds-font-size-sm);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition:
+        background-color var(--ds-motion-duration-fast)
+            var(--ds-motion-easing-standard),
+        color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard);
+}
+
+@include ds.hover-capable {
+    .ds-datepicker__day:hover:not(:disabled) {
+        background: var(--ds-color-surface-sunken);
+    }
+}
+
+.ds-datepicker__day:focus-visible {
+    @include ds.focus-ring(1px, true);
+}
+
+.ds-datepicker__day:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.ds-datepicker__day--other-month {
+    color: var(--ds-color-text-subtle);
+}
+
+.ds-datepicker__day--today {
+    border-color: var(--ds-color-primary-border);
+    font-weight: var(--ds-font-weight-semibold);
+}
+
+.ds-datepicker__day--in-range {
+    border-radius: var(--ds-radius-none);
+    background: var(--ds-color-primary-subtle);
+    color: var(--ds-color-primary);
+}
+
+.ds-datepicker__day--selected {
+    border-color: var(--ds-color-primary);
+    background: var(--ds-color-primary);
+    color: var(--ds-color-on-primary);
+    font-weight: var(--ds-font-weight-semibold);
+}
+
+@include ds.hover-capable {
+    .ds-datepicker__day--selected:hover:not(:disabled) {
+        background: var(--ds-color-primary-hover);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ds-datepicker__day {
+        transition: none;
+    }
+}

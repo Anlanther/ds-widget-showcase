@@ -1,0 +1,21 @@
+@use "index" as ds;
+
+:host {
+    display: contents;
+}
+
+.widget-lifecycle__toolbar {
+    @include ds.surface();
+    padding: var(--ds-space-4);
+}
+
+.widget-lifecycle__search {
+    flex: 1 1 300px;
+    min-width: 0;
+}
+
+@include ds.breakpoint-down(md) {
+    .widget-lifecycle__toolbar {
+        padding: var(--ds-space-3);
+    }
+}

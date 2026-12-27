@@ -7,7 +7,7 @@
    Components used identically by multiple widgets that carry widget-domain, API, or workbench-adjacent behavior live in `libs/widget-kit/<domain>` as `@widget-kit/<domain>` packages and belong to `widget-kit-manager`; never import one widget from another.
 2. Host-coupled widget shell chrome: place it in `libs/widget-frame` (`@widget-frame/widget-frame`).
 3. Shared domain models and API access: place them in `libs/<domain>-service`.
-4. Token values or icon definitions: place them in `libs/design-system/tokens` (theme values in `themes/<token-library>.json`, shared dimensions in `density.json`) or `libs/design-system/icons`.
+4. Token values or built-in icon definitions: place token values in `libs/design-system/tokens` (theme values in `themes/<token-library>.json`, shared dimensions in `density.json`) and built-in icons in the matching category file under `libs/design-system/icons/src/lib/categories/`.
 5. Reusable generic Angular component: place it in the matching domain library under `libs/design-system/<domain>`.
    If no domain matches, create a new Angular library for the family.
 

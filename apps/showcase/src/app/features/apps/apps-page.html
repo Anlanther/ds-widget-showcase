@@ -1,0 +1,29 @@
+<section class="apps-page" data-test="apps-page">
+    <ds-tabs
+        data-test="apps-view-tabs"
+        ariaLabel="Apps sections"
+        variant="line"
+        [tabs]="viewTabs()"
+        [activeId]="view()"
+        (activeIdChange)="onViewChange($event)"
+    />
+
+    <div
+        class="apps-page__view"
+        [hidden]="view() !== 'directory'"
+        [attr.inert]="view() !== 'directory' ? '' : null"
+    >
+        <app-apps-directory (openApp)="openApp.emit($event)" />
+    </div>
+
+    <div
+        class="apps-page__view"
+        [hidden]="view() !== 'my-apps'"
+        [attr.inert]="view() !== 'my-apps' ? '' : null"
+    >
+        <app-my-apps
+            (openDirectory)="openDirectory()"
+            (openApp)="openApp.emit($event)"
+        />
+    </div>
+</section>

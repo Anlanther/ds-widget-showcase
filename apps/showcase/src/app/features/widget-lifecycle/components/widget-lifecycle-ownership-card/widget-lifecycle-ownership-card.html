@@ -1,0 +1,20 @@
+<ds-card
+    variant="outlined"
+    heading="Ownership"
+    data-test="lifecycle-ownership-card"
+>
+    <ds-definition-list>
+        <ng-template dsDefinitionItem label="Maintainers">
+            {{ ownership().maintainers.join(", ") || "-" }}
+        </ng-template>
+        <ng-template dsDefinitionItem label="Reviewers">
+            {{ ownership().reviewers.join(", ") || "-" }}
+        </ng-template>
+        <ng-template dsDefinitionItem label="Environments">
+            {{ ownership().supportedEnvironments.join(", ") || "-" }}
+        </ng-template>
+        <ng-template dsDefinitionItem label="Runbook">
+            {{ ownership().supportRunbook || "-" }}
+        </ng-template>
+    </ds-definition-list>
+</ds-card>

@@ -33,6 +33,26 @@ export interface WeekOptions extends DateOptions {
     weekStartsOn?: Weekday;
 }
 
+export interface WeekdayLabel {
+    readonly short: string;
+    readonly long: string;
+}
+
+export interface WeekdayLabelsOptions extends FormatOptions {
+    /** First day of the week. Defaults to Monday (1). */
+    weekStartsOn?: Weekday;
+}
+
+export interface MonthGridDay {
+    readonly date: DateTime;
+    readonly inMonth: boolean;
+}
+
+export interface MonthGridOptions extends WeekOptions {
+    /** Number of week rows to include. Defaults to 6. */
+    weekCount?: number;
+}
+
 export interface WeekendOptions extends DateOptions {
     /** Days treated as weekend. Defaults to Saturday and Sunday ([6, 7]). */
     weekendDays?: readonly Weekday[];

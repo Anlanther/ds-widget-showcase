@@ -1,3 +1,4 @@
+import type { Locator } from "@playwright/test";
 import { expect, test } from "../fixtures/app-fixture";
 import { APP_URLS } from "../models/url.model";
 import { AppDialog } from "../pages/components/app-dialog";
@@ -55,14 +56,14 @@ test.describe("admin app and workspace catalog", () => {
             .click();
         await expect(
             page.getByTestId("wsidebar-scroll-layout").locator("button"),
-        ).toHaveAttribute("aria-pressed", "true");
+        ).toHaveAttribute("aria-checked", "true");
         await dialog.editWorkspace("Scenarios Updated");
         await expect(page.getByTestId("wsidebar-nav-scenarios")).toContainText(
             "Scenarios Updated",
         );
         await expect(
             page.getByTestId("wsidebar-scroll-layout").locator("button"),
-        ).toHaveAttribute("aria-pressed", "true");
+        ).toHaveAttribute("aria-checked", "true");
         const apps = await fetchApi<
             readonly {
                 readonly id: string;
@@ -117,6 +118,158 @@ test.describe("admin app and workspace catalog", () => {
         await page.getByTestId("apps-delete-confirm").click();
         await expect(page.getByTestId("app-card-risk-review")).toHaveCount(0);
         await expect(page.getByTestId("shell-tab-risk-review")).toHaveCount(0);
+    });
+
+    test("app cards share height and its chips stay within the card bounds", async ({
+        page,
+        authorizePage,
+        shellPage,
+    }) => {
+        await page.goto(APP_URLS.root);
+        await authorizePage.signIn();
+        await shellPage.expectAppsDirectory();
+        await page.evaluate(() => document.fonts.ready.then(() => undefined));
+
+        const heights = await page
+            .getByTestId("apps-grid")
+            .locator(".ds-card")
+            .evaluateAll((elements) =>
+                elements.map((element) =>
+                    Math.round(element.getBoundingClientRect().height),
+                ),
+            );
+        expect(heights.length).toBeGreaterThan(0);
+        expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(
+            1,
+        );
+
+        const chipStyles = await page
+            .getByTestId("apps-grid")
+            .getByTestId("app-card-tags")
+            .first()
+            .evaluate((element) => {
+                const style = getComputedStyle(element);
+                return {
+                    overflowX: style.overflowX,
+                    flexWrap: style.flexWrap,
+                };
+            });
+        expect(chipStyles).toEqual({ overflowX: "auto", flexWrap: "nowrap" });
+
+        await shellPage.openMyApps();
+        await page.evaluate(() => document.fonts.ready.then(() => undefined));
+        const suggestedHeights = await page
+            .getByTestId("my-apps-suggested")
+            .locator(".ds-card")
+            .evaluateAll((elements) =>
+                elements.map((element) =>
+                    Math.round(element.getBoundingClientRect().height),
+                ),
+            );
+        expect(suggestedHeights.length).toBeGreaterThan(0);
+        expect(
+            Math.max(...suggestedHeights) - Math.min(...suggestedHeights),
+        ).toBeLessThanOrEqual(1);
+    });
+
+    test("switches apps views by route and keeps directory filters", async ({
+        page,
+        authorizePage,
+        shellPage,
+    }) => {
+        await page.goto(APP_URLS.root);
+        await authorizePage.signIn();
+        await shellPage.expectAppsDirectory();
+        const search = page.getByTestId("apps-search").locator("input");
+        await search.fill("interopability");
+        await expect(
+            page.getByTestId("apps-grid").locator(".ds-card"),
+        ).toHaveCount(1);
+
+        await page.getByTestId("apps-view-my-apps").click();
+        await expect(page).toHaveURL(/\/apps\/my-apps$/);
+        await expect(page.getByTestId("apps-view-my-apps")).toHaveAttribute(
+            "aria-selected",
+            "true",
+        );
+        await expect(page.getByTestId("my-apps-heading")).toBeVisible();
+        await expect(page.getByTestId("apps-heading")).toBeHidden();
+
+        await page.getByTestId("apps-view-directory").click();
+        await expect(page).toHaveURL(/\/apps$/);
+        await expect(search).toHaveValue("interopability");
+        await expect(
+            page.getByTestId("apps-grid").locator(".ds-card"),
+        ).toHaveCount(1);
+
+        await page.goto(APP_URLS.myApps);
+        await expect(page).toHaveURL(/\/apps\/my-apps$/);
+        await expect(page.getByTestId("my-apps-heading")).toBeVisible();
+    });
+
+    test("app name and description lengths are validated in the editor", async ({
+        page,
+        authorizePage,
+        shellPage,
+    }) => {
+        await page.goto(APP_URLS.root);
+        await authorizePage.signIn();
+        await shellPage.expectAppsDirectory();
+
+        const setInputValue = async (
+            locator: Locator,
+            value: string,
+        ): Promise<void> => {
+            await locator.evaluate((element, nextValue) => {
+                const input = element as HTMLInputElement;
+                input.value = nextValue;
+                input.dispatchEvent(new Event("input", { bubbles: true }));
+            }, value);
+        };
+
+        await page.getByTestId("apps-create").click();
+        const createDialog = page.getByRole("dialog", { name: "Create app" });
+        const createName = createDialog
+            .getByTestId("appedit-name")
+            .locator("input");
+        const createDescription = createDialog
+            .getByTestId("appedit-description")
+            .locator("input");
+        await expect(createName).toHaveAttribute("maxlength", "40");
+        await expect(createDescription).toHaveAttribute("maxlength", "80");
+        await setInputValue(createName, "a".repeat(41));
+        await setInputValue(createDescription, "b".repeat(81));
+        await createDialog.getByTestId("appedit-submit").click();
+
+        await expect(createDialog).toBeVisible();
+        await expect(createDialog).toContainText(
+            "Name must be 40 characters or fewer",
+        );
+        await expect(createDialog).toContainText(
+            "Description must be 80 characters or fewer",
+        );
+        await createDialog.getByTestId("appedit-cancel").click();
+
+        await page.getByTestId("app-card-edit-interopability-test").click();
+        const editDialog = page.getByRole("dialog", { name: "Edit app" });
+        await setInputValue(
+            editDialog.getByTestId("appedit-name").locator("input"),
+            "a".repeat(41),
+        );
+        await setInputValue(
+            editDialog.getByTestId("appedit-description").locator("input"),
+            "b".repeat(81),
+        );
+        await editDialog.getByTestId("appedit-submit").click();
+
+        await expect(editDialog).toBeVisible();
+        await expect(editDialog).toContainText(
+            "Name must be 40 characters or fewer",
+        );
+        await expect(editDialog).toContainText(
+            "Description must be 80 characters or fewer",
+        );
+        await editDialog.getByTestId("appedit-cancel").click();
     });
 
     test("app categories are controlled and validated by the catalog", async ({
@@ -225,7 +378,7 @@ test.describe("admin app and workspace catalog", () => {
             .locator("button");
         await expect(scrollToggle).toBeVisible();
         await expect(scrollToggle).toBeDisabled();
-        await expect(scrollToggle).toHaveAttribute("aria-pressed", "false");
+        await expect(scrollToggle).toHaveAttribute("aria-checked", "false");
 
         const statuses = await page.evaluate(async () => {
             const response = await fetch("/api/apps", {

@@ -2,7 +2,7 @@
     "id": "builtin:operational-risk",
     "slug": "operational-risk",
     "name": "Operational Risk",
-    "description": "Review issuer, portfolio and control risk with incidents and oversight workspaces.",
+    "description": "Review issuer, portfolio and control risk with incident oversight.",
     "category": "Risk",
     "tags": ["risk", "controls", "incidents", "exposure", "workflow"],
     "icon": "shield",

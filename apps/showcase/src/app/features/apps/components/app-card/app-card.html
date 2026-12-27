@@ -1,6 +1,7 @@
 <ds-card
     [attr.data-test]="'app-card-' + app().slug"
     variant="outlined"
+    sizing="fill"
     [interactive]="true"
     [disabled]="app().locked ?? false"
     [ariaLabel]="openLabel()"
@@ -9,7 +10,7 @@
     [accentTone]="accentTone()"
     [heading]="app().name"
     [subheading]="app().description"
-    (cardClick)="open.emit()"
+    (cardClick)="requestOpen()"
 >
     <ds-inline dsCardHeaderAction [gap]="1" class="app-card__actions">
         <ds-badge variant="outline" size="sm" [label]="app().category" />
@@ -37,7 +38,12 @@
         <span>{{ app().reason }}</span>
     </ds-inline>
     } @if (app().tags.length > 0) {
-    <ds-inline class="app-card__tags" [wrap]="true" [gap]="1">
+    <ds-inline
+        class="app-card__tags"
+        data-test="app-card-tags"
+        [gap]="1"
+        (click)="requestOpen()"
+    >
         @for (tag of app().tags; track tag) {
         <ds-badge variant="outline" size="sm" [label]="tag" />
         }

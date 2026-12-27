@@ -1,0 +1,52 @@
+@use "index" as ds;
+
+:host {
+    display: contents;
+}
+
+.widget-lifecycle__list {
+    @include ds.surface();
+    @include ds.stack(3);
+    position: sticky;
+    top: var(--ds-space-4);
+    max-height: calc(100dvh - var(--ds-space-8));
+    overflow-y: auto;
+    min-width: 0;
+    padding: var(--ds-space-4);
+}
+
+.widget-lifecycle__list-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-2);
+}
+
+.widget-lifecycle__list-header h2 {
+    @include ds.heading(lg);
+    margin: 0;
+}
+
+.widget-row__signals,
+.meta {
+    @include ds.muted-text(sm);
+}
+
+.widget-row__signals {
+    @include ds.inline(2, center, flex-start, wrap);
+}
+
+@include ds.breakpoint-down(lg) {
+    .widget-lifecycle__list {
+        position: static;
+        max-height: none;
+        overflow-y: visible;
+    }
+}
+
+@include ds.breakpoint-down(md) {
+    .widget-lifecycle__list {
+        padding: var(--ds-space-3);
+    }
+}

@@ -1,7 +1,6 @@
 import {
     Component,
     DestroyRef,
-    ElementRef,
     TemplateRef,
     computed,
     effect,
@@ -15,45 +14,32 @@ import {
 } from "@angular/core";
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import { DsSize } from "@design-system/tokens";
-import { DsButton, DsIcon, DsIconButton } from "@design-system/ui";
 import { DsOverlayRef, DsOverlayService } from "@design-system/overlays";
+import { DsDatepickerContent } from "./component/datepicker-content/datepicker-content";
+import { DsDatepickerTrigger } from "./component/datepicker-trigger/datepicker-trigger";
+import { DsDatepickerMode, DsDatepickerValue } from "./datepicker.types";
 import {
-    DsCalendarDay,
-    addDays,
-    addMonths,
-    buildMonthGrid,
-    compareIsoDates,
-    daysInMonth,
     formatDisplayDate,
-    formatIsoDate,
-    formatLongDate,
-    formatMonthYear,
+    formatRangeDisplay,
+    hasDateSelection,
     normalizeDateInput,
-    parseIsoDate,
-    todayIso,
-    weekdayFromIso,
-    weekdayLabels,
-} from "./date-utils";
+    normalizeDatepickerValue,
+    normalizeWeekStartsOn,
+    rangeDateValue,
+    singleDateValue,
+} from "./datepicker.utils";
 
-export type DsDatepickerMode = "single" | "range";
-
-export interface DsDateRange {
-    readonly start: string | null;
-    readonly end: string | null;
-}
-
-export type DsDatepickerValue = string | DsDateRange | null;
-
-interface DsMonthView {
-    readonly year: number;
-    readonly month: number;
-}
+export type {
+    DsDatepickerMode,
+    DsDatepickerValue,
+    DsDateRange,
+} from "./datepicker.types";
 
 let nextDatepickerId = 0;
 
 @Component({
     selector: "ds-datepicker",
-    imports: [DsButton, DsIcon, DsIconButton],
+    imports: [DsDatepickerContent, DsDatepickerTrigger],
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,
@@ -70,10 +56,7 @@ let nextDatepickerId = 0;
 export class DsDatepicker implements ControlValueAccessor {
     private readonly overlayService = inject(DsOverlayService);
     private readonly fallbackId = `ds-datepicker-${++nextDatepickerId}`;
-    private readonly controlRef =
-        viewChild<ElementRef<HTMLDivElement>>("controlEl");
-    private readonly triggerRef =
-        viewChild<ElementRef<HTMLButtonElement>>("triggerEl");
+    private readonly trigger = viewChild(DsDatepickerTrigger);
     private readonly templateRef =
         viewChild<TemplateRef<unknown>>("overlayTemplate");
     private readonly formDisabled = signal(false);
@@ -118,10 +101,6 @@ export class DsDatepicker implements ControlValueAccessor {
     readonly focused = output<FocusEvent>();
     readonly blurred = output<FocusEvent>();
 
-    protected readonly viewMonth = signal<DsMonthView>(this.initialView());
-    protected readonly focusedIso = signal<string | null>(null);
-    protected readonly hoveredIso = signal<string | null>(null);
-
     protected readonly inputId = computed(
         () => this.id() ?? `${this.fallbackId}-trigger`,
     );
@@ -141,92 +120,34 @@ export class DsDatepicker implements ControlValueAccessor {
     protected readonly maxIso = computed(
         () => normalizeDateInput(this.max()) ?? null,
     );
-    protected readonly firstWeekday = computed(() => {
-        const value = Math.floor(Number(this.firstDayOfWeek()));
-        return Number.isFinite(value) ? ((value % 7) + 7) % 7 : 0;
-    });
-    protected readonly monthLabel = computed(() =>
-        formatMonthYear(
-            this.viewMonth().year,
-            this.viewMonth().month,
-            this.locale(),
-        ),
+    protected readonly weekStartsOn = computed(() =>
+        normalizeWeekStartsOn(this.firstDayOfWeek()),
     );
-    protected readonly weekdays = computed(() =>
-        weekdayLabels(this.locale(), this.firstWeekday()),
+    protected readonly singleValue = computed(() =>
+        singleDateValue(this.mode(), this.value()),
     );
-    protected readonly weeks = computed(() => {
-        const days = buildMonthGrid(
-            this.viewMonth().year,
-            this.viewMonth().month,
-            this.firstWeekday(),
-        );
-        const result: DsCalendarDay[][] = [];
-        for (let index = 0; index < days.length; index += 7) {
-            result.push(days.slice(index, index + 7));
-        }
-        return result;
-    });
-    protected readonly singleValue = computed<string | null>(() => {
-        if (this.mode() !== "single") {
-            return null;
-        }
-        const current = this.value();
-        return typeof current === "string" ? normalizeDateInput(current) : null;
-    });
-    protected readonly rangeValue = computed<DsDateRange>(() => {
-        if (this.mode() !== "range") {
-            return { start: null, end: null };
-        }
-        return this.toRange(this.value()) ?? { start: null, end: null };
-    });
-    protected readonly hasSelection = computed(() => {
-        if (this.mode() === "range") {
-            const range = this.rangeValue();
-            return Boolean(range.start || range.end);
-        }
-        return Boolean(this.singleValue());
-    });
-    protected readonly previewRange = computed<DsDateRange | null>(() => {
-        if (this.mode() !== "range") {
-            return null;
-        }
-        const range = this.rangeValue();
-        if (range.start && range.end) {
-            return compareIsoDates(range.start, range.end) <= 0
-                ? range
-                : { start: range.end, end: range.start };
-        }
-        const hovered = this.hoveredIso();
-        if (range.start && hovered) {
-            return compareIsoDates(range.start, hovered) <= 0
-                ? { start: range.start, end: hovered }
-                : { start: hovered, end: range.start };
-        }
-        return null;
-    });
+    protected readonly rangeValue = computed(() =>
+        rangeDateValue(this.mode(), this.value()),
+    );
+    protected readonly hasSelection = computed(() =>
+        hasDateSelection(this.mode(), this.singleValue(), this.rangeValue()),
+    );
     protected readonly placeholderText = computed(
         () =>
             this.placeholder() ??
             (this.mode() === "range" ? "Select date range" : "Select date"),
     );
     protected readonly displayText = computed(() => {
-        const mode = this.mode();
-        if (mode === "range") {
-            const range = this.rangeValue();
-            if (range.start && range.end) {
-                const forward = compareIsoDates(range.start, range.end) <= 0;
-                const start = forward ? range.start : range.end;
-                const end = forward ? range.end : range.start;
-                return `${this.formatDate(start)} - ${this.formatDate(end)}`;
-            }
-            if (range.start) {
-                return `${this.formatDate(range.start)} - ...`;
-            }
-            return this.placeholderText();
+        if (this.mode() === "range") {
+            return (
+                formatRangeDisplay(this.rangeValue(), this.locale()) ||
+                this.placeholderText()
+            );
         }
         const single = this.singleValue();
-        return single ? this.formatDate(single) : this.placeholderText();
+        return single
+            ? formatDisplayDate(single, this.locale())
+            : this.placeholderText();
     });
     protected readonly describedBy = computed(() => {
         if (this.error()) {
@@ -244,22 +165,13 @@ export class DsDatepicker implements ControlValueAccessor {
             !this.isDisabled() &&
             !this.readonly(),
     );
-    protected readonly rovingIso = computed(() => {
-        const focused = this.focusedIso();
-        if (focused) {
-            return focused;
-        }
-        const candidate = this.selectionCandidate();
-        return candidate ?? todayIso();
-    });
 
     constructor() {
         effect(() => {
             const open = this.open();
             const template = this.templateRef();
-            const control = this.controlRef()?.nativeElement;
+            const control = this.trigger()?.anchorElement() ?? null;
             if (open && template && control && !this.overlayRef) {
-                this.prepareForOpen();
                 this.openOverlay(template, control);
             } else if (!open && this.overlayRef) {
                 this.overlayRef.close("programmatic");
@@ -273,11 +185,7 @@ export class DsDatepicker implements ControlValueAccessor {
     }
 
     writeValue(value: unknown): void {
-        if (this.mode() === "range") {
-            this.value.set(this.toRange(value));
-            return;
-        }
-        this.value.set(normalizeDateInput(value));
+        this.value.set(normalizeDatepickerValue(value, this.mode()));
     }
 
     registerOnChange(fn: (value: DsDatepickerValue) => void): void {
@@ -292,53 +200,6 @@ export class DsDatepicker implements ControlValueAccessor {
         this.formDisabled.set(isDisabled);
     }
 
-    protected dayTabIndex(iso: string): number {
-        return iso === this.rovingIso() ? 0 : -1;
-    }
-
-    protected dayDataFocus(iso: string): string | null {
-        return iso === this.rovingIso() ? "" : null;
-    }
-
-    protected isDayDisabled(iso: string): boolean {
-        const min = this.minIso();
-        const max = this.maxIso();
-        return Boolean(
-            (min && compareIsoDates(iso, min) < 0) ||
-            (max && compareIsoDates(iso, max) > 0),
-        );
-    }
-
-    protected isDaySelected(iso: string): boolean {
-        if (this.mode() === "single") {
-            return this.singleValue() === iso;
-        }
-        const range = this.rangeValue();
-        return range.start === iso || range.end === iso;
-    }
-
-    protected isDayInRange(iso: string): boolean {
-        if (this.mode() !== "range") {
-            return false;
-        }
-        const range = this.previewRange();
-        if (!range || !range.start || !range.end) {
-            return false;
-        }
-        return (
-            compareIsoDates(iso, range.start) > 0 &&
-            compareIsoDates(iso, range.end) < 0
-        );
-    }
-
-    protected isToday(iso: string): boolean {
-        return iso === todayIso();
-    }
-
-    protected longDate(iso: string): string {
-        return formatLongDate(iso, this.locale());
-    }
-
     protected onTriggerClick(): void {
         if (this.isDisabled() || this.readonly()) {
             return;
@@ -350,133 +211,21 @@ export class DsDatepicker implements ControlValueAccessor {
         }
     }
 
-    protected onTriggerKeydown(event: KeyboardEvent): void {
-        if (this.isDisabled()) {
-            return;
-        }
-        if (event.key === "ArrowDown") {
-            event.preventDefault();
-            if (!this.open()) {
-                this.open.set(true);
-            }
+    protected onOpenRequested(): void {
+        if (!this.open()) {
+            this.open.set(true);
         }
     }
 
-    protected moveMonth(delta: number): void {
-        const current = this.viewMonth();
-        const nextIso = addMonths(
-            formatIsoDate(current.year, current.month, 1),
-            delta,
-        );
-        const nextParts = nextIso ? parseIsoDate(nextIso) : null;
-        if (!nextParts) {
-            return;
+    protected onValueSelected(next: DsDatepickerValue): void {
+        this.commit(next);
+        const selectionComplete =
+            this.mode() === "single" ||
+            (next !== null && typeof next === "object" && Boolean(next.end));
+        if (selectionComplete && this.closeOnSelect()) {
+            this.closeOverlay("select");
+            this.trigger()?.focusTrigger();
         }
-        const { year, month } = nextParts;
-        this.viewMonth.set({ year, month });
-        const focused = this.rovingIso();
-        const parts = parseIsoDate(focused);
-        const day = parts ? Math.min(parts.day, daysInMonth(year, month)) : 1;
-        this.focusedIso.set(formatIsoDate(year, month, day));
-    }
-
-    protected moveYear(delta: number): void {
-        this.moveMonth(delta * 12);
-    }
-
-    protected onDayFocus(iso: string): void {
-        this.focusedIso.set(iso);
-    }
-
-    protected onDayHover(iso: string): void {
-        if (this.mode() !== "range") {
-            return;
-        }
-        const range = this.rangeValue();
-        if (range.start && !range.end) {
-            this.hoveredIso.set(iso);
-        }
-    }
-
-    protected onDayClick(day: DsCalendarDay): void {
-        if (
-            this.isDisabled() ||
-            this.readonly() ||
-            this.isDayDisabled(day.iso)
-        ) {
-            return;
-        }
-        if (!day.inMonth) {
-            const parts = parseIsoDate(day.iso);
-            if (parts) {
-                this.viewMonth.set({ year: parts.year, month: parts.month });
-            }
-        }
-        this.focusedIso.set(day.iso);
-        this.selectIso(day.iso);
-    }
-
-    protected onDayKeydown(event: KeyboardEvent, iso: string): void {
-        if (!parseIsoDate(iso)) {
-            return;
-        }
-        const weekday = weekdayFromIso(iso);
-        const first = this.firstWeekday();
-        let target: string | null;
-
-        switch (event.key) {
-            case "ArrowLeft":
-                target = addDays(iso, -1);
-                break;
-            case "ArrowRight":
-                target = addDays(iso, 1);
-                break;
-            case "ArrowUp":
-                target = addDays(iso, -7);
-                break;
-            case "ArrowDown":
-                target = addDays(iso, 7);
-                break;
-            case "Home":
-                target = addDays(iso, -((weekday - first + 7) % 7));
-                break;
-            case "End":
-                target = addDays(iso, (first + 6 - weekday + 7) % 7);
-                break;
-            case "PageUp":
-                target = addMonths(iso, event.shiftKey ? -12 : -1);
-                break;
-            case "PageDown":
-                target = addMonths(iso, event.shiftKey ? 12 : 1);
-                break;
-            default:
-                return;
-        }
-
-        if (!target) {
-            return;
-        }
-        event.preventDefault();
-        if (this.isDayDisabled(target)) {
-            return;
-        }
-        this.focusDate(target);
-    }
-
-    protected selectToday(): void {
-        if (this.isDisabled() || this.readonly()) {
-            return;
-        }
-        const iso = todayIso();
-        if (this.isDayDisabled(iso)) {
-            return;
-        }
-        const parts = parseIsoDate(iso);
-        if (parts) {
-            this.viewMonth.set({ year: parts.year, month: parts.month });
-        }
-        this.focusedIso.set(iso);
-        this.selectIso(iso);
     }
 
     protected clearInternal(): void {
@@ -488,20 +237,13 @@ export class DsDatepicker implements ControlValueAccessor {
         this.onTouched();
         this.changed.emit(null);
         this.cleared.emit();
-        this.hoveredIso.set(null);
-        this.focusedIso.set(null);
         this.closeOverlay("clear");
-        this.triggerRef()?.nativeElement.focus();
+        this.trigger()?.focusTrigger();
     }
 
     protected onDone(): void {
         this.closeOverlay("done");
-        this.triggerRef()?.nativeElement.focus();
-    }
-
-    protected clear(event: MouseEvent): void {
-        event.stopPropagation();
-        this.clearInternal();
+        this.trigger()?.focusTrigger();
     }
 
     protected onBlur(event: FocusEvent): void {
@@ -513,109 +255,11 @@ export class DsDatepicker implements ControlValueAccessor {
         this.focused.emit(event);
     }
 
-    private initialView(): DsMonthView {
-        const parts = parseIsoDate(todayIso());
-        return {
-            year: parts?.year ?? 1970,
-            month: parts?.month ?? 0,
-        };
-    }
-
-    private selectionCandidate(): string | null {
-        if (this.mode() === "range") {
-            const range = this.rangeValue();
-            return range.start ?? range.end ?? null;
-        }
-        return this.singleValue();
-    }
-
-    private prepareForOpen(): void {
-        const candidate = this.selectionCandidate() ?? todayIso();
-        const parts = parseIsoDate(candidate);
-        if (parts) {
-            this.viewMonth.set({ year: parts.year, month: parts.month });
-        }
-        this.focusedIso.set(candidate);
-        this.hoveredIso.set(null);
-    }
-
-    private formatDate(iso: string): string {
-        return formatDisplayDate(iso, this.locale());
-    }
-
-    private selectIso(iso: string): void {
-        if (this.mode() === "single") {
-            this.commit(iso);
-            if (this.closeOnSelect()) {
-                this.closeOverlay("select");
-                this.triggerRef()?.nativeElement.focus();
-            }
-            return;
-        }
-
-        const current = this.rangeValue();
-        let next: DsDateRange;
-        if (!current.start || (current.start && current.end)) {
-            next = { start: iso, end: null };
-        } else if (compareIsoDates(iso, current.start) < 0) {
-            next = { start: iso, end: current.start };
-        } else {
-            next = { start: current.start, end: iso };
-        }
-        this.commit(next);
-        this.hoveredIso.set(null);
-        if (next.end && this.closeOnSelect()) {
-            this.closeOverlay("select");
-            this.triggerRef()?.nativeElement.focus();
-        }
-    }
-
     private commit(next: DsDatepickerValue): void {
         this.value.set(next);
         this.onChange(next);
         this.onTouched();
         this.changed.emit(next);
-    }
-
-    private toRange(value: unknown): DsDateRange | null {
-        if (Array.isArray(value)) {
-            const start = normalizeDateInput(value[0]);
-            const end = normalizeDateInput(value[1]);
-            return start || end ? { start, end } : null;
-        }
-        if (typeof value === "string") {
-            const iso = normalizeDateInput(value);
-            return iso ? { start: iso, end: null } : null;
-        }
-        if (
-            value &&
-            typeof value === "object" &&
-            ("start" in value || "end" in value)
-        ) {
-            const record = value as { start?: unknown; end?: unknown };
-            const start = normalizeDateInput(record.start);
-            const end = normalizeDateInput(record.end);
-            return start || end ? { start, end } : null;
-        }
-        return null;
-    }
-
-    private focusDate(iso: string): void {
-        this.focusedIso.set(iso);
-        const parts = parseIsoDate(iso);
-        if (parts) {
-            const view = this.viewMonth();
-            if (view.year !== parts.year || view.month !== parts.month) {
-                this.viewMonth.set({ year: parts.year, month: parts.month });
-            }
-        }
-        window.setTimeout(() => {
-            const button =
-                this.overlayRef?.element.querySelector<HTMLButtonElement>(
-                    `[data-date="${iso}"]`,
-                );
-            button?.focus();
-        }, 0);
     }
 
     private openOverlay(

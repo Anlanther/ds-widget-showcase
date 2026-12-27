@@ -23,6 +23,10 @@
     >
         @if (heading()) {
         <div class="ds-menu__heading" role="presentation">{{ heading() }}</div>
+        } @if (header()) {
+        <div class="ds-menu__header" role="presentation">
+            <ng-content select="[dsMenuHeader]" />
+        </div>
         } @for (item of items(); track item.id; let i = $index) { @if
         (item.separatorBefore) {
         <div class="ds-menu__separator" role="separator"></div>
@@ -31,10 +35,8 @@
             #itemButton
             type="button"
             class="ds-menu__item"
-            [attr.role]="itemRole()"
-            [attr.aria-checked]="
-                    isCheckable() ? item.id === selectedId() : null
-                "
+            [attr.role]="itemRole(item)"
+            [attr.aria-checked]="itemChecked(item)"
             [attr.tabindex]="
                     i === activeIndex() && !item.disabled ? 0 : -1
                 "
@@ -57,7 +59,12 @@
             </span>
             @if (item.meta) {
             <span class="ds-menu__item-meta">{{ item.meta }}</span>
-            } @if (isCheckable() && item.id === selectedId()) {
+            } @if (itemHasSwitch(item)) {
+            <ds-switch-indicator
+                class="ds-menu__item-switch"
+                [checked]="item.checked ?? false"
+            />
+            } @else if (isCheckable() && item.id === selectedId()) {
             <ds-icon class="ds-menu__item-check" name="check" size="sm" />
             }
         </button>

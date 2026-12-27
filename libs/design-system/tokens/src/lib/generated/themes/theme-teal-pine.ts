@@ -1,0 +1,201 @@
+// AUTO-GENERATED from libs/design-system/tokens/themes and density.json.
+// Run `npx nx run design-system-tokens:generate` after editing token sources.
+import type { DsThemeTokens } from '../../types';
+
+export const GENERATED_TEAL_PINE_TOKENS: DsThemeTokens = {
+  "colors": {
+    "primary": "#026f8f",
+    "primaryHover": "#01617d",
+    "primaryActive": "#01526a",
+    "primarySubtle": "#e6f7fb",
+    "primaryBorder": "#7fd2e6",
+    "onPrimary": "#ffffff",
+    "accent": "#02665a",
+    "accentSubtle": "#d8f7f2",
+    "surface": "#ffffff",
+    "surfaceRaised": "#ffffff",
+    "surfaceSunken": "#ebf0f1",
+    "surfaceMuted": "#f4f8f8",
+    "background": "#f4f8f8",
+    "border": "#d6e1e3",
+    "borderStrong": "#6e8186",
+    "text": "#1b2528",
+    "textMuted": "#3d4c50",
+    "textSubtle": "#4d5e62",
+    "textInverse": "#ffffff",
+    "success": "#296d06",
+    "successSubtle": "#f1f9e0",
+    "successBorder": "#bee46e",
+    "warning": "#a33800",
+    "warningSubtle": "#fff2d9",
+    "warningBorder": "#ffc24d",
+    "danger": "#b72f2a",
+    "dangerHover": "#962520",
+    "dangerSubtle": "#fdeceb",
+    "dangerBorder": "#f6b4b1",
+    "info": "#026f8f",
+    "infoSubtle": "#e6f7fb",
+    "infoBorder": "#7fd2e6",
+    "focusRing": "#026f8f",
+    "overlay": "rgba(0, 0, 0, 0.45)"
+  },
+  "accents": {
+    "neutral": "#6e8186",
+    "red": "#b72f2a",
+    "coral": "#d9553f",
+    "orange": "#c2610c",
+    "amber": "#9a6705",
+    "yellow": "#a8810a",
+    "lime": "#4d7c0f",
+    "green": "#296d06",
+    "emerald": "#047857",
+    "teal": "#026f8f",
+    "cyan": "#0e7490",
+    "sky": "#0369a1",
+    "blue": "#1d4ed8",
+    "indigo": "#4338ca",
+    "violet": "#6d28d9",
+    "purple": "#7e22ce",
+    "magenta": "#a21caf",
+    "pink": "#be185d",
+    "rose": "#be123c"
+  },
+  "typography": {
+    "fontFamily": "'Arial', 'Helvetica', sans-serif",
+    "fontFamilyMono": "'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace",
+    "fontWeightRegular": 400,
+    "fontWeightMedium": 400,
+    "fontWeightSemibold": 700,
+    "fontWeightBold": 700,
+    "lineHeightTight": 1.2,
+    "lineHeightNormal": 1.5,
+    "letterSpacingTight": "0em",
+    "letterSpacingWide": "0.04em"
+  },
+  "radius": {
+    "none": "0px",
+    "xs": "0px",
+    "sm": "0px",
+    "md": "0px",
+    "lg": "4px",
+    "xl": "4px",
+    "full": "9999px"
+  },
+  "shadow": {
+    "xs": "0px 1px 2px rgba(0, 0, 0, 0.08)",
+    "sm": "0px 6px 12px rgba(0, 0, 0, 0.15)",
+    "md": "0px 6px 20px rgba(0, 0, 0, 0.1)",
+    "lg": "0px 20px 28px rgba(0, 0, 0, 0.2)",
+    "focus": "0 0 0 3px rgba(2, 111, 143, 0.35)"
+  },
+  "motion": {
+    "durationFast": "100ms",
+    "durationNormal": "200ms",
+    "easingStandard": "ease-in-out"
+  },
+  "zIndex": {
+    "dropdown": 7000,
+    "overlay": 8000,
+    "modal": 9000,
+    "toast": 10000
+  }
+};
+
+export const GENERATED_TEAL_PINE_DARK_TOKENS: DsThemeTokens = {
+  "colors": {
+    "primary": "#5cc8e6",
+    "primaryHover": "#8fd9ef",
+    "primaryActive": "#c2ecf8",
+    "primarySubtle": "#00313d",
+    "primaryBorder": "#01617d",
+    "onPrimary": "#101215",
+    "accent": "#4de0d0",
+    "accentSubtle": "#004d47",
+    "surface": "#20242b",
+    "surfaceRaised": "#2a2f37",
+    "surfaceSunken": "#101215",
+    "surfaceMuted": "#181b21",
+    "background": "#101215",
+    "border": "#313740",
+    "borderStrong": "#747c89",
+    "text": "#ffffff",
+    "textMuted": "#dcdee1",
+    "textSubtle": "#b9bdc4",
+    "textInverse": "#101215",
+    "success": "#a2d830",
+    "successSubtle": "#1f5205",
+    "successBorder": "#338808",
+    "warning": "#ffc24d",
+    "warningSubtle": "#4a2000",
+    "warningBorder": "#a33800",
+    "danger": "#ff484c",
+    "dangerHover": "#ff7a7d",
+    "dangerSubtle": "#3d1414",
+    "dangerBorder": "#b72f2a",
+    "info": "#5cc8e6",
+    "infoSubtle": "#00313d",
+    "infoBorder": "#01617d",
+    "focusRing": "#ffffff",
+    "overlay": "rgba(0, 0, 0, 0.6)"
+  },
+  "accents": {
+    "neutral": "#9cb5ae",
+    "red": "#ff484c",
+    "coral": "#fb8b73",
+    "orange": "#fb923c",
+    "amber": "#fbbf24",
+    "yellow": "#facc15",
+    "lime": "#a3e635",
+    "green": "#a2d830",
+    "emerald": "#34d399",
+    "teal": "#2dd4bf",
+    "cyan": "#22d3ee",
+    "sky": "#38bdf8",
+    "blue": "#60a5fa",
+    "indigo": "#818cf8",
+    "violet": "#a78bfa",
+    "purple": "#c084fc",
+    "magenta": "#e879f9",
+    "pink": "#f472b6",
+    "rose": "#fb7185"
+  },
+  "typography": {
+    "fontFamily": "'Arial', 'Helvetica', sans-serif",
+    "fontFamilyMono": "'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace",
+    "fontWeightRegular": 400,
+    "fontWeightMedium": 400,
+    "fontWeightSemibold": 700,
+    "fontWeightBold": 700,
+    "lineHeightTight": 1.2,
+    "lineHeightNormal": 1.5,
+    "letterSpacingTight": "0em",
+    "letterSpacingWide": "0.04em"
+  },
+  "radius": {
+    "none": "0px",
+    "xs": "0px",
+    "sm": "0px",
+    "md": "0px",
+    "lg": "4px",
+    "xl": "4px",
+    "full": "9999px"
+  },
+  "shadow": {
+    "xs": "0px 1px 2px rgba(0, 0, 0, 0.4)",
+    "sm": "0px 6px 12px rgba(0, 0, 0, 0.3)",
+    "md": "0px 6px 20px rgba(0, 0, 0, 0.2)",
+    "lg": "0px 20px 28px rgba(0, 0, 0, 0.4)",
+    "focus": "0 0 0 3px rgba(255, 255, 255, 0.4)"
+  },
+  "motion": {
+    "durationFast": "100ms",
+    "durationNormal": "200ms",
+    "easingStandard": "ease-in-out"
+  },
+  "zIndex": {
+    "dropdown": 7000,
+    "overlay": 8000,
+    "modal": 9000,
+    "toast": 10000
+  }
+};

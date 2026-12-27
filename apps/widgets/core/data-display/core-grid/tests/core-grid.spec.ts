@@ -170,10 +170,7 @@ test.describe("core grid widget", () => {
         await expect(page.locator(".ag-row").first()).toBeVisible({
             timeout: 15000,
         });
-        await page
-            .getByTestId("core-grid-mode-server")
-            .locator("button")
-            .click();
+        await page.getByTestId("core-grid-mode-server").click();
         const paginator = page
             .getByTestId("core-grid-paginator")
             .getByRole("navigation", { name: "Pagination" });
@@ -311,10 +308,7 @@ test.describe("core grid widget", () => {
             timeout: 5000,
         });
 
-        await page
-            .getByTestId("core-grid-mode-server")
-            .locator("button")
-            .click();
+        await page.getByTestId("core-grid-mode-server").click();
         await expect(page.locator(".ag-row").first()).toBeVisible({
             timeout: 15000,
         });

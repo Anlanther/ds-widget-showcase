@@ -23,8 +23,8 @@ Use the existing scope for an owner. Add a new short alias to this table when an
 | `shell`      | Showcase shell, tabs, user menu, help, lock status |
 | `notif`      | Notification center and notification panel         |
 | `auth`       | Authorize and auth callback pages                  |
-| `apps`       | Apps directory                                     |
-| `my-apps`    | My Apps page                                       |
+| `apps`       | Apps page, Directory view, and view tabs           |
+| `my-apps`    | My apps view                                       |
 | `app-card`   | App card component                                 |
 | `appedit`    | App editor dialog                                  |
 | `workspace`  | Workspace page                                     |
@@ -65,7 +65,7 @@ Use the existing scope for an owner. Add a new short alias to this table when an
 - For a design system component, place `data-test` on the component host. When the test must interact with an inner native control, scope from that host, for example `page.getByTestId("sconsole-message").locator("input")`.
 - Keep `role`, `aria-label`, and visible text intact. `data-test` is additive and does not replace accessibility names.
 - Widget components set their root test ID through the component host metadata, using `<scope>-root`, and annotate the shared frame with `data-test="wframe-root"`.
-- `ds-tabs` and `ds-nav-list` items accept an optional `testId`; set it from the owner so dynamic tabs and navigation entries render `data-test` on their interactive buttons.
+- `ds-tabs` and `ds-nav-list` items accept an optional `testId`, and `ds-button-toggle-group` options accept an optional `testId`; set it from the owner so tabs, navigation entries, and toggle options render `data-test` on their interactive buttons. Interact with those test IDs directly instead of using a nested `button` locator.
 - Dynamic keys use stable model IDs, slugs, or metadata types, never array indexes.
 - Use `widget-unavailable` for the disabled or unavailable widget placeholder so release and disable tests can assert it without matching visible text.
 - Release, rollback and availability checks without a UI assert the stable local backend paths, project IDs, release IDs and widget types directly instead of adding selectors to non-user-facing controls.

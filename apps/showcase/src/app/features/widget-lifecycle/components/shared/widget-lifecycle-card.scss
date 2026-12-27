@@ -1,0 +1,15 @@
+@use "index" as ds;
+
+:host {
+    display: contents;
+}
+
+.meta {
+    @include ds.muted-text(sm);
+}
+
+.detail-list {
+    @include ds.stack(2);
+    margin: 0;
+    padding-left: var(--ds-space-5);
+}

@@ -35,7 +35,7 @@ App cards also need category accent identity that stays separate from semantic s
 ### Framework-agnostic tokens and icons
 
 - Keep `@design-system/tokens` and `@design-system/icons` free of Angular dependencies; `@design-system/ui` re-exports both contracts.
-- Treat `libs/design-system/tokens/themes/*.json` and `density.json` as token sources and generate `src/lib/generated/themes.ts`, `tokens.css`, `base.css`, and `themes/<id>.css` with `libs/design-system/tokens/scripts/generate.mjs`; `tokens.css` stays the aggregate entry point while `base.css` plus `themes/<id>.css` lets consumers ship only the token libraries they switch between.
+- Treat `libs/design-system/tokens/themes/*.json` and `density.json` as token sources and generate `src/lib/generated/themes/` (per-theme token modules, shared density scales, and an index barrel), `tokens.css`, `base.css`, and `themes/<id>.css` with `libs/design-system/tokens/scripts/generate.mjs` (implemented by modules under `scripts/lib/`); `tokens.css` stays the aggregate entry point while `base.css` plus `themes/<id>.css` lets consumers ship only the token libraries they switch between.
 - Commit generated artifacts, validate required theme sections, matching token keys across token libraries, matching dark overrides, density keys, non-empty colour values, and non-empty accent maps, expose `design-system-tokens:generate` and `:check-generated` in CI, and never hand-edit generated files.
 - Add `touchTargetMin: 44px` and `formFontSizeMin: 16px` to every density scale as `--ds-touch-target-min` and `--ds-form-font-size-min`, and export `DS_BREAKPOINTS`, `dsBreakpointDownQuery`, and `dsBreakpointUpQuery` from `@design-system/tokens`.
 
@@ -46,7 +46,7 @@ App cards also need category accent identity that stays separate from semantic s
 - Consume the styles package through `lib.styleIncludePaths` in `ng-package.json` and `stylePreprocessorOptions.includePaths` in `rspack.config.ts`, using Sass modules with `@use` and `@forward` and never `@import` or `@extend`.
 - Add and extend design system primitives where shared markup is needed, including stack/inline/grid layout, `ds-icon-tile`, `ds-empty-state`, `ds-banner`, `ds-page-header`, `ds-card` primary-action overlay, and `ds-nav-list` collapsed and accessible states.
 - Enforce token-only styling with `stylelint.config.mjs` and `npm run lint:styles`, rejecting raw colours, untokenized fonts, radii and letter spacing, `@import`, `@extend`, `!important`, deep selectors, and duplicate declarations or selectors.
-- Keep minimal Playwright visual baselines for the authorize page, apps directory, My Apps, and the messaging workspace.
+- Keep minimal Playwright visual baselines for the authorize page, the Apps Directory and My apps views, and the messaging workspace.
 
 ### Configurable accent palette and app categories
 
@@ -99,6 +99,7 @@ App cards also need category accent identity that stays separate from semantic s
 - [styling-manager skill](../../.agents/skills/styling-manager/SKILL.md)
 - [ds-manager skill](../../.agents/skills/ds-manager/SKILL.md)
 - `libs/design-system/tokens/scripts/generate.mjs`
+- `libs/design-system/tokens/scripts/lib/`
 - `configuration/app-categories.json`
 - `stylelint.config.mjs`
 - `nx.json`

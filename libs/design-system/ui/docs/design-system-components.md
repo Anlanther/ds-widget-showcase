@@ -16,7 +16,9 @@ Templates and styles use `templateUrl` and `styleUrl` paths relative to the comp
 - `ds-drag-handle`
 - `ds-badge`
 - `ds-avatar`
+- `ds-switch-indicator`
 - `ds-card`
+- `ds-definition-list`
 - `ds-header`
 - `ds-icon-tile`
 - `ds-empty-state`
@@ -70,6 +72,7 @@ Explicit `size="sm" | "md" | "lg"` values apply a local density scale for that c
 ### `ds-icon`
 
 Registry-driven SVG icon from `@design-system/icons`.
+Built-in icons are grouped by functional category in `DS_ICON_CATEGORIES`.
 
 | Kind  | Name          | Type                             | Notes                                                  |
 | ----- | ------------- | -------------------------------- | ------------------------------------------------------ |
@@ -103,7 +106,7 @@ The spinner slows its animation under `prefers-reduced-motion: reduce`.
 | Input  | `iconEnd`      | `string`                                             | Icon name shown after the label.                           |
 | Input  | `fullWidth`    | `boolean`                                            | Stretches the button to fill its container.                |
 | Input  | `ariaLabel`    | `string`                                             | Use when the button has no visible text.                   |
-| Input  | `pressed`      | `boolean`                                            | Sets `aria-pressed` for toggle buttons.                    |
+| Input  | `pressed`      | `boolean`                                            | Sets `aria-pressed` and applies the pressed treatment.     |
 | Input  | `loadingLabel` | `string`                                             | Default `Loading`; used by the loading spinner.            |
 | Output | `clicked`      | `MouseEvent`                                         | Emitted only when not disabled or loading.                 |
 | Output | `focused`      | `FocusEvent`                                         | Emitted on focus.                                          |
@@ -132,6 +135,8 @@ The spinner slows its animation under `prefers-reduced-motion: reduce`.
 | Output | `blurred`      | `FocusEvent`                                | Emitted on blur.                                     |
 
 `DsIconButton` also exposes a `focus()` method for returning focus programmatically.
+
+Use `ds-button` for command actions or independent pressed toggles. Use `ds-tabs` for navigable peer sections and `ds-button-toggle-group` for mutually exclusive local modes; see [design-system.md](../../../../docs/design-system.md#choosing-tabs-buttons-and-toggles).
 
 ### `ds-drag-handle`
 
@@ -173,6 +178,16 @@ The component exposes a `focus(options?)` method for returning focus to its inte
 | Input | `status`    | `online \| away \| busy \| offline`                                    | Adds a status indicator and includes it in the accessible label. |
 | Input | `ariaLabel` | `string`                                                               | Overrides the generated accessible label.                        |
 
+### `ds-switch-indicator`
+
+Presentational switch track and thumb used by switch-like controls such as `ds-toggle` and toggle menu items.
+The host is decorative (`aria-hidden="true"`); the owning control provides the role, checked state, and keyboard behavior.
+
+| Kind  | Name      | Type      | Notes                                                       |
+| ----- | --------- | --------- | ----------------------------------------------------------- |
+| Input | `checked` | `boolean` | Default `false`; moves the thumb and switches the track on. |
+| Input | `size`    | `DsSize`  | Inherits surrounding density when omitted.                  |
+
 ### `ds-card`
 
 | Kind   | Name          | Type                                        | Notes                                                                                                                   |
@@ -180,6 +195,7 @@ The component exposes a `focus(options?)` method for returning focus to its inte
 | Input  | `variant`     | `default \| outlined \| elevated \| filled` | Default `default`.                                                                                                      |
 | Input  | `size`        | `DsSize`                                    | Inherits surrounding density when omitted.                                                                              |
 | Input  | `padding`     | `none \| sm \| md \| lg`                    | Default `md`; maps to density spacing tokens.                                                                           |
+| Input  | `sizing`      | `content \| fill`                           | Default `content`; `fill` stretches the card to its container height and pins the footer.                               |
 | Input  | `heading`     | `string`                                    | Renders an `h2` heading.                                                                                                |
 | Input  | `subheading`  | `string`                                    | Secondary header text.                                                                                                  |
 | Input  | `icon`        | `string`                                    | Header icon name.                                                                                                       |
@@ -208,10 +224,39 @@ Keep secondary controls such as favourite, delete, or menu buttons in the header
 The primary action button receives focus and handles click and keyboard activation.
 
 The card header composes `ds-header` for the icon tile, heading, subheading, and header action slot.
+With `sizing="fill"`, the card host stretches to its container height and the footer stays at the bottom.
 
 When `accentTone` is set, the card renders a decorative top accent line with a `.ds-card[data-accent]::before` pseudo-element.
 The line uses `var(--ds-accent-width)` for its height, inherits the card's top corner radii, stays non-interactive with `pointer-events: none`, and uses `var(--ds-accent-color-<key>)` with a neutral fallback.
 It does not change the card border width or layout and preserves variant, selected, hover, disabled, and box-shadow behavior; the category badge or other text content remains responsible for exposing meaning.
+
+### `ds-definition-list`
+
+Semantic definition list built on `<dl>`, `<dt>`, and `<dd>` for label and value facts.
+`DsDefinitionItem` is a template directive projected as `<ng-template dsDefinitionItem>` children.
+
+| Kind      | Name               | Type                 | Notes                                                    |
+| --------- | ------------------ | -------------------- | -------------------------------------------------------- |
+| Component | `DsDefinitionList` | `ds-definition-list` | Renders the definition list container.                   |
+| Directive | `DsDefinitionItem` | `[dsDefinitionItem]` | Provides the `label` input and projected value template. |
+
+| Kind  | Name    | Type                | Notes                                                                       |
+| ----- | ------- | ------------------- | --------------------------------------------------------------------------- |
+| Input | `label` | `string` (required) | Item label rendered in `<dt>`.                                              |
+| Input | `size`  | `DsSize`            | Container-only density override; inherits surrounding density when omitted. |
+
+```html
+<ds-definition-list>
+    <ng-template dsDefinitionItem label="Status">{{ status() }}</ng-template>
+    <ng-template dsDefinitionItem label="Owners">
+        <ds-badge variant="info">{{ owners() }}</ds-badge>
+    </ng-template>
+</ds-definition-list>
+```
+
+The value template renders inside `<dd>`, so callers keep conditional blocks, pipes, badges, and `data-test` attributes on their own elements.
+Labels and values sit side by side at `md` breakpoint and above, and stack in a single column below `md`.
+Spacing and typography use density tokens and the shared responsive mixins.
 
 ### `ds-header`
 

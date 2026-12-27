@@ -29,7 +29,7 @@ Change all of these together:
 
 ## 3. Update widget type references and local state
 
-- Update `<old>` widget type strings in `tools/local-backend/app-catalog.seed.mjs` `widgetTypes`, showcase mock data, and any other static catalog or seed source.
+- Update `<old>` widget type strings in `tools/local-backend/catalog/app-catalog.seed.mjs` `widgetTypes`, showcase mock data, and any other static catalog or seed source.
 - Do not rename unrelated domain strings such as library names, package names, or app names whose only resemblance is the word.
 - An existing `tmp/local-backend/state.json` keeps its stored catalog when `seeded: true`, so the old widget type survives in local state; delete or reset the state file, or re-add the widget, when testing the rename locally.
 

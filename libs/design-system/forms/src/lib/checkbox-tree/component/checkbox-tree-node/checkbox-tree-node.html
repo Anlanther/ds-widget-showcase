@@ -1,0 +1,44 @@
+<div class="ds-checkbox-tree__row">
+    @if (node().isLeaf) {
+        <span class="ds-checkbox-tree__spacer" aria-hidden="true"></span>
+    } @else {
+        <span
+            class="ds-checkbox-tree__toggle"
+            [class.ds-checkbox-tree__toggle--disabled]="treeDisabled()"
+            aria-hidden="true"
+            (click)="onExpandClick($event)"
+        >
+            <ds-icon
+                [name]="node().isExpanded ? 'chevron-down' : 'chevron-right'"
+                size="sm"
+            />
+        </span>
+    }
+
+    <span
+        class="ds-checkbox-tree__select"
+        [class.ds-checkbox-tree__select--disabled]="selectionDisabled()"
+        (click)="onSelectClick($event)"
+    >
+        <span
+            class="ds-checkbox-tree__checkbox"
+            [class.ds-checkbox-tree__checkbox--checked]="node().isChecked"
+            [class.ds-checkbox-tree__checkbox--indeterminate]="
+                node().isIndeterminate
+            "
+            aria-hidden="true"
+        >
+            @if (node().isIndeterminate) {
+                <span class="ds-checkbox-tree__dash"></span>
+            } @else if (node().isChecked) {
+                <ds-icon name="check" size="sm" />
+            }
+        </span>
+        <span class="ds-checkbox-tree__name">{{ node().name }}</span>
+        @if (showCounts() && !node().isLeaf) {
+            <span class="ds-checkbox-tree__count"
+                >({{ node().selectedCount }}/{{ node().totalCount }})</span
+            >
+        }
+    </span>
+</div>

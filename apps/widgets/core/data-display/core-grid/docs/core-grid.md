@@ -28,7 +28,7 @@ apps/widgets/core/data-display/core-grid/
     constants/core-grid.metadata.ts
 ```
 
-The widget shell in [core-grid.ts](../src/app/core-grid.ts) keeps the single `host` input, frame chrome, mode switch toolbar, Edit mode action with Cancel and Send controls, interop channel and host action adaptation, and renders one grid component at a time.
+The widget shell in [core-grid.ts](../src/app/core-grid.ts) keeps the single `host` input, frame chrome, `ds-button-toggle-group` mode switch toolbar, Edit mode action with Cancel and Send controls, interop channel and host action adaptation, and renders one grid component at a time.
 The editable grid presentation lives in [core-grid-editable-grid.ts](../src/app/components/core-grid-editable-grid/core-grid-editable-grid.ts): the edit bar, validation and save banners, and the editable `<ag-grid-angular>` with its modules, pagination configuration, and theme.
 The server grid presentation lives in [core-grid-server-grid.ts](../src/app/components/core-grid-server-grid/core-grid-server-grid.ts): the query error banner, the Infinite Row Model `<ag-grid-angular>`, and the external `ds-paginator`.
 Both child components inject the component-provided `CoreGridStore` and `CoreGridGridSession`, which are listed in `CoreGrid`'s `providers` array so each widget placement gets its own isolated state and lifetime, and they receive the grid action context as an input.
@@ -46,7 +46,7 @@ Widget state interfaces and bulk edit plan types live in [core-grid.model.ts](..
 
 ## Modes and modules
 
-The widget shell switches between the two grid presentations with the Editable grid and Server-paged grid buttons.
+The widget shell switches between the two grid presentations with a single-select `ds-button-toggle-group` labelled Grid mode, with Editable grid and Server-paged grid options that retain the `core-grid-mode-editable` and `core-grid-mode-server` test IDs.
 Each grid registers only its own AG Grid modules:
 
 - Editable grid: client-side row model and API, column, row and cell APIs, cell styles, event API, grid state, locale, pagination and page numbers, text, number and date filters, number and select editors, tooltips, and render API.
@@ -68,7 +68,7 @@ The server grid overrides editable to false and uses the date filter on the crea
 
 ## Editing and validation
 
-The widget shell toolbar provides Edit in addition to the mode switch.
+The widget shell toolbar provides the Edit action in addition to the mode switch.
 Clicking Edit switches the editable grid into edit mode, reveals Cancel and Send with a pending count, and highlights editable status, quantity, and limit price columns through shared editable cell and header classes.
 Cancel reverts pending changes and leaves edit mode; Send saves pending changes and leaves edit mode on success.
 Cell editing and bulk editing are unavailable outside edit mode, and switching away from the editable grid leaves edit mode.

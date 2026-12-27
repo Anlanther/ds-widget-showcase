@@ -1,0 +1,43 @@
+<div class="compedit__actions">
+    <ds-inline [wrap]="true" [gap]="2" align="center">
+        <ds-button
+            variant="outline"
+            iconStart="download"
+            data-test="compedit-export"
+            [disabled]="!canExport()"
+            (clicked)="exportRequested.emit()"
+        >
+            Export JSON
+        </ds-button>
+        <ds-button
+            variant="primary"
+            iconStart="check"
+            data-test="compedit-save"
+            [disabled]="!canSave()"
+            [loading]="saving()"
+            (clicked)="saveRequested.emit()"
+        >
+            {{ isNew() ? "Create composition" : "Save draft" }}
+        </ds-button>
+    </ds-inline>
+</div>
+
+<div class="compedit__publish">
+    <ds-input
+        data-test="compedit-publish-reason"
+        label="Publish reason"
+        hint="Optional note recorded with the environment publication"
+        [value]="publishReason()"
+        (valueChange)="publishReasonChange.emit($event)"
+    />
+    <ds-button
+        variant="primary"
+        iconStart="upload"
+        data-test="compedit-publish"
+        [disabled]="!canPublish()"
+        [loading]="saving()"
+        (clicked)="publishRequested.emit()"
+    >
+        Publish to {{ environment() }}
+    </ds-button>
+</div>

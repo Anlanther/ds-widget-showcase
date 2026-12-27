@@ -7,7 +7,8 @@ Applies to SCSS, Sass helpers, and visual styling in apps, widgets, and librarie
 - Use `--ds-accent-width` for accent lines and similar indicators instead of hardcoded widths or progress and slider tracks.
 - Use `ds-card` `accentTone` for top card accent lines instead of custom pseudo-elements or `border-top` overrides.
 - Do not hardcode colors, rgb or hsl values, font families, radii, shadows, or design spacing.
-- Use design-system components and primitives before custom markup, including `ds-card`, `ds-header`, `ds-empty-state`, `ds-banner`, `ds-icon-tile`, `ds-page-header`, `ds-stack`, `ds-inline`, `ds-grid-list`, `ds-nav-list`, `ds-badge`, `ds-icon`, and `ds-button`.
+- Use design-system components and primitives before custom markup, including `ds-card`, `ds-header`, `ds-empty-state`, `ds-banner`, `ds-icon-tile`, `ds-page-header`, `ds-stack`, `ds-inline`, `ds-grid-list`, `ds-nav-list`, `ds-tabs`, `ds-badge`, `ds-icon`, and `ds-button`.
+- Choose controls by intent: use `ds-tabs` for navigable peer sections or page destinations, `ds-button-toggle-group` for a mutually exclusive local mode inside a widget or toolbar, `ds-button` for commands and actions, and filter controls for narrowing data. Do not restyle buttons to look like tabs; see docs/design-system.md.
 - Load shared Sass helpers with `@use "index" as ds;` and use them for focus rings, typography, surfaces, tones, transitions, reduced motion, breakpoints, density-relative sizes, button resets, interactive rows, touch targets, mobile form text, hover and pointer media, and safe areas.
 - Use `pointer-coarse` and `hover-capable` instead of raw pointer or hover media queries, and use `touch-target`, `touch-target-square`, `touch-hit-area`, and `form-text-size` instead of fixed mobile dimensions.
 - Use `100dvh` with an `@supports` fallback and the safe-area helpers for full-height or bottom-anchored surfaces.

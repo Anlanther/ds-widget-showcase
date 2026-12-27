@@ -19,6 +19,21 @@ import type { DsTreeItem } from "@design-system/tree";
 ## `ds-tree`
 
 Configurable hierarchical tree with optional drag-and-drop reordering, inline CRUD editing, and parent-provided start and end node items.
+`DsTree` is the public orchestrator: it owns the inputs, outputs, two-way models, public CRUD methods, row state, and controller wiring, and renders each visible node through the internal `DsTreeNode` row component.
+
+### Component structure
+
+The tree component family lives under `libs/design-system/tree/src/lib/tree/`:
+
+- `tree.ts`, `tree.html`, `tree.scss` - public `DsTree` orchestrator. The template renders the scrollable panel, empty state, `role="tree"` list, and root add footer. The class derives `DsTreeViewNode` entries into `DsTreeNodeView` rows and delegates row rendering and DOM events to `DsTreeNode`.
+- `component/tree-node/tree-node.ts`, `tree-node.html`, `tree-node.scss` - internal `DsTreeNode` row component mounted as `li[ds-tree-node]`. It renders one `role="treeitem"` row with its ARIA attributes, drag handle, expand toggle, start and end slots, icon, label or inline rename input, and CRUD action buttons, then emits semantic row events to `DsTree`. It is not exported from the package.
+- `component/tree-node/tree-node.types.ts` - internal `DsTreeNodeView`, `DsTreeNodeSlots`, and `DsTreeNodeLabels` shapes passed from `DsTree` to `DsTreeNode`.
+- `tree.drag.ts` - `DsTreeDragController` for HTML5 drag and pointer and touch drag, drop target and position calculation, and move requests.
+- `tree.keyboard.ts` - `DsTreeKeyboardController` for roving focus navigation, typeahead, and keyboard CRUD and move shortcuts.
+- `tree.model.ts` - `DsTreeModelController` for immutable add, rename, delete, and move operations and event payloads.
+- `tree.slots.ts` - `DsTreeStart` and `DsTreeEnd` slot directives.
+- `tree.types.ts` - public node, event, drop position, and slot context types.
+- `tree.utils.ts` - pure tree view building, item lookup, mutation, element id, interactive target, and slot context helpers shared by the orchestrator and row component.
 
 ### Node model
 
@@ -40,42 +55,42 @@ Extra properties on node objects are preserved when the component moves or renam
 
 ### Inputs
 
-| Kind         | Name              | Type                                    | Notes                                                                                             |
-| ------------ | ----------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Input (2-way) | `nodes`          | `readonly DsTreeItem[]`                 | Default `[]`; updated by CRUD and drag-and-drop, supports `[(nodes)]`.                             |
-| Input (2-way) | `expandedIds`    | `readonly string[]`                     | Default `[]`; ids of expanded nodes, supports `[(expandedIds)]`.                                  |
-| Input (2-way) | `selectedId`     | `string \| null`                        | Default `null`; selected node id, supports `[(selectedId)]`.                                      |
-| Input        | `draggable`       | `boolean`                               | Default `true`; enables drag-and-drop and keyboard move shortcuts.                                |
-| Input        | `dropInside`      | `boolean`                               | Default `true`; allows dropping a node inside another node to reparent it.                       |
-| Input        | `creatable`       | `boolean`                               | Default `false`; shows add child and root add actions.                                            |
-| Input        | `editable`        | `boolean`                               | Default `false`; shows rename actions and inline rename input.                                    |
-| Input        | `deletable`       | `boolean`                               | Default `false`; shows delete actions.                                                            |
-| Input        | `showStartItems`  | `boolean`                               | Default `true`; tree-level toggle for the left-aligned `dsTreeStart` slot.                        |
-| Input        | `showEndItems`    | `boolean`                               | Default `true`; tree-level toggle for the right-aligned `dsTreeEnd` slot.                         |
-| Input        | `showAddRoot`     | `boolean`                               | Default `true`; shows the footer add root action when `creatable` is enabled.                     |
-| Input        | `disabled`        | `boolean`                               | Default `false`; disables interaction and keyboard focus, and dims the tree.                      |
-| Input        | `readonly`        | `boolean`                               | Default `false`; blocks CRUD, drag-and-drop, and keyboard editing while keeping navigation.       |
-| Input        | `size`            | `DsSize \| undefined`                   | Default `undefined`; inherits surrounding density when omitted.                                   |
-| Input        | `maxHeight`       | `string \| undefined`                   | Default `undefined`; sets the scrollable tree panel max-height.                                   |
-| Input        | `ariaLabel`       | `string`                                | Default `Tree`; accessible name for the `role="tree"` list.                                       |
-| Input        | `emptyText`       | `string`                                | Default `No items`; empty state text.                                                             |
-| Input        | `addItemLabel`    | `string`                                | Default `Add item`; root add button text.                                                         |
-| Input        | `addChildLabel`   | `string`                                | Default `Add child`; accessible label prefix for node add actions.                                |
-| Input        | `renameLabel`     | `string`                                | Default `Rename`; accessible label prefix for rename actions and rename input.                    |
-| Input        | `deleteLabel`     | `string`                                | Default `Delete`; accessible label prefix for delete actions.                                     |
-| Input        | `newItemLabel`    | `string`                                | Default `New item`; default label for created nodes and placeholder for rename input.             |
-| Input        | `itemFactory`     | `DsTreeItemFactory \| undefined`        | Default `undefined`; optional `(parentId) => DsTreeItem` factory for created nodes and payloads.   |
+| Kind          | Name             | Type                             | Notes                                                                                            |
+| ------------- | ---------------- | -------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Input (2-way) | `nodes`          | `readonly DsTreeItem[]`          | Default `[]`; updated by CRUD and drag-and-drop, supports `[(nodes)]`.                           |
+| Input (2-way) | `expandedIds`    | `readonly string[]`              | Default `[]`; ids of expanded nodes, supports `[(expandedIds)]`.                                 |
+| Input (2-way) | `selectedId`     | `string \| null`                 | Default `null`; selected node id, supports `[(selectedId)]`.                                     |
+| Input         | `draggable`      | `boolean`                        | Default `true`; enables drag-and-drop and keyboard move shortcuts.                               |
+| Input         | `dropInside`     | `boolean`                        | Default `true`; allows dropping a node inside another node to reparent it.                       |
+| Input         | `creatable`      | `boolean`                        | Default `false`; shows add child and root add actions.                                           |
+| Input         | `editable`       | `boolean`                        | Default `false`; shows rename actions and inline rename input.                                   |
+| Input         | `deletable`      | `boolean`                        | Default `false`; shows delete actions.                                                           |
+| Input         | `showStartItems` | `boolean`                        | Default `true`; tree-level toggle for the left-aligned `dsTreeStart` slot.                       |
+| Input         | `showEndItems`   | `boolean`                        | Default `true`; tree-level toggle for the right-aligned `dsTreeEnd` slot.                        |
+| Input         | `showAddRoot`    | `boolean`                        | Default `true`; shows the footer add root action when `creatable` is enabled.                    |
+| Input         | `disabled`       | `boolean`                        | Default `false`; disables interaction and keyboard focus, and dims the tree.                     |
+| Input         | `readonly`       | `boolean`                        | Default `false`; blocks CRUD, drag-and-drop, and keyboard editing while keeping navigation.      |
+| Input         | `size`           | `DsSize \| undefined`            | Default `undefined`; inherits surrounding density when omitted.                                  |
+| Input         | `maxHeight`      | `string \| undefined`            | Default `undefined`; sets the scrollable tree panel max-height.                                  |
+| Input         | `ariaLabel`      | `string`                         | Default `Tree`; accessible name for the `role="tree"` list.                                      |
+| Input         | `emptyText`      | `string`                         | Default `No items`; empty state text.                                                            |
+| Input         | `addItemLabel`   | `string`                         | Default `Add item`; root add button text.                                                        |
+| Input         | `addChildLabel`  | `string`                         | Default `Add child`; accessible label prefix for node add actions.                               |
+| Input         | `renameLabel`    | `string`                         | Default `Rename`; accessible label prefix for rename actions and rename input.                   |
+| Input         | `deleteLabel`    | `string`                         | Default `Delete`; accessible label prefix for delete actions.                                    |
+| Input         | `newItemLabel`   | `string`                         | Default `New item`; default label for created nodes and placeholder for rename input.            |
+| Input         | `itemFactory`    | `DsTreeItemFactory \| undefined` | Default `undefined`; optional `(parentId) => DsTreeItem` factory for created nodes and payloads. |
 
 ### Outputs
 
-| Kind   | Name         | Type                   | Notes                                                                                              |
-| ------ | ------------ | ---------------------- | -------------------------------------------------------------------------------------------------- |
-| Output | `nodeCreate` | `DsTreeCreateEvent`    | Emitted after a node is created; includes the item, parent id, and resulting nodes.                |
-| Output | `nodeRename` | `DsTreeRenameEvent`    | Emitted after a label change; includes the updated item, new and previous labels, and nodes.       |
-| Output | `nodeDelete` | `DsTreeDeleteEvent`    | Emitted after a node or subtree is deleted; includes the removed item, parent id, and nodes.       |
-| Output | `nodeMove`   | `DsTreeMoveEvent`      | Emitted after a drag or keyboard move; includes the item, item id, target id, position, and nodes. |
-| Output | `nodeSelect` | `DsTreeItem`           | Emitted when a node is selected by click or keyboard.                                              |
-| Output | `nodeToggle` | `DsTreeToggleEvent`    | Emitted when a node expands or collapses; includes the item and expanded state.                    |
+| Kind   | Name         | Type                | Notes                                                                                              |
+| ------ | ------------ | ------------------- | -------------------------------------------------------------------------------------------------- |
+| Output | `nodeCreate` | `DsTreeCreateEvent` | Emitted after a node is created; includes the item, parent id, and resulting nodes.                |
+| Output | `nodeRename` | `DsTreeRenameEvent` | Emitted after a label change; includes the updated item, new and previous labels, and nodes.       |
+| Output | `nodeDelete` | `DsTreeDeleteEvent` | Emitted after a node or subtree is deleted; includes the removed item, parent id, and nodes.       |
+| Output | `nodeMove`   | `DsTreeMoveEvent`   | Emitted after a drag or keyboard move; includes the item, item id, target id, position, and nodes. |
+| Output | `nodeSelect` | `DsTreeItem`        | Emitted when a node is selected by click or keyboard.                                              |
+| Output | `nodeToggle` | `DsTreeToggleEvent` | Emitted when a node expands or collapses; includes the item and expanded state.                    |
 
 ### Public methods
 
@@ -152,6 +167,7 @@ Dragging is blocked from interactive targets such as buttons and inputs.
 ### Accessibility and density
 
 The tree uses `role="tree"`, `role="treeitem"`, `aria-level`, `aria-posinset`, `aria-setsize`, `aria-expanded`, `aria-selected`, `aria-disabled`, and a roving `tabindex`.
+Each `DsTreeNode` host is the `<li>` treeitem itself, so `role="treeitem"` rows remain direct children of the `role="tree"` list.
 Icon-only actions expose labels composed from the label inputs and the node label.
 The tree inherits the surrounding density and accepts `size="sm" | "md" | "lg"` for a local density override; row height, spacing, icons, and action buttons scale with the density tokens.
 Rows and expand toggles use touch-sized hit areas on coarse pointers, and drag handles use the shared square touch target.

@@ -17,7 +17,7 @@
             "projectId": "portfolio-exposure",
             "version": "1.1.0",
             "remoteEntry": "http://localhost:4300/releases/widgets/portfolio-exposure/portfolio-exposure/1.1.0/remoteEntry.js",
-            "digest": "sha256:ee3a040cf25a6c7751375f9555df029e808cd71b59621044bdd089654cb0b401",
+            "digest": "sha256:303bd65fd3129de7439ee25974f6c9a8780f5bce065e93063283953518d20f8f",
             "name": "Portfolio Exposure",
             "description": "Shows mock portfolio exposure for the selected research instrument.",
             "category": "Portfolio",

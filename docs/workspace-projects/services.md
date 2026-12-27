@@ -13,8 +13,8 @@ Key paths:
 - `libs/date-service/src/index.ts` - public API entry point.
 - `libs/date-service/src/lib/date-service.ts` - public `DateService` aggregate with tenor, schedule, and day count methods.
 - `libs/date-service/src/lib/date-service.types.ts` - public option and convention types.
-- `libs/date-service/src/lib/internal/calendar-date-service.ts` - creation, parsing, conversion, formatting, comparison, and selection methods.
-- `libs/date-service/src/lib/internal/calendar-math-date-service.ts` - calendar arithmetic, boundaries, inspection, differences, and ranges.
+- `libs/date-service/src/lib/internal/calendar-date-service.ts` - creation, parsing, conversion, formatting, weekday labels, comparison, and selection methods.
+- `libs/date-service/src/lib/internal/calendar-math-date-service.ts` - calendar arithmetic, boundaries, inspection, differences, ranges, and month grids.
 - `libs/date-service/src/lib/internal/business-day-date-service.ts` - holiday and business day methods.
 - `libs/date-service/src/lib/internal/day-count.ts` and `tenor.ts` - day count and tenor parsing helpers.
 - `libs/date-service/src/lib/internal/helpers.ts` - shared internal parsing, calendar, and business day helpers.

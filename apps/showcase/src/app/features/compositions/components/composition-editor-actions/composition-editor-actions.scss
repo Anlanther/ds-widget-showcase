@@ -1,0 +1,31 @@
+@use "index" as ds;
+
+:host {
+    display: contents;
+}
+
+.compedit__publish {
+    @include ds.surface();
+    @include ds.stack(3);
+    padding: var(--ds-space-4);
+}
+
+.compedit__actions,
+.compedit__publish {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--ds-space-3);
+}
+
+.compedit__publish ds-input {
+    flex: 1 1 260px;
+    min-width: 0;
+}
+
+@include ds.breakpoint-down(md) {
+    .compedit__publish {
+        padding: var(--ds-space-3);
+    }
+}

@@ -1,15 +1,23 @@
+import { NgTemplateOutlet } from "@angular/common";
 import {
     Component,
+    Directive,
     computed,
+    contentChild,
     input,
     output,
 } from "@angular/core";
 import { DsSize } from "@design-system/tokens";
 import { DsIcon } from "@design-system/ui";
 
+@Directive({
+    selector: "[dsListItemTrailing]",
+})
+export class DsListItemTrailing {}
+
 @Component({
     selector: "ds-list-item",
-    imports: [DsIcon],
+    imports: [NgTemplateOutlet, DsIcon],
     templateUrl: "./list-item.html",
     styleUrl: "./list-item.scss",
     host: {
@@ -18,6 +26,8 @@ import { DsIcon } from "@design-system/ui";
     },
 })
 export class DsListItem {
+    private readonly trailingContent = contentChild(DsListItemTrailing);
+
     readonly heading = input<string | undefined>(undefined);
     readonly description = input<string | undefined>(undefined);
     readonly meta = input<string | undefined>(undefined);
@@ -42,17 +52,11 @@ export class DsListItem {
     protected readonly isDisabled = computed(
         () => this.disabled() && this.isInteractive(),
     );
-    protected readonly role = computed(() =>
-        this.href() ? null : this.isInteractive() ? "button" : null,
+    protected readonly hasTrailingContent = computed(
+        () => this.trailingContent() !== undefined,
     );
-    protected readonly tabIndex = computed(() => {
-        if (!this.isInteractive() || this.isDisabled()) {
-            return null;
-        }
-        return 0;
-    });
     protected readonly anchorTabIndex = computed(() =>
-        this.href() && this.isInteractive() && !this.isDisabled() ? 0 : null,
+        this.href() && !this.isDisabled() ? 0 : null,
     );
     protected readonly resolvedTarget = computed(() =>
         this.target() === "blank" ? "_blank" : null,
@@ -77,15 +81,5 @@ export class DsListItem {
             return;
         }
         this.activated.emit(event);
-    }
-
-    protected onKeydown(event: KeyboardEvent): void {
-        if (!this.isInteractive() || this.href() || this.isDisabled()) {
-            return;
-        }
-        if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            this.activated.emit(event);
-        }
     }
 }

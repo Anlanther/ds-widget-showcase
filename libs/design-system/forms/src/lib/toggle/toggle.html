@@ -1,14 +1,11 @@
 <div class="ds-toggle">
     <label class="ds-toggle__text" [attr.for]="switchId()">
         @if (label()) {
-            <span class="ds-toggle__label" [id]="labelId()">{{
-                label()
-            }}</span>
-        }
-        @if (description()) {
-            <span class="ds-toggle__description" [id]="descriptionId()">
-                {{ description() }}
-            </span>
+        <span class="ds-toggle__label" [id]="labelId()">{{ label() }}</span>
+        } @if (description()) {
+        <span class="ds-toggle__description" [id]="descriptionId()">
+            {{ description() }}
+        </span>
         }
     </label>
 
@@ -26,6 +23,6 @@
         (focus)="focused.emit($event)"
         (blur)="blurred.emit($event)"
     >
-        <span class="ds-toggle__thumb"></span>
+        <ds-switch-indicator [checked]="checked()" />
     </button>
 </div>

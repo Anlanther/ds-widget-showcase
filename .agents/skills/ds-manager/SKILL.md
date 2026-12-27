@@ -19,7 +19,10 @@ All date and time logic follows `.github/instructions/dates-instructions.md`; sh
 
 - Keep app-specific workflows, data fetching, routing, business copy, and feature composition in an app or feature library.
 - Put components used by multiple widgets that carry domain models, API calls, or workbench-adjacent behavior in `libs/widget-kit/<domain>` through `widget-kit-manager`, not in a design system package.
-- Put token values in `libs/design-system/tokens` (`themes/<token-library>.json` and `density.json`) and icon definitions in `libs/design-system/icons`, not in an Angular component package.
+- Put token values in `libs/design-system/tokens` (`themes/<token-library>.json` and `density.json`) and built-in icon definitions in `libs/design-system/icons/src/lib/categories/`, not in an Angular component package.
+- Place each built-in icon in the matching functional category file under `libs/design-system/icons/src/lib/categories/`: `navigation`, `actions`, `status`, `data`, `collaboration`, or `general`.
+- Keep `DS_ICON_CATEGORIES` and `DS_DEFAULT_ICONS` composed in `libs/design-system/icons/src/lib/icons.ts`, and do not rename existing built-in icon keys.
+- Register app- or domain-specific icons through `provideDesignSystem({ icons })` or `DsDesignSystemService.registerIcons`; `DS_ICON_CATEGORIES` describes the built-in set only.
 - Put reusable Angular components in the matching Angular domain library under `libs/design-system/<domain>`, published as `@design-system/<domain>`:
     - `@design-system/ui` (`libs/design-system/ui`) for the provider, service, density directive, and foundational primitives `ds-icon`, `ds-icon-button`, `ds-spinner`, `ds-button`, `ds-badge`, `ds-avatar`, `ds-card`, `ds-header`, `ds-icon-tile`, `ds-empty-state`, `ds-banner`, `ds-page-header`, `ds-progress`, `ds-ripple`, `ds-message-bubble`, and `ds-typing-indicator`.
     - `@design-system/navigation` (`libs/design-system/navigation`) for lists, navigation lists, tabs, tab bars, and steppers.
@@ -33,7 +36,7 @@ All date and time logic follows `.github/instructions/dates-instructions.md`; sh
     - `@design-system/pipes` (`libs/design-system/pipes`) for shared standalone pipes, including `dsDate` date formatting backed by `@date-service/date-service`.
     - `@design-system/tree` (`libs/design-system/tree`) for the draggable tree with CRUD editing and node start and end slot directives.
 - Nx project names match `design-system-<domain>`, except the `@design-system/ui` package whose Nx project is `design-system`.
-- The default token library is `indigo-slate`; `amber-sand` and `sage-mist` are also available.
+- The default token library is `indigo-slate`; `ember-clay` and `teal-pine` are also available.
   Treat `DS_THEMES` and `DS_THEME_IDS` as the source of truth instead of hardcoding the list.
 - Do not add secondary entry points to an existing component library.
   Create a new Angular library under `libs/design-system/<domain>` for a new component family.
@@ -47,6 +50,7 @@ All date and time logic follows `.github/instructions/dates-instructions.md`; sh
   `@design-system/styles` is framework-agnostic, has no JavaScript runtime entry point, and is not added to `createSharedConfig()`.
   Never deep-import another package's source files.
 - Read `references/placement-guide.md` for the full package table, dependency rules, and new-library steps.
+- When choosing, documenting, or reviewing navigation and mode controls, apply the control-selection rule in `docs/design-system.md`: `ds-tabs` for navigable peer sections or page destinations, `ds-button-toggle-group` for mutually exclusive local modes inside a widget or toolbar, `ds-button` for commands and actions, and filter controls for narrowing data; update the owning component docs and Storybook stories when an API such as `testId` or `allowDeselect` changes.
 
 ## 2. Requirements for every component
 
@@ -106,7 +110,7 @@ Each named token library defines light and dark palettes, and libraries may chan
 - Treat `accents` as an open-ended palette group: resolve categorical `accentTone` keys to `var(--ds-accent-color-<key>)` with a neutral fallback instead of hardcoding a finite list, and keep keys generic so token libraries stay product-agnostic; runtime overrides may replace or add keys.
 - Use `--ds-accent-width` for accent lines and similar indicators instead of per-component widths, and keep accent keys out of progress or slider tracks.
 - When a new shared dimension is required, add it to `libs/design-system/tokens/density.json` and run `npx nx run design-system-tokens:generate`.
-- Do not edit the generated `libs/design-system/tokens` artifacts by hand: `src/lib/generated/themes.ts`, `tokens.css`, `base.css`, and `themes/*.css`.
+- Do not edit the generated `libs/design-system/tokens` artifacts by hand: `src/lib/generated/themes/`, `tokens.css`, `base.css`, and `themes/*.css`.
 - Verify every token library in both light and dark color schemes through `provideDesignSystem({ theme, colorScheme })`, the showcase switches, or `DsDesignSystemService.setTheme()` and `setColorScheme()`.
 - Verify runtime overrides through `provideDesignSystem({ tokens, densityScales })` or `DsDesignSystemService.setThemeTokens()` and `setDensityScale()`, including replacing an accent key and adding a custom accent key.
 - Verify accent components with multiple configured accent keys, the neutral fallback, and the no-accent default across token libraries, light and dark schemes, and all densities.
@@ -117,6 +121,9 @@ Each named token library defines light and dark palettes, and libraries may chan
 - Follow `.github/instructions/angular-instructions.md` for Angular conventions: omit `standalone: true`, do not set `changeDetection` explicitly because `OnPush` is the default in Angular v22+, use signals and `computed()`, use `inject()`, put host bindings in the `host` object, use native control flow, and use `class`/`style` bindings instead of `ngClass`/`ngStyle`.
 - Use the `ds-` selector prefix, `Ds` class prefix, and kebab-case file names.
 - Place components in a component family folder under the package's `src/lib/` (for `@design-system/ui`, under `src/lib/components/`).
+- Split a component that exceeds 500 lines or combines several responsibilities into focused subcomponents, keeping orchestration and the public API in the parent component.
+  Place each subcomponent in its own folder under `<component-family>/component/<subcomponent-name>/`, for example `src/lib/datepicker/component/datepicker-panel/datepicker-panel.ts`, with colocated `.html` and `.scss` files.
+  Keep subcomponents internal unless they are intentionally exported, and move pure logic into sibling `<component>.utils.ts` and shared types into `<component>.types.ts` files.
 - Split templates and styles into `.html` and `.scss` files with `templateUrl` and `styleUrl` relative to the component TS file; template-free primitives such as `ds-ripple` may omit them.
 - Export the component from `libs/design-system/<domain>/src/index.ts`.
 - Form controls in `@design-system/forms` implement `ControlValueAccessor` and handle disabled, readonly, required, invalid, and touched states.
@@ -143,6 +150,7 @@ Each named token library defines light and dark palettes, and libraries may chan
     npx nx run-many -t build --skip-nx-cache
     ```
     `run-many` targets all projects when `-p` is omitted, so new packages need no edits here or in `.github/workflows/ci.yml`.
+    For icon changes, also run `npx nx build design-system-icons` and confirm every built-in icon appears in exactly one `DS_ICON_CATEGORIES` entry.
 3. Run `npx nx run design-system:storybook` or serve showcase with the widget remotes that use the component:
    When a change affects showcase or widget visuals, run `npm run test:visual` and update snapshots only for reviewed intentional differences with `npm run test:visual:update`.
 

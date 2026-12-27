@@ -7,8 +7,8 @@ The package hosts three named token libraries:
 | Token library  | Source                     | Description                                    |
 | -------------- | -------------------------- | ---------------------------------------------- |
 | `indigo-slate` | `themes/indigo-slate.json` | Default cool indigo palette on slate neutrals. |
-| `amber-sand`   | `themes/amber-sand.json`   | Warm amber palette on soft sand neutrals.      |
-| `sage-mist`    | `themes/sage-mist.json`    | Calm sage-teal palette on cool mist neutrals.  |
+| `ember-clay`   | `themes/ember-clay.json`   | Rich ember palette on warm clay neutrals.      |
+| `teal-pine`    | `themes/teal-pine.json`    | Deep teal palette on cool pine neutrals.       |
 
 All token libraries share `density.json` so component sizing stays identical across themes.
 Each token library can define its own colours, accents, typography, radii, shadows, motion, and z-index values as long as it keeps the same token keys.
@@ -17,9 +17,11 @@ Every token library also defines a `dark` palette with matching keys for its col
 ## Source and generated files
 
 Token library sources live in `libs/design-system/tokens/themes/*.json` and the shared density scales live in `libs/design-system/tokens/density.json`.
-The generator script reads those files and writes two artifacts:
+The generator entry point is `libs/design-system/tokens/scripts/generate.mjs`, with modules under `scripts/lib/`. It reads those files and writes:
 
-- `libs/design-system/tokens/src/lib/generated/themes.ts` with typed token library definitions, light and dark token objects, and defaults.
+- `libs/design-system/tokens/src/lib/generated/themes/index.ts` with the ordered token library definitions, defaults, and `GeneratedDsThemeId`.
+- `libs/design-system/tokens/src/lib/generated/themes/density.ts` with the shared density scale tokens.
+- `libs/design-system/tokens/src/lib/generated/themes/theme-<id>.ts` with one token library's light and dark token objects.
 - `libs/design-system/tokens/tokens.css` with static CSS custom properties for `:root`, every `[data-ds-theme='<id>']` selector, light and dark colour scheme selectors, and every density selector.
 - `libs/design-system/tokens/base.css` with `:root` defaults and the `[data-ds-color-scheme]` fallbacks only.
 - `libs/design-system/tokens/themes/<id>.css` with the `[data-ds-theme='<id>']` light and dark blocks plus the density blocks for that token library.
@@ -37,6 +39,8 @@ Verify that generated files are current, for example in CI:
 npx nx run design-system-tokens:check-generated
 ```
 
+Generating also removes stale `generated/themes/theme-<id>.ts` files and stale `themes/<id>.css` files, and `check-generated` fails if any unexpected generated file remains.
+
 The generator validates that the required theme sections exist, that every token library defines the same keys, that every library defines `dark.colors` with the same keys as `theme.colors` plus optional matching `dark` sections, that `sm`, `md`, and `lg` density scales define the same keys, and that every colour token in both schemes is a non-empty string.
 It also validates that `accents` keys are safe kebab-case identifiers, that accent values are non-empty color strings, that every token library defines the same accent keys, and that `dark.accents` overrides match the light accent keys.
 It also requires `themes/indigo-slate.json` to exist as the default token library.
@@ -45,7 +49,7 @@ It also requires `themes/indigo-slate.json` to exist as the default token librar
 
 Baseline CSS is static, so the default token library paints before JavaScript boots and without inline style injection.
 The generated CSS includes the default `indigo-slate` theme, its accent palette, and the default `md` density tokens at `:root` as a first-paint fallback.
-It also emits `[data-ds-theme='indigo-slate']`, `[data-ds-theme='amber-sand']`, and `[data-ds-theme='sage-mist']` blocks for theme switching, plus `[data-ds-theme='<id>'][data-ds-color-scheme='dark']` blocks for dark mode and `[data-ds-color-scheme='light' | 'dark']` fallbacks for the default token library.
+It also emits `[data-ds-theme='indigo-slate']`, `[data-ds-theme='ember-clay']`, and `[data-ds-theme='teal-pine']` blocks for theme switching, plus `[data-ds-theme='<id>'][data-ds-color-scheme='dark']` blocks for dark mode and `[data-ds-color-scheme='light' | 'dark']` fallbacks for the default token library.
 Accent custom properties are emitted in every light, dark, and theme block.
 Density blocks are emitted for `[data-ds-density='sm']`, `[data-ds-density='md']`, and `[data-ds-density='lg']`.
 The colour scheme blocks also set the native CSS `color-scheme` property.
@@ -128,7 +132,7 @@ import { provideDesignSystem } from "@design-system/ui";
 export const appConfig: ApplicationConfig = {
     providers: [
         provideDesignSystem({
-            theme: "amber-sand",
+            theme: "ember-clay",
             colorScheme: "dark",
             density: "md",
             tokens: {
@@ -203,5 +207,5 @@ Verify component changes against all token libraries in both light and dark mode
 
 ## Icons
 
-The `@design-system/icons` package owns icon definition types and the built-in registry.
-See [design-system-icons.md](../../icons/docs/design-system-icons.md) for definition shapes, built-in icons, rendering through `ds-icon`, and extending or replacing the registry.
+The `@design-system/icons` package owns icon definition types and the categorized built-in registry.
+See [design-system-icons.md](../../icons/docs/design-system-icons.md) for definition shapes, icon categories, built-in icons, rendering through `ds-icon`, and extending or replacing the registry.

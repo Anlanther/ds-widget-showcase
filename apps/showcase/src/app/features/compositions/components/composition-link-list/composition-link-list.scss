@@ -1,0 +1,14 @@
+@use "index" as ds;
+
+:host {
+    display: contents;
+}
+
+.compedit-meta {
+    @include ds.muted-text(sm);
+    margin: 0;
+}
+
+.compedit__link-list {
+    @include ds.stack(3);
+}

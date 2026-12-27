@@ -34,6 +34,12 @@ test.describe("showcase mobile portrait", () => {
         await shellPage.expectAppsDirectory();
         await workspacePage.expectNoHorizontalOverflow();
 
+        await page.getByTestId("apps-view-my-apps").click();
+        await expect(page.getByTestId("my-apps-heading")).toBeVisible();
+        await workspacePage.expectNoHorizontalOverflow();
+        await page.getByTestId("apps-view-directory").click();
+        await expect(page.getByTestId("apps-heading")).toBeVisible();
+
         const accountButton = page.getByRole("button", {
             name: "Account and display settings",
         });
@@ -56,7 +62,7 @@ test.describe("showcase mobile portrait", () => {
         workspacePage,
     }) => {
         await page.goto(APP_URLS.root);
-        await authorizePage.signInAs("analyst");
+        await authorizePage.signIn();
         await expect(page.getByTestId("apps-heading")).toBeVisible();
         await compositionsPage.open();
         await workspacePage.expectNoHorizontalOverflow();
@@ -75,7 +81,7 @@ test.describe("showcase mobile portrait", () => {
         workspacePage,
     }) => {
         await page.goto(APP_URLS.root);
-        await authorizePage.signInAs("analyst");
+        await authorizePage.signIn();
         await expect(page.getByTestId("apps-heading")).toBeVisible();
         await lifecyclePage.open();
         await expect(

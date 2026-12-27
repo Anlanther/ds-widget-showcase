@@ -19,7 +19,7 @@ Register project, app and composition records through the same checks in [domain
    Add or update the controlled capability groups for the domain in `configuration/domains/<domain-id>.json` before generating a widget.
 3. Tag owned widget remotes and domain service libraries with the matching `project:<id>` and `domain:<id>` pair.
 4. Use [widget-onboarding.md](./widget-onboarding.md) for new widget remotes, including the generator `--project` and `--group` requirements, lifecycle records and stable identity rules.
-5. Add reviewed app and composition fixtures under `configuration/apps/<workflow-id>/` for workflow onboarding, add fixture teams to `tools/local-backend/mock-identity.mjs` when authoring needs them, regenerate `.github/CODEOWNERS` and validate with `npx nx run projects:check`.
+5. Add reviewed app and composition fixtures under `configuration/apps/<workflow-id>/` for workflow onboarding, add fixture teams to `tools/local-backend/auth/mock-identity.mjs` when authoring needs them, regenerate `.github/CODEOWNERS` and validate with `npx nx run projects:check`.
 6. Record launch gates, evidence and production approval in `configuration/launch-gates.json` through [launch-gates.md](./launch-gates.md); never declare production support without explicit approval.
 7. Update `configuration/measurements/pilot.json` when deterministic cross-domain counts change.
 8. Update ownership, workspace, service, widget, testing and docs indexes through `doc-manager` and `readme-manager`.

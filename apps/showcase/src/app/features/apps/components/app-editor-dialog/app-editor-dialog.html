@@ -13,6 +13,8 @@
             [value]="name()"
             (valueChange)="name.set($event)"
             [required]="true"
+            [maxlength]="nameMaxLength"
+            [hint]="'Up to ' + nameMaxLength + ' characters'"
             [error]="nameError()"
             (submitted)="onSave()"
             autocomplete="off"
@@ -23,6 +25,9 @@
             label="Description"
             [value]="descriptionText()"
             (valueChange)="descriptionText.set($event)"
+            [maxlength]="descriptionMaxLength"
+            [hint]="'Up to ' + descriptionMaxLength + ' characters'"
+            [error]="descriptionError()"
             (submitted)="onSave()"
             autocomplete="off"
         />

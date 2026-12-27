@@ -11,14 +11,16 @@ import { toSignal } from "@angular/core/rxjs-interop";
 import { NavigationEnd, Router } from "@angular/router";
 import {
     DS_THEMES,
+    DsAvatar,
     DsColorScheme,
     DsDesignSystemService,
     DsIcon,
     DsIconButton,
     isDsThemeId,
 } from "@design-system/ui";
+import { DsChip } from "@design-system/forms";
 import { DsTabBar, DsTabItem, DsTabs } from "@design-system/navigation";
-import { DsMenu, DsMenuItem } from "@design-system/overlays";
+import { DsMenu, DsMenuItem, DsMenuHeader } from "@design-system/overlays";
 import { InteropService } from "@interop/interop";
 import { SharedStateService } from "@shared-state/shared-state";
 import { createMockWidgetStates } from "@testing-utils/testing-utils";
@@ -35,9 +37,9 @@ import {
     NavigationLockService,
 } from "../core/state/navigation-lock.service";
 import { NotificationCenterService } from "../core/state/notification-center.service";
-import { AppsDirectory } from "../features/apps/apps-directory";
+import { AppsPage } from "../features/apps/apps-page";
 import type { AppCardItem } from "../features/apps/models/app-card.model";
-import { MyApps } from "../features/apps/my-apps";
+import type { AppsView } from "../features/apps/models/apps-view.model";
 import { CompositionsPage } from "../features/compositions/compositions-page";
 import { WidgetLifecyclePage } from "../features/widget-lifecycle/widget-lifecycle-page";
 import { AppCatalogStore } from "../features/apps/state/app-catalog/app-catalog.store";
@@ -50,26 +52,28 @@ import { NotificationCenter } from "./components/notification-center/notificatio
 import {
     APPS_TAB_ID,
     COMPOSITIONS_TAB_ID,
-    MY_APPS_TAB_ID,
     SHELL_TAB_GROUPS,
     WIDGET_LIFECYCLE_TAB_ID,
 } from "./constants/shell-tabs.constants";
 import { ShellNavigationStore } from "./state/shell-navigation.store";
 import { appTabId, appWorkspaceId } from "./utils/app-tab";
 import { installShowcaseDebugBridge } from "./utils/debug-bridge";
+import { buildSessionSummary } from "./utils/shell-menu-items";
 
 @Component({
     selector: "app-shell",
     imports: [
         DsTabBar,
         DsTabs,
+        DsAvatar,
+        DsChip,
         DsIcon,
         DsIconButton,
         DsMenu,
-        AppsDirectory,
+        DsMenuHeader,
+        AppsPage,
         CompositionsPage,
         WidgetLifecyclePage,
-        MyApps,
         WorkspacePage,
         NotificationCenter,
     ],
@@ -120,12 +124,13 @@ export class AppShell {
     protected readonly openTabs = this.navigation.openTabs;
     protected readonly activeTabId = this.navigation.activeTabId;
     protected readonly activeTab = this.navigation.activeTab;
+    protected readonly appsView = this.navigation.appsView;
     protected readonly isAppsActive = this.navigation.isAppsActive;
-    protected readonly isMyAppsActive = this.navigation.isMyAppsActive;
     protected readonly isCompositionsActive =
         this.navigation.isCompositionsActive;
     protected readonly isWidgetLifecycleActive =
         this.navigation.isWidgetLifecycleActive;
+    protected readonly isWorkspaceAdmin = this.access.isWorkspaceAdmin;
     protected readonly navigationLocked = this.navigationLock.locked;
     protected readonly notice = signal("", { debugName: "shell.notice" });
 
@@ -228,49 +233,57 @@ export class AppShell {
             },
             { debugName: "shell.ensureAppWidgets" },
         );
+        effect(
+            () => {
+                this.isWorkspaceAdmin();
+                this.activeTabId();
+                untracked(() => this.navigation.reconcileAccess());
+            },
+            { debugName: "shell.reconcileAccess" },
+        );
     }
 
     protected readonly tabItems = computed<readonly DsTabItem[]>(
-        () => [
-            {
-                id: APPS_TAB_ID,
-                label: "Apps",
-                icon: "grid",
-                group: SHELL_TAB_GROUPS.fixed,
-                testId: `shell-tab-${APPS_TAB_ID}`,
-            },
-            {
-                id: MY_APPS_TAB_ID,
-                label: "My Apps",
-                icon: "user",
-                group: SHELL_TAB_GROUPS.fixed,
-                testId: `shell-tab-${MY_APPS_TAB_ID}`,
-            },
-            {
-                id: COMPOSITIONS_TAB_ID,
-                label: "Compositions",
-                icon: "sliders",
-                group: SHELL_TAB_GROUPS.fixed,
-                testId: `shell-tab-${COMPOSITIONS_TAB_ID}`,
-            },
-            {
-                id: WIDGET_LIFECYCLE_TAB_ID,
-                label: "Lifecycle",
-                icon: "activity",
-                group: SHELL_TAB_GROUPS.fixed,
-                testId: `shell-tab-${WIDGET_LIFECYCLE_TAB_ID}`,
-            },
-            ...this.openTabs().map((tab) => ({
-                id: tab.id,
-                label: tab.label,
-                icon: tab.icon,
-                badge: tab.badge,
-                badgeVariant: tab.badgeVariant,
-                closable: true,
-                group: SHELL_TAB_GROUPS.workspaces,
-                testId: `shell-tab-${tab.slug ?? tab.id}`,
-            })),
-        ],
+        () => {
+            const adminTabs: readonly DsTabItem[] = this.isWorkspaceAdmin()
+                ? [
+                      {
+                          id: COMPOSITIONS_TAB_ID,
+                          label: "Compositions",
+                          icon: "sliders",
+                          group: SHELL_TAB_GROUPS.fixed,
+                          testId: `shell-tab-${COMPOSITIONS_TAB_ID}`,
+                      },
+                      {
+                          id: WIDGET_LIFECYCLE_TAB_ID,
+                          label: "Lifecycle",
+                          icon: "activity",
+                          group: SHELL_TAB_GROUPS.fixed,
+                          testId: `shell-tab-${WIDGET_LIFECYCLE_TAB_ID}`,
+                      },
+                  ]
+                : [];
+            return [
+                {
+                    id: APPS_TAB_ID,
+                    label: "Apps",
+                    icon: "grid",
+                    group: SHELL_TAB_GROUPS.fixed,
+                    testId: `shell-tab-${APPS_TAB_ID}`,
+                },
+                ...adminTabs,
+                ...this.openTabs().map((tab) => ({
+                    id: tab.id,
+                    label: tab.label,
+                    icon: tab.icon,
+                    badge: tab.badge,
+                    badgeVariant: tab.badgeVariant,
+                    closable: true,
+                    group: SHELL_TAB_GROUPS.workspaces,
+                    testId: `shell-tab-${tab.slug ?? tab.id}`,
+                })),
+            ];
+        },
         { debugName: "shell.tabItems" },
     );
 
@@ -304,26 +317,29 @@ export class AppShell {
         }),
     );
 
+    protected readonly sessionSummary = computed(
+        () => buildSessionSummary(this.access.role(), this.auth.groups()),
+        { debugName: "shell.sessionSummary" },
+    );
+
     protected readonly userMenuItems = computed<readonly DsMenuItem[]>(
         () => {
             const themeId = this.themeId();
             const density = this.density();
             const darkMode = this.isDarkMode();
             return [
-                ...this.themeMenuItems.map((item) => ({
+                ...this.themeMenuItems.map((item, index) => ({
                     ...item,
                     id: `theme:${item.id}`,
                     icon: item.id === themeId ? "check" : "palette",
+                    separatorBefore: index === 0,
                 })),
                 {
                     id: "toggle-color-scheme",
-                    label: darkMode
-                        ? "Switch to light mode"
-                        : "Switch to dark mode",
-                    description: darkMode
-                        ? "Dark mode is on"
-                        : "Light mode is on",
-                    icon: darkMode ? "sun" : "moon",
+                    label: "Dark mode",
+                    icon: "moon",
+                    checked: darkMode,
+                    closeOnSelect: false,
                     separatorBefore: true,
                 },
                 ...this.sizeMenuItems.map((item, index) => ({
@@ -369,8 +385,8 @@ export class AppShell {
         }
     }
 
-    protected onOpenApps(): void {
-        const result = this.navigation.selectTab(APPS_TAB_ID);
+    protected onAppsViewChange(view: AppsView): void {
+        const result = this.navigation.selectAppsView(view);
         if (result.ok) {
             this.notice.set("");
             return;

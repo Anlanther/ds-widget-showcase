@@ -1,0 +1,36 @@
+<ds-card
+    variant="outlined"
+    [heading]="'Usage in ' + environment()"
+    data-test="lifecycle-usage-card"
+>
+    <ds-definition-list>
+        <ng-template dsDefinitionItem label="Rendered placements">
+            <span data-test="lifecycle-usage-renders">
+                {{ usage().renders }}
+            </span>
+        </ng-template>
+        <ng-template dsDefinitionItem label="Active users">
+            <span data-test="lifecycle-usage-users">
+                {{ usage().activeUsers }}
+            </span>
+        </ng-template>
+        <ng-template dsDefinitionItem label="Load failures">
+            <span data-test="lifecycle-usage-failures">
+                {{ usage().loadFailures }}
+            </span>
+        </ng-template>
+        <ng-template dsDefinitionItem label="Last used">
+            <span data-test="lifecycle-usage-last-used">
+                @if (usage().lastUsedAt; as lastUsedAt) {
+                <span>{{ lastUsedAt | dsDate }}</span>
+                } @else {
+                <span>Never recorded</span>
+                }
+            </span>
+        </ng-template>
+    </ds-definition-list>
+    <p class="meta">
+        Usage is aggregated by the host from placement renders and load
+        failures. No widget payloads are recorded.
+    </p>
+</ds-card>

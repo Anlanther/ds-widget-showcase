@@ -8,7 +8,8 @@ import {
     signal,
 } from "@angular/core";
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
-import { DsSize } from '@design-system/tokens';
+import { DsSize } from "@design-system/tokens";
+import { DsSwitchIndicator } from "@design-system/ui";
 
 let nextToggleId = 0;
 
@@ -21,8 +22,9 @@ let nextToggleId = 0;
             multi: true,
         },
     ],
-    templateUrl: './toggle.html',
-    styleUrl: './toggle.scss',
+    imports: [DsSwitchIndicator],
+    templateUrl: "./toggle.html",
+    styleUrl: "./toggle.scss",
     host: {
         "[attr.data-ds-density]": "size() ?? null",
     },

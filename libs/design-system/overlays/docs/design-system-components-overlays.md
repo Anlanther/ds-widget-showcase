@@ -10,6 +10,7 @@ The following symbols are exported from `libs/design-system/overlays/src/index.t
 ### Components and directives
 
 - `DsMenu` - selector `ds-menu`.
+- `DsMenuHeader` - attribute directive selector `[dsMenuHeader]`.
 - `DsDialog` - selector `ds-dialog`.
 - `DsDialogFooter` - attribute directive selector `[dsDialogFooter]`.
 - `DsDialogHeaderAction` - attribute directive selector `[dsDialogHeaderAction]`.
@@ -112,48 +113,52 @@ The service also listens for document `keydown` and `pointerdown` in the capture
 
 ### `ds-menu`
 
-`DsMenu` renders an icon-button trigger and a menu panel portaled through `DsOverlayService` with optional heading, separators, item metadata, and selection state.
+`DsMenu` renders an icon-button trigger and a menu panel portaled through `DsOverlayService` with optional heading, optional projected header content, separators, item metadata, and selection or toggle state.
 The panel caps its minimum and maximum width to the viewport, caps its height with scrolling, and sizes items to the touch target minimum on coarse pointers.
 
 Supporting types:
 
 - `DsMenuPlacement` - `"bottom-start" | "bottom-end" | "top-start" | "top-end"`.
 - `DsMenuSelectionMode` - `"none" | "single"`.
-- `DsMenuItem` - readonly interface with `id: string`, `label: string`, optional `description?: string`, `meta?: string`, `icon?: string`, `disabled?: boolean`, `danger?: boolean`, and `separatorBefore?: boolean`.
+- `DsMenuItem` - readonly interface with `id: string`, `label: string`, optional `description?: string`, `meta?: string`, `icon?: string`, `disabled?: boolean`, `danger?: boolean`, `separatorBefore?: boolean`, `checked?: boolean`, and `closeOnSelect?: boolean`.
 
-| Kind   | Name             | Type                            | Notes                                                                              |
-| ------ | ---------------- | ------------------------------- | ---------------------------------------------------------------------------------- |
-| Input  | `items`          | `readonly DsMenuItem[]`         | Default empty array.                                                               |
-| Input  | `heading`        | `string \| undefined`           | Optional menu heading rendered with `role="presentation"`.                         |
-| Input  | `placement`      | `DsMenuPlacement`               | Default `"bottom-end"`; passed to anchored overlay positioning.                    |
-| Input  | `selectionMode`  | `DsMenuSelectionMode`           | Default `"none"`; `"single"` uses `menuitemradio` semantics.                       |
-| Input  | `closeOnSelect`  | `boolean`                       | Default `true`; closes after a non-disabled item is selected.                      |
-| Input  | `size`           | `DsSize \| undefined`           | Sets host `data-ds-density`; inherits surrounding density when omitted.            |
-| Input  | `ariaLabel`      | `string`                        | Default `"Menu"`; applied as `aria-label` on the menu panel.                       |
-| Input  | `minWidth`       | `string \| undefined`           | Optional CSS `min-width` applied through the `--ds-menu-min-width` panel variable. |
-| Input  | `triggerIcon`    | `string`                        | Default `"more-horizontal"`.                                                       |
-| Input  | `triggerLabel`   | `string`                        | Default `"Open menu"`.                                                             |
-| Input  | `triggerVariant` | `DsButtonVariant`               | Default `"ghost"`.                                                                 |
-| Input  | `triggerShape`   | `DsIconButtonShape`             | Default `"circle"`; `"circle" \| "square"`.                                        |
-| Input  | `triggerBadge`   | `string \| number \| undefined` | Optional badge passed to the trigger.                                              |
-| Input  | `open`           | `boolean` (two-way)             | Default `false`; supports `[(open)]`.                                              |
-| Input  | `selectedId`     | `string \| null` (two-way)      | Default `null`; supports `[(selectedId)]`.                                         |
-| Output | `opened`         | `void`                          | Emitted when the menu opens.                                                       |
-| Output | `closed`         | `void`                          | Emitted when the menu closes.                                                      |
-| Output | `itemSelect`     | `DsMenuItem`                    | Emitted when a non-disabled item is selected.                                      |
+| Kind   | Name             | Type                            | Notes                                                                                      |
+| ------ | ---------------- | ------------------------------- | ------------------------------------------------------------------------------------------ |
+| Input  | `items`          | `readonly DsMenuItem[]`         | Default empty array.                                                                       |
+| Input  | `heading`        | `string \| undefined`           | Optional menu heading rendered with `role="presentation"`.                                 |
+| Input  | `placement`      | `DsMenuPlacement`               | Default `"bottom-end"`; passed to anchored overlay positioning.                            |
+| Input  | `selectionMode`  | `DsMenuSelectionMode`           | Default `"none"`; `"single"` uses `menuitemradio` semantics.                               |
+| Input  | `closeOnSelect`  | `boolean`                       | Default `true`; closes after a non-disabled item is selected unless the item overrides it. |
+| Input  | `size`           | `DsSize \| undefined`           | Sets host `data-ds-density`; inherits surrounding density when omitted.                    |
+| Input  | `ariaLabel`      | `string`                        | Default `"Menu"`; applied as `aria-label` on the menu panel.                               |
+| Input  | `minWidth`       | `string \| undefined`           | Optional CSS `min-width` applied through the `--ds-menu-min-width` panel variable.         |
+| Input  | `triggerIcon`    | `string`                        | Default `"more-horizontal"`.                                                               |
+| Input  | `triggerLabel`   | `string`                        | Default `"Open menu"`.                                                                     |
+| Input  | `triggerVariant` | `DsButtonVariant`               | Default `"ghost"`.                                                                         |
+| Input  | `triggerShape`   | `DsIconButtonShape`             | Default `"circle"`; `"circle" \| "square"`.                                                |
+| Input  | `triggerBadge`   | `string \| number \| undefined` | Optional badge passed to the trigger.                                                      |
+| Input  | `open`           | `boolean` (two-way)             | Default `false`; supports `[(open)]`.                                                      |
+| Input  | `selectedId`     | `string \| null` (two-way)      | Default `null`; supports `[(selectedId)]`.                                                 |
+| Output | `opened`         | `void`                          | Emitted when the menu opens.                                                               |
+| Output | `closed`         | `void`                          | Emitted when the menu closes.                                                              |
+| Output | `itemSelect`     | `DsMenuItem`                    | Emitted when a non-disabled item is selected.                                              |
 
 Public methods:
 
 - `toggleFromTrigger(): void` - toggles the menu, opening with focus on the selected enabled item when available.
 - `close(restoreFocus: boolean): void` - closes an open menu, emits `closed`, and optionally returns focus to the trigger.
 
-Projection slots: none.
+Projection slots:
+
+- `[dsMenuHeader]` - non-interactive content rendered below the heading and above the items inside a presentational wrapper.
+  Header content must not include focusable controls; menu keyboard navigation ignores the header.
 
 Accessibility and keyboard behavior:
 
 - The trigger is a `ds-icon-button` with `aria-haspopup="menu"`, `aria-expanded`, and `aria-controls` pointing at the panel while open.
 - The panel uses `role="menu"` and an `aria-label` from `ariaLabel`.
-- Items use `role="menuitem"` or `role="menuitemradio"` in `"single"` selection mode, with `aria-checked` set in checkable mode.
+- Items use `role="menuitem"`, `menuitemcheckbox` when `checked` is defined outside `"single"` selection mode, or `menuitemradio` in `"single"` selection mode, with `aria-checked` set for checkable and toggle items.
+- Toggle items render `ds-switch-indicator` as a decorative trailing visual and respect a per-item `closeOnSelect` override so they can keep the menu open.
 - Disabled items use the native `disabled` attribute and cannot be selected; item focus is managed with roving `tabindex`.
 - Arrow Down and Arrow Up move focus across enabled items with wrapping, and Home and End jump to the first or last enabled item.
 - Escape on the panel prevents default, stops propagation, closes the menu, and restores focus to the trigger.

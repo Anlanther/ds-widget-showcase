@@ -2,7 +2,7 @@
 
 `date-service` (`@date-service/date-service`) is a publishable Nx library of stateless date utilities built on Luxon.
 It exports a single `DateService` class whose methods are all static, plus option and convention types.
-The library covers general calendar operations and financial date needs such as business days, holiday calendars, tenors, schedules, and day count fractions.
+The library covers general calendar operations such as month grids and localized weekday labels plus financial date needs such as business days, holiday calendars, tenors, schedules, and day count fractions.
 
 ## Workspace usage rule
 
@@ -50,8 +50,10 @@ Numeric methods that work on calendar dates accept a `zone` option to resolve bo
 
 Creation and conversion:
 
-- `now(zone?)`, `today(zone?)`
-- `parse(value, options?)`, `isValid(value, options?)`
+- `now(zone?)`, `today(zone?)`, `todayISO(zone?)`
+- `fromParts(year, month, day, options?)` creates a date from calendar parts using 1-based months.
+- `parse(value, options?)`, `parseISODate(value, options?)`, `isValid(value, options?)`
+- `parseISODate` accepts only strict `yyyy-MM-dd` calendar dates and returns an invalid `DateTime` otherwise.
 - `toZone(value, zone)`, `toLocal(value)`, `toJSDate(value, options?)`, `toMillis(value)`
 - `nowMillis()`, `nowISO()`
 - `toISO(value, options?)`, `toISODate(value, options?)`, `toISOString(value)`, `format(value, format, options?)`, `toLocaleString(value, intlOptions, options?)`, `toLocaleDateString(value, intlOptions?, options?)`, `toLocaleTimeString(value, intlOptions?, options?)`
@@ -79,6 +81,7 @@ Inspection:
 - `isStartOfMonth`, `isEndOfMonth`
 - `isoWeekday`, `isoWeekNumber`, `quarter`
 - `isWeekend`, `isWeekday` with configurable `weekendDays` (default Saturday and Sunday)
+- `weekdayLabels(options?)` returns localized short and long weekday labels ordered from `weekStartsOn` (default Monday).
 
 Differences and ranges:
 
@@ -87,6 +90,7 @@ Differences and ranges:
 - `diffInDays` counts calendar days and ignores time of day, so DST transitions do not skew the count.
 - `diffInMonths` treats two last days of their months as one full month.
 - `eachDay(start, end)` returns every day in the range, inclusive, at the start of each day.
+- `monthGrid(value, options?)` returns the six-week calendar grid for the month containing the date, starting at `weekStartsOn`; each `MonthGridDay` reports its `date` and `inMonth`, and `weekCount` changes the number of week rows.
 
 ## Financial API
 
@@ -121,6 +125,7 @@ Day count fractions:
 
 ## Errors and invalid dates
 
-Basic conversion and calendar helpers follow Luxon behavior: invalid inputs produce invalid `DateTime` values, `null`, `NaN`, or `false`.
+Basic conversion and calendar helpers follow Luxon behavior: invalid inputs produce invalid `DateTime` values, `null`, `NaN`, `false`, or an empty month grid.
 Financial calculations that require valid dates throw `RangeError` for invalid dates, non-integer business day amounts, or reversed ranges.
+`monthGrid` throws `RangeError` for a non-integer or non-positive `weekCount`.
 Business day operations throw when every weekday is configured as a weekend or when no business day can be found.

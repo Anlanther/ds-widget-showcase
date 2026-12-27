@@ -332,7 +332,7 @@ test.describe("workbench layout", () => {
             workspacePage.page
                 .getByTestId("wsidebar-scroll-layout")
                 .locator("button"),
-        ).toHaveAttribute("aria-pressed", "true");
+        ).toHaveAttribute("aria-checked", "true");
         await expect
             .poll(async () =>
                 (await workspacePage.readLayoutMetrics()).gridClass.includes(
@@ -358,11 +358,11 @@ test.describe("workbench layout", () => {
         const toggle = workspacePage.page
             .getByTestId("wsidebar-scroll-layout")
             .locator("button");
-        await expect(toggle).toHaveAttribute("aria-pressed", "false");
+        await expect(toggle).toHaveAttribute("aria-checked", "false");
         await workspacePage.enableScrollLayout();
 
         await workspacePage.page.getByTestId("wsidebar-nav-activity").click();
-        await expect(toggle).toHaveAttribute("aria-pressed", "false");
+        await expect(toggle).toHaveAttribute("aria-checked", "false");
         await expect
             .poll(async () =>
                 (await workspacePage.readLayoutMetrics()).gridClass.includes(
@@ -372,7 +372,7 @@ test.describe("workbench layout", () => {
             .toBe(false);
 
         await workspacePage.page.getByTestId("wsidebar-nav-console").click();
-        await expect(toggle).toHaveAttribute("aria-pressed", "true");
+        await expect(toggle).toHaveAttribute("aria-checked", "true");
 
         await workspacePage.page.reload();
         await expect(
@@ -382,6 +382,6 @@ test.describe("workbench layout", () => {
             workspacePage.page
                 .getByTestId("wsidebar-scroll-layout")
                 .locator("button"),
-        ).toHaveAttribute("aria-pressed", "true");
+        ).toHaveAttribute("aria-checked", "true");
     });
 });

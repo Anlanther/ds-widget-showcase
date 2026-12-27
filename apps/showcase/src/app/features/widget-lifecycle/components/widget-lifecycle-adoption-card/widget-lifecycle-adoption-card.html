@@ -1,0 +1,43 @@
+<ds-card
+    variant="outlined"
+    heading="Declared and saved use"
+    data-test="lifecycle-adoption-card"
+>
+    <ds-definition-list>
+        <ng-template dsDefinitionItem label="Composition placements">
+            <span data-test="lifecycle-composition-count">
+                {{ compositions().placementCount }}
+            </span>
+        </ng-template>
+        <ng-template dsDefinitionItem label="Saved placements">
+            <span data-test="lifecycle-saved-count">
+                {{ saved().placements }} across {{ saved().users }} user{{
+                saved().users === 1 ? "" : "s" }}
+            </span>
+        </ng-template>
+        <ng-template dsDefinitionItem label="Release">
+            <span data-test="lifecycle-release-id">
+                @if (release(); as release) {
+                <span>{{ release.releaseId }} (v{{ release.version }})</span>
+                } @else {
+                <span>None in {{ environment() }}</span>
+                }
+            </span>
+        </ng-template>
+    </ds-definition-list>
+    @if (compositions().workflows.length > 0) {
+    <ul class="detail-list" data-test="lifecycle-workflows">
+        @for (workflow of compositions().workflows; track workflow.workflowId) {
+        <li>
+            <strong>{{ workflow.workflowId }}</strong>: {{ workflow.placements
+            }} placement{{ workflow.placements === 1 ? "" : "s" }} @if
+            (workflow.publishedEnvironments.length > 0) {
+            <span>
+                published in {{ workflow.publishedEnvironments.join(", ") }}
+            </span>
+            }
+        </li>
+        }
+    </ul>
+    }
+</ds-card>

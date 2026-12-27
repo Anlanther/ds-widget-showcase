@@ -116,18 +116,14 @@
                 (clicked)="onScrollLayoutToggle()"
             />
             } @else {
-            <ds-button
-                variant="ghost"
-                iconStart="arrow-down"
+            <ds-toggle
                 data-test="wsidebar-scroll-layout"
-                [fullWidth]="true"
-                [pressed]="scrollLayout()"
+                label="Scrolling layout"
+                [description]="hint()"
+                [checked]="scrollLayout()"
                 [disabled]="!canManageWorkspaces() || layoutSaving()"
-                (clicked)="onScrollLayoutToggle()"
-            >
-                Scrolling layout
-            </ds-button>
-            <p class="workspace-sidebar__hint">{{ hint() }}</p>
+                (changed)="onScrollLayoutChange($event)"
+            />
             }
         </div>
     </section>

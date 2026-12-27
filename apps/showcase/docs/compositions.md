@@ -1,11 +1,12 @@
 # Composition Authoring
 
-The `Compositions` tab lets authorised workflow maintainers author shared app compositions, search the deployed widget catalogue across domains and publish versioned workflow definitions without widget release rights.
-The feature lives in `src/app/features/compositions/` and is opened from the permanent `Compositions` shell tab at `/compositions`; see [apps-directory.md](./apps-directory.md) for shell tab navigation.
-The backend contract and state model live in [local-backend.md](../../../tools/local-backend/docs/local-backend.md), [widget-release-model.md](../../../configuration/docs/widget-release-model.md) and [ADR 0008](../../../docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md).
+The `Compositions` tab lets workspace admins author shared app compositions, search the deployed widget catalogue across domains and publish versioned workflow definitions without widget release rights.
+The feature lives in `src/app/features/compositions/` and is opened from the admin-only `Compositions` shell tab at `/compositions`; non-admin shell navigation redirects to `/apps`; see [apps-directory.md](./apps-directory.md) for shell tab navigation.
+The backend contract and state model live in [local-backend.md](../../../tools/local-backend/docs/local-backend.md), [widget-release-model.md](../../../configuration/docs/widget-release-model.md), [auth-and-access.md](./auth-and-access.md) and [ADR 0008](../../../docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md).
 
 ## Access and workflow maintainers
 
+- The shell exposes the Compositions tab and page only to `workspace-admin` sessions through `AccessService.isWorkspaceAdmin()`; non-admin sessions keep API-level workflow maintainer behavior without the shell authoring UI.
 - Workflow maintainer authority comes from the composition owner project's `maintainers` and `reviewers` teams in `configuration/projects/<project-id>.json`.
 - The shared session response includes `teams` and `workflowMaintainerProjects`, and `GET /api/projects` returns project summaries with a per-session `workflowMaintainer` flag.
 - `AccessService` exposes `teams`, `workflowMaintainerProjects` and `canAuthorComposition(projectId)`, and the editor offers only maintainable owner projects.
@@ -24,8 +25,8 @@ Saving a new composition selects it in the list, and the page shows status and v
 
 ## Editor, placements and required links
 
-[composition-editor.ts](../src/app/features/compositions/components/composition-editor.ts) owns the editable draft, dirty state, workspace selection, layout fields, required links and catalogue actions.
-[composition-draft.ts](../src/app/features/compositions/models/composition-draft.ts) holds pure helpers for default placements, auto-derived message links, link pruning and portable definition conversion.
+[composition-editor.ts](../src/app/features/compositions/components/composition-editor/composition-editor.ts) owns the editable draft, dirty state, workspace selection and save, publish and export actions, and composes [composition-editor-meta.ts](../src/app/features/compositions/components/composition-editor-meta/composition-editor-meta.ts), [composition-workspace-editor.ts](../src/app/features/compositions/components/composition-workspace-editor/composition-workspace-editor.ts), [composition-placement-list.ts](../src/app/features/compositions/components/composition-placement-list/composition-placement-list.ts), [composition-link-list.ts](../src/app/features/compositions/components/composition-link-list/composition-link-list.ts), [composition-catalogue.ts](../src/app/features/compositions/components/composition-catalogue/composition-catalogue.ts), [composition-catalogue-result.ts](../src/app/features/compositions/components/composition-catalogue-result/composition-catalogue-result.ts) and [composition-editor-actions.ts](../src/app/features/compositions/components/composition-editor-actions/composition-editor-actions.ts).
+[composition-draft.ts](../src/app/features/compositions/models/composition-draft.ts) holds pure helpers for default placements, adding and removing widget placements, auto-derived message links, link pruning and portable definition conversion.
 Selecting an app creates one editor workspace per catalog workspace with default placements for its `widgetTypes` using widget metadata `defaultCols` and `defaultRows`.
 Each placement keeps a stable `placementId`, widget type, and 12-column `x`, `y`, `cols` and `rows` fields; removing a placement removes its widget type and prunes dependent required links.
 Adding a widget from catalogue search appends a placement and automatically suggests versioned required message links where a placed publisher and subscriber share a capability.
@@ -35,7 +36,7 @@ Publish is enabled only after the saved draft matches the stored revision and no
 
 ## Catalogue search
 
-The editor embeds an access-filtered catalogue search powered by `GET /api/catalogues/:environment/search`.
+[composition-catalogue.ts](../src/app/features/compositions/components/composition-catalogue/composition-catalogue.ts) renders an access-filtered catalogue search powered by `GET /api/catalogues/:environment/search` and [composition-catalogue-result.ts](../src/app/features/compositions/components/composition-catalogue-result/composition-catalogue-result.ts) renders each result.
 [catalogue.parsers.ts](../src/app/features/compositions/state/catalogue.parsers.ts) validates search responses through shared [response-parsing.ts](../src/app/features/compositions/state/response-parsing.ts) guards, and [compositions.store.ts](../src/app/features/compositions/state/compositions.store.ts) owns the query, domain and project filters and result loading.
 Search matches widget type, name, description, category, tags, project, domain and publish or subscribe message values, and domain and project are optional filters rather than placement restrictions.
 Each result shows the widget's name, type, category, domain, project, release version, tags, publish and subscribe capabilities, and unavailable state with its disabled reason.
@@ -44,8 +45,8 @@ Catalogue results come from the active deployed catalogue snapshot, so authors s
 
 ## Versioned import and export
 
-- `Export JSON` opens [composition-export-dialog.ts](../src/app/features/compositions/components/composition-export-dialog.ts), which loads `GET /api/compositions/:workflowId/export` and displays the versioned `composition-export` document with `exportVersion: 1`, workflow ID, source revision, export timestamp and portable definition.
-- `Import JSON` opens [composition-import-dialog.ts](../src/app/features/compositions/components/composition-import-dialog.ts), which parses the pasted document, resolves its workflow ID and expected revision and submits it to `POST /api/compositions/import`.
+- `Export JSON` opens [composition-export-dialog.ts](../src/app/features/compositions/components/composition-export-dialog/composition-export-dialog.ts), which loads `GET /api/compositions/:workflowId/export` and displays the versioned `composition-export` document with `exportVersion: 1`, workflow ID, source revision, export timestamp and portable definition.
+- `Import JSON` opens [composition-import-dialog.ts](../src/app/features/compositions/components/composition-import-dialog/composition-import-dialog.ts), which parses the pasted document, resolves its workflow ID and expected revision and submits it to `POST /api/compositions/import`.
 - Importing content that matches the stored definition returns `imported: false`, keeps the current revision and reports an unchanged import.
 - Importing changed content bumps the definition revision; stale expected revisions return `409` without changing the stored definition.
 - The same versioned export contract validates reviewed composition fixtures before they are seeded into the backend.
@@ -64,6 +65,7 @@ Publication records are read from `GET /api/environments/:environment/compositio
 `CompositionsStore` is provided on the shell route in [app.routes.ts](../src/app/app.routes.ts) next to `AppCatalogStore`.
 It loads shared definitions, project summaries, environment publications and catalogue search with `rxResource()`, serializes save, import and publish mutations through [compositions.mutations.ts](../src/app/features/compositions/state/compositions.mutations.ts) with RxJS, and exposes readonly state plus intent methods.
 The editor uses `linkedSignal()` for draft, dirty and publish reason state so form values reset when the selected definition changes.
+The editor subcomponents exchange workspace, placement, link and catalogue changes through inputs and outputs and keep the route-scoped draft state in the editor.
 On mobile, the page and editor stack to one column, controls wrap, inputs retain mobile form text sizes and touch targets use the design system helpers; `tests/shell/mobile.spec.ts` checks the composition authoring page at portrait size.
 
 ## Validation
@@ -79,8 +81,8 @@ npm run test:visual -- tests/shell/mobile.spec.ts
 ## Related code
 
 - [compositions-page.ts](../src/app/features/compositions/compositions-page.ts), [compositions-page.html](../src/app/features/compositions/compositions-page.html) and [compositions-page.scss](../src/app/features/compositions/compositions-page.scss) - authoring page, list, environment selector and dialogs.
-- [composition-editor.ts](../src/app/features/compositions/components/composition-editor.ts), `.html` and `.scss` - draft form, workspace placements, required links and embedded catalogue search.
-- [composition-import-dialog.ts](../src/app/features/compositions/components/composition-import-dialog.ts) and [composition-export-dialog.ts](../src/app/features/compositions/components/composition-export-dialog.ts) - versioned JSON import and export dialogs.
+- [composition-editor.ts](../src/app/features/compositions/components/composition-editor/composition-editor.ts), `.html` and `.scss` - editor orchestration, draft state and save, publish and export actions, plus the meta, workspace, placement, link, catalogue and action subcomponents in the same folder.
+- [composition-import-dialog.ts](../src/app/features/compositions/components/composition-import-dialog/composition-import-dialog.ts) and [composition-export-dialog.ts](../src/app/features/compositions/components/composition-export-dialog/composition-export-dialog.ts) - versioned JSON import and export dialogs.
 - [composition-draft.ts](../src/app/features/compositions/models/composition-draft.ts), [composition.model.ts](../src/app/features/compositions/models/composition.model.ts) and [composition-document.ts](../src/app/features/compositions/models/composition-document.ts) - draft helpers, typed composition, publication and catalogue models, and import document helpers.
 - [compositions.store.ts](../src/app/features/compositions/state/compositions.store.ts), [compositions.mutations.ts](../src/app/features/compositions/state/compositions.mutations.ts) and [compositions.errors.ts](../src/app/features/compositions/state/compositions.errors.ts) - route state, serialized mutation queue and error messages.
 - [compositions.persistence.ts](../src/app/features/compositions/state/compositions.persistence.ts), [compositions.parsers.ts](../src/app/features/compositions/state/compositions.parsers.ts), [catalogue.parsers.ts](../src/app/features/compositions/state/catalogue.parsers.ts) and [response-parsing.ts](../src/app/features/compositions/state/response-parsing.ts) - validated HTTP calls, response parsers and shared parsing guards.

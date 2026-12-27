@@ -2,7 +2,7 @@
     "id": "builtin:treasury-ops",
     "slug": "treasury-ops",
     "name": "Treasury Operations",
-    "description": "Monitor liquidity, issuer research and portfolio exposure for treasury decisions.",
+    "description": "Monitor liquidity, issuer research and portfolio exposure for treasury.",
     "category": "Treasury",
     "tags": ["treasury", "liquidity", "exposure", "cash"],
     "icon": "clock",

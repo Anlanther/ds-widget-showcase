@@ -45,10 +45,10 @@ It owns the framework-agnostic token contract, named token libraries with light 
 
 Key paths:
 
-- `libs/design-system/tokens/themes/` - source files for the `indigo-slate`, `amber-sand`, and `sage-mist` token libraries, including light and dark accent palettes.
+- `libs/design-system/tokens/themes/` - source files for the `indigo-slate`, `ember-clay`, and `teal-pine` token libraries, including light and dark accent palettes.
 - `libs/design-system/tokens/density.json` - source of truth for shared density token values including `accentWidth`.
-- `libs/design-system/tokens/scripts/generate.mjs` - generator for typed token libraries and static CSS, including accent key and color validation.
-- `libs/design-system/tokens/src/lib/generated/themes.ts` - generated token library definitions and default token objects.
+- `libs/design-system/tokens/scripts/generate.mjs` - generator entry point for typed token libraries and static CSS, including accent key and color validation, with modules under `scripts/lib/`.
+- `libs/design-system/tokens/src/lib/generated/themes/` - generated per-theme token objects, shared density scales, and barrel with token library definitions and default token objects.
 - `libs/design-system/tokens/tokens.css` - generated static CSS custom properties for every token library, accent palette, color scheme, and density.
 - `libs/design-system/tokens/src/lib/css.ts` - runtime CSS generation for token overrides, including accent replacements and additions.
 - `libs/design-system/tokens/src/lib/types.ts` - token group interfaces including `DsAccentTokens` and `DsDensityTokens`.
@@ -76,11 +76,13 @@ Angular packages set `lib.styleIncludePaths` to `../styles/scss` in `ng-package.
 ## design-system-icons
 
 `design-system-icons` is published as `@design-system/icons`.
-It owns icon definition types and the built-in SVG icon registry.
+It owns icon definition types and the categorized built-in SVG icon registry.
 
 Key paths:
 
-- `libs/design-system/icons/src/lib/icons.ts` - icon types, built-in registry, and fallback icon.
+- `libs/design-system/icons/src/lib/icons.ts` - public registry composition, category map, and fallback icon.
+- `libs/design-system/icons/src/lib/icon-types.ts` - icon types and internal freeze and duplicate-name helpers.
+- `libs/design-system/icons/src/lib/categories/` - one registry file per functional category: `navigation`, `actions`, `status`, `data`, `collaboration`, and `general`.
 - `libs/design-system/icons/src/index.ts` - public API entry point.
 
 The build uses `@nx/js:tsc` and writes output to `dist/libs/design-system/icons`.

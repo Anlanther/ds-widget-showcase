@@ -33,6 +33,6 @@ This reference covers a typical widget chart implementation with `@widget-kit/ch
 
 ## Validation hooks
 
-- Add `data-test="<widget>-root"` on the widget host and meaningful test IDs for mode buttons, error banner, Retry, and selected-point readout.
+- Add `data-test="<widget>-root"` on the widget host and meaningful test IDs for mode controls and toggle options, error banner, Retry, and selected-point readout.
 - The shared component exposes `wkchart-root` and `wkchart-loading`.
 - Tests should assert Highcharts SVG presence, chart titles, mode switching, point or legend interactions, persisted state after switching or reload, and no console diagnostics.

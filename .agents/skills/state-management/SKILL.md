@@ -12,7 +12,8 @@ Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first; read 
 Read `docs/adr/0007-state-persistence-auth-and-app-catalog.md` for state management, widget-local state, persistence, auth, and the shared app catalog, `docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md` for shared composition records, and `docs/adr/0006-showcase-shell-workbench-and-mobile.md` for workbench layout and lifecycle state.
 Read `apps/showcase/docs/state-management.md` when working in showcase, `libs/shared-state/docs/widget-state-persistence.md` when persisting widget state, and `libs/shared-state/docs/widget-contract.md` when the host and a widget remote interact.
 Read `libs/interop/docs/channels-and-messaging.md`, `libs/interop/docs/message-catalog.md`, and `apps/showcase/docs/app-channels.md` when adding cross-widget messaging, app channel selections, or channel persistence.
-Read `docs/adr/0006-showcase-shell-workbench-and-mobile.md` when changing tab or workspace lifecycle; open workbenches and workspaces stay mounted and hidden, so widget local state resets on tab close or reload rather than on tab or workspace switch.
+Read `docs/adr/0006-showcase-shell-workbench-and-mobile.md` and `docs/adr/0011-admin-only-shell-tabs-and-role-group-display.md` when changing tab or workspace lifecycle; open workbenches and workspaces stay mounted and hidden, so widget local state resets on tab close or reload rather than on tab or workspace switch.
+Admin-only shell tab visibility and route redirects belong to `AccessService.isWorkspaceAdmin` and `ShellNavigationStore`, and the user menu shows the session role and groups as read-only entries.
 Reusable components belong to `ds-manager`, shared widget components to `widget-kit-manager`, shared SCSS and styling rules to `styling-manager`, widget remote layout and workbench wiring to `widget-manager`, interop messaging, channels, and host commands to `interop-manager`, docs and indexes to `doc-manager`, and package READMEs to `readme-manager`.
 Every path is relative to the project root.
 
@@ -46,6 +47,7 @@ Choose the narrowest owner before writing code:
 - Widget grid bindings: keep AG Grid APIs, `GridStateController` instances, and transactions in a companion component-provided binding service; keep state, signals, resources, and controllers in the widget's state store.
 - Server data and async loading: `resource()` or a repository or cache service in `services/`; do not copy server data into long-lived widget signals.
 - Navigation state that should be shareable or survive reload: router URL params or query params rather than duplicated signals.
+- In-page view selection inside a shell tab, such as the Apps page Directory and My apps views, is route-backed in the shell navigation store rather than a duplicated component signal; keep both views mounted with `hidden` and `inert` so local filter state survives switches.
 
 Use `state/` as the folder name, not `store/`, because the project does not use NgRx stores.
 Do not create empty `state/` or `store/` folders before shared state exists; keep component-local state in the component.

@@ -3,6 +3,23 @@
 :host {
     display: block;
     height: 100%;
+    min-width: 0;
+}
+
+.app-card__tags {
+    position: relative;
+    z-index: 2;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    cursor: pointer;
+    scrollbar-color: var(--ds-color-border-strong) transparent;
+    scrollbar-width: thin;
+}
+
+.app-card__tags ds-badge {
+    flex: none;
 }
 
 .app-card__footer {

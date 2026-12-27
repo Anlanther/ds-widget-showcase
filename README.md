@@ -24,6 +24,5 @@ npx nx run-many -t serve -p showcase widgets-send-message
 
 ```sh
 npx nx run design-system:storybook --host 0.0.0.0
-npx nx serve showcase --host 0.0.0.0
 npx nx graph --file=tmp/graph.html
 ```

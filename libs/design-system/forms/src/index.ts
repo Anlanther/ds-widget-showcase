@@ -9,7 +9,7 @@ export * from "./lib/slider/slider";
 export * from "./lib/select/select";
 export * from "./lib/autocomplete/autocomplete";
 export * from "./lib/checkbox-tree/checkbox-tree";
-export * from "./lib/checkbox-tree/checkbox-tree-summary";
+export * from "./lib/checkbox-tree/component/checkbox-tree-summary/checkbox-tree-summary";
 export * from "./lib/checkbox-tree/checkbox-tree.types";
 export * from "./lib/file-upload/file-upload";
 export * from "./lib/composer/composer";

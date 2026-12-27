@@ -12,6 +12,7 @@ import {
     DsCardHeaderAction,
     type DsCardIconTone,
     type DsCardPadding,
+    type DsCardSizing,
     type DsCardVariant,
 } from "./card";
 import { DS_DEFAULT_THEME_TOKENS, DsSize } from "@design-system/tokens";
@@ -26,6 +27,7 @@ interface CardArgs {
     accentTone?: string;
     variant?: DsCardVariant;
     padding?: DsCardPadding;
+    sizing?: DsCardSizing;
     size?: DsSize;
     interactive?: boolean;
     selected?: boolean;
@@ -50,6 +52,7 @@ const meta: Meta<CardArgs> = {
         icon: "users",
         variant: "default",
         padding: "md",
+        sizing: "content",
         size: "md",
         interactive: false,
         selected: false,
@@ -62,6 +65,7 @@ const meta: Meta<CardArgs> = {
             options: ["default", "outlined", "elevated", "filled"],
         },
         padding: { control: "select", options: ["none", "sm", "md", "lg"] },
+        sizing: { control: "select", options: ["content", "fill"] },
         size: { control: "select", options: ["sm", "md", "lg"] },
         icon: { control: "text" },
         iconTone: {
@@ -129,6 +133,31 @@ export const Interactive: Story = {
 
 export const Selected: Story = {
     args: { interactive: true, selected: true, footerButton: "Open" },
+};
+
+export const FillSizing: Story = {
+    args: {
+        sizing: "fill",
+        heading: "Fill sizing",
+        subheading: "Stretches to the height of its container",
+        footerButton: "Open",
+    },
+    render: ({ body, headerActionBadge, footerButton, ...args }) => ({
+        props: { ...args, body, headerActionBadge, footerButton },
+        template: `
+      <div style="height: 14rem; display: flex;">
+        <ds-card ${argsToTemplate(args)}>
+          @if (headerActionBadge) {
+            <ds-badge dsCardHeaderAction variant="info">{{ headerActionBadge }}</ds-badge>
+          }
+          <p>{{ body }}</p>
+          @if (footerButton) {
+            <ds-button dsCardFooter variant="outline">{{ footerButton }}</ds-button>
+          }
+        </ds-card>
+      </div>
+    `,
+    }),
 };
 
 export const AccentTones: Story = {
