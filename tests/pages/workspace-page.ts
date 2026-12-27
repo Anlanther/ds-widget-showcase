@@ -256,7 +256,62 @@ export class WorkspacePage {
         await this.page.mouse.up();
     }
 
+    /**
+     * Waits until Gridster has applied its layout for the current container size.
+     * Viewport changes schedule a resize through a ResizeObserver animation frame,
+     * so measuring or dragging a handle too early races with the relayout.
+     */
+    async waitForGridLayoutToSettle(): Promise<void> {
+        await this.page.evaluate(async (gridSelector) => {
+            const sample = (): string | null => {
+                const gridster = document.querySelector<HTMLElement>(
+                    `${gridSelector} [data-test="wsgrid-gridster"]`,
+                );
+                const item = document.querySelector<HTMLElement>(
+                    `${gridSelector} [data-test="wsgrid-item"]`,
+                );
+                if (!gridster || !item) {
+                    return null;
+                }
+                const gridRect = gridster.getBoundingClientRect();
+                const itemRect = item.getBoundingClientRect();
+                return [
+                    gridRect.top,
+                    gridRect.left,
+                    gridRect.width,
+                    gridRect.height,
+                    itemRect.top,
+                    itemRect.left,
+                    itemRect.width,
+                    itemRect.height,
+                ].join(",");
+            };
+            const waitForNextSample = (): Promise<void> =>
+                new Promise((resolve) => {
+                    requestAnimationFrame(() => {
+                        setTimeout(resolve, 80);
+                    });
+                });
+            let previous = sample();
+            let stableSamples = 0;
+            for (let index = 0; index < 50; index += 1) {
+                await waitForNextSample();
+                const current = sample();
+                if (current !== null && current === previous) {
+                    stableSamples += 1;
+                    if (stableSamples >= 3) {
+                        return;
+                    }
+                } else {
+                    stableSamples = 0;
+                }
+                previous = current;
+            }
+        }, ACTIVE_GRID);
+    }
+
     async resizeFirstWidgetToBottom(): Promise<void> {
+        await this.waitForGridLayoutToSettle();
         const gridster = this.page.locator(
             `${ACTIVE_GRID} [data-test="wsgrid-gridster"]`,
         );
@@ -279,6 +334,7 @@ export class WorkspacePage {
             { steps: 12 },
         );
         await this.page.mouse.up();
+        await this.waitForGridLayoutToSettle();
     }
 
     async expectNoHorizontalOverflow(): Promise<void> {
