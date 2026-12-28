@@ -39,11 +39,10 @@ const meta: Meta<WidgetStoryHostArgs> = {
     render: (args) => ({
         props: {
             component: CoreFilter,
-            host: createWidgetStoryHostInputs(
-                CORE_FILTER_METADATA,
-                args,
-                { onAction: coreFilterHostAction },
-            ),
+            host: createWidgetStoryHostInputs(CORE_FILTER_METADATA, args, {
+                onAction: coreFilterHostAction,
+            }),
+            frame: args,
             frameWidth: args.frameWidth,
             frameHeight: args.frameHeight,
         },
@@ -51,6 +50,7 @@ const meta: Meta<WidgetStoryHostArgs> = {
             <sb-widget-story-host
                 [component]="component"
                 [host]="host"
+                [frame]="frame"
                 [width]="frameWidth"
                 [height]="frameHeight"
             />
@@ -62,6 +62,17 @@ export default meta;
 type Story = StoryObj<WidgetStoryHostArgs>;
 
 export const ResizableWidgetFrame: Story = {};
+
+export const WindowFrame: Story = {
+    args: createCoreFilterStoryArgs({
+        variant: "window",
+        movable: true,
+        canMaximize: true,
+        canClose: true,
+        collapsible: false,
+        manageable: false,
+    }),
+};
 
 export const CompactFrame: Story = {
     args: createCoreFilterStoryArgs(CORE_FILTER_STORY_PRESETS.compact),

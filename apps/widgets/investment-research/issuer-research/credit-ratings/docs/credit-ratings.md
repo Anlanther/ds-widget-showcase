@@ -23,9 +23,9 @@ Composition validation checks this subscription against the candidate widget cat
 
 Widget Storybook files live under [storybook](../storybook/) and render the real `CreditRatings` with `WidgetStoryHost` from `@workspace/storybook`.
 [credit-ratings.mocks.ts](../storybook/credit-ratings.mocks.ts) owns Credit Ratings story args, frame presets, and the `credit-ratings.host.onAction` Actions spy.
-[credit-ratings.stories.ts](../storybook/credit-ratings.stories.ts) surfaces the widget under `Widgets/Investment Research/Issuer Research/Credit Ratings` with global autodocs, a `ResizableWidgetFrame` story, `CompactFrame`, `Collapsed`, `Manageable`, and `MobileViewport` stories.
+[credit-ratings.stories.ts](../storybook/credit-ratings.stories.ts) surfaces the widget under `Widgets/Investment Research/Issuer Research/Credit Ratings` with global autodocs, a `ResizableWidgetFrame` story, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, and `MobileViewport` stories.
 `ResizableWidgetFrame` exposes pixel `frameWidth` and `frameHeight` controls, a canvas drag-resize handle, independent `cols` and `rows` controls for the frame header size readout, and frame chrome controls so the shared instrument panel states can be inspected at different frame sizes.
-Host intents emitted by the frame appear in Storybook's Actions panel through the mock `onAction` spy.
+Host intents emitted by the widget content appear in Storybook's Actions panel through the mock `onAction` spy.
 Stories import the widget directly and need no backend or Module Federation runtime; root services run in memory, so the widget shows its `No instrument selected` state until a selection message is published in the story canvas.
 Run `npx nx run design-system:storybook` and see [storybook.md](../../../../../../docs/storybook.md) for the shared catalog, docs addon, and validation conventions.
 

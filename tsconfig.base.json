@@ -69,7 +69,7 @@
                 "./libs/testing-utils/src/index.ts"
             ],
             "@workspace/storybook": [
-                "./libs/design-system/ui/.storybook/widget-story-host.ts"
+                "./libs/widget-frame/storybook/widget-story-host.ts"
             ],
             "@workspace/widget-plugin": ["./tools/widget-plugin/src/index.ts"]
         }

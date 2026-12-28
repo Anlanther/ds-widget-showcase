@@ -23,15 +23,16 @@ apps/widgets/<domain>/<widget-group>/<widget>/
 
 Import `WidgetStoryHost`, `createWidgetStoryHostArgs`, `createWidgetStoryHostInputs`, `widgetStoryArgTypes`, and `WidgetStoryHostArgs` from `@workspace/storybook`.
 
-`libs/design-system/ui/.storybook/widget-story-host.ts` provides:
+`libs/widget-frame/storybook/widget-story-host.ts` provides:
 
-- `WidgetStoryHost`, which renders the widget class through `NgComponentOutlet` with the `host` input inside a resizable frame container.
-- `createWidgetStoryHostArgs(metadata, overrides)`, which builds default args from `WidgetMetadata`: title, description, icon, iconTone, tags, default cols, and default rows.
-- `createWidgetStoryHostInputs(metadata, args, options)`, which builds `WidgetHostInputs` with session-only IDs and an `fn()` spy for `onAction`.
-- `widgetStoryArgTypes`, which configures frame size, chrome, host arg controls, and hides the raw `host` input.
+- `WidgetStoryHost`, which renders the host-owned `app-widget-frame` with `data-test="wframe-root"` around the widget class, passes the widget through `NgComponentOutlet` with the content-only `host` input, and supports the `workspace`, `window`, and `preview` variants inside a resizable frame container.
+- `createWidgetStoryHostArgs(metadata, overrides)`, which builds default frame args from `WidgetMetadata`: title, description, icon, iconTone, tags, default cols, default rows, and `hideHeader` and `transparentBackground` from `metadata.frame` merged with `DEFAULT_WIDGET_FRAME_CONFIG`. `variant` defaults to `workspace`.
+- `createWidgetStoryHostInputs(metadata, args, options)`, which builds only the content `WidgetHostInputs` contract with session-only IDs, an optional `dialog.context` from `dialogContext`, and an `fn()` spy for `onAction`. Never pass frame chrome, title, tags, cols, rows, or frame actions to widget content.
+- `widgetStoryArgTypes`, which configures frame size, variant, chrome, frame config, window controls, loading and error state, dialog context, and hides the raw `host` input.
 
 The frame supports pixel `frameWidth` and `frameHeight`, viewport clamping through `max-width: 100%`, and a CSS drag-resize handle.
 `cols` and `rows` control the frame header size readout independently of the pixel size.
+Per-widget stories focus on content, metadata frame defaults, sizing, and dialog context; exhaustive frame chrome behavior stays in `libs/widget-frame/src/lib/widget-frame/widget-frame.stories.ts`.
 
 ## Story file
 
@@ -59,11 +60,10 @@ const meta: Meta<WidgetStoryHostArgs> = {
     render: (args) => ({
         props: {
             component: MyWidget,
-            host: createWidgetStoryHostInputs(
-                MY_WIDGET_METADATA,
-                args,
-                { onAction: myWidgetHostAction },
-            ),
+            host: createWidgetStoryHostInputs(MY_WIDGET_METADATA, args, {
+                onAction: myWidgetHostAction,
+            }),
+            frame: args,
             frameWidth: args.frameWidth,
             frameHeight: args.frameHeight,
         },
@@ -71,6 +71,7 @@ const meta: Meta<WidgetStoryHostArgs> = {
             <sb-widget-story-host
                 [component]="component"
                 [host]="host"
+                [frame]="frame"
                 [width]="frameWidth"
                 [height]="frameHeight"
             />
@@ -95,12 +96,14 @@ export function createMyWidgetStoryArgs(
 
 Start each widget with a `ResizableWidgetFrame` story using the metadata defaults, then add states that matter for the widget:
 
+- `WindowFrame`: `variant: "window"`, `movable: true`, `canMaximize: true`, `canClose: true`, `collapsible: false`, and `manageable: false` showing host-owned dialog window chrome.
 - `CompactFrame`: narrow or tall frame showing toolbar wrapping and internal scrolling.
-- `Collapsed`: `collapsed: true`.
+- `Collapsed`: `collapsed: true` showing the workspace frame collapsed state.
 - `Manageable`: `manageable: true` showing edit and remove actions.
 - `MobileViewport`: `mobilePortrait` viewport preset with a viewport-fitting width.
+- `DialogContext`: for dialog-aware widgets, use `variant: "window"` with seeded identifiers in `dialogContext` so the widget renders its dialog context readout and scoped data.
 
-Widget host actions appear in the Actions panel through the mocks file spy.
+Widget content host actions appear in the Actions panel through the mocks file spy.
 Do not add actions assertions in stories when existing widget-local or showcase Playwright suites already cover the behavior.
 
 ## Rules
@@ -109,6 +112,7 @@ Do not add actions assertions in stories when existing widget-local or showcase 
 - Do not use Compodoc or configure `compodoc` options; `@storybook/angular-vite` extracts metadata in-process.
 - Do not import the Storybook helper or `@storybook/*` packages from widget runtime code outside `storybook/`.
 - Keep widget state in-memory in Storybook; `WidgetStateService` has no host persistence handler and stories require no backend or Module Federation runtime.
+- Keep per-widget stories complementary to `widget-frame.stories.ts`; do not duplicate exhaustive frame chrome coverage.
 
 ## Validation
 

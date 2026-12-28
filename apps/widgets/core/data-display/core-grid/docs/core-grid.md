@@ -123,9 +123,9 @@ The dialog behavior lives in [widget-dialogs.md](../../../../../../apps/showcase
 
 Widget Storybook files live under [storybook](../storybook/) and render the real `CoreGrid` with `WidgetStoryHost` from `@workspace/storybook`.
 [core-grid.mocks.ts](../storybook/core-grid.mocks.ts) owns CoreGrid story args, frame presets, and the `core-grid.host.onAction` Actions spy.
-[core-grid.stories.ts](../storybook/core-grid.stories.ts) surfaces the widget under `Widgets/Core/Data Display/Core Grid` with global autodocs, a `ResizableWidgetFrame` story, `CompactFrame`, `Collapsed`, `Manageable`, and `MobileViewport` stories.
+[core-grid.stories.ts](../storybook/core-grid.stories.ts) surfaces the widget under `Widgets/Core/Data Display/Core Grid` with global autodocs, a `ResizableWidgetFrame` story, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, and `MobileViewport` stories.
 `ResizableWidgetFrame` exposes pixel `frameWidth` and `frameHeight` controls, a canvas drag-resize handle, independent `cols` and `rows` controls for the frame header size readout, and frame chrome controls so header wrapping, toolbar wrapping, and internal grid scrolling can be inspected at different frame sizes.
-Host intents emitted by the frame and grid appear in Storybook's Actions panel through the mock `onAction` spy.
+Host intents emitted by the grid appear in Storybook's Actions panel through the mock `onAction` spy.
 Stories import the widget directly and need no backend or Module Federation runtime; root services run in memory and widget state stays session-only.
 Run `npx nx run design-system:storybook` and see [storybook.md](../../../../../../docs/storybook.md) for the shared catalog, docs addon, and validation conventions.
 

@@ -12,6 +12,7 @@ import {
 import { CoreChart } from "../src/app/core-chart";
 import CORE_CHART_WIDGET_METADATA from "../src/app/constants/core-chart.metadata";
 import {
+    CORE_CHART_DIALOG_CONTEXT,
     CORE_CHART_STORY_PRESETS,
     coreChartHostAction,
     createCoreChartStoryArgs,
@@ -44,6 +45,7 @@ const meta: Meta<WidgetStoryHostArgs> = {
                 args,
                 { onAction: coreChartHostAction },
             ),
+            frame: args,
             frameWidth: args.frameWidth,
             frameHeight: args.frameHeight,
         },
@@ -51,6 +53,7 @@ const meta: Meta<WidgetStoryHostArgs> = {
             <sb-widget-story-host
                 [component]="component"
                 [host]="host"
+                [frame]="frame"
                 [width]="frameWidth"
                 [height]="frameHeight"
             />
@@ -62,6 +65,29 @@ export default meta;
 type Story = StoryObj<WidgetStoryHostArgs>;
 
 export const ResizableWidgetFrame: Story = {};
+
+export const WindowFrame: Story = {
+    args: createCoreChartStoryArgs({
+        variant: "window",
+        movable: true,
+        canMaximize: true,
+        canClose: true,
+        collapsible: false,
+        manageable: false,
+    }),
+};
+
+export const DialogContext: Story = {
+    args: createCoreChartStoryArgs({
+        variant: "window",
+        movable: true,
+        canMaximize: true,
+        canClose: true,
+        collapsible: false,
+        manageable: false,
+        dialogContext: CORE_CHART_DIALOG_CONTEXT,
+    }),
+};
 
 export const CompactFrame: Story = {
     args: createCoreChartStoryArgs(CORE_CHART_STORY_PRESETS.compact),

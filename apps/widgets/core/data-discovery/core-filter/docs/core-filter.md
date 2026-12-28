@@ -88,9 +88,9 @@ Local SCSS is limited to host sizing, the stretchable layout container, add-filt
 
 Widget Storybook files live under [storybook](../storybook/) and render the real `CoreFilter` with `WidgetStoryHost` from `@workspace/storybook`.
 [core-filter.mocks.ts](../storybook/core-filter.mocks.ts) owns Core Filter story args, frame presets, and the `core-filter.host.onAction` Actions spy.
-[core-filter.stories.ts](../storybook/core-filter.stories.ts) surfaces the widget under `Widgets/Core/Data Discovery/Core Filter` with global autodocs, a `ResizableWidgetFrame` story, `CompactFrame`, `Collapsed`, `Manageable`, and `MobileViewport` stories.
+[core-filter.stories.ts](../storybook/core-filter.stories.ts) surfaces the widget under `Widgets/Core/Data Discovery/Core Filter` with global autodocs, a `ResizableWidgetFrame` story, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, and `MobileViewport` stories.
 `ResizableWidgetFrame` exposes pixel `frameWidth` and `frameHeight` controls, a canvas drag-resize handle, independent `cols` and `rows` controls for the frame header size readout, and frame chrome controls so filter accordions, the footer summary, and add-filter controls can be inspected at different frame sizes.
-Host intents emitted by the frame appear in Storybook's Actions panel through the mock `onAction` spy.
+Host intents emitted by the widget content appear in Storybook's Actions panel through the mock `onAction` spy.
 Stories import the widget directly and need no backend or Module Federation runtime; root services run in memory and widget state stays session-only.
 Run `npx nx run design-system:storybook` and see [storybook.md](../../../../../../docs/storybook.md) for the shared catalog, docs addon, and validation conventions.
 

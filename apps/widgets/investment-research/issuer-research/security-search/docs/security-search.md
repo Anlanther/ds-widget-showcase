@@ -21,9 +21,9 @@ Composition validation uses this metadata to verify publisher and subscriber lin
 
 Widget Storybook files live under [storybook](../storybook/) and render the real `SecuritySearch` with `WidgetStoryHost` from `@workspace/storybook`.
 [security-search.mocks.ts](../storybook/security-search.mocks.ts) owns Security Search story args, frame presets, and the `security-search.host.onAction` Actions spy.
-[security-search.stories.ts](../storybook/security-search.stories.ts) surfaces the widget under `Widgets/Investment Research/Issuer Research/Security Search` with global autodocs, a `ResizableWidgetFrame` story, `CompactFrame`, `Collapsed`, `Manageable`, and `MobileViewport` stories.
+[security-search.stories.ts](../storybook/security-search.stories.ts) surfaces the widget under `Widgets/Investment Research/Issuer Research/Security Search` with global autodocs, a `ResizableWidgetFrame` story, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, and `MobileViewport` stories.
 `ResizableWidgetFrame` exposes pixel `frameWidth` and `frameHeight` controls, a canvas drag-resize handle, independent `cols` and `rows` controls for the frame header size readout, and frame chrome controls so the search input, result list, and selection summary can be inspected at different frame sizes.
-Host intents emitted by the frame appear in Storybook's Actions panel through the mock `onAction` spy.
+Host intents emitted by the widget content appear in Storybook's Actions panel through the mock `onAction` spy.
 Stories import the widget directly and need no backend or Module Federation runtime; the mock instrument service runs in memory and published selections stay on the storybook in-memory app channel.
 Run `npx nx run design-system:storybook` and see [storybook.md](../../../../../../docs/storybook.md) for the shared catalog, docs addon, and validation conventions.
 

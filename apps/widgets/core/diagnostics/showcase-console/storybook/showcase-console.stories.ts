@@ -44,6 +44,7 @@ const meta: Meta<WidgetStoryHostArgs> = {
                 args,
                 { onAction: showcaseConsoleHostAction },
             ),
+            frame: args,
             frameWidth: args.frameWidth,
             frameHeight: args.frameHeight,
         },
@@ -51,6 +52,7 @@ const meta: Meta<WidgetStoryHostArgs> = {
             <sb-widget-story-host
                 [component]="component"
                 [host]="host"
+                [frame]="frame"
                 [width]="frameWidth"
                 [height]="frameHeight"
             />
@@ -62,6 +64,17 @@ export default meta;
 type Story = StoryObj<WidgetStoryHostArgs>;
 
 export const ResizableWidgetFrame: Story = {};
+
+export const WindowFrame: Story = {
+    args: createShowcaseConsoleStoryArgs({
+        variant: "window",
+        movable: true,
+        canMaximize: true,
+        canClose: true,
+        collapsible: false,
+        manageable: false,
+    }),
+};
 
 export const CompactFrame: Story = {
     args: createShowcaseConsoleStoryArgs(
@@ -78,9 +91,7 @@ export const Manageable: Story = {
 };
 
 export const MobileViewport: Story = {
-    args: createShowcaseConsoleStoryArgs(
-        SHOWCASE_CONSOLE_STORY_PRESETS.mobile,
-    ),
+    args: createShowcaseConsoleStoryArgs(SHOWCASE_CONSOLE_STORY_PRESETS.mobile),
     parameters: {
         viewport: {
             defaultViewport: "mobilePortrait",

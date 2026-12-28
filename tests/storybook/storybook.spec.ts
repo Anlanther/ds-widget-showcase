@@ -15,6 +15,8 @@ interface StorybookEntry {
 const CORE_GRID_STORY_TITLE = "Widgets/Core/Data Display/Core Grid";
 const CORE_GRID_RESIZABLE_STORY_ID =
     "widgets-core-data-display-core-grid--resizable-widget-frame";
+const CORE_CHART_DIALOG_CONTEXT_STORY_ID =
+    "widgets-core-data-display-core-chart--dialog-context";
 
 const WIDGET_STORY_TITLES = [
     CORE_GRID_STORY_TITLE,
@@ -42,7 +44,9 @@ test.describe("storybook deployment build", () => {
     test.beforeAll(async () => {
         const context = await request.newContext();
         try {
-            const response = await context.get(`${STORYBOOK_PAGES_URL}index.json`);
+            const response = await context.get(
+                `${STORYBOOK_PAGES_URL}index.json`,
+            );
             expect(response.ok()).toBeTruthy();
             const index = (await response.json()) as StorybookIndex;
             const entries = Object.values(index.entries);
@@ -85,6 +89,13 @@ test.describe("storybook deployment build", () => {
                 `${title} resizable widget frame story is indexed`,
             ).toBe(true);
             expect(
+                stories.some(
+                    (entry) =>
+                        entry.title === title && entry.name === "Window Frame",
+                ),
+                `${title} window frame story is indexed`,
+            ).toBe(true);
+            expect(
                 documentationEntries.some((entry) => entry.title === title),
                 `${title} generated docs entry is indexed`,
             ).toBe(true);
@@ -102,6 +113,24 @@ test.describe("storybook deployment build", () => {
             timeout: 30000,
         });
         await expect(page.getByTestId("core-grid-root")).toBeVisible();
+        expect(pageErrors).toEqual([]);
+    });
+
+    test("core chart dialog context story renders context label", async ({
+        page,
+    }) => {
+        const pageErrors: string[] = [];
+        page.on("pageerror", (error) => pageErrors.push(error.message));
+        await page.goto(
+            `${STORYBOOK_PAGES_URL}iframe.html?id=${encodeURIComponent(CORE_CHART_DIALOG_CONTEXT_STORY_ID)}&viewMode=story`,
+            { waitUntil: "load" },
+        );
+        await expect(page.getByTestId("wframe-root")).toBeVisible({
+            timeout: 30000,
+        });
+        const context = page.getByTestId("core-chart-dialog-context");
+        await expect(context).toBeVisible();
+        await expect(context).toHaveText("Order ORD-2026-1001 - ACME");
         expect(pageErrors).toEqual([]);
     });
 
@@ -136,7 +165,8 @@ test.describe("storybook deployment build", () => {
                     }
                     await page.waitForFunction(
                         () => {
-                            const root = document.querySelector("#storybook-root");
+                            const root =
+                                document.querySelector("#storybook-root");
                             return root !== null && root.childElementCount > 0;
                         },
                         undefined,

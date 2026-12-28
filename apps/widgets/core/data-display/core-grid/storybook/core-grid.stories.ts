@@ -39,11 +39,10 @@ const meta: Meta<WidgetStoryHostArgs> = {
     render: (args) => ({
         props: {
             component: CoreGrid,
-            host: createWidgetStoryHostInputs(
-                CORE_GRID_WIDGET_METADATA,
-                args,
-                { onAction: coreGridHostAction },
-            ),
+            host: createWidgetStoryHostInputs(CORE_GRID_WIDGET_METADATA, args, {
+                onAction: coreGridHostAction,
+            }),
+            frame: args,
             frameWidth: args.frameWidth,
             frameHeight: args.frameHeight,
         },
@@ -51,6 +50,7 @@ const meta: Meta<WidgetStoryHostArgs> = {
             <sb-widget-story-host
                 [component]="component"
                 [host]="host"
+                [frame]="frame"
                 [width]="frameWidth"
                 [height]="frameHeight"
             />
@@ -62,6 +62,17 @@ export default meta;
 type Story = StoryObj<WidgetStoryHostArgs>;
 
 export const ResizableWidgetFrame: Story = {};
+
+export const WindowFrame: Story = {
+    args: createCoreGridStoryArgs({
+        variant: "window",
+        movable: true,
+        canMaximize: true,
+        canClose: true,
+        collapsible: false,
+        manageable: false,
+    }),
+};
 
 export const CompactFrame: Story = {
     args: createCoreGridStoryArgs(CORE_GRID_STORY_PRESETS.compact),

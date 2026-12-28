@@ -74,7 +74,7 @@ See `libs/widget-kit/instrument/docs/index.md`.
 - Date and datetime column formatting and date filter values go through `DateService` in the grid rules and order service.
 - Widget-local Playwright coverage lives in `apps/widgets/core/data-display/core-grid/tests/core-grid.spec.ts` and runs with `npx nx run widgets-core-grid:e2e`; workspace E2E coverage lives in `tests/widgets/core-grid.spec.ts`. Keep AG Grid console errors and warnings treated as test failures.
 - The seeded Orders workspace places `core-chart` beside `core-grid`.
-- Storybook files live under `apps/widgets/core/data-display/core-grid/storybook/`; `core-grid.stories.ts` exposes global autodocs, the resizable widget frame story with pixel size and `cols`/`rows` controls, compact, collapsed, manageable, and mobile viewport stories, and `core-grid.mocks.ts` supplies args, presets, and the Actions spy.
+- Storybook files live under `apps/widgets/core/data-display/core-grid/storybook/`; `core-grid.stories.ts` exposes global autodocs, the resizable widget frame story with pixel size and `cols`/`rows` controls, the window frame story, compact, collapsed, manageable, and mobile viewport stories, and `core-grid.mocks.ts` supplies args, presets, and the Actions spy.
 
 ### Core Chart
 
@@ -85,6 +85,7 @@ See `libs/widget-kit/instrument/docs/index.md`.
 - Chart point clicks publish an `InteropMessageType.Info` message through `injectInterop()`, emit a host `notify` action, and update a transient selected-point readout.
 - `CoreChart` reads optional `host().dialog?.context` identifiers to label its context readout and subtitles and to scope orders and quotes; it renders the full dataset normally without context and keeps `hostContractRange: "^2.0.0"`.
 - Widget-local Playwright coverage lives in `apps/widgets/core/data-display/core-chart/tests/core-chart.spec.ts` and runs with `npx nx run widgets-core-chart:e2e`; showcase coverage lives in `tests/widgets/core-chart.spec.ts`. Keep Highcharts console errors and warnings treated as test failures.
+- Storybook files live under `apps/widgets/core/data-display/core-chart/storybook/`; `core-chart.stories.ts` exposes global autodocs, the resizable and window frame stories, a `DialogContext` story using the seeded `CORE_CHART_DIALOG_CONTEXT` order fixture, compact, collapsed, manageable, and mobile viewport stories, and `core-chart.mocks.ts` supplies args, presets, the dialog context fixture, and the Actions spy.
 
 ### Research pilot widgets
 

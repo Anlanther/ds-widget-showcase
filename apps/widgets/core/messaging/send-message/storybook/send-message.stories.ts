@@ -44,6 +44,7 @@ const meta: Meta<WidgetStoryHostArgs> = {
                 args,
                 { onAction: sendMessageHostAction },
             ),
+            frame: args,
             frameWidth: args.frameWidth,
             frameHeight: args.frameHeight,
         },
@@ -51,6 +52,7 @@ const meta: Meta<WidgetStoryHostArgs> = {
             <sb-widget-story-host
                 [component]="component"
                 [host]="host"
+                [frame]="frame"
                 [width]="frameWidth"
                 [height]="frameHeight"
             />
@@ -62,6 +64,17 @@ export default meta;
 type Story = StoryObj<WidgetStoryHostArgs>;
 
 export const ResizableWidgetFrame: Story = {};
+
+export const WindowFrame: Story = {
+    args: createSendMessageStoryArgs({
+        variant: "window",
+        movable: true,
+        canMaximize: true,
+        canClose: true,
+        collapsible: false,
+        manageable: false,
+    }),
+};
 
 export const CompactFrame: Story = {
     args: createSendMessageStoryArgs(SEND_MESSAGE_STORY_PRESETS.compact),

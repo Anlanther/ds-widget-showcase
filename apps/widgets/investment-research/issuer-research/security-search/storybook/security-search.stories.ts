@@ -44,6 +44,7 @@ const meta: Meta<WidgetStoryHostArgs> = {
                 args,
                 { onAction: securitySearchHostAction },
             ),
+            frame: args,
             frameWidth: args.frameWidth,
             frameHeight: args.frameHeight,
         },
@@ -51,6 +52,7 @@ const meta: Meta<WidgetStoryHostArgs> = {
             <sb-widget-story-host
                 [component]="component"
                 [host]="host"
+                [frame]="frame"
                 [width]="frameWidth"
                 [height]="frameHeight"
             />
@@ -63,10 +65,19 @@ type Story = StoryObj<WidgetStoryHostArgs>;
 
 export const ResizableWidgetFrame: Story = {};
 
+export const WindowFrame: Story = {
+    args: createSecuritySearchStoryArgs({
+        variant: "window",
+        movable: true,
+        canMaximize: true,
+        canClose: true,
+        collapsible: false,
+        manageable: false,
+    }),
+};
+
 export const CompactFrame: Story = {
-    args: createSecuritySearchStoryArgs(
-        SECURITY_SEARCH_STORY_PRESETS.compact,
-    ),
+    args: createSecuritySearchStoryArgs(SECURITY_SEARCH_STORY_PRESETS.compact),
 };
 
 export const Collapsed: Story = {

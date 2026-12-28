@@ -64,17 +64,18 @@ Cover key states and variants, and include a mobile viewport story when the comp
 
 ## Widget stories
 
-`libs/design-system/ui/.storybook/widget-story-host.ts` is the shared Storybook-only helper, imported through the `@workspace/storybook` path alias.
+`libs/widget-frame/storybook/widget-story-host.ts` is the shared Storybook-only helper, imported through the `@workspace/storybook` path alias.
+`WidgetStoryHost` simulates the host-owned frame by rendering `app-widget-frame` with `data-test="wframe-root"` around widget content in `workspace`, `window`, and `preview` variants.
 It provides:
 
-- `WidgetStoryHost`: renders a widget class through `NgComponentOutlet` with the `host` input inside a resizable frame container.
-- `createWidgetStoryHostArgs(metadata, overrides)`: builds default story args from `WidgetMetadata`, including title, description, icon, tags, default cols, and default rows.
-- `createWidgetStoryHostInputs(metadata, args, options)`: builds `WidgetHostInputs` with session-only storybook IDs and an Actions spy for `onAction`.
-- `widgetStoryArgTypes`: controls for frame size, frame chrome, and host inputs, with the raw `host` input hidden.
+- `WidgetStoryHost`: renders the host-owned `app-widget-frame` in a resizable frame container and passes the widget class through `NgComponentOutlet` with only the content `host` input.
+- `createWidgetStoryHostArgs(metadata, overrides)`: builds default frame story args from `WidgetMetadata`, including title, description, icon, iconTone, tags, default cols, default rows, and `hideHeader` and `transparentBackground` from `metadata.frame` merged with `DEFAULT_WIDGET_FRAME_CONFIG`. `variant` defaults to `workspace`.
+- `createWidgetStoryHostInputs(metadata, args, options)`: builds only the content `WidgetHostInputs` contract with session-only storybook IDs, an optional `dialog.context` from `dialogContext`, and an Actions spy for `onAction`. Frame chrome fields are never sent to widget content.
+- `widgetStoryArgTypes`: controls for frame size, variant, chrome, frame config, window controls, loading and error state, dialog context, and host inputs, with the raw `host` input hidden.
 
 The resizable frame container uses pixel `frameWidth` and `frameHeight` inputs, clamps to the viewport with `max-width: 100%`, and exposes a CSS drag-resize handle.
 `cols` and `rows` control the frame header size readout independently of the pixel box size.
-The default `onAction` spy is an `fn()` mock named `<widget-type>.host.onAction`, so `edit`, `remove`, `toggle-collapse`, and `notify` host intents appear in the Actions panel.
+The default `onAction` spy is an `fn()` mock named `<widget-type>.host.onAction`, so widget content host intents such as `notify` appear in the Actions panel.
 Pass a widget-specific spy from `storybook/<widget>.mocks.ts` when a play function needs to assert host actions.
 
 A typical widget story renders the real widget inside the helper:
@@ -88,6 +89,7 @@ render: (args) => ({
             args,
             { onAction: coreGridHostAction },
         ),
+        frame: args,
         frameWidth: args.frameWidth,
         frameHeight: args.frameHeight,
     },
@@ -95,6 +97,7 @@ render: (args) => ({
         <sb-widget-story-host
             [component]="component"
             [host]="host"
+            [frame]="frame"
             [width]="frameWidth"
             [height]="frameHeight"
         />
@@ -102,7 +105,9 @@ render: (args) => ({
 }),
 ```
 
-Start every widget story set with a resizable widget frame story and add compact, collapsed, manageable, and mobile viewport stories where those states are meaningful.
+Start every widget story set with a resizable widget frame story and add a `WindowFrame` story using `variant: "window"`, `movable: true`, `canMaximize: true`, `canClose: true`, `collapsible: false`, and `manageable: false`, plus compact, collapsed, manageable, and mobile viewport stories where those states are meaningful.
+Dialog-aware widgets add a `DialogContext` story using `variant: "window"` and seeded identifiers in `dialogContext` so widget content receives `dialog.context`.
+Per-widget stories focus on content, metadata frame defaults, sizing, and dialog context; exhaustive frame chrome behavior stays in `widget-frame.stories.ts`.
 Every existing widget remote keeps this story set, its mocks, and its `storybook/tsconfig.json` under its own `storybook/` folder.
 Do not duplicate behavior assertions from widget-local or showcase Playwright suites in stories; use the stories for visual inspection, docs, and Actions.
 
@@ -127,5 +132,5 @@ npm run test:tools
 npm run docs:check
 ```
 
-The Storybook deployment gate in `tests/storybook/storybook.spec.ts` checks the manager page, that every widget story and generated docs entry is indexed with its resizable widget frame story, the Core Grid resizable widget frame story render, and that every story renders without page or console errors.
+The Storybook deployment gate in `tests/storybook/storybook.spec.ts` checks the manager page, that every widget story and generated docs entry is indexed with its resizable and window frame stories, the Core Grid resizable widget frame story render, the Core Chart dialog context story render, and that every story renders without page or console errors.
 See [ADR 0013](./adr/0013-storybook-docs-and-widget-stories.md) for the tooling decision and [storybook-instructions.md](../.github/instructions/storybook-instructions.md) for agent rules.

@@ -43,16 +43,16 @@ A second Storybook target was already rejected in [ADR 0006](./0006-showcase-she
 
 ### Shared widget story helper
 
-- Add Storybook-only `WidgetStoryHost` and host fixture helpers in `libs/design-system/ui/.storybook/widget-story-host.ts`, exposed through the `@workspace/storybook` path alias.
-- Render widgets directly through `NgComponentOutlet` with a mock `WidgetHostInputs`, session-only IDs, and an `fn()` Actions spy for host intents.
-- Provide pixel `frameWidth` and `frameHeight` controls, a CSS drag-resize handle, viewport clamping, and independent `cols` and `rows` controls for the frame size readout.
+- Add Storybook-only `WidgetStoryHost` and host fixture helpers in `libs/widget-frame/storybook/widget-story-host.ts`, exposed through the `@workspace/storybook` path alias so the helper stays outside the design-system UI dependency graph.
+- Render widgets inside the host-owned `app-widget-frame` through `NgComponentOutlet` with only the content `WidgetHostInputs` contract, session-only IDs, optional `dialog.context`, and an `fn()` Actions spy for host intents.
+- Provide pixel `frameWidth` and `frameHeight` controls, a CSS drag-resize handle, viewport clamping, independent `cols` and `rows` controls for the frame size readout, workspace, window, and preview variant coverage, and a `WindowFrame` story plus a `DialogContext` story for dialog-aware widgets.
 - Keep widget-specific mocks such as host presets and action spies in each widget's `storybook/<widget>.mocks.ts`.
 
 ### Generator and documentation
 
 - Scaffold `storybook/<widget>.stories.ts`, `storybook/<widget>.mocks.ts`, and `storybook/tsconfig.json` in the widget generator and cover them in generator tests.
 - Document Storybook conventions in `docs/storybook.md`, `.github/instructions/storybook-instructions.md`, and the `widget-manager` skill.
-- Extend `tests/storybook/storybook.spec.ts` for generated docs entries and the Core Grid resizable widget frame story.
+- Extend `tests/storybook/storybook.spec.ts` for generated docs entries, the Core Grid resizable widget frame story, the indexed `Window Frame` stories, and the Core Chart dialog context story.
 
 ## Alternatives considered
 
@@ -78,7 +78,7 @@ A second Storybook target was already rejected in [ADR 0006](./0006-showcase-she
 - [widget-stories.md](../../.agents/skills/widget-manager/references/widget-stories.md)
 - [storybook-instructions.md](../../.github/instructions/storybook-instructions.md)
 - [main.ts](../../libs/design-system/ui/.storybook/main.ts)
-- [widget-story-host.ts](../../libs/design-system/ui/.storybook/widget-story-host.ts)
+- [widget-story-host.ts](../../libs/widget-frame/storybook/widget-story-host.ts)
 - [core-grid.stories.ts](../../apps/widgets/core/data-display/core-grid/storybook/core-grid.stories.ts)
 - [ADR 0004](./0004-shared-widget-libraries-and-toolkits.md)
 - [ADR 0006](./0006-showcase-shell-workbench-and-mobile.md)

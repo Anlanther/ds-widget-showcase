@@ -11,6 +11,13 @@ export const CORE_CHART_STORY_PRESETS = {
     mobile: { frameWidth: 358, frameHeight: 520 },
 } as const;
 
+export const CORE_CHART_DIALOG_CONTEXT: Readonly<Record<string, string>> = {
+    orderId: "ord-1001",
+    reference: "ORD-2026-1001",
+    instrumentId: "inst-eq-acme",
+    symbol: "ACME",
+};
+
 export const coreChartHostAction = fn().mockName("core-chart.host.onAction");
 
 export function createCoreChartStoryArgs(
