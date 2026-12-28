@@ -1,10 +1,10 @@
 {
     "showcase": {
         "environment": "github-pages",
-        "tag": "deploy/github-pages/showcase/2026.12.25-1",
-        "commit": "c25ed0c174ab0e507b4d878a01accbcab39b32d1",
-        "deployedAt": "2026-12-25T10:40:47.195Z",
-        "deployedAtDisplay": "12/25/2026, 10:40:47 AM",
+        "tag": "deploy/github-pages/showcase/2026.12.28-1",
+        "commit": "01a1dcf38c624daca075c709f210c0ed73e064cd",
+        "deployedAt": "2026-12-28T00:34:45.064Z",
+        "deployedAtDisplay": "12/28/2026, 12:34:45 AM",
         "url": "https://anlanther.github.io/ds-widget-showcase/showcase/"
     },
     "storybook": {

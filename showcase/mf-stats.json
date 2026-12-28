@@ -37,8 +37,8 @@
         "js": {
           "async": [],
           "sync": [
-            "184.cbfe80ae.js",
-            "803.c5acf14e.js"
+            "184.d797fc22.js",
+            "803.33769ed2.js"
           ]
         },
         "css": {
@@ -63,8 +63,8 @@
         "js": {
           "async": [],
           "sync": [
-            "705.15af8d41.js",
-            "86.4e2d0bd6.js"
+            "705.abadc403.js",
+            "86.606f3a99.js"
           ]
         },
         "css": {
@@ -89,7 +89,7 @@
         "js": {
           "async": [],
           "sync": [
-            "68.ce3f73a1.js"
+            "68.20d11c0a.js"
           ]
         },
         "css": {
@@ -114,8 +114,8 @@
         "js": {
           "async": [],
           "sync": [
-            "272.c0cc8e86.js",
-            "891.3429e046.js"
+            "272.93d9fd5f.js",
+            "891.ff43cb80.js"
           ]
         },
         "css": {
@@ -140,8 +140,8 @@
         "js": {
           "async": [],
           "sync": [
-            "335.ef3e5760.js",
-            "716.96d33947.js"
+            "335.16aa8d64.js",
+            "716.e5128f39.js"
           ]
         },
         "css": {
@@ -166,8 +166,8 @@
         "js": {
           "async": [],
           "sync": [
-            "201.c0f54549.js",
-            "582.48a43098.js"
+            "201.1e384924.js",
+            "582.a09d39ed.js"
           ]
         },
         "css": {
@@ -191,7 +191,7 @@
         "js": {
           "async": [],
           "sync": [
-            "853.cb042a0e.js"
+            "853.8f043584.js"
           ]
         },
         "css": {
@@ -215,8 +215,8 @@
         "js": {
           "async": [],
           "sync": [
-            "331.247645dd.js",
-            "712.630b52d3.js"
+            "327.e0d28047.js",
+            "356.2df1acc9.js"
           ]
         },
         "css": {
@@ -240,7 +240,7 @@
         "js": {
           "async": [],
           "sync": [
-            "832.af4c9d1b.js"
+            "170.f7bc2074.js"
           ]
         },
         "css": {
@@ -264,8 +264,8 @@
         "js": {
           "async": [],
           "sync": [
-            "37.69390a03.js",
-            "418.ae52b05d.js"
+            "37.13365d4d.js",
+            "418.74149dcf.js"
           ]
         },
         "css": {
@@ -289,8 +289,8 @@
         "js": {
           "async": [],
           "sync": [
-            "354.af04ad35.js",
-            "973.da687dd7.js"
+            "354.10a8ba4e.js",
+            "973.aa329d73.js"
           ]
         },
         "css": {
@@ -314,8 +314,8 @@
         "js": {
           "async": [],
           "sync": [
-            "332.07f98018.js",
-            "951.ede621fe.js"
+            "332.937a317c.js",
+            "951.61a7f772.js"
           ]
         },
         "css": {
@@ -339,8 +339,8 @@
         "js": {
           "async": [],
           "sync": [
-            "176.aa27324b.js",
-            "795.ffd629f8.js"
+            "176.d56ec8be.js",
+            "795.95ca6cd8.js"
           ]
         },
         "css": {
@@ -364,7 +364,7 @@
         "js": {
           "async": [],
           "sync": [
-            "118.11734212.js"
+            "16.7997fc0c.js"
           ]
         },
         "css": {
@@ -388,8 +388,8 @@
         "js": {
           "async": [],
           "sync": [
-            "39.850eed32.js",
-            "420.5bb5fe1c.js"
+            "39.d4b446eb.js",
+            "420.09006d0c.js"
           ]
         },
         "css": {
@@ -413,8 +413,8 @@
         "js": {
           "async": [],
           "sync": [
-            "434.5120c02b.js",
-            "53.1b8714b6.js"
+            "434.93557337.js",
+            "53.50a0d643.js"
           ]
         },
         "css": {
@@ -438,8 +438,33 @@
         "js": {
           "async": [],
           "sync": [
-            "315.b85fb2cf.js",
-            "696.c6ba85ce.js"
+            "315.bad28323.js",
+            "696.853288b8.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": []
+        }
+      },
+      "usedIn": [],
+      "usedExports": [],
+      "fallback": ""
+    },
+    {
+      "singleton": true,
+      "requiredVersion": "^0.0.0",
+      "shareScope": "default",
+      "version": "0.0.0",
+      "name": "@widget-frame/widget-frame",
+      "eager": false,
+      "id": "showcase:@widget-frame/widget-frame",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "325.31211fd6.js",
+            "706.7b8918de.js"
           ]
         },
         "css": {
@@ -464,7 +489,7 @@
         "js": {
           "async": [],
           "sync": [
-            "361.e4778bd8.js"
+            "361.e6f5618b.js"
           ]
         },
         "css": {
@@ -489,7 +514,7 @@
         "js": {
           "async": [],
           "sync": [
-            "632.def36f06.js"
+            "632.8fc9429f.js"
           ]
         },
         "css": {
@@ -514,7 +539,7 @@
         "js": {
           "async": [],
           "sync": [
-            "968.bcb54705.js"
+            "968.ca60bbae.js"
           ]
         },
         "css": {
