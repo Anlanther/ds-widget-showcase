@@ -14,7 +14,7 @@
     @if (!isHeaderless()) {
     <header class="widget-frame__header" data-test="wframe-header">
         <div class="widget-frame__heading" data-test="wframe-heading">
-            @if (isWorkspace() && !isCollapsed() && manageable()) {
+            @if (showWorkspaceDragHandle()) {
             <ds-drag-handle
                 class="widget-drag-handle"
                 [label]="'Move ' + title()"
@@ -50,7 +50,7 @@
             </ds-badge>
             }
             <div class="widget-frame__heading-actions">
-                @if (!isCollapsed() && hasSize()) {
+                @if (!isCollapsed() && !maximized() && hasSize()) {
                 <span class="widget-frame__size">
                     {{ cols() }} × {{ rows() }}
                 </span>
@@ -71,7 +71,16 @@
                         (clicked)="onRemove()"
                     />
                 </div>
-                } @if (isWorkspace() && collapsible()) {
+                } @if (showWorkspaceMaximize()) {
+                <ds-icon-button
+                    class="widget-frame__maximize"
+                    data-test="wframe-maximize"
+                    size="sm"
+                    [icon]="maximizeIcon()"
+                    [label]="maximizeLabel()"
+                    (clicked)="onToggleMaximize()"
+                />
+                } @if (showWorkspaceCollapse()) {
                 <ds-icon-button
                     data-test="wframe-collapse-toggle"
                     [icon]="isCollapsed() ? 'chevron-down' : 'chevron-up'"
@@ -108,8 +117,9 @@
             </div>
         </div>
     </header>
-    } @if (isHeaderless() && manageable()) {
+    } @if (isHeaderless() && (manageable() || showFloatingRestore())) {
     <div class="widget-frame__floating-actions">
+        @if (manageable()) {
         <ds-icon-button
             icon="edit"
             variant="secondary"
@@ -118,6 +128,17 @@
             [label]="'Edit ' + title()"
             (clicked)="onEdit()"
         />
+        } @if (showFloatingRestore()) {
+        <ds-icon-button
+            class="widget-frame__maximize"
+            variant="secondary"
+            size="sm"
+            data-test="wframe-maximize"
+            [icon]="maximizeIcon()"
+            [label]="maximizeLabel()"
+            (clicked)="onToggleMaximize()"
+        />
+        }
     </div>
     }
 

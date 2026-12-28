@@ -1,3 +1,4 @@
+import type { Request } from "@playwright/test";
 import { expect, test } from "../fixtures/app-fixture";
 import {
     ACTIVE_GRID,
@@ -7,6 +8,7 @@ import {
     layoutFitsViewport,
 } from "../models/layout.model";
 import { APP_URLS } from "../models/url.model";
+import { readWorkspaceWidgets } from "../utils/backend";
 import { CORE_WIDGET_CONTAINERS, waitForWidgetRemotes } from "../utils/remotes";
 
 test.describe("workbench layout", () => {
@@ -74,6 +76,11 @@ test.describe("workbench layout", () => {
         await expect(
             workspacePage.page.getByTestId("workspace-compact-bar"),
         ).toBeVisible();
+        await expect(
+            workspacePage.page
+                .getByTestId("wsgrid-stack-item")
+                .getByTestId("wframe-maximize"),
+        ).toHaveCount(0);
 
         await expect
             .poll(async () => {
@@ -130,9 +137,11 @@ test.describe("workbench layout", () => {
             .getByTestId("wframe-collapse-toggle")
             .locator("button");
 
+        await expect(item.getByTestId("wframe-maximize")).toHaveCount(1);
         await expect(toggle).toHaveAttribute("aria-expanded", "true");
         await toggle.click();
         await expect(toggle).toHaveAttribute("aria-expanded", "false");
+        await expect(item.getByTestId("wframe-maximize")).toHaveCount(0);
         await expect(item.getByTestId("wframe-shell")).toHaveAttribute(
             "data-collapsed",
             "true",
@@ -150,6 +159,7 @@ test.describe("workbench layout", () => {
             "data-collapsed",
             "true",
         );
+        await expect(item.getByTestId("wframe-maximize")).toHaveCount(1);
         await expect
             .poll(
                 async () =>
@@ -254,6 +264,201 @@ test.describe("workbench layout", () => {
                 return position?.y ?? -1;
             })
             .toBeGreaterThan(0);
+    });
+
+    test("maximizes a Gridster widget in place and restores without changing layout or remounting", async ({
+        page,
+        workspacePage,
+        authorizePage,
+    }) => {
+        await workspacePage.openInteropabilityWorkspace(authorizePage);
+        await workspacePage.waitForGridLayoutToSettle();
+        const workspaceId = "app:builtin:interopability-test:workspace";
+        const gridster = page.locator(
+            `${ACTIVE_GRID} [data-test="wsgrid-gridster"]`,
+        );
+        const items = gridster.locator('[data-test="wsgrid-item"]');
+        const sendItem = items.filter({
+            has: page.getByTestId("sendmsg-root"),
+        });
+        await expect(sendItem).toHaveCount(1);
+        await expect(items).toHaveCount(3);
+        const input = sendItem.getByTestId("sendmsg-text").locator("input");
+        await input.fill("Keep this input across maximize");
+        const frame = sendItem.getByTestId("wframe-shell");
+        const beforeLayout = await readWorkspaceWidgets(page, workspaceId);
+        const beforeBox = await frame.boundingBox();
+        if (!beforeBox) {
+            throw new Error("Unable to measure the widget before maximize.");
+        }
+
+        let layoutSaves = 0;
+        const countSave = (request: Request): void => {
+            if (
+                request.method() === "PUT" &&
+                request.url().includes("/api/me/workspace-widgets")
+            ) {
+                layoutSaves += 1;
+            }
+        };
+        page.on("request", countSave);
+
+        const maximize = sendItem
+            .getByTestId("wframe-maximize")
+            .locator("button");
+        await expect(maximize).toHaveAttribute(
+            "aria-label",
+            "Maximize Send Message",
+        );
+        await maximize.click();
+
+        await expect(sendItem).toHaveAttribute("data-maximized", "true");
+        await expect(
+            sendItem.getByTestId("wframe-maximize").locator("button"),
+        ).toHaveAttribute("aria-label", "Restore Send Message");
+        await expect(
+            sendItem.getByTestId("wframe-collapse-toggle"),
+        ).toHaveCount(0);
+        await expect(sendItem.locator(".widget-drag-handle")).toHaveCount(0);
+        await expect(sendItem.locator(".widget-frame__size")).toHaveCount(0);
+        await expect(sendItem.getByTestId("wframe-edit")).toBeVisible();
+        await expect(sendItem.getByTestId("wframe-remove")).toBeVisible();
+
+        const otherItem = items.filter({
+            hasNot: page.getByTestId("sendmsg-root"),
+        });
+        await expect(otherItem.first()).toHaveAttribute("inert", "");
+        await expect(otherItem.first()).toHaveAttribute("aria-hidden", "true");
+
+        await expect
+            .poll(async () => {
+                const gridBox = await gridster.boundingBox();
+                const itemBox = await frame.boundingBox();
+                if (!gridBox || !itemBox) {
+                    return null;
+                }
+                return {
+                    top: Math.abs(itemBox.y - gridBox.y) < 2,
+                    left: Math.abs(itemBox.x - gridBox.x) < 2,
+                    width: Math.abs(itemBox.width - gridBox.width) < 2,
+                    height: Math.abs(itemBox.height - gridBox.height) < 2,
+                };
+            })
+            .toEqual({ top: true, left: true, width: true, height: true });
+
+        await expect(input).toHaveValue("Keep this input across maximize");
+        expect(await readWorkspaceWidgets(page, workspaceId)).toEqual(
+            beforeLayout,
+        );
+        expect(layoutSaves).toBe(0);
+
+        await sendItem.getByTestId("wframe-maximize").locator("button").click();
+        await expect(sendItem).not.toHaveAttribute("data-maximized", "true");
+        await expect(otherItem.first()).not.toHaveAttribute("inert", "");
+        await workspacePage.waitForGridLayoutToSettle();
+        const afterBox = await frame.boundingBox();
+        expect(afterBox).not.toBeNull();
+        expect(Math.abs((afterBox?.x ?? 0) - beforeBox.x)).toBeLessThan(2);
+        expect(Math.abs((afterBox?.y ?? 0) - beforeBox.y)).toBeLessThan(2);
+        expect(Math.abs((afterBox?.width ?? 0) - beforeBox.width)).toBeLessThan(
+            2,
+        );
+        expect(
+            Math.abs((afterBox?.height ?? 0) - beforeBox.height),
+        ).toBeLessThan(2);
+        await expect(input).toHaveValue("Keep this input across maximize");
+        expect(await readWorkspaceWidgets(page, workspaceId)).toEqual(
+            beforeLayout,
+        );
+        expect(layoutSaves).toBe(0);
+        page.off("request", countSave);
+    });
+
+    test("keeps maximize inside the visible canvas in scrolling layout", async ({
+        page,
+        workspacePage,
+        authorizePage,
+    }) => {
+        await workspacePage.openInteropabilityWorkspace(authorizePage);
+        const workspaceId = "app:builtin:interopability-test:workspace";
+        await workspacePage.enableScrollLayout();
+        await workspacePage.dragFirstWidgetDown(0.85);
+        await expect
+            .poll(async () => {
+                const metrics = await workspacePage.readLayoutMetrics();
+                return metrics.gridScrollHeight > metrics.gridClientHeight;
+            })
+            .toBe(true);
+        const scrollTop = await page.evaluate((gridSelector) => {
+            const gridster = document.querySelector<HTMLElement>(
+                `${gridSelector} [data-test="wsgrid-gridster"]`,
+            );
+            if (!gridster) {
+                return 0;
+            }
+            gridster.scrollTop = gridster.scrollHeight;
+            return gridster.scrollTop;
+        }, ACTIVE_GRID);
+        expect(scrollTop).toBeGreaterThan(0);
+        const beforeLayout = await readWorkspaceWidgets(page, workspaceId);
+        const gridster = page.locator(
+            `${ACTIVE_GRID} [data-test="wsgrid-gridster"]`,
+        );
+        const item = gridster.locator('[data-test="wsgrid-item"]').first();
+        const frame = item.getByTestId("wframe-shell");
+        await item.getByTestId("wframe-maximize").locator("button").click();
+        await expect(item).toHaveAttribute("data-maximized", "true");
+        await expect
+            .poll(async () => {
+                const metrics = await workspacePage.readLayoutMetrics();
+                const gridBox = await gridster.boundingBox();
+                const itemBox = await frame.boundingBox();
+                if (!gridBox || !itemBox) {
+                    return null;
+                }
+                return {
+                    bounded:
+                        Math.abs(itemBox.y - gridBox.y) < 2 &&
+                        Math.abs(itemBox.height - gridBox.height) < 2,
+                    overflow: metrics.gridOverflowY,
+                };
+            })
+            .toEqual({ bounded: true, overflow: "hidden" });
+        expect(await readWorkspaceWidgets(page, workspaceId)).toEqual(
+            beforeLayout,
+        );
+        await item.getByTestId("wframe-maximize").locator("button").click();
+        await expect(item).not.toHaveAttribute("data-maximized", "true");
+        await expect
+            .poll(
+                async () =>
+                    (await workspacePage.readLayoutMetrics()).gridOverflowY,
+            )
+            .toBe("auto");
+        expect(await readWorkspaceWidgets(page, workspaceId)).toEqual(
+            beforeLayout,
+        );
+    });
+
+    test("keeps maximize available to non-managing workspace members", async ({
+        page,
+        workspacePage,
+        authorizePage,
+    }) => {
+        await workspacePage.openInteropabilityWorkspace(
+            authorizePage,
+            "analyst",
+        );
+        const item = page
+            .locator(`${ACTIVE_GRID} [data-test="wsgrid-item"]`)
+            .filter({ has: page.getByTestId("sendmsg-root") });
+        await expect(item.getByTestId("wframe-edit")).toHaveCount(0);
+        await expect(item.getByTestId("wframe-maximize")).toBeVisible();
+        await item.getByTestId("wframe-maximize").locator("button").click();
+        await expect(item).toHaveAttribute("data-maximized", "true");
+        await expect(
+            item.getByTestId("wframe-maximize").locator("button"),
+        ).toHaveAttribute("aria-label", "Restore Send Message");
     });
 
     test("scrolling layout uses fixed rows, scrolls, and persists", async ({

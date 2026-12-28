@@ -45,6 +45,13 @@ interface GridsterLayoutEvent {
     readonly item: GridsterItemConfig;
 }
 
+const MAXIMIZED_STYLE_PROPERTIES = [
+    "--wsgrid-maximized-top",
+    "--wsgrid-maximized-left",
+    "--wsgrid-maximized-width",
+    "--wsgrid-maximized-height",
+] as const;
+
 @Component({
     selector: "app-workspace-grid-canvas",
     imports: [Gridster, GridsterItem, WorkspaceWidgetSlot],
@@ -60,6 +67,7 @@ export class WorkspaceGridCanvas {
     private readonly gridHeight = signal(0, {
         debugName: "workspaceGridCanvas.gridHeight",
     });
+    private resizeFrame: number | null = null;
 
     readonly appId = input.required<string>();
     readonly workspaceId = input.required<string>();
@@ -77,21 +85,50 @@ export class WorkspaceGridCanvas {
     readonly widgetAction = output<WorkspaceGridWidgetAction>();
     readonly frameAction = output<WorkspaceGridWidgetFrameAction>();
 
+    protected readonly maximizedWidgetId = signal<string | undefined>(
+        undefined,
+        {
+            debugName: "workspaceGridCanvas.maximizedWidgetId",
+        },
+    );
     protected readonly entries = linkedSignal<
         {
             readonly views: readonly WorkspaceWidgetView[];
             readonly canManageWidgets: boolean;
+            readonly maximized: boolean;
         },
         readonly GridsterWidgetEntry[]
     >({
         source: () => ({
             views: this.views(),
             canManageWidgets: this.canManageWidgets(),
+            maximized: this.maximizedWidgetId() !== undefined,
         }),
-        computation: ({ views, canManageWidgets }, previous) =>
-            buildGridsterEntries(views, canManageWidgets, previous?.value),
+        computation: ({ views, canManageWidgets, maximized }, previous) =>
+            buildGridsterEntries(
+                views,
+                canManageWidgets,
+                previous?.value,
+                maximized,
+            ),
         debugName: "workspaceGridCanvas.entries",
     });
+    protected readonly maximizedEntry = computed(
+        () => {
+            const id = this.maximizedWidgetId();
+            if (!id) {
+                return undefined;
+            }
+            return this.entries().find(
+                (entry) => entry.widget.metadata.uuid === id,
+            );
+        },
+        { debugName: "workspaceGridCanvas.maximizedEntry" },
+    );
+    protected readonly hasMaximized = computed(
+        () => this.maximizedEntry() !== undefined,
+        { debugName: "workspaceGridCanvas.hasMaximized" },
+    );
     protected readonly options = computed<GridsterConfig>(
         () => createGridsterOptions(this.gridHeight(), this.layoutMode()),
         { debugName: "workspaceGridCanvas.options" },
@@ -108,25 +145,24 @@ export class WorkspaceGridCanvas {
             },
             { debugName: "workspaceGridCanvas.dropPreview" },
         );
+    private readonly scheduleResize = (): void => {
+        if (this.resizeFrame !== null) {
+            return;
+        }
+        this.resizeFrame = requestAnimationFrame(() => {
+            this.resizeFrame = null;
+            this.resizeGrid();
+        });
+    };
 
     constructor() {
-        let resizeFrame: number | null = null;
-        const scheduleResize = (): void => {
-            if (resizeFrame !== null) {
-                return;
-            }
-            resizeFrame = requestAnimationFrame(() => {
-                resizeFrame = null;
-                this.resizeGrid();
-            });
-        };
         effect(
             () => {
                 if (!this.active()) {
                     return;
                 }
                 this.gridster();
-                untracked(scheduleResize);
+                untracked(this.scheduleResize);
             },
             { debugName: "workspaceGridCanvas.resizeOnActivate" },
         );
@@ -147,21 +183,63 @@ export class WorkspaceGridCanvas {
             },
             { debugName: "workspaceGridCanvas.dropTarget" },
         );
+        effect(
+            () => {
+                const id = this.maximizedWidgetId();
+                if (!id) {
+                    return;
+                }
+                const exists = this.entries().some(
+                    (entry) => entry.widget.metadata.uuid === id,
+                );
+                if (exists) {
+                    return;
+                }
+                this.maximizedWidgetId.set(undefined);
+                this.clearMaximizedBounds();
+            },
+            { debugName: "workspaceGridCanvas.clearRemovedMaximized" },
+        );
         const resizeObserver =
             typeof ResizeObserver === "undefined"
                 ? null
-                : new ResizeObserver(scheduleResize);
+                : new ResizeObserver(this.scheduleResize);
         resizeObserver?.observe(this.host.nativeElement);
         this.destroyRef.onDestroy(() => {
             resizeObserver?.disconnect();
-            if (resizeFrame !== null) {
-                cancelAnimationFrame(resizeFrame);
+            if (this.resizeFrame !== null) {
+                cancelAnimationFrame(this.resizeFrame);
+                this.resizeFrame = null;
             }
         });
     }
 
+    protected isMaximized(entry: GridsterWidgetEntry): boolean {
+        return (
+            this.maximizedEntry()?.widget.metadata.uuid ===
+            entry.widget.metadata.uuid
+        );
+    }
+
+    protected isObscured(entry: GridsterWidgetEntry): boolean {
+        return this.hasMaximized() && !this.isMaximized(entry);
+    }
+
+    protected onToggleMaximize(entry: GridsterWidgetEntry): void {
+        const widgetId = entry.widget.metadata.uuid;
+        const next =
+            this.maximizedWidgetId() === widgetId ? undefined : widgetId;
+        this.maximizedWidgetId.set(next);
+        if (next) {
+            this.updateMaximizedBounds();
+        } else {
+            this.clearMaximizedBounds();
+        }
+        this.scheduleResize();
+    }
+
     protected onItemLayoutChange(event: GridsterLayoutEvent): void {
-        if (!this.canManageWidgets()) {
+        if (!this.canManageWidgets() || this.hasMaximized()) {
             return;
         }
         const widgetId = event.item["id"];
@@ -236,6 +314,29 @@ export class WorkspaceGridCanvas {
         };
     }
 
+    private updateMaximizedBounds(): void {
+        const host = this.host.nativeElement;
+        if (!this.hasMaximized()) {
+            this.clearMaximizedBounds();
+            return;
+        }
+        const rect = host.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) {
+            return;
+        }
+        host.style.setProperty("--wsgrid-maximized-top", `${rect.top}px`);
+        host.style.setProperty("--wsgrid-maximized-left", `${rect.left}px`);
+        host.style.setProperty("--wsgrid-maximized-width", `${rect.width}px`);
+        host.style.setProperty("--wsgrid-maximized-height", `${rect.height}px`);
+    }
+
+    private clearMaximizedBounds(): void {
+        const host = this.host.nativeElement;
+        for (const property of MAXIMIZED_STYLE_PROPERTIES) {
+            host.style.removeProperty(property);
+        }
+    }
+
     private resizeGrid(): void {
         if (!this.active()) {
             return;
@@ -243,6 +344,9 @@ export class WorkspaceGridCanvas {
         const host = this.host.nativeElement;
         if (host.clientWidth === 0 || host.clientHeight === 0) {
             return;
+        }
+        if (this.hasMaximized()) {
+            this.updateMaximizedBounds();
         }
         const gridster = this.gridster();
         if (!gridster) {

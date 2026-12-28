@@ -1,24 +1,34 @@
 <gridster
     class="workspace-grid-canvas"
+    [class.workspace-grid-canvas--maximized]="hasMaximized()"
     data-test="wsgrid-gridster"
     [options]="options()"
 >
     @for (entry of entries(); track entry.widget.metadata.uuid) {
     <gridster-item
         data-test="wsgrid-item"
+        [class.wsgrid-item--maximized]="isMaximized(entry)"
+        [class.wsgrid-item--obscured]="isObscured(entry)"
+        [attr.data-maximized]="isMaximized(entry) ? 'true' : null"
+        [attr.inert]="isObscured(entry) ? '' : null"
+        [attr.aria-hidden]="isObscured(entry) ? 'true' : null"
         [item]="entry.item"
         (itemChange)="onItemLayoutChange($event)"
         (itemResize)="onItemLayoutChange($event)"
     >
         <app-workspace-widget-slot
+            [class.wsgrid-slot--maximized]="isMaximized(entry)"
             [widget]="entry.widget"
             [appId]="appId()"
             [workspaceId]="workspaceId()"
             [loading]="loading()"
             [manageable]="canManageWidgets() && !entry.locked"
             [collapsed]="entry.collapsed"
+            [maximized]="isMaximized(entry)"
+            [canMaximize]="true"
             (action)="widgetAction.emit($event)"
             (frameAction)="frameAction.emit($event)"
+            (toggleMaximize)="onToggleMaximize(entry)"
         />
     </gridster-item>
     } @if (dropPreview(); as preview) { @if (preview.bounds; as bounds) {

@@ -16,10 +16,13 @@
     [workspaceId]="workspaceId()"
     [appId]="appId()"
     [manageable]="manageable()"
-    [collapsed]="collapsed()"
+    [collapsed]="effectiveCollapsed()"
+    [maximized]="maximized()"
+    [canMaximize]="canMaximize()"
     (action)="onAction($event)"
     (edit)="onEdit()"
     (remove)="onRemove()"
     (toggleCollapse)="onToggleCollapse()"
+    (toggleMaximize)="onToggleMaximize()"
 />
 }

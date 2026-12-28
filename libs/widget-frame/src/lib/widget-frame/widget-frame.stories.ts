@@ -117,6 +117,18 @@ export const Manageable: Story = {
     args: { manageable: true },
 };
 
+export const WorkspaceMaximizable: Story = {
+    args: { canMaximize: true },
+};
+
+export const WorkspaceMaximized: Story = {
+    args: { canMaximize: true, maximized: true },
+};
+
+export const HeaderlessMaximized: Story = {
+    args: { hideHeader: true, canMaximize: true, maximized: true },
+};
+
 export const Collapsed: Story = {
     args: { collapsed: true },
 };
