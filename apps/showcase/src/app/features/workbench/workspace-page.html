@@ -70,6 +70,21 @@
             (notice)="showNotice($event)"
             (close)="widgetMenuOpen.set(false)"
         />
+        } @if (widgetDrag.active(); as drag) {
+        <div
+            class="workspace-page__drag-ghost"
+            data-test="wmenu-drag-ghost"
+            aria-hidden="true"
+            [style.left.px]="drag.pointer.x"
+            [style.top.px]="drag.pointer.y"
+        >
+            <ds-icon-tile
+                [icon]="drag.metadata.icon"
+                [tone]="drag.metadata.iconTone"
+                scale="sm"
+            />
+            <span>{{ drag.metadata.name }}</span>
+        </div>
         }
 
         <app-widget-editor-dialog

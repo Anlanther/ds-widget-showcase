@@ -40,3 +40,14 @@
     </div>
     }
 </div>
+@if (dropPreview()) {
+<div
+    class="workspace-grid-stack__drop-preview"
+    data-test="wsgrid-drop-preview"
+    aria-hidden="true"
+>
+    <span class="workspace-grid-stack__drop-label">
+        Drop to add {{ dragWidgetName() }}
+    </span>
+</div>
+}

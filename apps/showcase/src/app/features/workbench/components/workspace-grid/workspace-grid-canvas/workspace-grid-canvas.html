@@ -21,5 +21,15 @@
             (frameAction)="frameAction.emit($event)"
         />
     </gridster-item>
-    }
+    } @if (dropPreview(); as preview) { @if (preview.bounds; as bounds) {
+    <div
+        class="workspace-grid-canvas__drop-preview"
+        data-test="wsgrid-drop-preview"
+        aria-hidden="true"
+        [style.left.px]="bounds.left"
+        [style.top.px]="bounds.top"
+        [style.width.px]="bounds.width"
+        [style.height.px]="bounds.height"
+    ></div>
+    } }
 </gridster>

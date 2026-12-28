@@ -16,3 +16,13 @@ gridster-item {
     background: transparent;
     border-radius: var(--ds-radius-lg);
 }
+
+.workspace-grid-canvas__drop-preview {
+    position: absolute;
+    z-index: 3;
+    box-sizing: border-box;
+    border: 2px dashed var(--ds-color-primary);
+    border-radius: var(--ds-radius-lg);
+    background: color-mix(in srgb, var(--ds-color-primary) 10%, transparent);
+    pointer-events: none;
+}

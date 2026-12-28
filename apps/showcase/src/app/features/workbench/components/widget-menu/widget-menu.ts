@@ -23,6 +23,7 @@ import type { DsChipListValue, DsSelectValue } from "@design-system/forms";
 import { WidgetCatalog } from "../../../../core/federation/widget-catalog";
 import { AccessService } from "../../../../core/state/access.service";
 import type { WidgetMenuWidget } from "../../models/widget-menu.model";
+import { WidgetPlacementDragStore } from "../../state/widget-placement-drag/widget-placement-drag.store";
 import { WorkbenchStore } from "../../state/workbench/workbench.store";
 import {
     buildCategoryOptions,
@@ -39,6 +40,18 @@ import {
     type WidgetMenuDrag,
     type WidgetMenuPoint,
 } from "./widget-menu-position";
+
+interface WidgetMenuPointerDrag {
+    readonly pointerId: number;
+    readonly startX: number;
+    readonly startY: number;
+    readonly entry: WidgetMenuWidget;
+    readonly source: HTMLElement;
+    active: boolean;
+    cancelled: boolean;
+}
+
+const WIDGET_DRAG_THRESHOLD = 6;
 
 @Component({
     selector: "app-widget-menu",
@@ -65,6 +78,7 @@ import {
         "[class.widget-menu--dragging]": "dragging()",
         "[class.widget-menu--collapsed]": "collapsed()",
         "[class.widget-menu--docked]": "docked()",
+        "[class.widget-menu--dragging-widget]": "draggingType() !== null",
     },
 })
 export class WidgetMenu {
@@ -73,9 +87,14 @@ export class WidgetMenu {
     private readonly catalog = inject(WidgetCatalog);
     private readonly access = inject(AccessService);
     private readonly store = inject(WorkbenchStore);
+    private readonly placementDrag = inject(WidgetPlacementDragStore);
     private parent: HTMLElement | null = null;
     private resizeObserver: ResizeObserver | undefined;
     private drag: WidgetMenuDrag | undefined;
+    private pointerDrag: WidgetMenuPointerDrag | undefined;
+    private escapeListener: ((event: KeyboardEvent) => void) | undefined;
+    private suppressNextClick = false;
+    private clickSuppressionTimer: number | undefined;
 
     readonly appId = input.required<string>();
     readonly workspaceId = input.required<string>();
@@ -128,6 +147,16 @@ export class WidgetMenu {
     protected readonly failedRemotes = computed(
         () => this.catalog.failures().length,
         { debugName: "widgetMenu.failedRemotes" },
+    );
+    protected readonly draggingType = computed<string | null>(
+        () => {
+            const active = this.placementDrag.active();
+            if (!active || active.workspaceId !== this.workspaceId()) {
+                return null;
+            }
+            return active.metadata.type;
+        },
+        { debugName: "widgetMenu.draggingType" },
     );
 
     protected readonly collapsed = signal(false, {
@@ -189,6 +218,8 @@ export class WidgetMenu {
         this.destroyRef.onDestroy(() => {
             this.resizeObserver?.disconnect();
             this.resizeObserver = undefined;
+            this.cancelPointerDrag();
+            this.clearClickSuppression();
         });
     }
 
@@ -222,7 +253,13 @@ export class WidgetMenu {
         return this.placedCounts()[type] ?? 0;
     }
 
-    protected add(entry: WidgetMenuWidget): void {
+    protected add(entry: WidgetMenuWidget, event?: Event): void {
+        if (this.suppressNextClick) {
+            this.clearClickSuppression();
+            event?.preventDefault();
+            event?.stopPropagation();
+            return;
+        }
         if (
             entry.access.level !== "visible" ||
             !this.access.canManageWidgets()
@@ -239,6 +276,92 @@ export class WidgetMenu {
         this.notice.emit(
             `Added ${created.metadata.name} to ${this.workspaceLabel()}`,
         );
+    }
+
+    protected closeMenu(): void {
+        this.cancelPointerDrag();
+        this.close.emit();
+    }
+
+    protected onItemPointerDown(
+        event: PointerEvent,
+        entry: WidgetMenuWidget,
+    ): void {
+        this.beginPointerDrag(event, entry);
+    }
+
+    protected onPointerMove(event: PointerEvent): void {
+        const drag = this.pointerDrag;
+        if (!drag || drag.pointerId !== event.pointerId || drag.cancelled) {
+            return;
+        }
+        if (!drag.active) {
+            const distance = Math.hypot(
+                event.clientX - drag.startX,
+                event.clientY - drag.startY,
+            );
+            if (distance < WIDGET_DRAG_THRESHOLD) {
+                return;
+            }
+            drag.active = true;
+            this.placementDrag.start(
+                {
+                    appId: this.appId(),
+                    workspaceId: this.workspaceId(),
+                    metadata: drag.entry.metadata,
+                },
+                { x: event.clientX, y: event.clientY },
+            );
+            this.installEscapeListener();
+        }
+        event.preventDefault();
+        this.placementDrag.move({ x: event.clientX, y: event.clientY });
+    }
+
+    protected onPointerEnd(event: PointerEvent): void {
+        const drag = this.pointerDrag;
+        if (!drag || drag.pointerId !== event.pointerId) {
+            return;
+        }
+        this.releasePointerCapture(drag);
+        this.pointerDrag = undefined;
+        this.removeEscapeListener();
+        if (!drag.active && !drag.cancelled) {
+            return;
+        }
+        event.preventDefault();
+        this.suppressClickAfterDrag();
+        if (drag.cancelled) {
+            return;
+        }
+        const preview = this.placementDrag.finish();
+        if (!preview || preview.workspaceId !== this.workspaceId()) {
+            return;
+        }
+        const created = this.store.addWidgetFromDefinition(
+            preview.workspaceId,
+            drag.entry.metadata,
+            { x: preview.layout.x, y: preview.layout.y },
+        );
+        if (!created) {
+            return;
+        }
+        this.notice.emit(
+            `Added ${created.metadata.name} to ${this.workspaceLabel()}`,
+        );
+    }
+
+    protected onPointerCancel(event: PointerEvent): void {
+        const drag = this.pointerDrag;
+        if (!drag || drag.pointerId !== event.pointerId) {
+            return;
+        }
+        this.releasePointerCapture(drag);
+        this.pointerDrag = undefined;
+        this.removeEscapeListener();
+        if (drag.active && !drag.cancelled) {
+            this.placementDrag.cancel();
+        }
     }
 
     protected retry(): void {
@@ -311,6 +434,112 @@ export class WidgetMenu {
         }
         event.preventDefault();
         this.setPosition(next);
+    }
+
+    private beginPointerDrag(
+        event: PointerEvent,
+        entry: WidgetMenuWidget,
+    ): void {
+        if (event.button !== 0 || !event.isPrimary) {
+            return;
+        }
+        if (
+            entry.access.level !== "visible" ||
+            !this.access.canManageWidgets() ||
+            this.pointerDrag
+        ) {
+            return;
+        }
+        const source = event.currentTarget;
+        if (!(source instanceof HTMLElement)) {
+            return;
+        }
+        this.clearClickSuppression();
+        try {
+            source.setPointerCapture(event.pointerId);
+        } catch {
+            return;
+        }
+        this.pointerDrag = {
+            pointerId: event.pointerId,
+            startX: event.clientX,
+            startY: event.clientY,
+            entry,
+            source,
+            active: false,
+            cancelled: false,
+        };
+    }
+
+    private cancelPointerDrag(): void {
+        const drag = this.pointerDrag;
+        this.pointerDrag = undefined;
+        this.removeEscapeListener();
+        if (!drag) {
+            return;
+        }
+        this.releasePointerCapture(drag);
+        if (drag.active && !drag.cancelled) {
+            this.placementDrag.cancel();
+        }
+    }
+
+    private installEscapeListener(): void {
+        if (this.escapeListener) {
+            return;
+        }
+        this.escapeListener = (event) => {
+            if (event.key !== "Escape") {
+                return;
+            }
+            const drag = this.pointerDrag;
+            if (!drag) {
+                return;
+            }
+            event.preventDefault();
+            drag.cancelled = true;
+            drag.active = false;
+            this.placementDrag.cancel();
+            this.removeEscapeListener();
+        };
+        window.addEventListener("keydown", this.escapeListener, true);
+    }
+
+    private removeEscapeListener(): void {
+        if (!this.escapeListener) {
+            return;
+        }
+        window.removeEventListener("keydown", this.escapeListener, true);
+        this.escapeListener = undefined;
+    }
+
+    private releasePointerCapture(drag: WidgetMenuPointerDrag): void {
+        try {
+            if (drag.source.hasPointerCapture(drag.pointerId)) {
+                drag.source.releasePointerCapture(drag.pointerId);
+            }
+        } catch {
+            // Pointer capture can already be released by the browser.
+        }
+    }
+
+    private suppressClickAfterDrag(): void {
+        this.suppressNextClick = true;
+        if (this.clickSuppressionTimer !== undefined) {
+            window.clearTimeout(this.clickSuppressionTimer);
+        }
+        this.clickSuppressionTimer = window.setTimeout(() => {
+            this.suppressNextClick = false;
+            this.clickSuppressionTimer = undefined;
+        }, 0);
+    }
+
+    private clearClickSuppression(): void {
+        this.suppressNextClick = false;
+        if (this.clickSuppressionTimer !== undefined) {
+            window.clearTimeout(this.clickSuppressionTimer);
+            this.clickSuppressionTimer = undefined;
+        }
     }
 
     private initializePosition(): void {

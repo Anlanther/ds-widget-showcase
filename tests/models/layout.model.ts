@@ -20,8 +20,16 @@ export interface LayoutMetrics {
 }
 
 export interface WidgetPosition {
+    readonly x: number;
     readonly y: number;
+    readonly cols: number;
     readonly rows: number;
+}
+
+export interface PersistedWidgetPlacement {
+    readonly type: string;
+    readonly uuid: string;
+    readonly layout: WidgetPosition;
 }
 
 export function layoutFitsViewport(metrics: LayoutMetrics) {

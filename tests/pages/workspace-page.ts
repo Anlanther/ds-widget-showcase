@@ -1,7 +1,9 @@
 import { expect, type Page } from "@playwright/test";
 import {
     ACTIVE_GRID,
+    GRID_MARGIN,
     type LayoutMetrics,
+    type PersistedWidgetPlacement,
     type WidgetPosition,
 } from "../models/layout.model";
 import { APP_URLS } from "../models/url.model";
@@ -201,29 +203,109 @@ export class WorkspacePage {
         }, ACTIVE_GRID);
     }
 
-    async readFirstWidgetPosition(
+    async readWorkspaceWidgets(
         workspaceId: string,
-    ): Promise<WidgetPosition | undefined> {
+    ): Promise<readonly PersistedWidgetPlacement[]> {
         return this.page.evaluate(async (id) => {
             const response = await fetch("/api/me/workspace-widgets");
             const payload = (await response.json()) as Record<
                 string,
                 ReadonlyArray<{
+                    readonly type?: unknown;
+                    readonly metadata?: { readonly uuid?: unknown };
                     readonly layout?: {
-                        readonly y?: number;
-                        readonly rows?: number;
+                        readonly x?: unknown;
+                        readonly y?: unknown;
+                        readonly cols?: unknown;
+                        readonly rows?: unknown;
                     };
                 }>
             >;
-            const layout = payload[id]?.[0]?.layout;
-            if (
-                typeof layout?.y !== "number" ||
-                typeof layout.rows !== "number"
-            ) {
-                return undefined;
+            const widgets = payload[id];
+            if (!Array.isArray(widgets)) {
+                return [];
             }
-            return { y: layout.y, rows: layout.rows };
+            return widgets.flatMap((widget) => {
+                const layout = widget.layout;
+                if (
+                    typeof widget.type !== "string" ||
+                    typeof widget.metadata?.uuid !== "string" ||
+                    typeof layout?.x !== "number" ||
+                    typeof layout.y !== "number" ||
+                    typeof layout.cols !== "number" ||
+                    typeof layout.rows !== "number"
+                ) {
+                    return [];
+                }
+                return [
+                    {
+                        type: widget.type,
+                        uuid: widget.metadata.uuid,
+                        layout: {
+                            x: layout.x,
+                            y: layout.y,
+                            cols: layout.cols,
+                            rows: layout.rows,
+                        },
+                    },
+                ];
+            });
         }, workspaceId);
+    }
+
+    async readFirstWidgetPosition(
+        workspaceId: string,
+    ): Promise<WidgetPosition | undefined> {
+        return (await this.readWorkspaceWidgets(workspaceId))[0]?.layout;
+    }
+
+    async readGridCellPoint(
+        column: number,
+        row: number,
+        workspaceId: string,
+    ): Promise<{ readonly x: number; readonly y: number }> {
+        const first = await this.readFirstWidgetPosition(workspaceId);
+        if (!first) {
+            throw new Error("Unable to measure the first widget layout.");
+        }
+        return this.page.evaluate(
+            ({
+                gridSelector,
+                firstLayout,
+                targetColumn,
+                targetRow,
+                margin,
+            }) => {
+                const gridster = document.querySelector<HTMLElement>(
+                    `${gridSelector} [data-test="wsgrid-gridster"]`,
+                );
+                const item = gridster?.querySelector<HTMLElement>(
+                    '[data-test="wsgrid-item"]',
+                );
+                if (!gridster || !item) {
+                    throw new Error("Unable to measure the grid cell.");
+                }
+                const gridRect = gridster.getBoundingClientRect();
+                const itemRect = item.getBoundingClientRect();
+                const colWidth = (itemRect.width + margin) / firstLayout.cols;
+                const rowHeight = (itemRect.height + margin) / firstLayout.rows;
+                return {
+                    x: gridRect.left + targetColumn * colWidth + margin / 4,
+                    y:
+                        gridRect.top +
+                        targetRow * rowHeight -
+                        gridster.scrollTop +
+                        margin / 4,
+                };
+            },
+            {
+                gridSelector: ACTIVE_GRID,
+                firstLayout: first,
+                targetColumn: column,
+                targetRow: row,
+                margin: GRID_MARGIN,
+            },
+        );
     }
 
     async dragFirstWidgetDown(targetFraction: number): Promise<void> {

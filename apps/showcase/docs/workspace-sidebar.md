@@ -49,4 +49,6 @@ Role and capability evaluation live in [auth-and-access.md](./auth-and-access.md
 - Search matches across all metadata fields and the capability group name, category chips filter by widget category, and the tag selector narrows by metadata tags.
 - Widgets are grouped by capability group when the catalog provides grouping, falling back to `category` when it does not, and show their icon, type, description, tags, locked state, and how many instances are placed in the active workspace.
 - Hidden widgets are omitted from the menu, locked widgets are disabled with their reason, and selecting an available widget adds a new instance through `WorkbenchStore.addWidgetFromDefinition()` using its metadata defaults and default grid size.
+- Visible items can also be dragged onto the active workspace directly by dragging the item with mouse, touch, or pen. The drop preview and commit share nearest-free-cell placement, edge clamping, scroll-offset mapping, and compact stack handling as described in [workspace-widgets.md](./workspace-widgets.md).
+- While dragging in compact mode, the docked menu temporarily hides so the stack is visible, and closing the menu, changing workspaces, pressing Escape, or releasing outside the workbench cancels the drag.
 - The menu shows loading, unavailable remote, empty, and filtered-empty states, and retry reloads `WidgetCatalog`.
