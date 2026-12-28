@@ -19,7 +19,13 @@
         "../../../widget-frame/**/*.stories.js",
         "../../../widget-frame/**/*.stories.jsx",
         "../../../widget-frame/**/*.stories.tsx",
-        "../../../widget-frame/**/*.stories.mdx",
+        "../../../widget-frame/**/*.mdx",
+        "../../../widget-frame/storybook/**/*.ts",
+        "../../../../apps/widgets/**/storybook/**/*.ts",
+        "../../../../apps/widgets/**/storybook/**/*.tsx",
+        "../../../../apps/widgets/**/storybook/**/*.js",
+        "../../../../apps/widgets/**/storybook/**/*.jsx",
+        "../../../../apps/widgets/**/storybook/**/*.mdx",
         "*.js",
         "*.ts"
     ]

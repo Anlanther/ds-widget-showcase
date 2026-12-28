@@ -14,4 +14,5 @@ npm install
 npx nx build widgets-core-grid
 npx nx serve widgets-core-grid
 npx nx run widgets-core-grid:e2e
+npx nx run design-system:storybook
 ```

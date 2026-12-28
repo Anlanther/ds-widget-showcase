@@ -1,7 +1,9 @@
-# Repository Structure and Team Boundaries
+# Repository Structure
 
 This document describes how the repository is organised, where code, configuration, tests and documentation belong, and how ownership maps to folders.
 For how the parts work together at runtime, see [platform-architecture.md](./platform-architecture.md).
+For reviewed configuration records and their validation commands, see [configuration-records.md](../configuration/docs/configuration-records.md).
+For ownership, review boundaries, and where to start common changes, see [team-boundaries.md](./team-boundaries.md).
 For domain, project and workflow ownership records, see [domain-ownership.md](../configuration/docs/domain-ownership.md).
 For domain placement rules and pending onboarding, see [domain-onboarding.md](../configuration/docs/domain-onboarding.md).
 
@@ -96,42 +98,6 @@ The canonical tag table and enforcement rules live in [design-system-development
 `project:<id>` and `domain:<id>` tags classify ownership and are not import restrictions, so declared public libraries remain usable across domains.
 Domain and project tags never grant data access.
 
-## Configuration records
-
-Reviewed configuration lives under `configuration/` and is validated by workspace tooling rather than read directly by widgets.
-
-| Path                                                               | Record                                                                                                                                   | Validated by                                                 | Reference                                                                                                                |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `configuration/projects/<project-id>.json`                         | Project ID, domain, maintainers, reviewers, supported environments, release approvers, integration suites, runbook and `sharedPackages`. | `npx nx run projects:check`, `projects:sync-codeowners`      | [domain-ownership.md](../configuration/docs/domain-ownership.md)                                                         |
-| `configuration/domains/<domain-id>.json`                           | Controlled widget capability groups for each domain with a widget group record.                                                          | `npx nx run projects:check`                                  | [domain-ownership.md](../configuration/docs/domain-ownership.md)                                                         |
-| `configuration/widgets/<widget-type>.json`                         | Reviewed widget lifecycle status, review date, and replace, merge or removal disposition.                                                | `npx nx run projects:check`                                  | [widget-lifecycle.md](../configuration/docs/widget-lifecycle.md)                                                         |
-| `configuration/app-categories.json`                                | Canonical app category labels, default category and category-to-accent palette mapping.                                                  | `npx nx run projects:check`, `npx nx run local-backend:test` | [app-categories.md](../configuration/docs/app-categories.md)                                                             |
-| `configuration/apps/<workflow-id>/app.json` and `composition.json` | Seeded app, workspace, placement and required-link definitions for a workflow.                                                           | `npx nx run projects:check`, `npx nx run local-backend:test` | [widget-onboarding.md](../configuration/docs/widget-onboarding.md), [recipes.md](../tools/local-backend/docs/recipes.md) |
-| `configuration/host/runtime-profile.json`                          | Host contract version, installed shared-runtime singleton versions and approved remote origins.                                          | `npx nx run releases:check`, `npx nx run projects:check`     | [widget-release-model.md](../configuration/docs/widget-release-model.md)                                                 |
-| `configuration/releases/<project-id>/<release-id>.json`            | Immutable project release descriptor with pinned widget entries, digests, compatibility and passed test evidence.                        | `npx nx run releases:check`                                  | [widget-release-model.md](../configuration/docs/widget-release-model.md)                                                 |
-| `configuration/environments/<environment>/pointers.json`           | Seeded active release pointers for non-production environments.                                                                          | `npx nx run releases:check`                                  | [widget-release-model.md](../configuration/docs/widget-release-model.md)                                                 |
-| `configuration/launch-gates.json`                                  | Required production gates, pilot evidence and approved production projects.                                                              | `npx nx run projects:check`                                  | [launch-gates.md](../configuration/docs/launch-gates.md)                                                                 |
-| `configuration/measurements/pilot.json`                            | Reviewed cross-domain reuse, timing and catalogue request measurements.                                                                  | `npx nx run projects:check`                                  | [launch-gates.md](../configuration/docs/launch-gates.md)                                                                 |
-
-## Workspace tooling and tests
-
-| Path                                | Role                                                                                                                                                                                                                         | Main commands                                                                                               |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `tools/projects/`                   | Project registry, grouped widget inventory, domain widget groups, lifecycle records, ownership tags, widget metadata capabilities, app and composition fixtures, launch gates, pilot measurements and CODEOWNERS generation. | `npx nx run projects:check`, `projects:sync-codeowners`, `projects:test`                                    |
-| `tools/releases/`                   | Host profile, release descriptors, environment pointers, compatibility, catalogue snapshots and immutable asset publication.                                                                                                 | `npx nx run releases:check`, `releases:test`, `node tools/releases/publish-release.mjs --descriptor <path>` |
-| `tools/local-backend/`              | Local HTTP API for OAuth sessions, shared app and workspace catalog, compositions and publications, catalogue search, release records, widget lifecycle reporting and usage aggregation, and per-user state.                 | `npx nx run local-backend:serve`, `local-backend:test`                                                      |
-| `tools/local-widget-host/`          | Local widget gateway, widget discovery, selected widget dev servers, development manifest generation and immutable release asset serving.                                                                                    | `npx nx run local-widget-host:serve`, `serve-widgets`, `sync-manifest`, `test`                              |
-| `tools/ports/`                      | Shared port registry, widget port allocation, port validation and graph launcher.                                                                                                                                            | `npx nx run ports:check`, `ports:sync-devcontainer`, `npm run graph`                                        |
-| `tools/widget-plugin/`              | Registry-backed `widget-library` generator with domain group validation and lifecycle record creation.                                                                                                                       | `npx nx g @workspace/widget-plugin:widget-library <name> --project <project-id> --group <widget-group>`     |
-| `tools/docs-check/`                 | Docs index hierarchy, link, ADR, README pointer, project docs and dash validation.                                                                                                                                           | `npm run docs:check`, `npx nx run docs:test`                                                                |
-| `tools/module-federation/`          | Shared singleton runtime config and Rspack Module Federation overrides.                                                                                                                                                      | Used by host and remote build configs.                                                                      |
-| `tools/deploy/`, `tools/local-dev/` | Deployment environment resolution and publishing scripts; local server shutdown.                                                                                                                                             | `npm run stop:local`, deployment commands in [deployment.md](./deployment.md)                               |
-| `.github/workflows/`                | CI checks and manual Showcase, Storybook and widget deployment workflows.                                                                                                                                                    | See [workflows.md](./workflows.md) and [deployment.md](./deployment.md)                                     |
-| `tests/`                            | Concern-grouped root Playwright specs including shell, catalog, compositions, interop, widgets, examples, visual, release, deployment and storybook suites.                                                                  | `npm run test:e2e:plan`, `npm run test:e2e:affected`, `npm run test:visual`, `npm run test:release`         |
-
-Node tooling tests run with `npm run test:tools`.
-Root Playwright coverage and local server lifecycle rules live in [testing.md](./testing.md).
-
 ## Documentation layout
 
 - `docs/index.md` is the root documentation index and links all root documents, numbered ADRs and group indexes.
@@ -140,39 +106,11 @@ Root Playwright coverage and local server lifecycle rules live in [testing.md](.
 - Package READMEs point only at their own `docs/index.md`; the root README points at the root index.
 - `npm run docs:check` validates the index hierarchy, local links, ADR rows, package README pointers, project docs coverage and dash style.
 
-## Ownership and review boundaries
-
-| Role                       | Owns                                                                                                                                                          | Review boundary                                                                                                                                                                    |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core                       | Host, shared contracts, dependency rules, generators, validation tooling, repository documentation, launch gates and measurements, and core example widgets.  | Changes to the host, shared contracts, dependency rules, generators, launch gates, measurements or deployment policy require core review and affected owner review where relevant. |
-| Widget project maintainers | Widget remotes, owned domain service libraries, project release evidence and project records.                                                                 | Domain-only changes require the owning project's review and automated host compliance checks instead of blanket core approval.                                                     |
-| Workflow maintainers       | Shared composition definitions and reviewed `configuration/apps/<workflow-id>/` folders owned by their `ownerProjectId`, plus the workflow integration tests. | They can author and publish their compositions without gaining widget release rights over the widgets they reference.                                                              |
-| Shared package maintainers | `libs/widget-kit/<family>` APIs, tests, docs, compatibility windows and supported consumers.                                                                  | Package maintainers record reviewers, supported consumers and consumer validation commands in the project registry.                                                                |
-
-`.github/CODEOWNERS` is generated from project records, tagged project paths and workflow-owned app folders.
-Run `npx nx run projects:sync-codeowners` after changing ownership records or app folders and `npx nx run projects:check` to validate the file.
-Listing multiple teams in `CODEOWNERS` does not require each team to approve; use required status checks when multiple approvals are needed.
-See [domain-ownership.md](../configuration/docs/domain-ownership.md) for the complete review and transfer policy.
-
-## Where to make a change
-
-| Task                                             | Start with                                                                                                                                                                             |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Add or move a widget remote                      | [widget-onboarding.md](../configuration/docs/widget-onboarding.md) and the `widget-manager` skill.                                                                                     |
-| Register a project, domain or ownership transfer | [domain-ownership.md](../configuration/docs/domain-ownership.md) and [domain-onboarding.md](../configuration/docs/domain-onboarding.md).                                               |
-| Share a component between widgets                | [shared-widget-components.md](./shared-widget-components.md) and the `widget-kit-manager` skill.                                                                                       |
-| Add or change a service                          | [services.md](./workspace-projects/services.md) and the `mock-services-manager` skill.                                                                                                 |
-| Add an interop message or channel behavior       | [message-catalog.md](../libs/interop/docs/message-catalog.md) and the `interop-manager` skill.                                                                                         |
-| Seed an app, workspace or composition            | [widget-onboarding.md](../configuration/docs/widget-onboarding.md), [recipes.md](../tools/local-backend/docs/recipes.md) and [launch-gates.md](../configuration/docs/launch-gates.md). |
-| Add or change an app category or accent mapping  | [app-categories.md](../configuration/docs/app-categories.md) and the `domain-manager` skill.                                                                                           |
-| Create or promote a widget release               | [widget-release-model.md](../configuration/docs/widget-release-model.md), [releases.md](../tools/releases/docs/releases.md) and the `release-manager` skill.                           |
-| Change deployment or production onboarding       | [deployment.md](./deployment.md), [workflows.md](./workflows.md), [launch-gates.md](../configuration/docs/launch-gates.md) and the `release-manager` skill.                            |
-| Change host or widget behavior                   | [platform-architecture.md](./platform-architecture.md), [applications-and-widgets.md](./workspace-projects/applications-and-widgets.md) and [testing.md](./testing.md).                |
-| Add or change documentation                      | [docs/index.md](./index.md) and the `doc-manager` skill.                                                                                                                               |
-
 ## Related documents
 
 - [Platform architecture](./platform-architecture.md)
+- [Team boundaries](./team-boundaries.md)
+- [Configuration records](../configuration/docs/configuration-records.md)
 - [Domain, project and ownership model](../configuration/docs/domain-ownership.md)
 - [Domain and project onboarding](../configuration/docs/domain-onboarding.md)
 - [Workspace overview](./workspace.md)

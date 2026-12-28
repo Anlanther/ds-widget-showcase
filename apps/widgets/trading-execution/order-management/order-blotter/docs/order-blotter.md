@@ -11,6 +11,16 @@ It loads mock orders from `@order-service/order-service` with `resource()` and `
 - Loading, error, retry and empty states are explicit and do not block other placements.
 - The widget owns no interop channels and publishes or subscribes to no messages.
 
+## Storybook
+
+Widget Storybook files live under [storybook](../storybook/) and render the real `OrderBlotter` with `WidgetStoryHost` from `@workspace/storybook`.
+[order-blotter.mocks.ts](../storybook/order-blotter.mocks.ts) owns Order Blotter story args, frame presets, and the `order-blotter.host.onAction` Actions spy.
+[order-blotter.stories.ts](../storybook/order-blotter.stories.ts) surfaces the widget under `Widgets/Trading Execution/Order Management/Order Blotter` with global autodocs, a `ResizableWidgetFrame` story, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, and `MobileViewport` stories.
+`ResizableWidgetFrame` exposes pixel `frameWidth` and `frameHeight` controls, a canvas drag-resize handle, independent `cols` and `rows` controls for the frame header size readout, and frame chrome controls so summary wrapping, table horizontal overflow, and internal scrolling can be inspected at different frame sizes.
+Host intents emitted by the widget content appear in Storybook's Actions panel through the mock `onAction` spy.
+Stories import the widget directly and need no backend or Module Federation runtime; the mock order service runs in memory and the table loads its order rows after the simulated response delay.
+Run `npx nx run design-system:storybook` and see [storybook.md](../../../../../../docs/storybook.md) for the shared catalog, docs addon, and validation conventions.
+
 ## Test IDs
 
 `ordblot-root`, `ordblot-summary`, `ordblot-table`, `ordblot-loading`, `ordblot-error`, `ordblot-retry`, `ordblot-ref-<orderId>`, `ordblot-inst-<orderId>`, `ordblot-side-<orderId>` and `ordblot-status-<orderId>`.

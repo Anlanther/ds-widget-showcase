@@ -1,4 +1,4 @@
-import { expect, request, test } from "@playwright/test";
+import { expect, request, test, type ConsoleMessage } from "@playwright/test";
 
 const rawBasePath =
     process.env["DEPLOY_BASE_PATH"] ?? "/ds-widget-showcase/storybook/";
@@ -8,25 +8,54 @@ const STORYBOOK_PAGES_URL = `http://localhost:4175${basePath}`;
 interface StorybookEntry {
     readonly id: string;
     readonly type: string;
+    readonly title?: string;
+    readonly name?: string;
 }
+
+const CORE_GRID_STORY_TITLE = "Widgets/Core/Data Display/Core Grid";
+const CORE_GRID_RESIZABLE_STORY_ID =
+    "widgets-core-data-display-core-grid--resizable-widget-frame";
+const CORE_CHART_DIALOG_CONTEXT_STORY_ID =
+    "widgets-core-data-display-core-chart--dialog-context";
+
+const WIDGET_STORY_TITLES = [
+    CORE_GRID_STORY_TITLE,
+    "Widgets/Core/Collaboration/Core Chat",
+    "Widgets/Core/Data Discovery/Core Filter",
+    "Widgets/Core/Data Display/Core Chart",
+    "Widgets/Core/Diagnostics/Showcase Console",
+    "Widgets/Core/Messaging/Message Logger",
+    "Widgets/Core/Messaging/Receive Message",
+    "Widgets/Core/Messaging/Send Message",
+    "Widgets/Investment Research/Issuer Research/Credit Ratings",
+    "Widgets/Investment Research/Issuer Research/Security Search",
+    "Widgets/Portfolio Management/Portfolio Analysis/Portfolio Exposure",
+    "Widgets/Trading Execution/Order Management/Order Blotter",
+] as const;
 
 interface StorybookIndex {
     readonly entries: Readonly<Record<string, StorybookEntry>>;
 }
 
 let stories: readonly StorybookEntry[] = [];
+let documentationEntries: readonly StorybookEntry[] = [];
 
 test.describe("storybook deployment build", () => {
     test.beforeAll(async () => {
         const context = await request.newContext();
         try {
-            const response = await context.get(`${STORYBOOK_PAGES_URL}index.json`);
+            const response = await context.get(
+                `${STORYBOOK_PAGES_URL}index.json`,
+            );
             expect(response.ok()).toBeTruthy();
             const index = (await response.json()) as StorybookIndex;
-            stories = Object.values(index.entries).filter(
-                (entry) => entry.type === "story",
+            const entries = Object.values(index.entries);
+            stories = entries.filter((entry) => entry.type === "story");
+            documentationEntries = entries.filter(
+                (entry) => entry.type === "docs",
             );
             expect(stories.length).toBeGreaterThan(0);
+            expect(documentationEntries.length).toBeGreaterThan(0);
         } finally {
             await context.dispose();
         }
@@ -42,24 +71,88 @@ test.describe("storybook deployment build", () => {
         expect(pageErrors).toEqual([]);
     });
 
+    test("widget stories and generated docs are indexed", () => {
+        expect(
+            stories.some(
+                (entry) =>
+                    entry.title === CORE_GRID_STORY_TITLE &&
+                    entry.id === CORE_GRID_RESIZABLE_STORY_ID,
+            ),
+        ).toBe(true);
+        for (const title of WIDGET_STORY_TITLES) {
+            expect(
+                stories.some(
+                    (entry) =>
+                        entry.title === title &&
+                        entry.name === "Resizable Widget Frame",
+                ),
+                `${title} resizable widget frame story is indexed`,
+            ).toBe(true);
+            expect(
+                stories.some(
+                    (entry) =>
+                        entry.title === title && entry.name === "Window Frame",
+                ),
+                `${title} window frame story is indexed`,
+            ).toBe(true);
+            expect(
+                documentationEntries.some((entry) => entry.title === title),
+                `${title} generated docs entry is indexed`,
+            ).toBe(true);
+        }
+    });
+
+    test("core grid resizable widget frame story renders", async ({ page }) => {
+        const pageErrors: string[] = [];
+        page.on("pageerror", (error) => pageErrors.push(error.message));
+        await page.goto(
+            `${STORYBOOK_PAGES_URL}iframe.html?id=${encodeURIComponent(CORE_GRID_RESIZABLE_STORY_ID)}&viewMode=story`,
+            { waitUntil: "load" },
+        );
+        await expect(page.getByTestId("wframe-root")).toBeVisible({
+            timeout: 30000,
+        });
+        await expect(page.getByTestId("core-grid-root")).toBeVisible();
+        expect(pageErrors).toEqual([]);
+    });
+
+    test("core chart dialog context story renders context label", async ({
+        page,
+    }) => {
+        const pageErrors: string[] = [];
+        page.on("pageerror", (error) => pageErrors.push(error.message));
+        await page.goto(
+            `${STORYBOOK_PAGES_URL}iframe.html?id=${encodeURIComponent(CORE_CHART_DIALOG_CONTEXT_STORY_ID)}&viewMode=story`,
+            { waitUntil: "load" },
+        );
+        await expect(page.getByTestId("wframe-root")).toBeVisible({
+            timeout: 30000,
+        });
+        const context = page.getByTestId("core-chart-dialog-context");
+        await expect(context).toBeVisible();
+        await expect(context).toHaveText("Order ORD-2026-1001 - ACME");
+        expect(pageErrors).toEqual([]);
+    });
+
     test("every story renders without errors", async ({ browser }) => {
-        test.setTimeout(240000);
+        test.setTimeout(600000);
         const context = await browser.newContext({
             viewport: { width: 1440, height: 900 },
         });
+        const page = await context.newPage();
         const failures: string[] = [];
         try {
             for (const story of stories) {
-                const page = await context.newPage();
                 const errors: string[] = [];
-                page.on("pageerror", (error) =>
-                    errors.push(`pageerror: ${error.message}`),
-                );
-                page.on("console", (message) => {
+                const onPageError = (error: Error) =>
+                    errors.push(`pageerror: ${error.message}`);
+                const onConsole = (message: ConsoleMessage) => {
                     if (message.type() === "error") {
                         errors.push(`console: ${message.text()}`);
                     }
-                });
+                };
+                page.on("pageerror", onPageError);
+                page.on("console", onConsole);
                 try {
                     const response = await page.goto(
                         `iframe.html?id=${encodeURIComponent(story.id)}&viewMode=story`,
@@ -72,7 +165,8 @@ test.describe("storybook deployment build", () => {
                     }
                     await page.waitForFunction(
                         () => {
-                            const root = document.querySelector("#storybook-root");
+                            const root =
+                                document.querySelector("#storybook-root");
                             return root !== null && root.childElementCount > 0;
                         },
                         undefined,
@@ -82,11 +176,13 @@ test.describe("storybook deployment build", () => {
                     errors.push(
                         error instanceof Error ? error.message : String(error),
                     );
+                } finally {
+                    page.off("pageerror", onPageError);
+                    page.off("console", onConsole);
                 }
                 if (errors.length > 0) {
                     failures.push(`${story.id}: ${errors.join(" | ")}`);
                 }
-                await page.close();
             }
         } finally {
             await context.close();

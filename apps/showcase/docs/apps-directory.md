@@ -1,5 +1,8 @@
 # App Directory and Tabs
 
+This document covers the shell tabs, the Apps Directory view, app cards, and app opening and routing.
+Admin app creation, editing, and deletion live in [app-management.md](./app-management.md), and favourites and suggested apps live in [my-apps.md](./my-apps.md).
+
 Showcase exposes three fixed tabs in the top `ds-tab-bar`: Apps, Compositions and Lifecycle.
 The Apps tab is visible to every signed-in role and is the fallback tab.
 The Compositions and Lifecycle tabs are visible and selectable only when `AccessService.isWorkspaceAdmin()` is true.
@@ -50,19 +53,6 @@ Category chips filter by app `category`, and every selected tag must match one o
 The summary updates with the filtered count, and Clear filters resets the search, category, and tag selections when filters are active.
 The page shows empty app and empty filter-result states.
 
-## Admin app management
-
-The Apps directory offers app creation, editing, and deletion only when `AccessService.canManageApps()` is true, which the backend grants to the `workspace-admin` role through the `manageApps` capability.
-The `New app` button opens [app-editor-dialog.ts](../src/app/features/apps/components/app-editor-dialog/app-editor-dialog.ts) in create mode, and the edit action on a card opens the same dialog in edit mode.
-The dialog collects a required name of up to 40 characters plus a description of up to 80 characters, category, tags, icon, and icon tone, and the Apps directory calls `AppCatalogStore.createApp()` or `updateApp()` from the `saved` output.
-The editor prevents creating or saving apps whose name or description exceeds those limits.
-The category field is a `ds-select` backed by the canonical registry loaded from `GET /api/app-categories`, defaults to `General`, and prevents arbitrary category values; see [app-categories.md](../../../configuration/docs/app-categories.md).
-Catalog mutations are queued and applied from validated server responses, and the page shows `apps-load-error` and `apps-save-error` banners when catalog loading or saving fails.
-Creating an app lets the backend assign a unique stable slug from the name and automatically creates a default `workspace` workspace copied from the app details; editing an app updates its metadata without changing its slug or workspaces.
-The delete action on a card opens a confirmation dialog, and confirming calls `UserAppsStore.removeFavourite()` and `AppCatalogStore.deleteApp()`.
-Deleting an app removes its workspaces and prunes every user's favourite ID, channel selection, workspace widget layout, and widget state for that app through backend cascade cleanup; derived shell tabs drop the deleted app automatically and shell catalog cleanup removes app-level state for the deleted app.
-The catalog store exposes `loading`, `loadError`, `saveError`, and `saving` signals plus `createApp`, `updateApp`, `deleteApp`, `createWorkspace`, `updateWorkspace`, `deleteWorkspace`, and `reload` intent methods.
-
 ## Card layout
 
 Each app renders through the shared [app-card.ts](../src/app/features/apps/components/app-card/app-card.ts) component inside an interactive `ds-card` with the app icon and icon tone, the app name as heading, and the app description as subheading.
@@ -96,68 +86,15 @@ When a tab for that app already exists, the shell activates it instead of adding
 The shell listens to `NavigationEnd`, keeps the URL in sync when tabs change, open, or close, and uses one wildcard route in [app.routes.ts](../src/app/app.routes.ts) so the shell and its open tabs survive navigation.
 Unknown app slugs redirect to `/apps`.
 
-## My apps view
-
-[apps-page.ts](../src/app/features/apps/apps-page.ts) renders the secondary `ds-tabs` for Directory and My apps inside the permanent Apps tab and keeps both child views mounted with `hidden` and `inert`, so Directory filters and My apps state survive switching views.
-The view selection is route-backed in `ShellNavigationStore`, follows `/apps` and `/apps/my-apps`, and the My apps view is deep-linkable and preserved when returning to the Apps tab.
-[my-apps.ts](../src/app/features/apps/my-apps.ts) renders the user-specific view with Favourites and Suggested for you sections, and the header summary counts favourites and available apps.
-The page reads visible apps from `AppCatalogStore` and per-user favourites from [user-apps.store.ts](../src/app/features/apps/state/user-apps.store.ts), both route-scoped stores provided in [app.routes.ts](../src/app/app.routes.ts).
-`UserAppsStore` owns only favourite app IDs, loads them through `resource()`, mutates them through `toggleFavourite()` and `removeFavourite()`, and persists them through [user-apps.persistence.ts](../src/app/features/apps/state/user-apps.persistence.ts).
-The persistence service validates backend responses and saves `{ favouriteAppIds }` snapshots to `/api/me/apps`, scoped to the authenticated user by the backend session cookie.
-
-Favourites store catalog app IDs such as `builtin:orders` and `managed:<uuid>`.
-The star toggle is available on every app card in both the Directory and My apps views, and toggling it updates the store immediately.
-The Favourites section lists matching visible catalog apps sorted by name, and deleting an app removes its ID from every user's favourites.
-
-Suggested apps are computed in [suggested-apps.ts](../src/app/features/apps/state/suggested-apps.ts) from visible catalog apps that are not already favourites.
-Each candidate scores three points for sharing a category with a favourite app and one point for each shared tag, then sorts by score and name and keeps up to four apps.
-Cards show the strongest match as a reason such as `More in Messaging`, `Matches messaging`, or the fallback `You might also like`.
-With no favourites, visible catalog apps show as `Good starting point`; the empty state explains whether no apps are available or every available app is already favourited.
-The Favourites empty state links back to the Directory view through the `openDirectory` output, which AppsPage turns into a Directory view selection inside the Apps tab.
-
 ## Related code
 
-- [apps-page.ts](../src/app/features/apps/apps-page.ts) - combined Apps tab host, Directory/My apps secondary tabs, keep-alive view panels, and open-app forwarding.
-- [apps-page.html](../src/app/features/apps/apps-page.html) - secondary tabs and hidden/inert directory and My apps panels.
-- [apps-page.scss](../src/app/features/apps/apps-page.scss) - token-driven page and view panel styles.
-- [apps-directory.ts](../src/app/features/apps/apps-directory.ts) - app directory component, filters, derived counts, admin dialogs, and app open events.
-- [apps-directory.html](../src/app/features/apps/apps-directory.html) - toolbar, banners, empty states, card grid, app editor host, and delete confirmation dialog.
-- [apps-directory.scss](../src/app/features/apps/apps-directory.scss) - token-driven page, toolbar, state, and card grid styles.
-- [my-apps.ts](../src/app/features/apps/my-apps.ts) - personal app view, favourites, and suggestions.
-- [my-apps.html](../src/app/features/apps/my-apps.html) - personal app sections and empty states.
-- [my-apps.scss](../src/app/features/apps/my-apps.scss) - token-driven section, empty state, and card grid styles.
-- [apps-view.model.ts](../src/app/features/apps/models/apps-view.model.ts) - `AppsView` type and guard for route-backed Directory and My apps view state.
-- [app-card.ts](../src/app/features/apps/components/app-card/app-card.ts) - shared app card with open overlay action, category badge, favourite toggle, tags, footer, and optional edit and delete actions.
-- [app-card.html](../src/app/features/apps/components/app-card/app-card.html) - card layout and dynamic `app-card-*` test IDs.
-- [app-editor-dialog.ts](../src/app/features/apps/components/app-editor-dialog/app-editor-dialog.ts) - create and edit app form dialog with `appedit-*` test IDs.
-- [catalog-app.model.ts](../src/app/features/apps/models/catalog-app.model.ts) - `CatalogApp`, `CatalogWorkspace`, and editor value models.
-- [app-card.model.ts](../src/app/features/apps/models/app-card.model.ts) - app card model and catalog-to-card conversion.
-- [app-catalog.store.ts](../src/app/features/apps/state/app-catalog/app-catalog.store.ts) - route-scoped shared catalog state and admin intent methods.
-- [app-catalog.persistence.ts](../src/app/features/apps/state/app-catalog/app-catalog.persistence.ts) - validated `/api/apps` reads and mutation HTTP calls.
-- [app-categories.store.ts](../src/app/features/apps/state/app-categories/app-categories.store.ts) - route-scoped canonical category registry state and category-to-accent resolution.
-- [app-categories.persistence.ts](../src/app/features/apps/state/app-categories/app-categories.persistence.ts) - validated `/api/app-categories` reads.
-- [app-category.model.ts](../src/app/features/apps/models/app-category.model.ts) - category registry interfaces, fallback registry, and category resolution helpers.
-- [user-apps.store.ts](../src/app/features/apps/state/user-apps.store.ts) - route-scoped favourites state.
-- [user-apps.persistence.ts](../src/app/features/apps/state/user-apps.persistence.ts) - validated `/api/me/apps` reads and writes.
-- [suggested-apps.ts](../src/app/features/apps/state/suggested-apps.ts) - scoring and reason strings for suggested apps.
-- [app-access.ts](../src/app/features/apps/state/app-access.ts) - locked card decoration from effective access decisions.
-- [shell.ts](../src/app/shell/shell.ts) - shell composition, top bar bindings, page switching, and help snackbar feedback.
-- [shell-tabs.ts](../src/app/shell/components/shell-tabs/shell-tabs.ts) - tab strip component and fixed and app tab item builder.
-- [shell-user-menu.ts](../src/app/shell/components/shell-user-menu/shell-user-menu.ts) - user menu component, menu items, preference actions, logout, and snackbar feedback.
-- [shell-app-tab.ts](../src/app/shell/components/shell-app-tab/shell-app-tab.ts) - keep-alive workspace tab panel component.
-- [shell-navigation.store.ts](../src/app/shell/state/shell-navigation.store.ts) - open app IDs, active tab, derived tabs and active fixed page, route synchronization, app opening, catalog cleanup, app widget ensuring, and navigation lock checks.
-- [shell-catalog-snapshot.ts](../src/app/shell/state/shell-catalog-snapshot.ts) - catalog ID snapshots and removed app and workspace ID diffs.
-- [shell-route.service.ts](../src/app/shell/services/shell-route.service.ts) - descriptor-driven URL parsing, active-route matching, and canonical tab route paths.
-- [shell-tabs.constants.ts](../src/app/shell/constants/shell-tabs.constants.ts) - fixed tab descriptors, permanent tab IDs, and tab group values.
-- [app-identity.ts](../src/app/core/state/app-identity.ts) - stable app tab, app, and workspace ID helpers.
-- [shell-tab.model.ts](../src/app/shell/models/shell-tab.model.ts) - fixed tab descriptor, app tab types, and catalog card to app tab conversion.
-- [shell.html](../src/app/shell/shell.html) - shell layout, tab bar bindings, and peer page switching.
-- [workspace-page.ts](../src/app/features/workbench/workspace-page.ts) - active workspace tab page, workspace selection, and workspace catalog actions.
+- [apps-page.ts](../src/app/features/apps/apps-page.ts) - combined Apps tab host, Directory and My apps secondary tabs, keep-alive view panels, and open-app forwarding.
+- [apps-page.html](../src/app/features/apps/apps-page.html) and [apps-page.scss](../src/app/features/apps/apps-page.scss) - secondary tabs, hidden and inert view panels, and token-driven page styles.
+- [apps-directory.ts](../src/app/features/apps/apps-directory.ts), [apps-directory.html](../src/app/features/apps/apps-directory.html), and [apps-directory.scss](../src/app/features/apps/apps-directory.scss) - app directory component, filters, derived counts, admin dialogs, app open events, and page styles.
+- [app-card.ts](../src/app/features/apps/components/app-card/app-card.ts) and [app-card.html](../src/app/features/apps/components/app-card/app-card.html) - shared app card with open overlay action, category badge, favourite toggle, tags, footer, optional edit and delete actions, and dynamic `app-card-*` test IDs.
+- [catalog-app.model.ts](../src/app/features/apps/models/catalog-app.model.ts), [app-card.model.ts](../src/app/features/apps/models/app-card.model.ts), and [apps-view.model.ts](../src/app/features/apps/models/apps-view.model.ts) - catalog app, workspace, card conversion, editor value, and view-state models.
+- [shell.ts](../src/app/shell/shell.ts), [shell.html](../src/app/shell/shell.html), [shell-tabs.ts](../src/app/shell/components/shell-tabs/shell-tabs.ts), [shell-user-menu.ts](../src/app/shell/components/shell-user-menu/shell-user-menu.ts), and [shell-app-tab.ts](../src/app/shell/components/shell-app-tab/shell-app-tab.ts) - shell composition, layout, tab strip, user menu, and keep-alive workspace tab panel.
+- [shell-navigation.store.ts](../src/app/shell/state/shell-navigation.store.ts), [shell-catalog-snapshot.ts](../src/app/shell/state/shell-catalog-snapshot.ts), and [shell-route.service.ts](../src/app/shell/services/shell-route.service.ts) - open app IDs, active tab, derived tabs and fixed pages, catalog ID diffs, app opening, store cleanup, and URL parsing and reconciliation.
+- [shell-tabs.constants.ts](../src/app/shell/constants/shell-tabs.constants.ts), [shell-tab.model.ts](../src/app/shell/models/shell-tab.model.ts), [app-identity.ts](../src/app/core/state/app-identity.ts), and [app.routes.ts](../src/app/app.routes.ts) - fixed tab descriptors and IDs, app tab types and conversion, stable IDs, and shell routes.
 - [tabs.ts](../../../libs/design-system/navigation/src/lib/tabs/tabs.ts) - `closable`, `group` divider, and `tabClose` support.
-- [local-backend.md](../../../tools/local-backend/docs/local-backend.md) - catalog endpoints, seeding, capabilities, and cleanup rules.
-- [app-categories.md](../../../configuration/docs/app-categories.md) - canonical app category registry and accent mapping.
-- [ADR 0007](../../../docs/adr/0007-state-persistence-auth-and-app-catalog.md) - shared catalog, capability, and cleanup decision.
-- [auth-and-access.md](./auth-and-access.md) - app access filtering, locked cards, and session capabilities.
-- [workspace-widgets.md](./workspace-widgets.md) - catalog workspace add, edit, and delete actions.
-- [state-management.md](./state-management.md) - state ownership and local filter state.
-- [app-catalog.spec.ts](../../../tests/catalog/app-catalog.spec.ts) - admin app and workspace CRUD and non-admin enforcement coverage.
+- [local-backend.md](../../../tools/local-backend/docs/local-backend.md), [ADR 0007](../../../docs/adr/0007-state-persistence-auth-and-app-catalog.md), [auth-and-access.md](./auth-and-access.md), [workspace-widgets.md](./workspace-widgets.md), and [state-management.md](./state-management.md) - catalog endpoints and seeding, shared catalog decisions, access filtering, workspace actions, and state ownership.

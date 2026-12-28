@@ -19,9 +19,9 @@ This document covers working on the design system packages and the workspace gua
 - `libs/design-system/tree` is the Angular `@design-system/tree` package for the draggable CRUD tree and its node slot directives.
 - `libs/design-system/ui/src/lib/core` contains the provider, service, config, density directive, and media query service.
 - `libs/design-system/ui/src/lib/components` contains the foundational primitives.
-- `libs/design-system/ui/.storybook` contains Storybook configuration, preview providers, and preview styles.
+- `libs/design-system/ui/.storybook` contains the workspace Storybook configuration, preview providers, and preview styles.
 - Each component package has its own `project.json`, `package.json`, `ng-package.json`, TypeScript configs, `src/index.ts`, `README.md`, and `docs/` folder.
-- Components are previewed through colocated `*.stories.ts` files in Storybook.
+- Components are previewed through colocated `*.stories.ts` files in the workspace Storybook; see [storybook.md](./storybook.md).
 - `apps/widgets/<domain>/<widget-group>/<widget-name>` is an independently deployable Module Federation remote application that composes design system components and content layout, and exposes `./Widget` and `./Metadata`; the domain folder matches the widget's `domain:<id>` tag, the group matches `configuration/domains/<domain>.json`, and build artifacts stay under `dist/apps/widgets/<widget-name>/browser`.
 - `libs/widget-frame` is the shared `@widget-frame/widget-frame` presentation library used by the host for workspace, window, and preview frames and by widgets for content layout and standalone preview shells.
 - Shared widget component libraries for domain-aware components used by multiple widgets live under `libs/widget-kit/<domain>` as `@widget-kit/<domain>` packages; see [shared-widget-components.md](./shared-widget-components.md).
@@ -71,7 +71,7 @@ Do not hand-edit generated token libraries or static CSS.
 - Component packages import foundational symbols from `@design-system/ui`, form and picker packages may import overlay infrastructure from `@design-system/overlays`, and the tree package imports `DsInput` from `@design-system/forms` for inline rename editing.
 - Create a new component package when a family needs independent ownership or build boundaries; do not add secondary entry points to an existing package.
 - Add every new `@design-system/<domain>`, `@widget-kit/<domain>`, service, interop, shared-state, or widget-frame package that the host and remotes both import to `createSharedConfig()` in `tools/module-federation/shared.ts` so the showcase host and widget remotes share one singleton instance.
-- Add or update the component's `*.stories.ts` file so Storybook covers its key states and variants.
+- Add or update the component's `*.stories.ts` file so Storybook covers its key states and variants; follow [storybook.md](./storybook.md).
 - Route all date parsing, arithmetic, comparison, timestamps, and formatting through `DateService` from `@date-service/date-service`; use `dsDate` from `@design-system/pipes` or template-only Angular `DatePipe` in templates, and never native Date APIs in TypeScript.
 - Verify component changes used by remote widgets by serving showcase with the relevant widget remotes; with the local backend running, serving showcase alone renders the host shell but the widget menu reports unavailable remotes and widget slots report remote load errors.
 - Add unit and interaction test coverage before relying on a component in many applications.
@@ -87,25 +87,10 @@ See [design-system-icons.md](../libs/design-system/icons/docs/design-system-icon
 
 ## Storybook
 
-Components are previewed through colocated `*.stories.ts` files in Storybook.
-Storybook configuration lives in `libs/design-system/ui/.storybook` and discovers stories from every design system component package, the `widget-kit` packages, and `libs/widget-frame`.
-Storybook bundles with Vite through `@storybook/angular-vite`, and the `@design-system/styles` Sass include path is configured through `stylePreprocessorOptions.includePaths` on the `storybook` and `build-storybook` targets.
-The preview registers `provideDesignSystem({ density: "md" })` and includes the static token stylesheet with all token libraries, with mobile viewport presets for checking compact layouts.
+The workspace Storybook catalog, `@storybook/addon-docs` setup, global autodocs, Actions, widget `storybook/` folders, shared widget story helper, preview providers, viewport presets, and validation commands are documented in [storybook.md](./storybook.md).
+The shared catalog configuration lives in `libs/design-system/ui/.storybook`, discovers stories from design-system packages, `widget-kit`, `widget-frame`, and widget remotes, and serves on port `4500` through `npx nx run design-system:storybook`.
+Static output is written to `dist/storybook/design-system` and smoke-tested with `npm run test:deploy-storybook`; see [deployment.md](./deployment.md).
 Accent changes should be verified in Storybook with multiple configured accent keys, the neutral fallback, and the no-accent default across every token library, light and dark schemes, and all densities.
-Start the component catalog on port `4500`:
-
-```sh
-npx nx run design-system:storybook
-```
-
-Build the static Storybook:
-
-```sh
-npx nx run design-system:build-storybook
-```
-
-The static output is written to `dist/storybook/design-system`.
-Set `STORYBOOK_BASE_PATH` to build Storybook for a deployment base path, and run `npm run test:deploy-storybook` after building to smoke-test every story; see [deployment.md](./deployment.md).
 
 ## Dependency boundaries
 

@@ -12,4 +12,5 @@ See [docs/index.md](./docs/index.md) for the full list of documents and summarie
 npm install
 npx nx build widgets-receive-message
 npx nx serve widgets-receive-message
+npx nx run design-system:storybook
 ```

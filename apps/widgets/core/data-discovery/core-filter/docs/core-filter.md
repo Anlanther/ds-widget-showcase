@@ -11,6 +11,10 @@ The widget shell is exposed as `./Widget` from `src/widget.ts`, and the standalo
 apps/widgets/core/data-discovery/core-filter/
   playwright.config.ts
   tests/core-filter.spec.ts
+  storybook/
+    core-filter.stories.ts
+    core-filter.mocks.ts
+    tsconfig.json
   src/app/
     core-filter.{ts,html,scss}
     components/company-filter/company-filter.{ts,html,scss}
@@ -79,6 +83,16 @@ Broadcast changes use the shared interop catalog instead of widget-specific mess
 
 The widget uses `ds-stack`, `ds-inline`, `ds-empty-state`, `ds-select`, `ds-autocomplete`, `ds-chip`, `ds-toggle`, `ds-datepicker`, `ds-accordion`, `ds-expansion-panel`, `ds-icon-button`, and `ds-button`.
 Local SCSS is limited to host sizing, the stretchable layout container, add-filter flex sizing, and the muted footer summary, using `@design-system/styles` mixins and `--ds-*` tokens only.
+
+## Storybook
+
+Widget Storybook files live under [storybook](../storybook/) and render the real `CoreFilter` with `WidgetStoryHost` from `@workspace/storybook`.
+[core-filter.mocks.ts](../storybook/core-filter.mocks.ts) owns Core Filter story args, frame presets, and the `core-filter.host.onAction` Actions spy.
+[core-filter.stories.ts](../storybook/core-filter.stories.ts) surfaces the widget under `Widgets/Core/Data Discovery/Core Filter` with global autodocs, a `ResizableWidgetFrame` story, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, and `MobileViewport` stories.
+`ResizableWidgetFrame` exposes pixel `frameWidth` and `frameHeight` controls, a canvas drag-resize handle, independent `cols` and `rows` controls for the frame header size readout, and frame chrome controls so filter accordions, the footer summary, and add-filter controls can be inspected at different frame sizes.
+Host intents emitted by the widget content appear in Storybook's Actions panel through the mock `onAction` spy.
+Stories import the widget directly and need no backend or Module Federation runtime; root services run in memory and widget state stays session-only.
+Run `npx nx run design-system:storybook` and see [storybook.md](../../../../../../docs/storybook.md) for the shared catalog, docs addon, and validation conventions.
 
 ## Tests
 

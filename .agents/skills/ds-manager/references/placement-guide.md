@@ -71,7 +71,7 @@ Mirror `libs/design-system/layout/` as the reference package.
 10. Add `README.md` through the `readme-manager` workflow.
 11. Update consumer imports, including `apps/showcase`, and add a colocated `*.stories.ts` file for each new component.
 
-Storybook picks up `*.stories.ts` files from every package under `libs/design-system` through the glob in `libs/design-system/ui/.storybook/main.ts` and the includes in `libs/design-system/ui/.storybook/tsconfig.json`.
+Storybook picks up `*.stories.ts` files from every package under `libs/design-system`, `libs/widget-kit`, `libs/widget-frame`, and widget `storybook/` folders through the globs in `libs/design-system/ui/.storybook/main.ts` and the includes in `libs/design-system/ui/.storybook/tsconfig.json`; see [storybook.md](../../../../docs/storybook.md).
 
 ## Keep out of the design system
 

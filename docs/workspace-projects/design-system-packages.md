@@ -26,14 +26,15 @@ Key paths:
 
 - `libs/design-system/ui/src/lib/core/` - design system provider, service, config, density directive, and `DsMediaQueryService`.
 - `libs/design-system/ui/src/lib/components/` - foundational standalone components, each split into `.ts`, `.html`, `.scss`, and `.stories.ts` files.
-- `libs/design-system/ui/.storybook/` - Storybook configuration, preview providers, and preview styles for every design system package.
+- `libs/design-system/ui/.storybook/` - workspace Storybook configuration, preview providers, preview styles, and the shared widget story helper for design-system, widget-kit, widget-frame and widget remotes.
 - `tsconfig.base.json` - defines the `@design-system/*` path aliases.
 - `libs/design-system/ui/docs/` - shared component conventions and `@design-system/ui` component docs.
 - Each component package's `docs/` folder - package documentation index and component docs.
 - `libs/design-system/tokens/docs/` - token documentation.
 - `libs/design-system/styles/docs/` - shared Sass helper documentation and include path setup.
 - `docs/design-system.md` - overview, package layout, quick start, and showcase application summary.
-- `docs/design-system-development.md` - component and token workflows, Storybook, dependency boundaries, release configuration, and checks.
+- `docs/design-system-development.md` - component and token workflows, Storybook boundaries, dependency boundaries, release configuration, and checks.
+- `docs/storybook.md` - workspace Storybook catalog, docs addon, global autodocs, Actions, widget `storybook/` folders, shared widget story helper, and validation.
 
 The `ui`, form, and picker libraries declare `@angular/forms` as a peer dependency.
 Component library builds use the `@nx/angular:package` executor.

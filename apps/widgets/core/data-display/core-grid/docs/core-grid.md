@@ -12,6 +12,10 @@ The shared app catalog seeds the `Orders` app with an `Orders` workspace that au
 apps/widgets/core/data-display/core-grid/
   playwright.config.ts
   tests/core-grid.spec.ts
+  storybook/
+    core-grid.stories.ts
+    core-grid.mocks.ts
+    tsconfig.json
   src/app/
     core-grid.{ts,html,scss}
     components/core-grid-editable-grid/core-grid-editable-grid.{ts,html,scss}
@@ -114,6 +118,16 @@ The payload sets the dialog title to `Order <reference>`, passes `orderId`, `ref
 Action-column clicks and clicks while edit mode is active are ignored so inline editing and action cells keep working.
 A failed host command surfaces through `host().onAction({ type: "notify", message: result.reason })`.
 The dialog behavior lives in [widget-dialogs.md](../../../../../../apps/showcase/docs/widget-dialogs.md).
+
+## Storybook
+
+Widget Storybook files live under [storybook](../storybook/) and render the real `CoreGrid` with `WidgetStoryHost` from `@workspace/storybook`.
+[core-grid.mocks.ts](../storybook/core-grid.mocks.ts) owns CoreGrid story args, frame presets, and the `core-grid.host.onAction` Actions spy.
+[core-grid.stories.ts](../storybook/core-grid.stories.ts) surfaces the widget under `Widgets/Core/Data Display/Core Grid` with global autodocs, a `ResizableWidgetFrame` story, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, and `MobileViewport` stories.
+`ResizableWidgetFrame` exposes pixel `frameWidth` and `frameHeight` controls, a canvas drag-resize handle, independent `cols` and `rows` controls for the frame header size readout, and frame chrome controls so header wrapping, toolbar wrapping, and internal grid scrolling can be inspected at different frame sizes.
+Host intents emitted by the grid appear in Storybook's Actions panel through the mock `onAction` spy.
+Stories import the widget directly and need no backend or Module Federation runtime; root services run in memory and widget state stays session-only.
+Run `npx nx run design-system:storybook` and see [storybook.md](../../../../../../docs/storybook.md) for the shared catalog, docs addon, and validation conventions.
 
 ## Tests
 

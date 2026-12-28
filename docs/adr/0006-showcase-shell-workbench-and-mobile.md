@@ -94,7 +94,7 @@ Workspace layout mode and metadata belong to shared workspace catalog configurat
 - **Reflow other widgets on collapse or keep drag enabled while collapsed** - rejected because it rewrites free placement gaps and complicates geometry.
 - **Rescale Gridster columns on narrow viewports or enable Gridster mobile stacking** - rejected because persisted layouts would need migration and responsive navigation and controls would stay cramped.
 - **Add a fourth touch density preset or force `maximum-scale=1`** - rejected because density presets are visual choices and disabling user zoom hurts accessibility.
-- **Create a second Storybook target for `widget-frame`** - rejected because the shared Storybook already discovers widget libraries.
+- **Create a second Storybook target for `widget-frame`** - rejected because the shared Storybook already discovers widget libraries; widget remotes also use the shared catalog through their `storybook/` folders, see [ADR 0013](./0013-storybook-docs-and-widget-stories.md).
 
 ## Consequences
 

@@ -2,6 +2,7 @@ import { applicationConfig, type Preview } from "@storybook/angular-vite";
 import { provideDesignSystem } from "../src/index";
 
 const preview: Preview = {
+    tags: ["autodocs"],
     decorators: [
         applicationConfig({
             providers: [provideDesignSystem({ density: "md" })],

@@ -101,7 +101,7 @@ Jobs:
 The mock phase only validates, builds and mock-packages widgets.
 It does not run Playwright or widget integration suites, make network calls, publish real assets, create Git tags or write reviewed configuration records.
 `preview`, `development` and `production` fail fast with an environment-adapter-not-configured error, and production also surfaces launch-gate and approval requirements.
-Widget selection semantics, mock paths, safety rules and future adapters are documented in [deployment.md](./deployment.md#widget-deployments) and [widget-release-model.md](../configuration/docs/widget-release-model.md).
+Widget selection semantics, mock paths, safety rules and future adapters are documented in [widget-deployment.md](./widget-deployment.md#widget-deployments) and [widget-release-model.md](../configuration/docs/widget-release-model.md).
 
 ## Choosing between workflow execution and local release commands
 

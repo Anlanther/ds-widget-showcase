@@ -14,4 +14,5 @@ npm install
 npx nx build widgets-core-filter
 npx nx serve widgets-core-filter
 npx nx run widgets-core-filter:e2e
+npx nx run design-system:storybook
 ```

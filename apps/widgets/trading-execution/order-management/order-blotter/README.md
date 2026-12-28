@@ -13,4 +13,5 @@ See [docs/index.md](./docs/index.md) for the full list of documents and summarie
 npm install
 npx nx build widgets-order-blotter
 npx nx serve widgets-order-blotter
+npx nx run design-system:storybook
 ```

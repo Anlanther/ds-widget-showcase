@@ -38,7 +38,7 @@ Preview, development and production fail fast with an environment-adapter-not-co
 
 The manual site workflows are [`manual-deploy-showcase.yml`](../.github/workflows/manual-deploy-showcase.yml) and [`manual-deploy-storybook.yml`](../.github/workflows/manual-deploy-storybook.yml).
 They call the shared site deployment workflow and are separate from the widget release process.
-The widget workflow is [`manual-deploy-widgets.yml`](../.github/workflows/manual-deploy-widgets.yml); see [deployment.md](./deployment.md#widget-deployments) for its inputs, selection rules, mock destination and safety rules.
+The widget workflow is [`manual-deploy-widgets.yml`](../.github/workflows/manual-deploy-widgets.yml); see [widget-deployment.md](./widget-deployment.md#widget-deployments) for its inputs, selection rules, mock destination and safety rules.
 
 ## End-to-end example: publish and promote a release
 

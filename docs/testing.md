@@ -55,6 +55,7 @@ The `e2e-plan` job computes the affected suites and emits a matrix; the `e2e` ma
 The nightly schedule, manual full runs, `run-all-e2e` labels, host bootstrap and shared runtime changes, shared test infrastructure changes and unknown paths select the full set.
 Shell and workbench changes select the root suites that mount the shell (`shell`, `mobile`, `visual`, `catalog`, `interop` and `widget-lifecycle`) without widget-local targets.
 Release, deployment and Storybook suites run when their configuration changes, on the nightly schedule or on manual dispatch.
+The Storybook suite in `tests/storybook/storybook.spec.ts` runs against the built Storybook catalog, checks generated docs entries and the Core Grid resizable widget frame story, and opens every story from `index.json` to verify it renders without page or console errors.
 
 ## Playwright configuration
 

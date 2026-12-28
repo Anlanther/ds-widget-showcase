@@ -24,6 +24,16 @@
 The `.core-chat` grid uses a container query at `560px` inline size: below that width the conversation sidebar stacks above the thread and is capped in height.
 The layout uses design-system spacing and tokens only and follows the compact stacked widget feed rules.
 
+## Storybook
+
+Widget Storybook files live under [storybook](../storybook/) and render the real `CoreChat` with `WidgetStoryHost` from `@workspace/storybook`.
+[core-chat.mocks.ts](../storybook/core-chat.mocks.ts) owns Core Chat story args, frame presets, and the `core-chat.host.onAction` Actions spy.
+[core-chat.stories.ts](../storybook/core-chat.stories.ts) surfaces the widget under `Widgets/Core/Collaboration/Core Chat` with global autodocs, a `ResizableWidgetFrame` story, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, and `MobileViewport` stories.
+`ResizableWidgetFrame` exposes pixel `frameWidth` and `frameHeight` controls, a canvas drag-resize handle, independent `cols` and `rows` controls for the frame header size readout, and frame chrome controls so sidebar stacking, composer wrapping, and message scrolling can be inspected at different frame sizes.
+Host intents emitted by the widget content appear in Storybook's Actions panel through the mock `onAction` spy.
+Stories import the widget directly and need no backend or Module Federation runtime; root services run in memory, the mock chat service streams locally, and widget state stays session-only.
+Run `npx nx run design-system:storybook` and see [storybook.md](../../../../../../docs/storybook.md) for the shared catalog, docs addon, and validation conventions.
+
 ## Test IDs
 
 - `core-chat-root`, `core-chat`, `core-chat-history`, `core-chat-conversations`, `core-chat-messages`, `core-chat-welcome`, `core-chat-composer`, `core-chat-composer-input`, `core-chat-draft-attachments`, `core-chat-file-input`.

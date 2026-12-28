@@ -7,4 +7,4 @@ Keep this file up to date whenever documents are added, renamed, or removed.
 
 | Document                             | Summary                                                                             | Read when                                  |
 | ------------------------------------ | ----------------------------------------------------------------------------------- | ------------------------------------------ |
-| [send-message.md](./send-message.md) | Send message widget behavior, channel publishing, the host input, and related code. | Working on the send message widget remote. |
+| [send-message.md](./send-message.md) | Send message widget behavior, channel publishing, the host input, Storybook stories and mocks, and related code. | Working on the send message widget remote or its Storybook stories. |

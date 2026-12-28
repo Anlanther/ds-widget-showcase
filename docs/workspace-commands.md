@@ -41,7 +41,7 @@ npx nx build widgets-send-message
 npx nx run-many -t build --skip-nx-cache
 ```
 
-Build the static Storybook:
+Build the workspace Storybook static catalog:
 
 ```sh
 npx nx run design-system:build-storybook
@@ -174,7 +174,7 @@ Serve built showcase and widget remotes:
 npx nx run-many -t serve-static -p showcase widgets-send-message
 ```
 
-Start Storybook for the design system:
+Start the workspace Storybook catalog for the design system, widget-kit, widget-frame and widget remotes:
 
 ```sh
 npx nx run design-system:storybook

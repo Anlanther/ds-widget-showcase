@@ -53,6 +53,7 @@
         "@rspack/core": "^2.0.4",
         "@rspack/dev-server": "^2.2.3",
         "@schematics/angular": "~22.3.0",
+        "@storybook/addon-docs": "^10.6.11",
         "@storybook/angular-vite": "^10.6.2",
         "@swc/helpers": "~0.5.18",
         "@types/luxon": "^3.7.6",

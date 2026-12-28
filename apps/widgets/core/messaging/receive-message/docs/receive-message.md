@@ -23,6 +23,16 @@ It is an independent Module Federation remote under `apps/widgets/core/messaging
 - Saved state hydrates before the widget mounts; a saved empty list remains authoritative over the default state.
 - The widget records messages it received while mounted and subscribed; messages published while the widget was unmounted are not captured retroactively.
 
+## Storybook
+
+Widget Storybook files live under [storybook](../storybook/) and render the real `ReceiveMessage` with `WidgetStoryHost` from `@workspace/storybook`.
+[receive-message.mocks.ts](../storybook/receive-message.mocks.ts) owns Receive Message story args, frame presets, and the `receive-message.host.onAction` Actions spy.
+[receive-message.stories.ts](../storybook/receive-message.stories.ts) surfaces the widget under `Widgets/Core/Messaging/Receive Message` with global autodocs, a `ResizableWidgetFrame` story, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, and `MobileViewport` stories.
+`ResizableWidgetFrame` exposes pixel `frameWidth` and `frameHeight` controls, a canvas drag-resize handle, independent `cols` and `rows` controls for the frame header size readout, and frame chrome controls so type chips, toolbar wrapping, and message scrolling can be inspected at different frame sizes.
+Host intents emitted by the widget content appear in Storybook's Actions panel through the mock `onAction` spy.
+Stories import the widget directly and need no backend or Module Federation runtime; root services run in memory and widget state stays session-only.
+Run `npx nx run design-system:storybook` and see [storybook.md](../../../../../../docs/storybook.md) for the shared catalog, docs addon, and validation conventions.
+
 ## Related code
 
 - [receive-message.ts](../src/app/receive-message.ts) - subscription management, channel display, and store integration.

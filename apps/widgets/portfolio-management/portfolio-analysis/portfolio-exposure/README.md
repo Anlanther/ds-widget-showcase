@@ -13,4 +13,5 @@ See [docs/index.md](./docs/index.md) for the full list of documents and summarie
 npm install
 npx nx build widgets-portfolio-exposure
 npx nx serve widgets-portfolio-exposure
+npx nx run design-system:storybook
 ```

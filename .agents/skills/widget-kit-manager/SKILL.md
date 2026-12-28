@@ -49,9 +49,10 @@ Follow [Promoting a widget-local component](../../../docs/shared-widget-componen
 3. Serve showcase with each consuming widget remote and verify the shared component in the host and in standalone previews at `sm`, `md`, and `lg` density, in every token library, and in both color schemes.
 4. Verify loading, error, retry, empty, keyboard focus, accessible names and reduced motion states.
 5. Verify coarse-pointer portrait and landscape mobile behavior in narrow containers, including 44px touch targets, 16px form text, viewport-contained overlays and no horizontal overflow.
-6. For grid changes, run `tests/widgets/core-grid.spec.ts`, keep AG Grid development validations enabled in development, treat AG Grid console errors and warnings as failures, and verify edited definitions and pagination against `ds-paginator`.
-7. For chart changes, run `npx nx run widgets-core-chart:e2e` and affected chart specs, verify chart modes, theme and density updates, persisted state, credits and mobile sizing, and treat Highcharts console errors and warnings as failures.
-8. Update docs with `doc-manager`, package README with `readme-manager`, and the widget-kit references when conventions change.
+6. Add or update the colocated component story and verify its Docs page, controls, and Actions in the shared Storybook catalog; run `npx nx run design-system:storybook` or `npx nx run design-system:build-storybook` and `npm run test:deploy-storybook`.
+7. For grid changes, run `tests/widgets/core-grid.spec.ts`, keep AG Grid development validations enabled in development, treat AG Grid console errors and warnings as failures, and verify edited definitions and pagination against `ds-paginator`.
+8. For chart changes, run `npx nx run widgets-core-chart:e2e` and affected chart specs, verify chart modes, theme and density updates, persisted state, credits and mobile sizing, and treat Highcharts console errors and warnings as failures.
+9. Update docs with `doc-manager`, package README with `readme-manager`, and the widget-kit references when conventions change.
 
 ## 6. Report
 

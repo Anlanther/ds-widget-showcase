@@ -13,4 +13,5 @@ See [docs/index.md](./docs/index.md) for the full list of documents and summarie
 npm install
 npx nx build widgets-credit-ratings
 npx nx serve widgets-credit-ratings
+npx nx run design-system:storybook
 ```

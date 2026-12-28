@@ -46,6 +46,14 @@ const WORKSPACE_ROOT = path.resolve(__dirname, "../../../../..");
 const NX_JSON_PATH = "nx.json";
 const requireFromHere = createRequire(__filename);
 
+function toTitleCase(value: string): string {
+    return value
+        .split("-")
+        .filter((word) => word.length > 0)
+        .map((word) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`)
+        .join(" ");
+}
+
 function parseTags(
     value: string | undefined,
     fallback: string,
@@ -204,6 +212,15 @@ export default function widgetLibraryGenerator(
 
     const baseName = widgetName;
     const baseNames = names(baseName);
+    const basePropertyName = baseName
+        .split("-")
+        .filter((word) => word.length > 0)
+        .map((word, index) =>
+            index === 0
+                ? word
+                : `${word.charAt(0).toUpperCase()}${word.slice(1)}`,
+        )
+        .join("");
     const widgetNames = names(widgetName);
     const containerName = `widgets_${widgetName}`.replace(
         /[^a-zA-Z0-9_$]/g,
@@ -271,7 +288,9 @@ export default function widgetLibraryGenerator(
         port,
         projectId,
         domainId,
+        domainTitle: toTitleCase(domainId),
         groupId,
+        groupTitle: toTitleCase(groupId),
         icon,
         iconLiteral: JSON.stringify(icon),
         metadataType,
@@ -284,6 +303,7 @@ export default function widgetLibraryGenerator(
         metadataConstantName: `${baseNames.constantName}_WIDGET_METADATA`,
         baseName,
         baseClassName: baseNames.className,
+        basePropertyName,
         constantName: baseNames.constantName,
     });
 

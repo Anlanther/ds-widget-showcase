@@ -13,14 +13,10 @@ const config: StorybookConfig = {
         "../../**/*.@(mdx|stories.@(js|jsx|ts|tsx))",
         "../../../widget-kit/**/*.@(mdx|stories.@(js|jsx|ts|tsx))",
         "../../../widget-frame/**/*.@(mdx|stories.@(js|jsx|ts|tsx))",
+        "../../../../apps/widgets/**/storybook/**/*.@(mdx|stories.@(js|jsx|ts|tsx))",
     ],
-    addons: [],
-    framework: {
-        name: "@storybook/angular-vite",
-        options: {
-            compodoc: false,
-        },
-    },
+    addons: ["@storybook/addon-docs"],
+    framework: "@storybook/angular-vite",
     viteFinal: (viteConfig) => {
         const existingAllow = viteConfig.server?.fs?.allow ?? [];
         return {

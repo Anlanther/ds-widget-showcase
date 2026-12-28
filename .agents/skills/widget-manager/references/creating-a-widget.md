@@ -32,6 +32,9 @@ bootstrap.ts
 widget.ts
 index.html
 styles.scss
+storybook/<name>.stories.ts
+storybook/<name>.mocks.ts
+storybook/tsconfig.json
 remote/remote-shell.ts
 app/<name>.{ts,html,scss}
 app/components/<child>/<child>.{ts,html,scss}
@@ -46,6 +49,8 @@ app/constants/<name>.metadata.ts
 - `widget.ts` default-exports the widget component and is exposed as `./Widget`.
 - `src/app/constants/<name>.metadata.ts` default-exports `WidgetMetadata` and is exposed as `./Metadata`.
 - Keep widget-level catalog metadata in that metadata file, not in showcase workspace tabs.
+- `storybook/<name>.stories.ts` renders the widget inside the host-owned frame through the shared `WidgetStoryHost`, exposes resizable and window frame stories, frame controls, and Actions, and imports `storybook/<name>.mocks.ts`.
+- `storybook/<name>.mocks.ts` holds widget story args, presets, action spies, and story-specific mock data; keep Storybook files and `storybook/tsconfig.json` outside `src/` so the production remote build stays scoped to `src/`.
 - Declare optional `publishes` and `subscribes` versioned interop wire values when the widget uses cross-widget messages.
 - The generated widget includes a working persisted state slice in `model`, `constants` and `store` files.
 - Keep widget-owned state types, defaults, schema versions, parsers and local state keys inside the widget.

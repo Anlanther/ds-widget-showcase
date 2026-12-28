@@ -84,6 +84,7 @@
 ## Stories, documentation, and validation
 
 - Colocated `<component>.stories.ts` added or updated with key states and variants, including resizable, maximized, and fill dialog stories when dialog behavior changes.
+- Storybook story canvas and generated Docs page render without errors, controls work, and callbacks log to the Actions panel.
 - Accent stories cover multiple configured accent keys, the neutral fallback, and the no-accent default, including every token library in light and dark schemes and all three densities.
 - Package component doc updated in `libs/design-system/<domain>/docs/` with inputs, outputs, and behavior.
 - Icon changes place each built-in definition in exactly one category under `libs/design-system/icons/src/lib/categories/` and keep `DS_ICON_CATEGORIES` and `DS_DEFAULT_ICONS` in sync.
@@ -94,7 +95,7 @@
 - Lint and build pass for every affected package, widget remote, and `showcase` using the commands in `../SKILL.md`.
 - `npm run lint:styles` passes with no new exceptions.
 - When the component affects showcase or widget visuals, `npm run test:visual` passes and any snapshot updates are reviewed.
-- Verified in Storybook and, when used by a widget, in showcase served with the relevant widget remotes.
+- Verified in the shared workspace Storybook, where `@storybook/angular-vite` provides in-process metadata extraction without Compodoc, and when used by a widget in showcase served with the relevant widget remotes.
 - Verified at all three root sizes, with every token library in light and dark color schemes, and with token and density overrides.
 - Verified interaction, keyboard, accessibility, and reduced-motion behavior.
 - Verified mobile portrait and landscape behavior with coarse-pointer emulation, 44px touch targets, 16px text-entry text, viewport-contained overlays, and no horizontal overflow.
