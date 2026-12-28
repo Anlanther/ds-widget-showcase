@@ -2,7 +2,7 @@
 
 Showcase renders every workspace's widgets on an angular-gridster2 grid with drag and resize support.
 The workspace sidebar, workspace management, and floating widget menu live in [workspace-sidebar.md](./workspace-sidebar.md), while state lifetime and persistence live in [state-persistence.md](./state-persistence.md).
-[workspace-page.ts](../src/app/features/workbench/workspace-page.ts) renders the active workspace tab and composes the workspace navigation, grids, widget menu, and editor dialogs.
+[workspace-page.ts](../src/app/features/workbench/workspace-page.ts) renders the active workspace tab and composes the workspace navigation, grids, widget menu, drag ghost, and editor dialogs.
 [workspace-sidebar.ts](../src/app/features/workbench/components/workspace-sidebar/workspace-sidebar.ts) owns the adjustable, collapsible workspace sidebar, its action section, and the admin-only scrolling layout toggle.
 [workspace-compact-bar.ts](../src/app/features/workbench/components/workspace-compact-bar/workspace-compact-bar.ts) renders the compact workspace header with the active workspace and drawer trigger.
 [workspace-drawer.ts](../src/app/features/workbench/components/workspace-drawer/workspace-drawer.ts) wraps the workspace sidebar in the compact overlay drawer with its header and close control.
@@ -13,7 +13,7 @@ The workspace sidebar, workspace management, and floating widget menu live in [w
 [remote-widget.ts](../src/app/features/workbench/components/remote-widget/remote-widget.ts) wraps the loaded remote content in the host-owned `app-widget-frame` from [@widget-frame/widget-frame](../../../libs/widget-frame/docs/widget-frame.md), including placement chrome, metadata badge, loading/error states, and frame actions.
 It passes only the content contract as the single `host` input, including identity and `onAction`, and forwards optional `dialog` context only when present so host-owned widget dialogs can render a remote widget without changing workspace placements.
 The host resolves `hideHeader` and `transparentBackground` from the placement override, then the widget metadata `frame` default, then `DEFAULT_WIDGET_FRAME_CONFIG`.
-[widget-menu.ts](../src/app/features/workbench/components/widget-menu/widget-menu.ts) owns the floating, movable widget menu opened from the workspace sidebar, including widget metadata, access filtering, placed counts, retry, and widget additions.
+[widget-menu.ts](../src/app/features/workbench/components/widget-menu/widget-menu.ts) owns the floating, movable widget menu opened from the workspace sidebar, including widget metadata, access filtering, placed counts, retry, click additions, and drag placement sources.
 [widget-editor-dialog.ts](../src/app/features/workbench/components/widget-editor-dialog/widget-editor-dialog.ts) owns the add and edit dialog for widget metadata and size.
 [workspace-editor-dialog.ts](../src/app/features/workbench/components/workspace-editor-dialog/workspace-editor-dialog.ts) owns the add and edit dialog for workspace catalog metadata.
 [workspace-delete-dialog.ts](../src/app/features/workbench/components/workspace-delete-dialog/workspace-delete-dialog.ts) owns the workspace deletion confirmation dialog.
@@ -35,6 +35,16 @@ The host resolves `hideHeader` and `transparentBackground` from the placement ov
 - App tabs open from catalog app cards, and their widgets are ensured from catalog workspace `widgetTypes` definitions after persisted workspace widgets and widget catalog metadata are ready; metadata, icon, and default size come from the widget remote metadata.
 - [widget-grid.constants.ts](../src/app/features/workbench/constants/widget-grid.constants.ts) defines the 12-column grid bounds, target row height, margin, computed minimum rows for the available grid height, and size limits shared by the grid and dialog.
 
+## Widget menu drag placement
+
+- [widget-placement-drag.store.ts](../src/app/features/workbench/state/widget-placement-drag/widget-placement-drag.store.ts) is provided by `WorkspacePage` and owns the transient active drag source, pointer position, registered drop targets, and resolved preview for one workspace tab; it is never persisted.
+- Mouse, touch, and pen users drag a visible menu item directly after a small movement threshold, while a click or tap still adds the widget to the workspace.
+- `WidgetPlacementDragStore` delegates pointer coordinates to the active workspace grid target. `WorkspaceGridCanvas` resolves desktop cells from Gridster's column and row geometry, including the current scroll offset in scrolling layouts, while `WorkspaceGridStack` acts as a whole-stack drop target in compact mode.
+- The preview uses the same placement calculation as the commit: the widget's default size is clamped to the 12-column grid, edge drops clamp to the largest valid top-left position, and drops over occupied space resolve to the nearest available legal cell through `findNearestAvailableLayout()`.
+- `WorkbenchStore.addWidgetFromDefinition()` accepts an optional preferred position for dropped widgets and persists through the existing save queue; dropped instances receive normal UUIDs, metadata, and placed counts.
+- Releasing outside the workspace, pressing Escape, or a pointer cancel clears the drag session without adding a widget. Dragging requires `manageWidgets`, locked entries cannot be dragged, and hidden entries remain absent from the menu.
+- In compact mode the docked menu becomes transparent while dragging so the stack and its drop overlay are visible, then restores after the drop or cancellation. A stack drop uses the normal available-layout placement rather than shifting existing card layouts.
+
 ## Widget collapse
 
 - Every host-owned workspace frame shows a header collapse toggle and forwards the collapse action directly to the host; the toggle remains available to every role and on locked widgets because collapse is a personal view preference rather than a layout mutation.
@@ -54,7 +64,8 @@ The host resolves `hideHeader` and `transparentBackground` from the placement ov
 - `WorkspaceGrid` switches to `WorkspaceGridStack` in compact mode, which renders widgets as a vertically scrolling full-width stack inside the workspace grid area instead of Gridster, ordered by layout `y` then `x`.
 - Each expanded stacked card derives its height from the saved row count through `widgetStackHeightForRows()`, collapsed cards use `WIDGET_STACK_COLLAPSED_HEIGHT`, and both keep the persisted 12-column layout unchanged, so desktop Gridster behavior and stored layouts stay compatible.
 - Workspace admins can reorder stacked widgets with move up and move down buttons; `WorkspaceGridStack` emits the new upper and lower widget pair and `WorkspaceGrid` swaps layouts through `findAvailableLayout` so the pair stays non-overlapping while other widgets keep their positions.
-- The widget menu renders docked to the workspace main area in compact mode, hiding drag and collapse controls, and dialogs use the responsive `ds-dialog` bottom-sheet presentation below `sm`.
+- The widget menu renders docked to the workspace main area in compact mode, hiding menu-position drag and collapse controls, and dialogs use the responsive `ds-dialog` bottom-sheet presentation below `sm`.
+- Dragging a widget item in compact mode temporarily hides the docked menu so the compact stack and its drop overlay are visible, while the item itself remains the touch drag source.
 - Above `lg`, the existing resizable sidebar, Gridster 12-column layout, drag handles, and resize handles remain; the sidebar scrolling layout toggle is not rendered in the compact drawer because the stack already scrolls.
 - Compact viewports use the mobile stacked layout instead of the desktop Gridster layout; see [ADR 0006](../../../docs/adr/0006-showcase-shell-workbench-and-mobile.md).
 
@@ -79,7 +90,7 @@ The host resolves `hideHeader` and `transparentBackground` from the placement ov
 
 ## Grid and dialog behavior
 
-- Widget drag starts only from the `.widget-drag-handle` drag handle inside the widget frame header because `draggable.ignoreContent` is enabled, keeping widget controls and inputs interactive.
+- Placing a new widget from the widget menu uses the host pointer drag session and its drop preview; dragging an existing placement still starts only from the `.widget-drag-handle` drag handle inside the widget frame header because `draggable.ignoreContent` is enabled, keeping widget controls and inputs interactive.
 - A placement with `hideHeader` has no drag handle, so it cannot be dragged from the header; resize handles and the widget editor remain available through the host.
 - The `workspace-widget-slot` loading placeholder uses the same transparent change for placements configured with `transparentBackground`, so the placeholder matches the frame that appears after the remote loads.
 - Resize handles are enabled on the east, south, and southeast edges for expanded widgets; gridster resize callbacks write the updated layout into `WorkbenchStore`.

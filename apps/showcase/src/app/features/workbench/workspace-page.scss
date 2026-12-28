@@ -42,6 +42,20 @@
     display: none;
 }
 
+.workspace-page__drag-ghost {
+    @include ds.surface($background: surface-raised, $radius: md, $shadow: md);
+    @include ds.heading-md();
+    position: fixed;
+    z-index: var(--ds-z-toast);
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-2);
+    max-width: calc(var(--ds-space-8) * 8);
+    padding: var(--ds-space-2) var(--ds-space-3);
+    pointer-events: none;
+    transform: translate(var(--ds-space-3), var(--ds-space-3));
+}
+
 @include ds.breakpoint-down(lg) {
     :host {
         flex-direction: column;

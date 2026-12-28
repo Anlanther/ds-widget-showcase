@@ -62,6 +62,8 @@ The Storybook suite in `tests/storybook/storybook.spec.ts` runs against the buil
 Root and widget Playwright configs set `use.testIdAttribute: "data-test"`, so tests use `getByTestId` directly.
 Prefer `getByTestId` for application and widget elements, and keep role locators for overlay options and third-party DOM such as AG Grid and Gridster internals.
 The root config reads `PLAYWRIGHT_STATE_FILE` and defaults to `tmp/playwright-visual/state.json`; each suite uses `tmp/playwright-<suiteId>/state.json`.
+When a change alters frame ownership, shared UI behavior, or another visible widget contract, update the owning page objects and specs in the same change instead of leaving assertions coupled to the previous DOM or visibility rule.
+Shared library changes that alter widget bundles also invalidate release fixture digests, so verify the affected release fixtures before relying on the release suite.
 
 ## Local server lifecycle
 

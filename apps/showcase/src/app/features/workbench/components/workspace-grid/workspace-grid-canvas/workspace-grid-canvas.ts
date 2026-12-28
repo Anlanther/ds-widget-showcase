@@ -18,7 +18,16 @@ import {
     type GridsterConfig,
     type GridsterItemConfig,
 } from "angular-gridster2";
+import type { WidgetMetadata } from "@shared-state/shared-state";
+import { WIDGET_GRID_MARGIN } from "../../../constants/widget-grid.constants";
 import type { WorkspaceLayoutMode } from "../../../models/workbench.model";
+import { WidgetPlacementDragStore } from "../../../state/widget-placement-drag/widget-placement-drag.store";
+import type { WidgetPlacementDropPreview } from "../../../state/widget-placement-drag/widget-placement-drag.model";
+import {
+    findNearestAvailableLayout,
+    widgetDefaultSize,
+} from "../../../state/workbench/widget-layout";
+import { WorkbenchStore } from "../../../state/workbench/workbench.store";
 import type {
     WorkspaceGridLayoutChange,
     WorkspaceGridWidgetAction,
@@ -46,6 +55,8 @@ export class WorkspaceGridCanvas {
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly destroyRef = inject(DestroyRef);
     private readonly gridster = viewChild(Gridster);
+    private readonly placementDrag = inject(WidgetPlacementDragStore);
+    private readonly store = inject(WorkbenchStore);
     private readonly gridHeight = signal(0, {
         debugName: "workspaceGridCanvas.gridHeight",
     });
@@ -57,6 +68,10 @@ export class WorkspaceGridCanvas {
     readonly layoutMode = input<WorkspaceLayoutMode>("fit");
     readonly canManageWidgets = input<boolean>(false);
     readonly views = input.required<readonly WorkspaceWidgetView[]>();
+
+    private readonly workspaceWidgets = this.store.selectWorkspaceWidgets(
+        this.workspaceId,
+    );
 
     readonly layoutChange = output<WorkspaceGridLayoutChange>();
     readonly widgetAction = output<WorkspaceGridWidgetAction>();
@@ -81,6 +96,18 @@ export class WorkspaceGridCanvas {
         () => createGridsterOptions(this.gridHeight(), this.layoutMode()),
         { debugName: "workspaceGridCanvas.options" },
     );
+    protected readonly dropPreview =
+        computed<WidgetPlacementDropPreview | null>(
+            () => {
+                const preview = this.placementDrag.preview();
+                return preview &&
+                    preview.workspaceId === this.workspaceId() &&
+                    preview.kind === "grid"
+                    ? preview
+                    : null;
+            },
+            { debugName: "workspaceGridCanvas.dropPreview" },
+        );
 
     constructor() {
         let resizeFrame: number | null = null;
@@ -102,6 +129,23 @@ export class WorkspaceGridCanvas {
                 untracked(scheduleResize);
             },
             { debugName: "workspaceGridCanvas.resizeOnActivate" },
+        );
+        effect(
+            (onCleanup) => {
+                if (!this.active() || !this.canManageWidgets()) {
+                    return;
+                }
+                const target = {
+                    workspaceId: this.workspaceId(),
+                    resolveDrop: (
+                        clientX: number,
+                        clientY: number,
+                        definition: WidgetMetadata,
+                    ) => this.resolveDrop(clientX, clientY, definition),
+                };
+                onCleanup(this.placementDrag.registerTarget(target));
+            },
+            { debugName: "workspaceGridCanvas.dropTarget" },
         );
         const resizeObserver =
             typeof ResizeObserver === "undefined"
@@ -139,6 +183,57 @@ export class WorkspaceGridCanvas {
                 rows: event.item.rows,
             },
         });
+    }
+
+    private resolveDrop(
+        clientX: number,
+        clientY: number,
+        definition: WidgetMetadata,
+    ): WidgetPlacementDropPreview | null {
+        const gridster = this.gridster();
+        if (
+            !gridster ||
+            gridster.curColWidth <= 0 ||
+            gridster.curRowHeight <= 0
+        ) {
+            return null;
+        }
+        const rect = gridster.el.getBoundingClientRect();
+        if (
+            clientX < rect.left ||
+            clientX > rect.right ||
+            clientY < rect.top ||
+            clientY > rect.bottom
+        ) {
+            return null;
+        }
+        const x = gridster.pixelsToPositionX(
+            clientX - rect.left + gridster.el.scrollLeft,
+            Math.floor,
+            true,
+        );
+        const y = gridster.pixelsToPositionY(
+            clientY - rect.top + gridster.el.scrollTop,
+            Math.floor,
+            true,
+        );
+        const layout = findNearestAvailableLayout(
+            this.workspaceWidgets().map((widget) => widget.layout),
+            widgetDefaultSize(definition),
+            { x, y },
+        );
+        return {
+            workspaceId: this.workspaceId(),
+            kind: "grid",
+            layout,
+            bounds: {
+                left: layout.x * gridster.curColWidth,
+                top: layout.y * gridster.curRowHeight,
+                width: layout.cols * gridster.curColWidth - WIDGET_GRID_MARGIN,
+                height:
+                    layout.rows * gridster.curRowHeight - WIDGET_GRID_MARGIN,
+            },
+        };
     }
 
     private resizeGrid(): void {

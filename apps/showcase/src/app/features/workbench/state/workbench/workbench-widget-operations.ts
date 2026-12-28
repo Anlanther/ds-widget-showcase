@@ -7,6 +7,7 @@ import type {
 import {
     createWidgetUuid,
     findAvailableLayout,
+    resolveWidgetPlacement,
 } from "./widget-layout";
 
 export function toInstanceMetadata(
@@ -34,12 +35,14 @@ export function createPlacedWidget(
     widgets: readonly WorkspaceWidget[],
     widget: Omit<WorkspaceWidget, "layout">,
     size: WidgetSize,
+    preferred?: Pick<WidgetLayout, "x" | "y">,
 ): WorkspaceWidget {
     return {
         ...widget,
-        layout: findAvailableLayout(
+        layout: resolveWidgetPlacement(
             widgets.map((item) => item.layout),
             size,
+            preferred,
         ),
     };
 }
@@ -51,7 +54,8 @@ export function updateWidgetLayout(
     size: WidgetSize,
 ): WidgetLayout {
     const sizeChanged =
-        existing.layout.cols !== size.cols || existing.layout.rows !== size.rows;
+        existing.layout.cols !== size.cols ||
+        existing.layout.rows !== size.rows;
     return sizeChanged
         ? findAvailableLayout(
               widgets
@@ -70,10 +74,10 @@ export function replaceWorkspaceWidget(
         widget: WorkspaceWidget,
         widgets: readonly WorkspaceWidget[],
     ) => WorkspaceWidget | undefined,
-): { updated: WorkspaceWidget; widgets: readonly WorkspaceWidget[] } | undefined {
-    const existing = widgets?.find(
-        (widget) => widget.metadata.uuid === uuid,
-    );
+):
+    | { updated: WorkspaceWidget; widgets: readonly WorkspaceWidget[] }
+    | undefined {
+    const existing = widgets?.find((widget) => widget.metadata.uuid === uuid);
     if (!widgets || !existing) {
         return undefined;
     }

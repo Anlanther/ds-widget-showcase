@@ -6,13 +6,13 @@ import {
     layoutFitsViewport,
 } from "../models/layout.model";
 import { APP_URLS } from "../models/url.model";
-import { waitForWidgetRemotes } from "../utils/remotes";
+import { CORE_WIDGET_CONTAINERS, waitForWidgetRemotes } from "../utils/remotes";
 
 test.describe("workbench layout", () => {
     test.describe.configure({ timeout: 120000 });
 
     test.beforeAll(async () => {
-        await waitForWidgetRemotes();
+        await waitForWidgetRemotes(CORE_WIDGET_CONTAINERS);
     });
 
     test("collapsed sidebar lets widgets fill the workspace width", async ({

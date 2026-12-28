@@ -48,6 +48,7 @@ Workspace layout mode and metadata belong to shared workspace catalog configurat
 - Make the expanded sidebar resizable from `200` to `420` pixels with a default of `264` pixels through an accessible separator supporting pointer and keyboard input, and make the collapsed sidebar an icon rail.
 - Keep collapsed and width state in a route-scoped `WorkspaceSidebarStore` so it survives tab switches and resets on reload.
 - Keep the floating widget menu for searching and adding widgets, controlled by the sidebar button and closable from its header, the sidebar button, or workspace selection.
+- Let visible widget menu items be dragged onto the active workspace in addition to click-to-add, using the docked menu behavior and compact stack drop handling recorded below.
 - Keep workspace metadata (label, icon, description, optional badge and variant) in the shared catalog in [ADR 0007](./0007-state-persistence-auth-and-app-catalog.md), edited through the workspace editor and delete confirmation dialog; clearing a badge clears its variant too.
 
 ### Grid sizing, layout modes, and free placement
@@ -57,6 +58,9 @@ Workspace layout mode and metadata belong to shared workspace catalog configurat
 - Add `layoutMode: "fit" | "scroll"` to the shared workspace catalog record, defaulting to `"fit"` for new, existing, and seeded workspaces, persisted through workspace catalog endpoints, and only changeable by users with `manageWorkspaces`.
 - Fit mode (`GridType.Fit`) derives `minRows` from the measured height and target 72 pixel row height so workspaces fit the viewport without internal scrolling; scroll mode (`GridType.VerticalFixed` at the same row height) scrolls inside the workspace grid while the shell, page, sidebar, and frames stay viewport-fixed.
 - Keep the shell host at `100dvh` with `overflow: hidden`, keep workspace and grid wrappers constrained with `min-height: 0`, remove the grid's `480px` minimum height, keep the sidebar internally scrollable, and hide the layout-mode toggle in compact mode.
+- Use a WorkspacePage-scoped transient drag coordinator for widget menu placement instead of native HTML5 drag and drop or a new drag dependency; mouse, touch, and pen drags start directly from the menu item after a movement threshold.
+- Resolve desktop drop previews from Gridster's measured column and row geometry, include the scroller offset in scroll mode, clamp edge drops, and use `findNearestAvailableLayout()` for occupied cells so preview and commit share the same legal result. Compact drops target the whole stack and use normal available-layout placement.
+- Temporarily hide the docked compact menu during a widget drag so the stack drop overlay is visible, and restore it on drop or cancellation; click-to-add, Escape cancellation, outside drops, and pointer cancellation remain supported.
 
 ### Type-scoped widget collapse
 
@@ -93,12 +97,14 @@ Workspace layout mode and metadata belong to shared workspace catalog configurat
 - **Key collapse state per placement, store it in workspace-widgets or preferences, or unmount collapsed bodies** - rejected because collapse is type-scoped, available to all roles, and must keep widget internals alive.
 - **Reflow other widgets on collapse or keep drag enabled while collapsed** - rejected because it rewrites free placement gaps and complicates geometry.
 - **Rescale Gridster columns on narrow viewports or enable Gridster mobile stacking** - rejected because persisted layouts would need migration and responsive navigation and controls would stay cramped.
+- **Use native HTML5 drag and drop or add a drag library for menu placement** - rejected because native drag has inconsistent touch behavior and browser drag images, and pointer events already support the menu, grid preview, docked menu, and touch handle without a new dependency.
+- **Insert compact stack drops at an exact card index** - rejected for this interaction because it would require shifting persisted layouts for surrounding cards; compact drops use normal placement and existing move controls.
 - **Add a fourth touch density preset or force `maximum-scale=1`** - rejected because density presets are visual choices and disabling user zoom hurts accessibility.
 - **Create a second Storybook target for `widget-frame`** - rejected because the shared Storybook already discovers widget libraries; widget remotes also use the shared catalog through their `storybook/` folders, see [ADR 0013](./0013-storybook-docs-and-widget-stories.md).
 
 ## Consequences
 
-- Users can open apps from cards and URLs, keep tabs and workspaces alive, drag and resize with Gridster, choose per-workspace fit or scroll layouts, and collapse widgets by type across placements.
+- Users can open apps from cards and URLs, keep tabs and workspaces alive, drag and resize with Gridster, drag widgets from the menu onto the workspace, choose per-workspace fit or scroll layouts, and collapse widgets by type across placements.
 - More remotes stay loaded, hidden grids recalculate on activation, and only the active tab and workspace are interactive or exposed to assistive technology.
 - Fit mode displays saved gaps without compaction; scroll mode can place widgets below the viewport.
 - Compact mobile mode switches from Gridster to a stacked feed with move-button reordering, and desktop layout data stays unchanged.

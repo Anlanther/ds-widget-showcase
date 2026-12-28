@@ -15,7 +15,7 @@ import type {
     WidgetSize,
     WorkspaceWidget,
 } from "../../models/workbench.model";
-import { clampWidgetSize, normalizeWidgetLayout } from "./widget-layout";
+import { normalizeWidgetLayout, widgetDefaultSize } from "./widget-layout";
 import { WorkbenchPersistence } from "./workbench.persistence";
 import { WorkbenchSaveQueue } from "./workbench-save-queue";
 import {
@@ -152,6 +152,7 @@ export class WorkbenchStore {
     addWidgetFromDefinition(
         workspaceId: string,
         definition: WidgetMetadata,
+        preferred?: Pick<WidgetLayout, "x" | "y">,
     ): WorkspaceWidget | undefined {
         if (!this.catalog.entryFor(definition.type)) {
             return undefined;
@@ -164,10 +165,8 @@ export class WorkbenchStore {
                 icon: definition.icon,
                 iconTone: definition.iconTone,
             },
-            clampWidgetSize({
-                cols: definition.defaultCols,
-                rows: definition.defaultRows,
-            }),
+            widgetDefaultSize(definition),
+            preferred,
         );
     }
 
@@ -256,9 +255,10 @@ export class WorkbenchStore {
         workspaceId: string,
         widget: Omit<WorkspaceWidget, "layout">,
         size: WidgetSize,
+        preferred?: Pick<WidgetLayout, "x" | "y">,
     ): WorkspaceWidget {
         const widgets = this.widgets().get(workspaceId) ?? [];
-        const created = createPlacedWidget(widgets, widget, size);
+        const created = createPlacedWidget(widgets, widget, size, preferred);
         this.setWorkspaceWidgets(workspaceId, [...widgets, created]);
         return created;
     }

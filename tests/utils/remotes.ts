@@ -3,6 +3,17 @@ import { DateService } from "../../libs/date-service/src/index";
 
 const GATEWAY_URL = "http://localhost:4300";
 
+export const CORE_WIDGET_CONTAINERS = [
+    "widgets_receive_message",
+    "widgets_send_message",
+    "widgets_message_logger",
+    "widgets_showcase_console",
+    "widgets_core_grid",
+    "widgets_core_filter",
+    "widgets_core_chat",
+    "widgets_core_chart",
+] as const;
+
 export async function waitForWidgetRemotes(
     containers?: readonly string[],
     timeoutMs = 90000,

@@ -1,6 +1,6 @@
 import { expect, test } from "../fixtures/app-fixture";
 import { APP_URLS } from "../models/url.model";
-import { waitForWidgetRemotes } from "../utils/remotes";
+import { CORE_WIDGET_CONTAINERS, waitForWidgetRemotes } from "../utils/remotes";
 
 test.describe("showcase mobile portrait", () => {
     test.use({
@@ -164,6 +164,87 @@ test.describe("showcase mobile portrait", () => {
         await expect(menu).toHaveCount(0);
     });
 
+    test("drags a widget from the docked menu onto the compact stack", async ({
+        page,
+        authorizePage,
+        workspacePage,
+    }) => {
+        await workspacePage.openInteropabilityWorkspace(authorizePage);
+        const grid = workspacePage.activeGrid;
+        const stack = grid.getByTestId("wsgrid-stack");
+        await expect(stack).toBeVisible();
+        const before = await grid.getByTestId("wsgrid-stack-item").count();
+
+        await page.getByTestId("workspace-drawer-open").click();
+        const drawer = page.getByTestId("workspace-drawer");
+        await expect(drawer).toBeVisible();
+        await drawer.getByRole("button", { name: "Widgets" }).click();
+        const menu = page.getByTestId("wmenu-root");
+        await expect(menu).toHaveClass(/widget-menu--docked/);
+        await workspacePage.widgetMenu.search("Core Chart");
+
+        const item = page.getByTestId("wmenu-add-core-chart");
+        await expect(item).toBeVisible();
+        const itemBox = await item.boundingBox();
+        const stackBox = await stack.boundingBox();
+        if (!itemBox || !stackBox) {
+            throw new Error(
+                "Unable to measure the widget drag source or stack.",
+            );
+        }
+        expect(itemBox.width).toBeGreaterThanOrEqual(44);
+        expect(itemBox.height).toBeGreaterThanOrEqual(44);
+
+        const start = {
+            x: itemBox.x + itemBox.width / 2,
+            y: itemBox.y + itemBox.height / 2,
+        };
+        const target = {
+            x: stackBox.x + stackBox.width / 2,
+            y: stackBox.y + stackBox.height / 2,
+        };
+        const touchPoint = (x: number, y: number) => ({
+            x,
+            y,
+            id: 1,
+            radiusX: 1,
+            radiusY: 1,
+            force: 1,
+        });
+        const client = await page.context().newCDPSession(page);
+        await client.send("Input.dispatchTouchEvent", {
+            type: "touchStart",
+            touchPoints: [touchPoint(start.x, start.y)],
+        });
+        await client.send("Input.dispatchTouchEvent", {
+            type: "touchMove",
+            touchPoints: [touchPoint(start.x + 8, start.y + 8)],
+        });
+        await expect(menu).toHaveClass(/widget-menu--dragging-widget/);
+        for (const fraction of [0.25, 0.5, 0.75, 1]) {
+            await client.send("Input.dispatchTouchEvent", {
+                type: "touchMove",
+                touchPoints: [
+                    touchPoint(
+                        start.x + (target.x - start.x) * fraction,
+                        start.y + (target.y - start.y) * fraction,
+                    ),
+                ],
+            });
+        }
+        await expect(page.getByTestId("wsgrid-drop-preview")).toBeVisible();
+        await client.send("Input.dispatchTouchEvent", {
+            type: "touchEnd",
+            touchPoints: [],
+        });
+        await expect(grid.getByTestId("wsgrid-stack-item")).toHaveCount(
+            before + 1,
+        );
+        await expect(menu).toBeVisible();
+        await expect(menu).not.toHaveClass(/widget-menu--dragging-widget/);
+        await workspacePage.expectNoHorizontalOverflow();
+    });
+
     test("dialogs become bottom sheets and inputs avoid mobile zoom", async ({
         page,
         authorizePage,
@@ -292,7 +373,7 @@ test.describe("showcase mobile landscape", () => {
     test.describe.configure({ mode: "serial", timeout: 120000 });
 
     test.beforeAll(async () => {
-        await waitForWidgetRemotes();
+        await waitForWidgetRemotes(CORE_WIDGET_CONTAINERS);
     });
 
     test("compact workspace keeps the shell fixed to the viewport", async ({

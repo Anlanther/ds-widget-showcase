@@ -22,6 +22,12 @@
             "tier": "impacted"
         },
         {
+            "suiteId": "widget-drag-placement",
+            "specs": ["tests/shell/widget-drag-placement.spec.ts"],
+            "config": "root",
+            "tier": "impacted"
+        },
+        {
             "suiteId": "widget-dialogs",
             "specs": ["tests/shell/widget-dialogs.spec.ts"],
             "config": "root",

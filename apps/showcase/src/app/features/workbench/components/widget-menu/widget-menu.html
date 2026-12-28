@@ -34,7 +34,7 @@
         data-test="wmenu-close"
         label="Close widget menu"
         size="sm"
-        (clicked)="close.emit()"
+        (clicked)="closeMenu()"
     />
 </header>
 
@@ -145,6 +145,9 @@
                     <button
                         type="button"
                         class="widget-menu__item"
+                        [class.widget-menu__item--dragging]="
+                            draggingType() === entry.metadata.type
+                        "
                         [attr.data-test]="'wmenu-add-' + entry.metadata.type"
                         [disabled]="entry.access.level === 'locked'"
                         [attr.aria-label]="
@@ -154,7 +157,16 @@
                                   entry.metadata.name +
                                   ' widget to the workspace'
                         "
-                        (click)="add(entry)"
+                        [attr.aria-description]="
+                            entry.access.level === 'locked'
+                                ? null
+                                : 'Drag to place on the workspace, or press to add.'
+                        "
+                        (pointerdown)="onItemPointerDown($event, entry)"
+                        (pointermove)="onPointerMove($event)"
+                        (pointerup)="onPointerEnd($event)"
+                        (pointercancel)="onPointerCancel($event)"
+                        (click)="add(entry, $event)"
                     >
                         <ds-icon-tile
                             [icon]="entry.metadata.icon"

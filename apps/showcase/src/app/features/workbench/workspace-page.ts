@@ -9,6 +9,7 @@ import {
 import { DsSnackbarService } from "@design-system/overlays";
 import {
     DsBanner,
+    DsIconTile,
     DsMediaQueryService,
     dsBreakpointDownQuery,
 } from "@design-system/ui";
@@ -39,6 +40,7 @@ import type {
 import { AppCatalogStore } from "../apps/state/app-catalog/app-catalog.store";
 import { DEFAULT_WORKSPACE_LAYOUT_MODE } from "../apps/models/catalog-app.model";
 import { AppChannelStore } from "./state/app-channel/app-channel.store";
+import { WidgetPlacementDragStore } from "./state/widget-placement-drag/widget-placement-drag.store";
 import { WorkspaceSelectionStore } from "./state/workspace-selection/workspace-selection.store";
 import { WorkspaceSidebarStore } from "./state/workspace-sidebar/workspace-sidebar.store";
 import { WorkbenchStore } from "./state/workbench/workbench.store";
@@ -47,6 +49,7 @@ import { WorkbenchStore } from "./state/workbench/workbench.store";
     selector: "app-workspace-page",
     imports: [
         DsBanner,
+        DsIconTile,
         WidgetEditorDialog,
         WidgetMenu,
         WorkspaceCompactBar,
@@ -58,6 +61,7 @@ import { WorkbenchStore } from "./state/workbench/workbench.store";
     ],
     templateUrl: "./workspace-page.html",
     styleUrl: "./workspace-page.scss",
+    providers: [WidgetPlacementDragStore],
 })
 export class WorkspacePage {
     private readonly state = inject(SharedStateService);
@@ -73,6 +77,7 @@ export class WorkspacePage {
     private readonly snackbar = inject(DsSnackbarService);
 
     protected readonly sidebar = inject(WorkspaceSidebarStore);
+    protected readonly widgetDrag = inject(WidgetPlacementDragStore);
 
     readonly tab = input.required<TabConfig>();
     readonly visible = input(true);
