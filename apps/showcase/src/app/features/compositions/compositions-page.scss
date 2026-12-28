@@ -12,6 +12,11 @@
     @include ds.stack(5);
 }
 
+.composer__toolbar {
+    display: flex;
+    justify-content: flex-start;
+}
+
 .composer__layout {
     display: grid;
     grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);

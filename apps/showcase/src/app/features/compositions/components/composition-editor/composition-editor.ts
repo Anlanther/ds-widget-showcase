@@ -34,6 +34,7 @@ import { CompositionWorkspaceEditor } from "../composition-workspace-editor/comp
 interface EditorSource {
     readonly definition: CompositionDefinition | undefined;
     readonly isNew: boolean;
+    readonly initialAppId: string | undefined;
 }
 
 function cloneDefinition(
@@ -60,12 +61,21 @@ export class CompositionEditor {
 
     readonly definition = input<CompositionDefinition | undefined>(undefined);
     readonly isNew = input(false);
+    readonly initialAppId = input<string | undefined>(undefined);
     readonly exportRequested = output<string>();
+
+    protected readonly environment = this.store.environment;
+    protected readonly saving = this.store.saving;
+    protected readonly catalogueEntries = this.store.catalogueEntries;
+    protected readonly apps = computed(() => this.appCatalog.apps(), {
+        debugName: "compositionEditor.apps",
+    });
 
     private readonly source = computed<EditorSource>(
         () => ({
             definition: this.definition(),
             isNew: this.isNew(),
+            initialAppId: this.initialAppId(),
         }),
         { debugName: "compositionEditor.source" },
     );
@@ -74,10 +84,19 @@ export class CompositionEditor {
         CompositionDefinition
     >({
         source: this.source,
-        computation: ({ definition }) =>
-            definition
-                ? cloneDefinition(definition)
-                : createDraftDefinition(undefined, new Map()),
+        computation: ({ definition, initialAppId }) => {
+            if (definition) {
+                return cloneDefinition(definition);
+            }
+            const app = initialAppId
+                ? this.apps().find((item) => item.id === initialAppId)
+                : undefined;
+            const draft = createDraftDefinition(
+                app,
+                catalogueEntryLookup(this.catalogueEntries()),
+            );
+            return app ? { ...draft, workflowId: app.slug } : draft;
+        },
         debugName: "compositionEditor.draft",
     });
     protected readonly dirty = linkedSignal<EditorSource, boolean>({
@@ -94,17 +113,11 @@ export class CompositionEditor {
         debugName: "compositionEditor.activeWorkspaceKey",
     });
 
-    protected readonly environment = this.store.environment;
-    protected readonly saving = this.store.saving;
-    protected readonly catalogueEntries = this.store.catalogueEntries;
     protected readonly publication = computed(() => {
         const definition = this.definition();
         return definition
             ? this.store.publicationFor(definition.workflowId)
             : undefined;
-    });
-    protected readonly apps = computed(() => this.appCatalog.apps(), {
-        debugName: "compositionEditor.apps",
     });
     protected readonly appOptions = computed(
         () =>

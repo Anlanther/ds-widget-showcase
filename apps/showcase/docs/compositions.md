@@ -18,9 +18,11 @@ The backend contract and state model live in [local-backend.md](../../../tools/l
 ## Page layout
 
 [compositions-page.ts](../src/app/features/compositions/compositions-page.ts) and [compositions-page.html](../src/app/features/compositions/compositions-page.html) own the page state, selected workflow, environment selector, banners and list.
-The list shows each shared composition's workflow ID, app name, owner project, workspace count, current draft revision and publication state for the selected `development` or `preview` environment.
+The list shows every visible catalog app: app names are the row titles, and composition rows show the workflow ID, owner project, workspace count, current draft revision and publication state for the selected `development` or `preview` environment, while catalog apps without a composition show the `No composition yet` badge and a `Create composition` action.
+The summary badge sits in the page header beside `New composition`, and the environment selector, refresh and import actions sit in a toolbar below the header.
 The editor appears beside the list on wide screens and stacks below it at the `lg` breakpoint; an empty state asks the author to select or create a composition.
 The `New composition` action starts a draft with an editable workflow ID, app select, maintainable owner project select and app-derived workspaces.
+Choosing `Create composition` on an app without a composition preselects that app's workspaces and prefills the workflow ID from the app slug.
 Saving a new composition selects it in the list, and the page shows status and validation error banners from `CompositionsStore`.
 
 ## Editor, placements and required links

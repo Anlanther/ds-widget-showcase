@@ -18,30 +18,6 @@
         >
             {{ summary() }}
         </ds-badge>
-        <ds-select
-            data-test="composer-environment"
-            ariaLabel="Publication environment"
-            [options]="environmentOptions"
-            [value]="store.environment()"
-            (valueChange)="onEnvironmentChange($event)"
-        />
-        <ds-button
-            variant="outline"
-            iconStart="refresh"
-            data-test="composer-refresh"
-            [disabled]="store.loading()"
-            (clicked)="store.reload()"
-        >
-            Refresh
-        </ds-button>
-        <ds-button
-            variant="outline"
-            iconStart="upload"
-            data-test="composer-import"
-            (clicked)="openImport()"
-        >
-            Import JSON
-        </ds-button>
         <ds-button
             variant="primary"
             iconStart="plus"
@@ -66,12 +42,41 @@
     </ds-banner>
     }
 
+    <div class="composer__toolbar" data-test="composer-toolbar">
+        <ds-inline [wrap]="true" [gap]="2" align="center">
+            <ds-select
+                data-test="composer-environment"
+                ariaLabel="Publication environment"
+                [options]="environmentOptions"
+                [value]="store.environment()"
+                (valueChange)="onEnvironmentChange($event)"
+            />
+            <ds-button
+                variant="outline"
+                iconStart="refresh"
+                data-test="composer-refresh"
+                [disabled]="store.loading()"
+                (clicked)="store.reload()"
+            >
+                Refresh
+            </ds-button>
+            <ds-button
+                variant="outline"
+                iconStart="upload"
+                data-test="composer-import"
+                (clicked)="openImport()"
+            >
+                Import JSON
+            </ds-button>
+        </ds-inline>
+    </div>
+
     <div class="composer__layout">
         <aside class="composer__list" data-test="composer-list">
             <header class="composer__list-header">
-                <h2>Shared definitions</h2>
+                <h2>Apps</h2>
                 <span class="composer__meta" data-test="composer-count">
-                    {{ store.compositions().length }} total
+                    {{ rows().length }} total
                 </span>
             </header>
 
@@ -81,18 +86,18 @@
                 [loading]="true"
                 description="Loading shared compositions..."
             />
-            } @else if (store.compositions().length === 0) {
+            } @else if (rows().length === 0) {
             <ds-empty-state
                 data-test="composer-empty"
                 [framed]="true"
                 icon="layers"
-                heading="No shared compositions"
-                description="Create a composition or import a versioned export to get started."
+                heading="No apps available"
+                description="Create an app or import a versioned composition export to get started."
             />
             } @else {
             <div class="composer__rows" data-test="composer-rows">
-                @for ( composition of store.compositions(); track
-                composition.workflowId ) {
+                @for ( row of rows(); track row.key ) { @if ( row.composition;
+                as composition ) {
                 <article
                     class="composer-row"
                     [class.composer-row--selected]="
@@ -102,9 +107,9 @@
                 >
                     <header class="composer-row__header">
                         <div class="composer-row__title">
-                            <strong>{{ composition.workflowId }}</strong>
+                            <strong>{{ row.appName }}</strong>
                             <span class="composer__meta"
-                                >{{ appName(composition.appId) }}</span
+                                >{{ composition.workflowId }}</span
                             >
                         </div>
                         <ds-badge variant="outline" size="sm">
@@ -114,8 +119,8 @@
                     <div class="composer-row__meta">
                         <span>Owner: {{ composition.ownerProjectId }}</span>
                         <span>
-                            {{ composition.workspaces.length }} workspace{{
-                            composition.workspaces.length === 1 ? "" : "s" }}
+                            {{ row.workspaceCount }} workspace{{
+                            row.workspaceCount === 1 ? "" : "s" }}
                         </span>
                     </div>
                     <ds-inline [wrap]="true" [gap]="1" align="center">
@@ -173,7 +178,51 @@
                         </ds-button>
                     </footer>
                 </article>
-                }
+                } @else {
+                <article
+                    class="composer-row"
+                    [attr.data-test]="'composer-app-' + row.appSlug"
+                >
+                    <header class="composer-row__header">
+                        <div class="composer-row__title">
+                            <strong>{{ row.appName }}</strong>
+                            <span class="composer__meta"
+                                >{{ row.appSlug }}</span
+                            >
+                        </div>
+                    </header>
+                    <div class="composer-row__meta">
+                        <span>
+                            {{ row.workspaceCount }} workspace{{
+                            row.workspaceCount === 1 ? "" : "s" }}
+                        </span>
+                    </div>
+                    <ds-inline [wrap]="true" [gap]="1" align="center">
+                        <ds-badge
+                            variant="outline"
+                            size="sm"
+                            [attr.data-test]="
+                                'composer-no-composition-' + row.appSlug
+                            "
+                        >
+                            No composition yet
+                        </ds-badge>
+                    </ds-inline>
+                    <footer class="composer-row__actions">
+                        <ds-button
+                            variant="outline"
+                            size="sm"
+                            iconStart="plus"
+                            [attr.data-test]="
+                                'composer-create-app-' + row.appSlug
+                            "
+                            (clicked)="startCreate(row.appId)"
+                        >
+                            Create composition
+                        </ds-button>
+                    </footer>
+                </article>
+                } }
             </div>
             }
         </aside>
@@ -182,6 +231,7 @@
             @if (creating()) {
             <app-composition-editor
                 [isNew]="true"
+                [initialAppId]="createAppId() ?? undefined"
                 (exportRequested)="openExport($event)"
             />
             } @else if (selectedDefinition(); as definition) {

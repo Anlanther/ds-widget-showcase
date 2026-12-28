@@ -24,7 +24,7 @@
     <div class="compedit__link-list">
         @for (link of links(); track $index) {
         <ds-card variant="outlined" padding="sm" data-test="compedit-link">
-            <ds-stack [gap]="2" align="end">
+            <div class="compedit__link-row">
                 <ds-input
                     data-test="compedit-link-message"
                     label="Message"
@@ -54,7 +54,7 @@
                     data-test="compedit-link-remove"
                     (clicked)="removeLink($index)"
                 />
-            </ds-stack>
+            </div>
         </ds-card>
         }
     </div>
