@@ -1,0 +1,59 @@
+@use "index" as ds;
+
+:host {
+    display: inline-flex;
+    font-family: var(--ds-font-family);
+}
+
+.ds-popover__panel {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: min(
+        var(--ds-popover-width, calc(var(--ds-size-base) * 28)),
+        calc(100vw - var(--ds-space-5) * 2)
+    );
+    max-height: min(
+        var(--ds-popover-max-height, 75vh),
+        calc(var(--ds-size-base) * 34)
+    );
+
+    @supports (height: 100dvh) {
+        max-height: min(
+            var(--ds-popover-max-height, 75dvh),
+            calc(var(--ds-size-base) * 34)
+        );
+    }
+    overflow: hidden;
+    border: 1px solid var(--ds-color-border);
+    border-radius: var(--ds-radius-lg);
+    background: var(--ds-color-surface-raised);
+    color: var(--ds-color-text);
+    box-shadow: var(--ds-shadow-md);
+    font-family: var(--ds-font-family);
+}
+
+.ds-popover__header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-3);
+    padding: var(--ds-space-3) var(--ds-space-4);
+    border-bottom: 1px solid var(--ds-color-border);
+}
+
+.ds-popover__heading {
+    @include ds.inline(2, center, flex-start, wrap);
+    min-width: 0;
+}
+
+.ds-popover__title {
+    @include ds.heading(md);
+}
+
+.ds-popover__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+}

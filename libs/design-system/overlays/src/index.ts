@@ -1,4 +1,5 @@
 export * from "./lib/menu/menu";
+export * from "./lib/popover/popover";
 export * from "./lib/overlay/overlay";
 export * from "./lib/dialog/dialog";
 export * from "./lib/bottom-sheet/bottom-sheet";

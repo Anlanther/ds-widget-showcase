@@ -1,5 +1,5 @@
 import { TitleCasePipe } from "@angular/common";
-import { Component, inject, input, output } from "@angular/core";
+import { Component, inject } from "@angular/core";
 import { DsDatePipe } from "@design-system/pipes";
 import {
     DsBadge,
@@ -21,17 +21,9 @@ import { NotificationCenterService } from "../../../core/state/notification-cent
     ],
     templateUrl: "./notification-panel.html",
     styleUrl: "./notification-panel.scss",
-    host: {
-        "[attr.id]": "id()",
-        role: "dialog",
-        "aria-label": "Notifications",
-    },
 })
 export class NotificationPanel {
     private readonly center = inject(NotificationCenterService);
-
-    readonly id = input<string>("showcase-notification-panel");
-    readonly dismiss = output<void>();
 
     protected readonly notifications = this.center.notifications;
     protected readonly unreadCount = this.center.unreadCount;
@@ -50,9 +42,5 @@ export class NotificationPanel {
 
     protected clear(): void {
         this.center.clear();
-    }
-
-    protected close(): void {
-        this.dismiss.emit();
     }
 }

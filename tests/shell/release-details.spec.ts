@@ -7,7 +7,7 @@ test.describe("shell release details", () => {
         await waitForWidgetRemotes();
     });
 
-    test("opens on LOCAL and loads development and preview release details", async ({
+    test("shows local runtime metadata and loaded widgets", async ({
         page,
         authorizePage,
         shellPage,
@@ -18,48 +18,33 @@ test.describe("shell release details", () => {
         await shellPage.openReleaseDetails();
 
         const dialog = page.getByRole("dialog", { name: "Release details" });
-        await expect(dialog.getByTestId("shell-release-env-badge")).toHaveText(
-            "LOCAL",
-        );
         await expect(
-            dialog.getByTestId("shell-release-build-environment"),
-        ).toHaveText("LOCAL");
+            dialog.getByTestId("shell-release-runtime-badge"),
+        ).toHaveText("Local");
         await expect(
-            dialog.getByTestId("shell-release-local-widget-core-grid"),
-        ).toBeVisible();
-
-        await shellPage.selectReleaseEnvironment("DEVELOPMENT");
-        await expect(dialog.getByTestId("shell-release-env-badge")).toHaveText(
-            "DEVELOPMENT",
-        );
-        const devRelease = dialog.getByTestId(
-            "shell-release-project-showcase-examples",
-        );
-        await expect(devRelease).toBeVisible();
-        await expect(devRelease).toContainText("showcase-examples-1.1.0");
-        await expect(devRelease).toContainText("1.1.0");
-
-        await shellPage.selectReleaseEnvironment("PREVIEW");
-        await expect(dialog.getByTestId("shell-release-env-badge")).toHaveText(
-            "PREVIEW",
-        );
+            dialog.getByTestId("shell-release-runtime-kind"),
+        ).toHaveText("Local");
         await expect(
-            dialog.getByTestId("shell-release-project-issuer-research"),
-        ).toContainText("issuer-research-1.2.0");
-
-        await shellPage.selectReleaseEnvironment("LOCAL");
-        await expect(dialog.getByTestId("shell-release-env-badge")).toHaveText(
-            "LOCAL",
-        );
+            dialog.getByTestId("shell-release-runtime-url"),
+        ).toContainText("http://localhost:4200/");
         await expect(
-            dialog.getByTestId("shell-release-local-widget-core-grid"),
+            dialog.getByTestId("shell-release-runtime-commit"),
+        ).toHaveText(/^\s*[0-9a-f]{7,40}\s*$/);
+        await expect(
+            dialog.getByTestId("shell-release-runtime-served-at"),
+        ).not.toContainText("Not recorded");
+        await expect(
+            dialog.getByTestId("shell-release-environment"),
+        ).toHaveCount(0);
+        await expect(
+            dialog.getByTestId("shell-release-widget-core-grid"),
         ).toBeVisible();
 
         await shellPage.closeReleaseDetails();
         await shellPage.openReleaseDetails();
-        await expect(dialog.getByTestId("shell-release-env-badge")).toHaveText(
-            "LOCAL",
-        );
+        await expect(
+            dialog.getByTestId("shell-release-runtime-badge"),
+        ).toHaveText("Local");
     });
 
     test("Escape and close restore focus to the help button", async ({

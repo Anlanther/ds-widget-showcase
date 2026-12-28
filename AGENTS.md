@@ -86,3 +86,4 @@ These are common instructions for agents used in this project.
 - Run Nx commands non-interactively in agent terminals with `NX_TUI=false` or `--output-style=stream`; set `NX_DAEMON=false` when the daemon cannot create sockets.
 - Prefer targeted project lint, build and test commands before broad checks, and inspect only the failing tail of long output after a failure.
 - When editing repeated fixture or import blocks, anchor on unique surrounding context or rewrite the small file, then verify the insertion point before continuing.
+- Use the `gh` CLI instead of web scraping or raw HTTP calls to inspect repository metadata, PR status, and workflow failures.

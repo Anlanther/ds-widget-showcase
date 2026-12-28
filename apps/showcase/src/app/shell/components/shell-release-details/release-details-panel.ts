@@ -1,14 +1,5 @@
-import {
-    Component,
-    computed,
-    inject,
-    input,
-    output,
-    signal,
-} from "@angular/core";
+import { Component, computed, inject, input } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
-import { DsSelect } from "@design-system/forms";
-import type { DsSelectValue } from "@design-system/forms";
 import { DsSnackbarService } from "@design-system/overlays";
 import { DsDatePipe } from "@design-system/pipes";
 import {
@@ -18,7 +9,6 @@ import {
     DsButton,
     DsDefinitionItem,
     DsDefinitionList,
-    DsIconButton,
     DsSpinner,
 } from "@design-system/ui";
 import { from, of } from "rxjs";
@@ -26,20 +16,20 @@ import { OAuthApi } from "../../../core/backend/oauth-api";
 import { getRuntimeConfig } from "../../../core/config/runtime-config";
 import { WidgetCatalog } from "../../../core/federation/widget-catalog";
 import { AccessService } from "../../../core/state/access.service";
-import {
-    DEFAULT_SHOWCASE_RELEASE_ENVIRONMENT,
-    RELEASE_ENVIRONMENT_OPTIONS,
-    isShowcaseReleaseEnvironment,
-    releaseEnvironmentLabel,
-} from "../../models/release-details.model";
+import { resolveShowcaseRuntimeKind } from "../../models/release-details.model";
 import type {
-    EnvironmentReleaseDetails,
-    LocalReleaseDetails,
-    ReleaseWidgetDetails,
-    ShowcaseBuildSummary,
-    ShowcaseReleaseEnvironment,
+    LoadedWidgetCatalog,
+    RunningAppDetails,
 } from "../../models/release-details.model";
-import { ReleaseDetailsPersistence } from "../../services/release-details.persistence";
+
+function resolveAppUrl(): string {
+    try {
+        const base = new URL(document.baseURI);
+        return `${base.origin}${base.pathname}`;
+    } catch {
+        return window.location.origin;
+    }
+}
 
 @Component({
     selector: "app-release-details-panel",
@@ -51,65 +41,51 @@ import { ReleaseDetailsPersistence } from "../../services/release-details.persis
         DsDatePipe,
         DsDefinitionItem,
         DsDefinitionList,
-        DsIconButton,
-        DsSelect,
         DsSpinner,
     ],
     templateUrl: "./release-details-panel.html",
     styleUrl: "./release-details-panel.scss",
-    host: {
-        "[attr.id]": "id()",
-        role: "dialog",
-        "aria-label": "Release details",
-    },
 })
 export class ReleaseDetailsPanel {
     private readonly catalog = inject(WidgetCatalog);
-    private readonly persistence = inject(ReleaseDetailsPersistence);
     private readonly oauth = inject(OAuthApi);
     private readonly access = inject(AccessService);
     private readonly snackbar = inject(DsSnackbarService);
 
-    readonly id = input<string>("showcase-release-details-panel");
-    readonly dismiss = output<void>();
+    readonly runtimeLabel = input.required<string>();
+    readonly active = input<boolean>(false);
 
-    protected readonly environmentOptions = RELEASE_ENVIRONMENT_OPTIONS;
-    protected readonly environment = signal<ShowcaseReleaseEnvironment>(
-        DEFAULT_SHOWCASE_RELEASE_ENVIRONMENT,
-        { debugName: "releaseDetailsPanel.environment" },
-    );
     protected readonly isAdmin = this.access.isWorkspaceAdmin;
-    protected readonly selectedEnvironmentLabel = computed(
-        () => releaseEnvironmentLabel(this.environment()),
-        { debugName: "releaseDetailsPanel.selectedEnvironmentLabel" },
-    );
-
-    private readonly environmentResource = rxResource({
-        params: () => ({ environment: this.environment() }),
-        stream: ({ params }) =>
-            params.environment === "local"
-                ? of(null)
-                : this.persistence.loadEnvironment(params.environment),
-        debugName: "releaseDetailsPanel.environmentDetails",
-    });
 
     private readonly adminTokensResource = rxResource({
-        params: () => this.isAdmin(),
+        params: () => ({
+            active: this.active(),
+            isAdmin: this.isAdmin(),
+        }),
         stream: ({ params }) =>
-            params ? from(this.oauth.readAdminTokens()) : of(null),
+            params.active && params.isAdmin
+                ? from(this.oauth.readAdminTokens())
+                : of(null),
         debugName: "releaseDetailsPanel.adminTokens",
     });
 
-    protected readonly buildSummary = computed<ShowcaseBuildSummary>(
+    protected readonly appDetails = computed<RunningAppDetails>(
         () => {
             const config = getRuntimeConfig();
             const release = config.release;
             return {
-                environment: release.environment,
+                runtimeKind: resolveShowcaseRuntimeKind(
+                    release.environment,
+                    window.location.hostname,
+                ),
+                url: resolveAppUrl(),
                 version: release.version,
                 commit: release.commit,
+                servedAt: release.servedAt,
                 builtAt: release.builtAt,
-                releaseTag: release.releaseTag,
+                deployedAt: release.deployedAt,
+                deploymentTag: release.deploymentTag,
+                deploymentUrl: release.deploymentUrl,
                 discoveryMode: config.catalogueUrl ? "catalogue" : "manifest",
                 sourceUrl: config.catalogueUrl || config.remoteManifestUrl,
                 apiBaseUrl: config.apiBaseUrl,
@@ -119,45 +95,52 @@ export class ReleaseDetailsPanel {
                 catalogueRevision: this.catalog.catalogueRevision() ?? null,
             };
         },
-        { debugName: "releaseDetailsPanel.buildSummary" },
+        { debugName: "releaseDetailsPanel.appDetails" },
     );
 
-    protected readonly buildEnvironmentLabel = computed(
-        () => releaseEnvironmentLabel(this.buildSummary().environment),
-        { debugName: "releaseDetailsPanel.buildEnvironmentLabel" },
+    protected readonly runtimeKind = computed(
+        () => this.appDetails().runtimeKind,
+        { debugName: "releaseDetailsPanel.runtimeKind" },
     );
 
-    protected readonly buildDiscoveryLabel = computed(
+    protected readonly isLocal = computed(
+        () => this.runtimeKind() === "local",
+        {
+            debugName: "releaseDetailsPanel.isLocal",
+        },
+    );
+
+    protected readonly configDiscoveryLabel = computed(
         () =>
-            this.buildSummary().discoveryMode === "catalogue"
+            this.appDetails().discoveryMode === "catalogue"
                 ? "Deployed catalogue"
                 : "Local manifest",
-        { debugName: "releaseDetailsPanel.buildDiscoveryLabel" },
+        { debugName: "releaseDetailsPanel.configDiscoveryLabel" },
     );
 
-    protected readonly buildCatalogueLabel = computed(
+    protected readonly configCatalogueLabel = computed(
         () => {
-            const summary = this.buildSummary();
+            const details = this.appDetails();
             if (
-                summary.catalogueEnvironment === null &&
-                summary.catalogueRevision === null
+                details.catalogueEnvironment === null &&
+                details.catalogueRevision === null
             ) {
                 return "Not available";
             }
-            return `${summary.catalogueEnvironment ?? "Unknown"} (revision ${summary.catalogueRevision ?? "n/a"})`;
+            return `${details.catalogueEnvironment ?? "Unknown"} (revision ${details.catalogueRevision ?? "n/a"})`;
         },
-        { debugName: "releaseDetailsPanel.buildCatalogueLabel" },
+        { debugName: "releaseDetailsPanel.configCatalogueLabel" },
     );
 
-    protected readonly buildApiLabel = computed(
+    protected readonly configApiLabel = computed(
         () => {
-            const summary = this.buildSummary();
-            return `${summary.apiBaseUrl || "Same origin"} (${summary.apiAuthMode})`;
+            const details = this.appDetails();
+            return `${details.apiBaseUrl || "Same origin"} (${details.apiAuthMode})`;
         },
-        { debugName: "releaseDetailsPanel.buildApiLabel" },
+        { debugName: "releaseDetailsPanel.configApiLabel" },
     );
 
-    protected readonly localDetails = computed<LocalReleaseDetails>(
+    protected readonly widgetDetails = computed<LoadedWidgetCatalog>(
         () => {
             const widgets = this.catalog.entries().map((entry) => ({
                 widgetType: entry.metadata.type,
@@ -178,11 +161,11 @@ export class ReleaseDetailsPanel {
                 })),
             };
         },
-        { debugName: "releaseDetailsPanel.localDetails" },
+        { debugName: "releaseDetailsPanel.widgetDetails" },
     );
 
-    protected readonly localCatalogLoading = this.catalog.loading;
-    protected readonly localCatalogError = computed(
+    protected readonly catalogLoading = this.catalog.loading;
+    protected readonly catalogError = computed(
         () => {
             const error = this.catalog.error();
             if (!error) {
@@ -190,33 +173,9 @@ export class ReleaseDetailsPanel {
             }
             return error instanceof Error
                 ? error.message
-                : "The local widget catalog could not be loaded.";
+                : "The widget catalog could not be loaded.";
         },
-        { debugName: "releaseDetailsPanel.localCatalogError" },
-    );
-
-    protected readonly environmentLoading = this.environmentResource.isLoading;
-    protected readonly environmentDetails =
-        computed<EnvironmentReleaseDetails | null>(
-            () => {
-                if (this.environmentResource.error()) {
-                    return null;
-                }
-                return this.environmentResource.value() ?? null;
-            },
-            { debugName: "releaseDetailsPanel.environmentDetailsValue" },
-        );
-    protected readonly environmentError = computed(
-        () => {
-            const error = this.environmentResource.error();
-            if (!error) {
-                return null;
-            }
-            return error instanceof Error
-                ? error.message
-                : "Release details could not be loaded.";
-        },
-        { debugName: "releaseDetailsPanel.environmentError" },
+        { debugName: "releaseDetailsPanel.catalogError" },
     );
 
     protected readonly adminTokensLoading = this.adminTokensResource.isLoading;
@@ -230,17 +189,7 @@ export class ReleaseDetailsPanel {
         { debugName: "releaseDetailsPanel.adminTokensValue" },
     );
 
-    protected onEnvironmentChange(value: DsSelectValue): void {
-        if (isShowcaseReleaseEnvironment(value)) {
-            this.environment.set(value);
-        }
-    }
-
-    protected reloadEnvironment(): void {
-        this.environmentResource.reload();
-    }
-
-    protected reloadLocalCatalog(): void {
+    protected reloadCatalog(): void {
         this.catalog.reload();
     }
 
@@ -259,28 +208,8 @@ export class ReleaseDetailsPanel {
         }
     }
 
-    protected close(): void {
-        this.dismiss.emit();
-    }
-
     protected commitLabel(commit: string | null): string {
         return commit && commit.trim().length > 0 ? commit : "Not recorded";
-    }
-
-    protected shortCommitLabel(commit: string | null): string {
-        if (!commit || commit.trim().length === 0) {
-            return "Not recorded";
-        }
-        return commit.length > 12 ? commit.slice(0, 12) : commit;
-    }
-
-    protected versionsLabel(widgets: readonly ReleaseWidgetDetails[]): string {
-        const versions = Array.from(
-            new Set(widgets.map((widget) => widget.version)),
-        ).sort();
-        return versions.length > 0
-            ? versions.map((version) => `v${version}`).join(", ")
-            : "No widgets";
     }
 
     protected valueOrFallback(

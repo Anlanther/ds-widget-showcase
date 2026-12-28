@@ -380,9 +380,8 @@ test.describe("showcase mobile portrait", () => {
 
         const metrics = await dialog.evaluate((element) => {
             const rect = element.getBoundingClientRect();
-            const body = element.querySelector<HTMLElement>(
-                ".release-details__body",
-            );
+            const body =
+                element.querySelector<HTMLElement>(".ds-popover__body");
             return {
                 top: rect.top,
                 left: rect.left,

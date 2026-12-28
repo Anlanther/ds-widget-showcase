@@ -91,12 +91,13 @@ export class WidgetDialogStore {
         let activeKey = this.contextKey(this.activeContext());
         effect(
             () => {
-                const nextKey = this.contextKey(this.activeContext());
+                const active = this.activeContext();
+                const nextKey = this.contextKey(active);
                 if (nextKey === activeKey) {
                     return;
                 }
                 activeKey = nextKey;
-                untracked(() => this.closeAll());
+                untracked(() => this.pruneDialogsForContext(active));
             },
             { debugName: "widgetDialogStore.closeOnContextChange" },
         );
@@ -208,6 +209,22 @@ export class WidgetDialogStore {
             return;
         }
         this.instancesState.set([]);
+    }
+
+    private pruneDialogsForContext(
+        context: ActiveDialogContext | undefined,
+    ): void {
+        const current = this.instancesState();
+        const remaining = current.filter(
+            (instance) =>
+                context !== undefined &&
+                instance.appId === context.appId &&
+                instance.workspaceId === context.workspaceId,
+        );
+        if (remaining.length === current.length) {
+            return;
+        }
+        this.instancesState.set(remaining);
     }
 
     onResized(instanceId: string, size: WidgetDialogSize): void {

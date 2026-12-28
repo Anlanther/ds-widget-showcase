@@ -2,56 +2,13 @@
 
 :host {
     display: block;
-    width: min(
-        calc(var(--ds-size-base) * 28),
-        calc(100vw - var(--ds-space-5) * 2)
-    );
-    max-height: min(75vh, calc(var(--ds-size-base) * 34));
-
-    @supports (height: 100dvh) {
-        max-height: min(75dvh, calc(var(--ds-size-base) * 34));
-    }
-    overflow: hidden;
-    border: 1px solid var(--ds-color-border);
-    border-radius: var(--ds-radius-lg);
-    background: var(--ds-color-surface-raised);
-    color: var(--ds-color-text);
-    box-shadow: var(--ds-shadow-md);
-    font-family: var(--ds-font-family);
 }
 
 .release-details {
     display: flex;
     flex-direction: column;
-    max-height: inherit;
-}
-
-.release-details__header {
-    display: flex;
-    flex: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--ds-space-3);
-    padding: var(--ds-space-3) var(--ds-space-4);
-    border-bottom: 1px solid var(--ds-color-border);
-}
-
-.release-details__heading {
-    @include ds.inline(2, center, flex-start, wrap);
-    min-width: 0;
-}
-
-.release-details__title {
-    @include ds.heading(md);
-}
-
-.release-details__body {
-    display: flex;
-    flex-direction: column;
     gap: var(--ds-space-4);
-    min-height: 0;
     padding: var(--ds-space-4);
-    overflow-y: auto;
 }
 
 .release-details__section {

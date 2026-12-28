@@ -1,6 +1,6 @@
 # Design System Overlay Components
 
-This document covers the exported symbol list, shared portal-based overlay infrastructure, menus, and tooltips exported by `@design-system/overlays`.
+This document covers the exported symbol list, shared portal-based overlay infrastructure, menus, popovers, and tooltips exported by `@design-system/overlays`.
 Dialog and bottom sheet components live in [design-system-components-overlays-dialogs.md](./design-system-components-overlays-dialogs.md), and snackbar components and services live in [design-system-components-overlays-snackbar.md](./design-system-components-overlays-snackbar.md).
 See [design-system-components.md](../../ui/docs/design-system-components.md) for shared conventions and other design system packages.
 
@@ -12,6 +12,8 @@ The following symbols are exported from `libs/design-system/overlays/src/index.t
 
 - `DsMenu` - selector `ds-menu`.
 - `DsMenuHeader` - attribute directive selector `[dsMenuHeader]`.
+- `DsPopover` - selector `ds-popover`.
+- `DsPopoverHeaderMeta` - attribute directive selector `[dsPopoverHeaderMeta]`.
 - `DsDialog` - selector `ds-dialog`.
 - `DsDialogFooter` - attribute directive selector `[dsDialogFooter]`.
 - `DsDialogHeaderAction` - attribute directive selector `[dsDialogHeaderAction]`.
@@ -30,13 +32,14 @@ The following symbols are exported from `libs/design-system/overlays/src/index.t
 
 - Overlay core: `DsOverlayPlacement`, `DsOverlayZIndex`, `DsOverlayBaseOptions`, `DsOverlayTemplateOptions`, `DsOverlayComponentOptions`, `DsOverlayRef`, `ResolvedOverlayOptions`, and the `resolveOverlayOptions` function.
 - Menu: `DsMenuPlacement`, `DsMenuSelectionMode`, `DsMenuItem`.
+- Popover: `DsPopoverPlacement`.
 - Dialog: `DsDialogRole`, `DsDialogDismissReason`, `DsDialogSize`, `DsDialogPosition`.
 - Bottom sheet: `DsBottomSheetDismissReason`.
 - Snackbar service: `DsSnackbarConfig`, `DsSnackbarRef`.
 - Tooltip: `DsTooltipPosition`.
 
 ```ts
-import { DsMenu, DsMenuItem } from "@design-system/overlays";
+import { DsMenu, DsMenuItem, DsPopover } from "@design-system/overlays";
 import { DsOverlayService, DsSnackbarService } from "@design-system/overlays";
 ```
 
@@ -166,6 +169,56 @@ Accessibility and keyboard behavior:
 - Tab closes the menu without restoring focus.
 - Outside `pointerdown` events close the menu through the overlay service without restoring focus.
 - In `"single"` mode, selecting an item sets `selectedId` and renders a check icon for the selected item.
+
+### `ds-popover`
+
+`DsPopover` renders an icon-button trigger and a non-modal anchored dialog panel portaled through `DsOverlayService`, with an optional heading, optional projected header metadata, built-in close action, and scrollable body content.
+The panel caps its width and height to the viewport, uses the `dvh` fallback for its maximum height, and keeps its body internally scrollable below the viewport cap.
+
+Supporting type:
+
+- `DsPopoverPlacement` - alias of `DsOverlayPlacement`.
+
+| Kind   | Name             | Type                            | Notes                                                                                            |
+| ------ | ---------------- | ------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Input  | `open`           | `boolean` (two-way)             | Default `false`; supports `[(open)]` and opens or closes the popover.                            |
+| Input  | `triggerIcon`    | `string`                        | Default `"info"`.                                                                                |
+| Input  | `triggerLabel`   | `string`                        | Default `"Open popover"`; accessible label for the trigger button.                               |
+| Input  | `triggerVariant` | `DsButtonVariant`               | Default `"ghost"`.                                                                               |
+| Input  | `triggerShape`   | `DsIconButtonShape`             | Default `"circle"`; `"circle" \| "square"`.                                                      |
+| Input  | `triggerBadge`   | `string \| number \| undefined` | Optional badge passed to the trigger.                                                            |
+| Input  | `heading`        | `string \| undefined`           | Optional heading used as the accessible name through `aria-labelledby`.                          |
+| Input  | `ariaLabel`      | `string \| undefined`           | Fallback accessible name when no `heading` is provided; defaults to `"Popover"` in the template. |
+| Input  | `placement`      | `DsPopoverPlacement`            | Default `"bottom-end"`; passed to anchored overlay positioning.                                  |
+| Input  | `size`           | `DsSize \| undefined`           | Sets host `data-ds-density` and overlay density; inherits surrounding density when omitted.      |
+| Input  | `showClose`      | `boolean`                       | Default `true`; renders the header close button.                                                 |
+| Input  | `closeLabel`     | `string`                        | Default `"Close popover"`; accessible label for the close button.                                |
+| Input  | `closeSize`      | `DsSize \| undefined`           | Optional close-button size; inherits surrounding density when omitted.                           |
+| Input  | `closeOnEscape`  | `boolean`                       | Default `true`; closes on Escape through the overlay service.                                    |
+| Input  | `width`          | `string \| undefined`           | Optional CSS width applied through `--ds-popover-width` and clamped to the viewport.             |
+| Input  | `maxHeight`      | `string \| undefined`           | Optional CSS max-height applied through `--ds-popover-max-height`.                               |
+| Output | `opened`         | `void`                          | Emitted when the popover opens.                                                                  |
+| Output | `closed`         | `void`                          | Emitted when the popover closes.                                                                 |
+
+Public method:
+
+- `close(reason?: string): void` - closes the active overlay with the supplied reason, defaulting to `"programmatic"`.
+
+Projection slots:
+
+- Default content projects into the scrollable popover body.
+- Content marked `[dsPopoverHeaderMeta]` projects into the header beside the heading, such as a `ds-badge`.
+
+Accessibility and keyboard behavior:
+
+- The trigger is a `ds-icon-button` with `aria-haspopup="dialog"`, `aria-expanded`, and `aria-controls` pointing at the panel while open.
+- The panel uses `role="dialog"`, `aria-labelledby` when `heading` is set, otherwise `aria-label` from `ariaLabel` or `"Popover"`.
+- The popover opens as a non-modal anchored overlay with `placement` from the input, `zIndex: "dropdown"`, `interactive: true`, `closeOnEscape` from the input, `closeOnOutsidePointer: true`, `focusOnOpen: true`, and `restoreFocus: true`.
+- Opening focuses the initial focus target in the panel; closing restores focus to the trigger when it is still connected.
+- Escape and outside pointerdown close the popover through `DsOverlayService`.
+- The close button closes with reason `"close"`.
+- Setting `open` to false closes the overlay with reason `"programmatic"`, and component destruction closes it programmatically.
+- The panel uses the raised surface, border, large radius, and medium shadow tokens, caps width and height to the viewport, and uses `100dvh` with a `vh` fallback for max-height.
 
 ### `[dsTooltip]`
 

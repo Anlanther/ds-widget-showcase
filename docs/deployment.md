@@ -101,7 +101,7 @@ That script validates configuration, source, and tag availability, then fails wi
 ### GitHub Pages
 
 - Uses a `gh-pages` branch publishing model instead of a whole-site Pages artifact because each target preserves sibling directories.
-- Replaces only the selected target directory, writes `.nojekyll`, updates `deployments.json`, and regenerates the landing page.
+- Replaces only the selected target directory, updates the published Showcase `runtime-config.json` release metadata with the deployment tag, deployment timestamp, and endpoint, writes `.nojekyll`, updates `deployments.json`, and regenerates the landing page.
 - Serializes GitHub Pages publishing with the shared `github-pages-publish` concurrency group.
 - The first deployment creates the `gh-pages` branch automatically.
 
@@ -132,7 +132,10 @@ Until the production hosting adapter is configured, no production tag is created
 
 Showcase is built with the environment base path and a generated [runtime-config.json](../apps/showcase/public/runtime-config.json).
 The runtime configuration supplies `remoteManifestUrl`, `apiBaseUrl`, `apiAuthMode`, and `useHashRouting`.
-[tools/deploy/build-showcase.mjs](../tools/deploy/build-showcase.mjs) also writes a `release` block with the deployment environment, package version, git commit, and build timestamp for the release-details popup; the checked-in local runtime configuration uses the `local` release environment.
+[tools/deploy/build-showcase.mjs](../tools/deploy/build-showcase.mjs) also writes a `release` block with the deployment environment, package version, git commit, and build timestamp for the release-details popup.
+[tools/deploy/publish-github-pages.mjs](../tools/deploy/publish-github-pages.mjs) then injects `deploymentTag`, `deployedAt`, and `deployedUrl` into the published Showcase artifact's `runtime-config.json` through [showcase-release-metadata.mjs](../tools/deploy/environments/showcase-release-metadata.mjs), so the served app reports the deployment that contains it rather than reading the latest `deployments.json` entry.
+The checked-in local runtime configuration uses the `local` release environment, and during local serving [local-runtime-config.ts](../tools/local-dev/local-runtime-config.ts) middleware in [rspack.config.ts](../apps/showcase/rspack.config.ts) merges the package version, working-tree git commit, and dev-server start time into `/runtime-config.json` without editing the checked-in file.
+Production publishing must apply the same published release metadata through the reusable helper once its hosting adapter is implemented.
 If the manifest fails to load, Showcase logs the error and still bootstraps without remotes so the shell renders instead of a blank page.
 The Showcase entry also defines `globalThis.ngDevMode` when missing so a production host can load development widget remotes from local widget dev servers.
 

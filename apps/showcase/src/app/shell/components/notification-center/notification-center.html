@@ -1,12 +1,18 @@
-<span #trigger class="notification-center__anchor">
-    <ds-icon-button
-        icon="bell"
-        data-test="notif-bell"
-        [label]="label()"
-        [badge]="badge()"
-        [expanded]="open()"
-        hasPopup="dialog"
-        [controls]="open() ? panelId : undefined"
-        (clicked)="toggle()"
-    />
-</span>
+<ds-popover
+    data-test="notif-bell"
+    triggerIcon="bell"
+    [triggerLabel]="label()"
+    [triggerBadge]="badge()"
+    heading="Notifications"
+    ariaLabel="Notifications"
+    closeLabel="Close notifications"
+    closeSize="sm"
+    width="calc(var(--ds-size-base) * 22)"
+>
+    @if (unreadCount() > 0) {
+    <ds-badge dsPopoverHeaderMeta size="sm" variant="primary">
+        {{ unreadCount() }} unread
+    </ds-badge>
+    }
+    <app-notification-panel />
+</ds-popover>

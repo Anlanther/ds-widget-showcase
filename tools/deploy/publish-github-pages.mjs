@@ -8,6 +8,7 @@ import {
     git,
 } from "./repository/git.mjs";
 import { resolveEnvironment } from "./environments.mjs";
+import { writePublishedShowcaseReleaseMetadata } from "./environments/showcase-release-metadata.mjs";
 import { DateService } from "../date-service.mjs";
 import {
     createAndPushDeploymentTag,
@@ -123,6 +124,16 @@ try {
     await rm(targetDirectory, { recursive: true, force: true });
     await mkdir(targetDirectory, { recursive: true });
     await cp(sourceDirectory, targetDirectory, { recursive: true });
+    const now = DateService.now();
+    const deployedAt = DateService.toISOString(now);
+    if (options.target === "showcase") {
+        await writePublishedShowcaseReleaseMetadata({
+            artifactDirectory: targetDirectory,
+            deploymentTag: tag,
+            deployedAt,
+            deployedUrl: config.endpoint,
+        });
+    }
 
     await writeFile(path.join(worktreePath, ".nojekyll"), "", "utf8");
     await cp(
@@ -137,12 +148,11 @@ try {
     } catch {
         deployments = {};
     }
-    const now = DateService.now();
     deployments[options.target] = {
         environment,
         tag,
         commit,
-        deployedAt: DateService.toISOString(now),
+        deployedAt,
         deployedAtDisplay: DateService.toLocaleString(now, {
             year: "numeric",
             month: "numeric",

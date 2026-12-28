@@ -53,23 +53,13 @@ export class ShellPage {
     }
 
     async closeReleaseDetails(): Promise<void> {
-        await this.page.getByTestId("shell-release-close").click();
-        await expect(
-            this.page.getByRole("dialog", { name: "Release details" }),
-        ).toHaveCount(0);
-    }
-
-    async selectReleaseEnvironment(label: string): Promise<void> {
         const dialog = this.page.getByRole("dialog", {
             name: "Release details",
         });
         await dialog
-            .getByTestId("shell-release-environment")
-            .getByRole("combobox")
+            .getByRole("button", { name: "Close release details" })
             .click();
-        await this.page
-            .getByRole("option", { name: new RegExp(`^${label}`) })
-            .click();
+        await expect(dialog).toHaveCount(0);
     }
 
     async closeUserMenu(): Promise<void> {

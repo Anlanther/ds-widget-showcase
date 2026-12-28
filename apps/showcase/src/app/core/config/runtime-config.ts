@@ -5,7 +5,10 @@ export interface ReleaseConfig {
     readonly version: string | null;
     readonly commit: string | null;
     readonly builtAt: string | null;
-    readonly releaseTag: string | null;
+    readonly servedAt: string | null;
+    readonly deployedAt: string | null;
+    readonly deploymentTag: string | null;
+    readonly deploymentUrl: string | null;
 }
 
 export interface RuntimeConfig {
@@ -23,7 +26,10 @@ const DEFAULT_RELEASE_CONFIG: ReleaseConfig = {
     version: null,
     commit: null,
     builtAt: null,
-    releaseTag: null,
+    servedAt: null,
+    deployedAt: null,
+    deploymentTag: null,
+    deploymentUrl: null,
 };
 
 const DEFAULT_CONFIG: RuntimeConfig = {
@@ -59,7 +65,10 @@ function parseReleaseConfig(value: unknown): ReleaseConfig {
         version: optionalString(value["version"]),
         commit: optionalString(value["commit"]),
         builtAt: optionalString(value["builtAt"]),
-        releaseTag: optionalString(value["releaseTag"]),
+        servedAt: optionalString(value["servedAt"]),
+        deployedAt: optionalString(value["deployedAt"]),
+        deploymentTag: optionalString(value["deploymentTag"]),
+        deploymentUrl: optionalString(value["deploymentUrl"]),
     };
 }
 

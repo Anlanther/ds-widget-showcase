@@ -21,7 +21,24 @@ test.describe("showcase deployment artifact", () => {
 
         test("boots at the Pages base path and connects to local services", async ({
             page,
+            request,
         }) => {
+            const runtimeResponse = await request.get(
+                `${SHOWCASE_DEPLOY_URL}runtime-config.json`,
+            );
+            expect(runtimeResponse.ok()).toBeTruthy();
+            const runtimeConfig = (await runtimeResponse.json()) as {
+                release?: {
+                    environment?: string;
+                    version?: string;
+                    commit?: string;
+                    builtAt?: string;
+                };
+            };
+            expect(runtimeConfig.release?.environment).toBe("github-pages");
+            expect(runtimeConfig.release?.version).toBeTruthy();
+            expect(runtimeConfig.release?.commit).toMatch(/^[0-9a-f]{40}$/);
+            expect(runtimeConfig.release?.builtAt).toBeTruthy();
             const manifestRequests: string[] = [];
             const pageErrors: string[] = [];
             page.on("request", (request) => {
@@ -46,6 +63,29 @@ test.describe("showcase deployment artifact", () => {
             await page.getByTestId("auth-persona-admin").click();
             await expect(page).not.toHaveURL(/#\/auth\//);
             await expect(page.getByTestId("apps-heading")).toBeVisible();
+
+            await page.getByTestId("shell-help").click();
+            const dialog = page.getByRole("dialog", {
+                name: "Release details",
+            });
+            await expect(
+                dialog.getByTestId("shell-release-runtime-badge"),
+            ).toHaveText("Deployed - GitHub Pages");
+            await expect(
+                dialog.getByTestId("shell-release-runtime-kind"),
+            ).toHaveText("Deployed - GitHub Pages");
+            await expect(
+                dialog.getByTestId("shell-release-runtime-commit"),
+            ).toHaveText(/^\s*[0-9a-f]{40}\s*$/);
+            await expect(
+                dialog.getByTestId("shell-release-runtime-built-at"),
+            ).not.toContainText("Not recorded");
+            await expect(
+                dialog.getByTestId("shell-release-runtime-served-at"),
+            ).toHaveCount(0);
+            await dialog
+                .getByRole("button", { name: "Close release details" })
+                .click();
 
             await page.getByTestId("app-card-interopability-test").click();
             await expect(
@@ -116,6 +156,7 @@ test.describe("showcase deployment artifact", () => {
                     "true",
             );
             expect(runtimeConfig.release?.environment).toBe("production");
+            expect(runtimeConfig.release?.version).toBeTruthy();
             expect(runtimeConfig.release?.commit).toMatch(/^[0-9a-f]{40}$/);
             expect(runtimeConfig.release?.builtAt).toBeTruthy();
 

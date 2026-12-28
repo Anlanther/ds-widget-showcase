@@ -1,22 +1,4 @@
 <div class="notification-panel" data-test="notif-panel">
-    <header class="notification-panel__header">
-        <div class="notification-panel__heading">
-            <h2 class="notification-panel__title">Notifications</h2>
-            @if (unreadCount() > 0) {
-            <ds-badge size="sm" variant="primary">
-                {{ unreadCount() }} unread
-            </ds-badge>
-            }
-        </div>
-        <ds-icon-button
-            icon="x"
-            label="Close notifications"
-            size="sm"
-            data-test="notif-close"
-            (clicked)="close()"
-        />
-    </header>
-
     <div class="notification-panel__toolbar">
         <ds-button
             variant="ghost"

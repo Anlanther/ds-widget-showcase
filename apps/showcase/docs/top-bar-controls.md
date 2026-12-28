@@ -6,14 +6,17 @@ For token library configuration and token source files, see [widget-design-token
 
 ## Release details popup
 
-The `help-circle` icon opens a non-modal anchored popup owned by [ShellReleaseDetails](../src/app/shell/components/shell-release-details/shell-release-details.ts).
-The trigger renders `aria-haspopup="dialog"`, `aria-expanded`, and `aria-controls`, and the popup closes on Escape, outside pointer, close button, or a dismiss event while restoring focus to the trigger.
-[ReleaseDetailsPanel](../src/app/shell/components/shell-release-details/release-details-panel.ts) presents a `ds-select` environment control with `LOCAL` as the default value and `DEVELOPMENT` and `PREVIEW` as the development environments.
-Reopening the popup resets the selection to `LOCAL`.
+The `help-circle` icon opens a non-modal anchored `ds-popover` owned by [ShellReleaseDetails](../src/app/shell/components/shell-release-details/shell-release-details.ts).
+The popover trigger renders `aria-haspopup="dialog"`, `aria-expanded`, and `aria-controls`, and the popup closes on Escape, outside pointer, or the popover close button while restoring focus to the trigger.
+[ReleaseDetailsPanel](../src/app/shell/components/shell-release-details/release-details-panel.ts) projects the body content and describes the app instance currently being served rather than offering an environment selector.
+The runtime badge projects into the popover header meta slot and shows the classification resolved from [runtime-config.ts](../src/app/core/config/runtime-config.ts): `Local`, `Deployed - GitHub Pages`, `Deployed - Production`, or `Unknown runtime`, falling back to localhost detection when the release environment is missing.
 
-The popup always shows the current build and deployment summary from [runtime-config.ts](../src/app/core/config/runtime-config.ts): release environment, version, commit, built timestamp, optional release tag, discovery mode (local manifest or deployed catalogue), source URL, catalogue environment and revision when present, API base URL, and auth mode.
-For `LOCAL`, the widget section lists the live `WidgetCatalog` entries with type, project, version, release ID, grouping and disabled state, plus catalog load failures.
-For `DEVELOPMENT` and `PREVIEW`, [ReleaseDetailsPersistence](../src/app/shell/services/release-details.persistence.ts) loads `/api/environments/:environment/pointers`, `/api/releases`, `/api/environments/:environment/disabled-widgets`, and `/api/catalogues/:environment` through `rxResource()`, validates the payloads, joins each pointer to its immutable release descriptor, and renders active project releases, versions, commits, evidence counts, update metadata, catalogue metadata and disabled widgets.
+The Running app section shows the runtime classification, current base URL, version, commit, and either `Served at` for local serving or `Built at`, `Deployed at`, `Deployment tag`, and `Deployed URL` when present for a deployed build.
+During local serving, [local-runtime-config.ts](../../../tools/local-dev/local-runtime-config.ts) middleware in [rspack.config.ts](../rspack.config.ts) merges the package version, working-tree git commit, and dev-server start time into `/runtime-config.json` without editing the checked-in file.
+[tools/deploy/build-showcase.mjs](../../../tools/deploy/build-showcase.mjs) writes the deployment environment, version, commit, and build timestamp, and [publish-github-pages.mjs](../../../tools/deploy/publish-github-pages.mjs) adds the deployment tag, deployment timestamp, and endpoint to the published Showcase `runtime-config.json` through [showcase-release-metadata.mjs](../../../tools/deploy/environments/showcase-release-metadata.mjs).
+
+The Runtime configuration section shows discovery mode (local manifest or deployed catalogue), source URL, catalogue environment and revision when present, API base URL, and auth mode.
+The Loaded widgets section lists the live `WidgetCatalog` entries with type, project, version, release ID, grouping and disabled state, plus catalog load failures, for whichever manifest or deployed catalogue the running app loaded.
 Loading and error states are shown inline with a retry action.
 
 For workspace admins, the popup adds an admin actions section and calls `GET /api/admin/oauth/tokens` once.
@@ -26,8 +29,8 @@ The token endpoint contract and behavior are documented in [auth-and-access.md](
 - The shell uses `100dvh` height and applies top and bottom safe-area padding plus inline safe-area insets for notch and home-indicator clearance.
 - The tab strip shrinks with `flex: 1 1 auto` and `min-width: 0` so tabs scroll horizontally instead of pushing utility actions off screen.
 - `ds-tab-bar` reduces its gap and inline padding below `sm`, while the brand name and lock status label hide below `md` to preserve space for tabs and utility controls.
-- Utility buttons use touch-sized hit areas on coarse pointers, and the user menu and release-details popup are portaled with viewport-capped width and height so they stay on screen.
-- The release-details popup keeps its body internally scrollable below the viewport cap.
+- Utility buttons use touch-sized hit areas on coarse pointers, and the user menu and release-details `ds-popover` are portaled with viewport-capped width and height so they stay on screen.
+- The release-details `ds-popover` keeps its body internally scrollable below the viewport cap.
 
 ## User menu
 
@@ -136,8 +139,9 @@ Runtime density scale values can be overridden through `provideDesignSystem({ de
 
 - [shell.html](../src/app/shell/shell.html) - shell layout, top bar release-details, notification and user-menu components.
 - [shell.ts](../src/app/shell/shell.ts) - shell composition and page switching.
-- [shell-release-details.ts](../src/app/shell/components/shell-release-details/shell-release-details.ts) and [release-details-panel.ts](../src/app/shell/components/shell-release-details/release-details-panel.ts) - anchored help popup trigger, environment selector, build and widget release details, admin token copy action, and focus/dismiss handling.
-- [release-details.model.ts](../src/app/shell/models/release-details.model.ts), [release-details.persistence.ts](../src/app/shell/services/release-details.persistence.ts), and [release-details.parsers.ts](../src/app/shell/services/release-details.parsers.ts) - release-details types, environment labels, validated environment loaders, pointer/descriptor join, and catalogue metadata parsing.
+- [shell-release-details.ts](../src/app/shell/components/shell-release-details/shell-release-details.ts) and [release-details-panel.ts](../src/app/shell/components/shell-release-details/release-details-panel.ts) - anchored help `ds-popover` trigger, running app details, loaded widget details, admin token copy action, and focus/dismiss handling.
+- [release-details.model.ts](../src/app/shell/models/release-details.model.ts) - running app details, runtime classification labels, and loaded widget types.
+- [local-runtime-config.ts](../../../tools/local-dev/local-runtime-config.ts) and [showcase-release-metadata.mjs](../../../tools/deploy/environments/showcase-release-metadata.mjs) - local served metadata middleware and published deployment metadata injection.
 - [shell-user-menu.ts](../src/app/shell/components/shell-user-menu/shell-user-menu.ts) - user menu component, session summary header, token library and size menu definitions, item builder, typed selection handling, preference actions, logout, and snackbar feedback.
 - [access.model.ts](../src/app/core/state/access.model.ts) and [access.service.ts](../src/app/core/state/access.service.ts) - workspace role labels and the `isWorkspaceAdmin` signal.
 - [app.config.ts](../src/app/app.config.ts) - initial theme, color scheme, and density configuration.

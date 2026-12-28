@@ -56,7 +56,6 @@ Applies to Angular applications, libraries and widget remotes in `apps/` and `li
 - Keep app categories canonical from `configuration/app-categories.json`, load them through `/api/app-categories` into the route-scoped `AppCategoriesStore`, use `ds-select` with registry options for category editing, and resolve app card accents through the registry with neutral fallback.
 - Gate admin app and workspace UI with `AccessService` capability signals such as `canManageApps` and `canManageWorkspaces`; never check role or group names in components or stores, and rely on backend `403` responses for enforcement.
 - Give route-scoped widget dialog state its own `state/widget-dialog/` store, transient `dialog:<uuid>` identities, shell-session size memory, and destroy-time state pruning after target components flush; close dialogs when the active tab or workspace changes.
-
 - Grid action cells map to `injectInterop()` with typed catalog messages for cross-widget messages and `onAction` for host intents
 
 ## Async and RxJS

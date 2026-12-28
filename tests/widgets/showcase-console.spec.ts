@@ -82,7 +82,10 @@ test.describe("showcase console", () => {
             .locator("button")
             .click();
         await expect(bell).toHaveAttribute("aria-label", "Notifications");
-        await panel.getByTestId("notif-close").locator("button").click();
+        await page
+            .getByRole("dialog", { name: "Notifications" })
+            .getByRole("button", { name: "Close notifications" })
+            .click();
         await expect(panel).toBeHidden();
 
         await consolePage.sendNotification({

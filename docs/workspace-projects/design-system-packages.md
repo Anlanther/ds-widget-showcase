@@ -14,7 +14,7 @@ All design system component libraries use the `ds` Angular component prefix, con
 | `design-system`            | `libs/design-system/ui`         | `@design-system/ui`         | Provider, service, density directive, re-exports, and primitives including message bubbles and typing indicators. |
 | `design-system-navigation` | `libs/design-system/navigation` | `@design-system/navigation` | Lists, navigation lists, tabs, tab bars, and steppers.                                                            |
 | `design-system-forms`      | `libs/design-system/forms`      | `@design-system/forms`      | Form controls, inputs, and the composer.                                                                          |
-| `design-system-overlays`   | `libs/design-system/overlays`   | `@design-system/overlays`   | Menus, dialogs, bottom sheets, snackbars, and tooltips.                                                           |
+| `design-system-overlays`   | `libs/design-system/overlays`   | `@design-system/overlays`   | Menus, popovers, dialogs, bottom sheets, snackbars, and tooltips.                                                 |
 | `design-system-layout`     | `libs/design-system/layout`     | `@design-system/layout`     | Stack, inline, dividers, toolbars, grid lists, and sidenavs.                                                      |
 | `design-system-data`       | `libs/design-system/data`       | `@design-system/data`       | Sort headers, tables, and paginators.                                                                             |
 | `design-system-disclosure` | `libs/design-system/disclosure` | `@design-system/disclosure` | Accordions and expansion panels.                                                                                  |
