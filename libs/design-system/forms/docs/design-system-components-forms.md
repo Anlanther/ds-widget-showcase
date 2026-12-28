@@ -46,8 +46,11 @@ import { DsInput, DsToggle, DsSelect } from "@design-system/forms";
 
 ## Component documents
 
-| Document                                                                                                           | Components                                                                                       |
-| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| [design-system-components-forms-controls.md](./design-system-components-forms-controls.md)                         | `ds-input`, `ds-toggle`, `ds-checkbox`, `ds-radio-group`, `ds-button-toggle-group`, `ds-slider`. |
-| [design-system-components-forms-selection.md](./design-system-components-forms-selection.md)                       | `ds-chip`, `ds-chip-list`, `ds-select`, `ds-autocomplete`.                                       |
-| [design-system-components-forms-tree-upload-composer.md](./design-system-components-forms-tree-upload-composer.md) | `ds-checkbox-tree`, `ds-checkbox-tree-summary`, `ds-file-upload`, `ds-composer`.                 |
+| Document                                                                                                 | Components                                           |
+| -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| [design-system-components-forms-controls.md](./design-system-components-forms-controls.md)               | `ds-input`, `ds-toggle`, `ds-checkbox`, `ds-slider`. |
+| [design-system-components-forms-choices.md](./design-system-components-forms-choices.md)                 | `ds-radio-group`, `ds-button-toggle-group`.          |
+| [design-system-components-forms-selection.md](./design-system-components-forms-selection.md)             | `ds-chip`, `ds-chip-list`, `ds-select`.              |
+| [design-system-components-forms-autocomplete.md](./design-system-components-forms-autocomplete.md)       | `ds-autocomplete`.                                   |
+| [design-system-components-forms-tree.md](./design-system-components-forms-tree.md)                       | `ds-checkbox-tree`, `ds-checkbox-tree-summary`.      |
+| [design-system-components-forms-upload-composer.md](./design-system-components-forms-upload-composer.md) | `ds-file-upload`, `ds-composer`.                     |
