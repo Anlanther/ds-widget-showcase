@@ -85,6 +85,12 @@ test.describe("showcase deployment artifact", () => {
                 apiBaseUrl: string;
                 apiAuthMode: string;
                 useHashRouting: boolean;
+                release?: {
+                    environment?: string;
+                    version?: string;
+                    commit?: string;
+                    builtAt?: string;
+                };
             };
             expect(runtimeConfig.remoteManifestUrl).toMatch(/^https:\/\//);
             expect(runtimeConfig.remoteManifestUrl).not.toContain("localhost");
@@ -109,6 +115,9 @@ test.describe("showcase deployment artifact", () => {
                 (process.env["DEPLOY_SHOWCASE_USE_HASH_ROUTING"] ?? "true") ===
                     "true",
             );
+            expect(runtimeConfig.release?.environment).toBe("production");
+            expect(runtimeConfig.release?.commit).toMatch(/^[0-9a-f]{40}$/);
+            expect(runtimeConfig.release?.builtAt).toBeTruthy();
 
             const expectedManifestUrl = new URL(
                 runtimeConfig.remoteManifestUrl,

@@ -132,6 +132,7 @@ Until the production hosting adapter is configured, no production tag is created
 
 Showcase is built with the environment base path and a generated [runtime-config.json](../apps/showcase/public/runtime-config.json).
 The runtime configuration supplies `remoteManifestUrl`, `apiBaseUrl`, `apiAuthMode`, and `useHashRouting`.
+[tools/deploy/build-showcase.mjs](../tools/deploy/build-showcase.mjs) also writes a `release` block with the deployment environment, package version, git commit, and build timestamp for the release-details popup; the checked-in local runtime configuration uses the `local` release environment.
 If the manifest fails to load, Showcase logs the error and still bootstraps without remotes so the shell renders instead of a blank page.
 The Showcase entry also defines `globalThis.ngDevMode` when missing so a production host can load development widget remotes from local widget dev servers.
 

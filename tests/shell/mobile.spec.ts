@@ -45,7 +45,7 @@ test.describe("showcase mobile portrait", () => {
         });
         await expect(accountButton).toBeVisible();
         await expect(
-            page.getByRole("button", { name: "Help and documentation" }),
+            page.getByRole("button", { name: "Help and release details" }),
         ).toBeVisible();
         await expect(
             page.getByRole("button", { name: /Notifications/ }),
@@ -361,6 +361,44 @@ test.describe("showcase mobile portrait", () => {
         expect(metrics.top).toBeGreaterThanOrEqual(0);
         expect(metrics.right).toBeLessThanOrEqual(metrics.viewportWidth + 1);
         expect(metrics.bottom).toBeLessThanOrEqual(metrics.viewportHeight + 1);
+    });
+
+    test("release details popup stays within the viewport and scrolls", async ({
+        page,
+        authorizePage,
+        shellPage,
+        workspacePage,
+    }) => {
+        await page.goto(APP_URLS.root);
+        await authorizePage.signIn();
+        await shellPage.expectAppsDirectory();
+        await shellPage.openReleaseDetails();
+
+        const dialog = page.getByRole("dialog", { name: "Release details" });
+        await expect(dialog).toBeVisible();
+        await workspacePage.expectNoHorizontalOverflow();
+
+        const metrics = await dialog.evaluate((element) => {
+            const rect = element.getBoundingClientRect();
+            const body = element.querySelector<HTMLElement>(
+                ".release-details__body",
+            );
+            return {
+                top: rect.top,
+                left: rect.left,
+                right: rect.right,
+                bottom: rect.bottom,
+                viewportWidth: window.innerWidth,
+                viewportHeight: window.innerHeight,
+                bodyOverflowY: body ? getComputedStyle(body).overflowY : "",
+            };
+        });
+        expect(metrics.left).toBeGreaterThanOrEqual(0);
+        expect(metrics.top).toBeGreaterThanOrEqual(0);
+        expect(metrics.right).toBeLessThanOrEqual(metrics.viewportWidth + 1);
+        expect(metrics.bottom).toBeLessThanOrEqual(metrics.viewportHeight + 1);
+        expect(metrics.bodyOverflowY).toBe("auto");
+        await shellPage.closeReleaseDetails();
     });
 });
 

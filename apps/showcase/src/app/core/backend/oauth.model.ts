@@ -25,3 +25,12 @@ export interface OAuthSessionResult {
     readonly expiresAt: number;
     readonly sessionToken?: string;
 }
+
+export interface OAuthTokenDetails {
+    readonly tokenType: string;
+    readonly sessionToken: string;
+    readonly accessToken: string;
+    readonly expiresAt: number;
+    readonly clientId: string;
+    readonly userId: string;
+}

@@ -45,6 +45,33 @@ export class ShellPage {
         ).toBeVisible();
     }
 
+    async openReleaseDetails(): Promise<void> {
+        await this.page.getByTestId("shell-help").click();
+        await expect(
+            this.page.getByRole("dialog", { name: "Release details" }),
+        ).toBeVisible();
+    }
+
+    async closeReleaseDetails(): Promise<void> {
+        await this.page.getByTestId("shell-release-close").click();
+        await expect(
+            this.page.getByRole("dialog", { name: "Release details" }),
+        ).toHaveCount(0);
+    }
+
+    async selectReleaseEnvironment(label: string): Promise<void> {
+        const dialog = this.page.getByRole("dialog", {
+            name: "Release details",
+        });
+        await dialog
+            .getByTestId("shell-release-environment")
+            .getByRole("combobox")
+            .click();
+        await this.page
+            .getByRole("option", { name: new RegExp(`^${label}`) })
+            .click();
+    }
+
     async closeUserMenu(): Promise<void> {
         await this.page
             .getByRole("button", { name: "Account and display settings" })

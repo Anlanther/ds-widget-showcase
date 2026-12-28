@@ -1,0 +1,12 @@
+<span #trigger class="shell-release-details__anchor">
+    <ds-icon-button
+        icon="help-circle"
+        label="Help and release details"
+        variant="ghost"
+        data-test="shell-help"
+        [expanded]="open()"
+        hasPopup="dialog"
+        [controls]="open() ? panelId : undefined"
+        (clicked)="toggle()"
+    />
+</span>

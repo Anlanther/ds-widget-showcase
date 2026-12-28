@@ -1,161 +1,167 @@
 {
-    "schemaVersion": 1,
-    "projectId": "showcase-examples",
-    "domainId": "core",
-    "description": "Core-owned development example widgets and generic showcase samples.",
-    "maintainers": ["team-core"],
-    "reviewers": ["team-core"],
-    "supportedEnvironments": ["preview", "development"],
-    "releaseApprovers": {
-        "preview": ["team-core"],
-        "development": ["team-core"]
+  "schemaVersion": 1,
+  "projectId": "showcase-examples",
+  "domainId": "core",
+  "description": "Core-owned development example widgets and generic showcase samples.",
+  "maintainers": ["team-core"],
+  "reviewers": ["team-core"],
+  "supportedEnvironments": ["preview", "development"],
+  "releaseApprovers": {
+    "preview": ["team-core"],
+    "development": ["team-core"]
+  },
+  "e2eSuites": [
+    {
+      "suiteId": "shell",
+      "integration": true,
+      "specs": [
+        "tests/shell/workbench-layout.spec.ts",
+        "tests/shell/admin-tabs.spec.ts"
+      ],
+      "config": "root",
+      "tier": "impacted"
     },
-    "e2eSuites": [
-        {
-            "suiteId": "shell",
-            "integration": true,
-            "specs": [
-                "tests/shell/workbench-layout.spec.ts",
-                "tests/shell/admin-tabs.spec.ts"
-            ],
-            "config": "root",
-            "tier": "impacted"
-        },
-        {
-            "suiteId": "widget-drag-placement",
-            "specs": ["tests/shell/widget-drag-placement.spec.ts"],
-            "config": "root",
-            "tier": "impacted"
-        },
-        {
-            "suiteId": "widget-dialogs",
-            "specs": ["tests/shell/widget-dialogs.spec.ts"],
-            "config": "root",
-            "tier": "impacted"
-        },
-        {
-            "suiteId": "mobile",
-            "specs": ["tests/shell/mobile.spec.ts"],
-            "config": "root",
-            "tier": "impacted"
-        },
-        {
-            "suiteId": "catalog",
-            "specs": ["tests/catalog/app-catalog.spec.ts"],
-            "config": "root",
-            "tier": "impacted"
-        },
-        {
-            "suiteId": "interop",
-            "integration": true,
-            "specs": ["tests/interop/interop.spec.ts"],
-            "config": "root",
-            "tier": "impacted"
-        },
-        {
-            "suiteId": "widgets-core-grid",
-            "specs": ["tests/widgets/core-grid.spec.ts"],
-            "config": "root",
-            "tier": "impacted"
-        },
-        {
-            "suiteId": "widgets-core-chart",
-            "specs": ["tests/widgets/core-chart.spec.ts"],
-            "config": "root",
-            "tier": "impacted"
-        },
-        {
-            "suiteId": "widget-state",
-            "integration": true,
-            "specs": ["tests/widgets/widget-state.spec.ts"],
-            "config": "root",
-            "tier": "impacted"
-        },
-        {
-            "suiteId": "widget-frame-config",
-            "specs": ["tests/widgets/widget-frame-config.spec.ts"],
-            "config": "root",
-            "tier": "impacted"
-        },
-        {
-            "suiteId": "showcase-console",
-            "specs": ["tests/widgets/showcase-console.spec.ts"],
-            "config": "root",
-            "tier": "impacted"
-        },
-        {
-            "suiteId": "widget-lifecycle",
-            "specs": ["tests/widgets/widget-lifecycle.spec.ts"],
-            "config": "root",
-            "tier": "impacted"
-        },
-        {
-            "suiteId": "visual",
-            "specs": ["tests/visual/showcase.visual.spec.ts"],
-            "config": "root",
-            "tier": "visual"
-        },
-        {
-            "suiteId": "release",
-            "specs": [
-                "tests/release/release-catalogue.spec.ts",
-                "tests/release/release-resilience.spec.ts"
-            ],
-            "config": "release",
-            "tier": "release"
-        },
-        {
-            "suiteId": "deployment",
-            "specs": ["tests/deployment/showcase.spec.ts"],
-            "config": "deployment",
-            "tier": "nightly"
-        },
-        {
-            "suiteId": "storybook",
-            "specs": ["tests/storybook/storybook.spec.ts"],
-            "config": "storybook",
-            "tier": "nightly"
-        }
-    ],
-    "supportRunbook": "configuration/docs/domain-ownership.md",
-    "sharedPackages": [
-        {
-            "package": "@widget-kit/grid",
-            "path": "libs/widget-kit/grid",
-            "maintainers": ["team-core"],
-            "reviewers": ["team-core"],
-            "supportedConsumers": ["showcase-examples"],
-            "compatibilityWindow": "Two minor releases",
-            "consumerValidation": [
-                "npx nx run-many -t lint,build -p widget-kit-grid,widgets-core-grid,showcase --skip-nx-cache",
-                "npx nx run widgets-core-grid:e2e"
-            ],
-            "consumerSuites": ["tests/widgets/core-grid.spec.ts"]
-        },
-        {
-            "package": "@widget-kit/chart",
-            "path": "libs/widget-kit/chart",
-            "maintainers": ["team-core"],
-            "reviewers": ["team-core"],
-            "supportedConsumers": ["showcase-examples"],
-            "compatibilityWindow": "Two minor releases",
-            "consumerValidation": [
-                "npx nx run-many -t lint,build -p widget-kit-chart,widgets-core-chart,showcase --skip-nx-cache",
-                "npx nx run widgets-core-chart:e2e"
-            ],
-            "consumerSuites": ["tests/widgets/core-chart.spec.ts"]
-        },
-        {
-            "package": "@widget-kit/chat",
-            "path": "libs/widget-kit/chat",
-            "maintainers": ["team-core"],
-            "reviewers": ["team-core"],
-            "supportedConsumers": ["showcase-examples"],
-            "compatibilityWindow": "Two minor releases",
-            "consumerValidation": [
-                "npx nx run-many -t lint,build -p widget-kit-chat,chat-service,widgets-core-chat,showcase --skip-nx-cache"
-            ],
-            "consumerSuites": []
-        }
-    ]
+    {
+      "suiteId": "widget-drag-placement",
+      "specs": ["tests/shell/widget-drag-placement.spec.ts"],
+      "config": "root",
+      "tier": "impacted"
+    },
+    {
+      "suiteId": "release-details",
+      "specs": ["tests/shell/release-details.spec.ts"],
+      "config": "root",
+      "tier": "impacted"
+    },
+    {
+      "suiteId": "widget-dialogs",
+      "specs": ["tests/shell/widget-dialogs.spec.ts"],
+      "config": "root",
+      "tier": "impacted"
+    },
+    {
+      "suiteId": "mobile",
+      "specs": ["tests/shell/mobile.spec.ts"],
+      "config": "root",
+      "tier": "impacted"
+    },
+    {
+      "suiteId": "catalog",
+      "specs": ["tests/catalog/app-catalog.spec.ts"],
+      "config": "root",
+      "tier": "impacted"
+    },
+    {
+      "suiteId": "interop",
+      "integration": true,
+      "specs": ["tests/interop/interop.spec.ts"],
+      "config": "root",
+      "tier": "impacted"
+    },
+    {
+      "suiteId": "widgets-core-grid",
+      "specs": ["tests/widgets/core-grid.spec.ts"],
+      "config": "root",
+      "tier": "impacted"
+    },
+    {
+      "suiteId": "widgets-core-chart",
+      "specs": ["tests/widgets/core-chart.spec.ts"],
+      "config": "root",
+      "tier": "impacted"
+    },
+    {
+      "suiteId": "widget-state",
+      "integration": true,
+      "specs": ["tests/widgets/widget-state.spec.ts"],
+      "config": "root",
+      "tier": "impacted"
+    },
+    {
+      "suiteId": "widget-frame-config",
+      "specs": ["tests/widgets/widget-frame-config.spec.ts"],
+      "config": "root",
+      "tier": "impacted"
+    },
+    {
+      "suiteId": "showcase-console",
+      "specs": ["tests/widgets/showcase-console.spec.ts"],
+      "config": "root",
+      "tier": "impacted"
+    },
+    {
+      "suiteId": "widget-lifecycle",
+      "specs": ["tests/widgets/widget-lifecycle.spec.ts"],
+      "config": "root",
+      "tier": "impacted"
+    },
+    {
+      "suiteId": "visual",
+      "specs": ["tests/visual/showcase.visual.spec.ts"],
+      "config": "root",
+      "tier": "visual"
+    },
+    {
+      "suiteId": "release",
+      "specs": [
+        "tests/release/release-catalogue.spec.ts",
+        "tests/release/release-resilience.spec.ts"
+      ],
+      "config": "release",
+      "tier": "release"
+    },
+    {
+      "suiteId": "deployment",
+      "specs": ["tests/deployment/showcase.spec.ts"],
+      "config": "deployment",
+      "tier": "nightly"
+    },
+    {
+      "suiteId": "storybook",
+      "specs": ["tests/storybook/storybook.spec.ts"],
+      "config": "storybook",
+      "tier": "nightly"
+    }
+  ],
+  "supportRunbook": "configuration/docs/domain-ownership.md",
+  "sharedPackages": [
+    {
+      "package": "@widget-kit/grid",
+      "path": "libs/widget-kit/grid",
+      "maintainers": ["team-core"],
+      "reviewers": ["team-core"],
+      "supportedConsumers": ["showcase-examples"],
+      "compatibilityWindow": "Two minor releases",
+      "consumerValidation": [
+        "npx nx run-many -t lint,build -p widget-kit-grid,widgets-core-grid,showcase --skip-nx-cache",
+        "npx nx run widgets-core-grid:e2e"
+      ],
+      "consumerSuites": ["tests/widgets/core-grid.spec.ts"]
+    },
+    {
+      "package": "@widget-kit/chart",
+      "path": "libs/widget-kit/chart",
+      "maintainers": ["team-core"],
+      "reviewers": ["team-core"],
+      "supportedConsumers": ["showcase-examples"],
+      "compatibilityWindow": "Two minor releases",
+      "consumerValidation": [
+        "npx nx run-many -t lint,build -p widget-kit-chart,widgets-core-chart,showcase --skip-nx-cache",
+        "npx nx run widgets-core-chart:e2e"
+      ],
+      "consumerSuites": ["tests/widgets/core-chart.spec.ts"]
+    },
+    {
+      "package": "@widget-kit/chat",
+      "path": "libs/widget-kit/chat",
+      "maintainers": ["team-core"],
+      "reviewers": ["team-core"],
+      "supportedConsumers": ["showcase-examples"],
+      "compatibilityWindow": "Two minor releases",
+      "consumerValidation": [
+        "npx nx run-many -t lint,build -p widget-kit-chat,chat-service,widgets-core-chat,showcase --skip-nx-cache"
+      ],
+      "consumerSuites": []
+    }
+  ]
 }

@@ -1,15 +1,33 @@
 # Top Bar Controls
 
-The showcase top `ds-tab-bar` exposes right-aligned utility controls: help and notification actions and a user menu.
+The showcase top `ds-tab-bar` exposes right-aligned utility controls: a release-details help popup, notifications, and a user menu.
 The user menu contains a session summary header with the signed-in user's avatar, name, workspace role, and groups as non-interactive chips, followed by the token library selection, the light/dark mode switch item, the component size options, and log out.
 For token library configuration and token source files, see [widget-design-tokens.md](./widget-design-tokens.md).
+
+## Release details popup
+
+The `help-circle` icon opens a non-modal anchored popup owned by [ShellReleaseDetails](../src/app/shell/components/shell-release-details/shell-release-details.ts).
+The trigger renders `aria-haspopup="dialog"`, `aria-expanded`, and `aria-controls`, and the popup closes on Escape, outside pointer, close button, or a dismiss event while restoring focus to the trigger.
+[ReleaseDetailsPanel](../src/app/shell/components/shell-release-details/release-details-panel.ts) presents a `ds-select` environment control with `LOCAL` as the default value and `DEVELOPMENT` and `PREVIEW` as the development environments.
+Reopening the popup resets the selection to `LOCAL`.
+
+The popup always shows the current build and deployment summary from [runtime-config.ts](../src/app/core/config/runtime-config.ts): release environment, version, commit, built timestamp, optional release tag, discovery mode (local manifest or deployed catalogue), source URL, catalogue environment and revision when present, API base URL, and auth mode.
+For `LOCAL`, the widget section lists the live `WidgetCatalog` entries with type, project, version, release ID, grouping and disabled state, plus catalog load failures.
+For `DEVELOPMENT` and `PREVIEW`, [ReleaseDetailsPersistence](../src/app/shell/services/release-details.persistence.ts) loads `/api/environments/:environment/pointers`, `/api/releases`, `/api/environments/:environment/disabled-widgets`, and `/api/catalogues/:environment` through `rxResource()`, validates the payloads, joins each pointer to its immutable release descriptor, and renders active project releases, versions, commits, evidence counts, update metadata, catalogue metadata and disabled widgets.
+Loading and error states are shown inline with a retry action.
+
+For workspace admins, the popup adds an admin actions section and calls `GET /api/admin/oauth/tokens` once.
+When the endpoint returns token details, a `Copy OAuth tokens` action copies the JSON token set and shows snackbar feedback; when the endpoint returns `404`, `403` or tokens are otherwise unavailable, the section shows an unavailable message instead of the action.
+Non-admin users never see the admin actions section.
+The token endpoint contract and behavior are documented in [auth-and-access.md](./auth-and-access.md).
 
 ## Compact and mobile behavior
 
 - The shell uses `100dvh` height and applies top and bottom safe-area padding plus inline safe-area insets for notch and home-indicator clearance.
 - The tab strip shrinks with `flex: 1 1 auto` and `min-width: 0` so tabs scroll horizontally instead of pushing utility actions off screen.
 - `ds-tab-bar` reduces its gap and inline padding below `sm`, while the brand name and lock status label hide below `md` to preserve space for tabs and utility controls.
-- Utility buttons use touch-sized hit areas on coarse pointers, and the user menu is portaled with viewport-capped width and height so it stays on screen.
+- Utility buttons use touch-sized hit areas on coarse pointers, and the user menu and release-details popup are portaled with viewport-capped width and height so they stay on screen.
+- The release-details popup keeps its body internally scrollable below the viewport cap.
 
 ## User menu
 
@@ -116,8 +134,10 @@ Runtime density scale values can be overridden through `provideDesignSystem({ de
 
 ## Related code
 
-- [shell.html](../src/app/shell/shell.html) - shell layout, top bar help and notification buttons, and component bindings including `<app-shell-user-menu />`.
-- [shell.ts](../src/app/shell/shell.ts) - shell composition, page switching, and help snackbar feedback.
+- [shell.html](../src/app/shell/shell.html) - shell layout, top bar release-details, notification and user-menu components.
+- [shell.ts](../src/app/shell/shell.ts) - shell composition and page switching.
+- [shell-release-details.ts](../src/app/shell/components/shell-release-details/shell-release-details.ts) and [release-details-panel.ts](../src/app/shell/components/shell-release-details/release-details-panel.ts) - anchored help popup trigger, environment selector, build and widget release details, admin token copy action, and focus/dismiss handling.
+- [release-details.model.ts](../src/app/shell/models/release-details.model.ts), [release-details.persistence.ts](../src/app/shell/services/release-details.persistence.ts), and [release-details.parsers.ts](../src/app/shell/services/release-details.parsers.ts) - release-details types, environment labels, validated environment loaders, pointer/descriptor join, and catalogue metadata parsing.
 - [shell-user-menu.ts](../src/app/shell/components/shell-user-menu/shell-user-menu.ts) - user menu component, session summary header, token library and size menu definitions, item builder, typed selection handling, preference actions, logout, and snackbar feedback.
 - [access.model.ts](../src/app/core/state/access.model.ts) and [access.service.ts](../src/app/core/state/access.service.ts) - workspace role labels and the `isWorkspaceAdmin` signal.
 - [app.config.ts](../src/app/app.config.ts) - initial theme, color scheme, and density configuration.
