@@ -16,6 +16,8 @@ export * from "./lib/components/badge/badge";
 export * from "./lib/components/avatar/avatar";
 export * from "./lib/components/switch-indicator/switch-indicator";
 export * from "./lib/components/card/card";
+export * from "./lib/components/key-metrics/key-metrics";
+export * from "./lib/components/key-metrics/key-metric";
 export * from "./lib/components/definition-list/definition-list";
 export * from "./lib/components/header/header";
 export * from "./lib/components/progress/progress";

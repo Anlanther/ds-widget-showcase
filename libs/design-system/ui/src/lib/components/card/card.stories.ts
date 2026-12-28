@@ -10,6 +10,7 @@ import {
     DsCard,
     DsCardFooter,
     DsCardHeaderAction,
+    type DsCardIconPosition,
     type DsCardIconTone,
     type DsCardPadding,
     type DsCardSizing,
@@ -24,6 +25,7 @@ interface CardArgs {
     subheading?: string;
     icon?: string;
     iconTone?: DsCardIconTone;
+    iconPosition?: DsCardIconPosition;
     accentTone?: string;
     variant?: DsCardVariant;
     padding?: DsCardPadding;
@@ -50,6 +52,7 @@ const meta: Meta<CardArgs> = {
         heading: "Collaborators",
         subheading: "People with access to this workspace",
         icon: "users",
+        iconPosition: "start",
         variant: "default",
         padding: "md",
         sizing: "content",
@@ -68,6 +71,7 @@ const meta: Meta<CardArgs> = {
         sizing: { control: "select", options: ["content", "fill"] },
         size: { control: "select", options: ["sm", "md", "lg"] },
         icon: { control: "text" },
+        iconPosition: { control: "select", options: ["start", "end"] },
         iconTone: {
             control: "select",
             options: [

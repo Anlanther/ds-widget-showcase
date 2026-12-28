@@ -1,0 +1,12 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+    font-family: var(--ds-font-family);
+}
+
+.ds-key-metrics {
+    display: grid;
+    gap: var(--ds-key-metrics-gutter, var(--ds-space-3));
+    min-width: 0;
+}

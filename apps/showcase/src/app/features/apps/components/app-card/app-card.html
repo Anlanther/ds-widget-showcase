@@ -7,6 +7,7 @@
     [ariaLabel]="openLabel()"
     [icon]="app().icon"
     [iconTone]="app().iconTone"
+    iconPosition="end"
     [accentTone]="accentTone()"
     [heading]="app().name"
     [subheading]="app().description"
@@ -42,6 +43,7 @@
         class="app-card__tags"
         data-test="app-card-tags"
         [gap]="1"
+        [dsTooltip]="tagsTooltip()"
         (click)="requestOpen()"
     >
         @for (tag of app().tags; track tag) {

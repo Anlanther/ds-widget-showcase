@@ -90,7 +90,8 @@ Interaction and selection behavior:
 
 - Clicking the trigger toggles the overlay unless the control is disabled or readonly.
 - Pressing Arrow Down on the trigger opens the overlay when not disabled.
-- The overlay is anchored below the control with `placement: "bottom-start"`, matches the anchor width, traps focus, restores focus, closes on Escape, and closes on outside pointer events.
+- The control and calendar panel are capped at `min(calc(var(--ds-size-base) * 14), 100%)` (with the viewport cap on the panel), so the datepicker keeps a form-control width instead of stretching to the container or screen.
+- The overlay is anchored below the control with `placement: "bottom-start"`, matches the anchor width up to the panel cap, traps focus, restores focus, closes on Escape, and closes on outside pointer events.
 - Opening moves the view to the selected date when present or otherwise to today, and focuses the selected candidate.
 - In `single` mode, selecting a day commits the date and closes the overlay when `closeOnSelect` is `true`.
 - In `range` mode, the first selection sets `start`, a second selection sets `end`, and a selection earlier than `start` becomes the new `start` with the previous `start` as `end`.

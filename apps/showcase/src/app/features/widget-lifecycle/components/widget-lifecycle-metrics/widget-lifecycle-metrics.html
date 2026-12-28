@@ -1,89 +1,39 @@
 @if (summary(); as summary) {
-<ds-grid-list
+<ds-key-metrics
     data-test="lifecycle-metrics"
-    cols="auto"
+    ariaLabel="Widget lifecycle summary"
     minColWidth="150px"
     gutter="md"
 >
-    <ds-grid-tile>
-        <ds-card
-            class="metric-card"
-            variant="outlined"
-            padding="sm"
-            data-test="lifecycle-metric-total"
-        >
-            <ds-stack [gap]="1">
-                <span class="metric__value">{{ summary.total }}</span>
-                <span class="metric__label">Widgets</span>
-            </ds-stack>
-        </ds-card>
-    </ds-grid-tile>
-    <ds-grid-tile>
-        <ds-card
-            class="metric-card"
-            variant="outlined"
-            padding="sm"
-            data-test="lifecycle-metric-available"
-        >
-            <ds-stack [gap]="1">
-                <span class="metric__value">{{ summary.available }}</span>
-                <span class="metric__label">Available in release</span>
-            </ds-stack>
-        </ds-card>
-    </ds-grid-tile>
-    <ds-grid-tile>
-        <ds-card
-            class="metric-card"
-            variant="outlined"
-            padding="sm"
-            data-test="lifecycle-metric-usage"
-        >
-            <ds-stack [gap]="1">
-                <span class="metric__value">{{ summary.withUsage }}</span>
-                <span class="metric__label">With recorded usage</span>
-            </ds-stack>
-        </ds-card>
-    </ds-grid-tile>
-    <ds-grid-tile>
-        <ds-card
-            class="metric-card"
-            variant="outlined"
-            padding="sm"
-            data-test="lifecycle-metric-saved"
-        >
-            <ds-stack [gap]="1">
-                <span class="metric__value">{{ summary.savedPlacements }}</span>
-                <span class="metric__label">Saved placements</span>
-            </ds-stack>
-        </ds-card>
-    </ds-grid-tile>
-    <ds-grid-tile>
-        <ds-card
-            class="metric-card"
-            variant="outlined"
-            padding="sm"
-            data-test="lifecycle-metric-inactive"
-        >
-            <ds-stack [gap]="1">
-                <span class="metric__value">
-                    {{ summary.deprecated + summary.retired }}
-                </span>
-                <span class="metric__label">Deprecated or retired</span>
-            </ds-stack>
-        </ds-card>
-    </ds-grid-tile>
-    <ds-grid-tile>
-        <ds-card
-            class="metric-card"
-            variant="outlined"
-            padding="sm"
-            data-test="lifecycle-metric-unreleased"
-        >
-            <ds-stack [gap]="1">
-                <span class="metric__value">{{ summary.unreleased }}</span>
-                <span class="metric__label">Without active release</span>
-            </ds-stack>
-        </ds-card>
-    </ds-grid-tile>
-</ds-grid-list>
+    <ds-key-metric
+        label="Widgets"
+        [value]="summary.total"
+        testId="lifecycle-metric-total"
+    />
+    <ds-key-metric
+        label="Available in release"
+        [value]="summary.available"
+        testId="lifecycle-metric-available"
+    />
+    <ds-key-metric
+        label="With recorded usage"
+        [value]="summary.withUsage"
+        testId="lifecycle-metric-usage"
+    />
+    <ds-key-metric
+        label="Saved placements"
+        [value]="summary.savedPlacements"
+        testId="lifecycle-metric-saved"
+    />
+    <ds-key-metric
+        label="Deprecated or retired"
+        [value]="summary.deprecated + summary.retired"
+        testId="lifecycle-metric-inactive"
+    />
+    <ds-key-metric
+        label="Without active release"
+        [value]="summary.unreleased"
+        testId="lifecycle-metric-unreleased"
+    />
+</ds-key-metrics>
 }

@@ -11,11 +11,13 @@
     z-index: 2;
     max-width: 100%;
     min-width: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
+    overflow: hidden;
     cursor: pointer;
-    scrollbar-color: var(--ds-color-border-strong) transparent;
-    scrollbar-width: thin;
+    mask-image: linear-gradient(
+        to right,
+        currentColor calc(100% - var(--ds-space-6)),
+        transparent
+    );
 }
 
 .app-card__tags ds-badge {

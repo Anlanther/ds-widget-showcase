@@ -8,6 +8,7 @@ import {
     DsIconButton,
 } from "@design-system/ui";
 import { DsInline } from "@design-system/layout";
+import { DsTooltip } from "@design-system/overlays";
 import type { AppCardItem } from "../../models/app-card.model";
 import { AppCategoriesStore } from "../../state/app-categories/app-categories.store";
 
@@ -21,6 +22,7 @@ import { AppCategoriesStore } from "../../state/app-categories/app-categories.st
         DsIcon,
         DsIconButton,
         DsInline,
+        DsTooltip,
     ],
     templateUrl: "./app-card.html",
     styleUrl: "./app-card.scss",
@@ -55,6 +57,10 @@ export class AppCard {
                 this.favourite() ? "from" : "to"
             } favourites`,
         { debugName: "appCard.favouriteLabel" },
+    );
+    protected readonly tagsTooltip = computed(
+        () => this.app().tags.join(", "),
+        { debugName: "appCard.tagsTooltip" },
     );
 
     protected requestOpen(): void {

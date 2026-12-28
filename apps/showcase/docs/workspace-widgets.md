@@ -52,7 +52,7 @@ The host resolves `hideHeader` and `transparentBackground` from the placement ov
 - `WorkspaceWidgetSlot` supplies `collapsible` and `collapsed` to the host frame, and the frame hides the toolbar, body, and content while keeping the body mounted so widget state, data, and subscriptions survive collapse and expand.
 - When a placement hides its frame header, effective collapse is disabled in both `WorkspaceGrid` and `WidgetFrame`, so the placement stays expanded with visible content and no collapse toggle.
 - `WorkspaceGrid` passes the collapsed flag through `WorkspaceWidgetSlot` and derives it in `WorkspaceWidgetView` from `WidgetCollapseStore.isCollapsed(widget.type)`, except that placements configured with `hideHeader` stay expanded.
-- In the desktop Gridster canvas, collapsed widgets render at one row with per-item `minItemRows` and `maxItemRows` of `1`, while drag and resize are disabled and the expanded `WidgetLayout` stays untouched.
+- In the desktop Gridster canvas, collapsed widgets render at the fractional `WIDGET_GRID_COLLAPSED_ROWS` span (about header height, `WIDGET_COLLAPSED_HEIGHT`) with per-item `minItemRows` and `maxItemRows` matching it, while drag and resize are disabled and the expanded `WidgetLayout` stays untouched.
 - Gridster layout change events for collapsed items are ignored so a programmatic one-row shrink never overwrites the saved expanded row count.
 - Collapsing does not reflow other widgets; with `CompactType.None` the collapsed item simply occupies fewer rows until the user expands it or changes the layout.
 - In the compact stack, collapsed cards use `WIDGET_STACK_COLLAPSED_HEIGHT` instead of `widgetStackHeightForRows()` while keeping full width and reorder controls.

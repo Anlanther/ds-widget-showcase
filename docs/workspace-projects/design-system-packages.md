@@ -9,18 +9,18 @@ All design system component libraries use the `ds` Angular component prefix, con
 `@design-system/ui` depends on `@design-system/tokens` and `@design-system/icons`, and `@design-system/layout` depends only on `@design-system/tokens`.
 `@design-system/pipes` is the exception: it depends on `@date-service/date-service` for date formatting and has no token, style, or component dependencies.
 
-| Project                    | Location                        | Package                     | Contents                                                                                                          |
-| -------------------------- | ------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `design-system`            | `libs/design-system/ui`         | `@design-system/ui`         | Provider, service, density directive, re-exports, and primitives including message bubbles and typing indicators. |
-| `design-system-navigation` | `libs/design-system/navigation` | `@design-system/navigation` | Lists, navigation lists, tabs, tab bars, and steppers.                                                            |
-| `design-system-forms`      | `libs/design-system/forms`      | `@design-system/forms`      | Form controls, inputs, and the composer.                                                                          |
-| `design-system-overlays`   | `libs/design-system/overlays`   | `@design-system/overlays`   | Menus, popovers, dialogs, bottom sheets, snackbars, and tooltips.                                                 |
-| `design-system-layout`     | `libs/design-system/layout`     | `@design-system/layout`     | Stack, inline, dividers, toolbars, grid lists, and sidenavs.                                                      |
-| `design-system-data`       | `libs/design-system/data`       | `@design-system/data`       | Sort headers, tables, and paginators.                                                                             |
-| `design-system-disclosure` | `libs/design-system/disclosure` | `@design-system/disclosure` | Accordions and expansion panels.                                                                                  |
-| `design-system-pickers`    | `libs/design-system/pickers`    | `@design-system/pickers`    | Date and time pickers.                                                                                            |
-| `design-system-pipes`      | `libs/design-system/pipes`      | `@design-system/pipes`      | Shared pipes including `dsDate` date formatting.                                                                  |
-| `design-system-tree`       | `libs/design-system/tree`       | `@design-system/tree`       | Draggable tree with CRUD editing and node slot templates.                                                         |
+| Project                    | Location                        | Package                     | Contents                                                                                                                        |
+| -------------------------- | ------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `design-system`            | `libs/design-system/ui`         | `@design-system/ui`         | Provider, service, density directive, re-exports, and primitives including key metrics, message bubbles, and typing indicators. |
+| `design-system-navigation` | `libs/design-system/navigation` | `@design-system/navigation` | Lists, navigation lists, tabs, tab bars, and steppers.                                                                          |
+| `design-system-forms`      | `libs/design-system/forms`      | `@design-system/forms`      | Form controls, inputs, and the composer.                                                                                        |
+| `design-system-overlays`   | `libs/design-system/overlays`   | `@design-system/overlays`   | Menus, popovers, dialogs, bottom sheets, snackbars, and tooltips.                                                               |
+| `design-system-layout`     | `libs/design-system/layout`     | `@design-system/layout`     | Stack, inline, dividers, toolbars, grid lists, and sidenavs.                                                                    |
+| `design-system-data`       | `libs/design-system/data`       | `@design-system/data`       | Sort headers, tables, and paginators.                                                                                           |
+| `design-system-disclosure` | `libs/design-system/disclosure` | `@design-system/disclosure` | Accordions and expansion panels.                                                                                                |
+| `design-system-pickers`    | `libs/design-system/pickers`    | `@design-system/pickers`    | Date and time pickers.                                                                                                          |
+| `design-system-pipes`      | `libs/design-system/pipes`      | `@design-system/pipes`      | Shared pipes including `dsDate` date formatting.                                                                                |
+| `design-system-tree`       | `libs/design-system/tree`       | `@design-system/tree`       | Draggable tree with CRUD editing and node slot templates.                                                                       |
 
 Key paths:
 

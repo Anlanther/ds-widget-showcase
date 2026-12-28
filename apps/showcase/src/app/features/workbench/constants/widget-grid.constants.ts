@@ -1,8 +1,15 @@
 export const WIDGET_GRID_COLUMNS = 12;
 export const WIDGET_GRID_MIN_ROWS = 2;
 export const WIDGET_GRID_MAX_ROWS = 64;
-export const WIDGET_GRID_MARGIN = 16;
+export const WIDGET_GRID_MARGIN = 8;
 export const WIDGET_GRID_FIXED_ROW_HEIGHT = 72;
+// Collapsed cards should be roughly as tall as the widget frame header.
+export const WIDGET_COLLAPSED_HEIGHT = 36;
+// Gridster item height is (rowPitch * rows) - margin, so a fractional row span
+// lets a collapsed item occupy a header-height slot instead of a full row.
+export const WIDGET_GRID_COLLAPSED_ROWS =
+    (WIDGET_COLLAPSED_HEIGHT + WIDGET_GRID_MARGIN) /
+    (WIDGET_GRID_FIXED_ROW_HEIGHT + WIDGET_GRID_MARGIN);
 
 export function widgetGridMinRowsForHeight(height: number): number {
     if (!Number.isFinite(height) || height <= 0) {
@@ -25,8 +32,7 @@ export const WIDGET_MAX_ROWS = WIDGET_GRID_MAX_ROWS;
 export const WIDGET_STACK_MIN_HEIGHT = 320;
 export const WIDGET_STACK_MAX_HEIGHT = 760;
 export const WIDGET_STACK_ROW_HEIGHT = 88;
-export const WIDGET_GRID_COLLAPSED_ROWS = 1;
-export const WIDGET_STACK_COLLAPSED_HEIGHT = 72;
+export const WIDGET_STACK_COLLAPSED_HEIGHT = WIDGET_COLLAPSED_HEIGHT;
 
 export function widgetStackHeightForRows(rows: number): number {
     const safeRows = Number.isFinite(rows) && rows > 0 ? rows : WIDGET_MIN_ROWS;

@@ -55,9 +55,10 @@ The page shows empty app and empty filter-result states.
 
 ## Card layout
 
-Each app renders through the shared [app-card.ts](../src/app/features/apps/components/app-card/app-card.ts) component inside an interactive `ds-card` with the app icon and icon tone, the app name as heading, and the app description as subheading.
+Each app renders through the shared [app-card.ts](../src/app/features/apps/components/app-card/app-card.ts) component inside an interactive `ds-card` with the app icon and icon tone on the trailing side of the header, the app name as heading, and the app description as subheading.
 The card click emits `open` and its accessible label is `Open <app name>`, or `<app name> is locked` when the card is locked.
-The category appears in the card header action next to a favourite star toggle, tags appear in a single-line horizontally scrollable row of outline badges in the card body, and the footer label and icon describe the app origin.
+The category appears in the card header action next to a favourite star toggle, tags appear in a single-line truncated row of outline badges in the card body with a right-edge fade, and hovering the tag row shows the full tag list in a tooltip.
+The footer label and icon describe the app origin.
 Each app card renders a decorative top accent line through `ds-card` `accentTone`, resolved from the app category through the route-scoped `AppCategoriesStore`; missing or unknown categories fall back to the neutral accent, while the category badge continues to expose the category text.
 The footer shows `Built-in app` with a layers icon for seeded apps and `Managed app` with a sparkles icon for admin-created apps.
 Locked cards disable the card and show the lock reason, suggested cards show a reason line, and admin users see edit and delete actions in the footer when the card is editable or removable.

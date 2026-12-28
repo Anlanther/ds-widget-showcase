@@ -14,6 +14,7 @@ export type DsHeaderHeadingSize = "sm" | "md" | "lg" | "xl" | "2xl";
 export type DsHeaderSubtitleSize = "xs" | "sm" | "md" | "lg";
 export type DsHeaderAlign = "start" | "center";
 export type DsHeaderGap = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+export type DsHeaderIconPosition = "start" | "end";
 
 @Directive({
     selector: "[dsHeaderAction]",
@@ -30,6 +31,7 @@ export class DsHeaderAction {}
         "[attr.data-heading-size]": "headingSize()",
         "[attr.data-subtitle-size]": "subtitleSize()",
         "[attr.data-align]": "align()",
+        "[attr.data-icon-position]": "iconPosition()",
         "[attr.data-truncate]": "truncate() ? 'true' : null",
         "[style.--ds-header-gap]": "gapCss()",
     },
@@ -47,13 +49,12 @@ export class DsHeader {
     readonly icon = input<string | undefined>(undefined);
     readonly iconTone = input<DsBadgeVariant>("primary");
     readonly iconScale = input<DsIconTileScale>("md");
+    readonly iconPosition = input<DsHeaderIconPosition>("start");
     readonly gap = input<DsHeaderGap>(3);
     readonly align = input<DsHeaderAlign>("start");
     readonly truncate = input<boolean>(false);
     readonly size = input<DsSize | undefined>(undefined);
 
     protected readonly hasAction = computed(() => Boolean(this.action()));
-    protected readonly gapCss = computed(
-        () => `var(--ds-space-${this.gap()})`,
-    );
+    protected readonly gapCss = computed(() => `var(--ds-space-${this.gap()})`);
 }

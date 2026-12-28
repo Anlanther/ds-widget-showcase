@@ -1,0 +1,44 @@
+[
+    {
+        "label": "serve:backend",
+        "command": "npm run serve:backend",
+        "use_new_terminal": true,
+        "allow_concurrent_runs": true,
+        "reveal": "always"
+    },
+    {
+        "label": "serve:gateway",
+        "command": "npm run serve:gateway",
+        "use_new_terminal": true,
+        "allow_concurrent_runs": true,
+        "reveal": "always"
+    },
+    {
+        "label": "serve:widgets:core",
+        "command": "npm run serve:widgets:core",
+        "use_new_terminal": true,
+        "allow_concurrent_runs": true,
+        "reveal": "always"
+    },
+    {
+        "label": "serve:showcase",
+        "command": "npm run serve:showcase",
+        "use_new_terminal": true,
+        "allow_concurrent_runs": true,
+        "reveal": "always"
+    },
+    {
+        "label": "serve:storybook",
+        "command": "npx nx run design-system:storybook --host 0.0.0.0",
+        "use_new_terminal": true,
+        "allow_concurrent_runs": true,
+        "reveal": "always"
+    },
+    {
+        "label": "stop:local",
+        "command": "npm run stop:local",
+        "use_new_terminal": true,
+        "allow_concurrent_runs": false,
+        "reveal": "always"
+    }
+]
