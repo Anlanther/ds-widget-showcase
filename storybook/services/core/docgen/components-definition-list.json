@@ -1,0 +1,52 @@
+{
+  "components": {
+    "components-definition-list": {
+      "id": "components-definition-list",
+      "name": "DsDefinitionList",
+      "path": "./libs/design-system/ui/src/lib/components/definition-list/definition-list.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "items": {
+          "name": "items",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<readonly DsDefinitionItem[]>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsDefinitionListInputs = {\n  size?: DsSize | undefined;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsDefinitionList",
+        "selector": "ds-definition-list",
+        "standalone": true,
+        "inputs": [
+          "size"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

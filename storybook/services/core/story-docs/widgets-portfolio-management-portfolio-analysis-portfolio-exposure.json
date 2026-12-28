@@ -1,0 +1,47 @@
+{
+  "components": {
+    "widgets-portfolio-management-portfolio-analysis-portfolio-exposure": {
+      "id": "widgets-portfolio-management-portfolio-analysis-portfolio-exposure",
+      "name": "PortfolioExposure",
+      "path": "./apps/widgets/portfolio-management/portfolio-analysis/portfolio-exposure/storybook/portfolio-exposure.stories.ts",
+      "stories": {
+        "widgets-portfolio-management-portfolio-analysis-portfolio-exposure--resizable-widget-frame": {
+          "id": "widgets-portfolio-management-portfolio-analysis-portfolio-exposure--resizable-widget-frame",
+          "name": "Resizable Widget Frame",
+          "snippet": "import { Component } from '@angular/core';\nimport { PortfolioExposure } from '../src/app/portfolio-exposure';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [PortfolioExposure, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-portfolio-management-portfolio-analysis-portfolio-exposure--window-frame": {
+          "id": "widgets-portfolio-management-portfolio-analysis-portfolio-exposure--window-frame",
+          "name": "Window Frame",
+          "snippet": "import { Component } from '@angular/core';\nimport { PortfolioExposure } from '../src/app/portfolio-exposure';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [PortfolioExposure, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-portfolio-management-portfolio-analysis-portfolio-exposure--compact-frame": {
+          "id": "widgets-portfolio-management-portfolio-analysis-portfolio-exposure--compact-frame",
+          "name": "Compact Frame",
+          "snippet": "import { Component } from '@angular/core';\nimport { PortfolioExposure } from '../src/app/portfolio-exposure';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [PortfolioExposure, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-portfolio-management-portfolio-analysis-portfolio-exposure--collapsed": {
+          "id": "widgets-portfolio-management-portfolio-analysis-portfolio-exposure--collapsed",
+          "name": "Collapsed",
+          "snippet": "import { Component } from '@angular/core';\nimport { PortfolioExposure } from '../src/app/portfolio-exposure';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [PortfolioExposure, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-portfolio-management-portfolio-analysis-portfolio-exposure--manageable": {
+          "id": "widgets-portfolio-management-portfolio-analysis-portfolio-exposure--manageable",
+          "name": "Manageable",
+          "snippet": "import { Component } from '@angular/core';\nimport { PortfolioExposure } from '../src/app/portfolio-exposure';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [PortfolioExposure, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-portfolio-management-portfolio-analysis-portfolio-exposure--mobile-viewport": {
+          "id": "widgets-portfolio-management-portfolio-analysis-portfolio-exposure--mobile-viewport",
+          "name": "Mobile Viewport",
+          "snippet": "import { Component } from '@angular/core';\nimport { PortfolioExposure } from '../src/app/portfolio-exposure';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [PortfolioExposure, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        }
+      }
+    }
+  }
+}

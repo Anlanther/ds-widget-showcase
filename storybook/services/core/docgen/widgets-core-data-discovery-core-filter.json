@@ -1,0 +1,137 @@
+{
+  "components": {
+    "widgets-core-data-discovery-core-filter": {
+      "id": "widgets-core-data-discovery-core-filter",
+      "name": "CoreFilter",
+      "path": "./apps/widgets/core/data-discovery/core-filter/storybook/core-filter.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "addFilterPlaceholder": {
+          "name": "addFilterPlaceholder",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<\"Choose a filter\" | \"All filters added\">"
+            },
+            "defaultValue": {}
+          }
+        },
+        "copy": {
+          "name": "copy",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "{ readonly addFilterLabel: \"Add filter\"; readonly addFilterPlaceholder: \"Choose a filter\"; readonly allFiltersAddedPlaceholder: \"All filters added\"; readonly clearAllLabel: \"Clear all\"; readonly noFiltersHeading: \"No active filters\"; readonly noFiltersDescription: \"Add a filter to start refining results, then expand a filter to set its values.\"; readonly broadcastLabel: \"Broadcast filters\"; }"
+            },
+            "defaultValue": {}
+          }
+        },
+        "selectedFilterKey": {
+          "name": "selectedFilterKey",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "WritableSignal<DsSelectValue>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "store": {
+          "name": "store",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "CoreFilterStore"
+            },
+            "defaultValue": {}
+          }
+        },
+        "host": {
+          "name": "host",
+          "type": {
+            "name": "other",
+            "value": "empty-enum",
+            "required": true
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "WidgetHostInputs"
+            },
+            "defaultValue": {}
+          }
+        },
+        "broadcastFilters": {
+          "name": "broadcastFilters",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "() => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onAddFilter": {
+          "name": "onAddFilter",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(value: DsSelectValue) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "removeFilterLabel": {
+          "name": "removeFilterLabel",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(displayName: string) => string"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type CoreFilterInputs = {\n  host: WidgetHostInputs;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "CoreFilter",
+        "selector": "app-core-filter",
+        "standalone": true,
+        "inputs": [
+          "host"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

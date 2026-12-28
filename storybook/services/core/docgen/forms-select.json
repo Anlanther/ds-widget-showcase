@@ -34,34 +34,6 @@
             "defaultValue": {}
           }
         },
-        "describedBy": {
-          "name": "describedBy",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "Signal<string | null>"
-            },
-            "defaultValue": {}
-          }
-        },
-        "displayText": {
-          "name": "displayText",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "Signal<string>"
-            },
-            "defaultValue": {}
-          }
-        },
         "errorId": {
           "name": "errorId",
           "type": {
@@ -71,20 +43,6 @@
             "category": "properties",
             "type": {
               "summary": "string"
-            },
-            "defaultValue": {}
-          }
-        },
-        "hasValue": {
-          "name": "hasValue",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "Signal<boolean>"
             },
             "defaultValue": {}
           }
@@ -157,6 +115,19 @@
             "defaultValue": {}
           }
         },
+        "optionIdPrefix": {
+          "name": "optionIdPrefix",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {}
+          }
+        },
         "panelId": {
           "name": "panelId",
           "type": {
@@ -170,8 +141,8 @@
             "defaultValue": {}
           }
         },
-        "selectedIcon": {
-          "name": "selectedIcon",
+        "selection": {
+          "name": "selection",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -179,35 +150,7 @@
           "table": {
             "category": "properties",
             "type": {
-              "summary": "Signal<string | undefined>"
-            },
-            "defaultValue": {}
-          }
-        },
-        "selectedOptions": {
-          "name": "selectedOptions",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "Signal<DsSelectOption[]>"
-            },
-            "defaultValue": {}
-          }
-        },
-        "selectedValues": {
-          "name": "selectedValues",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "Signal<readonly string[]>"
+              "summary": "Signal<{ values: readonly string[]; hasValue: boolean; showClear: boolean; displayText: string; icon: string | undefined; }>"
             },
             "defaultValue": {}
           }
@@ -655,21 +598,7 @@
           "table": {
             "category": "methods",
             "type": {
-              "summary": "(event: MouseEvent) => void"
-            },
-            "defaultValue": {}
-          }
-        },
-        "isSelected": {
-          "name": "isSelected",
-          "type": {
-            "name": "other",
-            "value": "void"
-          },
-          "table": {
-            "category": "methods",
-            "type": {
-              "summary": "(value: string) => boolean"
+              "summary": "() => void"
             },
             "defaultValue": {}
           }
@@ -702,8 +631,8 @@
             "defaultValue": {}
           }
         },
-        "onOptionPointerEnter": {
-          "name": "onOptionPointerEnter",
+        "onOptionHover": {
+          "name": "onOptionHover",
           "type": {
             "name": "other",
             "value": "void"
@@ -711,7 +640,7 @@
           "table": {
             "category": "methods",
             "type": {
-              "summary": "(index: number, option: DsSelectOption) => void"
+              "summary": "(index: number) => void"
             },
             "defaultValue": {}
           }
@@ -740,20 +669,6 @@
             "category": "methods",
             "type": {
               "summary": "(event: KeyboardEvent) => void"
-            },
-            "defaultValue": {}
-          }
-        },
-        "optionId": {
-          "name": "optionId",
-          "type": {
-            "name": "other",
-            "value": "void"
-          },
-          "table": {
-            "category": "methods",
-            "type": {
-              "summary": "(index: number) => string"
             },
             "defaultValue": {}
           }

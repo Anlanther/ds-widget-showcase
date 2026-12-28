@@ -1,0 +1,53 @@
+{
+  "components": {
+    "widgets-core-data-display-core-chart": {
+      "id": "widgets-core-data-display-core-chart",
+      "name": "CoreChart",
+      "path": "./apps/widgets/core/data-display/core-chart/storybook/core-chart.stories.ts",
+      "stories": {
+        "widgets-core-data-display-core-chart--resizable-widget-frame": {
+          "id": "widgets-core-data-display-core-chart--resizable-widget-frame",
+          "name": "Resizable Widget Frame",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreChart } from '../src/app/core-chart';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreChart, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-display-core-chart--window-frame": {
+          "id": "widgets-core-data-display-core-chart--window-frame",
+          "name": "Window Frame",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreChart } from '../src/app/core-chart';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreChart, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-display-core-chart--dialog-context": {
+          "id": "widgets-core-data-display-core-chart--dialog-context",
+          "name": "Dialog Context",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreChart } from '../src/app/core-chart';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreChart, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-display-core-chart--compact-frame": {
+          "id": "widgets-core-data-display-core-chart--compact-frame",
+          "name": "Compact Frame",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreChart } from '../src/app/core-chart';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreChart, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-display-core-chart--collapsed": {
+          "id": "widgets-core-data-display-core-chart--collapsed",
+          "name": "Collapsed",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreChart } from '../src/app/core-chart';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreChart, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-display-core-chart--manageable": {
+          "id": "widgets-core-data-display-core-chart--manageable",
+          "name": "Manageable",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreChart } from '../src/app/core-chart';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreChart, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-display-core-chart--mobile-viewport": {
+          "id": "widgets-core-data-display-core-chart--mobile-viewport",
+          "name": "Mobile Viewport",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreChart } from '../src/app/core-chart';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreChart, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        }
+      }
+    }
+  }
+}

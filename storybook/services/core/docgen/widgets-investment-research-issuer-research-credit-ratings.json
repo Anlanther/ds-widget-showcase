@@ -1,0 +1,136 @@
+{
+  "components": {
+    "widgets-investment-research-issuer-research-credit-ratings": {
+      "id": "widgets-investment-research-issuer-research-credit-ratings",
+      "name": "CreditRatings",
+      "path": "./apps/widgets/investment-research/issuer-research/credit-ratings/storybook/credit-ratings.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "errorMessage": {
+          "name": "errorMessage",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string | null>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "identity": {
+          "name": "identity",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "WidgetHostIdentity"
+            },
+            "defaultValue": {}
+          }
+        },
+        "noSelectionMessage": {
+          "name": "noSelectionMessage",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "rating": {
+          "name": "rating",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<CreditRating | undefined>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "ratingResource": {
+          "name": "ratingResource",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "ResourceRef<CreditRating | undefined>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "selectedInstrumentId": {
+          "name": "selectedInstrumentId",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "WritableSignal<string | null>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "host": {
+          "name": "host",
+          "type": {
+            "name": "other",
+            "value": "empty-enum",
+            "required": true
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "WidgetHostInputs"
+            },
+            "defaultValue": {}
+          }
+        },
+        "reload": {
+          "name": "reload",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "() => void"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type CreditRatingsInputs = {\n  host: WidgetHostInputs;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "CreditRatings",
+        "selector": "app-credit-ratings",
+        "standalone": true,
+        "inputs": [
+          "host"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

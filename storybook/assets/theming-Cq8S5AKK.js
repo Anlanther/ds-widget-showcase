@@ -1,0 +1,1 @@
+import"./react-BxCz-S_c.js";import{Dt as e,It as t}from"./DocsRenderer-JROSPFPF-C0MkIASo.js";e();export{t as color};

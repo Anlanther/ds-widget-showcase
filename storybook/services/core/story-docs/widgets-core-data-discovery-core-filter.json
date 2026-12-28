@@ -1,0 +1,47 @@
+{
+  "components": {
+    "widgets-core-data-discovery-core-filter": {
+      "id": "widgets-core-data-discovery-core-filter",
+      "name": "CoreFilter",
+      "path": "./apps/widgets/core/data-discovery/core-filter/storybook/core-filter.stories.ts",
+      "stories": {
+        "widgets-core-data-discovery-core-filter--resizable-widget-frame": {
+          "id": "widgets-core-data-discovery-core-filter--resizable-widget-frame",
+          "name": "Resizable Widget Frame",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreFilter } from '../src/app/core-filter';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreFilter, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-discovery-core-filter--window-frame": {
+          "id": "widgets-core-data-discovery-core-filter--window-frame",
+          "name": "Window Frame",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreFilter } from '../src/app/core-filter';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreFilter, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-discovery-core-filter--compact-frame": {
+          "id": "widgets-core-data-discovery-core-filter--compact-frame",
+          "name": "Compact Frame",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreFilter } from '../src/app/core-filter';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreFilter, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-discovery-core-filter--collapsed": {
+          "id": "widgets-core-data-discovery-core-filter--collapsed",
+          "name": "Collapsed",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreFilter } from '../src/app/core-filter';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreFilter, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-discovery-core-filter--manageable": {
+          "id": "widgets-core-data-discovery-core-filter--manageable",
+          "name": "Manageable",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreFilter } from '../src/app/core-filter';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreFilter, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-discovery-core-filter--mobile-viewport": {
+          "id": "widgets-core-data-discovery-core-filter--mobile-viewport",
+          "name": "Mobile Viewport",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreFilter } from '../src/app/core-filter';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreFilter, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        }
+      }
+    }
+  }
+}

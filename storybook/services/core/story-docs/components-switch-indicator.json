@@ -1,0 +1,21 @@
+{
+  "components": {
+    "components-switch-indicator": {
+      "id": "components-switch-indicator",
+      "name": "DsSwitchIndicator",
+      "path": "./libs/design-system/ui/src/lib/components/switch-indicator/switch-indicator.stories.ts",
+      "stories": {
+        "components-switch-indicator--off": {
+          "id": "components-switch-indicator--off",
+          "name": "Off",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsSwitchIndicator } from './switch-indicator';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsSwitchIndicator],\n  template: `<ds-switch-indicator [checked]=\"false\" [size]=\"'md'\" />`,\n})\nexport class DemoComponent {}"
+        },
+        "components-switch-indicator--on": {
+          "id": "components-switch-indicator--on",
+          "name": "On",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsSwitchIndicator } from './switch-indicator';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsSwitchIndicator],\n  template: `<ds-switch-indicator [checked]=\"true\" [size]=\"'md'\" />`,\n})\nexport class DemoComponent {}"
+        }
+      }
+    }
+  }
+}

@@ -12,6 +12,18 @@
         "overlays-dialog--alert-dialog": {
           "id": "overlays-dialog--alert-dialog",
           "name": "Alert Dialog"
+        },
+        "overlays-dialog--resizable": {
+          "id": "overlays-dialog--resizable",
+          "name": "Resizable"
+        },
+        "overlays-dialog--maximized": {
+          "id": "overlays-dialog--maximized",
+          "name": "Maximized"
+        },
+        "overlays-dialog--fill-layout": {
+          "id": "overlays-dialog--fill-layout",
+          "name": "Fill Layout"
         }
       }
     }

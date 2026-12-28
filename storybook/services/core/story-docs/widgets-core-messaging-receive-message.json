@@ -1,0 +1,47 @@
+{
+  "components": {
+    "widgets-core-messaging-receive-message": {
+      "id": "widgets-core-messaging-receive-message",
+      "name": "ReceiveMessage",
+      "path": "./apps/widgets/core/messaging/receive-message/storybook/receive-message.stories.ts",
+      "stories": {
+        "widgets-core-messaging-receive-message--resizable-widget-frame": {
+          "id": "widgets-core-messaging-receive-message--resizable-widget-frame",
+          "name": "Resizable Widget Frame",
+          "snippet": "import { Component } from '@angular/core';\nimport { ReceiveMessage } from '../src/app/receive-message';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [ReceiveMessage, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-messaging-receive-message--window-frame": {
+          "id": "widgets-core-messaging-receive-message--window-frame",
+          "name": "Window Frame",
+          "snippet": "import { Component } from '@angular/core';\nimport { ReceiveMessage } from '../src/app/receive-message';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [ReceiveMessage, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-messaging-receive-message--compact-frame": {
+          "id": "widgets-core-messaging-receive-message--compact-frame",
+          "name": "Compact Frame",
+          "snippet": "import { Component } from '@angular/core';\nimport { ReceiveMessage } from '../src/app/receive-message';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [ReceiveMessage, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-messaging-receive-message--collapsed": {
+          "id": "widgets-core-messaging-receive-message--collapsed",
+          "name": "Collapsed",
+          "snippet": "import { Component } from '@angular/core';\nimport { ReceiveMessage } from '../src/app/receive-message';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [ReceiveMessage, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-messaging-receive-message--manageable": {
+          "id": "widgets-core-messaging-receive-message--manageable",
+          "name": "Manageable",
+          "snippet": "import { Component } from '@angular/core';\nimport { ReceiveMessage } from '../src/app/receive-message';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [ReceiveMessage, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-messaging-receive-message--mobile-viewport": {
+          "id": "widgets-core-messaging-receive-message--mobile-viewport",
+          "name": "Mobile Viewport",
+          "snippet": "import { Component } from '@angular/core';\nimport { ReceiveMessage } from '../src/app/receive-message';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [ReceiveMessage, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        }
+      }
+    }
+  }
+}

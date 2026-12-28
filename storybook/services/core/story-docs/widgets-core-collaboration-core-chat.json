@@ -1,0 +1,47 @@
+{
+  "components": {
+    "widgets-core-collaboration-core-chat": {
+      "id": "widgets-core-collaboration-core-chat",
+      "name": "CoreChat",
+      "path": "./apps/widgets/core/collaboration/core-chat/storybook/core-chat.stories.ts",
+      "stories": {
+        "widgets-core-collaboration-core-chat--resizable-widget-frame": {
+          "id": "widgets-core-collaboration-core-chat--resizable-widget-frame",
+          "name": "Resizable Widget Frame",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreChat } from '../src/app/core-chat';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreChat, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-collaboration-core-chat--window-frame": {
+          "id": "widgets-core-collaboration-core-chat--window-frame",
+          "name": "Window Frame",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreChat } from '../src/app/core-chat';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreChat, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-collaboration-core-chat--compact-frame": {
+          "id": "widgets-core-collaboration-core-chat--compact-frame",
+          "name": "Compact Frame",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreChat } from '../src/app/core-chat';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreChat, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-collaboration-core-chat--collapsed": {
+          "id": "widgets-core-collaboration-core-chat--collapsed",
+          "name": "Collapsed",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreChat } from '../src/app/core-chat';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreChat, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-collaboration-core-chat--manageable": {
+          "id": "widgets-core-collaboration-core-chat--manageable",
+          "name": "Manageable",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreChat } from '../src/app/core-chat';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreChat, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-collaboration-core-chat--mobile-viewport": {
+          "id": "widgets-core-collaboration-core-chat--mobile-viewport",
+          "name": "Mobile Viewport",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreChat } from '../src/app/core-chat';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreChat, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        }
+      }
+    }
+  }
+}

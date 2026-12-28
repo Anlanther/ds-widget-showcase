@@ -6,6 +6,20 @@
       "path": "./libs/design-system/ui/src/lib/components/card/card.stories.ts",
       "jsDocTags": {},
       "argTypes": {
+        "accentCss": {
+          "name": "accentCss",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string | null>"
+            },
+            "defaultValue": {}
+          }
+        },
         "hasHeader": {
           "name": "hasHeader",
           "type": {
@@ -30,6 +44,19 @@
             "category": "properties",
             "type": {
               "summary": "Signal<\"0px\" | \"var(--ds-space-3)\" | \"var(--ds-space-6)\" | null>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "accentTone": {
+          "name": "accentTone",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
             },
             "defaultValue": {}
           }
@@ -177,6 +204,25 @@
             "defaultValue": {}
           }
         },
+        "sizing": {
+          "name": "sizing",
+          "type": {
+            "name": "enum",
+            "value": [
+              "content",
+              "fill"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsCardSizing"
+            },
+            "defaultValue": {
+              "summary": "content"
+            }
+          }
+        },
         "subheading": {
           "name": "subheading",
           "type": {
@@ -271,13 +317,14 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsCardInputs = {\n  ariaLabel?: string | undefined;\n  /** @default false */\n  disabled?: boolean;\n  heading?: string | undefined;\n  icon?: string | undefined;\n  /** @default primary */\n  iconTone?: DsCardIconTone;\n  /** @default false */\n  interactive?: boolean;\n  /** @default md */\n  padding?: DsCardPadding;\n  /** @default false */\n  selected?: boolean;\n  size?: DsSize | undefined;\n  subheading?: string | undefined;\n  /** @default default */\n  variant?: DsCardVariant;\n}\n```\n\n## Outputs\n\n```\nexport type DsCardOutputs = {\n  blurred: FocusEvent;\n  cardClick: Event;\n  focused: FocusEvent;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsCardInputs = {\n  accentTone?: string | undefined;\n  ariaLabel?: string | undefined;\n  /** @default false */\n  disabled?: boolean;\n  heading?: string | undefined;\n  icon?: string | undefined;\n  /** @default primary */\n  iconTone?: DsCardIconTone;\n  /** @default false */\n  interactive?: boolean;\n  /** @default md */\n  padding?: DsCardPadding;\n  /** @default false */\n  selected?: boolean;\n  size?: DsSize | undefined;\n  /** @default content */\n  sizing?: DsCardSizing;\n  subheading?: string | undefined;\n  /** @default default */\n  variant?: DsCardVariant;\n}\n```\n\n## Outputs\n\n```\nexport type DsCardOutputs = {\n  blurred: FocusEvent;\n  cardClick: Event;\n  focused: FocusEvent;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsCard",
         "selector": "ds-card",
         "standalone": true,
         "inputs": [
+          "accentTone",
           "ariaLabel",
           "disabled",
           "heading",
@@ -287,6 +334,7 @@
           "padding",
           "selected",
           "size",
+          "sizing",
           "subheading",
           "variant"
         ],

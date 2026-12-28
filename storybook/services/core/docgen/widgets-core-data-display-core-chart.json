@@ -1,0 +1,151 @@
+{
+  "components": {
+    "widgets-core-data-display-core-chart": {
+      "id": "widgets-core-data-display-core-chart",
+      "name": "CoreChart",
+      "path": "./apps/widgets/core/data-display/core-chart/storybook/core-chart.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "chartKeys": {
+          "name": "chartKeys",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<Readonly<Record<CoreChartMode, string>>>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "contextLabel": {
+          "name": "contextLabel",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string | undefined>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "dialogContext": {
+          "name": "dialogContext",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<Readonly<Record<string, string>> | undefined>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "modeLabels": {
+          "name": "modeLabels",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Readonly<Record<CoreChartMode, string>>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "modes": {
+          "name": "modes",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "readonly CoreChartMode[]"
+            },
+            "defaultValue": {}
+          }
+        },
+        "selectedPoint": {
+          "name": "selectedPoint",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "WritableSignal<CoreChartPointSelection | null>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "store": {
+          "name": "store",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "CoreChartStore"
+            },
+            "defaultValue": {}
+          }
+        },
+        "host": {
+          "name": "host",
+          "type": {
+            "name": "other",
+            "value": "empty-enum",
+            "required": true
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "WidgetHostInputs"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onPointSelected": {
+          "name": "onPointSelected",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(selection: CoreChartPointSelection) => void"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type CoreChartInputs = {\n  host: WidgetHostInputs;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "CoreChart",
+        "selector": "app-core-chart",
+        "standalone": true,
+        "inputs": [
+          "host"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

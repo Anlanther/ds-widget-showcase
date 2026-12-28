@@ -1,0 +1,144 @@
+{
+  "components": {
+    "widgets-core-messaging-message-logger": {
+      "id": "widgets-core-messaging-message-logger",
+      "name": "MessageLogger",
+      "path": "./apps/widgets/core/messaging/message-logger/storybook/message-logger.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "channelLabel": {
+          "name": "channelLabel",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "entries": {
+          "name": "entries",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "WritableSignal<readonly LoggedWidgetMessage[]>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "historyLimit": {
+          "name": "historyLimit",
+          "type": {
+            "name": "number"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "number"
+            },
+            "defaultValue": {}
+          }
+        },
+        "host": {
+          "name": "host",
+          "type": {
+            "name": "other",
+            "value": "empty-enum",
+            "required": true
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "WidgetHostInputs"
+            },
+            "defaultValue": {}
+          }
+        },
+        "clear": {
+          "name": "clear",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "() => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "typeBadgeVariant": {
+          "name": "typeBadgeVariant",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(type: InteropMessageType) => DsBadgeVariant"
+            },
+            "defaultValue": {}
+          }
+        },
+        "typeLabel": {
+          "name": "typeLabel",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(type: InteropMessageType) => string"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type MessageLoggerInputs = {\n  host: WidgetHostInputs;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "MessageLogger",
+        "selector": "app-message-logger",
+        "standalone": true,
+        "inputs": [
+          "host"
+        ],
+        "outputs": [],
+        "enums": [
+          {
+            "name": "InteropMessageType",
+            "members": [
+              {
+                "name": "Info",
+                "value": "message.info"
+              },
+              {
+                "name": "Warning",
+                "value": "message.warning"
+              },
+              {
+                "name": "Alert",
+                "value": "message.alert"
+              },
+              {
+                "name": "ResearchInstrumentSelected",
+                "value": "research.instrument-selected.v1"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

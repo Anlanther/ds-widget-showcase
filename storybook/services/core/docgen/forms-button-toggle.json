@@ -101,6 +101,21 @@
             "defaultValue": {}
           }
         },
+        "allowDeselect": {
+          "name": "allowDeselect",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": true
+            }
+          }
+        },
         "ariaLabel": {
           "name": "ariaLabel",
           "type": {
@@ -498,13 +513,14 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsButtonToggleGroupInputs = {\n  ariaLabel?: string | undefined;\n  /** @default false */\n  disabled?: boolean;\n  error?: string | undefined;\n  /** @default false */\n  fullWidth?: boolean;\n  hint?: string | undefined;\n  /** @default false */\n  invalid?: boolean;\n  label?: string | undefined;\n  /** @default [] */\n  options?: readonly DsButtonToggleOption[];\n  /** @default horizontal */\n  orientation?: \"horizontal\" | \"vertical\";\n  /** @default false */\n  readonly?: boolean;\n  /** @default false */\n  required?: boolean;\n  /** @default single */\n  selectionMode?: DsButtonToggleSelectionMode;\n  size?: DsSize | undefined;\n  /** @default null */\n  value?: DsButtonToggleValue; // two-way: [(value)]\n}\n```\n\n## Outputs\n\n```\nexport type DsButtonToggleGroupOutputs = {\n  blurred: FocusEvent;\n  changed: DsButtonToggleValue;\n  focused: FocusEvent;\n  valueChange: (e: DsButtonToggleValue) => void;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsButtonToggleGroupInputs = {\n  /** @default true */\n  allowDeselect?: boolean;\n  ariaLabel?: string | undefined;\n  /** @default false */\n  disabled?: boolean;\n  error?: string | undefined;\n  /** @default false */\n  fullWidth?: boolean;\n  hint?: string | undefined;\n  /** @default false */\n  invalid?: boolean;\n  label?: string | undefined;\n  /** @default [] */\n  options?: readonly DsButtonToggleOption[];\n  /** @default horizontal */\n  orientation?: \"horizontal\" | \"vertical\";\n  /** @default false */\n  readonly?: boolean;\n  /** @default false */\n  required?: boolean;\n  /** @default single */\n  selectionMode?: DsButtonToggleSelectionMode;\n  size?: DsSize | undefined;\n  /** @default null */\n  value?: DsButtonToggleValue; // two-way: [(value)]\n}\n```\n\n## Outputs\n\n```\nexport type DsButtonToggleGroupOutputs = {\n  blurred: FocusEvent;\n  changed: DsButtonToggleValue;\n  focused: FocusEvent;\n  valueChange: (e: DsButtonToggleValue) => void;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsButtonToggleGroup",
         "selector": "ds-button-toggle-group",
         "standalone": true,
         "inputs": [
+          "allowDeselect",
           "ariaLabel",
           "disabled",
           "error",

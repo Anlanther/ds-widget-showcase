@@ -3,7 +3,7 @@
     "forms-checkbox-tree-summary": {
       "id": "forms-checkbox-tree-summary",
       "name": "DsCheckboxTreeSummary",
-      "path": "./libs/design-system/forms/src/lib/checkbox-tree/checkbox-tree-summary.stories.ts",
+      "path": "./libs/design-system/forms/src/lib/checkbox-tree/component/checkbox-tree-summary/checkbox-tree-summary.stories.ts",
       "stories": {
         "forms-checkbox-tree-summary--default": {
           "id": "forms-checkbox-tree-summary--default",

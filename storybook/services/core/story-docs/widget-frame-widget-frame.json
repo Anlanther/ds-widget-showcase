@@ -1,0 +1,87 @@
+{
+  "components": {
+    "widget-frame-widget-frame": {
+      "id": "widget-frame-widget-frame",
+      "name": "WidgetFrame",
+      "path": "./libs/widget-frame/src/lib/widget-frame/widget-frame.stories.ts",
+      "stories": {
+        "widget-frame-widget-frame--default": {
+          "id": "widget-frame-widget-frame--default",
+          "name": "Default"
+        },
+        "widget-frame-widget-frame--manageable": {
+          "id": "widget-frame-widget-frame--manageable",
+          "name": "Manageable"
+        },
+        "widget-frame-widget-frame--collapsed": {
+          "id": "widget-frame-widget-frame--collapsed",
+          "name": "Collapsed"
+        },
+        "widget-frame-widget-frame--non-collapsible": {
+          "id": "widget-frame-widget-frame--non-collapsible",
+          "name": "Non Collapsible"
+        },
+        "widget-frame-widget-frame--window": {
+          "id": "widget-frame-widget-frame--window",
+          "name": "Window"
+        },
+        "widget-frame-widget-frame--preview": {
+          "id": "widget-frame-widget-frame--preview",
+          "name": "Preview"
+        },
+        "widget-frame-widget-frame--loading": {
+          "id": "widget-frame-widget-frame--loading",
+          "name": "Loading"
+        },
+        "widget-frame-widget-frame--error-state": {
+          "id": "widget-frame-widget-frame--error-state",
+          "name": "Error State"
+        },
+        "widget-frame-widget-frame--long-content": {
+          "id": "widget-frame-widget-frame--long-content",
+          "name": "Long Content"
+        },
+        "widget-frame-widget-frame--long-title": {
+          "id": "widget-frame-widget-frame--long-title",
+          "name": "Long Title"
+        },
+        "widget-frame-widget-frame--headerless": {
+          "id": "widget-frame-widget-frame--headerless",
+          "name": "Headerless"
+        },
+        "widget-frame-widget-frame--headerless-manageable": {
+          "id": "widget-frame-widget-frame--headerless-manageable",
+          "name": "Headerless Manageable"
+        },
+        "widget-frame-widget-frame--headerless-collapsed": {
+          "id": "widget-frame-widget-frame--headerless-collapsed",
+          "name": "Headerless Collapsed"
+        },
+        "widget-frame-widget-frame--transparent": {
+          "id": "widget-frame-widget-frame--transparent",
+          "name": "Transparent"
+        },
+        "widget-frame-widget-frame--headerless-transparent": {
+          "id": "widget-frame-widget-frame--headerless-transparent",
+          "name": "Headerless Transparent"
+        },
+        "widget-frame-widget-frame--headerless-loading": {
+          "id": "widget-frame-widget-frame--headerless-loading",
+          "name": "Headerless Loading"
+        },
+        "widget-frame-widget-frame--headerless-error-state": {
+          "id": "widget-frame-widget-frame--headerless-error-state",
+          "name": "Headerless Error State"
+        },
+        "widget-frame-widget-frame--headerless-mobile": {
+          "id": "widget-frame-widget-frame--headerless-mobile",
+          "name": "Headerless Mobile"
+        },
+        "widget-frame-widget-frame--mobile": {
+          "id": "widget-frame-widget-frame--mobile",
+          "name": "Mobile"
+        }
+      }
+    }
+  }
+}

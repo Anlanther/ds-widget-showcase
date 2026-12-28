@@ -1,0 +1,179 @@
+{
+  "components": {
+    "widgets-core-messaging-send-message": {
+      "id": "widgets-core-messaging-send-message",
+      "name": "SendMessage",
+      "path": "./apps/widgets/core/messaging/send-message/storybook/send-message.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "canSend": {
+          "name": "canSend",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "channelLabel": {
+          "name": "channelLabel",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "draftText": {
+          "name": "draftText",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "WritableSignal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "headingNote": {
+          "name": "headingNote",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "lastSent": {
+          "name": "lastSent",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "WritableSignal<string | null>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "messageType": {
+          "name": "messageType",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "WritableSignal<TextInteropMessageType>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "sentCount": {
+          "name": "sentCount",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "WritableSignal<number>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "typeOptions": {
+          "name": "typeOptions",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "readonly DsSelectOption[]"
+            },
+            "defaultValue": {}
+          }
+        },
+        "host": {
+          "name": "host",
+          "type": {
+            "name": "other",
+            "value": "empty-enum",
+            "required": true
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "WidgetHostInputs"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onTypeChange": {
+          "name": "onTypeChange",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(value: DsSelectValue) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "send": {
+          "name": "send",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "() => void"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type SendMessageInputs = {\n  host: WidgetHostInputs;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "SendMessage",
+        "selector": "app-send-message",
+        "standalone": true,
+        "inputs": [
+          "host"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "components": {
+    "widgets-core-data-display-core-grid": {
+      "id": "widgets-core-data-display-core-grid",
+      "name": "CoreGrid",
+      "path": "./apps/widgets/core/data-display/core-grid/storybook/core-grid.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "grid": {
+          "name": "grid",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "CoreGridGridSession"
+            },
+            "defaultValue": {}
+          }
+        },
+        "gridContext": {
+          "name": "gridContext",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "GridActionContext<Order>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "modeOptions": {
+          "name": "modeOptions",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "readonly DsButtonToggleOption[]"
+            },
+            "defaultValue": {
+              "summary": "[\n        {\n            value: \"editable\",\n            label: \"Editable grid\",\n            testId: \"core-grid-mode-editable\",\n        },\n        {\n            value: \"server\",\n            label: \"Server-paged grid\",\n            testId: \"core-grid-mode-server\",\n        },\n    ]"
+            }
+          }
+        },
+        "store": {
+          "name": "store",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "CoreGridStore"
+            },
+            "defaultValue": {}
+          }
+        },
+        "host": {
+          "name": "host",
+          "type": {
+            "name": "other",
+            "value": "empty-enum",
+            "required": true
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "WidgetHostInputs"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onModeChange": {
+          "name": "onModeChange",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(value: DsButtonToggleValue) => void"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type CoreGridInputs = {\n  host: WidgetHostInputs;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "CoreGrid",
+        "selector": "app-core-grid",
+        "standalone": true,
+        "inputs": [
+          "host"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

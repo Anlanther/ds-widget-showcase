@@ -34,20 +34,6 @@
             "defaultValue": {}
           }
         },
-        "describedBy": {
-          "name": "describedBy",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "Signal<string | null>"
-            },
-            "defaultValue": {}
-          }
-        },
         "displayText": {
           "name": "displayText",
           "type": {
@@ -144,20 +130,6 @@
             "defaultValue": {}
           }
         },
-        "isInvalid": {
-          "name": "isInvalid",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "Signal<boolean>"
-            },
-            "defaultValue": {}
-          }
-        },
         "labelId": {
           "name": "labelId",
           "type": {
@@ -171,6 +143,19 @@
             "defaultValue": {}
           }
         },
+        "optionId": {
+          "name": "optionId",
+          "type": {
+            "name": "function"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "(index: number) => string"
+            },
+            "defaultValue": {}
+          }
+        },
         "panelId": {
           "name": "panelId",
           "type": {
@@ -180,20 +165,6 @@
             "category": "properties",
             "type": {
               "summary": "string"
-            },
-            "defaultValue": {}
-          }
-        },
-        "showClear": {
-          "name": "showClear",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "Signal<boolean>"
             },
             "defaultValue": {}
           }
@@ -713,7 +684,7 @@
           "table": {
             "category": "methods",
             "type": {
-              "summary": "(event: MouseEvent) => void"
+              "summary": "() => void"
             },
             "defaultValue": {}
           }
@@ -732,6 +703,34 @@
             "defaultValue": {}
           }
         },
+        "onBoundary": {
+          "name": "onBoundary",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(boundary: DsAutocompleteBoundary) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onEnter": {
+          "name": "onEnter",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "() => void"
+            },
+            "defaultValue": {}
+          }
+        },
         "onFocus": {
           "name": "onFocus",
           "type": {
@@ -746,22 +745,8 @@
             "defaultValue": {}
           }
         },
-        "onInput": {
-          "name": "onInput",
-          "type": {
-            "name": "other",
-            "value": "void"
-          },
-          "table": {
-            "category": "methods",
-            "type": {
-              "summary": "(event: Event) => void"
-            },
-            "defaultValue": {}
-          }
-        },
-        "onInputClick": {
-          "name": "onInputClick",
+        "onInputClicked": {
+          "name": "onInputClicked",
           "type": {
             "name": "other",
             "value": "void"
@@ -774,8 +759,8 @@
             "defaultValue": {}
           }
         },
-        "onKeydown": {
-          "name": "onKeydown",
+        "onNavigate": {
+          "name": "onNavigate",
           "type": {
             "name": "other",
             "value": "void"
@@ -783,13 +768,13 @@
           "table": {
             "category": "methods",
             "type": {
-              "summary": "(event: KeyboardEvent) => void"
+              "summary": "(delta: number) => void"
             },
             "defaultValue": {}
           }
         },
-        "onOptionPointerEnter": {
-          "name": "onOptionPointerEnter",
+        "onOptionHovered": {
+          "name": "onOptionHovered",
           "type": {
             "name": "other",
             "value": "void"
@@ -797,13 +782,13 @@
           "table": {
             "category": "methods",
             "type": {
-              "summary": "(index: number, option: DsAutocompleteOption) => void"
+              "summary": "(index: number) => void"
             },
             "defaultValue": {}
           }
         },
-        "optionId": {
-          "name": "optionId",
+        "onTab": {
+          "name": "onTab",
           "type": {
             "name": "other",
             "value": "void"
@@ -811,7 +796,21 @@
           "table": {
             "category": "methods",
             "type": {
-              "summary": "(index: number) => string"
+              "summary": "() => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onValueChanged": {
+          "name": "onValueChanged",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(next: string) => void"
             },
             "defaultValue": {}
           }

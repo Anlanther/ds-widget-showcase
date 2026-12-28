@@ -1,0 +1,1 @@
+import"./react-BxCz-S_c.js";import{at as e,ot as t}from"./DocsRenderer-JROSPFPF-C0MkIASo.js";t();export{e as createCopyToClipboardFunction};

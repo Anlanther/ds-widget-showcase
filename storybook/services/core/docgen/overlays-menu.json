@@ -20,6 +20,20 @@
             "defaultValue": {}
           }
         },
+        "header": {
+          "name": "header",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<DsMenuHeader | undefined>"
+            },
+            "defaultValue": {}
+          }
+        },
         "isCheckable": {
           "name": "isCheckable",
           "type": {
@@ -30,20 +44,6 @@
             "category": "properties",
             "type": {
               "summary": "Signal<boolean>"
-            },
-            "defaultValue": {}
-          }
-        },
-        "itemRole": {
-          "name": "itemRole",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "Signal<\"menuitemradio\" | \"menuitem\">"
             },
             "defaultValue": {}
           }
@@ -384,6 +384,48 @@
             "category": "methods",
             "type": {
               "summary": "(restoreFocus: boolean) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "itemChecked": {
+          "name": "itemChecked",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(item: DsMenuItem) => boolean | null"
+            },
+            "defaultValue": {}
+          }
+        },
+        "itemHasSwitch": {
+          "name": "itemHasSwitch",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(item: DsMenuItem) => boolean"
+            },
+            "defaultValue": {}
+          }
+        },
+        "itemRole": {
+          "name": "itemRole",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(item: DsMenuItem) => \"menuitem\" | \"menuitemradio\" | \"menuitemcheckbox\""
             },
             "defaultValue": {}
           }

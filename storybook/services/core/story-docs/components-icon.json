@@ -19,6 +19,12 @@
           "id": "components-icon--with-label",
           "name": "With Label",
           "snippet": "import { Component } from '@angular/core';\nimport { DsIcon } from './icon';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsIcon],\n  template: `\n    <ds-icon\n        [name]=\"'info'\"\n        [size]=\"'lg'\"\n        [strokeWidth]=\"1.75\"\n        [label]=\"'Information'\"\n    />`,\n})\nexport class DemoComponent {}"
+        },
+        "components-icon--all-by-category": {
+          "id": "components-icon--all-by-category",
+          "name": "All By Category",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsIcon } from './icon';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsIcon],\n  template: `\n    <div style=\"display: grid; gap: var(--ds-space-6);\">\n        @for (category of categories; track category.category) {\n        <section>\n            <h3>{{ category.category }}</h3>\n            <div\n                style=\"display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--ds-space-3);\">\n                @for (name of category.names; track name) {\n                <div\n                    style=\"display: flex; align-items: center; gap: var(--ds-space-2);\">\n                    <ds-icon [name]=\"name\" size=\"md\" />\n                    <code>{{ name }}</code>\n                </div>\n                }\n            </div>\n        </section>\n        }\n    </div>`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `categories` could not be provided, since the story declares no such arg."
         }
       }
     }

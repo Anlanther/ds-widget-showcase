@@ -1,0 +1,346 @@
+{
+  "components": {
+    "widgets-core-collaboration-core-chat": {
+      "id": "widgets-core-collaboration-core-chat",
+      "name": "CoreChat",
+      "path": "./apps/widgets/core/collaboration/core-chat/storybook/core-chat.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "draft": {
+          "name": "draft",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "WritableSignal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "draftAttachments": {
+          "name": "draftAttachments",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "WritableSignal<readonly ChatAttachment[]>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "formatBytes": {
+          "name": "formatBytes",
+          "type": {
+            "name": "function"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "(size: number) => string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "hasMessages": {
+          "name": "hasMessages",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "messages": {
+          "name": "messages",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<readonly WkChatMessage[]>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "previewed": {
+          "name": "previewed",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "WritableSignal<ChatAttachment | null>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "previewOpen": {
+          "name": "previewOpen",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "WritableSignal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "starters": {
+          "name": "starters",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "readonly string[]"
+            },
+            "defaultValue": {}
+          }
+        },
+        "store": {
+          "name": "store",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "CoreChatStore"
+            },
+            "defaultValue": {}
+          }
+        },
+        "summaries": {
+          "name": "summaries",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<readonly WkConversationSummary[]>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "host": {
+          "name": "host",
+          "type": {
+            "name": "other",
+            "value": "empty-enum",
+            "required": true
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "WidgetHostInputs"
+            },
+            "defaultValue": {}
+          }
+        },
+        "newConversation": {
+          "name": "newConversation",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "() => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onFeedback": {
+          "name": "onFeedback",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(event: WkMessageFeedbackEvent) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onFiles": {
+          "name": "onFiles",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(event: Event) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onRegenerate": {
+          "name": "onRegenerate",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(messageId: string) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onRetry": {
+          "name": "onRetry",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(messageId: string) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onSelectConversation": {
+          "name": "onSelectConversation",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(conversationId: string | null) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "openPreview": {
+          "name": "openPreview",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(attachment: ChatAttachment) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "removeAttachment": {
+          "name": "removeAttachment",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(id: string) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "requestAttach": {
+          "name": "requestAttach",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "() => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "send": {
+          "name": "send",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(prompt: string) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "sendStarter": {
+          "name": "sendStarter",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(starter: string) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "stop": {
+          "name": "stop",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "() => void"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type CoreChatInputs = {\n  host: WidgetHostInputs;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "CoreChat",
+        "selector": "app-core-chat",
+        "standalone": true,
+        "inputs": [
+          "host"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

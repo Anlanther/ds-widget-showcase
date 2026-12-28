@@ -1,0 +1,179 @@
+import{n as e}from"./rolldown-runtime-vtgMY1y5.js";import{A as t,Dn as n,J as r,L as i,Mn as a,P as o,T as s,U as c,W as l,X as u,j as d,y as f}from"./angular-platform-B6_R1CBT.js";import{n as p,t as m}from"./button-CrxXPe9B.js";import{n as h,t as g}from"./icon-button-DwsNiklU.js";import{n as _,t as v}from"./drag-handle-GbuFwWka.js";import{n as y,t as b}from"./badge-C1lfJ4ru.js";import{n as x,t as S}from"./icon-tile-CVLmwt3C.js";import{n as C,t as w}from"./empty-state-DL4YuOya.js";var T;function init_vite_plugin_angular_raw_L2hvbWUvcnVubmVyL3dvcmsvZHMtd2lkZ2V0LXNob3djYXNlL2RzLXdpZGdldC1zaG93Y2FzZS9saWJzL3dpZGdldC1mcmFtZS9zcmMvbGliL3dpZGdldC1mcmFtZS93aWRnZXQtZnJhbWUuaHRtbA(){return(init_vite_plugin_angular_raw_L2hvbWUvcnVubmVyL3dvcmsvZHMtd2lkZ2V0LXNob3djYXNlL2RzLXdpZGdldC1zaG93Y2FzZS9saWJzL3dpZGdldC1mcmFtZS9zcmMvbGliL3dpZGdldC1mcmFtZS93aWRnZXQtZnJhbWUuaHRtbA=e((()=>{T=`<section
+    class="widget-frame"
+    [class.widget-frame--window]="isWindow()"
+    [class.widget-frame--preview]="variant() === 'preview'"
+    [class.widget-frame--collapsed]="isCollapsed()"
+    [class.widget-frame--transparent]="transparentBackground()"
+    data-test="wframe-shell"
+    [attr.data-variant]="variant()"
+    [attr.data-collapsed]="isCollapsed() ? 'true' : null"
+    [attr.data-headerless]="isHeaderless() ? 'true' : null"
+    [attr.aria-label]="title()"
+    [attr.aria-busy]="loading() ? 'true' : null"
+>
+    @if (!isHeaderless()) {
+    <header class="widget-frame__header" data-test="wframe-header">
+        <div class="widget-frame__heading" data-test="wframe-heading">
+            @if (isWorkspace() && !isCollapsed() && manageable()) {
+            <ds-drag-handle
+                class="widget-drag-handle"
+                [label]="'Move ' + title()"
+            />
+            } @if (showMoveHandle()) {
+            <span
+                class="widget-frame__move-handle"
+                data-test="wframe-move"
+                (pointerdown)="onMoveStart($event)"
+            >
+                <ds-drag-handle [label]="'Move ' + title()" />
+            </span>
+            } @if (icon()) {
+            <ds-icon-tile [icon]="icon()!" [tone]="iconTone()" scale="sm" />
+            }
+            <h2
+                class="widget-frame__title"
+                data-test="wframe-title"
+                [attr.title]="
+                    subtitle() ? title() + ' – ' + subtitle() : title()
+                "
+            >
+                {{ title() }}
+            </h2>
+            @if (!isCollapsed() && badge()) {
+            <ds-badge
+                class="widget-frame__badge"
+                size="sm"
+                [variant]="badgeVariant()"
+                [dot]="badgeVariant() === 'success'"
+            >
+                {{ badge() }}
+            </ds-badge>
+            }
+            <div class="widget-frame__heading-actions">
+                @if (!isCollapsed() && hasSize()) {
+                <span class="widget-frame__size">
+                    {{ cols() }} × {{ rows() }}
+                </span>
+                } @if (isWorkspace() && !isCollapsed() && manageable()) {
+                <div class="widget-frame__toolbar-actions">
+                    <ds-icon-button
+                        icon="edit"
+                        size="sm"
+                        data-test="wframe-edit"
+                        [label]="'Edit ' + title()"
+                        (clicked)="onEdit()"
+                    />
+                    <ds-icon-button
+                        icon="trash"
+                        size="sm"
+                        data-test="wframe-remove"
+                        [label]="'Remove ' + title()"
+                        (clicked)="onRemove()"
+                    />
+                </div>
+                } @if (isWorkspace() && collapsible()) {
+                <ds-icon-button
+                    data-test="wframe-collapse-toggle"
+                    [icon]="isCollapsed() ? 'chevron-down' : 'chevron-up'"
+                    [label]="
+                        isCollapsed()
+                            ? 'Expand ' + title()
+                            : 'Collapse ' + title()
+                    "
+                    size="sm"
+                    [expanded]="!isCollapsed()"
+                    [controls]="contentId"
+                    (clicked)="onToggleCollapse()"
+                />
+                } @if (isWindow()) { @if (canMaximize()) {
+                <ds-icon-button
+                    class="widget-frame__maximize"
+                    data-test="wframe-maximize"
+                    size="sm"
+                    shape="circle"
+                    [icon]="maximizeIcon()"
+                    [label]="maximizeLabel()"
+                    (clicked)="onToggleMaximize()"
+                />
+                } @if (canClose()) {
+                <ds-icon-button
+                    data-test="wframe-close"
+                    size="sm"
+                    shape="circle"
+                    icon="x"
+                    label="Close dialog"
+                    (clicked)="onClose()"
+                />
+                } }
+            </div>
+        </div>
+    </header>
+    } @if (isHeaderless() && manageable()) {
+    <div class="widget-frame__floating-actions">
+        <ds-icon-button
+            icon="edit"
+            variant="secondary"
+            size="sm"
+            data-test="wframe-edit"
+            [label]="'Edit ' + title()"
+            (clicked)="onEdit()"
+        />
+    </div>
+    }
+
+    <div
+        class="widget-frame__body"
+        [hidden]="isCollapsed()"
+        data-test="wframe-body"
+    >
+        @if (loading()) {
+        <ds-empty-state
+            data-test="wframe-loading"
+            [fill]="true"
+            [loading]="true"
+            [loadingLabel]="loadingLabel()"
+            [description]="loadingLabel()"
+        />
+        } @else if (error()) {
+        <ds-empty-state
+            data-test="wframe-error"
+            [fill]="true"
+            icon="alert-triangle"
+            tone="danger"
+            [heading]="errorTitle()"
+            [description]="error()"
+        >
+            @if (showRetry()) {
+            <ds-button
+                variant="secondary"
+                size="sm"
+                iconStart="refresh"
+                data-test="wframe-retry"
+                (clicked)="onRetry()"
+            >
+                {{ retryLabel() }}
+            </ds-button>
+            }
+        </ds-empty-state>
+        } @else {
+        <div
+            class="widget-frame__content"
+            data-test="wframe-content"
+            [id]="contentId"
+        >
+            <ng-content />
+        </div>
+        }
+    </div>
+</section>
+`})))()}var E;function init_widget_frame(){return(init_widget_frame=e((()=>{E=`:host{width:100%;min-width:0;height:100%;min-height:0;font-family:var(--ds-font-family);display:block}.widget-frame{box-sizing:border-box;border:1px solid var(--ds-color-border);border-radius:var(--ds-radius-lg);background:var(--ds-color-surface);color:var(--ds-color-text);box-shadow:var(--ds-shadow-xs);transition:border-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard), box-shadow var(--ds-motion-duration-fast) var(--ds-motion-easing-standard), background-color var(--ds-motion-duration-fast) var(--ds-motion-easing-standard)}@media (prefers-reduced-motion:reduce){.widget-frame{transition:none}}.widget-frame{flex-direction:column;width:100%;min-width:0;height:100%;min-height:0;display:flex;position:relative;overflow:hidden}.widget-frame--window{box-shadow:var(--ds-shadow-lg)}.widget-frame__header{padding:var(--ds-space-1) var(--ds-space-3);border-bottom:1px solid var(--ds-color-border);background:var(--ds-color-surface);flex:none}.widget-frame__size{color:var(--ds-color-text-subtle);font-size:var(--ds-font-size-xs);line-height:var(--ds-line-height-normal);padding:0 var(--ds-space-1);font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}.widget-frame__heading{align-items:center;gap:var(--ds-space-2);min-width:0;color:var(--ds-color-text-muted);display:flex}.widget-frame__floating-actions{z-index:1;align-items:center;gap:var(--ds-space-1);display:inline-flex;position:absolute;inset-block-start:var(--ds-space-2);inset-inline-end:var(--ds-space-2)}.widget-frame__move-handle{cursor:grab;touch-action:none;flex:none;align-items:center;display:inline-flex}.widget-frame__toolbar-actions{align-items:center;gap:var(--ds-space-1);display:inline-flex}.widget-frame__title{color:var(--ds-color-text);font-size:var(--ds-font-size-sm);font-weight:var(--ds-font-weight-semibold);letter-spacing:var(--ds-letter-spacing-tight);line-height:var(--ds-line-height-tight);text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;margin:0;overflow:hidden}.widget-frame__heading-actions{align-items:center;gap:var(--ds-space-2);flex:none;margin-inline-start:auto;display:inline-flex}.widget-frame__body{flex-direction:column;flex:1;min-width:0;min-height:0;display:flex}.widget-frame__body[hidden]{display:none}.widget-frame--collapsed .widget-frame__header{padding-block:var(--ds-space-1);border-bottom:none}.widget-frame__content{flex-direction:column;flex:1;align-items:stretch;min-width:0;min-height:0;display:flex;overflow:hidden}.widget-frame--preview .widget-frame__header{background:var(--ds-color-surface-raised)}@media (width<=520px){.widget-frame__maximize{display:none}.widget-frame--window{border-bottom-right-radius:0;border-bottom-left-radius:0}}.widget-frame--transparent{box-shadow:none;background:0 0;border-color:#0000}.widget-frame--transparent .widget-frame__header{background:0 0;border-bottom-color:#0000}`})))()}var D,O;function init_widget_frame$1(){return(init_widget_frame$1=e((()=>{a(),init_vite_plugin_angular_raw_L2hvbWUvcnVubmVyL3dvcmsvZHMtd2lkZ2V0LXNob3djYXNlL2RzLXdpZGdldC1zaG93Y2FzZS9saWJzL3dpZGdldC1mcmFtZS9zcmMvbGliL3dpZGdldC1mcmFtZS93aWRnZXQtZnJhbWUuaHRtbA(),init_widget_frame(),t(),y(),p(),_(),C(),h(),x(),D=0,O=class WidgetFrame{contentId=`widget-frame-content-${++D}`;variant=d(`workspace`);title=d.required();subtitle=d(void 0);icon=d(void 0);iconTone=d(`primary`);badge=d(void 0);badgeVariant=d(`neutral`);tags=d([]);cols=d(void 0);rows=d(void 0);manageable=d(!1);collapsible=d(!1);collapsed=d(!1);hideHeader=d(!1);transparentBackground=d(!1);movable=d(!1);maximized=d(!1);canMaximize=d(!1);canClose=d(!1);loading=d(!1);loadingLabel=d(`Loading`);error=d(void 0);errorTitle=d(`Something went wrong`);showRetry=d(!0);retryLabel=d(`Retry`);edit=o();remove=o();retry=o();toggleCollapse=o();close=o();toggleMaximize=o();moveStart=o();isWorkspace=i(()=>this.variant()===`workspace`);isWindow=i(()=>this.variant()===`window`);isHeaderless=i(()=>!this.isWindow()&&this.hideHeader());isCollapsed=i(()=>this.isWorkspace()&&!this.hideHeader()&&this.collapsed());hasSize=i(()=>this.isWorkspace()&&this.cols()!==void 0&&this.rows()!==void 0);showMoveHandle=i(()=>this.isWindow()&&this.movable()&&!this.maximized());maximizeIcon=i(()=>this.maximized()?`minimize`:`maximize`);maximizeLabel=i(()=>this.maximized()?`Restore dialog`:`Maximize dialog`);onEdit(){this.edit.emit()}onRemove(){this.remove.emit()}onRetry(){this.retry.emit()}onToggleCollapse(){this.toggleCollapse.emit()}onClose(){this.close.emit()}onToggleMaximize(){this.toggleMaximize.emit()}onMoveStart(e){this.moveStart.emit(e)}static propDecorators={variant:[{type:r,args:[{isSignal:!0,alias:`variant`,required:!1}]}],title:[{type:r,args:[{isSignal:!0,alias:`title`,required:!0}]}],subtitle:[{type:r,args:[{isSignal:!0,alias:`subtitle`,required:!1}]}],icon:[{type:r,args:[{isSignal:!0,alias:`icon`,required:!1}]}],iconTone:[{type:r,args:[{isSignal:!0,alias:`iconTone`,required:!1}]}],badge:[{type:r,args:[{isSignal:!0,alias:`badge`,required:!1}]}],badgeVariant:[{type:r,args:[{isSignal:!0,alias:`badgeVariant`,required:!1}]}],tags:[{type:r,args:[{isSignal:!0,alias:`tags`,required:!1}]}],cols:[{type:r,args:[{isSignal:!0,alias:`cols`,required:!1}]}],rows:[{type:r,args:[{isSignal:!0,alias:`rows`,required:!1}]}],manageable:[{type:r,args:[{isSignal:!0,alias:`manageable`,required:!1}]}],collapsible:[{type:r,args:[{isSignal:!0,alias:`collapsible`,required:!1}]}],collapsed:[{type:r,args:[{isSignal:!0,alias:`collapsed`,required:!1}]}],hideHeader:[{type:r,args:[{isSignal:!0,alias:`hideHeader`,required:!1}]}],transparentBackground:[{type:r,args:[{isSignal:!0,alias:`transparentBackground`,required:!1}]}],movable:[{type:r,args:[{isSignal:!0,alias:`movable`,required:!1}]}],maximized:[{type:r,args:[{isSignal:!0,alias:`maximized`,required:!1}]}],canMaximize:[{type:r,args:[{isSignal:!0,alias:`canMaximize`,required:!1}]}],canClose:[{type:r,args:[{isSignal:!0,alias:`canClose`,required:!1}]}],loading:[{type:r,args:[{isSignal:!0,alias:`loading`,required:!1}]}],loadingLabel:[{type:r,args:[{isSignal:!0,alias:`loadingLabel`,required:!1}]}],error:[{type:r,args:[{isSignal:!0,alias:`error`,required:!1}]}],errorTitle:[{type:r,args:[{isSignal:!0,alias:`errorTitle`,required:!1}]}],showRetry:[{type:r,args:[{isSignal:!0,alias:`showRetry`,required:!1}]}],retryLabel:[{type:r,args:[{isSignal:!0,alias:`retryLabel`,required:!1}]}],edit:[{type:u,args:[`edit`]}],remove:[{type:u,args:[`remove`]}],retry:[{type:u,args:[`retry`]}],toggleCollapse:[{type:u,args:[`toggleCollapse`]}],close:[{type:u,args:[`close`]}],toggleMaximize:[{type:u,args:[`toggleMaximize`]}],moveStart:[{type:u,args:[`moveStart`]}]}},O=n([c({selector:`app-widget-frame`,imports:[b,m,v,w,g,S],template:T,styles:[E]})],O)})))()}var k;function init_vite_plugin_angular_raw_L2hvbWUvcnVubmVyL3dvcmsvZHMtd2lkZ2V0LXNob3djYXNlL2RzLXdpZGdldC1zaG93Y2FzZS9saWJzL3dpZGdldC1mcmFtZS9zcmMvbGliL3dpZGdldC1mcmFtZS93aWRnZXQtY29udGVudC5odG1s(){return(init_vite_plugin_angular_raw_L2hvbWUvcnVubmVyL3dvcmsvZHMtd2lkZ2V0LXNob3djYXNlL2RzLXdpZGdldC1zaG93Y2FzZS9saWJzL3dpZGdldC1mcmFtZS9zcmMvbGliL3dpZGdldC1mcmFtZS93aWRnZXQtY29udGVudC5odG1s=e((()=>{k=`<div class="widget-content" data-test="wcontent-shell">
+    <div class="widget-content__body" data-test="wcontent-body">
+        <ng-content />
+    </div>
+    @if (hasFooter()) {
+    <footer class="widget-content__footer" data-test="wcontent-footer">
+        <ng-content select="[widgetContentFooter]" />
+    </footer>
+    }
+</div>
+`})))()}var A;function init_widget_content(){return(init_widget_content=e((()=>{A=`:host,.widget-content{flex-direction:column;flex:auto;width:100%;min-width:0;height:100%;min-height:0;display:flex}.widget-content__body{box-sizing:border-box;align-items:stretch;gap:var(--ds-space-3);min-width:0;min-height:0;padding:var(--ds-card-padding);flex-direction:column;flex:auto;display:flex;overflow:auto}.widget-content__footer{justify-content:flex-end;align-items:center;gap:var(--ds-space-2);padding:var(--ds-space-3) var(--ds-card-padding);border-top:1px solid var(--ds-color-border);flex:none;display:flex}`})))()}var j,M;function init_widget_content$1(){return(init_widget_content$1=e((()=>{a(),init_vite_plugin_angular_raw_L2hvbWUvcnVubmVyL3dvcmsvZHMtd2lkZ2V0LXNob3djYXNlL2RzLXdpZGdldC1zaG93Y2FzZS9saWJzL3dpZGdldC1mcmFtZS9zcmMvbGliL3dpZGdldC1mcmFtZS93aWRnZXQtY29udGVudC5odG1s(),init_widget_content(),t(),j=class WidgetContentFooter{},j=n([l({selector:`[widgetContentFooter]`})],j),M=class WidgetContent{footer=s(j);hasFooter=i(()=>!!this.footer());static propDecorators={footer:[{type:f,args:[j,{isSignal:!0}]}]}},M=n([c({selector:`app-widget-content`,template:k,styles:[A]})],M)})))()}export{init_widget_frame$1 as a,O as i,j as n,init_widget_content$1 as r,M as t};

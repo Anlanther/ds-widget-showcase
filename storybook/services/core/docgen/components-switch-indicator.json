@@ -1,0 +1,54 @@
+{
+  "components": {
+    "components-switch-indicator": {
+      "id": "components-switch-indicator",
+      "name": "DsSwitchIndicator",
+      "path": "./libs/design-system/ui/src/lib/components/switch-indicator/switch-indicator.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "checked": {
+          "name": "checked",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": false
+            }
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsSwitchIndicatorInputs = {\n  /** @default false */\n  checked?: boolean;\n  size?: DsSize | undefined;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsSwitchIndicator",
+        "selector": "ds-switch-indicator",
+        "standalone": true,
+        "inputs": [
+          "checked",
+          "size"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

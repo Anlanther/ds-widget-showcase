@@ -9,10 +9,10 @@
     },
     "storybook": {
         "environment": "github-pages",
-        "tag": "deploy/github-pages/storybook/2026.12.26-1",
-        "commit": "9e85f0f573669b204edf668d4345430c082acb64",
-        "deployedAt": "2026-12-26T09:56:34.259Z",
-        "deployedAtDisplay": "12/26/2026, 9:56:34 AM",
+        "tag": "deploy/github-pages/storybook/2026.12.28-1",
+        "commit": "01a1dcf38c624daca075c709f210c0ed73e064cd",
+        "deployedAt": "2026-12-28T00:34:05.634Z",
+        "deployedAtDisplay": "12/28/2026, 12:34:05 AM",
         "url": "https://anlanther.github.io/ds-widget-showcase/storybook/"
     }
 }
