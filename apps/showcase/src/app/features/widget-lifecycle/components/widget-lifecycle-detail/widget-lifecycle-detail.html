@@ -6,7 +6,7 @@
     @if (widget(); as widget) {
     <header class="detail-header">
         <div class="detail-header__title">
-            <div>
+            <div class="detail-header__identity">
                 <h2 data-test="lifecycle-detail-title">{{ widget.name }}</h2>
                 <p class="meta">
                     {{ widget.widgetType }} / {{ widget.domainId }} / {{
@@ -46,7 +46,9 @@
                 }
             </ds-inline>
         </div>
-        <p data-test="lifecycle-detail-description">{{ widget.description }}</p>
+        <p class="detail-description" data-test="lifecycle-detail-description">
+            {{ widget.description }}
+        </p>
         <ds-inline [wrap]="true" [gap]="1" align="center">
             @for (tag of widget.tags; track tag) {
             <ds-badge size="sm" variant="outline">{{ tag }}</ds-badge>
@@ -54,43 +56,35 @@
         </ds-inline>
     </header>
 
-    <ds-grid-list cols="auto" minColWidth="250px" gutter="md">
-        <ds-grid-tile>
+    <div class="detail-layout">
+        <div class="detail-column">
             <app-widget-lifecycle-lifecycle-card
                 [lifecycle]="widget.lifecycle"
             />
-        </ds-grid-tile>
-        <ds-grid-tile>
             <app-widget-lifecycle-usage-card
                 [usage]="widget.usage"
                 [environment]="environment()"
             />
-        </ds-grid-tile>
-        <ds-grid-tile>
             <app-widget-lifecycle-adoption-card
                 [compositions]="widget.compositions"
                 [saved]="widget.saved"
                 [release]="widget.release"
                 [environment]="environment()"
             />
-        </ds-grid-tile>
-        <ds-grid-tile>
+        </div>
+        <div class="detail-column">
             <app-widget-lifecycle-ownership-card
                 [ownership]="widget.ownership"
             />
-        </ds-grid-tile>
-        <ds-grid-tile>
             <app-widget-lifecycle-retirement-card
                 [blockers]="widget.retirementBlockers"
                 [readiness]="readiness()"
             />
-        </ds-grid-tile>
-        <ds-grid-tile>
             <app-widget-lifecycle-consolidation-card
                 [candidates]="candidates()"
                 (candidateSelected)="widgetSelected.emit($event)"
             />
-        </ds-grid-tile>
-    </ds-grid-list>
+        </div>
+    </div>
     }
 </section>

@@ -1,6 +1,6 @@
 import { Component, computed, input, output } from "@angular/core";
 import { DsBadge } from "@design-system/ui";
-import { DsGridList, DsGridTile, DsInline } from "@design-system/layout";
+import { DsInline } from "@design-system/layout";
 import type { ConsolidationCandidate } from "../../models/widget-lifecycle-analysis";
 import type {
     WidgetLifecycleEntry,
@@ -24,8 +24,6 @@ import { WidgetLifecycleUsageCard } from "../widget-lifecycle-usage-card/widget-
     selector: "app-widget-lifecycle-detail",
     imports: [
         DsBadge,
-        DsGridList,
-        DsGridTile,
         DsInline,
         WidgetLifecycleAdoptionCard,
         WidgetLifecycleConsolidationCard,

@@ -30,6 +30,7 @@ Thumbs.db
 
 # Local tooling
 /.devcontainer
+/.worktrees
 
 # Storybook
 storybook-static
