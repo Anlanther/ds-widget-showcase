@@ -175,6 +175,7 @@ Centered empty, loading, or error state with optional icon tile, heading, descri
 | Input | `size`         | `DsSize`                                                                | Inherits surrounding density when omitted.                                 |
 
 Projected content renders as the centered action area and is hidden when empty.
+Full-body widget states set both `fill` and `framed`; see [loading-states.md](../../../../docs/loading-states.md).
 
 ### `ds-banner`
 

@@ -2,6 +2,7 @@
 
 `@widget-kit/instrument` in `libs/widget-kit/instrument` is the shared widget-kit package for widget components that react to the typed `research.instrument-selected.v1` contract.
 It owns the `WkInstrumentPanel` component (`wk-instrument-panel`), which subscribes to instrument selection, exposes the selected identifier to its consumer, renders shared selection, loading, and retry states, and projects the consumer's resolved content.
+The empty, loading and error states use `ds-empty-state` with `fill` and `framed` so they fill the widget content area; see [loading-states.md](../../../../docs/loading-states.md).
 
 ## Maintainer record
 

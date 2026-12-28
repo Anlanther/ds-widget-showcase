@@ -30,7 +30,7 @@ Use this when reviewing or migrating stylesheets or deciding between a mixin, a 
 | Card with a primary open action and secondary icon buttons              | `ds-card` with `interactive`, `ariaLabel`, `disabled`, and `cardClick`; keep secondary actions in the header action or footer slots             |
 | Category or identity accent line on a card                              | `ds-card` with `accentTone` resolving to `--ds-accent-color-<key>` with neutral fallback; never reuse semantic status tones for identity colors |
 | Accent line or indicator thickness                                      | `var(--ds-accent-width)` instead of a hardcoded width; do not apply it to progress or slider tracks                                             |
-| Remote or component loading panel                                       | `ds-empty-state` with `loading` or the host surface mixin                                                                                       |
+| Remote or component loading panel                                       | `ds-empty-state` with `loading`, plus `fill` and `framed` for full-body widget states; see `docs/loading-states.md`                             |
 
 ## Keep local styles small
 

@@ -19,10 +19,3 @@ npm run serve:gateway
 npm run serve:widgets:core
 npm run serve:showcase
 ```
-
-Quick commands to run while in a devcontainer to see components:
-
-```sh
-npx nx run design-system:storybook --host 0.0.0.0
-npx nx graph --file=tmp/graph.html
-```

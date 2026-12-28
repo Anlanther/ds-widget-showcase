@@ -53,6 +53,7 @@ Widget remotes do not render `app-widget-frame`; the host wraps remote content i
 | Output | `retry`                            | `void`                           | Error-state retry action.                                                                                                                                   |
 
 The frame renders loading, error, and retry states inside the shell, so host wrappers always retain frame controls while a remote loads or fails.
+The frame loading and error states use `ds-empty-state` with `fill` so they occupy the full body; the complete loading stage map and widget content recipe live in [loading-states.md](../../../docs/loading-states.md).
 If both `loading` and `error` are set, `loading` takes precedence.
 The frame sets `aria-busy` while loading and the error state uses `role="alert"`.
 Workspace collapse keeps the body mounted while hidden so widget state and subscriptions survive collapse and expand.

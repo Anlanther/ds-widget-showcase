@@ -2,6 +2,7 @@
     @if (ordersResource.isLoading()) {
     <ds-empty-state
         data-test="ordblot-loading"
+        [fill]="true"
         [framed]="true"
         [loading]="true"
         heading="Order blotter"
@@ -10,6 +11,7 @@
     } @else if (errorMessage()) {
     <ds-empty-state
         data-test="ordblot-error"
+        [fill]="true"
         [framed]="true"
         icon="alert-triangle"
         tone="danger"

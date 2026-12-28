@@ -17,6 +17,7 @@
     @if (instrumentsResource.isLoading()) {
     <ds-empty-state
         data-test="secsearch-loading"
+        [fill]="true"
         [framed]="true"
         [loading]="true"
         heading="Securities"
@@ -25,6 +26,7 @@
     } @else if (errorMessage()) {
     <ds-empty-state
         data-test="secsearch-error"
+        [fill]="true"
         [framed]="true"
         icon="alert-triangle"
         tone="danger"

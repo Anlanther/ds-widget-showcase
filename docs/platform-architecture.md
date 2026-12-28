@@ -56,6 +56,7 @@ There are two discovery paths:
 
 A disabled catalogue entry renders the `widget-unavailable` placeholder with its recorded reason while preserving the placement and persisted state.
 A failed remote renders the retryable `widget-loading-error` placeholder without throwing or blocking sibling widgets or unrelated workspaces.
+The host, frame and widget loading stages and their shared state recipe are documented in [loading-states.md](./loading-states.md).
 The host checks `resource.error()` before reading `resource.value()` so a failed remote cannot throw during change detection.
 Widgets can open another widget in a host-owned dialog through `HostCommandType.WidgetDialogOpen` (`widget.openDialog`) on `HostCommandService`.
 The host resolves the target by stable `WidgetMetadata.type` through `WidgetCatalog`, renders it with `RemoteWidget` in a resizable `ds-dialog` above `sm`, keeps a bottom sheet below `sm`, passes optional read-only context through `host().dialog.context`, and prunes transient `dialog:<uuid>` state when the dialog closes; see [widget-dialogs.md](../apps/showcase/docs/widget-dialogs.md) and [ADR 0012](./adr/0012-widget-dialogs.md).

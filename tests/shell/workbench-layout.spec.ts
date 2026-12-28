@@ -381,12 +381,27 @@ test.describe("workbench layout", () => {
     }) => {
         await workspacePage.openInteropabilityWorkspace(authorizePage);
         const workspaceId = "app:builtin:interopability-test:workspace";
+        await expect
+            .poll(
+                async () =>
+                    (await readWorkspaceWidgets(page, workspaceId)).length,
+            )
+            .toBeGreaterThan(0);
         await workspacePage.enableScrollLayout();
+        const beforeDragLayout = await readWorkspaceWidgets(page, workspaceId);
         await workspacePage.dragFirstWidgetDown(0.85);
         await expect
             .poll(async () => {
                 const metrics = await workspacePage.readLayoutMetrics();
                 return metrics.gridScrollHeight > metrics.gridClientHeight;
+            })
+            .toBe(true);
+        await expect
+            .poll(async () => {
+                const widgets = await readWorkspaceWidgets(page, workspaceId);
+                return (
+                    JSON.stringify(widgets) !== JSON.stringify(beforeDragLayout)
+                );
             })
             .toBe(true);
         const scrollTop = await page.evaluate((gridSelector) => {
