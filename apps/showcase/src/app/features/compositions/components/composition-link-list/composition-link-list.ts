@@ -7,7 +7,6 @@ import {
 } from "@design-system/ui";
 import { DsInput, DsSelect } from "@design-system/forms";
 import type { DsSelectOption, DsSelectValue } from "@design-system/forms";
-import { DsStack } from "@design-system/layout";
 import {
     catalogueEntryLookup,
     deriveRequiredLinks,
@@ -27,7 +26,6 @@ import type {
         DsIconButton,
         DsInput,
         DsSelect,
-        DsStack,
     ],
     templateUrl: "./composition-link-list.html",
     styleUrl: "./composition-link-list.scss",

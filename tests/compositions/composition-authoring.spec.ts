@@ -50,8 +50,16 @@ test.describe("composition authoring", () => {
         await page.getByTestId("shell-tab-compositions").click();
         await expect(page.getByTestId("composer-heading")).toBeVisible();
         await expect(page.getByTestId("composer-summary")).toContainText(
-            "12 shared compositions",
+            "17 apps, 12 shared compositions",
         );
+        await expect(page.getByTestId("composer-app-orders")).toBeVisible();
+        await expect(
+            page.getByTestId("composer-no-composition-orders"),
+        ).toContainText("No composition yet");
+        await page.getByTestId("composer-create-app-orders").click();
+        await expect(
+            page.getByTestId("compedit-workflow-id").locator("input"),
+        ).toHaveValue("orders");
 
         const composeStartedAt = DateService.nowMillis();
         const editor = await compositionsPage.edit("research-task-routing");

@@ -24,6 +24,15 @@ import type { CompositionDefinition } from "./models/composition.model";
 import type { CompositionEnvironment } from "./state/compositions.store";
 import { CompositionsStore } from "./state/compositions.store";
 
+interface ComposerListRow {
+    readonly key: string;
+    readonly appId: string;
+    readonly appName: string;
+    readonly appSlug: string;
+    readonly workspaceCount: number;
+    readonly composition?: CompositionDefinition;
+}
+
 const ENVIRONMENT_OPTIONS = [
     {
         value: "development",
@@ -65,6 +74,9 @@ export class CompositionsPage {
     protected readonly creating = signal(false, {
         debugName: "compositionsPage.creating",
     });
+    protected readonly createAppId = signal<string | null>(null, {
+        debugName: "compositionsPage.createAppId",
+    });
     protected readonly importOpen = signal(false, {
         debugName: "compositionsPage.importOpen",
     });
@@ -86,10 +98,64 @@ export class CompositionsPage {
             .compositions()
             .find((definition) => definition.workflowId === workflowId);
     });
+    protected readonly rows = computed<readonly ComposerListRow[]>(() => {
+        const apps = this.appCatalog.apps();
+        const compositionsByApp = new Map<string, CompositionDefinition[]>();
+        for (const composition of this.store.compositions()) {
+            const compositions = compositionsByApp.get(composition.appId) ?? [];
+            compositions.push(composition);
+            compositionsByApp.set(composition.appId, compositions);
+        }
+        const rows: ComposerListRow[] = [];
+        for (const app of apps) {
+            const compositions = compositionsByApp.get(app.id);
+            if (compositions && compositions.length > 0) {
+                for (const composition of compositions) {
+                    rows.push({
+                        key: composition.workflowId,
+                        appId: app.id,
+                        appName: app.name,
+                        appSlug: app.slug,
+                        workspaceCount: composition.workspaces.length,
+                        composition,
+                    });
+                }
+                compositionsByApp.delete(app.id);
+                continue;
+            }
+            rows.push({
+                key: app.id,
+                appId: app.id,
+                appName: app.name,
+                appSlug: app.slug,
+                workspaceCount: app.workspaces.length,
+            });
+        }
+        for (const [appId, compositions] of compositionsByApp) {
+            for (const composition of compositions) {
+                rows.push({
+                    key: composition.workflowId,
+                    appId,
+                    appName: appId,
+                    appSlug: composition.workflowId,
+                    workspaceCount: composition.workspaces.length,
+                    composition,
+                });
+            }
+        }
+        return rows.sort(
+            (first, second) =>
+                first.appName.localeCompare(second.appName) ||
+                (first.composition?.workflowId ?? "").localeCompare(
+                    second.composition?.workflowId ?? "",
+                ),
+        );
+    });
     protected readonly summary = computed(() => {
+        const apps = this.appCatalog.apps().length;
         const total = this.store.compositions().length;
         const published = this.store.published()?.compositions.length ?? 0;
-        return `${total} shared composition${total === 1 ? "" : "s"}, ${published} published to ${this.store.environment()}`;
+        return `${apps} apps, ${total} shared composition${total === 1 ? "" : "s"}, ${published} published to ${this.store.environment()}`;
     });
 
     constructor() {
@@ -101,6 +167,7 @@ export class CompositionsPage {
                 }
                 untracked(() => {
                     this.creating.set(false);
+                    this.createAppId.set(null);
                     this.selectedWorkflowId.set(savedWorkflowId);
                 });
             },
@@ -116,12 +183,14 @@ export class CompositionsPage {
 
     protected selectComposition(workflowId: string): void {
         this.creating.set(false);
+        this.createAppId.set(null);
         this.selectedWorkflowId.set(workflowId);
     }
 
-    protected startCreate(): void {
+    protected startCreate(appId?: string): void {
         this.creating.set(true);
         this.selectedWorkflowId.set(null);
+        this.createAppId.set(appId ?? null);
     }
 
     protected openImport(): void {
@@ -156,13 +225,6 @@ export class CompositionsPage {
         if (!open) {
             this.exportWorkflowId.set(null);
         }
-    }
-
-    protected appName(appId: string): string {
-        return (
-            this.appCatalog.apps().find((app) => app.id === appId)?.name ??
-            appId
-        );
     }
 
     protected publicationFor(workflowId: string) {

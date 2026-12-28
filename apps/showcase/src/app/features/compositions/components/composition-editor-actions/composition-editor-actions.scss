@@ -13,8 +13,9 @@
 .compedit__actions,
 .compedit__publish {
     display: flex;
+    flex-direction: row;
     flex-wrap: wrap;
-    align-items: end;
+    align-items: flex-end;
     justify-content: space-between;
     gap: var(--ds-space-3);
 }
