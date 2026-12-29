@@ -13,6 +13,7 @@ Backend behavior, commands, roles, options, and devcontainer setup live in [loca
 | POST   | `/api/oauth/token`                                            | Verify PKCE, create a session, and set the session cookie                                                                              |
 | GET    | `/api/oauth/session`                                          | Validate the session cookie and return user, role, capabilities, groups, and access                                                    |
 | POST   | `/api/oauth/revoke`                                           | Revoke the session and clear the cookie                                                                                                |
+| GET    | `/api/admin/oauth/tokens`                                     | Read the current admin session's token set; requires the `workspace-admin` role and returns `404` when tokens are unavailable          |
 | GET    | `/api/app-categories`                                         | Read the canonical app category registry with default category and accent palette keys; requires an authenticated session              |
 | GET    | `/api/apps`                                                   | Read visible catalog apps with their nested workspaces for the signed-in session                                                       |
 | POST   | `/api/apps`                                                   | Create a managed app with a default workspace; requires `manageApps`; returns `201`                                                    |

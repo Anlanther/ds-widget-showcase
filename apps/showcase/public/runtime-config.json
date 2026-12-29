@@ -4,5 +4,9 @@
     "allowedRemoteOrigins": ["http://localhost:4300"],
     "apiBaseUrl": "",
     "apiAuthMode": "cookie",
-    "useHashRouting": false
+    "useHashRouting": false,
+    "release": {
+        "environment": "local",
+        "version": "0.0.0"
+    }
 }

@@ -54,7 +54,7 @@
             "projectId": "issuer-research",
             "version": "1.2.0",
             "remoteEntry": "http://localhost:4300/releases/widgets/issuer-research/security-search/1.2.0/remoteEntry.js",
-            "digest": "sha256:0f0017e699f9b7df3eb39da5e71ef7a54245ced061e1f8733c383b4c21058692",
+            "digest": "sha256:a7a1d77467ffbd79786c08330c8fd261a0d9c28fc0438ad6b62532412ef7ef22",
             "name": "Security Search",
             "description": "Searches mock securities and publishes the selected instrument.",
             "category": "Research",

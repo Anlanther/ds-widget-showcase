@@ -95,6 +95,30 @@ export function createOAuthRoutes({ store, oauth, getSession }) {
             },
         },
         {
+            method: "GET",
+            path: "/api/admin/oauth/tokens",
+            handler: async ({ req, res }) => {
+                const { sessionId, session } = await getSession(req);
+                if (!session || !sessionId) {
+                    throw new HttpError(401, "Not authenticated.");
+                }
+                if (session.role !== "workspace-admin") {
+                    throw new HttpError(
+                        403,
+                        "Inspecting OAuth tokens requires the workspace-admin role.",
+                    );
+                }
+                const tokens = oauth.readSessionTokens(sessionId);
+                if (!tokens) {
+                    throw new HttpError(
+                        404,
+                        "OAuth tokens are not available for this session.",
+                    );
+                }
+                respondJson(req, res, 200, tokens);
+            },
+        },
+        {
             method: "POST",
             path: "/api/oauth/revoke",
             handler: async ({ req, res }) => {

@@ -46,8 +46,8 @@ Auth logout clears notification history and resets the navigation lock.
 
 The `ds-tab-bar` end slot renders `app-notification-center` from [notification-center](../src/app/shell/components/notification-center/notification-center.ts).
 The bell button label is `Notifications` with unread count `0`, or `Notifications, N unread` when unread items exist, and shows a badge only when the unread count is greater than zero.
-Opening the bell anchors `NotificationPanel` with `DsOverlayService`, closing on outside interaction or Escape and restoring focus when closed.
-The panel shows notifications newest first with unread state, variant, timestamp, per-item mark-read and remove actions, `Mark all as read`, `Clear`, and an empty state.
+The bell trigger is a non-modal anchored `ds-popover` whose header owns the dialog chrome, close action, outside and Escape dismissal, and focus restore; the unread badge projects into the popover header meta slot.
+The projected `NotificationPanel` shows notifications newest first with unread state, variant, timestamp, per-item mark-read and remove actions, `Mark all as read`, `Clear`, and an empty state.
 Snackbar notifications use `DsSnackbarService` with the same variant values and a four-second duration.
 
 ## Console Lab app
@@ -78,7 +78,7 @@ Useful intent methods to break on include `ShowcaseHostBridge.execute`, `WidgetD
 - [app-catalog.seed.mjs](../../../tools/local-backend/catalog/app-catalog.seed.mjs) - seeded built-in catalog apps and workspaces.
 - [shell-navigation.store.ts](../src/app/shell/state/shell-navigation.store.ts) - shell navigation state and lock enforcement.
 - [workspace-selection.store.ts](../src/app/features/workbench/state/workspace-selection/workspace-selection.store.ts) - per-tab workspace selection.
-- [notification-center.ts](../src/app/shell/components/notification-center/notification-center.ts) - notification bell trigger and overlay host.
+- [notification-center.ts](../src/app/shell/components/notification-center/notification-center.ts) - notification bell `ds-popover` wrapper and unread state.
 - [notification-panel.ts](../src/app/shell/components/notification-center/notification-panel.ts) - notification list and actions.
 - [widget-dialogs.md](./widget-dialogs.md) - widget dialog trigger, validation, rendering, sizing, and cleanup.
 - [widget-dialog.store.ts](../src/app/features/workbench/state/widget-dialog/widget-dialog.store.ts) - host dialog state, target resolution, and instance finalization.

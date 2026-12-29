@@ -1,0 +1,267 @@
+<div class="release-details" data-test="shell-release-details-panel">
+    <section
+        class="release-details__section"
+        aria-labelledby="release-details-running-title"
+    >
+        <h3
+            id="release-details-running-title"
+            class="release-details__section-title"
+        >
+            Running app
+        </h3>
+        <ds-definition-list data-test="shell-release-running">
+            <ng-template dsDefinitionItem label="Runtime">
+                <span data-test="shell-release-runtime-kind">
+                    {{ runtimeLabel() }}
+                </span>
+            </ng-template>
+            <ng-template dsDefinitionItem label="URL">
+                <span
+                    class="release-details__commit"
+                    data-test="shell-release-runtime-url"
+                >
+                    {{ appDetails().url }}
+                </span>
+            </ng-template>
+            <ng-template dsDefinitionItem label="Version">
+                <span data-test="shell-release-runtime-version">
+                    {{ valueOrFallback(appDetails().version) }}
+                </span>
+            </ng-template>
+            <ng-template dsDefinitionItem label="Commit">
+                <span
+                    class="release-details__commit"
+                    data-test="shell-release-runtime-commit"
+                >
+                    {{ commitLabel(appDetails().commit) }}
+                </span>
+            </ng-template>
+            @if (isLocal()) {
+            <ng-template dsDefinitionItem label="Served at">
+                <span data-test="shell-release-runtime-served-at">
+                    @if (appDetails().servedAt) { {{ appDetails().servedAt |
+                    dsDate: "DDD t" }} } @else { Not recorded }
+                </span>
+            </ng-template>
+            } @else {
+            <ng-template dsDefinitionItem label="Built at">
+                <span data-test="shell-release-runtime-built-at">
+                    @if (appDetails().builtAt) { {{ appDetails().builtAt |
+                    dsDate: "DDD t" }} } @else { Not recorded }
+                </span>
+            </ng-template>
+            @if (appDetails().deployedAt) {
+            <ng-template dsDefinitionItem label="Deployed at">
+                <span data-test="shell-release-runtime-deployed-at">
+                    {{ appDetails().deployedAt | dsDate: "DDD t" }}
+                </span>
+            </ng-template>
+            } @if (appDetails().deploymentTag) {
+            <ng-template dsDefinitionItem label="Deployment tag">
+                <span data-test="shell-release-runtime-deployment-tag">
+                    {{ appDetails().deploymentTag }}
+                </span>
+            </ng-template>
+            } @if (appDetails().deploymentUrl) {
+            <ng-template dsDefinitionItem label="Deployed URL">
+                <span
+                    class="release-details__commit"
+                    data-test="shell-release-runtime-deployment-url"
+                >
+                    {{ appDetails().deploymentUrl }}
+                </span>
+            </ng-template>
+            } }
+        </ds-definition-list>
+    </section>
+
+    <section
+        class="release-details__section"
+        aria-labelledby="release-details-config-title"
+    >
+        <h3
+            id="release-details-config-title"
+            class="release-details__section-title"
+        >
+            Runtime configuration
+        </h3>
+        <ds-definition-list data-test="shell-release-config">
+            <ng-template dsDefinitionItem label="Discovery">
+                <span data-test="shell-release-config-discovery">
+                    {{ configDiscoveryLabel() }}
+                </span>
+            </ng-template>
+            <ng-template dsDefinitionItem label="Source">
+                <span
+                    class="release-details__commit"
+                    data-test="shell-release-config-source"
+                >
+                    {{ appDetails().sourceUrl || "Not available" }}
+                </span>
+            </ng-template>
+            <ng-template dsDefinitionItem label="Catalogue">
+                <span data-test="shell-release-config-catalogue">
+                    {{ configCatalogueLabel() }}
+                </span>
+            </ng-template>
+            <ng-template dsDefinitionItem label="API">
+                <span
+                    class="release-details__commit"
+                    data-test="shell-release-config-api"
+                >
+                    {{ configApiLabel() }}
+                </span>
+            </ng-template>
+        </ds-definition-list>
+    </section>
+
+    <section
+        class="release-details__section"
+        aria-labelledby="release-details-widgets-title"
+    >
+        <h3
+            id="release-details-widgets-title"
+            class="release-details__section-title"
+        >
+            Loaded widgets
+            <ds-badge size="sm" variant="outline">
+                {{ widgetDetails().widgets.length }}
+            </ds-badge>
+        </h3>
+
+        @if (catalogLoading()) {
+        <div
+            class="release-details__status"
+            role="status"
+            data-test="shell-release-widgets-loading"
+        >
+            <ds-spinner size="sm" label="Loading widgets" />
+            Loading widgets...
+        </div>
+        } @if (catalogError()) {
+        <ds-banner
+            tone="danger"
+            role="alert"
+            data-test="shell-release-widgets-error"
+        >
+            {{ catalogError() }}
+            <ds-button
+                dsBannerAction
+                variant="ghost"
+                size="sm"
+                iconStart="refresh"
+                (clicked)="reloadCatalog()"
+            >
+                Retry
+            </ds-button>
+        </ds-banner>
+        }
+
+        <ul class="release-details__list" data-test="shell-release-widgets">
+            @for (widget of widgetDetails().widgets; track widget.widgetType) {
+            <li
+                class="release-details__row"
+                [attr.data-test]="'shell-release-widget-' + widget.widgetType"
+            >
+                <div class="release-details__row-heading">
+                    <span class="release-details__row-title">
+                        {{ widget.name }}
+                    </span>
+                    <ds-badge
+                        size="sm"
+                        variant="outline"
+                        data-test="shell-release-widget-type"
+                    >
+                        {{ widget.widgetType }}
+                    </ds-badge>
+                    @if (widget.disabled) {
+                    <ds-badge
+                        size="sm"
+                        variant="warning"
+                        data-test="shell-release-widget-disabled"
+                    >
+                        Disabled
+                    </ds-badge>
+                    }
+                </div>
+                <p class="release-details__row-meta">
+                    {{ widget.projectId || "Local manifest" }} @if
+                    (widget.version) { - v{{ widget.version }} } @if
+                    (widget.releaseId) { - {{ widget.releaseId }} } @if
+                    (widget.widgetGroupName) { - {{ widget.widgetGroupName }} }
+                </p>
+                @if (widget.disabledReason) {
+                <p
+                    class="release-details__row-meta"
+                    data-test="shell-release-widget-reason"
+                >
+                    {{ widget.disabledReason }}
+                </p>
+                }
+            </li>
+            } @empty {
+            <li class="release-details__empty">No widgets were discovered.</li>
+            }
+        </ul>
+
+        @if (widgetDetails().failures.length > 0) {
+        <div
+            class="release-details__failures"
+            data-test="shell-release-widget-failures"
+        >
+            <h4 class="release-details__subheading">Load failures</h4>
+            <ul class="release-details__failure-list">
+                @for (failure of widgetDetails().failures; track
+                failure.container) {
+                <li class="release-details__row-meta">
+                    <strong>{{ failure.container }}</strong>: {{ failure.message
+                    }}
+                </li>
+                }
+            </ul>
+        </div>
+        }
+    </section>
+
+    @if (isAdmin()) {
+    <section
+        class="release-details__admin"
+        aria-labelledby="release-details-admin-title"
+        data-test="shell-release-admin"
+    >
+        <h3
+            id="release-details-admin-title"
+            class="release-details__section-title"
+        >
+            Admin actions
+        </h3>
+        @if (adminTokensLoading()) {
+        <div
+            class="release-details__status"
+            role="status"
+            data-test="shell-release-token-loading"
+        >
+            <ds-spinner size="sm" label="Checking OAuth tokens" />
+            Checking OAuth tokens...
+        </div>
+        } @else if (adminTokens()) {
+        <ds-button
+            variant="outline"
+            size="sm"
+            iconStart="file"
+            data-test="shell-release-copy-tokens"
+            (clicked)="copyOAuthTokens()"
+        >
+            Copy OAuth tokens
+        </ds-button>
+        } @else {
+        <p
+            class="release-details__row-meta"
+            data-test="shell-release-token-unavailable"
+        >
+            OAuth tokens are not available for this session.
+        </p>
+        }
+    </section>
+    }
+</div>

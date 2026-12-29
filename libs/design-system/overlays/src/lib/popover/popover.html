@@ -1,0 +1,48 @@
+<ds-icon-button
+    [icon]="triggerIcon()"
+    [label]="triggerLabel()"
+    [variant]="triggerVariant()"
+    [shape]="triggerShape()"
+    [badge]="triggerBadge()"
+    hasPopup="dialog"
+    [expanded]="open()"
+    [controls]="open() ? panelId : undefined"
+    (clicked)="toggleFromTrigger()"
+/>
+
+<ng-template #overlayTemplate>
+    <div
+        class="ds-popover__panel"
+        role="dialog"
+        [id]="panelId"
+        [attr.aria-labelledby]="heading() ? headingId : null"
+        [attr.aria-label]="heading() ? null : (ariaLabel() ?? 'Popover')"
+        [style.--ds-popover-width]="width() ?? null"
+        [style.--ds-popover-max-height]="maxHeight() ?? null"
+    >
+        @if (hasHeader()) {
+        <header class="ds-popover__header">
+            <div class="ds-popover__heading">
+                @if (heading()) {
+                <h2 class="ds-popover__title" [id]="headingId">
+                    {{ heading() }}
+                </h2>
+                }
+                <ng-content select="[dsPopoverHeaderMeta]" />
+            </div>
+            @if (showClose()) {
+            <ds-icon-button
+                icon="x"
+                [label]="closeLabel()"
+                [size]="closeSize()"
+                (clicked)="onCloseClick()"
+            />
+            }
+        </header>
+        }
+
+        <div class="ds-popover__body">
+            <ng-content />
+        </div>
+    </div>
+</ng-template>

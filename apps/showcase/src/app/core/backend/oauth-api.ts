@@ -15,6 +15,7 @@ import type {
     OAuthAuthorizationRequest,
     OAuthPersona,
     OAuthSessionResult,
+    OAuthTokenDetails,
     OAuthTokenExchangeRequest,
 } from "./oauth.model";
 
@@ -46,6 +47,19 @@ function parsePersonas(value: unknown): readonly OAuthPersona[] {
         throw new Error("The mock identities response was invalid.");
     }
     return value;
+}
+
+function isOAuthTokenDetails(value: unknown): value is OAuthTokenDetails {
+    return (
+        isRecord(value) &&
+        isNonEmptyString(value["tokenType"]) &&
+        isNonEmptyString(value["sessionToken"]) &&
+        isNonEmptyString(value["accessToken"]) &&
+        typeof value["expiresAt"] === "number" &&
+        Number.isFinite(value["expiresAt"]) &&
+        isNonEmptyString(value["clientId"]) &&
+        isNonEmptyString(value["userId"])
+    );
 }
 
 function isUserProfile(value: unknown): value is UserProfile {
@@ -207,6 +221,26 @@ export class OAuthApi {
             await unwrap(this.http.post<unknown>("/api/oauth/revoke", {}));
         } finally {
             clearSessionToken();
+        }
+    }
+
+    async readAdminTokens(): Promise<OAuthTokenDetails | null> {
+        try {
+            const response = await firstValueFrom(
+                this.http.get<unknown>("/api/admin/oauth/tokens"),
+            );
+            if (!isOAuthTokenDetails(response)) {
+                throw new Error("The OAuth token response was invalid.");
+            }
+            return response;
+        } catch (error: unknown) {
+            if (
+                error instanceof HttpErrorResponse &&
+                (error.status === 403 || error.status === 404)
+            ) {
+                return null;
+            }
+            throw toRequestError(error);
         }
     }
 }

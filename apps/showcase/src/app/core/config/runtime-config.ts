@@ -1,5 +1,16 @@
 export type ApiAuthMode = "cookie" | "bearer";
 
+export interface ReleaseConfig {
+    readonly environment: string;
+    readonly version: string | null;
+    readonly commit: string | null;
+    readonly builtAt: string | null;
+    readonly servedAt: string | null;
+    readonly deployedAt: string | null;
+    readonly deploymentTag: string | null;
+    readonly deploymentUrl: string | null;
+}
+
 export interface RuntimeConfig {
     readonly remoteManifestUrl: string;
     readonly catalogueUrl: string;
@@ -7,7 +18,19 @@ export interface RuntimeConfig {
     readonly apiBaseUrl: string;
     readonly apiAuthMode: ApiAuthMode;
     readonly useHashRouting: boolean;
+    readonly release: ReleaseConfig;
 }
+
+const DEFAULT_RELEASE_CONFIG: ReleaseConfig = {
+    environment: "local",
+    version: null,
+    commit: null,
+    builtAt: null,
+    servedAt: null,
+    deployedAt: null,
+    deploymentTag: null,
+    deploymentUrl: null,
+};
 
 const DEFAULT_CONFIG: RuntimeConfig = {
     remoteManifestUrl: "module-federation.manifest.json",
@@ -16,12 +39,37 @@ const DEFAULT_CONFIG: RuntimeConfig = {
     apiBaseUrl: "",
     apiAuthMode: "cookie",
     useHashRouting: false,
+    release: DEFAULT_RELEASE_CONFIG,
 };
 
 let activeConfig: RuntimeConfig = DEFAULT_CONFIG;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function optionalString(value: unknown): string | null {
+    return typeof value === "string" && value.trim().length > 0
+        ? value.trim()
+        : null;
+}
+
+function parseReleaseConfig(value: unknown): ReleaseConfig {
+    if (!isRecord(value)) {
+        return DEFAULT_RELEASE_CONFIG;
+    }
+    return {
+        environment:
+            optionalString(value["environment"]) ??
+            DEFAULT_RELEASE_CONFIG.environment,
+        version: optionalString(value["version"]),
+        commit: optionalString(value["commit"]),
+        builtAt: optionalString(value["builtAt"]),
+        servedAt: optionalString(value["servedAt"]),
+        deployedAt: optionalString(value["deployedAt"]),
+        deploymentTag: optionalString(value["deploymentTag"]),
+        deploymentUrl: optionalString(value["deploymentUrl"]),
+    };
 }
 
 function parseConfig(value: unknown): RuntimeConfig {
@@ -54,6 +102,7 @@ function parseConfig(value: unknown): RuntimeConfig {
         apiBaseUrl: typeof apiBaseUrl === "string" ? apiBaseUrl.trim() : "",
         apiAuthMode: apiAuthMode === "bearer" ? "bearer" : "cookie",
         useHashRouting: useHashRouting === true,
+        release: parseReleaseConfig(value["release"]),
     };
 }
 

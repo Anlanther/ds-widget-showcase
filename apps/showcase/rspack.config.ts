@@ -1,4 +1,10 @@
 import { createConfig } from "@nx/angular-rspack";
+import path from "node:path";
+import { DateService } from "../../libs/date-service/src/index";
+import {
+    createLocalRuntimeConfigMiddleware,
+    loadLocalRuntimeConfig,
+} from "../../tools/local-dev/local-runtime-config";
 import {
     createFederatedIndexConfig,
     createFederationOverrides,
@@ -8,6 +14,35 @@ import moduleFederationConfig from "./module-federation.config";
 
 const localWidgetServer = process.env["SHOWCASE_LOCAL_WIDGET_SERVER"];
 const baseHref = process.env["SHOWCASE_BASE_HREF"] ?? "/";
+const workspaceRoot = path.resolve(__dirname, "../..");
+const isServe = Boolean(
+    process.env["RSPACK_SERVE"] || process.env["WEBPACK_SERVE"],
+);
+const localRuntimeConfig = isServe
+    ? loadLocalRuntimeConfig(workspaceRoot, {
+          servedAt: DateService.nowISO(),
+      })
+    : null;
+const federationOverrides = createFederationOverrides(moduleFederationConfig, {
+    isHost: true,
+});
+const rspackConfigOverrides = localRuntimeConfig
+    ? {
+          ...federationOverrides,
+          devServer: {
+              setupMiddlewares: (middlewares) => {
+                  middlewares.unshift({
+                      name: "showcase-local-runtime-config",
+                      middleware:
+                          createLocalRuntimeConfigMiddleware(
+                              localRuntimeConfig,
+                          ),
+                  });
+                  return middlewares;
+              },
+          },
+      }
+    : federationOverrides;
 
 export default createConfig(
     {
@@ -42,10 +77,7 @@ export default createConfig(
                 proxyConfig: "./proxy.local.config.cjs",
             },
         },
-        rspackConfigOverrides: createFederationOverrides(
-            moduleFederationConfig,
-            { isHost: true },
-        ),
+        rspackConfigOverrides,
     },
     {
         production: {

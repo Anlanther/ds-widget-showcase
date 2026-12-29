@@ -16,6 +16,10 @@ The auth feature lives in [features/auth](../src/app/features/auth/auth.routes.t
 - [oauth-api.ts](../src/app/core/backend/oauth-api.ts) wraps the OAuth endpoints and validates every response before the client uses it.
 - The mock backend in [mock-oauth.mjs](../../../tools/local-backend/auth/mock-oauth.mjs) keeps the opaque session server-side and sets the HttpOnly `showcase_mock_session` cookie; the client never stores tokens in browser storage or signals.
 - Only the transient pending PKCE request lives in `sessionStorage`, and mock authorization codes expire after 2 minutes while sessions expire after 8 hours.
+- Workspace admins can inspect the current session's OAuth token set through `GET /api/admin/oauth/tokens`; the endpoint returns `tokenType`, `sessionToken`, `accessToken`, `expiresAt`, `clientId`, and `userId` for the signed-in admin's session with `Cache-Control: no-store`.
+- The admin token endpoint returns `401` without a session, `403` for any non-admin role, and `404` when token details are unavailable for the current session; it never lists tokens for other active sessions.
+- The release-details help popup in [shell.html](../src/app/shell/shell.html) shows `Copy OAuth tokens` only for workspace admins when the endpoint succeeds and copies a serialized JSON token set to the clipboard; when the endpoint is missing or returns unavailable, it shows an unavailable message instead.
+- Admin-only visibility of the copy action is a UI convenience, while the admin token endpoint enforces the `workspace-admin` check server-side.
 - The authorize and callback pages use `100dvh` with a `100vh` fallback and apply safe-area padding on all sides, with reduced padding below `sm`, so panels stay usable on notched phones and landscape viewports.
 
 ## Session state
@@ -76,7 +80,8 @@ The auth feature lives in [features/auth](../src/app/features/auth/auth.routes.t
 - [auth-callback-page.html](../src/app/features/auth/auth-callback-page.html) - callback progress and error states.
 - [app-catalog.store.ts](../src/app/features/apps/state/app-catalog/app-catalog.store.ts) - route-scoped shared app and workspace catalog state and admin intent methods.
 - [app-catalog.persistence.ts](../src/app/features/apps/state/app-catalog/app-catalog.persistence.ts) - validated `/api/apps` reads and writes.
-- [oauth-api.ts](../src/app/core/backend/oauth-api.ts) - OAuth HTTP client and payload validation.
+- [oauth-api.ts](../src/app/core/backend/oauth-api.ts) - OAuth HTTP client, payload validation, and admin token inspection read.
+- [oauth-routes.mjs](../../../tools/local-backend/auth/oauth-routes.mjs) and [oauth-routes.test.mjs](../../../tools/local-backend/auth/oauth-routes.test.mjs) - OAuth HTTP routes including the admin-only token route and its role and unavailable-session coverage.
 - [catalog-routes.mjs](../../../tools/local-backend/catalog/catalog-routes.mjs) - catalog route composition facade over app and workspace route handlers and shared helpers.
 - [oauth.model.ts](../src/app/core/backend/oauth.model.ts) - OAuth persona and request/response types.
 - [oauth-storage.ts](../src/app/core/auth/oauth-storage.ts) - pending OAuth request storage and return URL sanitizing.

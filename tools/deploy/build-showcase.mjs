@@ -1,7 +1,8 @@
 import { spawnSync } from "node:child_process";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { workspaceRoot } from "./repository/git.mjs";
+import { DateService } from "../date-service.mjs";
+import { currentCommit, workspaceRoot } from "./repository/git.mjs";
 import { resolveEnvironment } from "./environments.mjs";
 
 function parseEnvironment(argv) {
@@ -10,6 +11,22 @@ function parseEnvironment(argv) {
         return argv[index + 1];
     }
     return process.env["DEPLOY_ENVIRONMENT"] ?? "github-pages";
+}
+
+async function readPackageVersion() {
+    try {
+        const raw = await readFile(
+            path.join(workspaceRoot, "package.json"),
+            "utf8",
+        );
+        const parsed = JSON.parse(raw);
+        return typeof parsed.version === "string" &&
+            parsed.version.trim().length > 0
+            ? parsed.version.trim()
+            : null;
+    } catch {
+        return null;
+    }
 }
 
 const environment = parseEnvironment(process.argv.slice(2));
@@ -36,11 +53,20 @@ if (result.status !== 0) {
     process.exit(result.status ?? 1);
 }
 
+const runtimeConfig = {
+    ...config.runtimeConfig,
+    release: {
+        environment: config.environment,
+        version: await readPackageVersion(),
+        commit: currentCommit(),
+        builtAt: DateService.nowISO(),
+    },
+};
 const configPath = path.join(outputDirectory, "runtime-config.json");
 await mkdir(outputDirectory, { recursive: true });
 await writeFile(
     configPath,
-    `${JSON.stringify(config.runtimeConfig, null, 4)}\n`,
+    `${JSON.stringify(runtimeConfig, null, 4)}\n`,
     "utf8",
 );
 console.log(`[deploy] Wrote ${configPath}`);

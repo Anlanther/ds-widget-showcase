@@ -1,0 +1,22 @@
+<ds-popover
+    data-test="shell-help"
+    triggerIcon="help-circle"
+    triggerLabel="Help and release details"
+    heading="Release details"
+    ariaLabel="Release details"
+    closeLabel="Close release details"
+    [(open)]="open"
+>
+    <ds-badge
+        dsPopoverHeaderMeta
+        size="sm"
+        variant="outline"
+        data-test="shell-release-runtime-badge"
+    >
+        {{ runtimeLabel() }}
+    </ds-badge>
+    <app-release-details-panel
+        [runtimeLabel]="runtimeLabel()"
+        [active]="open()"
+    />
+</ds-popover>

@@ -148,11 +148,30 @@ export function createMockOAuth(state) {
         return true;
     }
 
+    function readSessionTokens(sessionId) {
+        if (!isNonEmptyString(sessionId)) {
+            return null;
+        }
+        const session = state.sessions[sessionId];
+        if (!session || session.expiresAt <= DateService.nowMillis()) {
+            return null;
+        }
+        return {
+            tokenType: "Bearer",
+            sessionToken: sessionId,
+            accessToken: session.accessToken,
+            expiresAt: session.expiresAt,
+            clientId: MOCK_CLIENT_ID,
+            userId: session.personaId,
+        };
+    }
+
     return {
         personas: MOCK_PERSONAS,
         authorize,
         exchangeCode,
         validateSession,
         revokeSession,
+        readSessionTokens,
     };
 }

@@ -45,6 +45,23 @@ export class ShellPage {
         ).toBeVisible();
     }
 
+    async openReleaseDetails(): Promise<void> {
+        await this.page.getByTestId("shell-help").click();
+        await expect(
+            this.page.getByRole("dialog", { name: "Release details" }),
+        ).toBeVisible();
+    }
+
+    async closeReleaseDetails(): Promise<void> {
+        const dialog = this.page.getByRole("dialog", {
+            name: "Release details",
+        });
+        await dialog
+            .getByRole("button", { name: "Close release details" })
+            .click();
+        await expect(dialog).toHaveCount(0);
+    }
+
     async closeUserMenu(): Promise<void> {
         await this.page
             .getByRole("button", { name: "Account and display settings" })

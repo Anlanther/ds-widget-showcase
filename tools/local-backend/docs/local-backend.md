@@ -28,6 +28,8 @@ HTTP routes are listed in [local-backend-endpoints.md](./local-backend-endpoints
 19. Request errors return JSON `{ "error": "..." }` with 400, 401, 403, 404, 409, 413, or 500 status codes, plus a `details` array when a validation or publication step records multiple errors.
 20. [widget-lifecycle/widget-lifecycle-routes.mjs](../widget-lifecycle/widget-lifecycle-routes.mjs) exposes the authenticated widget lifecycle report joined from inventory, domain groups, project ownership, lifecycle records, releases, compositions, saved placements and aggregate usage, and accepts host-side widget usage events through the [widget-lifecycle.mjs](../widget-lifecycle.mjs) facade over [widget-lifecycle/widget-usage-state.mjs](../widget-lifecycle/widget-usage-state.mjs), [widget-lifecycle/widget-references.mjs](../widget-lifecycle/widget-references.mjs) and [widget-lifecycle/widget-lifecycle-report.mjs](../widget-lifecycle/widget-lifecycle-report.mjs); lifecycle records live in `configuration/widgets/<widget-type>.json`, not in backend state.
 
+`GET /api/admin/oauth/tokens` requires an authenticated `workspace-admin` session, rejects non-admin sessions with `403`, and returns the current session's `tokenType`, `sessionToken`, `accessToken`, `expiresAt`, `clientId`, and `userId` with `no-store` caching, or `404` when token details are unavailable for that session.
+
 Internal modules are grouped by concern into `auth/`, `catalog/`, `composition/`, `http/`, `normalizers/`, `release/`, `state/` and `widget-lifecycle/`, while `server.mjs` is the entrypoint and `catalog.mjs`, `compositions.mjs`, `composition-state.mjs`, `normalizers.mjs`, `releases.mjs` and `widget-lifecycle.mjs` remain package-root facades.
 
 ## Commands
