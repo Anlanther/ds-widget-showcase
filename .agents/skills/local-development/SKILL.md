@@ -96,6 +96,13 @@ Add `NX_DAEMON=false` to the commands when the Nx daemon cannot create sockets.
 Replace the widget selector with the selection from Step 2, for example `--projects=issuer-research`, `--domains=investment-research`, or the `npm run serve:widgets:<domain-or-project>` shortcut when it exists.
 The gateway serves only widgets whose dev server is reachable, so start widget dev servers before or alongside showcase.
 
+### Zed tasks
+
+`.zed/tasks.json` mirrors these commands as one-task-per-service Zed tasks: `serve:backend`, `serve:gateway`, `serve:widgets:core`, `serve:showcase`, `serve:storybook`, and `stop:local`.
+Keep the task commands identical to the `package.json` scripts and update `.zed/tasks.json` whenever this section changes.
+Do not append `--host 0.0.0.0` to `serve:showcase` or `serve:widgets*`: the showcase and widget rspack configs already bind `0.0.0.0`, and the flag is dropped by the nested Nx command anyway.
+Each widget dev server is a rspack process using roughly 350 MB, so a full `npm run serve:widgets` can exhaust the devcontainer memory (about 10 GB) and get showcase killed with exit code 137 / `Killed`. Keep the widget selection narrow, and use the `stop:local` task or `npm run stop:local` before starting a different, heavier selection.
+
 ## 5. Verify readiness
 
 Poll the health endpoints until they succeed or the relevant log shows a startup failure:
@@ -124,7 +131,7 @@ Report:
 ## Validation checklist
 
 - If the user asked for guidance only, no services were started and every suggested script and spec path exists.
-- Recommended commands match `package.json` scripts and `apps/widgets/docs/serving-widgets.md`.
+- Recommended commands match `package.json` scripts, `apps/widgets/docs/serving-widgets.md`, and `.zed/tasks.json`.
 - Browser-facing ports match `.devcontainer/devcontainer.json`.
 - Backend health, gateway inventory, and showcase root respond successfully.
 - Every selected widget is reachable through the gateway or its failure is explained.

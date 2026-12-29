@@ -72,38 +72,52 @@ export function positionOverlay(
         document.documentElement.clientHeight || view.innerHeight;
     const margin = readTokenPixels(anchor, "--ds-space-2", 8);
 
-    let { base, align } = parsePlacement(placement);
+    const parsed = parsePlacement(placement);
+    let base = parsed.base;
+    const align = parsed.align;
+
+    // An anchor that is rendered or scrolled off-screen keeps its overlay
+    // off-screen as well: no edge clamping and no flipping back into view.
+    const anchorInViewX =
+        anchorRect.right > 0 && anchorRect.left < viewportWidth;
+    const anchorInViewY =
+        anchorRect.bottom > 0 && anchorRect.top < viewportHeight;
 
     const spaceTop = anchorRect.top - margin;
     const spaceBottom = viewportHeight - anchorRect.bottom - margin;
     const spaceLeft = anchorRect.left - margin;
     const spaceRight = viewportWidth - anchorRect.right - margin;
 
-    if (
-        base === "bottom" &&
-        panelHeight > spaceBottom &&
-        spaceTop > spaceBottom
-    ) {
-        base = "top";
-        align = align === "start" ? "start" : align;
-    } else if (
-        base === "top" &&
-        panelHeight > spaceTop &&
-        spaceBottom > spaceTop
-    ) {
-        base = "bottom";
-    } else if (
-        base === "right" &&
-        panelWidth > spaceRight &&
-        spaceLeft > spaceRight
-    ) {
-        base = "left";
-    } else if (
-        base === "left" &&
-        panelWidth > spaceLeft &&
-        spaceRight > spaceLeft
-    ) {
-        base = "right";
+    if (anchorInViewY) {
+        if (
+            base === "bottom" &&
+            panelHeight > spaceBottom &&
+            spaceTop > spaceBottom
+        ) {
+            base = "top";
+        } else if (
+            base === "top" &&
+            panelHeight > spaceTop &&
+            spaceBottom > spaceTop
+        ) {
+            base = "bottom";
+        }
+    }
+
+    if (anchorInViewX) {
+        if (
+            base === "right" &&
+            panelWidth > spaceRight &&
+            spaceLeft > spaceRight
+        ) {
+            base = "left";
+        } else if (
+            base === "left" &&
+            panelWidth > spaceLeft &&
+            spaceRight > spaceLeft
+        ) {
+            base = "right";
+        }
     }
 
     let top: number;
@@ -123,8 +137,12 @@ export function positionOverlay(
         top = alignVertical(anchorRect, panelHeight, align);
     }
 
-    left = clamp(left, margin, viewportWidth - panelWidth - margin);
-    top = clamp(top, margin, viewportHeight - panelHeight - margin);
+    if (anchorInViewX) {
+        left = clamp(left, margin, viewportWidth - panelWidth - margin);
+    }
+    if (anchorInViewY) {
+        top = clamp(top, margin, viewportHeight - panelHeight - margin);
+    }
 
     container.style.left = `${Math.round(left)}px`;
     container.style.top = `${Math.round(top)}px`;

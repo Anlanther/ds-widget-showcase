@@ -2,6 +2,7 @@ import { expect, test } from "../fixtures/app-fixture";
 import {
     ACTIVE_GRID,
     EXPECTED_FIT,
+    GRID_FIXED_ROW_HEIGHT,
     GRID_MARGIN,
     layoutFitsViewport,
 } from "../models/layout.model";
@@ -286,7 +287,9 @@ test.describe("workbench layout", () => {
                             ? Number.NaN
                             : Math.abs(
                                   metrics.itemHeight -
-                                      (position.rows * (72 + GRID_MARGIN) -
+                                      (position.rows *
+                                          (GRID_FIXED_ROW_HEIGHT +
+                                              GRID_MARGIN) -
                                           GRID_MARGIN),
                               ),
                 };

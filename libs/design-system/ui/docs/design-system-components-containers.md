@@ -7,24 +7,25 @@ Core primitives and shared platform conventions live in [design-system-component
 
 ### `ds-card`
 
-| Kind   | Name          | Type                                        | Notes                                                                                                                   |
-| ------ | ------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Input  | `variant`     | `default \| outlined \| elevated \| filled` | Default `default`.                                                                                                      |
-| Input  | `size`        | `DsSize`                                    | Inherits surrounding density when omitted.                                                                              |
-| Input  | `padding`     | `none \| sm \| md \| lg`                    | Default `md`; maps to density spacing tokens.                                                                           |
-| Input  | `sizing`      | `content \| fill`                           | Default `content`; `fill` stretches the card to its container height and pins the footer.                               |
-| Input  | `heading`     | `string`                                    | Renders an `h2` heading.                                                                                                |
-| Input  | `subheading`  | `string`                                    | Secondary header text.                                                                                                  |
-| Input  | `icon`        | `string`                                    | Header icon name.                                                                                                       |
-| Input  | `iconTone`    | `DsBadgeVariant`                            | Default `primary`.                                                                                                      |
-| Input  | `accentTone`  | `string`                                    | Optional accent palette key for a top accent line; resolves unknown or unsafe keys to `neutral`; unset renders no line. |
-| Input  | `interactive` | `boolean`                                   | Renders an accessible primary action button overlay over the card.                                                      |
-| Input  | `selected`    | `boolean`                                   | Shows the selected border and ring treatment.                                                                           |
-| Input  | `disabled`    | `boolean`                                   | Disables the primary action, dims the card, and sets the button disabled.                                               |
-| Input  | `ariaLabel`   | `string`                                    | Accessible label for the primary action button; falls back to `heading`.                                                |
-| Output | `cardClick`   | `Event`                                     | Emitted when the primary action is activated and the card is not disabled.                                              |
-| Output | `focused`     | `FocusEvent`                                | Emitted on focus.                                                                                                       |
-| Output | `blurred`     | `FocusEvent`                                | Emitted on blur.                                                                                                        |
+| Kind   | Name           | Type                                        | Notes                                                                                                                   |
+| ------ | -------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Input  | `variant`      | `default \| outlined \| elevated \| filled` | Default `default`.                                                                                                      |
+| Input  | `size`         | `DsSize`                                    | Inherits surrounding density when omitted.                                                                              |
+| Input  | `padding`      | `none \| sm \| md \| lg`                    | Default `md`; maps to density spacing tokens.                                                                           |
+| Input  | `sizing`       | `content \| fill`                           | Default `content`; `fill` stretches the card to its container height and pins the footer.                               |
+| Input  | `heading`      | `string`                                    | Renders an `h2` heading.                                                                                                |
+| Input  | `subheading`   | `string`                                    | Secondary header text.                                                                                                  |
+| Input  | `icon`         | `string`                                    | Header icon name.                                                                                                       |
+| Input  | `iconTone`     | `DsBadgeVariant`                            | Default `primary`.                                                                                                      |
+| Input  | `iconPosition` | `start \| end`                              | Default `start`; places the header icon tile before or after the titles and action.                                     |
+| Input  | `accentTone`   | `string`                                    | Optional accent palette key for a top accent line; resolves unknown or unsafe keys to `neutral`; unset renders no line. |
+| Input  | `interactive`  | `boolean`                                   | Renders an accessible primary action button overlay over the card.                                                      |
+| Input  | `selected`     | `boolean`                                   | Shows the selected border and ring treatment.                                                                           |
+| Input  | `disabled`     | `boolean`                                   | Disables the primary action, dims the card, and sets the button disabled.                                               |
+| Input  | `ariaLabel`    | `string`                                    | Accessible label for the primary action button; falls back to `heading`.                                                |
+| Output | `cardClick`    | `Event`                                     | Emitted when the primary action is activated and the card is not disabled.                                              |
+| Output | `focused`      | `FocusEvent`                                | Emitted on focus.                                                                                                       |
+| Output | `blurred`      | `FocusEvent`                                | Emitted on blur.                                                                                                        |
 
 Card projection slots use attribute directives:
 
@@ -75,26 +76,72 @@ The value template renders inside `<dd>`, so callers keep conditional blocks, pi
 Labels and values sit side by side at `md` breakpoint and above, and stack in a single column below `md`.
 Spacing and typography use density tokens and the shared responsive mixins.
 
+### `ds-key-metrics`
+
+Responsive key metric grid built from projected `ds-key-metric` items.
+`DsKeyMetrics` renders the grid container and density context, and each `DsKeyMetric` renders an outlined `ds-card` with a value and label.
+
+| Kind      | Name           | Type             | Notes                                    |
+| --------- | -------------- | ---------------- | ---------------------------------------- |
+| Component | `DsKeyMetrics` | `ds-key-metrics` | Grid container with `role="list"`.       |
+| Component | `DsKeyMetric`  | `ds-key-metric`  | Metric card item with `role="listitem"`. |
+
+`ds-key-metrics` inputs:
+
+| Kind  | Name          | Type                               | Notes                                                        |
+| ----- | ------------- | ---------------------------------- | ------------------------------------------------------------ |
+| Input | `cols`        | `number \| "auto"`                 | Default `auto`; auto-fills columns from `minColWidth`.       |
+| Input | `minColWidth` | `string`                           | Default `150px`; minimum column width when `cols` is `auto`. |
+| Input | `gutter`      | `none \| sm \| md \| lg \| number` | Default `md`; maps to density spacing tokens.                |
+| Input | `size`        | `DsSize`                           | Inherits surrounding density when omitted.                   |
+| Input | `ariaLabel`   | `string`                           | Accessible label for the metric list.                        |
+
+`ds-key-metric` inputs:
+
+| Kind  | Name         | Type                | Notes                                                               |
+| ----- | ------------ | ------------------- | ------------------------------------------------------------------- |
+| Input | `label`      | `string` (required) | Metric label shown below the value.                                 |
+| Input | `value`      | `string \| number`  | Metric value; when omitted, projected content renders in its place. |
+| Input | `accentTone` | `string`            | Optional accent palette key forwarded to the card top accent line.  |
+| Input | `testId`     | `string`            | Optional value written to the host `data-test` attribute.           |
+| Input | `size`       | `DsSize`            | Inherits surrounding density when omitted.                          |
+
+```html
+<ds-key-metrics ariaLabel="Widget lifecycle summary">
+    <ds-key-metric
+        label="Widgets"
+        [value]="summary.total"
+        testId="lifecycle-metric-total"
+    />
+    <ds-key-metric label="Available in release" [value]="summary.available" />
+</ds-key-metrics>
+```
+
+Metrics wrap across the available width with configurable column sizing and gutters and avoid horizontal overflow on narrow viewports.
+The value uses the large heading typography token and the label uses muted small text, both scaling with density.
+Projected value content can render badges, formatted text, or other primitives when a plain value is not enough.
+
 ### `ds-header`
 
 Compact heading block with an optional leading icon tile, heading, subtitle, and trailing action slot.
 
-| Kind  | Name           | Type                                   | Notes                                                            |
-| ----- | -------------- | -------------------------------------- | ---------------------------------------------------------------- |
-| Input | `heading`      | `string`                               | Optional heading rendered as `h1` through `h6` based on `level`. |
-| Input | `headingId`    | `string`                               | Optional id for the heading element.                             |
-| Input | `subtitle`     | `string`                               | Optional supporting text.                                        |
-| Input | `subtitleId`   | `string`                               | Optional id for the subtitle element.                            |
-| Input | `level`        | `1 \| 2 \| 3 \| 4 \| 5 \| 6`           | Default `2`; selects the heading element.                        |
-| Input | `headingSize`  | `sm \| md \| lg \| xl \| 2xl`          | Default `lg`; maps to heading typography mixins.                 |
-| Input | `subtitleSize` | `xs \| sm \| md \| lg`                 | Default `sm`; maps to muted body text sizes.                     |
-| Input | `icon`         | `string`                               | Optional leading `ds-icon-tile` icon name.                       |
-| Input | `iconTone`     | `DsBadgeVariant`                       | Default `primary`; icon tile tone.                               |
-| Input | `iconScale`    | `sm \| md \| lg`                       | Default `md`; icon tile scale.                                   |
-| Input | `gap`          | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8` | Default `3`; space between the icon, titles, and actions.        |
-| Input | `align`        | `start \| center`                      | Default `start`; vertical alignment of the row items.            |
-| Input | `truncate`     | `boolean`                              | Default `false`; truncates the heading and subtitle to one line. |
-| Input | `size`         | `DsSize`                               | Inherits surrounding density when omitted.                       |
+| Kind  | Name           | Type                                   | Notes                                                                        |
+| ----- | -------------- | -------------------------------------- | ---------------------------------------------------------------------------- |
+| Input | `heading`      | `string`                               | Optional heading rendered as `h1` through `h6` based on `level`.             |
+| Input | `headingId`    | `string`                               | Optional id for the heading element.                                         |
+| Input | `subtitle`     | `string`                               | Optional supporting text.                                                    |
+| Input | `subtitleId`   | `string`                               | Optional id for the subtitle element.                                        |
+| Input | `level`        | `1 \| 2 \| 3 \| 4 \| 5 \| 6`           | Default `2`; selects the heading element.                                    |
+| Input | `headingSize`  | `sm \| md \| lg \| xl \| 2xl`          | Default `lg`; maps to heading typography mixins.                             |
+| Input | `subtitleSize` | `xs \| sm \| md \| lg`                 | Default `sm`; maps to muted body text sizes.                                 |
+| Input | `icon`         | `string`                               | Optional `ds-icon-tile` icon name.                                           |
+| Input | `iconTone`     | `DsBadgeVariant`                       | Default `primary`; icon tile tone.                                           |
+| Input | `iconScale`    | `sm \| md \| lg`                       | Default `md`; icon tile scale.                                               |
+| Input | `iconPosition` | `start \| end`                         | Default `start`; places the icon tile before or after the titles and action. |
+| Input | `gap`          | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8` | Default `3`; space between the icon, titles, and actions.                    |
+| Input | `align`        | `start \| center`                      | Default `start`; vertical alignment of the row items.                        |
+| Input | `truncate`     | `boolean`                              | Default `false`; truncates the heading and subtitle to one line.             |
+| Input | `size`         | `DsSize`                               | Inherits surrounding density when omitted.                                   |
 
 Use the `dsHeaderAction` directive on projected trailing controls, badges, or status content.
 `ds-card`, `ds-dialog`, and `ds-bottom-sheet` compose `ds-header` for their headers; the host-owned `app-widget-frame` window variant owns the compact dialog title bar.

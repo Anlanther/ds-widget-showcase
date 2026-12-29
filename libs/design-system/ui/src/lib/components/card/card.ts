@@ -8,12 +8,17 @@ import {
 } from "@angular/core";
 import { DsSize } from "@design-system/tokens";
 import { DsBadgeVariant } from "../badge/badge";
-import { DsHeader, DsHeaderAction } from "../header/header";
+import {
+    DsHeader,
+    DsHeaderAction,
+    type DsHeaderIconPosition,
+} from "../header/header";
 
 export type DsCardVariant = "default" | "outlined" | "elevated" | "filled";
 export type DsCardPadding = "none" | "sm" | "md" | "lg";
 export type DsCardSizing = "content" | "fill";
 export type DsCardIconTone = DsBadgeVariant;
+export type DsCardIconPosition = DsHeaderIconPosition;
 
 const ACCENT_TONE_KEY = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const NEUTRAL_ACCENT_TONE = "neutral";
@@ -69,6 +74,7 @@ export class DsCard {
     readonly subheading = input<string | undefined>(undefined);
     readonly icon = input<string | undefined>(undefined);
     readonly iconTone = input<DsCardIconTone>("primary");
+    readonly iconPosition = input<DsCardIconPosition>("start");
     readonly accentTone = input<string | undefined>(undefined);
     readonly interactive = input<boolean>(false);
     readonly selected = input<boolean>(false);

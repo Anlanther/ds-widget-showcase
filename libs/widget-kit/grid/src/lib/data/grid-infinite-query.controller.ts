@@ -118,9 +118,10 @@ export class GridInfiniteQueryController<TData = unknown> {
         if (!api) {
             return;
         }
-        api.setGridOption("paginationPageSize", next);
+        // Updating cacheBlockSize resets the infinite cache; re-assigning
+        // the datasource as well would issue a second sequential block load.
         api.setGridOption("cacheBlockSize", next);
-        api.setGridOption("datasource", this.datasource);
+        api.setGridOption("paginationPageSize", next);
         api.paginationGoToPage(0);
     }
 

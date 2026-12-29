@@ -1,10 +1,6 @@
 <div class="ds-header">
-    @if (icon()) {
-    <ds-icon-tile
-        [icon]="icon()!"
-        [tone]="iconTone()"
-        [scale]="iconScale()"
-    />
+    @if (icon() && iconPosition() === "start") {
+    <ds-icon-tile [icon]="icon()!" [tone]="iconTone()" [scale]="iconScale()" />
     } @if (heading() || subtitle()) {
     <div class="ds-header__titles">
         @if (heading()) { @switch (level()) { @case (1) {
@@ -41,5 +37,7 @@
     <div class="ds-header__action">
         <ng-content select="[dsHeaderAction]" />
     </div>
+    } @if (icon() && iconPosition() === "end") {
+    <ds-icon-tile [icon]="icon()!" [tone]="iconTone()" [scale]="iconScale()" />
     }
 </div>

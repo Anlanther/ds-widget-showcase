@@ -1,0 +1,15 @@
+<ds-card
+    class="ds-key-metric__card"
+    variant="outlined"
+    padding="sm"
+    [accentTone]="accentTone()"
+>
+    <div class="ds-key-metric__content">
+        <div class="ds-key-metric__value">
+            @if (value() !== undefined) { {{ value() }} } @else {
+            <ng-content />
+            }
+        </div>
+        <div class="ds-key-metric__label">{{ label() }}</div>
+    </div>
+</ds-card>

@@ -13,7 +13,10 @@
         calc(var(--ds-size-base) * 13),
         calc(100vw - var(--ds-space-5) * 2)
     );
-    max-width: calc(100vw - var(--ds-space-5) * 2);
+    max-width: min(
+        calc(var(--ds-size-base) * 14),
+        calc(100vw - var(--ds-space-5) * 2)
+    );
     max-height: calc(100vh - var(--ds-space-5) * 2);
 
     @supports (height: 100dvh) {

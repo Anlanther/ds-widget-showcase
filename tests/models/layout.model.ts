@@ -1,5 +1,6 @@
 export const ACTIVE_GRID = '[data-test="wsgrid-root"]:not([hidden])';
-export const GRID_MARGIN = 16;
+export const GRID_MARGIN = 8;
+export const GRID_FIXED_ROW_HEIGHT = 72;
 
 export interface LayoutMetrics {
     readonly viewportWidth: number;

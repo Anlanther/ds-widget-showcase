@@ -20,6 +20,8 @@ Core primitives:
 - `ds-avatar`
 - `ds-switch-indicator`
 - `ds-card`
+- `ds-key-metrics`
+- `ds-key-metric`
 - `ds-definition-list`
 - `ds-header`
 - `ds-icon-tile`
@@ -29,7 +31,7 @@ Core primitives:
 - `ds-progress`
 - `ds-ripple`
 
-The package also exports `ds-card`, `ds-definition-list`, `ds-header`, `ds-icon-tile`, `ds-empty-state`, `ds-banner`, `ds-page-header`, `ds-progress`, `ds-ripple`, `ds-message-bubble`, and `ds-typing-indicator`; see the linked component documents.
+The package also exports `ds-card`, `ds-key-metrics`, `ds-key-metric`, `ds-definition-list`, `ds-header`, `ds-icon-tile`, `ds-empty-state`, `ds-banner`, `ds-page-header`, `ds-progress`, `ds-ripple`, `ds-message-bubble`, and `ds-typing-indicator`; see the linked component documents.
 
 Other component families live in separate design system packages so teams can own, build, and release them independently:
 

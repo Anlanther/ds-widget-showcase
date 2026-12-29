@@ -71,10 +71,11 @@ test.describe("core grid widget", () => {
             .getByRole("combobox")
             .click();
         await page.getByRole("option", { name: "Quantity" }).click();
-        await page
+        const newValueInput = page
             .getByTestId("core-grid-new-value")
-            .locator("input")
-            .fill("0");
+            .locator("input");
+        await expect(newValueInput).toHaveValue("100");
+        await newValueInput.fill("0");
         await page
             .getByTestId("core-grid-apply-bulk")
             .locator("button")
@@ -84,10 +85,7 @@ test.describe("core grid widget", () => {
         ).toBeVisible();
         await expect(sendButton).toBeDisabled();
 
-        await page
-            .getByTestId("core-grid-new-value")
-            .locator("input")
-            .fill("777");
+        await newValueInput.fill("777");
         await page
             .getByTestId("core-grid-apply-bulk")
             .locator("button")

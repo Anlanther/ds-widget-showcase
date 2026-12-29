@@ -7,21 +7,21 @@ The design system is product-agnostic; components that carry widget-domain model
 
 ## Packages
 
-| Package                     | Location                        | Responsibility                                                                                                                                                                                                                                                      |
-| --------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@design-system/tokens`     | `libs/design-system/tokens`     | Named token libraries (`indigo-slate`, `ember-clay`, `teal-pine`) with light and dark palettes including configurable accent palettes, shared density scales including `--ds-accent-width`, generated defaults and static CSS, token types, runtime CSS generation. |
-| `@design-system/styles`     | `libs/design-system/styles`     | Framework-agnostic SCSS mixins, functions, breakpoints, touch, safe-area, and base reset helpers that emit semantic `--ds-*` custom properties.                                                                                                                     |
-| `@design-system/icons`      | `libs/design-system/icons`      | Icon definition types, categorized built-in SVG icon registry including maximize and minimize controls, and fallback icon name.                                                                                                                                     |
-| `@design-system/ui`         | `libs/design-system/ui`         | Angular provider, service, density directive, and foundational standalone primitives including `ds-header`, `ds-icon-tile`, `ds-empty-state`, `ds-banner`, `ds-page-header`, `ds-switch-indicator`, `ds-message-bubble`, and `ds-typing-indicator`.                 |
-| `@design-system/navigation` | `libs/design-system/navigation` | Navigation lists with collapsed mode, tabs, tab bars, lists, and steppers.                                                                                                                                                                                          |
-| `@design-system/forms`      | `libs/design-system/forms`      | Form controls, inputs, `ControlValueAccessor` components, and the `ds-composer` message input.                                                                                                                                                                      |
-| `@design-system/overlays`   | `libs/design-system/overlays`   | Menus, anchored popovers, resizable and maximizable dialogs, bottom sheets, snackbars, tooltips, and shared overlay infrastructure.                                                                                                                                 |
-| `@design-system/layout`     | `libs/design-system/layout`     | Stack, inline, divider, toolbar, grid list with numeric gutters, and sidenav primitives.                                                                                                                                                                            |
-| `@design-system/data`       | `libs/design-system/data`       | Sort headers, tables, cell template directives, and paginators.                                                                                                                                                                                                     |
-| `@design-system/disclosure` | `libs/design-system/disclosure` | Accordions and expansion panels.                                                                                                                                                                                                                                    |
-| `@design-system/pickers`    | `libs/design-system/pickers`    | Date and time pickers.                                                                                                                                                                                                                                              |
-| `@design-system/pipes`      | `libs/design-system/pipes`      | Shared standalone Angular pipes, including `dsDate` date formatting backed by `@date-service/date-service`.                                                                                                                                                         |
-| `@design-system/tree`       | `libs/design-system/tree`       | Draggable tree with CRUD editing and configurable node start and end slots.                                                                                                                                                                                         |
+| Package                     | Location                        | Responsibility                                                                                                                                                                                                                                                        |
+| --------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@design-system/tokens`     | `libs/design-system/tokens`     | Named token libraries (`indigo-slate`, `ember-clay`, `teal-pine`) with light and dark palettes including configurable accent palettes, shared density scales including `--ds-accent-width`, generated defaults and static CSS, token types, runtime CSS generation.   |
+| `@design-system/styles`     | `libs/design-system/styles`     | Framework-agnostic SCSS mixins, functions, breakpoints, touch, safe-area, and base reset helpers that emit semantic `--ds-*` custom properties.                                                                                                                       |
+| `@design-system/icons`      | `libs/design-system/icons`      | Icon definition types, categorized built-in SVG icon registry including maximize and minimize controls, and fallback icon name.                                                                                                                                       |
+| `@design-system/ui`         | `libs/design-system/ui`         | Angular provider, service, density directive, and foundational standalone primitives including `ds-header`, `ds-icon-tile`, `ds-empty-state`, `ds-banner`, `ds-page-header`, `ds-key-metrics`, `ds-switch-indicator`, `ds-message-bubble`, and `ds-typing-indicator`. |
+| `@design-system/navigation` | `libs/design-system/navigation` | Navigation lists with collapsed mode, tabs, tab bars, lists, and steppers.                                                                                                                                                                                            |
+| `@design-system/forms`      | `libs/design-system/forms`      | Form controls, inputs, `ControlValueAccessor` components, and the `ds-composer` message input.                                                                                                                                                                        |
+| `@design-system/overlays`   | `libs/design-system/overlays`   | Menus, anchored popovers, resizable and maximizable dialogs, bottom sheets, snackbars, tooltips, and shared overlay infrastructure.                                                                                                                                   |
+| `@design-system/layout`     | `libs/design-system/layout`     | Stack, inline, divider, toolbar, grid list with numeric gutters, and sidenav primitives.                                                                                                                                                                              |
+| `@design-system/data`       | `libs/design-system/data`       | Sort headers, tables, cell template directives, and paginators.                                                                                                                                                                                                       |
+| `@design-system/disclosure` | `libs/design-system/disclosure` | Accordions and expansion panels.                                                                                                                                                                                                                                      |
+| `@design-system/pickers`    | `libs/design-system/pickers`    | Date and time pickers.                                                                                                                                                                                                                                                |
+| `@design-system/pipes`      | `libs/design-system/pipes`      | Shared standalone Angular pipes, including `dsDate` date formatting backed by `@date-service/date-service`.                                                                                                                                                           |
+| `@design-system/tree`       | `libs/design-system/tree`       | Draggable tree with CRUD editing and configurable node start and end slots.                                                                                                                                                                                           |
 
 Dependency direction is enforced with Nx tags and `@nx/enforce-module-boundaries`.
 The graph shows the component-family dependencies; component packages other than `@design-system/pipes` also depend directly on `@design-system/tokens`.
@@ -93,12 +93,9 @@ When the package is installed from npm, use `@design-system/tokens/tokens.css`.
 
 ```ts
 export default createConfig({
-    options: {
-        styles: [
-            "../../libs/design-system/tokens/tokens.css",
-            "./src/styles.scss",
-        ],
-    },
+  options: {
+    styles: ["../../libs/design-system/tokens/tokens.css", "./src/styles.scss"],
+  },
 });
 ```
 
@@ -109,15 +106,15 @@ Configuration is optional; passing no overrides uses the static defaults.
 import { provideDesignSystem } from "@design-system/ui";
 
 export const appConfig: ApplicationConfig = {
-    providers: [
-        provideDesignSystem({
-            theme: "indigo-slate",
-            density: "md",
-            tokens: {
-                colors: { primary: "#0f766e", primaryHover: "#115e59" },
-            },
-        }),
-    ],
+  providers: [
+    provideDesignSystem({
+      theme: "indigo-slate",
+      density: "md",
+      tokens: {
+        colors: { primary: "#0f766e", primaryHover: "#115e59" },
+      },
+    }),
+  ],
 };
 ```
 
@@ -125,12 +122,12 @@ Import components from the package that owns them.
 
 ```ts
 import {
-    DsBanner,
-    DsButton,
-    DsCard,
-    DsEmptyState,
-    DsIconTile,
-    DsPageHeader,
+  DsBanner,
+  DsButton,
+  DsCard,
+  DsEmptyState,
+  DsIconTile,
+  DsPageHeader,
 } from "@design-system/ui";
 import { DsDivider, DsInline, DsStack } from "@design-system/layout";
 import { DsInput, DsToggle } from "@design-system/forms";

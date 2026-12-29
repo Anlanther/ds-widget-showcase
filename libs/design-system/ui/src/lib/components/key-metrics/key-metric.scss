@@ -1,0 +1,24 @@
+@use "index" as ds;
+
+:host {
+    display: flex;
+    min-width: 0;
+}
+
+.ds-key-metric__card {
+    flex: 1;
+    min-width: 0;
+}
+
+.ds-key-metric__content {
+    @include ds.stack(1);
+}
+
+.ds-key-metric__value {
+    @include ds.heading(lg);
+    line-height: 1;
+}
+
+.ds-key-metric__label {
+    @include ds.muted-text(sm);
+}

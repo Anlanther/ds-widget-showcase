@@ -143,18 +143,28 @@ test.describe("admin app and workspace catalog", () => {
             1,
         );
 
-        const chipStyles = await page
+        const tagsRow = page
             .getByTestId("apps-grid")
             .getByTestId("app-card-tags")
-            .first()
-            .evaluate((element) => {
-                const style = getComputedStyle(element);
-                return {
-                    overflowX: style.overflowX,
-                    flexWrap: style.flexWrap,
-                };
-            });
-        expect(chipStyles).toEqual({ overflowX: "auto", flexWrap: "nowrap" });
+            .first();
+        const chipStyles = await tagsRow.evaluate((element) => {
+            const style = getComputedStyle(element);
+            return {
+                overflowX: style.overflowX,
+                flexWrap: style.flexWrap,
+            };
+        });
+        expect(chipStyles).toEqual({ overflowX: "hidden", flexWrap: "nowrap" });
+
+        const tagLabels = (
+            await tagsRow.locator("ds-badge").allTextContents()
+        ).map((label) => label.trim());
+        expect(tagLabels.length).toBeGreaterThan(0);
+
+        await tagsRow.hover();
+        await expect(page.getByRole("tooltip")).toContainText(
+            tagLabels.join(", "),
+        );
 
         await shellPage.openMyApps();
         await page.evaluate(() => document.fonts.ready.then(() => undefined));

@@ -12,6 +12,7 @@ import {
     type DsHeaderAlign,
     type DsHeaderGap,
     type DsHeaderHeadingSize,
+    type DsHeaderIconPosition,
     type DsHeaderLevel,
     type DsHeaderSubtitleSize,
 } from "./header";
@@ -27,6 +28,7 @@ interface HeaderArgs {
     icon?: string;
     iconTone?: DsBadgeVariant;
     iconScale?: DsIconTileScale;
+    iconPosition?: DsHeaderIconPosition;
     gap?: DsHeaderGap;
     align?: DsHeaderAlign;
     truncate?: boolean;
@@ -51,6 +53,7 @@ const meta: Meta<HeaderArgs> = {
         icon: "users",
         iconTone: "primary",
         iconScale: "md",
+        iconPosition: "start",
         gap: 3,
         align: "start",
         truncate: false,
@@ -81,6 +84,7 @@ const meta: Meta<HeaderArgs> = {
             ],
         },
         iconScale: { control: "select", options: ["sm", "md", "lg"] },
+        iconPosition: { control: "select", options: ["start", "end"] },
         gap: { control: "select", options: [1, 2, 3, 4, 5, 6, 7, 8] },
         align: { control: "select", options: ["start", "center"] },
         size: { control: "select", options: ["sm", "md", "lg"] },
@@ -98,6 +102,7 @@ const meta: Meta<HeaderArgs> = {
         icon,
         iconTone,
         iconScale,
+        iconPosition,
         gap,
         align,
         truncate,
@@ -114,6 +119,7 @@ const meta: Meta<HeaderArgs> = {
             icon,
             iconTone,
             iconScale,
+            iconPosition,
             gap,
             align,
             truncate,
@@ -133,6 +139,7 @@ const meta: Meta<HeaderArgs> = {
                 [icon]="icon"
                 [iconTone]="iconTone"
                 [iconScale]="iconScale"
+                [iconPosition]="iconPosition"
                 [gap]="gap"
                 [align]="align"
                 [truncate]="truncate"
@@ -159,7 +166,8 @@ export const Default: Story = {};
 export const HeadingStyles: Story = {
     args: {
         heading: "Navigation lock",
-        subtitle: "Stops tabs, apps, workspaces, and URL changes while enabled.",
+        subtitle:
+            "Stops tabs, apps, workspaces, and URL changes while enabled.",
         headingSize: "xl",
         subtitleSize: "md",
         icon: "lock",
@@ -181,7 +189,8 @@ export const Centered: Story = {
 
 export const Truncated: Story = {
     args: {
-        heading: "Interoperability workspace with a long heading that truncates",
+        heading:
+            "Interoperability workspace with a long heading that truncates",
         subtitle:
             "This subtitle also truncates when the header is constrained by its container",
         truncate: true,
@@ -202,6 +211,7 @@ export const Truncated: Story = {
                     [icon]="icon"
                     [iconTone]="iconTone"
                     [iconScale]="iconScale"
+                    [iconPosition]="iconPosition"
                     [gap]="gap"
                     [align]="align"
                     [truncate]="truncate"
