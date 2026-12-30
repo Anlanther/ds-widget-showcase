@@ -18,6 +18,34 @@ Hosts and tests can still use `createMockWidgetStates(tabs)` with `SharedStateSe
 Each widget seed provides `uuid`, widget `type`, and an optional `preset`, where `preset` selects the mock data variant for that instance.
 When no fixture matches, the widget falls back to its own default state.
 
+## Widget-local Playwright helpers
+
+Widget-local Playwright suites import shared preview support from `@testing-utils/testing-utils` so preview loading, diagnostics collection, and readiness waits stay consistent across widgets.
+The module imports Playwright types only, so the published package keeps no runtime Playwright dependency and declares `@playwright/test` as an optional peer.
+
+- `widgetPreviewPath(container)` returns `/widgets/<container>/` for the standalone preview through the local widget gateway.
+- `collectPageDiagnostics(page)` collects console errors, console warnings, and page errors emitted during a test.
+- `waitForVisible(locator, timeout?)` waits for the first matching locator to become visible.
+- `openWidgetPreview(page, { container, rootTestId, ready? })` navigates to the standalone preview, waits for the widget root test ID, and optionally waits for a widget-specific readiness locator such as loaded mock data.
+
+```ts
+import {
+    collectPageDiagnostics,
+    openWidgetPreview,
+} from "@testing-utils/testing-utils";
+
+const diagnostics = collectPageDiagnostics(page);
+await openWidgetPreview(page, {
+    container: "widgets_core_grid",
+    rootTestId: "core-grid-root",
+    ready: page.locator(".ag-row").first(),
+});
+```
+
+Keep widget-specific data, readiness locators, DOM locators, and assertions in the widget's local `tests/` helper and spec.
+The shared helper covers only cross-widget preview setup; widget-specific mock data and behaviour stay with the widget.
+Changes under `libs/testing-utils/` select every widget-local e2e target through the test plan, so rerun affected widget suites when changing this module.
+
 ## Validation
 
 ```sh

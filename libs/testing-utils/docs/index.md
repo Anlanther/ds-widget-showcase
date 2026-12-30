@@ -5,6 +5,6 @@ Keep this file up to date whenever documents are added, renamed, or removed.
 
 ## Root
 
-| Document                               | Summary                                                                                                                                 | Read when                                                                                 |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| [testing-utils.md](./testing-utils.md) | Generic mock widget seed helpers, resolver behavior, persisted-state precedence, and how the showcase host seeds fallback widget state. | Using or changing widget mock data organization, resolver helpers, or host state seeding. |
+| Document                               | Summary                                                                                                                                                         | Read when                                                                                                                  |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| [testing-utils.md](./testing-utils.md) | Generic mock widget seed helpers, resolver behavior, persisted-state precedence, showcase fallback state seeding, and shared Playwright widget preview helpers. | Using or changing widget mock data, resolver helpers, host state seeding, or shared widget-local Playwright preview setup. |

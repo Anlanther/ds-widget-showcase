@@ -61,8 +61,10 @@ app/constants/<name>.metadata.ts
 - `serve` depends on `showcase:serve`, and `serve-static` serves the stable build output `dist/apps/widgets/<name>/browser` regardless of the grouped source path.
 - Keep the main widget component at `src/app/<name>.{ts,html,scss}` in the standard Angular app location.
 - Put each widget-local child component in its own folder under `src/app/components/<child>/` with `<child>.{ts,html,scss}` files.
-- Keep widget-local Playwright tests in `apps/widgets/<domain>/<widget-group>/<name>/tests/` with an app-local `playwright.config.ts` and an `e2e` target in `project.json`.
+- Widget-local Playwright tests are optional; the generator does not scaffold `tests/`, `playwright.config.ts`, or an `e2e` target.
+- When a widget owns widget-local tests, keep them in `apps/widgets/<domain>/<widget-group>/<name>/tests/` with an app-local `playwright.config.ts` and an `e2e` target in `project.json`.
 - Target widget-local tests through the local widget gateway and start only the gateway and that widget dev server.
+- Follow the direct Playwright widget pattern in [testing.md](../../../../docs/testing.md); use `openWidgetPreview` and `collectPageDiagnostics` from `@testing-utils/testing-utils`, and keep widget-specific readiness locators, data, and repeated third-party locators in a small local helper under the widget `tests/` folder.
 - Reserve root `tests/` for showcase-level E2E flows that involve the host, apps, workspaces or multiple widgets.
 
 ## State and models

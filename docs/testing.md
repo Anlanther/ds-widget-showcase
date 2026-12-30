@@ -29,8 +29,81 @@ tests/
 
 Keep shared setup in `tests/fixtures`, `tests/models`, `tests/pages`, `tests/pages/components` and `tests/utils`.
 Page objects own locators, flows and assertions; specs describe user flows and stay focused on one feature or boundary.
+Widget-local Playwright suites live beside the widget under `apps/widgets/<domain>/<widget-group>/<widget>/tests/` and follow the direct Playwright pattern in [Widget-local Playwright tests](#widget-local-playwright-tests).
 Do not duplicate a flow in a second spec when an owning spec already asserts it.
 Keep the shared backend reset script at `tests/utils/reset-state.mjs`; package scripts pass the workspace-relative state file path.
+
+## Widget-local Playwright tests
+
+Direct Playwright is the standard for widget-local browser tests.
+Widget-local tests live in `apps/widgets/<domain>/<widget-group>/<widget>/tests/` and run against the widget standalone preview through the local widget gateway.
+Do not use Gherkin or add a BDD layer.
+Write one user-visible behaviour per test with a name that describes the outcome, and keep arrange, act, and assert visible in the test body so the spec reads as a behaviour scenario without a custom scenario abstraction.
+`widgets-core-grid` in `apps/widgets/core/data-display/core-grid` is the reference implementation.
+
+### Test boundaries
+
+Use each boundary for the behaviour it owns instead of duplicating coverage.
+
+| Boundary                        | Location                                                          | Covers                                                                                                                                        |
+| ------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit and tooling tests          | Node test modules under `tools/**`, run with `npm run test:tools` | Pure logic, state helpers, parsers, registries, and workspace tooling where a runner exists. This repository has no widget unit-test runner.  |
+| Widget-local Playwright tests   | `apps/widgets/<domain>/<widget-group>/<widget>/tests/`            | User-visible behaviour of one widget through the standalone preview, its controls, its mock services, and its diagnostics.                    |
+| Showcase-level Playwright tests | Root `tests/` concern folders                                     | Shell behaviour and integration across apps, workspaces, persistence, interop, dialogs, lifecycle, releases, deployment, and visual coverage. |
+
+Do not duplicate a flow already covered adequately by a showcase-level spec.
+Do not add a new unit-test framework to test widget internals; cover the user-visible outcome through the widget preview or extend an existing Node tooling test when the mechanism belongs to tooling.
+
+### Local fixtures and helpers
+
+Use the shared Playwright helpers in `@testing-utils/testing-utils` for cross-widget preview setup: `openWidgetPreview` for loading the standalone preview and waiting for widget readiness, and `collectPageDiagnostics` for console and page error collection.
+Keep widget-specific readiness locators, AG Grid or Highcharts locators, test data, actions, and assertions in a small local helper and spec under the widget `tests/` folder.
+Let each widget own its domain-specific test data and behaviour.
+Name helpers for setup or selector reuse rather than hiding user actions behind a scenario wrapper, and keep the important actions and assertions readable in each test body.
+Keep shared helpers out of root `tests/fixtures`, `tests/models`, `tests/pages`, and `tests/utils` unless ownership and test planning are explicitly updated, because changes under those paths select the full E2E set through `tools/test-plan/path-rules/test-infrastructure-rule.mjs`.
+Extend `libs/testing-utils` only for genuinely cross-widget preview support; widget-specific behaviour stays with the widget.
+
+### Standalone preview state and service control
+
+Each widget-local suite uses its own `playwright.config.ts` with `use.testIdAttribute: "data-test"` and an `e2e` target in the widget `project.json`.
+The config starts only the local widget gateway and that widget dev server, and targets `http://localhost:4300/widgets/<container>/`.
+
+- Use a fresh Playwright page and context for every test so tests stay independent and order-independent.
+- The standalone preview renders the widget through `WidgetPreviewShell` with `WidgetStateService` and no persistence handler, so widget state is session-only and resets on page load.
+- The standalone preview passes a fixed preview host identity (`widgetId`, `workspaceId`, and `appId` set to `"preview"`); the preview has no initial-state injection or URL query seam.
+- Create widget state and simulated failures through UI actions, existing product controls, and documented mock service options instead of test-only branches.
+- In-memory mock services are cold Observables with random 1 to 3 second latency and do not make HTTP requests, so `page.route` cannot control them; use existing mock service fixtures and product controls such as Core Grid's simulate save failure and simulate query failure toggles.
+- Use Playwright `page.route` only for widgets that make real HTTP requests.
+- Do not add lifecycle monkey-patching, test-only production branches, or a new preview state-injection seam; when a required behaviour has no existing seam, report the gap and propose the smallest explicit seam.
+- Use Playwright auto-waiting and the existing mock service latency; do not use brittle fixed sleeps.
+
+### Locators and assertions
+
+Set `use.testIdAttribute: "data-test"` in every widget config and prefer `getByTestId` for widget and application elements as described in [.github/instructions/test-ids-instructions.md](../.github/instructions/test-ids-instructions.md).
+Use role locators for overlays and accessible controls, and use third-party library DOM selectors such as AG Grid or Highcharts internals only where the library exposes no stable test ID or role.
+Assert user-visible results such as banners, values, disabled states, pagination text, row content, tooltip content, editor options, and validation messages.
+Verify request payloads or network calls only where the widget contract actually involves HTTP; do not fake a service solely to assert calls that are not part of the contract.
+Keep existing meaningful checks such as tooltip content and server-grid parity, and treat console errors, warnings, and page errors as test failures.
+Do not expand brittle computed-style assertions unless they guard a documented visual contract.
+
+### Running and discovery
+
+Run a widget-local suite with:
+
+```sh
+NX_TUI=false npx nx run widgets-<name>:e2e
+```
+
+List the compiled specs without opening a browser with:
+
+```sh
+npx playwright test --list --config apps/widgets/<domain>/<widget-group>/<widget>/playwright.config.ts
+```
+
+Widget-local suites are discovered from the `e2e` target in each widget `project.json`, not from root `e2eSuites` records.
+Adding or splitting spec files under an existing widget `tests/` folder needs no project record change.
+`npm run test:e2e:plan` resolves a change under `apps/widgets/<domain>/<widget-group>/<widget>/` to the owning project suites and that widget's local `e2e` target.
+Changes under `libs/testing-utils/` select every widget-local `e2e` target because the shared preview helper lives there.
 
 ## Suite records and ownership
 
@@ -61,6 +134,7 @@ The Storybook suite in `tests/storybook/storybook.spec.ts` runs against the buil
 
 Root and widget Playwright configs set `use.testIdAttribute: "data-test"`, so tests use `getByTestId` directly.
 Prefer `getByTestId` for application and widget elements, and keep role locators for overlay options and third-party DOM such as AG Grid and Gridster internals.
+Widget-local configs start only the local widget gateway and their widget dev server, and keep preview setup and repeated cell locators in a local helper under the widget `tests/` folder as described in [Widget-local Playwright tests](#widget-local-playwright-tests).
 The root config reads `PLAYWRIGHT_STATE_FILE` and defaults to `tmp/playwright-visual/state.json`; each suite uses `tmp/playwright-<suiteId>/state.json`.
 When a change alters frame ownership, shared UI behavior, or another visible widget contract, update the owning page objects and specs in the same change instead of leaving assertions coupled to the previous DOM or visibility rule.
 Shared library changes that alter widget bundles also invalidate release fixture digests, so verify the affected release fixtures before relying on the release suite.
