@@ -9,7 +9,7 @@ import {
 } from "@angular/core";
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import { DsSize } from "@design-system/tokens";
-import { DsRichTextEditorSurface } from "./component/rich-text-editor-surface/rich-text-editor-surface";
+import { DsRichTextEditorSurface } from "./components/rich-text-editor-surface/rich-text-editor-surface";
 import type {
     DsRichTextCommand,
     DsRichTextEditorChange,

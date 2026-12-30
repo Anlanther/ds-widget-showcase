@@ -13,11 +13,11 @@ import {
     signal,
 } from "@angular/core";
 import { DsSize } from "@design-system/tokens";
-import { DsTreeList } from "./component/tree-list/tree-list";
+import { DsTreeList } from "./components/tree-list/tree-list";
 import {
     DsTreeNodeLabels,
     DsTreeNodeSlots,
-} from "./component/tree-node/tree-node.types";
+} from "./components/tree-node/tree-node.types";
 import { DsTreeDragController } from "./tree.drag";
 import { DsTreeEditController } from "./tree.edit";
 import { DsTreeItemsController } from "./tree.items";

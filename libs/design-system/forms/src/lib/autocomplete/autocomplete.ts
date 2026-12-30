@@ -16,8 +16,8 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import { DsSize } from "@design-system/tokens";
 import { DsOverlayPlacement, DsOverlayService } from "@design-system/overlays";
-import { DsAutocompleteField } from "./component/autocomplete-field/autocomplete-field";
-import { DsAutocompletePanel } from "./component/autocomplete-panel/autocomplete-panel";
+import { DsAutocompleteField } from "./components/autocomplete-field/autocomplete-field";
+import { DsAutocompletePanel } from "./components/autocomplete-panel/autocomplete-panel";
 import { DsAutocompleteOverlay } from "./autocomplete-overlay";
 import type {
     DsAutocompleteBoundary,

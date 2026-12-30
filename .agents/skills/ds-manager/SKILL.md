@@ -123,7 +123,7 @@ Each named token library defines light and dark palettes, and libraries may chan
 - Use the `ds-` selector prefix, `Ds` class prefix, and kebab-case file names.
 - Place components in a component family folder under the package's `src/lib/` (for `@design-system/ui`, under `src/lib/components/`).
 - Split a component that exceeds 500 lines or combines several responsibilities into focused subcomponents, keeping orchestration and the public API in the parent component.
-  Place each subcomponent in its own folder under `<component-family>/component/<subcomponent-name>/`, for example `src/lib/datepicker/component/datepicker-panel/datepicker-panel.ts`, with colocated `.html` and `.scss` files.
+  Place each subcomponent in its own folder under `<component-family>/components/<subcomponent-name>/`, for example `src/lib/datepicker/components/datepicker-panel/datepicker-panel.ts`, with colocated `.html` and `.scss` files.
   Keep subcomponents internal unless they are intentionally exported, and move pure logic into sibling `<component>.utils.ts` and shared types into `<component>.types.ts` files.
 - Split templates and styles into `.html` and `.scss` files with `templateUrl` and `styleUrl` relative to the component TS file; template-free primitives such as `ds-ripple` may omit them.
 - Export the component from `libs/design-system/<domain>/src/index.ts`.

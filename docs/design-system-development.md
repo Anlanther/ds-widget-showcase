@@ -19,6 +19,7 @@ This document covers working on the design system packages and the workspace gua
 - `libs/design-system/tree` is the Angular `@design-system/tree` package for the draggable CRUD tree and its node slot directives.
 - `libs/design-system/ui/src/lib/core` contains the provider, service, config, density directive, and media query service.
 - `libs/design-system/ui/src/lib/components` contains the foundational primitives.
+- Each component family folder under `src/lib/<component-family>/` keeps its internal subcomponents in a `components/` folder, one folder per subcomponent with colocated `.html` and `.scss` files.
 - `libs/design-system/ui/.storybook` contains the workspace Storybook configuration, preview providers, and preview styles.
 - Each component package has its own `project.json`, `package.json`, `ng-package.json`, TypeScript configs, `src/index.ts`, `README.md`, and `docs/` folder.
 - Components are previewed through colocated `*.stories.ts` files in the workspace Storybook; see [storybook.md](./storybook.md).

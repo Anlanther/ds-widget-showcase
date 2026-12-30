@@ -19,8 +19,8 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import { DsOverlayPlacement, DsOverlayService } from "@design-system/overlays";
 import { DsSize } from "@design-system/tokens";
 import { DsTreeNode } from "../checkbox-tree/checkbox-tree.types";
-import { DsTreeSelectPanel } from "./component/tree-select-panel/tree-select-panel";
-import { DsTreeSelectTrigger } from "./component/tree-select-trigger/tree-select-trigger";
+import { DsTreeSelectPanel } from "./components/tree-select-panel/tree-select-panel";
+import { DsTreeSelectTrigger } from "./components/tree-select-trigger/tree-select-trigger";
 import { DsTreeSelectOverlay } from "./tree-select-overlay";
 import type { DsTreeSelectValue } from "./tree-select.types";
 import {

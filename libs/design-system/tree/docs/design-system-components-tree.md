@@ -34,8 +34,8 @@ Configurable hierarchical tree with optional drag-and-drop reordering, inline CR
 The tree component family lives under `libs/design-system/tree/src/lib/tree/`:
 
 - `tree.ts`, `tree.html`, `tree.scss` - public `DsTree` orchestrator. The template renders the scrollable panel, empty state, `role="tree"` list, and root add footer. The class derives `DsTreeViewNode` entries into `DsTreeNodeView` rows and delegates row rendering and DOM events to `DsTreeNode`.
-- `component/tree-node/tree-node.ts`, `tree-node.html`, `tree-node.scss` - internal `DsTreeNode` row component mounted as `li[ds-tree-node]`. It renders one `role="treeitem"` row with its ARIA attributes, drag handle, expand toggle, start and end slots, icon, label or inline rename input, and CRUD action buttons, then emits semantic row events to `DsTree`. It is not exported from the package.
-- `component/tree-node/tree-node.types.ts` - internal `DsTreeNodeView`, `DsTreeNodeSlots`, and `DsTreeNodeLabels` shapes passed from `DsTree` to `DsTreeNode`.
+- `components/tree-node/tree-node.ts`, `tree-node.html`, `tree-node.scss` - internal `DsTreeNode` row component mounted as `li[ds-tree-node]`. It renders one `role="treeitem"` row with its ARIA attributes, drag handle, expand toggle, start and end slots, icon, label or inline rename input, and CRUD action buttons, then emits semantic row events to `DsTree`. It is not exported from the package.
+- `components/tree-node/tree-node.types.ts` - internal `DsTreeNodeView`, `DsTreeNodeSlots`, and `DsTreeNodeLabels` shapes passed from `DsTree` to `DsTreeNode`.
 - `tree.drag.ts` - `DsTreeDragController` for HTML5 drag and pointer and touch drag, drop target and position calculation, and move requests.
 - `tree.keyboard.ts` - `DsTreeKeyboardController` for roving focus navigation, typeahead, and keyboard CRUD and move shortcuts.
 - `tree.model.ts` - `DsTreeModelController` for immutable add, rename, delete, and move operations and event payloads.

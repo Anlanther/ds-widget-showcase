@@ -18,8 +18,8 @@ import {
 import { DsSize, dsBreakpointDownQuery } from "@design-system/tokens";
 import { DsMediaQueryService } from "@design-system/ui";
 import { DsOverlayRef, DsOverlayService } from "../overlay/overlay";
-import { DsDialogHeader } from "./component/dialog-header/dialog-header";
-import { DsDialogResizeHandles } from "./component/dialog-resize-handles/dialog-resize-handles";
+import { DsDialogHeader } from "./components/dialog-header/dialog-header";
+import { DsDialogResizeHandles } from "./components/dialog-resize-handles/dialog-resize-handles";
 import { DsDialogFooter, DsDialogHeaderAction } from "./dialog.directives";
 import { DsDialogInteraction } from "./dialog-interaction";
 import { DsDialogMetrics } from "./dialog-metrics";

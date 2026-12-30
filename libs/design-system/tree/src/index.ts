@@ -3,7 +3,7 @@ export * from "./lib/tree/tree";
 export * from "./lib/tree/tree.slots";
 export * from "./lib/tree/tree.types";
 export * from "./lib/checkbox-tree/checkbox-tree";
-export * from "./lib/checkbox-tree/component/checkbox-tree-summary/checkbox-tree-summary";
+export * from "./lib/checkbox-tree/components/checkbox-tree-summary/checkbox-tree-summary";
 export * from "./lib/checkbox-tree/checkbox-tree.types";
 export * from "./lib/tree-select/tree-select";
 export * from "./lib/tree-select/tree-select.types";

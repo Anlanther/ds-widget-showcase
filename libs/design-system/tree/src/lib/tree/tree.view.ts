@@ -1,5 +1,5 @@
 import { Signal, computed } from "@angular/core";
-import { DsTreeNodeView } from "./component/tree-node/tree-node.types";
+import { DsTreeNodeView } from "./components/tree-node/tree-node.types";
 import { DsTreeDropPosition, DsTreeItem } from "./tree.types";
 import { DsTreeViewNode, buildTreeView } from "./tree.utils";
 

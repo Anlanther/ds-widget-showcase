@@ -1,7 +1,7 @@
 import { Component, computed, input, model, output } from "@angular/core";
 import { DsInput } from "@design-system/forms";
 import { DsSize } from "@design-system/tokens";
-import { DsCheckboxTreeSummary } from "../../../checkbox-tree/component/checkbox-tree-summary/checkbox-tree-summary";
+import { DsCheckboxTreeSummary } from "../../../checkbox-tree/components/checkbox-tree-summary/checkbox-tree-summary";
 import {
     DsCheckboxTreeSelection,
     DsTreeNode,

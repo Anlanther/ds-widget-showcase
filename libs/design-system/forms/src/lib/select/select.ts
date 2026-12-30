@@ -15,8 +15,8 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import { DsSize } from "@design-system/tokens";
 import { DsOverlayPlacement, DsOverlayService } from "@design-system/overlays";
-import { DsSelectPanel } from "./component/select-panel/select-panel";
-import { DsSelectTrigger } from "./component/select-trigger/select-trigger";
+import { DsSelectPanel } from "./components/select-panel/select-panel";
+import { DsSelectTrigger } from "./components/select-trigger/select-trigger";
 import { DsSelectOverlay } from "./select-overlay";
 import type { DsSelectOption, DsSelectValue } from "./select.types";
 import { DsSelectTypeahead } from "./select-typeahead";
