@@ -1,0 +1,122 @@
+<div
+    class="ds-rich-text-toolbar"
+    role="toolbar"
+    aria-label="Formatting"
+>
+    @if (hasCommand("undo")) {
+    <ds-icon-button
+        icon="undo"
+        label="Undo"
+        [size]="size()"
+        [disabled]="disabled()"
+        (clicked)="runCommand('undo')"
+    />
+    } @if (hasCommand("redo")) {
+    <ds-icon-button
+        icon="redo"
+        label="Redo"
+        [size]="size()"
+        [disabled]="disabled()"
+        (clicked)="runCommand('redo')"
+    />
+    } @if (hasCommand("undo") || hasCommand("redo")) {
+    <span class="ds-rich-text-toolbar__divider" aria-hidden="true"></span>
+    }
+    <label
+        class="ds-rich-text-toolbar__sr-only"
+        [for]="editorId() + '-block'"
+        >Text style</label
+    >
+    <select
+        class="ds-rich-text-toolbar__block-select"
+        [id]="editorId() + '-block'"
+        [value]="blockTag()"
+        [disabled]="disabled()"
+        (change)="onBlockChange($event)"
+    >
+        <option value="p">Paragraph</option>
+        <option value="h2">Heading 2</option>
+        <option value="h3">Heading 3</option>
+        <option value="blockquote">Quote</option>
+        <option value="pre">Code block</option>
+    </select>
+    <span class="ds-rich-text-toolbar__divider" aria-hidden="true"></span>
+    @if (hasCommand("bold")) {
+    <ds-icon-button
+        icon="bold"
+        label="Bold"
+        [size]="size()"
+        [pressed]="isPressed('bold')"
+        [disabled]="disabled()"
+        (clicked)="runCommand('bold')"
+    />
+    } @if (hasCommand("italic")) {
+    <ds-icon-button
+        icon="italic"
+        label="Italic"
+        [size]="size()"
+        [pressed]="isPressed('italic')"
+        [disabled]="disabled()"
+        (clicked)="runCommand('italic')"
+    />
+    } @if (hasCommand("underline")) {
+    <ds-icon-button
+        icon="underline"
+        label="Underline"
+        [size]="size()"
+        [pressed]="isPressed('underline')"
+        [disabled]="disabled()"
+        (clicked)="runCommand('underline')"
+    />
+    } @if (hasCommand("strikethrough")) {
+    <ds-icon-button
+        icon="strikethrough"
+        label="Strikethrough"
+        [size]="size()"
+        [pressed]="isPressed('strikethrough')"
+        [disabled]="disabled()"
+        (clicked)="runCommand('strikethrough')"
+    />
+    } @if ( hasCommand("bold") || hasCommand("italic") ||
+    hasCommand("underline") || hasCommand("strikethrough") ) {
+    <span class="ds-rich-text-toolbar__divider" aria-hidden="true"></span>
+    } @if (hasCommand("bulletList")) {
+    <ds-icon-button
+        icon="list-bulleted"
+        label="Bulleted list"
+        [size]="size()"
+        [pressed]="isPressed('bulletList')"
+        [disabled]="disabled()"
+        (clicked)="runCommand('bulletList')"
+    />
+    } @if (hasCommand("orderedList")) {
+    <ds-icon-button
+        icon="list-ordered"
+        label="Numbered list"
+        [size]="size()"
+        [pressed]="isPressed('orderedList')"
+        [disabled]="disabled()"
+        (clicked)="runCommand('orderedList')"
+    />
+    } @if (hasCommand("bulletList") || hasCommand("orderedList")) {
+    <span class="ds-rich-text-toolbar__divider" aria-hidden="true"></span>
+    } @if (hasCommand("link")) {
+    <ds-icon-button
+        icon="link"
+        label="Insert link"
+        [size]="size()"
+        hasPopup="dialog"
+        [expanded]="linkPopoverOpen()"
+        [disabled]="disabled()"
+        (clicked)="runCommand('link')"
+    />
+    } @if (hasCommand("removeFormat")) {
+    <ds-icon-button
+        icon="remove-format"
+        label="Clear formatting"
+        [size]="size()"
+        [disabled]="disabled()"
+        (clicked)="runCommand('removeFormat')"
+    />
+    }
+</div>

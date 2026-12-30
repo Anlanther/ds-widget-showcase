@@ -1,0 +1,42 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.ds-rich-text-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-3);
+    padding: var(--ds-space-2) var(--ds-space-4);
+    border-top: 1px solid var(--ds-color-border);
+    background: var(--ds-color-surface-muted);
+    color: var(--ds-color-text-muted);
+    font-size: var(--ds-font-size-sm);
+    line-height: var(--ds-line-height-normal);
+}
+
+.ds-rich-text-footer__counts {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-space-2);
+}
+
+.ds-rich-text-footer__source {
+    margin: 0;
+    max-height: 280px;
+    padding: var(--ds-space-4);
+    border-top: 1px solid var(--ds-color-border);
+    background: var(--ds-color-surface-sunken);
+    color: var(--ds-color-text);
+    font-family: var(--ds-font-family-mono);
+    font-size: var(--ds-font-size-xs);
+    line-height: var(--ds-line-height-normal);
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow: auto;
+}

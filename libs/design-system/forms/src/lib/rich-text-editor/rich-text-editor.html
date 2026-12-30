@@ -12,222 +12,28 @@
         [class.ds-rich-text-editor__frame--invalid]="isInvalid()"
         [class.ds-rich-text-editor__frame--disabled]="isDisabled()"
     >
-        @if (showToolbar()) {
-        <div
-            class="ds-rich-text-editor__toolbar"
-            role="toolbar"
-            aria-label="Formatting"
-        >
-            @if (hasCommand("undo")) {
-            <ds-icon-button
-                icon="undo"
-                label="Undo"
-                [size]="size()"
-                [disabled]="isDisabled() || readonly()"
-                (clicked)="runCommand('undo')"
-            />
-            } @if (hasCommand("redo")) {
-            <ds-icon-button
-                icon="redo"
-                label="Redo"
-                [size]="size()"
-                [disabled]="isDisabled() || readonly()"
-                (clicked)="runCommand('redo')"
-            />
-            } @if (hasCommand("undo") || hasCommand("redo")) {
-            <span
-                class="ds-rich-text-editor__divider"
-                aria-hidden="true"
-            ></span>
-            }
-            <label
-                class="ds-rich-text-editor__sr-only"
-                [for]="editorId() + '-block'"
-                >Text style</label
-            >
-            <select
-                class="ds-rich-text-editor__block-select"
-                [id]="editorId() + '-block'"
-                [value]="blockTag()"
-                [disabled]="isDisabled() || readonly()"
-                (change)="onBlockChange($event)"
-            >
-                <option value="p">Paragraph</option>
-                <option value="h2">Heading 2</option>
-                <option value="h3">Heading 3</option>
-                <option value="blockquote">Quote</option>
-                <option value="pre">Code block</option>
-            </select>
-            <span
-                class="ds-rich-text-editor__divider"
-                aria-hidden="true"
-            ></span>
-            @if (hasCommand("bold")) {
-            <ds-icon-button
-                icon="bold"
-                label="Bold"
-                [size]="size()"
-                [pressed]="isPressed('bold')"
-                [disabled]="isDisabled() || readonly()"
-                (clicked)="runCommand('bold')"
-            />
-            } @if (hasCommand("italic")) {
-            <ds-icon-button
-                icon="italic"
-                label="Italic"
-                [size]="size()"
-                [pressed]="isPressed('italic')"
-                [disabled]="isDisabled() || readonly()"
-                (clicked)="runCommand('italic')"
-            />
-            } @if (hasCommand("underline")) {
-            <ds-icon-button
-                icon="underline"
-                label="Underline"
-                [size]="size()"
-                [pressed]="isPressed('underline')"
-                [disabled]="isDisabled() || readonly()"
-                (clicked)="runCommand('underline')"
-            />
-            } @if (hasCommand("strikethrough")) {
-            <ds-icon-button
-                icon="strikethrough"
-                label="Strikethrough"
-                [size]="size()"
-                [pressed]="isPressed('strikethrough')"
-                [disabled]="isDisabled() || readonly()"
-                (clicked)="runCommand('strikethrough')"
-            />
-            } @if ( hasCommand("bold") || hasCommand("italic") ||
-            hasCommand("underline") || hasCommand("strikethrough") ) {
-            <span
-                class="ds-rich-text-editor__divider"
-                aria-hidden="true"
-            ></span>
-            } @if (hasCommand("bulletList")) {
-            <ds-icon-button
-                icon="list-bulleted"
-                label="Bulleted list"
-                [size]="size()"
-                [pressed]="isPressed('bulletList')"
-                [disabled]="isDisabled() || readonly()"
-                (clicked)="runCommand('bulletList')"
-            />
-            } @if (hasCommand("orderedList")) {
-            <ds-icon-button
-                icon="list-ordered"
-                label="Numbered list"
-                [size]="size()"
-                [pressed]="isPressed('orderedList')"
-                [disabled]="isDisabled() || readonly()"
-                (clicked)="runCommand('orderedList')"
-            />
-            } @if (hasCommand("bulletList") || hasCommand("orderedList")) {
-            <span
-                class="ds-rich-text-editor__divider"
-                aria-hidden="true"
-            ></span>
-            } @if (hasCommand("link")) {
-            <ds-icon-button
-                icon="link"
-                label="Insert link"
-                [size]="size()"
-                hasPopup="dialog"
-                [expanded]="linkPopoverOpen()"
-                [disabled]="isDisabled() || readonly()"
-                (clicked)="openLinkPopover()"
-            />
-            } @if (hasCommand("removeFormat")) {
-            <ds-icon-button
-                icon="remove-format"
-                label="Clear formatting"
-                [size]="size()"
-                [disabled]="isDisabled() || readonly()"
-                (clicked)="runCommand('removeFormat')"
-            />
-            }
-        </div>
-        }
-
-        <div
-            #editorEl
-            class="ds-rich-text-editor__content"
-            role="textbox"
-            aria-multiline="true"
-            [attr.contenteditable]="isDisabled() || readonly() ? 'false' : 'true'"
-            [attr.aria-labelledby]="label() ? labelId : null"
-            [attr.aria-label]="label() ? null : (ariaLabel() ?? 'Rich text editor')"
-            [attr.aria-invalid]="isInvalid() ? 'true' : null"
-            [attr.aria-required]="required() ? 'true' : null"
-            [attr.aria-readonly]="readonly() ? 'true' : null"
-            [attr.data-placeholder]="placeholder()"
-            spellcheck="true"
-            (input)="onInput()"
-            (focus)="onEditorFocus($event)"
-            (blur)="onEditorBlur($event)"
-            (keydown)="onEditorKeydown($event)"
-            (paste)="onPaste($event)"
-        ></div>
-
-        @if (linkPopoverOpen()) {
-        <div
-            class="ds-rich-text-editor__link-popover"
-            role="dialog"
-            aria-label="Insert link"
-        >
-            <label [for]="linkInputId">Link URL</label>
-            <input
-                #linkInputEl
-                class="ds-rich-text-editor__link-input"
-                type="url"
-                [id]="linkInputId"
-                [value]="linkValue()"
-                (input)="onLinkValueChange($event)"
-                (keydown)="onLinkInputKeydown($event)"
-                autocomplete="off"
-            />
-            <div class="ds-rich-text-editor__link-actions">
-                <ds-button
-                    variant="ghost"
-                    [size]="size()"
-                    (clicked)="closeLinkPopover(true)"
-                >
-                    Cancel
-                </ds-button>
-                <ds-button
-                    variant="primary"
-                    [size]="size()"
-                    (clicked)="applyLink()"
-                >
-                    Apply link
-                </ds-button>
-            </div>
-        </div>
-        } @if (showCounts() || showSource()) {
-        <div class="ds-rich-text-editor__footer">
-            @if (showCounts()) {
-            <div class="ds-rich-text-editor__counts">
-                <span>{{ wordCount() }} words</span>
-                <span aria-hidden="true">·</span>
-                <span>{{ charCount() }} characters</span>
-            </div>
-            } @if (showSource()) {
-            <ds-button
-                variant="ghost"
-                [size]="size()"
-                [pressed]="sourceVisible()"
-                (clicked)="toggleSource()"
-            >
-                {{ sourceVisible() ? "Hide HTML" : "View HTML" }}
-            </ds-button>
-            }
-        </div>
-        } @if (showSource() && sourceVisible()) {
-        <pre class="ds-rich-text-editor__source" aria-label="HTML source">
-{{
-            currentHtml()
-        }}</pre>
-        }
+        <ds-rich-text-editor-surface
+            [value]="value()"
+            (valueChange)="onValueChange($event)"
+            [format]="format()"
+            [commands]="commands()"
+            [placeholder]="placeholder()"
+            [disabled]="isDisabled()"
+            [readonly]="readonly()"
+            [required]="required()"
+            [invalid]="isInvalid()"
+            [size]="size()"
+            [editorId]="editorId()"
+            [linkInputId]="linkInputId"
+            [ariaLabel]="ariaLabel()"
+            [ariaLabelledBy]="label() ? labelId : null"
+            [showToolbar]="showToolbar()"
+            [showSource]="showSource()"
+            [showCounts]="showCounts()"
+            (changed)="onChanged($event)"
+            (focused)="onFocused($event)"
+            (blurred)="onBlurred($event)"
+        />
     </div>
 
     @if (error()) {

@@ -1,0 +1,53 @@
+@use "index" as ds;
+
+:host {
+    display: contents;
+}
+
+.ds-rich-text-link-popover {
+    position: absolute;
+    top: calc(var(--ds-control-height) + var(--ds-space-6));
+    left: var(--ds-space-5);
+    z-index: var(--ds-z-dropdown);
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-2);
+    width: min(320px, calc(100% - var(--ds-space-7) * 2));
+    padding: var(--ds-space-3);
+    border: 1px solid var(--ds-color-border);
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-color-surface-raised);
+    box-shadow: var(--ds-shadow-md);
+}
+
+.ds-rich-text-link-popover label {
+    color: var(--ds-color-text);
+    font-size: var(--ds-font-size-sm);
+    font-weight: var(--ds-font-weight-medium);
+}
+
+.ds-rich-text-link-popover__input {
+    @include ds.form-text-size;
+    width: 100%;
+    min-height: var(--ds-control-height);
+    padding: var(--ds-control-padding-y) var(--ds-control-padding-x);
+    border: 1px solid var(--ds-color-border-strong);
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-color-surface);
+    color: var(--ds-color-text);
+    font-family: inherit;
+    font-size: var(--ds-font-size-md);
+}
+
+.ds-rich-text-link-popover__input:focus-visible {
+    outline: none;
+    border-color: var(--ds-color-primary);
+    box-shadow: var(--ds-shadow-focus);
+}
+
+.ds-rich-text-link-popover__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--ds-space-2);
+}

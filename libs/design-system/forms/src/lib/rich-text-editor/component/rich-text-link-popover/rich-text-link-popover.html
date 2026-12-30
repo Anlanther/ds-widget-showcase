@@ -1,0 +1,33 @@
+<div
+    class="ds-rich-text-link-popover"
+    role="dialog"
+    aria-label="Insert link"
+>
+    <label [for]="inputId()">Link URL</label>
+    <input
+        #inputEl
+        class="ds-rich-text-link-popover__input"
+        type="url"
+        [id]="inputId()"
+        [value]="value()"
+        (input)="onValueChange($event)"
+        (keydown)="onKeydown($event)"
+        autocomplete="off"
+    />
+    <div class="ds-rich-text-link-popover__actions">
+        <ds-button
+            variant="ghost"
+            [size]="size()"
+            (clicked)="cancel.emit()"
+        >
+            Cancel
+        </ds-button>
+        <ds-button
+            variant="primary"
+            [size]="size()"
+            (clicked)="apply.emit()"
+        >
+            Apply link
+        </ds-button>
+    </div>
+</div>
