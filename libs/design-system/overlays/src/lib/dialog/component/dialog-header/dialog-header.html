@@ -1,0 +1,33 @@
+<header class="ds-dialog__header">
+    <ds-header
+        [heading]="heading()"
+        [headingId]="headingId()"
+        [subtitle]="description()"
+        [subtitleId]="descriptionId()"
+        headingSize="xl"
+        subtitleSize="md"
+        [gap]="4"
+    >
+        @if (hasHeaderAction()) {
+        <div dsHeaderAction class="ds-dialog__header-actions">
+            <ng-content select="[dsDialogHeaderAction]" />
+        </div>
+        } @if (canMaximize()) {
+        <ds-icon-button
+            dsHeaderAction
+            [icon]="maximizeButtonIcon()"
+            [label]="maximizeButtonLabel()"
+            shape="circle"
+            (clicked)="maximizeToggled.emit()"
+        />
+        } @if (showClose()) {
+        <ds-icon-button
+            dsHeaderAction
+            icon="x"
+            [label]="closeLabel()"
+            shape="circle"
+            (clicked)="closeRequested.emit()"
+        />
+        }
+    </ds-header>
+</header>

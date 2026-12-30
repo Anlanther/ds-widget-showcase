@@ -1,0 +1,14 @@
+:host {
+    display: contents;
+}
+
+.ds-dialog__header {
+    padding: var(--ds-card-padding);
+    border-bottom: 1px solid var(--ds-color-border);
+}
+
+.ds-dialog__header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-space-2);
+}
