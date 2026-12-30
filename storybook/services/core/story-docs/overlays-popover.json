@@ -1,0 +1,23 @@
+{
+  "components": {
+    "overlays-popover": {
+      "id": "overlays-popover",
+      "name": "Popover",
+      "path": "./libs/design-system/overlays/src/lib/popover/popover.stories.ts",
+      "stories": {
+        "overlays-popover--default": {
+          "id": "overlays-popover--default",
+          "name": "Default"
+        },
+        "overlays-popover--open": {
+          "id": "overlays-popover--open",
+          "name": "Open"
+        },
+        "overlays-popover--large-density": {
+          "id": "overlays-popover--large-density",
+          "name": "Large Density"
+        }
+      }
+    }
+  }
+}

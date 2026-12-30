@@ -115,6 +115,25 @@
             "defaultValue": {}
           }
         },
+        "iconPosition": {
+          "name": "iconPosition",
+          "type": {
+            "name": "enum",
+            "value": [
+              "start",
+              "end"
+            ]
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsCardIconPosition"
+            },
+            "defaultValue": {
+              "summary": "start"
+            }
+          }
+        },
         "iconTone": {
           "name": "iconTone",
           "type": {
@@ -317,7 +336,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsCardInputs = {\n  accentTone?: string | undefined;\n  ariaLabel?: string | undefined;\n  /** @default false */\n  disabled?: boolean;\n  heading?: string | undefined;\n  icon?: string | undefined;\n  /** @default primary */\n  iconTone?: DsCardIconTone;\n  /** @default false */\n  interactive?: boolean;\n  /** @default md */\n  padding?: DsCardPadding;\n  /** @default false */\n  selected?: boolean;\n  size?: DsSize | undefined;\n  /** @default content */\n  sizing?: DsCardSizing;\n  subheading?: string | undefined;\n  /** @default default */\n  variant?: DsCardVariant;\n}\n```\n\n## Outputs\n\n```\nexport type DsCardOutputs = {\n  blurred: FocusEvent;\n  cardClick: Event;\n  focused: FocusEvent;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsCardInputs = {\n  accentTone?: string | undefined;\n  ariaLabel?: string | undefined;\n  /** @default false */\n  disabled?: boolean;\n  heading?: string | undefined;\n  icon?: string | undefined;\n  /** @default start */\n  iconPosition?: DsCardIconPosition;\n  /** @default primary */\n  iconTone?: DsCardIconTone;\n  /** @default false */\n  interactive?: boolean;\n  /** @default md */\n  padding?: DsCardPadding;\n  /** @default false */\n  selected?: boolean;\n  size?: DsSize | undefined;\n  /** @default content */\n  sizing?: DsCardSizing;\n  subheading?: string | undefined;\n  /** @default default */\n  variant?: DsCardVariant;\n}\n```\n\n## Outputs\n\n```\nexport type DsCardOutputs = {\n  blurred: FocusEvent;\n  cardClick: Event;\n  focused: FocusEvent;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsCard",
@@ -329,6 +348,7 @@
           "disabled",
           "heading",
           "icon",
+          "iconPosition",
           "iconTone",
           "interactive",
           "padding",

@@ -1,0 +1,158 @@
+{
+  "components": {
+    "widget-kit-chat-source-list": {
+      "id": "widget-kit-chat-source-list",
+      "name": "WkSourceList",
+      "path": "./libs/widget-kit/chat/src/lib/source-list/wk-source-list.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "hasSources": {
+          "name": "hasSources",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<boolean>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "ariaLabel": {
+          "name": "ariaLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Sources"
+            }
+          }
+        },
+        "openLabel": {
+          "name": "openLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Open source"
+            }
+          }
+        },
+        "sources": {
+          "name": "sources",
+          "type": {
+            "name": "other",
+            "value": "empty-enum",
+            "required": true
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "readonly ChatSource[]"
+            },
+            "defaultValue": {}
+          }
+        },
+        "testId": {
+          "name": "testId",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "sourceActivated": {
+          "name": "sourceActivated",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "sourceActivated",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "ChatSource"
+            },
+            "defaultValue": {}
+          }
+        },
+        "iconFor": {
+          "name": "iconFor",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(source: ChatSource) => string"
+            },
+            "defaultValue": {}
+          }
+        },
+        "onSourceActivated": {
+          "name": "onSourceActivated",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(source: ChatSource) => void"
+            },
+            "defaultValue": {}
+          }
+        },
+        "previewFor": {
+          "name": "previewFor",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(source: ChatSource) => DsCitationPreview"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type WkSourceListInputs = {\n  /** @default Sources */\n  ariaLabel?: string;\n  /** @default Open source */\n  openLabel?: string;\n  sources: readonly ChatSource[];\n  testId?: string | undefined;\n}\n```\n\n## Outputs\n\n```\nexport type WkSourceListOutputs = {\n  sourceActivated: ChatSource;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "WkSourceList",
+        "selector": "wk-source-list",
+        "standalone": true,
+        "inputs": [
+          "ariaLabel",
+          "openLabel",
+          "sources",
+          "testId"
+        ],
+        "outputs": [
+          "sourceActivated"
+        ],
+        "enums": []
+      }
+    }
+  }
+}

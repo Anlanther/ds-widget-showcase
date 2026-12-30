@@ -1,0 +1,130 @@
+{
+  "components": {
+    "components-key-metrics": {
+      "id": "components-key-metrics",
+      "name": "DsKeyMetrics",
+      "path": "./libs/design-system/ui/src/lib/components/key-metrics/key-metrics.stories.ts",
+      "jsDocTags": {},
+      "argTypes": {
+        "columnsCss": {
+          "name": "columnsCss",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "gutterCss": {
+          "name": "gutterCss",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "properties",
+            "type": {
+              "summary": "Signal<string>"
+            },
+            "defaultValue": {}
+          }
+        },
+        "ariaLabel": {
+          "name": "ariaLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string | undefined"
+            },
+            "defaultValue": {}
+          }
+        },
+        "cols": {
+          "name": "cols",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "number | \"auto\""
+            },
+            "defaultValue": {
+              "summary": "auto"
+            }
+          }
+        },
+        "gutter": {
+          "name": "gutter",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsKeyMetricsGutter"
+            },
+            "defaultValue": {
+              "summary": "md"
+            }
+          }
+        },
+        "minColWidth": {
+          "name": "minColWidth",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "150px"
+            }
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "other",
+            "value": "empty-enum"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "DsSize | undefined"
+            },
+            "defaultValue": {}
+          }
+        }
+      },
+      "apiDescription": "## Inputs\n\n```\nexport type DsKeyMetricsInputs = {\n  ariaLabel?: string | undefined;\n  /** @default auto */\n  cols?: number | \"auto\";\n  /** @default md */\n  gutter?: DsKeyMetricsGutter;\n  /** @default 150px */\n  minColWidth?: string;\n  size?: DsSize | undefined;\n}\n```",
+      "renderer": "angular",
+      "angularComponentMeta": {
+        "name": "DsKeyMetrics",
+        "selector": "ds-key-metrics",
+        "standalone": true,
+        "inputs": [
+          "ariaLabel",
+          "cols",
+          "gutter",
+          "minColWidth",
+          "size"
+        ],
+        "outputs": [],
+        "enums": []
+      }
+    }
+  }
+}

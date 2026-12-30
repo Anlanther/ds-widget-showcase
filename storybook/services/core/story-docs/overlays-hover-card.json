@@ -1,0 +1,23 @@
+{
+  "components": {
+    "overlays-hover-card": {
+      "id": "overlays-hover-card",
+      "name": "HoverCard",
+      "path": "./libs/design-system/overlays/src/lib/hover-card/hover-card.stories.ts",
+      "stories": {
+        "overlays-hover-card--default": {
+          "id": "overlays-hover-card--default",
+          "name": "Default"
+        },
+        "overlays-hover-card--lingering": {
+          "id": "overlays-hover-card--lingering",
+          "name": "Lingering"
+        },
+        "overlays-hover-card--long-content": {
+          "id": "overlays-hover-card--long-content",
+          "name": "Long Content"
+        }
+      }
+    }
+  }
+}

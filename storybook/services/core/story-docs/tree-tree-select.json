@@ -1,0 +1,35 @@
+{
+  "components": {
+    "tree-tree-select": {
+      "id": "tree-tree-select",
+      "name": "Treeselect",
+      "path": "./libs/design-system/tree/src/lib/tree-select/tree-select.stories.ts",
+      "stories": {
+        "tree-tree-select--default": {
+          "id": "tree-tree-select--default",
+          "name": "Default"
+        },
+        "tree-tree-select--multiple": {
+          "id": "tree-tree-select--multiple",
+          "name": "Multiple"
+        },
+        "tree-tree-select--empty": {
+          "id": "tree-tree-select--empty",
+          "name": "Empty"
+        },
+        "tree-tree-select--disabled": {
+          "id": "tree-tree-select--disabled",
+          "name": "Disabled"
+        },
+        "tree-tree-select--readonly": {
+          "id": "tree-tree-select--readonly",
+          "name": "Readonly"
+        },
+        "tree-tree-select--compact": {
+          "id": "tree-tree-select--compact",
+          "name": "Compact"
+        }
+      }
+    }
+  }
+}

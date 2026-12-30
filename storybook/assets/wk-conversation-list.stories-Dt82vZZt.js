@@ -1,6 +1,0 @@
-import{n as e}from"./rolldown-runtime-vtgMY1y5.js";import{n as t,t as n}from"./wk-conversation-list-Bb_ilUsl.js";var r,i,a,o;function init_wk_conversation_list_stories(){return(init_wk_conversation_list_stories=e((()=>{t(),r={title:`Widget Kit/Chat/Conversation List`,component:n,args:{heading:`Conversations`,newLabel:`New chat`,showCreate:!0,activeId:`conv-1`,conversations:[{id:`conv-1`,title:`Streaming markdown`,preview:`The lookup completed...`,updatedAt:`2026-12-22T10:15:00.000Z`},{id:`conv-2`,title:`Tool call demo`,preview:`Three matching records.`,updatedAt:`2026-12-21T16:40:00.000Z`}]}},i={},a={args:{conversations:[],activeId:null}},o=[`Default`,`Empty`],i.parameters={...i.parameters,docs:{...i.parameters?.docs,source:{originalSource:`{}`,...i.parameters?.docs?.source}}},a.parameters={...a.parameters,docs:{...a.parameters?.docs,source:{originalSource:`{
-  args: {
-    conversations: [],
-    activeId: null
-  }
-}`,...a.parameters?.docs?.source}}}})))()}init_wk_conversation_list_stories();export{i as Default,a as Empty,o as __namedExportsOrder,r as default};

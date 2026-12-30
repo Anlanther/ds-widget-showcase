@@ -1,0 +1,31 @@
+{
+  "components": {
+    "data-tree-table": {
+      "id": "data-tree-table",
+      "name": "Treetable",
+      "path": "./libs/design-system/data/src/lib/tree-table/tree-table.stories.ts",
+      "stories": {
+        "data-tree-table--default": {
+          "id": "data-tree-table--default",
+          "name": "Default"
+        },
+        "data-tree-table--collapsed": {
+          "id": "data-tree-table--collapsed",
+          "name": "Collapsed"
+        },
+        "data-tree-table--readonly": {
+          "id": "data-tree-table--readonly",
+          "name": "Readonly"
+        },
+        "data-tree-table--invariant": {
+          "id": "data-tree-table--invariant",
+          "name": "Invariant"
+        },
+        "data-tree-table--compact": {
+          "id": "data-tree-table--compact",
+          "name": "Compact"
+        }
+      }
+    }
+  }
+}

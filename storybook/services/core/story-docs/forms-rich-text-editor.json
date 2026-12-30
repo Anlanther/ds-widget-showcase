@@ -1,0 +1,43 @@
+{
+  "components": {
+    "forms-rich-text-editor": {
+      "id": "forms-rich-text-editor",
+      "name": "Richtexteditor",
+      "path": "./libs/design-system/forms/src/lib/rich-text-editor/rich-text-editor.stories.ts",
+      "stories": {
+        "forms-rich-text-editor--html": {
+          "id": "forms-rich-text-editor--html",
+          "name": "Html"
+        },
+        "forms-rich-text-editor--markdown": {
+          "id": "forms-rich-text-editor--markdown",
+          "name": "Markdown"
+        },
+        "forms-rich-text-editor--with-source": {
+          "id": "forms-rich-text-editor--with-source",
+          "name": "With Source"
+        },
+        "forms-rich-text-editor--empty": {
+          "id": "forms-rich-text-editor--empty",
+          "name": "Empty"
+        },
+        "forms-rich-text-editor--disabled": {
+          "id": "forms-rich-text-editor--disabled",
+          "name": "Disabled"
+        },
+        "forms-rich-text-editor--readonly": {
+          "id": "forms-rich-text-editor--readonly",
+          "name": "Readonly"
+        },
+        "forms-rich-text-editor--invalid": {
+          "id": "forms-rich-text-editor--invalid",
+          "name": "Invalid"
+        },
+        "forms-rich-text-editor--compact": {
+          "id": "forms-rich-text-editor--compact",
+          "name": "Compact"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "components": {
+    "tree-checkbox-tree-summary": {
+      "id": "tree-checkbox-tree-summary",
+      "name": "DsCheckboxTreeSummary",
+      "path": "./libs/design-system/tree/src/lib/checkbox-tree/components/checkbox-tree-summary/checkbox-tree-summary.stories.ts",
+      "stories": {
+        "tree-checkbox-tree-summary--default": {
+          "id": "tree-checkbox-tree-summary--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsCheckboxTreeSummary } from './checkbox-tree-summary';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsCheckboxTreeSummary],\n  template: `\n    <ds-checkbox-tree-summary\n        [selection]=\"{electronics: [{id: 'galaxy-s23', name: 'Galaxy S23', rootId: 'electronics', rootName: 'Electronics'}, {id: 'pixel-8', name: 'Pixel 8', rootId: 'electronics', rootName: 'Electronics'}], furniture: [{id: 'office-chair', name: 'Office', rootId: 'furniture', rootName: 'Furniture'}]}\"\n        [emptyText]=\"'No filters selected'\"\n        [viewLabel]=\"'View'\"\n        [hideLabel]=\"'Hide'\"\n        [size]=\"'md'\"\n    />`,\n})\nexport class DemoComponent {}"
+        },
+        "tree-checkbox-tree-summary--empty": {
+          "id": "tree-checkbox-tree-summary--empty",
+          "name": "Empty",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsCheckboxTreeSummary } from './checkbox-tree-summary';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsCheckboxTreeSummary],\n  template: `\n    <ds-checkbox-tree-summary\n        [selection]=\"{}\"\n        [emptyText]=\"'No filters selected'\"\n        [viewLabel]=\"'View'\"\n        [hideLabel]=\"'Hide'\"\n        [size]=\"'md'\"\n    />`,\n})\nexport class DemoComponent {}"
+        },
+        "tree-checkbox-tree-summary--small": {
+          "id": "tree-checkbox-tree-summary--small",
+          "name": "Small",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsCheckboxTreeSummary } from './checkbox-tree-summary';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsCheckboxTreeSummary],\n  template: `\n    <ds-checkbox-tree-summary\n        [selection]=\"{electronics: [{id: 'galaxy-s23', name: 'Galaxy S23', rootId: 'electronics', rootName: 'Electronics'}, {id: 'pixel-8', name: 'Pixel 8', rootId: 'electronics', rootName: 'Electronics'}], furniture: [{id: 'office-chair', name: 'Office', rootId: 'furniture', rootName: 'Furniture'}]}\"\n        [emptyText]=\"'No filters selected'\"\n        [viewLabel]=\"'View'\"\n        [hideLabel]=\"'Hide'\"\n        [size]=\"'sm'\"\n    />`,\n})\nexport class DemoComponent {}"
+        },
+        "tree-checkbox-tree-summary--large": {
+          "id": "tree-checkbox-tree-summary--large",
+          "name": "Large",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsCheckboxTreeSummary } from './checkbox-tree-summary';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsCheckboxTreeSummary],\n  template: `\n    <ds-checkbox-tree-summary\n        [selection]=\"{electronics: [{id: 'galaxy-s23', name: 'Galaxy S23', rootId: 'electronics', rootName: 'Electronics'}, {id: 'pixel-8', name: 'Pixel 8', rootId: 'electronics', rootName: 'Electronics'}], furniture: [{id: 'office-chair', name: 'Office', rootId: 'furniture', rootName: 'Furniture'}]}\"\n        [emptyText]=\"'No filters selected'\"\n        [viewLabel]=\"'View'\"\n        [hideLabel]=\"'Hide'\"\n        [size]=\"'lg'\"\n    />`,\n})\nexport class DemoComponent {}"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "components": {
+    "components-key-metrics": {
+      "id": "components-key-metrics",
+      "name": "DsKeyMetrics",
+      "path": "./libs/design-system/ui/src/lib/components/key-metrics/key-metrics.stories.ts",
+      "stories": {
+        "components-key-metrics--default": {
+          "id": "components-key-metrics--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsKeyMetrics } from './key-metrics';\nimport { DsKeyMetric } from './key-metric';\nimport { DsBadge } from '../badge/badge';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsKeyMetrics, DsKeyMetric, DsBadge],\n  template: `\n    <ds-key-metrics\n        [cols]=\"cols\"\n        [minColWidth]=\"minColWidth\"\n        [gutter]=\"gutter\"\n        [size]=\"size\"\n        ariaLabel=\"Key metrics\">\n        @for (metric of metrics; track metric.label) {\n        <ds-key-metric\n            [label]=\"metric.label\"\n            [value]=\"metric.value\"\n            [accentTone]=\"accentTone\" />\n        }\n    </ds-key-metrics>`,\n})\nexport class DemoComponent {\n  cols = 'auto';\n  minColWidth = '150px';\n  gutter = 'md';\n  size = 'md';\n  accentTone = undefined;\n}",
+          "warning": "Incomplete snippet: `metrics` could not be provided, since the story declares no such arg."
+        },
+        "components-key-metrics--fixed-columns": {
+          "id": "components-key-metrics--fixed-columns",
+          "name": "Fixed Columns",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsKeyMetrics } from './key-metrics';\nimport { DsKeyMetric } from './key-metric';\nimport { DsBadge } from '../badge/badge';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsKeyMetrics, DsKeyMetric, DsBadge],\n  template: `\n    <ds-key-metrics\n        [cols]=\"cols\"\n        [minColWidth]=\"minColWidth\"\n        [gutter]=\"gutter\"\n        [size]=\"size\"\n        ariaLabel=\"Key metrics\">\n        @for (metric of metrics; track metric.label) {\n        <ds-key-metric\n            [label]=\"metric.label\"\n            [value]=\"metric.value\"\n            [accentTone]=\"accentTone\" />\n        }\n    </ds-key-metrics>`,\n})\nexport class DemoComponent {\n  cols = 2;\n  minColWidth = '150px';\n  gutter = 'md';\n  size = 'md';\n  accentTone = undefined;\n}",
+          "warning": "Incomplete snippet: `metrics` could not be provided, since the story declares no such arg."
+        },
+        "components-key-metrics--small": {
+          "id": "components-key-metrics--small",
+          "name": "Small",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsKeyMetrics } from './key-metrics';\nimport { DsKeyMetric } from './key-metric';\nimport { DsBadge } from '../badge/badge';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsKeyMetrics, DsKeyMetric, DsBadge],\n  template: `\n    <ds-key-metrics\n        [cols]=\"cols\"\n        [minColWidth]=\"minColWidth\"\n        [gutter]=\"gutter\"\n        [size]=\"size\"\n        ariaLabel=\"Key metrics\">\n        @for (metric of metrics; track metric.label) {\n        <ds-key-metric\n            [label]=\"metric.label\"\n            [value]=\"metric.value\"\n            [accentTone]=\"accentTone\" />\n        }\n    </ds-key-metrics>`,\n})\nexport class DemoComponent {\n  cols = 'auto';\n  minColWidth = '150px';\n  gutter = 'md';\n  size = 'sm';\n  accentTone = undefined;\n}",
+          "warning": "Incomplete snippet: `metrics` could not be provided, since the story declares no such arg."
+        },
+        "components-key-metrics--large": {
+          "id": "components-key-metrics--large",
+          "name": "Large",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsKeyMetrics } from './key-metrics';\nimport { DsKeyMetric } from './key-metric';\nimport { DsBadge } from '../badge/badge';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsKeyMetrics, DsKeyMetric, DsBadge],\n  template: `\n    <ds-key-metrics\n        [cols]=\"cols\"\n        [minColWidth]=\"minColWidth\"\n        [gutter]=\"gutter\"\n        [size]=\"size\"\n        ariaLabel=\"Key metrics\">\n        @for (metric of metrics; track metric.label) {\n        <ds-key-metric\n            [label]=\"metric.label\"\n            [value]=\"metric.value\"\n            [accentTone]=\"accentTone\" />\n        }\n    </ds-key-metrics>`,\n})\nexport class DemoComponent {\n  cols = 'auto';\n  minColWidth = '150px';\n  gutter = 'md';\n  size = 'lg';\n  accentTone = undefined;\n}",
+          "warning": "Incomplete snippet: `metrics` could not be provided, since the story declares no such arg."
+        },
+        "components-key-metrics--accented": {
+          "id": "components-key-metrics--accented",
+          "name": "Accented",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsKeyMetrics } from './key-metrics';\nimport { DsKeyMetric } from './key-metric';\nimport { DsBadge } from '../badge/badge';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsKeyMetrics, DsKeyMetric, DsBadge],\n  template: `\n    <ds-key-metrics\n        [cols]=\"cols\"\n        [minColWidth]=\"minColWidth\"\n        [gutter]=\"gutter\"\n        [size]=\"size\"\n        ariaLabel=\"Key metrics\">\n        @for (metric of metrics; track metric.label) {\n        <ds-key-metric\n            [label]=\"metric.label\"\n            [value]=\"metric.value\"\n            [accentTone]=\"accentTone\" />\n        }\n    </ds-key-metrics>`,\n})\nexport class DemoComponent {\n  cols = 'auto';\n  minColWidth = '150px';\n  gutter = 'md';\n  size = 'md';\n  accentTone = 'primary';\n}",
+          "warning": "Incomplete snippet: `metrics` could not be provided, since the story declares no such arg."
+        },
+        "components-key-metrics--narrow": {
+          "id": "components-key-metrics--narrow",
+          "name": "Narrow",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsKeyMetrics } from './key-metrics';\nimport { DsKeyMetric } from './key-metric';\nimport { DsBadge } from '../badge/badge';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsKeyMetrics, DsKeyMetric, DsBadge],\n  template: `\n    <ds-key-metrics\n        [cols]=\"cols\"\n        [minColWidth]=\"minColWidth\"\n        [gutter]=\"gutter\"\n        [size]=\"size\"\n        ariaLabel=\"Key metrics\">\n        @for (metric of metrics; track metric.label) {\n        <ds-key-metric\n            [label]=\"metric.label\"\n            [value]=\"metric.value\"\n            [accentTone]=\"accentTone\" />\n        }\n    </ds-key-metrics>`,\n})\nexport class DemoComponent {\n  cols = 'auto';\n  minColWidth = '150px';\n  gutter = 'md';\n  size = 'md';\n  accentTone = undefined;\n}",
+          "warning": "Incomplete snippet: `metrics` could not be provided, since the story declares no such arg."
+        },
+        "components-key-metrics--projected-values": {
+          "id": "components-key-metrics--projected-values",
+          "name": "Projected Values",
+          "snippet": "import { Component } from '@angular/core';\nimport { DsKeyMetrics } from './key-metrics';\nimport { DsKeyMetric } from './key-metric';\nimport { DsBadge } from '../badge/badge';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsKeyMetrics, DsKeyMetric, DsBadge],\n  template: `\n    <ds-key-metrics ariaLabel=\"Status summary\">\n        <ds-key-metric label=\"Release status\">\n            <ds-badge variant=\"success\">Available</ds-badge>\n        </ds-key-metric>\n        <ds-key-metric label=\"Lifecycle status\">\n            <ds-badge variant=\"warning\">Deprecated</ds-badge>\n        </ds-key-metric>\n        <ds-key-metric label=\"Widgets\" [value]=\"12\" />\n    </ds-key-metrics>`,\n})\nexport class DemoComponent {}"
+        }
+      }
+    }
+  }
+}

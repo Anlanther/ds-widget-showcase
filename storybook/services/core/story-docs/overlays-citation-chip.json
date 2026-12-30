@@ -1,0 +1,35 @@
+{
+  "components": {
+    "overlays-citation-chip": {
+      "id": "overlays-citation-chip",
+      "name": "CitationChip",
+      "path": "./libs/design-system/overlays/src/lib/citation-chip/citation-chip.stories.ts",
+      "stories": {
+        "overlays-citation-chip--default": {
+          "id": "overlays-citation-chip--default",
+          "name": "Default"
+        },
+        "overlays-citation-chip--lingering": {
+          "id": "overlays-citation-chip--lingering",
+          "name": "Lingering"
+        },
+        "overlays-citation-chip--without-preview": {
+          "id": "overlays-citation-chip--without-preview",
+          "name": "Without Preview"
+        },
+        "overlays-citation-chip--disabled": {
+          "id": "overlays-citation-chip--disabled",
+          "name": "Disabled"
+        },
+        "overlays-citation-chip--large-density": {
+          "id": "overlays-citation-chip--large-density",
+          "name": "Large Density"
+        },
+        "overlays-citation-chip--custom-preview-template": {
+          "id": "overlays-citation-chip--custom-preview-template",
+          "name": "Custom Preview Template"
+        }
+      }
+    }
+  }
+}

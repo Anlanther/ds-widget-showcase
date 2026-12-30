@@ -244,6 +244,20 @@
             "defaultValue": {}
           }
         },
+        "onSourceActivated": {
+          "name": "onSourceActivated",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(source: ChatSource) => void"
+            },
+            "defaultValue": {}
+          }
+        },
         "openPreview": {
           "name": "openPreview",
           "type": {

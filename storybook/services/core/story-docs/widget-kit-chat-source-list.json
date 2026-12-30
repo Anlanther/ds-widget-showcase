@@ -1,0 +1,23 @@
+{
+  "components": {
+    "widget-kit-chat-source-list": {
+      "id": "widget-kit-chat-source-list",
+      "name": "WkSourceList",
+      "path": "./libs/widget-kit/chat/src/lib/source-list/wk-source-list.stories.ts",
+      "stories": {
+        "widget-kit-chat-source-list--default": {
+          "id": "widget-kit-chat-source-list--default",
+          "name": "Default",
+          "snippet": "import { Component } from '@angular/core';\nimport { WkSourceList } from './wk-source-list';\n\n@Component({\n  selector: 'app-demo',\n  imports: [WkSourceList],\n  template: `\n    <div style=\"padding: var(--ds-card-padding);\">\n        <wk-source-list\n            [sources]=\"sources\"\n            [ariaLabel]=\"ariaLabel\"\n            [openLabel]=\"openLabel\"\n            (sourceActivated)=\"onSourceActivated($event)\" />\n    </div>`,\n})\nexport class DemoComponent {\n  ariaLabel = 'Sources';\n  openLabel = 'Open source';\n  sources = [{id: 'source-1', title: 'Mock source document', url: 'https://example.com/mock-source-document.pdf', kind: 'pdf', snippet: 'A short excerpt from the mock PDF document that summarizes the key findings.', page: 2, section: 'Summary', publishedAt: '2026-10-04T14:30:00.000Z'}, {id: 'source-2', title: 'Workspace reference page', url: 'https://example.com/workspace-reference', kind: 'web', snippet: 'Reference documentation for workspace lookup behavior and citation links.', section: 'Citations', publishedAt: '2026-11-02T08:15:00.000Z'}];\n  sourceActivated(event: unknown) {}\n}",
+          "warning": "Incomplete snippet: `onSourceActivated` could not be provided, since the story declares no such arg."
+        },
+        "widget-kit-chat-source-list--long-labels": {
+          "id": "widget-kit-chat-source-list--long-labels",
+          "name": "Long Labels",
+          "snippet": "import { Component } from '@angular/core';\nimport { WkSourceList } from './wk-source-list';\n\n@Component({\n  selector: 'app-demo',\n  imports: [WkSourceList],\n  template: `\n    <div style=\"padding: var(--ds-card-padding);\">\n        <wk-source-list\n            [sources]=\"sources\"\n            [ariaLabel]=\"ariaLabel\"\n            [openLabel]=\"openLabel\"\n            (sourceActivated)=\"onSourceActivated($event)\" />\n    </div>`,\n})\nexport class DemoComponent {\n  ariaLabel = 'Sources';\n  openLabel = 'Open source';\n  sources = [{id: 'source-long', title: 'A very long source title that needs to truncate inside the citation chip', url: 'https://example.com/long', kind: 'web', snippet: 'Long source title preview content remains readable in the scrollable hover panel.'}];\n  sourceActivated(event: unknown) {}\n}",
+          "warning": "Incomplete snippet: `onSourceActivated` could not be provided, since the story declares no such arg."
+        }
+      }
+    }
+  }
+}

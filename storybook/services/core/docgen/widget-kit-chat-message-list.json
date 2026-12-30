@@ -168,6 +168,21 @@
             }
           }
         },
+        "openSourceLabel": {
+          "name": "openSourceLabel",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "inputs",
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "Open source"
+            }
+          }
+        },
         "retryLabel": {
           "name": "retryLabel",
           "type": {
@@ -316,6 +331,21 @@
             "defaultValue": {}
           }
         },
+        "sourceActivated": {
+          "name": "sourceActivated",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "action": "sourceActivated",
+          "table": {
+            "category": "outputs",
+            "type": {
+              "summary": "ChatSource"
+            },
+            "defaultValue": {}
+          }
+        },
         "jumpToLatest": {
           "name": "jumpToLatest",
           "type": {
@@ -400,6 +430,20 @@
             "defaultValue": {}
           }
         },
+        "onSourceActivated": {
+          "name": "onSourceActivated",
+          "type": {
+            "name": "other",
+            "value": "void"
+          },
+          "table": {
+            "category": "methods",
+            "type": {
+              "summary": "(source: ChatSource) => void"
+            },
+            "defaultValue": {}
+          }
+        },
         "roleLabel": {
           "name": "roleLabel",
           "type": {
@@ -471,7 +515,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type WkMessageListInputs = {\n  /** @default Assistant */\n  assistantName?: string;\n  /** @default Assistant finished responding. */\n  completionAnnouncement?: string;\n  /** @default No messages yet */\n  emptyLabel?: string;\n  /** @default Assistant response failed. */\n  errorAnnouncement?: string;\n  /** @default Response interrupted. */\n  interruptedAnnouncement?: string;\n  /** @default Conversation */\n  logLabel?: string;\n  /** @default [] */\n  messages?: readonly WkChatMessage[];\n  /** @default Retry */\n  retryLabel?: string;\n  /** @default true */\n  showActions?: boolean;\n  /** @default true */\n  showDateDividers?: boolean;\n  testId?: string | undefined;\n  /** @default Assistant is typing */\n  typingLabel?: string;\n  /** @default You */\n  userName?: string;\n}\n```\n\n## Outputs\n\n```\nexport type WkMessageListOutputs = {\n  attachmentPreviewed: ChatAttachment;\n  feedbackSelected: WkMessageFeedbackEvent;\n  regenerateRequested: string;\n  retryRequested: string;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type WkMessageListInputs = {\n  /** @default Assistant */\n  assistantName?: string;\n  /** @default Assistant finished responding. */\n  completionAnnouncement?: string;\n  /** @default No messages yet */\n  emptyLabel?: string;\n  /** @default Assistant response failed. */\n  errorAnnouncement?: string;\n  /** @default Response interrupted. */\n  interruptedAnnouncement?: string;\n  /** @default Conversation */\n  logLabel?: string;\n  /** @default [] */\n  messages?: readonly WkChatMessage[];\n  /** @default Open source */\n  openSourceLabel?: string;\n  /** @default Retry */\n  retryLabel?: string;\n  /** @default true */\n  showActions?: boolean;\n  /** @default true */\n  showDateDividers?: boolean;\n  testId?: string | undefined;\n  /** @default Assistant is typing */\n  typingLabel?: string;\n  /** @default You */\n  userName?: string;\n}\n```\n\n## Outputs\n\n```\nexport type WkMessageListOutputs = {\n  attachmentPreviewed: ChatAttachment;\n  feedbackSelected: WkMessageFeedbackEvent;\n  regenerateRequested: string;\n  retryRequested: string;\n  sourceActivated: ChatSource;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "WkMessageList",
@@ -485,6 +529,7 @@
           "interruptedAnnouncement",
           "logLabel",
           "messages",
+          "openSourceLabel",
           "retryLabel",
           "showActions",
           "showDateDividers",
@@ -496,7 +541,8 @@
           "attachmentPreviewed",
           "feedbackSelected",
           "regenerateRequested",
-          "retryRequested"
+          "retryRequested",
+          "sourceActivated"
         ],
         "enums": []
       }

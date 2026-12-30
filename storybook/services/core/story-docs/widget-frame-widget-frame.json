@@ -13,6 +13,18 @@
           "id": "widget-frame-widget-frame--manageable",
           "name": "Manageable"
         },
+        "widget-frame-widget-frame--workspace-maximizable": {
+          "id": "widget-frame-widget-frame--workspace-maximizable",
+          "name": "Workspace Maximizable"
+        },
+        "widget-frame-widget-frame--workspace-maximized": {
+          "id": "widget-frame-widget-frame--workspace-maximized",
+          "name": "Workspace Maximized"
+        },
+        "widget-frame-widget-frame--headerless-maximized": {
+          "id": "widget-frame-widget-frame--headerless-maximized",
+          "name": "Headerless Maximized"
+        },
         "widget-frame-widget-frame--collapsed": {
           "id": "widget-frame-widget-frame--collapsed",
           "name": "Collapsed"

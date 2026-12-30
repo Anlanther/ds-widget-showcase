@@ -1,0 +1,27 @@
+{
+  "components": {
+    "data-grouped-table": {
+      "id": "data-grouped-table",
+      "name": "Groupedtable",
+      "path": "./libs/design-system/data/src/lib/grouped-table/grouped-table.stories.ts",
+      "stories": {
+        "data-grouped-table--default": {
+          "id": "data-grouped-table--default",
+          "name": "Default"
+        },
+        "data-grouped-table--collapsed": {
+          "id": "data-grouped-table--collapsed",
+          "name": "Collapsed"
+        },
+        "data-grouped-table--readonly": {
+          "id": "data-grouped-table--readonly",
+          "name": "Readonly"
+        },
+        "data-grouped-table--compact": {
+          "id": "data-grouped-table--compact",
+          "name": "Compact"
+        }
+      }
+    }
+  }
+}

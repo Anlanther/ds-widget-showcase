@@ -1,0 +1,35 @@
+{
+  "components": {
+    "pickers-calendar": {
+      "id": "pickers-calendar",
+      "name": "Calendar",
+      "path": "./libs/design-system/pickers/src/lib/calendar/calendar.stories.ts",
+      "stories": {
+        "pickers-calendar--single": {
+          "id": "pickers-calendar--single",
+          "name": "Single"
+        },
+        "pickers-calendar--range": {
+          "id": "pickers-calendar--range",
+          "name": "Range"
+        },
+        "pickers-calendar--bounded": {
+          "id": "pickers-calendar--bounded",
+          "name": "Bounded"
+        },
+        "pickers-calendar--disabled": {
+          "id": "pickers-calendar--disabled",
+          "name": "Disabled"
+        },
+        "pickers-calendar--readonly": {
+          "id": "pickers-calendar--readonly",
+          "name": "Readonly"
+        },
+        "pickers-calendar--compact": {
+          "id": "pickers-calendar--compact",
+          "name": "Compact"
+        }
+      }
+    }
+  }
+}
