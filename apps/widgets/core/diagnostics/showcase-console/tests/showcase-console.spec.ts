@@ -1,17 +1,24 @@
 import { expect, test } from "@playwright/test";
-
-const SHOWCASE_CONSOLE_URL =
-    "http://localhost:4300/widgets/widgets_showcase_console/";
+import {
+    collectPageDiagnostics,
+    openWidgetPreview,
+} from "@testing-utils/testing-utils";
 
 test.describe("showcase console widget", () => {
     test("shows a disconnected state in the standalone remote preview", async ({
         page,
     }) => {
-        await page.goto(SHOWCASE_CONSOLE_URL);
+        const diagnostics = collectPageDiagnostics(page);
+        await openWidgetPreview(page, {
+            container: "widgets_showcase_console",
+            rootTestId: "sconsole-root",
+            ready: page.getByTestId("sconsole-disconnected"),
+        });
         await expect(page.getByTestId("sconsole-root")).toBeVisible();
         await expect(page.getByTestId("sconsole-disconnected")).toBeVisible();
         await expect(
             page.getByTestId("sconsole-open-app").locator("button"),
         ).toBeDisabled();
+        expect(diagnostics).toEqual([]);
     });
 });

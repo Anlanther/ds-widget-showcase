@@ -1,5 +1,4 @@
 <app-widget-content>
-
     <div class="core-grid__layout" data-test="core-grid-layout">
         <div class="core-grid__toolbar" data-test="core-grid-toolbar">
             <ds-button-toggle-group
@@ -9,6 +8,13 @@
                 [options]="modeOptions"
                 [value]="store.mode()"
                 (changed)="onModeChange($event)"
+            />
+            <ds-checkbox
+                size="sm"
+                data-test="core-grid-simulate-query-failure"
+                label="Simulate query failure"
+                [checked]="store.simulateQueryFailure()"
+                (checkedChange)="store.setSimulateQueryFailure($event)"
             />
             <span class="core-grid__spacer"></span>
             @if (store.mode() === 'editable') { @if (store.editMode()) {

@@ -34,6 +34,10 @@ export interface OrderQuery {
     readonly ownerUserId?: string;
 }
 
+export interface OrderQueryOptions {
+    readonly simulateFailure?: boolean;
+}
+
 export interface OrderStatusUpdate {
     readonly status: OrderStatus;
     readonly filledQuantity?: number;
