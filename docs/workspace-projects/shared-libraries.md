@@ -118,7 +118,7 @@ Library builds use the `@nx/angular:package` executor and write output to `dist/
 ## widget-kit-chat
 
 `widget-kit-chat` is the shared chat component library in `libs/widget-kit/chat`, packaged as `@widget-kit/chat`.
-It provides the `ChatTransport` contract, chat display models, message list with log semantics and scroll anchoring, message actions, sanitized markdown rendering with lazy syntax highlighting, conversation and attachment lists, date dividers, and the scroll-to-bottom pill.
+It provides the `ChatTransport` contract, chat display models, message list with log semantics and scroll anchoring, citation source list with rich previews, message actions, sanitized markdown rendering with lazy syntax highlighting, conversation and attachment lists, date dividers, and the scroll-to-bottom pill.
 The design system owns generic chat primitives (`ds-message-bubble`, `ds-typing-indicator`, `ds-composer`), while chat behaviour and markdown live here.
 The library is registered in `createSharedConfig()` and depends on the design system component packages, `@chat-service/chat-service`, and `@date-service/date-service`.
 Markdown rendering uses `marked`, `DOMPurify`, and the lazily loaded `highlight.js` common bundle, declared as peer dependencies.
@@ -128,7 +128,7 @@ Key paths:
 
 - `libs/widget-kit/chat/src/lib/chat-transport.ts` - `ChatTransport`, `WK_CHAT_TRANSPORT`, and `provideWkChatTransport`.
 - `libs/widget-kit/chat/src/lib/chat-models.ts` - `WkChatMessage`, `WkConversationSummary`, `WkMessageFeedback`, and event types.
-- `libs/widget-kit/chat/src/lib/message-list/` and `message-actions/` - thread rendering, scrolling, actions, and announcements.
+- `libs/widget-kit/chat/src/lib/message-list/`, `source-list/`, and `message-actions/` - thread rendering, citation source chips and previews, scrolling, actions, and announcements.
 - `libs/widget-kit/chat/src/lib/markdown/` - `WkMarkdownService`, `WkCodeHighlighter`, `wk-markdown`, helpers, and SCSS.
 - `libs/widget-kit/chat/src/lib/conversation-list/`, `attachment-list/`, `date-divider/`, and `scroll-to-bottom/` - shared chat composites.
 - `libs/widget-kit/chat/docs/` - chat docs index and component conventions.

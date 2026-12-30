@@ -14,6 +14,8 @@
         {{ selectionSummary() }}
     </p>
 
+    <app-instrument-reference-panel [instrument]="selectedInstrument()" />
+
     @if (instrumentsResource.isLoading()) {
     <ds-empty-state
         data-test="secsearch-loading"

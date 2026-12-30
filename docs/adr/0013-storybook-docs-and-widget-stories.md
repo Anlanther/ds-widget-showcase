@@ -52,7 +52,7 @@ A second Storybook target was already rejected in [ADR 0006](./0006-showcase-she
 
 - Scaffold `storybook/<widget>.stories.ts`, `storybook/<widget>.mocks.ts`, and `storybook/tsconfig.json` in the widget generator and cover them in generator tests.
 - Document Storybook conventions in `docs/storybook.md`, `.github/instructions/storybook-instructions.md`, and the `widget-manager` skill.
-- Extend `tests/storybook/storybook.spec.ts` for generated docs entries, the Core Grid resizable widget frame story, the indexed `Window Frame` stories, and the Core Chart dialog context story.
+- Extend `tests/storybook/storybook.spec.ts` for generated docs entries, the Core Grid resizable widget frame story, the indexed `Window Frame` stories, and the Core Chart and Core Doc Viewer dialog context stories.
 
 ## Alternatives considered
 

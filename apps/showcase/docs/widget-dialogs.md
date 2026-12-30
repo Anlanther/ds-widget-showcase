@@ -13,7 +13,7 @@ The host validates the payload before changing state:
 
 - `widgetType` is required and non-empty.
 - `title` is optional and bounded to 120 characters.
-- `context` is an optional flat string map with at most 32 entries, non-empty keys up to 64 characters, and values up to 256 characters.
+- `context` is an optional flat string map with at most 32 entries, non-empty keys up to 64 characters, and values up to 2048 characters.
 - `size` is optional and must contain finite positive `width` and `height`.
 - `movable` is optional and must be a boolean; it defaults to `true`.
 - `confirmClose` is optional and must be a boolean; it defaults to `false`.
@@ -103,6 +103,10 @@ this.hostCommands.execute({
 Action-column clicks and clicks while editing are ignored so inline editing and action cells keep working.
 Failure results surface through `host().onAction({ type: "notify", message: result.reason })`.
 `core-chart` reads `host().dialog?.context` to label and scope its chart presentation and falls back to its normal full dataset when no dialog context is present.
+
+`core-chat` opens `core-doc-viewer` when a citation source is activated.
+It validates that the source URL is `http` or `https` and within the 2048 character context bound, then passes `url`, `title`, and optional `kind` as context.
+`core-doc-viewer` renders a PDF or website frame, validates the URL again, and shows empty or invalid states when context is missing or unsafe.
 
 ## Mobile behavior
 

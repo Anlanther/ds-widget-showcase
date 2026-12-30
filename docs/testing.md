@@ -172,7 +172,7 @@ npm run test:release
 ## Widget dialog coverage
 
 `tests/shell/widget-dialogs.spec.ts` is registered as the `widget-dialogs` suite in [showcase-examples.json](../configuration/projects/showcase-examples.json) and runs with the root config.
-It covers opening `core-chart` from a `core-grid` cell, payload titles, `host().dialog.context` consumption, ignored action and edit-mode clicks, pointer and keyboard resize, move-handle dragging and disabled movement, maximize and restore, close confirmation, close button, Escape, backdrop, focus restoration, stacked dialogs, rejected missing, disabled, hidden, and invalid payloads, locked read-only targets, transient widget-state pruning, tab and workspace switches, and active workspace channel publish and subscribe behavior.
+It covers opening `core-chart` from a `core-grid` cell, payload titles, `host().dialog.context` consumption, ignored action and edit-mode clicks, opening `core-doc-viewer` with validated source context and rejecting overlong context values, pointer and keyboard resize, move-handle dragging and disabled movement, maximize and restore, close confirmation, close button, Escape, backdrop, focus restoration, stacked dialogs, rejected missing, disabled, hidden, and invalid payloads, locked read-only targets, transient widget-state pruning, tab and workspace switches, and active workspace channel publish and subscribe behavior.
 The spec adds the `wdialog` test ID scope for host wrapper and content elements while locating dialogs by role and heading, frame actions by accessible name and window frame test IDs, and resize separators by accessible name.
 
 ## Lifecycle console and widget menu coverage

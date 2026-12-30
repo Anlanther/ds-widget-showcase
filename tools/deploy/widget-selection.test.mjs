@@ -131,7 +131,7 @@ test("selection unions populated selectors, deduplicates and sorts deterministic
 
 test("empty and all selectors are unconstrained", () => {
     const allResult = select({});
-    assert.equal(allResult.widgets.length, 12);
+    assert.equal(allResult.widgets.length, 13);
     assert.deepEqual(widgetTypes(allResult), [
         "credit-ratings",
         "security-search",
@@ -139,6 +139,7 @@ test("empty and all selectors are unconstrained", () => {
         "portfolio-exposure",
         "core-chart",
         "core-chat",
+        "core-doc-viewer",
         "core-filter",
         "core-grid",
         "message-logger",

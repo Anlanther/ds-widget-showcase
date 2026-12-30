@@ -17,12 +17,15 @@ const CORE_GRID_RESIZABLE_STORY_ID =
     "widgets-core-data-display-core-grid--resizable-widget-frame";
 const CORE_CHART_DIALOG_CONTEXT_STORY_ID =
     "widgets-core-data-display-core-chart--dialog-context";
+const CORE_DOC_VIEWER_PDF_STORY_ID =
+    "widgets-core-data-display-core-doc-viewer--dialog-context-pdf";
 
 const WIDGET_STORY_TITLES = [
     CORE_GRID_STORY_TITLE,
     "Widgets/Core/Collaboration/Core Chat",
     "Widgets/Core/Data Discovery/Core Filter",
     "Widgets/Core/Data Display/Core Chart",
+    "Widgets/Core/Data Display/Core Doc Viewer",
     "Widgets/Core/Diagnostics/Showcase Console",
     "Widgets/Core/Messaging/Message Logger",
     "Widgets/Core/Messaging/Receive Message",
@@ -131,6 +134,26 @@ test.describe("storybook deployment build", () => {
         const context = page.getByTestId("core-chart-dialog-context");
         await expect(context).toBeVisible();
         await expect(context).toHaveText("Order ORD-2026-1001 - ACME");
+        expect(pageErrors).toEqual([]);
+    });
+
+    test("core doc viewer dialog context story renders the PDF frame", async ({
+        page,
+    }) => {
+        const pageErrors: string[] = [];
+        page.on("pageerror", (error) => pageErrors.push(error.message));
+        await page.goto(
+            `${STORYBOOK_PAGES_URL}iframe.html?id=${encodeURIComponent(CORE_DOC_VIEWER_PDF_STORY_ID)}&viewMode=story`,
+            { waitUntil: "load" },
+        );
+        await expect(page.getByTestId("wframe-root")).toBeVisible({
+            timeout: 30000,
+        });
+        await expect(page.getByTestId("core-doc-viewer-root")).toBeVisible();
+        await expect(page.getByTestId("core-doc-viewer-kind")).toHaveText(
+            "PDF",
+        );
+        await expect(page.getByTestId("core-doc-viewer-pdf")).toBeVisible();
         expect(pageErrors).toEqual([]);
     });
 

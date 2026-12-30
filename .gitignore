@@ -28,6 +28,7 @@ Thumbs.db
 /coverage
 /lib
 /.worktrees
+/demo
 
 # Local tooling
 /.devcontainer

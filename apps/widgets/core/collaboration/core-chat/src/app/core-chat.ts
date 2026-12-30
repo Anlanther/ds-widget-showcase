@@ -8,10 +8,11 @@ import {
     signal,
     viewChild,
 } from "@angular/core";
-import type { ChatAttachment } from "@chat-service/chat-service";
+import type { ChatAttachment, ChatSource } from "@chat-service/chat-service";
 import { DsComposer, DsChip } from "@design-system/forms";
 import { DsDialog } from "@design-system/overlays";
 import { DsEmptyState } from "@design-system/ui";
+import { HostCommandService, HostCommandType } from "@interop/interop";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
 import { WidgetContent } from "@widget-frame/widget-frame";
 import {
@@ -22,7 +23,12 @@ import {
     provideWkChatTransport,
 } from "@widget-kit/chat";
 import type { WkMessageFeedbackEvent } from "@widget-kit/chat";
-import { CORE_CHAT_STARTERS } from "./constants/core-chat.constants";
+import {
+    CORE_CHAT_DOC_VIEWER_WIDGET_TYPE,
+    CORE_CHAT_MAX_SOURCE_TITLE_LENGTH,
+    CORE_CHAT_MAX_SOURCE_URL_LENGTH,
+    CORE_CHAT_STARTERS,
+} from "./constants/core-chat.constants";
 import { CoreChatStore } from "./state/core-chat.store";
 
 @Component({
@@ -47,6 +53,7 @@ import { CoreChatStore } from "./state/core-chat.store";
 export class CoreChat {
     private readonly fileInput =
         viewChild<ElementRef<HTMLInputElement>>("fileInput");
+    private readonly hostCommands = inject(HostCommandService);
     private readonly objectUrls = new Set<string>();
     private attachmentSequence = 0;
 
@@ -71,9 +78,6 @@ export class CoreChat {
             this.objectUrls.clear();
         });
     }
-
-
-
 
     protected onSelectConversation(conversationId: string | null): void {
         this.store.selectConversation(conversationId);
@@ -159,5 +163,59 @@ export class CoreChat {
 
     protected onRetry(messageId: string): void {
         this.store.retry(messageId);
+    }
+
+    protected onSourceActivated(source: ChatSource): void {
+        const url = source.url?.trim();
+        if (!url) {
+            this.notify("This source has no link to open.");
+            return;
+        }
+        if (!this.isSafeSourceUrl(url)) {
+            this.notify("This source link cannot be opened in the viewer.");
+            return;
+        }
+        if (url.length > CORE_CHAT_MAX_SOURCE_URL_LENGTH) {
+            this.notify("This source link is too long for the viewer.");
+            return;
+        }
+        const title = this.sourceTitle(source);
+        const result = this.hostCommands.execute({
+            type: HostCommandType.WidgetDialogOpen,
+            widgetType: CORE_CHAT_DOC_VIEWER_WIDGET_TYPE,
+            title,
+            context: {
+                url,
+                title,
+                ...(source.kind ? { kind: source.kind } : {}),
+            },
+            size: { width: 960, height: 720 },
+            movable: true,
+            confirmClose: false,
+        });
+        if (!result.ok) {
+            this.notify(result.reason);
+        }
+    }
+
+    private notify(message: string): void {
+        this.host().onAction({ type: "notify", message });
+    }
+
+    private sourceTitle(source: ChatSource): string {
+        const title = source.title.trim();
+        if (title.length <= CORE_CHAT_MAX_SOURCE_TITLE_LENGTH) {
+            return title || "Source";
+        }
+        return `${title.slice(0, CORE_CHAT_MAX_SOURCE_TITLE_LENGTH - 3)}...`;
+    }
+
+    private isSafeSourceUrl(value: string): boolean {
+        try {
+            const url = new URL(value);
+            return url.protocol === "http:" || url.protocol === "https:";
+        } catch {
+            return false;
+        }
     }
 }

@@ -12,6 +12,7 @@ export const CORE_WIDGET_CONTAINERS = [
     "widgets_core_filter",
     "widgets_core_chat",
     "widgets_core_chart",
+    "widgets_core_doc_viewer",
 ] as const;
 
 export async function waitForWidgetRemotes(

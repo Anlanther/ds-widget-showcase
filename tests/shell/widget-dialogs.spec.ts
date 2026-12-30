@@ -114,6 +114,56 @@ test.describe("widget dialogs", () => {
         await expect(dialog).toHaveCount(0);
     });
 
+    test("opens core-doc-viewer with safe source context and rejects overlong context values", async ({
+        page,
+        authorizePage,
+    }) => {
+        await openOrdersWorkspace(page, authorizePage);
+
+        const overlong = await executeCommand(page, {
+            type: "widget.openDialog",
+            widgetType: "core-doc-viewer",
+            context: {
+                url: `https://example.com/${"a".repeat(2040)}`,
+                kind: "pdf",
+            },
+        });
+        expect(overlong.ok).toBe(false);
+        expect(overlong.reason).toContain("2048");
+        await expect(page.getByRole("dialog")).toHaveCount(0);
+
+        const opened = await executeCommand(page, {
+            type: "widget.openDialog",
+            widgetType: "core-doc-viewer",
+            title: "Mock source document",
+            context: {
+                url: "http://localhost:4300/",
+                title: "Mock source document",
+                kind: "pdf",
+            },
+            size: { width: 960, height: 720 },
+        });
+        expect(opened).toEqual({ ok: true });
+
+        const dialog = page.getByRole("dialog", {
+            name: "Mock source document",
+        });
+        await expect(dialog.getByTestId("core-doc-viewer-root")).toBeVisible();
+        await expect(dialog.getByTestId("core-doc-viewer-kind")).toHaveText(
+            "PDF",
+        );
+        await expect(dialog.getByTestId("core-doc-viewer-title")).toHaveText(
+            "Mock source document",
+        );
+        await expect(dialog.getByTestId("core-doc-viewer-pdf")).toHaveAttribute(
+            "src",
+            "http://localhost:4300/",
+        );
+
+        await dialog.getByRole("button", { name: "Close dialog" }).click();
+        await expect(dialog).toHaveCount(0);
+    });
+
     test("ignores action-column clicks and clicks while editing", async ({
         page,
         authorizePage,

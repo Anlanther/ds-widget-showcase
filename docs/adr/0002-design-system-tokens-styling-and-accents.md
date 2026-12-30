@@ -31,6 +31,7 @@ App cards also need category accent identity that stays separate from semantic s
 - Split the Angular design system into domain Nx libraries under `libs/design-system/`; `@design-system/ui` owns the provider, service, density directive, and foundational primitives, alongside packages for navigation, forms, overlays, layout, data, disclosure, pickers, and pipes.
 - Each package owns `project.json`, `package.json`, `ng-package.json`, `src/index.ts`, `README.md`, and `docs/`; import from the owning package through its public API and never through deep source imports.
 - Create a new component package when a family needs independent ownership or build boundaries instead of adding secondary entry points.
+- Keep the shared hierarchy model in `@design-system/tree`; `@design-system/tree` also owns checkbox tree, checkbox tree summary, and tree select and may depend on `@design-system/overlays`, while `@design-system/data` consumes the hierarchy core for tree tables and grouped tables.
 
 ### Framework-agnostic tokens and icons
 

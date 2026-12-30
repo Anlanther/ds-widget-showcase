@@ -1,6 +1,6 @@
 # Design System Picker Components
 
-The `@design-system/pickers` package exports the datepicker and timepicker components.
+The `@design-system/pickers` package exports the datepicker, inline calendar, and timepicker components.
 See [design-system-components.md](../../ui/docs/design-system-components.md) for shared conventions and other design system packages.
 
 ## Public API
@@ -11,6 +11,7 @@ See [design-system-components.md](../../ui/docs/design-system-components.md) for
 - `DsDatepickerMode` - mode type `"single" | "range"`.
 - `DsDateRange` - range value interface.
 - `DsDatepickerValue` - value type `string | DsDateRange | null`.
+- `DsCalendar` - inline calendar component (`ds-calendar`).
 - `DsTimepicker` - time picker component (`ds-timepicker`).
 - `DsTimeHourCycle` - hour cycle type `"h23" | "h12"`.
 
@@ -18,13 +19,13 @@ The picker adapters in `datepicker.utils.ts` handle value normalization, range s
 All date parsing, arithmetic, comparison, formatting, month grid, and weekday label generation in the picker components uses `DateService`; do not use native Date APIs or `DatePipe` in picker TypeScript code.
 
 ```ts
-import { DsDatepicker, DsTimepicker } from "@design-system/pickers";
+import { DsCalendar, DsDatepicker, DsTimepicker } from "@design-system/pickers";
 ```
 
 ## Mobile and touch behavior
 
-- Datepicker and timepicker triggers and footer actions use touch-sized hit areas on coarse pointers.
-- Datepicker day buttons expand to the touch target minimum on coarse pointers, and the calendar panel scrolls internally when needed.
+- Datepicker, inline calendar, and timepicker actions use touch-sized hit areas on coarse pointers.
+- Datepicker and inline calendar day buttons expand to the touch target minimum on coarse pointers, and datepicker panels scroll internally when needed.
 - Timepicker hour, minute, and second selects use `ds.form-text-size`, so they render at least `--ds-form-font-size-min` (`16px`) on coarse pointers and below `sm`.
 - Both picker panels are capped to the viewport with a `dvh` fallback, reposition with the overlay service on `visualViewport` changes, and keep focus trapping and focus restoration on touch devices.
 - Hover styling for day cells and picker actions is gated behind `hover: hover`, while selected and active states remain visible on touch.
@@ -112,6 +113,26 @@ Accessibility and keyboard behavior:
 - Page Up and Page Down move by one month, and with Shift they move by one year.
 - Keyboard navigation skips focus movement when the target day is disabled.
 - The trigger, clear button, and icon controls are wired through the overlay service, which restores focus to the trigger on close.
+
+### `ds-calendar`
+
+Inline calendar that implements `ControlValueAccessor`, supports single date and date range modes, and reuses the datepicker calendar grid and `DateService`-based month model without opening an overlay.
+
+| Kind   | Name                                                       | Type                          | Notes                                                                              |
+| ------ | ---------------------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------- |
+| Input  | `value`                                                    | `DsDatepickerValue` (two-way) | Default `null`; supports `[(value)]` and Angular forms.                            |
+| Input  | `mode`                                                     | `DsDatepickerMode`            | Default `single`; `single` selects one date, `range` selects a start and end date. |
+| Input  | `min`, `max`                                               | `string \| undefined`         | Minimum and maximum selectable ISO dates.                                          |
+| Input  | `firstDayOfWeek`                                           | `number`                      | Default `0`; normalized to `0` through `6` to order weekday columns.               |
+| Input  | `locale`                                                   | `string \| undefined`         | Locale used for localized month, weekday, and date labels.                         |
+| Input  | `disabled`, `readonly`, `required`, `invalid`              | `boolean`                     | Form states; readonly blocks navigation and selection changes.                     |
+| Input  | `clearable`                                                | `boolean`                     | Default `true`; renders the clear footer action when a selection exists.           |
+| Input  | `size`                                                     | `DsSize \| undefined`         | Inherits surrounding density when omitted.                                         |
+| Input  | `ariaLabel`, `todayLabel`, `clearLabel`, navigation labels | `string`                      | Accessible and visible labels.                                                     |
+| Output | `changed`                                                  | `DsDatepickerValue`           | Emitted when the value is committed or cleared.                                    |
+| Output | `cleared`                                                  | `void`                        | Emitted when the value is cleared.                                                 |
+
+Month navigation, footer actions, range hover preview, endpoint ordering, roving tabindex, arrow-key movement, Home and End, Page Up and Page Down, and Shift-modified year movement reuse the datepicker calendar behavior. All date logic uses `DateService`.
 
 ### `ds-timepicker`
 

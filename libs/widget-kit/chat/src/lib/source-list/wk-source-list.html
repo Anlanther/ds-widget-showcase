@@ -1,0 +1,19 @@
+@if (hasSources()) {
+<div class="wk-source-list" role="list" [attr.aria-label]="ariaLabel()">
+    @for (source of sources(); track source.id; let index = $index) {
+    <div class="wk-source-list__item" role="listitem">
+        <ds-citation-chip
+            [attr.data-test]="'wkchat-source-' + source.id"
+            [label]="source.title"
+            [marker]="index + 1"
+            [icon]="iconFor(source)"
+            [preview]="previewFor(source)"
+            [previewLabel]="source.title + ' preview'"
+            [openLabel]="openLabel()"
+            placement="bottom-start"
+            (activated)="onSourceActivated(source)"
+        />
+    </div>
+    }
+</div>
+}

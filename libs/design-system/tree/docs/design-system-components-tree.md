@@ -1,19 +1,27 @@
 # Design System Tree Components
 
-The tree component is exported by `@design-system/tree`.
+The tree components and shared hierarchy core are exported by `@design-system/tree`.
 It shares the component conventions and density behavior documented in [design-system-components.md](../../ui/docs/design-system-components.md).
 
 ## Exported symbols
 
 `src/index.ts` re-exports:
 
-- Components: `DsTree`
+- Components: `DsTree`, `DsCheckboxTree`, `DsCheckboxTreeSummary`, `DsTreeSelect`
 - Directives: `DsTreeStart`, `DsTreeEnd`
-- Types: `DsTreeItem`, `DsTreeItemFactory`, `DsTreeDropPosition`, `DsTreeCreateEvent`, `DsTreeRenameEvent`, `DsTreeDeleteEvent`, `DsTreeMoveEvent`, `DsTreeToggleEvent`, `DsTreeSlotContext`
+- Types: `DsTreeItem`, `DsTreeItemFactory`, `DsTreeDropPosition`, `DsTreeCreateEvent`, `DsTreeRenameEvent`, `DsTreeDeleteEvent`, `DsTreeMoveEvent`, `DsTreeToggleEvent`, `DsTreeSlotContext`, `DsTreeNode`, `DsCheckboxTreeSelectedItem`, `DsCheckboxTreeSelection`, `DsCheckboxTreeChange`, `DsCheckboxTreeSummaryGroup`, `DsTreeSelectValue`
+- Hierarchy core: `DsHierarchyNode`, `DsHierarchyViewNode`, `buildHierarchyView`, `collectHierarchyIds`, `indexHierarchyNodes`, `computeHierarchyRollup`, `resolveHierarchyKeydown`, `findFirstHierarchyChild`, `findHierarchyTypeaheadMatch`
 
 ```ts
-import { DsTree, DsTreeEnd, DsTreeStart } from "@design-system/tree";
-import type { DsTreeItem } from "@design-system/tree";
+import {
+    DsTree,
+    DsTreeEnd,
+    DsTreeStart,
+    DsCheckboxTree,
+    DsCheckboxTreeSummary,
+    DsTreeSelect,
+} from "@design-system/tree";
+import type { DsTreeItem, DsTreeNode } from "@design-system/tree";
 ```
 
 ## `ds-tree`
@@ -173,3 +181,110 @@ The tree inherits the surrounding density and accepts `size="sm" | "md" | "lg"` 
 Rows and expand toggles use touch-sized hit areas on coarse pointers, and drag handles use the shared square touch target.
 Hover styling is gated behind `hover: hover`, while selected, focused, and drag states remain visible on touch.
 All styling uses semantic `--ds-*` tokens, shared focus and truncate mixins, reduced-motion transitions, and works with every token library in light and dark color schemes.
+
+## `ds-checkbox-tree`
+
+Hierarchical checkbox tree that implements `ControlValueAccessor` with cascading leaf selection, indeterminate parent states, search, expansion, selection counts, and an optional selection summary.
+Supporting types:
+
+- `DsTreeNode`: readonly interface with `id: string`, `name: string`, optional `children: readonly DsTreeNode[]`, and optional `disabled: boolean`. Node ids must be unique within a tree.
+- `DsCheckboxTreeSelectedItem`: interface with `id: string`, `name: string`, `rootId: string`, and `rootName: string`.
+- `DsCheckboxTreeSelection`: `Readonly<Record<string, readonly DsCheckboxTreeSelectedItem[]>>` grouped by top-level root id.
+- `DsCheckboxTreeChange`: interface with `selectedIds`, `selectedItems`, and `selection`.
+- `DsCheckboxTreeSummaryGroup`: interface with `rootId`, `rootName`, and `items` used by `ds-checkbox-tree-summary`.
+
+| Kind   | Name                | Type                          | Notes                                                                                               |
+| ------ | ------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------- |
+| Input  | `nodes`             | `readonly DsTreeNode[]`       | Default `[]`; hierarchical data source.                                                             |
+| Input  | `value`             | `readonly string[]` (two-way) | Default `[]`; selected enabled leaf ids; supports `[(value)]` and Angular forms.                    |
+| Input  | `expandedIds`       | `readonly string[]` (two-way) | Default `[]`; expanded parent ids; supports `[(expandedIds)]`.                                      |
+| Input  | `query`             | `string` (two-way)            | Default `""`; search text bound to the built-in filter input.                                       |
+| Input  | `showFilter`        | `boolean`                     | Default `true`; renders the filter input.                                                           |
+| Input  | `showSummary`       | `boolean`                     | Default `true`; renders `ds-checkbox-tree-summary` below the tree.                                  |
+| Input  | `showCounts`        | `boolean`                     | Default `true`; shows selected and total enabled leaf counts on non-leaf nodes.                     |
+| Input  | `label`             | `string \| undefined`         | Default `undefined`; visible label and accessible name source.                                      |
+| Input  | `hint`              | `string \| undefined`         | Default `undefined`; helper text linked with `aria-describedby` when no error is present.           |
+| Input  | `error`             | `string \| undefined`         | Default `undefined`; error text; makes the control invalid and takes `aria-describedby` precedence. |
+| Input  | `filterLabel`       | `string`                      | Default `Filter`; label for the built-in filter input.                                              |
+| Input  | `filterPlaceholder` | `string`                      | Default `Search nodes`; placeholder for the built-in filter input.                                  |
+| Input  | `emptyText`         | `string`                      | Default `No options`; shown when `nodes` is empty or the tree has no nodes.                         |
+| Input  | `noResultsText`     | `string`                      | Default `No matches`; shown when a search returns no matches.                                       |
+| Input  | `maxHeight`         | `string \| undefined`         | Default `30vh`; maximum height of the scrollable tree panel.                                        |
+| Input  | `size`              | `DsSize \| undefined`         | Default `undefined`; inherits surrounding density when omitted.                                     |
+| Input  | `disabled`          | `boolean`                     | Default `false`; combined with the form disabled state and blocks all interaction.                  |
+| Input  | `readonly`          | `boolean`                     | Default `false`; blocks selection changes while allowing expansion and filtering.                   |
+| Input  | `required`          | `boolean`                     | Default `false`; shows a visual asterisk.                                                           |
+| Input  | `invalid`           | `boolean`                     | Default `false`; applies invalid styling and `aria-invalid` together with `error`.                  |
+| Input  | `id`                | `string \| undefined`         | Default `undefined`; base id generated when omitted.                                                |
+| Input  | `ariaLabel`         | `string \| undefined`         | Default `undefined`; fallback accessible name when no visible `label` is provided.                  |
+| Output | `changed`           | `DsCheckboxTreeChange`        | Emitted after a user selection change with normalized ids, selected items, and grouped selection.   |
+| Output | `focused`           | `FocusEvent`                  | Emitted when a tree item receives focus.                                                            |
+| Output | `blurred`           | `FocusEvent`                  | Emitted when focus leaves the tree control.                                                         |
+
+Projection: no content projection slots.
+
+The component also exposes a readonly `selection` computed signal containing the current grouped selection.
+`writeValue` accepts string arrays and normalizes any other value to `[]`; `setDisabledState` merges the form disabled state with `disabled`.
+Only enabled leaves are selectable; a disabled node excludes its whole subtree.
+Selection is normalized to known enabled leaf ids in tree order, and unknown or duplicate ids are ignored.
+Toggling a node checks all enabled leaves under it, or clears them when all are already selected; parent state is derived as checked, indeterminate (`aria-checked="mixed"`), or unchecked.
+Selection counts reflect the full tree even when a search filters the visible nodes.
+The search matches node names case-insensitively, keeps matching branches and full subtrees of matching nodes, temporarily expands matching branches while filtering, and restores the controlled `expandedIds` state when the query clears.
+The generated selection payload contains each top-level root name and the selected leaves grouped by root id.
+Saved views are app composition: apps can snapshot, persist, and restore `value` and `expandedIds`, and render their own dialogs or actions around the tree.
+The tree renders a flat `role="tree"` with `aria-multiselectable="true"` and one `role="treeitem"` per visible node carrying `aria-level`, `aria-posinset`, `aria-setsize`, `aria-expanded`, `aria-checked`, and `aria-disabled`.
+Roving `tabindex` gives the tree one tab stop.
+Keyboard handling: Arrow Down and Arrow Up move across visible nodes, Home and End jump to the first or last visible node, Arrow Right expands a collapsed node or moves to its first child, Arrow Left collapses an expanded node or moves to its parent, Space toggles the checkbox, Enter expands or collapses a parent and toggles a leaf, and printable characters perform a 500 ms typeahead search over visible node names.
+Interaction is blocked when the control is disabled, selection is also blocked when `readonly`, and disabled nodes remain focusable and announced as disabled.
+
+## `ds-checkbox-tree-summary`
+
+Grouped summary of selected checkbox-tree leaves with per-root expand and collapse controls.
+Supporting types:
+
+- `DsCheckboxTreeSelection`: shared with `ds-checkbox-tree`.
+- `DsCheckboxTreeSelectedItem`: shared with `ds-checkbox-tree`.
+- `DsCheckboxTreeSummaryGroup`: exported grouping shape with `rootId`, `rootName`, and `items`.
+
+| Kind  | Name        | Type                      | Notes                                                              |
+| ----- | ----------- | ------------------------- | ------------------------------------------------------------------ |
+| Input | `selection` | `DsCheckboxTreeSelection` | Default `{}`; grouped selected items keyed by root id.             |
+| Input | `emptyText` | `string`                  | Default `No filters selected`; shown when no selected items exist. |
+| Input | `viewLabel` | `string`                  | Default `View`; button label that expands a group.                 |
+| Input | `hideLabel` | `string`                  | Default `Hide`; button label that collapses a group.               |
+| Input | `size`      | `DsSize \| undefined`     | Default `undefined`; inherits surrounding density when omitted.    |
+
+Projection: no content projection slots.
+
+Entries with empty item arrays are skipped, groups render in selection order, expanded groups list their item names joined by `", "`, and each toggle is a `ds-button` with `aria-pressed` and an accessible label that includes the root name.
+
+## `ds-tree-select`
+
+Dropdown tree selector that implements `ControlValueAccessor` and supports single or multiple selection in a portaled panel.
+`DsTreeSelectValue` is `string | readonly string[] | null`.
+
+| Kind   | Name                                          | Type                          | Notes                                                                           |
+| ------ | --------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------- |
+| Input  | `nodes`                                       | `readonly DsTreeNode[]`       | Default `[]`; hierarchical data source.                                         |
+| Input  | `value`                                       | `DsTreeSelectValue` (two-way) | Default `null`; supports `[(value)]` and Angular forms.                         |
+| Input  | `multiple`                                    | `boolean`                     | Default `false`; single node selection or checkbox leaf selection.              |
+| Input  | `expandedIds`                                 | `readonly string[]` (two-way) | Default `[]`; expanded branch ids.                                              |
+| Input  | `query`                                       | `string` (two-way)            | Default `""`; filter text.                                                      |
+| Input  | `open`                                        | `boolean` (two-way)           | Default `false`; controls the overlay panel.                                    |
+| Input  | `label`, `hint`, `error`                      | `string \| undefined`         | Form label, helper text, and error text.                                        |
+| Input  | `placeholder`                                 | `string`                      | Default `Select an option`; shown when there is no selection.                   |
+| Input  | `filterLabel`, `filterPlaceholder`            | `string`                      | Accessible label and placeholder for the search input.                          |
+| Input  | `emptyText`, `noResultsText`                  | `string`                      | Empty and filtered-empty messages.                                              |
+| Input  | `showFilter`                                  | `boolean`                     | Default `true`; renders the search input.                                       |
+| Input  | `showSummary`                                 | `boolean`                     | Default `false`; renders `ds-checkbox-tree-summary` for multiple selection.     |
+| Input  | `showCounts`                                  | `boolean`                     | Default `true`; shows selected and total counts on multiple-selection branches. |
+| Input  | `clearable`                                   | `boolean`                     | Default `false`; shows the clear button when a value is selected.               |
+| Input  | `disabled`, `readonly`, `required`, `invalid` | `boolean`                     | Form states; readonly blocks selection changes.                                 |
+| Input  | `size`                                        | `DsSize \| undefined`         | Inherits surrounding density when omitted.                                      |
+| Input  | `placement`                                   | `DsOverlayPlacement`          | Default `bottom-start`; panel placement.                                        |
+| Output | `changed`                                     | `DsTreeSelectValue`           | Emitted when selection or clearing changes the value.                           |
+| Output | `opened`, `closed`                            | `void`                        | Emitted when the panel opens or closes.                                         |
+| Output | `cleared`                                     | `void`                        | Emitted when the clear button is activated.                                     |
+| Output | `focused`, `blurred`                          | `FocusEvent`                  | Emitted when the trigger receives or loses focus.                               |
+
+Single selection selects a node and closes the panel; multiple selection toggles cascading leaf selection and keeps the panel open. Search focuses on open, and the panel uses the shared overlay service for placement, Escape dismissal, and outside pointer dismissal.

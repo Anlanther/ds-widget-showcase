@@ -22,7 +22,7 @@ See [ADR 0003](../../../docs/adr/0003-widget-remotes-contract-and-interop.md) fo
 - `HostAppWorkspace` describes an addressable workspace with `id` and `label`.
 - `HostAppTarget` describes an addressable app with `appId`, `name`, `icon`, and its `HostAppWorkspace` list.
 - `HostNotificationRequest` carries an optional `title`, a `message`, a `variant` from `neutral`, `info`, `success`, `warning`, or `danger`, and a `surface` of `bell`, `snackbar`, or `both`.
-- `HostWidgetDialogOpenPayload` carries the target `widgetType`, an optional dialog `title`, an optional flat string `context` map, an optional preferred `size` with finite positive `width` and `height`, and optional `movable` and `confirmClose` booleans. `movable` defaults to `true`; `confirmClose` defaults to `false`.
+- `HostWidgetDialogOpenPayload` carries the target `widgetType`, an optional dialog `title` bounded to 120 characters, an optional flat string `context` map with at most 32 entries, keys up to 64 characters, and values up to 2048 characters, an optional preferred `size` with finite positive `width` and `height`, and optional `movable` and `confirmClose` booleans. `movable` defaults to `true`; `confirmClose` defaults to `false`.
 
 ## `HostCommandService`
 

@@ -1,10 +1,7 @@
 export type ChatRole = "user" | "assistant" | "system" | "tool";
 
 export type ChatMessageStatus =
-    | "complete"
-    | "streaming"
-    | "interrupted"
-    | "error";
+    "complete" | "streaming" | "interrupted" | "error";
 
 export type ChatToolCallStatus = "running" | "complete" | "error";
 
@@ -16,10 +13,21 @@ export interface ChatAttachment {
     readonly url?: string;
 }
 
+export type ChatSourceKind = "pdf" | "web";
+
 export interface ChatSource {
     readonly id: string;
     readonly title: string;
     readonly url?: string;
+    readonly kind?: ChatSourceKind;
+    readonly snippet?: string;
+    readonly page?: number;
+    readonly section?: string;
+    readonly publishedAt?: string;
+}
+
+export interface ChatSourceStreamEvent extends ChatSource {
+    readonly type: "source";
 }
 
 export interface ChatToolCall {
@@ -38,7 +46,11 @@ export interface ChatRequest {
 export type ChatStreamEvent =
     | { readonly type: "text-delta"; readonly delta: string }
     | { readonly type: "reasoning-delta"; readonly delta: string }
-    | { readonly type: "tool-start"; readonly id: string; readonly name: string }
+    | {
+          readonly type: "tool-start";
+          readonly id: string;
+          readonly name: string;
+      }
     | {
           readonly type: "tool-result";
           readonly id: string;
@@ -46,12 +58,7 @@ export type ChatStreamEvent =
           readonly result: string;
           readonly status?: "complete" | "error";
       }
-    | {
-          readonly type: "source";
-          readonly id: string;
-          readonly title: string;
-          readonly url?: string;
-      }
+    | ChatSourceStreamEvent
     | { readonly type: "done" }
     | { readonly type: "error"; readonly message: string };
 

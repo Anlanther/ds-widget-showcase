@@ -48,7 +48,7 @@ export const WIDGET_DIALOG_MAX_HEIGHT = 1800;
 export const WIDGET_DIALOG_MAX_TITLE_LENGTH = 120;
 export const WIDGET_DIALOG_MAX_CONTEXT_ENTRIES = 32;
 export const WIDGET_DIALOG_MAX_CONTEXT_KEY_LENGTH = 64;
-export const WIDGET_DIALOG_MAX_CONTEXT_VALUE_LENGTH = 256;
+export const WIDGET_DIALOG_MAX_CONTEXT_VALUE_LENGTH = 2048;
 
 function clamp(value: number, minimum: number, maximum: number): number {
     return Math.min(Math.max(value, minimum), maximum);

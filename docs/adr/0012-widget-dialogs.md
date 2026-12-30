@@ -32,7 +32,7 @@ Host contract `2.0.0` makes widget remotes content-only; the host owns the widge
 - Resolve the target through `WidgetCatalog` and render it with `RemoteWidget`; never add static widget imports or a central widget list to showcase.
 - Require an active workspace; reject payloads without a workspace, missing or disabled catalog entries, or hidden targets with `{ ok: false, reason }`.
 - Allow locked targets in read-only dialog presentation because the host renders the window frame variant without workspace management controls.
-- Validate payload fields at the host boundary: non-empty `widgetType`, optional bounded `title`, optional flat string `context` with bounded key and value lengths, and optional finite positive `size` dimensions.
+- Validate payload fields at the host boundary: non-empty `widgetType`, optional `title` bounded to 120 characters, optional flat string `context` with at most 32 entries, non-empty keys up to 64 characters, and values up to 2048 characters, and optional finite positive `size` dimensions. The 2048 character value bound supports URLs and identifiers while keeping payloads bounded and widget-agnostic.
 - Keep v1 target selection by widget type only; opening always creates a new transient instance and never reuses or moves a workspace placement.
 - Support optional drag-to-move from the host-owned window frame, configurable per opening with `movable`, and optional close confirmation with `confirmClose`.
 
@@ -93,6 +93,7 @@ Host contract `2.0.0` makes widget remotes content-only; the host owns the widge
 
 - Widgets gain a reusable host-owned dialog capability through `HostCommandService` without adding interop message types or peer imports.
 - Target widgets receive optional read-only context through `host().dialog` and stay independently deployable and usable without a dialog.
+- The 2048 character context value bound lets widgets pass document or website URLs through the generic context map without adding widget-specific dialog fields.
 - Host contract `2.0.0` keeps widget remotes content-only while the host owns workspace, window, and preview frames and all frame actions.
 - Transient `dialog:<uuid>` instances and state pruning keep workspace widgets, persisted widget state, and placement layouts clean.
 - Desktop users can resize and maximize dialogs with pointer and keyboard controls, while phone users keep bottom-sheet behavior without resize or maximize controls.

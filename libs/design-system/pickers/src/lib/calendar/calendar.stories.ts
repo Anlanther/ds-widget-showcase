@@ -1,0 +1,80 @@
+import type { Meta, StoryObj } from "@storybook/angular-vite";
+import { DsCalendar } from "./calendar";
+import type { DsDatepickerValue } from "../datepicker/datepicker";
+
+interface CalendarStoryArgs {
+    mode: "single" | "range";
+    value: DsDatepickerValue;
+    min: string;
+    max: string;
+    clearable: boolean;
+    disabled: boolean;
+    readonly: boolean;
+    size: "sm" | "md" | "lg";
+}
+
+const meta: Meta<CalendarStoryArgs> = {
+    title: "Pickers/Calendar",
+    args: {
+        mode: "single",
+        value: "2025-03-15",
+        min: "",
+        max: "",
+        clearable: true,
+        disabled: false,
+        readonly: false,
+        size: "md",
+    },
+    argTypes: {
+        mode: { control: "inline-radio", options: ["single", "range"] },
+        size: { control: "select", options: ["sm", "md", "lg"] },
+        value: { control: "object" },
+    },
+    render: (args) => ({
+        props: { ...args },
+        moduleMetadata: { imports: [DsCalendar] },
+        template: `
+            <ds-calendar
+                [mode]="mode"
+                [(value)]="value"
+                [min]="min || undefined"
+                [max]="max || undefined"
+                [clearable]="clearable"
+                [disabled]="disabled"
+                [readonly]="readonly"
+                [size]="size"
+            />
+        `,
+    }),
+};
+
+export default meta;
+type Story = StoryObj<CalendarStoryArgs>;
+
+export const Single: Story = {};
+
+export const Range: Story = {
+    args: {
+        mode: "range",
+        value: { start: "2025-03-10", end: "2025-03-18" },
+    },
+};
+
+export const Bounded: Story = {
+    args: {
+        min: "2025-03-05",
+        max: "2025-03-25",
+    },
+};
+
+export const Disabled: Story = {
+    args: { disabled: true },
+};
+
+export const Readonly: Story = {
+    args: { readonly: true },
+};
+
+export const Compact: Story = {
+    args: { size: "sm" },
+};

@@ -17,7 +17,10 @@
 - `ds-composer` handles the draft text, Enter to send, Shift+Enter newline, auto-grow, attach button, send button, and stop button.
 - Enter is a no-op while streaming and the draft is preserved; stop is the explicit interruption control.
 - Attachments selected from the hidden file input become chips; images get object URLs used by the preview dialog and revoked on removal or destroy.
-- Message attachments and sources render as chips; clicking an attachment opens the preview dialog.
+- Message attachments render as chips; clicking an attachment opens the preview dialog.
+- Message sources render through `wk-source-list` as `ds-citation-chip` items with numbered markers, PDF or website icons, and rich hover previews.
+- Activating a source opens `core-doc-viewer` through `HostCommandType.WidgetDialogOpen` with a safe `http` or `https` URL, title, and optional kind in `context`; invalid, missing, or overlong URLs and host command failures surface through `host().onAction({ type: "notify", message })`.
+- On touch, the first tap opens a pinned preview and the preview Open action opens the viewer.
 
 ## Responsive layout
 
@@ -38,4 +41,4 @@ Run `npx nx run design-system:storybook` and see [storybook.md](../../../../../.
 
 - `core-chat-root`, `core-chat`, `core-chat-history`, `core-chat-conversations`, `core-chat-messages`, `core-chat-welcome`, `core-chat-composer`, `core-chat-composer-input`, `core-chat-draft-attachments`, `core-chat-file-input`.
 - `core-chat-conversation-<id>` on conversation items.
-- `wkchat-message-<id>`, `wkchat-actions-<id>`, and `wkchat-scroll-bottom` inside the shared chat message list.
+- `wkchat-message-<id>`, `wkchat-actions-<id>`, `wkchat-source-<id>`, and `wkchat-scroll-bottom` inside the shared chat message list.

@@ -55,13 +55,6 @@
     display: flex;
 }
 
-.wk-message-list__sources {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ds-space-2);
-    min-width: 0;
-}
-
 .wk-message-list__tool-result {
     @include ds.body-text(sm);
     margin: 0;
