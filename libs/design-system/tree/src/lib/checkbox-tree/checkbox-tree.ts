@@ -15,12 +15,12 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import { DsSize } from "@design-system/tokens";
 import { DsInput } from "@design-system/forms";
-import { DsCheckboxTreeList } from "./component/checkbox-tree-list/checkbox-tree-list";
+import { DsCheckboxTreeList } from "./components/checkbox-tree-list/checkbox-tree-list";
 import type {
     DsCheckboxTreeNodeFocus,
     DsCheckboxTreeNodeKeydown,
-} from "./component/checkbox-tree-list/checkbox-tree-list";
-import { DsCheckboxTreeSummary } from "./component/checkbox-tree-summary/checkbox-tree-summary";
+} from "./components/checkbox-tree-list/checkbox-tree-list";
+import { DsCheckboxTreeSummary } from "./components/checkbox-tree-summary/checkbox-tree-summary";
 import { CheckboxTreeFocusController } from "./checkbox-tree-focus";
 import {
     findFirstCheckboxTreeChild,

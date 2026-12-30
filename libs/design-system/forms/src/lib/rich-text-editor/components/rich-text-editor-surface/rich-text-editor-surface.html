@@ -1,0 +1,57 @@
+@if (showToolbar()) {
+<ds-rich-text-toolbar
+    [commands]="commands()"
+    [activeCommands]="activeCommands()"
+    [blockTag]="blockTag()"
+    [size]="size()"
+    [disabled]="!isEditable()"
+    [linkPopoverOpen]="linkPopoverOpen()"
+    [editorId]="editorId()"
+    (command)="runCommand($event)"
+    (blockChange)="onBlockChange($event)"
+/>
+}
+
+<div
+    #editorEl
+    class="ds-rich-text-editor__content"
+    role="textbox"
+    aria-multiline="true"
+    [attr.contenteditable]="isEditable() ? 'true' : 'false'"
+    [attr.aria-labelledby]="ariaLabelledBy()"
+    [attr.aria-label]="
+        ariaLabelledBy() ? null : (ariaLabel() ?? 'Rich text editor')
+    "
+    [attr.aria-invalid]="invalid() ? 'true' : null"
+    [attr.aria-required]="required() ? 'true' : null"
+    [attr.aria-readonly]="readonly() ? 'true' : null"
+    [attr.data-placeholder]="placeholder()"
+    spellcheck="true"
+    (input)="onInput()"
+    (focus)="onEditorFocus($event)"
+    (blur)="onEditorBlur($event)"
+    (keydown)="onEditorKeydown($event)"
+    (paste)="onPaste($event)"
+></div>
+
+@if (linkPopoverOpen()) {
+<ds-rich-text-link-popover
+    [value]="linkValue()"
+    (valueChange)="linkValue.set($event)"
+    [size]="size()"
+    [inputId]="linkInputId()"
+    (apply)="applyLink()"
+    (cancel)="closeLinkPopover(true)"
+/>
+}
+
+<ds-rich-text-footer
+    [wordCount]="wordCount()"
+    [charCount]="charCount()"
+    [showCounts]="showCounts()"
+    [showSource]="showSource()"
+    [sourceVisible]="sourceVisible()"
+    [currentHtml]="currentHtml()"
+    [size]="size()"
+    (toggleSource)="toggleSource()"
+/>

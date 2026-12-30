@@ -59,7 +59,7 @@
 - Signals and `computed()` used for state; `inject()` used for DI.
 - Native control flow and `class`/`style` bindings used instead of `ngClass`/`ngStyle`.
 - Date and time behavior uses `DateService` and `dsDate`; no native Date APIs, direct Luxon, or `DatePipe` logic in TypeScript.
-- Large or multi-responsibility components are split into focused subcomponents under `<component-family>/component/<subcomponent-name>/` folders, with colocated `.html` and `.scss` files and the parent component remaining the public entry point.
+- Large or multi-responsibility components are split into focused subcomponents under `<component-family>/components/<subcomponent-name>/` folders, with colocated `.html` and `.scss` files and the parent component remaining the public entry point.
 - Templates and styles kept in `.html` and `.scss` files with relative `templateUrl` and `styleUrl`, except template-free primitives.
 - Component SCSS loads `@use "index" as ds;` from `@design-system/styles` and uses shared mixins and functions for focus rings, surfaces, tones, typography, transitions, reduced motion, breakpoints, and density-relative sizes.
 - Component SCSS does not duplicate focus ring, tone map, surface, typography, reset, or transition recipes.

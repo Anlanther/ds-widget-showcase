@@ -1,0 +1,37 @@
+@use "index" as ds;
+@use "../tree-select-list.shared" as list;
+
+.ds-tree-select__list {
+    @include list.list;
+}
+
+.ds-tree-select__row {
+    @include list.row;
+    @include list.row-hover;
+}
+
+.ds-tree-select__toggle,
+.ds-tree-select__toggle-spacer {
+    @include list.toggle-controls;
+}
+
+.ds-tree-select__toggle {
+    @include list.toggle;
+    @include list.toggle-hover;
+    @include list.toggle-focus;
+}
+
+.ds-tree-select__option {
+    @include list.option;
+    @include list.option-focus;
+    @include list.option-disabled;
+}
+
+.ds-tree-select__option-label {
+    @include list.option-label;
+}
+
+.ds-tree-select__check {
+    flex: none;
+    color: var(--ds-color-primary);
+}

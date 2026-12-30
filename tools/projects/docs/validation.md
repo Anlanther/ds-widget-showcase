@@ -53,7 +53,7 @@ Internal modules are grouped into `composition/`, `launch/`, `ownership/`, `pilo
 ## Related docs
 
 See [app-categories.md](../../../configuration/docs/app-categories.md) for the app category registry schema, canonical labels, accent mapping and change procedure.
-See [domain-ownership.md](../../../configuration/docs/domain-ownership.md) for the domain taxonomy, registry schema and review rules.
+See [domain-ownership.md](../../../configuration/docs/domain-ownership.md) for the registry schema and review rules and [domain-taxonomy.md](../../../configuration/docs/domain-taxonomy.md) for the domain taxonomy.
 See [widget-onboarding.md](../../../configuration/docs/widget-onboarding.md) for the onboarding sequence that runs these checks.
 See [releases.md](../../releases/docs/releases.md) for release descriptor, pointer and catalogue compatibility validation.
 See [launch-gates.md](../../../configuration/docs/launch-gates.md) for launch-gate policy, pilot measurements and workflow-only project onboarding.

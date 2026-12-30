@@ -1,0 +1,123 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+}
+
+.ds-tree-select__control {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-height: var(--ds-control-height);
+    @include ds.touch-target;
+    border: 1px solid var(--ds-color-border-strong);
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-color-surface);
+    color: var(--ds-color-text);
+    transition:
+        border-color var(--ds-motion-duration-fast)
+            var(--ds-motion-easing-standard),
+        box-shadow var(--ds-motion-duration-fast)
+            var(--ds-motion-easing-standard);
+}
+
+.ds-tree-select__control:focus-within,
+.ds-tree-select__control--open {
+    border-color: var(--ds-color-primary);
+    box-shadow: var(--ds-shadow-focus);
+}
+
+.ds-tree-select__control--invalid {
+    border-color: var(--ds-color-danger);
+}
+
+.ds-tree-select__control--invalid:focus-within,
+.ds-tree-select__control--invalid.ds-tree-select__control--open {
+    border-color: var(--ds-color-danger);
+    box-shadow: 0 0 0 3px
+        color-mix(in srgb, var(--ds-color-danger) 20%, transparent);
+}
+
+.ds-tree-select__control--disabled {
+    opacity: 0.55;
+}
+
+.ds-tree-select__trigger {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-2);
+    flex: 1;
+    min-width: 0;
+    min-height: calc(var(--ds-control-height) - 2px);
+    @include ds.touch-target;
+    padding: 0 var(--ds-space-1) 0 var(--ds-control-padding-x);
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: var(--ds-font-size-md);
+    line-height: 1.2;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ds-tree-select__trigger:focus {
+    outline: none;
+}
+
+.ds-tree-select__trigger:disabled {
+    cursor: not-allowed;
+}
+
+.ds-tree-select__value {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ds-tree-select__value--placeholder {
+    color: var(--ds-color-text-subtle);
+}
+
+.ds-tree-select__chevron {
+    flex: none;
+    color: var(--ds-color-text-subtle);
+    transition: transform var(--ds-motion-duration-fast)
+        var(--ds-motion-easing-standard);
+}
+
+.ds-tree-select__chevron--open {
+    transform: rotate(180deg);
+}
+
+.ds-tree-select__clear {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--ds-control-height) - 4px);
+    height: calc(var(--ds-control-height) - 4px);
+    @include ds.touch-target-square;
+    margin-inline-end: var(--ds-space-1);
+    padding: 0;
+    flex: none;
+    border: none;
+    border-radius: var(--ds-radius-full);
+    background: transparent;
+    color: var(--ds-color-text-muted);
+    cursor: pointer;
+}
+
+@include ds.hover-capable {
+    .ds-tree-select__clear:hover {
+        background: var(--ds-color-surface-sunken);
+        color: var(--ds-color-text);
+    }
+}
+
+.ds-tree-select__clear:focus-visible {
+    @include ds.focus-ring(1px, false);
+}

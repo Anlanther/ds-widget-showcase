@@ -56,7 +56,7 @@ Each record is validated through one shared boundary and covered by positive and
 
 Endpoint paths, authorization rules, revision conflicts and response details live in [local-backend.md](../../tools/local-backend/docs/local-backend.md).
 The release tooling and test commands live in [releases.md](../../tools/releases/docs/releases.md).
-The deployed catalogue smoke suite lives in [testing.md](../../docs/testing.md#widget-release-coverage) and runs with `npm run test:release`.
+The deployed catalogue smoke suite lives in [test-suite-coverage.md](../../docs/test-suite-coverage.md#widget-release-coverage) and runs with `npm run test:release`.
 
 ## Related documents
 

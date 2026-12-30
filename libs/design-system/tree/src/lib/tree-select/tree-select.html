@@ -7,58 +7,26 @@
     </span>
     }
 
-    <div
-        class="ds-tree-select__control"
-        [class.ds-tree-select__control--open]="open()"
-        [class.ds-tree-select__control--invalid]="isInvalid()"
-        [class.ds-tree-select__control--disabled]="isDisabled()"
-    >
-        <button
-            #triggerEl
-            type="button"
-            class="ds-tree-select__trigger"
-            role="combobox"
-            aria-haspopup="dialog"
-            [id]="triggerId()"
-            [attr.aria-expanded]="open()"
-            [attr.aria-controls]="open() ? panelId : null"
-            [attr.aria-labelledby]="label() ? labelId : null"
-            [attr.aria-label]="label() ? null : (ariaLabel() ?? null)"
-            [attr.aria-required]="required() ? 'true' : null"
-            [attr.aria-invalid]="isInvalid() ? 'true' : null"
-            [attr.aria-readonly]="readonly() ? 'true' : null"
-            [disabled]="isDisabled()"
-            (click)="onTriggerClick()"
-            (keydown)="onTriggerKeydown($event)"
-            (focus)="onTriggerFocus($event)"
-            (blur)="onTriggerBlur($event)"
-        >
-            <span
-                class="ds-tree-select__value"
-                [class.ds-tree-select__value--placeholder]="!hasValue()"
-            >
-                {{ displayText() }}
-            </span>
-            <ds-icon
-                class="ds-tree-select__chevron"
-                [class.ds-tree-select__chevron--open]="open()"
-                name="chevron-down"
-                size="sm"
-                aria-hidden="true"
-            />
-        </button>
-
-        @if (showClear()) {
-        <button
-            type="button"
-            class="ds-tree-select__clear"
-            [attr.aria-label]="clearLabel()"
-            (click)="$event.stopPropagation(); clear()"
-        >
-            <ds-icon name="x" size="sm" aria-hidden="true" />
-        </button>
-        }
-    </div>
+    <ds-tree-select-trigger
+        [triggerId]="triggerId()"
+        [open]="open()"
+        [disabled]="isDisabled()"
+        [invalid]="isInvalid()"
+        [readonly]="readonly()"
+        [required]="required()"
+        [hasValue]="hasValue()"
+        [displayText]="displayText()"
+        [labelledBy]="label() ? labelId : null"
+        [ariaLabel]="label() ? null : (ariaLabel() ?? null)"
+        [panelId]="panelId"
+        [showClear]="showClear()"
+        [clearLabel]="clearLabel()"
+        (triggerClicked)="onTriggerClick()"
+        (triggerKeydown)="onTriggerKeydown($event)"
+        (focused)="onTriggerFocus($event)"
+        (blurred)="onTriggerBlur($event)"
+        (clearRequested)="clear()"
+    />
 
     @if (error()) {
     <p
@@ -73,196 +41,27 @@
 </div>
 
 <ng-template #overlayTemplate>
-    <div
-        class="ds-tree-select__panel"
-        [id]="panelId"
-        role="dialog"
-        aria-label="Choose option"
-    >
-        @if (showFilter()) {
-        <ds-input
-            class="ds-tree-select__search"
-            [id]="searchId"
-            [ariaLabel]="filterLabel()"
-            [placeholder]="filterPlaceholder()"
-            prefixIcon="search"
-            [clearable]="true"
-            [size]="size()"
-            [disabled]="isDisabled()"
-            [value]="query()"
-            (valueChange)="query.set($event)"
-        />
-        }
-
-        @if (isEmpty()) {
-        <div class="ds-tree-select__empty">{{ emptyMessage() }}</div>
-        } @else if (multiple()) {
-        <ul
-            class="ds-tree-select__list"
-            role="tree"
-            aria-multiselectable="true"
-            [attr.aria-label]="ariaLabel() ?? 'Options'"
-            [style.max-height]="maxHeight()"
-        >
-            @for (node of multiRows(); track node.id) {
-            <li
-                class="ds-tree-select__row"
-                role="treeitem"
-                [attr.aria-level]="node.level + 1"
-                [attr.aria-expanded]="node.isLeaf ? null : node.isExpanded"
-                [attr.aria-checked]="
-                    node.isIndeterminate
-                        ? 'mixed'
-                        : node.isChecked
-                          ? 'true'
-                          : 'false'
-                "
-                [attr.aria-disabled]="node.isDisabled ? 'true' : null"
-                [style.--ds-tree-level]="node.level"
-            >
-                @if (node.isLeaf) {
-                <span class="ds-tree-select__toggle-spacer" aria-hidden="true"
-                ></span>
-                } @else {
-                <button
-                    type="button"
-                    class="ds-tree-select__toggle"
-                    tabindex="-1"
-                    [attr.aria-label]="
-                        node.isExpanded ? 'Collapse ' : 'Expand ' + node.name
-                    "
-                    (click)="toggleExpanded(node.id)"
-                >
-                    <ds-icon
-                        [name]="
-                            node.isExpanded ? 'chevron-down' : 'chevron-right'
-                        "
-                        size="sm"
-                        aria-hidden="true"
-                    />
-                </button>
-                }
-                <button
-                    type="button"
-                    class="ds-tree-select__option"
-                    role="checkbox"
-                    [attr.aria-checked]="
-                        node.isIndeterminate
-                            ? 'mixed'
-                            : node.isChecked
-                              ? 'true'
-                              : 'false'
-                    "
-                    [disabled]="
-                        node.isDisabled || isDisabled() || readonly()
-                    "
-                    (click)="toggleMulti(node.id)"
-                >
-                    <span
-                        class="ds-tree-select__checkbox"
-                        [class.ds-tree-select__checkbox--checked]="
-                            node.isChecked
-                        "
-                        [class.ds-tree-select__checkbox--indeterminate]="
-                            node.isIndeterminate
-                        "
-                        aria-hidden="true"
-                    >
-                        @if (node.isIndeterminate) {
-                        <span class="ds-tree-select__dash"></span>
-                        } @else if (node.isChecked) {
-                        <ds-icon name="check" size="sm" />
-                        }
-                    </span>
-                    <span class="ds-tree-select__option-label">
-                        {{ node.name }}
-                    </span>
-                    @if (showCounts() && !node.isLeaf) {
-                    <span class="ds-tree-select__count">
-                        ({{ node.selectedCount }}/{{ node.totalCount }})
-                    </span>
-                    }
-                </button>
-            </li>
-            }
-        </ul>
-        @if (showSummary()) {
-        <div class="ds-tree-select__summary">
-            <ds-checkbox-tree-summary
-                [selection]="multiSelection()"
-                [size]="size()"
-            />
-        </div>
-        } } @else {
-        <ul
-            class="ds-tree-select__list"
-            role="tree"
-            [attr.aria-label]="ariaLabel() ?? 'Options'"
-            [style.max-height]="maxHeight()"
-        >
-            @for (row of singleRows(); track row.id) {
-            <li
-                class="ds-tree-select__row"
-                role="treeitem"
-                [attr.aria-level]="row.level + 1"
-                [attr.aria-expanded]="row.isLeaf ? null : row.isExpanded"
-                [attr.aria-selected]="isSelected(row.id)"
-                [attr.aria-disabled]="
-                    row.node.data.disabled ? 'true' : null
-                "
-                [style.--ds-tree-level]="row.level"
-            >
-                @if (row.hasChildren) {
-                <button
-                    type="button"
-                    class="ds-tree-select__toggle"
-                    tabindex="-1"
-                    [attr.aria-label]="
-                        row.isExpanded
-                            ? 'Collapse ' + row.node.data.name
-                            : 'Expand ' + row.node.data.name
-                    "
-                    (click)="toggleExpanded(row.id)"
-                >
-                    <ds-icon
-                        [name]="
-                            row.isExpanded ? 'chevron-down' : 'chevron-right'
-                        "
-                        size="sm"
-                        aria-hidden="true"
-                    />
-                </button>
-                } @else {
-                <span
-                    class="ds-tree-select__toggle-spacer"
-                    aria-hidden="true"
-                ></span>
-                }
-                <button
-                    type="button"
-                    class="ds-tree-select__option"
-                    [disabled]="
-                        row.node.data.disabled ||
-                        isDisabled() ||
-                        readonly()
-                    "
-                    (click)="selectSingle(row.node.data)"
-                >
-                    <span class="ds-tree-select__option-label">
-                        {{ row.node.data.name }}
-                    </span>
-                    @if (isSelected(row.id)) {
-                    <ds-icon
-                        class="ds-tree-select__check"
-                        name="check"
-                        size="sm"
-                        aria-hidden="true"
-                    />
-                    }
-                </button>
-            </li>
-            }
-        </ul>
-        }
-    </div>
+    <ds-tree-select-panel
+        [panelId]="panelId"
+        [searchId]="searchId"
+        [nodes]="nodes()"
+        [selectedIds]="selectedIds()"
+        [(query)]="query"
+        [(expandedIds)]="expandedIds"
+        [multiple]="multiple()"
+        [showFilter]="showFilter()"
+        [showSummary]="showSummary()"
+        [showCounts]="showCounts()"
+        [filterLabel]="filterLabel()"
+        [filterPlaceholder]="filterPlaceholder()"
+        [emptyText]="emptyText()"
+        [noResultsText]="noResultsText()"
+        [maxHeight]="maxHeight()"
+        [size]="size()"
+        [disabled]="isDisabled()"
+        [readonly]="readonly()"
+        [ariaLabel]="ariaLabel()"
+        (singleSelected)="selectSingle($event)"
+        (multiChanged)="onMultiChanged($event)"
+    />
 </ng-template>

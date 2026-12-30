@@ -1,0 +1,68 @@
+@use "index" as ds;
+@use "../tree-select-list.shared" as list;
+
+.ds-tree-select__list {
+    @include list.list;
+}
+
+.ds-tree-select__row {
+    @include list.row;
+    @include list.row-hover;
+}
+
+.ds-tree-select__toggle,
+.ds-tree-select__toggle-spacer {
+    @include list.toggle-controls;
+}
+
+.ds-tree-select__toggle {
+    @include list.toggle;
+    @include list.toggle-hover;
+    @include list.toggle-focus;
+}
+
+.ds-tree-select__option {
+    @include list.option;
+    @include list.option-focus;
+    @include list.option-disabled;
+}
+
+.ds-tree-select__option-label {
+    @include list.option-label;
+}
+
+.ds-tree-select__checkbox {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-icon-size-lg);
+    height: var(--ds-icon-size-lg);
+    flex: none;
+    border: 1px solid var(--ds-color-border-strong);
+    border-radius: var(--ds-radius-xs);
+    background: var(--ds-color-surface);
+    color: var(--ds-color-on-primary);
+    @include ds.transition(background-color, border-color);
+}
+
+.ds-tree-select__checkbox--checked,
+.ds-tree-select__checkbox--indeterminate {
+    border-color: var(--ds-color-primary);
+    background: var(--ds-color-primary);
+}
+
+.ds-tree-select__dash {
+    width: 55%;
+    height: max(2px, calc(var(--ds-icon-size-sm) * 0.18));
+    border-radius: var(--ds-radius-full);
+    background: currentColor;
+}
+
+.ds-tree-select__count {
+    margin-inline-start: auto;
+    color: var(--ds-color-text-muted);
+    font-size: var(--ds-font-size-sm);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}

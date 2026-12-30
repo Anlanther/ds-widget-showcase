@@ -1,4 +1,5 @@
 import type {
+    DsRichTextCommand,
     DsRichTextEditorChange,
     DsRichTextEditorFormat,
 } from "./rich-text-editor.types";
@@ -420,4 +421,194 @@ export function valueToEditorHtml(
     return format === "markdown"
         ? markdownToHtml(value)
         : sanitizeRichTextHtml(value);
+}
+
+const RICH_TEXT_COMMAND_ACTIONS: Partial<Record<DsRichTextCommand, string>> = {
+    undo: "undo",
+    redo: "redo",
+    bold: "bold",
+    italic: "italic",
+    underline: "underline",
+    strikethrough: "strikeThrough",
+    bulletList: "insertUnorderedList",
+    orderedList: "insertOrderedList",
+};
+
+export function executeRichTextCommand(command: DsRichTextCommand): void {
+    if (command === "removeFormat") {
+        document.execCommand("removeFormat");
+        document.execCommand("formatBlock", false, "<p>");
+        return;
+    }
+    const action = RICH_TEXT_COMMAND_ACTIONS[command];
+    if (action) {
+        document.execCommand(action);
+    }
+}
+
+export function selectionInEditor(editor: HTMLElement | null): boolean {
+    const selection = window.getSelection();
+    if (!editor || !selection || selection.rangeCount === 0) {
+        return false;
+    }
+    return editor.contains(selection.getRangeAt(0).commonAncestorContainer);
+}
+
+export function saveEditorSelection(editor: HTMLElement | null): Range | null {
+    const selection = window.getSelection();
+    if (!editor || !selection || selection.rangeCount === 0) {
+        return null;
+    }
+    const range = selection.getRangeAt(0);
+    return editor.contains(range.commonAncestorContainer)
+        ? range.cloneRange()
+        : null;
+}
+
+export function restoreEditorSelection(
+    editor: HTMLElement | null,
+    range: Range | null,
+): void {
+    if (!editor) {
+        return;
+    }
+    editor.focus();
+    const selection = window.getSelection();
+    if (!selection) {
+        return;
+    }
+    selection.removeAllRanges();
+    if (range) {
+        selection.addRange(range);
+        return;
+    }
+    const next = document.createRange();
+    next.selectNodeContents(editor);
+    next.collapse(false);
+    selection.addRange(next);
+}
+
+export function findCurrentRichTextLink(): HTMLAnchorElement | null {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) {
+        return null;
+    }
+    let node: Node | null = selection.anchorNode;
+    if (!node) {
+        return null;
+    }
+    if (node.nodeType === Node.TEXT_NODE) {
+        node = node.parentElement;
+    }
+    return node instanceof Element ? node.closest("a") : null;
+}
+
+function currentBlockTag(editor: HTMLElement | null): string {
+    const selection = window.getSelection();
+    if (!editor || !selection || selection.rangeCount === 0) {
+        return "p";
+    }
+    let node: Node | null = selection.anchorNode;
+    if (!node || !editor.contains(node)) {
+        return "p";
+    }
+    if (node.nodeType === Node.TEXT_NODE) {
+        node = node.parentElement;
+    }
+    if (!(node instanceof Element)) {
+        return "p";
+    }
+    const block = node.closest("h2, h3, blockquote, pre, p, li");
+    if (!block || !editor.contains(block)) {
+        return "p";
+    }
+    const tag = block.tagName.toLowerCase();
+    return ["h2", "h3", "blockquote", "pre"].includes(tag) ? tag : "p";
+}
+
+const TOOLBAR_STATE_COMMANDS: Readonly<Record<string, string>> = {
+    bold: "bold",
+    italic: "italic",
+    underline: "underline",
+    strikethrough: "strikeThrough",
+    bulletList: "insertUnorderedList",
+    orderedList: "insertOrderedList",
+};
+
+function queryCommandState(command: string): boolean {
+    try {
+        return document.queryCommandState(command);
+    } catch {
+        return false;
+    }
+}
+
+export interface RichTextToolbarState {
+    readonly activeCommands: ReadonlySet<string>;
+    readonly blockTag: string;
+}
+
+export function readRichTextToolbarState(
+    editor: HTMLElement | null,
+): RichTextToolbarState {
+    const activeCommands = new Set<string>();
+    for (const [command, stateCommand] of Object.entries(
+        TOOLBAR_STATE_COMMANDS,
+    )) {
+        if (queryCommandState(stateCommand)) {
+            activeCommands.add(command);
+        }
+    }
+    return { activeCommands, blockTag: currentBlockTag(editor) };
+}
+
+export function normalizeRichTextLinkUrl(value: string): string | null {
+    const url = value.trim();
+    if (!url) {
+        return null;
+    }
+    return isSafeRichTextHref(url) ? url : "https://" + url.replace(/^\/+/, "");
+}
+
+export function applyRichTextLink(url: string): void {
+    const selection = window.getSelection();
+    const range =
+        selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
+    if (!range || range.collapsed) {
+        document.execCommand(
+            "insertHTML",
+            false,
+            `<a href="${escapeHtml(url)}">${escapeHtml(url)}</a>`,
+        );
+        return;
+    }
+    document.execCommand("createLink", false, url);
+}
+
+export type RichTextEditorShortcut = "link" | "closeLink";
+
+export function richTextKeyboardShortcut(
+    event: KeyboardEvent,
+    linkPopoverOpen: boolean,
+): RichTextEditorShortcut | null {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        return "link";
+    }
+    if (event.key === "Escape" && linkPopoverOpen) {
+        return "closeLink";
+    }
+    return null;
+}
+
+export function richTextPasteContent(event: ClipboardEvent): string {
+    const data = event.clipboardData;
+    if (!data) {
+        return "";
+    }
+    const html = data.getData("text/html");
+    const text = data.getData("text/plain");
+    if (html) {
+        return sanitizeRichTextHtml(html);
+    }
+    return text ? escapeHtml(text).replace(/\n/g, "<br>") : "";
 }

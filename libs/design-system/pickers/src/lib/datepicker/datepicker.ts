@@ -15,8 +15,8 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import { DsSize } from "@design-system/tokens";
 import { DsOverlayRef, DsOverlayService } from "@design-system/overlays";
-import { DsDatepickerContent } from "./component/datepicker-content/datepicker-content";
-import { DsDatepickerTrigger } from "./component/datepicker-trigger/datepicker-trigger";
+import { DsDatepickerContent } from "./components/datepicker-content/datepicker-content";
+import { DsDatepickerTrigger } from "./components/datepicker-trigger/datepicker-trigger";
 import { DsDatepickerMode, DsDatepickerValue } from "./datepicker.types";
 import {
     formatDisplayDate,

@@ -1,0 +1,52 @@
+<div
+    class="ds-tree-select__control"
+    [class.ds-tree-select__control--open]="open()"
+    [class.ds-tree-select__control--invalid]="invalid()"
+    [class.ds-tree-select__control--disabled]="disabled()"
+>
+    <button
+        #triggerEl
+        type="button"
+        class="ds-tree-select__trigger"
+        role="combobox"
+        aria-haspopup="dialog"
+        [id]="triggerId()"
+        [attr.aria-expanded]="open()"
+        [attr.aria-controls]="open() ? panelId() : null"
+        [attr.aria-labelledby]="labelledBy()"
+        [attr.aria-label]="ariaLabel()"
+        [attr.aria-required]="required() ? 'true' : null"
+        [attr.aria-invalid]="invalid() ? 'true' : null"
+        [attr.aria-readonly]="readonly() ? 'true' : null"
+        [disabled]="disabled()"
+        (click)="onTriggerClick()"
+        (keydown)="onTriggerKeydown($event)"
+        (focus)="onTriggerFocus($event)"
+        (blur)="onTriggerBlur($event)"
+    >
+        <span
+            class="ds-tree-select__value"
+            [class.ds-tree-select__value--placeholder]="!hasValue()"
+        >
+            {{ displayText() }}
+        </span>
+        <ds-icon
+            class="ds-tree-select__chevron"
+            [class.ds-tree-select__chevron--open]="open()"
+            name="chevron-down"
+            size="sm"
+            aria-hidden="true"
+        />
+    </button>
+
+    @if (showClear()) {
+    <button
+        type="button"
+        class="ds-tree-select__clear"
+        [attr.aria-label]="clearLabel()"
+        (click)="onClearClick($event)"
+    >
+        <ds-icon name="x" size="sm" aria-hidden="true" />
+    </button>
+    }
+</div>

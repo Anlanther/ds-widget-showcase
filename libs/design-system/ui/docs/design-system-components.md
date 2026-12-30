@@ -1,75 +1,27 @@
 # Design System Components
 
-Every component is standalone, uses the default `OnPush` change detection, uses signal inputs and outputs, and is split into `.ts`, `.html`, and `.scss` files.
+Every component is standalone, uses the default `OnPush` change detection, uses signal inputs and outputs, and keeps `.ts`, `.html`, and `.scss` files with relative `templateUrl` and `styleUrl` paths.
 Components consume semantic token CSS custom properties and must render correctly with every token library exposed by `@design-system/tokens`.
-Components are previewed through colocated `.stories.ts` files in the shared workspace Storybook with `@storybook/addon-docs`, global autodocs, and built-in Actions; see [storybook.md](../../../../docs/storybook.md).
-Templates and styles use `templateUrl` and `styleUrl` paths relative to the component TypeScript file.
+Components are previewed through colocated `.stories.ts` files in the shared workspace Storybook; see [storybook.md](../../../../docs/storybook.md).
+Authoring workflow rules live in [design-system-development.md](../../../../docs/design-system-development.md), and the package map and dependency graph in [design-system.md](../../../../docs/design-system.md).
+
+Components that accept `size: DsSize` inherit the surrounding density when it is omitted; explicit `size="sm" | "md" | "lg"` values apply a local density scale for that component, and component tables below omit that shared row.
 
 ## Packages
 
-`@design-system/ui` exports the provider, service, density directive, token and icon re-exports, and the core primitives documented on this page.
-Container, structure, status, and display components are documented in [design-system-components-containers.md](./design-system-components-containers.md), and chat primitives in [design-system-components-chat.md](./design-system-components-chat.md).
-Core primitives:
+`@design-system/ui` exports the provider, service, density directive, token and icon re-exports, and the components documented on this page and its sibling pages.
+This page documents the core primitives: `ds-icon`, `ds-spinner`, `ds-button`, `ds-icon-button`, `ds-drag-handle`, `ds-badge`, `ds-avatar`, and `ds-switch-indicator`.
+The container and structure components in [design-system-components-containers.md](./design-system-components-containers.md) are `ds-card`, `ds-definition-list`, `ds-key-metrics`, `ds-key-metric`, and `ds-header`.
+The display and feedback components in [design-system-components-display.md](./design-system-components-display.md) are `ds-icon-tile`, `ds-empty-state`, `ds-banner`, `ds-page-header`, `ds-progress`, and `ds-ripple`.
+The chat primitives in [design-system-components-chat.md](./design-system-components-chat.md) are `ds-message-bubble` and `ds-typing-indicator`.
 
-- `ds-icon`
-- `ds-spinner`
-- `ds-button`
-- `ds-icon-button`
-- `ds-drag-handle`
-- `ds-badge`
-- `ds-avatar`
-- `ds-switch-indicator`
-- `ds-card`
-- `ds-key-metrics`
-- `ds-key-metric`
-- `ds-definition-list`
-- `ds-header`
-- `ds-icon-tile`
-- `ds-empty-state`
-- `ds-banner`
-- `ds-page-header`
-- `ds-progress`
-- `ds-ripple`
-
-The package also exports `ds-card`, `ds-key-metrics`, `ds-key-metric`, `ds-definition-list`, `ds-header`, `ds-icon-tile`, `ds-empty-state`, `ds-banner`, `ds-page-header`, `ds-progress`, `ds-ripple`, `ds-message-bubble`, and `ds-typing-indicator`; see the linked component documents.
-
-Other component families live in separate design system packages so teams can own, build, and release them independently:
-
-| Package                     | Contents                                                                                                                                                                                                           | Documentation                                                                                          |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `@design-system/navigation` | `ds-tabs`, `ds-tab-bar`, `ds-nav-list`, `ds-list`, `ds-list-item`, `ds-stepper`, `ds-step`                                                                                                                         | [design-system-components-navigation.md](../../navigation/docs/design-system-components-navigation.md) |
-| `@design-system/forms`      | `ds-input`, `ds-toggle`, `ds-checkbox`, `ds-radio-group`, `ds-button-toggle-group`, `ds-chip`, `ds-chip-list`, `ds-slider`, `ds-select`, `ds-autocomplete`, `ds-file-upload`, `ds-composer`, `ds-rich-text-editor` | [design-system-components-forms.md](../../forms/docs/design-system-components-forms.md)                |
-| `@design-system/data`       | `ds-sort-header`, `ds-table`, `ds-tree-table`, `ds-grouped-table`, `ds-paginator`                                                                                                                                  | [design-system-components-data.md](../../data/docs/design-system-components-data.md)                   |
-| `@design-system/tree`       | `ds-tree`, `ds-checkbox-tree`, `ds-checkbox-tree-summary`, `ds-tree-select`                                                                                                                                        | [design-system-components-tree.md](../../tree/docs/design-system-components-tree.md)                   |
-| `@design-system/overlays`   | `ds-menu`, `ds-popover`, `ds-dialog`, `ds-bottom-sheet`, `ds-snackbar`, `[dsTooltip]`, `[dsHoverCard]`, `ds-citation-chip`, `DsOverlayService`, `DsSnackbarService`                                                | [design-system-components-overlays.md](../../overlays/docs/design-system-components-overlays.md)       |
-| `@design-system/layout`     | `ds-stack`, `ds-inline`, `ds-divider`, `ds-toolbar`, `ds-grid-list`, `ds-grid-tile`, `ds-sidenav`, `ds-sidenav-container`                                                                                          | [design-system-components-layout.md](../../layout/docs/design-system-components-layout.md)             |
-| `@design-system/disclosure` | `ds-accordion`, `ds-expansion-panel`                                                                                                                                                                               | [design-system-components-disclosure.md](../../disclosure/docs/design-system-components-disclosure.md) |
-| `@design-system/pickers`    | `ds-datepicker`, `ds-calendar`, `ds-timepicker`                                                                                                                                                                    | [design-system-components-pickers.md](../../pickers/docs/design-system-components-pickers.md)          |
-| `@design-system/pipes`      | `dsDate`                                                                                                                                                                                                           | [design-system-components-pipes.md](../../pipes/docs/design-system-components-pipes.md)                |
-
-```ts
-import { DsButton, DsCard } from "@design-system/ui";
-import { DsInput, DsToggle } from "@design-system/forms";
-import { DsDivider, DsToolbar } from "@design-system/layout";
-import { DsMenu, DsMenuItem } from "@design-system/overlays";
-import { DsTable, DsPaginator } from "@design-system/data";
-import { DsAccordion } from "@design-system/disclosure";
-import { DsDatepicker } from "@design-system/pickers";
-import { DsDatePipe } from "@design-system/pipes";
-import { DsTree } from "@design-system/tree";
-```
-
-Components that accept `size` inherit the surrounding density when it is omitted.
-Explicit `size="sm" | "md" | "lg"` values apply a local density scale for that component.
+Other component families live in separate design system packages with the same conventions; see the package map and dependency graph in [design-system.md](../../../../docs/design-system.md#packages) and each package's `docs/design-system-components-*.md`.
 
 ## Responsive and touch utilities
 
-- `DsMediaQueryService` exposes cached signal-based `matches(query)` results for component logic that must switch rendering structure, using the breakpoint query helpers from `@design-system/tokens`.
-- Interactive components apply `--ds-touch-target-min` hit areas under `pointer: coarse`, and text-entry controls use `--ds-form-font-size-min` on coarse pointers and below `sm`.
-- Hover-only styling is gated behind `hover: hover` so touch taps do not leave sticky hover states.
-- `ds-button` and `ds-icon-button` apply touch target minimums on coarse pointers, and `ds-drag-handle` uses the shared square touch target.
-- Interactive `ds-card` keeps its overlay primary action across the card while header action and footer controls stay above it; card, button, icon-button, drag-handle, and badge hover styles are gated behind `hover: hover`.
-- The base reset applies `text-size-adjust: 100%` so mobile browsers do not inflate text unexpectedly.
+- `DsMediaQueryService` exposes cached signal-based `matches(query)` results for logic that must switch rendering structure, using the breakpoint query helpers from `@design-system/tokens`.
+- Interactive components apply `--ds-touch-target-min` hit areas under `pointer: coarse`, and `ds-drag-handle` uses the shared square touch target; the shared token and Sass helpers are listed in [design-system.md](../../../../docs/design-system.md#mobile-and-touch).
+- Hover-only styling on card, button, icon-button, drag-handle, and badge is gated behind `hover: hover` so touch taps do not leave sticky hover states; the base reset applies `text-size-adjust: 100%` so mobile browsers do not inflate text unexpectedly.
 
 ## Components
 
@@ -102,7 +54,6 @@ The spinner slows its animation under `prefers-reduced-motion: reduce`.
 | Kind   | Name           | Type                                                 | Notes                                                      |
 | ------ | -------------- | ---------------------------------------------------- | ---------------------------------------------------------- |
 | Input  | `variant`      | `primary \| secondary \| outline \| ghost \| danger` | Default `primary`.                                         |
-| Input  | `size`         | `DsSize`                                             | Inherits surrounding density when omitted.                 |
 | Input  | `type`         | `button \| submit \| reset`                          | Default `button`.                                          |
 | Input  | `disabled`     | `boolean`                                            | Default `false`.                                           |
 | Input  | `loading`      | `boolean`                                            | Default `false`; shows a spinner and disables interaction. |
@@ -124,7 +75,6 @@ The spinner slows its animation under `prefers-reduced-motion: reduce`.
 | Input  | `label`        | `string` (required)                         | Accessible button label.                             |
 | Input  | `variant`      | `DsButtonVariant`                           | Default `ghost`.                                     |
 | Input  | `shape`        | `circle \| square`                          | Default `circle`.                                    |
-| Input  | `size`         | `DsSize`                                    | Inherits surrounding density when omitted.           |
 | Input  | `type`         | `button \| submit \| reset`                 | Default `button`.                                    |
 | Input  | `disabled`     | `boolean`                                   | Default `false`.                                     |
 | Input  | `loading`      | `boolean`                                   | Shows a spinner and disables interaction.            |
@@ -153,7 +103,6 @@ When `label` is provided the component renders a keyboard-focusable `<button>` w
 | Input | `title`    | `string \| undefined` | Native tooltip on the interactive button.                                         |
 | Input | `disabled` | `boolean`             | Default `false`; disables the interactive button.                                 |
 | Input | `active`   | `boolean`             | Default `false`; shows the grabbing cursor and active surface while dragging.     |
-| Input | `size`     | `DsSize`              | Inherits surrounding density when omitted.                                        |
 
 The component exposes a `focus(options?)` method for returning focus to its interactive button programmatically.
 
@@ -162,7 +111,6 @@ The component exposes a `focus(options?)` method for returning focus to its inte
 | Kind   | Name          | Type                                                                    | Notes                                                     |
 | ------ | ------------- | ----------------------------------------------------------------------- | --------------------------------------------------------- |
 | Input  | `variant`     | `neutral \| primary \| success \| warning \| danger \| info \| outline` | Default `neutral`.                                        |
-| Input  | `size`        | `DsSize`                                                                | Inherits surrounding density when omitted.                |
 | Input  | `icon`        | `string`                                                                | Optional leading icon.                                    |
 | Input  | `dot`         | `boolean`                                                               | Shows a leading status dot.                               |
 | Input  | `pill`        | `boolean`                                                               | Default `true`; `false` uses the small radius.            |
@@ -176,7 +124,6 @@ The component exposes a `focus(options?)` method for returning focus to its inte
 | Kind  | Name        | Type                                                                   | Notes                                                            |
 | ----- | ----------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | Input | `name`      | `string` (required)                                                    | Used for initials and the default accessible label.              |
-| Input | `size`      | `DsSize`                                                               | Inherits surrounding density when omitted.                       |
 | Input | `tone`      | `primary \| accent \| success \| warning \| danger \| info \| neutral` | Default `primary`.                                               |
 | Input | `icon`      | `string`                                                               | Shows an icon instead of initials.                               |
 | Input | `status`    | `online \| away \| busy \| offline`                                    | Adds a status indicator and includes it in the accessible label. |
@@ -190,4 +137,3 @@ The host is decorative (`aria-hidden="true"`); the owning control provides the r
 | Kind  | Name      | Type      | Notes                                                       |
 | ----- | --------- | --------- | ----------------------------------------------------------- |
 | Input | `checked` | `boolean` | Default `false`; moves the thumb and switches the track on. |
-| Input | `size`    | `DsSize`  | Inherits surrounding density when omitted.                  |

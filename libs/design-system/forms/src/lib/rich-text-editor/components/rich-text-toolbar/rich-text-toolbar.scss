@@ -1,0 +1,59 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.ds-rich-text-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-space-1);
+    padding: var(--ds-space-2) var(--ds-space-4);
+    border-bottom: 1px solid var(--ds-color-border);
+    background: var(--ds-color-surface-muted);
+}
+
+.ds-rich-text-toolbar__divider {
+    flex: none;
+    width: 1px;
+    height: var(--ds-icon-size-md);
+    margin: 0 var(--ds-space-1);
+    background: var(--ds-color-border);
+}
+
+.ds-rich-text-toolbar__sr-only {
+    @include ds.visually-hidden;
+}
+
+.ds-rich-text-toolbar__block-select {
+    min-height: calc(var(--ds-control-height) + var(--ds-space-2));
+    padding: 0 var(--ds-space-2);
+    border: 1px solid var(--ds-color-border-strong);
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-color-surface);
+    color: var(--ds-color-text);
+    font-family: inherit;
+    font-size: var(--ds-font-size-sm);
+    line-height: 1.2;
+    cursor: pointer;
+
+    @include ds.form-text-size;
+}
+
+.ds-rich-text-toolbar__block-select:focus-visible {
+    @include ds.focus-ring(2px, true);
+}
+
+.ds-rich-text-toolbar__block-select:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+@include ds.pointer-coarse {
+    .ds-rich-text-toolbar__block-select {
+        min-height: var(--ds-touch-target-min);
+        font-size: var(--ds-form-font-size-min);
+    }
+}

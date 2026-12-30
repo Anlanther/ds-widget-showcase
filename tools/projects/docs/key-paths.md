@@ -32,7 +32,8 @@ Key paths:
 - `configuration/projects/` - one reviewed ownership record per project including shared package records.
 - `configuration/launch-gates.json` and `configuration/measurements/pilot.json` - reviewed launch gates, pilot evidence and measurement baseline.
 - `configuration/app-categories.json` and `configuration/docs/app-categories.md` - canonical category registry, accent mapping and change procedure.
-- `configuration/docs/domain-ownership.md` - domain taxonomy, registered projects, shared package records, ownership tags, CODEOWNERS rules, transfer, and access boundaries.
+- `configuration/docs/domain-ownership.md` - registered projects, shared package records, ownership tags, CODEOWNERS rules, transfer, and access boundaries.
+- `configuration/docs/domain-taxonomy.md` - provisional domain taxonomy and domain scope notes.
 - `configuration/docs/domain-onboarding.md` - domain and project placement rules, onboarding steps and pending onboarding.
 - `docs/repository-structure.md` and `docs/platform-architecture.md` - repository layout, directory and team boundaries, and end-to-end platform workings.
 - `configuration/docs/launch-gates.md` - launch-gate policy, pilot measurements, workflow-only project onboarding and review responsibilities.

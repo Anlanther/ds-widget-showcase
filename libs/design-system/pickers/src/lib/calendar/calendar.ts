@@ -13,7 +13,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import { DateService } from "@date-service/date-service";
 import { DsSize } from "@design-system/tokens";
 import { DsButton, DsIconButton } from "@design-system/ui";
-import { DsDatepickerCalendar } from "../datepicker/component/datepicker-calendar/datepicker-calendar";
+import { DsDatepickerCalendar } from "../datepicker/components/datepicker-calendar/datepicker-calendar";
 import {
     DsCalendarDay,
     DsDatepickerMode,

@@ -95,67 +95,6 @@
     overflow: hidden;
 }
 
-.ds-dialog__resize {
-    position: absolute;
-    z-index: 1;
-    touch-action: none;
-    background: transparent;
-
-    @include ds.pointer-coarse {
-        &::after {
-            content: "";
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: var(--ds-touch-target-min);
-            height: var(--ds-touch-target-min);
-            transform: translate(-50%, -50%);
-        }
-    }
-
-    &:focus-visible {
-        @include ds.focus-ring(2px, false);
-    }
-}
-
-.ds-dialog__resize--east {
-    top: 0;
-    right: 0;
-    bottom: var(--ds-space-5);
-    width: var(--ds-space-4);
-    cursor: ew-resize;
-}
-
-.ds-dialog__resize--south {
-    right: var(--ds-space-5);
-    bottom: 0;
-    left: 0;
-    height: var(--ds-space-4);
-    cursor: ns-resize;
-}
-
-.ds-dialog__resize--corner {
-    right: 0;
-    bottom: 0;
-    width: var(--ds-space-5);
-    height: var(--ds-space-5);
-    cursor: nwse-resize;
-
-    &::before {
-        content: "";
-        position: absolute;
-        right: var(--ds-space-1);
-        bottom: var(--ds-space-1);
-        width: var(--ds-space-4);
-        height: var(--ds-space-4);
-        border-right: 2px solid var(--ds-color-text-muted);
-        border-bottom: 2px solid var(--ds-color-text-muted);
-        border-end-end-radius: var(--ds-radius-sm);
-        opacity: 0.6;
-        pointer-events: none;
-    }
-}
-
 @keyframes ds-dialog-backdrop-in {
     from {
         opacity: 0;
@@ -181,17 +120,6 @@
     .ds-dialog {
         animation: none;
     }
-}
-
-.ds-dialog__header {
-    padding: var(--ds-card-padding);
-    border-bottom: 1px solid var(--ds-color-border);
-}
-
-.ds-dialog__header-actions {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--ds-space-2);
 }
 
 .ds-dialog__body {
@@ -260,10 +188,6 @@
 
     .ds-dialog__footer {
         @include ds.safe-area-padding-bottom(var(--ds-space-4));
-    }
-
-    .ds-dialog__resize {
-        display: none;
     }
 }
 

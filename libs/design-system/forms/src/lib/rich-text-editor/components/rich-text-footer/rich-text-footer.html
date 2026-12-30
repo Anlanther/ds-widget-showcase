@@ -1,0 +1,22 @@
+@if (showCounts() || showSource()) {
+<div class="ds-rich-text-footer">
+    @if (showCounts()) {
+    <div class="ds-rich-text-footer__counts">
+        <span>{{ wordCount() }} words</span>
+        <span aria-hidden="true">·</span>
+        <span>{{ charCount() }} characters</span>
+    </div>
+    } @if (showSource()) {
+    <ds-button
+        variant="ghost"
+        [size]="size()"
+        [pressed]="sourceVisible()"
+        (clicked)="toggleSource.emit()"
+    >
+        {{ sourceVisible() ? "Hide HTML" : "View HTML" }}
+    </ds-button>
+    }
+</div>
+} @if (showSource() && sourceVisible()) {
+<pre class="ds-rich-text-footer__source" aria-label="HTML source">{{ currentHtml() }}</pre>
+}

@@ -16,122 +16,24 @@ import {
     viewChild,
 } from "@angular/core";
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
-import { DsInput } from "@design-system/forms";
-import {
-    DsOverlayPlacement,
-    DsOverlayRef,
-    DsOverlayService,
-} from "@design-system/overlays";
+import { DsOverlayPlacement, DsOverlayService } from "@design-system/overlays";
 import { DsSize } from "@design-system/tokens";
-import { DsIcon } from "@design-system/ui";
-import {
-    DsTreeNode,
-    DsCheckboxTreeSelection,
-} from "../checkbox-tree/checkbox-tree.types";
-import {
-    buildCheckboxTreeModel,
-    buildVisibleCheckboxTree,
-    createCheckboxTreeSelection,
-    filterCheckboxTree,
-    toggleCheckboxTreeNode,
-    DsCheckboxTreeNodeView,
-} from "../checkbox-tree/checkbox-tree.utils";
-import { DsCheckboxTreeSummary } from "../checkbox-tree/component/checkbox-tree-summary/checkbox-tree-summary";
-import {
-    DsHierarchyNode,
-    DsHierarchyViewNode,
-    buildHierarchyView,
-} from "../core/hierarchy-core";
+import { DsTreeNode } from "../checkbox-tree/checkbox-tree.types";
+import { DsTreeSelectPanel } from "./components/tree-select-panel/tree-select-panel";
+import { DsTreeSelectTrigger } from "./components/tree-select-trigger/tree-select-trigger";
+import { DsTreeSelectOverlay } from "./tree-select-overlay";
 import type { DsTreeSelectValue } from "./tree-select.types";
+import {
+    nodeIndex,
+    normalizeSelectedIds,
+    normalizeWriteValue,
+} from "./tree-select.utils";
 
 let nextTreeSelectId = 0;
 
-function nodeIndex(nodes: readonly DsTreeNode[]): Map<string, DsTreeNode> {
-    const index = new Map<string, DsTreeNode>();
-    const visit = (list: readonly DsTreeNode[]): void => {
-        for (const node of list) {
-            index.set(node.id, node);
-            if (node.children?.length) {
-                visit(node.children);
-            }
-        }
-    };
-    visit(nodes);
-    return index;
-}
-
-function filterTree(
-    nodes: readonly DsTreeNode[],
-    term: string,
-): readonly DsTreeNode[] {
-    if (!term) {
-        return nodes;
-    }
-    const filtered: DsTreeNode[] = [];
-    for (const node of nodes) {
-        if (node.name.toLowerCase().includes(term)) {
-            filtered.push(node);
-            continue;
-        }
-        const children = filterTree(node.children ?? [], term);
-        if (children.length > 0) {
-            filtered.push({ ...node, children });
-        }
-    }
-    return filtered;
-}
-
-function collectBranchIds(nodes: readonly DsTreeNode[]): string[] {
-    const ids: string[] = [];
-    const visit = (list: readonly DsTreeNode[]): void => {
-        for (const node of list) {
-            if (node.children?.length) {
-                ids.push(node.id);
-                visit(node.children);
-            }
-        }
-    };
-    visit(nodes);
-    return ids;
-}
-
-function toHierarchyNodes(
-    nodes: readonly DsTreeNode[],
-): readonly DsHierarchyNode<DsTreeNode>[] {
-    return nodes.map((node) => ({
-        id: node.id,
-        data: node,
-        disabled: node.disabled,
-        children: node.children?.length
-            ? toHierarchyNodes(node.children)
-            : undefined,
-    }));
-}
-
-function normalizeSelectedIds(
-    value: DsTreeSelectValue,
-    multiple: boolean,
-): readonly string[] {
-    if (multiple) {
-        if (Array.isArray(value)) {
-            return value.filter(
-                (item): item is string => typeof item === "string",
-            );
-        }
-        return typeof value === "string" ? [value] : [];
-    }
-    if (typeof value === "string") {
-        return [value];
-    }
-    if (Array.isArray(value)) {
-        return typeof value[0] === "string" ? [value[0]] : [];
-    }
-    return [];
-}
-
 @Component({
     selector: "ds-tree-select",
-    imports: [DsInput, DsIcon, DsCheckboxTreeSummary],
+    imports: [DsTreeSelectTrigger, DsTreeSelectPanel],
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,
@@ -148,14 +50,14 @@ function normalizeSelectedIds(
 export class DsTreeSelect implements ControlValueAccessor {
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly injector = inject(Injector);
-    private readonly overlayService = inject(DsOverlayService);
-    private readonly triggerRef =
-        viewChild<ElementRef<HTMLButtonElement>>("triggerEl");
+    private readonly overlay = new DsTreeSelectOverlay(
+        inject(DsOverlayService),
+    );
+    private readonly triggerRef = viewChild(DsTreeSelectTrigger);
     private readonly templateRef =
         viewChild<TemplateRef<unknown>>("overlayTemplate");
     private readonly fallbackId = `ds-tree-select-${++nextTreeSelectId}`;
     private readonly formDisabled = signal(false);
-    private overlayRef: DsOverlayRef | null = null;
     private onChange: (value: DsTreeSelectValue) => void = () => undefined;
     private onTouched: () => void = () => undefined;
 
@@ -212,7 +114,7 @@ export class DsTreeSelect implements ControlValueAccessor {
     protected readonly selectedIds = computed(() =>
         normalizeSelectedIds(this.value(), this.multiple()),
     );
-    protected readonly nodeIndex = computed(() => nodeIndex(this.nodes()));
+    private readonly nodeIndex = computed(() => nodeIndex(this.nodes()));
     protected readonly hasValue = computed(() => this.selectedIds().length > 0);
     protected readonly showClear = computed(
         () =>
@@ -233,91 +135,24 @@ export class DsTreeSelect implements ControlValueAccessor {
             ? (this.nodeIndex().get(first)?.name ?? this.placeholder())
             : this.placeholder();
     });
-    private readonly normalizedQuery = computed(() =>
-        this.query().trim().toLowerCase(),
-    );
-    private readonly expandedSet = computed(() => new Set(this.expandedIds()));
-    protected readonly singleRows = computed<
-        readonly DsHierarchyViewNode<DsTreeNode>[]
-    >(() => {
-        const term = this.normalizedQuery();
-        const filtered = filterTree(this.nodes(), term);
-        const expanded = term
-            ? new Set(collectBranchIds(filtered))
-            : this.expandedSet();
-        return buildHierarchyView(toHierarchyNodes(filtered), expanded);
-    });
-    private readonly multiModel = computed(() =>
-        buildCheckboxTreeModel(this.nodes(), new Set(this.selectedIds())),
-    );
-    protected readonly multiSelection = computed<DsCheckboxTreeSelection>(
-        () =>
-            createCheckboxTreeSelection(this.multiModel(), this.selectedIds())
-                .selection,
-    );
-    protected readonly multiRows = computed<readonly DsCheckboxTreeNodeView[]>(
-        () => {
-            const term = this.normalizedQuery();
-            const roots = filterCheckboxTree(this.multiModel().roots, term);
-            const expanded = term
-                ? new Set(collectBranchIds(filterTree(this.nodes(), term)))
-                : this.expandedSet();
-            return buildVisibleCheckboxTree(
-                roots,
-                expanded,
-                term.length > 0,
-                new Set(),
-            );
-        },
-    );
-    protected readonly isEmpty = computed(() =>
-        this.multiple()
-            ? this.multiRows().length === 0
-            : this.singleRows().length === 0,
-    );
-    protected readonly emptyMessage = computed(() =>
-        this.normalizedQuery().length > 0 && this.nodes().length > 0
-            ? this.noResultsText()
-            : this.emptyText(),
-    );
 
     constructor() {
         effect(() => {
             const open = this.open();
             const template = this.templateRef();
             const trigger = this.triggerRef();
-            if (open && template && trigger && !this.overlayRef) {
-                this.openOverlay(template, trigger.nativeElement);
-            } else if (!open && this.overlayRef) {
-                this.overlayRef.close("programmatic");
+            if (open && template && trigger && !this.overlay.isOpen) {
+                this.openOverlay(template, trigger.hostElement);
+            } else if (!open && this.overlay.isOpen) {
+                this.overlay.close("programmatic");
             }
         });
 
-        inject(DestroyRef).onDestroy(() => {
-            this.overlayRef?.close("destroy");
-            this.overlayRef = null;
-        });
+        inject(DestroyRef).onDestroy(() => this.overlay.destroy());
     }
 
     writeValue(value: unknown): void {
-        if (this.multiple()) {
-            const next = Array.isArray(value)
-                ? value.filter(
-                      (item): item is string => typeof item === "string",
-                  )
-                : typeof value === "string"
-                  ? [value]
-                  : [];
-            this.value.set(next);
-            return;
-        }
-        this.value.set(
-            typeof value === "string"
-                ? value
-                : Array.isArray(value) && typeof value[0] === "string"
-                  ? value[0]
-                  : null,
-        );
+        this.value.set(normalizeWriteValue(value, this.multiple()));
     }
 
     registerOnChange(fn: (value: DsTreeSelectValue) => void): void {
@@ -337,7 +172,7 @@ export class DsTreeSelect implements ControlValueAccessor {
             return;
         }
         if (this.open()) {
-            this.overlayRef?.close("trigger");
+            this.overlay.close("trigger");
         } else {
             this.openPanel();
         }
@@ -352,7 +187,7 @@ export class DsTreeSelect implements ControlValueAccessor {
             this.openPanel();
         } else if (event.key === "Escape" && this.open()) {
             event.preventDefault();
-            this.overlayRef?.close("escape");
+            this.overlay.close("escape");
         }
     }
 
@@ -365,37 +200,20 @@ export class DsTreeSelect implements ControlValueAccessor {
         this.blurred.emit(event);
     }
 
-    protected toggleExpanded(nodeId: string): void {
-        const current = this.expandedIds();
-        this.expandedIds.set(
-            current.includes(nodeId)
-                ? current.filter((id) => id !== nodeId)
-                : [...current, nodeId],
-        );
-    }
-
     protected selectSingle(node: DsTreeNode): void {
         if (this.isDisabled() || this.readonly() || node.disabled) {
             return;
         }
         this.commitValue(node.id);
-        this.overlayRef?.close("select");
-        this.triggerRef()?.nativeElement.focus();
+        this.overlay.close("select");
+        this.triggerRef()?.focus();
     }
 
-    protected toggleMulti(nodeId: string): void {
+    protected onMultiChanged(next: readonly string[]): void {
         if (this.isDisabled() || this.readonly()) {
             return;
         }
-        const model = this.multiModel();
-        const current = this.selectedIds();
-        const next = toggleCheckboxTreeNode(model, current, nodeId);
-        const same =
-            next.length === current.length &&
-            next.every((id, index) => id === current[index]);
-        if (!same) {
-            this.commitValue(next);
-        }
+        this.commitValue(next);
     }
 
     protected clear(): void {
@@ -404,11 +222,7 @@ export class DsTreeSelect implements ControlValueAccessor {
         }
         this.commitValue(this.multiple() ? [] : null);
         this.cleared.emit();
-        this.triggerRef()?.nativeElement.focus();
-    }
-
-    protected isSelected(nodeId: string): boolean {
-        return this.selectedIds().includes(nodeId);
+        this.triggerRef()?.focus();
     }
 
     private commitValue(next: DsTreeSelectValue): void {
@@ -430,34 +244,19 @@ export class DsTreeSelect implements ControlValueAccessor {
         template: TemplateRef<unknown>,
         anchor: HTMLElement,
     ): void {
-        let ref: DsOverlayRef | null = null;
-        ref = this.overlayService.openTemplate({
+        this.overlay.open({
             template,
             anchor,
             placement: this.placement(),
-            matchAnchorWidth: true,
-            modal: false,
-            interactive: true,
-            lockScroll: false,
-            trapFocus: false,
-            focusOnOpen: false,
-            restoreFocus: false,
-            closeOnEscape: true,
-            closeOnOutsidePointer: true,
             density: this.size() ?? undefined,
-            onClose: () => {
-                if (this.overlayRef !== ref) {
-                    return;
-                }
-                this.overlayRef = null;
+            onOpened: () => this.opened.emit(),
+            onClosed: () => {
                 if (this.open()) {
                     this.open.set(false);
                 }
                 this.closed.emit();
             },
         });
-        this.overlayRef = ref;
-        this.opened.emit();
         afterNextRender(
             () => {
                 const doc = this.host.nativeElement.ownerDocument;
