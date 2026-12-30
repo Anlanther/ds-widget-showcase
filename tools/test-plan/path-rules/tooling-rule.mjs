@@ -27,6 +27,10 @@ function matchesPrefix(changed, prefixes) {
     return prefixes.some((prefix) => changed.startsWith(prefix));
 }
 
+function isRootToolingTestFile(changed) {
+    return /^tools\/[^/]+\.test\.mjs$/.test(changed);
+}
+
 export const toolingRule = {
     apply(changed, _readModel, selection) {
         if (!changed.startsWith("tools/")) {
@@ -55,7 +59,8 @@ export const toolingRule = {
         }
         if (
             matchesPrefix(changed, PURE_TOOLING_PREFIXES) ||
-            PURE_TOOLING_FILES.includes(changed)
+            PURE_TOOLING_FILES.includes(changed) ||
+            isRootToolingTestFile(changed)
         ) {
             selection.addReason(`${changed} -> tooling only`);
             return true;

@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { resolvePlan } from "../plan/plan-resolver.mjs";
-import { baseReadModel, planFor, suiteIds } from "../plan/plan-test-helpers.mjs";
+import {
+    baseReadModel,
+    planFor,
+    suiteIds,
+} from "../plan/plan-test-helpers.mjs";
 
 test("deployment tooling changes select deployment, storybook and release suites", () => {
     const changed = "tools/deploy/serve-static.mjs";
@@ -21,7 +25,9 @@ test("release tooling changes select only the release suite", () => {
     const plan = planFor(baseReadModel(), [changed]);
     assert.deepEqual(suiteIds(plan), ["release"]);
     assert.deepEqual(plan.widgetE2e, []);
-    assert.deepEqual(plan.reasons, [`${changed} changes release tooling -> release`]);
+    assert.deepEqual(plan.reasons, [
+        `${changed} changes release tooling -> release`,
+    ]);
 });
 
 test("runtime tooling changes keep the conservative full set", () => {
@@ -39,7 +45,9 @@ test("runtime tooling changes keep the conservative full set", () => {
         assert.deepEqual(suiteIds(plan), suiteIds(all), changed);
         assert.deepEqual(plan.widgetE2e, all.widgetE2e, changed);
         assert.ok(
-            plan.reasons.includes(`${changed} changes runtime tooling -> shell`),
+            plan.reasons.includes(
+                `${changed} changes runtime tooling -> shell`,
+            ),
             changed,
         );
     }
@@ -56,6 +64,7 @@ test("verification and CI tooling changes select no suites", () => {
         "tools/widget-plugin/src/index.ts",
         "tools/check-tool-module-size.mjs",
         "tools/check-tool-module-size.test.mjs",
+        "tools/ci-workflows.test.mjs",
     ]) {
         const plan = planFor(baseReadModel(), [changed]);
         assert.deepEqual(plan.suites, [], changed);
