@@ -121,6 +121,7 @@ jobs:
                   cat e2e-plan.json >> "$GITHUB_STEP_SUMMARY"
 
     e2e:
+        name: E2E ${{ matrix.suiteId }}
         needs: e2e-plan
         if: needs.e2e-plan.outputs.has_suites == 'true'
         runs-on: ubuntu-24.04-arm
@@ -169,6 +170,12 @@ jobs:
                       echo "Storybook assets are missing from dist/storybook/design-system. Run node tools/deploy/build-storybook.mjs." >&2
                       exit 1
                   fi
+            - name: Show suite details
+              run: |
+                  echo "suite: ${{ matrix.suiteId }}"
+                  echo "tier: ${{ matrix.tier }}"
+                  echo "config: ${{ matrix.config }}"
+                  echo "command: ${{ matrix.command }}"
             - name: Run ${{ matrix.suiteId }}
               env:
                   SUITE_COMMAND: ${{ matrix.command }}
