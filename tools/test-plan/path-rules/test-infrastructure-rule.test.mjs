@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { resolvePlan } from "../plan/plan-resolver.mjs";
-import { baseReadModel, planFor, suiteIds } from "../plan/plan-test-helpers.mjs";
+import {
+    baseReadModel,
+    planFor,
+    suiteIds,
+} from "../plan/plan-test-helpers.mjs";
 
-test("shared test and CI infrastructure changes select the full set", () => {
+test("shared test infrastructure changes select the full set", () => {
     const model = baseReadModel();
     const all = resolvePlan(model, { full: true });
     for (const changed of [
@@ -12,7 +16,6 @@ test("shared test and CI infrastructure changes select the full set", () => {
         "tests/models/plan.ts",
         "tests/utils/reset-state.mjs",
         "playwright.config.ts",
-        ".github/workflows/ci.yml",
     ]) {
         const plan = planFor(model, [changed]);
         assert.deepEqual(suiteIds(plan), suiteIds(all), changed);
@@ -24,4 +27,13 @@ test("shared test and CI infrastructure changes select the full set", () => {
             changed,
         );
     }
+});
+
+test("workflow-only changes select no suites and can be opted into with a full run", () => {
+    const plan = planFor(baseReadModel(), [".github/workflows/ci.yml"]);
+    assert.deepEqual(suiteIds(plan), []);
+    assert.deepEqual(plan.widgetE2e, []);
+    assert.deepEqual(plan.reasons, [
+        ".github/workflows/ci.yml -> workflow only",
+    ]);
 });
