@@ -1,0 +1,56 @@
+<div class="ds-tree" [class.ds-tree--disabled]="disabled()">
+    <div class="ds-tree__panel" [style.max-height]="maxHeight() ?? null">
+        @if (rows().length === 0) {
+        <div class="ds-tree__empty">{{ emptyText() }}</div>
+        } @else {
+        <ul
+            class="ds-tree__list"
+            role="tree"
+            [attr.aria-label]="ariaLabel()"
+            [attr.aria-disabled]="disabled() ? 'true' : null"
+        >
+            @for (row of rows(); track row.node.id) {
+            <li
+                ds-tree-node
+                [view]="row"
+                [treeId]="treeId()"
+                [size]="size()"
+                [slots]="slots()"
+                [labels]="labels()"
+                (select)="select.emit(row.node)"
+                (rowFocus)="rowFocus.emit(row.node.id)"
+                (rowKeydown)="rowKeydown.emit({ event: $event, node: row.node })"
+                (toggleExpanded)="toggleExpanded.emit(row.node)"
+                (addChild)="addChild.emit(row.node.id)"
+                (startEdit)="startEdit.emit(row.node.item)"
+                (deleteNode)="deleteNode.emit(row.node.id)"
+                (renameValue)="renameValue.emit($event)"
+                (commitEdit)="commitEdit.emit()"
+                (cancelEdit)="cancelEdit.emit($event)"
+                (dragStart)="dragStart.emit({ event: $event, node: row.node })"
+                (dragOver)="dragOver.emit({ event: $event, node: row.node })"
+                (dragLeave)="dragLeave.emit({ event: $event, node: row.node })"
+                (drop)="drop.emit({ event: $event, node: row.node })"
+                (dragEnd)="dragEnd.emit()"
+                (pointerDragStart)="
+                    pointerDragStart.emit({ event: $event, node: row.node })
+                "
+                (pointerDragMove)="pointerDragMove.emit($event)"
+                (pointerDragEnd)="pointerDragEnd.emit($event)"
+            ></li>
+            }
+        </ul>
+        } @if (showAddRootButton()) {
+        <div class="ds-tree__footer">
+            <ds-button
+                variant="ghost"
+                iconStart="plus"
+                [size]="size()"
+                (clicked)="addRoot.emit()"
+            >
+                {{ addItemLabel() }}
+            </ds-button>
+        </div>
+        }
+    </div>
+</div>

@@ -1,54 +1,32 @@
-<div class="ds-tree" [class.ds-tree--disabled]="disabled()">
-    <div class="ds-tree__panel" [style.max-height]="maxHeight() ?? null">
-        @if (visibleNodes().length === 0) {
-        <div class="ds-tree__empty">{{ emptyText() }}</div>
-        } @else {
-        <ul
-            class="ds-tree__list"
-            role="tree"
-            [attr.aria-label]="ariaLabel()"
-            [attr.aria-disabled]="disabled() ? 'true' : null"
-        >
-            @for (row of rows(); track row.node.id) {
-            <li
-                ds-tree-node
-                [view]="row"
-                [treeId]="treeId"
-                [size]="size()"
-                [slots]="slots()"
-                [labels]="labels()"
-                (select)="selectNode(row.node)"
-                (rowFocus)="onRowFocus(row.node.id)"
-                (rowKeydown)="keyboard.handle($event, row.node)"
-                (toggleExpanded)="onToggleExpanded(row.node)"
-                (addChild)="addNode(row.node.id)"
-                (startEdit)="beginEditing(row.node.item)"
-                (deleteNode)="deleteNode(row.node.id)"
-                (renameValue)="onRenameValue($event)"
-                (commitEdit)="commitEditing()"
-                (cancelEdit)="cancelEditing($event)"
-                (dragStart)="drag.start($event, row.node)"
-                (dragOver)="drag.over($event, row.node)"
-                (dragLeave)="drag.leave($event, row.node)"
-                (drop)="drag.drop($event, row.node)"
-                (dragEnd)="drag.end()"
-                (pointerDragStart)="drag.pointerStart($event, row.node)"
-                (pointerDragMove)="drag.pointerMove($event)"
-                (pointerDragEnd)="drag.pointerEnd($event)"
-            ></li>
-            }
-        </ul>
-        } @if (showAddRootButton()) {
-        <div class="ds-tree__footer">
-            <ds-button
-                variant="ghost"
-                iconStart="plus"
-                [size]="size()"
-                (clicked)="onAddRoot()"
-            >
-                {{ addItemLabel() }}
-            </ds-button>
-        </div>
-        }
-    </div>
-</div>
+<ds-tree-list
+    [treeId]="treeId"
+    [rows]="view.rows()"
+    [size]="size()"
+    [slots]="slots()"
+    [labels]="labels()"
+    [ariaLabel]="ariaLabel()"
+    [emptyText]="emptyText()"
+    [addItemLabel]="addItemLabel()"
+    [showAddRootButton]="view.showAddRootButton()"
+    [disabled]="disabled()"
+    [maxHeight]="maxHeight()"
+    (select)="selectNode($event)"
+    (rowFocus)="onRowFocus($event)"
+    (rowKeydown)="keyboard.handle($event.event, $event.node)"
+    (toggleExpanded)="onToggleExpanded($event)"
+    (addChild)="addNode($event)"
+    (startEdit)="beginEditing($event)"
+    (deleteNode)="deleteNode($event)"
+    (renameValue)="onRenameValue($event)"
+    (commitEdit)="commitEditing()"
+    (cancelEdit)="cancelEditing($event)"
+    (dragStart)="drag.start($event.event, $event.node)"
+    (dragOver)="drag.over($event.event, $event.node)"
+    (dragLeave)="drag.leave($event.event, $event.node)"
+    (drop)="drag.drop($event.event, $event.node)"
+    (dragEnd)="drag.end()"
+    (pointerDragStart)="drag.pointerStart($event.event, $event.node)"
+    (pointerDragMove)="drag.pointerMove($event)"
+    (pointerDragEnd)="drag.pointerEnd($event)"
+    (addRoot)="onAddRoot()"
+></ds-tree-list>
