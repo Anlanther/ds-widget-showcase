@@ -29,7 +29,7 @@
     gap: var(--ds-space-3);
     min-width: 0;
     min-height: 0;
-    padding: var(--ds-card-padding);
+    padding: var(--ds-space-3);
     overflow: auto;
 }
 
@@ -39,6 +39,6 @@
     align-items: center;
     justify-content: flex-end;
     gap: var(--ds-space-2);
-    padding: var(--ds-space-3) var(--ds-card-padding);
+    padding: var(--ds-space-3);
     border-top: 1px solid var(--ds-color-border);
 }

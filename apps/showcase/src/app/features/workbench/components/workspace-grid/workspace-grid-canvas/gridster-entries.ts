@@ -14,6 +14,7 @@ export function buildGridsterEntries(
     views: readonly WorkspaceWidgetView[],
     canManageWidgets: boolean,
     previous: readonly GridsterWidgetEntry[] = [],
+    maximized = false,
 ): readonly GridsterWidgetEntry[] {
     const previousByUuid = new Map(
         previous.map((entry) => [entry.widget.metadata.uuid, entry]),
@@ -21,7 +22,7 @@ export function buildGridsterEntries(
     return views.map(({ widget, locked, collapsed }) => {
         const uuid = widget.metadata.uuid;
         const existing = previousByUuid.get(uuid);
-        const editable = canManageWidgets && !locked;
+        const editable = canManageWidgets && !locked && !maximized;
         const dragEnabled = editable && !collapsed;
         const resizeEnabled = editable && !collapsed;
         const { layout } = widget;

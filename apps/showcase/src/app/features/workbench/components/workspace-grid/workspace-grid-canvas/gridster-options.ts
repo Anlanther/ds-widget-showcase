@@ -68,6 +68,7 @@ export function createGridsterOptions(
             west: true,
         },
         displayGrid: DisplayGrid.OnDragAndResize,
+        useTransformPositioning: false,
         scrollToNewItems: false,
         disableWarnings: true,
     };

@@ -83,12 +83,38 @@ export class WidgetFrame {
     protected readonly showMoveHandle = computed(
         () => this.isWindow() && this.movable() && !this.maximized(),
     );
+    protected readonly showWorkspaceMaximize = computed(
+        () => this.isWorkspace() && this.canMaximize() && !this.isCollapsed(),
+    );
+    protected readonly showWorkspaceDragHandle = computed(
+        () =>
+            this.isWorkspace() &&
+            !this.isCollapsed() &&
+            this.manageable() &&
+            !this.maximized(),
+    );
+    protected readonly showWorkspaceCollapse = computed(
+        () => this.isWorkspace() && this.collapsible() && !this.maximized(),
+    );
+    protected readonly showFloatingRestore = computed(
+        () =>
+            this.isWorkspace() &&
+            this.isHeaderless() &&
+            this.canMaximize() &&
+            this.maximized(),
+    );
     protected readonly maximizeIcon = computed(() =>
         this.maximized() ? "minimize" : "maximize",
     );
-    protected readonly maximizeLabel = computed(() =>
-        this.maximized() ? "Restore dialog" : "Maximize dialog",
-    );
+    protected readonly maximizeLabel = computed(() => {
+        const maximized = this.maximized();
+        if (this.isWorkspace()) {
+            return maximized
+                ? `Restore ${this.title()}`
+                : `Maximize ${this.title()}`;
+        }
+        return maximized ? "Restore dialog" : "Maximize dialog";
+    });
 
     protected onEdit(): void {
         this.edit.emit();

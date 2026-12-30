@@ -26,8 +26,16 @@ export class WorkspaceWidgetSlot {
     readonly loading = input<boolean>(false);
     readonly manageable = input<boolean>(false);
     readonly collapsed = input<boolean>(false);
+    readonly maximized = input<boolean>(false);
+    readonly canMaximize = input<boolean>(false);
     readonly action = output<WorkspaceGridWidgetAction>();
     readonly frameAction = output<WorkspaceGridWidgetFrameAction>();
+    readonly toggleMaximize = output<void>();
+
+    protected readonly effectiveCollapsed = computed(
+        () => this.collapsed() && !this.maximized(),
+        { debugName: "workspaceWidgetSlot.effectiveCollapsed" },
+    );
 
     protected readonly frameConfig = computed(() =>
         resolveWidgetFrameConfig(
@@ -50,6 +58,10 @@ export class WorkspaceWidgetSlot {
 
     protected onToggleCollapse(): void {
         this.emitFrameAction("toggle-collapse");
+    }
+
+    protected onToggleMaximize(): void {
+        this.toggleMaximize.emit();
     }
 
     private emitFrameAction(action: WorkspaceWidgetFrameAction): void {

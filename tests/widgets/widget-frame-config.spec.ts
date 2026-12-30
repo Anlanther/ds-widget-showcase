@@ -180,6 +180,50 @@ test.describe("widget frame configuration", () => {
         await workspacePage.expectNoHorizontalOverflow();
     });
 
+    test("keeps a floating restore action when a maximized frame becomes headerless", async ({
+        page,
+        authorizePage,
+        workspacePage,
+    }) => {
+        await workspacePage.openOrdersWorkspace(authorizePage);
+        const gridster = page.locator(
+            `${ACTIVE_GRID} [data-test="wsgrid-gridster"]`,
+        );
+        const chartItem = gridster
+            .locator('[data-test="wsgrid-item"]')
+            .filter({ has: page.getByTestId("core-chart-root") });
+        await expect(chartItem).toHaveCount(1);
+        await expect(chartItem).not.toHaveAttribute("data-maximized", "true");
+        await chartItem
+            .getByTestId("wframe-maximize")
+            .locator("button")
+            .click();
+        await expect(chartItem).toHaveAttribute("data-maximized", "true");
+
+        const dialog = await openWidgetEditor(page, chartItem);
+        const hideHeaderSwitch = dialog.getByRole("switch", {
+            name: "Hide header",
+        });
+        await hideHeaderSwitch.click();
+        await expect(hideHeaderSwitch).toHaveAttribute("aria-checked", "true");
+        await dialog.getByTestId("wgedit-save").locator("button").click();
+        await expect(dialog).toBeHidden();
+
+        await expect(chartItem).toHaveAttribute("data-maximized", "true");
+        await expect(chartItem.getByTestId("wframe-header")).toHaveCount(0);
+        const floatingRestore = chartItem.getByTestId("wframe-maximize");
+        await expect(floatingRestore).toBeVisible();
+        await expect(floatingRestore.locator("button")).toHaveAttribute(
+            "aria-label",
+            "Restore Core Chart",
+        );
+        await expect(chartItem.getByTestId("wframe-content")).toBeVisible();
+        await floatingRestore.locator("button").click();
+        await expect(chartItem).not.toHaveAttribute("data-maximized", "true");
+        await expect(chartItem.getByTestId("wframe-maximize")).toHaveCount(0);
+        await expect(chartItem.getByTestId("wframe-content")).toBeVisible();
+    });
+
     test("applies transparent styling to the header divider and resets overrides", async ({
         page,
         authorizePage,

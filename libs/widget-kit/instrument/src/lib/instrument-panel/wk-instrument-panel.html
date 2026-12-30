@@ -10,6 +10,7 @@
 } @else if (loading()) {
 <ds-empty-state
     [attr.data-test]="testId('loading')"
+    [fill]="true"
     [framed]="true"
     [loading]="true"
     [heading]="loadingHeading()"
@@ -18,6 +19,7 @@
 } @else if (errorMessage()) {
 <ds-empty-state
     [attr.data-test]="testId('error')"
+    [fill]="true"
     [framed]="true"
     icon="alert-triangle"
     tone="danger"

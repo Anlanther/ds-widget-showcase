@@ -70,6 +70,15 @@ Workspace layout mode and metadata belong to shared workspace catalog configurat
 - Render collapsed compact stack cards at `WIDGET_STACK_COLLAPSED_HEIGHT` with full width and reorder controls, and do not reflow other widgets on collapse.
 - Keep type-level collapse preferences independent of catalog deletion cascade cleanup and treat entries for retired types as harmless.
 
+### Workspace widget maximize
+
+- Give expanded Gridster workspace frames a host-owned maximize/restore control beside the collapse toggle when maximized is enabled, available to every role and locked widgets because it is a personal view action like collapse.
+- Own maximize state as transient component-local state in `WorkspaceGridCanvas`, keep the same mounted widget instance, and fill the visible canvas with a fixed-position widget slot inside its Gridster item without changing the saved `WidgetLayout` or emitting layout saves.
+- Use top/left Gridster item positioning so the fixed-position slot resolves against the viewport without overriding Gridster's inline styles or using `!important`.
+- Hide other Gridster items with `visibility: hidden`, `inert`, and `aria-hidden`, disable Gridster drag, resize, and layout events while maximized, and restore the saved geometry on exit.
+- Do not show maximize while a widget is collapsed, in the compact stack, or on headerless placements; keep edit and remove visible while maximized, hide the size readout, collapse toggle, and drag handle, and render a floating restore action if a maximized widget's header is hidden.
+- Keep scroll-mode maximize bounded to the visible canvas and recalculate Gridster layout after restore.
+
 ### Mobile and touch support
 
 - Add `DsMediaQueryService` in `@design-system/ui` as a cached signal-based `matchMedia` wrapper and use it to switch the workbench into compact mode at up to `lg` (900px).
@@ -101,6 +110,7 @@ Workspace layout mode and metadata belong to shared workspace catalog configurat
 - **Insert compact stack drops at an exact card index** - rejected for this interaction because it would require shifting persisted layouts for surrounding cards; compact drops use normal placement and existing move controls.
 - **Add a fourth touch density preset or force `maximum-scale=1`** - rejected because density presets are visual choices and disabling user zoom hurts accessibility.
 - **Create a second Storybook target for `widget-frame`** - rejected because the shared Storybook already discovers widget libraries; widget remotes also use the shared catalog through their `storybook/` folders, see [ADR 0013](./0013-storybook-docs-and-widget-stories.md).
+- **Maximize workspace widgets by opening a host dialog or temporarily resizing the Gridster item** - rejected because dialogs create transient `dialog:<uuid>` instances that drop placement state, while resizing Gridster items risks moving neighbors and persisting temporary layout changes.
 
 ## Consequences
 
@@ -109,6 +119,7 @@ Workspace layout mode and metadata belong to shared workspace catalog configurat
 - Fit mode displays saved gaps without compaction; scroll mode can place widgets below the viewport.
 - Compact mobile mode switches from Gridster to a stacked feed with move-button reordering, and desktop layout data stays unchanged.
 - Layout mode changes affect every user of a workspace, while collapse preferences survive widget removal until changed.
+- Gridster widgets can maximize in place without remounting or changing saved layouts, while dialog windows keep their existing maximize behavior.
 
 ## References
 
