@@ -4,6 +4,7 @@ Showcase implements the state-management skill across the host, route-scoped fea
 This document covers the widget contract, remote loading state, and pointers to the focused state documents; general state rules, implementation patterns, and validation steps live in the `state-management` skill and its `state-patterns.md` reference.
 
 - [state-ownership.md](./state-ownership.md) maps each state owner to its files and placement rules.
+- [state-ownership-shared.md](./state-ownership-shared.md) covers shared library, widget remote, and cross-remote state owners.
 - [state-persistence.md](./state-persistence.md) covers state lifetime, backend data flow, and persistence.
 - [state-debugging.md](./state-debugging.md) covers the Angular DevTools workflow, the `__showcase` console bridge, and backend state inspection.
 
@@ -34,7 +35,9 @@ Widget remotes use `resource()` instead of `rxResource()` because Module Federat
 ## Related documents
 
 - [state-ownership.md](./state-ownership.md)
+- [state-ownership-shared.md](./state-ownership-shared.md)
 - [state-persistence.md](./state-persistence.md)
 - [state-debugging.md](./state-debugging.md)
 - [workspace-widgets.md](./workspace-widgets.md)
 - [module-federation.md](./module-federation.md)
+- [module-federation-build.md](./module-federation-build.md)

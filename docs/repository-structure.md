@@ -1,11 +1,9 @@
 # Repository Structure
 
-This document describes how the repository is organised, where code, configuration, tests and documentation belong, and how ownership maps to folders.
-For how the parts work together at runtime, see [platform-architecture.md](./platform-architecture.md).
-For reviewed configuration records and their validation commands, see [configuration-records.md](../configuration/docs/configuration-records.md).
-For ownership, review boundaries, and where to start common changes, see [team-boundaries.md](./team-boundaries.md).
-For domain, project and workflow ownership records, see [domain-ownership.md](../configuration/docs/domain-ownership.md).
-For domain placement rules and pending onboarding, see [domain-onboarding.md](../configuration/docs/domain-onboarding.md).
+How the repository is organised, where code, configuration, tests and documentation belong, and how ownership maps to folders.
+For the runtime view of these parts, see [platform-architecture.md](./platform-architecture.md).
+For ownership and review boundaries, see [team-boundaries.md](./team-boundaries.md).
+For ownership records, placement rules and reviewed configuration, see [domain-ownership.md](../configuration/docs/domain-ownership.md), [domain-onboarding.md](../configuration/docs/domain-onboarding.md) and [configuration-records.md](../configuration/docs/configuration-records.md).
 
 ## Repository layout
 
@@ -37,35 +35,32 @@ flowchart TD
 
 ## Directory responsibilities
 
-| Path                                             | Contents and responsibility                                                                                                                                                                                                                                                     | Ownership                                                                                                               |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `apps/showcase/`                                 | Core-owned host shell, app and workspace UX, widget loading, authorisation integration, session handling and host commands; no business widget imports.                                                                                                                         | Core (`team-core`); core example widgets belong to `showcase-examples`.                                                 |
-| `apps/widgets/domain/widget-group/widget/`       | One Nx project and Module Federation remote per widget, grouped by domain and capability group, with its own `README.md`, `docs/` folder and optional widget-local E2E suite.                                                                                                   | The widget's registered project maintainers.                                                                            |
-| `apps/widgets/domain/docs/`                      | Group docs hub for a widget domain; group folders have no `README.md`.                                                                                                                                                                                                          | The domain project maintainers through the docs hierarchy.                                                              |
-| `libs/design-system/`                            | Generic UI packages, tokens, styles and icons with no domain or workbench business logic.                                                                                                                                                                                       | Core.                                                                                                                   |
-| `libs/widget-kit/family/`                        | Shared widget components and toolkits with public inputs, outputs and slots, recorded in the owning project's `sharedPackages`.                                                                                                                                                 | The maintaining project recorded in the registry.                                                                       |
-| `libs/widget-frame/`                             | Host-owned `app-widget-frame` workspace, window, and preview presentation chrome plus widget content layout primitives.                                                                                                                                                         | Core.                                                                                                                   |
-| `libs/shared-state/`, `libs/interop/`            | Host/widget contracts, metadata helpers, persistence helpers, typed messaging, app channels and host commands.                                                                                                                                                                  | Core.                                                                                                                   |
-| `libs/<domain>-service/` and other mock services | Domain models and mock API adapters. `date-service` is a core date utility; `research-service`, `portfolio-service`, `order-service` and `user-directory-service` are domain-owned; `instrument-service` and `chat-service` remain shared mock services without ownership tags. | Owning project when registered, otherwise core shared mock services.                                                    |
-| `libs/testing-utils/`                            | Test seeding and shared test support.                                                                                                                                                                                                                                           | Core.                                                                                                                   |
-| `configuration/`                                 | Reviewed ownership, app category, app, composition, release, environment, host, launch-gate and measurement records.                                                                                                                                                            | Core rules with project-owned records as described in [domain-ownership.md](../configuration/docs/domain-ownership.md). |
-| `tools/`                                         | Generators, registries, validation, local servers, release publishing, deployment and documentation checks.                                                                                                                                                                     | Core; domain teams invoke the tools rather than copy them.                                                              |
-| `tests/`                                         | Concern-grouped Playwright specs, page objects, models, fixtures, utilities, release catalogue and resilience tests, deployment smoke tests and visual baselines.                                                                                                               | Core test infrastructure with specs owned by the workflow or project they cover.                                        |
-| `docs/`                                          | Root-wide architecture, deployment, testing and workspace documentation, plus numbered ADRs in `docs/adr/`.                                                                                                                                                                     | Core with contributions from affected owners.                                                                           |
-| `.github/`                                       | Generated `CODEOWNERS`, CI and deployment workflows, task instructions and the `.github/skills` symlink to `.agents/skills`.                                                                                                                                                    | Core.                                                                                                                   |
-| `.agents/skills/`                                | Source of repository agent skills; edit these files rather than the `.github/skills` symlink.                                                                                                                                                                                   | Core.                                                                                                                   |
+- `apps/showcase/`: core-owned host shell for app and workspace UX, widget loading, auth integration, session handling and host commands; no business widget imports. Owned by core; core example widgets belong to `showcase-examples`.
+- `apps/widgets/<domain>/<group>/<widget>/`: one Nx project and Module Federation remote per widget, with its own `README.md`, `docs/` folder and optional widget-local E2E suite. Owned by the widget's registered project maintainers.
+- `apps/widgets/<domain>/docs/`: group docs hub for a widget domain; group folders have no `README.md`. Maintained by the domain project maintainers through the docs hierarchy.
+- `libs/design-system/`: generic UI packages, tokens, styles and icons with no domain or workbench business logic. Owned by core.
+- `libs/widget-kit/<family>/`: shared widget components and toolkits with explicit inputs, outputs and slots, recorded in the owning project's `sharedPackages`. Owned by the maintaining project in the registry.
+- `libs/widget-frame/`: host-owned `app-widget-frame` chrome and widget content layout primitives. Owned by core.
+- `libs/shared-state/`, `libs/interop/`: host/widget contracts, metadata and persistence helpers, typed messaging, app channels and host commands. Owned by core.
+- `libs/<domain>-service/`: mock API adapters and domain models. `date-service` is a core date utility; `research-service`, `portfolio-service`, `order-service` and `user-directory-service` are domain-owned; `instrument-service` and `chat-service` are shared mocks without ownership tags. Owned by the owning project when registered, otherwise core.
+- `libs/testing-utils/`: test seeding and shared test support. Owned by core.
+- `configuration/`: reviewed ownership, app category, app, composition, release, environment, host, launch-gate and measurement records. Core rules with project-owned records per [domain-ownership.md](../configuration/docs/domain-ownership.md).
+- `tools/`: generators, registries, validation, local servers, release publishing, deployment and docs checks. Core; domain teams invoke tools rather than copy them.
+- `tests/`: concern-grouped Playwright specs, page objects, models, fixtures, utilities, release catalogue, resilience and deployment smoke tests, and visual baselines. Core test infrastructure; specs belong to the workflow or project they cover.
+- `docs/`: root-wide architecture, deployment, testing and workspace docs plus numbered ADRs in `docs/adr/`. Core with contributions from affected owners.
+- `.github/`: generated `CODEOWNERS`, CI and deployment workflows, task instructions, and the `.github/skills` symlink to `.agents/skills`. Owned by core.
+- `.agents/skills/`: source of repository agent skills; edit these files, not the `.github/skills` symlink. Owned by core.
 
 ## Applications and widget layout
 
 `apps/showcase` is the single host application.
-It owns app and workspace navigation, layout, shared chrome, theme, density, access presentation and host commands.
-It consumes design system components and shared contracts, and it loads widget remotes only at runtime.
+It owns app and workspace navigation, layout, shared chrome, theme, density, access presentation and host commands, consumes design system components and shared contracts, and loads widget remotes only at runtime.
 
 Each widget remote lives under `apps/widgets/<domain>/<widget-group>/<widget>` and exposes `./Widget` and `./Metadata`.
-Its metadata file declares display metadata, frame defaults with `frame`, and compatibility capabilities: `publishes`, `subscribes`, `hostContractRange`, `requiredSingletons` and `stateSchemaVersion`.
-Its main component uses the content-only single `host` input, renders content inside `app-widget-content`, keeps transient state in signals, and persists widget-owned state through `WidgetStateService`; the host owns `app-widget-frame`.
-Its generated README, docs index and widget docs stay with the package; widget-local Playwright suites live beside the widget when the widget owns one.
-See [widget-onboarding.md](../configuration/docs/widget-onboarding.md) for the full creation checklist and [applications-and-widgets.md](./workspace-projects/applications-and-widgets.md) for the widget inventory and key paths.
+Its metadata declares display metadata, frame defaults with `frame`, and compatibility capabilities: `publishes`, `subscribes`, `hostContractRange`, `requiredSingletons` and `stateSchemaVersion`.
+Its main component takes the content-only single `host` input, renders inside `app-widget-content`, keeps transient state in signals and persists widget-owned state through `WidgetStateService`; the host owns `app-widget-frame`.
+The generated README, docs index and widget docs stay with the package, and widget-local Playwright suites live beside the widget when it owns one.
+See [widget-onboarding.md](../configuration/docs/widget-onboarding.md) for the creation checklist, [applications-and-widgets.md](./workspace-projects/applications-and-widgets.md) for the widget inventory and [module-federation.md](../apps/showcase/docs/module-federation.md) for the host loading contract.
 
 ### Stable identity and naming
 
@@ -81,18 +76,18 @@ Keep these identifiers stable through path moves, ownership transfers and mainta
 The generator requires `--project` and `--group`, creates the lifecycle record, and does not edit host files.
 The shared widget inventory requires grouped `apps/widgets/<domain>/<widget-group>/<widget>` paths and rejects unregistered groups or duplicate Nx project, widget type, container or port entries.
 Regenerate the local development manifest and CODEOWNERS with explicit commands instead of editing them by hand.
-See [domain-ownership.md](../configuration/docs/domain-ownership.md), [widget-lifecycle.md](../configuration/docs/widget-lifecycle.md) and [ADR 0005](./adr/0005-widget-layout-generator-local-development-and-tests.md) for the full layout and identity contract.
+See [domain-ownership.md](../configuration/docs/domain-ownership.md), [widget-lifecycle.md](../configuration/docs/widget-lifecycle.md) and [ADR 0005](./adr/0005-widget-layout-generator-local-development-and-tests.md) for the layout and identity contract.
 
 ## Library layers and dependency direction
 
-| Layer                   | Examples                                                                                         | May depend on                                                                                                                                 |
-| ----------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Design system packages  | `@design-system/*`                                                                               | Tokens, icons, styles and UI primitives only.                                                                                                 |
-| Shared widget libraries | `@widget-kit/*`, `@widget-frame/widget-frame`                                                    | Design system, shared state, services and other widget libraries; not widget remotes, showcase or widget-frame where disallowed by tag rules. |
-| Shared contracts        | `@interop/interop`, `@shared-state/shared-state`                                                 | Framework-agnostic utilities only; no UI, widget-kit, widget remote or showcase imports.                                                      |
-| Services                | `@order-service/order-service`, `@research-service/research-service` and other service libraries | Framework and model dependencies; no UI, widget-kit, widget remote or showcase imports.                                                       |
-| Widget remotes          | `apps/widgets/<domain>/<widget-group>/<widget>`                                                  | Design system, widget-kit, widget-frame, interop, shared-state and declared service libraries; never another widget remote or the host.       |
-| Host                    | `apps/showcase`                                                                                  | Design system, widget-kit, widget-frame, interop, shared-state and declared service libraries; never a business widget source import.         |
+| Layer                                                                   | May depend on                                                                                                                                 |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Design system (`@design-system/*`)                                      | Tokens, icons, styles and UI primitives only.                                                                                                 |
+| Shared widget libraries (`@widget-kit/*`, `@widget-frame/widget-frame`) | Design system, shared state, services and other widget libraries; not widget remotes, showcase or widget-frame where disallowed by tag rules. |
+| Shared contracts (`@interop/interop`, `@shared-state/shared-state`)     | Framework-agnostic utilities only; no UI, widget-kit, widget remote or showcase imports.                                                      |
+| Services (`libs/<domain>-service/`)                                     | Framework and model dependencies; no UI, widget-kit, widget remote or showcase imports.                                                       |
+| Widget remotes (`apps/widgets/<domain>/<group>/<widget>`)               | Design system, widget-kit, widget-frame, interop, shared-state and declared services; never another widget remote or the host.                |
+| Host (`apps/showcase`)                                                  | Design system, widget-kit, widget-frame, interop, shared-state and declared services; never a business widget source import.                  |
 
 The canonical tag table and enforcement rules live in [design-system-development.md](./design-system-development.md#dependency-boundaries).
 `project:<id>` and `domain:<id>` tags classify ownership and are not import restrictions, so declared public libraries remain usable across domains.
@@ -109,10 +104,6 @@ Domain and project tags never grant data access.
 ## Related documents
 
 - [Platform architecture](./platform-architecture.md)
-- [Team boundaries](./team-boundaries.md)
-- [Configuration records](../configuration/docs/configuration-records.md)
-- [Domain, project and ownership model](../configuration/docs/domain-ownership.md)
-- [Domain and project onboarding](../configuration/docs/domain-onboarding.md)
 - [Workspace overview](./workspace.md)
 - [Workspace projects](./workspace-projects.md)
 - [Shared widget components](./shared-widget-components.md)

@@ -1,7 +1,7 @@
 # Workspace Sidebar and Widget Menu
 
 The workspace sidebar hosts workspace navigation, workspace management, the app channel selector, and the floating widget menu trigger.
-Grid layout, widget metadata, and mobile stacking live in [workspace-widgets.md](./workspace-widgets.md).
+Grid layout and widget metadata live in [workspace-widgets.md](./workspace-widgets.md), and compact mobile stacking lives in [workspace-compact-mobile.md](./workspace-compact-mobile.md).
 Role and capability evaluation live in [auth-and-access.md](./auth-and-access.md), and sidebar state ownership lives in [state-ownership.md](./state-ownership.md).
 
 ## Workspace sidebar

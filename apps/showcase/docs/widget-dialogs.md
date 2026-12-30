@@ -43,7 +43,7 @@ The frame renders loading, error, and unavailable states inside the window, so c
 
 Above `sm`, dialogs are resizable from the east, south, and corner separators with pointer and keyboard input, maximizable to the safe viewport area, and movable by dragging the frame move handle.
 Below `sm`, dialogs keep the bottom-sheet presentation, hide resize and maximize controls, ignore explicit dialog dimensions, disable dragging, keep body scrolling, and preserve safe-area behavior.
-The [design system overlay documentation](../../../libs/design-system/overlays/docs/design-system-components-overlays.md) describes the full `ds-dialog` API.
+The [design system dialog documentation](../../../libs/design-system/overlays/docs/design-system-components-overlays-dialogs.md) describes the full `ds-dialog` API.
 
 Initial size resolves in this order:
 

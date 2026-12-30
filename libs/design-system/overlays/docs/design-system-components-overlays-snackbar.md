@@ -1,7 +1,7 @@
 # Design System Overlay Snackbar
 
 These are the snackbar component and imperative service exported by `@design-system/overlays`.
-Overlay infrastructure, export lists, menu, and tooltip behavior live in [design-system-components-overlays.md](./design-system-components-overlays.md), and dialog and bottom sheet components live in [design-system-components-overlays-dialogs.md](./design-system-components-overlays-dialogs.md).
+Overlay infrastructure and export lists live in [design-system-components-overlays.md](./design-system-components-overlays.md), menus and popovers in [design-system-components-overlays-menu-popover.md](./design-system-components-overlays-menu-popover.md), tooltips, hover cards, and citation chips in [design-system-components-overlays-tooltip-hover-card.md](./design-system-components-overlays-tooltip-hover-card.md), and dialogs and bottom sheets in [design-system-components-overlays-dialogs.md](./design-system-components-overlays-dialogs.md).
 
 ## Components
 

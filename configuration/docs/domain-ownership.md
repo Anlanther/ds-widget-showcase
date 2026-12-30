@@ -10,6 +10,7 @@ The core team owns common contracts, generators, checks and the Showcase host.
 Project maintainers own their widget remotes, domain service libraries and release evidence, and transfers change owners without changing widget IDs, workspace references, catalogue URLs or asset namespaces.
 Workflow maintainers own shared composition definitions and their integration tests.
 Domain and project labels never grant permissions or restrict widget placement.
+The domain list and domain descriptions live in [domain-taxonomy.md](./domain-taxonomy.md).
 
 ## Registered projects
 
@@ -37,57 +38,20 @@ Those approver teams authorize environment pointer promotion and rollback throug
 | `data-catalog`          | `data-governance`      | `team-data-governance`      | Workflow owner for the seeded `data-catalog` composition and app, with no widget releases                                  |
 | `analytics-workbench`   | `analytics-reporting`  | `team-analytics-reporting`  | Workflow owner for the seeded `analytics-workbench` composition and app, with no widget releases                           |
 
-Team IDs in the registry are fixture identifiers for local validation.
-Real deployments require environment approver mappings that resolve to real review teams.
+Team IDs in the registry are fixture identifiers for local validation; real deployments require environment approver mappings that resolve to real review teams.
 Workflow maintainers are the `maintainers` and `reviewers` teams of the project named by a composition's `ownerProjectId`.
 They can write, import and publish compositions owned by that project, while widget release registration and environment pointer promotion stay with each widget project's own maintainer and release teams; workflow owners never gain deployment rights over the widgets their compositions reference.
-The workflow-only fixture projects have no widget remotes and seed the workflow compositions so workflow authoring and cross-domain reuse can be proven without widget release rights.
-Register optional enterprise-support domains only after internal operations confirms them in scope; see [domain-onboarding.md](./domain-onboarding.md) for placement rules and pending onboarding and [launch-gates.md](./launch-gates.md) for the onboarding table and launch-gate policy.
+Workflow-only fixture projects have no widget remotes and seed the workflow compositions so workflow authoring and cross-domain reuse can be proven without widget release rights.
+See [domain-onboarding.md](./domain-onboarding.md) for placement rules and pending onboarding, and [launch-gates.md](./launch-gates.md) for the onboarding table and launch-gate policy.
 Register, change and transfer records through the `domain-manager` skill.
 
 ## Shared packages
 
 Every shared widget-kit package is recorded in its owning project's `sharedPackages` array, and `npx nx run projects:check` rejects any `libs/widget-kit/<family>` package that has no record.
 Each record declares `package`, `path`, `maintainers`, `reviewers`, `supportedConsumers`, `compatibilityWindow`, `consumerValidation` and `consumerSuites`.
-`maintainers` and `reviewers` identify the teams accountable for the package, `supportedConsumers` lists registered project IDs that may consume it across domains, `compatibilityWindow` states how long deprecated APIs remain supported, `consumerValidation` lists the build and other validation commands that must pass for the supported consumers before a release, and `consumerSuites` lists the end-to-end specs owned by supported consumers that cover the package.
+`maintainers` and `reviewers` identify the accountable teams, `supportedConsumers` lists registered project IDs that may consume the package across domains, `compatibilityWindow` states how long deprecated APIs remain supported, `consumerValidation` lists the build and other validation commands that must pass for supported consumers before a release, and `consumerSuites` lists the end-to-end specs owned by supported consumers that cover the package.
 Shared package ownership is independent of who consumes the package: a shared package does not become core-owned simply because another domain imports it.
 The registry check generates `/libs/widget-kit/<family>/` CODEOWNERS entries from the recorded maintainers and fails duplicate package names or paths, missing package manifests and unregistered supported consumers.
-
-## Domain taxonomy
-
-The domain taxonomy is provisional and workflow-based rather than organisation-based.
-`systematic-investing` is not a separate domain; quantitative strategies and model-driven rebalancing belong to `portfolio-management`.
-Workplace pension scheme administration is part of `investor-servicing`.
-
-| Domain                           | Work it owns                                                                                                                                   |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core`                           | Showcase host, generic filters and widget shells, common interop, shared toolkit, platform administration and development examples             |
-| `investment-research`            | Research capture, credit and equity analysis, ratings and research discovery                                                                   |
-| `portfolio-management`           | Portfolio construction, mandates, portfolio risk, discretionary and model-driven rebalancing, quantitative strategies and investment-side cash |
-| `trading-execution`              | Order management, execution, allocations, trade capture and pre-trade checks                                                                   |
-| `asset-servicing`                | Post-trade servicing and operational reference data                                                                                            |
-| `investor-servicing`             | Transfer agency, investor accounts and servicing, workplace pension administration, contributions, pension payroll and benefit calculations    |
-| `advisory-guidance`              | Advisor workstation, suitability and risk profiling and guided investment journeys                                                             |
-| `client-onboarding`              | Institutional and wholesale client and mandate onboarding, legal-entity setup and KYC execution                                                |
-| `client-relationship-management` | Institutional, wholesale and advisor relationships, mandate pipeline, RFP and proposal workflow and service reviews                            |
-| `client-reporting`               | Institutional client reporting, statements, performance and attribution packs and client regulatory disclosures                                |
-| `product-fund-lifecycle`         | Fund and product setup, share classes, fee schedules, product governance, launches, closures and fund documentation                            |
-| `distribution-marketing`         | Product marketing content, campaigns, distributor and advisor enablement and content approval workflow                                         |
-| `stewardship`                    | Proxy voting, engagement workflows, stewardship reporting, ESG and carbon-intensity tracking and issuer follow-up and escalation               |
-| `compliance`                     | Regulatory compliance, monitoring, conflicts, information barriers, personal-account dealing, marketing review and policy attestations         |
-| `financial-crime`                | AML and KYC rules, sanctions screening, transaction monitoring and fraud cases                                                                 |
-| `risk-management`                | Enterprise and operational risk, risk register, incidents, controls and business continuity                                                    |
-| `regulatory-reporting`           | Transaction reporting, cross-border registrations and filings and fund regulatory reports                                                      |
-| `finance-accounting`             | GL, AP and AR, expenses, management accounting, revenue and fee accounting and AUM and client-asset reporting                                  |
-| `treasury-capital`               | Cash and liquidity, capital, funding, FX and hedging and corporate treasury workflows                                                          |
-| `people-rewards`                 | Employee lifecycle, HR, compensation and PM shareholding and compensation records                                                              |
-| `data-governance`                | Data catalog, lineage, quality and enterprise reference-data governance                                                                        |
-| `analytics-reporting`            | Cross-domain BI, curated dashboards and self-service analytics                                                                                 |
-| `workflow-automation`            | Cross-business task and approval orchestration, SLA queues and multi-domain case management; single-domain automation stays with that domain   |
-| `records-document-management`    | Document and records lifecycle, retention and e-discovery (optional)                                                                           |
-| `internal-audit-assurance`       | Audit planning, findings and remediation tracking (optional)                                                                                   |
-| `facilities-workplace`           | Facilities and workplace services (optional)                                                                                                   |
-| `technology-service-management`  | IT incidents, requests, change and problem management (optional)                                                                               |
 
 ## Widget groups
 
@@ -107,7 +71,7 @@ The registry check rejects missing, duplicate or mismatched ownership tags, unkn
 
 ## CODEOWNERS and review
 
-`.github/CODEOWNERS` is generated from `configuration/projects/*.json`, tagged project paths and workflow-owned app folders.
+`.github/CODEOWNERS` is generated from `configuration/projects/*.json`, tagged project paths, shared package records and workflow-owned app folders.
 Run `npx nx run projects:sync-codeowners` after changing the registry or app compositions and `npx nx run projects:check` to validate the committed file.
 The generated file includes a core default, the `/configuration/apps/` fallback, one entry per reviewed `configuration/apps/<workflow-id>/` folder owned by its composition owner project, configuration project ownership and one entry per registered project path.
 
@@ -115,7 +79,6 @@ The generated file includes a core default, the `/configuration/apps/` fallback,
 - Workflow maintainers review and promote their own compositions and reviewed app folders without gaining widget release rights.
 - Changes to the host, shared contracts, dependency rules, launch gates, pilot measurements or deployment policy require core review and review from affected owners.
 - Listing multiple teams in CODEOWNERS does not require each team to approve; use required checks when both approvals are needed.
-- A project transfer updates the registry and review, support and deployment rights without changing widget IDs, workspace references, catalogue URLs or asset namespaces.
 
 ## Transfer and stable identity
 
@@ -130,9 +93,8 @@ A maintainer transfer updates registry maintainers, reviewers and release approv
 
 Access decisions come from backend capabilities, workflow maintainer teams and access rules, not from domain ownership or widget presence.
 Workflow maintainers author and publish compositions through their owner project's maintainer and reviewer teams; see [ADR 0008](../../docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md).
-The local backend applies pilot rules keyed by catalog app, workspace and widget IDs in `tools/local-backend/auth/access-rules.mjs`: the Portfolio Desk app is hidden from viewers, the Research workspace is locked read-only for viewers, and its Credit Ratings and Portfolio Exposure widgets are hidden from viewers; see [auth-and-access.md](../../apps/showcase/docs/auth-and-access.md).
-
-- Release permissions come from the project registry and environment pointer rules, not from workspace capabilities or domain ownership; production identity, entitlements and release approvers remain explicit launch decisions.
+The local backend applies pilot access rules keyed by catalog app, workspace and widget IDs in `tools/local-backend/auth/access-rules.mjs`; see [auth-and-access.md](../../apps/showcase/docs/auth-and-access.md) for the current rules and capabilities.
+Release permissions come from the project registry and environment pointer rules, not from workspace capabilities or domain ownership; production identity, entitlements and release approvers remain explicit launch decisions.
 
 ## Validation
 
@@ -144,4 +106,4 @@ npx nx run local-backend:test
 npm run test:tools
 ```
 
-See [repository-structure.md](../../docs/repository-structure.md) for directory responsibilities and team boundaries, [platform-architecture.md](../../docs/platform-architecture.md) for how the platform works end to end, [domain-onboarding.md](./domain-onboarding.md) for placement rules, onboarding steps and pending onboarding, [ADR 0008](../../docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md) for the registry and review decision, [ADR 0005](../../docs/adr/0005-widget-layout-generator-local-development-and-tests.md) for nested widget paths, stable identity, shared package maintainer records, suite records and E2E selection, [launch-gates.md](./launch-gates.md) for workflow onboarding and production launch gates, and [widget-onboarding.md](./widget-onboarding.md) for the complete widget onboarding checklist.
+See [repository-structure.md](../../docs/repository-structure.md) for directory responsibilities and team boundaries, [platform-architecture.md](../../docs/platform-architecture.md) for how the platform works end to end, [ADR 0008](../../docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md) for the registry and review decision, [ADR 0005](../../docs/adr/0005-widget-layout-generator-local-development-and-tests.md) for nested widget paths, stable identity, shared package maintainer records, suite records and E2E selection, and [widget-onboarding.md](./widget-onboarding.md) for the complete widget onboarding checklist.

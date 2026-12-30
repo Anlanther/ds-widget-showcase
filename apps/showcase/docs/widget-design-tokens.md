@@ -197,7 +197,7 @@ Widget components use the single `host` input from `@shared-state/shared-state`,
 
 ## Validation
 
-Run lint, build, and serve validation for the host and affected widget remotes as described in [module-federation.md](./module-federation.md) and the `widget-manager` skill.
+Run lint, build, and serve validation for the host and affected widget remotes as described in [module-federation-local.md](./module-federation-local.md) and the `widget-manager` skill.
 In the running showcase, verify every affected widget at `sm`, `md`, and `lg` density, in both light and dark mode, and across all token libraries.
 Confirm that colors, accents, typography, radii, shadows, and motion update when the token library or color scheme changes, including runtime accent overrides and neutral fallback for unknown accent keys.
 Also verify that keyboard focus and accessible names remain intact.
