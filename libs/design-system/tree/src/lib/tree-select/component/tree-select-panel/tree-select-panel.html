@@ -1,0 +1,54 @@
+<div
+    class="ds-tree-select__panel"
+    [id]="panelId()"
+    role="dialog"
+    aria-label="Choose option"
+>
+    @if (showFilter()) {
+    <ds-input
+        class="ds-tree-select__search"
+        [id]="searchId()"
+        [ariaLabel]="filterLabel()"
+        [placeholder]="filterPlaceholder()"
+        prefixIcon="search"
+        [clearable]="true"
+        [size]="size()"
+        [disabled]="disabled()"
+        [value]="query()"
+        (valueChange)="query.set($event)"
+    />
+    }
+
+    @if (isEmpty()) {
+    <div class="ds-tree-select__empty">{{ emptyMessage() }}</div>
+    } @else if (multiple()) {
+    <ds-tree-select-multi-list
+        [rows]="multiRows()"
+        [showCounts]="showCounts()"
+        [disabled]="disabled()"
+        [readonly]="readonly()"
+        [ariaLabel]="ariaLabel() ?? 'Options'"
+        [maxHeight]="maxHeight()"
+        (expandedToggle)="onExpandedToggle($event)"
+        (nodeToggled)="onMultiToggle($event)"
+    />
+    @if (showSummary()) {
+    <div class="ds-tree-select__summary">
+        <ds-checkbox-tree-summary
+            [selection]="multiSelection()"
+            [size]="size()"
+        />
+    </div>
+    } } @else {
+    <ds-tree-select-single-list
+        [rows]="singleRows()"
+        [selectedIds]="selectedIds()"
+        [disabled]="disabled()"
+        [readonly]="readonly()"
+        [ariaLabel]="ariaLabel() ?? 'Options'"
+        [maxHeight]="maxHeight()"
+        (expandedToggle)="onExpandedToggle($event)"
+        (nodeSelected)="onSingleSelect($event)"
+    />
+    }
+</div>

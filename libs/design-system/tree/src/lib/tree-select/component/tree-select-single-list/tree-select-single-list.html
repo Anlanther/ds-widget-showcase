@@ -1,0 +1,58 @@
+<ul
+    class="ds-tree-select__list"
+    role="tree"
+    [attr.aria-label]="ariaLabel()"
+    [style.max-height]="maxHeight()"
+>
+    @for (row of rows(); track row.id) {
+    <li
+        class="ds-tree-select__row"
+        role="treeitem"
+        [attr.aria-level]="row.level + 1"
+        [attr.aria-expanded]="row.isLeaf ? null : row.isExpanded"
+        [attr.aria-selected]="isSelected(row.id)"
+        [attr.aria-disabled]="row.node.data.disabled ? 'true' : null"
+        [style.--ds-tree-level]="row.level"
+    >
+        @if (row.hasChildren) {
+        <button
+            type="button"
+            class="ds-tree-select__toggle"
+            tabindex="-1"
+            [attr.aria-label]="
+                row.isExpanded
+                    ? 'Collapse ' + row.node.data.name
+                    : 'Expand ' + row.node.data.name
+            "
+            (click)="onExpandedToggle(row.id)"
+        >
+            <ds-icon
+                [name]="row.isExpanded ? 'chevron-down' : 'chevron-right'"
+                size="sm"
+                aria-hidden="true"
+            />
+        </button>
+        } @else {
+        <span class="ds-tree-select__toggle-spacer" aria-hidden="true"></span>
+        }
+        <button
+            type="button"
+            class="ds-tree-select__option"
+            [disabled]="row.node.data.disabled || disabled() || readonly()"
+            (click)="onNodeSelect(row.node.data)"
+        >
+            <span class="ds-tree-select__option-label">
+                {{ row.node.data.name }}
+            </span>
+            @if (isSelected(row.id)) {
+            <ds-icon
+                class="ds-tree-select__check"
+                name="check"
+                size="sm"
+                aria-hidden="true"
+            />
+            }
+        </button>
+    </li>
+    }
+</ul>
