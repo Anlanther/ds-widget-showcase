@@ -21,11 +21,12 @@ on:
 
 concurrency:
     group: ci-${{ github.ref }}
-    cancel-in-progress: true
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
     verify:
         runs-on: ubuntu-latest
+        timeout-minutes: 30
         steps:
             - uses: actions/checkout@v4
             - uses: actions/setup-node@v4
@@ -55,12 +56,11 @@ jobs:
               run: npx nx run-many -t build --skip-nx-cache
 
     e2e-plan:
-        needs: verify
         runs-on: ubuntu-latest
+        timeout-minutes: 20
         outputs:
             suites: ${{ steps.plan.outputs.suites }}
             has_suites: ${{ steps.plan.outputs.has_suites }}
-            full: ${{ steps.plan.outputs.full }}
         steps:
             - uses: actions/checkout@v4
               with:
@@ -75,6 +75,8 @@ jobs:
               env:
                   BASE_SHA: ${{ github.event.pull_request.base.sha }}
                   HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+                  PUSH_BASE_SHA: ${{ github.event.before }}
+                  PUSH_HEAD_SHA: ${{ github.sha }}
                   EVENT_NAME: ${{ github.event_name }}
                   INPUT_FULL: ${{ inputs.full }}
                   INPUT_SUITE: ${{ inputs.suite }}
@@ -91,8 +93,10 @@ jobs:
                       else
                           args+=(--base "$BASE_SHA" --head "$HEAD_SHA")
                       fi
+                  elif [ -n "$PUSH_BASE_SHA" ] && [ "$PUSH_BASE_SHA" != "0000000000000000000000000000000000000000" ]; then
+                      args+=(--base "$PUSH_BASE_SHA" --head "$PUSH_HEAD_SHA")
                   else
-                      args+=(--base HEAD~1 --head HEAD)
+                      args+=(--full)
                   fi
                   node tools/test-plan/plan-e2e.mjs "${args[@]}" --json > e2e-plan.json
                   LABELS="$LABELS" node - <<'NODE' >> "$GITHUB_OUTPUT"
@@ -108,7 +112,7 @@ jobs:
                       config: suite.config,
                   }));
                   const widgetMatrix = plan.widgetE2e.map((target) => ({
-                      suiteId: target.projectName,
+                      suiteId: `${target.projectName}-e2e`,
                       command: target.command ?? `npx nx run ${target.projectName}:e2e`,
                       tier: "widget-local",
                       config: "widget",
@@ -116,13 +120,14 @@ jobs:
                   const entries = skip ? [] : [...matrix, ...widgetMatrix];
                   console.log(`suites=${JSON.stringify({ include: entries })}`);
                   console.log(`has_suites=${entries.length > 0}`);
-                  console.log(`full=${plan.full}`);
                   NODE
                   cat e2e-plan.json >> "$GITHUB_STEP_SUMMARY"
 
     e2e:
         name: E2E ${{ matrix.suiteId }}
-        needs: e2e-plan
+        needs:
+            - verify
+            - e2e-plan
         if: needs.e2e-plan.outputs.has_suites == 'true'
         runs-on: ubuntu-24.04-arm
         container:
@@ -138,6 +143,13 @@ jobs:
                   node-version: 24
                   cache: npm
             - run: npm ci
+            - name: Cache Playwright browsers
+              uses: actions/cache@v4
+              with:
+                  path: ~/.cache/ms-playwright
+                  key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+                  restore-keys: |
+                      playwright-${{ runner.os }}-
             - name: Install Playwright Chromium
               run: npx playwright install --with-deps chromium
             - name: Prepare Debian test dependencies and font fallback
