@@ -1,0 +1,85 @@
+<app-widget-content>
+    @if (source(); as item) {
+    <div class="core-doc-viewer" data-test="core-doc-viewer-content">
+        <div
+            class="core-doc-viewer__toolbar"
+            data-test="core-doc-viewer-toolbar"
+        >
+            <div class="core-doc-viewer__meta">
+                <ds-badge
+                    size="sm"
+                    variant="outline"
+                    data-test="core-doc-viewer-kind"
+                >
+                    {{ kindBadge(item) }}
+                </ds-badge>
+                <span
+                    class="core-doc-viewer__title"
+                    data-test="core-doc-viewer-title"
+                >
+                    {{ item.title }}
+                </span>
+                <span
+                    class="core-doc-viewer__url"
+                    data-test="core-doc-viewer-url"
+                >
+                    {{ item.url }}
+                </span>
+            </div>
+            <div class="core-doc-viewer__actions">
+                <ds-button
+                    size="sm"
+                    variant="secondary"
+                    iconStart="refresh"
+                    data-test="core-doc-viewer-reload"
+                    (clicked)="reload()"
+                >
+                    Reload
+                </ds-button>
+                <ds-button
+                    size="sm"
+                    variant="secondary"
+                    iconStart="external-link"
+                    data-test="core-doc-viewer-open"
+                    (clicked)="openInNewTab()"
+                >
+                    Open in new tab
+                </ds-button>
+            </div>
+        </div>
+
+        @if (item.kind === "pdf") {
+        <iframe
+            class="core-doc-viewer__frame"
+            data-test="core-doc-viewer-pdf"
+            [src]="safeFrameSrc()"
+            [attr.title]="item.title"
+        ></iframe>
+        } @else {
+        <iframe
+            class="core-doc-viewer__frame"
+            data-test="core-doc-viewer-web"
+            [src]="safeFrameSrc()"
+            [attr.title]="item.title"
+            sandbox="allow-scripts allow-popups allow-forms"
+            referrerpolicy="no-referrer"
+        ></iframe>
+        }
+
+        <p class="core-doc-viewer__hint" data-test="core-doc-viewer-fallback">
+            {{ fallbackHint }}
+        </p>
+    </div>
+    } @else {
+    <ds-empty-state
+        icon="file"
+        [tone]="hasContext() ? 'danger' : 'neutral'"
+        [heading]="hasContext() ? invalidHeading : emptyHeading"
+        [description]="
+            hasContext() ? invalidDescription : emptyDescription
+        "
+        [fill]="true"
+        data-test="core-doc-viewer-empty"
+    />
+    }
+</app-widget-content>

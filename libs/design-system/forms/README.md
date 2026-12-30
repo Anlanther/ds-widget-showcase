@@ -1,6 +1,6 @@
 # @design-system/forms
 
-Standalone Angular form controls for the design system with `ControlValueAccessor` support.
+Standalone Angular form controls for the design system with `ControlValueAccessor` support, including the rich text editor.
 
 ## Documentation
 

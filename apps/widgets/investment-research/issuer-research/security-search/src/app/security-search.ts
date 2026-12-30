@@ -21,11 +21,18 @@ import { widgetHostIdentity } from "@shared-state/shared-state";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
 import { WidgetContent } from "@widget-frame/widget-frame";
 import { firstValueFrom } from "rxjs";
+import { InstrumentReferencePanel } from "./components/instrument-reference-panel/instrument-reference-panel";
 import { SECURITY_SEARCH_PAYLOAD_SCHEME } from "./constants/security-search.constants";
 
 @Component({
     selector: "app-security-search",
-    imports: [WidgetContent, DsButton, DsEmptyState, DsInput],
+    imports: [
+        WidgetContent,
+        DsButton,
+        DsEmptyState,
+        DsInput,
+        InstrumentReferencePanel,
+    ],
     templateUrl: "./security-search.html",
     styleUrl: "./security-search.scss",
     host: {

@@ -6,3 +6,6 @@ export * from "./lib/bottom-sheet/bottom-sheet";
 export * from "./lib/snackbar/snackbar";
 export * from "./lib/snackbar/snackbar.service";
 export * from "./lib/tooltip/tooltip";
+export * from "./lib/hover-card/hover-card";
+export * from "./lib/citation-chip/citation-chip";
+export * from "./lib/citation-chip/citation-chip.types";

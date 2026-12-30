@@ -1,0 +1,205 @@
+<div
+    class="ds-hierarchical-table__wrapper"
+    [attr.data-bordered]="bordered() ? 'true' : null"
+>
+    <div
+        class="ds-hierarchical-table__scroll"
+        [style.max-height]="maxHeight() ?? null"
+    >
+        <table
+            class="ds-hierarchical-table"
+            [attr.aria-label]="ariaLabel() ?? null"
+            [attr.data-dense]="dense() ? 'true' : null"
+            [attr.data-striped]="striped() ? 'true' : null"
+            [attr.data-hoverable]="hoverable() ? 'true' : null"
+            [attr.data-sticky]="stickyHeader() ? 'true' : null"
+            [attr.data-mode]="mode()"
+            [attr.role]="mode() === 'tree' ? 'treegrid' : 'table'"
+        >
+            <thead class="ds-hierarchical-table__head">
+                <tr>
+                    @for (column of columns(); track column.id) {
+                    <th
+                        class="ds-hierarchical-table__header-cell"
+                        scope="col"
+                        [attr.aria-sort]="ariaSort(column)"
+                        [attr.data-align]="column.align ?? null"
+                        [style.width]="column.width ?? null"
+                    >
+                        @if (column.sortable) {
+                        <ds-sort-header
+                            [columnId]="column.id"
+                            [label]="column.header"
+                            [direction]="sortDirection(column.id)"
+                            (sortRequest)="onSortRequest(column, $event)"
+                        />
+                        } @else { {{ column.header }} }
+                    </th>
+                    }
+                </tr>
+            </thead>
+
+            <tbody class="ds-hierarchical-table__body">
+                @if (loading()) {
+                <tr>
+                    <td
+                        class="ds-hierarchical-table__status"
+                        [attr.colspan]="columns().length || 1"
+                    >
+                        <span class="ds-hierarchical-table__status-content">
+                            <ds-spinner size="sm" [label]="loadingText()" />
+                            <span>{{ loadingText() }}</span>
+                        </span>
+                    </td>
+                </tr>
+                } @else if (rows().length === 0) {
+                <tr>
+                    <td
+                        class="ds-hierarchical-table__status"
+                        [attr.colspan]="columns().length || 1"
+                    >
+                        {{ emptyText() }}
+                    </td>
+                </tr>
+                } @else { @for (row of rows(); track row.id) { @if ( row.kind
+                === "group" ) {
+                <tr
+                    class="ds-hierarchical-table__row ds-hierarchical-table__row--group"
+                    [class.ds-hierarchical-table__row--disabled]="row.disabled"
+                    [attr.aria-level]="row.level + 1"
+                    [attr.aria-expanded]="row.hasChildren ? row.expanded : null"
+                    [attr.aria-disabled]="row.disabled ? 'true' : null"
+                    [attr.tabindex]="row.disabled ? null : 0"
+                    (click)="onRowClick(row)"
+                    (keydown)="onRowKeydown($event, row)"
+                >
+                    <td
+                        class="ds-hierarchical-table__cell ds-hierarchical-table__cell--group"
+                        [attr.colspan]="groupCellSpan()"
+                        [style.--ds-hierarchy-level]="row.level"
+                    >
+                        <div class="ds-hierarchical-table__group">
+                            <button
+                                type="button"
+                                class="ds-hierarchical-table__toggle"
+                                tabindex="-1"
+                                [attr.aria-label]="
+                                    row.expanded
+                                        ? 'Collapse ' + (row.groupLabel ?? '')
+                                        : 'Expand ' + (row.groupLabel ?? '')
+                                "
+                                (click)="onToggle($event, row)"
+                            >
+                                <ds-icon
+                                    [name]="
+                                        row.expanded
+                                            ? 'chevron-down'
+                                            : 'chevron-right'
+                                    "
+                                    size="sm"
+                                    aria-hidden="true"
+                                />
+                            </button>
+                            @if (row.groupFieldLabel) {
+                            <span class="ds-hierarchical-table__group-field">
+                                {{ row.groupFieldLabel }}
+                            </span>
+                            }
+                            <span class="ds-hierarchical-table__group-label">
+                                {{ row.groupLabel }}
+                            </span>
+                            @if (row.groupCount !== undefined) {
+                            <span class="ds-hierarchical-table__group-count">
+                                {{ row.groupCount }} {{ row.groupCount === 1 ?
+                                "row" : "rows" }}
+                            </span>
+                            }
+                        </div>
+                    </td>
+                    @for (column of aggregateColumns(); track column.id) {
+                    <td
+                        class="ds-hierarchical-table__cell ds-hierarchical-table__cell--num ds-hierarchical-table__cell--group-total"
+                    >
+                        {{ cellValue(row, column) }}
+                    </td>
+                    }
+                </tr>
+                } @else {
+                <tr
+                    class="ds-hierarchical-table__row"
+                    [class.ds-hierarchical-table__row--selected]="row.selected"
+                    [class.ds-hierarchical-table__row--disabled]="row.disabled"
+                    [attr.aria-level]="row.level + 1"
+                    [attr.aria-expanded]="row.hasChildren ? row.expanded : null"
+                    [attr.aria-selected]="row.selected"
+                    [attr.aria-disabled]="row.disabled ? 'true' : null"
+                    [attr.tabindex]="row.disabled || !selectable() ? null : 0"
+                    (click)="onRowClick(row)"
+                    (keydown)="onRowKeydown($event, row)"
+                >
+                    @for (column of columns(); track column.id; let i = $index)
+                    {
+                    <td
+                        class="ds-hierarchical-table__cell"
+                        [class.ds-hierarchical-table__cell--tree]="
+                            mode() === 'tree' && i === 0
+                        "
+                        [attr.data-align]="column.align ?? null"
+                        [style.--ds-hierarchy-level]="
+                            mode() === 'tree' && i === 0 ? row.level : null
+                        "
+                    >
+                        @if (mode() === "tree" && i === 0) {
+                        <div class="ds-hierarchical-table__tree">
+                            @if (row.hasChildren) {
+                            <button
+                                type="button"
+                                class="ds-hierarchical-table__toggle"
+                                tabindex="-1"
+                                [attr.aria-label]="
+                                    row.expanded ? 'Collapse' : 'Expand'
+                                "
+                                (click)="onToggle($event, row)"
+                            >
+                                <ds-icon
+                                    [name]="
+                                        row.expanded
+                                            ? 'chevron-down'
+                                            : 'chevron-right'
+                                    "
+                                    size="sm"
+                                    aria-hidden="true"
+                                />
+                            </button>
+                            } @else {
+                            <span
+                                class="ds-hierarchical-table__toggle-spacer"
+                                aria-hidden="true"
+                            ></span>
+                            } @if (cellTemplate(column.id); as template) {
+                            <ng-container
+                                [ngTemplateOutlet]="template"
+                                [ngTemplateOutletContext]="
+                                    cellContext(row, column)
+                                "
+                            />
+                            } @else {
+                            <span class="ds-hierarchical-table__tree-label">
+                                {{ cellValue(row, column) }}
+                            </span>
+                            }
+                        </div>
+                        } @else if (cellTemplate(column.id); as template) {
+                        <ng-container
+                            [ngTemplateOutlet]="template"
+                            [ngTemplateOutletContext]="cellContext(row, column)"
+                        />
+                        } @else { {{ cellValue(row, column) }} }
+                    </td>
+                    }
+                </tr>
+                } } }
+            </tbody>
+        </table>
+    </div>
+</div>

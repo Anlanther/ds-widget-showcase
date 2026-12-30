@@ -88,10 +88,7 @@ export class CoreChatStore implements ChatTransport {
         this.activeIdState.set(conversationId);
     }
 
-    send(
-        prompt: string,
-        attachments: readonly ChatAttachment[] = [],
-    ): void {
+    send(prompt: string, attachments: readonly ChatAttachment[] = []): void {
         const text = prompt.trim();
         if (!text || this.streamingState()) {
             return;
@@ -175,8 +172,7 @@ export class CoreChatStore implements ChatTransport {
         }
         this.patchMessage(conversation.id, messageId, (message) => ({
             ...message,
-            feedback:
-                message.feedback === feedback ? undefined : feedback,
+            feedback: message.feedback === feedback ? undefined : feedback,
         }));
     }
 
@@ -186,7 +182,8 @@ export class CoreChatStore implements ChatTransport {
             return;
         }
         const index = conversation.messages.findIndex(
-            (message) => message.id === messageId && message.role === "assistant",
+            (message) =>
+                message.id === messageId && message.role === "assistant",
         );
         if (index < 0) {
             return;
@@ -255,8 +252,7 @@ export class CoreChatStore implements ChatTransport {
         this.streamingState.set(true);
         this.streamTarget = { conversationId, messageId };
         this.subscription = this.streamReply(request).subscribe({
-            next: (event) =>
-                this.applyEvent(conversationId, messageId, event),
+            next: (event) => this.applyEvent(conversationId, messageId, event),
             error: () =>
                 this.finishWithStatus(
                     conversationId,
@@ -342,6 +338,19 @@ export class CoreChatStore implements ChatTransport {
                                 id: event.id,
                                 title: event.title,
                                 ...(event.url ? { url: event.url } : {}),
+                                ...(event.kind ? { kind: event.kind } : {}),
+                                ...(event.snippet
+                                    ? { snippet: event.snippet }
+                                    : {}),
+                                ...(event.page !== undefined
+                                    ? { page: event.page }
+                                    : {}),
+                                ...(event.section
+                                    ? { section: event.section }
+                                    : {}),
+                                ...(event.publishedAt
+                                    ? { publishedAt: event.publishedAt }
+                                    : {}),
                             },
                         ],
                     };

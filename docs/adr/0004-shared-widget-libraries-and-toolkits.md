@@ -71,7 +71,7 @@ AG Grid is used directly as `ag-grid-angular` without an Enterprise dependency t
 
 - Add chat primitives `ds-message-bubble` and `ds-typing-indicator` to `@design-system/ui`, `ds-composer` as a `ControlValueAccessor` to `@design-system/forms`, reuse existing chips, avatars, banners, dividers, expansion panels, nav lists, and icon buttons, and add only generic chat icons to `@design-system/icons`.
 - Keep message bubbles limited to structural role, alignment, status, and projection slots; never put provider request or stream types in the design system, and do not add a chat design system package or chat-specific tokens.
-- Add `@widget-kit/chat` for chat composition: `wk-message-list`, `wk-message-actions`, `wk-markdown`, `wk-conversation-list`, `wk-attachment-list`, `wk-date-divider`, and `wk-scroll-to-bottom`.
+- Add `@widget-kit/chat` for chat composition: `wk-message-list`, `wk-source-list`, `wk-message-actions`, `wk-markdown`, `wk-conversation-list`, `wk-attachment-list`, `wk-date-divider`, and `wk-scroll-to-bottom`.
 - Define `ChatTransport`, `WK_CHAT_TRANSPORT`, and `provideWkChatTransport(type)` in `@widget-kit/chat`, with request, stream, attachment, source, and tool-call types in `@chat-service/chat-service`.
 - Implement `wk-markdown` with `marked`, `DOMPurify`, and a lazily loaded `highlight.js` common bundle, scoped SCSS, accessible live-region roles, visible non-hover-only actions, and touch helpers.
 - Add `@chat-service/chat-service` with a `ChatService` exposing a cold `streamReply(request): Observable<ChatStreamEvent>` with deterministic keyword fixtures, optional `HttpClient` for a future real endpoint, and a documented streaming timing exception (400 to 800 ms think delay, 20 to 90 ms deltas, 1 to 3 s total).

@@ -8,6 +8,7 @@
     },
     "dependencies": {
         "@design-system/tokens": "0.0.1",
+        "@design-system/tree": "0.0.1",
         "@design-system/ui": "0.0.1"
     },
     "sideEffects": false

@@ -18,6 +18,12 @@ test("moved widget remotes keep stable Nx names, containers, ports and types", (
             container: "widgets_core_chat",
             port: 4207,
         },
+        "core-doc-viewer": {
+            directory: "apps/widgets/core/data-display/core-doc-viewer",
+            projectName: "widgets-core-doc-viewer",
+            container: "widgets_core_doc_viewer",
+            port: 4213,
+        },
         "core-filter": {
             directory: "apps/widgets/core/data-discovery/core-filter",
             projectName: "widgets-core-filter",

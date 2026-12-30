@@ -17,15 +17,19 @@ They share the component conventions and density behavior documented in [design-
 - `DsPageEvent` interface from `./paginator/paginator`.
 - `DsPaginatorItem` interface from `./paginator/paginator`.
 - `DsPaginator` component from `./paginator/paginator`.
+- `DsTreeTable`, `DsTreeTableNode`, `DsTreeTableColumn`, `DsTreeTableRow`, `DsTreeTableToggleEvent` from `./tree-table/`.
+- `DsGroupedTable`, `DsGroupedTableRow`, `DsGroupedTableColumn`, `DsGroupedTableGroupField`, `DsGroupedTableToggleEvent` from `./grouped-table/`.
 
 Import them from `@design-system/data`:
 
 ```ts
 import {
+    DsGroupedTable,
     DsPaginator,
     DsSortHeader,
     DsTable,
     DsTableCell,
+    DsTreeTable,
 } from "@design-system/data";
 ```
 
@@ -200,3 +204,42 @@ Navigation clamps requests to valid page bounds and ignores interactions when di
 Selecting a page updates `pageIndex` and emits `page` with the new `pageIndex`, current `pageSize`, `length`, and the prior `pageIndex`.
 Changing the page size resets `pageIndex` to `0`, updates `pageSize`, and emits `page` with `pageIndex: 0` and the previous page index.
 All keyboard behavior comes from the native buttons and select elements.
+
+### `ds-tree-table`
+
+Hierarchical data table built on the shared hierarchy core from `@design-system/tree`.
+It renders expandable rows, optional rolled-up values, selection, sorting headers, custom cell templates through `DsTableCell`, sticky headers, density, loading, and empty states.
+
+| Kind   | Name                                  | Type                            | Notes                                                                                     |
+| ------ | ------------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------- |
+| Input  | `nodes`                               | `readonly DsTreeTableNode[]`    | Default `[]`; hierarchical rows with `id`, `data`, optional `children`, and `disabled`.   |
+| Input  | `columns`                             | `readonly DsTreeTableColumn[]`  | Default `[]`; column definitions with optional `value`, `format`, and `rollup` callbacks. |
+| Input  | `expandedIds`                         | `readonly string[]` (two-way)   | Default `[]`; expanded branch ids.                                                        |
+| Input  | `selectedId`                          | `string \| null` (two-way)      | Default `null`; selected row id.                                                          |
+| Input  | `sort`                                | `DsTableSort \| null` (two-way) | Default `null`; sort state.                                                               |
+| Input  | `readonly`                            | `boolean`                       | Default `false`; blocks row selection while keeping expansion available.                  |
+| Input  | `ariaLabel`, display and size options | table options                   | Same table display flags as `ds-table` plus `maxHeight`.                                  |
+| Output | `nodeToggle`                          | `DsTreeTableToggleEvent`        | Emitted with the node and next expanded state.                                            |
+| Output | `nodeSelect`                          | `DsTreeTableNode["data"]`       | Emitted when a row is selected.                                                           |
+
+Methods `expandAll()` and `collapseAll()` update the controlled expansion state.
+
+### `ds-grouped-table`
+
+Data table that groups flat rows using ordered group fields and renders group header rows with counts and aggregates.
+
+| Kind   | Name                                  | Type                                  | Notes                                                                                 |
+| ------ | ------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------- |
+| Input  | `rows`                                | `readonly DsGroupedTableRow[]`        | Default `[]`; flat source rows.                                                       |
+| Input  | `columns`                             | `readonly DsGroupedTableColumn[]`     | Default `[]`; column definitions with optional `cell`, `aggregateFn`, and formatting. |
+| Input  | `groupBy`                             | `readonly DsGroupedTableGroupField[]` | Default `[]`; ordered grouping fields with labels and optional formatters.            |
+| Input  | `expandedGroupKeys`                   | `readonly string[]` (two-way)         | Default `[]`; expanded group keys.                                                    |
+| Input  | `selectedRowId`                       | `string \| null` (two-way)            | Default `null`; selected data row id.                                                 |
+| Input  | `sort`                                | `DsTableSort \| null` (two-way)       | Default `null`; sort state.                                                           |
+| Input  | `readonly`                            | `boolean`                             | Default `false`; blocks row selection while keeping group expansion available.        |
+| Input  | `ariaLabel`, display and size options | table options                         | Same table display flags as `ds-table` plus `maxHeight`.                              |
+| Output | `groupToggle`                         | `DsGroupedTableToggleEvent`           | Emitted with the group key, field labels, value, and next expanded state.             |
+| Output | `rowSelect`                           | `DsGroupedTableRow`                   | Emitted when a data row is selected.                                                  |
+
+Methods `expandAll()` and `collapseAll()` update the controlled group expansion state.
+Both hierarchical tables render through the shared internal `ds-hierarchical-table` renderer, support sticky headers, dense and striped modes, hoverable rows, loading and empty states, and reuse `DsTableCell` templates.

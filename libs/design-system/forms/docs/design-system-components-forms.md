@@ -15,10 +15,10 @@ Components that implement `ControlValueAccessor` work with both two-way model bi
 ## Mobile and touch behavior
 
 - Form controls apply coarse-pointer touch targets through `--ds-touch-target-min`, and buttons such as clear, remove, and add actions use touch-sized hit areas.
-- Text-entry controls such as `ds-input`, `ds-autocomplete`, and `ds-composer`, plus the checkbox-tree filter input that uses `ds-input`, use `ds.form-text-size`, so they render at least `--ds-form-font-size-min` (`16px`) on coarse pointers and below `sm` to prevent mobile zoom.
+- Text-entry controls such as `ds-input`, `ds-autocomplete`, `ds-composer`, and `ds-rich-text-editor` use `ds.form-text-size`, so they render at least `--ds-form-font-size-min` (`16px`) on coarse pointers and below `sm` to prevent mobile zoom.
 - `ds-select` and `ds-autocomplete` panels cap their height to the viewport with a `dvh` fallback and scroll internally when options exceed the available space.
 - Hover styling across controls is gated behind `hover: hover`, while selected, checked, and active states remain visible on touch.
-- Checkbox tree rows and expand toggles, chips, radio options, sliders, and file upload actions expose touch-sized hit areas on coarse pointers.
+- Chips, radio options, sliders, rich text toolbar actions, and file upload actions expose touch-sized hit areas on coarse pointers.
 
 ## Public symbols
 
@@ -34,11 +34,10 @@ Components that implement `ControlValueAccessor` work with both two-way model bi
 - `lib/slider/slider`: `DsSlider`, `DsSliderValue`
 - `lib/select/select`: `DsSelect`, `DsSelectOption`, `DsSelectValue`
 - `lib/autocomplete/autocomplete`: `DsAutocomplete`, `DsAutocompleteOption`
-- `lib/checkbox-tree/checkbox-tree`: `DsCheckboxTree`
-- `lib/checkbox-tree/component/checkbox-tree-summary/checkbox-tree-summary`: `DsCheckboxTreeSummary`
-- `lib/checkbox-tree/checkbox-tree.types`: `DsTreeNode`, `DsCheckboxTreeSelectedItem`, `DsCheckboxTreeSelection`, `DsCheckboxTreeChange`, `DsCheckboxTreeSummaryGroup`
 - `lib/file-upload/file-upload`: `DsFileUpload`, `DsFileUploadRejection`, `DsFileUploadRejectReason`
 - `lib/composer/composer`: `DsComposer`
+- `lib/rich-text-editor/rich-text-editor`: `DsRichTextEditor`
+- `lib/rich-text-editor/rich-text-editor.types`: `DsRichTextEditorFormat`, `DsRichTextCommand`, `DsRichTextEditorChange`, `DEFAULT_RICH_TEXT_COMMANDS`
 
 ```ts
 import { DsInput, DsToggle, DsSelect } from "@design-system/forms";
@@ -46,11 +45,11 @@ import { DsInput, DsToggle, DsSelect } from "@design-system/forms";
 
 ## Component documents
 
-| Document                                                                                                 | Components                                           |
-| -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| [design-system-components-forms-controls.md](./design-system-components-forms-controls.md)               | `ds-input`, `ds-toggle`, `ds-checkbox`, `ds-slider`. |
-| [design-system-components-forms-choices.md](./design-system-components-forms-choices.md)                 | `ds-radio-group`, `ds-button-toggle-group`.          |
-| [design-system-components-forms-selection.md](./design-system-components-forms-selection.md)             | `ds-chip`, `ds-chip-list`, `ds-select`.              |
-| [design-system-components-forms-autocomplete.md](./design-system-components-forms-autocomplete.md)       | `ds-autocomplete`.                                   |
-| [design-system-components-forms-tree.md](./design-system-components-forms-tree.md)                       | `ds-checkbox-tree`, `ds-checkbox-tree-summary`.      |
-| [design-system-components-forms-upload-composer.md](./design-system-components-forms-upload-composer.md) | `ds-file-upload`, `ds-composer`.                     |
+| Document                                                                                                   | Components                                           |
+| ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| [design-system-components-forms-controls.md](./design-system-components-forms-controls.md)                 | `ds-input`, `ds-toggle`, `ds-checkbox`, `ds-slider`. |
+| [design-system-components-forms-choices.md](./design-system-components-forms-choices.md)                   | `ds-radio-group`, `ds-button-toggle-group`.          |
+| [design-system-components-forms-selection.md](./design-system-components-forms-selection.md)               | `ds-chip`, `ds-chip-list`, `ds-select`.              |
+| [design-system-components-forms-autocomplete.md](./design-system-components-forms-autocomplete.md)         | `ds-autocomplete`.                                   |
+| [design-system-components-forms-upload-composer.md](./design-system-components-forms-upload-composer.md)   | `ds-file-upload`, `ds-composer`.                     |
+| [design-system-components-forms-rich-text-editor.md](./design-system-components-forms-rich-text-editor.md) | `ds-rich-text-editor`.                               |

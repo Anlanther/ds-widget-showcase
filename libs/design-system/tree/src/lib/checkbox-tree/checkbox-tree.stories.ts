@@ -117,7 +117,7 @@ interface CheckboxTreeStoryArgs {
 }
 
 const meta: Meta<CheckboxTreeStoryArgs> = {
-    title: "Forms/Checkbox tree",
+    title: "Tree/Checkbox tree",
     args: {
         nodes: NODES,
         value: [],

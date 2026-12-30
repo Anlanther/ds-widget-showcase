@@ -9,6 +9,7 @@ It loads active mock securities from `@instrument-service/instrument-service` wi
 - Selecting an instrument publishes `research.instrument-selected.v1` with payload `{ scheme: "showcase-fixture", instrumentId }`.
 - The payload contains only the fixture scheme and instrument identifier; it never carries holdings, ratings, or entitlements.
 - The selection note shows the current instrument or `No instrument selected yet.` before any selection.
+- A standalone `ds-expansion-panel` titled `Reference data` renders below the selection note; expanding it shows a `ds-table` of static reference fields for the selected instrument, or an empty prompt when nothing is selected.
 - Loading, retry, empty-filter, and missing-data states are explicit and do not block other placements.
 - The widget owns no persisted state and does not replay the previous selection to newly mounted subscribers.
 
@@ -29,11 +30,12 @@ Run `npx nx run design-system:storybook` and see [storybook.md](../../../../../.
 
 ## Test IDs
 
-`secsearch-root`, `secsearch-query`, `secsearch-selected`, `secsearch-list`, `secsearch-select-<instrumentId>`, `secsearch-loading`, `secsearch-error`, `secsearch-retry`, and `secsearch-empty`.
+`secsearch-root`, `secsearch-query`, `secsearch-selected`, `secsearch-reference`, `secsearch-reference-table`, `secsearch-reference-empty`, `secsearch-list`, `secsearch-select-<instrumentId>`, `secsearch-loading`, `secsearch-error`, `secsearch-retry`, and `secsearch-empty`.
 
 ## Key paths
 
 - `src/app/security-search.ts` - component, resource loading, filtering, and publish action.
 - `src/app/security-search.html` - framed widget template and list states.
+- `src/app/components/instrument-reference-panel/` - widget-local expansion panel and reference table composition.
 - `src/app/constants/security-search.constants.ts` - fixture payload scheme.
 - `src/app/constants/security-search.metadata.ts` - widget metadata and capabilities.

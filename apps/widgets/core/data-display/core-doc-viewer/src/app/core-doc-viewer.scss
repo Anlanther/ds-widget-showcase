@@ -1,0 +1,64 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+    height: 100%;
+    min-height: 0;
+}
+
+.core-doc-viewer {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--ds-space-3);
+    min-width: 0;
+    min-height: 0;
+}
+
+.core-doc-viewer__toolbar {
+    @include ds.inline(2, center, space-between, wrap);
+    flex: none;
+}
+
+.core-doc-viewer__meta {
+    @include ds.inline(2, center, flex-start, wrap);
+    min-width: 0;
+}
+
+.core-doc-viewer__title {
+    @include ds.label-text;
+    @include ds.truncate;
+    min-width: 0;
+    max-width: 100%;
+    color: var(--ds-color-text);
+    font-size: var(--ds-font-size-sm);
+}
+
+.core-doc-viewer__url {
+    @include ds.truncate;
+    max-width: 100%;
+    color: var(--ds-color-text-subtle);
+    font-size: var(--ds-font-size-xs);
+}
+
+.core-doc-viewer__actions {
+    @include ds.inline(2, center, flex-end, wrap);
+    flex: none;
+}
+
+.core-doc-viewer__frame {
+    display: block;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    min-height: 240px;
+    border: 1px solid var(--ds-color-border);
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-color-surface);
+}
+
+.core-doc-viewer__hint {
+    @include ds.subtle-text(xs);
+    flex: none;
+    margin: 0;
+}

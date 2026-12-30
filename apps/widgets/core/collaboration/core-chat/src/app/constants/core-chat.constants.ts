@@ -7,3 +7,6 @@ export const CORE_CHAT_STARTERS: readonly string[] = [
 
 export const CORE_CHAT_NEW_CONVERSATION_TITLE = "New chat";
 export const CORE_CHAT_MAX_TITLE_LENGTH = 48;
+export const CORE_CHAT_MAX_SOURCE_TITLE_LENGTH = 120;
+export const CORE_CHAT_MAX_SOURCE_URL_LENGTH = 2048;
+export const CORE_CHAT_DOC_VIEWER_WIDGET_TYPE = "core-doc-viewer";

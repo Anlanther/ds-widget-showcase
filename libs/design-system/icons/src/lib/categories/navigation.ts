@@ -18,6 +18,13 @@ export const NAVIGATION_ICONS = {
         ],
     },
     "more-horizontal": { paths: ["M5 12h.01", "M12 12h.01", "M19 12h.01"] },
+    globe: {
+        paths: [
+            "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z",
+            "M2 12h20",
+            "M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z",
+        ],
+    },
     grid: {
         paths: [
             "M3 3h7v7H3z",

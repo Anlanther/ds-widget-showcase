@@ -1,0 +1,88 @@
+<div
+    class="ds-calendar"
+    role="group"
+    [attr.aria-label]="ariaLabel()"
+    [attr.aria-invalid]="invalid() ? 'true' : null"
+    [attr.aria-required]="required() ? 'true' : null"
+    [attr.data-disabled]="isDisabled() ? 'true' : null"
+>
+    <div class="ds-calendar__header">
+        <div class="ds-calendar__nav">
+            <ds-icon-button
+                icon="chevrons-left"
+                [label]="previousYearLabel()"
+                [size]="size()"
+                [disabled]="isDisabled() || readonly()"
+                (clicked)="onNavigate(-12)"
+            />
+            <ds-icon-button
+                icon="chevron-left"
+                [label]="previousMonthLabel()"
+                [size]="size()"
+                [disabled]="isDisabled() || readonly()"
+                (clicked)="onNavigate(-1)"
+            />
+        </div>
+        <span class="ds-calendar__month" aria-live="polite">
+            {{ monthLabel() }}
+        </span>
+        <div class="ds-calendar__nav">
+            <ds-icon-button
+                icon="chevron-right"
+                [label]="nextMonthLabel()"
+                [size]="size()"
+                [disabled]="isDisabled() || readonly()"
+                (clicked)="onNavigate(1)"
+            />
+            <ds-icon-button
+                icon="chevrons-right"
+                [label]="nextYearLabel()"
+                [size]="size()"
+                [disabled]="isDisabled() || readonly()"
+                (clicked)="onNavigate(12)"
+            />
+        </div>
+    </div>
+
+    <ds-datepicker-calendar
+        [weeks]="weeks()"
+        [weekdays]="weekdays()"
+        [mode]="mode()"
+        [singleValue]="singleValue()"
+        [rangeValue]="rangeValue()"
+        [previewRange]="previewRange()"
+        [rovingIso]="rovingIso()"
+        [minIso]="minIso()"
+        [maxIso]="maxIso()"
+        [weekStartsOn]="weekStartsOn()"
+        [locale]="locale()"
+        (daySelected)="onDayClick($event)"
+        (dayFocused)="onDayFocus($event)"
+        (dayHovered)="onDayHover($event)"
+        (dayNavigated)="onDayNavigate($event)"
+    />
+
+    <div class="ds-calendar__footer">
+        <div class="ds-calendar__actions">
+            <ds-button
+                variant="ghost"
+                [size]="size()"
+                [disabled]="isDisabled() || readonly()"
+                (clicked)="selectToday()"
+            >
+                {{ todayLabel() }}
+            </ds-button>
+            @if (clearable() && hasSelection()) {
+            <ds-button
+                variant="ghost"
+                [size]="size()"
+                [disabled]="isDisabled() || readonly()"
+                (clicked)="onClear()"
+            >
+                {{ clearLabel() }}
+            </ds-button>
+            }
+        </div>
+        <span class="ds-calendar__selection">{{ selectionText() }}</span>
+    </div>
+</div>

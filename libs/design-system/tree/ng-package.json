@@ -3,6 +3,7 @@
     "dest": "../../../dist/libs/design-system/tree",
     "allowedNonPeerDependencies": [
         "@design-system/forms",
+        "@design-system/overlays",
         "@design-system/tokens",
         "@design-system/ui"
     ],

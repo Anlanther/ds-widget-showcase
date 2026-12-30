@@ -13,14 +13,14 @@ All design system component libraries use the `ds` Angular component prefix, con
 | -------------------------- | ------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `design-system`            | `libs/design-system/ui`         | `@design-system/ui`         | Provider, service, density directive, re-exports, and primitives including key metrics, message bubbles, and typing indicators. |
 | `design-system-navigation` | `libs/design-system/navigation` | `@design-system/navigation` | Lists, navigation lists, tabs, tab bars, and steppers.                                                                          |
-| `design-system-forms`      | `libs/design-system/forms`      | `@design-system/forms`      | Form controls, inputs, and the composer.                                                                                        |
-| `design-system-overlays`   | `libs/design-system/overlays`   | `@design-system/overlays`   | Menus, popovers, dialogs, bottom sheets, snackbars, and tooltips.                                                               |
+| `design-system-forms`      | `libs/design-system/forms`      | `@design-system/forms`      | Form controls, inputs, the composer, and the rich text editor.                                                                  |
+| `design-system-overlays`   | `libs/design-system/overlays`   | `@design-system/overlays`   | Menus, popovers, dialogs, bottom sheets, snackbars, tooltips, hover cards, and citation chips.                                  |
 | `design-system-layout`     | `libs/design-system/layout`     | `@design-system/layout`     | Stack, inline, dividers, toolbars, grid lists, and sidenavs.                                                                    |
-| `design-system-data`       | `libs/design-system/data`       | `@design-system/data`       | Sort headers, tables, and paginators.                                                                                           |
+| `design-system-data`       | `libs/design-system/data`       | `@design-system/data`       | Sort headers, tables, tree tables, grouped tables, and paginators.                                                              |
 | `design-system-disclosure` | `libs/design-system/disclosure` | `@design-system/disclosure` | Accordions and expansion panels.                                                                                                |
-| `design-system-pickers`    | `libs/design-system/pickers`    | `@design-system/pickers`    | Date and time pickers.                                                                                                          |
+| `design-system-pickers`    | `libs/design-system/pickers`    | `@design-system/pickers`    | Date and time pickers, including the inline calendar.                                                                           |
 | `design-system-pipes`      | `libs/design-system/pipes`      | `@design-system/pipes`      | Shared pipes including `dsDate` date formatting.                                                                                |
-| `design-system-tree`       | `libs/design-system/tree`       | `@design-system/tree`       | Draggable tree with CRUD editing and node slot templates.                                                                       |
+| `design-system-tree`       | `libs/design-system/tree`       | `@design-system/tree`       | Shared hierarchy core, draggable tree, checkbox tree, summary, and tree select.                                                 |
 
 Key paths:
 
@@ -36,7 +36,7 @@ Key paths:
 - `docs/design-system-development.md` - component and token workflows, Storybook boundaries, dependency boundaries, release configuration, and checks.
 - `docs/storybook.md` - workspace Storybook catalog, docs addon, global autodocs, Actions, widget `storybook/` folders, shared widget story helper, and validation.
 
-The `ui`, form, and picker libraries declare `@angular/forms` as a peer dependency.
+The `ui`, form, picker, and tree libraries declare `@angular/forms` as a peer dependency.
 Component library builds use the `@nx/angular:package` executor.
 
 ## design-system-tokens

@@ -22,6 +22,8 @@ The following symbols are exported from `libs/design-system/overlays/src/index.t
 - `DsBottomSheetHeaderAction` - attribute directive selector `[dsBottomSheetHeaderAction]`.
 - `DsSnackbar` - selector `ds-snackbar`.
 - `DsTooltip` - attribute directive selector `[dsTooltip]`.
+- `DsHoverCard` - attribute directive selector `[dsHoverCard]`.
+- `DsCitationChip` - selector `ds-citation-chip`.
 
 ### Services
 
@@ -37,13 +39,15 @@ The following symbols are exported from `libs/design-system/overlays/src/index.t
 - Bottom sheet: `DsBottomSheetDismissReason`.
 - Snackbar service: `DsSnackbarConfig`, `DsSnackbarRef`.
 - Tooltip: `DsTooltipPosition`.
+- Hover card: `DsHoverCardPlacement`.
+- Citation chip: `DsCitationPreview`, `DsCitationMetaItem`, `DsCitationPreviewContext`.
 
 ```ts
 import { DsMenu, DsMenuItem, DsPopover } from "@design-system/overlays";
 import { DsOverlayService, DsSnackbarService } from "@design-system/overlays";
 ```
 
-The internal panel components `DsSnackbarPanel` (selector `ds-snackbar-panel`) and `DsTooltipPanel` (selector `ds-tooltip-panel`) are not exported from `src/index.ts`.
+The internal panel components `DsSnackbarPanel` (selector `ds-snackbar-panel`), `DsTooltipPanel` (selector `ds-tooltip-panel`), and `DsHoverCardPanel` (selector `ds-hover-card-panel`) are not exported from `src/index.ts`.
 The snackbar supporting types `DsSnackbarVariant`, `DsSnackbarPosition`, and `DsSnackbarDismissReason` are declared in `snackbar-panel.ts` and used in `DsSnackbar` and `DsSnackbarConfig` signatures but are not re-exported by `snackbar.ts` or `src/index.ts`.
 
 ## Shared overlay infrastructure
@@ -249,3 +253,84 @@ Accessibility and keyboard behavior:
 - The tooltip opens with the host as `anchor`, `interactive: false`, `closeOnEscape: true`, `closeOnOutsidePointer: true`, `focusOnOpen: false`, and `restoreFocus: false`.
 - Escape or an outside pointerdown closes the tooltip through `DsOverlayService`.
 - Directive destruction clears timers and closes any open tooltip.
+
+### `[dsHoverCard]`
+
+`DsHoverCard` is an attribute directive that opens a large, interactive, optionally lingering rich preview panel for its host element through `DsOverlayService` and an internal `ds-hover-card-panel`.
+Use it for rich preview content instead of `[dsTooltip]`, which is text-only and non-interactive.
+
+Supporting type:
+
+- `DsHoverCardPlacement` - alias of `DsOverlayPlacement`.
+
+| Kind   | Name                     | Type                   | Notes                                                                        |
+| ------ | ------------------------ | ---------------------- | ---------------------------------------------------------------------------- |
+| Input  | `dsHoverCard`            | `TemplateRef<unknown>` | Required preview template.                                                   |
+| Input  | `dsHoverCardContext`     | `unknown`              | Optional implicit template context.                                          |
+| Input  | `dsHoverCardPlacement`   | `DsHoverCardPlacement` | Default `"top"`.                                                             |
+| Input  | `dsHoverCardShowDelay`   | `number`               | Default `200` milliseconds.                                                  |
+| Input  | `dsHoverCardHideDelay`   | `number`               | Default `120` milliseconds.                                                  |
+| Input  | `dsHoverCardLinger`      | `boolean`              | Default `false`; when true the panel stays open after pointer leave or blur. |
+| Input  | `dsHoverCardDisabled`    | `boolean`              | Default `false`; prevents opening.                                           |
+| Input  | `dsHoverCardInteractive` | `boolean`              | Default `true`; allows pointer interaction with the panel.                   |
+| Input  | `dsHoverCardLabel`       | `string`               | Default `Preview`; accessible dialog name.                                   |
+| Input  | `dsHoverCardWidth`       | `string \| undefined`  | Optional CSS width for the panel.                                            |
+| Input  | `dsHoverCardMaxHeight`   | `string \| undefined`  | Optional CSS max-height for the panel.                                       |
+| Output | `opened`                 | `void`                 | Emitted when the panel opens.                                                |
+| Output | `closed`                 | `void`                 | Emitted when the panel closes.                                               |
+
+Public methods:
+
+- `openPreview(pinned = false): void` - opens the panel; a pinned panel ignores pointer leave and blur until dismissed.
+- `closePreview(reason = "programmatic"): void` - closes the panel and clears timers.
+
+Behavior:
+
+- Opens after `showDelay` on pointer enter or focus for fine pointers, and keeps the panel open while the pointer or focus remains on the trigger or inside the panel.
+- `linger` keeps the panel open after pointer leave or blur until Escape, outside pointer down, or an explicit close.
+- Touch pointer enter and leave are ignored; on coarse pointers consumers open the preview explicitly with `openPreview(true)`.
+- Uses `role="dialog"` on the panel, and exposes `aria-haspopup="dialog"`, `aria-expanded`, and `aria-controls` on the host while open.
+- Opens as a non-modal anchored overlay with `interactive` from the input, `focusOnOpen: false`, `trapFocus: false`, `restoreFocus: false`, `closeOnEscape: true`, `closeOnOutsidePointer: true`, `zIndex: "dropdown"`, and inherited density.
+- The panel caps its width and height to the viewport, uses `100dvh` with a fallback for max-height, and scrolls internally.
+- Escape, outside pointerdown, and directive destruction close the panel.
+
+### `ds-citation-chip`
+
+`DsCitationChip` renders an interactive chip trigger with an optional marker, icon, and rich citation preview through `[dsHoverCard]`.
+It is generic and does not know about chat sources, URLs, host commands, or viewers.
+
+Supporting types:
+
+- `DsCitationPreview` - `title`, optional `kind`, `icon`, `description`, `snippet`, and `metadata`.
+- `DsCitationMetaItem` - `{ label, value }` metadata row.
+- `DsCitationPreviewContext` - template context with `$implicit: DsCitationPreview | undefined`.
+
+| Kind   | Name               | Type                                                 | Notes                                                                     |
+| ------ | ------------------ | ---------------------------------------------------- | ------------------------------------------------------------------------- |
+| Input  | `label`            | `string` (required)                                  | Citation chip label.                                                      |
+| Input  | `marker`           | `string \| number \| undefined`                      | Optional citation marker shown before the icon and label.                 |
+| Input  | `icon`             | `string \| undefined`                                | Optional icon name.                                                       |
+| Input  | `size`             | `DsSize \| undefined`                                | Inherits surrounding density when omitted.                                |
+| Input  | `disabled`         | `boolean`                                            | Default `false`.                                                          |
+| Input  | `ariaLabel`        | `string \| undefined`                                | Optional accessible name; otherwise derived from the marker and label.    |
+| Input  | `preview`          | `DsCitationPreview \| undefined`                     | Structured preview data for the default preview layout.                   |
+| Input  | `previewTemplate`  | `TemplateRef<DsCitationPreviewContext> \| undefined` | Optional custom preview template.                                         |
+| Input  | `placement`        | `DsHoverCardPlacement`                               | Default `"bottom-start"`.                                                 |
+| Input  | `showDelay`        | `number`                                             | Default `200` milliseconds.                                               |
+| Input  | `hideDelay`        | `number`                                             | Default `120` milliseconds.                                               |
+| Input  | `linger`           | `boolean`                                            | Default `false`.                                                          |
+| Input  | `previewWidth`     | `string \| undefined`                                | Optional preview panel width.                                             |
+| Input  | `previewMaxHeight` | `string \| undefined`                                | Optional preview panel max height.                                        |
+| Input  | `previewLabel`     | `string \| undefined`                                | Optional accessible preview name; defaults to `<label> preview`.          |
+| Input  | `openLabel`        | `string`                                             | Default `Open`; label of the explicit touch preview action.               |
+| Output | `activated`        | `Event`                                              | Emitted on click, Enter, or Space, or from the touch preview Open action. |
+
+Behavior:
+
+- Renders a native `button` with chip styling, marker, optional icon, and truncated label.
+- If no `preview` or `previewTemplate` is supplied, no preview opens and activation emits immediately.
+- Hover or focus opens the preview through `DsHoverCard`; click, Enter, or Space closes the preview and emits `activated`.
+- On coarse pointers, the first tap opens a pinned preview and the preview footer exposes an explicit `openLabel` action to emit `activated`; a second tap on the chip also closes the preview and emits `activated`.
+- The default preview layout shows kind, title, optional snippet or description, and optional metadata rows with `ds-definition-list`.
+- Supports `sm`, `md`, and `lg` density through `data-ds-density`, and uses shared focus, touch-target, transition, typography, and hover mixins.
+- The preview is portaled to the document body, so it escapes overflow clipping inside narrow containers and grid cells.

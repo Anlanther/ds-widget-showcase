@@ -1,7 +1,4 @@
-import type {
-    ChatRequest,
-    ChatStreamEvent,
-} from "../chat-service.types";
+import type { ChatRequest, ChatStreamEvent } from "../chat-service.types";
 
 /**
  * Streaming exception to the 1 to 3 second request/response mock rule:
@@ -80,7 +77,8 @@ function buildEvents(request: ChatRequest): readonly ChatStreamEvent[] {
             ...textDeltas("I started working on a reply, but the mock stream "),
             {
                 type: "error",
-                message: "The mock assistant stream failed while generating a reply.",
+                message:
+                    "The mock assistant stream failed while generating a reply.",
             },
         ];
         return events;
@@ -103,6 +101,13 @@ function buildEvents(request: ChatRequest): readonly ChatStreamEvent[] {
                 type: "source",
                 id: "source-1",
                 title: "Workspace lookup notes",
+                url: "https://example.com/workspace-lookup-notes",
+                kind: "pdf",
+                snippet:
+                    "The workspace lookup returned three matching records across the active client and instrument filters.",
+                page: 4,
+                section: "Lookup results",
+                publishedAt: "2026-11-18T09:00:00.000Z",
             },
             ...textDeltas(
                 "The lookup completed and returned **3 matching records**.\n\nUse the tool disclosure above to inspect the call details.",
@@ -117,18 +122,37 @@ function buildEvents(request: ChatRequest): readonly ChatStreamEvent[] {
 
     if (lower.includes("source")) {
         return [
-            { type: "source", id: "source-1", title: "Mock source document" },
+            {
+                type: "source",
+                id: "source-1",
+                title: "Mock source document",
+                url: "https://example.com/mock-source-document.pdf",
+                kind: "pdf",
+                snippet:
+                    "A short excerpt from the mock PDF document that summarizes the key findings.",
+                page: 2,
+                section: "Summary",
+                publishedAt: "2026-10-04T14:30:00.000Z",
+            },
+            {
+                type: "source",
+                id: "source-2",
+                title: "Workspace reference page",
+                url: "https://example.com/workspace-reference",
+                kind: "web",
+                snippet:
+                    "Reference documentation for workspace lookup behavior and citation links.",
+                section: "Citations",
+                publishedAt: "2026-11-02T08:15:00.000Z",
+            },
             ...textDeltas(
-                "I found one source for this prompt. It is listed below the reply for reference.",
+                "I found two sources for this prompt. They are listed below the reply for reference.",
             ),
             { type: "done" },
         ];
     }
 
-    return [
-        ...textDeltas(defaultReply(prompt, attachments)),
-        { type: "done" },
-    ];
+    return [...textDeltas(defaultReply(prompt, attachments)), { type: "done" }];
 }
 
 export function buildChatStreamPlan(request: ChatRequest): ChatStreamPlan {

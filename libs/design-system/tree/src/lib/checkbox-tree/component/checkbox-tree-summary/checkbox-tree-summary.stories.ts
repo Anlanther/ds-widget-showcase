@@ -28,7 +28,7 @@ const SELECTION: DsCheckboxTreeSelection = {
 };
 
 const meta: Meta<DsCheckboxTreeSummary> = {
-    title: "Forms/Checkbox tree summary",
+    title: "Tree/Checkbox tree summary",
     component: DsCheckboxTreeSummary,
     args: {
         selection: SELECTION,

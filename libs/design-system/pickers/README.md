@@ -1,6 +1,6 @@
 # @design-system/pickers
 
-Standalone Angular date and time picker components for the design system.
+Standalone Angular date and time picker components for the design system, including the inline calendar.
 
 ## Documentation
 

@@ -8,6 +8,7 @@
         "@design-system/forms": "0.0.1",
         "@design-system/layout": "0.0.1",
         "@design-system/navigation": "0.0.1",
+        "@design-system/overlays": "0.0.1",
         "@design-system/pipes": "0.0.1",
         "@design-system/tokens": "0.0.1",
         "@design-system/ui": "0.0.1",

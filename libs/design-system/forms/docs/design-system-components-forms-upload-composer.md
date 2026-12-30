@@ -1,7 +1,7 @@
 # Design System Upload and Composer Components
 
 `@design-system/forms` file upload and composer controls.
-Checkbox tree controls live in [design-system-components-forms-tree.md](./design-system-components-forms-tree.md).
+Rich text editor controls live in [design-system-components-forms-rich-text-editor.md](./design-system-components-forms-rich-text-editor.md).
 See [design-system-components-forms.md](./design-system-components-forms.md) for shared conventions, mobile and touch behavior, and public symbols.
 
 ## `ds-file-upload`

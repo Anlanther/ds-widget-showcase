@@ -1,0 +1,32 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+    max-width: calc(100vw - var(--ds-space-5) * 2);
+    font-family: var(--ds-font-family);
+}
+
+.ds-hover-card__panel {
+    box-sizing: border-box;
+    width: min(
+        var(--ds-hover-card-width, calc(var(--ds-size-base) * 20)),
+        calc(100vw - var(--ds-space-5) * 2)
+    );
+    max-height: min(
+        var(--ds-hover-card-max-height, 70vh),
+        calc(var(--ds-size-base) * 30)
+    );
+    @include ds.surface(surface-raised, lg, md);
+    padding: var(--ds-space-4);
+    overflow-y: auto;
+    @include ds.body-text(sm);
+}
+
+@supports (height: 100dvh) {
+    .ds-hover-card__panel {
+        max-height: min(
+            var(--ds-hover-card-max-height, 70dvh),
+            calc(var(--ds-size-base) * 30)
+        );
+    }
+}

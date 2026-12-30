@@ -1,6 +1,6 @@
 # @design-system/tree
 
-Standalone Angular tree component for the design system with drag-and-drop reordering, CRUD editing, and configurable node slots.
+Standalone Angular tree components for the design system: shared hierarchy core, draggable tree with CRUD editing and node slots, checkbox tree and summary, and tree select.
 
 ## Documentation
 

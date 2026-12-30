@@ -11,10 +11,10 @@ import {
 import { DateService } from "@date-service/date-service";
 import type {
     ChatAttachment,
+    ChatSource,
     ChatToolCall,
 } from "@chat-service/chat-service";
 import { DsExpansionPanel } from "@design-system/disclosure";
-import { DsChip } from "@design-system/forms";
 import {
     DsAvatar,
     DsBadge,
@@ -36,6 +36,7 @@ import { WkDateDivider } from "../date-divider/wk-date-divider";
 import { WkMarkdown } from "../markdown/wk-markdown";
 import { WkMessageActions } from "../message-actions/wk-message-actions";
 import { WkScrollToBottom } from "../scroll-to-bottom/wk-scroll-to-bottom";
+import { WkSourceList } from "../source-list/wk-source-list";
 
 @Component({
     selector: "wk-message-list",
@@ -45,7 +46,6 @@ import { WkScrollToBottom } from "../scroll-to-bottom/wk-scroll-to-bottom";
         DsBanner,
         DsBannerAction,
         DsButton,
-        DsChip,
         DsExpansionPanel,
         DsMessageBubble,
         DsMessageBubbleActions,
@@ -56,6 +56,7 @@ import { WkScrollToBottom } from "../scroll-to-bottom/wk-scroll-to-bottom";
         WkMarkdown,
         WkMessageActions,
         WkScrollToBottom,
+        WkSourceList,
     ],
     templateUrl: "./wk-message-list.html",
     styleUrl: "./wk-message-list.scss",
@@ -65,8 +66,7 @@ import { WkScrollToBottom } from "../scroll-to-bottom/wk-scroll-to-bottom";
     },
 })
 export class WkMessageList {
-    private readonly scrollRef =
-        viewChild<ElementRef<HTMLElement>>("scroll");
+    private readonly scrollRef = viewChild<ElementRef<HTMLElement>>("scroll");
     private readonly statuses = new Map<string, string>();
     private previousCount = 0;
     private lastSignature = "";
@@ -77,6 +77,7 @@ export class WkMessageList {
     readonly logLabel = input<string>("Conversation");
     readonly typingLabel = input<string>("Assistant is typing");
     readonly retryLabel = input<string>("Retry");
+    readonly openSourceLabel = input<string>("Open source");
     readonly emptyLabel = input<string>("No messages yet");
     readonly showActions = input<boolean>(true);
     readonly showDateDividers = input<boolean>(true);
@@ -91,6 +92,7 @@ export class WkMessageList {
     readonly regenerateRequested = output<string>();
     readonly retryRequested = output<string>();
     readonly attachmentPreviewed = output<ChatAttachment>();
+    readonly sourceActivated = output<ChatSource>();
 
     protected readonly atBottom = signal(true);
     protected readonly unread = signal(0);
@@ -180,7 +182,9 @@ export class WkMessageList {
         }
     }
 
-    protected status(message: WkChatMessage): "complete" | "streaming" | "interrupted" | "error" {
+    protected status(
+        message: WkChatMessage,
+    ): "complete" | "streaming" | "interrupted" | "error" {
         return message.status ?? "complete";
     }
 
@@ -206,6 +210,10 @@ export class WkMessageList {
 
     protected onAttachmentPreview(attachment: ChatAttachment): void {
         this.attachmentPreviewed.emit(attachment);
+    }
+
+    protected onSourceActivated(source: ChatSource): void {
+        this.sourceActivated.emit(source);
     }
 
     private scrollToEnd(): void {

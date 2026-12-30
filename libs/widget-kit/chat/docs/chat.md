@@ -19,22 +19,28 @@ The mock `ChatService` satisfies `ChatTransport` structurally, so a provider SDK
 
 ## Display models
 
-`WkChatMessage` is the shared view model rendered by `wk-message-list`:
+- `WkChatMessage` is the shared view model rendered by `wk-message-list`:
 
 - `id`, `role`, `content`, optional `createdAt` and `status`.
 - Optional `reasoning`, `toolCalls`, `sources`, `attachments`, `feedback`, and `error`.
+- `ChatSource` carries optional `kind`, `url`, `snippet`, `page`, `section`, and `publishedAt` values used by `wk-source-list` for citation preview metadata.
 - `WkConversationSummary` holds conversation id, title, optional preview, updated timestamp, and test id.
 - `WkMessageFeedbackEvent` carries the message id and `up` or `down` feedback.
 
 ## Components
 
-- `wk-message-list` - scrollable log with `role="log"`, scroll anchoring when near the bottom, new-messages pill, date dividers, message bubbles, reasoning and tool disclosures, attachments, sources, error and retry row, interrupted marker, and screen-reader completion announcements.
+- `wk-message-list` - scrollable log with `role="log"`, scroll anchoring when near the bottom, new-messages pill, date dividers, message bubbles, reasoning and tool disclosures, attachments, citation source list, error and retry row, interrupted marker, and screen-reader completion announcements. It emits `sourceActivated` with the selected `ChatSource`.
+- `wk-source-list` - renders message sources as `ds-citation-chip` items with numbered markers, PDF or website icons, rich hover previews with snippet and metadata, touch-pinned previews with an Open action, and a `sourceActivated` output.
 - `wk-message-actions` - copy, thumbs up, thumbs down, and regenerate actions; always visible and touch-sized.
 - `wk-markdown` - sanitized markdown rendering with lazily loaded syntax highlighting and copyable code block chrome.
 - `wk-conversation-list` - conversation navigation built on `ds-nav-list`, with a new-chat button and date labels from `DateService`.
 - `wk-attachment-list` - attachment chips with optional removal and preview events.
 - `wk-scroll-to-bottom` - jump-to-latest pill with unread count.
 - `wk-date-divider` - day divider built from `ds-divider` and `dsDate`.
+
+## Dependencies
+
+`@widget-kit/chat` depends on `@design-system/overlays` for `ds-citation-chip` and its hover preview, in addition to the existing design system, date-service, and chat-service packages.
 
 ## Streaming and accessibility
 

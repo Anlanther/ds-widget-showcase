@@ -1,4 +1,9 @@
 import {
+    DsHierarchyNode,
+    buildHierarchyView,
+    collectHierarchyIds,
+} from "../core/hierarchy-core";
+import {
     DsTreeDropPosition,
     DsTreeItem,
     DsTreeSlotContext,
@@ -59,41 +64,36 @@ export function treeSlotContext(node: DsTreeViewNode): DsTreeSlotContext {
     };
 }
 
+function toHierarchyNodes(
+    items: readonly DsTreeItem[],
+): readonly DsHierarchyNode<DsTreeItem>[] {
+    return items.map((item) => ({
+        id: item.id,
+        data: item,
+        disabled: item.disabled,
+        children: item.children?.length
+            ? toHierarchyNodes(item.children)
+            : undefined,
+    }));
+}
+
 export function buildTreeView(
     items: readonly DsTreeItem[],
     expandedIds: ReadonlySet<string>,
 ): readonly DsTreeViewNode[] {
-    const nodes: DsTreeViewNode[] = [];
-
-    const visit = (
-        siblings: readonly DsTreeItem[],
-        parentId: string | null,
-        level: number,
-    ): void => {
-        siblings.forEach((item, index) => {
-            const hasChildren = Boolean(
-                item.children && item.children.length > 0,
-            );
-            const isExpanded = hasChildren && expandedIds.has(item.id);
-            nodes.push({
-                item,
-                id: item.id,
-                parentId,
-                level,
-                index,
-                setSize: siblings.length,
-                hasChildren,
-                isExpanded,
-                isLeaf: !hasChildren,
-            });
-            if (isExpanded && item.children) {
-                visit(item.children, item.id, level + 1);
-            }
-        });
-    };
-
-    visit(items, null, 0);
-    return nodes;
+    return buildHierarchyView(toHierarchyNodes(items), expandedIds).map(
+        (row) => ({
+            item: row.node.data,
+            id: row.id,
+            parentId: row.parentId,
+            level: row.level,
+            index: row.index,
+            setSize: row.setSize,
+            hasChildren: row.hasChildren,
+            isExpanded: row.isExpanded,
+            isLeaf: row.isLeaf,
+        }),
+    );
 }
 
 export function findTreeItem(
@@ -132,19 +132,7 @@ export function treeItemContains(item: DsTreeItem, id: string): boolean {
 export function collectTreeIds(
     items: readonly DsTreeItem[],
 ): ReadonlySet<string> {
-    const ids = new Set<string>();
-
-    const visit = (list: readonly DsTreeItem[]): void => {
-        for (const item of list) {
-            ids.add(item.id);
-            if (item.children?.length) {
-                visit(item.children);
-            }
-        }
-    };
-
-    visit(items);
-    return ids;
+    return collectHierarchyIds(toHierarchyNodes(items));
 }
 
 export function updateTreeItem(

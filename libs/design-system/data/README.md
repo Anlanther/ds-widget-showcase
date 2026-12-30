@@ -1,6 +1,6 @@
 # @design-system/data
 
-Standalone Angular data components for the design system, including sort headers, tables, and paginators.
+Standalone Angular data components for the design system, including sort headers, tables, tree tables, grouped tables, and paginators.
 
 ## Documentation
 

@@ -1,0 +1,77 @@
+<button
+    type="button"
+    class="ds-citation-chip"
+    [disabled]="disabled()"
+    [attr.aria-label]="resolvedAriaLabel()"
+    [dsHoverCard]="hoverCardTemplate"
+    [dsHoverCardContext]="previewContext()"
+    [dsHoverCardDisabled]="disabled() || !hasPreview()"
+    [dsHoverCardPlacement]="placement()"
+    [dsHoverCardShowDelay]="showDelay()"
+    [dsHoverCardHideDelay]="hideDelay()"
+    [dsHoverCardLinger]="linger()"
+    [dsHoverCardLabel]="resolvedPreviewLabel()"
+    [dsHoverCardWidth]="previewWidth()"
+    [dsHoverCardMaxHeight]="previewMaxHeight()"
+    (click)="onTriggerClick($event)"
+>
+    @if (markerText()) {
+    <span class="ds-citation-chip__marker">{{ markerText() }}</span>
+    } @if (icon()) {
+    <ds-icon
+        class="ds-citation-chip__icon"
+        [name]="icon()!"
+        size="sm"
+        aria-hidden="true"
+    />
+    }
+    <span class="ds-citation-chip__label">{{ label() }}</span>
+</button>
+
+<ng-template #hoverCardTemplate>
+    @if (previewTemplate(); as customTemplate) {
+    <ng-container
+        [ngTemplateOutlet]="customTemplate"
+        [ngTemplateOutletContext]="previewContext()"
+    />
+    } @else {
+    <div class="ds-citation-chip__preview">
+        <header class="ds-citation-chip__preview-header">
+            @if (previewIcon(); as iconName) {
+            <ds-icon
+                class="ds-citation-chip__preview-icon"
+                [name]="iconName"
+                size="md"
+                aria-hidden="true"
+            />
+            }
+            <div class="ds-citation-chip__preview-titles">
+                @if (previewKind(); as kind) {
+                <span class="ds-citation-chip__kind">{{ kind }}</span>
+                }
+                <h2 class="ds-citation-chip__preview-title">
+                    {{ previewTitle() }}
+                </h2>
+            </div>
+        </header>
+
+        @if (previewText(); as text) {
+        <p class="ds-citation-chip__snippet">{{ text }}</p>
+        } @if (previewMetadata().length > 0) {
+        <ds-definition-list size="sm">
+            @for (item of previewMetadata(); track item) {
+            <ng-template dsDefinitionItem [label]="item.label">
+                {{ item.value }}
+            </ng-template>
+            }
+        </ds-definition-list>
+        } @if (coarsePointer()) {
+        <footer class="ds-citation-chip__preview-footer">
+            <ds-button size="sm" (clicked)="onOpenFromPreview($event)">
+                {{ openLabel() }}
+            </ds-button>
+        </footer>
+        }
+    </div>
+    }
+</ng-template>

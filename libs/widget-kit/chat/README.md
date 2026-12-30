@@ -1,6 +1,6 @@
 # widget-kit-chat
 
-Shared chat thread, message actions, markdown rendering, conversation list, attachment list, and chat transport contract for AI chat widgets.
+Shared chat thread, source list, message actions, markdown rendering, conversation list, attachment list, and chat transport contract for AI chat widgets.
 Published as `@widget-kit/chat`.
 
 ## Documentation

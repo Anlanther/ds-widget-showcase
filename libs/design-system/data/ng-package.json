@@ -3,6 +3,7 @@
     "dest": "../../../dist/libs/design-system/data",
     "allowedNonPeerDependencies": [
         "@design-system/tokens",
+        "@design-system/tree",
         "@design-system/ui"
     ],
     "lib": {

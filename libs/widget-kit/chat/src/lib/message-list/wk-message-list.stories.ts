@@ -26,7 +26,17 @@ const meta: Meta<WkMessageList> = {
                 createdAt: "2026-12-22T10:15:02.000Z",
                 status: "complete",
                 reasoning: "Checking the workspace records before summarizing.",
-                sources: [{ id: "source-1", title: "Workspace notes" }],
+                sources: [
+                    {
+                        id: "source-1",
+                        title: "Workspace notes",
+                        url: "https://example.com/workspace-notes",
+                        kind: "web",
+                        snippet:
+                            "Workspace notes excerpt for the citation preview.",
+                        section: "Overview",
+                    },
+                ],
             },
         ],
     },

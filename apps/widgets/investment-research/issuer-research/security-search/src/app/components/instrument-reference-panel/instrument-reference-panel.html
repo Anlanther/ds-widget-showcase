@@ -1,0 +1,23 @@
+<ds-expansion-panel
+    data-test="secsearch-reference"
+    title="Reference data"
+    subtitle="Static instrument fields for the selected security"
+    variant="flat"
+    [expanded]="expanded()"
+    (toggled)="expanded.set($event)"
+>
+    @if (rows().length > 0) {
+    <ds-table
+        data-test="secsearch-reference-table"
+        ariaLabel="Instrument reference data"
+        [columns]="columns"
+        [rows]="rows()"
+        [dense]="true"
+        [stickyHeader]="false"
+    />
+    } @else {
+    <p class="instrument-reference-panel__empty" data-test="secsearch-reference-empty">
+        Select an instrument to view its reference data.
+    </p>
+    }
+</ds-expansion-panel>

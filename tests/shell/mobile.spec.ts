@@ -1,5 +1,6 @@
 import { expect, test } from "../fixtures/app-fixture";
 import { APP_URLS } from "../models/url.model";
+import { countLifecycleRecords } from "../utils/configuration-fixtures";
 import { CORE_WIDGET_CONTAINERS, waitForWidgetRemotes } from "../utils/remotes";
 
 test.describe("showcase mobile portrait", () => {
@@ -86,7 +87,7 @@ test.describe("showcase mobile portrait", () => {
         await lifecyclePage.open();
         await expect(
             page.getByTestId("lifecycle-rows").locator("button"),
-        ).toHaveCount(12);
+        ).toHaveCount(countLifecycleRecords());
         await workspacePage.expectNoHorizontalOverflow();
         const rowBox = await page
             .getByTestId("lifecycle-row-core-grid")
