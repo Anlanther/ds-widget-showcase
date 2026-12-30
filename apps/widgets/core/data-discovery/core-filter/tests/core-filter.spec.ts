@@ -1,33 +1,24 @@
 import { expect, test } from "@playwright/test";
-import type { Page } from "@playwright/test";
-
-const CORE_FILTER_URL = "http://localhost:4300/widgets/widgets_core_filter/";
-
-function collectDiagnostics(page: Page): string[] {
-    const diagnostics: string[] = [];
-    page.on("console", (message) => {
-        if (message.type() !== "error" && message.type() !== "warning") {
-            return;
-        }
-        diagnostics.push(`${message.type()}: ${message.text()}`);
-    });
-    page.on("pageerror", (error) => {
-        diagnostics.push(`pageerror: ${error.message}`);
-    });
-    return diagnostics;
-}
+import {
+    collectPageDiagnostics,
+    openWidgetPreview,
+} from "@testing-utils/testing-utils";
 
 test.describe("core filter widget", () => {
     test.describe.configure({ timeout: 120000 });
 
     test("builds, edits, removes, and clears filters", async ({ page }) => {
-        const diagnostics = collectDiagnostics(page);
+        const diagnostics = collectPageDiagnostics(page);
         const addFilter = page.getByTestId("cfilter-add").getByRole("combobox");
         const broadcastButton = page
             .getByTestId("cfilter-broadcast")
             .locator("button");
 
-        await page.goto(CORE_FILTER_URL);
+        await openWidgetPreview(page, {
+            container: "widgets_core_filter",
+            rootTestId: "cfilter-root",
+            ready: page.getByTestId("cfilter-empty"),
+        });
         await expect(page.getByTestId("cfilter-root")).toBeVisible();
         await expect(page.getByTestId("cfilter-empty")).toBeVisible();
         await expect(broadcastButton).toBeDisabled();

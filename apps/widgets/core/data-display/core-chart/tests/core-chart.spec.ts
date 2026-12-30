@@ -1,21 +1,8 @@
 import { expect, test } from "@playwright/test";
-import type { Page } from "@playwright/test";
-
-const CORE_CHART_URL = "http://localhost:4300/widgets/widgets_core_chart/";
-
-function collectDiagnostics(page: Page): string[] {
-    const diagnostics: string[] = [];
-    page.on("console", (message) => {
-        if (message.type() !== "error" && message.type() !== "warning") {
-            return;
-        }
-        diagnostics.push(`${message.type()}: ${message.text()}`);
-    });
-    page.on("pageerror", (error) => {
-        diagnostics.push(`pageerror: ${error.message}`);
-    });
-    return diagnostics;
-}
+import {
+    collectPageDiagnostics,
+    openWidgetPreview,
+} from "@testing-utils/testing-utils";
 
 test.describe("core chart widget", () => {
     test.describe.configure({ timeout: 120000 });
@@ -23,13 +10,16 @@ test.describe("core chart widget", () => {
     test("renders themed Highcharts modes, selects points, and restores chart state", async ({
         page,
     }) => {
-        const diagnostics = collectDiagnostics(page);
-        await page.goto(CORE_CHART_URL);
-
+        const diagnostics = collectPageDiagnostics(page);
         const root = page.getByTestId("core-chart-root");
-        await expect(root).toBeVisible();
         const chart = root.getByTestId("wkchart-root");
         const rootSvg = chart.locator(".highcharts-root");
+        await openWidgetPreview(page, {
+            container: "widgets_core_chart",
+            rootTestId: "core-chart-root",
+            ready: rootSvg,
+        });
+        await expect(root).toBeVisible();
         await expect(rootSvg).toBeVisible({ timeout: 15000 });
         await expect(chart.locator(".highcharts-title")).toContainText(
             "Order flow",

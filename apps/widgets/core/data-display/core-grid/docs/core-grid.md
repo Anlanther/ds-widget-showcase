@@ -11,6 +11,7 @@ The shared app catalog seeds the `Orders` app with an `Orders` workspace that au
 ```text
 apps/widgets/core/data-display/core-grid/
   playwright.config.ts
+  tests/core-grid.helpers.ts
   tests/core-grid.spec.ts
   storybook/
     core-grid.stories.ts
@@ -72,11 +73,14 @@ The server grid overrides editable to false and uses the date filter on the crea
 
 ## Editing and validation
 
-The widget shell toolbar provides the Edit action in addition to the mode switch.
+The widget shell toolbar provides the Edit action in addition to the mode switch and a Simulate query failure toggle.
 Clicking Edit switches the editable grid into edit mode, reveals Cancel and Send with a pending count, and highlights editable status, quantity, and limit price columns through shared editable cell and header classes.
 Cancel reverts pending changes and leaves edit mode; Send saves pending changes and leaves edit mode on success.
 Cell editing and bulk editing are unavailable outside edit mode, and switching away from the editable grid leaves edit mode.
 The editable grid edit bar provides the Simulate save failure toggle, bulk column selector, bulk value input and Apply to loaded rows button while editing, plus the always-available column definition and visibility toggles.
+The Simulate query failure toggle forwards `OrderQueryOptions.simulateFailure` to `OrderService.listOrders()` and `OrderService.listOrdersPage()`.
+Enabling it in editable mode reloads the orders resource and shows the orders error banner with Retry; enabling it in server mode refreshes the server query and shows the server query error banner with Retry.
+Clearing the toggle stops new queries from failing so Retry recovers the current mode.
 The editable grid wires `(cellValueChanged)` through `CoreGridGridSession` into `CoreGridStore`, which records single-cell edits in `GridEditController`.
 `[invalidEditValueMode]="'block'"` keeps invalid inline edits open with `ag-cell-editing-error` and `aria-invalid="true"`.
 The inline status editor uses AG Grid's provided select editor from the spec's option values.
@@ -97,7 +101,7 @@ The server-paged grid uses `GridInfiniteQueryController` with `OrderService.list
 Page size defaults to 5 rows so the 8-order fixture spans two pages.
 AG Grid supplies the active sort and filter models to the datasource; the widget translates them with `translateAgGridFilterModel()` and maps them to typed order filters and sorts.
 `OrderService.listOrdersPage()` filters and sorts the full in-memory order set before slicing the requested page, so filtering by a value on page two returns the correct total and rows.
-An error banner with Retry appears when a query cannot be translated or the service fails.
+An error banner with Retry appears when a query cannot be translated or the service fails; the Simulate query failure toggle lets the standalone preview exercise this state and its Retry recovery.
 
 Navigation uses `ds-paginator` bound to the controller's total, page index, and page size.
 Changing page size updates the cache block size and pagination page size, resets the datasource cache, and returns to page 0.
@@ -132,12 +136,15 @@ Run `npx nx run design-system:storybook` and see [storybook.md](../../../../../.
 ## Tests
 
 Widget-local Playwright coverage lives in [tests/core-grid.spec.ts](../tests/core-grid.spec.ts) and runs with `npx nx run widgets-core-grid:e2e`.
-Its [playwright.config.ts](../playwright.config.ts) starts only the local widget gateway and the Core Grid dev server.
-The suite covers:
+Its [playwright.config.ts](../playwright.config.ts) starts only the local widget gateway and the Core Grid dev server and targets the standalone preview through the gateway.
+Preview loading and browser diagnostics collection use the shared helpers from `@testing-utils/testing-utils`; AG Grid row, cell, and header locators plus the Core Grid readiness locator live in the local helper [tests/core-grid.helpers.ts](../tests/core-grid.helpers.ts).
+The direct Playwright widget pattern is documented in [testing.md](../../../../../../docs/testing.md).
+Every test uses a fresh page and creates state through widget controls, following the direct Playwright widget test pattern.
+The suite splits the editable grid behaviour into independent, behaviour-focused tests:
 
-- Standalone preview editing: pagination, edit mode activation with column highlighting, invalid bulk input, bulk edit, simulated save failure revert, successful send reload, status editor options, inline invalid quantity blocking, Cancel, and empty AG Grid diagnostics.
-- Server grid: page navigation, descending sort across the full dataset, filtering a row from page two, clearing the filter, and changing page size.
-- Tooltips: styled plain tooltip surface, structured content title, description, badges and detail rows, and server-paged grid parity.
+- Editable grid: pagination range labels, symbol header and instrument visibility toggles, edit mode activation with editable cell and header highlighting, invalid inline quantity blocking, Cancel reverting pending inline edits, inline status editor options, bulk quantity and status validation, bulk edit apply and successful save, simulated save failure revert, and orders load error recovery through Retry.
+- Server-paged grid: page navigation, sorting across the full dataset, filtering a row from page two and clearing the filter, changing page size, and server query error recovery through Retry.
+- Tooltips: plain and structured editable tooltip content with the design-system tooltip surface, structured server-paged tooltip parity, and empty AG Grid console and page diagnostics.
 
 Showcase E2E coverage lives in [tests/core-grid.spec.ts](../../../../../../tests/widgets/core-grid.spec.ts) and runs with `npx playwright test tests/widgets/core-grid.spec.ts`:
 

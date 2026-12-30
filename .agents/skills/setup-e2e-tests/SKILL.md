@@ -1,11 +1,14 @@
 ---
 name: setup-e2e-tests
-description: Sets up Playwright end-to-end tests for a web project. It checks/installs Playwright, creates a page-object-model test suite (tests/fixtures, tests/pages, tests/models, tests/utils), and writes basic tests from a feature overview the user provides. Use when the user wants to add, scaffold, or initialize E2E/Playwright tests.
+description: Sets up Playwright end-to-end tests for a web project. It checks/installs Playwright, creates a page-object-model test suite (tests/fixtures, tests/pages, tests/models, tests/utils), and writes basic tests from a feature overview the user provides. Use when the user wants to add, scaffold, or initialize E2E/Playwright tests. In this repository, the page-object layout and app-fixture rules apply to root tests/ suites, while widget-local suites follow the direct Playwright widget pattern in docs/testing.md.
 ---
 
 # Set Up End-to-End Tests (Playwright)
 
 This skill bootstraps a Playwright E2E suite that follows a page-object-model layout:
+
+In this repository, this layout and the page-object and `app-fixture` rules below apply to root `tests/` suites that cover showcase-level behaviour.
+Widget-local Playwright suites live under `apps/widgets/<domain>/<widget-group>/<widget>/tests/` with their own `playwright.config.ts` and `e2e` target, and follow the direct Playwright widget pattern in [testing.md](../../../docs/testing.md) with `openWidgetPreview` and `collectPageDiagnostics` from `@testing-utils/testing-utils` plus small local helpers instead of page objects, `app-fixture`, or root `tests/**` imports.
 
 ```
 tests/

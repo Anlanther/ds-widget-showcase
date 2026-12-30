@@ -8,6 +8,7 @@ import type {
     OrderPage,
     OrderPageQuery,
     OrderQuery,
+    OrderQueryOptions,
     OrderSort,
     OrderStatusUpdate,
     OrderUpdate,
@@ -15,6 +16,14 @@ import type {
 } from "./order-service.types";
 import { mockResponse } from "./internal/mock-response";
 import { createMockOrders } from "./internal/mock-orders";
+
+const ORDER_QUERY_FAILURE_MESSAGE = "Order service rejected the query.";
+
+function assertQueryAllowed(options: OrderQueryOptions): void {
+    if (options.simulateFailure) {
+        throw new Error(ORDER_QUERY_FAILURE_MESSAGE);
+    }
+}
 
 function compareOrderField(
     first: Order,
@@ -205,8 +214,14 @@ export class OrderService {
         ),
     );
 
-    listOrders(query: OrderQuery = {}): Observable<readonly Order[]> {
-        return mockResponse(() => filterOrders(this.ordersState(), query));
+    listOrders(
+        query: OrderQuery = {},
+        options: OrderQueryOptions = {},
+    ): Observable<readonly Order[]> {
+        return mockResponse(() => {
+            assertQueryAllowed(options);
+            return filterOrders(this.ordersState(), query);
+        });
     }
 
     getOrder(orderId: string): Observable<Order | undefined> {
@@ -256,8 +271,14 @@ export class OrderService {
         return this.updateOrderStatus(orderId, { status: "cancelled" });
     }
 
-    listOrdersPage(query: OrderPageQuery): Observable<OrderPage> {
-        return mockResponse(() => queryOrdersPage(this.ordersState(), query));
+    listOrdersPage(
+        query: OrderPageQuery,
+        options: OrderQueryOptions = {},
+    ): Observable<OrderPage> {
+        return mockResponse(() => {
+            assertQueryAllowed(options);
+            return queryOrdersPage(this.ordersState(), query);
+        });
     }
 
     saveOrders(

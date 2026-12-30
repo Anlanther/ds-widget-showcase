@@ -5,5 +5,13 @@
     "dependencies": {
         "@shared-state/shared-state": "0.0.1"
     },
+    "peerDependencies": {
+        "@playwright/test": "^1.66.1"
+    },
+    "peerDependenciesMeta": {
+        "@playwright/test": {
+            "optional": true
+        }
+    },
     "sideEffects": false
 }

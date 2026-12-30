@@ -55,6 +55,8 @@ npx nx run ports:check
 Do not reuse an existing widget name, Nx project name, container, widget type or port.
 Keep generated `project:<id>` and `domain:<id>` tags aligned with the project registry and group records aligned with `configuration/domains/<domain>.json`.
 Read `references/creating-a-widget.md` for generated files, Rspack and federation helpers, state placement and widget-local test layout.
+Widget-local Playwright tests are optional; the generator does not scaffold `tests/`, `playwright.config.ts`, or an `e2e` target.
+When a widget owns browser tests, follow the direct Playwright widget pattern in [testing.md](../../../docs/testing.md).
 Delete or replace the generated persisted-state scaffold when the widget intentionally keeps only transient placement state.
 Use `configuration/docs/widget-onboarding.md` for the complete onboarding sequence.
 
@@ -90,7 +92,7 @@ Unavailable or failed remotes surface through the existing catalog and loading e
     ```
 
 2. Start the local backend, gateway, showcase and selected widget dev servers as needed, and verify the host and standalone preview.
-3. Run widget-local Playwright tests with `npx nx run widgets-<name>:e2e`.
+3. Run widget-local Playwright tests with `npx nx run widgets-<name>:e2e` when the widget owns them.
 4. Run `npx nx run design-system:storybook`, `npx nx run design-system:build-storybook`, and `npm run test:deploy-storybook` after adding or changing widget stories or mocks; see `references/widget-stories.md`.
 5. Run ownership, port, interop and docs checks after metadata, tags, shared packages or docs change.
 6. Run `npm run stop:local` before showcase Playwright runs when backend, seed, composition or inventory changed.

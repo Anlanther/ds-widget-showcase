@@ -45,7 +45,7 @@ export class WkGridLoadingOverlay implements ILoadingOverlayAngularComp {
     template: `
         <div class="wk-grid-overlay">
             <ds-empty-state
-                icon="table"
+                icon="grid"
                 heading="No rows"
                 description="There is no data to display."
             />

@@ -68,6 +68,9 @@ export class CoreGridStore {
     private readonly simulateSaveFailureState = signal(false, {
         debugName: "coreGridStore.simulateSaveFailure",
     });
+    private readonly simulateQueryFailureState = signal(false, {
+        debugName: "coreGridStore.simulateQueryFailure",
+    });
     private readonly editMessageState = signal<string | null>(null, {
         debugName: "coreGridStore.editMessage",
     });
@@ -92,6 +95,7 @@ export class CoreGridStore {
     readonly mode = this.modeState.asReadonly();
     readonly editMode = this.editModeState.asReadonly();
     readonly simulateSaveFailure = this.simulateSaveFailureState.asReadonly();
+    readonly simulateQueryFailure = this.simulateQueryFailureState.asReadonly();
     readonly editMessage = this.editMessageState.asReadonly();
     readonly bulkColumn = this.bulkColumnState.asReadonly();
     readonly bulkValue = this.bulkValueState.asReadonly();
@@ -111,11 +115,26 @@ export class CoreGridStore {
     );
 
     private readonly ordersResource = resource({
-        loader: () => firstValueFrom(this.orders.listOrders()),
+        loader: () =>
+            firstValueFrom(
+                this.orders.listOrders(
+                    {},
+                    {
+                        simulateFailure: untracked(() =>
+                            this.simulateQueryFailureState(),
+                        ),
+                    },
+                ),
+            ),
         debugName: "coreGridStore.orders",
     });
     readonly editableRows = computed<Order[]>(
-        () => [...(this.ordersResource.value() ?? [])],
+        () => {
+            if (this.ordersResource.error()) {
+                return [];
+            }
+            return [...(this.ordersResource.value() ?? [])];
+        },
         { debugName: "coreGridStore.editableRows" },
     );
     readonly ordersLoading = this.ordersResource.isLoading;
@@ -242,6 +261,18 @@ export class CoreGridStore {
         this.simulateSaveFailureState.set(value);
     }
 
+    setSimulateQueryFailure(value: boolean): void {
+        this.simulateQueryFailureState.set(value);
+        if (!value) {
+            return;
+        }
+        if (this.modeState() === "server") {
+            this.serverQuery.refresh();
+            return;
+        }
+        this.ordersResource.reload();
+    }
+
     setBulkValue(value: string): void {
         this.bulkValueState.set(value);
     }
@@ -364,7 +395,11 @@ export class CoreGridStore {
     private fetchServerPage(query: GridQuery): Observable<GridPage<Order>> {
         try {
             const orderQuery = toOrderPageQuery(query);
-            return this.orders.listOrdersPage(orderQuery);
+            return this.orders.listOrdersPage(orderQuery, {
+                simulateFailure: untracked(() =>
+                    this.simulateQueryFailureState(),
+                ),
+            });
         } catch (error: unknown) {
             return throwError(() => error);
         }

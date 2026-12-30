@@ -2,6 +2,7 @@ import { Component, effect, inject, input } from "@angular/core";
 import { DsButton, DsDesignSystemService } from "@design-system/ui";
 import {
     DsButtonToggleGroup,
+    DsCheckbox,
     type DsButtonToggleOption,
     type DsButtonToggleValue,
 } from "@design-system/forms";
@@ -32,6 +33,7 @@ enableGridDevValidations();
         WidgetContent,
         DsButton,
         DsButtonToggleGroup,
+        DsCheckbox,
         CoreGridEditableGrid,
         CoreGridServerGrid,
     ],
@@ -86,9 +88,6 @@ export class CoreGrid {
             { debugName: "coreGrid.editModeSync" },
         );
     }
-
-
-
 
     protected onModeChange(value: DsButtonToggleValue): void {
         if (value === "editable" || value === "server") {
