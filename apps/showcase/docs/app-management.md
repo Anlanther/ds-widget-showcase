@@ -15,7 +15,7 @@ Creating an app lets the backend assign a unique stable slug from the name and a
 The delete action on a card opens a confirmation dialog, and confirming calls `UserAppsStore.removeFavourite()` and `AppCatalogStore.deleteApp()`.
 Deleting an app removes its workspaces and prunes every user's favourite ID, channel selection, workspace widget layout, and widget state for that app through backend cascade cleanup; derived shell tabs drop the deleted app automatically and shell catalog cleanup removes app-level state for the deleted app.
 The catalog store exposes `loading`, `loadError`, `saveError`, and `saving` signals plus `createApp`, `updateApp`, `deleteApp`, `createWorkspace`, `updateWorkspace`, `deleteWorkspace`, and `reload` intent methods.
-App cards and workspace actions expose access editing when `AccessService.canManageAccess()` is true; the access dialog edits persisted app or workspace visibility, read-only, lock, audience, and reason rules through `AccessPolicyStore`, and the admin-only Access tab lists the unfiltered catalog so hidden resources remain editable.
+App cards and workspace actions expose access editing when `AccessService.canManageAccess()` is true; the access dialog edits persisted app or workspace visibility, read-only, lock, audience, and reason rules through `AccessPolicyStore`, and the edit app dialog lists the app and its workspaces so their access policies stay editable from the app card.
 
 ## Related code
 

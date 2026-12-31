@@ -1,6 +1,6 @@
 # App Directory and Tabs
 
-Showcase opens every app in a closable tab beside three fixed tabs.
+Showcase opens every app in a closable tab beside two fixed tabs.
 This document covers the shell tabs, the Apps Directory view, app cards, app opening, and routes.
 Admin app creation, editing, and deletion live in [app-management.md](./app-management.md), and favourites and suggested apps live in [my-apps.md](./my-apps.md).
 
@@ -9,20 +9,19 @@ Admin app creation, editing, and deletion live in [app-management.md](./app-mana
 | Tab       | Route               | Visible to                             |
 | --------- | ------------------- | -------------------------------------- |
 | Apps      | `/apps`             | Every signed-in role; the fallback tab |
-| Access    | `/access`           | Workspace admins only                  |
 | Lifecycle | `/widget-lifecycle` | Workspace admins only                  |
 
-- `APPS_TAB_ID`, `ACCESS_TAB_ID`, and `WIDGET_LIFECYCLE_TAB_ID` in [shell-tabs.constants.ts](../src/app/shell/constants/shell-tabs.constants.ts) identify the fixed tabs; `SHELL_FIXED_TABS` is the single descriptor source for their ids, page kinds, route segments, labels, and icons, and `isAdminOnlyTab()` marks the admin-only tabs.
+- `APPS_TAB_ID` and `WIDGET_LIFECYCLE_TAB_ID` in [shell-tabs.constants.ts](../src/app/shell/constants/shell-tabs.constants.ts) identify the fixed tabs; `SHELL_FIXED_TABS` is the single descriptor source for their ids, page kinds, route segments, labels, and icons, and `isAdminOnlyTab()` marks the admin-only tabs.
 - [ShellTabs](../src/app/shell/components/shell-tabs/shell-tabs.ts) renders the fixed descriptors first with no close button and appends open app tabs with `closable: true`.
 - Fixed tabs use the `fixed` tab group and workspace tabs use the `workspaces` group, so `ds-tabs` draws a divider between the two.
-- `Access` and `Lifecycle` require `AccessService.isWorkspaceAdmin()`; the Access page edits persisted policies from the unfiltered admin catalog, and the Lifecycle page is documented in [widget-lifecycle.md](./widget-lifecycle.md).
+- `Lifecycle` requires `AccessService.isWorkspaceAdmin()`; app and workspace access policies are edited from the app card and edit app dialog, and the Lifecycle page is documented in [widget-lifecycle.md](./widget-lifecycle.md).
 - The Apps tab hosts [apps-page.ts](../src/app/features/apps/apps-page.ts), which renders secondary `ds-tabs` for the Directory and My apps views and keeps both views mounted with `hidden` and `inert`.
 - The Apps page and its views render without the workspace sidebar, and their main region scrolls independently of grid views.
 
 ## Tab bar behavior
 
 - [shell-navigation.store.ts](../src/app/shell/state/shell-navigation.store.ts) owns the ordered open app IDs and the active tab, and derives `openTabs` from `AppCatalogStore.cards()`, so catalog label, icon, badge, slug, and workspace changes apply without copying catalog records into tab state.
-- Non-admin sessions receive only the Apps tab; `selectTab()` rejects admin-only tab ids for non-admins, direct `/access` or `/widget-lifecycle` visits redirect to `/apps`, and the active tab is reconciled when admin state changes.
+- Non-admin sessions receive only the Apps tab; `selectTab()` rejects admin-only tab ids for non-admins, direct `/widget-lifecycle` visits redirect to `/apps`, and the active tab is reconciled when admin state changes.
 - Closing a workspace tab removes its app ID from the open list; when the closed tab was active, the next remaining tab is activated, or the previous one when closing the last tab, falling back to Apps when no workspace tabs remain.
 - Open app tabs stay mounted and hidden rather than destroyed when another tab is active, so their widgets keep local state and app channel subscriptions; closing a tab destroys its workspace page.
 - While `NavigationLockService` is locked, tab selection, app opening, and closing the active tab are blocked; see [host-commands.md](./host-commands.md).
@@ -31,7 +30,7 @@ Admin app creation, editing, and deletion live in [app-management.md](./app-mana
 ## Showcase feature layout
 
 [shell.ts](../src/app/shell/shell.ts) composes the tab strip, user menu, notification center, and keep-alive workspace panels, and delegates navigation state to [shell-navigation.store.ts](../src/app/shell/state/shell-navigation.store.ts).
-The shell composes `features/apps`, `features/access`, `features/widget-lifecycle`, and `features/workbench` as peer features, so fixed pages are not nested inside the workbench.
+The shell composes `features/apps`, `features/widget-lifecycle`, and `features/workbench` as peer features, so fixed pages are not nested inside the workbench; the shared access editor dialog remains under `features/access`.
 
 ## App catalog
 
@@ -50,7 +49,7 @@ Hidden apps are filtered out by `GET /api/apps` and filtered again in the Direct
 ## Search and discovery
 
 - The directory toolbar provides full-text search, category chips, and a multi-select tag filter.
-- Search matches app name, description, footer label, category, and tags case-insensitively.
+- Search matches app name, description, category, and tags case-insensitively.
 - Category chips filter by app `category`, and every selected tag must match one of the app's tags.
 - The summary updates with the filtered count, and Clear filters resets the search, category, and tag selections when filters are active.
 - The page shows empty app and empty filter-result states.
@@ -59,8 +58,8 @@ Hidden apps are filtered out by `GET /api/apps` and filtered again in the Direct
 
 - Each app renders through the shared [app-card.ts](../src/app/features/apps/components/app-card/app-card.ts) component inside an interactive `ds-card` with the icon and tone on the trailing header side, the name as heading, the description as subheading, and `data-test="app-card-<slug>"`.
 - The card click emits `open` with the accessible label `Open <app name>`, or `<app name> is locked` when locked; locked cards are disabled and show the lock reason, and suggested cards show a reason line.
-- The header action holds the category badge and a favourite star toggle; tags render as a single-line truncated row of outline badges with a tooltip listing every tag, and clicking that row opens the app.
-- The footer shows `Built-in app` with a `layers` icon or `Managed app` with a `sparkles` icon, plus edit and delete actions for admins when the card is editable or removable.
+- Tags render as a single-line truncated row of outline badges with a tooltip listing every tag, and clicking that row opens the app.
+- The footer leads with the favourite star toggle and the category badge to its right, followed by edit and delete actions for admins when the card is editable or removable.
 - The favourite, edit, and delete controls sit inside the card chrome and stay independently clickable without opening the app.
 - A decorative top accent line resolves from the app category through the route-scoped `AppCategoriesStore`; unknown categories fall back to the neutral accent while the category badge keeps the text.
 - Cards use `ds-card` fill sizing to stretch to equal-height rows in a responsive auto-fill grid; on mobile cards fill the available width, the search, tag filter, and toolbar stack below `md`, and card actions use touch-sized hit areas.
@@ -78,17 +77,17 @@ Hidden apps are filtered out by `GET /api/apps` and filtered again in the Direct
 
 [shell-route.service.ts](../src/app/shell/services/shell-route.service.ts) parses the browser URL and maps tabs back to canonical paths, and the shell listens to `NavigationEnd`, keeps the URL in sync when tabs change, open, or close, and uses one wildcard route in [app.routes.ts](../src/app/app.routes.ts) so the shell and its open tabs survive navigation.
 
-| Path                           | Result                                                                                       |
-| ------------------------------ | -------------------------------------------------------------------------------------------- |
-| `/`                            | Redirects to `/apps`, the canonical start page                                               |
-| `/apps`                        | Apps Directory view                                                                          |
-| `/apps/directory`              | Canonicalizes to `/apps`                                                                     |
-| `/apps/my-apps`                | My apps view                                                                                 |
-| `/my-apps`                     | Compatibility alias that canonicalizes to `/apps/my-apps`                                    |
-| `/access`, `/widget-lifecycle` | Fixed admin-only pages; non-admins are redirected to `/apps`                                 |
-| `/workspaces/<tabId>`          | Activates the matching open workspace tab                                                    |
-| `/<kebab-app-name>`            | Opens or activates the app matching the stable catalog `slug`, for example `/core-dashboard` |
-| Unknown path or slug           | Redirects to `/apps`                                                                         |
+| Path                  | Result                                                                                       |
+| --------------------- | -------------------------------------------------------------------------------------------- |
+| `/`                   | Redirects to `/apps`, the canonical start page                                               |
+| `/apps`               | Apps Directory view                                                                          |
+| `/apps/directory`     | Canonicalizes to `/apps`                                                                     |
+| `/apps/my-apps`       | My apps view                                                                                 |
+| `/my-apps`            | Compatibility alias that canonicalizes to `/apps/my-apps`                                    |
+| `/widget-lifecycle`   | Fixed admin-only page; non-admins are redirected to `/apps`                                  |
+| `/workspaces/<tabId>` | Activates the matching open workspace tab                                                    |
+| `/<kebab-app-name>`   | Opens or activates the app matching the stable catalog `slug`, for example `/core-dashboard` |
+| Unknown path or slug  | Redirects to `/apps`                                                                         |
 
 ## Related code
 

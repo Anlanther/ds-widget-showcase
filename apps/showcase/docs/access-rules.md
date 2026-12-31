@@ -43,7 +43,7 @@ Seeded policies include:
 - `app:builtin:research-workspace:research`: `readOnly` for `showcase-viewers`.
 - `credit-ratings` and `portfolio-exposure` inside the research workspace: hidden for `showcase-viewers`.
 
-Policies are admin-editable through the admin-only **Access** shell tab, the app and workspace access dialogs, and the admin-only `showcase-console` widget.
+Policies are admin-editable through the app card and edit app dialog access controls, the workspace access dialog, and the admin-only `showcase-console` widget.
 
 ## Where decisions are applied
 
@@ -61,6 +61,6 @@ Policies are admin-editable through the admin-only **Access** shell tab, the app
 
 - [access-policy.mjs](../../../tools/local-backend/auth/access-policy.mjs) and [access-policy-routes.mjs](../../../tools/local-backend/auth/access-policy-routes.mjs) - policy schema, seed, normalization, evaluation, admin endpoints, and cascade cleanup.
 - [access.service.ts](../src/app/core/state/access.service.ts), [access.model.ts](../src/app/core/state/access.model.ts), [access-policy.store.ts](../src/app/core/state/access-policy.store.ts), and [access-policy-api.ts](../src/app/core/backend/access-policy-api.ts) - decision accessors, `combineAccess()`, four levels, client admin store, and API validation.
-- [access-editor-dialog.ts](../src/app/features/access/components/access-editor-dialog/access-editor-dialog.ts) and [access-page.ts](../src/app/features/access/access-page.ts) - admin policy editor and guaranteed unfiltered Access page.
+- [access-editor-dialog.ts](../src/app/features/access/components/access-editor-dialog/access-editor-dialog.ts) and [app-editor-dialog.ts](../src/app/features/apps/components/app-editor-dialog/app-editor-dialog.ts) - admin policy editor and app/workspace access entry points in the edit app dialog.
 - [app-access.ts](../src/app/features/apps/state/app-access.ts) and [my-apps.ts](../src/app/features/apps/my-apps.ts) - locked and read-only card decoration and hidden-app filtering.
 - [auth-and-access.md](./auth-and-access.md) and [local-backend.md](../../../tools/local-backend/docs/local-backend.md) - sessions and capabilities, endpoints, and catalogue filtering.

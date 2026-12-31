@@ -126,7 +126,7 @@ export class AccessEditorDialog {
                 (rule.roles ?? []).includes("workspace-admin"),
             )
         ) {
-            return "A restriction targets workspace admins. Use the admin-only Access tab to undo it if needed.";
+            return "A restriction targets workspace admins. Use the app or workspace access controls to undo it if needed.";
         }
         return undefined;
     });

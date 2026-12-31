@@ -86,5 +86,5 @@ The product needs admins to configure app and workspace visibility, read-only, a
 - `tools/local-backend/auth/access-policy.mjs`
 - `tools/local-backend/auth/access-policy-routes.mjs`
 - `apps/showcase/src/app/core/state/access-policy.store.ts`
-- `apps/showcase/src/app/features/access/access-page.ts`
+- `apps/showcase/src/app/features/access/components/access-editor-dialog/access-editor-dialog.ts`
 - `configuration/apps/`

@@ -9,7 +9,7 @@ import type {
     WorkspaceConfig,
 } from "../../features/workbench/models/workbench.model";
 
-export type ShellFixedPageKind = "apps" | "access" | "widget-lifecycle";
+export type ShellFixedPageKind = "apps" | "widget-lifecycle";
 
 export interface ShellFixedTabDescriptor {
     readonly id: string;

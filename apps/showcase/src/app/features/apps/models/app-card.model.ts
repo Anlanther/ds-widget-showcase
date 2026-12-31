@@ -25,8 +25,6 @@ export interface AppCardItem {
     readonly tags: readonly string[];
     readonly icon: string;
     readonly iconTone: DsCardIconTone;
-    readonly meta: string;
-    readonly metaIcon: string;
     readonly reason?: string;
     readonly origin: CatalogAppOrigin;
     readonly workspaces?: readonly AppWorkspaceDefinition[];
@@ -49,8 +47,6 @@ export function catalogAppToCard(
         tags: app.tags,
         icon: app.icon,
         iconTone: app.iconTone,
-        meta: app.origin === "builtin" ? "Built-in app" : "Managed app",
-        metaIcon: app.origin === "builtin" ? "layers" : "sparkles",
         reason,
         origin: app.origin,
         workspaces: app.workspaces,

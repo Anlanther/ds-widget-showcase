@@ -3,7 +3,6 @@ import {
     DsBadge,
     DsCard,
     DsCardFooter,
-    DsCardHeaderAction,
     DsIcon,
     DsIconButton,
 } from "@design-system/ui";
@@ -18,7 +17,6 @@ import { AppCategoriesStore } from "../../state/app-categories/app-categories.st
         DsBadge,
         DsCard,
         DsCardFooter,
-        DsCardHeaderAction,
         DsIcon,
         DsIconButton,
         DsInline,

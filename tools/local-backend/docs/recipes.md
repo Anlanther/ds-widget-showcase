@@ -39,7 +39,7 @@ Access decisions use `visible`, `readOnly`, `locked`, and `hidden` levels with o
 - Widgets target `{ kind: "widget", widgetType, appId?, workspaceKey? }`; omit app scope for global widget rules.
 - `visibleTo` is an optional allowlist; unmatched sessions resolve hidden.
 - `rules` apply `readOnly`, `locked`, or `hidden` to selected roles and groups; hidden wins over locked, which wins over read-only.
-- Admin writes use `GET/PUT/DELETE /api/access-policies` with `manageAccess` and `expectedRevision`; the admin Access tab and access dialogs use the same policy store.
+- Admin writes use `GET/PUT/DELETE /api/access-policies` with `manageAccess` and `expectedRevision`; the app and workspace access dialogs use the same policy store.
 - Reset backend state after changing seeded policies so sessions receive fresh access decisions.
 
 ## Capabilities and revision checks

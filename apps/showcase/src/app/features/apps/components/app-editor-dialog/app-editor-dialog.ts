@@ -6,6 +6,7 @@ import {
     linkedSignal,
     model,
     output,
+    signal,
 } from "@angular/core";
 import { DsBadge, DsButton } from "@design-system/ui";
 import type { DsCardIconTone } from "@design-system/ui";
@@ -27,6 +28,10 @@ import {
     CREATE_APP_ICON_TONE_OPTIONS,
     isAppIconTone,
 } from "../../constants/create-app.constants";
+import { AccessEditorDialog } from "../../../access/components/access-editor-dialog/access-editor-dialog";
+import { AccessPolicyStore } from "../../../../core/state/access-policy.store";
+import type { AccessPolicyResource } from "../../../../core/state/access-policy.model";
+import { AccessService } from "../../../../core/state/access.service";
 import type { AppCategoryRegistry } from "../../models/app-category.model";
 import type {
     AppEditorValue,
@@ -41,6 +46,11 @@ interface AppEditorSource {
 
 interface AppEditorCategorySource extends AppEditorSource {
     readonly registry: AppCategoryRegistry;
+}
+
+interface AccessEditorTarget {
+    readonly appId: string;
+    readonly workspaceKey?: string;
 }
 
 function parseTags(value: string): readonly string[] {
@@ -64,6 +74,7 @@ function parseTags(value: string): readonly string[] {
 @Component({
     selector: "app-app-editor-dialog",
     imports: [
+        AccessEditorDialog,
         DsDialog,
         DsDialogFooter,
         DsGridList,
@@ -80,10 +91,26 @@ function parseTags(value: string): readonly string[] {
 })
 export class AppEditorDialog {
     private readonly appCategories = inject(AppCategoriesStore);
+    private readonly access = inject(AccessService);
+    private readonly accessPolicies = inject(AccessPolicyStore);
 
     readonly open = model<boolean>(false);
     readonly app = input<CatalogApp | undefined>(undefined);
     readonly saved = output<AppEditorValue>();
+
+    protected readonly canManageAccess = this.access.canManageAccess;
+    protected readonly accessTarget = signal<AccessEditorTarget | undefined>(
+        undefined,
+        { debugName: "appEditorDialog.accessTarget" },
+    );
+    protected readonly appAccessLabel = computed(
+        () =>
+            this.policyLabel({
+                kind: "app",
+                appId: this.app()?.id ?? "",
+            }),
+        { debugName: "appEditorDialog.appAccessLabel" },
+    );
 
     protected readonly categoryOptions = computed(
         () => this.appCategories.options(),
@@ -214,6 +241,55 @@ export class AppEditorDialog {
 
     protected onOpenChange(open: boolean): void {
         this.open.set(open);
+        if (!open) {
+            this.accessTarget.set(undefined);
+        }
+    }
+
+    protected workspaceAccessLabel(workspaceKey: string): string {
+        const app = this.app();
+        if (!app) {
+            return "Visible";
+        }
+        return this.policyLabel({
+            kind: "workspace",
+            appId: app.id,
+            workspaceKey,
+        });
+    }
+
+    protected openAppAccess(): void {
+        const app = this.app();
+        if (!app || !this.canManageAccess()) {
+            return;
+        }
+        this.accessTarget.set({ appId: app.id });
+    }
+
+    protected openWorkspaceAccess(workspaceKey: string): void {
+        const app = this.app();
+        if (!app || !this.canManageAccess()) {
+            return;
+        }
+        this.accessTarget.set({ appId: app.id, workspaceKey });
+    }
+
+    protected closeAccessEditor(open: boolean): void {
+        if (!open) {
+            this.accessTarget.set(undefined);
+        }
+    }
+
+    private policyLabel(resource: AccessPolicyResource): string {
+        const policy = this.accessPolicies.policyFor(resource);
+        if (!policy) {
+            return "Visible";
+        }
+        if (policy.visibleTo) {
+            return "Restricted audience";
+        }
+        const levels = [...new Set(policy.rules.map((rule) => rule.level))];
+        return levels.length > 0 ? levels.join(", ") : "Visible";
     }
 
     protected onCategoryChange(value: DsSelectValue): void {

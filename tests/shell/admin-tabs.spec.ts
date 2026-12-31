@@ -33,11 +33,7 @@ test.describe("admin-only shell tabs", () => {
         ]);
         await shellPage.closeUserMenu();
 
-        await page.getByTestId("shell-tab-access").click();
-        await expect(page.getByTestId("access-heading")).toBeVisible();
-        await expect(
-            page.getByTestId("access-edit-app-console-lab"),
-        ).toBeVisible();
+        await expect(page.getByTestId("shell-tab-access")).toHaveCount(0);
 
         await page.getByTestId("shell-tab-widget-lifecycle").click();
         await expect(page.getByTestId("lifecycle-heading")).toBeVisible();

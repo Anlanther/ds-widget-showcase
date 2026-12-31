@@ -49,13 +49,6 @@
                 (openApp)="onOpenApp($event)"
             />
         </main>
-        } @case ("access") {
-        <main class="shell__page">
-            @if (isWorkspaceAdmin()) {
-            <app-access-page />
-            }
-        </main>
-
         } @case ("widget-lifecycle") {
         <main class="shell__page">
             @if (isWorkspaceAdmin()) {

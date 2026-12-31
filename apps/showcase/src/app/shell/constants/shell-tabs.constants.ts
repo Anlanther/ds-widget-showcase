@@ -2,13 +2,9 @@ import type { ShellFixedTabDescriptor } from "../models/shell-tab.model";
 
 export const APPS_TAB_ID = "apps";
 
-export const ACCESS_TAB_ID = "access";
 export const WIDGET_LIFECYCLE_TAB_ID = "widget-lifecycle";
 
-const ADMIN_ONLY_TAB_IDS = new Set<string>([
-    ACCESS_TAB_ID,
-    WIDGET_LIFECYCLE_TAB_ID,
-]);
+const ADMIN_ONLY_TAB_IDS = new Set<string>([WIDGET_LIFECYCLE_TAB_ID]);
 
 export function isAdminOnlyTab(tabId: string): boolean {
     return ADMIN_ONLY_TAB_IDS.has(tabId);
@@ -28,13 +24,6 @@ export const SHELL_FIXED_TABS: readonly ShellFixedTabDescriptor[] = [
         icon: "grid",
     },
 
-    {
-        id: ACCESS_TAB_ID,
-        kind: "access",
-        segment: "access",
-        label: "Access",
-        icon: "lock",
-    },
     {
         id: WIDGET_LIFECYCLE_TAB_ID,
         kind: "widget-lifecycle",

@@ -179,13 +179,7 @@ export class AppsDirectory {
                 if (!term) {
                     return true;
                 }
-                return [
-                    app.name,
-                    app.description,
-                    app.meta,
-                    app.category,
-                    ...app.tags,
-                ]
+                return [app.name, app.description, app.category, ...app.tags]
                     .join(" ")
                     .toLowerCase()
                     .includes(term);
