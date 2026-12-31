@@ -90,7 +90,6 @@ export class ShellPage {
 
     async expectAdminTabs(visible: boolean): Promise<void> {
         const tabs = [
-            this.page.getByTestId("shell-tab-compositions"),
             this.page.getByTestId("shell-tab-access"),
             this.page.getByTestId("shell-tab-widget-lifecycle"),
         ];

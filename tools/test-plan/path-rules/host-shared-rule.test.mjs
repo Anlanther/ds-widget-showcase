@@ -12,8 +12,6 @@ test("host and shared runtime changes select impacted and visual suites plus wid
     const changed = "apps/showcase/src/main.ts";
     const plan = planFor(baseReadModel(), [changed]);
     assert.deepEqual(suiteIds(plan), [
-        "compositions-authoring",
-        "compositions-research-workspace",
         "shell",
         "visual",
         "widget-lifecycle",
@@ -25,8 +23,6 @@ test("host and shared runtime changes select impacted and visual suites plus wid
     );
     const reason = `${changed} changes the host or shared runtime`;
     assert.deepEqual(plan.reasons, [
-        `${reason} -> compositions-authoring`,
-        `${reason} -> compositions-research-workspace`,
         `${reason} -> shell`,
         `${reason} -> visual`,
         `${reason} -> widget-lifecycle`,
@@ -46,14 +42,7 @@ test("shared libraries select the full impacted and visual tiers without widget 
         const plan = planFor(baseReadModel(), [changed]);
         assert.deepEqual(
             suiteIds(plan),
-            [
-                "compositions-authoring",
-                "compositions-research-workspace",
-                "shell",
-                "visual",
-                "widget-lifecycle",
-                "widgets-core-grid",
-            ],
+            ["shell", "visual", "widget-lifecycle", "widgets-core-grid"],
             changed,
         );
         assert.deepEqual(

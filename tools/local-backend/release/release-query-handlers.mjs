@@ -8,7 +8,7 @@ import {
 } from "../../releases/release-state.mjs";
 import { findReleaseDescriptor } from "../../releases/release-validation.mjs";
 import { isRecord } from "../../shared/validation/validation.mjs";
-import { getCatalogApps } from "../composition/composition-records.mjs";
+import { getCatalogApps } from "../catalog.mjs";
 import { HttpError, respondJson } from "../http/http.mjs";
 import { disabledWidgetsInEnvironment } from "./release-route-helpers.mjs";
 

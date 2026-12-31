@@ -70,15 +70,15 @@ test("a widget change selects the owning project suites and local e2e target", (
     );
 });
 
-test("a composition change selects the owner, referenced widget projects and workflow suites", () => {
-    const plan = planFor([
-        "configuration/apps/client-reporting/composition.json",
-    ]);
-    const ids = suiteIds(plan);
-    assert.ok(ids.includes("compositions-authoring"));
-    assert.ok(ids.includes("widgets-core-chart"));
-    assert.ok(ids.includes("widgets-core-grid"));
-    assert.ok(ids.includes("compositions-research-workspace"));
+test("an app configuration change selects the full suite set", () => {
+    const plan = planFor(["configuration/apps/core-dashboard/app.json"]);
+    const all = planFor([], true);
+    assert.deepEqual(suiteIds(plan), suiteIds(all));
+    assert.ok(
+        plan.reasons.includes(
+            "configuration/apps/core-dashboard/app.json changes app configuration -> shell",
+        ),
+    );
 });
 
 test("release configuration changes select the release suite", () => {
@@ -92,9 +92,7 @@ test("shared package changes select consumer suites", () => {
     const gridPlan = planFor(["libs/widget-kit/grid/src/index.ts"]);
     assert.ok(suiteIds(gridPlan).includes("widgets-core-grid"));
     const instrumentPlan = planFor(["libs/widget-kit/instrument/src/index.ts"]);
-    assert.ok(
-        suiteIds(instrumentPlan).includes("compositions-research-workspace"),
-    );
+    assert.ok(suiteIds(instrumentPlan).includes("interop"));
 });
 
 test("host changes select impacted and visual suites plus all widget e2e targets", () => {
@@ -121,11 +119,11 @@ test("unknown paths fail closed to the full set", () => {
 });
 
 test("a known spec path selects only its own suite", () => {
-    const plan = planFor(["tests/compositions/research-workspace.spec.ts"]);
-    assert.deepEqual(suiteIds(plan), ["compositions-research-workspace"]);
+    const plan = planFor(["tests/widgets/core-grid.spec.ts"]);
+    assert.deepEqual(suiteIds(plan), ["widgets-core-grid"]);
     assert.ok(
         plan.reasons.includes(
-            "tests/compositions/research-workspace.spec.ts changed directly -> compositions-research-workspace",
+            "tests/widgets/core-grid.spec.ts changed directly -> widgets-core-grid",
         ),
     );
 });

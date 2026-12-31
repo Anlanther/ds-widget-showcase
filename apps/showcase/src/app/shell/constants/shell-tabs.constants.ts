@@ -1,12 +1,11 @@
 import type { ShellFixedTabDescriptor } from "../models/shell-tab.model";
 
 export const APPS_TAB_ID = "apps";
-export const COMPOSITIONS_TAB_ID = "compositions";
+
 export const ACCESS_TAB_ID = "access";
 export const WIDGET_LIFECYCLE_TAB_ID = "widget-lifecycle";
 
 const ADMIN_ONLY_TAB_IDS = new Set<string>([
-    COMPOSITIONS_TAB_ID,
     ACCESS_TAB_ID,
     WIDGET_LIFECYCLE_TAB_ID,
 ]);
@@ -28,13 +27,7 @@ export const SHELL_FIXED_TABS: readonly ShellFixedTabDescriptor[] = [
         label: "Apps",
         icon: "grid",
     },
-    {
-        id: COMPOSITIONS_TAB_ID,
-        kind: "compositions",
-        segment: "compositions",
-        label: "Compositions",
-        icon: "sliders",
-    },
+
     {
         id: ACCESS_TAB_ID,
         kind: "access",

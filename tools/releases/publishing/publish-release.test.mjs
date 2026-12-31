@@ -165,7 +165,7 @@ test("publish-release builds a descriptor from project metadata", () => {
             "--commit",
             "0123456789abcdef0123456789abcdef01234567",
             "--evidence",
-            "tests/compositions/research-workspace.spec.ts|npm run test:visual -- tests/compositions/research-workspace.spec.ts",
+            "tests/interop/interop.spec.ts|npm run test:visual -- tests/interop/interop.spec.ts",
             "--build-root",
             release.buildRoot,
             "--registry-root",

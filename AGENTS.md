@@ -21,7 +21,7 @@ These are common instructions for agents used in this project.
 - When testing a product end to end, inspect the UI critically and fix visible inconsistencies you encounter, even when they are unrelated to the current task.
 - Fix failing lint, failing tests, and flaky tests you encounter, even when they are unrelated to the current task.
 - Suite selection is registry-driven: register every root spec in the owning project record's `e2eSuites`, run `npm run test:e2e:plan` to see affected suites, and run `npm run test:e2e:affected` instead of guessing spec paths.
-- Treat the seeded research workspace as the cross-domain pilot regression: run `npx nx run projects:check`, `npx nx run interop:check-docs`, `npx nx run ports:check`, and `npm run test:visual -- tests/compositions/research-workspace.spec.ts` when changing ownership records, interop contracts, seeded apps, compositions, or pilot widgets.
+- Run `npx nx run projects:check`, `npx nx run interop:check-docs`, `npx nx run ports:check`, and `npm run test:visual -- tests/interop/interop.spec.ts` when changing ownership records, interop contracts, seeded apps, release fixtures, or shared widgets.
 - Run `npm run test:visual -- tests/examples/trading-execution.spec.ts` when changing `order-blotter`, `order-service`, `order-execution` or the seeded `Trading Execution` app.
 
 ## Devcontainer and Networked Commands
@@ -62,7 +62,7 @@ These are common instructions for agents used in this project.
 | Ownership, domains, project records, widget lifecycle, launch gates                  | `.github/instructions/nx-instructions.md`, `domain-manager`, `mock-services-manager`, `configuration/docs/widget-lifecycle.md`                                                                     |
 | Shared widget-kit packages                                                           | `widget-kit-manager`, `docs/shared-widget-components.md`                                                                                                                                           |
 | Releases, deployments, workflows                                                     | `release-manager`, `configuration/docs/widget-release-model.md`, `docs/workflows.md`                                                                                                               |
-| Compositions, shared catalog, app categories, state ownership                        | `state-management`, `apps/showcase/docs/compositions.md`, ADR 0007, ADR 0008                                                                                                                       |
+| Shared catalog, app categories, state ownership                                      | `state-management`, ADR 0007, ADR 0008, ADR 0015                                                                                                                                                   |
 | Design system components, tokens, placement, stories                                 | `docs/design-system.md` (authoritative package map and dependency graph; cite it for placement decisions and update it when package responsibilities or the dependency graph change), `ds-manager` |
 
 - Before editing code or docs, load every matching skill with the `skill` tool and read its `references/` files only when its `Read when` table says they apply; do not read `.agents/skills/*/SKILL.md` directly when the `skill` tool is available.

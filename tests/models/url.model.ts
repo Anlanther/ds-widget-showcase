@@ -3,7 +3,7 @@ export const APP_URLS = {
     apps: "/apps",
     appsMyApps: "/apps/my-apps",
     myApps: "/my-apps",
-    compositions: "/compositions",
+
     access: "/access",
     lifecycle: "/widget-lifecycle",
     interopApp: "/interopability-test",

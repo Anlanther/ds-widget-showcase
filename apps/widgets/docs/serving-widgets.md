@@ -30,7 +30,7 @@ The table is ordered by dev server port, matching the generated development mani
 
 Four processes participate in local development:
 
-- The local backend on port `4400` serves the shared catalog, compositions, releases and per-user state, and handles sign-in.
+- The local backend on port `4400` serves the shared catalog, releases, catalogue snapshots and per-user state, and handles sign-in.
 - The local widget gateway on port `4300` serves `/module-federation.manifest.json`, `/widget-inventory.json`, gateway summaries at `/`, immutable release assets under `/releases/...`, and widget requests under `/widgets/<container>/...`.
 - Selected widget dev servers listen on their assigned ports from the `4201` to `4299` range and are reached through the gateway.
 - Showcase on port `4200` proxies `/api` to the backend and the manifest to the gateway when started with `npm run serve:showcase`.
@@ -97,13 +97,13 @@ Gateway discovery and availability information is available at `http://localhost
 
 ## Local testing shortcuts
 
-The best default for automated testing is to let Playwright start and reuse the local stack through `npm run test:visual`, and to use `npm run stop:local` first whenever backend code, seeds, compositions, release fixtures or widget inventory changed.
+The best default for automated testing is to let Playwright start and reuse the local stack through `npm run test:visual`, and to use `npm run stop:local` first whenever backend code, seeds, release fixtures or widget inventory changed.
 
 | Goal                               | Command                                                                                                                      |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | Run the full visual and root suite | `npm run test:visual`                                                                                                        |
 | Update changed visual snapshots    | `npm run test:visual:update`                                                                                                 |
-| Test research widgets and interop  | `npm run test:visual -- tests/compositions/research-workspace.spec.ts tests/interop/interop.spec.ts`                         |
+| Test widgets and interop           | `npm run test:visual -- tests/interop/interop.spec.ts tests/widgets/widget-state.spec.ts`                                    |
 | Test trading execution widgets     | `npm run test:visual -- tests/examples/trading-execution.spec.ts`                                                            |
 | Test core grid, chart and state    | `npm run test:visual -- tests/widgets/core-grid.spec.ts tests/widgets/core-chart.spec.ts tests/widgets/widget-state.spec.ts` |
 | Test the showcase shell and apps   | `npm run test:visual -- tests/shell/workbench-layout.spec.ts tests/catalog/app-catalog.spec.ts`                              |

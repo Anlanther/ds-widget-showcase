@@ -1,4 +1,27 @@
 import { DOMAIN_ID_SET } from "../domains.mjs";
+import { hasProject } from "../project-registry.mjs";
+import { loadConfiguredAppSeeds } from "../records/app-seeds.mjs";
+
+export function checkAppOwnership(workspaceRoot, registry) {
+    const errors = [];
+    const appOwners = [];
+    const { apps: configuredApps, errors: appSeedErrors } =
+        loadConfiguredAppSeeds(workspaceRoot);
+    errors.push(...appSeedErrors);
+    for (const app of configuredApps) {
+        if (!hasProject(registry, app.ownerProjectId)) {
+            errors.push(
+                `configuration/apps/${app.slug}/app.json: ownerProjectId "${app.ownerProjectId}" is not registered in configuration/projects.`,
+            );
+            continue;
+        }
+        appOwners.push({
+            directory: `configuration/apps/${app.slug}`,
+            projectId: app.ownerProjectId,
+        });
+    }
+    return { errors, appOwners };
+}
 
 export function checkOwnership(inventory, registry) {
     const errors = [];

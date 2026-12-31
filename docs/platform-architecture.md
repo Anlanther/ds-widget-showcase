@@ -11,7 +11,6 @@ For directory placement and team boundaries, see [repository-structure.md](./rep
 - **Widget** is an independently built Module Federation remote with a stable identity; a workspace composes widgets and connects their interactions.
 - **App** groups workspaces for a user-facing workflow without owning every widget it uses or controlling their releases.
 - **Workspace** is an app-scoped layout context where placements render and private widget channels are isolated.
-- **Composition** is a shared versioned definition of app workspaces, placement IDs, layout and required message links, promoted by the owning project's workflow maintainers.
 
 ## Runtime shape
 
@@ -50,12 +49,12 @@ See [module-federation.md](../apps/showcase/docs/module-federation.md), [loading
 
 State is kept in separate ownership layers:
 
-- **Shared backend records** hold the app and workspace catalog, shared composition definitions, environment publications, release descriptors and environment pointers, catalogue snapshots, disabled widget records and release audit history; the local backend seeds them from `configuration/` and restores them deterministically through `POST /api/dev/reset`.
+- **Shared backend records** hold the app and workspace catalog, release descriptors, environment pointers, catalogue snapshots, disabled widget records and release audit history; the local backend seeds them from `configuration/` and restores them deterministically through `POST /api/dev/reset`.
 - **Per-user state** holds workspace widget placements and layouts, generic widget state, app channel selections, favourites and preferences; widget state and layouts key on app, workspace and placement identity so path moves and transfers preserve user state.
 - **Widget-local transient state** stays in component signals; persisted widget state uses the shared widget state contract instead of ad hoc storage.
 - **Dialog widget state** is transient: `dialog:<uuid>` instances clear `SharedStateService` state and prune persisted widget-state slices when the dialog closes; dialog size preferences stay in shell-session memory.
 
-The backend enforces capabilities, workflow maintainer teams, release approver teams, session access rules and expected-revision writes: stale revisions return `409`, unauthorised writes return `403`, and validation failures return `400` with `details` without applying partial state.
+The backend enforces capabilities, release teams, session access rules and expected-revision writes: stale revisions return `409`, unauthorised writes return `403`, and validation failures return `400` with `details` without applying partial state.
 The backend is the shared-definition authority, not a CMS; editorial publishing is not part of this platform model.
 Mock domain services in `libs/*-service` simulate slow APIs with a random 1 to 3 second delay; production domain backends, identity, entitlements and storage remain launch-time integrations.
 See [local-backend.md](../tools/local-backend/docs/local-backend.md), [state-management.md](../apps/showcase/docs/state-management.md), [state-ownership.md](../apps/showcase/docs/state-ownership.md) and the `state-management` skill.
@@ -65,26 +64,16 @@ See [local-backend.md](../tools/local-backend/docs/local-backend.md), [state-man
 All cross-widget messaging, app channels and widget-to-host commands go through `@interop/interop`.
 Messages use versioned wire values, for example `research.instrument-selected.v1`, and payloads stay minimal; never publish holdings, ratings, exposures or entitlements on shared channels.
 Widget-to-host capabilities use typed `HostCommandType` values such as `app.open`, `navigation.setLocked`, `notification.show` and `widget.openDialog`; a widget dialog adds no interop message type.
-Each widget declares `publishes` and `subscribes` metadata, which the registry validates against known wire values and composition authoring uses to derive required links.
+Each widget declares `publishes` and `subscribes` metadata, which the registry validates against known wire values.
 Private app channels are workspace-scoped as `private:<appId>:<workspaceId>`; shared colour channels remain app-wide by design.
 
 Domain and project tags are ownership labels, not permission rules.
-Access decisions come from backend capabilities, access rules, workflow maintainer team membership and release approver team membership; a widget's presence or project tag grants no data access, so each subscriber checks access at its own backend.
+Access decisions come from backend capabilities, access rules and release approver team membership; a widget's presence or project tag grants no data access, so each subscriber checks access at its own backend.
 See [message-catalog.md](../libs/interop/docs/message-catalog.md), [channels-and-messaging.md](../libs/interop/docs/channels-and-messaging.md), [host-commands.md](../libs/interop/docs/host-commands.md), [auth-and-access.md](../apps/showcase/docs/auth-and-access.md) and [ADR 0003](./adr/0003-widget-remotes-contract-and-interop.md).
-
-## Compositions and authoring
-
-A shared composition definition stores stable app, workspace and placement IDs, layout in the 12-column grid and required versioned message links naming publishers, subscribers and wire versions.
-Reviewed definitions live in `configuration/apps/<workflow-id>/composition.json` and seed the local backend and separate environment publication records.
-
-Workflow maintainer authority comes from the composition owner project's `maintainers` and `reviewers` teams; maintainers can author, import, export and publish compositions owned by their projects but gain no widget release rights, because widget promotion stays with each widget project's release approvers.
-Publication validates the full definition against the candidate environment catalogue snapshot and the signed-in session before mutating state, rejecting unavailable or disabled widgets, hidden or locked references, invalid placements and unsupported required links.
-The `Compositions` page at `/compositions` covers catalogue search, placement and required-link editing, import and export, saving and environment publication.
-See [compositions.md](../apps/showcase/docs/compositions.md), [widget-release-model.md](../configuration/docs/widget-release-model.md) and [ADR 0008](./adr/0008-project-ownership-workflows-compositions-and-lifecycle.md).
 
 ## Release model and deployment
 
-Host and shared runtime, widget remotes, compositions and domain APIs release independently, so a change in one stream does not rebuild the others.
+Host and shared runtime, widget remotes and domain APIs release independently, so a change in one stream does not rebuild the others.
 Build once, publish immutable assets under `dist/widgets-registry/widgets/<project>/<widget>/<version>/`, and promote the same artefacts through environments.
 Host compatibility is validated against the runtime profile and catalogue before activation, and rollback restores only the failed project's previous pointer when that release is current.
 GitHub Pages deployments are demos and previews, not the production widget registry; production identity, hosting, storage, credentials, named release approvers and promotion are launch decisions governed by [launch-gates.md](../configuration/docs/launch-gates.md), with production approval requiring passed `hosted-cross-domain-smoke` and `project-scoped-rollback` evidence.
@@ -92,8 +81,8 @@ See [deployment.md](./deployment.md), [releases.md](../tools/releases/docs/relea
 
 ## Local development and CI
 
-The local stack runs the backend on port `4400` with state in `tmp/local-backend/state.json`, the widget gateway on port `4300` and Showcase on port `4200`; run `npm run stop:local` before E2E suites when backend code, seeds, compositions, release fixtures or widget inventory change.
-CI derives its E2E matrix from project records, ownership tags, compositions and shared package records through `tools/test-plan/plan-e2e.mjs`, runs affected suites per tier on pull requests and protected-branch pushes, and selects the full set for host bootstrap, shared runtime, inventory or unknown changes and for the nightly schedule.
+The local stack runs the backend on port `4400` with state in `tmp/local-backend/state.json`, the widget gateway on port `4300` and Showcase on port `4200`; run `npm run stop:local` before E2E suites when backend code, seeds, release fixtures or widget inventory change.
+CI derives its E2E matrix from project records, ownership tags and shared package records through `tools/test-plan/plan-e2e.mjs`, runs affected suites per tier on pull requests and protected-branch pushes, and selects the full set for host bootstrap, shared runtime, inventory or unknown changes and for the nightly schedule.
 Commands live in [workspace-commands.md](./workspace-commands.md), checks and CI coverage in [design-system-development.md](./design-system-development.md#checks-and-ci), dynamic E2E selection in [plan-e2e.md](../tools/test-plan/docs/plan-e2e.md) and Playwright coverage in [testing.md](./testing.md).
 
 ## Rules every widget must follow
@@ -106,11 +95,10 @@ Commands live in [workspace-commands.md](./workspace-commands.md), checks and CI
 
 ## Platform boundaries
 
-- Shared composition layouts are authoring and publication records; the host renders per-user workspace placements and never applies a shared layout to a live grid automatically.
 - Channel selection stays per app, with private routing scoped to a workspace and shared colour channels spanning workspaces and apps.
 - Widget release management uses backend APIs and audit records; lifecycle review uses the read-only Lifecycle console, and release administration has no dedicated UI.
 - Shared package `consumerValidation` commands and `consumerSuites` live in the project registry; E2E selection triggers `consumerSuites` for shared package changes, and CI runs shared lint, build, tooling and registry checks.
-- Composition authoring and publication use the local backend state contract; configure production persistence, identity, named approvers and storage before enabling production authoring.
+
 - Domain and project onboarding status, including domains without registered projects or widget consumers, lives in [domain-onboarding.md](../configuration/docs/domain-onboarding.md).
 
 ## Related documents

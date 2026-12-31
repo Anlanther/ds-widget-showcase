@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted; the shared composition decisions are superseded by [ADR 0015](./0015-remove-shared-compositions.md).
 
 ## Scope
 
@@ -99,7 +99,7 @@ Production onboarding needs a reviewed gate record and measured pilot evidence w
 - [widget-lifecycle.md](../../configuration/docs/widget-lifecycle.md)
 - [launch-gates.md](../../configuration/docs/launch-gates.md)
 - [widget-release-model.md](../../configuration/docs/widget-release-model.md)
-- [compositions.md](../../apps/showcase/docs/compositions.md)
+- [ADR 0015](./0015-remove-shared-compositions.md)
 - [platform-architecture.md](../platform-architecture.md)
 - [validation.md](../../tools/projects/docs/validation.md)
 - [local-backend.md](../../tools/local-backend/docs/local-backend.md)

@@ -11,7 +11,7 @@ The `http/` directory owns HTTP transport primitives and the local backend reque
 ## Modules
 
 - [http.mjs](../http/http.mjs) defines `HttpError`, message conversion, CORS headers, `respondJson`, `readJsonBody`, request session ID extraction, cookie parsing and session cookie helpers.
-- [request-handler.mjs](../http/request-handler.mjs) composes the OAuth, catalog, composition, release, user, access policy, project and widget lifecycle route tables, matches static and `:param` routes, resolves CORS preflight, validates sessions and returns JSON errors.
+- [request-handler.mjs](../http/request-handler.mjs) composes the OAuth, catalog, release, user, access policy and widget lifecycle route tables, matches static and `:param` routes, resolves CORS preflight, validates sessions and returns JSON errors.
 
 ## Routes
 
@@ -20,8 +20,7 @@ The request handler wires route tables owned by other folders:
 - Health, OAuth and admin token routes from [auth/oauth-routes.mjs](../auth/oauth-routes.mjs).
 - Access policy routes from [auth/access-policy-routes.mjs](../auth/access-policy-routes.mjs).
 - Per-user state routes from [auth/user-routes.mjs](../auth/user-routes.mjs).
-- Catalog, category and project routes from [catalog](./catalog.md).
-- Composition and catalogue search routes from [composition](./composition.md).
+- Catalog and category routes from [catalog](./catalog.md).
 - Release and pointer routes from [release](./release.md).
 - Widget lifecycle and usage routes from [widget-lifecycle](./widget-lifecycle.md).
 

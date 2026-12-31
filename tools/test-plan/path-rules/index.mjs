@@ -1,4 +1,3 @@
-import { compositionRule } from "./composition-rule.mjs";
 import { directSpecRule } from "./direct-spec-rule.mjs";
 import { docsRule } from "./docs-rule.mjs";
 import { fallbackRule } from "./fallback-rule.mjs";
@@ -21,7 +20,7 @@ export const PATH_RULES = [
     shellRule,
     hostSharedRule,
     releaseRule,
-    compositionRule,
+
     lifecycleRule,
     widgetRule,
     libraryRule,

@@ -6,7 +6,6 @@ import {
 import { fileExists, releaseFileExists } from "../records/release-paths.mjs";
 
 const TIMED_METRICS = [
-    { key: "timeToComposeWorkspace", projectIdField: false },
     { key: "releaseLeadTime", projectIdField: true },
     { key: "rollbackTime", projectIdField: true },
 ];
@@ -14,7 +13,7 @@ const TIMED_METRICS = [
 function validateTimedMetric(
     metric,
     label,
-    { workspaceRoot, registry, definitionIds, projectIdField },
+    { workspaceRoot, registry, projectIdField },
 ) {
     const errors = [];
     if (!isRecord(metric)) {
@@ -45,14 +44,7 @@ function validateTimedMetric(
             );
         }
     }
-    if (label === "timeToComposeWorkspace") {
-        const workflowId = metric["workflowId"];
-        if (!isNonEmptyString(workflowId) || !definitionIds.has(workflowId)) {
-            errors.push(
-                "metrics.timeToComposeWorkspace.workflowId must reference an existing composition fixture.",
-            );
-        }
-    }
+
     if (label === "releaseLeadTime") {
         const projectId = metric["projectId"];
         const releaseId = metric["releaseId"];
@@ -87,10 +79,7 @@ function validateTimedMetric(
     return errors;
 }
 
-export function validateTimedMetrics(
-    metrics,
-    { workspaceRoot, registry, definitionIds },
-) {
+export function validateTimedMetrics(metrics, { workspaceRoot, registry }) {
     const errors = [];
     for (const { key, projectIdField } of TIMED_METRICS) {
         if (key in metrics) {
@@ -98,7 +87,6 @@ export function validateTimedMetrics(
                 ...validateTimedMetric(metrics[key], key, {
                     workspaceRoot,
                     registry,
-                    definitionIds,
                     projectIdField,
                 }),
             );

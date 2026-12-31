@@ -21,8 +21,8 @@ function withWorkspace(callback) {
         );
         writeFile(
             root,
-            "configuration/apps/research-workspace/composition.json",
-            JSON.stringify({ workflowId: "research-workspace" }),
+            "configuration/apps/research-workspace/app.json",
+            JSON.stringify({ id: "builtin:research-workspace" }),
         );
         writeFile(
             root,
@@ -335,7 +335,7 @@ test("reports gate, evidence and onboarding errors in declaration order", () => 
                 "pilotEvidence[0].suite must reference an existing test suite.",
                 "pilotEvidence[0].command must be a non-empty string.",
                 "pilotEvidence[0].recordedAt must be a valid date string.",
-                "pilotEvidence[0].workflowId must reference an existing composition fixture.",
+                "pilotEvidence[0].workflowId must reference an existing app fixture.",
                 'pilotEvidence[0].projectIds entry "ghost" is not registered.',
                 'pilotEvidence[0].projectId "ghost" is not registered.',
                 'pilotEvidence[0].fromReleaseId must reference an existing release descriptor for "ghost".',

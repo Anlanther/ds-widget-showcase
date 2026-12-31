@@ -6,7 +6,7 @@ Plan derivation, change classification, commands, and resolver behavior live in 
 ## test-plan
 
 `test-plan` is the registry-driven E2E selection tooling in `tools/test-plan`.
-It derives the suite catalog from project records, shared package records, widget inventory and composition fixtures, resolves changed paths to suites and widget-local `e2e` targets, and emits commands for CI and local runs.
+It derives the suite catalog from project records, shared package records and widget inventory, resolves changed paths to suites and widget-local `e2e` targets, and emits commands for CI and local runs.
 `npm run test:e2e:plan` prints the plan, `npm run test:e2e:affected` runs it, and `npx nx run test-plan:test` runs the resolver tests.
 See [plan-e2e.md](./plan-e2e.md).
 

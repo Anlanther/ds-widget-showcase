@@ -125,7 +125,6 @@ function isAuthSession(value: unknown): value is AuthSession {
         isUserRole(value["role"]) &&
         isStringArray(value["groups"]) &&
         isStringArray(value["teams"]) &&
-        isStringArray(value["workflowMaintainerProjects"]) &&
         isWorkspaceCapabilities(value["capabilities"]) &&
         isEffectiveAccess(value["access"]) &&
         typeof value["expiresAt"] === "number" &&

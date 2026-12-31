@@ -1,10 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
-
-function readJson(filePath) {
-    return JSON.parse(fs.readFileSync(filePath, "utf8"));
-}
-
 function loadSharedPackages(registry) {
     const sharedPackages = [];
     for (const record of registry.values()) {
@@ -16,44 +9,6 @@ function loadSharedPackages(registry) {
         }
     }
     return sharedPackages;
-}
-
-function loadAppCompositions(workspaceRoot) {
-    const appCompositions = [];
-    const appsRoot = path.join(workspaceRoot, "configuration", "apps");
-    if (!fs.existsSync(appsRoot)) {
-        return appCompositions;
-    }
-    for (const entry of fs
-        .readdirSync(appsRoot, { withFileTypes: true })
-        .sort((first, second) => first.name.localeCompare(second.name))) {
-        if (!entry.isDirectory()) {
-            continue;
-        }
-        const definitionPath = path.join(
-            appsRoot,
-            entry.name,
-            "composition.json",
-        );
-        if (!fs.existsSync(definitionPath)) {
-            continue;
-        }
-        const definition = readJson(definitionPath);
-        appCompositions.push({
-            directory: `configuration/apps/${entry.name}`,
-            ownerProjectId: definition.ownerProjectId,
-            widgetTypes: [
-                ...new Set(
-                    (definition.workspaces ?? []).flatMap((workspace) =>
-                        (workspace.placements ?? []).map(
-                            (placement) => placement.widgetType,
-                        ),
-                    ),
-                ),
-            ],
-        });
-    }
-    return appCompositions;
 }
 
 export function buildPlanContext(workspaceRoot, registry, inventory, catalog) {
@@ -88,6 +43,5 @@ export function buildPlanContext(workspaceRoot, registry, inventory, catalog) {
         widgetDirectoryToProject,
         projectsByDirectory,
         sharedPackages: loadSharedPackages(registry),
-        appCompositions: loadAppCompositions(workspaceRoot),
     };
 }

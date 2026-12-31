@@ -3,18 +3,31 @@
     "projectId": "issuer-research",
     "domainId": "investment-research",
     "description": "Synthetic issuer research pilot widgets and services.",
-    "maintainers": ["team-investment-research"],
-    "reviewers": ["team-investment-research"],
-    "supportedEnvironments": ["preview", "development"],
+    "maintainers": [
+        "team-investment-research"
+    ],
+    "reviewers": [
+        "team-investment-research"
+    ],
+    "supportedEnvironments": [
+        "preview",
+        "development"
+    ],
     "releaseApprovers": {
-        "preview": ["team-investment-research"],
-        "development": ["team-investment-research"]
+        "preview": [
+            "team-investment-research"
+        ],
+        "development": [
+            "team-investment-research"
+        ]
     },
     "e2eSuites": [
         {
-            "suiteId": "compositions-research-workspace",
+            "suiteId": "interop",
             "integration": true,
-            "specs": ["tests/compositions/research-workspace.spec.ts"],
+            "specs": [
+                "tests/interop/interop.spec.ts"
+            ],
             "config": "root",
             "tier": "impacted"
         }
@@ -24,17 +37,24 @@
         {
             "package": "@widget-kit/instrument",
             "path": "libs/widget-kit/instrument",
-            "maintainers": ["team-investment-research"],
+            "maintainers": [
+                "team-investment-research"
+            ],
             "reviewers": [
                 "team-investment-research",
                 "team-portfolio-management"
             ],
-            "supportedConsumers": ["issuer-research", "portfolio-exposure"],
+            "supportedConsumers": [
+                "issuer-research",
+                "portfolio-exposure"
+            ],
             "compatibilityWindow": "Two minor releases",
             "consumerValidation": [
                 "npx nx run-many -t lint,build -p widget-kit-instrument,widgets-credit-ratings,widgets-portfolio-exposure,showcase --skip-nx-cache"
             ],
-            "consumerSuites": ["tests/compositions/research-workspace.spec.ts"]
+            "consumerSuites": [
+                "tests/interop/interop.spec.ts"
+            ]
         }
     ]
 }

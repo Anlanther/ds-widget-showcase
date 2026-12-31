@@ -1,8 +1,4 @@
 import { createSeedCatalog } from "../catalog/app-catalog.seed.mjs";
-import {
-    normalizeStoredCompositionPublications,
-    normalizeStoredCompositions,
-} from "../compositions.mjs";
 import { normalizeReleaseState } from "../releases.mjs";
 import { normalizeWidgetUsageState } from "../widget-lifecycle.mjs";
 import {
@@ -153,17 +149,10 @@ export function normalizeState(value) {
             }
         }
     }
-    const normalizedCompositions = normalizeStoredCompositions(
-        isRecord(value) ? value["compositions"] : undefined,
-    );
-    if (normalizedCompositions.changed) {
-        changed = true;
-    }
-    const normalizedCompositionPublications =
-        normalizeStoredCompositionPublications(
-            isRecord(value) ? value["compositionPublications"] : undefined,
-        );
-    if (normalizedCompositionPublications.changed) {
+    if (
+        isRecord(value) &&
+        ("compositions" in value || "compositionPublications" in value)
+    ) {
         changed = true;
     }
     const normalizedReleases = normalizeReleaseState(
@@ -192,9 +181,6 @@ export function normalizeState(value) {
             users,
             catalog,
             accessPolicies: normalizedAccessPolicies.state,
-            compositions: normalizedCompositions.compositions,
-            compositionPublications:
-                normalizedCompositionPublications.compositionPublications,
             ...normalizedReleases.records,
             widgetUsage: normalizedWidgetUsage.record,
         },

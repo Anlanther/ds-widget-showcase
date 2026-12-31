@@ -185,7 +185,7 @@ test("loads configured app seeds with canonical categories", () => {
         );
     }
     assert.equal(
-        apps.find((app) => app.slug === "analytics-workbench")?.category,
+        apps.find((app) => app.slug === "core-dashboard")?.category,
         "Analytics",
     );
 });

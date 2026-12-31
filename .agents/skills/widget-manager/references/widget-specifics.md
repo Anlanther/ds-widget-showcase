@@ -95,7 +95,7 @@ See `libs/widget-kit/instrument/docs/index.md`.
 - `portfolio-exposure` (`portfolio-exposure`, `portfolio-management`, port `4211`) subscribes through the same `WkInstrumentPanel`, resolves exposure through `PortfolioService`, and keeps its missing-exposure state in the panel content slot; it declares `publishes: []` and `subscribes: ["research.instrument-selected.v1"]`.
 - All three keep selection and resolved data in transient component signals so a newly mounted subscriber shows its explicit no-selection state until the next event, never replay or publish holdings, ratings, exposures or entitlements, and stay isolated by placement.
 - The seeded `Research Workspace` app composes all three in workspace `research`; the private `Portfolio Desk` app composes only `portfolio-exposure`; mock access rules hide `credit-ratings`, `portfolio-exposure` and `Portfolio Desk` from `showcase-viewers`.
-- Showcase coverage lives in `tests/compositions/research-workspace.spec.ts`; scope IDs are `secsearch`, `credrat` and `pfexpo`.
+- Showcase widget coverage lives in the corresponding root spec under `tests/`; scope IDs remain stable per widget.
 
 ### Receive Message
 

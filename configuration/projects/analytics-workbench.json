@@ -2,22 +2,25 @@
     "schemaVersion": 1,
     "projectId": "analytics-workbench",
     "domainId": "analytics-reporting",
-    "description": "Synthetic workflow-only project owning cross-domain analytics dashboard compositions.",
-    "maintainers": ["team-analytics-reporting"],
-    "reviewers": ["team-analytics-reporting"],
-    "supportedEnvironments": ["preview", "development"],
-    "releaseApprovers": {
-        "preview": ["team-analytics-reporting"],
-        "development": ["team-analytics-reporting"]
-    },
-    "e2eSuites": [
-        {
-            "suiteId": "compositions-workflow-expansion",
-            "integration": true,
-            "specs": ["tests/compositions/workflow-expansion.spec.ts"],
-            "config": "root",
-            "tier": "impacted"
-        }
+    "description": "Synthetic workflow project fixture retained for ownership records.",
+    "maintainers": [
+        "team-analytics-reporting"
     ],
+    "reviewers": [
+        "team-analytics-reporting"
+    ],
+    "supportedEnvironments": [
+        "preview",
+        "development"
+    ],
+    "releaseApprovers": {
+        "preview": [
+            "team-analytics-reporting"
+        ],
+        "development": [
+            "team-analytics-reporting"
+        ]
+    },
+    "e2eSuites": [],
     "supportRunbook": "configuration/docs/domain-ownership.md"
 }

@@ -2,7 +2,7 @@
 
 The repository is an Nx workspace for Angular 22.3 libraries and applications, managed with npm and Nx 24.
 It contains the design system packages, shared widget libraries, mock domain services, the showcase host, capability-grouped widget remotes under `apps/widgets/<domain>/<widget-group>/<widget>`, and the workspace tooling under `tools/`.
-See [repository-structure.md](./repository-structure.md) for directory responsibilities and team boundaries and [platform-architecture.md](./platform-architecture.md) for how the host, widgets, compositions and releases work together.
+See [repository-structure.md](./repository-structure.md) for directory responsibilities and team boundaries and [platform-architecture.md](./platform-architecture.md) for how the host, widgets, apps and releases work together.
 
 ## Projects
 
@@ -21,13 +21,13 @@ See [workspace-projects.md](./workspace-projects.md) for per-project entries, ke
 
 - `nx.json` configures build caching, eslint target inference, Storybook plugin targets, `@nx/rspack/plugin` inferred Rspack build and serve targets, release versioning, a fixed release group for the design system packages, and `scss` style defaults for generated Angular projects.
 - `tools/ports` holds the shared workspace port registry, widget port allocation helpers, the Nx graph launcher, the `ports:check` target, and optional local devcontainer synchronization; see [port-registry.md](../tools/ports/docs/port-registry.md).
-- `tools/projects` validates the project registry, domain widget groups, lifecycle records, shared package records, ownership tags, widget metadata capabilities, composition fixtures, versioned composition export documents and generated CODEOWNERS; see [domain-ownership.md](../configuration/docs/domain-ownership.md) and [widget-lifecycle.md](../configuration/docs/widget-lifecycle.md).
+- `tools/projects` validates the project registry, domain widget groups, lifecycle records, shared package records, ownership tags, widget metadata capabilities, app seeds and generated CODEOWNERS; see [domain-ownership.md](../configuration/docs/domain-ownership.md) and [widget-lifecycle.md](../configuration/docs/widget-lifecycle.md).
 - `tools/releases` validates the host runtime profile, immutable release descriptors, environment pointers, host compatibility, catalogue snapshots and immutable asset publication; see [widget-release-model.md](../configuration/docs/widget-release-model.md).
-- `tools/local-backend` serves the shared catalog, workflow maintainer composition authoring with versioned import and export, catalogue search, composition publications, release records, widget lifecycle reporting, host usage aggregation and per-user state, with unit tests through `npx nx run local-backend:test`; see [local-backend.md](../tools/local-backend/docs/local-backend.md).
+- `tools/local-backend` serves the shared catalog, release records, catalogue snapshots, widget lifecycle reporting, host usage aggregation and per-user state, with unit tests through `npx nx run local-backend:test`; see [local-backend.md](../tools/local-backend/docs/local-backend.md).
 - `tools/docs-check` validates docs index hierarchies, local links, ADR rows, package README pointers, project docs coverage and Markdown dash style through `docs:check`; see [check-docs.md](../tools/docs-check/docs/check-docs.md).
 - `configuration/projects/` holds one reviewed ownership record per project including `sharedPackages` maintainer records.
 - `configuration/domains/` holds controlled capability groups for widget remotes, and `configuration/widgets/` holds reviewed widget lifecycle and disposition records.
-- `configuration/apps/<workflow-id>/` holds reviewed app seeds and shared composition fixtures, including the trading execution example and the workflow owners `research-task-routing`, `client-reporting`, `operational-risk`, `regulatory-filings`, `finance-ledger`, `treasury-ops`, `people-rewards`, `data-catalog`, `analytics-workbench` and `case-management`; see [launch-gates.md](../configuration/docs/launch-gates.md).
+- `configuration/apps/<slug>/` holds reviewed app seeds; see [launch-gates.md](../configuration/docs/launch-gates.md).
 - `configuration/host/`, `configuration/releases/<project-id>/` and `configuration/environments/<environment>/` hold the host runtime profile, immutable release descriptors and seeded non-production pointers.
 - `configuration/launch-gates.json` and `configuration/measurements/pilot.json` hold the reviewed production onboarding gates and pilot measurement baseline validated by `npx nx run projects:check`; see [launch-gates.md](../configuration/docs/launch-gates.md).
 - `eslint.config.mjs` configures `@nx/enforce-module-boundaries` with the tag constraints listed in [dependency boundaries](./design-system-development.md#dependency-boundaries); `project:` and `domain:` tags classify ownership and do not constrain imports.
@@ -40,4 +40,4 @@ See [workspace-projects.md](./workspace-projects.md) for per-project entries, ke
 ## Commands
 
 See [workspace-commands.md](./workspace-commands.md) for build, serve, test, lint, validation and generation commands.
-Run `npm run stop:local` before Playwright suites when backend code, seeds, compositions, release fixtures or widget inventory change.
+Run `npm run stop:local` before Playwright suites when backend code, seeds, release fixtures or widget inventory change.

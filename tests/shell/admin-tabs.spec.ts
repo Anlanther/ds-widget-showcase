@@ -33,9 +33,6 @@ test.describe("admin-only shell tabs", () => {
         ]);
         await shellPage.closeUserMenu();
 
-        await page.getByTestId("shell-tab-compositions").click();
-        await expect(page.getByTestId("composer-heading")).toBeVisible();
-
         await page.getByTestId("shell-tab-access").click();
         await expect(page.getByTestId("access-heading")).toBeVisible();
         await expect(
@@ -67,10 +64,6 @@ test.describe("admin-only shell tabs", () => {
             await shellPage.openUserMenu();
             await shellPage.expectUserMenuSession(persona.role, persona.groups);
             await shellPage.closeUserMenu();
-
-            await page.goto(APP_URLS.compositions);
-            await expect(page).toHaveURL(/\/apps$/);
-            await expect(page.getByTestId("apps-heading")).toBeVisible();
 
             await page.goto(APP_URLS.access);
             await expect(page).toHaveURL(/\/apps$/);

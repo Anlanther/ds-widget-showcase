@@ -27,7 +27,6 @@ export function createReadModel({
     widgetDirectoryToProject = [],
     projectsByDirectory = [],
     sharedPackages = [],
-    appCompositions = [],
 } = {}) {
     const suiteBySpec = new Map();
     for (const suite of suites) {
@@ -43,24 +42,12 @@ export function createReadModel({
         widgetDirectoryToProject: new Map(widgetDirectoryToProject),
         projectsByDirectory: new Map(projectsByDirectory),
         sharedPackages,
-        appCompositions,
     };
 }
 
 export function baseReadModel() {
     return createReadModel({
         suites: [
-            createSuite("compositions-authoring", {
-                owners: ["client-reporting"],
-                specs: [
-                    "tests/compositions/workflow-expansion.spec.ts",
-                    "tests/compositions/composition-authoring.spec.ts",
-                ],
-            }),
-            createSuite("compositions-research-workspace", {
-                owners: ["issuer-research"],
-                specs: ["tests/compositions/research-workspace.spec.ts"],
-            }),
             createSuite("deployment", {
                 owners: ["showcase-examples"],
                 tier: "nightly",
@@ -129,23 +116,6 @@ export function baseReadModel() {
                 path: "libs/widget-kit/empty",
                 ownerProjectId: "widgets-core-grid",
                 consumerSuites: [],
-            },
-        ],
-        appCompositions: [
-            {
-                directory: "configuration/apps/client-reporting",
-                ownerProjectId: "client-reporting",
-                widgetTypes: ["grid", "security-search"],
-            },
-            {
-                directory: "configuration/apps/unregistered",
-                ownerProjectId: null,
-                widgetTypes: ["grid", "unknown-widget"],
-            },
-            {
-                directory: "configuration/apps/empty",
-                ownerProjectId: "showcase",
-                widgetTypes: [],
             },
         ],
     });

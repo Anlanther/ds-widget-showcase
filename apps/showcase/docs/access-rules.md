@@ -53,7 +53,7 @@ Policies are admin-editable through the admin-only **Access** shell tab, the app
 - The workspace sidebar renders hidden workspaces as absent, locked workspaces as disabled with a reason, and read-only workspaces with an indicator; locked workspaces are not mounted.
 - The workspace grid omits hidden widgets, renders locked widgets as placeholders, and renders read-only widgets with an inert read-only content boundary and management disabled.
 - The widget menu omits hidden widgets and disables locked or read-only entries with their reason; widget dialogs reject hidden and locked targets and open read-only targets in read-only mode.
-- Shared composition reads filter hidden apps and workspaces; catalogue snapshots and search apply app, workspace, scoped widget, and global widget decisions. Publish validation rejects hidden, locked, and read-only references.
+- Catalogue snapshots apply app, workspace, scoped widget, and global widget decisions.
 - Shell catalog cleanup preserves per-user state when resources disappear because of access filtering and prunes state only for actual catalog deletion.
 - UI filtering, admin-only tabs, and capability-gated controls are a UX layer only; capability checks, policy writes, catalog validation, hidden filtering, and user-scoped sessions in the local backend remain the write boundary.
 
@@ -63,4 +63,4 @@ Policies are admin-editable through the admin-only **Access** shell tab, the app
 - [access.service.ts](../src/app/core/state/access.service.ts), [access.model.ts](../src/app/core/state/access.model.ts), [access-policy.store.ts](../src/app/core/state/access-policy.store.ts), and [access-policy-api.ts](../src/app/core/backend/access-policy-api.ts) - decision accessors, `combineAccess()`, four levels, client admin store, and API validation.
 - [access-editor-dialog.ts](../src/app/features/access/components/access-editor-dialog/access-editor-dialog.ts) and [access-page.ts](../src/app/features/access/access-page.ts) - admin policy editor and guaranteed unfiltered Access page.
 - [app-access.ts](../src/app/features/apps/state/app-access.ts) and [my-apps.ts](../src/app/features/apps/my-apps.ts) - locked and read-only card decoration and hidden-app filtering.
-- [auth-and-access.md](./auth-and-access.md), [local-backend.md](../../../tools/local-backend/docs/local-backend.md), and [compositions.md](./compositions.md) - sessions and capabilities, endpoints and catalogue filtering, and composition authoring access.
+- [auth-and-access.md](./auth-and-access.md) and [local-backend.md](../../../tools/local-backend/docs/local-backend.md) - sessions and capabilities, endpoints, and catalogue filtering.

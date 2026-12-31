@@ -41,11 +41,9 @@ npx nx run local-widget-host:sync-manifest
 
 ## 4. Wire local fixtures
 
-- Add reviewed app or workspace seeds under `configuration/apps/<workflow-id>/app.json` when the widget should appear in seeded workspaces.
-- Add or update shared composition placements and required links in `configuration/apps/<workflow-id>/composition.json` when the workflow uses shared compositions.
-- Use stable placement IDs and keep layout inside the 12-column grid.
+- Add reviewed app or workspace seeds under `configuration/apps/<slug>/app.json` when the widget should appear in seeded workspaces.
 - Add mock access rules only when the default visible access is insufficient.
-- Use [local backend recipes](../../tools/local-backend/docs/recipes.md) for exact seed, composition, access-rule and revision-check formats.
+- Use [local backend recipes](../../tools/local-backend/docs/recipes.md) for exact seed, access-rule and revision-check formats.
 - Use the exact workspace key format `app:<appId>:<workspaceKey>` and nest widget access rules under that workspace ID keyed by widget type.
 - Reset local state after fixture changes with `POST /api/dev/reset` or by deleting the state file and restarting the local backend.
 
@@ -78,7 +76,7 @@ npm run test:tools
 
 - Run targeted lint and build checks for `widgets-<name>` and `showcase`, plus any shared package consumers.
 - Run `npx nx run widgets-<name>:e2e` when the widget has a widget-local Playwright suite.
-- Run `npm run stop:local` before `npm run test:visual` when backend code, seeds, compositions or widget inventory changed.
+- Run `npm run stop:local` before `npm run test:visual` when backend code, seeds, release fixtures or widget inventory changed.
 - Verify the widget in showcase at `http://localhost:4200` and in standalone preview at `http://localhost:4300/widgets/<container>/`.
 - Check `sm`, `md` and `lg` density, every token library, light and dark schemes, keyboard focus, accessible names and compact mobile layout.
 - Treat console errors and warnings as failures.

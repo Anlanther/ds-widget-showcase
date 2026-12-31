@@ -3,18 +3,31 @@
     "projectId": "portfolio-exposure",
     "domainId": "portfolio-management",
     "description": "Synthetic portfolio exposure pilot widgets and services.",
-    "maintainers": ["team-portfolio-management"],
-    "reviewers": ["team-portfolio-management"],
-    "supportedEnvironments": ["preview", "development"],
+    "maintainers": [
+        "team-portfolio-management"
+    ],
+    "reviewers": [
+        "team-portfolio-management"
+    ],
+    "supportedEnvironments": [
+        "preview",
+        "development"
+    ],
     "releaseApprovers": {
-        "preview": ["team-portfolio-management"],
-        "development": ["team-portfolio-management"]
+        "preview": [
+            "team-portfolio-management"
+        ],
+        "development": [
+            "team-portfolio-management"
+        ]
     },
     "e2eSuites": [
         {
-            "suiteId": "compositions-research-workspace",
+            "suiteId": "interop",
             "integration": true,
-            "specs": ["tests/compositions/research-workspace.spec.ts"],
+            "specs": [
+                "tests/interop/interop.spec.ts"
+            ],
             "config": "root",
             "tier": "impacted"
         }

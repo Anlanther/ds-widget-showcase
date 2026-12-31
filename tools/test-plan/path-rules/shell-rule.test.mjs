@@ -10,13 +10,6 @@ import {
 function shellReadModel() {
     return createReadModel({
         suites: [
-            createSuite("compositions-authoring", {
-                owners: ["research-task-routing"],
-                specs: [
-                    "tests/compositions/workflow-expansion.spec.ts",
-                    "tests/compositions/composition-authoring.spec.ts",
-                ],
-            }),
             createSuite("shell", {
                 owners: ["showcase-examples"],
                 specs: [

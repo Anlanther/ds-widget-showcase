@@ -1,8 +1,5 @@
 import { expect, test } from "../fixtures/app-fixture";
-import {
-    countCompositionPlacements,
-    countLifecycleRecords,
-} from "../utils/configuration-fixtures";
+import { countLifecycleRecords } from "../utils/configuration-fixtures";
 import { waitForWidgetRemotes } from "../utils/remotes";
 
 test.describe("widget lifecycle console", () => {
@@ -19,9 +16,6 @@ test.describe("widget lifecycle console", () => {
         lifecyclePage,
     }) => {
         const widgetCount = countLifecycleRecords();
-        const securitySearchCompositions =
-            countCompositionPlacements("security-search");
-        expect(securitySearchCompositions).toBeGreaterThan(0);
 
         await workspacePage.openResearchWorkspace(authorizePage, "admin");
 
@@ -41,9 +35,7 @@ test.describe("widget lifecycle console", () => {
         await expect(page.getByTestId("lifecycle-detail-status")).toContainText(
             "active",
         );
-        await expect(
-            page.getByTestId("lifecycle-composition-count"),
-        ).toHaveText(String(securitySearchCompositions));
+
         await expect(
             page.getByTestId("lifecycle-usage-renders"),
         ).not.toHaveText("0", { timeout: 15000 });

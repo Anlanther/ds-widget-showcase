@@ -10,7 +10,7 @@ Place a new project with the team accountable for its business capability, data 
 Keep the domain taxonomy provisional and oriented around financial capabilities rather than the organisation chart.
 Do not create a new domain just because a delivery team changes or a widget gains consumers in several domains.
 Add the optional enterprise-support domains only if internal operations end to end includes corporate support functions.
-Register project, app and composition records through the same checks in [domain-ownership.md](./domain-ownership.md), [widget-onboarding.md](./widget-onboarding.md) and [launch-gates.md](./launch-gates.md).
+Register project and app records through the same checks in [domain-ownership.md](./domain-ownership.md), [widget-onboarding.md](./widget-onboarding.md) and [launch-gates.md](./launch-gates.md).
 
 ## Onboarding a project or domain
 
@@ -19,7 +19,7 @@ Register project, app and composition records through the same checks in [domain
    Add or update the controlled capability groups for the domain in `configuration/domains/<domain-id>.json` before generating a widget.
 3. Tag owned widget remotes and domain service libraries with the matching `project:<id>` and `domain:<id>` pair.
 4. Use [widget-onboarding.md](./widget-onboarding.md) for new widget remotes, including the generator `--project` and `--group` requirements, lifecycle records and stable identity rules.
-5. Add reviewed app and composition fixtures under `configuration/apps/<workflow-id>/` for workflow onboarding, add fixture teams to `tools/local-backend/auth/mock-identity.mjs` when authoring needs them, regenerate `.github/CODEOWNERS` and validate with `npx nx run projects:check`.
+5. Add reviewed app fixtures under `configuration/apps/<slug>/` for app onboarding, add fixture teams to `tools/local-backend/auth/mock-identity.mjs` when needed, regenerate `.github/CODEOWNERS` and validate with `npx nx run projects:check`.
 6. Record launch gates, evidence and production approval in `configuration/launch-gates.json` through [launch-gates.md](./launch-gates.md); never declare production support without explicit approval.
 7. Update `configuration/measurements/pilot.json` when deterministic cross-domain counts change.
 8. Update ownership, workspace, service, widget, testing and docs indexes through `doc-manager` and `readme-manager`.

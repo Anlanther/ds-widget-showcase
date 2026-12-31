@@ -95,7 +95,7 @@ Unavailable or failed remotes surface through the existing catalog and loading e
 3. Run widget-local Playwright tests with `npx nx run widgets-<name>:e2e` when the widget owns them.
 4. Run `npx nx run design-system:storybook`, `npx nx run design-system:build-storybook`, and `npm run test:deploy-storybook` after adding or changing widget stories or mocks; see `references/widget-stories.md`.
 5. Run ownership, port, interop and docs checks after metadata, tags, shared packages or docs change.
-6. Run `npm run stop:local` before showcase Playwright runs when backend, seed, composition or inventory changed.
+6. Run `npm run stop:local` before showcase Playwright runs when backend, seed, release fixture or inventory changed.
 7. Follow `configuration/docs/widget-onboarding.md` for fixture setup, access rules, mobile checks and final validation.
 8. Run `tests/shell/widget-dialogs.spec.ts` and update `tests/shell/mobile.spec.ts` when widget dialog triggering, context consumption, resizing, movement, close confirmation, or bottom-sheet behavior changes.
 

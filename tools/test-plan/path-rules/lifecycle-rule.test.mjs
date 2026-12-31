@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { baseReadModel, planFor, suiteIds } from "../plan/plan-test-helpers.mjs";
+import {
+    baseReadModel,
+    planFor,
+    suiteIds,
+} from "../plan/plan-test-helpers.mjs";
 
 test("lifecycle record changes select the owning widget project and lifecycle suite", () => {
     const model = baseReadModel();
@@ -23,6 +27,6 @@ test("lifecycle record changes select the owning widget project and lifecycle su
     const nonJson = planFor(model, ["configuration/widgets/notes.md"]);
     assert.equal(
         nonJson.reasons[0],
-        "configuration/widgets/notes.md is an unknown path -> compositions-authoring",
+        "configuration/widgets/notes.md is an unknown path -> deployment",
     );
 });

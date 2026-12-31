@@ -2,26 +2,8 @@
     "schemaVersion": 1,
     "environment": "development",
     "recordedAt": "2026-12-26",
-    "commands": [
-        "npm run test:release",
-        "npm run test:visual -- tests/compositions/composition-authoring.spec.ts tests/compositions/workflow-expansion.spec.ts",
-        "npx nx run projects:check"
-    ],
+    "commands": ["npm run test:release", "npx nx run projects:check"],
     "metrics": {
-        "crossDomainReuse": {
-            "workflowsTotal": 1,
-            "crossDomainWorkflows": 0,
-            "crossDomainPlacements": 0,
-            "widgetTypesReusedAcrossWorkflows": 0,
-            "sharedPackagesWithMultipleConsumers": 1
-        },
-        "timeToComposeWorkspace": {
-            "workflowId": "core-dashboard",
-            "valueMs": 1234,
-            "budgetMs": 30000,
-            "source": "tests/compositions/composition-authoring.spec.ts",
-            "command": "npm run test:visual -- tests/compositions/composition-authoring.spec.ts"
-        },
         "releaseLeadTime": {
             "projectId": "issuer-research",
             "releaseId": "issuer-research-1.3.0",

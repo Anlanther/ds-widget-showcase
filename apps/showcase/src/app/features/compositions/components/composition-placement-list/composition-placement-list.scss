@@ -1,9 +1,0 @@
-@use "index" as ds;
-
-:host {
-    display: contents;
-}
-
-.compedit__placements {
-    @include ds.stack(3);
-}

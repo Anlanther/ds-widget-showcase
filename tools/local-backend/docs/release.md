@@ -30,4 +30,4 @@ The `release/` directory owns widget release descriptors, environment pointers, 
 
 - [releases.mjs](../releases.mjs) is the facade over seeding and stored-state normalization.
 - Release state is persisted through [state/state-store.mjs](../state/state-store.mjs) and normalized with the rest of the backend state.
-- Release modules read catalog and composition data to build environment catalogue snapshots.
+- Release modules read catalog data to build environment catalogue snapshots.

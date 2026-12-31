@@ -18,7 +18,7 @@ const WORKSPACE_ROOT = path.resolve(
 );
 const COMMIT = "0123456789abcdef0123456789abcdef01234567";
 const EVIDENCE =
-    "tests/compositions/research-workspace.spec.ts|npm run test:visual -- tests/compositions/research-workspace.spec.ts";
+    "tests/interop/interop.spec.ts|npm run test:visual -- tests/interop/interop.spec.ts";
 
 function withTempDirectory(callback) {
     const directory = mkdtempSync(

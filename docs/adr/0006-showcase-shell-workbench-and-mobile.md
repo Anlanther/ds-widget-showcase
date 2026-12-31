@@ -17,7 +17,7 @@ Accepted
 
 ## Context
 
-Showcase hosts a permanent Apps tab with Directory and My apps views, admin-only Compositions and Lifecycle tabs, and closable workspace tabs, where users add, move, resize, collapse, and configure widgets per workspace.
+Showcase hosts a permanent Apps tab with Directory and My apps views, admin-only Access and Lifecycle tabs, and closable workspace tabs, where users add, move, resize, collapse, and configure widgets per workspace.
 Open apps and workspaces must stay mounted so hidden widgets keep receiving messages and preserving local state.
 Workspaces need viewport-fit and optional scrolling layouts, free placement, compact phone behavior, and type-scoped collapse, while layout mode and metadata belong to shared workspace catalog configuration rather than per-user preferences.
 
@@ -30,8 +30,8 @@ Workspaces need viewport-fit and optional scrolling layouts, free placement, com
 - Give `DsTabItem` an optional presentation-only `group` divider inside one `role="tablist"`, and group showcase tabs into `fixed` and `workspaces` under `AppShell` in `apps/showcase/src/app/shell/`; see [top-bar-controls.md](../../apps/showcase/docs/top-bar-controls.md).
 - Keep `features/apps` and `features/workbench` as peer features, `WorkspacePage` owning workspace content, and shared federation metadata discovery in `core/federation/`.
 - Open app cards as closable tabs keyed by app ID with kebab-case routes derived from the app name, reuse an open tab, and keep one widget instance per catalog app tab.
-- Use one wildcard shell route, derive open tabs from ordered open app IDs in a route-scoped `ShellNavigationStore` and `AppCatalogStore.cards()`, key workspace selection by tab ID, reserve `apps`, `my-apps`, `compositions`, `widget-lifecycle`, and `workspaces` ahead of app slugs, and redirect `/` and unknown paths to `/apps`; `/apps/my-apps` is the My apps deep link and `/my-apps` its compatibility alias.
-- Show Compositions and Lifecycle only to workspace admins and redirect other roles to Apps; see [ADR 0011](./0011-admin-only-shell-tabs-and-role-group-display.md) and [apps-directory.md](../../apps/showcase/docs/apps-directory.md).
+- Use one wildcard shell route, derive open tabs from ordered open app IDs in a route-scoped `ShellNavigationStore` and `AppCatalogStore.cards()`, key workspace selection by tab ID, reserve `apps`, `my-apps`, `access`, `widget-lifecycle`, and `workspaces` ahead of app slugs, and redirect `/` and unknown paths to `/apps`; `/apps/my-apps` is the My apps deep link and `/my-apps` its compatibility alias.
+- Show Access and Lifecycle only to workspace admins and redirect other roles to Apps; see [ADR 0011](./0011-admin-only-shell-tabs-and-role-group-display.md) and [apps-directory.md](../../apps/showcase/docs/apps-directory.md).
 
 ### Keep open workbenches mounted
 

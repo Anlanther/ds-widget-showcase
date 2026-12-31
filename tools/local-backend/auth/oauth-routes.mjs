@@ -1,5 +1,3 @@
-import { loadProjectRegistry } from "../../projects/project-registry.mjs";
-import { workflowMaintainerProjects } from "../composition-state.mjs";
 import {
     clearSessionCookie,
     HttpError,
@@ -79,19 +77,7 @@ export function createOAuthRoutes({ store, oauth, getSession }) {
                 if (!session) {
                     throw new HttpError(401, "Not authenticated.");
                 }
-                let maintainerProjects;
-                try {
-                    maintainerProjects = workflowMaintainerProjects(
-                        loadProjectRegistry(),
-                        session,
-                    );
-                } catch {
-                    maintainerProjects = [];
-                }
-                respondJson(req, res, 200, {
-                    ...session,
-                    workflowMaintainerProjects: maintainerProjects,
-                });
+                respondJson(req, res, 200, session);
             },
         },
         {

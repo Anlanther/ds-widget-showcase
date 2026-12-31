@@ -1,6 +1,5 @@
 import { publicUsage, widgetUsageRecord } from "./widget-usage-state.mjs";
 import {
-    compositionReferences,
     findCatalogueEntry,
     retirementBlockers,
     savedPlacements,
@@ -29,7 +28,7 @@ export function buildWidgetLifecycleReport({
                 environment,
                 metadata.type,
             );
-            const compositions = compositionReferences(state, metadata.type);
+
             const saved = savedPlacements(state, metadata.type);
             const usage = publicUsage(
                 widgetUsageRecord(state, environment, metadata.type),
@@ -73,16 +72,12 @@ export function buildWidgetLifecycleReport({
                           disabledReason: catalogueEntry.disabledReason ?? null,
                       }
                     : null,
-                compositions: {
-                    placementCount: compositions.placementCount,
-                    workflows: compositions.references,
-                },
+
                 saved,
                 usage,
                 retirementBlockers: retirementBlockers({
                     lifecycle,
                     catalogueEntry,
-                    compositions,
                     saved,
                     usage,
                 }),

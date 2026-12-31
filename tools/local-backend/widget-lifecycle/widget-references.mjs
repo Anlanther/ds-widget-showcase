@@ -5,50 +5,6 @@ export function findCatalogueEntry(state, environment, widgetType) {
     return snapshot?.entries?.find((entry) => entry.widgetType === widgetType);
 }
 
-export function compositionReferences(state, widgetType) {
-    const definitions = state.compositions?.definitions ?? [];
-    const publishedEnvironments =
-        state.compositionPublications?.environments ?? {};
-    const references = [];
-    let placementCount = 0;
-    for (const definition of definitions) {
-        let placements = 0;
-        for (const workspace of definition.workspaces ?? []) {
-            for (const placement of workspace.placements ?? []) {
-                if (placement.widgetType === widgetType) {
-                    placements += 1;
-                }
-            }
-        }
-        if (placements === 0) {
-            continue;
-        }
-        placementCount += placements;
-        const environments = [];
-        for (const [environment, record] of Object.entries(
-            publishedEnvironments,
-        )) {
-            if (
-                record?.publications?.some(
-                    (publication) =>
-                        publication.workflowId === definition.workflowId,
-                )
-            ) {
-                environments.push(environment);
-            }
-        }
-        references.push({
-            workflowId: definition.workflowId,
-            placements,
-            publishedEnvironments: environments.sort(),
-        });
-    }
-    references.sort((first, second) =>
-        first.workflowId.localeCompare(second.workflowId),
-    );
-    return { references, placementCount };
-}
-
 export function savedPlacements(state, widgetType) {
     let placements = 0;
     let users = 0;
@@ -78,7 +34,6 @@ export function savedPlacements(state, widgetType) {
 export function retirementBlockers({
     lifecycle,
     catalogueEntry,
-    compositions,
     saved,
     usage,
 }) {
@@ -91,11 +46,7 @@ export function retirementBlockers({
             `An active release is still published in the selected environment (${catalogueEntry.version}).`,
         );
     }
-    if (compositions.placementCount > 0) {
-        blockers.push(
-            `${compositions.placementCount} composition placement${compositions.placementCount === 1 ? "" : "s"} still reference the widget.`,
-        );
-    }
+
     if (saved.placements > 0) {
         blockers.push(
             `${saved.placements} saved user placement${saved.placements === 1 ? "" : "s"} still use the widget.`,

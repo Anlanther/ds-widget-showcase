@@ -5,7 +5,7 @@ It reads the authenticated `GET /api/widget-lifecycle` report through `WidgetLif
 
 ## Navigation and state
 
-- `WIDGET_LIFECYCLE_TAB_ID` adds the fixed Lifecycle tab beside Apps and Compositions for workspace admins only.
+- `WIDGET_LIFECYCLE_TAB_ID` adds the fixed Lifecycle tab beside Apps and Access for workspace admins only.
 - [shell-route.service.ts](../src/app/shell/services/shell-route.service.ts) maps `/widget-lifecycle` through its fixed tab descriptor, and `isShellFixedTabId()` keeps it permanent and non-closable while `ShellNavigationStore` redirects non-admins to `/apps`.
 - `WidgetLifecycleStore` is route-scoped and loads the report with `rxResource()` for the selected `development` or `preview` environment.
 - `WidgetLifecyclePersistence` and `widget-lifecycle.parsers.ts` validate the response before the page uses it.
@@ -24,8 +24,8 @@ The service does not read widget content or message payloads, ignores telemetry 
 
 The page composes [widget-lifecycle-metrics.ts](../src/app/features/widget-lifecycle/components/widget-lifecycle-metrics/widget-lifecycle-metrics.ts), [widget-lifecycle-toolbar.ts](../src/app/features/widget-lifecycle/components/widget-lifecycle-toolbar/widget-lifecycle-toolbar.ts), [widget-lifecycle-inventory.ts](../src/app/features/widget-lifecycle/components/widget-lifecycle-inventory/widget-lifecycle-inventory.ts) and [widget-lifecycle-detail.ts](../src/app/features/widget-lifecycle/components/widget-lifecycle-detail/widget-lifecycle-detail.ts).
 The metrics summary maps the lifecycle summary onto the design system `ds-key-metrics` and `ds-key-metric` primitives.
-The detail panel shows ownership, release availability, composition placements, saved user placements, usage counts and host-recorded usage recency through dedicated lifecycle, usage, adoption, ownership, retirement and consolidation card components.
-Retirement blockers come from the backend report and avoid treating catalogue availability or composition declarations as active usage.
+The detail panel shows ownership, release availability, saved user placements, usage counts and host-recorded usage recency through dedicated lifecycle, usage, adoption, ownership, retirement and consolidation card components.
+Retirement blockers come from the backend report and avoid treating catalogue availability as active usage.
 Consolidation candidates are advisory signals only; reviewed replacement, merge and removal decisions live in `configuration/widgets/<widget-type>.json`.
 Lifecycle changes, retirement and deletion follow the manual checklist in [widget-lifecycle.md](../../../configuration/docs/widget-lifecycle.md).
 

@@ -65,7 +65,7 @@ npm run test:e2e:affected
 Run selected root specs:
 
 ```sh
-npm run test:visual -- tests/compositions/research-workspace.spec.ts tests/compositions/composition-authoring.spec.ts tests/interop/interop.spec.ts tests/shell/workbench-layout.spec.ts tests/widgets/widget-state.spec.ts
+npm run test:visual -- tests/interop/interop.spec.ts tests/shell/workbench-layout.spec.ts tests/widgets/widget-state.spec.ts
 ```
 
 Update changed visual snapshots:

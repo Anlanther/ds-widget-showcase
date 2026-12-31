@@ -2,7 +2,7 @@
 
 Widget lifecycle records are reviewed configuration in `configuration/widgets/<widget-type>.json`.
 They cover every widget remote in the validated inventory and are checked with `npx nx run projects:check`.
-The Lifecycle console at `/widget-lifecycle` joins those records with ownership, release availability, composition reach, saved placements and host-side usage.
+The Lifecycle console at `/widget-lifecycle` joins those records with ownership, release availability, saved placements and host-side usage.
 
 ## Lifecycle records
 
@@ -29,20 +29,18 @@ Usage is keyed by environment and widget type and stores render counts, unique s
 No widget payloads, holdings, ratings, exposures or entitlements are recorded.
 The local backend stores active user IDs internally for deduplication and returns counts only; a production analytics store applies the same aggregate contract without exposing user identity.
 
-Saved placements come from per-user workspace widget state, and composition reach comes from shared composition definitions and their publications.
+Saved placements come from per-user workspace widget state.
 These signals answer different questions:
 
 - A catalogue release shows what is available.
-- A composition placement shows declared workflow demand.
 - A saved placement shows user intent and retention pressure.
-- A render is recorded host-side usage.
-- A failure shows load reliability.
+- Recorded usage shows active host renders and load failures.
 
-Do not treat a composition reference as active use or an available release as adoption.
+Do not treat an available release as adoption.
 
 ## Lifecycle console
 
-The Lifecycle console at `/widget-lifecycle` presents the report as a searchable inventory with domain, capability group, lifecycle status and attention filters, a portfolio summary, per-widget ownership, release, composition, saved-use and usage detail, retirement blockers and advisory consolidation signals.
+The Lifecycle console at `/widget-lifecycle` presents the report as a searchable inventory with domain, capability group, lifecycle status and attention filters, a portfolio summary, per-widget ownership, release, saved-use and usage detail, retirement blockers and advisory consolidation signals.
 These signals never replace a reviewed `replace`, `merge` or `remove` disposition.
 Stable widget IDs are never reused.
 See the [Lifecycle console](../../apps/showcase/docs/widget-lifecycle.md) for navigation, state and detail panel behavior.
@@ -51,11 +49,11 @@ See the [Lifecycle console](../../apps/showcase/docs/widget-lifecycle.md) for na
 
 Lifecycle changes are reviewed configuration and release changes.
 There is no generator, CLI or browser action that mutates lifecycle state; the Lifecycle console stays read-only and advisory.
-Apply each change in a focused pull request with the owning team and the affected release, composition and placement owners.
+Apply each change in a focused pull request with the owning team and the affected release and placement owners.
 
 ### Shared preconditions
 
-1. As a workspace admin, open the Lifecycle tab at `/widget-lifecycle`, or read `GET /api/widget-lifecycle?environment=<environment>`, and record the widget's lifecycle status, release availability, composition placements, saved placements, recorded usage and retirement blockers for every environment.
+1. As a workspace admin, open the Lifecycle tab at `/widget-lifecycle`, or read `GET /api/widget-lifecycle?environment=<environment>`, and record the widget's lifecycle status, release availability, saved placements, recorded usage and retirement blockers for every environment.
 2. Update `configuration/widgets/<widget-type>.json` with `lifecycle.status`, `since`, `reviewBy`, `notes` and any disposition.
    `reviewBy` is required unless the widget is retired.
    A `replace` or `merge` target must be an active or experimental widget type and must not be the widget itself.
@@ -70,8 +68,8 @@ Apply each change in a focused pull request with the owning team and the affecte
     - `merge` names the surviving target widget in `targetWidgetType`.
     - `remove` has no target.
 2. If the deprecation needs updated widget code or messages, publish and promote a release of the owning project through the normal release process in [widget-release-model.md](./widget-release-model.md); lifecycle status itself changes in reviewed configuration without rebuilding the widget.
-3. Migrate composition definitions and publications that place the deprecated widget to the replacement or surviving widget, keeping stable placement IDs where the layout position stays the same, then run `npx nx run projects:check` and `npx nx run releases:check`.
-4. Migrate saved user placements by adding the replacement or surviving widget in the affected workspaces and removing the deprecated widget, or by resetting local development state when verifying the migration; the Lifecycle console must show no remaining composition or saved-placement blockers before final retirement.
+3. Run `npx nx run projects:check` and `npx nx run releases:check` after updating app workspace widget references.
+4. Migrate saved user placements by adding the replacement or surviving widget in the affected workspaces and removing the deprecated widget, or by resetting local development state when verifying the migration; the Lifecycle console must show no remaining saved-placement blockers before final retirement.
 5. Confirm that persisted widget state for the deprecated widget has been migrated or accepted as disposable under the widget's `stateSchemaVersion` contract.
 6. Wait for recorded active usage in the affected environments to fall away or expire under the retention decision and confirm the Lifecycle console shows zero blockers.
 7. Set `lifecycle.status` to `retired` with the same disposition and run `npx nx run projects:check`.
@@ -79,7 +77,7 @@ Apply each change in a focused pull request with the owning team and the affecte
 ### Retire as a tombstone
 
 A `retired` widget is an end-of-life tombstone.
-Its source remote, lifecycle record and references from retained release descriptors stay in place so releases, compositions and placement records remain traceable and validation stays meaningful.
+Its source remote, lifecycle record and references from retained release descriptors stay in place so releases and placement records remain traceable and validation stays meaningful.
 Retirement blocks any new placement or release use.
 The shared widget lifecycle validation requires complete one-to-one coverage between widget remotes and lifecycle records, so a remote and its lifecycle record are deleted together in the same reviewed change.
 
@@ -89,9 +87,9 @@ Deletion is a retention decision.
 Delete a remote only after the widget is retired and every environment reports zero blockers.
 
 1. Confirm the lifecycle record is `retired` and the Lifecycle console reports zero retirement blockers for every environment.
-2. Confirm every environment has moved off any release that provides the widget, and confirm no published composition meaningfully places or links to it.
+2. Confirm every environment has moved off any release that provides the widget.
 3. Remove remaining compatibility records that reference the widget:
-    - remove the widget from `widgetTypes` in `configuration/apps/<workflow-id>/app.json` and remove its placements from `configuration/apps/<workflow-id>/composition.json` where the composition does not serve the workflow;
+    - remove the widget from `widgetTypes` in `configuration/apps/<slug>/app.json` where the app does not use it;
     - remove required links and message usages that only the deleted widget provided, and update `@interop/interop` catalogs and their docs when wire values disappear;
     - update `sharedPackages[].supportedConsumers` in `configuration/projects/<project-id>.json` when the deleted widget was a shared package consumer;
     - remove release descriptors under `configuration/releases/<project>/` only when the retention decision allows deleting those reviewed records; never overwrite an existing versioned asset path, and remove or archive registry assets separately under the retention decision.

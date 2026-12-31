@@ -6,7 +6,7 @@ The `auth/` directory owns authentication, mock personas, workspace roles and ca
 
 - Issue and validate local OAuth sessions through opaque session references stored in backend state.
 - Describe the mock personas, their workspace roles and the capability flags derived from each role.
-- Persist, normalize, evaluate and administer access policies that filter apps, workspaces, compositions, releases and widgets per session.
+- Persist, normalize, evaluate and administer access policies that filter apps, workspaces, releases and widgets per session.
 - Serve the authenticated `/api/me/*` routes that read and write per-user state.
 
 ## Modules
@@ -31,6 +31,6 @@ The `auth/` directory owns authentication, mock personas, workspace roles and ca
 
 ## Boundaries
 
-- Auth modules depend on [http](../http/http.mjs), [normalizers](../normalizers.mjs), [catalog.mjs](../catalog.mjs), [composition-state.mjs](../composition-state.mjs) and [state/state-store.mjs](../state/state-store.mjs).
+- Auth modules depend on [http](../http/http.mjs), [normalizers](../normalizers.mjs), [catalog.mjs](../catalog.mjs) and [state/state-store.mjs](../state/state-store.mjs).
 - Other concern folders consume auth helpers for session and access checks instead of implementing their own policy logic.
 - Route tables are composed into the request handler in [http/request-handler.mjs](../http/request-handler.mjs).

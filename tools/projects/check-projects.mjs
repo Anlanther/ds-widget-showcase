@@ -2,9 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readAppCategoryRegistry } from "./records/app-categories.mjs";
-import { checkCompositions } from "./composition/composition-checks.mjs";
 import { readLaunchGates } from "./launch/launch-gates.mjs";
-import { checkOwnership } from "./ownership/ownership-checks.mjs";
+import {
+    checkAppOwnership,
+    checkOwnership,
+} from "./ownership/ownership-checks.mjs";
 import { readPilotMeasurements } from "./pilot-measurements.mjs";
 import {
     buildCodeownersContent,
@@ -52,8 +54,8 @@ errors.push(
 );
 errors.push(...checkSharedPackageCoverage(workspaceRoot, registry));
 
-const compositionResult = checkCompositions(workspaceRoot, inventory, registry);
-errors.push(...compositionResult.errors);
+const appOwnershipResult = checkAppOwnership(workspaceRoot, registry);
+errors.push(...appOwnershipResult.errors);
 
 const launchGateResult = readLaunchGates(workspaceRoot, { registry });
 errors.push(...launchGateResult.errors);
@@ -61,7 +63,6 @@ errors.push(...launchGateResult.errors);
 const measurementResult = readPilotMeasurements(workspaceRoot, {
     registry,
     inventory,
-    definitions: compositionResult.definitions,
 });
 errors.push(...measurementResult.errors);
 
@@ -69,7 +70,7 @@ if (writeCodeowners && errors.length === 0) {
     const content = buildCodeownersContent({
         registry,
         projects: inventory.projects,
-        appOwners: compositionResult.appOwners,
+        appOwners: appOwnershipResult.appOwners,
     });
     const codeownersPath = path.join(workspaceRoot, ".github", "CODEOWNERS");
     fs.mkdirSync(path.dirname(codeownersPath), { recursive: true });
@@ -83,7 +84,7 @@ if (!writeCodeowners) {
             workspaceRoot,
             registry,
             projects: inventory.projects,
-            appOwners: compositionResult.appOwners,
+            appOwners: appOwnershipResult.appOwners,
         }),
     );
 }
@@ -98,5 +99,5 @@ if (errors.length > 0) {
 
 const gateCount = launchGateResult.launchGates?.gates?.length ?? 0;
 console.log(
-    `[projects] Project registry, ownership tags, widget catalogue, widget lifecycle, launch gates, pilot measurements and CODEOWNERS are consistent: ${registry.size} project${registry.size === 1 ? "" : "s"}, ${inventory.widgets.length} widget remote${inventory.widgets.length === 1 ? "" : "s"}, ${widgetLifecycle.size} lifecycle record${widgetLifecycle.size === 1 ? "" : "s"}, ${compositionResult.count} composition${compositionResult.count === 1 ? "" : "s"}, ${gateCount} launch gate${gateCount === 1 ? "" : "s"}.`,
+    `[projects] Project registry, ownership tags, widget catalogue, widget lifecycle, launch gates, pilot measurements and CODEOWNERS are consistent: ${registry.size} project${registry.size === 1 ? "" : "s"}, ${inventory.widgets.length} widget remote${inventory.widgets.length === 1 ? "" : "s"}, ${widgetLifecycle.size} lifecycle record${widgetLifecycle.size === 1 ? "" : "s"}, ${gateCount} launch gate${gateCount === 1 ? "" : "s"}.`,
 );

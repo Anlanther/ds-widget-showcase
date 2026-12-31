@@ -56,25 +56,6 @@ test.describe("showcase mobile portrait", () => {
         expect(accountBox?.height).toBeGreaterThanOrEqual(44);
     });
 
-    test("composition authoring page fits the viewport with touch controls", async ({
-        page,
-        authorizePage,
-        compositionsPage,
-        workspacePage,
-    }) => {
-        await page.goto(APP_URLS.root);
-        await authorizePage.signIn();
-        await expect(page.getByTestId("apps-heading")).toBeVisible();
-        await compositionsPage.open();
-        await workspacePage.expectNoHorizontalOverflow();
-
-        await compositionsPage.edit("research-task-routing");
-        await workspacePage.expectNoHorizontalOverflow();
-
-        const saveBox = await page.getByTestId("compedit-save").boundingBox();
-        expect(saveBox?.height).toBeGreaterThanOrEqual(44);
-    });
-
     test("lifecycle console stacks without horizontal overflow on mobile", async ({
         page,
         authorizePage,

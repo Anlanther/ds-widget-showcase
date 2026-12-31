@@ -51,50 +51,44 @@ test("selects widgets by domain, project, widget group and widget tokens", () =>
     ]);
 });
 
-test("resolves cross-domain app selection for research-workspace", () => {
-    const result = select({ app: "research-workspace" });
+test("resolves app selection for core-dashboard", () => {
+    const result = select({ app: "core-dashboard" });
     assert.deepEqual(widgetTypes(result), [
-        "credit-ratings",
-        "security-search",
-        "portfolio-exposure",
+        "core-chart",
+        "core-chat",
+        "core-doc-viewer",
+        "core-filter",
+        "core-grid",
+        "message-logger",
+        "receive-message",
+        "send-message",
+        "showcase-console",
     ]);
-    assert.deepEqual(projectIds(result), [
-        "issuer-research",
-        "portfolio-exposure",
-    ]);
+    assert.deepEqual(projectIds(result), ["showcase-examples"]);
     assert.deepEqual(
         [...new Set(result.widgets.map((widget) => widget.domainId))].sort(),
-        ["investment-research", "portfolio-management"],
+        ["core"],
     );
-});
-
-test("workflow-only app selection does not treat the owner project as a widget project", () => {
-    for (const appToken of ["case-management", "research-task-routing"]) {
-        const result = select({ app: appToken });
-        assert.deepEqual(projectIds(result), [
-            "issuer-research",
-            "portfolio-exposure",
-            "showcase-examples",
-        ]);
-        assert.ok(
-            !projectIds(result).includes("research-task-routing"),
-            `${appToken} must not include workflow-only owner project`,
-        );
-    }
 });
 
 test("app tokens accept folder IDs, slugs, builtin IDs and folder paths", () => {
     for (const appToken of [
-        "research-workspace",
-        "builtin:research-workspace",
-        "configuration/apps/research-workspace",
-        "configuration/apps/research-workspace/",
+        "core-dashboard",
+        "builtin:core-dashboard",
+        "configuration/apps/core-dashboard",
+        "configuration/apps/core-dashboard/",
     ]) {
         const result = select({ app: appToken });
         assert.deepEqual(widgetTypes(result), [
-            "credit-ratings",
-            "security-search",
-            "portfolio-exposure",
+            "core-chart",
+            "core-chat",
+            "core-doc-viewer",
+            "core-filter",
+            "core-grid",
+            "message-logger",
+            "receive-message",
+            "send-message",
+            "showcase-console",
         ]);
     }
 });
@@ -120,12 +114,20 @@ test("selection unions populated selectors, deduplicates and sorts deterministic
     const deduplicated = select({
         domain: "investment-research",
         widget: "credit-ratings",
-        app: "research-workspace",
+        app: "core-dashboard",
     });
     assert.deepEqual(widgetTypes(deduplicated), [
         "credit-ratings",
         "security-search",
-        "portfolio-exposure",
+        "core-chart",
+        "core-chat",
+        "core-doc-viewer",
+        "core-filter",
+        "core-grid",
+        "message-logger",
+        "receive-message",
+        "send-message",
+        "showcase-console",
     ]);
 });
 
@@ -234,7 +236,7 @@ test("groups selected widgets into per-project matrix entries", () => {
     assert.equal(projects[0].domainId, "investment-research");
     assert.equal(projects[0].releaseId, "issuer-research-1.4.0");
     assert.deepEqual(projects[0].requiredIntegrationSuites, [
-        "tests/compositions/research-workspace.spec.ts",
+        "tests/interop/interop.spec.ts",
     ]);
     assert.deepEqual(
         projects[0].widgets.map((widget) => widget.widgetType),
@@ -258,7 +260,7 @@ test("groups selected widgets into per-project matrix entries", () => {
     const crossDomain = resolveWidgetSelection({
         widgets: inventory.widgets,
         apps,
-        selection: { app: "research-workspace" },
+        selection: { projects: ["issuer-research", "portfolio-exposure"] },
     });
     const crossDomainProjects = groupWidgetsByProject({
         widgets: crossDomain.widgets,
@@ -271,7 +273,7 @@ test("groups selected widgets into per-project matrix entries", () => {
     );
     for (const project of crossDomainProjects) {
         assert.deepEqual(project.requiredIntegrationSuites, [
-            "tests/compositions/research-workspace.spec.ts",
+            "tests/interop/interop.spec.ts",
         ]);
     }
 });

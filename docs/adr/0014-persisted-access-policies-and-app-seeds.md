@@ -17,7 +17,7 @@ Accepted
 ## Context
 
 Access rules lived in static `tools/local-backend/auth/access-rules.mjs` tables keyed by group names, with three levels (`visible`, `locked`, `hidden`) and no admin editing, persistence, role targeting, or global widget rules.
-Workspace locks were not enforced at navigation, locked widgets still rendered interactive content, and seeded apps were split between four hardcoded definitions in `app-catalog.seed.mjs` and reviewed `configuration/apps/*/app.json` fixtures with different validation, ownership, composition, and deployment behavior.
+Workspace locks were not enforced at navigation, locked widgets still rendered interactive content, and seeded apps were split between four hardcoded definitions in `app-catalog.seed.mjs` and reviewed `configuration/apps/*/app.json` fixtures with different validation, ownership, and deployment behavior.
 The product needs admins to configure app and workspace visibility, read-only, and lock rules, hide or lock workspaces within apps, restrict Console Lab and `showcase-console` to admins, and present read-only widgets as truly non-mutating.
 
 ## Decision
@@ -53,10 +53,9 @@ The product needs admins to configure app and workspace visibility, read-only, a
 ### Consolidated app metadata
 
 - Make `configuration/apps/<slug>/app.json` the single source for every seeded app, including the four core demo apps moved from `app-catalog.seed.mjs`; the seed module becomes a pure adapter adding timestamps and `origin: "builtin"`.
-- Require `ownerProjectId` in every `app.json`, validate it against the project registry, make it match `composition.json.ownerProjectId` when a composition exists, and derive CODEOWNERS app-folder ownership from the app owner.
+- Require `ownerProjectId` in every `app.json`, validate it against the project registry, and derive CODEOWNERS app-folder ownership from the app owner.
 - Assign `showcase-examples` to the four demo apps and give app-only `portfolio-desk` an explicit owner.
-- Keep `composition.json` optional and explicit: app-only fixtures remain valid, and composed fixtures must match the app workspace keys and `widgetTypes` during `projects:check`.
-- Preserve existing app IDs, slugs, workspace keys, and composition/workflow identifiers so routes, user state, compositions, and access policies remain compatible.
+- Preserve existing app IDs, slugs and workspace keys so routes, user state and access policies remain compatible.
 
 ## Alternatives considered
 

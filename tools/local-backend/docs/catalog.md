@@ -7,7 +7,6 @@ The `catalog/` directory owns the shared app and workspace catalog, canonical ap
 - Seed, validate, normalize and persist the shared catalog of apps and their workspaces.
 - Load the canonical app category registry and map legacy stored categories to canonical labels or the default category.
 - Serve authenticated catalog routes with capability checks, visibility filtering and cascade cleanup of per-user state.
-- Expose project summaries with per-session workflow maintainer flags.
 
 ## Modules
 
@@ -21,7 +20,6 @@ The `catalog/` directory owns the shared app and workspace catalog, canonical ap
 - [catalog-workspace-routes.mjs](../catalog/catalog-workspace-routes.mjs) serves `POST /api/apps/:appId/workspaces` and `PUT` and `DELETE /api/apps/:appId/workspaces/:workspaceKey`.
 - [catalog-routes.mjs](../catalog/catalog-routes.mjs) composes the app and workspace catalog route tables.
 - [app-category-routes.mjs](../catalog/app-category-routes.mjs) serves `GET /api/app-categories`.
-- [project-routes.mjs](../catalog/project-routes.mjs) serves `GET /api/projects` with per-session workflow maintainer flags.
 
 ## Tests
 
@@ -33,5 +31,5 @@ The `catalog/` directory owns the shared app and workspace catalog, canonical ap
 ## Boundaries
 
 - The package-root facade [catalog.mjs](../catalog.mjs) preserves the catalog module public exports.
-- Catalog modules depend on [http](../http/http.mjs), [auth](./auth.md), [composition-state.mjs](../composition-state.mjs) and [state/state-store.mjs](../state/state-store.mjs).
-- Catalog data is persisted through the state store and read by composition and release modules.
+- Catalog modules depend on [http](../http/http.mjs), [auth](./auth.md) and [state/state-store.mjs](../state/state-store.mjs).
+- Catalog data is persisted through the state store and read by release modules.

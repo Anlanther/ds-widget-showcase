@@ -18,7 +18,7 @@ The widget resolves the identifier through `@portfolio-service/portfolio-service
 ## Capability metadata
 
 `portfolio-exposure.metadata.ts` declares `publishes: []` and `subscribes: ["research.instrument-selected.v1"]`.
-Composition validation checks this subscription against the candidate widget catalogue before saving a workflow.
+Interop metadata validation checks this subscription against the shared message catalog.
 
 ## Storybook
 

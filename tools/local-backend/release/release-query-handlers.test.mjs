@@ -157,8 +157,9 @@ test("release catalogue reads filter hidden widgets for the session", async () =
     assert.equal(catalogue.body.catalogueRevision, snapshot.catalogueRevision);
     const widgetTypes = catalogue.body.entries.map((entry) => entry.widgetType);
     assert.ok(widgetTypes.includes("security-search"));
-    assert.equal(widgetTypes.includes("credit-ratings"), false);
-    assert.equal(widgetTypes.includes("portfolio-exposure"), false);
+    assert.equal(widgetTypes.includes("showcase-console"), false);
+    assert.ok(widgetTypes.includes("credit-ratings"));
+    assert.ok(widgetTypes.includes("portfolio-exposure"));
     assert.equal(
         state.catalogues.snapshots.development.entries.length,
         snapshot.entries.length,

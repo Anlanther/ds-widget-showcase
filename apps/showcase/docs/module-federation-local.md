@@ -17,9 +17,9 @@ The gateway re-discovers widget directories and probes their dev server ports on
 Reload the showcase page after changing which widget dev servers are running.
 See [local-widget-host.md](../../../tools/local-widget-host/docs/local-widget-host.md) for flags and environment options.
 
-The local backend in [tools/local-backend](../../../tools/local-backend/docs/local-backend.md) stores OAuth sessions, the shared app and workspace catalog, shared composition definitions, and per-user state on port `4400`.
+The local backend in [tools/local-backend](../../../tools/local-backend/docs/local-backend.md) stores OAuth sessions, the shared app and workspace catalog, release records, and per-user state on port `4400`.
 [proxy.local.config.cjs](../proxy.local.config.cjs) proxies `/api` requests to `SHOWCASE_LOCAL_BACKEND`, defaulting to `http://localhost:4400`.
-`npx nx run local-backend:serve` starts the mock backend and writes state to `tmp/local-backend/state.json`, seeding the shared catalog and composition fixtures when the state file is created or reset.
+`npx nx run local-backend:serve` starts the mock backend and writes state to `tmp/local-backend/state.json`, seeding the shared catalog and release fixtures when the state file is created or reset.
 A deployed Showcase build calls the local backend and local widget gateway directly from the browser, with the API base URL and manifest URL coming from runtime configuration.
 Cross-origin requests use the bearer session fallback with an in-memory session reference, and `LOCAL_BACKEND_ALLOWED_ORIGINS` must include the GitHub Pages origin.
 
@@ -32,7 +32,7 @@ A widget's `serve` target depends on `showcase:serve`, so `npx nx serve widgets-
 Serving the host alone renders the design system shell, but widget slots report remote load errors until remotes or the local widget host are served.
 `.devcontainer/devcontainer.json` forwards only the fixed workspace ports `4200`, `4300`, `4400`, `4500` and `4600`.
 Widget dev server ports stay container-internal and are reached through the gateway on `4300`, including standalone previews at `http://localhost:4300/widgets/<container>/`.
-Run `npm run stop:local` before `npm run test:visual` when backend code, seeds, compositions or widget inventory changed.
+Run `npm run stop:local` before `npm run test:visual` when backend code, seeds, release fixtures or widget inventory changed.
 
 ## Validation
 

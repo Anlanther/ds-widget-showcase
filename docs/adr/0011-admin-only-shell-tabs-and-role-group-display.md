@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted; the Compositions tab decision is superseded by [ADR 0015](./0015-remove-shared-compositions.md).
 
 ## Scope
 
@@ -49,7 +49,7 @@ Hiding admin-only tabs only in the template would leave direct URL navigation, h
 - [apps-directory.md](../../apps/showcase/docs/apps-directory.md)
 - [auth-and-access.md](../../apps/showcase/docs/auth-and-access.md)
 - [top-bar-controls.md](../../apps/showcase/docs/top-bar-controls.md)
-- [compositions.md](../../apps/showcase/docs/compositions.md)
+- [ADR 0015](./0015-remove-shared-compositions.md)
 - [widget-lifecycle.md](../../apps/showcase/docs/widget-lifecycle.md)
 - `apps/showcase/src/app/core/state/access.service.ts`
 - `apps/showcase/src/app/shell/state/shell-navigation.store.ts`

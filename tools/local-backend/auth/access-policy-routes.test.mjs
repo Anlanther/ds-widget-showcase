@@ -100,7 +100,11 @@ test("access policy routes enforce manageAccess and upsert policies", async () =
         body: {
             expectedRevision: 1,
             policy: {
-                resource: { kind: "workspace", appId: "builtin:orders", workspaceKey: "orders" },
+                resource: {
+                    kind: "workspace",
+                    appId: "builtin:core-dashboard",
+                    workspaceKey: "typical-dashboard",
+                },
                 rules: [
                     {
                         level: "readOnly",
@@ -113,7 +117,10 @@ test("access policy routes enforce manageAccess and upsert policies", async () =
     });
     assert.equal(saved.status, 200);
     assert.equal(saved.body.revision, 2);
-    assert.equal(saved.body.policy.id, "workspace:builtin:orders:orders");
+    assert.equal(
+        saved.body.policy.id,
+        "workspace:builtin:core-dashboard:typical-dashboard",
+    );
     assert.equal(admin.saved.length, 1);
 
     await assert.rejects(
@@ -124,7 +131,7 @@ test("access policy routes enforce manageAccess and upsert policies", async () =
             body: {
                 expectedRevision: 1,
                 policy: {
-                    resource: { kind: "app", appId: "builtin:orders" },
+                    resource: { kind: "app", appId: "builtin:core-dashboard" },
                     rules: [],
                 },
             },
@@ -136,7 +143,9 @@ test("access policy routes enforce manageAccess and upsert policies", async () =
         method: "DELETE",
         path: "/api/access-policies/:policyId",
         state,
-        params: { policyId: "workspace:builtin:orders:orders" },
+        params: {
+            policyId: "workspace:builtin:core-dashboard:typical-dashboard",
+        },
         body: { expectedRevision: 2 },
     });
     assert.equal(removed.status, 200);

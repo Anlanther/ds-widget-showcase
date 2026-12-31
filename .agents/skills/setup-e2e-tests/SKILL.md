@@ -21,7 +21,7 @@ tests/
 ├── utils/                    # helpers; a mocks/ subfolder for JSON/API fixtures
 ├── shell/                    # workbench, mobile and shell flows
 ├── catalog/                  # app and workspace catalog flows
-├── compositions/             # composition authoring, research and workflow flows
+
 ├── interop/                  # messaging and channel flows
 ├── widgets/                  # widget showcase behaviour and lifecycle
 ├── examples/                 # seeded example apps

@@ -4,7 +4,7 @@ The `state/` directory owns loading, normalizing, migrating and atomically savin
 
 ## Purpose
 
-- Load the JSON state file from `tmp/local-backend/state.json` or a configured path and seed missing catalog, composition, release, access policy, widget usage and per-user records.
+- Load the JSON state file from `tmp/local-backend/state.json` or a configured path and seed missing catalog, release, access policy, widget usage and per-user records.
 - Normalize stored sessions, shared records and per-user state before use.
 - Migrate legacy grid state, created apps and workspace metadata into current shapes.
 - Write state atomically through serialized JSON writes.
@@ -18,6 +18,6 @@ The `state/` directory owns loading, normalizing, migrating and atomically savin
 
 ## Boundaries
 
-- This folder depends on catalog, auth, composition, release and widget lifecycle seeds and normalizers to build a complete state object.
+- This folder depends on catalog, auth, release and widget lifecycle seeds and normalizers to build a complete state object.
 - [server.mjs](../server.mjs) creates and loads the store, then passes it to the request handler.
 - Route handlers persist changes through the store instead of writing the state file directly.

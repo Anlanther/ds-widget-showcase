@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createSeedCatalog } from "../catalog/app-catalog.seed.mjs";
 import { createSeedAccessPolicyState } from "../auth/access-policy.mjs";
-import { createSeedCompositionState } from "../compositions.mjs";
+
 import { createSeedReleaseState, resetReleaseState } from "../releases.mjs";
 import { resetWidgetUsageState } from "../widget-lifecycle.mjs";
 import { isRecord } from "../../shared/validation/validation.mjs";
@@ -44,7 +44,6 @@ function createInitialState() {
         users: {},
         catalog: createSeedCatalog(),
         accessPolicies: createSeedAccessPolicyState(),
-        ...createSeedCompositionState(),
         ...createSeedReleaseState(),
         widgetUsage: { seeded: true, entries: {} },
     };
@@ -105,10 +104,6 @@ export function createStateStore() {
         }
         state.catalog = createSeedCatalog();
         state.accessPolicies = createSeedAccessPolicyState();
-        const compositionState = createSeedCompositionState();
-        state.compositions = compositionState.compositions;
-        state.compositionPublications =
-            compositionState.compositionPublications;
         resetReleaseState(state);
         resetWidgetUsageState(state);
         return save();

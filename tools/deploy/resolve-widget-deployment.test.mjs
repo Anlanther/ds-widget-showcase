@@ -39,7 +39,7 @@ test("builds a mock deployment plan grouped by owning project", () => {
     assert.equal(project.projectId, "issuer-research");
     assert.equal(project.releaseId, "issuer-research-1.4.0");
     assert.deepEqual(project.requiredIntegrationSuites, [
-        "tests/compositions/research-workspace.spec.ts",
+        "tests/interop/interop.spec.ts",
     ]);
     assert.equal(project.destination.origin, "https://widgets.mock.invalid");
     assert.equal(
@@ -61,16 +61,16 @@ test("builds a mock deployment plan grouped by owning project", () => {
     }
 });
 
-test("builds a cross-domain plan for the research-workspace app", () => {
+test("builds a cross-domain plan for selected projects", () => {
     const plan = buildWidgetDeploymentPlan({
         environment: "mock",
-        selection: { app: "research-workspace" },
+        selection: { projects: ["issuer-research", "portfolio-exposure"] },
         version: "1.4.0",
         env: {},
         buildCommit: "abcdef1234567",
         generatedAt: "2026-12-27T00:00:00.000Z",
     });
-    assert.deepEqual(plan.selected.apps, ["research-workspace"]);
+    assert.deepEqual(plan.selected.apps, []);
     assert.deepEqual(
         plan.projects.map((project) => project.projectId),
         ["issuer-research", "portfolio-exposure"],
@@ -128,22 +128,6 @@ test("non-mock environments fail before building with launch gate and approval c
             return true;
         },
     );
-});
-
-test("workflow-only app selection excludes the owning workflow project", () => {
-    const plan = buildWidgetDeploymentPlan({
-        environment: "mock",
-        selection: { app: "research-task-routing" },
-        version: "1.0.0",
-        env: {},
-        buildCommit: "abcdef1234567",
-        generatedAt: "2026-12-27T00:00:00.000Z",
-    });
-    assert.deepEqual(
-        plan.projects.map((project) => project.projectId),
-        ["issuer-research", "portfolio-exposure", "showcase-examples"],
-    );
-    assert.ok(!plan.selected.projects.includes("research-task-routing"));
 });
 
 test("parses defaults, aliases, inline values and rejects malformed arguments", () => {

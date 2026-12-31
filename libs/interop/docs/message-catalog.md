@@ -102,4 +102,4 @@ Widgets read catalog labels, descriptions, icons, and severities instead of main
 5. Update publishers and subscribers that should use the new type, then run `npx nx run interop:check-docs`.
 6. Keep existing wire values stable unless a deliberate migration is documented.
 
-See [channels and messaging](./channels-and-messaging.md) for workspace-scoped routing, subscriptions, and widget client usage, and [composition authoring](../../../apps/showcase/docs/compositions.md) for publish-time capability validation.
+See [channels and messaging](./channels-and-messaging.md) for workspace-scoped routing, subscriptions, and widget client usage.

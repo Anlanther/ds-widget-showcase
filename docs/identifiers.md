@@ -16,8 +16,7 @@ For directory and naming rules, see [repository-structure.md](./repository-struc
 | Widget type ID       | `security-search`                              | Widget metadata `./Metadata` `type` field  | Widget remote            |
 | Widget instance ID   | `<uuid>`                                       | `createWidgetUuid()` or seed fixture       | Per-user workspace       |
 | Dialog widget ID     | `dialog:<uuid>`                                | `WidgetDialogStore.open()`                 | Route-scoped dialog      |
-| Placement ID         | `a0000000-0000-4000-8000-000000000001`         | `createUuid()` or composition fixture      | Composition definition   |
-| Workflow ID          | `research-workspace`                           | Configuration folder name                  | `configuration/apps/`    |
+| Placement ID         | `a0000000-0000-4000-8000-000000000001`         | `createUuid()` or seed fixture             | Workspace widget state   |
 | Project ID           | `issuer-research`                              | `configuration/projects/<project-id>.json` | Project registry         |
 | Domain ID            | `investment-research`                          | `configuration/domains/<domain-id>.json`   | Domain group records     |
 | App channel key      | `private:<appId>:<workspaceId>`, `shared:red`  | `resolveAppChannelKey()`                   | Interop runtime          |
@@ -41,7 +40,7 @@ The authoritative origin is the separate `origin` field with allowed values `bui
 `seed:<tabId>` is the app ID fallback for tabs without the `app:` prefix in `appIdForTabId()` in [app-identity.ts](../apps/showcase/src/app/core/state/app-identity.ts); seed tabs are no longer created, so it only applies to legacy tab IDs.
 
 App IDs are matched as exact strings in access rules, for example `"builtin:portfolio-desk"` in [access-rules.mjs](../tools/local-backend/auth/access-rules.mjs).
-Keep app IDs stable: access rules, favourites, app channels, widget state keys, compositions, and open tab IDs all embed the app ID.
+Keep app IDs stable: access rules, favourites, app channels, widget state keys and open tab IDs all embed the app ID.
 
 ## App slugs and workspace keys
 
@@ -70,17 +69,17 @@ Do not parse workspace IDs by splitting on every `:`; treat the full string as a
 
 ## Widget identities
 
-- A **widget type ID** is the `type` field of a widget remote's `./Metadata` expose, for example `security-search` or `core-grid`. It is the stable key used for placement definitions, compositions, access rules, widget lifecycle records, and collapse preferences.
+- A **widget type ID** is the `type` field of a widget remote's `./Metadata` expose, for example `core-grid` or `core-chart`. It is the stable key used for app workspace widget lists, access rules, widget lifecycle records, and collapse preferences.
 - A **widget instance ID** is the `metadata.uuid` of one placement inside a workspace, generated with `createWidgetUuid()` in [widget-layout.ts](../apps/showcase/src/app/features/workbench/state/workbench/widget-layout.ts) or supplied by a seed fixture. Multiple placements of the same widget type have different instance IDs.
 - A **synthetic dialog widget ID** is an ephemeral `dialog:<uuid>` identity created for one host-owned widget dialog instance. It is passed as `host().widgetId` to the dialog target, is never reused for a workspace placement, and is discarded when the dialog closes.
-- A **placement ID** is the stable identifier stored on a composition placement in [composition.json](../configuration/apps/research-workspace/composition.json) and validated for uniqueness by [composition-placement-validation.mjs](../tools/projects/composition/composition-placement-validation.mjs). Composition placement IDs are independent of per-user workspace widget instance IDs; the grid editor creates fresh instance UUIDs while shared compositions keep their authored placement IDs.
+- A **placement ID** is a per-user workspace widget instance ID generated with `createWidgetUuid()` in [widget-layout.ts](../apps/showcase/src/app/features/workbench/state/workbench/widget-layout.ts) or supplied by a seed fixture.
 
 The widget identity tuple `{ appId, workspaceId, widgetId }` is what widgets receive through the host contract and what per-placement state is keyed on.
 
 ## Workflow, project, and domain IDs
 
-- A **workflow ID** is the `configuration/apps/<workflow-id>` folder name; it matches the seed `slug` and `composition.json` `workflowId`. [deployment-apps.mjs](../tools/deploy/plan/deployment-apps.mjs) verifies that `composition.json` `workflowId` matches the folder and that `appId` matches `app.json` `id`.
-- A **project ID** is the `configuration/projects/<project-id>.json` filename and `ownerProjectId` in compositions.
+- An **app folder ID** is the `configuration/apps/<slug>` folder name; it matches the seed `slug` and `app.json` `id` prefix.
+- A **project ID** is the `configuration/projects/<project-id>.json` filename and `ownerProjectId` in app seeds.
 - A **domain ID** is the `configuration/domains/<domain-id>.json` filename used by domain group records and the widget inventory.
 
 Deployment selection accepts an app token in any of the identifier forms: folder ID, slug, `builtin:<slug>` app ID, `workflowId`, or a `configuration/apps/<folder>` path, matched case-insensitively by [selection-values.mjs](../tools/deploy/selection/selection-values.mjs).
@@ -138,7 +137,7 @@ Policies match roles and groups and apply `visibleTo`, `readOnly`, `locked`, or 
 Keep these identifiers stable through path moves, ownership transfers, and maintainer changes:
 
 - Catalog app IDs, workspace keys, and app slugs.
-- Widget type IDs and composition placement IDs.
+- Widget type IDs and app workspace keys.
 - Shell tab IDs and workspace IDs derived from them.
 - Per-user state key segments.
 

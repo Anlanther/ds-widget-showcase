@@ -2,22 +2,25 @@
     "schemaVersion": 1,
     "projectId": "data-catalog",
     "domainId": "data-governance",
-    "description": "Synthetic workflow-only project owning data catalogue and reference-data governance compositions.",
-    "maintainers": ["team-data-governance"],
-    "reviewers": ["team-data-governance"],
-    "supportedEnvironments": ["preview", "development"],
-    "releaseApprovers": {
-        "preview": ["team-data-governance"],
-        "development": ["team-data-governance"]
-    },
-    "e2eSuites": [
-        {
-            "suiteId": "compositions-workflow-expansion",
-            "integration": true,
-            "specs": ["tests/compositions/workflow-expansion.spec.ts"],
-            "config": "root",
-            "tier": "impacted"
-        }
+    "description": "Synthetic workflow project fixture retained for ownership records.",
+    "maintainers": [
+        "team-data-governance"
     ],
+    "reviewers": [
+        "team-data-governance"
+    ],
+    "supportedEnvironments": [
+        "preview",
+        "development"
+    ],
+    "releaseApprovers": {
+        "preview": [
+            "team-data-governance"
+        ],
+        "development": [
+            "team-data-governance"
+        ]
+    },
+    "e2eSuites": [],
     "supportRunbook": "configuration/docs/domain-ownership.md"
 }

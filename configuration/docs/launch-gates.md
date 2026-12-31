@@ -2,7 +2,7 @@
 
 Showcase expands by workflow and records the evidence needed before adding more production projects.
 Domain placement rules, onboarding steps and pending onboarding live in [domain-onboarding.md](./domain-onboarding.md).
-The reviewed records are `configuration/launch-gates.json` and `configuration/measurements/pilot.json`, and `npx nx run projects:check` validates both beside the project registry, ownership tags, app seeds, composition fixtures and CODEOWNERS.
+The reviewed records are `configuration/launch-gates.json` and `configuration/measurements/pilot.json`, and `npx nx run projects:check` validates both beside the project registry, ownership tags, app seeds and CODEOWNERS.
 Production identity, hosting, storage, credentials and named release approvers remain explicit launch decisions, so the approved production project list stays empty until those choices are made; see [ADR 0008](../../docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md).
 
 ## Launch gates
@@ -11,7 +11,7 @@ Production identity, hosting, storage, credentials and named release approvers r
 
 - `productionOnboarding.requiredGates` lists the gate IDs that must have passed evidence before any project can be approved for production.
 - `gates` declares each gate's `id`, description, evidence suite and command, and every suite path must exist.
-- `pilotEvidence` records passed or failed evidence with a registered composition, project, release and suite reference for the pilot.
+- `pilotEvidence` records passed or failed evidence with a registered app, project, release and suite reference for the pilot.
 - `productionOnboarding.approvedProjects` is the explicit allowlist for projects that declare `production` in `supportedEnvironments`.
 - A project record that declares `production` must also declare explicit production `releaseApprovers`; `projects:check` rejects a production project that is missing from `approvedProjects` or whose required gates do not have passed evidence.
 
@@ -28,25 +28,22 @@ Add a project to `productionOnboarding.approvedProjects` only after its own prod
 ## Pilot measurements
 
 `configuration/measurements/pilot.json` records one reviewed baseline from local runs, with a source suite and command for every metric.
-`projects:check` recomputes the deterministic cross-domain counts from `configuration/apps/*/composition.json`, the widget inventory and the project registry, rejects stale values, and checks that every timing and request metric stays within its recorded budget and references existing evidence files.
+`projects:check` checks every timing and request metric against its recorded budget and existing evidence files.
 The specs print `[pilot-measurement]` lines when they capture the timing and request observations, so a reviewer can rerun the commands and refresh the record deliberately.
 
-| Metric                      | Recorded value                                                                                                                                        | Budget or target                                        | Evidence                                                                                                                         |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Cross-domain reuse          | 12 workflows, 11 cross-domain workflows, 50 cross-domain placements, 6 widget types reused across workflows, 1 shared package with multiple consumers | Recomputed from fixtures on every `projects:check`      | `configuration/apps/*/composition.json`, widget inventory, project registry                                                      |
-| Time to compose a workspace | 1234 ms                                                                                                                                               | 30000 ms                                                | `tests/compositions/composition-authoring.spec.ts` via `npm run test:visual -- tests/compositions/composition-authoring.spec.ts` |
-| Release lead time           | 4969 ms                                                                                                                                               | 30000 ms                                                | `tests/release/release-catalogue.spec.ts` via `npm run test:release`                                                             |
-| Catalogue startup requests  | 1 catalogue request, 3 used remote entry requests, 0 unused remote entry requests                                                                     | At most 1 catalogue request and 0 unused remote entries | `tests/release/release-catalogue.spec.ts` via `npm run test:release`                                                             |
-| Rollback time               | 5666 ms                                                                                                                                               | 30000 ms                                                | `tests/release/release-catalogue.spec.ts` via `npm run test:release`                                                             |
+| Metric                     | Recorded value                                                                    | Budget or target                                        | Evidence                                                             |
+| -------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------- |
+| Release lead time          | 4969 ms                                                                           | 30000 ms                                                | `tests/release/release-catalogue.spec.ts` via `npm run test:release` |
+| Catalogue startup requests | 1 catalogue request, 3 used remote entry requests, 0 unused remote entry requests | At most 1 catalogue request and 0 unused remote entries | `tests/release/release-catalogue.spec.ts` via `npm run test:release` |
+| Rollback time              | 5666 ms                                                                           | 30000 ms                                                | `tests/release/release-catalogue.spec.ts` via `npm run test:release` |
 
 Timing budgets are review thresholds for the recorded local pilot, not hard runtime assertions in CI, so slow machines do not create false release failures.
 The deterministic catalogue startup metric asserts that opening a workspace requests only the widget remotes it renders.
 
 ## Workflow-only project onboarding
 
-Workflow owners are registered as workflow-only projects with reviewed app and composition fixtures that reuse existing widget remotes across domains.
+Project records carry maintainer and reviewer teams, preview and development environments, explicit fixture release approvers and their registered integration suites.
 The broader registration status and placement rules live in [domain-onboarding.md](./domain-onboarding.md).
-They carry maintainer and reviewer teams, preview and development environments, explicit fixture release approvers and the shared integration suite `tests/compositions/workflow-expansion.spec.ts`.
 
 | Project ID              | Domain                 | Seeded workflow       | Notes                                                               |
 | ----------------------- | ---------------------- | --------------------- | ------------------------------------------------------------------- |
@@ -59,8 +56,7 @@ They carry maintainer and reviewer teams, preview and development environments, 
 | `analytics-workbench`   | `analytics-reporting`  | `analytics-workbench` | Research and dashboard workspaces for cross-domain analytics        |
 | `research-task-routing` | `workflow-automation`  | `case-management`     | Cross-domain case and SLA orchestration                             |
 
-Optional enterprise-support domains (`records-document-management`, `internal-audit-assurance`, `facilities-workplace` and `technology-service-management`) remain out of scope until internal operations are confirmed in scope; register them through the same project, app, composition and launch-gate checks when needed.
-Workflow-only projects add no widget remotes or release descriptors, so existing widget project releases stay independent of workflow onboarding.
+Optional enterprise-support domains (`records-document-management`, `internal-audit-assurance`, `facilities-workplace` and `technology-service-management`) remain out of scope until internal operations are confirmed in scope; register them through the same project, app and launch-gate checks when needed.
 
 ## Host loading and failure isolation
 
@@ -70,9 +66,9 @@ A failed widget remote renders the retryable `widget-loading-error` placeholder 
 
 ## Review responsibilities
 
-The generated `.github/CODEOWNERS` assigns each reviewed `configuration/apps/<workflow-id>/` folder to the composition owner project's maintainers while keeping core fallback ownership for `/configuration/apps/` and the default workspace entry.
-Core owns the host, shared contracts, dependency rules, generators, validation tooling, `configuration/launch-gates.json` and `configuration/measurements/pilot.json`; routine domain widget changes, releases and composition edits stay with the owning project teams.
-Workflow maintainer teams can author and publish their own compositions without gaining widget release rights, and project release approvers stay scoped to their own project and environment.
+The generated `.github/CODEOWNERS` assigns each reviewed `configuration/apps/<slug>/` folder to the app owner project's maintainers while keeping core fallback ownership for `/configuration/apps/` and the default workspace entry.
+Core owns the host, shared contracts, dependency rules, generators, validation tooling, `configuration/launch-gates.json` and `configuration/measurements/pilot.json`; routine domain widget changes, releases and app edits stay with the owning project teams.
+Project release approvers stay scoped to their own project and environment.
 
 ## Validation
 
@@ -97,3 +93,4 @@ npm run docs:check
 - [Local backend](../../tools/local-backend/docs/local-backend.md)
 - [Project validation tooling](../../tools/projects/docs/validation.md)
 - [ADR 0008](../../docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md)
+- [ADR 0015](../../docs/adr/0015-remove-shared-compositions.md)
