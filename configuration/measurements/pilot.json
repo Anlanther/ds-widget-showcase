@@ -9,14 +9,14 @@
     ],
     "metrics": {
         "crossDomainReuse": {
-            "workflowsTotal": 12,
-            "crossDomainWorkflows": 11,
-            "crossDomainPlacements": 50,
-            "widgetTypesReusedAcrossWorkflows": 6,
+            "workflowsTotal": 1,
+            "crossDomainWorkflows": 0,
+            "crossDomainPlacements": 0,
+            "widgetTypesReusedAcrossWorkflows": 0,
             "sharedPackagesWithMultipleConsumers": 1
         },
         "timeToComposeWorkspace": {
-            "workflowId": "research-task-routing",
+            "workflowId": "core-dashboard",
             "valueMs": 1234,
             "budgetMs": 30000,
             "source": "tests/compositions/composition-authoring.spec.ts",
