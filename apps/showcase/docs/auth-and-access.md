@@ -34,16 +34,16 @@ This document covers sign-in, session state, roles, capabilities, and backend en
 
 ## Roles and capabilities
 
-- [access.model.ts](../src/app/core/state/access.model.ts) defines the roles `workspace-admin`, `workspace-member`, and `workspace-viewer`, and `WorkspaceCapabilities` with `manageWidgets`, `manageWorkspaces`, `manageApps`, and `switchAppChannel`.
-- [access.service.ts](../src/app/core/state/access.service.ts) exposes readonly `role`, `isWorkspaceAdmin`, `teams`, `workflowMaintainerProjects`, `canManageWidgets`, `canManageWorkspaces`, `canManageApps`, and `canSwitchAppChannel` signals plus `canAuthorComposition(projectId)` derived from the session, so components never check role or group names.
+- [access.model.ts](../src/app/core/state/access.model.ts) defines the roles `workspace-admin`, `workspace-member`, and `workspace-viewer`, and `WorkspaceCapabilities` with `manageWidgets`, `manageWorkspaces`, `manageApps`, `manageAccess`, and `switchAppChannel`.
+- [access.service.ts](../src/app/core/state/access.service.ts) exposes readonly `role`, `isWorkspaceAdmin`, `teams`, `workflowMaintainerProjects`, `canManageWidgets`, `canManageWorkspaces`, `canManageApps`, `canManageAccess`, and `canSwitchAppChannel` signals plus `canAuthorComposition(projectId)` derived from the session, so components never check role or group names.
 - `isWorkspaceAdmin` is true only for the `workspace-admin` role and gates the admin-only shell tabs and navigation; see [apps-directory.md](./apps-directory.md).
 - The session response returns the role and computed capabilities, and [oauth-api.ts](../src/app/core/backend/oauth-api.ts) validates them before creating `AuthSession`.
 
-| Role               | `manageWidgets` | `manageWorkspaces` | `manageApps` | `switchAppChannel` |
-| ------------------ | --------------- | ------------------ | ------------ | ------------------ |
-| `workspace-admin`  | yes             | yes                | yes          | yes                |
-| `workspace-member` | no              | no                 | no           | no                 |
-| `workspace-viewer` | no              | no                 | no           | no                 |
+| Role               | `manageWidgets` | `manageWorkspaces` | `manageApps` | `manageAccess` | `switchAppChannel` |
+| ------------------ | --------------- | ------------------ | ------------ | -------------- | ------------------ |
+| `workspace-admin`  | yes             | yes                | yes          | yes            | yes                |
+| `workspace-member` | no              | no                 | no           | no             | no                 |
+| `workspace-viewer` | no              | no                 | no           | no             | no                 |
 
 ## Backend enforcement
 
@@ -55,6 +55,7 @@ The local backend enforces capabilities and team authority with HTTP `403`.
 | `PUT /api/me/app-channels`                                                                                                          | `switchAppChannel`                                                               |
 | App catalog writes under `/api/apps`                                                                                                | `manageApps`                                                                     |
 | Workspace catalog writes under `/api/apps/:appId/workspaces`                                                                        | `manageWorkspaces`                                                               |
+| Access policy reads and writes under `/api/access-policies`                                                                         | `manageAccess`                                                                   |
 | `/api/me/apps`, `/api/me/widget-state`                                                                                              | Authenticated session only                                                       |
 | `PUT /api/compositions/:workflowId`, `POST /api/compositions/import`, `PUT /api/environments/:environment/compositions/:workflowId` | Maintainer or reviewer team from the composition owner project's registry record |
 
@@ -66,9 +67,9 @@ The local backend enforces capabilities and team authority with HTTP `403`.
 ## Capability-gated UI
 
 - The Apps directory gates `New app`, app edit, and app delete controls with `canManageApps()`; see [app-management.md](./app-management.md).
-- The workspace page and sidebar gate workspace add, edit, and delete controls with `canManageWorkspaces()`, and the sidebar `Actions` section appears only when the role has `manageWidgets` or `manageWorkspaces`.
-- The shell renders the Compositions and Lifecycle tabs only when `AccessService.isWorkspaceAdmin()` is true, and direct `/compositions` or `/widget-lifecycle` visits redirect to `/apps` for non-admins.
-- The shell's app route lookup does not consult `AccessService`, so direct navigation to an app slug opens the app tab even when its card decision is locked; hidden apps are not returned by `GET /api/apps` and are not addressable from the catalog.
+- The workspace page and sidebar gate workspace add, edit, and delete controls with `canManageWorkspaces()`, gate workspace access editing with `canManageAccess()`, and show the sidebar `Actions` section when the role has any relevant management capability.
+- The shell renders the Compositions, Access, and Lifecycle tabs only when `AccessService.isWorkspaceAdmin()` is true, and direct `/compositions`, `/access`, or `/widget-lifecycle` visits redirect to `/apps` for non-admins.
+- App cards, direct app routes, and `app.open` host commands all consult access decisions: hidden and locked apps are rejected, read-only apps open in read-only mode, and hidden apps are omitted from `GET /api/apps`.
 - Capability-gated controls and admin-only tab visibility are a UX layer only; capability checks, catalog validation, workflow maintainer authorization, and user-scoped sessions in the local backend remain the write boundary.
 
 ## Related code

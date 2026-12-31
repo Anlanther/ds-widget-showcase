@@ -172,6 +172,9 @@ function combineDecision(levels) {
     if (levels.includes("locked")) {
         return "locked";
     }
+    if (levels.includes("readOnly")) {
+        return "readOnly";
+    }
     return "visible";
 }
 
@@ -183,7 +186,9 @@ function decisionLevel(access, id) {
 }
 
 function widgetVisibilityForSession(session, apps, widgetType) {
-    const decisions = [];
+    const decisions = [
+        decisionLevel(session.access?.globalWidgets, widgetType),
+    ];
     for (const app of apps ?? []) {
         for (const workspace of app.workspaces ?? []) {
             if (!(workspace.widgetTypes ?? []).includes(widgetType)) {

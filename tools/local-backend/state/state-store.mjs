@@ -2,6 +2,7 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createSeedCatalog } from "../catalog/app-catalog.seed.mjs";
+import { createSeedAccessPolicyState } from "../auth/access-policy.mjs";
 import { createSeedCompositionState } from "../compositions.mjs";
 import { createSeedReleaseState, resetReleaseState } from "../releases.mjs";
 import { resetWidgetUsageState } from "../widget-lifecycle.mjs";
@@ -42,6 +43,7 @@ function createInitialState() {
         sessions: {},
         users: {},
         catalog: createSeedCatalog(),
+        accessPolicies: createSeedAccessPolicyState(),
         ...createSeedCompositionState(),
         ...createSeedReleaseState(),
         widgetUsage: { seeded: true, entries: {} },
@@ -102,6 +104,7 @@ export function createStateStore() {
             delete state.users[userId];
         }
         state.catalog = createSeedCatalog();
+        state.accessPolicies = createSeedAccessPolicyState();
         const compositionState = createSeedCompositionState();
         state.compositions = compositionState.compositions;
         state.compositionPublications =

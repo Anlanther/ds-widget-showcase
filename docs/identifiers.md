@@ -29,8 +29,8 @@ For directory and naming rules, see [repository-structure.md](./repository-struc
 
 An app ID is the stable primary key for a catalog app and is stored on the app record in the shared backend catalog.
 
-- **Seeded built-in apps** use `builtin:<slug>`, for example `builtin:orders`, `builtin:console-lab`, `builtin:interopability-test`, and `builtin:ai-chat` from [app-catalog.seed.mjs](../tools/local-backend/catalog/app-catalog.seed.mjs).
-- **Reviewed app seeds** under `configuration/apps/<workflow-id>/app.json` use `builtin:<workflow-id>` and share the same catalog; [app-seeds.mjs](../tools/projects/records/app-seeds.mjs) rejects any seed ID that does not start with `builtin:`.
+- **Seeded built-in apps** all use reviewed definitions under `configuration/apps/<slug>/app.json` with `builtin:<slug>` IDs, including `builtin:orders`, `builtin:console-lab`, `builtin:interopability-test`, and `builtin:ai-chat`; [app-catalog.seed.mjs](../tools/local-backend/catalog/app-catalog.seed.mjs) is the seed adapter.
+- Each `app.json` declares an `ownerProjectId` naming a registered project; [app-seeds.mjs](../tools/projects/records/app-seeds.mjs) rejects seed IDs that do not start with `builtin:`.
 - **Admin-created apps** use `managed:<uuid>` and are created by `POST /api/apps` in [catalog-app-routes.mjs](../tools/local-backend/catalog/catalog-app-routes.mjs).
 - **Legacy `created:<uuid>` IDs** from migrated per-user `createdApps` are preserved as managed catalog apps by [legacy-state-migration.mjs](../tools/local-backend/state/legacy-state-migration.mjs); `AccessService.appDecision()` still grants `created:` IDs visible access.
 
@@ -122,15 +122,16 @@ No other code splits these keys.
 
 Private channels therefore isolate workspaces inside the same app, while shared colours intentionally connect every app that selects the same colour.
 
-## Access rule keys
+## Access policy keys
 
-Access rules in [access-rules.mjs](../tools/local-backend/auth/access-rules.mjs) are plain lookups keyed by the resource ID at each level:
+Persisted access policies in [access-policy.mjs](../tools/local-backend/auth/access-policy.mjs) target structured resources with stable derived IDs:
 
-- Apps: `"builtin:portfolio-desk"` or `"seed:team"`.
-- Workspaces: `"app:builtin:research-workspace:research"`.
-- Widgets: nested under the workspace ID and keyed by widget type, for example `"credit-ratings"`.
+- Apps: `app:<appId>`, for example `app:builtin:portfolio-desk`.
+- Workspaces: `workspace:<appId>:<workspaceKey>`, for example `workspace:builtin:research-workspace:research`.
+- Scoped widgets: `widget:<appId>:<workspaceKey>:<widgetType>`.
+- Global widgets: `widget:<widgetType>`, for example `widget:showcase-console`.
 
-Rules match exact strings, never prefixes, path patterns, or project or domain tags.
+Policies match roles and groups and apply `visibleTo`, `readOnly`, `locked`, or `hidden` decisions; unlisted resources default to visible.
 
 ## Stability rules
 

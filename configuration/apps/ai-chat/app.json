@@ -1,0 +1,20 @@
+{
+    "id": "builtin:ai-chat",
+    "slug": "ai-chat",
+    "ownerProjectId": "showcase-examples",
+    "name": "AI Chat",
+    "description": "Stream a conversation with a local mock assistant.",
+    "category": "Assistant",
+    "tags": ["ai", "chat", "streaming", "markdown"],
+    "icon": "sparkles",
+    "iconTone": "primary",
+    "workspaces": [
+        {
+            "key": "assistant",
+            "label": "Assistant",
+            "icon": "sparkles",
+            "description": "Streaming mock assistant with conversation history and attachments.",
+            "widgetTypes": ["core-chat"]
+        }
+    ]
+}

@@ -16,14 +16,12 @@ import type {
 } from "@design-system/forms";
 import { DsDialog, DsDialogFooter } from "@design-system/overlays";
 import { AccessService } from "../../core/state/access.service";
+import { AccessEditorDialog } from "../access/components/access-editor-dialog/access-editor-dialog";
 import { AppCard } from "./components/app-card/app-card";
 import { AppEditorDialog } from "./components/app-editor-dialog/app-editor-dialog";
 import type { AppCardItem } from "./models/app-card.model";
 import { catalogAppToCard } from "./models/app-card.model";
-import type {
-    AppEditorValue,
-    CatalogApp,
-} from "./models/catalog-app.model";
+import type { AppEditorValue, CatalogApp } from "./models/catalog-app.model";
 import { decorateAppCard } from "./state/app-access";
 import { AppCatalogStore } from "./state/app-catalog/app-catalog.store";
 import { UserAppsStore } from "./state/user-apps.store";
@@ -46,6 +44,7 @@ const ALL_CATEGORIES = "all";
         DsInput,
         DsPageHeader,
         DsSelect,
+        AccessEditorDialog,
         AppCard,
         AppEditorDialog,
     ],
@@ -60,6 +59,7 @@ export class AppsDirectory {
     readonly openApp = output<AppCardItem>();
 
     protected readonly canManageApps = this.access.canManageApps;
+    protected readonly canManageAccess = this.access.canManageAccess;
     protected readonly catalogLoading = this.appCatalog.loading;
     protected readonly catalogSaveError = this.appCatalog.saveError;
     protected readonly catalogLoadError = computed(
@@ -83,6 +83,9 @@ export class AppsDirectory {
     });
     protected readonly deletingApp = signal<CatalogApp | undefined>(undefined, {
         debugName: "appsDirectory.deletingApp",
+    });
+    protected readonly accessAppId = signal<string | undefined>(undefined, {
+        debugName: "appsDirectory.accessAppId",
     });
 
     protected readonly apps = computed<readonly AppCardItem[]>(
@@ -267,6 +270,19 @@ export class AppsDirectory {
         }
         this.editingApp.set(app);
         this.editorOpen.set(true);
+    }
+
+    protected openAccessDialog(card: AppCardItem): void {
+        if (!this.canManageAccess()) {
+            return;
+        }
+        this.accessAppId.set(card.id);
+    }
+
+    protected onAccessDialogOpenChange(open: boolean): void {
+        if (!open) {
+            this.accessAppId.set(undefined);
+        }
     }
 
     protected onEditorOpenChange(open: boolean): void {

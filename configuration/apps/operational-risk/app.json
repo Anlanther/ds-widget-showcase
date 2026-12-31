@@ -1,6 +1,7 @@
 {
     "id": "builtin:operational-risk",
     "slug": "operational-risk",
+    "ownerProjectId": "operational-risk",
     "name": "Operational Risk",
     "description": "Review issuer, portfolio and control risk with incident oversight.",
     "category": "Risk",

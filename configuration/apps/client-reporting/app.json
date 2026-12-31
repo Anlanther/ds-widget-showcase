@@ -1,6 +1,7 @@
 {
     "id": "builtin:client-reporting",
     "slug": "client-reporting",
+    "ownerProjectId": "client-reporting",
     "name": "Client Reporting",
     "description": "Assemble portfolio exposure, charts, and tables for client reporting packs.",
     "category": "Reporting",

@@ -93,6 +93,9 @@ export function validateConfiguredAppSeed(app, folderName, registry) {
             "slug must be kebab-case and match the configuration folder name.",
         );
     }
+    if (!isNonEmptyString(app["ownerProjectId"])) {
+        errors.push("ownerProjectId must be a non-empty string.");
+    }
     if (!isNonEmptyString(app["name"])) {
         errors.push("name must be a non-empty string.");
     }
@@ -170,6 +173,7 @@ export function loadConfiguredAppSeeds(workspaceRoot = DEFAULT_WORKSPACE_ROOT) {
             apps.push({
                 id: app["id"].trim(),
                 slug: app["slug"].trim(),
+                ownerProjectId: app["ownerProjectId"].trim(),
                 name: app["name"].trim(),
                 description: String(app["description"]).trim(),
                 category: canonicalAppCategoryLabel(registry, app["category"]),

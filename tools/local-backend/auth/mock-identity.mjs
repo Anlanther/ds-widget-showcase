@@ -3,18 +3,21 @@ const WORKSPACE_ROLE_CAPABILITIES = {
         manageWidgets: true,
         manageWorkspaces: true,
         manageApps: true,
+        manageAccess: true,
         switchAppChannel: true,
     },
     "workspace-member": {
         manageWidgets: false,
         manageWorkspaces: false,
         manageApps: false,
+        manageAccess: false,
         switchAppChannel: false,
     },
     "workspace-viewer": {
         manageWidgets: false,
         manageWorkspaces: false,
         manageApps: false,
+        manageAccess: false,
         switchAppChannel: false,
     },
 };

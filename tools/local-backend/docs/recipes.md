@@ -5,17 +5,19 @@ For endpoint and state behavior, see [local-backend.md](./local-backend.md).
 
 ## Reviewed app seeds
 
-Reviewed app seeds live under `configuration/apps/<workflow-id>/app.json` and are loaded by [app-catalog.seed.mjs](../catalog/app-catalog.seed.mjs).
-Each seed declares a stable `id`, `slug`, `name`, `description`, `category`, `tags`, `icon`, `iconTone` and one or more `workspaces`.
+All seeded apps live under `configuration/apps/<slug>/app.json` and are loaded by [app-catalog.seed.mjs](../catalog/app-catalog.seed.mjs).
+Each seed declares a stable `id`, `slug`, `ownerProjectId`, `name`, `description`, `category`, `tags`, `icon`, `iconTone` and one or more `workspaces`.
 Keep seed names within 40 characters and descriptions within 80 characters so they fit the app cards.
 The `category` must be a canonical label from [app-categories.json](../../../configuration/app-categories.json); seeds are matched after trimming and case normalization, and unknown categories fail validation. See [app-categories.md](../../../configuration/docs/app-categories.md) for the registry schema and accent mapping.
 
-1. Choose a folder name that matches the workflow ID.
+1. Choose a folder name that matches the app slug.
 2. Set `category` to a canonical label from `configuration/app-categories.json`.
-3. Give every workspace a stable `key` and list the widget types it may place.
-4. Keep built-in app IDs in the `builtin:<workflow-id>` namespace.
-5. Run `npx nx run projects:check` to validate app seeds, categories, ownership and compositions.
-6. Call `POST /api/dev/reset` or delete `tmp/local-backend/state.json` and restart the backend to reseed.
+3. Set `ownerProjectId` to a registered project in `configuration/projects`.
+4. Give every workspace a stable `key` and list the widget types it may place.
+5. Keep built-in app IDs in the `builtin:<slug>` namespace.
+6. Add `composition.json` only for composed workflow fixtures; keep its workspace keys and `widgetTypes` matched to `app.json`.
+7. Run `npx nx run projects:check` to validate app seeds, categories, ownership and compositions.
+8. Call `POST /api/dev/reset` or delete `tmp/local-backend/state.json` and restart the backend to reseed.
 
 Synthetic changes to `configuration/apps/research-workspace/app.json` and `configuration/apps/portfolio-desk/app.json` show the pilot pattern.
 
@@ -69,20 +71,18 @@ Release fixtures live under `configuration/releases/<project-id>/<release-id>.js
 5. Run `npx nx run releases:check` and call `POST /api/dev/reset` after editing fixtures.
 6. Add negative tests for stale pointer revisions (`409`), non-approver writes (`403`), incompatible descriptors (`400`) and disabled widget placeholder behavior.
 
-## Access rules
+## Access policies
 
-Mock personas, groups and roles live in [auth/mock-identity.mjs](../auth/mock-identity.mjs), and access rules live in [auth/access-rules.mjs](../auth/access-rules.mjs).
-Access decisions use `visible`, `locked` and `hidden` levels with optional reasons.
+Mock personas, groups and roles live in [auth/mock-identity.mjs](../auth/mock-identity.mjs), and the persisted policy model and seed live in [auth/access-policy.mjs](../auth/access-policy.mjs).
+Access decisions use `visible`, `readOnly`, `locked`, and `hidden` levels with optional reasons and role/group selectors.
 
-- App rules are keyed by the catalog app ID, for example `builtin:portfolio-desk`.
-- Workspace rules are keyed by the full workspace ID, for example `app:builtin:research-workspace:research`.
-- Widget rules are nested under the full workspace ID and keyed by widget type, for example `credit-ratings`.
-- Use `hiddenFor` to remove an app, workspace or widget from the session view.
-- Use `lockedFor` to keep an item visible but read-only in the session view.
-- Keep short compatibility keys only for seeded demo identifiers and prefer full catalog and workspace IDs for new rules.
-
-For example, hiding a research widget from viewers nests the widget entry under `app:builtin:research-workspace:research` with `hiddenFor: ["showcase-viewers"]`.
-Reset backend state after changing rules so existing sessions receive fresh access decisions.
+- Apps target `{ kind: "app", appId }`.
+- Workspaces target `{ kind: "workspace", appId, workspaceKey }`.
+- Widgets target `{ kind: "widget", widgetType, appId?, workspaceKey? }`; omit app scope for global widget rules.
+- `visibleTo` is an optional allowlist; unmatched sessions resolve hidden.
+- `rules` apply `readOnly`, `locked`, or `hidden` to selected roles and groups; hidden wins over locked, which wins over read-only.
+- Admin writes use `GET/PUT/DELETE /api/access-policies` with `manageAccess` and `expectedRevision`; the admin Access tab and access dialogs use the same policy store.
+- Reset backend state after changing seeded policies so sessions receive fresh access decisions.
 
 ## Capabilities and revision checks
 

@@ -55,6 +55,7 @@ export class WidgetFrame {
     readonly errorTitle = input<string>("Something went wrong");
     readonly showRetry = input<boolean>(true);
     readonly retryLabel = input<string>("Retry");
+    readonly readOnly = input<boolean>(false);
 
     readonly edit = output<void>();
     readonly remove = output<void>();

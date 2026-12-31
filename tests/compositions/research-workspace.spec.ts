@@ -223,14 +223,10 @@ test.describe("research workspace composition", () => {
         const securitySearch = page.locator(
             '[data-test="secsearch-root"]:visible',
         );
-        const instrumentButton = securitySearch.getByTestId(
-            "secsearch-select-instrument-001",
-        );
-        await expect(instrumentButton).toBeVisible({ timeout: 15000 });
-        await instrumentButton.locator("button").click();
+        await expect(page.getByTestId("wframe-readonly")).toBeVisible();
         await expect(
-            securitySearch.getByTestId("secsearch-selected"),
-        ).toContainText("Alpha Holdings");
+            page.locator('[data-test="wframe-content"][inert]'),
+        ).toBeVisible();
         await expect(page.getByText("AA-")).toHaveCount(0);
         await expect(page.getByText("2.4%")).toHaveCount(0);
         await expect(page.getByText("Core Equity Model")).toHaveCount(0);

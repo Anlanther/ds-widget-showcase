@@ -95,7 +95,11 @@ export class ShellNavigationStore {
             const tabs: ShellTab[] = [];
             for (const appId of openAppIds) {
                 const card = cards.get(appId);
-                if (card) {
+                if (
+                    card &&
+                    this.access.appDecision(card.id).level !== "locked" &&
+                    this.access.appDecision(card.id).level !== "hidden"
+                ) {
                     tabs.push(createAppTab(card));
                 }
             }
@@ -195,6 +199,20 @@ export class ShellNavigationStore {
         if (this.navigationLock.locked()) {
             return this.lockedResult();
         }
+        const appDecision = this.access.appDecision(appId);
+        if (appDecision.level === "hidden") {
+            return {
+                ok: false,
+                reason:
+                    appDecision.reason ?? `App "${appId}" is not available.`,
+            };
+        }
+        if (appDecision.level === "locked") {
+            return {
+                ok: false,
+                reason: appDecision.reason ?? `App "${appId}" is locked.`,
+            };
+        }
         return this.openAppInternal(appId, options);
     }
 
@@ -257,7 +275,14 @@ export class ShellNavigationStore {
             return;
         }
         const cards = new Map(
-            this.appCatalog.cards().map((card) => [card.id, card]),
+            this.appCatalog
+                .cards()
+                .filter(
+                    (card) =>
+                        this.access.appDecision(card.id).level !== "locked" &&
+                        this.access.appDecision(card.id).level !== "hidden",
+                )
+                .map((card) => [card.id, card]),
         );
         const remainingAppIds = openAppIds.filter((id) => cards.has(id));
         if (remainingAppIds.length === openAppIds.length) {
@@ -332,6 +357,7 @@ export class ShellNavigationStore {
         let previousCatalog: ShellCatalogIdSnapshot | null = null;
         effect(
             () => {
+                this.access.effectiveAccess();
                 if (!this.appCatalog.loaded()) {
                     return;
                 }
@@ -386,12 +412,19 @@ export class ShellNavigationStore {
         current: ShellCatalogIdSnapshot,
     ): void {
         const removed = removedShellCatalogIds(previous, current);
+        const access = this.access.effectiveAccess();
         for (const workspaceId of removed.workspaceIds) {
+            if (access.workspaces[workspaceId]?.level === "hidden") {
+                continue;
+            }
             this.store.removeWorkspace(workspaceId);
             this.widgetStateStore.removeWorkspace(workspaceId);
             this.workspaceSelection.clearWorkspace(workspaceId);
         }
         for (const appId of removed.appIds) {
+            if (this.access.appDecision(appId).level === "hidden") {
+                continue;
+            }
             this.appChannels.removeApp(appId);
         }
     }
@@ -417,6 +450,28 @@ export class ShellNavigationStore {
                 ok: false,
                 reason: `Workspace "${options.workspaceId}" was not found in ${card.name}.`,
             };
+        }
+        if (workspace) {
+            const workspaceDecision = this.access.workspaceDecision(
+                appId,
+                workspace.id,
+            );
+            if (workspaceDecision.level === "hidden") {
+                return {
+                    ok: false,
+                    reason:
+                        workspaceDecision.reason ??
+                        `Workspace "${workspace.id}" is not available.`,
+                };
+            }
+            if (workspaceDecision.level === "locked") {
+                return {
+                    ok: false,
+                    reason:
+                        workspaceDecision.reason ??
+                        `Workspace "${workspace.id}" is locked.`,
+                };
+            }
         }
         if (!this.openAppIdsState().includes(appId)) {
             this.openAppIdsState.update((ids) => [...ids, appId]);
@@ -482,7 +537,15 @@ export class ShellNavigationStore {
             this.redirectToDefault();
             return;
         }
-        this.openAppInternal(card.id, { navigate: false });
+        const decision = this.access.appDecision(card.id);
+        if (decision.level === "hidden" || decision.level === "locked") {
+            this.redirectToDefault();
+            return;
+        }
+        const result = this.openAppInternal(card.id, { navigate: false });
+        if (!result.ok) {
+            this.redirectToDefault();
+        }
     }
 
     private navigateToTab(tabId: string): void {

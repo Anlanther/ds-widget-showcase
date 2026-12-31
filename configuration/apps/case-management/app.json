@@ -1,6 +1,7 @@
 {
     "id": "builtin:case-management",
     "slug": "case-management",
+    "ownerProjectId": "research-task-routing",
     "name": "Case Management",
     "description": "Orchestrate cases and SLA queues across research, risk and reporting teams.",
     "category": "Workflow",

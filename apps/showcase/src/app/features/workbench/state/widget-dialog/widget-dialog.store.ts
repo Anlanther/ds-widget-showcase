@@ -71,14 +71,22 @@ export class WidgetDialogStore {
             const selectedId = this.workspaceSelection.selectedWorkspaceId(
                 tab.id,
             );
+            const appId = appIdForTabId(tab.id);
+            const accessible = tab.workspaces.filter((workspace) => {
+                const level = this.access.workspaceDecision(
+                    appId,
+                    workspace.id,
+                ).level;
+                return level !== "hidden" && level !== "locked";
+            });
             const workspace =
-                tab.workspaces.find((item) => item.id === selectedId) ??
-                tab.workspaces[0];
+                accessible.find((item) => item.id === selectedId) ??
+                accessible[0];
             if (!workspace) {
                 return undefined;
             }
             return {
-                appId: appIdForTabId(tab.id),
+                appId,
                 workspaceId: workspace.id,
             };
         },
@@ -143,7 +151,7 @@ export class WidgetDialogStore {
             active.workspaceId,
             payload.widgetType,
         );
-        if (decision.level === "hidden") {
+        if (decision.level === "hidden" || decision.level === "locked") {
             return {
                 ok: false,
                 reason:
@@ -151,6 +159,7 @@ export class WidgetDialogStore {
                     `Widget "${payload.widgetType}" is not available in this workspace.`,
             };
         }
+        const readOnly = decision.level === "readOnly";
         const widgetId = `dialog:${createUuid()}`;
         const metadata = entry.metadata;
         const widget: WorkspaceWidget = {
@@ -192,6 +201,7 @@ export class WidgetDialogStore {
             maximized: false,
             movable: payload.movable ?? true,
             confirmClose: payload.confirmClose ?? false,
+            readOnly,
         };
         this.finalized.delete(this.instanceKey(instance));
         this.instancesState.update((items) => [...items, instance]);

@@ -21,6 +21,7 @@ export interface WidgetDialogInstance {
     readonly maximized: boolean;
     readonly movable: boolean;
     readonly confirmClose: boolean;
+    readonly readOnly: boolean;
 }
 
 export interface NormalizedWidgetDialogRequest {

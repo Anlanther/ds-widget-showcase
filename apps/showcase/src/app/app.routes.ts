@@ -1,6 +1,7 @@
 import type { Route } from "@angular/router";
 import { authGuard } from "./core/auth/auth.guard";
 import { ShowcaseHostBridge } from "./core/host/showcase-host-bridge";
+import { AccessPolicyStore } from "./core/state/access-policy.store";
 import { authRoutes } from "./features/auth/auth.routes";
 import { AppCatalogStore } from "./features/apps/state/app-catalog/app-catalog.store";
 import { AppCategoriesStore } from "./features/apps/state/app-categories/app-categories.store";
@@ -27,6 +28,7 @@ export const appRoutes: Route[] = [
             WorkspaceSelectionStore,
             AppChannelStore,
             WidgetDialogStore,
+            AccessPolicyStore,
             AppCatalogStore,
             AppCategoriesStore,
             UserAppsStore,

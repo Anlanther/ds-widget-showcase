@@ -36,6 +36,12 @@ test.describe("admin-only shell tabs", () => {
         await page.getByTestId("shell-tab-compositions").click();
         await expect(page.getByTestId("composer-heading")).toBeVisible();
 
+        await page.getByTestId("shell-tab-access").click();
+        await expect(page.getByTestId("access-heading")).toBeVisible();
+        await expect(
+            page.getByTestId("access-edit-app-console-lab"),
+        ).toBeVisible();
+
         await page.getByTestId("shell-tab-widget-lifecycle").click();
         await expect(page.getByTestId("lifecycle-heading")).toBeVisible();
     });
@@ -49,6 +55,13 @@ test.describe("admin-only shell tabs", () => {
             await page.goto(APP_URLS.root);
             await authorizePage.signInAs(persona.id);
             await expect(page.getByTestId("apps-heading")).toBeVisible();
+            await expect(page.getByTestId("app-card-console-lab")).toHaveCount(
+                0,
+            );
+
+            await page.goto(APP_URLS.consoleLab);
+            await expect(page).toHaveURL(/\/apps$/);
+            await expect(page.getByTestId("apps-heading")).toBeVisible();
 
             await shellPage.expectAdminTabs(false);
             await shellPage.openUserMenu();
@@ -56,6 +69,10 @@ test.describe("admin-only shell tabs", () => {
             await shellPage.closeUserMenu();
 
             await page.goto(APP_URLS.compositions);
+            await expect(page).toHaveURL(/\/apps$/);
+            await expect(page.getByTestId("apps-heading")).toBeVisible();
+
+            await page.goto(APP_URLS.access);
             await expect(page).toHaveURL(/\/apps$/);
             await expect(page.getByTestId("apps-heading")).toBeVisible();
 

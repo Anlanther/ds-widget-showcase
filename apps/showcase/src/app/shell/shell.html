@@ -49,6 +49,12 @@
                 (openApp)="onOpenApp($event)"
             />
         </main>
+        } @case ("access") {
+        <main class="shell__page">
+            @if (isWorkspaceAdmin()) {
+            <app-access-page />
+            }
+        </main>
         } @case ("compositions") {
         <main class="shell__page">
             @if (isWorkspaceAdmin()) {

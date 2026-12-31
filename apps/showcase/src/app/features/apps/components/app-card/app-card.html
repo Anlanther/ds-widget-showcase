@@ -33,6 +33,14 @@
             }}</span
         >
     </ds-inline>
+    } @if (app().readOnly) {
+    <ds-inline class="app-card__readonly" [gap]="1">
+        <ds-badge variant="outline" size="sm" label="Read-only" />
+        <span
+            >{{ app().readOnlyReason ?? "This app is read-only for your
+            session." }}</span
+        >
+    </ds-inline>
     } @if (app().reason) {
     <ds-inline class="app-card__reason" [gap]="1">
         <ds-icon name="sparkles" size="xs" />
@@ -62,9 +70,17 @@
             <ds-icon [name]="app().metaIcon" size="xs" />
             {{ app().meta }}
         </ds-inline>
-        @if (editable() || removable()) {
+        @if (editable() || removable() || accessEditable()) {
         <ds-inline [gap]="1" class="app-card__footer-actions">
-            @if (editable()) {
+            @if (accessEditable()) {
+            <ds-icon-button
+                [attr.data-test]="'app-card-access-' + app().slug"
+                icon="lock"
+                size="sm"
+                [label]="'Access for ' + app().name"
+                (clicked)="accessRequested.emit()"
+            />
+            } @if (editable()) {
             <ds-icon-button
                 [attr.data-test]="'app-card-edit-' + app().slug"
                 icon="edit"

@@ -1,6 +1,7 @@
 {
     "id": "builtin:portfolio-desk",
     "slug": "portfolio-desk",
+    "ownerProjectId": "portfolio-exposure",
     "name": "Portfolio Desk",
     "description": "Private portfolio workspace for exposure monitoring.",
     "category": "Portfolio",

@@ -1,6 +1,7 @@
 {
     "id": "builtin:data-catalog",
     "slug": "data-catalog",
+    "ownerProjectId": "data-catalog",
     "name": "Data Catalog",
     "description": "Govern issuer, ratings and reference data across research and portfolio domains.",
     "category": "Data Governance",

@@ -34,6 +34,7 @@ function validSeed(overrides = {}) {
     return {
         id: "builtin:example",
         slug: "example",
+        ownerProjectId: "showcase-examples",
         name: "Example",
         description: "Example app",
         category: "Risk",
@@ -127,7 +128,9 @@ test("rejects invalid app category registry payloads", () => {
         }),
     );
     assert.ok(
-        invalidKeys.errors.some((error) => /id must be a kebab-case/.test(error)),
+        invalidKeys.errors.some((error) =>
+            /id must be a kebab-case/.test(error),
+        ),
     );
     assert.ok(
         invalidKeys.errors.some((error) =>
@@ -172,9 +175,14 @@ test("loads configured app seeds with canonical categories", () => {
     assert.deepEqual(errors, []);
     assert.ok(apps.length > 0);
     const { registry } = readAppCategoryRegistry();
-    const labels = new Set(registry.categories.map((category) => category.label));
+    const labels = new Set(
+        registry.categories.map((category) => category.label),
+    );
     for (const app of apps) {
-        assert.ok(labels.has(app.category), `non-canonical category ${app.category}`);
+        assert.ok(
+            labels.has(app.category),
+            `non-canonical category ${app.category}`,
+        );
     }
     assert.equal(
         apps.find((app) => app.slug === "analytics-workbench")?.category,

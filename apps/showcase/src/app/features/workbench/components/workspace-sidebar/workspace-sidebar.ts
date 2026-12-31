@@ -19,6 +19,7 @@ import {
     clampWorkspaceSidebarWidth,
 } from "../../constants/workspace-sidebar.constants";
 import type { AppChannelSelection } from "@interop/interop";
+import type { AccessDecision } from "../../../../core/state/access.model";
 import type { WorkspaceConfig } from "../../models/workbench.model";
 import { ChannelSelector } from "../channel-selector/channel-selector";
 
@@ -54,17 +55,22 @@ export class WorkspaceSidebar {
     readonly drawer = input(false);
     readonly canManageWidgets = input(false);
     readonly canManageWorkspaces = input(false);
+    readonly canManageAccess = input(false);
     readonly canSwitchAppChannel = input(false);
     readonly channel = input.required<AppChannelSelection>();
     readonly widgetMenuOpen = input(false);
     readonly scrollLayout = input(false);
     readonly layoutSaving = input(false);
+    readonly workspaceAccess = input<Readonly<Record<string, AccessDecision>>>(
+        {},
+    );
 
     readonly workspaceSelect = output<WorkspaceConfig>();
     readonly widgetMenuToggle = output<void>();
     readonly scrollLayoutChange = output<boolean>();
     readonly addWorkspace = output<void>();
     readonly editWorkspace = output<void>();
+    readonly workspaceAccessRequested = output<void>();
     readonly deleteWorkspace = output<void>();
     readonly channelSelect = output<AppChannelSelection>();
 
@@ -74,7 +80,10 @@ export class WorkspaceSidebar {
         debugName: "workspaceSidebar.resizing",
     });
     protected readonly showActions = computed(
-        () => this.canManageWidgets() || this.canManageWorkspaces(),
+        () =>
+            this.canManageWidgets() ||
+            this.canManageWorkspaces() ||
+            this.canManageAccess(),
         { debugName: "workspaceSidebar.showActions" },
     );
     protected readonly canDeleteWorkspace = computed(
@@ -90,16 +99,35 @@ export class WorkspaceSidebar {
     );
     protected readonly navItems = computed<readonly DsNavItem[]>(
         () =>
-            this.workspaces().map((workspace) => ({
-                id: workspace.id,
-                label: workspace.label,
-                icon: workspace.icon,
-                description: workspace.description,
-                badge: workspace.badge,
-                badgeVariant: workspace.badgeVariant,
-                ariaLabel: workspace.label,
-                testId: `wsidebar-nav-${workspace.id.split(":").pop() ?? workspace.id}`,
-            })),
+            this.workspaces().map((workspace) => {
+                const decision = this.workspaceAccess()[workspace.id];
+                const locked = decision?.level === "locked";
+                const hidden = decision?.level === "hidden";
+                const readOnly = decision?.level === "readOnly";
+                return {
+                    id: workspace.id,
+                    label: workspace.label,
+                    icon: workspace.icon,
+                    description: locked
+                        ? (decision?.reason ?? workspace.description)
+                        : workspace.description,
+                    badge:
+                        workspace.badge ??
+                        (locked
+                            ? "Locked"
+                            : readOnly
+                              ? "Read-only"
+                              : undefined),
+                    badgeVariant:
+                        workspace.badgeVariant ??
+                        (locked ? "warning" : readOnly ? "outline" : undefined),
+                    ariaLabel: locked
+                        ? `${workspace.label} is locked`
+                        : workspace.label,
+                    disabled: locked || hidden,
+                    testId: `wsidebar-nav-${workspace.id.split(":").pop() ?? workspace.id}`,
+                };
+            }),
         { debugName: "workspaceSidebar.navItems" },
     );
 
@@ -156,6 +184,13 @@ export class WorkspaceSidebar {
             return;
         }
         this.editWorkspace.emit();
+    }
+
+    protected onWorkspaceAccessRequested(): void {
+        if (!this.canManageAccess()) {
+            return;
+        }
+        this.workspaceAccessRequested.emit();
     }
 
     protected onDeleteWorkspace(): void {

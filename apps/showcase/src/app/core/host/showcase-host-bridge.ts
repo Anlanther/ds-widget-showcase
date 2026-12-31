@@ -1,7 +1,13 @@
 import { DestroyRef, Injectable, computed, inject } from "@angular/core";
 import { DsSnackbarService } from "@design-system/overlays";
-import { HostCommandService, HostCommandType } from "@interop/interop";
+import {
+    HostAccessAdminService,
+    HostCommandService,
+    HostCommandType,
+} from "@interop/interop";
 import type {
+    HostAccessAdminHandler,
+    HostAccessPolicy,
     HostAppTarget,
     HostCommand,
     HostCommandHandler,
@@ -11,6 +17,9 @@ import type {
     HostNotificationVariant,
 } from "@interop/interop";
 import { appTabId } from "../state/app-identity";
+import { AccessService } from "../state/access.service";
+import { AccessPolicyStore } from "../state/access-policy.store";
+import type { AccessPolicy } from "../state/access-policy.model";
 import { createAppTab } from "../../shell/models/shell-tab.model";
 import { ShellNavigationStore } from "../../shell/state/shell-navigation.store";
 import { AppCatalogStore } from "../../features/apps/state/app-catalog/app-catalog.store";
@@ -45,8 +54,11 @@ const NOTIFICATION_SURFACES: ReadonlySet<string> = new Set([
 export class ShowcaseHostBridge implements HostCommandHandler {
     private readonly destroyRef = inject(DestroyRef);
     private readonly hostCommands = inject(HostCommandService);
+    private readonly hostAccess = inject(HostAccessAdminService);
+    private readonly accessPolicies = inject(AccessPolicyStore);
     private readonly navigation = inject(ShellNavigationStore);
     private readonly appCatalog = inject(AppCatalogStore);
+    private readonly access = inject(AccessService);
     private readonly navigationLock = inject(NavigationLockService);
     private readonly notifications = inject(NotificationCenterService);
     private readonly snackbar = inject(DsSnackbarService);
@@ -54,27 +66,60 @@ export class ShowcaseHostBridge implements HostCommandHandler {
 
     readonly apps = computed<readonly HostAppTarget[]>(() => {
         const openTabs = this.navigation.openTabs();
-        return this.appCatalog.cards().map((card) => {
-            const tabId = appTabId(card.id);
-            const openTab = openTabs.find((tab) => tab.id === tabId);
-            const workspaces =
-                openTab?.workspaces ?? createAppTab(card).workspaces;
-            return {
-                appId: card.id,
-                name: card.name,
-                icon: card.icon,
-                workspaces: workspaces.map((workspace) => ({
-                    id: workspace.id,
-                    label: workspace.label,
-                })),
-            };
-        });
+        return this.appCatalog
+            .cards()
+            .filter((card) => {
+                const level = this.access.appDecision(card.id).level;
+                return level !== "hidden" && level !== "locked";
+            })
+            .map((card) => {
+                const tabId = appTabId(card.id);
+                const openTab = openTabs.find((tab) => tab.id === tabId);
+                const workspaces =
+                    openTab?.workspaces ?? createAppTab(card).workspaces;
+                return {
+                    appId: card.id,
+                    name: card.name,
+                    icon: card.icon,
+                    workspaces: workspaces
+                        .filter((workspace) => {
+                            const level = this.access.workspaceDecision(
+                                card.id,
+                                workspace.id,
+                            ).level;
+                            return level !== "hidden" && level !== "locked";
+                        })
+                        .map((workspace) => ({
+                            id: workspace.id,
+                            label: workspace.label,
+                        })),
+                };
+            });
     });
     readonly navigationLocked = this.navigationLock.locked;
 
     constructor() {
-        const disconnect = this.hostCommands.connect(this);
-        this.destroyRef.onDestroy(disconnect);
+        const disconnectCommands = this.hostCommands.connect(this);
+        const accessHandler: HostAccessAdminHandler = {
+            loaded: this.accessPolicies.loaded,
+            loading: this.accessPolicies.loading,
+            saving: this.accessPolicies.saving,
+            error: this.accessPolicies.error,
+            revision: this.accessPolicies.revision,
+            policies: this.accessPolicies.policies,
+            targets: this.accessPolicies.targets,
+            principals: this.accessPolicies.principals,
+            savePolicy: (policy: HostAccessPolicy) =>
+                this.accessPolicies.savePolicy(policy as AccessPolicy),
+            removePolicy: (policyId: string) =>
+                this.accessPolicies.removePolicy(policyId),
+            reload: () => this.accessPolicies.reload(),
+        };
+        const disconnectAccess = this.hostAccess.connect(accessHandler);
+        this.destroyRef.onDestroy(() => {
+            disconnectCommands();
+            disconnectAccess();
+        });
     }
 
     execute(command: HostCommand): HostCommandResult {
@@ -82,6 +127,12 @@ export class ShowcaseHostBridge implements HostCommandHandler {
             case HostCommandType.AppOpen:
                 return this.openApp(command.appId, command.workspaceId);
             case HostCommandType.NavigationSetLocked:
+                if (!this.access.isWorkspaceAdmin()) {
+                    return {
+                        ok: false,
+                        reason: "Navigation locking requires the workspace-admin role.",
+                    };
+                }
                 this.navigationLock.setLocked(command.locked);
                 return { ok: true };
             case HostCommandType.NotificationShow:

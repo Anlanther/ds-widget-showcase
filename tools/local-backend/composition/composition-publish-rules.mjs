@@ -1,4 +1,7 @@
-import { isNonEmptyString, isRecord } from "../../shared/validation/validation.mjs";
+import {
+    isNonEmptyString,
+    isRecord,
+} from "../../shared/validation/validation.mjs";
 import { appWorkspaceId } from "../catalog.mjs";
 
 function decisionLevel(access, id) {
@@ -43,8 +46,17 @@ export function publishAccessErrors({ definition, session, apps }) {
         const widgetDecisions = isRecord(session?.access?.widgets)
             ? session.access.widgets[workspaceId]
             : undefined;
+        const globalWidgetDecisions = isRecord(session?.access?.globalWidgets)
+            ? session.access.globalWidgets
+            : undefined;
         for (const widgetType of workspace.widgetTypes ?? []) {
-            const widgetLevel = decisionLevel(widgetDecisions, widgetType);
+            const scopedLevel = decisionLevel(widgetDecisions, widgetType);
+            const globalLevel = decisionLevel(
+                globalWidgetDecisions,
+                widgetType,
+            );
+            const widgetLevel =
+                scopedLevel === "visible" ? globalLevel : scopedLevel;
             if (widgetLevel !== "visible") {
                 errors.push(
                     `Widget type "${widgetType}" in workspace "${workspaceKey}" is restricted for this session.`,

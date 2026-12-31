@@ -46,6 +46,7 @@ export class RemoteWidget {
     readonly maximized = input<boolean>(false);
     readonly canMaximize = input<boolean>(false);
     readonly canClose = input<boolean>(false);
+    readonly readOnly = input<boolean>(false);
     readonly dialog = input<WidgetDialogInputs | undefined>(undefined);
 
     readonly action = output<WidgetAction>();
@@ -56,8 +57,12 @@ export class RemoteWidget {
     readonly toggleMaximize = output<void>();
     readonly moveStart = output<PointerEvent>();
 
-    private readonly forwardAction: WidgetActionHandler = (action) =>
+    private readonly forwardAction: WidgetActionHandler = (action) => {
+        if (this.readOnly()) {
+            return;
+        }
         this.action.emit(action);
+    };
 
     protected readonly unavailableEntry = computed(() => {
         const entry = this.catalog.entryFor(this.type());
@@ -121,6 +126,7 @@ export class RemoteWidget {
                 workspaceId: this.workspaceId(),
                 appId: this.appId(),
                 onAction: this.forwardAction,
+                readOnly: this.readOnly(),
                 ...(dialog ? { dialog } : {}),
             };
             return { host: inputs };

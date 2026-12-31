@@ -1,0 +1,24 @@
+{
+    "id": "builtin:interopability-test",
+    "slug": "interopability-test",
+    "ownerProjectId": "showcase-examples",
+    "name": "Interopability Test",
+    "description": "Send, receive, and log messages together across one workspace.",
+    "category": "Messaging",
+    "tags": ["messaging", "pub-sub", "test"],
+    "icon": "layers",
+    "iconTone": "primary",
+    "workspaces": [
+        {
+            "key": "workspace",
+            "label": "Interopability Test",
+            "icon": "layers",
+            "description": "Send, receive, and log messages together across one workspace.",
+            "widgetTypes": [
+                "send-message",
+                "receive-message",
+                "message-logger"
+            ]
+        }
+    ]
+}

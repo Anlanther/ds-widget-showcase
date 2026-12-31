@@ -1,6 +1,7 @@
 {
     "id": "builtin:research-workspace",
     "slug": "research-workspace",
+    "ownerProjectId": "issuer-research",
     "name": "Research Workspace",
     "description": "Research workspace combining issuer research and portfolio exposure widgets.",
     "category": "Research",

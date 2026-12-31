@@ -1,6 +1,7 @@
 {
     "id": "builtin:research-task-routing",
     "slug": "research-task-routing",
+    "ownerProjectId": "research-task-routing",
     "name": "Research Task Routing",
     "description": "Route research tasks across screening and portfolio follow-up workspaces.",
     "category": "Workflow",

@@ -4,6 +4,8 @@
     [class.widget-frame--preview]="variant() === 'preview'"
     [class.widget-frame--collapsed]="isCollapsed()"
     [class.widget-frame--transparent]="transparentBackground()"
+    [class.widget-frame--readonly]="readOnly()"
+    [attr.aria-readonly]="readOnly() ? 'true' : null"
     data-test="wframe-shell"
     [attr.data-variant]="variant()"
     [attr.data-collapsed]="isCollapsed() ? 'true' : null"
@@ -47,6 +49,15 @@
                 [dot]="badgeVariant() === 'success'"
             >
                 {{ badge() }}
+            </ds-badge>
+            } @if (readOnly()) {
+            <ds-badge
+                class="widget-frame__readonly"
+                data-test="wframe-readonly"
+                size="sm"
+                variant="outline"
+            >
+                Read-only
             </ds-badge>
             }
             <div class="widget-frame__heading-actions">
@@ -180,6 +191,8 @@
         <div
             class="widget-frame__content"
             data-test="wframe-content"
+            [attr.inert]="readOnly() ? '' : null"
+            [attr.aria-readonly]="readOnly() ? 'true' : null"
             [id]="contentId"
         >
             <ng-content />

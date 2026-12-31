@@ -7,6 +7,7 @@ import {
 import { createCatalogRoutes } from "../catalog/catalog-routes.mjs";
 import { createCompositionRoutes } from "../composition/composition-routes.mjs";
 import { createOAuthRoutes } from "../auth/oauth-routes.mjs";
+import { createAccessPolicyRoutes } from "../auth/access-policy-routes.mjs";
 import { createProjectRoutes } from "../catalog/project-routes.mjs";
 import { createReleaseRoutes } from "../release/release-routes.mjs";
 import { createUserRoutes } from "../auth/user-routes.mjs";
@@ -72,6 +73,7 @@ export function createRequestHandler(store, oauth) {
             },
         },
         ...createOAuthRoutes({ store, oauth, getSession }),
+        ...createAccessPolicyRoutes({ store, requireSession }),
         ...createCatalogRoutes({ store, requireSession }),
         ...createCompositionRoutes({ store, requireSession }),
         ...createProjectRoutes({ requireSession }),

@@ -1,6 +1,7 @@
 {
     "id": "builtin:analytics-workbench",
     "slug": "analytics-workbench",
+    "ownerProjectId": "analytics-workbench",
     "name": "Analytics Workbench",
     "description": "Compose cross-domain dashboards and research views for analytics reporting.",
     "category": "Analytics",

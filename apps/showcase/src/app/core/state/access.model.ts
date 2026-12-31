@@ -20,6 +20,7 @@ export interface WorkspaceCapabilities {
     readonly manageWidgets: boolean;
     readonly manageWorkspaces: boolean;
     readonly manageApps: boolean;
+    readonly manageAccess: boolean;
     readonly switchAppChannel: boolean;
 }
 
@@ -27,6 +28,7 @@ export const NO_WORKSPACE_CAPABILITIES: WorkspaceCapabilities = {
     manageWidgets: false,
     manageWorkspaces: false,
     manageApps: false,
+    manageAccess: false,
     switchAppChannel: false,
 };
 
@@ -34,7 +36,7 @@ export function isUserRole(value: unknown): value is UserRole {
     return typeof value === "string" && USER_ROLES.includes(value as UserRole);
 }
 
-export type AccessLevel = "visible" | "locked" | "hidden";
+export type AccessLevel = "visible" | "readOnly" | "locked" | "hidden";
 
 export interface AccessDecision {
     readonly level: AccessLevel;
@@ -47,6 +49,7 @@ export interface EffectiveAccess {
     readonly widgets: Readonly<
         Record<string, Readonly<Record<string, AccessDecision>>>
     >;
+    readonly globalWidgets: Readonly<Record<string, AccessDecision>>;
 }
 
 export const VISIBLE_ACCESS: AccessDecision = { level: "visible" };
@@ -55,12 +58,14 @@ export const EMPTY_ACCESS: EffectiveAccess = {
     apps: {},
     workspaces: {},
     widgets: {},
+    globalWidgets: {},
 };
 
 const ACCESS_WEIGHT: Readonly<Record<AccessLevel, number>> = {
     visible: 0,
-    locked: 1,
-    hidden: 2,
+    readOnly: 1,
+    locked: 2,
+    hidden: 3,
 };
 
 export function combineAccess(

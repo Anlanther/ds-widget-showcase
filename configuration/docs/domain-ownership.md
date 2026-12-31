@@ -21,22 +21,22 @@ The registry check validates that every root spec is assigned to at least one su
 Production approval is never implicit: an environment listed in `supportedEnvironments` must declare explicit approver teams in `releaseApprovers`.
 Those approver teams authorize environment pointer promotion and rollback through the release model in [widget-release-model.md](./widget-release-model.md).
 
-| Project ID              | Domain                 | Maintainer team             | Owned artefacts                                                                                                            |
-| ----------------------- | ---------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `showcase-examples`     | `core`                 | `team-core`                 | Core example widgets, generic toolkits and showcase host samples                                                           |
-| `issuer-research`       | `investment-research`  | `team-investment-research`  | `security-search`, `credit-ratings` widgets, `@research-service/research-service` and shared `@widget-kit/instrument`      |
-| `portfolio-exposure`    | `portfolio-management` | `team-portfolio-management` | `portfolio-exposure` widget and `@portfolio-service/portfolio-service`                                                     |
-| `order-execution`       | `trading-execution`    | `team-trading-execution`    | `order-blotter` widget, the seeded `trading-execution` app and `@order-service/order-service`                              |
-| `research-task-routing` | `workflow-automation`  | `team-workflow-automation`  | Workflow owner for the seeded `research-task-routing` and `case-management` compositions and apps, with no widget releases |
-| `client-reporting`      | `client-reporting`     | `team-client-reporting`     | Workflow owner for the seeded `client-reporting` composition and app, with no widget releases                              |
-| `operational-risk`      | `risk-management`      | `team-risk-management`      | Workflow owner for the seeded `operational-risk` composition and app, with no widget releases                              |
-| `regulatory-filings`    | `regulatory-reporting` | `team-regulatory-reporting` | Workflow owner for the seeded `regulatory-filings` composition and app, with no widget releases                            |
-| `finance-ledger`        | `finance-accounting`   | `team-finance-accounting`   | Workflow owner for the seeded `finance-ledger` composition and app, with no widget releases                                |
-| `treasury-ops`          | `treasury-capital`     | `team-treasury-capital`     | Workflow owner for the seeded `treasury-ops` composition and app, with no widget releases                                  |
-| `people-rewards`        | `people-rewards`       | `team-people-rewards`       | Workflow owner for the seeded `people-rewards` composition and app, with no widget releases                                |
-| `employee-directory`    | `people-rewards`       | `team-people-rewards`       | `@user-directory-service/user-directory-service` for employee and team lookups, desk staffing views and reviewer discovery |
-| `data-catalog`          | `data-governance`      | `team-data-governance`      | Workflow owner for the seeded `data-catalog` composition and app, with no widget releases                                  |
-| `analytics-workbench`   | `analytics-reporting`  | `team-analytics-reporting`  | Workflow owner for the seeded `analytics-workbench` composition and app, with no widget releases                           |
+| Project ID              | Domain                 | Maintainer team             | Owned artefacts                                                                                                                                     |
+| ----------------------- | ---------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `showcase-examples`     | `core`                 | `team-core`                 | Core example widgets, generic toolkits, showcase host samples, and the seeded demo apps (`interopability-test`, `console-lab`, `orders`, `ai-chat`) |
+| `issuer-research`       | `investment-research`  | `team-investment-research`  | `security-search`, `credit-ratings` widgets, `@research-service/research-service` and shared `@widget-kit/instrument`                               |
+| `portfolio-exposure`    | `portfolio-management` | `team-portfolio-management` | `portfolio-exposure` widget and `@portfolio-service/portfolio-service`                                                                              |
+| `order-execution`       | `trading-execution`    | `team-trading-execution`    | `order-blotter` widget, the seeded `trading-execution` app and `@order-service/order-service`                                                       |
+| `research-task-routing` | `workflow-automation`  | `team-workflow-automation`  | Workflow owner for the seeded `research-task-routing` and `case-management` compositions and apps, with no widget releases                          |
+| `client-reporting`      | `client-reporting`     | `team-client-reporting`     | Workflow owner for the seeded `client-reporting` composition and app, with no widget releases                                                       |
+| `operational-risk`      | `risk-management`      | `team-risk-management`      | Workflow owner for the seeded `operational-risk` composition and app, with no widget releases                                                       |
+| `regulatory-filings`    | `regulatory-reporting` | `team-regulatory-reporting` | Workflow owner for the seeded `regulatory-filings` composition and app, with no widget releases                                                     |
+| `finance-ledger`        | `finance-accounting`   | `team-finance-accounting`   | Workflow owner for the seeded `finance-ledger` composition and app, with no widget releases                                                         |
+| `treasury-ops`          | `treasury-capital`     | `team-treasury-capital`     | Workflow owner for the seeded `treasury-ops` composition and app, with no widget releases                                                           |
+| `people-rewards`        | `people-rewards`       | `team-people-rewards`       | Workflow owner for the seeded `people-rewards` composition and app, with no widget releases                                                         |
+| `employee-directory`    | `people-rewards`       | `team-people-rewards`       | `@user-directory-service/user-directory-service` for employee and team lookups, desk staffing views and reviewer discovery                          |
+| `data-catalog`          | `data-governance`      | `team-data-governance`      | Workflow owner for the seeded `data-catalog` composition and app, with no widget releases                                                           |
+| `analytics-workbench`   | `analytics-reporting`  | `team-analytics-reporting`  | Workflow owner for the seeded `analytics-workbench` composition and app, with no widget releases                                                    |
 
 Team IDs in the registry are fixture identifiers for local validation; real deployments require environment approver mappings that resolve to real review teams.
 Workflow maintainers are the `maintainers` and `reviewers` teams of the project named by a composition's `ownerProjectId`.

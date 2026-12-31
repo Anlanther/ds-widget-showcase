@@ -172,6 +172,21 @@ export class AuthService {
         }
     }
 
+    async refreshSession(): Promise<AuthSession | null> {
+        try {
+            const session = await this.oauth.validateSession();
+            if (session) {
+                this.sessionState.set(session);
+                this.statusState.set("authenticated");
+                this.errorState.set(null);
+            }
+            return session;
+        } catch (error: unknown) {
+            this.errorState.set(toErrorMessage(error));
+            return null;
+        }
+    }
+
     async logout(returnUrl: string): Promise<UrlTree> {
         try {
             await this.oauth.revokeSession();

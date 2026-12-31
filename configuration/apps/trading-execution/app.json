@@ -1,6 +1,7 @@
 {
     "id": "builtin:trading-execution",
     "slug": "trading-execution",
+    "ownerProjectId": "order-execution",
     "name": "Trading Execution",
     "description": "Review the order blotter and execution progress for a trading desk.",
     "category": "Trading",

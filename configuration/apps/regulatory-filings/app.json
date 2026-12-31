@@ -1,6 +1,7 @@
 {
     "id": "builtin:regulatory-filings",
     "slug": "regulatory-filings",
+    "ownerProjectId": "regulatory-filings",
     "name": "Regulatory Filings",
     "description": "Assemble exposure, charts and filing data for regulatory submissions.",
     "category": "Regulatory",

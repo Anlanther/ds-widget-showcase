@@ -18,3 +18,26 @@
     background: transparent;
     box-shadow: none;
 }
+
+.workspace-widget-slot__locked {
+    @include ds.surface();
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ds-space-2);
+    height: 100%;
+    min-height: var(--ds-space-16);
+    padding: var(--ds-space-4);
+    color: var(--ds-color-text-muted);
+    text-align: center;
+}
+
+.workspace-widget-slot__locked-name {
+    color: var(--ds-color-text);
+    font-weight: 600;
+}
+
+.workspace-widget-slot__locked-reason {
+    font-size: var(--ds-font-size-sm);
+}

@@ -77,7 +77,10 @@ function isAccessDecision(value: unknown): value is AccessDecision {
     }
     const level = value["level"];
     return (
-        (level === "visible" || level === "locked" || level === "hidden") &&
+        (level === "visible" ||
+            level === "readOnly" ||
+            level === "locked" ||
+            level === "hidden") &&
         (value["reason"] === undefined || typeof value["reason"] === "string")
     );
 }
@@ -97,7 +100,8 @@ function isEffectiveAccess(value: unknown): value is EffectiveAccess {
         isDecisionRecord(value["apps"]) &&
         isDecisionRecord(value["workspaces"]) &&
         isRecord(widgets) &&
-        Object.values(widgets).every(isDecisionRecord)
+        Object.values(widgets).every(isDecisionRecord) &&
+        isDecisionRecord(value["globalWidgets"])
     );
 }
 
@@ -109,6 +113,7 @@ function isWorkspaceCapabilities(
         typeof value["manageWidgets"] === "boolean" &&
         typeof value["manageWorkspaces"] === "boolean" &&
         typeof value["manageApps"] === "boolean" &&
+        typeof value["manageAccess"] === "boolean" &&
         typeof value["switchAppChannel"] === "boolean"
     );
 }

@@ -66,6 +66,9 @@ export class WorkspaceGrid {
                     {
                         widget,
                         locked: decision.level === "locked",
+                        readOnly: decision.level === "readOnly",
+                        lockReason: decision.reason,
+                        readOnlyReason: decision.reason,
                         collapsed:
                             !frame.hideHeader &&
                             this.collapse.isCollapsed(widget.type),

@@ -21,6 +21,9 @@ test.describe("showcase console", () => {
         await workspacePage.openConsoleLab(authorizePage);
         await workspacePage.page.getByTestId("wsidebar-nav-console").click();
         const consolePage = workspacePage.consolePage;
+        await expect(
+            workspacePage.page.getByTestId("sconsole-access"),
+        ).toBeVisible();
 
         await consolePage.selectApp("Interopability Test");
         await consolePage.openApp();

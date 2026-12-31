@@ -10,12 +10,13 @@ Admin app creation, editing, and deletion live in [app-management.md](./app-mana
 | ------------ | ------------------- | -------------------------------------- |
 | Apps         | `/apps`             | Every signed-in role; the fallback tab |
 | Compositions | `/compositions`     | Workspace admins only                  |
+| Access       | `/access`           | Workspace admins only                  |
 | Lifecycle    | `/widget-lifecycle` | Workspace admins only                  |
 
-- `APPS_TAB_ID`, `COMPOSITIONS_TAB_ID`, and `WIDGET_LIFECYCLE_TAB_ID` in [shell-tabs.constants.ts](../src/app/shell/constants/shell-tabs.constants.ts) identify the fixed tabs; `SHELL_FIXED_TABS` is the single descriptor source for their ids, page kinds, route segments, labels, and icons, and `isAdminOnlyTab()` marks the admin-only pair.
+- `APPS_TAB_ID`, `COMPOSITIONS_TAB_ID`, `ACCESS_TAB_ID`, and `WIDGET_LIFECYCLE_TAB_ID` in [shell-tabs.constants.ts](../src/app/shell/constants/shell-tabs.constants.ts) identify the fixed tabs; `SHELL_FIXED_TABS` is the single descriptor source for their ids, page kinds, route segments, labels, and icons, and `isAdminOnlyTab()` marks the admin-only tabs.
 - [ShellTabs](../src/app/shell/components/shell-tabs/shell-tabs.ts) renders the fixed descriptors first with no close button and appends open app tabs with `closable: true`.
 - Fixed tabs use the `fixed` tab group and workspace tabs use the `workspaces` group, so `ds-tabs` draws a divider between the two.
-- `Compositions` and `Lifecycle` require `AccessService.isWorkspaceAdmin()`; those pages are documented in [compositions.md](./compositions.md) and [widget-lifecycle.md](./widget-lifecycle.md).
+- `Compositions`, `Access`, and `Lifecycle` require `AccessService.isWorkspaceAdmin()`; the Access page edits persisted policies from the unfiltered admin catalog; the other pages are documented in [compositions.md](./compositions.md) and [widget-lifecycle.md](./widget-lifecycle.md).
 - The Apps tab hosts [apps-page.ts](../src/app/features/apps/apps-page.ts), which renders secondary `ds-tabs` for the Directory and My apps views and keeps both views mounted with `hidden` and `inert`.
 - The Apps page and its views render without the workspace sidebar, and their main region scrolls independently of grid views.
 
@@ -36,10 +37,10 @@ The shell composes `features/apps`, `features/compositions`, `features/widget-li
 ## App catalog
 
 - Apps and workspaces are shared backend catalog data owned by [tools/local-backend](../../../tools/local-backend/docs/local-backend.md) and loaded through [app-catalog.store.ts](../src/app/features/apps/state/app-catalog/app-catalog.store.ts); see [ADR 0007](../../../docs/adr/0007-state-persistence-auth-and-app-catalog.md).
-- The backend seeds built-in apps from [app-catalog.seed.mjs](../../../tools/local-backend/catalog/app-catalog.seed.mjs) with IDs `builtin:<slug>`, and admins create managed apps with IDs `managed:<uuid>`.
+- The backend seeds all built-in apps from reviewed `configuration/apps/<slug>/app.json` definitions through [app-catalog.seed.mjs](../../../tools/local-backend/catalog/app-catalog.seed.mjs) with IDs `builtin:<slug>`, and admins create managed apps with IDs `managed:<uuid>`.
 - Each catalog app owns one or more workspaces with a stable key, label, icon, description, optional badge, layout mode (`fit` or `scroll`), and widget type list.
 - `WidgetCatalog` supplies widget metadata for placement in workspaces, not app cards.
-- Reviewed app seeds under `configuration/apps/<workflow-id>/app.json` add pilot and workflow apps such as `Operational Risk`, `Analytics Workbench`, and `Case Management` to the same catalog; see [launch-gates.md](../../../configuration/docs/launch-gates.md).
+- Reviewed app seeds under `configuration/apps/<slug>/app.json` cover demo apps, pilot apps, and workflow apps such as `Operational Risk`, `Analytics Workbench`, and `Case Management`; each declares `ownerProjectId`, and `composition.json` remains optional for app-only fixtures; see [launch-gates.md](../../../configuration/docs/launch-gates.md).
 
 | Seeded app                    | Slug                  | Workspace keys        | Widget types                                                         |
 | ----------------------------- | --------------------- | --------------------- | -------------------------------------------------------------------- |
@@ -48,7 +49,7 @@ The shell composes `features/apps`, `features/compositions`, `features/widget-li
 | `builtin:orders`              | `orders`              | `orders`              | `core-grid`, `core-chart`                                            |
 | `builtin:ai-chat`             | `ai-chat`             | `assistant`           | `core-chat`                                                          |
 
-Hidden apps are filtered out by `GET /api/apps` and filtered again in the Directory and My apps views, while locked apps stay visible as disabled cards with a lock reason; see [auth-and-access.md](./auth-and-access.md).
+Hidden apps are filtered out by `GET /api/apps` and filtered again in the Directory and My apps views, locked apps stay visible as disabled cards with a lock reason, read-only apps stay openable with a read-only indicator, and apps with every workspace hidden are omitted; see [auth-and-access.md](./auth-and-access.md).
 
 ## Search and discovery
 
@@ -77,7 +78,7 @@ Hidden apps are filtered out by `GET /api/apps` and filtered again in the Direct
 - The tab contains one workspace per catalog workspace definition, with IDs of the form `app:<appId>:<workspaceKey>` and the workspace `key` preserved on `WorkspaceConfig`; the backend creates a default workspace for new apps and rejects deletion of the last one.
 - The shell ensures each configured widget type per workspace through `WorkbenchStore.ensureWidgetFromDefinition()` after widget catalog metadata and persisted workspace widgets are ready.
 - Catalog cleanup removes workspace widget layouts, persisted widget state, and workspace selections for removed workspaces, and removes app channel selections for deleted apps.
-- The shell app route lookup does not consult `AccessService`, so a direct URL opens a locked app tab even though card clicks are blocked; hidden apps are omitted from the catalog response and are not addressable.
+- The shell app route lookup and `openApp()` consult `AccessService`, so direct URLs and host commands reject hidden and locked apps; hidden apps are omitted from the catalog response and are not addressable.
 
 [shell-route.service.ts](../src/app/shell/services/shell-route.service.ts) parses the browser URL and maps tabs back to canonical paths, and the shell listens to `NavigationEnd`, keeps the URL in sync when tabs change, open, or close, and uses one wildcard route in [app.routes.ts](../src/app/app.routes.ts) so the shell and its open tabs survive navigation.
 

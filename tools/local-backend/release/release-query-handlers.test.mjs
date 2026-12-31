@@ -22,9 +22,14 @@ test("release reads return descriptors, audit entries, pointers and availability
     assert.equal(releases.status, 200);
     assert.deepEqual(releases.body, state.releases.descriptors);
 
-    const audit = await invokeReleaseRoute(routes, "GET", "/api/releases/audit", {
-        state,
-    });
+    const audit = await invokeReleaseRoute(
+        routes,
+        "GET",
+        "/api/releases/audit",
+        {
+            state,
+        },
+    );
     assert.equal(audit.status, 200);
     assert.deepEqual(audit.body, []);
 
@@ -49,13 +54,18 @@ test("release reads return descriptors, audit entries, pointers and availability
     assert.deepEqual(singleRelease.body, descriptor);
 
     await assert.rejects(
-        invokeReleaseRoute(routes, "GET", "/api/releases/:projectId/:releaseId", {
-            state,
-            params: {
-                projectId: "issuer-research",
-                releaseId: "issuer-research-9.9.9",
+        invokeReleaseRoute(
+            routes,
+            "GET",
+            "/api/releases/:projectId/:releaseId",
+            {
+                state,
+                params: {
+                    projectId: "issuer-research",
+                    releaseId: "issuer-research-9.9.9",
+                },
             },
-        }),
+        ),
         (error) =>
             error instanceof HttpError &&
             error.status === 404 &&
@@ -177,6 +187,8 @@ test("release catalogue reads filter hidden widgets for the session", async () =
     assert.equal(unfiltered.status, 200);
     assert.deepEqual(
         unfiltered.body.entries.map((entry) => entry.widgetType),
-        snapshot.entries.map((entry) => entry.widgetType),
+        snapshot.entries
+            .map((entry) => entry.widgetType)
+            .filter((widgetType) => widgetType !== "showcase-console"),
     );
 });

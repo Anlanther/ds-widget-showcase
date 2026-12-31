@@ -32,6 +32,8 @@ export interface AppCardItem {
     readonly workspaces?: readonly AppWorkspaceDefinition[];
     readonly locked?: boolean;
     readonly lockReason?: string;
+    readonly readOnly?: boolean;
+    readonly readOnlyReason?: string;
 }
 
 export function catalogAppToCard(

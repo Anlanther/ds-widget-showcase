@@ -2,13 +2,18 @@
 # Do not edit by hand; update the project registry and regenerate.
 * @showcase/team-core
 /configuration/apps/ @showcase/team-core
+/configuration/apps/ai-chat/ @showcase/team-core
 /configuration/apps/analytics-workbench/ @showcase/team-analytics-reporting
 /configuration/apps/case-management/ @showcase/team-workflow-automation
 /configuration/apps/client-reporting/ @showcase/team-client-reporting
+/configuration/apps/console-lab/ @showcase/team-core
 /configuration/apps/data-catalog/ @showcase/team-data-governance
 /configuration/apps/finance-ledger/ @showcase/team-finance-accounting
+/configuration/apps/interopability-test/ @showcase/team-core
 /configuration/apps/operational-risk/ @showcase/team-risk-management
+/configuration/apps/orders/ @showcase/team-core
 /configuration/apps/people-rewards/ @showcase/team-people-rewards
+/configuration/apps/portfolio-desk/ @showcase/team-portfolio-management
 /configuration/apps/regulatory-filings/ @showcase/team-regulatory-reporting
 /configuration/apps/research-task-routing/ @showcase/team-workflow-automation
 /configuration/apps/research-workspace/ @showcase/team-investment-research

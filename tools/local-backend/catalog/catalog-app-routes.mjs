@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { DateService } from "../../date-service.mjs";
+import { pruneAccessPoliciesForRemoval } from "../auth/access-policy.mjs";
 import {
     appWorkspaceId,
     createDefaultWorkspace,
@@ -115,11 +116,16 @@ export function createCatalogAppRoutes({ store, requireSession }) {
                     );
                 }
                 const [removed] = catalog.apps.splice(appIndex, 1);
+                const workspaceIds = removed.workspaces.map((workspace) =>
+                    appWorkspaceId(removed.id, workspace.key),
+                );
                 pruneUserStateForRemoval(state, {
                     appId: removed.id,
-                    workspaceIds: removed.workspaces.map((workspace) =>
-                        appWorkspaceId(removed.id, workspace.key),
-                    ),
+                    workspaceIds,
+                });
+                pruneAccessPoliciesForRemoval(state, {
+                    appId: removed.id,
+                    workspaceIds,
                 });
                 await store.save();
                 respondJson(req, res, 200, { ok: true });

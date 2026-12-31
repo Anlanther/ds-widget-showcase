@@ -9,7 +9,8 @@ import type {
     WorkspaceConfig,
 } from "../../features/workbench/models/workbench.model";
 
-export type ShellFixedPageKind = "apps" | "compositions" | "widget-lifecycle";
+export type ShellFixedPageKind =
+    "apps" | "compositions" | "access" | "widget-lifecycle";
 
 export interface ShellFixedTabDescriptor {
     readonly id: string;
@@ -63,10 +64,10 @@ function toWorkspaceConfig(
 
 export function createAppTab(card: AppCardItem): ShellTab {
     const id = appTabId(card.id);
-    const definitions: readonly AppWorkspaceDefinition[] = card.workspaces
-        ?.length
-        ? card.workspaces
-        : [defaultWorkspaceDefinition(card)];
+    const definitions: readonly AppWorkspaceDefinition[] =
+        card.workspaces !== undefined
+            ? card.workspaces
+            : [defaultWorkspaceDefinition(card)];
     return {
         id,
         label: card.name,

@@ -1,6 +1,7 @@
 {
     "id": "builtin:finance-ledger",
     "slug": "finance-ledger",
+    "ownerProjectId": "finance-ledger",
     "name": "Finance Ledger",
     "description": "Review ledger data, portfolio exposure and management charts for finance close.",
     "category": "Finance",

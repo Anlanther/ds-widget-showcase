@@ -8,6 +8,7 @@ import {
 } from "../core/state/navigation-lock.service";
 import type { AppCardItem } from "../features/apps/models/app-card.model";
 import type { AppsView } from "../features/apps/models/apps-view.model";
+import { AccessPage } from "../features/access/access-page";
 import { AppsPage } from "../features/apps/apps-page";
 import { CompositionsPage } from "../features/compositions/compositions-page";
 import { WidgetDialogHost } from "../features/workbench/components/widget-dialog/widget-dialog-host";
@@ -28,6 +29,7 @@ import {
     imports: [
         DsTabBar,
         DsIcon,
+        AccessPage,
         AppsPage,
         CompositionsPage,
         WidgetLifecyclePage,

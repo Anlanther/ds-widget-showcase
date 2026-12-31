@@ -16,17 +16,20 @@
         (widthChange)="sidebar.setWidth($event)"
         [canManageWidgets]="canManageWidgets()"
         [canManageWorkspaces]="canManageWorkspaces()"
+        [canManageAccess]="canManageAccess()"
         [canSwitchAppChannel]="canSwitchAppChannel()"
         [channel]="appChannel()"
         [widgetMenuOpen]="widgetMenuOpen()"
         [scrollLayout]="workspace.layoutMode === 'scroll'"
         [layoutSaving]="catalogSaving()"
+        [workspaceAccess]="workspaceAccess()"
         (workspaceSelect)="onWorkspaceSelect($event)"
         (widgetMenuToggle)="toggleWidgetMenu()"
         (scrollLayoutChange)="onScrollLayoutChange($event)"
         (addWorkspace)="openWorkspaceEditor()"
         (editWorkspace)="openWorkspaceEditor(workspace)"
         (deleteWorkspace)="requestDeleteWorkspace(workspace)"
+        (workspaceAccessRequested)="openWorkspaceAccessEditor()"
         (channelSelect)="onChannelSelect($event)"
     />
     }
@@ -43,7 +46,8 @@
         >
             {{ catalogSaveError() }}
         </ds-banner>
-        } @for (gridWorkspace of workspaces(); track gridWorkspace.id) {
+        } @for (gridWorkspace of accessibleWorkspaces(); track gridWorkspace.id)
+        {
         <app-workspace-grid
             class="workspace-page__grid"
             data-test="wsgrid-root"
@@ -104,6 +108,16 @@
             (saved)="onWorkspaceSaved($event)"
         />
 
+        @if (accessWorkspaceKey(); as workspaceKey) {
+        <app-access-editor-dialog
+            data-test="wsidebar-access-dialog"
+            [open]="true"
+            [appId]="appId()"
+            [workspaceKey]="workspaceKey"
+            (openChange)="onAccessEditorOpenChange($event)"
+        />
+        }
+
         <app-workspace-delete-dialog
             [workspace]="deletingWorkspace()"
             (dismiss)="deletingWorkspace.set(undefined)"
@@ -118,16 +132,35 @@
         [activeWorkspace]="workspace"
         [canManageWidgets]="canManageWidgets()"
         [canManageWorkspaces]="canManageWorkspaces()"
+        [canManageAccess]="canManageAccess()"
         [canSwitchAppChannel]="canSwitchAppChannel()"
         [channel]="appChannel()"
         [widgetMenuOpen]="widgetMenuOpen()"
+        [workspaceAccess]="workspaceAccess()"
         (workspaceSelect)="onWorkspaceSelect($event)"
         (widgetMenuToggle)="toggleWidgetMenu()"
         (addWorkspace)="openWorkspaceEditor()"
         (editWorkspace)="openWorkspaceEditor(workspace)"
         (deleteWorkspace)="requestDeleteWorkspace(workspace)"
+        (workspaceAccessRequested)="openWorkspaceAccessEditor()"
         (channelSelect)="onChannelSelect($event)"
     />
+    }
+</div>
+} @else {
+<div class="workspace-page__body">
+    <ds-banner tone="warning" role="status" data-test="workspace-locked-empty">
+        No workspaces in this app are accessible for your session.
+    </ds-banner>
+    @if (workspaces().length > 0) {
+    <ul data-test="workspace-locked-list">
+        @for (blocked of workspaces(); track blocked.id) {
+        <li data-test="workspace-locked-item">
+            {{ blocked.label }} - {{ workspaceAccess()[blocked.id]?.reason ??
+            "Locked" }}
+        </li>
+        }
+    </ul>
     }
 </div>
 }
