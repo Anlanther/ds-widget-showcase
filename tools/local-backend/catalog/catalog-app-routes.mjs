@@ -47,7 +47,7 @@ export function createCatalogAppRoutes({ store, requireSession }) {
                     catalog.apps.map((app) => app.slug),
                 );
                 const app = {
-                    id: `managed:${randomUUID()}`,
+                    id: randomUUID(),
                     slug: uniqueSlug(input.name, existingSlugs),
                     name: input.name,
                     description: input.description,
@@ -55,7 +55,6 @@ export function createCatalogAppRoutes({ store, requireSession }) {
                     tags: input.tags,
                     icon: input.icon,
                     iconTone: input.iconTone,
-                    origin: "managed",
                     workspaces: [
                         createDefaultWorkspace(
                             input.name,

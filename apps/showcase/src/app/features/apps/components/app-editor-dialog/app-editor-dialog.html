@@ -79,54 +79,6 @@
                 />
             </ds-grid-tile>
         </ds-grid-list>
-
-        @if (isEditing() && canManageAccess()) {
-        <section class="app-editor-dialog__access" aria-label="Access">
-            <ds-stack [gap]="2">
-                <h3>Access</h3>
-                <ds-inline [gap]="2" justify="between" align="center">
-                    <span>App access</span>
-                    <ds-inline [gap]="1" align="center">
-                        <ds-badge
-                            variant="outline"
-                            size="sm"
-                            [label]="appAccessLabel()"
-                        />
-                        <ds-button
-                            variant="ghost"
-                            iconStart="lock"
-                            data-test="appedit-app-access"
-                            (clicked)="openAppAccess()"
-                        >
-                            Edit
-                        </ds-button>
-                    </ds-inline>
-                </ds-inline>
-                @for (workspace of app()!.workspaces; track workspace.key) {
-                <ds-inline [gap]="2" justify="between" align="center">
-                    <span>{{ workspace.label }}</span>
-                    <ds-inline [gap]="1" align="center">
-                        <ds-badge
-                            variant="outline"
-                            size="sm"
-                            [label]="workspaceAccessLabel(workspace.key)"
-                        />
-                        <ds-button
-                            variant="ghost"
-                            iconStart="lock"
-                            [attr.data-test]="
-                                'appedit-workspace-access-' + workspace.key
-                            "
-                            (clicked)="openWorkspaceAccess(workspace.key)"
-                        >
-                            Edit
-                        </ds-button>
-                    </ds-inline>
-                </ds-inline>
-                }
-            </ds-stack>
-        </section>
-        }
     </ds-stack>
 
     <div dsDialogFooter>
@@ -147,13 +99,3 @@
         </ds-button>
     </div>
 </ds-dialog>
-
-@if (accessTarget(); as target) {
-<app-access-editor-dialog
-    data-test="appedit-access-dialog"
-    [open]="true"
-    [appId]="target.appId"
-    [workspaceKey]="target.workspaceKey"
-    (openChange)="closeAccessEditor($event)"
-/>
-}

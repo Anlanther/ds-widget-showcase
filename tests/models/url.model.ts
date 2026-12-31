@@ -6,7 +6,6 @@ export const APP_URLS = {
 
     access: "/access",
     lifecycle: "/widget-lifecycle",
-    interopApp: "/interopability-test",
-    consoleLab: "/console-lab",
+    coreDashboard: "/core-dashboard",
     authorize: "/auth/authorize",
 } as const;

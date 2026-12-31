@@ -1,19 +1,6 @@
 import { expect, test } from "../fixtures/app-fixture";
 import { APP_URLS } from "../models/url.model";
 
-const NON_ADMIN_PERSONAS = [
-    {
-        id: "analyst",
-        role: "Workspace member",
-        groups: ["showcase-members", "analytics"],
-    },
-    {
-        id: "viewer",
-        role: "Workspace viewer",
-        groups: ["showcase-viewers"],
-    },
-] as const;
-
 test.describe("admin-only shell tabs", () => {
     test("shows admin tabs and session role groups to workspace admins", async ({
         page,
@@ -28,8 +15,6 @@ test.describe("admin-only shell tabs", () => {
         await shellPage.openUserMenu();
         await shellPage.expectUserMenuSession("Workspace admin", [
             "showcase-admins",
-            "design-system",
-            "analytics",
         ]);
         await shellPage.closeUserMenu();
 
@@ -38,38 +23,6 @@ test.describe("admin-only shell tabs", () => {
         await page.getByTestId("shell-tab-widget-lifecycle").click();
         await expect(page.getByTestId("lifecycle-heading")).toBeVisible();
     });
-
-    for (const persona of NON_ADMIN_PERSONAS) {
-        test(`${persona.id} cannot see or open admin tabs`, async ({
-            page,
-            authorizePage,
-            shellPage,
-        }) => {
-            await page.goto(APP_URLS.root);
-            await authorizePage.signInAs(persona.id);
-            await expect(page.getByTestId("apps-heading")).toBeVisible();
-            await expect(page.getByTestId("app-card-console-lab")).toHaveCount(
-                0,
-            );
-
-            await page.goto(APP_URLS.consoleLab);
-            await expect(page).toHaveURL(/\/apps$/);
-            await expect(page.getByTestId("apps-heading")).toBeVisible();
-
-            await shellPage.expectAdminTabs(false);
-            await shellPage.openUserMenu();
-            await shellPage.expectUserMenuSession(persona.role, persona.groups);
-            await shellPage.closeUserMenu();
-
-            await page.goto(APP_URLS.access);
-            await expect(page).toHaveURL(/\/apps$/);
-            await expect(page.getByTestId("apps-heading")).toBeVisible();
-
-            await page.goto(APP_URLS.lifecycle);
-            await expect(page).toHaveURL(/\/apps$/);
-            await expect(page.getByTestId("apps-heading")).toBeVisible();
-        });
-    }
 });
 
 test.describe("shell user menu", () => {
@@ -86,8 +39,6 @@ test.describe("shell user menu", () => {
         const menu = page.getByRole("menu", { name: "User menu" });
         await shellPage.expectUserMenuSession("Workspace admin", [
             "showcase-admins",
-            "design-system",
-            "analytics",
         ]);
         const summary = menu.getByTestId("shell-user-summary");
         await expect(summary.locator("ds-avatar")).toBeVisible();

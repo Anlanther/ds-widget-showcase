@@ -52,14 +52,7 @@ export class AccessService {
     );
 
     appDecision(appId: string): AccessDecision {
-        if (appId.startsWith("created:")) {
-            return VISIBLE_ACCESS;
-        }
         return this.effectiveAccess().apps[appId] ?? VISIBLE_ACCESS;
-    }
-
-    seedTabDecision(tabId: string): AccessDecision {
-        return this.appDecision(`seed:${tabId}`);
     }
 
     workspaceDecision(appId: string, workspaceId: string): AccessDecision {

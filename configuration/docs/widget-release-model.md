@@ -65,7 +65,6 @@ The deployed catalogue smoke suite lives in [test-suite-coverage.md](../../docs/
 - [Release validation tooling](../../tools/releases/docs/releases.md)
 - [Module Federation host](../../apps/showcase/docs/module-federation.md)
 - [Testing](../../docs/testing.md)
-- [ADR 0008](../../docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md)
-- [ADR 0015](../../docs/adr/0015-remove-shared-compositions.md)
+- [ADR 0008](../../docs/adr/0008-project-ownership-widget-lifecycle-and-launch-gates.md)
 - [ADR 0003](../../docs/adr/0003-widget-remotes-contract-and-interop.md)
 - [ADR 0009](../../docs/adr/0009-deployments-releases-and-compatibility.md)

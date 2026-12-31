@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted; the mock role set is superseded by [ADR 0016](./0016-single-admin-mock-identity-baseline.md).
 
 ## Scope
 

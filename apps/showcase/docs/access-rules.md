@@ -29,19 +29,12 @@ OAuth, sessions, roles, and capability enforcement are documented in [auth-and-a
 
 [mock-identity.mjs](../../../tools/local-backend/auth/mock-identity.mjs) defines the sign-in personas, and [access-policy.mjs](../../../tools/local-backend/auth/access-policy.mjs) owns the seeded policies.
 
-| Persona   | Role               | Groups                                          | Fixture teams                                                                                    |
-| --------- | ------------------ | ----------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `admin`   | `workspace-admin`  | `showcase-admins`, `design-system`, `analytics` | Every workflow and widget project fixture team                                                   |
-| `analyst` | `workspace-member` | `showcase-members`, `analytics`                 | Investment research, workflow automation, client reporting, risk management, analytics reporting |
-| `viewer`  | `workspace-viewer` | `showcase-viewers`                              | None                                                                                             |
+| Persona | Role              | Groups            | Fixture teams |
+| ------- | ----------------- | ----------------- | ------------- |
+| `admin` | `workspace-admin` | `showcase-admins` | `team-core`   |
 
-Seeded policies include:
-
-- `builtin:console-lab` and the global `showcase-console` widget: `visibleTo` `workspace-admin`.
-- `builtin:portfolio-desk`: hidden for `showcase-viewers`.
-- `app:builtin:orders:orders`: locked for `showcase-viewers`.
-- `app:builtin:research-workspace:research`: `readOnly` for `showcase-viewers`.
-- `credit-ratings` and `portfolio-exposure` inside the research workspace: hidden for `showcase-viewers`.
+The seeded policy state starts with no policies, so the admin persona has full access to `core-dashboard` and future apps and workspaces.
+Additional personas, teams, roles, and seeded restrictions are added as future workflows are defined.
 
 Policies are admin-editable through the app card and edit app dialog access controls, the workspace access dialog, and the admin-only `showcase-console` widget.
 
@@ -61,6 +54,6 @@ Policies are admin-editable through the app card and edit app dialog access cont
 
 - [access-policy.mjs](../../../tools/local-backend/auth/access-policy.mjs) and [access-policy-routes.mjs](../../../tools/local-backend/auth/access-policy-routes.mjs) - policy schema, seed, normalization, evaluation, admin endpoints, and cascade cleanup.
 - [access.service.ts](../src/app/core/state/access.service.ts), [access.model.ts](../src/app/core/state/access.model.ts), [access-policy.store.ts](../src/app/core/state/access-policy.store.ts), and [access-policy-api.ts](../src/app/core/backend/access-policy-api.ts) - decision accessors, `combineAccess()`, four levels, client admin store, and API validation.
-- [access-editor-dialog.ts](../src/app/features/access/components/access-editor-dialog/access-editor-dialog.ts) and [app-editor-dialog.ts](../src/app/features/apps/components/app-editor-dialog/app-editor-dialog.ts) - admin policy editor and app/workspace access entry points in the edit app dialog.
+- [access-editor-dialog.ts](../src/app/features/access/components/access-editor-dialog/access-editor-dialog.ts) - admin policy editor opened from the app card access action and the workspace sidebar access action.
 - [app-access.ts](../src/app/features/apps/state/app-access.ts) and [my-apps.ts](../src/app/features/apps/my-apps.ts) - locked and read-only card decoration and hidden-app filtering.
 - [auth-and-access.md](./auth-and-access.md) and [local-backend.md](../../../tools/local-backend/docs/local-backend.md) - sessions and capabilities, endpoints, and catalogue filtering.

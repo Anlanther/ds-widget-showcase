@@ -23,7 +23,7 @@ function appInput(overrides = {}) {
 function storedApp(overrides = {}) {
     const timestamp = "2026-01-01T00:00:00.000Z";
     return {
-        id: "managed:test",
+        id: "test",
         slug: "test",
         name: "Test",
         description: "Test app",
@@ -31,7 +31,6 @@ function storedApp(overrides = {}) {
         tags: ["test"],
         icon: "grid",
         iconTone: "primary",
-        origin: "managed",
         workspaces: [
             {
                 key: "workspace",

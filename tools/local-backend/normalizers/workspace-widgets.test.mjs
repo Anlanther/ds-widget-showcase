@@ -20,7 +20,7 @@ function widget(overrides = {}) {
 
 test("preserves optional placement frame config on workspace widgets", () => {
     const payload = {
-        "app:builtin:orders:main": [
+        "app:core-dashboard:typical-dashboard": [
             widget({
                 frame: { hideHeader: true, transparentBackground: true },
             }),
@@ -28,8 +28,8 @@ test("preserves optional placement frame config on workspace widgets", () => {
     };
     assert.deepEqual(normalizeWorkspaceWidgets(payload), payload);
     assert.deepEqual(
-        normalizeWorkspaceWidgets({ "app:builtin:orders:main": [widget()] }),
-        { "app:builtin:orders:main": [widget()] },
+        normalizeWorkspaceWidgets({ "app:core-dashboard:typical-dashboard": [widget()] }),
+        { "app:core-dashboard:typical-dashboard": [widget()] },
     );
 });
 
@@ -45,9 +45,9 @@ test("rejects malformed placement frame config", () => {
         assert.throws(
             () =>
                 normalizeWorkspaceWidgets({
-                    "app:builtin:orders:main": [widget({ frame })],
+                    "app:core-dashboard:typical-dashboard": [widget({ frame })],
                 }),
-            /Workspace "app:builtin:orders:main" contains invalid widget data\./,
+            /Workspace "app:core-dashboard:typical-dashboard" contains invalid widget data\./,
             JSON.stringify(frame),
         );
     }

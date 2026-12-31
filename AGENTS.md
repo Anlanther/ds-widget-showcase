@@ -22,7 +22,6 @@ These are common instructions for agents used in this project.
 - Fix failing lint, failing tests, and flaky tests you encounter, even when they are unrelated to the current task.
 - Suite selection is registry-driven: register every root spec in the owning project record's `e2eSuites`, run `npm run test:e2e:plan` to see affected suites, and run `npm run test:e2e:affected` instead of guessing spec paths.
 - Run `npx nx run projects:check`, `npx nx run interop:check-docs`, `npx nx run ports:check`, and `npm run test:visual -- tests/interop/interop.spec.ts` when changing ownership records, interop contracts, seeded apps, release fixtures, or shared widgets.
-- Run `npm run test:visual -- tests/examples/trading-execution.spec.ts` when changing `order-blotter`, `order-service`, `order-execution` or the seeded `Trading Execution` app.
 
 ## Devcontainer and Networked Commands
 
@@ -43,7 +42,7 @@ These are common instructions for agents used in this project.
 - Before editing code in an app or library, read that package's `README.md`, then its `docs/index.md`, then only the documents whose `Read when` entry matches the task; widget packages are nested at `apps/widgets/<domain>/<widget-group>/<widget>` and keep their own `README.md` and `docs/index.md`.
 - When a task spans packages in one group or needs group conventions, also read the nearest group `docs/index.md`; non-project group folders have no `README.md` and are discovered through the docs index hierarchy.
 - For cross-package or workspace-level work, read the root `README.md`, then the root `docs/index.md`, then the matching group or package `docs/index.md` and only the documents whose `Read when` entry matches the task.
-- Read `docs/repository-structure.md` for directory responsibilities, `docs/team-boundaries.md` for ownership and team boundaries, `docs/platform-architecture.md` for how the host, widgets, compositions and releases work together, and `configuration/docs/domain-onboarding.md` for placement rules, onboarding steps and pending onboarding before changing workspace-wide structure or onboarding a domain.
+- Read `docs/repository-structure.md` for directory responsibilities, `docs/team-boundaries.md` for ownership and team boundaries, `docs/platform-architecture.md` for how the host, widgets and releases work together, and `configuration/docs/domain-onboarding.md` for placement rules, onboarding steps and pending onboarding before changing workspace-wide structure or onboarding a domain.
 - Use the docs index instead of scanning the repo; do not open documents whose `Read when` entry does not match the task.
 - Read every matching topic owner before editing; load skills named in the table with the `skill` tool:
 
@@ -62,7 +61,7 @@ These are common instructions for agents used in this project.
 | Ownership, domains, project records, widget lifecycle, launch gates                  | `.github/instructions/nx-instructions.md`, `domain-manager`, `mock-services-manager`, `configuration/docs/widget-lifecycle.md`                                                                     |
 | Shared widget-kit packages                                                           | `widget-kit-manager`, `docs/shared-widget-components.md`                                                                                                                                           |
 | Releases, deployments, workflows                                                     | `release-manager`, `configuration/docs/widget-release-model.md`, `docs/workflows.md`                                                                                                               |
-| Shared catalog, app categories, state ownership                                      | `state-management`, ADR 0007, ADR 0008, ADR 0015                                                                                                                                                   |
+| Shared catalog, app categories, state ownership                                      | `state-management`, ADR 0007, ADR 0008                                                                                                                                                             |
 | Design system components, tokens, placement, stories                                 | `docs/design-system.md` (authoritative package map and dependency graph; cite it for placement decisions and update it when package responsibilities or the dependency graph change), `ds-manager` |
 
 - Before editing code or docs, load every matching skill with the `skill` tool and read its `references/` files only when its `Read when` table says they apply; do not read `.agents/skills/*/SKILL.md` directly when the `skill` tool is available.

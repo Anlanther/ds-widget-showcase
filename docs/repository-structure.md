@@ -71,7 +71,7 @@ Keep these identifiers stable through path moves, ownership transfers and mainta
 - Module Federation container name `widgets_<snake_case_name>`.
 - Widget dev server port allocated from the shared inventory.
 - Build output path `dist/apps/widgets/<widget-name>/browser`.
-- Built-in app IDs, workspace keys and placement IDs stored in app seeds or per-user state.
+- App IDs, workspace keys and placement IDs stored in app seeds or per-user state.
 
 The generator requires `--project` and `--group`, creates the lifecycle record, and does not edit host files.
 The shared widget inventory requires grouped `apps/widgets/<domain>/<widget-group>/<widget>` paths and rejects unregistered groups or duplicate Nx project, widget type, container or port entries.
@@ -111,5 +111,5 @@ Domain and project tags never grant data access.
 - [Widget release model](../configuration/docs/widget-release-model.md)
 - [GitHub Actions workflows](./workflows.md)
 - [Testing conventions](./testing.md)
-- [ADR 0008](./adr/0008-project-ownership-workflows-compositions-and-lifecycle.md)
+- [ADR 0008](./adr/0008-project-ownership-widget-lifecycle-and-launch-gates.md)
 - [ADR 0005](./adr/0005-widget-layout-generator-local-development-and-tests.md)

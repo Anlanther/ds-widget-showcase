@@ -9,7 +9,7 @@ Any widget can use the same capabilities by injecting `HostCommandService` from 
 - Declares the single content `host` input typed as `WidgetHostInputs`, including `appId`, `widgetId`, `workspaceId`, `onAction`, and optional `readOnly`; content renders inside `app-widget-content` and the host owns the frame.
 - Injects `HostCommandService` and exposes its `connected`, `apps`, and `navigationLocked` signals.
 - Injects `HostAccessAdminService` for the Workspace access section; the section lists unfiltered admin app/workspace targets, shows the current workspace policy, and saves visible, read-only, locked, or hidden rules for selected roles and groups with a reason.
-- Both `builtin:console-lab` and the global `showcase-console` widget are seeded with `visibleTo` `workspace-admin`, so only admins can see, place, or use the console.
+- The seeded policy state has no restrictions, so the current `workspace-admin` persona can see, place, and use the console; future policies can target the app, workspace, or global widget.
 - Keeps selected app, selected workspace, notification drafts, and inline operation status in local signals.
 - Navigate section lists host app targets and their workspaces, then runs `HostCommandType.AppOpen` (`app.open`) with the selected workspace.
 - Navigation lock section mirrors `navigationLocked` with `ds-toggle` and runs `HostCommandType.NavigationSetLocked` (`navigation.setLocked`).
@@ -19,12 +19,9 @@ Any widget can use the same capabilities by injecting `HostCommandService` from 
 
 ## Placement
 
-The shared app catalog seeds `Console Lab` with two workspaces:
+The shared app catalog seeds `core-dashboard` with a `widget-showcase-interactions` workspace that places `showcase-console` beside `send-message`, `receive-message`, and `message-logger`.
 
-- `Console` automatically places `showcase-console`.
-- `Activity` places `send-message`, `receive-message`, and `message-logger`.
-
-Admins open `Console Lab` from the Apps directory or at `/console-lab`; non-admin personas do not receive the app or widget in their session catalog.
+The admin persona opens apps from the Apps directory, and future restricted personas will omit hidden apps and widgets from their session catalog.
 
 ## Related code
 

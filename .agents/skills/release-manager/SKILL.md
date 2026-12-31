@@ -13,7 +13,7 @@ Read `docs/workflows.md` first for every workflow file and its inputs.
 Read `docs/deployment.md` for site and widget deployment environments, inputs, selection, mock output and tags.
 Read `docs/widget-release-playbook.md` for widget release publication, registration, promotion, rollback and disable steps, and `configuration/docs/widget-release-model.md` for record contracts and compatibility rules.
 Read `configuration/docs/launch-gates.md` before any production claim or approval change, and `tools/releases/docs/releases.md` with `tools/local-backend/docs/local-backend.md` for release commands and API authorization.
-Read `docs/adr/0009-deployments-releases-and-compatibility.md`, `docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md` and `docs/adr/0015-remove-shared-compositions.md` when the question is about why the release model, launch gates, or ownership is designed this way.
+Read `docs/adr/0009-deployments-releases-and-compatibility.md` and `docs/adr/0008-project-ownership-widget-lifecycle-and-launch-gates.md` when the question is about why the release model, launch gates, or ownership is designed this way.
 
 This skill operates existing workflows and release tools; it does not edit release policy, project records, launch gates or reviewed release records as a side effect.
 Use `domain-manager` for project, ownership or launch-gate record changes, `adr-creator` for design decisions and `doc-manager` for documentation changes.
@@ -66,7 +66,7 @@ gh workflow run ci.yml --ref <branch> -f suite=interop -F full=false
 gh workflow run manual-deploy-showcase.yml --ref <branch> -f environment=github-pages
 gh workflow run manual-deploy-storybook.yml --ref <branch> -f environment=production
 gh workflow run manual-deploy-widgets.yml --ref <branch> -f environment=mock -f domain=investment-research
-gh workflow run manual-deploy-widgets.yml --ref <branch> -f environment=mock -f app=research-workspace -f version=1.4.0 -f reason="Smoke deployment"
+gh workflow run manual-deploy-widgets.yml --ref <branch> -f environment=mock -f app=core-dashboard -f version=1.4.0 -f reason="Smoke deployment"
 ```
 
 Omitted widget selector inputs default to `all`; named selectors are additive and unknown tokens fail before build.

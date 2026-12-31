@@ -75,7 +75,7 @@ function stateWithUsage() {
         users: {
             alice: {
                 workspaceWidgets: {
-                    "app:builtin:research:main": [
+                    "app:core-dashboard:typical-dashboard": [
                         {
                             type: "alpha",
                             metadata: { uuid: "1", name: "Alpha" },

@@ -17,7 +17,7 @@ test.describe("widget lifecycle console", () => {
     }) => {
         const widgetCount = countLifecycleRecords();
 
-        await workspacePage.openResearchWorkspace(authorizePage, "admin");
+        await workspacePage.openMessagingWorkspace(authorizePage);
 
         await page.getByTestId("shell-tab-widget-lifecycle").click();
         await expect(page.getByTestId("lifecycle-heading")).toBeVisible();
@@ -28,9 +28,9 @@ test.describe("widget lifecycle console", () => {
             page.getByTestId("lifecycle-rows").locator("button"),
         ).toHaveCount(widgetCount);
 
-        await page.getByTestId("lifecycle-row-security-search").click();
+        await page.getByTestId("lifecycle-row-showcase-console").click();
         await expect(page.getByTestId("lifecycle-detail-title")).toHaveText(
-            "Security Search",
+            "Showcase Console",
         );
         await expect(page.getByTestId("lifecycle-detail-status")).toContainText(
             "active",
@@ -39,12 +39,6 @@ test.describe("widget lifecycle console", () => {
         await expect(
             page.getByTestId("lifecycle-usage-renders"),
         ).not.toHaveText("0", { timeout: 15000 });
-        await expect(
-            page.getByTestId("lifecycle-candidate-credit-ratings"),
-        ).toBeVisible();
-        await expect(
-            page.getByTestId("lifecycle-candidate-credit-ratings"),
-        ).toContainText("shared message channel");
 
         await lifecyclePage.selectDomain("core");
         await lifecyclePage.selectCapabilityGroup("Messaging");
@@ -77,7 +71,7 @@ test.describe("widget lifecycle console", () => {
         authorizePage,
         workspacePage,
     }) => {
-        await workspacePage.openResearchWorkspace(authorizePage, "admin");
+        await workspacePage.openMessagingWorkspace(authorizePage);
 
         await workspacePage.widgetMenu.open();
         const results = workspacePage.widgetMenu.results;

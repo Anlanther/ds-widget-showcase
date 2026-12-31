@@ -35,4 +35,4 @@ Key paths:
 - `configuration/docs/domain-taxonomy.md` - provisional domain taxonomy and domain scope notes.
 - `configuration/docs/domain-onboarding.md` - domain and project placement rules, onboarding steps and pending onboarding.
 - `docs/repository-structure.md` and `docs/platform-architecture.md` - repository layout, directory and team boundaries, and end-to-end platform workings.
-- `configuration/docs/launch-gates.md` - launch-gate policy, pilot measurements, workflow-only project onboarding and review responsibilities.
+- `configuration/docs/launch-gates.md` - launch-gate policy, pilot measurements, project onboarding and review responsibilities.

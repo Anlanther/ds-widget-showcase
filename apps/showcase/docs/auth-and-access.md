@@ -34,16 +34,15 @@ This document covers sign-in, session state, roles, capabilities, and backend en
 
 ## Roles and capabilities
 
-- [access.model.ts](../src/app/core/state/access.model.ts) defines the roles `workspace-admin`, `workspace-member`, and `workspace-viewer`, and `WorkspaceCapabilities` with `manageWidgets`, `manageWorkspaces`, `manageApps`, `manageAccess`, and `switchAppChannel`.
+- [access.model.ts](../src/app/core/state/access.model.ts) defines the `workspace-admin` role and `WorkspaceCapabilities` with `manageWidgets`, `manageWorkspaces`, `manageApps`, `manageAccess`, and `switchAppChannel`.
+- The mock backend currently exposes one `admin` persona with the `workspace-admin` role; additional personas, teams, and roles are added as future workflows are defined.
 - [access.service.ts](../src/app/core/state/access.service.ts) exposes readonly `role`, `isWorkspaceAdmin`, `teams`, `canManageWidgets`, `canManageWorkspaces`, `canManageApps`, `canManageAccess`, and `canSwitchAppChannel` signals derived from the session, so components never check role or group names.
 - `isWorkspaceAdmin` is true only for the `workspace-admin` role and gates the admin-only shell tabs and navigation; see [apps-directory.md](./apps-directory.md).
 - The session response returns the role and computed capabilities, and [oauth-api.ts](../src/app/core/backend/oauth-api.ts) validates them before creating `AuthSession`.
 
-| Role               | `manageWidgets` | `manageWorkspaces` | `manageApps` | `manageAccess` | `switchAppChannel` |
-| ------------------ | --------------- | ------------------ | ------------ | -------------- | ------------------ |
-| `workspace-admin`  | yes             | yes                | yes          | yes            | yes                |
-| `workspace-member` | no              | no                 | no           | no             | no                 |
-| `workspace-viewer` | no              | no                 | no           | no             | no                 |
+| Role              | `manageWidgets` | `manageWorkspaces` | `manageApps` | `manageAccess` | `switchAppChannel` |
+| ----------------- | --------------- | ------------------ | ------------ | -------------- | ------------------ |
+| `workspace-admin` | yes             | yes                | yes          | yes            | yes                |
 
 ## Backend enforcement
 

@@ -74,7 +74,7 @@ test("resolves app selection for core-dashboard", () => {
 test("app tokens accept folder IDs, slugs, builtin IDs and folder paths", () => {
     for (const appToken of [
         "core-dashboard",
-        "builtin:core-dashboard",
+        "core-dashboard",
         "configuration/apps/core-dashboard",
         "configuration/apps/core-dashboard/",
     ]) {
@@ -293,13 +293,13 @@ test("reports app selection problems and unconstrained empty selections", () => 
     const apps = [
         {
             folderId: "empty-app",
-            id: "builtin:empty-app",
+            id: "empty-app",
             slug: "empty-app",
             widgetTypes: [],
         },
         {
             folderId: "bad-app",
-            id: "builtin:bad-app",
+            id: "bad-app",
             slug: "bad-app",
             widgetTypes: ["alpha", "missing-widget"],
         },

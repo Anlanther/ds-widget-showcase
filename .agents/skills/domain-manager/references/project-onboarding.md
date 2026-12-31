@@ -1,7 +1,7 @@
 # Project Onboarding
 
 Follow the steps in order; each later step validates what the earlier ones wrote.
-Use `configuration/projects/order-execution.json` as the widget-bearing template and `configuration/projects/research-task-routing.json` as the retained project fixture template.
+Use `configuration/projects/order-execution.json` as the widget-bearing template.
 
 ## 1. Project record
 
@@ -29,7 +29,7 @@ Replace fixture team IDs and fixture approvers with real ownership as part of th
 
 Add `configuration/apps/<slug>/app.json` for every app the project owns:
 
-- `app.json` uses `id` `builtin:<slug>`, a kebab-case `slug` equal to the folder name, `ownerProjectId` naming the owning project, workspaces listing `widgetTypes` of registered widgets, and a `category` that is a canonical label from `configuration/app-categories.json`; the registry also maps categories to app card accent palette keys.
+- `app.json` uses a kebab-case `slug` equal to the folder name that also serves as the app ID, `ownerProjectId` naming the owning project, workspaces listing `widgetTypes` of registered widgets, and a `category` that is a canonical label from `configuration/app-categories.json`; the registry also maps categories to app card accent palette keys.
 - Fixtures reuse widget remotes owned by other projects.
 - Follow `tools/local-backend/docs/recipes.md` for exact record shapes.
 - Add fixture teams to `tools/local-backend/auth/mock-identity.mjs` only when local backend testing needs them.

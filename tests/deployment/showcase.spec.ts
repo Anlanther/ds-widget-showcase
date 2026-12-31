@@ -87,11 +87,31 @@ test.describe("showcase deployment artifact", () => {
                 .getByRole("button", { name: "Close release details" })
                 .click();
 
-            await page.getByTestId("app-card-interopability-test").click();
+            await page
+                .getByTestId("apps-grid")
+                .getByTestId("app-card-core-dashboard")
+                .click();
             await expect(
                 page.locator('[data-test="sendmsg-root"]:visible'),
             ).toBeVisible({ timeout: 30000 });
-            await expect(page.getByTestId("wframe-root")).toHaveCount(3, {
+            await expect(page.getByTestId("wframe-root")).toHaveCount(4, {
+                timeout: 30000,
+            });
+            await page.getByTestId("wsidebar-nav-typical-dashboard").click();
+            await expect(
+                page.locator('[data-test="core-grid-root"]:visible'),
+            ).toBeVisible({ timeout: 30000 });
+            await expect(page.getByTestId("wframe-root")).toHaveCount(7, {
+                timeout: 30000,
+            });
+            await page.getByTestId("wsidebar-nav-ai-demo").click();
+            await expect(
+                page.locator('[data-test="core-chat-root"]:visible'),
+            ).toBeVisible({ timeout: 30000 });
+            await expect(
+                page.locator('[data-test="core-doc-viewer-root"]:visible'),
+            ).toBeVisible({ timeout: 30000 });
+            await expect(page.getByTestId("wframe-root")).toHaveCount(9, {
                 timeout: 30000,
             });
             await expect(page.getByTestId("wframe-loading")).toHaveCount(0, {

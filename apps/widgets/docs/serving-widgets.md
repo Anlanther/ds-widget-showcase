@@ -99,18 +99,18 @@ Gateway discovery and availability information is available at `http://localhost
 
 The best default for automated testing is to let Playwright start and reuse the local stack through `npm run test:visual`, and to use `npm run stop:local` first whenever backend code, seeds, release fixtures or widget inventory changed.
 
-| Goal                               | Command                                                                                                                      |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Run the full visual and root suite | `npm run test:visual`                                                                                                        |
-| Update changed visual snapshots    | `npm run test:visual:update`                                                                                                 |
-| Test widgets and interop           | `npm run test:visual -- tests/interop/interop.spec.ts tests/widgets/widget-state.spec.ts`                                    |
-| Test trading execution widgets     | `npm run test:visual -- tests/examples/trading-execution.spec.ts`                                                            |
-| Test core grid, chart and state    | `npm run test:visual -- tests/widgets/core-grid.spec.ts tests/widgets/core-chart.spec.ts tests/widgets/widget-state.spec.ts` |
-| Test the showcase shell and apps   | `npm run test:visual -- tests/shell/workbench-layout.spec.ts tests/catalog/app-catalog.spec.ts`                              |
-| Test mobile layouts                | `npm run test:visual -- tests/shell/mobile.spec.ts`                                                                          |
-| Run widget-local end-to-end tests  | `npx nx run widgets-core-grid:e2e`                                                                                           |
-| Test versioned release loading     | `npm run test:release`                                                                                                       |
-| Validate ports, projects and docs  | `npx nx run ports:check && npx nx run projects:check && npm run docs:check`                                                  |
+| Goal                               | Command                                                                                   |
+| ---------------------------------- | ----------------------------------------------------------------------------------------- |
+| Run the full visual and root suite | `npm run test:visual`                                                                     |
+| Update changed visual snapshots    | `npm run test:visual:update`                                                              |
+| Test widgets and interop           | `npm run test:visual -- tests/interop/interop.spec.ts tests/widgets/widget-state.spec.ts` |
+
+| Test core grid, chart and state | `npm run test:visual -- tests/widgets/core-grid.spec.ts tests/widgets/core-chart.spec.ts tests/widgets/widget-state.spec.ts` |
+| Test the showcase shell and apps | `npm run test:visual -- tests/shell/workbench-layout.spec.ts tests/catalog/app-catalog.spec.ts` |
+| Test mobile layouts | `npm run test:visual -- tests/shell/mobile.spec.ts` |
+| Run widget-local end-to-end tests | `npx nx run widgets-core-grid:e2e` |
+| Test versioned release loading | `npm run test:release` |
+| Validate ports, projects and docs | `npx nx run ports:check && npx nx run projects:check && npm run docs:check` |
 
 When iterating manually on one widget or domain, use the four-terminal flow with the matching shortcut script, for example `npm run serve:widgets:investment-research`.
 When verifying browser behavior deterministically, prefer a targeted `npm run test:visual -- <spec>` run over a full suite.

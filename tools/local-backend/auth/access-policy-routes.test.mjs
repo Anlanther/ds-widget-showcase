@@ -65,7 +65,7 @@ async function invoke(routes, { method, path, params = {}, body, state }) {
 }
 
 const ADMIN = { capabilities: { manageAccess: true } };
-const VIEWER = { capabilities: { manageAccess: false } };
+const NON_ADMIN = { capabilities: { manageAccess: false } };
 
 test("access policy routes enforce manageAccess and upsert policies", async () => {
     const state = {
@@ -81,11 +81,11 @@ test("access policy routes enforce manageAccess and upsert policies", async () =
     assert.equal(initial.status, 200);
     assert.equal(initial.body.revision, 1);
     assert.ok(initial.body.targets.apps.length > 0);
-    assert.ok(initial.body.principals.roles.includes("workspace-admin"));
+    assert.deepEqual(initial.body.principals.roles, ["workspace-admin"]);
 
-    const viewer = createRoutes(VIEWER);
+    const denied = createRoutes(NON_ADMIN);
     await assert.rejects(
-        invoke(viewer.routes, {
+        invoke(denied.routes, {
             method: "GET",
             path: "/api/access-policies",
             state,
@@ -102,13 +102,13 @@ test("access policy routes enforce manageAccess and upsert policies", async () =
             policy: {
                 resource: {
                     kind: "workspace",
-                    appId: "builtin:core-dashboard",
+                    appId: "core-dashboard",
                     workspaceKey: "typical-dashboard",
                 },
                 rules: [
                     {
                         level: "readOnly",
-                        roles: ["workspace-viewer"],
+                        roles: ["workspace-admin"],
                         reason: "view only",
                     },
                 ],
@@ -119,7 +119,7 @@ test("access policy routes enforce manageAccess and upsert policies", async () =
     assert.equal(saved.body.revision, 2);
     assert.equal(
         saved.body.policy.id,
-        "workspace:builtin:core-dashboard:typical-dashboard",
+        "workspace:core-dashboard:typical-dashboard",
     );
     assert.equal(admin.saved.length, 1);
 
@@ -131,7 +131,7 @@ test("access policy routes enforce manageAccess and upsert policies", async () =
             body: {
                 expectedRevision: 1,
                 policy: {
-                    resource: { kind: "app", appId: "builtin:core-dashboard" },
+                    resource: { kind: "app", appId: "core-dashboard" },
                     rules: [],
                 },
             },
@@ -144,7 +144,7 @@ test("access policy routes enforce manageAccess and upsert policies", async () =
         path: "/api/access-policies/:policyId",
         state,
         params: {
-            policyId: "workspace:builtin:core-dashboard:typical-dashboard",
+            policyId: "workspace:core-dashboard:typical-dashboard",
         },
         body: { expectedRevision: 2 },
     });

@@ -16,7 +16,7 @@ It follows the per-project release model in [widget-release-model.md](../configu
 | `environment`  | `mock`  | Deployment environment choice: `mock`, `preview`, `development` or `production`; only `mock` is implemented today.       |
 | `domain`       | `all`   | Comma-separated domain IDs or `all` for an unconstrained selector.                                                       |
 | `project`      | `all`   | Comma-separated project IDs or `all` for an unconstrained selector.                                                      |
-| `app`          | `all`   | Comma-separated `configuration/apps/<workflow-id>` folder IDs, app slugs or `builtin:` app IDs, or `all`.                |
+| `app`          | `all`   | Comma-separated `configuration/apps/<slug>` folder IDs, app slugs or app IDs, or `all`.                                  |
 | `widget_group` | `all`   | Comma-separated widget group IDs or `all` for an unconstrained selector.                                                 |
 | `widget`       | `all`   | Comma-separated widget types, federation containers, Nx project names or widget names, or `all`.                         |
 | `version`      | empty   | Optional semver used to build proposed release IDs per selected project; mock uses `0.0.0-mock.<run_number>` when empty. |

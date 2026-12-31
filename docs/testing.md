@@ -9,18 +9,16 @@ Per-suite coverage, assertions and run commands live in [test-suite-coverage.md]
 
 Root Playwright specs live under `tests/` and are grouped by concern.
 
-| Folder           | Covers                                                                                   |
-| ---------------- | ---------------------------------------------------------------------------------------- |
-| `tests/shell/`   | Workbench layout, mobile, admin tabs, drag placement, widget dialogs and release details |
-| `tests/catalog/` | Admin app and workspace catalog                                                          |
-
-| `tests/interop/` | Messaging and channel routing |
-| `tests/widgets/` | Widget showcase behaviour and lifecycle |
-| `tests/examples/` | Seeded example apps such as trading execution |
-| `tests/visual/` | Visual baselines, run by the root config |
-| `tests/release/` | Release catalogue and release resilience, run by the release config |
-| `tests/deployment/` | Deployed Showcase artifact, run by the deploy config |
-| `tests/storybook/` | Deployed Storybook artifact, run by the Storybook config |
+| Folder              | Covers                                                                                   |
+| ------------------- | ---------------------------------------------------------------------------------------- |
+| `tests/shell/`      | Workbench layout, mobile, admin tabs, drag placement, widget dialogs and release details |
+| `tests/catalog/`    | Admin app and workspace catalog                                                          |
+| `tests/interop/`    | Messaging and channel routing                                                            |
+| `tests/widgets/`    | Widget showcase behaviour and lifecycle                                                  |
+| `tests/visual/`     | Visual baselines, run by the root config                                                 |
+| `tests/release/`    | Release catalogue and release resilience, run by the release config                      |
+| `tests/deployment/` | Deployed Showcase artifact, run by the deploy config                                     |
+| `tests/storybook/`  | Deployed Storybook artifact, run by the Storybook config                                 |
 
 Keep shared setup in `tests/fixtures/app-fixture.ts`, `tests/models`, `tests/pages`, `tests/pages/components` and `tests/utils`.
 Keep the shared backend reset script at `tests/utils/reset-state.mjs`; package scripts pass the workspace-relative state file path.

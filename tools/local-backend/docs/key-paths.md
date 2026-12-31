@@ -6,7 +6,7 @@ Backend behavior, endpoints, shared records, and recipes live in [local-backend.
 ## local-backend
 
 `local-backend` is the local Node HTTP mock backend in `tools/local-backend` for OAuth sessions, the shared app and workspace catalog, widget release records, and persisted user state.
-It serves JSON endpoints under `/api` on port `4400`, stores state in `tmp/local-backend/state.json`, sets an HttpOnly session cookie, scopes user state to the authenticated persona, validates app categories against `configuration/app-categories.json` and exposes them at `GET /api/app-categories`, seeds the shared catalog from built-in records and reviewed app seeds under `configuration/apps/<slug>/app.json`, and seeds release descriptors, environment pointers, catalogue snapshots and availability records from `configuration/releases`, `configuration/environments` and `configuration/host`.
+It serves JSON endpoints under `/api` on port `4400`, stores state in `tmp/local-backend/state.json`, sets an HttpOnly session cookie, scopes user state to the authenticated persona, validates app categories against `configuration/app-categories.json` and exposes them at `GET /api/app-categories`, seeds the shared catalog from reviewed app seeds under `configuration/apps/<slug>/app.json`, and seeds release descriptors, environment pointers, catalogue snapshots and availability records from `configuration/releases`, `configuration/environments` and `configuration/host`.
 `npx nx run local-backend:serve` starts the backend and builds the Node date-service entry first; `showcase:local` proxies `/api` to it, and `npx nx run local-backend:test` runs the backend unit and route tests.
 
 Key paths:
@@ -20,7 +20,7 @@ Key paths:
 - `tools/local-backend/catalog.mjs` - public facade for app category registry loading and canonicalization, catalog value helpers, input payload normalizers and stored catalog normalizers.
 - `tools/local-backend/catalog/catalog-category-registry.mjs`, `catalog/catalog-values.mjs`, `catalog/catalog-input-normalizers.mjs` and `catalog/catalog-stored-normalizers.mjs` - category registry loading and stored category canonicalization, icon tone and layout-mode checks, kebab-case slug and workspace-key helpers, default workspace creation, payload normalizers with HTTP 400 errors, and legacy stored app and workspace normalizers.
 - `tools/local-backend/catalog/app-categories.test.mjs`, `catalog-values.test.mjs`, `catalog-input-normalizers.test.mjs` and `catalog-stored-normalizers.test.mjs` - category registry route and canonicalization tests plus catalog value, input normalizer and stored normalizer tests.
-- `tools/local-backend/catalog/app-catalog.seed.mjs` - seeded built-in app and workspace catalog records.
+- `tools/local-backend/catalog/app-catalog.seed.mjs` - seeded app and workspace catalog records.
 - `tools/local-backend/catalog/catalog-apps.mjs` - shared catalog app lookup for release catalogue filtering.
 - `tools/local-backend/widget-lifecycle.mjs` - public facade for widget usage state and lifecycle report construction.
 - `tools/local-backend/widget-lifecycle/widget-usage-state.mjs`, `widget-lifecycle/widget-references.mjs` and `widget-lifecycle/widget-lifecycle-report.mjs` - usage aggregates, saved placement references, retirement blockers and report assembly.

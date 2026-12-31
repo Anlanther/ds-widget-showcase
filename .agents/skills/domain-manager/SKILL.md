@@ -11,7 +11,7 @@ A domain is a business responsibility label for ownership and taxonomy; it never
 Read `AGENTS.md` and `.github/instructions/nx-instructions.md` first.
 Read `configuration/docs/index.md` for the configuration documentation set, then `configuration/docs/domain-ownership.md` and `configuration/docs/domain-onboarding.md` before choosing a domain or project and before changing any record; they own the taxonomy, registry schema, placement rules, onboarding steps and pending onboarding.
 Read `configuration/docs/launch-gates.md` when changing `configuration/launch-gates.json` or `configuration/measurements/pilot.json`.
-Read `docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md`, `docs/adr/0015-remove-shared-compositions.md` and `docs/adr/0005-widget-layout-generator-local-development-and-tests.md` before changing registry fields, review policy or ownership moves.
+Read `docs/adr/0008-project-ownership-widget-lifecycle-and-launch-gates.md` and `docs/adr/0005-widget-layout-generator-local-development-and-tests.md` before changing registry fields, review policy or ownership moves.
 Widget remotes belong to `widget-manager`, shared widget components to `widget-kit-manager`, domain mock services to `mock-services-manager`, interop contracts to `interop-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, decision records to `adr-creator`, and workflow dispatch, deployment or widget release actions to `release-manager`.
 Every path is relative to the project root.
 

@@ -1,10 +1,7 @@
 import { isRecord } from "../../shared/validation/validation.mjs";
+import { WORKSPACE_ROLES } from "./mock-identity.mjs";
 
-export const USER_ROLES = [
-    "workspace-admin",
-    "workspace-member",
-    "workspace-viewer",
-];
+export const USER_ROLES = [...WORKSPACE_ROLES];
 
 export const ACCESS_LEVELS = ["visible", "readOnly", "locked", "hidden"];
 
@@ -37,7 +34,8 @@ function normalizeSelector(value) {
     if (!isRecord(value)) {
         return undefined;
     }
-    const roles = value["roles"] === undefined ? [] : stringArray(value["roles"]);
+    const roles =
+        value["roles"] === undefined ? [] : stringArray(value["roles"]);
     const groups =
         value["groups"] === undefined ? [] : stringArray(value["groups"]);
     if (!roles || !groups) {
@@ -128,7 +126,8 @@ function normalizeRule(value) {
     if (!RESTRICTED_LEVELS.has(level)) {
         return undefined;
     }
-    const roles = value["roles"] === undefined ? [] : stringArray(value["roles"]);
+    const roles =
+        value["roles"] === undefined ? [] : stringArray(value["roles"]);
     const groups =
         value["groups"] === undefined ? [] : stringArray(value["groups"]);
     if (
@@ -139,10 +138,7 @@ function normalizeRule(value) {
     ) {
         return undefined;
     }
-    if (
-        value["reason"] !== undefined &&
-        typeof value["reason"] !== "string"
-    ) {
+    if (value["reason"] !== undefined && typeof value["reason"] !== "string") {
         return undefined;
     }
     const reason =

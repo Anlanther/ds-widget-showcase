@@ -140,7 +140,18 @@ test("release catalogue reads filter hidden widgets for the session", async () =
     const state = createReleaseState();
     const snapshot = state.catalogues.snapshots.development;
     const routes = createReleaseRoutesFor(
-        createReleaseSession([], ["showcase-viewers"]),
+        createReleaseSession([], ["restricted"], {
+            policies: [
+                {
+                    id: "widget:showcase-console",
+                    resource: {
+                        kind: "widget",
+                        widgetType: "showcase-console",
+                    },
+                    rules: [{ level: "hidden", groups: ["restricted"] }],
+                },
+            ],
+        }),
     );
 
     const catalogue = await invokeReleaseRoute(

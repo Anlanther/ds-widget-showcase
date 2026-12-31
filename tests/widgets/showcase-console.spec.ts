@@ -18,33 +18,23 @@ test.describe("showcase console", () => {
         authorizePage,
         workspacePage,
     }) => {
-        await workspacePage.openConsoleLab(authorizePage);
-        await workspacePage.page.getByTestId("wsidebar-nav-console").click();
+        await workspacePage.openShowcaseConsole(authorizePage);
+        await workspacePage.page
+            .getByTestId("wsidebar-nav-widget-showcase-interactions")
+            .click();
         const consolePage = workspacePage.consolePage;
         await expect(
             workspacePage.page.getByTestId("sconsole-access"),
         ).toBeVisible();
 
-        await consolePage.selectApp("Interopability Test");
+        await consolePage.selectApp("Core Dashboard");
+        await consolePage.selectWorkspace("Typical Dashboard");
         await consolePage.openApp();
-        await expect(page).toHaveURL(/\/interopability-test$/);
+        await expect(page).toHaveURL(/\/core-dashboard$/);
+        await expect(page.getByTestId("core-grid-root")).toBeVisible();
         await expect(
-            page.locator('[data-test="sendmsg-root"]:visible'),
-        ).toBeVisible();
-
-        await page.getByTestId("shell-tab-console-lab").click();
-        await consolePage.selectApp("Console Lab");
-        await consolePage.selectWorkspace("Activity");
-        await consolePage.openApp();
-
-        await expect(page).toHaveURL(/\/console-lab$/);
-        await expect(
-            page.locator('[data-test="sendmsg-root"]:visible'),
-        ).toBeVisible();
-        await expect(page.getByTestId("wsidebar-nav-activity")).toHaveAttribute(
-            "aria-current",
-            "page",
-        );
+            page.getByTestId("wsidebar-nav-typical-dashboard"),
+        ).toHaveAttribute("aria-current", "page");
     });
 
     test("triggers bell and snackbar notifications", async ({
@@ -52,8 +42,10 @@ test.describe("showcase console", () => {
         authorizePage,
         workspacePage,
     }) => {
-        await workspacePage.openConsoleLab(authorizePage);
-        await workspacePage.page.getByTestId("wsidebar-nav-console").click();
+        await workspacePage.openShowcaseConsole(authorizePage);
+        await workspacePage.page
+            .getByTestId("wsidebar-nav-widget-showcase-interactions")
+            .click();
         const consolePage = workspacePage.consolePage;
 
         const bell = page.getByTestId("notif-bell").locator("button");
@@ -106,8 +98,10 @@ test.describe("showcase console", () => {
         authorizePage,
         workspacePage,
     }) => {
-        await workspacePage.openConsoleLab(authorizePage);
-        await workspacePage.page.getByTestId("wsidebar-nav-console").click();
+        await workspacePage.openShowcaseConsole(authorizePage);
+        await workspacePage.page
+            .getByTestId("wsidebar-nav-widget-showcase-interactions")
+            .click();
         const consolePage = workspacePage.consolePage;
 
         await consolePage.setNavigationLock(true);
@@ -119,22 +113,23 @@ test.describe("showcase console", () => {
                 .getByText("Navigation is locked by the showcase host.")
                 .first(),
         ).toBeVisible();
-        await expect(page).toHaveURL(/\/console-lab$/);
+        await expect(page).toHaveURL(/\/core-dashboard$/);
 
-        await page.getByTestId("wsidebar-nav-activity").click();
+        await page
+            .getByTestId("wsidebar-nav-widget-showcase-interactions")
+            .click();
         await expect(page.getByTestId("sconsole-root")).toBeVisible();
-        await expect(page.getByTestId("wsidebar-nav-console")).toHaveAttribute(
-            "aria-current",
-            "page",
-        );
+        await expect(
+            page.getByTestId("wsidebar-nav-widget-showcase-interactions"),
+        ).toHaveAttribute("aria-current", "page");
 
         await page.goBack();
-        await expect(page).toHaveURL(/\/console-lab$/);
+        await expect(page).toHaveURL(/\/core-dashboard$/);
 
-        await consolePage.selectApp("Console Lab");
-        await consolePage.selectWorkspace("Activity");
+        await consolePage.selectApp("Core Dashboard");
+        await consolePage.selectWorkspace("Typical Dashboard");
         await consolePage.openApp();
-        await expect(page).toHaveURL(/\/console-lab$/);
+        await expect(page).toHaveURL(/\/core-dashboard$/);
         await expect(
             consolePage.widget.getByTestId("sconsole-status").filter({
                 hasText: "Navigation is locked",
@@ -144,12 +139,9 @@ test.describe("showcase console", () => {
         await consolePage.setNavigationLock(false);
         await expect(consolePage.lockStatus).toBeHidden();
         await consolePage.openApp();
-        await expect(page.getByTestId("wsidebar-nav-activity")).toHaveAttribute(
-            "aria-current",
-            "page",
-        );
         await expect(
-            page.locator('[data-test="sendmsg-root"]:visible'),
-        ).toBeVisible();
+            page.getByTestId("wsidebar-nav-typical-dashboard"),
+        ).toHaveAttribute("aria-current", "page");
+        await expect(page.getByTestId("core-grid-root")).toBeVisible();
     });
 });

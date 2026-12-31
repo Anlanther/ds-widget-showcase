@@ -149,12 +149,7 @@ export function normalizeState(value) {
             }
         }
     }
-    if (
-        isRecord(value) &&
-        ("compositions" in value || "compositionPublications" in value)
-    ) {
-        changed = true;
-    }
+
     const normalizedReleases = normalizeReleaseState(
         isRecord(value) ? value : undefined,
     );

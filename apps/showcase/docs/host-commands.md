@@ -56,15 +56,16 @@ The bell trigger is a non-modal anchored `ds-popover` whose header owns the dial
 The projected `NotificationPanel` shows notifications newest first with unread state, variant, timestamp, per-item mark-read and remove actions, `Mark all as read`, `Clear`, and an empty state.
 Snackbar notifications use `DsSnackbarService` with the same variant values and a four-second duration.
 
-## Console Lab app
+## Seeded app workspaces
 
 The shared app catalog seeds per-workspace definitions with workspace keys, labels, icons, descriptions, and widget types.
-[app-catalog.seed.mjs](../../../tools/local-backend/catalog/app-catalog.seed.mjs) seeds `Console Lab` with:
+[app-catalog.seed.mjs](../../../tools/local-backend/catalog/app-catalog.seed.mjs) seeds `core-dashboard` with:
 
-- `Console` workspace: automatically places `showcase-console`.
-- `Activity` workspace: places `send-message`, `receive-message`, and `message-logger`.
+- `widget-showcase-interactions` workspace: places `showcase-console`, `send-message`, `receive-message`, and `message-logger`.
+- `typical-dashboard` workspace: places `core-filter`, `core-grid`, and `core-chart`.
+- `ai-demo` workspace: places `core-chat` and `core-doc-viewer`.
 
-The seeded `Interopability Test` app keeps its existing workspace ID `app:builtin:interopability-test:workspace` while using the same catalog workspace model.
+Seeded catalog workspaces use IDs of the form `app:<appId>:<workspaceKey>`, for example `app:core-dashboard:typical-dashboard`.
 Admins can add, edit, or delete workspaces in the catalog, and host app targets reflect the updated catalog workspaces.
 [app-identity.ts](../src/app/core/state/app-identity.ts) exports the stable `app:<appId>` tab ID, `app:<appId>:<workspaceKey>` workspace ID, and app ID helpers used by the shell and host bridge.
 `ShellNavigationStore.ensureAppWidgets()` ensures widgets for every workspace in a tab, not only the first workspace, once persisted workspace widgets and widget catalog metadata are ready.
@@ -81,7 +82,7 @@ Useful intent methods to break on include `ShowcaseHostBridge.execute`, `WidgetD
 - [host-commands.md](../../../libs/interop/docs/host-commands.md) - shared host command contract documentation.
 - [showcase-host-bridge.ts](../src/app/core/host/showcase-host-bridge.ts) - showcase command handler and catalog-backed app target computation.
 - [app-catalog.store.ts](../src/app/features/apps/state/app-catalog/app-catalog.store.ts) - shared app and workspace catalog state used for host targets and app opening.
-- [app-catalog.seed.mjs](../../../tools/local-backend/catalog/app-catalog.seed.mjs) - seeded built-in catalog apps and workspaces.
+- [app-catalog.seed.mjs](../../../tools/local-backend/catalog/app-catalog.seed.mjs) - seeded catalog apps and workspaces.
 - [shell-navigation.store.ts](../src/app/shell/state/shell-navigation.store.ts) - shell navigation state and lock enforcement.
 - [workspace-selection.store.ts](../src/app/features/workbench/state/workspace-selection/workspace-selection.store.ts) - per-tab workspace selection.
 - [notification-center.ts](../src/app/shell/components/notification-center/notification-center.ts) - notification bell `ds-popover` wrapper and unread state.

@@ -17,7 +17,10 @@ test.describe("persisted widget state", () => {
     }) => {
         await page.goto(APP_URLS.root);
         await authorizePage.signIn();
-        await page.getByTestId("app-card-interopability-test").click();
+        await page
+            .getByTestId("apps-grid")
+            .getByTestId("app-card-core-dashboard")
+            .click();
         await expect(
             page.locator('[data-test="sendmsg-root"]:visible'),
         ).toBeVisible();
@@ -101,14 +104,16 @@ test.describe("persisted widget state", () => {
     }) => {
         await page.goto(APP_URLS.root);
         await authorizePage.signIn();
-        await page.getByTestId("app-card-orders").click();
-        await expect(page.getByTestId("shell-tab-orders")).toBeVisible();
+        await page
+            .getByTestId("apps-grid")
+            .getByTestId("app-card-core-dashboard")
+            .click();
+        await expect(
+            page.getByTestId("shell-tab-core-dashboard"),
+        ).toBeVisible();
+        await page.getByTestId("wsidebar-nav-typical-dashboard").click();
         await expect(page.getByTestId("core-grid-root")).toBeVisible();
         await expect(page.getByTestId("wframe-loading")).toHaveCount(0);
-
-        await page.getByTestId("wsidebar-widgets-toggle").click();
-        await page.getByTestId("wmenu-add-core-filter").click();
-        await page.getByTestId("wmenu-close").click();
 
         const filterWidget = page.locator('[data-test="cfilter-root"]:visible');
         await expect(filterWidget).toHaveCount(1);
@@ -145,6 +150,7 @@ test.describe("persisted widget state", () => {
             .toContain("Canada");
 
         await page.reload();
+        await page.getByTestId("wsidebar-nav-typical-dashboard").click();
         await expect(page.getByTestId("core-grid-root")).toBeVisible();
         await expect(
             page

@@ -11,7 +11,6 @@ import {
 import type {
     AppEditorValue,
     CatalogApp,
-    CatalogAppOrigin,
     CatalogWorkspace,
     CatalogWorkspaceInput,
 } from "../../models/catalog-app.model";
@@ -22,10 +21,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isNonEmptyString(value: unknown): value is string {
     return typeof value === "string" && value.trim().length > 0;
-}
-
-function isCatalogAppOrigin(value: unknown): value is CatalogAppOrigin {
-    return value === "builtin" || value === "managed";
 }
 
 function parseBadgeVariant(value: unknown): DsBadgeVariant | undefined {
@@ -105,7 +100,6 @@ function parseApp(value: unknown): CatalogApp | undefined {
     const tags = value["tags"];
     const icon = value["icon"];
     const iconTone = value["iconTone"];
-    const origin = value["origin"];
     const workspaces = value["workspaces"];
     const createdAt = value["createdAt"];
     const updatedAt = value["updatedAt"];
@@ -119,7 +113,6 @@ function parseApp(value: unknown): CatalogApp | undefined {
         !tags.every(isNonEmptyString) ||
         !isNonEmptyString(icon) ||
         !isAppIconTone(iconTone) ||
-        !isCatalogAppOrigin(origin) ||
         !Array.isArray(workspaces) ||
         !isNonEmptyString(createdAt) ||
         !isNonEmptyString(updatedAt)
@@ -143,7 +136,6 @@ function parseApp(value: unknown): CatalogApp | undefined {
         tags: tags.map((tag) => tag.trim()),
         icon: icon.trim(),
         iconTone: iconTone as DsCardIconTone,
-        origin,
         workspaces: parsedWorkspaces,
         createdAt,
         updatedAt,

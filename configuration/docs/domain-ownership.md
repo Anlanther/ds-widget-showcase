@@ -20,22 +20,13 @@ The registry check validates that every root spec is assigned to at least one su
 Production approval is never implicit: an environment listed in `supportedEnvironments` must declare explicit approver teams in `releaseApprovers`.
 Those approver teams authorize environment pointer promotion and rollback through the release model in [widget-release-model.md](./widget-release-model.md).
 
-| Project ID              | Domain                 | Maintainer team             | Owned artefacts                                                                                                                                     |
-| ----------------------- | ---------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `showcase-examples`     | `core`                 | `team-core`                 | Core example widgets, generic toolkits, showcase host samples, and the seeded demo apps (`interopability-test`, `console-lab`, `orders`, `ai-chat`) |
-| `issuer-research`       | `investment-research`  | `team-investment-research`  | `security-search`, `credit-ratings` widgets, `@research-service/research-service` and shared `@widget-kit/instrument`                               |
-| `portfolio-exposure`    | `portfolio-management` | `team-portfolio-management` | `portfolio-exposure` widget and `@portfolio-service/portfolio-service`                                                                              |
-| `order-execution`       | `trading-execution`    | `team-trading-execution`    | `order-blotter` widget, the seeded `trading-execution` app and `@order-service/order-service`                                                       |
-| `research-task-routing` | `workflow-automation`  | `team-workflow-automation`  | Retained workflow project fixture with no widget remotes or release descriptors                                                                     |
-| `client-reporting`      | `client-reporting`     | `team-client-reporting`     | Retained workflow project fixture with no widget remotes or release descriptors                                                                     |
-| `operational-risk`      | `risk-management`      | `team-risk-management`      | Retained workflow project fixture with no widget remotes or release descriptors                                                                     |
-| `regulatory-filings`    | `regulatory-reporting` | `team-regulatory-reporting` | Retained workflow project fixture with no widget remotes or release descriptors                                                                     |
-| `finance-ledger`        | `finance-accounting`   | `team-finance-accounting`   | Retained workflow project fixture with no widget remotes or release descriptors                                                                     |
-| `treasury-ops`          | `treasury-capital`     | `team-treasury-capital`     | Retained workflow project fixture with no widget remotes or release descriptors                                                                     |
-| `people-rewards`        | `people-rewards`       | `team-people-rewards`       | Retained workflow project fixture with no widget remotes or release descriptors                                                                     |
-| `employee-directory`    | `people-rewards`       | `team-people-rewards`       | `@user-directory-service/user-directory-service` for employee and team lookups, desk staffing views and reviewer discovery                          |
-| `data-catalog`          | `data-governance`      | `team-data-governance`      | Retained workflow project fixture with no widget remotes or release descriptors                                                                     |
-| `analytics-workbench`   | `analytics-reporting`  | `team-analytics-reporting`  | Retained workflow project fixture with no widget remotes or release descriptors                                                                     |
+| Project ID           | Domain                 | Maintainer team             | Owned artefacts                                                                                                            |
+| -------------------- | ---------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `showcase-examples`  | `core`                 | `team-core`                 | Core example widgets, generic toolkits, showcase host samples, and the `core-dashboard` app                                |
+| `issuer-research`    | `investment-research`  | `team-investment-research`  | `security-search`, `credit-ratings` widgets, `@research-service/research-service` and shared `@widget-kit/instrument`      |
+| `portfolio-exposure` | `portfolio-management` | `team-portfolio-management` | `portfolio-exposure` widget and `@portfolio-service/portfolio-service`                                                     |
+| `order-execution`    | `trading-execution`    | `team-trading-execution`    | `order-blotter` widget and `@order-service/order-service`                                                                  |
+| `employee-directory` | `people-rewards`       | `team-people-rewards`       | `@user-directory-service/user-directory-service` for employee and team lookups, desk staffing views and reviewer discovery |
 
 Team IDs in the registry are fixture identifiers for local validation; real deployments require environment approver mappings that resolve to real review teams.
 Widget release registration and environment pointer promotion stay with each widget project's own maintainer and release teams.
@@ -79,7 +70,7 @@ The generated file includes a core default, the `/configuration/apps/` fallback,
 
 ## Transfer and stable identity
 
-Keep existing Nx project names (`widgets-<name>`), widget type IDs, federation container names, build artifact paths (`dist/apps/widgets/<name>/browser`), built-in app and workspace IDs and placement IDs stable through ownership and path moves.
+Keep existing Nx project names (`widgets-<name>`), widget type IDs, federation container names, build artifact paths (`dist/apps/widgets/<name>/browser`), app and workspace IDs and placement IDs stable through ownership and path moves.
 Allocate globally unique IDs for new widgets and treat the original namespace as permanent.
 Widget remotes live under `apps/widgets/<domain>/<widget-group>/<widget>` with the domain folder matching their `domain:<id>` tag and the group registered in `configuration/domains/<domain>.json`; the generator requires `--project` and `--group`, derives the domain from the registry and does not edit host files.
 The shared widget inventory requires that grouped layout, rejects unregistered groups, duplicate Nx project names, widget types, containers or ports and stale local development manifests.
@@ -89,7 +80,7 @@ A maintainer transfer updates registry maintainers, reviewers and release approv
 ## Access boundaries
 
 Access decisions come from backend capabilities, release teams and access rules, not from domain ownership or widget presence.
-Release actions are authorized through project maintainer, reviewer and environment approver teams; see [ADR 0008](../../docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md) and [ADR 0015](../../docs/adr/0015-remove-shared-compositions.md).
+Release actions are authorized through project maintainer, reviewer and environment approver teams; see [ADR 0008](../../docs/adr/0008-project-ownership-widget-lifecycle-and-launch-gates.md).
 The local backend applies pilot access rules keyed by catalog app, workspace and widget IDs in `tools/local-backend/auth/access-rules.mjs`; see [auth-and-access.md](../../apps/showcase/docs/auth-and-access.md) for the current rules and capabilities.
 Release permissions come from the project registry and environment pointer rules, not from workspace capabilities or domain ownership; production identity, entitlements and release approvers remain explicit launch decisions.
 
@@ -103,4 +94,4 @@ npx nx run local-backend:test
 npm run test:tools
 ```
 
-See [repository-structure.md](../../docs/repository-structure.md) for directory responsibilities and team boundaries, [platform-architecture.md](../../docs/platform-architecture.md) for how the platform works end to end, [ADR 0008](../../docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md) for the registry and review decision, [ADR 0005](../../docs/adr/0005-widget-layout-generator-local-development-and-tests.md) for nested widget paths, stable identity, shared package maintainer records, suite records and E2E selection, and [widget-onboarding.md](./widget-onboarding.md) for the complete widget onboarding checklist.
+See [repository-structure.md](../../docs/repository-structure.md) for directory responsibilities and team boundaries, [platform-architecture.md](../../docs/platform-architecture.md) for how the platform works end to end, [ADR 0008](../../docs/adr/0008-project-ownership-widget-lifecycle-and-launch-gates.md) for the registry and review decision, [ADR 0005](../../docs/adr/0005-widget-layout-generator-local-development-and-tests.md) for nested widget paths, stable identity, shared package maintainer records, suite records and E2E selection, and [widget-onboarding.md](./widget-onboarding.md) for the complete widget onboarding checklist.

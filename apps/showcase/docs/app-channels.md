@@ -1,7 +1,7 @@
 # App Channels and Messaging Widgets
 
 Each workbench tab is an app with a stable app ID from `appIdForTabId(tab.id)` in [app-identity.ts](../src/app/core/state/app-identity.ts).
-The app ID is `builtin:<slug>` for seeded built-in catalog apps, `managed:<uuid>` for admin-created catalog apps, and `created:<uuid>` for migrated created apps; `seed:<tabId>` remains the helper fallback for legacy seeded tab IDs, while the shell opens tabs only for catalog apps.
+Seeded catalog apps use their slug as the app ID, and admin-created catalog apps use a generated UUID; the shell opens tabs only for catalog apps.
 Every app has one active pub/sub channel that all widgets placed in that app connect to.
 
 ## Channel behavior
@@ -12,8 +12,7 @@ Showcase-specific behavior:
 - Private is the default selection and resolves to `private:<appId>:<workspaceId>`, so neither two apps nor two workspaces in the same app share a private channel key.
 - Shared channels are `red`, `amber`, `green`, `blue`, and `violet`, resolved to `shared:<color>` so apps or workspaces that choose the same colour communicate.
 - An app has one active channel selection at a time: private selections isolate each workspace inside the app, while a shared colour applies to every workspace in the app and matches other apps on that colour.
-- Multi-workspace apps such as `Research Task Routing` keep their `Screening` and `Routing` workspaces isolated on the default private channel; see [ADR 0003](../../../docs/adr/0003-widget-remotes-contract-and-interop.md).
-- Private workspace channels keep the `Research Workspace` app and the private `Portfolio Desk` app isolated even when both place the `portfolio-exposure` widget.
+- Multi-workspace apps such as `core-dashboard` keep their workspaces isolated on the default private channel; see [ADR 0003](../../../docs/adr/0003-widget-remotes-contract-and-interop.md).
 
 ## Switching app channels
 
@@ -42,9 +41,8 @@ The workspace ships three messaging widgets:
 - [receive-message](../../widgets/core/messaging/receive-message/docs/receive-message.md) subscribes only to the selected message types, lists received messages with sender identity, and persists its subscriptions and up to 40 received messages through the generic widget state store.
 - [message-logger](../../widgets/core/messaging/message-logger/docs/message-logger.md) subscribes to every message type and logs all messages received on the app channel.
 
-The seeded `Interopability Test` catalog app places Send Message, Receive Message, and Message Logger together in one workspace so they can share an app channel.
-The seeded `Research Workspace` catalog app places `security-search`, `credit-ratings`, and `portfolio-exposure` together on its private channel to demonstrate the versioned `research.instrument-selected.v1` contract.
-`security-search` publishes the contract and the two subscribers resolve the identifier through `@research-service/research-service` and `@portfolio-service/portfolio-service`.
+The seeded `core-dashboard` app places Showcase Console, Send Message, Receive Message, and Message Logger together in its `widget-showcase-interactions` workspace so they share an app channel.
+The `security-search`, `credit-ratings`, and `portfolio-exposure` widgets demonstrate the versioned `research.instrument-selected.v1` contract; `security-search` publishes the contract and the two subscribers resolve the identifier through `@research-service/research-service` and `@portfolio-service/portfolio-service`.
 
 ## Related decisions and code
 

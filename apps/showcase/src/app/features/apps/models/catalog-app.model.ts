@@ -1,7 +1,5 @@
 import type { DsBadgeVariant, DsCardIconTone } from "@design-system/ui";
 
-export type CatalogAppOrigin = "builtin" | "managed";
-
 export const WORKSPACE_LAYOUT_MODES = ["fit", "scroll"] as const;
 export type WorkspaceLayoutMode = (typeof WORKSPACE_LAYOUT_MODES)[number];
 export const DEFAULT_WORKSPACE_LAYOUT_MODE: WorkspaceLayoutMode = "fit";
@@ -37,7 +35,6 @@ export interface CatalogApp {
     readonly tags: readonly string[];
     readonly icon: string;
     readonly iconTone: DsCardIconTone;
-    readonly origin: CatalogAppOrigin;
     readonly workspaces: readonly CatalogWorkspace[];
     readonly createdAt: string;
     readonly updatedAt: string;

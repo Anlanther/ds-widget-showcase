@@ -32,7 +32,7 @@ The `date-service:node-build` target compiles a Node CommonJS entry to `dist/lib
 
 `order-service` is published as the `@order-service/order-service` npm package and owned by the `order-execution` project under `trading-execution`, with `project:order-execution` and `domain:trading-execution` tags.
 It provides a shared `OrderService` with RxJS Observable mock order queries and status updates, and imports `HttpClient` from `@angular/common/http` through an optional injection for future backend integration.
-The `order-blotter` widget and the seeded `trading-execution` app demonstrate it for the trading execution domain, while the existing `core-grid` and `core-chart` examples continue to consume it cross-domain.
+The `order-blotter` widget demonstrates it for the trading execution domain, while the existing `core-grid` and `core-chart` examples continue to consume it cross-domain.
 `listOrdersPage()` filters and sorts the full fixture set before slicing the requested page and returning `{ rows, total }`, so server-paged grids never filter only the loaded page.
 `saveOrders()` validates and updates atomically, supports simulated failure without mutating fixtures, and returns a result on success.
 Service methods return cold Observables for use with `rxResource`, `resource()` with `firstValueFrom`, `toSignal`, and `HttpClient`, with shared 1 to 3 second simulated latency from `internal/mock-response.ts`, and in-memory mock order state is shared as a singleton through `tools/module-federation/shared.ts`.

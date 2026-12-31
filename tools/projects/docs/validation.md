@@ -54,4 +54,4 @@ See [domain-ownership.md](../../../configuration/docs/domain-ownership.md) for t
 See [widget-onboarding.md](../../../configuration/docs/widget-onboarding.md) for the onboarding sequence that runs these checks.
 See [releases.md](../../releases/docs/releases.md) for release descriptor, pointer and catalogue compatibility validation.
 See [launch-gates.md](../../../configuration/docs/launch-gates.md) for launch-gate policy and pilot measurements.
-See [local-backend.md](../../local-backend/docs/local-backend.md) and [ADR 0008](../../../docs/adr/0008-project-ownership-workflows-compositions-and-lifecycle.md) for release validation, ownership and project onboarding.
+See [local-backend.md](../../local-backend/docs/local-backend.md) and [ADR 0008](../../../docs/adr/0008-project-ownership-widget-lifecycle-and-launch-gates.md) for release validation, ownership and project onboarding.

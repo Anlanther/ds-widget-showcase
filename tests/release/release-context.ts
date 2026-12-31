@@ -19,45 +19,35 @@ export async function useDeployedCatalogueRuntime(page: Page): Promise<void> {
     });
 }
 
-export async function openResearchWorkspaceApp(page: Page): Promise<void> {
+export async function openCoreDashboardApp(page: Page): Promise<void> {
     await page.goto(APP_URLS.root);
     await expect(page.getByTestId("apps-heading")).toBeVisible();
-    await page.getByTestId("app-card-research-workspace").click();
-    await expect(
-        page.getByTestId("shell-tab-research-workspace"),
-    ).toBeVisible();
+    await page.getByTestId("apps-grid").getByTestId("app-card-core-dashboard").click();
+    await expect(page.getByTestId("shell-tab-core-dashboard")).toBeVisible();
 }
 
-export async function openResearchWorkspace(page: Page): Promise<void> {
-    await openResearchWorkspaceApp(page);
+export async function openCoreDashboard(page: Page): Promise<void> {
+    await openCoreDashboardApp(page);
+    await page.getByTestId("wsidebar-nav-typical-dashboard").click();
+    await expect(page.getByTestId("core-grid-root")).toBeVisible();
     await expect(
-        page.locator('[data-test="secsearch-root"]:visible'),
-    ).toBeVisible();
+        page.getByTestId("core-grid-root").locator(".ag-row").first(),
+    ).toBeVisible({ timeout: 15000 });
     await expect(page.getByTestId("wframe-loading")).toHaveCount(0);
 }
 
-export async function selectInstrumentAndVerifyResearchFlow(
-    page: Page,
-): Promise<void> {
-    const securitySearch = page.locator('[data-test="secsearch-root"]:visible');
-    const creditRatings = page.locator('[data-test="credrat-root"]:visible');
-    const researchExposure = page.locator('[data-test="pfexpo-root"]:visible');
-    const instrumentButton = securitySearch.getByTestId(
-        "secsearch-select-instrument-001",
-    );
-    await expect(instrumentButton).toBeVisible({ timeout: 15000 });
-    await instrumentButton.locator("button").click();
+export async function verifyCoreDashboardWidgets(page: Page): Promise<void> {
     await expect(
-        securitySearch.getByTestId("secsearch-selected"),
-    ).toContainText("Alpha Holdings");
-    await expect(creditRatings.getByTestId("credrat-rating")).toContainText(
-        "AA-",
-        { timeout: 15000 },
-    );
-    await expect(researchExposure.getByTestId("pfexpo-weight")).toContainText(
-        "2.4%",
-        { timeout: 15000 },
-    );
+        page.locator('[data-test="cfilter-root"]:visible'),
+    ).toBeVisible();
+    await expect(
+        page.locator('[data-test="core-grid-root"]:visible'),
+    ).toBeVisible();
+    const chart = page.locator('[data-test="core-chart-root"]:visible');
+    await expect(chart).toHaveCount(1);
+    await expect(chart.locator(".highcharts-root")).toBeVisible({
+        timeout: 20000,
+    });
 }
 
 export async function fetchCatalogue(page: Page): Promise<CatalogueResponse> {

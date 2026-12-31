@@ -31,7 +31,6 @@ Register project and app records through the same checks in [domain-ownership.md
 - Register optional enterprise-support domains (`records-document-management`, `internal-audit-assurance`, `facilities-workplace` and `technology-service-management`) only after internal operations confirms them in scope.
 - Add a widget consumer for `user-directory-service` under a people-rewards or workflow reviewer project.
 - Add production widgets to `trading-execution` as the domain expands beyond `order-blotter`.
-- Staff workflow-only projects with real maintainers, reviewers and production approvers before production onboarding; fixture teams cover local authoring and validation.
 
 ## Related documents
 

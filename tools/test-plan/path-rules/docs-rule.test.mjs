@@ -28,12 +28,12 @@ test("documentation changes select no suites and keep the normalized path in rea
 test("configuration documentation directories are documentation only while JSON keeps its rule", () => {
     const docsPlan = planFor(baseReadModel(), [
         "configuration/docs/widget-release-model.md",
-        "configuration/apps/client-reporting/docs/notes.md",
+        "configuration/apps/core-dashboard/docs/notes.md",
     ]);
     assert.deepEqual(docsPlan.suites, []);
     assert.deepEqual(docsPlan.reasons, [
         "configuration/docs/widget-release-model.md -> documentation only",
-        "configuration/apps/client-reporting/docs/notes.md -> documentation only",
+        "configuration/apps/core-dashboard/docs/notes.md -> documentation only",
     ]);
 
     const jsonPlan = planFor(baseReadModel(), [

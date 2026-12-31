@@ -6,7 +6,7 @@ For endpoint and state behavior, see [local-backend.md](./local-backend.md).
 ## Reviewed app seeds
 
 All seeded apps live under `configuration/apps/<slug>/app.json` and are loaded by [app-catalog.seed.mjs](../catalog/app-catalog.seed.mjs).
-Each seed declares a stable `id`, `slug`, `ownerProjectId`, `name`, `description`, `category`, `tags`, `icon`, `iconTone` and one or more `workspaces`.
+Each seed declares a stable `slug` that also serves as the app ID, plus `ownerProjectId`, `name`, `description`, `category`, `tags`, `icon`, `iconTone` and one or more `workspaces`.
 Keep seed names within 40 characters and descriptions within 80 characters so they fit the app cards.
 The `category` must be a canonical label from [app-categories.json](../../../configuration/app-categories.json); seeds are matched after trimming and case normalization, and unknown categories fail validation. See [app-categories.md](../../../configuration/docs/app-categories.md) for the registry schema and accent mapping.
 
@@ -14,9 +14,8 @@ The `category` must be a canonical label from [app-categories.json](../../../con
 2. Set `category` to a canonical label from `configuration/app-categories.json`.
 3. Set `ownerProjectId` to a registered project in `configuration/projects`.
 4. Give every workspace a stable `key` and list the widget types it may place.
-5. Keep built-in app IDs in the `builtin:<slug>` namespace.
-6. Run `npx nx run projects:check` to validate app seeds, categories and ownership.
-7. Call `POST /api/dev/reset` or delete `tmp/local-backend/state.json` and restart the backend to reseed.
+5. Run `npx nx run projects:check` to validate app seeds, categories and ownership.
+6. Call `POST /api/dev/reset` or delete `tmp/local-backend/state.json` and restart the backend to reseed.
 
 ## Release descriptors and pointers
 
@@ -40,6 +39,7 @@ Access decisions use `visible`, `readOnly`, `locked`, and `hidden` levels with o
 - `visibleTo` is an optional allowlist; unmatched sessions resolve hidden.
 - `rules` apply `readOnly`, `locked`, or `hidden` to selected roles and groups; hidden wins over locked, which wins over read-only.
 - Admin writes use `GET/PUT/DELETE /api/access-policies` with `manageAccess` and `expectedRevision`; the app and workspace access dialogs use the same policy store.
+- The seeded policy state starts empty, so the admin persona receives full access until policies are added through the admin surfaces.
 - Reset backend state after changing seeded policies so sessions receive fresh access decisions.
 
 ## Capabilities and revision checks
@@ -52,7 +52,7 @@ Access decisions use `visible`, `readOnly`, `locked`, and `hidden` levels with o
 - Missing capabilities return `403`, stale release or pointer revisions return `409`, and invalid payloads return `400` without partial changes.
 
 Add negative tests for `403`, `409` and `400` cases beside the happy path.
-Use personas `admin`, `analyst` and `viewer` to cover full access, member restrictions and viewer restrictions.
+The current mock backend exposes only the full-access `admin` persona; add personas alongside the roles and restrictions they exercise.
 
 ## Resetting local state
 

@@ -43,7 +43,7 @@ Widgets are discovered through two paths:
 
 A disabled catalogue entry renders the `widget-unavailable` placeholder with its recorded reason while preserving the placement and persisted state; a failed remote renders the retryable `widget-loading-error` placeholder without throwing or blocking sibling widgets or unrelated workspaces.
 Widgets open another widget in a host-owned dialog through `HostCommandType.WidgetDialogOpen` (`widget.openDialog`) on `HostCommandService`, which resolves the target by `WidgetMetadata.type` and prunes transient `dialog:<uuid>` state on close.
-See [module-federation.md](../apps/showcase/docs/module-federation.md), [loading-states.md](./loading-states.md), [widget-dialogs.md](../apps/showcase/docs/widget-dialogs.md), [widget-metadata.md](../libs/shared-state/docs/widget-metadata.md), [ADR 0009](./adr/0009-deployments-releases-and-compatibility.md) and [ADR 0008](./adr/0008-project-ownership-workflows-compositions-and-lifecycle.md).
+See [module-federation.md](../apps/showcase/docs/module-federation.md), [loading-states.md](./loading-states.md), [widget-dialogs.md](../apps/showcase/docs/widget-dialogs.md), [widget-metadata.md](../libs/shared-state/docs/widget-metadata.md), [ADR 0009](./adr/0009-deployments-releases-and-compatibility.md) and [ADR 0008](./adr/0008-project-ownership-widget-lifecycle-and-launch-gates.md).
 
 ## State and backend separation
 

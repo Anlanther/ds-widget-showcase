@@ -15,7 +15,7 @@
         "catalogueStartupRequests": {
             "catalogueRequests": 1,
             "budgetCatalogueRequests": 1,
-            "usedRemoteEntryRequests": 3,
+            "usedRemoteEntryRequests": 7,
             "unusedRemoteEntryRequests": 0,
             "budgetUnusedRemoteEntryRequests": 0,
             "source": "tests/release/release-catalogue.spec.ts",

@@ -12,7 +12,7 @@ The widget resolves the identifier through `@research-service/research-service` 
 - An unsupported or missing rating shows an explicit `No credit rating` content state without blocking other placements.
 - Loading and error retry states come from the shared panel; the retry action reloads the domain resource.
 - Selection state is transient and isolated per component instance; nothing is persisted or replayed.
-- The widget checks access through the host: local mock access rules hide `credit-ratings` for the viewer persona in the research workspace, so the widget and its data are not mounted for restricted users.
+- The widget checks access through the host so future access policies can hide, lock, or make `credit-ratings` read-only per persona, role, or group; hidden widgets are not mounted.
 
 ## Capability metadata
 

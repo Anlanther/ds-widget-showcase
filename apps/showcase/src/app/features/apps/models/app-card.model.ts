@@ -1,9 +1,5 @@
 import type { DsBadgeVariant, DsCardIconTone } from "@design-system/ui";
-import type {
-    CatalogApp,
-    CatalogAppOrigin,
-    WorkspaceLayoutMode,
-} from "./catalog-app.model";
+import type { CatalogApp, WorkspaceLayoutMode } from "./catalog-app.model";
 
 export interface AppWorkspaceDefinition {
     readonly key: string;
@@ -26,7 +22,6 @@ export interface AppCardItem {
     readonly icon: string;
     readonly iconTone: DsCardIconTone;
     readonly reason?: string;
-    readonly origin: CatalogAppOrigin;
     readonly workspaces?: readonly AppWorkspaceDefinition[];
     readonly locked?: boolean;
     readonly lockReason?: string;
@@ -48,7 +43,6 @@ export function catalogAppToCard(
         icon: app.icon,
         iconTone: app.iconTone,
         reason,
-        origin: app.origin,
         workspaces: app.workspaces,
     };
 }

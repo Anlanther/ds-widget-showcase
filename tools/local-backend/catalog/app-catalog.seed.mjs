@@ -10,7 +10,6 @@ function configuredSeedApps(now) {
     }
     return apps.map(({ ownerProjectId: _ownerProjectId, ...app }) => ({
         ...app,
-        origin: "builtin",
         workspaces: app.workspaces.map((workspace) => ({
             ...workspace,
             createdAt: now,

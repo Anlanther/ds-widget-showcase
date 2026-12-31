@@ -12,7 +12,7 @@ The page reads visible apps from `AppCatalogStore` and per-user favourites from 
 `UserAppsStore` owns only favourite app IDs, loads them through `resource()`, mutates them through `toggleFavourite()` and `removeFavourite()`, and persists them through [user-apps.persistence.ts](../src/app/features/apps/state/user-apps.persistence.ts).
 The persistence service validates backend responses and saves `{ favouriteAppIds }` snapshots to `/api/me/apps`, scoped to the authenticated user by the backend session cookie.
 
-Favourites store catalog app IDs such as `builtin:orders` and `managed:<uuid>`.
+Favourites store catalog app IDs such as `core-dashboard` and generated UUIDs.
 The star toggle is available on every app card in both the Directory and My apps views, and toggling it updates the store immediately.
 The Favourites section lists matching visible catalog apps sorted by name, and deleting an app removes its ID from every user's favourites.
 

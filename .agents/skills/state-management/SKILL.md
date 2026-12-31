@@ -9,7 +9,7 @@ This skill owns application state ownership, structure, and implementation conve
 Keep state with the smallest owner that needs it and use signals for reactive state instead of a global store.
 
 Read `AGENTS.md` and `.github/instructions/angular-instructions.md` first; read `.github/instructions/dates-instructions.md` when touching timestamps or date state.
-Read `docs/adr/0007-state-persistence-auth-and-app-catalog.md` for state management, widget-local state, persistence, auth, and the shared app catalog, `docs/adr/0015-remove-shared-compositions.md` for the removed shared composition records, and `docs/adr/0006-showcase-shell-workbench-and-mobile.md` for workbench layout and lifecycle state.
+Read `docs/adr/0007-state-persistence-auth-and-app-catalog.md` for state management, widget-local state, persistence, auth, and the shared app catalog, and `docs/adr/0006-showcase-shell-workbench-and-mobile.md` for workbench layout and lifecycle state.
 Read `apps/showcase/docs/state-management.md` when working in showcase, `libs/shared-state/docs/widget-state-persistence.md` when persisting widget state, and `libs/shared-state/docs/widget-contract.md` when the host and a widget remote interact.
 Read `libs/interop/docs/channels-and-messaging.md`, `libs/interop/docs/message-catalog.md`, and `apps/showcase/docs/app-channels.md` when adding cross-widget messaging, app channel selections, or channel persistence.
 Read `docs/adr/0006-showcase-shell-workbench-and-mobile.md` and `docs/adr/0011-admin-only-shell-tabs-and-role-group-display.md` when changing tab or workspace lifecycle; open workbenches and workspaces stay mounted and hidden, so widget local state resets on tab close or reload rather than on tab or workspace switch.

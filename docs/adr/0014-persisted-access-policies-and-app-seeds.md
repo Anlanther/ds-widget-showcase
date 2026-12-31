@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted; the seeded policy set and consolidated demo app list are superseded by [ADR 0016](./0016-single-admin-mock-identity-baseline.md).
 
 ## Scope
 
@@ -64,7 +64,6 @@ The product needs admins to configure app and workspace visibility, read-only, a
 - **Overloading `locked` for read-only behavior** - rejected because locked means inaccessible for apps and workspaces while read-only needs content rendered without mutations; explicit levels remove ambiguity.
 - **UI-only read-only styling** - rejected because widgets must receive a host read-only contract and hosts must block mutation and management paths.
 - **Moving only the demo app definitions into a second configuration file** - rejected because one `configuration/apps` source, one validation path, and one ownership model reduce drift and make deployment and metrics consistent.
-- **Requiring compositions for every app folder** - rejected because simple demo apps need app metadata and ownership without workflow publication records.
 
 ## Consequences
 
@@ -77,7 +76,7 @@ The product needs admins to configure app and workspace visibility, read-only, a
 ## References
 
 - [ADR 0007](./0007-state-persistence-auth-and-app-catalog.md)
-- [ADR 0008](./0008-project-ownership-workflows-compositions-and-lifecycle.md)
+- [ADR 0008](./0008-project-ownership-widget-lifecycle-and-launch-gates.md)
 - [ADR 0011](./0011-admin-only-shell-tabs-and-role-group-display.md)
 - [access-rules.md](../../apps/showcase/docs/access-rules.md)
 - [auth-and-access.md](../../apps/showcase/docs/auth-and-access.md)

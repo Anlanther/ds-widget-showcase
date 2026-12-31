@@ -6,9 +6,9 @@ Backend behavior, endpoints, roles, commands, and options live in [local-backend
 ## Shared app catalog
 
 - Backend state stores the catalog at `catalog` as `{ seeded, apps }`, with each app owning its nested `workspaces`, `widgetTypes`, and timestamps.
-- Every seeded built-in app comes from reviewed `configuration/apps/<slug>/app.json` definitions, including `builtin:core-dashboard`; [app-catalog.seed.mjs](../catalog/app-catalog.seed.mjs) loads them through `loadConfiguredAppSeeds()` and adds timestamps and `origin: "builtin"`.
+- Every seeded app comes from reviewed `configuration/apps/<slug>/app.json` definitions, using the slug as the app ID, including `core-dashboard`; [app-catalog.seed.mjs](../catalog/app-catalog.seed.mjs) loads them through `loadConfiguredAppSeeds()` and adds timestamps.
 - Each app seed declares an `ownerProjectId` and its workspaces; see [launch-gates.md](../../../configuration/docs/launch-gates.md) and [recipes.md](./recipes.md).
-- Admin-created apps have IDs `managed:<uuid>` and `origin: "managed"`, and `POST /api/apps` automatically creates a default workspace with key `workspace` copied from the app name, icon, and description.
+- Admin-created apps have generated UUID IDs, and `POST /api/apps` automatically creates a default workspace with key `workspace` copied from the app name, icon, and description.
 - App slugs are generated once from the app name with `uniqueSlug()` and stay immutable; workspace keys are generated once from the workspace label with `uniqueWorkspaceKey()` and stay immutable.
 - App slugs and workspace keys are unique in their scope with numeric suffixes such as `-2` on collisions, and existing workspace keys and widget placements are preserved across metadata edits.
 - App payloads require a non-empty name, category, and icon, a string description, an array of non-empty tags, and a valid icon tone; duplicate tags are removed case-insensitively.
@@ -20,7 +20,7 @@ Backend behavior, endpoints, roles, commands, and options live in [local-backend
 - `GET /api/apps` omits apps and workspaces that resolve to `hidden` for the session, omits apps whose workspaces all resolve hidden, and keeps locked and read-only items for client decoration.
 - Deleting an app removes the app and its workspaces and prunes every user's favourite app ID, app channel selection, workspace widget map entry, migrated workspace metadata entry, widget state snapshot entries whose encoded app ID or workspace ID segments match, and matching persisted access policies.
 - Deleting a workspace keeps at least one workspace per app, returns `409` for the last workspace, and prunes every user's matching workspace widget map entry, migrated workspace metadata entry, and widget state snapshot entries for that workspace.
-- Per-user `userApps.createdApps` become managed catalog apps with their existing IDs preserved, and per-user `workspaceMetadata` overrides update the matching catalog workspace during state normalization; the old fields are removed from user state.
+- Per-user `userApps.createdApps` become catalog apps with their existing IDs preserved, and per-user `workspaceMetadata` overrides update the matching catalog workspace during state normalization; the old fields are removed from user state.
 - Catalog changes require `manageApps` or `manageWorkspaces`; missing capabilities return `403`, unknown apps or workspaces return `404`, and invalid payloads or IDs return `400`.
 
 ## Access policies
@@ -38,4 +38,4 @@ Backend behavior, endpoints, roles, commands, and options live in [local-backend
 - `POST /api/environments/:environment/pointers/:projectId/rollback` restores `previousReleaseId` only when `expectedRevision` matches and the optional `failedReleaseId` is still current; stale rollbacks and concurrent promotions return `409` without changing another project.
 - `GET /api/catalogues/:environment` validates global widget type and container uniqueness and filters entries against session effective access decisions; hidden widgets are omitted while disabled widgets remain with `disabled: true` and their reason.
 - `PUT /api/environments/:environment/disabled-widgets/:widgetType` requires a core maintainer team, a non-empty reason, an active widget entry and the current `expectedCatalogueRevision`; it records `disable` and `restore` audit entries.
-- Mock personas carry fixture team IDs for release authorization: `admin` has every widget project fixture team, `analyst` has `team-investment-research`, and `viewer` has none.
+- Mock personas carry fixture team IDs for release authorization: the current `admin` persona carries `team-core`; future personas and teams are added alongside new workflows.

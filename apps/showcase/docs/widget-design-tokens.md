@@ -102,7 +102,7 @@ Setting `data-ds-theme` or `data-ds-color-scheme` on any subtree applies those t
         [type]="'send-message'"
         [widget]="widget"
         workspaceId="workspace-id"
-        appId="builtin:interopability-test"
+        appId="core-dashboard"
     />
 </section>
 ```
@@ -115,7 +115,7 @@ Density scoping uses the `[dsDensity]` directive.
         [type]="'receive-message'"
         [widget]="widget"
         workspaceId="workspace-id"
-        appId="builtin:interopability-test"
+        appId="core-dashboard"
     />
 </div>
 ```

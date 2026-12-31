@@ -24,7 +24,7 @@ tests/
 
 ├── interop/                  # messaging and channel flows
 ├── widgets/                  # widget showcase behaviour and lifecycle
-├── examples/                 # seeded example apps
+
 └── visual/                   # visual baselines, run by the root config
 ```
 

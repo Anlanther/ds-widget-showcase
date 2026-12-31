@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { capabilitiesForRole, MOCK_PERSONAS } from "./mock-identity.mjs";
 import {
     buildEffectiveAccess,
     createSeedAccessPolicyState,
@@ -8,62 +9,64 @@ import {
     validateAccessPolicyInput,
 } from "./access-policy.mjs";
 
-const VIEWER = { role: "workspace-viewer", groups: ["showcase-viewers"] };
-const ANALYST = {
-    role: "workspace-member",
-    groups: ["showcase-members", "analytics"],
-};
-const ADMIN = {
+const ADMIN = { role: "workspace-admin", groups: ["showcase-admins"] };
+const RESTRICTED = {
     role: "workspace-admin",
-    groups: ["showcase-admins", "design-system", "analytics"],
+    groups: ["showcase-admins", "restricted"],
 };
 
-test("seeded policies restrict console, portfolio desk, and viewer resources", () => {
-    const viewer = buildEffectiveAccess(VIEWER);
-    assert.deepEqual(viewer.apps["builtin:console-lab"], {
-        level: "hidden",
-        reason: "Console Lab is restricted to workspace admins.",
+function policyFor(input) {
+    const { policy, errors } = validateAccessPolicyInput(input);
+    assert.deepEqual(errors, []);
+    assert.ok(policy);
+    return policy;
+}
+
+test("mock identities start with one full-access admin persona", () => {
+    assert.deepEqual(
+        MOCK_PERSONAS.map((persona) => persona.id),
+        ["admin"],
+    );
+    const admin = MOCK_PERSONAS[0];
+    assert.equal(admin.role, "workspace-admin");
+    assert.deepEqual(admin.groups, ["showcase-admins"]);
+    assert.deepEqual(admin.teams, ["team-core"]);
+    assert.deepEqual(capabilitiesForRole(admin.role), {
+        manageWidgets: true,
+        manageWorkspaces: true,
+        manageApps: true,
+        manageAccess: true,
+        switchAppChannel: true,
     });
-    assert.equal(viewer.apps["builtin:portfolio-desk"].level, "hidden");
-    assert.equal(viewer.globalWidgets["showcase-console"].level, "hidden");
-    assert.equal(
-        viewer.workspaces["app:builtin:orders:orders"].level,
-        "locked",
-    );
-    assert.equal(
-        viewer.workspaces["app:builtin:research-workspace:research"].level,
-        "readOnly",
-    );
-    assert.equal(
-        viewer.widgets["app:builtin:research-workspace:research"][
-            "credit-ratings"
-        ].level,
-        "hidden",
-    );
+    assert.deepEqual(capabilitiesForRole("unknown-role"), {
+        manageWidgets: false,
+        manageWorkspaces: false,
+        manageApps: false,
+        manageAccess: false,
+        switchAppChannel: false,
+    });
+});
 
-    const admin = buildEffectiveAccess(ADMIN);
-    assert.equal(admin.apps["builtin:console-lab"], undefined);
-    assert.equal(admin.globalWidgets["showcase-console"], undefined);
-
-    const analyst = buildEffectiveAccess(ANALYST);
-    assert.equal(analyst.apps["builtin:console-lab"].level, "hidden");
-    assert.equal(analyst.apps["builtin:portfolio-desk"], undefined);
-    assert.equal(
-        analyst.workspaces["app:builtin:orders:orders"],
-        undefined,
-    );
+test("seeded policy state starts empty so the admin persona has full access", () => {
+    const seeded = createSeedAccessPolicyState();
+    assert.deepEqual(seeded.policies, []);
+    assert.deepEqual(buildEffectiveAccess(ADMIN, seeded), {
+        apps: {},
+        workspaces: {},
+        widgets: {},
+        globalWidgets: {},
+    });
 });
 
 test("evaluates roles and groups with most restrictive level winning", () => {
-    const policy = validateAccessPolicyInput({
+    const policy = policyFor({
         resource: { kind: "workspace", appId: "app", workspaceKey: "main" },
         rules: [
-            { level: "readOnly", roles: ["workspace-viewer"], reason: "ro" },
-            { level: "locked", groups: ["showcase-viewers"], reason: "lock" },
+            { level: "readOnly", roles: ["workspace-admin"], reason: "ro" },
+            { level: "locked", groups: ["restricted"], reason: "lock" },
         ],
-    }).policy;
-    assert.ok(policy);
-    const access = buildEffectiveAccess(VIEWER, {
+    });
+    const access = buildEffectiveAccess(RESTRICTED, {
         policies: [policy],
     });
     assert.deepEqual(access.workspaces["app:app:main"], {
@@ -71,22 +74,25 @@ test("evaluates roles and groups with most restrictive level winning", () => {
         reason: "lock",
     });
 
-    const hiddenPolicy = validateAccessPolicyInput({
+    const hiddenPolicy = policyFor({
         resource: { kind: "app", appId: "app" },
         visibleTo: { roles: ["workspace-admin"] },
         audienceReason: "admins only",
         rules: [],
-    }).policy;
-    assert.ok(hiddenPolicy);
+    });
     assert.equal(
-        buildEffectiveAccess(ANALYST, { policies: [hiddenPolicy] }).apps[
-            "app"
-        ].level,
-        "hidden",
+        buildEffectiveAccess(
+            { role: "workspace-admin", groups: ["restricted"] },
+            { policies: [hiddenPolicy] },
+        ).apps["app"],
+        undefined,
     );
     assert.equal(
-        buildEffectiveAccess(ADMIN, { policies: [hiddenPolicy] }).apps["app"],
-        undefined,
+        buildEffectiveAccess(
+            { role: "other", groups: ["restricted"] },
+            { policies: [hiddenPolicy] },
+        ).apps["app"].level,
+        "hidden",
     );
 });
 
@@ -95,13 +101,20 @@ test("normalizes policy state and drops invalid policies", () => {
     assert.equal(
         validateAccessPolicyInput({
             resource: { kind: "app", appId: "app" },
-            rules: [{ level: "visible", roles: ["workspace-viewer"] }],
+            rules: [{ level: "visible", roles: ["workspace-admin"] }],
+        }).policy,
+        undefined,
+    );
+    assert.equal(
+        validateAccessPolicyInput({
+            resource: { kind: "app", appId: "app" },
+            rules: [{ level: "hidden", roles: ["unknown-role"] }],
         }).policy,
         undefined,
     );
     const seeded = normalizeAccessPolicyState(undefined);
     assert.equal(seeded.changed, true);
-    assert.ok(seeded.state.policies.length > 0);
+    assert.deepEqual(seeded.state.policies, []);
 
     const normalized = normalizeAccessPolicyState({
         seeded: true,
@@ -112,7 +125,7 @@ test("normalizes policy state and drops invalid policies", () => {
                 rules: [
                     {
                         level: "hidden",
-                        roles: ["workspace-viewer"],
+                        roles: ["workspace-admin"],
                         reason: "test",
                     },
                 ],
@@ -127,14 +140,48 @@ test("normalizes policy state and drops invalid policies", () => {
 });
 
 test("prunes policies for deleted apps and workspaces but keeps global widget rules", () => {
-    const state = { accessPolicies: createSeedAccessPolicyState() };
+    const policies = [
+        policyFor({
+            resource: { kind: "app", appId: "core-dashboard" },
+            rules: [{ level: "hidden", groups: ["restricted"] }],
+        }),
+        policyFor({
+            resource: {
+                kind: "workspace",
+                appId: "core-dashboard",
+                workspaceKey: "typical-dashboard",
+            },
+            rules: [{ level: "readOnly", groups: ["restricted"] }],
+        }),
+        policyFor({
+            resource: {
+                kind: "widget",
+                widgetType: "core-grid",
+                appId: "core-dashboard",
+                workspaceKey: "typical-dashboard",
+            },
+            rules: [{ level: "hidden", groups: ["restricted"] }],
+        }),
+        policyFor({
+            resource: { kind: "widget", widgetType: "showcase-console" },
+            rules: [{ level: "hidden", groups: ["restricted"] }],
+        }),
+    ];
+    const state = {
+        accessPolicies: {
+            schemaVersion: 1,
+            seeded: true,
+            revision: 1,
+            policies,
+        },
+    };
     pruneAccessPoliciesForRemoval(state, {
-        appId: "builtin:research-workspace",
-        workspaceIds: ["app:builtin:research-workspace:research"],
+        appId: "core-dashboard",
+        workspaceIds: ["app:core-dashboard:typical-dashboard"],
     });
     assert.equal(
         state.accessPolicies.policies.some((policy) =>
-            policy.id.includes("builtin:research-workspace"),
+            policy.id.includes("core-dashboard"),
         ),
         false,
     );

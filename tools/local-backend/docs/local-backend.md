@@ -49,7 +49,7 @@ The release smoke suite `tests/release/release-catalogue.spec.ts` runs through `
 
 Each mock persona has a workspace role.
 The session response includes the role and computed capabilities so the client does not check group or role names in components.
-Only the `workspace-admin` role grants `manageWidgets`, `manageWorkspaces`, `manageApps`, `manageAccess`, and `switchAppChannel`; `workspace-member` and `workspace-viewer` receive all five capabilities as `false`.
+The mock backend currently exposes one `admin` persona with the `workspace-admin` role, which grants `manageWidgets`, `manageWorkspaces`, `manageApps`, `manageAccess`, and `switchAppChannel`; unknown roles receive all five capabilities as `false`.
 The backend rejects workspace widget writes without `manageWidgets`, app catalog writes without `manageApps`, workspace catalog writes without `manageWorkspaces`, access policy reads and writes without `manageAccess`, and app channel writes without `switchAppChannel` with HTTP `403`.
 Favourite app writes at `/api/me/apps` require an authenticated session but no workspace capability.
 App channel payloads map each app ID to `{ "kind": "private" }` or `{ "kind": "shared", "color": "red" | "amber" | "green" | "blue" | "violet" }`; the runtime channel key resolves private selections to `private:<appId>:<workspaceId>` per workspace and keeps shared colour channels app-wide.

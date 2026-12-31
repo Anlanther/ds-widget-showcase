@@ -50,7 +50,7 @@ See [chart state](../libs/widget-kit/chart/docs/charts-state.md) for controller 
 
 `apps/widgets/core/data-display/core-chart` demonstrates the toolkit with Order flow (area), Quote volume (column) and Order mix (donut) modes.
 It reuses `OrderService` and `InstrumentService`, persists the selected mode and per-mode chart state, and publishes selected chart points through interop.
-The built-in `Orders` app seeds `core-chart` alongside `core-grid` in its `Orders` workspace.
+The seeded `core-dashboard` app places `core-chart` alongside `core-filter` and `core-grid` in its `typical-dashboard` workspace.
 
 ## Documentation map
 

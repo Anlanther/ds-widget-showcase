@@ -6,35 +6,23 @@ Personas are signed in through `AuthorizePage.signInAs`.
 
 ## Suite index
 
-| Suite                            | Specs                                                                                 | Covers                                                                     |
-| -------------------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Trading execution                | `tests/examples/trading-execution.spec.ts`                                            | Seeded `Trading Execution` app over order-service fixtures                 |
+| Suite | Specs | Covers |
+| ----- | ----- | ------ |
+
 | Release catalogue and resilience | `tests/release/release-catalogue.spec.ts`, `tests/release/release-resilience.spec.ts` | Immutable assets, promotion, rollback, disable and failed-remote isolation |
-| Widget dialogs                   | `tests/shell/widget-dialogs.spec.ts`                                                  | Dialog opening, payloads, resize, maximize, close paths and state pruning  |
-| Lifecycle console                | `tests/widgets/widget-lifecycle.spec.ts`                                              | Inventory, lifecycle status, saved placements and menu grouping            |
-| Mobile                           | `tests/shell/mobile.spec.ts`                                                          | Phone portrait and landscape showcase flows                                |
-
-## Trading execution example coverage
-
-`tests/examples/trading-execution.spec.ts` is the integration suite registered by the `order-execution` project under `trading-execution`.
-It opens the seeded `Trading Execution` app as `admin`, verifies the `order-blotter` widget loads without a host change, and checks the summary and stable order row test IDs against the `@order-service/order-service` fixtures.
-Run it with:
-
-```sh
-npx nx run projects:check
-npx nx run ports:check
-npm run test:visual -- tests/examples/trading-execution.spec.ts
-```
+| Widget dialogs | `tests/shell/widget-dialogs.spec.ts` | Dialog opening, payloads, resize, maximize, close paths and state pruning |
+| Lifecycle console | `tests/widgets/widget-lifecycle.spec.ts` | Inventory, lifecycle status, saved placements and menu grouping |
+| Mobile | `tests/shell/mobile.spec.ts` | Phone portrait and landscape showcase flows |
 
 ## Widget release coverage
 
-`tests/release/release-catalogue.spec.ts` covers versioned release assets, per-project promotion and rollback, and viewer catalogue filtering; `tests/release/release-resilience.spec.ts` covers disabled-widget placeholders and failed-remote isolation.
+`tests/release/release-catalogue.spec.ts` covers versioned release assets for the seeded `core-dashboard`; `tests/release/release-resilience.spec.ts` covers disabled-widget placeholders and failed-remote isolation.
 Both run with `npm run test:release` and share runtime and flow helpers in `tests/release/release-context.ts`.
 They override `runtime-config.json` with `catalogueUrl: "/api/catalogues/development"` and `allowedRemoteOrigins: ["http://localhost:4300"]`.
-Coverage includes immutable asset loading, pointer promotion and rollback, stale revision and authorization failures, viewer catalogue filtering, disabled-widget placeholders, failed remote recovery and audit records.
+Coverage includes immutable asset loading, disabled-widget placeholders, failed remote recovery and catalogue revision assertions.
 
-The release specs log `[pilot-measurement]` lines for `releaseLeadTimeMs`, `rollbackTimeMs` and catalogue startup request counts used in `configuration/measurements/pilot.json`.
-Use stable backend paths and project, release, widget type and placement IDs for release and rollback assertions, and `widget-unavailable` for the unavailable placeholder.
+The release resilience spec logs `[pilot-measurement]` lines for catalogue startup request counts used in `configuration/measurements/pilot.json`.
+Use stable backend paths and project, release, widget type and placement IDs for release assertions, and `widget-unavailable` for the unavailable placeholder.
 Record the project integration suites in `configuration/projects/<project-id>.json` with `integration: true` and include their passed commands in `testEvidence`; the release validation rejects descriptors without the registered integration suites.
 Run the release tooling tests, registry checks and release specs with:
 
@@ -48,7 +36,7 @@ npm run test:release
 ## Widget dialog coverage
 
 `tests/shell/widget-dialogs.spec.ts` is registered as the `widget-dialogs` suite in [showcase-examples.json](../configuration/projects/showcase-examples.json) and runs with the root config.
-It covers opening `core-chart` from a `core-grid` cell, payload titles, `host().dialog.context` consumption, ignored action and edit-mode clicks, opening `core-doc-viewer` with validated source context and rejecting overlong context values, pointer and keyboard resize, move-handle dragging and disabled movement, maximize and restore, close confirmation, close button, Escape, backdrop, focus restoration, stacked dialogs, rejected missing, disabled, hidden and invalid payloads, locked read-only targets, transient widget-state pruning, tab and workspace switches, and workspace channel publish and subscribe behaviour.
+It covers opening `core-chart` from a `core-grid` cell, payload titles, `host().dialog.context` consumption, ignored action and edit-mode clicks, opening `core-doc-viewer` with validated source context and rejecting overlong context values, pointer and keyboard resize, move-handle dragging and disabled movement, maximize and restore, close confirmation, close button, Escape, backdrop, focus restoration, stacked dialogs, rejected missing, disabled, and invalid payloads, transient widget-state pruning, tab and workspace switches, and workspace channel publish and subscribe behaviour.
 The spec adds the `wdialog` test ID scope for host wrapper and content elements while locating dialogs by role and heading, frame actions by accessible name and window frame test IDs, and resize separators by accessible name.
 
 ## Lifecycle console coverage

@@ -18,7 +18,7 @@ The `INTEROP_MESSAGE_CATALOG` record is typed by `InteropMessageType`, so adding
 `INTEROP_TEXT_MESSAGE_TYPES` lists only the text-payload message types for widgets such as Send Message, and `isTextInteropMessageType()` validates those selections.
 `isInteropMessageType()` validates unknown values before they are stored in widget state or passed to the interop client.
 `interopMessageText()` returns a display summary for every catalog message type.
-Widget metadata declares `publishes` and `subscribes` arrays using these versioned wire values so composition validation can check publisher and subscriber compatibility before saving a workflow and again against the candidate environment catalogue before publication.
+Widget metadata declares `publishes` and `subscribes` arrays using these versioned wire values so publish-time validation can check publisher and subscriber compatibility against the candidate environment catalogue before publication.
 
 ## `message.info`
 

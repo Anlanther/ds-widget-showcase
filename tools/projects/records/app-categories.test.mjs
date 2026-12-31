@@ -32,7 +32,6 @@ const CANONICAL_LABELS = [
 
 function validSeed(overrides = {}) {
     return {
-        id: "builtin:example",
         slug: "example",
         ownerProjectId: "showcase-examples",
         name: "Example",

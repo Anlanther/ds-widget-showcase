@@ -1,4 +1,11 @@
-import { Component, computed, inject, input, output } from "@angular/core";
+import {
+    Component,
+    computed,
+    inject,
+    input,
+    linkedSignal,
+    output,
+} from "@angular/core";
 import { DsEmptyState } from "@design-system/ui";
 import type { WidgetAction } from "@shared-state/shared-state";
 import { WidgetCatalog } from "../../../../core/federation/widget-catalog";
@@ -46,6 +53,15 @@ export class WorkspaceGrid {
 
     private readonly widgets = this.store.selectWorkspaceWidgets(
         this.workspaceId,
+    );
+    protected readonly activated = linkedSignal<boolean, boolean>({
+        source: () => this.active(),
+        computation: (active, previous) => Boolean(previous?.value) || active,
+        debugName: "workspaceGrid.activated",
+    });
+    protected readonly slotLoading = computed(
+        () => this.loading() || !this.activated(),
+        { debugName: "workspaceGrid.slotLoading" },
     );
     protected readonly widgetViews = computed<readonly WorkspaceWidgetView[]>(
         () =>

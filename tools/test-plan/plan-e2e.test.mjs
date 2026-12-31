@@ -149,10 +149,10 @@ test("global configuration, lifecycle records, libraries and unclassified paths 
         ),
     );
 
-    const library = planFor(["libs/order-service/src/index.ts"]);
-    assert.deepEqual(suiteIds(library), ["examples-trading-execution"]);
+    const library = planFor(["libs/research-service/src/index.ts"]);
+    assert.deepEqual(suiteIds(library), ["interop"]);
     assert.deepEqual(library.reasons, [
-        "libs/order-service/src/index.ts changes library libs/order-service (order-execution) -> examples-trading-execution",
+        "libs/research-service/src/index.ts changes library libs/research-service (issuer-research) -> interop",
     ]);
 
     const unclassifiedTest = planFor(["tests/custom/extra.spec.ts"]);

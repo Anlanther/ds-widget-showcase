@@ -35,14 +35,14 @@ The shell composes `features/apps`, `features/widget-lifecycle`, and `features/w
 ## App catalog
 
 - Apps and workspaces are shared backend catalog data owned by [tools/local-backend](../../../tools/local-backend/docs/local-backend.md) and loaded through [app-catalog.store.ts](../src/app/features/apps/state/app-catalog/app-catalog.store.ts); see [ADR 0007](../../../docs/adr/0007-state-persistence-auth-and-app-catalog.md).
-- The backend seeds all built-in apps from reviewed `configuration/apps/<slug>/app.json` definitions through [app-catalog.seed.mjs](../../../tools/local-backend/catalog/app-catalog.seed.mjs) with IDs `builtin:<slug>`, and admins create managed apps with IDs `managed:<uuid>`.
+- The backend seeds catalog apps from reviewed `configuration/apps/<slug>/app.json` definitions through [app-catalog.seed.mjs](../../../tools/local-backend/catalog/app-catalog.seed.mjs) with the slug as the app ID, and admins create apps with generated UUID IDs.
 - Each catalog app owns one or more workspaces with a stable key, label, icon, description, optional badge, layout mode (`fit` or `scroll`), and widget type list.
 - `WidgetCatalog` supplies widget metadata for placement in workspaces, not app cards.
 - Reviewed app seeds under `configuration/apps/<slug>/app.json` declare `ownerProjectId` and their workspaces; see [launch-gates.md](../../../configuration/docs/launch-gates.md).
 
-| Seeded app               | Slug             | Workspace keys                                                 | Widget types                                                                                                                                      |
-| ------------------------ | ---------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `builtin:core-dashboard` | `core-dashboard` | `widget-showcase-interactions`, `typical-dashboard`, `ai-demo` | `showcase-console`, `send-message`, `receive-message`, `message-logger`, `core-filter`, `core-grid`, `core-chart`, `core-chat`, `core-doc-viewer` |
+| Seeded app       | Slug             | Workspace keys                                                 | Widget types                                                                                                                                      |
+| ---------------- | ---------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core-dashboard` | `core-dashboard` | `widget-showcase-interactions`, `typical-dashboard`, `ai-demo` | `showcase-console`, `send-message`, `receive-message`, `message-logger`, `core-filter`, `core-grid`, `core-chart`, `core-chat`, `core-doc-viewer` |
 
 Hidden apps are filtered out by `GET /api/apps` and filtered again in the Directory and My apps views, locked apps stay visible as disabled cards with a lock reason, read-only apps stay openable with a read-only indicator, and apps with every workspace hidden are omitted; see [auth-and-access.md](./auth-and-access.md).
 
@@ -66,7 +66,7 @@ Hidden apps are filtered out by `GET /api/apps` and filtered again in the Direct
 
 ## Opening apps and routes
 
-- [app-card.model.ts](../src/app/features/apps/models/app-card.model.ts) converts each `CatalogApp` from [catalog-app.model.ts](../src/app/features/apps/models/catalog-app.model.ts) into an `AppCardItem` carrying the server-assigned `slug`, origin, and workspace definitions.
+- [app-card.model.ts](../src/app/features/apps/models/app-card.model.ts) converts each `CatalogApp` from [catalog-app.model.ts](../src/app/features/apps/models/catalog-app.model.ts) into an `AppCardItem` carrying the server-assigned `slug` and workspace definitions.
 - The backend generates unique kebab-case slugs with `uniqueSlug()` and slugs stay stable when an app is renamed.
 - Card `open` events flow from [AppsDirectory](../src/app/features/apps/apps-directory.ts) and [MyApps](../src/app/features/apps/my-apps.ts) through [AppsPage](../src/app/features/apps/apps-page.ts) to [shell.ts](../src/app/shell/shell.ts), where `onOpenApp()` calls `ShellNavigationStore.openApp()`.
 - `openApp()` resolves the catalog card, records the app ID, activates an existing tab instead of duplicating it, and derives a closable tab keyed with the `app:` prefix from [app-identity.ts](../src/app/core/state/app-identity.ts) and [shell-tab.model.ts](../src/app/shell/models/shell-tab.model.ts).
