@@ -18,6 +18,7 @@ export function buildGridsterEntries(
     canManageWidgets: boolean,
     previous: readonly GridsterWidgetEntry[] = [],
     maximized = false,
+    collapsedRows = WIDGET_GRID_COLLAPSED_ROWS,
 ): readonly GridsterWidgetEntry[] {
     const previousByUuid = new Map(
         previous.map((entry) => [entry.widget.metadata.uuid, entry]),
@@ -38,7 +39,7 @@ export function buildGridsterEntries(
             const dragEnabled = editable && !collapsed;
             const resizeEnabled = editable && !collapsed;
             const { layout } = widget;
-            const rows = collapsed ? WIDGET_GRID_COLLAPSED_ROWS : layout.rows;
+            const rows = collapsed ? collapsedRows : layout.rows;
             const item: GridsterItemConfig = {
                 x: layout.x,
                 y: layout.y,
@@ -49,8 +50,8 @@ export function buildGridsterEntries(
                 resizeEnabled,
                 ...(collapsed
                     ? {
-                          minItemRows: WIDGET_GRID_COLLAPSED_ROWS,
-                          maxItemRows: WIDGET_GRID_COLLAPSED_ROWS,
+                          minItemRows: collapsedRows,
+                          maxItemRows: collapsedRows,
                       }
                     : {}),
             };

@@ -239,6 +239,81 @@ test.describe("workbench layout", () => {
         }
     });
 
+    test("fit layout stretches widgets to fill the workspace when the viewport grows", async ({
+        workspacePage,
+        authorizePage,
+    }) => {
+        let layoutSaves = 0;
+        await workspacePage.page.route(
+            "**/api/me/workspace-widgets",
+            async (route) => {
+                if (route.request().method() === "PUT") {
+                    layoutSaves += 1;
+                    await route.fulfill({
+                        status: 200,
+                        contentType: "application/json",
+                        body: "{}",
+                    });
+                    return;
+                }
+                await route.continue();
+            },
+        );
+        await workspacePage.page.goto(APP_URLS.root);
+        await authorizePage.signIn();
+        await workspacePage.page
+            .getByTestId("apps-grid")
+            .getByTestId("app-card-core-dashboard")
+            .click();
+        await expect(
+            workspacePage.page.getByTestId("wsgrid-item").first(),
+        ).toBeVisible();
+        await expect(
+            workspacePage.page.getByTestId("wframe-loading"),
+        ).toHaveCount(0);
+        await workspacePage.page.setViewportSize({ width: 1440, height: 900 });
+        await workspacePage.resizeFirstWidgetToBottom();
+
+        await expect
+            .poll(async () => {
+                const metrics = await workspacePage.readLayoutMetrics();
+                return {
+                    gridFitsContainer:
+                        metrics.gridScrollHeight <=
+                        metrics.gridClientHeight + 1,
+                    itemReachesBottom:
+                        Math.abs(metrics.itemBottom - metrics.gridBottom) < 2,
+                };
+            })
+            .toEqual({ gridFitsContainer: true, itemReachesBottom: true });
+        const before = await workspacePage.readLayoutMetrics();
+        await workspacePage.page.waitForTimeout(350);
+        const layoutSavesBeforeViewportChange = layoutSaves;
+
+        await workspacePage.page.setViewportSize({ width: 1440, height: 1600 });
+        await workspacePage.waitForGridLayoutToSettle();
+        await workspacePage.page.waitForTimeout(350);
+
+        await expect
+            .poll(async () => {
+                const metrics = await workspacePage.readLayoutMetrics();
+                return {
+                    gridFitsContainer:
+                        metrics.gridScrollHeight <=
+                        metrics.gridClientHeight + 1,
+                    itemReachesBottom:
+                        Math.abs(metrics.itemBottom - metrics.gridBottom) < 2,
+                    itemStretched: metrics.itemHeight > before.itemHeight + 200,
+                };
+            })
+            .toEqual({
+                gridFitsContainer: true,
+                itemReachesBottom: true,
+                itemStretched: true,
+            });
+        expect(layoutSaves).toBe(layoutSavesBeforeViewportChange);
+    });
+
     test("dragging a widget lower still works after expanding the viewport", async ({
         workspacePage,
         authorizePage,

@@ -11,6 +11,13 @@ export const WIDGET_GRID_COLLAPSED_ROWS =
     (WIDGET_COLLAPSED_HEIGHT + WIDGET_GRID_MARGIN) /
     (WIDGET_GRID_FIXED_ROW_HEIGHT + WIDGET_GRID_MARGIN);
 
+export function widgetGridCollapsedRowsForPitch(rowPitch: number): number {
+    if (!Number.isFinite(rowPitch) || rowPitch <= 0) {
+        return WIDGET_GRID_COLLAPSED_ROWS;
+    }
+    return (WIDGET_COLLAPSED_HEIGHT + WIDGET_GRID_MARGIN) / rowPitch;
+}
+
 export function widgetGridMinRowsForHeight(height: number): number {
     if (!Number.isFinite(height) || height <= 0) {
         return WIDGET_GRID_MIN_ROWS;
