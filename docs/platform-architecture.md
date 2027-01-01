@@ -92,6 +92,7 @@ Commands live in [workspace-commands.md](./workspace-commands.md), checks and CI
 - **Explicit interop and backend boundaries.** Use `@interop/interop`, `@shared-state/shared-state` and typed host commands; scope state by app, workspace and placement; domain services expose typed contracts; the backend enforces identity and access; tags grant no data access.
 - **Compatibility as versioned data.** Release entries publish `hostContractRange`, `requiredSingletons` and `stateSchemaVersion`; `releases:check` validates them against the runtime profile and rejects incompatible releases before activation; `loaded-first` sharing is a local preview convenience only.
 - **Only approved code in the host.** The deployed host reads a data-only catalogue, restricts remote origins, activates only reviewed immutable versioned artefacts from approved storage and rejects unapproved paths; independent deployment is not a security sandbox.
+- **Platform gaps go to core.** Do not edit or fork the host, shared contracts or core tooling; raise a core request through `showcase-rubric` with scale and uniqueness evidence, and core implements approved host work through `showcase-host-manager`.
 
 ## Platform boundaries
 

@@ -16,6 +16,7 @@ Read `AGENTS.md`, `.github/instructions/angular-instructions.md`, and `.github/i
 Read `.github/instructions/nx-instructions.md` when touching Nx project configuration, `.github/instructions/dates-instructions.md` when touching date or time behavior, `.github/instructions/test-ids-instructions.md` when adding or changing `data-test` attributes, and `.github/instructions/storybook-instructions.md` for Storybook stories, docs, or widget `storybook/` folders.
 Read `docs/adr/0003-widget-remotes-contract-and-interop.md` before changing shared runtime, widget contracts, or host-remote communication.
 Reusable design system primitives belong to `ds-manager`, shared widget components to `widget-kit-manager` and `libs/widget-kit/<domain>`, shared SCSS and styling rules to `styling-manager`, interop messaging and host commands to `interop-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and state ownership to `state-management`.
+Host shell, global chrome, runtime configuration and catalogue loading belong to `showcase-host-manager`; end-of-work conformance scoring and core requests belong to `showcase-rubric`.
 Every path is relative to the project root.
 
 ## Index
@@ -100,6 +101,7 @@ Unavailable or failed remotes surface through the existing catalog and loading e
 6. Run `npm run stop:local` before showcase Playwright runs when backend, seed, release fixture or inventory changed.
 7. Follow `configuration/docs/widget-onboarding.md` for fixture setup, access rules, mobile checks and final validation.
 8. Run `tests/shell/widget-dialogs.spec.ts` and update `tests/shell/mobile.spec.ts` when widget dialog triggering, context consumption, resizing, movement, close confirmation, or bottom-sheet behavior changes.
+9. Run `showcase-rubric` on the completed widget change, resolve blockers, and include its dimension scores, core or owner requests in the report.
 
 ## 6. Report
 
@@ -107,3 +109,4 @@ Unavailable or failed remotes surface through the existing catalog and loading e
 - Models and constants extracted.
 - Shared runtime config, generated development manifest or workbench registrations updated.
 - Validation performed and any visual or mobile checks not run.
+- Rubric score summary and any core or owner requests.

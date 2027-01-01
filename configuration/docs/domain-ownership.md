@@ -9,6 +9,7 @@ The core concepts and runtime model live in [platform-architecture.md](../../doc
 The core team owns common contracts, generators, checks and the Showcase host.
 Project maintainers own their widget remotes, domain service libraries, app definitions and release evidence, and transfers change owners without changing widget IDs, workspace references, catalogue URLs or asset namespaces.
 Domain and project labels never grant permissions or restrict widget placement.
+Core-owned paths stay with core; non-core teams raise a core request through `showcase-rubric` instead of editing them directly, and approved host changes use `showcase-host-manager`; see [team-boundaries.md](../../docs/team-boundaries.md).
 The domain list and domain descriptions live in [domain-taxonomy.md](./domain-taxonomy.md).
 
 ## Registered projects
@@ -20,10 +21,10 @@ The registry check validates that every root spec is assigned to at least one su
 Production approval is never implicit: an environment listed in `supportedEnvironments` must declare explicit approver teams in `releaseApprovers`.
 Those approver teams authorize environment pointer promotion and rollback through the release model in [widget-release-model.md](./widget-release-model.md).
 
-| Project ID           | Domain                 | Maintainer team             | Owned artefacts                                                                                                            |
-| -------------------- | ---------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `showcase-examples`  | `core`                 | `team-core`                 | Core example widgets, `@core-demo-service/core-demo-service`, generic toolkits, showcase host samples, and the `core-dashboard` app |
-| `employee-directory` | `people-rewards`       | `team-people-rewards`       | `@user-directory-service/user-directory-service` for employee and team lookups, desk staffing views and reviewer discovery |
+| Project ID           | Domain           | Maintainer team       | Owned artefacts                                                                                                                     |
+| -------------------- | ---------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `showcase-examples`  | `core`           | `team-core`           | Core example widgets, `@core-demo-service/core-demo-service`, generic toolkits, showcase host samples, and the `core-dashboard` app |
+| `employee-directory` | `people-rewards` | `team-people-rewards` | `@user-directory-service/user-directory-service` for employee and team lookups, desk staffing views and reviewer discovery          |
 
 Team IDs in the registry are fixture identifiers for local validation; real deployments require environment approver mappings that resolve to real review teams.
 Widget release registration and environment pointer promotion stay with each widget project's own maintainer and release teams.

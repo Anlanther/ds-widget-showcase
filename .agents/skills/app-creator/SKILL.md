@@ -21,43 +21,44 @@ Use `state-management` for state ownership implementation and persistence.
 Use `interop-manager` for message types, payloads, catalog metadata, channel runtime and host commands.
 Use `chart-manager`, `ds-manager` and `styling-manager` for charts, generic design system UI and styling.
 Use `doc-manager`, `readme-manager` and `adr-creator` for docs, READMEs and decision records.
+Use `showcase-rubric` for end-of-work conformance scoring and core requests, and `showcase-host-manager` for approved core-owned host changes.
 Every path is relative to the project root.
 
 ## Index
 
 Read only the files the chosen task mode needs.
 
-| File                                           | Read when                                                                                                                                    |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `references/platform-mapping.md`               | Translating external concepts, choosing app seed fields, checking host boundaries or documenting an app.                                     |
-| `references/ownership-and-location.md`         | Choosing a project, domain, widget group, file location or ownership record, or checking stable identity and port rules.                   |
-| `references/widget-selection.md`               | Choosing existing widgets, checking metadata contracts or specifying a new widget.                                                         |
-| `references/shared-components-and-services.md` | Planning shared components, service boundaries, data ownership, mock service rules or sensitive data handling.                             |
-| `references/permissions-and-identity.md`       | Mapping access levels, access policies, user types, roles, groups or capabilities, or recording permission gaps.                           |
-| `references/interop-and-channels.md`           | Defining messages, payloads, publishers, subscribers, channel topology or cross-workspace behavior.                                         |
-| `references/layout-rules.md`                   | Designing or changing workspace layout, widget sizes, order, layout mode or compact mobile behavior.                                       |
-| `references/change-and-impact.md`              | Changing an existing app, planning an evolution, checking persisted state impact or choosing a fast path.                                   |
-| `references/cleanup-and-retirement.md`         | Removing, replacing, merging, retiring or refactoring app elements.                                                                        |
-| `references/gap-analysis.md`                   | Porting an HTML workflow, classifying mismatches and writing the GAP register.                                                              |
-| `templates/app-plan.md`                        | Planning a new app or a ported workflow.                                                                                                    |
-| `templates/change-plan.md`                     | Planning a change to an existing app.                                                                                                       |
-| `templates/gap-register.md`                    | Recording GAPs with options and owners.                                                                                                     |
-| `templates/app-doc.md`                         | Creating or updating the persisted app document.                                                                                            |
+| File                                           | Read when                                                                                                                |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `references/platform-mapping.md`               | Translating external concepts, choosing app seed fields, checking host boundaries or documenting an app.                 |
+| `references/ownership-and-location.md`         | Choosing a project, domain, widget group, file location or ownership record, or checking stable identity and port rules. |
+| `references/widget-selection.md`               | Choosing existing widgets, checking metadata contracts or specifying a new widget.                                       |
+| `references/shared-components-and-services.md` | Planning shared components, service boundaries, data ownership, mock service rules or sensitive data handling.           |
+| `references/permissions-and-identity.md`       | Mapping access levels, access policies, user types, roles, groups or capabilities, or recording permission gaps.         |
+| `references/interop-and-channels.md`           | Defining messages, payloads, publishers, subscribers, channel topology or cross-workspace behavior.                      |
+| `references/layout-rules.md`                   | Designing or changing workspace layout, widget sizes, order, layout mode or compact mobile behavior.                     |
+| `references/change-and-impact.md`              | Changing an existing app, planning an evolution, checking persisted state impact or choosing a fast path.                |
+| `references/cleanup-and-retirement.md`         | Removing, replacing, merging, retiring or refactoring app elements.                                                      |
+| `references/gap-analysis.md`                   | Porting an HTML workflow, classifying mismatches and writing the GAP register.                                           |
+| `templates/app-plan.md`                        | Planning a new app or a ported workflow.                                                                                 |
+| `templates/change-plan.md`                     | Planning a change to an existing app.                                                                                    |
+| `templates/gap-register.md`                    | Recording GAPs with options and owners.                                                                                  |
+| `templates/app-doc.md`                         | Creating or updating the persisted app document.                                                                         |
 
 ## 1. Choose the task mode
 
 Pick one mode before reading references.
 
-| Task mode                                        | Output                              | Primary references                                                                                             |
-| ------------------------------------------------ | ----------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| New app or ported workflow                       | App Plan and GAP register           | Platform mapping, ownership, widget selection, shared components and services, permissions, interop, layout, gap analysis |
-| Add or restructure workspaces                    | Change Plan                         | Platform mapping, ownership, layout rules, change and impact                                                   |
-| Add or edit a widget in an app                   | Change Plan                         | Widget selection, ownership, shared components and services, change and impact                                 |
-| Change interop or events                         | Change Plan                         | Interop and channels, change and impact                                                                        |
-| Add or change users or permissions               | Permission change plan              | Permissions and identity, change and impact, plus `access-manager`                                            |
-| Change layout                                    | Layout plan                         | Layout rules, change and impact                                                                                |
-| Cleanup, refactor, replace or retire             | Cleanup plan                        | Cleanup and retirement, change and impact, ownership and location                                              |
-| Small fast-path change                           | Direct edit plus impact note        | Only the rules for the touched area                                                                            |
+| Task mode                            | Output                       | Primary references                                                                                                        |
+| ------------------------------------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| New app or ported workflow           | App Plan and GAP register    | Platform mapping, ownership, widget selection, shared components and services, permissions, interop, layout, gap analysis |
+| Add or restructure workspaces        | Change Plan                  | Platform mapping, ownership, layout rules, change and impact                                                              |
+| Add or edit a widget in an app       | Change Plan                  | Widget selection, ownership, shared components and services, change and impact                                            |
+| Change interop or events             | Change Plan                  | Interop and channels, change and impact                                                                                   |
+| Add or change users or permissions   | Permission change plan       | Permissions and identity, change and impact, plus `access-manager`                                                        |
+| Change layout                        | Layout plan                  | Layout rules, change and impact                                                                                           |
+| Cleanup, refactor, replace or retire | Cleanup plan                 | Cleanup and retirement, change and impact, ownership and location                                                         |
+| Small fast-path change               | Direct edit plus impact note | Only the rules for the touched area                                                                                       |
 
 Use the fast path only for small unambiguous changes such as adding an existing widget to a workspace, reordering `widgetTypes`, updating app or workspace metadata, changing `layoutMode` or updating app documentation.
 On every fast path, still preserve stable IDs, check persisted state impact, update app documentation, report GAPs and run targeted validation.
@@ -111,6 +112,7 @@ Plan updates to the persisted app document at `configuration/docs/app-<slug>.md`
 
 Use `references/gap-analysis.md` and `templates/gap-register.md`.
 Write the App Plan, Change Plan or Cleanup Plan, the GAP register and the proposed app documentation changes.
+Route approved platform and contract gaps that require core-owned changes to `showcase-rubric` core requests, keeping the GAP ID as the reference; approved host work uses `showcase-host-manager`.
 Stop and ask for confirmation before editing files unless the task is on the fast path.
 
 ## 4. Implement after confirmation
@@ -162,6 +164,8 @@ Check before reporting:
 4. Access policies and identity changes follow `access-manager`.
 5. GAPs are recorded with owners and explicit confirmation status.
 6. Validation run covers the touched areas, and unverified checks are named.
+
+Run `showcase-rubric` on the completed app or workspace change and include its scorecard, blockers and owner or core requests in the report.
 
 ## 7. Report
 

@@ -13,18 +13,18 @@ Read `docs/adr/0007-state-persistence-auth-and-app-catalog.md`, `docs/adr/0014-p
 Read `apps/showcase/docs/access-rules.md`, `apps/showcase/docs/auth-and-access.md` and `tools/local-backend/docs/local-backend.md` before editing access behavior or endpoints.
 Read `tools/local-backend/docs/recipes.md` when changing seed fixtures, access rules or revision-check formats.
 Read `configuration/docs/domain-onboarding.md` and use `domain-manager` when fixture teams or project ownership records change.
-Use `app-creator` for app composition and permission requirements, `state-management` for client state ownership, `widget-manager` for widget access presentation, `interop-manager` for host commands, `doc-manager` and `readme-manager` for docs and READMEs, and `adr-creator` for architecture decisions.
+Use `app-creator` for app composition and permission requirements, `state-management` for client state ownership, `widget-manager` for widget access presentation, `showcase-host-manager` for host shell and host UI changes, `interop-manager` for host commands, `doc-manager` and `readme-manager` for docs and READMEs, and `adr-creator` for architecture decisions.
 Every path is relative to the project root.
 
 ## Index
 
 Read only the files a step needs.
 
-| File                                           | Read when                                                                                                      |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `references/access-model.md`                   | Changing access levels, policy schema, evaluation, policy routes, admin editing or access decision consumers. |
-| `references/identity-and-capabilities.md`      | Changing personas, groups, teams, roles, capabilities, session claims, admin-only surfaces or user types.     |
-| `references/user-and-policy-recipes.md`        | Adding a user type, role, persona, group or policy change, or verifying allowed, hidden, readOnly or locked outcomes. |
+| File                                      | Read when                                                                                                             |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `references/access-model.md`              | Changing access levels, policy schema, evaluation, policy routes, admin editing or access decision consumers.         |
+| `references/identity-and-capabilities.md` | Changing personas, groups, teams, roles, capabilities, session claims, admin-only surfaces or user types.             |
+| `references/user-and-policy-recipes.md`   | Adding a user type, role, persona, group or policy change, or verifying allowed, hidden, readOnly or locked outcomes. |
 
 ## 1. Classify the request
 
@@ -32,7 +32,7 @@ Read only the files a step needs.
 - Persona, group, team, role, capability or session change: follow `references/identity-and-capabilities.md`.
 - New user type or permission rule change: follow `references/user-and-policy-recipes.md`.
 - App-scoped policy needs: get the permission matrix from `app-creator` or the app document and apply the recipe.
-- Host UI or shell chrome change: coordinate with `app-creator` GAP ownership; create `showcase-host-manager` work only when host features are in scope.
+- Host UI or shell chrome change: coordinate with `app-creator` GAP ownership and use `showcase-host-manager` when host features are in scope.
 - Release authorization or approver changes: use `release-manager` and `domain-manager`, not this skill's policy model.
 
 ## 2. Change the model and fixtures
@@ -80,6 +80,7 @@ Check before reporting:
 4. Session capabilities and access decisions remain backend-computed.
 5. Tests and docs cover every affected persona and policy outcome.
 6. State reset or migration steps are reported clearly.
+7. Run `showcase-rubric` at the end of the change and include its scores, blockers and core or owner requests in the report.
 
 ## 5. Report
 

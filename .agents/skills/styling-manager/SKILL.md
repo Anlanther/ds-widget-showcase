@@ -9,7 +9,7 @@ Owns visual styling outside components and keeps reusable styling in libraries i
 The guiding principle is to use design tokens, shared Sass helpers, and design-system primitives before adding local SCSS.
 
 Read `AGENTS.md`, `.github/instructions/angular-instructions.md`, `.github/instructions/styling-instructions.md`, and `.github/instructions/mobile-instructions.md` before changing styles.
-Reusable Angular components belong to `ds-manager`, shared widget components to `widget-kit-manager`, widget remotes and workbench wiring to `widget-manager`, token values to the token workflow in `ds-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and decision records to `adr-creator`.
+Reusable Angular components belong to `ds-manager`, shared widget components to `widget-kit-manager`, widget remotes and workbench wiring to `widget-manager`, showcase host shell and host feature styling to `showcase-host-manager`, token values to the token workflow in `ds-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and decision records to `adr-creator`.
 
 ## Index
 
@@ -110,6 +110,7 @@ Export new helpers through `scss/_index.scss`, document them in the package docs
 6. Update docs and indexes with `doc-manager`, package READMEs with `readme-manager`, design-system component docs with `ds-manager` when primitives change, and shared widget component docs when widget-kit components change.
 
 Read `references/review-checklist.md` for the full pre-merge checklist.
+Run `showcase-rubric` when the styling change completes an app, workspace, widget or shared package change, and include its scores and core or owner requests in the report.
 
 ## 6. Report
 
