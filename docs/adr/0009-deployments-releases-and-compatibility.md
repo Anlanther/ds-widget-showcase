@@ -18,13 +18,13 @@ Production hosting, endpoints, credentials, storage, and named release approvers
 
 ### Manual deployment workflow family and deployment tags
 
-- Provide separate `workflow_dispatch` workflows for Showcase, Storybook, and Widgets, keeping Showcase and Storybook as thin wrappers around one shared reusable deployment workflow with an `environment` choice input defaulting to `github-pages`; see [workflows.md](../workflows.md).
-- Resolve environment configuration in `tools/deploy/` so builds, tests, tags, and publishers agree on endpoints, base paths, runtime configuration, and validation, and validate production configuration before building (HTTPS URLs, no localhost, distinct endpoints, explicit production runtime values).
+- Provide separate `workflow_dispatch` workflows for Showcase, Storybook, and Widgets, keeping Showcase and Storybook as thin wrappers around one shared GitHub Pages deployment workflow; see [workflows.md](../workflows.md).
+- Resolve GitHub Pages environment configuration in `tools/deploy/` so builds, tests, tags, and publishers agree on endpoints, base paths, and runtime configuration.
 - Run repository static checks (generated token check, lint, style lint, workspace build) and target functional tests before building the deployable artifact, test the built artifact at its environment base path before publishing, and create and push the deployment tag only after publishing succeeds.
 - Use environment-scoped date tags in the namespace `deploy/<environment>/<target>/<YYYY.MM.DD>-<n>` with independent per-environment and per-target daily sequences, pointing the annotated tag at the verified commit and including environment, target, endpoint, commit, and run in the message.
-- Publish GitHub Pages targets to per-target directories (`showcase/`, `storybook/`, later `widgets/`) on one `gh-pages` branch with a generated landing page, serialized by a `github-pages-publish` concurrency group, replacing only the target directory, injecting the deployment tag, timestamp, and endpoint into the published Showcase `runtime-config.json`, and writing `.nojekyll` and `deployments.json`; see [deployment.md](../deployment.md).
+- Publish GitHub Pages targets to per-target directories (`showcase/`, `storybook/`) on one `gh-pages` branch with a generated landing page, serialized by a `github-pages-publish` concurrency group, replacing only the target directory, injecting the deployment tag, timestamp, and endpoint into the published Showcase `runtime-config.json`, and writing `.nojekyll` and `deployments.json`; see [deployment.md](../deployment.md).
 - Point GitHub Pages Showcase runtime configuration at the local gateway module-federation manifest and backend with bearer auth and hash routing, add Private Network Access preflight headers to the local gateway and backend, restrict backend CORS to localhost origins plus `LOCAL_BACKEND_ALLOWED_ORIGINS`, and keep the cross-origin session reference in memory only.
-- Configure production endpoints, base paths, and service URLs through repository variables with placeholders, default production runtime config to `apiAuthMode: "cookie"` and hash routing, use a placeholder production publisher that fails clearly until hosting is implemented, and run the production publish job with GitHub Environment `production` and per-target concurrency.
+- Keep site publishing limited to GitHub Pages until production hosting is chosen, and do not keep a placeholder production workflow job or publisher script.
 - Build Showcase with an env-driven `baseHref` and a `runtime-config.json` loaded before the remote manifest, make manifest loading non-fatal, set `globalThis.ngDevMode` when undefined for production hosts loading dev remotes, support an optional `STORYBOOK_BASE_PATH` through Vite `base`, and serve local `runtime-config.json` version, commit, and timestamp through Showcase dev-server middleware.
 
 ### Released widget catalogue and per-project pointers
@@ -50,11 +50,11 @@ Production hosting, endpoints, credentials, storage, and named release approvers
 
 ### Manual widget deployment workflow and mock environment
 
-- Add `.github/workflows/manual-deploy-widgets.yml` named `Manual - Deploy Widgets` with only `workflow_dispatch`, `contents: read`, an environment-scoped concurrency group, an `environment` choice of `mock`, `preview`, `development`, or `production` defaulting to `mock`, and inputs for `domain`, `project`, `app`, `widget_group`, `widget`, `version`, and `reason` passed through environment variables.
+- Add `.github/workflows/manual-deploy-widgets.yml` named `Manual - Deploy Widgets` with only `workflow_dispatch`, `contents: read`, a `manual-deploy-widgets` concurrency group, and inputs for `domain`, `project`, `app`, `widget_group`, `widget`, `version`, and `reason` passed through environment variables.
 - Group selected widgets by owning `projectId` as the deployment and build unit with proposed release ID `<projectId>-<version>` and registered integration suites recorded in the plan, never treating an app `ownerProjectId` as a deployment target.
 - Union and deduplicate selectors (empty or `all` is unconstrained, `app` expands its configured app workspaces), sort deterministically by project then widget type, fail before any build on unknown tokens or empty matches listing available values, keep the selection logic in `tools/deploy/` matching local widget host semantics without importing its code, separate a `resolve` job from a per-project `deploy` matrix job (`fail-fast: false`), and run `projects:check` and `releases:check` as fail-closed gates.
-- Define environment profiles and validation in `tools/deploy/widget-environments.mjs`; mock runs validate, build, and stage under `dist/widgets-deploy/mock/<projectId>/` with a non-routable origin such as `https://widgets.mock.invalid` (overridable with `WIDGETS_MOCK_ORIGIN`), writing a mock manifest and a proposed release descriptor without reviewed configuration, network calls, Git tags, or passed test evidence.
-- Allow `mock` for any selected widget project, enforce `supportedEnvironments` for other environments, check production approvals and launch gates from [ADR 0008](./0008-project-ownership-widget-lifecycle-and-launch-gates.md), fail `preview`, `development`, and `production` fast with an adapter-not-configured error before building, and include deployment tooling tests in `npm run test:tools`; see [widget-deployment.md](../widget-deployment.md).
+- Define the mock environment in `tools/deploy/environments/mock-widget-environment.mjs`; mock runs validate, build, and stage under `dist/widgets-deploy/mock/<projectId>/` with a non-routable origin such as `https://widgets.mock.invalid` (overridable with `WIDGETS_MOCK_ORIGIN`), writing a mock manifest and a proposed release descriptor without reviewed configuration, network calls, Git tags, or passed test evidence.
+- Support `mock` for any selected widget project, reject non-mock environments as unsupported before building, and include deployment tooling tests in `npm run test:tools`; see [widget-deployment.md](../widget-deployment.md).
 
 ## Alternatives considered
 
@@ -74,9 +74,9 @@ Production hosting, endpoints, credentials, storage, and named release approvers
 
 ## Consequences
 
-- Showcase, Storybook, and widgets deploy independently with static checks, functional tests, built-artifact tests, and tags only for published commits, while GitHub Pages deployments are non-destructive and production publishing stays blocked by placeholders until hosting, URLs, and approvers are decided.
+- Showcase, Storybook, and widgets deploy independently with static checks, functional tests, built-artifact tests, and tags only for published commits, while GitHub Pages deployments are non-destructive and production publishing stays unconfigured until hosting, URLs, and approvers are decided.
 - Deployed catalogue entries resolve to immutable builds recorded in per-project descriptors, promotions and rollbacks affect only one project pointer, and disabling leaves an audit trail.
-- Incompatible releases fail before activation with actionable messages, the host has manifest preview and data-only catalogue discovery modes, and mock widget deployments validate builds, compute digests, and produce manifests and proposed descriptors while non-mock environments fail fast.
+- Incompatible releases fail before activation with actionable messages, the host has manifest preview and data-only catalogue discovery modes, and mock widget deployments validate builds, compute digests, and produce manifests and proposed descriptors while non-mock environments are unsupported.
 
 ## References
 
@@ -88,7 +88,7 @@ Production hosting, endpoints, credentials, storage, and named release approvers
 - [launch-gates.md](../../configuration/docs/launch-gates.md)
 - [module-federation.md](../../apps/showcase/docs/module-federation.md)
 - [release-manager skill](../../.agents/skills/release-manager/SKILL.md)
-- `tools/deploy/widget-selection.mjs`
+- `tools/deploy/selection/widget-selection.mjs`
 - `tools/deploy/deploy-widgets.mjs`
 - `tools/releases/validation/widget-contract-rules.mjs`
 - `.github/workflows/manual-deploy-widgets.yml`

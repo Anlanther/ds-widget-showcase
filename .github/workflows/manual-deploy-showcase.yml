@@ -2,15 +2,6 @@ name: Manual - Build and deploy Showcase
 
 on:
     workflow_dispatch:
-        inputs:
-            environment:
-                description: Deployment environment
-                required: true
-                type: choice
-                default: github-pages
-                options:
-                    - github-pages
-                    - production
 
 permissions:
     contents: write
@@ -20,4 +11,3 @@ jobs:
         uses: ./.github/workflows/reusable-build-and-deploy.yml
         with:
             target: showcase
-            environment: ${{ inputs.environment }}

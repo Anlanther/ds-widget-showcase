@@ -21,10 +21,13 @@ import {
     verifyWidgetBuildOutputs,
 } from "./widget-build-verification.mjs";
 import {
-    deploymentRunMetadata,
+    MOCK_ENVIRONMENT,
     MOCK_OUTPUT_ROOT,
-    resolveWidgetEnvironment,
-} from "../widget-environments.mjs";
+    plannedWidgetAssetBaseUrl,
+    plannedWidgetRemoteEntry,
+    resolveMockOrigin,
+} from "../environments/mock-widget-environment.mjs";
+import { deploymentRunMetadata } from "../environments/run-metadata.mjs";
 
 export function findProject(plan, projectId) {
     const project = (plan?.projects ?? []).find(
@@ -60,17 +63,16 @@ export function deployProjectWidgets({
             `Environment "${environment}" does not match the deployment plan environment "${plan.environment}".`,
         );
     }
-    const profile = resolveWidgetEnvironment({
-        environment,
-        env,
-        workspaceRoot: workspaceRootPath,
-    });
-    if (!profile.implemented || profile.publisher !== "mock") {
+    if (environment !== MOCK_ENVIRONMENT) {
         throw new Error(
-            profile.adapterError ??
-                `Widget deployment environment "${environment}" is not configured.`,
+            `Widget deployment environment "${environment}" is not supported. Only the "${MOCK_ENVIRONMENT}" environment is implemented.`,
         );
     }
+    const profile = {
+        environment: MOCK_ENVIRONMENT,
+        publisher: "mock",
+        origin: resolveMockOrigin(env),
+    };
     const project = findProject(plan, projectId);
     const effectiveBuildRoot =
         buildRootPath ?? resolveBuildRoot(workspaceRootPath);
@@ -110,12 +112,14 @@ export function deployProjectWidgets({
             sourceDirectory,
         });
         const urlOptions = {
+            origin: profile.origin,
+            environment: MOCK_ENVIRONMENT,
             projectId: project.projectId,
             widgetType: planWidget.widgetType,
             version: planWidget.version,
         };
-        const plannedAssetBaseUrl = profile.plannedAssetBaseUrl(urlOptions);
-        const plannedRemoteEntry = profile.plannedRemoteEntry(urlOptions);
+        const plannedAssetBaseUrl = plannedWidgetAssetBaseUrl(urlOptions);
+        const plannedRemoteEntry = plannedWidgetRemoteEntry(urlOptions);
         widgetsManifest.push(
             buildWidgetManifestEntry({
                 planWidget,

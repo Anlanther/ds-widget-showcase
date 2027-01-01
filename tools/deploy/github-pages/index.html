@@ -59,25 +59,22 @@
                 line-height: 1.5;
             }
             code {
-                font-family:
-                    ui-monospace,
-                    SFMono-Regular,
-                    Menlo,
-                    monospace;
+                font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
             }
         </style>
     </head>
     <body>
         <main>
             <h1>GitHub Pages deployments</h1>
-            <p>Manual GitHub Pages deployments published from GitHub Actions.</p>
+            <p>
+                Manual GitHub Pages deployments published from GitHub Actions.
+            </p>
             <div class="grid" id="targets"></div>
         </main>
         <script>
             const targets = [
                 { id: "showcase", label: "Showcase", href: "./showcase/" },
                 { id: "storybook", label: "Storybook", href: "./storybook/" },
-                { id: "widgets", label: "Widgets", href: "./widgets/" },
             ];
             const container = document.getElementById("targets");
             function card(target, deployment) {
@@ -119,4 +116,3 @@
         </script>
     </body>
 </html>
-</title></h1></p>

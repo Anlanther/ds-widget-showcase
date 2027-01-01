@@ -1,35 +1,30 @@
 # Manual Deployments
 
-Showcase and Storybook are deployed manually through separate workflows with an environment choice.
-Each deployment builds the target artifact, tests it against its selected environment, and publishes it before creating an environment-scoped git tag.
+Showcase and Storybook are deployed manually through separate workflows.
+Each deployment builds the target artifact, tests it against its GitHub Pages base path, and publishes it before creating an environment-scoped git tag.
 Static checks and functional tests run in CI.
-Widgets use a separate manual workflow that follows the per-project release model and currently targets a mock deployment environment; see [widget-deployment.md](./widget-deployment.md).
+Widgets use a separate manual workflow that follows the per-project release model and targets the mock deployment environment; see [widget-deployment.md](./widget-deployment.md).
 For every workflow file, its triggers, inputs, jobs and permissions, see [workflows.md](./workflows.md).
 
 ## Environments and targets
 
-| Environment    | Target    | Workflow                      | Endpoint                                                                     | Tag stream                          |
-| -------------- | --------- | ----------------------------- | ---------------------------------------------------------------------------- | ----------------------------------- |
-| `github-pages` | Showcase  | `manual-deploy-showcase.yml`  | `https://<owner>.github.io/<repository>/showcase/`                           | `deploy/github-pages/showcase/...`  |
-| `github-pages` | Storybook | `manual-deploy-storybook.yml` | `https://<owner>.github.io/<repository>/storybook/`                          | `deploy/github-pages/storybook/...` |
-| `production`   | Showcase  | `manual-deploy-showcase.yml`  | `PRODUCTION_SHOWCASE_URL`, example default `https://showcase.example.com/`   | `deploy/production/showcase/...`    |
-| `production`   | Storybook | `manual-deploy-storybook.yml` | `PRODUCTION_STORYBOOK_URL`, example default `https://storybook.example.com/` | `deploy/production/storybook/...`   |
-| `mock`         | Widgets   | `manual-deploy-widgets.yml`   | `https://widgets.mock.invalid/widgets/mock/<project>/<widget>/<version>/`    | none in mock mode                   |
+| Environment    | Target    | Workflow                      | Endpoint                                                                  | Tag stream                          |
+| -------------- | --------- | ----------------------------- | ------------------------------------------------------------------------- | ----------------------------------- |
+| `github-pages` | Showcase  | `manual-deploy-showcase.yml`  | `https://<owner>.github.io/<repository>/showcase/`                        | `deploy/github-pages/showcase/...`  |
+| `github-pages` | Storybook | `manual-deploy-storybook.yml` | `https://<owner>.github.io/<repository>/storybook/`                       | `deploy/github-pages/storybook/...` |
+| `mock`         | Widgets   | `manual-deploy-widgets.yml`   | `https://widgets.mock.invalid/widgets/mock/<project>/<widget>/<version>/` | none in mock mode                   |
 
 Widget release promotion is a separate non-production stream from these Showcase and Storybook demo deployments; see [widget-deployment.md](./widget-deployment.md).
-GitHub Pages targets share one `gh-pages` site with separate target directories, while production targets have their own independent endpoints.
-Production widget onboarding also requires the validated launch gates and approval list in [launch-gates.md](../configuration/docs/launch-gates.md).
+GitHub Pages targets share one `gh-pages` site with separate target directories.
 
-Both manual workflows call [the shared deployment workflow](../.github/workflows/reusable-build-and-deploy.yml) and expose an `environment` choice input with `github-pages` and `production`.
-The input defaults to `github-pages`.
+Both manual site workflows call [the shared deployment workflow](../.github/workflows/reusable-build-and-deploy.yml).
 The shared workflow derives the artifact directory, build command and artifact test from the `target` input.
 
 ## Triggering a deployment
 
 1. Open GitHub Actions and select `Manual - Build and deploy Showcase` or `Manual - Build and deploy Storybook`.
-2. Choose `github-pages` or `production` as the environment.
-3. Trigger the workflow manually from the branch or commit to deploy.
-4. Wait for the artifact build, artifact tests, publishing, and tag creation to finish.
+2. Trigger the workflow manually from the branch or commit to deploy.
+3. Wait for the artifact build, artifact tests, publishing, and tag creation to finish.
 
 The shared workflow runs:
 
@@ -41,7 +36,7 @@ The shared workflow runs:
 
 ## Environment configuration
 
-`tools/deploy/environments.mjs` resolves each environment and target and validates it.
+`tools/deploy/environments/site-environments.mjs` resolves the GitHub Pages environment and target and validates it.
 `tools/deploy/resolve-environment.mjs` prints the resolved configuration or writes `DEPLOY_*` variables to `GITHUB_ENV` for workflow steps.
 
 ### GitHub Pages configuration
@@ -67,34 +62,7 @@ The local backend allows localhost origins by default and needs the GitHub Pages
 The local widget gateway and local backend send private-network preflight headers so an HTTPS Pages page can call HTTP localhost services in browsers that enforce Private Network Access.
 Cross-origin sessions use an in-memory bearer session reference instead of a cross-site cookie, so reloading the tab signs the user in again.
 
-### Production configuration
-
-Set production URLs, live service endpoints, and the hosting adapter with repository variables; the table shows example defaults.
-
-| Variable                                  | Example default                                               | Purpose                                                        |
-| ----------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------- |
-| `PRODUCTION_SHOWCASE_URL`                 | `https://showcase.example.com/`                               | Showcase production endpoint                                   |
-| `PRODUCTION_STORYBOOK_URL`                | `https://storybook.example.com/`                              | Storybook production endpoint                                  |
-| `PRODUCTION_SHOWCASE_BASE_PATH`           | Derived from endpoint path, normally `/`                      | Optional Showcase base path override                           |
-| `PRODUCTION_STORYBOOK_BASE_PATH`          | Derived from endpoint path, normally `/`                      | Optional Storybook base path override                          |
-| `PRODUCTION_SHOWCASE_REMOTE_MANIFEST_URL` | `https://widgets.example.com/module-federation.manifest.json` | Live widget manifest URL                                       |
-| `PRODUCTION_SHOWCASE_API_BASE_URL`        | `https://api.example.com`                                     | Live API base URL; use `same-origin` for an empty API base     |
-| `PRODUCTION_SHOWCASE_API_AUTH_MODE`       | `cookie`                                                      | Production API auth mode                                       |
-| `PRODUCTION_SHOWCASE_USE_HASH_ROUTING`    | `true`                                                        | Production hash routing until SPA history fallback is provided |
-
-Production validation requires HTTPS URLs, rejects localhost endpoints, and requires Showcase and Storybook endpoints to be distinct.
-Production Showcase defaults to `apiAuthMode: "cookie"` and hash routing; set `PRODUCTION_SHOWCASE_USE_HASH_ROUTING=false` when production hosting provides SPA history fallback.
-`SHOWCASE_CATALOGUE_URL` and `PRODUCTION_SHOWCASE_CATALOGUE_URL` can opt a build into data-only deployed catalogue discovery; leave them empty to keep manifest discovery.
-
-Live service prerequisites:
-
-- The live widget manifest and widget `remoteEntry.js` assets must allow the Showcase production origin through CORS.
-- The live API must be same-origin, same-site with appropriate cookie attributes, or cross-origin with credentials and CORS configured for the Showcase origin.
-- Production Showcase does not use the local bearer session fallback when `apiAuthMode` is `cookie`.
-
-The production publish job runs with GitHub Environment `production`, which can scope production credentials and add required reviewers if desired.
-Production publishing requires a hosting adapter in `tools/deploy/publish-production.mjs`.
-That script validates configuration, source, and tag availability, then fails with a clear message before creating a tag until `publishProductionArtifact` implements the chosen upload or sync adapter, for example an SSH/rsync release swap or a cloud storage/CDN adapter.
+`SHOWCASE_CATALOGUE_URL` can opt a build into data-only deployed catalogue discovery; leave it empty to keep manifest discovery.
 
 ## Publishing behavior
 
@@ -105,12 +73,6 @@ That script validates configuration, source, and tag availability, then fails wi
 - Serializes GitHub Pages publishing with the shared `github-pages-publish` concurrency group.
 - The first deployment creates the `gh-pages` branch automatically.
 
-### Production
-
-- Deploys each target to its own endpoint, so the two production targets can use independent concurrency groups.
-- The implementation must be atomic or otherwise safe, keep the previous release for rollback, serve hashed assets with immutable caching, and serve `index.html` and `runtime-config.json` without long-lived caching.
-- Purge CDN paths for `index.html` and `runtime-config.json` when a CDN is used.
-
 ## Git tags
 
 Each deployment creates one annotated tag in its environment and target stream:
@@ -118,24 +80,20 @@ Each deployment creates one annotated tag in its environment and target stream:
 ```text
 deploy/github-pages/showcase/2026.12.20-1
 deploy/github-pages/storybook/2026.12.20-1
-deploy/production/showcase/2026.12.20-1
-deploy/production/storybook/2026.12.20-1
 ```
 
 The date is the UTC deployment date and the suffix increments for same-day deployments in the same environment and target.
 Tags share the `deploy/` namespace and group by environment, target, and date, making different frequencies and dates easy to inspect while avoiding Nx release tag collisions.
 The reserved widget promotion stream uses `deploy/<environment>/widgets/<project-id>/<yyyy.MM.dd>-<n>` when live promotion is enabled.
 The tag points at the verified commit and records the environment, target, endpoint URL, commit, and workflow run in its message.
-Until the production hosting adapter is configured, no production tag is created.
 
 ## Showcase deployment details
 
 Showcase is built with the environment base path and a generated [runtime-config.json](../apps/showcase/public/runtime-config.json).
 The runtime configuration supplies `remoteManifestUrl`, `apiBaseUrl`, `apiAuthMode`, and `useHashRouting`.
-[tools/deploy/build-showcase.mjs](../tools/deploy/build-showcase.mjs) also writes a `release` block with the deployment environment, package version, git commit, and build timestamp for the release-details popup.
+[tools/deploy/build-showcase.mjs](../tools/deploy/build-showcase.mjs) delegates to [build/showcase-build.mjs](../tools/deploy/build/showcase-build.mjs) and writes a `release` block with the deployment environment, package version, git commit, and build timestamp for the release-details popup.
 [tools/deploy/publish-github-pages.mjs](../tools/deploy/publish-github-pages.mjs) then injects `deploymentTag`, `deployedAt`, and `deployedUrl` into the published Showcase artifact's `runtime-config.json` through [showcase-release-metadata.mjs](../tools/deploy/environments/showcase-release-metadata.mjs), so the served app reports the deployment that contains it rather than reading the latest `deployments.json` entry.
 The checked-in local runtime configuration uses the `local` release environment, and during local serving [local-runtime-config.ts](../tools/local-dev/local-runtime-config.ts) middleware in [rspack.config.ts](../apps/showcase/rspack.config.ts) merges the package version, working-tree git commit, and dev-server start time into `/runtime-config.json` without editing the checked-in file.
-Production publishing must apply the same published release metadata through the reusable helper once its hosting adapter is implemented.
 If the manifest fails to load, Showcase logs the error and still bootstraps without remotes so the shell renders instead of a blank page.
 The Showcase entry also defines `globalThis.ngDevMode` when missing so a production host can load development widget remotes from local widget dev servers.
 
@@ -158,13 +116,6 @@ node tools/deploy/build-showcase.mjs --environment github-pages
 npm run test:deploy-showcase
 ```
 
-Build and test Showcase for production:
-
-```sh
-node tools/deploy/build-showcase.mjs --environment production
-DEPLOY_ENVIRONMENT=production DEPLOY_BASE_PATH=/ npm run test:deploy-showcase
-```
-
 Build and test Storybook for GitHub Pages:
 
 ```sh
@@ -172,20 +123,12 @@ node tools/deploy/build-storybook.mjs --environment github-pages
 npm run test:deploy-storybook
 ```
 
-Build and test Storybook for production:
-
-```sh
-node tools/deploy/build-storybook.mjs --environment production
-DEPLOY_ENVIRONMENT=production DEPLOY_BASE_PATH=/ npm run test:deploy-storybook
-```
-
 `npm run test:pages-showcase` and `npm run test:storybook` remain aliases for the deployment smoke scripts.
 [serve-static.mjs](../tools/deploy/serve-static.mjs) serves a built directory at a base path for tests and local inspection.
-[publish-github-pages.mjs](../tools/deploy/publish-github-pages.mjs) and [publish-production.mjs](../tools/deploy/publish-production.mjs) perform publishing and tag creation and can be run manually with `--target`, `--source`, and an optional `--tag`.
+[publish-github-pages.mjs](../tools/deploy/publish-github-pages.mjs) performs publishing and tag creation and can be run manually with `--target`, `--source`, and an optional `--tag`.
 [resolve-environment.mjs](../tools/deploy/resolve-environment.mjs) prints the resolved environment configuration with `--json`.
 
 ## One-time repository setup
 
 - Enable GitHub Pages in repository settings with source `Deploy from a branch`, branch `gh-pages`, folder `/`.
 - Ensure the workflow token may push to `gh-pages` and create tags, which the `contents: write` permission in each manual workflow grants unless repository rules override it.
-- Create a GitHub Environment named `production` and add production repository variables and any future hosting secrets or protection rules.

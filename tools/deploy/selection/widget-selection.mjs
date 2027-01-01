@@ -1,30 +1,22 @@
 import path from "node:path";
-import { listIntegrationSuitePaths } from "../projects/project-registry.mjs";
-import { isSelectionUnconstrained as isSelectorUnconstrained } from "../shared/selection/selection-tokens.mjs";
-import { compareText } from "../shared/text/text.mjs";
+import { listIntegrationSuitePaths } from "../../projects/project-registry.mjs";
+import { isSelectionUnconstrained } from "../../shared/selection/selection-tokens.mjs";
+import { compareText } from "../../shared/text/text.mjs";
 import {
     applyAppSelection,
     applyWidgetDimensionSelection,
     collectSelectionProblems,
     formatSelectionError,
     WIDGET_SELECTION_DIMENSIONS,
-} from "./selection/selection-matchers.mjs";
+} from "./selection-matchers.mjs";
 import {
     appFolderId,
     buildAvailableSelectionValues,
-    normalizeSelectionTokens,
     normalizeWidgetSelection,
     sortWidgets,
-} from "./selection/selection-values.mjs";
+} from "./selection-values.mjs";
 
 const RELEASE_ID_PATTERN = /^[a-z0-9]+(?:[.-][a-z0-9]+)*$/;
-
-export {
-    buildAvailableSelectionValues,
-    isSelectorUnconstrained,
-    normalizeSelectionTokens,
-    normalizeWidgetSelection,
-};
 
 export function resolveWidgetSelection({ widgets, apps = [], selection = {} }) {
     const normalizedSelection = normalizeWidgetSelection(selection);
@@ -32,7 +24,7 @@ export function resolveWidgetSelection({ widgets, apps = [], selection = {} }) {
     const constrained = Object.fromEntries(
         Object.entries(normalizedSelection).map(([dimension, tokens]) => [
             dimension,
-            !isSelectorUnconstrained(tokens),
+            !isSelectionUnconstrained(tokens),
         ]),
     );
     if (!Object.values(constrained).some(Boolean)) {

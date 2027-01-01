@@ -13,7 +13,6 @@ It follows the per-project release model in [widget-release-model.md](../configu
 
 | Input          | Default | Meaning                                                                                                                  |
 | -------------- | ------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `environment`  | `mock`  | Deployment environment choice: `mock`, `preview`, `development` or `production`; only `mock` is implemented today.       |
 | `domain`       | `all`   | Comma-separated domain IDs or `all` for an unconstrained selector.                                                       |
 | `project`      | `all`   | Comma-separated project IDs or `all` for an unconstrained selector.                                                      |
 | `app`          | `all`   | Comma-separated `configuration/apps/<slug>` folder IDs, app slugs or app IDs, or `all`.                                  |
@@ -38,7 +37,7 @@ Unknown tokens fail before any build and list the available values, and a select
 
 ### Mock destination and artifacts
 
-The `mock` environment is the only implemented adapter.
+The `mock` environment is the only supported environment.
 Its non-routable origin is `https://widgets.mock.invalid`, optionally overridden by the `WIDGETS_MOCK_ORIGIN` repository variable.
 Planned asset paths include the environment, project ID, widget type and version under `/widgets/mock/<project>/<widget>/<version>/`, and asset output is staged under `dist/widgets-deploy/mock/<projectId>/`.
 
@@ -47,7 +46,7 @@ For each project it builds the selected widget Nx projects with `NX_TUI=false NX
 The mock publisher verifies build outputs, computes directory digests with the release helpers, stages assets, writes `mock-deployment-manifest.json` and produces `proposed-release.json` inside the project output directory.
 The manifest records the environment, project, widgets, versions, digests, build commit, run metadata, planned mock remote URLs and reason.
 The proposed descriptor records the mocked remote entries but keeps `testEvidence` empty because mock runs do not claim passed integration evidence.
-Each matrix job uploads `widgets-deploy-<environment>-<projectId>` and appends project, widget, digest and mock destination details to `GITHUB_STEP_SUMMARY`.
+Each matrix job uploads `widgets-deploy-mock-<projectId>` and appends project, widget, digest and mock destination details to `GITHUB_STEP_SUMMARY`.
 
 ### Safety rules
 
@@ -55,23 +54,22 @@ The mock phase only validates, builds and mock-packages selected widgets.
 It does not run Playwright or widget integration suites, make network calls, publish real assets, create Git tags or write to `configuration/releases`, `configuration/environments` or any reviewed configuration record.
 Required integration suites are recorded in the deployment plan so future real-environment publishing can enforce test evidence before promoting a release.
 
-### Future adapters
+### Unsupported environments
 
-`preview`, `development` and `production` fail fast with an environment-adapter-not-configured error before any build.
-Non-mock environments enforce each selected project's `supportedEnvironments`.
-Production additionally checks `productionOnboarding.approvedProjects`, production release approvers and passed required launch gates in [launch-gates.md](../configuration/docs/launch-gates.md) before reporting that the production adapter is not configured.
-Implement a real environment adapter in `tools/deploy/widget-environments.mjs` and wire it through `tools/deploy/widget-deployment/deploy-project-widgets.mjs` before publishing real widget assets, and keep release descriptor, pointer and tag changes behind the release validation and launch gate process.
+`preview`, `development` and `production` fail fast before any build because `mock` is the only supported widget deployment environment.
+Implement a real environment adapter in `tools/deploy/environments/mock-widget-environment.mjs` and wire it through `tools/deploy/widget-deployment/deploy-project-widgets.mjs` before publishing real widget assets, and keep release descriptor, pointer and tag changes behind the release validation and launch gate process.
 
 ### Module layout
 
-Internal modules are grouped into `plan/`, `selection/`, `environments/`, `repository/` and `widget-deployment/`; root scripts `build-showcase.mjs`, `build-storybook.mjs`, `deploy-widgets.mjs`, `resolve-widget-deployment.mjs`, `resolve-environment.mjs`, `publish-github-pages.mjs`, `publish-production.mjs`, `serve-static.mjs`, `environments.mjs`, `widget-selection.mjs` and `widget-environments.mjs` stay at the package root as entrypoints and facades.
+Only executable CLI entrypoints stay at the package root: `build-showcase.mjs`, `build-storybook.mjs`, `deploy-widgets.mjs`, `publish-github-pages.mjs`, `resolve-environment.mjs`, `resolve-widget-deployment.mjs` and `serve-static.mjs`.
+Internal modules and tests are grouped into `build/`, `cli/`, `environments/`, `github-pages/`, `plan/`, `repository/`, `selection/`, `static/` and `widget-deployment/`.
 
-`tools/deploy/widget-selection.mjs` is the stable selection facade over `selection/selection-values.mjs` for token normalization, app identifiers, available values and deterministic ordering, and `selection/selection-matchers.mjs` for ordered widget dimension matching, app expansion and problem formatting.
-`tools/deploy/resolve-widget-deployment.mjs` is the stable plan CLI and facade over `plan/deployment-config.mjs`, `plan/deployment-apps.mjs`, `plan/deployment-version.mjs`, `plan/deployment-plan.mjs`, `plan/deployment-plan-output.mjs` and `plan/deployment-cli.mjs`.
-`tools/deploy/deploy-widgets.mjs` is the stable deployment CLI and facade over `widget-deployment/deploy-project-widgets.mjs`, `widget-deployment/widget-build-verification.mjs`, `widget-deployment/deployment-staging.mjs`, `widget-deployment/proposed-descriptor.mjs`, `widget-deployment/deployment-manifest.mjs` and `widget-deployment/deploy-widgets-cli.mjs`.
-`tools/deploy/widget-environments.mjs` is the stable environment facade and readiness loader over `environments/widget-environment-profiles.mjs` for environment constants, mock origin resolution, planned destination URLs and environment profile resolution, `environments/widget-environment-validation.mjs` for production launch gate requirements and per-environment project validation, and `environments/deployment-run-metadata.mjs` for GitHub Actions run metadata.
-`tools/deploy/repository/git.mjs` owns git command execution, workspace root resolution, current commit lookup, repository inference, GitHub run URLs and committer configuration, and `repository/tags.mjs` computes the next date-stamped deployment tag, checks local and remote tag availability and creates and pushes annotated deployment tags.
-Selection values, matchers, plan outputs, version resolution, manifest records, proposed descriptor records, environment profiles, environment validation rules and run metadata are pure modules that take plain data and return values without reading files or process state; filesystem access, staging and CLI output stay in the loader, use-case and CLI modules.
+`tools/deploy/selection/widget-selection.mjs` owns widget selection and per-project grouping over `selection-values.mjs` for token normalization, app identifiers, available values and deterministic ordering, and `selection-matchers.mjs` for ordered widget dimension matching, app expansion and problem formatting.
+`tools/deploy/resolve-widget-deployment.mjs` is the stable plan CLI over `plan/deployment-config.mjs`, `plan/deployment-version.mjs`, `plan/deployment-plan.mjs`, `plan/deployment-plan-output.mjs`, `plan/deployment-cli-options.mjs`, `plan/deployment-cli-output.mjs` and `plan/deployment-cli.mjs`.
+`tools/deploy/deploy-widgets.mjs` is the stable deployment CLI over `widget-deployment/deploy-widgets-options.mjs`, `widget-deployment/deploy-project-widgets.mjs`, `widget-deployment/widget-build-verification.mjs`, `widget-deployment/deployment-staging.mjs`, `widget-deployment/proposed-descriptor.mjs`, `widget-deployment/deployment-manifest.mjs`, `widget-deployment/deployment-summary.mjs` and `widget-deployment/deploy-widgets-cli.mjs`.
+`tools/deploy/environments/mock-widget-environment.mjs` defines mock environment constants, mock origin resolution and planned destination URLs, and `environments/run-metadata.mjs` builds GitHub Actions run metadata.
+`tools/deploy/repository/git.mjs` owns git command execution, workspace root resolution, current commit lookup, repository inference, GitHub run URLs and committer configuration, and `github-pages/deployment-tags.mjs` computes the next date-stamped deployment tag, checks local and remote tag availability and creates and pushes annotated deployment tags.
+Selection values, matchers, plan outputs, version resolution, manifest records, proposed descriptor records, environment helpers and run metadata are pure modules that take plain data and return values without reading files or process state; filesystem access, staging and CLI output stay in the loader, use-case and CLI modules.
 
 ## Widget release stream
 

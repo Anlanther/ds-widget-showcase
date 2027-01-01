@@ -1,11 +1,10 @@
 import semver from "semver";
-import { MOCK_ENVIRONMENT } from "../widget-environments.mjs";
 
 function isValidVersion(value) {
     return typeof value === "string" && semver.valid(value.trim()) !== null;
 }
 
-export function resolveDeploymentVersion({ environment, version, env }) {
+export function resolveDeploymentVersion({ version, env = {} }) {
     const trimmed = typeof version === "string" ? version.trim() : "";
     if (trimmed.length > 0) {
         if (!isValidVersion(trimmed)) {
@@ -14,11 +13,6 @@ export function resolveDeploymentVersion({ environment, version, env }) {
             );
         }
         return trimmed;
-    }
-    if (environment !== MOCK_ENVIRONMENT) {
-        throw new Error(
-            `Provide --version <semver> for widget deployment environment "${environment}".`,
-        );
     }
     const configuredRunNumber = env["GITHUB_RUN_NUMBER"];
     const runNumber =

@@ -3,8 +3,8 @@ import test from "node:test";
 import {
     buildDeploymentManifest,
     buildWidgetManifestEntry,
-    formatDeployedProjectSummary,
 } from "./deployment-manifest.mjs";
+import { formatDeployedProjectSummary } from "./deployment-summary.mjs";
 
 test("builds widget manifest entries with widget name fallbacks", () => {
     const planWidget = {

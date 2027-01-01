@@ -1,5 +1,10 @@
-import { configureCommitter, currentCommit, git, runUrl } from "./git.mjs";
-import { resolveEnvironment } from "../environments.mjs";
+import {
+    configureCommitter,
+    currentCommit,
+    git,
+    runUrl,
+} from "../repository/git.mjs";
+import { resolveEnvironment } from "../environments/site-environments.mjs";
 import { DateService } from "../../date-service.mjs";
 
 export function fetchTags() {
@@ -10,8 +15,8 @@ export function nextTag({ target, environment, env = process.env }) {
     const config = resolveEnvironment({ environment, target, env });
     const date = DateService.format(DateService.now(), "yyyy.MM.dd");
     const prefix = `${config.tagPrefix}${date}-`;
-    const existing = git(["tag", "--list", `${prefix}*`]).stdout
-        .split("\n")
+    const existing = git(["tag", "--list", `${prefix}*`])
+        .stdout.split("\n")
         .filter(Boolean);
     let highest = 0;
     for (const tag of existing) {

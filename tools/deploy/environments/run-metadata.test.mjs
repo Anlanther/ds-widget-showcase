@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { deploymentRunMetadata } from "./deployment-run-metadata.mjs";
+import { deploymentRunMetadata } from "./run-metadata.mjs";
 
 test("deployment run metadata captures GitHub Actions context", () => {
     const metadata = deploymentRunMetadata({

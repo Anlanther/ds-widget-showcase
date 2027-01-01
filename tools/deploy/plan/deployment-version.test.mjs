@@ -5,19 +5,17 @@ import { resolveDeploymentVersion } from "./deployment-version.mjs";
 test("defaults the mock version from GITHUB_RUN_NUMBER and rejects invalid explicit versions", () => {
     assert.equal(
         resolveDeploymentVersion({
-            environment: "mock",
             version: "",
             env: { GITHUB_RUN_NUMBER: "42" },
         }),
         "0.0.0-mock.42",
     );
     assert.equal(
-        resolveDeploymentVersion({ environment: "mock", version: "", env: {} }),
+        resolveDeploymentVersion({ version: "", env: {} }),
         "0.0.0-mock.0",
     );
     assert.equal(
         resolveDeploymentVersion({
-            environment: "mock",
             version: "1.2.3-rc.1",
             env: {},
         }),
@@ -26,7 +24,6 @@ test("defaults the mock version from GITHUB_RUN_NUMBER and rejects invalid expli
     assert.throws(
         () =>
             resolveDeploymentVersion({
-                environment: "mock",
                 version: "not-a-version",
                 env: {},
             }),
@@ -34,19 +31,9 @@ test("defaults the mock version from GITHUB_RUN_NUMBER and rejects invalid expli
     );
 });
 
-test("requires explicit versions outside mock and sanitizes invalid run numbers", () => {
-    assert.throws(
-        () =>
-            resolveDeploymentVersion({
-                environment: "preview",
-                version: "   ",
-                env: {},
-            }),
-        /Provide --version <semver> for widget deployment environment "preview"\./,
-    );
+test("sanitizes invalid run numbers", () => {
     assert.equal(
         resolveDeploymentVersion({
-            environment: "mock",
             version: "",
             env: { GITHUB_RUN_NUMBER: "bad value" },
         }),
@@ -54,7 +41,6 @@ test("requires explicit versions outside mock and sanitizes invalid run numbers"
     );
     assert.equal(
         resolveDeploymentVersion({
-            environment: "mock",
             version: "",
             env: { GITHUB_RUN_NUMBER: 42 },
         }),
@@ -62,7 +48,6 @@ test("requires explicit versions outside mock and sanitizes invalid run numbers"
     );
     assert.equal(
         resolveDeploymentVersion({
-            environment: "mock",
             version: undefined,
             env: { GITHUB_RUN_NUMBER: " 7 " },
         }),

@@ -33,7 +33,7 @@ This is separate from:
 
 GitHub Actions validates changes and runs tests; widget release publication and promotion are driven by local commands and authenticated API requests.
 The [`manual-deploy-widgets.yml`](../.github/workflows/manual-deploy-widgets.yml) workflow is a mock deployment scaffold: it resolves widget selection by domain, project, app, widget group or widget, groups widgets by owning project, validates and builds the selected Nx projects, and writes per-project mock deployment manifests and proposed release descriptors.
-It does not publish real widget releases, advance pointers, roll or disable a widget, and only the `mock` environment is implemented; `preview`, `development` and `production` fail fast with an environment-adapter-not-configured error, with production also surfacing launch-gate and approval requirements.
+It does not publish real widget releases, advance pointers, roll or disable a widget, and only the `mock` environment is supported; non-mock environments fail fast as unsupported.
 See [deployment.md](./deployment.md) for the site workflows and [widget-deployment.md](./widget-deployment.md#widget-deployments) for the widget workflow inputs, selection rules and safety rules.
 
 ## Publish and promote a release

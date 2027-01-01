@@ -1,9 +1,9 @@
-import { appendFileSync } from "node:fs";
 import { parseCliArgs } from "../shared/cli/cli-args.mjs";
+import { appendGithubEnv } from "./cli/github-files.mjs";
 import {
     deploymentEnvironmentVariables,
     resolveEnvironment,
-} from "./environments.mjs";
+} from "./environments/site-environments.mjs";
 
 const RESOLVE_OPTION_DEFINITIONS = [
     {
@@ -53,16 +53,10 @@ const config = resolveEnvironment({
 });
 
 if (options.githubEnv) {
-    const githubEnvPath = process.env["GITHUB_ENV"];
-    if (!githubEnvPath) {
-        throw new Error(
-            "--github-env requires the GITHUB_ENV environment variable.",
-        );
-    }
     const lines = Object.entries(deploymentEnvironmentVariables(config))
         .map(([key, value]) => `${key}=${value}`)
         .join("\n");
-    appendFileSync(githubEnvPath, `${lines}\n`, "utf8");
+    appendGithubEnv(`${lines}\n`);
 }
 
 if (options.json) {
