@@ -25,11 +25,37 @@ The viewer renders content only; the host owns the dialog and window frame, titl
 The viewer fills `app-widget-content` with a flex column, keeps the toolbar wrapping at narrow widths, and lets the frame fill the remaining height with `flex: 1 1 auto` and `min-height: 0`.
 Below `sm`, the host dialog presents as a bottom sheet.
 
+## Features
+
+- Dialog-first viewer that reads a PDF or website source from host dialog context.
+- Parses and validates `http` and `https` URLs, resolves a fallback title, and infers PDF or website kind.
+- Renders a kind badge, title, URL, Reload, and Open in new tab toolbar.
+- Renders PDF sources in an unsandboxed `iframe` and websites in a sandboxed `iframe` with `referrerpolicy="no-referrer"`.
+- Shows explicit empty and invalid source states when dialog context is absent or unsafe.
+- Shows a fallback hint because sites can refuse framing through `X-Frame-Options` or CSP.
+
+## Design system components
+
+| Package             | Class          | Selector         |
+| ------------------- | -------------- | ---------------- |
+| `@design-system/ui` | `DsBadge`      | `ds-badge`       |
+| `@design-system/ui` | `DsButton`     | `ds-button`      |
+| `@design-system/ui` | `DsEmptyState` | `ds-empty-state` |
+
+## Custom components
+
+| Component                  | Path                                                       | Purpose                                                                                                      |
+| -------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `CoreDocViewer`            | `src/app/core-doc-viewer.ts`                               | Widget shell parsing dialog context, sanitizing frame URLs, and rendering toolbar, iframe, and empty states. |
+| `parseCoreDocViewerSource` | `src/app/models/core-doc-viewer.model.ts`                  | Pure helper validating source URLs, resolving titles, and inferring kind.                                    |
+| `WidgetContent`            | `libs/widget-frame/src/lib/widget-frame/widget-content.ts` | Host frame content container.                                                                                |
+
 ## Storybook
 
 Widget Storybook files live under [storybook](../storybook/) and render the real `CoreDocViewer` with `WidgetStoryHost` from `@workspace/storybook`.
-[core-doc-viewer.mocks.ts](../storybook/core-doc-viewer.mocks.ts) owns story args, frame presets, PDF, website, and invalid dialog contexts, and the `core-doc-viewer.host.onAction` Actions spy.
-[core-doc-viewer.stories.ts](../storybook/core-doc-viewer.stories.ts) surfaces the widget under `Widgets/Core/Data Display/Core Doc Viewer` with `ResizableWidgetFrame`, `WindowFrame`, `DialogContextPdf`, `DialogContextWeb`, `InvalidContext`, `CompactFrame`, `Collapsed`, `Manageable`, and `MobileViewport` stories.
+[storybook/docs](../storybook/docs/index.ts) splits the widget documentation content into section files composed by `index.ts` with `buildWidgetStoryDocs` from `@workspace/storybook`.
+[storybook/mocks](../storybook/mocks/index.ts) splits story args, presets, PDF, website, and invalid dialog contexts, and the Actions spies into concept files re-exported through `index.ts`.
+[core-doc-viewer.stories.ts](../storybook/core-doc-viewer.stories.ts) surfaces the widget under `Widgets/Core/Data Display/Core Doc Viewer` with `ResizableWidgetFrame`, `WindowFrame`, `DialogContextPdf`, `DialogContextWeb`, `InvalidContext`, `CompactFrame`, `Collapsed`, `Manageable`, `MobileViewport`, `LoadingWorkspace`, `LoadingWindow`, `LoadingPreview`, `LoadingContent`, `MockData`, `ErrorWorkspace`, `ErrorWindow`, and `ContentError` stories.
 Stories use a same-origin Storybook document URL so no external network request is required.
 
 ## Test IDs

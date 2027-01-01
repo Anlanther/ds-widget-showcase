@@ -40,6 +40,7 @@ function formatFileSize(bytes: number): string {
     return `${rounded} ${units[unitIndex]}`;
 }
 
+/** Drag-and-drop file picker with accept, size, and count validation. */
 @Component({
     selector: "ds-file-upload",
     imports: [DsIcon, DsSpinner],
@@ -66,28 +67,51 @@ export class DsFileUpload implements ControlValueAccessor {
     private onChange: (value: readonly File[]) => void = () => undefined;
     private onTouched: () => void = () => undefined;
 
+    /** Visible label linked to the file input; shows an asterisk when required. */
     readonly label = input<string | undefined>(undefined);
+    /** Helper text; linked with aria-describedby when no error is present. */
     readonly hint = input<string | undefined>(undefined);
+    /** Error text; sets aria-invalid and takes aria-describedby precedence. */
     readonly error = input<string | undefined>(undefined);
+    /** Accessible name fallback when no visible label exists; falls back to dropLabel. */
     readonly ariaLabel = input<string | undefined>(undefined);
+    /** Native form field name or display name. */
     readonly name = input<string | undefined>(undefined);
+    /** Element id; generated when omitted. */
     readonly id = input<string | undefined>(undefined);
+    /** Comma-separated extensions, MIME types, or wildcard types accepted on select and drop. */
     readonly accept = input<string | undefined>(undefined);
+    /** Allows selecting more than one option or file. */
     readonly multiple = input<boolean>(false);
+    /** Maximum size per file in bytes. */
     readonly maxSize = input<number | undefined>(undefined);
+    /** Maximum number of files; single mode always allows one file. */
     readonly maxFiles = input<number | undefined>(undefined);
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Disables interaction with the component. */
     readonly disabled = input<boolean>(false);
+    /** Marks the component read-only and blocks changes. */
     readonly readonly = input<boolean>(false);
+    /** Marks the field as required and shows a visual asterisk. */
     readonly required = input<boolean>(false);
+    /** Applies invalid styling and aria-invalid state. */
     readonly invalid = input<boolean>(false);
+    /** Shows a spinner, disables interaction, and hides removal controls. */
     readonly loading = input<boolean>(false);
+    /** Dropzone title and accessible name fallback. */
     readonly dropLabel = input<string>("Drag and drop files here");
+    /** Browse call to action inside the dropzone. */
     readonly browseLabel = input<string>("Browse files");
+    /** Supporting line inside the dropzone. */
     readonly dropHint = input<string | undefined>(undefined);
+    /** Spinner label and dropzone title while loading. */
     readonly loadingLabel = input<string>("Uploading");
+    /** Accessible name for the selected file list. */
     readonly fileListLabel = input<string>("Selected files");
+    /** Prefix for each remove button accessible label combined with the file name. */
     readonly removeLabel = input<string>("Remove");
+    /** Selected files; supports two-way binding and Angular forms. */
     readonly value = model<readonly File[]>([]);
 
     readonly changed = output<readonly File[]>();

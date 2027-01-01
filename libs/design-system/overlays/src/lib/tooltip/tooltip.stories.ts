@@ -4,6 +4,31 @@ import { DsTooltip } from "./tooltip";
 
 const meta: Meta = {
     title: "Overlays/Tooltip",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`[dsTooltip]\` from \`@design-system/overlays\` is an attribute directive that shows a short text tooltip for its host element through \`DsOverlayService\`.
+
+### When to use
+
+- Use for brief, supplementary text hints on icons or controls that already have an accessible name.
+
+### When not to use
+
+- Use \`[dsHoverCard]\` for rich interactive previews and \`ds-popover\` for click-triggered content.
+- Do not rely on a tooltip for essential instructions, validation, or touch-only flows.
+
+### How to use
+
+- Apply \`dsTooltip\` with the tooltip text and optionally \`dsTooltipPlacement\`, \`dsTooltipDisabled\`, \`dsTooltipShowDelay\`, and \`dsTooltipHideDelay\`; it has no projection slots.
+- The directive has no \`size\` input; the tooltip inherits density and tokens from its host.
+
+### Related
+
+- libs/design-system/overlays/docs/design-system-components-overlays-tooltip-hover-card.md`,
+            },
+        },
+    },
     decorators: [
         () => ({
             template: `

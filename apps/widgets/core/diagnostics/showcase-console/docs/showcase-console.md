@@ -35,11 +35,45 @@ The admin persona opens apps from the Apps directory, and future restricted pers
 - [host-commands.md](../../../../../showcase/docs/host-commands.md) - host command behaviour, navigation lock, notifications, and admin access editing.
 - [host-commands.md](../../../../../../libs/interop/docs/host-commands.md) - shared host command contract.
 
+## Features
+
+- Composes navigate, navigation lock, workspace access, and notification sections in one console.
+- Navigate section lists host app targets and workspaces and executes `HostCommandType.AppOpen`.
+- Navigation lock toggles `HostCommandType.NavigationSetLocked` and mirrors the host `navigationLocked` signal.
+- Workspace access edits persisted host access policies with loading, error, and retry states.
+- Notifications send `HostCommandType.NotificationShow` with title, message, variant, and surface.
+- Shared inline status banners report success and failure results, and a warning banner shows when no host is connected.
+
+## Design system components
+
+| Package                | Class            | Selector           |
+| ---------------------- | ---------------- | ------------------ |
+| `@design-system/ui`    | `DsBanner`       | `ds-banner`        |
+| `@design-system/ui`    | `DsBannerAction` | `[dsBannerAction]` |
+| `@design-system/ui`    | `DsButton`       | `ds-button`        |
+| `@design-system/ui`    | `DsEmptyState`   | `ds-empty-state`   |
+| `@design-system/forms` | `DsInput`        | `ds-input`         |
+| `@design-system/forms` | `DsSelect`       | `ds-select`        |
+| `@design-system/forms` | `DsToggle`       | `ds-toggle`        |
+
+## Custom components
+
+| Component                | Path                                                                    | Purpose                                                                                |
+| ------------------------ | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `ShowcaseConsole`        | `src/app/showcase-console.ts`                                           | Widget shell with disconnected warning, shared status banner, and section composition. |
+| `ConsoleNavigate`        | `src/app/components/console-navigate/console-navigate.ts`               | App and workspace selection section executing app open commands.                       |
+| `ConsoleNavigationLock`  | `src/app/components/console-navigation-lock/console-navigation-lock.ts` | Navigation lock toggle section.                                                        |
+| `ConsoleAccess`          | `src/app/components/console-access/console-access.ts`                   | Workspace access form with loading state, policy lookup, retry, and save action.       |
+| `ConsoleNotifications`   | `src/app/components/console-notifications/console-notifications.ts`     | Notification draft section executing notification commands.                            |
+| `showcase-console.utils` | `src/app/utils/showcase-console.utils.ts`                               | Command status mapping, policy lookup and labeling, and access policy building.        |
+| `WidgetContent`          | `libs/widget-frame/src/lib/widget-frame/widget-content.ts`              | Host frame content container.                                                          |
+
 ## Storybook
 
 Widget Storybook files live under [storybook](../storybook/) and render the real `ShowcaseConsole` with `WidgetStoryHost` from `@workspace/storybook`.
-[showcase-console.mocks.ts](../storybook/showcase-console.mocks.ts) owns Showcase Console story args, frame presets, and the `showcase-console.host.onAction` Actions spy.
-[showcase-console.stories.ts](../storybook/showcase-console.stories.ts) surfaces the widget under `Widgets/Core/Diagnostics/Showcase Console` with global autodocs, a `ResizableWidgetFrame` story, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, and `MobileViewport` stories.
+[storybook/docs](../storybook/docs/index.ts) splits the widget documentation content into section files composed by `index.ts` with `buildWidgetStoryDocs` from `@workspace/storybook`.
+[storybook/mocks](../storybook/mocks/index.ts) splits story args, presets, fixture host command and host access handlers, deferred and failing providers, the open-app play helper, and the Actions spies into concept files re-exported through `index.ts`.
+[showcase-console.stories.ts](../storybook/showcase-console.stories.ts) surfaces the widget under `Widgets/Core/Diagnostics/Showcase Console` with global autodocs, a `ResizableWidgetFrame` story, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, `MobileViewport`, `LoadingWorkspace`, `LoadingWindow`, `LoadingPreview`, `LoadingContent`, `MockData`, `ErrorWorkspace`, `ErrorWindow`, `ContentError`, and `ActionError` stories.
 `ResizableWidgetFrame` exposes pixel `frameWidth` and `frameHeight` controls, a canvas drag-resize handle, independent `cols` and `rows` controls for the frame header size readout, and frame chrome controls so the disconnected warning banner, disabled controls, and stacked sections can be inspected at different frame sizes.
 Host intents emitted by the widget content appear in Storybook's Actions panel through the mock `onAction` spy.
 Stories import the widget directly and need no backend or Module Federation runtime; root services run in memory, so the console shows its disconnected preview state because no showcase host handler is connected.

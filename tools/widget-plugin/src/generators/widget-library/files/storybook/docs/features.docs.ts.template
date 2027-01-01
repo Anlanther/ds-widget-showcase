@@ -1,0 +1,4 @@
+export const FEATURES: readonly string[] = [
+    "Persisted widget state count with an Increment action.",
+    "Content rendered inside the host-owned widget frame.",
+];

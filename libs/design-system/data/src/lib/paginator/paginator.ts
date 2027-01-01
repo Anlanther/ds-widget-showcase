@@ -22,6 +22,7 @@ export interface DsPaginatorItem {
     readonly ellipsis: boolean;
 }
 
+/** Pagination control with range text, page size selection, and page buttons. */
 @Component({
     selector: "ds-paginator",
     imports: [DsIconButton],
@@ -32,21 +33,37 @@ export interface DsPaginatorItem {
     },
 })
 export class DsPaginator {
+    /** Total number of items. */
     readonly length = input<number>(0);
+    /** Current page index; supports two-way binding and is clamped for rendering. */
     readonly pageIndex = model<number>(0);
+    /** Items per page; supports two-way binding. */
     readonly pageSize = model<number>(10);
+    /** Page size options merged with the current page size. */
     readonly pageSizeOptions = input<readonly number[]>([5, 10, 25, 50]);
+    /** Shows the page size selector. */
     readonly showPageSize = input<boolean>(true);
+    /** Shows the range text. */
     readonly showRangeLabel = input<boolean>(true);
+    /** Shows first and last page buttons. */
     readonly showFirstLastButtons = input<boolean>(true);
+    /** Disables interaction with the component. */
     readonly disabled = input<boolean>(false);
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Accessible label on the pagination nav; default Pagination. */
     readonly ariaLabel = input<string>("Pagination");
+    /** Visible label and select accessible name for page size. */
     readonly pageSizeLabel = input<string>("Items per page");
+    /** Replaces the generated range text when set. */
     readonly rangeLabel = input<string | undefined>(undefined);
+    /** Accessible label for the first page button. */
     readonly firstLabel = input<string>("First page");
+    /** Accessible label for the previous page button. */
     readonly previousLabel = input<string>("Previous page");
+    /** Accessible label for the next page button. */
     readonly nextLabel = input<string>("Next page");
+    /** Accessible label for the last page button. */
     readonly lastLabel = input<string>("Last page");
 
     readonly page = output<DsPageEvent>();

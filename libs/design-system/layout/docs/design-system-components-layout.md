@@ -39,6 +39,10 @@ import {
 
 Vertical flex layout with token spacing and alignment.
 
+#### When to use
+
+- Use to stack form fields, text blocks, or card content vertically with consistent gaps.
+
 | Kind  | Name    | Type                                   | Notes                                      |
 | ----- | ------- | -------------------------------------- | ------------------------------------------ |
 | Input | `gap`   | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8` | Default `3`; maps to `--ds-space-*`.       |
@@ -51,6 +55,10 @@ The host is a flex column with `min-width: 0` and projects default content.
 
 Horizontal flex layout with token spacing, alignment, justification, and optional wrapping.
 
+#### When to use
+
+- Use to arrange buttons, badges, or small groups horizontally with consistent gaps and alignment.
+
 | Kind  | Name      | Type                                            | Notes                                      |
 | ----- | --------- | ----------------------------------------------- | ------------------------------------------ |
 | Input | `gap`     | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8`          | Default `2`; maps to `--ds-space-*`.       |
@@ -62,6 +70,10 @@ Horizontal flex layout with token spacing, alignment, justification, and optiona
 ### `ds-divider`
 
 Visual separator rule with optional horizontal label.
+
+#### When to use
+
+- Use to separate groups of content or toolbar sections where a visual boundary improves scanability.
 
 Exported supporting types:
 
@@ -82,6 +94,10 @@ A horizontal divider with a truthy `label` renders the label between two rule se
 Horizontal action bar with start, center, and end projection areas.
 
 Exported supporting type: `DsToolbarVariant = 'default' | 'flat' | 'raised' | 'sunken'`.
+
+#### When to use
+
+- Use for page or panel action bars that group primary controls, filters, and overflow actions.
 
 | Kind  | Name        | Type                  | Notes                                                                   |
 | ----- | ----------- | --------------------- | ----------------------------------------------------------------------- |
@@ -105,6 +121,10 @@ Responsive CSS grid that projects `ds-grid-tile` items.
 
 Exported supporting type: `DsGridGutter = 'none' | 'sm' | 'md' | 'lg'`.
 
+#### When to use
+
+- Use for responsive card or tile layouts that need consistent columns, gutters, and optional tile spans.
+
 | Kind  | Name          | Type                  | Notes                                                                                                                           |
 | ----- | ------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | Input | `cols`        | `number \| 'auto'`    | Default `2`; `auto` fills tracks using `minColWidth`.                                                                           |
@@ -123,6 +143,10 @@ Gutter tokens map to `0px` for `none`, `--ds-space-2` for `sm`, `--ds-space-3` f
 
 Grid item for use inside `ds-grid-list`; projects default content.
 
+#### When to use
+
+- Use as a direct child of `ds-grid-list` to place content in the grid and optionally span columns or rows.
+
 | Kind  | Name      | Type     | Notes                                             |
 | ----- | --------- | -------- | ------------------------------------------------- |
 | Input | `colspan` | `number` | Default `1`; sets host `grid-column` to `span N`. |
@@ -135,9 +159,17 @@ Both span values are clamped to a minimum of `1`.
 Content container placed inside `ds-sidenav-container`.
 It declares no inputs or outputs and projects its content with a single default slot.
 
+#### When to use
+
+- Use inside `ds-sidenav-container` to project the aside navigation content.
+
 ### `ds-sidenav-container`
 
 Responsive navigation shell pairing a `ds-sidenav` aside with main content, supporting `over`, `push`, and `side` modes.
+
+#### When to use
+
+- Use for app or workspace navigation that can collapse into an overlay drawer on compact layouts.
 
 Exported supporting types:
 

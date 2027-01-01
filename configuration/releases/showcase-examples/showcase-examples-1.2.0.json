@@ -36,12 +36,7 @@
             "name": "Core Chat",
             "description": "Streams a conversation with a local mock assistant.",
             "category": "Assistant",
-            "tags": [
-                "core-chat",
-                "ai",
-                "chat",
-                "streaming"
-            ],
+            "tags": ["core-chat", "ai", "chat", "streaming"],
             "icon": "sparkles",
             "iconTone": "primary",
             "defaultCols": 8,
@@ -68,22 +63,16 @@
             "projectId": "showcase-examples",
             "version": "1.2.0",
             "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/core-filter/1.2.0/remoteEntry.js",
-            "digest": "sha256:220b75bbdacdb11660fefe0f3b0428cd3582da86295730bc93b2eba5e2ad5862",
+            "digest": "sha256:fdd1e9d25712b1c0e832d524d514e07921be2c5b0230923efd09216edb3950bb",
             "name": "Core Filter",
             "description": "Composes country, date, industry, company, and rating filters in a collapsible form.",
             "category": "Forms",
-            "tags": [
-                "filters",
-                "form",
-                "query"
-            ],
+            "tags": ["filters", "form", "query"],
             "icon": "sliders",
             "iconTone": "primary",
             "defaultCols": 4,
             "defaultRows": 5,
-            "publishes": [
-                "message.info"
-            ],
+            "publishes": ["message.info"],
             "subscribes": [],
             "hostContractRange": "^2.0.0",
             "requiredSingletons": {
@@ -105,23 +94,16 @@
             "projectId": "showcase-examples",
             "version": "1.2.0",
             "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/core-chart/1.2.0/remoteEntry.js",
-            "digest": "sha256:e5f40b065295bb9af54cc1d04a4f0981535360727ab88d2634284719d48a4c7e",
+            "digest": "sha256:03d2b3886adbc33d683ead42bf70ddfa2852996ae52e31c681e467255071ee14",
             "name": "Core Chart",
             "description": "Highcharts demo with shared design-system theming, chart rules, and persisted chart state.",
             "category": "Data",
-            "tags": [
-                "core-chart",
-                "highcharts",
-                "charts",
-                "data"
-            ],
+            "tags": ["core-chart", "highcharts", "charts", "data"],
             "icon": "chart",
             "iconTone": "primary",
             "defaultCols": 4,
             "defaultRows": 5,
-            "publishes": [
-                "core.demo.v1"
-            ],
+            "publishes": ["core.demo.v1"],
             "subscribes": [],
             "hostContractRange": "^2.0.0",
             "requiredSingletons": {
@@ -147,12 +129,7 @@
             "name": "Core Doc Viewer",
             "description": "Render cited PDF documents and websites in a host-owned dialog.",
             "category": "Data",
-            "tags": [
-                "core-doc-viewer",
-                "document",
-                "pdf",
-                "viewer"
-            ],
+            "tags": ["core-doc-viewer", "document", "pdf", "viewer"],
             "icon": "file",
             "iconTone": "primary",
             "defaultCols": 4,
@@ -179,23 +156,16 @@
             "projectId": "showcase-examples",
             "version": "1.2.0",
             "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/core-grid/1.2.0/remoteEntry.js",
-            "digest": "sha256:c9d272599c550f6fbaeb1184b20473b8d1c30d50a6d657548dc213639569d189",
+            "digest": "sha256:de2981e764d30ee566a8c5322fc25bd859aed6de18d35ee1b9c30f8eda4c9b8e",
             "name": "Core Grid",
             "description": "AG Grid demo with shared column rules, server paging, editing, persisted state, and widget actions.",
             "category": "Data",
-            "tags": [
-                "core-grid",
-                "ag-grid",
-                "data",
-                "editing"
-            ],
+            "tags": ["core-grid", "ag-grid", "data", "editing"],
             "icon": "grid",
             "iconTone": "primary",
             "defaultCols": 4,
             "defaultRows": 5,
-            "publishes": [
-                "core.demo.v1"
-            ],
+            "publishes": ["core.demo.v1"],
             "subscribes": [],
             "hostContractRange": "^2.0.0",
             "requiredSingletons": {
@@ -217,16 +187,11 @@
             "projectId": "showcase-examples",
             "version": "1.2.0",
             "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/showcase-console/1.2.0/remoteEntry.js",
-            "digest": "sha256:7dd1efdf6cd5dcd42c0eb95762411518f48129a770edca67abd736d39da3ae42",
+            "digest": "sha256:fcac0ceee928284ee34227934d53d63260ba431b8c25e5460ec6f9d24783cb7b",
             "name": "Showcase Console",
             "description": "Triggers showcase navigation, navigation lock, and notifications.",
             "category": "Developer tools",
-            "tags": [
-                "console",
-                "navigation",
-                "notifications",
-                "demo"
-            ],
+            "tags": ["console", "navigation", "notifications", "demo"],
             "icon": "code",
             "iconTone": "primary",
             "defaultCols": 4,
@@ -257,11 +222,7 @@
             "name": "Message Logger",
             "description": "Logs all typed messages seen on the app channel.",
             "category": "Messaging",
-            "tags": [
-                "messaging",
-                "pub-sub",
-                "logger"
-            ],
+            "tags": ["messaging", "pub-sub", "logger"],
             "icon": "activity",
             "iconTone": "success",
             "defaultCols": 5,
@@ -297,11 +258,7 @@
             "name": "Receive Message",
             "description": "Subscribes to selected message types and shows received messages.",
             "category": "Messaging",
-            "tags": [
-                "messaging",
-                "pub-sub",
-                "receive"
-            ],
+            "tags": ["messaging", "pub-sub", "receive"],
             "icon": "inbox",
             "iconTone": "info",
             "defaultCols": 4,
@@ -337,20 +294,12 @@
             "name": "Send Message",
             "description": "Broadcasts typed messages on the app channel.",
             "category": "Messaging",
-            "tags": [
-                "messaging",
-                "pub-sub",
-                "send"
-            ],
+            "tags": ["messaging", "pub-sub", "send"],
             "icon": "mail",
             "iconTone": "primary",
             "defaultCols": 4,
             "defaultRows": 5,
-            "publishes": [
-                "message.info",
-                "message.warning",
-                "message.alert"
-            ],
+            "publishes": ["message.info", "message.warning", "message.alert"],
             "subscribes": [],
             "hostContractRange": "^2.0.0",
             "requiredSingletons": {

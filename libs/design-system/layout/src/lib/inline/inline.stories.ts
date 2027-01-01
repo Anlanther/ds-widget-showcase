@@ -3,13 +3,36 @@ import { DsInline } from "./inline";
 
 const meta: Meta<DsInline> = {
     title: "Layout/Inline",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-inline\` from \`@design-system/layout\` is a horizontal flex layout with token spacing, alignment, justification, and optional wrapping.
+
+### When to use
+
+- Use to arrange buttons, badges, or small groups horizontally with consistent gaps and alignment.
+
+### When not to use
+
+- Use \`ds-stack\` for vertical layouts, \`ds-toolbar\` when content needs start, center, and end areas, and \`ds-grid-list\` for responsive tile grids.
+
+### How to use
+
+- Set \`gap\`, \`align\`, \`justify\`, \`wrap\`, and \`size\`; project content through the default slot.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/layout/docs/design-system-components-layout.md`,
+            },
+        },
+    },
     component: DsInline,
     args: {
         gap: 2,
         align: "center",
         justify: "start",
         wrap: false,
-        size: "md",
     },
     argTypes: {
         gap: { control: "select", options: [1, 2, 3, 4, 5, 6, 7, 8] },
@@ -22,7 +45,11 @@ const meta: Meta<DsInline> = {
             options: ["start", "center", "end", "between"],
         },
         wrap: { control: "boolean" },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
     },
     render: (args) => ({
         props: args,

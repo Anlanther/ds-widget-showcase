@@ -36,7 +36,7 @@ Key paths:
 - `apps/widgets/<domain>/<widget-group>/<widget-name>/src/app/models/` - widget domain interfaces, types, and guards.
 - `apps/widgets/<domain>/<widget-group>/<widget-name>/src/app/constants/` - widget options, messages, defaults, keys, and the widget-level `WidgetMetadata` file.
 - `apps/widgets/<domain>/<widget-group>/<widget-name>/src/app/state/` - widget-local state services and helpers for complex widgets.
-- `apps/widgets/<domain>/<widget-group>/<widget-name>/storybook/` - widget Storybook stories, mocks, and `storybook/tsconfig.json`; see [storybook.md](../../../docs/storybook.md).
+- `apps/widgets/<domain>/<widget-group>/<widget-name>/storybook/` - widget Storybook stories, `<widget-name>.docs.ts` component inventories, concept-split mocks, section-split docs, and `storybook/tsconfig.json`; see [storybook.md](../../../docs/storybook.md).
 - `tools/module-federation/shared.ts` - shared singleton Angular, RxJS, AG Grid, Highcharts, widget-frame, widget-kit, interop, shared-state, date and mock service, and design system runtime config.
 - `tools/module-federation/rspack.ts` - Rspack Module Federation overrides for remotes, hosts, chunking, dev server client injection, the federated index transformer, and the `AG_GRID_LICENSE_KEY` build-time define.
 

@@ -32,6 +32,27 @@ const WIDGET_STORY_TITLES = [
     "Widgets/Core/Messaging/Send Message",
 ] as const;
 
+const REQUIRED_WIDGET_STORY_NAMES = [
+    "Resizable Widget Frame",
+    "Window Frame",
+    "Loading Workspace",
+    "Loading Window",
+    "Loading Preview",
+    "Loading Content",
+    "Mock Data",
+    "Error Workspace",
+    "Error Window",
+    "Content Error",
+] as const;
+
+const ADDITIONAL_WIDGET_STORY_NAMES: Readonly<
+    Record<string, readonly string[]>
+> = {
+    [CORE_GRID_STORY_TITLE]: ["Loading Action", "Action Error"],
+    "Widgets/Core/Collaboration/Core Chat": ["Loading Action", "Action Error"],
+    "Widgets/Core/Diagnostics/Showcase Console": ["Action Error"],
+};
+
 interface StorybookIndex {
     readonly entries: Readonly<Record<string, StorybookEntry>>;
 }
@@ -79,26 +100,76 @@ test.describe("storybook deployment build", () => {
             ),
         ).toBe(true);
         for (const title of WIDGET_STORY_TITLES) {
-            expect(
-                stories.some(
-                    (entry) =>
-                        entry.title === title &&
-                        entry.name === "Resizable Widget Frame",
-                ),
-                `${title} resizable widget frame story is indexed`,
-            ).toBe(true);
-            expect(
-                stories.some(
-                    (entry) =>
-                        entry.title === title && entry.name === "Window Frame",
-                ),
-                `${title} window frame story is indexed`,
-            ).toBe(true);
+            for (const storyName of [
+                ...REQUIRED_WIDGET_STORY_NAMES,
+                ...(ADDITIONAL_WIDGET_STORY_NAMES[title] ?? []),
+            ]) {
+                expect(
+                    stories.some(
+                        (entry) =>
+                            entry.title === title && entry.name === storyName,
+                    ),
+                    `${title} ${storyName.toLowerCase()} story is indexed`,
+                ).toBe(true);
+            }
             expect(
                 documentationEntries.some((entry) => entry.title === title),
                 `${title} generated docs entry is indexed`,
             ).toBe(true);
         }
+    });
+
+    test("design system globals apply theme, color scheme, and size", async ({
+        page,
+    }) => {
+        const pageErrors: string[] = [];
+        page.on("pageerror", (error) => pageErrors.push(error.message));
+        const globals = encodeURIComponent(
+            "designSystemTheme:ember-clay;designSystemColorScheme:dark;designSystemSize:lg",
+        );
+        await page.goto(
+            `${STORYBOOK_PAGES_URL}iframe.html?id=${encodeURIComponent("components-button--primary")}&viewMode=story&globals=${globals}`,
+            { waitUntil: "load" },
+        );
+        await expect(page.locator("ds-button").first()).toBeVisible({
+            timeout: 30000,
+        });
+        const inherited = await page.evaluate(() => {
+            const button = document.querySelector("ds-button");
+            return {
+                theme: document.documentElement.getAttribute("data-ds-theme"),
+                colorScheme: document.documentElement.getAttribute(
+                    "data-ds-color-scheme",
+                ),
+                density:
+                    document.documentElement.getAttribute("data-ds-density"),
+                sizeBase: button
+                    ? getComputedStyle(button)
+                          .getPropertyValue("--ds-size-base")
+                          .trim()
+                    : null,
+                buttonDensity: button?.getAttribute("data-ds-density") ?? null,
+            };
+        });
+        expect(inherited).toEqual({
+            theme: "ember-clay",
+            colorScheme: "dark",
+            density: "lg",
+            sizeBase: "32px",
+            buttonDensity: null,
+        });
+        await page.goto(
+            `${STORYBOOK_PAGES_URL}iframe.html?id=${encodeURIComponent("components-header--density-small")}&viewMode=story&globals=${globals}`,
+            { waitUntil: "load" },
+        );
+        const header = page.locator("ds-header").first();
+        await expect(header).toBeVisible({ timeout: 30000 });
+        await expect(header).toHaveAttribute("data-ds-density", "sm");
+        await expect(page.locator("html")).toHaveAttribute(
+            "data-ds-density",
+            "lg",
+        );
+        expect(pageErrors).toEqual([]);
     });
 
     test("core grid resizable widget frame story renders", async ({ page }) => {

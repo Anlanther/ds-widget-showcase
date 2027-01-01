@@ -13,6 +13,7 @@ import { DsSwitchIndicator } from "@design-system/ui";
 
 let nextToggleId = 0;
 
+/** Switch control built on the shared switch indicator with form support. */
 @Component({
     selector: "ds-toggle",
     providers: [
@@ -35,13 +36,21 @@ export class DsToggle implements ControlValueAccessor {
     private onChange: (value: boolean) => void = () => undefined;
     private onTouched: () => void = () => undefined;
 
+    /** Visible label and switch accessible name. */
     readonly label = input<string | undefined>(undefined);
+    /** Supporting text linked with aria-describedby. */
     readonly description = input<string | undefined>(undefined);
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Disables interaction with the component. */
     readonly disabled = input<boolean>(false);
+    /** Defined as an input but not rendered. */
     readonly name = input<string | undefined>(undefined);
+    /** Switch id; generated when omitted. */
     readonly id = input<string | undefined>(undefined);
+    /** Fallback label when no visible label is provided. */
     readonly ariaLabel = input<string | undefined>(undefined);
+    /** Checked or on state; supports two-way binding and Angular forms. */
     readonly checked = model<boolean>(false);
 
     readonly changed = output<boolean>();

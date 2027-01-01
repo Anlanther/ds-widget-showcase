@@ -1,0 +1,30 @@
+import type {
+    CustomComponentDoc,
+    DesignSystemComponentDoc,
+} from "@workspace/storybook";
+
+export const DESIGN_SYSTEM_COMPONENTS: readonly DesignSystemComponentDoc[] = [
+    {
+        packageName: "@design-system/ui",
+        className: "DsButton",
+        selector: "ds-button",
+    },
+];
+
+export const CUSTOM_COMPONENTS: readonly CustomComponentDoc[] = [
+    {
+        name: "<%= widgetClassName %>",
+        path: "apps/widgets/<%= domainId %>/<%= groupId %>/<%= widgetName %>/src/app/<%= baseName %>.ts",
+        purpose: "Widget shell rendering the persisted state count and Increment action inside the host frame.",
+    },
+    {
+        name: "<%= widgetClassName %>Store",
+        path: "apps/widgets/<%= domainId %>/<%= groupId %>/<%= widgetName %>/src/app/state/<%= baseName %>.store.ts",
+        purpose: "Component-provided store persisting the generated widget state.",
+    },
+    {
+        name: "WidgetContent",
+        path: "libs/widget-frame/src/lib/widget-frame/widget-content.ts",
+        purpose: "Host frame content container that supplies the widget body layout.",
+    },
+];

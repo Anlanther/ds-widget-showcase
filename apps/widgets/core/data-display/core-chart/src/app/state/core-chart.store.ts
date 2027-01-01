@@ -68,7 +68,12 @@ export class CoreChartStore {
         debugName: "coreChartStore.mode",
     });
     readonly data = computed<CoreChartData>(
-        () => this.dataResource.value() ?? { orders: [], quotes: [] },
+        () => {
+            if (this.dataResource.error()) {
+                return { orders: [], quotes: [] };
+            }
+            return this.dataResource.value() ?? { orders: [], quotes: [] };
+        },
         { debugName: "coreChartStore.data" },
     );
     readonly loading = this.dataResource.isLoading;

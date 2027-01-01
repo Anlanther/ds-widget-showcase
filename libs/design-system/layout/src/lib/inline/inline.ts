@@ -20,6 +20,7 @@ const JUSTIFICATIONS: Record<DsInlineJustify, string> = {
     between: "space-between",
 };
 
+/** Horizontal flex layout with token spacing, alignment, and wrapping. */
 @Component({
     selector: "ds-inline",
     templateUrl: "./inline.html",
@@ -33,10 +34,15 @@ const JUSTIFICATIONS: Record<DsInlineJustify, string> = {
     },
 })
 export class DsInline {
+    /** Spacing step between items mapped to space tokens. */
     readonly gap = input<DsSpaceStep>(2);
+    /** Cross-axis alignment. */
     readonly align = input<DsInlineAlign>("center");
+    /** Main-axis justification. */
     readonly justify = input<DsInlineJustify>("start");
+    /** Allows items to wrap onto multiple lines. */
     readonly wrap = input<boolean>(false);
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
 
     protected readonly gapCss = computed(

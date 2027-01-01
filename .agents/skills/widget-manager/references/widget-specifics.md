@@ -8,7 +8,7 @@ Add widget-specific behavior, host mock state, or conventions that do not genera
 
 ## Documents
 
-- [Widget remote notes](#existing-widget-remotes) in this file for the core example widgets.
+- [Widget remote notes](#existing-widget-remotes) in this file for the research pilot and existing examples.
 - `configuration/docs/domain-ownership.md` for project records, ownership tags and CODEOWNERS, and `configuration/docs/index.md` for all configuration documentation.
 
 ## Shared widget component libraries
@@ -17,11 +17,14 @@ Add widget-specific behavior, host mock state, or conventions that do not genera
 | ----------------------- | ------------------------ | ---------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `widget-kit-grid`       | `@widget-kit/grid`       | `libs/widget-kit/grid`       | `core-grid`                            | Composable AG Grid toolkit: column specs and shared rule packs, state and editing controllers, server query and filter translation, shared cells and overlays, design-system theme and pagination part, locale/config helpers. Not a wrapper component or directive. |
 | `widget-kit-chart`      | `@widget-kit/chart`      | `libs/widget-kit/chart`      | `core-chart`                           | Shared Highcharts toolkit: `WkChart` component, design-system chart palette and theme, common option rules, DateService date axes, credits config, and persisted chart state.                                                                                        |
+| `widget-kit-instrument` | `@widget-kit/instrument` | `libs/widget-kit/instrument` | `credit-ratings`, `portfolio-exposure` | Shared `WkInstrumentPanel` component that subscribes to `research.instrument-selected.v1`, exposes `selectedInstrumentId`, renders empty, loading and error/retry states, and projects consumer content. Recorded in `issuer-research` `sharedPackages`.             |
 
 Use `<ag-grid-angular>` directly in widget code, register only the modules each grid needs per grid (`EventApiModule` for `GridStateController`, `LocaleModule` for `dsGridLocaleText`, `PaginationPageNumbersModule` for `pageNumbers`), and keep `AG_GRID_LICENSE_KEY` out of the repository.
 See `libs/widget-kit/grid/docs/index.md` and ADR 0004.
 Use `<wk-chart>` from `@widget-kit/chart` for charts; keep Highcharts credits enabled by default and load the `chart-manager` skill for chart work.
 See `libs/widget-kit/chart/docs/index.md` and ADR 0004.
+Use `<wk-instrument-panel>` from `@widget-kit/instrument` for widgets that subscribe to `research.instrument-selected.v1`; keep domain resolution in the widget's injected service and pass its test ID prefix.
+See `libs/widget-kit/instrument/docs/index.md`.
 
 ## Existing widget remotes
 
@@ -35,6 +38,16 @@ See `libs/widget-kit/chart/docs/index.md` and ADR 0004.
 | `core-filter`        | `apps/widgets/core/data-discovery/core-filter`                            | `widgets-core-filter`        | `widgets_core_filter`        | 4206 |
 | `core-chat`          | `apps/widgets/core/collaboration/core-chat`                               | `widgets-core-chat`          | `widgets_core_chat`          | 4207 |
 | `core-chart`         | `apps/widgets/core/data-display/core-chart`                               | `widgets-core-chart`         | `widgets_core_chart`         | 4208 |
+| `security-search`    | `apps/widgets/investment-research/issuer-research/security-search`        | `widgets-security-search`    | `widgets_security_search`    | 4209 |
+| `credit-ratings`     | `apps/widgets/investment-research/issuer-research/credit-ratings`         | `widgets-credit-ratings`     | `widgets_credit_ratings`     | 4210 |
+| `portfolio-exposure` | `apps/widgets/portfolio-management/portfolio-analysis/portfolio-exposure` | `widgets-portfolio-exposure` | `widgets_portfolio_exposure` | 4211 |
+| `order-blotter`      | `apps/widgets/trading-execution/order-management/order-blotter`           | `widgets-order-blotter`      | `widgets_order_blotter`      | 4212 |
+
+### Order Blotter
+
+- Trading execution example widget at `apps/widgets/trading-execution/order-management/order-blotter` with widget type `order-blotter`, Nx project `widgets-order-blotter`, container `widgets_order_blotter`, and display name `Order Blotter` on port `4212`.
+- Owned by `order-execution` under `trading-execution`; loads mock orders from `OrderService.listOrders()` with `resource()` and `firstValueFrom(...)`, renders summary counts and a `ds-table`, and keeps no persisted state.
+- Uses the `ordblot` scope with stable order ID cells `ordblot-ref-<orderId>`, `ordblot-inst-<orderId>`, `ordblot-side-<orderId>` and `ordblot-status-<orderId>`.
 
 ### Core Filter
 
@@ -55,24 +68,33 @@ See `libs/widget-kit/chart/docs/index.md` and ADR 0004.
 - Pure state helpers stay alongside the store: bulk edit validation in `core-grid-bulk-edit.ts`, editable column gating, highlights, and header toggles in `core-grid-columns.ts`, and edit-to-update mapping in `order-edit.mapper.ts`.
 - State keys use grid ids `orders-editable` and `orders-server`; saved column order, definitions, and view state are restored before mount through the generic widget state map, and removing the widget prunes every slice for that placement through `WidgetStateStore`.
 - Uses `resource()` from `@angular/core` with `firstValueFrom(this.orders.listOrders())`; do not switch it to `rxResource()`.
-- The Broadcast action cell publishes a structured `core.demo.v1` message through `injectInterop()` and emits a `notify` widget action.
+- The Broadcast action cell publishes an `InteropMessageType.Info` message through `injectInterop()` and emits a `notify` widget action.
 - Clicking a non-action cell in the editable or server-paged grid outside edit mode executes `HostCommandType.WidgetDialogOpen` for `core-chart` with order identifiers in `context` and a `760` by `560` preferred size; action-column clicks and clicks while edit mode is active are ignored, and failure results surface through `notify`.
 - Date and datetime column formatting and date filter values go through `DateService` in the grid rules and order service.
 - Widget-local Playwright coverage is split into independent behaviour tests in `apps/widgets/core/data-display/core-grid/tests/core-grid.spec.ts` with AG Grid cell locators and Core Grid readiness in `apps/widgets/core/data-display/core-grid/tests/core-grid.helpers.ts`; preview loading and diagnostics use `@testing-utils/testing-utils`. It runs with `npx nx run widgets-core-grid:e2e`; workspace E2E coverage lives in `tests/widgets/core-grid.spec.ts`. Keep AG Grid console errors and warnings treated as test failures.
-- The shell toolbar Simulate query failure toggle forwards `OrderQueryOptions.simulateFailure` to `CoreDemoService.listOrders()` and `listOrdersPage()` so the editable orders error banner and server query error banner can be exercised with Retry recovery.
+- The shell toolbar Simulate query failure toggle forwards `OrderQueryOptions.simulateFailure` to `OrderService.listOrders()` and `listOrdersPage()` so the editable orders error banner and server query error banner can be exercised with Retry recovery.
 - The seeded `core-dashboard` `typical-dashboard` workspace places `core-chart` beside `core-filter` and `core-grid`.
-- Storybook files live under `apps/widgets/core/data-display/core-grid/storybook/`; `core-grid.stories.ts` exposes global autodocs, the resizable widget frame story with pixel size and `cols`/`rows` controls, the window frame story, compact, collapsed, manageable, and mobile viewport stories, and `core-grid.mocks.ts` supplies args, presets, and the Actions spy.
+- Storybook files live under `apps/widgets/core/data-display/core-grid/storybook/`; `core-grid.stories.ts` exposes global autodocs, the resizable widget frame story with pixel size and `cols`/`rows` controls, the window frame story, compact, collapsed, manageable, and mobile viewport stories, the required loading, mock data, and error stories, `mocks/` supplies concept-split story args, spies, fixtures, providers, and play helpers, `docs/` supplies the section-split widget documentation, and `core-grid.docs.ts` supplies the component inventories.
 
 ### Core Chart
 
 - Highcharts chart widget at `apps/widgets/core/data-display/core-chart` with widget type `core-chart`, Nx project `widgets-core-chart`, container `widgets_core_chart`, and display name `Core Chart` on port `4208`.
-- Modes: Order flow area chart, Quote volume column chart, and Order mix donut chart built from `CoreDemoService` and `InstrumentService` data.
+- Modes: Order flow area chart, Quote volume column chart, and Order mix donut chart built from `OrderService` and `InstrumentService` data.
 - `CoreChartStore` is component-provided and uses `resource()` from `@angular/core` with `firstValueFrom(forkJoin(...))`; mode persists with `PersistedWidgetState<CoreChartState>` under local key `state`.
 - `CoreChartView` renders `<wk-chart>` per mode and owns `ChartStateController` with `chartStateKey()` chart ids `orders-flow`, `quote-volume`, and `order-mix`.
-- Chart point clicks publish a structured `core.demo.v1` message through `injectInterop()`, emit a host `notify` action, and update a transient selected-point readout.
+- Chart point clicks publish an `InteropMessageType.Info` message through `injectInterop()`, emit a host `notify` action, and update a transient selected-point readout.
 - `CoreChart` reads optional `host().dialog?.context` identifiers to label its context readout and subtitles and to scope orders and quotes; it renders the full dataset normally without context and keeps `hostContractRange: "^2.0.0"`.
 - Widget-local Playwright coverage lives in `apps/widgets/core/data-display/core-chart/tests/core-chart.spec.ts` and runs with `npx nx run widgets-core-chart:e2e`; showcase coverage lives in `tests/widgets/core-chart.spec.ts`. Keep Highcharts console errors and warnings treated as test failures.
-- Storybook files live under `apps/widgets/core/data-display/core-chart/storybook/`; `core-chart.stories.ts` exposes global autodocs, the resizable and window frame stories, a `DialogContext` story using the seeded `CORE_CHART_DIALOG_CONTEXT` order fixture, compact, collapsed, manageable, and mobile viewport stories, and `core-chart.mocks.ts` supplies args, presets, the dialog context fixture, and the Actions spy.
+- Storybook files live under `apps/widgets/core/data-display/core-chart/storybook/`; `core-chart.stories.ts` exposes global autodocs, the resizable and window frame stories, a `DialogContext` story using the seeded `CORE_CHART_DIALOG_CONTEXT` order fixture, compact, collapsed, manageable, and mobile viewport stories, the required loading, mock data, and error stories, `mocks/` supplies concept-split args, spies, fixtures, and providers, `docs/` supplies the section-split widget documentation, and `core-chart.docs.ts` supplies the component inventories.
+
+### Research pilot widgets
+
+- `security-search` (`issuer-research`, `investment-research`, port `4209`) loads active mock instruments from `InstrumentService` with `resource()` and publishes `research.instrument-selected.v1` payload `{ scheme: "showcase-fixture", instrumentId }` through `injectInterop(widgetHostIdentity(this.host))`; it declares `publishes: ["research.instrument-selected.v1"]` and `subscribes: []`.
+- `credit-ratings` (`issuer-research`, `investment-research`, port `4210`) subscribes through shared `WkInstrumentPanel` from `@widget-kit/instrument`, resolves the identifier through `ResearchService`, and keeps its missing-rating state in the panel content slot; it declares `publishes: []` and `subscribes: ["research.instrument-selected.v1"]`.
+- `portfolio-exposure` (`portfolio-exposure`, `portfolio-management`, port `4211`) subscribes through the same `WkInstrumentPanel`, resolves exposure through `PortfolioService`, and keeps its missing-exposure state in the panel content slot; it declares `publishes: []` and `subscribes: ["research.instrument-selected.v1"]`.
+- All three keep selection and resolved data in transient component signals so a newly mounted subscriber shows its explicit no-selection state until the next event, never replay or publish holdings, ratings, exposures or entitlements, and stay isolated by placement.
+
+- Showcase widget coverage lives in the corresponding root spec under `tests/`; scope IDs remain stable per widget.
 
 ### Receive Message
 

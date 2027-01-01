@@ -3,6 +3,32 @@ import { DsFileUpload } from "./file-upload";
 
 const meta: Meta<DsFileUpload> = {
     title: "Forms/File upload",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-file-upload\` from \`@design-system/forms\` is a drag-and-drop file picker with accept, size, and count validation and Angular forms support.
+
+### When to use
+
+- Use when users need to choose or drop files to upload, with client-side constraints surfaced accessibly.
+
+### When not to use
+
+- Use the \`ds-composer\` attach action when files are part of a message draft, and \`ds-list\` for presenting existing files or records.
+- Do not use it for image cropping or preview workflows.
+
+### How to use
+
+- Set \`label\`, \`hint\`, \`error\`, \`accept\`, \`multiple\`, \`maxSize\`, \`maxFiles\`, two-way \`value\`, and form state inputs; listen to \`changed\`, \`added\`, \`removed\`, and \`rejected\`.
+- It has no projection slots and implements \`ControlValueAccessor\`.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/forms/docs/design-system-components-forms-upload-composer.md`,
+            },
+        },
+    },
     component: DsFileUpload,
     args: {
         label: "Attachments",
@@ -11,7 +37,6 @@ const meta: Meta<DsFileUpload> = {
         accept: ".pdf,image/*",
         maxSize: 5 * 1024 * 1024,
         multiple: true,
-        size: "md",
         disabled: false,
         readonly: false,
         required: false,
@@ -19,7 +44,11 @@ const meta: Meta<DsFileUpload> = {
         loading: false,
     },
     argTypes: {
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         maxSize: { control: "number" },
         maxFiles: { control: "number" },
     },

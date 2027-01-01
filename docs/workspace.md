@@ -13,7 +13,7 @@ Nx discovers projects across the design system, services, shared libraries, widg
 - Shared libraries in `libs/interop`, `libs/shared-state`, `libs/widget-frame`, `libs/widget-kit/*` and `libs/testing-utils`.
 - Widget remotes in `apps/widgets/core/`.
 - The showcase host in `apps/showcase`.
-- Tooling projects in `tools/projects`, `tools/ports`, `tools/widget-plugin`, `tools/local-backend`, `tools/local-widget-host`, `tools/releases` and `tools/docs-check`.
+- Tooling projects in `tools/projects`, `tools/ports`, `tools/widget-plugin`, `tools/local-backend`, `tools/local-widget-host`, `tools/releases`, `tools/docs-check` and `tools/storybook-docs`.
 
 See [workspace-projects.md](./workspace-projects.md) for per-project entries, key paths, mobile notes and build outputs.
 
@@ -25,6 +25,7 @@ See [workspace-projects.md](./workspace-projects.md) for per-project entries, ke
 - `tools/releases` validates the host runtime profile, immutable release descriptors, environment pointers, host compatibility, catalogue snapshots and immutable asset publication; see [widget-release-model.md](../configuration/docs/widget-release-model.md).
 - `tools/local-backend` serves the shared catalog, release records, catalogue snapshots, widget lifecycle reporting, host usage aggregation and per-user state, with unit tests through `npx nx run local-backend:test`; see [local-backend.md](../tools/local-backend/docs/local-backend.md).
 - `tools/docs-check` validates docs index hierarchies, local links, ADR rows, package README pointers, project docs coverage and Markdown dash style through `docs:check`; see [check-docs.md](../tools/docs-check/docs/check-docs.md).
+- `tools/storybook-docs` validates design system story docs headings, required widget story exports, widget docs inventories and widget docs headings through `storybook:docs:check`; see [check-storybook-docs.md](../tools/storybook-docs/docs/check-storybook-docs.md).
 - `configuration/projects/` holds one reviewed ownership record per project including `sharedPackages` maintainer records.
 - `configuration/domains/` holds controlled capability groups for widget remotes, and `configuration/widgets/` holds reviewed widget lifecycle and disposition records.
 - `configuration/apps/<slug>/` holds reviewed app seeds; see [launch-gates.md](../configuration/docs/launch-gates.md).
@@ -32,7 +33,7 @@ See [workspace-projects.md](./workspace-projects.md) for per-project entries, ke
 - `configuration/launch-gates.json` and `configuration/measurements/pilot.json` hold the reviewed production onboarding gates and pilot measurement baseline validated by `npx nx run projects:check`; see [launch-gates.md](../configuration/docs/launch-gates.md).
 - `eslint.config.mjs` configures `@nx/enforce-module-boundaries` with the tag constraints listed in [dependency boundaries](./design-system-development.md#dependency-boundaries); `project:` and `domain:` tags classify ownership and do not constrain imports.
 - Widget remotes live under `apps/widgets/<domain>/<widget-group>/<widget>` and carry one `project:<id>` and one `domain:<id>` tag alongside `scope:widgets` and `type:widget-remote`.
-- `.github/workflows/ci.yml` runs `projects:check`, `releases:check`, `ports:check`, `interop:check-docs`, `docs:check`, `npm run test:tools`, token generation checks, lint, style lint and build; see [workflows.md](./workflows.md) for every workflow and its triggers.
+- `.github/workflows/ci.yml` runs `projects:check`, `releases:check`, `ports:check`, `interop:check-docs`, `docs:check`, `storybook:docs:check`, `npm run test:tools`, token generation checks, lint, style lint and build; see [workflows.md](./workflows.md) for every workflow and its triggers.
 - Documentation indexes form a hierarchy: root `docs/index.md` links top-level group indexes, group `docs/index.md` hubs link child groups and packages, and package indexes link their own docs. Group folders have no README.
 - `.github/instructions/` holds the project's Angular, Nx, styling, charts, date, interop, test ID, mobile and Storybook guidelines.
 - `.agents/skills/` holds the repository agent skills; `.github/skills` is a symlink to `.agents/skills`, so search `.agents/skills` to avoid duplicate matches.

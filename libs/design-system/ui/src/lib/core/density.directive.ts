@@ -12,5 +12,6 @@ import { DsDensity } from "@design-system/tokens";
     },
 })
 export class DsDensityDirective {
+    /** Density value applied to the subtree; inherits the surrounding density when unset. */
     readonly density = input<DsDensity | null>(null, { alias: "dsDensity" });
 }

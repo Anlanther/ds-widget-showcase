@@ -9,6 +9,10 @@ Core primitives and shared platform conventions live in [design-system-component
 
 Message surface for chat, comments, and thread views, with role-based tone, start or end alignment, status treatment, and avatar and action slots.
 
+#### When to use
+
+- Use to render individual user, assistant, system, or tool messages in chat, comments, and thread views.
+
 | Kind  | Name        | Type                                            | Notes                                                                                     |
 | ----- | ----------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | Input | `role`      | `user \| assistant \| system \| tool`           | Default `assistant`; selects bubble tone and border radius.                               |
@@ -24,6 +28,10 @@ Use `[dsMessageBubbleAvatar]` for a leading avatar slot and `[dsMessageBubbleAct
 ### `ds-typing-indicator`
 
 Inline status indicator for typing and streaming states.
+
+#### When to use
+
+- Use in chat and assistant surfaces while a response is being generated or streamed.
 
 | Kind  | Name      | Type            | Notes                                                         |
 | ----- | --------- | --------------- | ------------------------------------------------------------- |

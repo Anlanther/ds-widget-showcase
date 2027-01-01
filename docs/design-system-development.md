@@ -60,6 +60,7 @@ See [design-system-icons.md](../libs/design-system/icons/docs/design-system-icon
 ## Storybook
 
 The workspace Storybook catalog, addons, autodocs, Actions, widget `storybook/` folders, shared widget story helper, preview presets, port, static output path, and validation commands are documented in [storybook.md](./storybook.md).
+Design system component stories set `parameters.docs.description.component` with a short description followed by the `### When to use`, `### When not to use`, `### How to use`, and `### Related` headings; `npm run storybook:docs:check` validates those headings and the widget story and docs conventions.
 Accent changes should be verified in Storybook with multiple configured accent keys, the neutral fallback, and the no-accent default across every token library, light and dark schemes, and all densities.
 
 ## Dependency boundaries
@@ -111,6 +112,7 @@ npx nx run releases:check
 npx nx run ports:check
 npx nx run interop:check-docs
 npx nx run docs:check
+npm run storybook:docs:check
 npm run test:tools
 npx nx run-many -t lint
 npm run lint:styles
@@ -126,6 +128,6 @@ Use [workspace-commands.md](./workspace-commands.md) for local build, serve, tes
 Run the gateway, showcase, widget dev server, and backend commands in separate terminals.
 
 The workspace has no unit test targets for Angular components yet.
-Node tooling tests run through `npm run test:tools` and the `test` targets on `local-widget-host`, `projects`, `test-plan`, `widget-plugin`, and `docs`.
+Node tooling tests run through `npm run test:tools` and the `test` targets on `local-widget-host`, `projects`, `test-plan`, `widget-plugin`, `docs`, and `storybook-docs`.
 Storybook stories provide interactive component previews and Playwright covers host and widget-remote flows, including mobile portrait and landscape coverage in `tests/shell/mobile.spec.ts`; see [testing.md](./testing.md).
 Add unit, accessibility, mobile, and end-to-end tests before treating component contracts as stable across many applications.

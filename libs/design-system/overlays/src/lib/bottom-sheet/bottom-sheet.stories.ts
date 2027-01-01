@@ -13,16 +13,45 @@ interface BottomSheetStoryArgs {
 
 const meta: Meta<BottomSheetStoryArgs> = {
     title: "Overlays/Bottom Sheet",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-bottom-sheet\` from \`@design-system/overlays\` opens a modal bottom sheet through \`DsOverlayService\` with heading, subheading, header actions, footer slot, and dismiss controls.
+
+### When to use
+
+- Use for mobile-friendly modal tasks, filters, or selection panels that should present as a bottom sheet at all viewport sizes.
+
+### When not to use
+
+- Use \`ds-dialog\` for desktop-style modal dialogs that adapt to a sheet on compact layouts.
+- Use \`ds-popover\` or \`ds-menu\` for small anchored content and \`ds-snackbar\` for transient notifications.
+
+### How to use
+
+- Set two-way \`open\`, \`heading\`, \`subheading\`, \`showHandle\`, \`showClose\`, \`closeLabel\`, \`closeOnBackdrop\`, \`closeOnEscape\`, \`ariaLabel\`, and \`maxHeight\`; project body content by default, header actions with \`[dsBottomSheetHeaderAction]\`, and footer with \`[dsBottomSheetFooter]\`.
+- Listen to \`closed\` and \`dismissed\`, or call \`close(reason)\`.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/overlays/docs/design-system-components-overlays-dialogs.md`,
+            },
+        },
+    },
     args: {
         open: true,
         heading: "Share workspace",
         subheading: "Choose how you want to share this workspace.",
-        size: "md",
         showHandle: true,
         showClose: true,
     },
     argTypes: {
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
     },
     render: (args) => ({
         props: { ...args },

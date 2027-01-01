@@ -1,0 +1,8 @@
+export const FEATURES: readonly string[] = [
+    "Adds and removes country, date, industry, company, and rating filters in an accordion form.",
+    "Country uses a multiple select, date a ds-datepicker, industry and company autocompletes, and rating three ds-toggle switches.",
+    "Company selections appear as removable ds-chip entries and are excluded from autocomplete suggestions.",
+    "Active filter count, footer summary, and Broadcast filters enablement derive from the store state.",
+    "Broadcast filters publishes an InteropMessageType.Info summary on the app channel and emits a notify host action.",
+    "Persisted filter state survives reload through PersistedWidgetState with host seed and default fallback.",
+];

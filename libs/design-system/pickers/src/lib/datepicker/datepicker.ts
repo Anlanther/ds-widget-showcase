@@ -37,6 +37,7 @@ export type {
 
 let nextDatepickerId = 0;
 
+/** Form field date picker for single dates or date ranges with a dialog calendar. */
 @Component({
     selector: "ds-datepicker",
     imports: [DsDatepickerContent, DsDatepickerTrigger],
@@ -64,34 +65,63 @@ export class DsDatepicker implements ControlValueAccessor {
     private onTouched: () => void = () => undefined;
     private overlayRef: DsOverlayRef | null = null;
 
+    /** Selected date or date range; supports two-way binding and Angular forms. */
     readonly value = model<DsDatepickerValue>(null);
+    /** Open state; supports two-way binding. */
     readonly open = model<boolean>(false);
+    /** Single date or date range selection mode. */
     readonly mode = input<DsDatepickerMode>("single");
+    /** Visible label; shows an asterisk when required. */
     readonly label = input<string | undefined>(undefined);
+    /** Helper text; linked with aria-describedby when no error is present. */
     readonly hint = input<string | undefined>(undefined);
+    /** Error text; marks the control invalid and takes aria-describedby precedence. */
     readonly error = input<string | undefined>(undefined);
+    /** Shown when the field is empty; defaults by mode. */
     readonly placeholder = input<string | undefined>(undefined);
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Disables interaction with the component. */
     readonly disabled = input<boolean>(false);
+    /** Marks the component read-only and blocks changes. */
     readonly readonly = input<boolean>(false);
+    /** Marks the field as required and shows a visual asterisk. */
     readonly required = input<boolean>(false);
+    /** Applies invalid styling and aria-invalid state. */
     readonly invalid = input<boolean>(false);
+    /** Shows a clear control when a value is present and the control is interactive. */
     readonly clearable = input<boolean>(false);
+    /** Native form field name or display name. */
     readonly name = input<string | undefined>(undefined);
+    /** Element id; generated when omitted. */
     readonly id = input<string | undefined>(undefined);
+    /** Accessible label fallback used when no visible label is provided. */
     readonly ariaLabel = input<string | undefined>(undefined);
+    /** Minimum selectable ISO date. */
     readonly min = input<string | undefined>(undefined);
+    /** Maximum selectable ISO date. */
     readonly max = input<string | undefined>(undefined);
+    /** Day index from 0 through 6 used to order weekday columns. */
     readonly firstDayOfWeek = input<number>(0);
+    /** Locale used for localized month, weekday, and date labels. */
     readonly locale = input<string | undefined>(undefined);
+    /** Closes the overlay after selection completes. */
     readonly closeOnSelect = input<boolean>(true);
+    /** Accessible label for the calendar dialog. */
     readonly dialogLabel = input<string>("Choose date");
+    /** Label for the clear control and footer action. */
     readonly clearLabel = input<string>("Clear date");
+    /** Label for the Today action. */
     readonly todayLabel = input<string>("Today");
+    /** Label for the Done action. */
     readonly doneLabel = input<string>("Done");
+    /** Accessible label for the previous year button. */
     readonly previousYearLabel = input<string>("Previous year");
+    /** Accessible label for the previous month button. */
     readonly previousMonthLabel = input<string>("Previous month");
+    /** Accessible label for the next month button. */
     readonly nextMonthLabel = input<string>("Next month");
+    /** Accessible label for the next year button. */
     readonly nextYearLabel = input<string>("Next year");
 
     readonly changed = output<DsDatepickerValue>();

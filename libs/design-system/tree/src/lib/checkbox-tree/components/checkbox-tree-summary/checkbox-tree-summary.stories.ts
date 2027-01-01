@@ -29,16 +29,43 @@ const SELECTION: DsCheckboxTreeSelection = {
 
 const meta: Meta<DsCheckboxTreeSummary> = {
     title: "Tree/Checkbox tree summary",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-checkbox-tree-summary\` from \`@design-system/tree\` renders a grouped summary of selected checkbox tree leaves with per-root expand and collapse controls.
+
+### When to use
+
+- Use to review and expand selected items grouped by root, including standalone summaries or \`showSummary\` inside \`ds-checkbox-tree\` and \`ds-tree-select\`.
+
+### When not to use
+
+- Use \`ds-checkbox-tree\` or \`ds-tree-select\` for the selection controls themselves, and \`ds-list\` or \`ds-badge\` for unrelated summaries.
+
+### How to use
+
+- Set \`selection\` (grouped by root id), \`emptyText\`, \`viewLabel\`, and \`hideLabel\`; it has no projection slots.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/tree/docs/design-system-components-checkbox-tree.md`,
+            },
+        },
+    },
     component: DsCheckboxTreeSummary,
     args: {
         selection: SELECTION,
         emptyText: "No filters selected",
         viewLabel: "View",
         hideLabel: "Hide",
-        size: "md",
     },
     argTypes: {
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         selection: { control: "object" },
     },
 };

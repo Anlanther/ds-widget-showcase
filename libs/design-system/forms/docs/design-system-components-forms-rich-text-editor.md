@@ -7,6 +7,10 @@ See [design-system-components-forms.md](./design-system-components-forms.md) for
 
 Contenteditable rich text control that implements `ControlValueAccessor`, supports HTML and Markdown values, and renders a configurable formatting toolbar with a link popover and optional source view.
 
+### When to use
+
+- Use for long-form formatted content such as descriptions, notes, comments, or messages that need headings, lists, links, and inline formatting.
+
 Supporting types:
 
 - `DsRichTextEditorFormat`: `"html" | "markdown"`.

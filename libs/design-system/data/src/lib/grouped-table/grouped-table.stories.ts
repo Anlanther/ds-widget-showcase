@@ -62,6 +62,30 @@ interface GroupedTableStoryArgs {
 
 const meta: Meta<GroupedTableStoryArgs> = {
     title: "Data/Grouped table",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-grouped-table\` from \`@design-system/data\` groups flat rows by ordered group fields and renders group rows with counts, aggregates, sorting, and selection.
+
+### When to use
+
+- Use when flat rows should be summarized by one or more grouping fields with optional aggregate columns.
+
+### When not to use
+
+- Use \`ds-tree-table\` for parent-child hierarchy, \`ds-table\` for flat ungrouped data, and \`ds-tree\` for editable hierarchy.
+
+### How to use
+
+- Set \`rows\`, \`columns\`, \`groupBy\`, two-way \`expandedGroupKeys\`, \`selectedRowId\`, and \`sort\`, plus \`readonly\`, table visual flags, \`stickyHeader\`, and \`maxHeight\`; column functions control cells and aggregates, and \`expandAll()\`/\`collapseAll()\` update expansion.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/data/docs/design-system-components-data.md`,
+            },
+        },
+    },
     args: {
         expandedGroupKeys: ALL_GROUPS,
         selectedRowId: null,
@@ -69,10 +93,13 @@ const meta: Meta<GroupedTableStoryArgs> = {
         dense: false,
         striped: false,
         maxHeight: "420px",
-        size: "md",
     },
     argTypes: {
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
     },
     render: (args) => ({
         props: {

@@ -27,6 +27,7 @@ export interface DsTabItem {
     readonly testId?: string;
 }
 
+/** Tab list with active state, variants, icons, badges, and closable tabs. */
 @Component({
     selector: "ds-tabs",
     imports: [DsIcon, DsBadge],
@@ -43,12 +44,19 @@ export class DsTabs {
         viewChildren<ElementRef<HTMLButtonElement>>("tabButton");
     private pendingFocusId: string | null = null;
 
+    /** Tab definitions. */
     readonly tabs = input<readonly DsTabItem[]>([]);
+    /** Active tab id; supports two-way binding. */
     readonly activeId = model<string | null>(null);
+    /** Tab visual variant. */
     readonly variant = input<DsTabsVariant>("line");
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Accessible label for the tab list. */
     readonly ariaLabel = input<string>("Tabs");
+    /** Prefix for each close button label. */
     readonly closeLabel = input<string>("Close");
+    /** Stretches tabs across the available width. */
     readonly stretch = input<boolean>(false);
 
     readonly tabChange = output<DsTabItem>();

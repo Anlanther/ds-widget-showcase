@@ -22,6 +22,10 @@ Node ids must be unique within a tree, and a disabled node excludes its whole su
 
 Hierarchical checkbox tree that implements `ControlValueAccessor` with cascading leaf selection, indeterminate parent states, search, expansion, selection counts, and an optional selection summary.
 
+### When to use
+
+- Use for selecting multiple leaves from a hierarchy, such as permissions, categories, or filters, with parent and indeterminate state.
+
 Supporting types:
 
 - `DsCheckboxTreeSelectedItem`: `{ id, name, rootId, rootName }` for one selected leaf.
@@ -87,6 +91,10 @@ Interaction is blocked when disabled; selection is also blocked when `readonly`,
 Grouped summary of selected checkbox tree leaves with per-root expand and collapse controls.
 Inputs:
 
+### When to use
+
+- Use to review and expand selected items grouped by root, including standalone summaries or `showSummary` inside `ds-checkbox-tree` and `ds-tree-select`.
+
 | Name | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `selection` | `DsCheckboxTreeSelection` | `{}` | Grouped selected items keyed by root id. |
@@ -103,6 +111,10 @@ Each toggle is a `ds-button` with `aria-pressed` and an accessible label combini
 
 Dropdown tree selector that implements `ControlValueAccessor` and supports single or multiple selection in a portaled panel.
 `DsTreeSelectValue` is `string | readonly string[] | null`; `DsTreeSelectChange` is `{ value, selectedIds }`.
+
+### When to use
+
+- Use for selecting one node or multiple leaves from a hierarchy inside a compact form field.
 
 ### Inputs
 

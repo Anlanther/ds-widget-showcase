@@ -32,6 +32,10 @@ import type { DsTreeItem } from "@design-system/tree";
 
 Configurable hierarchical tree with optional drag-and-drop reordering, inline CRUD editing, and parent-provided start and end node items.
 
+### When to use
+
+- Use for editable, reorderable, or navigable hierarchies such as workspaces, folders, or categories.
+
 ### Node model
 
 `DsTreeItem` fields:

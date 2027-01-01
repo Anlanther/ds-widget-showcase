@@ -3,6 +3,7 @@ import { DsSize } from "@design-system/tokens";
 
 export type DsKeyMetricsGutter = "none" | "sm" | "md" | "lg" | number;
 
+/** Responsive grid container for projected key metric items. */
 @Component({
     selector: "ds-key-metrics",
     templateUrl: "./key-metrics.html",
@@ -13,10 +14,15 @@ export type DsKeyMetricsGutter = "none" | "sm" | "md" | "lg" | number;
     },
 })
 export class DsKeyMetrics {
+    /** Column count or auto to fill tracks from minColWidth. */
     readonly cols = input<number | "auto">("auto");
+    /** Minimum column width used when cols is auto. */
     readonly minColWidth = input<string>("150px");
+    /** Gap between metric tiles mapped to density spacing tokens. */
     readonly gutter = input<DsKeyMetricsGutter>("md");
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Accessible label fallback used when no visible label is provided. */
     readonly ariaLabel = input<string | undefined>(undefined);
 
     protected readonly columnsCss = computed(() => {

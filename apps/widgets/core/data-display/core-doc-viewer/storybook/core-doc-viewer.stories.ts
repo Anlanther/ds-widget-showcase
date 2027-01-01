@@ -11,14 +11,16 @@ import {
 } from "@workspace/storybook";
 import { CoreDocViewer } from "../src/app/core-doc-viewer";
 import CORE_DOC_VIEWER_WIDGET_METADATA from "../src/app/constants/core-doc-viewer.metadata";
+import { CORE_DOC_VIEWER_STORY_DOCS } from "./docs";
 import {
     CORE_DOC_VIEWER_INVALID_CONTEXT,
     CORE_DOC_VIEWER_PDF_CONTEXT,
     CORE_DOC_VIEWER_STORY_PRESETS,
     CORE_DOC_VIEWER_WEB_CONTEXT,
+    coreDocViewerFrameRetryAction,
     coreDocViewerHostAction,
     createCoreDocViewerStoryArgs,
-} from "./core-doc-viewer.mocks";
+} from "./mocks";
 
 const meta: Meta<WidgetStoryHostArgs> = {
     title: "Widgets/Core/Data Display/Core Doc Viewer",
@@ -33,7 +35,7 @@ const meta: Meta<WidgetStoryHostArgs> = {
         layout: "centered",
         docs: {
             description: {
-                component: CORE_DOC_VIEWER_WIDGET_METADATA.description,
+                component: CORE_DOC_VIEWER_STORY_DOCS,
             },
         },
     },
@@ -66,28 +68,25 @@ const meta: Meta<WidgetStoryHostArgs> = {
 export default meta;
 type Story = StoryObj<WidgetStoryHostArgs>;
 
+const WINDOW_OVERRIDES: Partial<WidgetStoryHostArgs> = {
+    variant: "window",
+    movable: true,
+    canMaximize: true,
+    canClose: true,
+    collapsible: false,
+    manageable: false,
+};
+
 export const ResizableWidgetFrame: Story = {};
 
 export const WindowFrame: Story = {
-    args: createCoreDocViewerStoryArgs({
-        variant: "window",
-        movable: true,
-        canMaximize: true,
-        canClose: true,
-        collapsible: false,
-        manageable: false,
-    }),
+    args: createCoreDocViewerStoryArgs(WINDOW_OVERRIDES),
 };
 
 export const DialogContextPdf: Story = {
     args: createCoreDocViewerStoryArgs({
         ...CORE_DOC_VIEWER_STORY_PRESETS.desktop,
-        variant: "window",
-        movable: true,
-        canMaximize: true,
-        canClose: true,
-        collapsible: false,
-        manageable: false,
+        ...WINDOW_OVERRIDES,
         dialogContext: CORE_DOC_VIEWER_PDF_CONTEXT,
     }),
 };
@@ -95,24 +94,14 @@ export const DialogContextPdf: Story = {
 export const DialogContextWeb: Story = {
     args: createCoreDocViewerStoryArgs({
         ...CORE_DOC_VIEWER_STORY_PRESETS.desktop,
-        variant: "window",
-        movable: true,
-        canMaximize: true,
-        canClose: true,
-        collapsible: false,
-        manageable: false,
+        ...WINDOW_OVERRIDES,
         dialogContext: CORE_DOC_VIEWER_WEB_CONTEXT,
     }),
 };
 
 export const InvalidContext: Story = {
     args: createCoreDocViewerStoryArgs({
-        variant: "window",
-        movable: true,
-        canMaximize: true,
-        canClose: true,
-        collapsible: false,
-        manageable: false,
+        ...WINDOW_OVERRIDES,
         dialogContext: CORE_DOC_VIEWER_INVALID_CONTEXT,
     }),
 };
@@ -136,4 +125,54 @@ export const MobileViewport: Story = {
             defaultViewport: "mobilePortrait",
         },
     },
+};
+
+export const LoadingWorkspace: Story = {
+    args: createCoreDocViewerStoryArgs({ loading: true }),
+};
+
+export const LoadingWindow: Story = {
+    args: createCoreDocViewerStoryArgs({
+        ...WINDOW_OVERRIDES,
+        loading: true,
+    }),
+};
+
+export const LoadingPreview: Story = {
+    args: createCoreDocViewerStoryArgs({ variant: "preview", loading: true }),
+};
+
+export const LoadingContent: Story = {
+    args: createCoreDocViewerStoryArgs(),
+};
+
+export const MockData: Story = {
+    args: createCoreDocViewerStoryArgs({
+        ...CORE_DOC_VIEWER_STORY_PRESETS.desktop,
+        dialogContext: CORE_DOC_VIEWER_PDF_CONTEXT,
+    }),
+};
+
+export const ErrorWorkspace: Story = {
+    args: createCoreDocViewerStoryArgs({
+        error: "The document frame could not be prepared.",
+        showRetry: true,
+        onRetry: coreDocViewerFrameRetryAction,
+    }),
+};
+
+export const ErrorWindow: Story = {
+    args: createCoreDocViewerStoryArgs({
+        ...WINDOW_OVERRIDES,
+        error: "The document frame could not be prepared.",
+        showRetry: true,
+        onRetry: coreDocViewerFrameRetryAction,
+    }),
+};
+
+export const ContentError: Story = {
+    args: createCoreDocViewerStoryArgs({
+        ...WINDOW_OVERRIDES,
+        dialogContext: CORE_DOC_VIEWER_INVALID_CONTEXT,
+    }),
 };

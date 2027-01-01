@@ -27,6 +27,7 @@ import {
 
 export type DsPopoverPlacement = DsOverlayPlacement;
 
+/** Marks projected content as popover header metadata. */
 @Directive({
     selector: "[dsPopoverHeaderMeta]",
 })
@@ -34,6 +35,7 @@ export class DsPopoverHeaderMeta {}
 
 let nextPopoverId = 0;
 
+/** Icon-button trigger and non-modal anchored dialog panel. */
 @Component({
     selector: "ds-popover",
     imports: [DsIconButton],
@@ -51,21 +53,37 @@ export class DsPopover {
     private readonly fallbackId = `ds-popover-${++nextPopoverId}`;
     private overlayRef: DsOverlayRef | null = null;
 
+    /** Open state; supports two-way binding. */
     readonly open = model<boolean>(false);
+    /** Icon name rendered on the trigger button; default info. */
     readonly triggerIcon = input<string>("info");
+    /** Accessible label for the trigger button. */
     readonly triggerLabel = input<string>("Open popover");
+    /** Button variant of the trigger. */
     readonly triggerVariant = input<DsButtonVariant>("ghost");
+    /** Shape of the trigger icon button. */
     readonly triggerShape = input<DsIconButtonShape>("circle");
+    /** Optional badge passed to the trigger. */
     readonly triggerBadge = input<string | number | undefined>(undefined);
+    /** Optional heading used as the accessible name through aria-labelledby. */
     readonly heading = input<string | undefined>(undefined);
+    /** Fallback accessible name when no heading is provided. */
     readonly ariaLabel = input<string | undefined>(undefined);
+    /** Preferred panel placement; default bottom-end. */
     readonly placement = input<DsPopoverPlacement>("bottom-end");
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Renders the header close button. */
     readonly showClose = input<boolean>(true);
+    /** Accessible label for the close button. */
     readonly closeLabel = input<string>("Close popover");
+    /** Optional close-button size; inherits surrounding density when omitted. */
     readonly closeSize = input<DsSize | undefined>(undefined);
+    /** Closes on Escape through the overlay service. */
     readonly closeOnEscape = input<boolean>(true);
+    /** Optional CSS width applied through the popover width custom property and clamped to the viewport. */
     readonly width = input<string | undefined>(undefined);
+    /** Optional CSS max-height applied through the popover max height custom property. */
     readonly maxHeight = input<string | undefined>(undefined);
 
     readonly opened = output<void>();

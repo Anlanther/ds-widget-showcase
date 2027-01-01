@@ -3,6 +3,32 @@ import { DsSlider } from "./slider";
 
 const meta: Meta<DsSlider> = {
     title: "Forms/Slider",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-slider\` from \`@design-system/forms\` is a single-value or range slider with labels, value formatting, and Angular forms support.
+
+### When to use
+
+- Use for selecting a numeric value or range from a bounded interval where approximate adjustment is acceptable.
+
+### When not to use
+
+- Use \`ds-input\` with \`type="number"\` for precise numeric entry.
+- Use \`ds-select\` or \`ds-radio-group\` for discrete fixed options.
+
+### How to use
+
+- Set two-way \`value\`, \`min\`, \`max\`, \`step\`, \`range\`, \`label\`, \`hint\`, \`error\`, \`showValue\`, \`formatValue\`, \`startLabel\`, \`endLabel\`, and form state inputs; listen to \`changed\`.
+- It has no projection slots and implements \`ControlValueAccessor\`.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/forms/docs/design-system-components-forms-controls.md`,
+            },
+        },
+    },
     component: DsSlider,
     args: {
         label: "Volume",
@@ -16,10 +42,13 @@ const meta: Meta<DsSlider> = {
         readonly: false,
         required: false,
         invalid: false,
-        size: "md",
     },
     argTypes: {
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         value: { control: "object" },
     },
 };

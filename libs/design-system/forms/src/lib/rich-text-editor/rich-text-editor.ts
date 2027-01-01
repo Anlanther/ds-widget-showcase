@@ -20,6 +20,7 @@ import { normalizeRichTextValue } from "./utils/content.utils";
 
 let nextRichTextEditorId = 0;
 
+/** Contenteditable rich text control with HTML and Markdown formats. */
 @Component({
     selector: "ds-rich-text-editor",
     imports: [DsRichTextEditorSurface],
@@ -42,24 +43,41 @@ export class DsRichTextEditor implements ControlValueAccessor {
     private onChange: (value: string) => void = () => undefined;
     private onTouched: () => void = () => undefined;
 
+    /** Value in the configured format; supports two-way binding and Angular forms. */
     readonly value = model<string>("");
+    /** Controls the representation accepted and emitted by value. */
     readonly format = input<DsRichTextEditorFormat>("html");
+    /** Controls which toolbar commands render. */
     readonly commands = input<readonly DsRichTextCommand[]>(
         DEFAULT_RICH_TEXT_COMMANDS,
     );
+    /** Visible label and accessible name source. */
     readonly label = input<string | undefined>(undefined);
+    /** Helper text; linked with aria-describedby when no error is present. */
     readonly hint = input<string | undefined>(undefined);
+    /** Error text; marks the control invalid and takes aria-describedby precedence. */
     readonly error = input<string | undefined>(undefined);
+    /** Empty-state placeholder. */
     readonly placeholder = input<string>("Start writing...");
+    /** Blocks editing and toolbar actions. */
     readonly disabled = input<boolean>(false);
+    /** Makes the content non-editable and blocks commands. */
     readonly readonly = input<boolean>(false);
+    /** Shows a visual asterisk and sets aria-required. */
     readonly required = input<boolean>(false);
+    /** Applies invalid styling and aria-invalid state. */
     readonly invalid = input<boolean>(false);
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Editor id; generated when omitted. */
     readonly id = input<string | undefined>(undefined);
+    /** Fallback accessible name when no visible label is provided. */
     readonly ariaLabel = input<string | undefined>(undefined);
+    /** Renders the formatting toolbar. */
     readonly showToolbar = input<boolean>(true);
+    /** Renders the HTML source view toggle and source panel. */
     readonly showSource = input<boolean>(false);
+    /** Renders word and character counts in the footer. */
     readonly showCounts = input<boolean>(true);
 
     readonly changed = output<DsRichTextEditorChange>();

@@ -11,10 +11,13 @@ import {
 } from "@workspace/storybook";
 import { <%= widgetClassName %> } from "../src/app/<%= widgetName %>";
 import <%= metadataConstantName %> from "../src/app/constants/<%= baseName %>.metadata";
+import <%= constantName %>_STORY_DOCS from "./docs";
 import {
+    <%= constantName %>_STORY_PRESETS,
+    <%= basePropertyName %>FrameRetryAction,
     <%= basePropertyName %>HostAction,
     create<%= baseClassName %>StoryArgs,
-} from "./<%= widgetName %>.mocks";
+} from "./mocks";
 
 const meta: Meta<WidgetStoryHostArgs> = {
     title: "Widgets/<%= domainTitle %>/<%= groupTitle %>/<%= metadataName %>",
@@ -29,7 +32,7 @@ const meta: Meta<WidgetStoryHostArgs> = {
         layout: "centered",
         docs: {
             description: {
-                component: <%= metadataConstantName %>.description,
+                component: <%= constantName %>_STORY_DOCS,
             },
         },
     },
@@ -76,10 +79,9 @@ export const WindowFrame: Story = {
 };
 
 export const CompactFrame: Story = {
-    args: create<%= baseClassName %>StoryArgs({
-        frameWidth: 360,
-        frameHeight: 460,
-    }),
+    args: create<%= baseClassName %>StoryArgs(
+        <%= constantName %>_STORY_PRESETS.compact,
+    ),
 };
 
 export const Collapsed: Story = {
@@ -91,13 +93,71 @@ export const Manageable: Story = {
 };
 
 export const MobileViewport: Story = {
-    args: create<%= baseClassName %>StoryArgs({
-        frameWidth: 358,
-        frameHeight: 520,
-    }),
+    args: create<%= baseClassName %>StoryArgs(
+        <%= constantName %>_STORY_PRESETS.mobile,
+    ),
     parameters: {
         viewport: {
             defaultViewport: "mobilePortrait",
         },
     },
+};
+
+export const LoadingWorkspace: Story = {
+    args: create<%= baseClassName %>StoryArgs({ loading: true }),
+};
+
+export const LoadingWindow: Story = {
+    args: create<%= baseClassName %>StoryArgs({
+        variant: "window",
+        loading: true,
+        movable: true,
+        canMaximize: true,
+        canClose: true,
+        collapsible: false,
+        manageable: false,
+    }),
+};
+
+export const LoadingPreview: Story = {
+    args: create<%= baseClassName %>StoryArgs({
+        variant: "preview",
+        loading: true,
+    }),
+};
+
+export const LoadingContent: Story = {
+    args: create<%= baseClassName %>StoryArgs(),
+};
+
+export const MockData: Story = {
+    args: create<%= baseClassName %>StoryArgs(
+        <%= constantName %>_STORY_PRESETS.mockData,
+    ),
+};
+
+export const ErrorWorkspace: Story = {
+    args: create<%= baseClassName %>StoryArgs({
+        error: "The generated widget service did not respond within the expected time.",
+        showRetry: true,
+        onRetry: <%= basePropertyName %>FrameRetryAction,
+    }),
+};
+
+export const ErrorWindow: Story = {
+    args: create<%= baseClassName %>StoryArgs({
+        variant: "window",
+        movable: true,
+        canMaximize: true,
+        canClose: true,
+        collapsible: false,
+        manageable: false,
+        error: "The generated widget service did not respond within the expected time.",
+        showRetry: true,
+        onRetry: <%= basePropertyName %>FrameRetryAction,
+    }),
+};
+
+export const ContentError: Story = {
+    args: create<%= baseClassName %>StoryArgs(),
 };

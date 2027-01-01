@@ -24,6 +24,10 @@ import { DsAccordion, DsExpansionPanel } from "@design-system/disclosure";
 
 Container that coordinates the expanded state of its projected `ds-expansion-panel` children.
 
+#### When to use
+
+- Use to coordinate two or more `ds-expansion-panel` sections, including single-open and multiple-open disclosure groups.
+
 | Kind  | Name    | Type      | Notes                                                                                |
 | ----- | ------- | --------- | ------------------------------------------------------------------------------------ |
 | Input | `multi` | `boolean` | Default `false`; when `false`, expanding a panel collapses any other expanded panel. |
@@ -40,6 +44,10 @@ Collapsible panel with a titled header, optional leading icon, optional header a
 
 `DsExpansionPanelVariant` is `"default" | "flat" | "outlined"`.
 `DsExpansionPanelAction` is an attribute directive with selector `[dsExpansionPanelAction]` used to mark header action content.
+
+#### When to use
+
+- Use for collapsible sections such as settings groups, FAQs, and progressive disclosure of detail content; wrap panels in `ds-accordion` when only one panel should be open at a time.
 
 | Kind   | Name         | Type                      | Notes                                                                                 |
 | ------ | ------------ | ------------------------- | ------------------------------------------------------------------------------------- |

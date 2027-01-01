@@ -1,12 +1,22 @@
 import { applicationConfig, type Preview } from "@storybook/angular-vite";
 import { provideDesignSystem } from "../src/index";
+import {
+    designSystemGlobalTypes,
+    designSystemGlobalsDecorator,
+    designSystemInitialGlobals,
+    designSystemModuleMetadata,
+} from "./design-system-globals";
 
 const preview: Preview = {
     tags: ["autodocs"],
+    globalTypes: designSystemGlobalTypes,
+    initialGlobals: designSystemInitialGlobals,
     decorators: [
         applicationConfig({
             providers: [provideDesignSystem({ density: "md" })],
         }),
+        designSystemModuleMetadata,
+        designSystemGlobalsDecorator,
     ],
     parameters: {
         controls: {

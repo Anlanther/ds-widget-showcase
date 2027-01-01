@@ -1,0 +1,148 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+export function writeFixture(root, relativePath, content) {
+    const filePath = path.join(root, relativePath);
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+    fs.writeFileSync(filePath, content, "utf8");
+}
+
+const VALID_DESIGN_SYSTEM_STORY = `import type { Meta, StoryObj } from "@storybook/angular-vite";
+
+const meta: Meta = {
+    title: "Components/Button",
+    parameters: {
+        docs: {
+            description: {
+                component: \`ds-button from @design-system/ui renders a command button.
+
+### When to use
+
+- Use for commands.
+
+### When not to use
+
+- Use ds-tabs for navigation.
+
+### How to use
+
+- Set variant and project the label.
+
+### Related
+
+- docs/design-system.md\`,
+            },
+        },
+    },
+};
+
+export default meta;
+`;
+
+const VALID_STORIES = `export default meta;
+
+export const ResizableWidgetFrame = {};
+export const WindowFrame = {};
+export const LoadingWorkspace = {};
+export const LoadingWindow = {};
+export const LoadingPreview = {};
+export const LoadingContent = {};
+export const MockData = {};
+export const ErrorWorkspace = {};
+export const ErrorWindow = {};
+export const ContentError = {};
+`;
+
+const VALID_DOCS_TS = `import type { CustomComponentDoc, DesignSystemComponentDoc } from "@workspace/storybook";
+
+export const DESIGN_SYSTEM_COMPONENTS: readonly DesignSystemComponentDoc[] = [
+    { packageName: "@design-system/ui", className: "DsButton", selector: "ds-button" },
+    { packageName: "@design-system/ui", className: "DsEmptyState", selector: "ds-empty-state" },
+];
+
+export const CUSTOM_COMPONENTS: readonly CustomComponentDoc[] = [
+    {
+        name: "Demo",
+        path: "apps/widgets/core/group/demo/src/app/demo.ts",
+        purpose: "Widget shell.",
+    },
+    {
+        name: "DemoChild",
+        path: "apps/widgets/core/group/demo/src/app/components/demo-child/demo-child.ts",
+        purpose: "Child component.",
+    },
+];
+`;
+
+const VALID_WIDGET_DOCS = `# Demo Widget
+
+## Features
+
+- Renders a demo.
+
+## Design system components
+
+| Package | Class | Selector |
+| --- | --- | --- |
+| \`@design-system/ui\` | \`DsButton\` | \`ds-button\` |
+
+## Custom components
+
+- Demo.
+`;
+
+export function createFixture() {
+    const root = fs.mkdtempSync(
+        path.join(os.tmpdir(), "storybook-docs-check-"),
+    );
+    writeFixture(
+        root,
+        "libs/design-system/ui/src/lib/button/button.stories.ts",
+        VALID_DESIGN_SYSTEM_STORY,
+    );
+    writeFixture(root, "apps/widgets/core/group/demo/project.json", "{}\n");
+    writeFixture(
+        root,
+        "apps/widgets/core/group/demo/src/app/demo.ts",
+        `import { DsButton } from "@design-system/ui";\n`,
+    );
+    writeFixture(
+        root,
+        "apps/widgets/core/group/demo/src/app/components/demo-child/demo-child.ts",
+        `import { DsEmptyState } from "@design-system/ui";\n`,
+    );
+    writeFixture(
+        root,
+        "apps/widgets/core/group/demo/storybook/demo.stories.ts",
+        VALID_STORIES,
+    );
+    writeFixture(
+        root,
+        "apps/widgets/core/group/demo/storybook/demo.docs.ts",
+        VALID_DOCS_TS,
+    );
+    writeFixture(
+        root,
+        "apps/widgets/core/group/demo/docs/demo.md",
+        VALID_WIDGET_DOCS,
+    );
+    return root;
+}
+
+export function withFixture(callback) {
+    const root = createFixture();
+    try {
+        callback(root);
+    } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+    }
+}
+
+export const fixturePaths = {
+    designSystemStory: "libs/design-system/ui/src/lib/button/button.stories.ts",
+    widgetStories: "apps/widgets/core/group/demo/storybook/demo.stories.ts",
+    widgetDocsTs: "apps/widgets/core/group/demo/storybook/demo.docs.ts",
+    widgetDocsMarkdown: "apps/widgets/core/group/demo/docs/demo.md",
+    widgetRoot: "apps/widgets/core/group/demo",
+};

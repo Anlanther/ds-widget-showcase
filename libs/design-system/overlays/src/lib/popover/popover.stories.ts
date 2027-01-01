@@ -22,6 +22,32 @@ interface PopoverStoryArgs {
 
 const meta: Meta<PopoverStoryArgs> = {
     title: "Overlays/Popover",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-popover\` from \`@design-system/overlays\` renders an icon-button trigger and a non-modal anchored dialog panel with optional heading, header metadata slot, close action, and scrollable body.
+
+### When to use
+
+- Use for contextual, click-triggered content such as details, small forms, or supplementary actions anchored to a trigger.
+
+### When not to use
+
+- Use \`ds-menu\` for command menus, \`[dsTooltip]\` for short text hints, and \`[dsHoverCard]\` for hover-triggered previews.
+- Use \`ds-dialog\` for blocking tasks.
+
+### How to use
+
+- Set two-way \`open\`, trigger inputs, \`heading\`, \`ariaLabel\`, \`placement\`, \`showClose\`, \`closeLabel\`, \`closeSize\`, \`closeOnEscape\`, \`width\`, and \`maxHeight\`; project body content by default and header metadata with \`[dsPopoverHeaderMeta]\`.
+- Listen to \`opened\` and \`closed\`, or call \`close(reason)\`.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/overlays/docs/design-system-components-overlays-menu-popover.md`,
+            },
+        },
+    },
     args: {
         open: false,
         triggerIcon: "info",
@@ -30,7 +56,6 @@ const meta: Meta<PopoverStoryArgs> = {
         heading: "Popover",
         ariaLabel: "Popover",
         placement: "bottom-end",
-        size: "md",
         showClose: true,
         closeLabel: "Close popover",
         closeOnEscape: true,
@@ -53,7 +78,11 @@ const meta: Meta<PopoverStoryArgs> = {
                 "bottom-end",
             ],
         },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         showClose: { control: "boolean" },
         closeOnEscape: { control: "boolean" },
     },

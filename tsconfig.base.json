@@ -52,6 +52,7 @@
                 "./libs/user-directory-service/src/index.ts"
             ],
             "@interop/interop": ["./libs/interop/src/index.ts"],
+            "@interop/storybook": ["./libs/interop/storybook/index.ts"],
             "@shared-state/shared-state": ["./libs/shared-state/src/index.ts"],
             "@widget-frame/widget-frame": ["./libs/widget-frame/src/index.ts"],
             "@widget-kit/grid": ["./libs/widget-kit/grid/src/index.ts"],
@@ -61,9 +62,7 @@
             "@testing-utils/testing-utils": [
                 "./libs/testing-utils/src/index.ts"
             ],
-            "@workspace/storybook": [
-                "./libs/widget-frame/storybook/widget-story-host.ts"
-            ],
+            "@workspace/storybook": ["./libs/widget-frame/storybook/index.ts"],
             "@workspace/widget-plugin": ["./tools/widget-plugin/src/index.ts"]
         }
     },

@@ -36,6 +36,7 @@ export type { DsAutocompleteOption } from "./autocomplete.types";
 
 let nextAutocompleteId = 0;
 
+/** Text input with filtered suggestions and keyboard navigation. */
 @Component({
     selector: "ds-autocomplete",
     imports: [DsAutocompleteField, DsAutocompletePanel],
@@ -63,29 +64,53 @@ export class DsAutocomplete implements ControlValueAccessor {
     private onChange: (value: string) => void = () => undefined;
     private onTouched: () => void = () => undefined;
 
+    /** Autocomplete option definitions. */
     readonly options = input<readonly DsAutocompleteOption[]>([]);
+    /** Input value; supports two-way binding and Angular forms. */
     readonly value = model<string>("");
+    /** Controls the overlay panel; supports two-way binding. */
     readonly open = model<boolean>(false);
+    /** Visible label; shows an asterisk when required. */
     readonly label = input<string | undefined>(undefined);
+    /** Helper text; linked with aria-describedby when no error is present. */
     readonly hint = input<string | undefined>(undefined);
+    /** Error text; marks the control invalid and takes aria-describedby precedence. */
     readonly error = input<string | undefined>(undefined);
+    /** Native placeholder text. */
     readonly placeholder = input<string | undefined>(undefined);
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Disables interaction with the component. */
     readonly disabled = input<boolean>(false);
+    /** Marks the component read-only and blocks changes. */
     readonly readonly = input<boolean>(false);
+    /** Marks the field as required and shows a visual asterisk. */
     readonly required = input<boolean>(false);
+    /** Applies invalid styling and aria-invalid state. */
     readonly invalid = input<boolean>(false);
+    /** Shows a clear button when the value is non-empty, enabled, and not read-only. */
     readonly clearable = input<boolean>(false);
+    /** Shows a loading status with DsSpinner in the panel instead of options. */
     readonly loading = input<boolean>(false);
+    /** Status text and spinner label while loading. */
     readonly loadingLabel = input<string>("Loading suggestions");
+    /** Minimum filter term length required before opening. */
     readonly minLength = input<number>(0);
+    /** Shown when filtered options are empty and not loading. */
     readonly noResultsText = input<string>("No matches");
+    /** Activates the first enabled filtered option after input or opening. */
     readonly autoActiveFirstOption = input<boolean>(true);
+    /** Icon name before the input. */
     readonly prefixIcon = input<string | undefined>(undefined);
+    /** Native input name. */
     readonly name = input<string | undefined>(undefined);
+    /** Input id; generated when omitted. */
     readonly id = input<string | undefined>(undefined);
+    /** Fallback label on the input and panel when no visible label exists. */
     readonly ariaLabel = input<string | undefined>(undefined);
+    /** Preferred panel placement; default bottom-start. */
     readonly placement = input<DsOverlayPlacement>("bottom-start");
+    /** Accessible label for the clear button. */
     readonly clearLabel = input<string>("Clear input");
 
     readonly changed = output<string>();

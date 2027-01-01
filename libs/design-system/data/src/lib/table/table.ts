@@ -29,14 +29,17 @@ export interface DsTableSort {
     readonly direction: DsSortDirection;
 }
 
+/** Attribute directive that marks a template as a custom table cell template. */
 @Directive({
     selector: "[dsTableCell]",
 })
 export class DsTableCell {
+    /** Column id that this cell template targets. */
     readonly column = input.required<string>({ alias: "dsTableCell" });
     readonly template = inject(TemplateRef<unknown>);
 }
 
+/** Standalone data table with sorting, loading, empty, and cell template support. */
 @Component({
     selector: "ds-table",
     imports: [DsSortHeader, DsSpinner, NgTemplateOutlet],
@@ -49,19 +52,33 @@ export class DsTableCell {
 export class DsTable {
     private readonly cellDirectives = contentChildren(DsTableCell);
 
+    /** Column definitions for the table. */
     readonly columns = input<readonly DsTableColumn[]>([]);
+    /** Row records for the table. */
     readonly rows = input<readonly DsTableRow[]>([]);
+    /** Current sort state; supports two-way binding. */
     readonly sort = model<DsTableSort | null>(null);
+    /** Optional table caption; suppresses the aria-label fallback. */
     readonly caption = input<string | undefined>(undefined);
+    /** Accessible label fallback used when no visible label is provided. */
     readonly ariaLabel = input<string | undefined>(undefined);
+    /** Reduces row or cell spacing for a denser presentation. */
     readonly dense = input<boolean>(false);
+    /** Applies alternating row stripes. */
     readonly striped = input<boolean>(false);
+    /** Applies row hover styling on hover-capable pointers. */
     readonly hoverable = input<boolean>(true);
+    /** Draws a surrounding or cell border. */
     readonly bordered = input<boolean>(true);
+    /** Keeps the table header sticky. */
     readonly stickyHeader = input<boolean>(false);
+    /** Shows a loading status row instead of data rows. */
     readonly loading = input<boolean>(false);
+    /** Spinner label and loading status text. */
     readonly loadingText = input<string>("Loading data");
+    /** Text shown when the table has no rows. */
     readonly emptyText = input<string>("No data");
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
 
     protected readonly cellTemplates = computed(() => {

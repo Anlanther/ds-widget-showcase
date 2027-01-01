@@ -43,6 +43,7 @@ import { DsTreeViewController } from "./tree.view";
 
 let nextTreeId = 0;
 
+/** Configurable hierarchical tree with drag and drop, CRUD editing, and node slots. */
 @Component({
     selector: "ds-tree",
     imports: [DsTreeList],
@@ -61,28 +62,51 @@ export class DsTree {
     private readonly endDirective = contentChild(DsTreeEnd);
     private readonly focusedId = signal<string | null>(null);
 
+    /** Tree node items; updated by CRUD operations and drag and drop; supports two-way binding. */
     readonly nodes = model<readonly DsTreeItem[]>([]);
+    /** Expanded node ids; supports two-way binding. */
     readonly expandedIds = model<readonly string[]>([]);
+    /** Selected node id; supports two-way binding. */
     readonly selectedId = model<string | null>(null);
+    /** Enables drag-and-drop and keyboard moves. */
     readonly draggable = input<boolean>(true);
+    /** Allows dropping a node inside another to reparent it. */
     readonly dropInside = input<boolean>(true);
+    /** Shows add child and root add actions. */
     readonly creatable = input<boolean>(false);
+    /** Shows rename actions and the inline rename input. */
     readonly editable = input<boolean>(false);
+    /** Shows delete actions. */
     readonly deletable = input<boolean>(false);
+    /** Tree toggle for the left-aligned start slot. */
     readonly showStartItems = input<boolean>(true);
+    /** Tree toggle for the right-aligned end slot. */
     readonly showEndItems = input<boolean>(true);
+    /** Shows the footer add root action when creatable. */
     readonly showAddRoot = input<boolean>(true);
+    /** Disables interaction and keyboard focus and dims the tree. */
     readonly disabled = input<boolean>(false);
+    /** Blocks CRUD, drag, and keyboard editing while keeping navigation. */
     readonly readonly = input<boolean>(false);
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Maximum height of the scrollable tree panel. */
     readonly maxHeight = input<string | undefined>(undefined);
+    /** Accessible name for the tree list; default Tree. */
     readonly ariaLabel = input<string>("Tree");
+    /** Empty state text; default No items. */
     readonly emptyText = input<string>("No items");
+    /** Root add button text. */
     readonly addItemLabel = input<string>("Add item");
+    /** Accessible label prefix for add actions. */
     readonly addChildLabel = input<string>("Add child");
+    /** Label prefix for rename actions and the rename input. */
     readonly renameLabel = input<string>("Rename");
+    /** Accessible label prefix for delete actions. */
     readonly deleteLabel = input<string>("Delete");
+    /** Created node label and rename input placeholder. */
     readonly newItemLabel = input<string>("New item");
+    /** Factory that creates new tree items for a parent id or null for a root. */
     readonly itemFactory = input<DsTreeItemFactory | undefined>(undefined);
 
     readonly nodeCreate = output<DsTreeCreateEvent>();

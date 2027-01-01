@@ -9,6 +9,17 @@
     >
         Workspace access
     </h3>
+    @if (accessLoading()) {
+    <ds-empty-state
+        data-test="sconsole-access-loading"
+        [fill]="true"
+        [framed]="true"
+        [loading]="true"
+        loadingLabel="Loading access policies"
+        heading="Workspace access"
+        description="Loading access policies..."
+    />
+    } @else {
     <ds-select
         data-test="sconsole-access-app"
         label="Access app"
@@ -80,8 +91,22 @@
         Save workspace access
     </ds-button>
     @if (accessError(); as error) {
-    <ds-banner tone="warning" role="status" size="sm">
+    <ds-banner
+        tone="warning"
+        role="status"
+        size="sm"
+        data-test="sconsole-access-error"
+    >
         {{ error }}
+        <ds-button
+            dsBannerAction
+            size="sm"
+            variant="secondary"
+            data-test="sconsole-access-retry"
+            (clicked)="reloadAccess()"
+        >
+            Retry
+        </ds-button>
     </ds-banner>
-    }
+    } }
 </section>

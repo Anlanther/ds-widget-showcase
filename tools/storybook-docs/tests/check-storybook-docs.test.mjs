@@ -1,0 +1,228 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { checkStorybookDocs } from "../check-storybook-docs.mjs";
+import {
+    fixturePaths,
+    withFixture,
+    writeFixture,
+} from "./storybook-docs-fixture.mjs";
+
+function messages(errors) {
+    return errors.map((error) => error.message);
+}
+
+test("accepts a widget with valid stories, docs inventories and docs headings", () => {
+    withFixture((root) => {
+        assert.deepEqual(checkStorybookDocs(root), []);
+    });
+});
+
+test("reports design system stories missing the required docs headings", () => {
+    withFixture((root) => {
+        writeFixture(
+            root,
+            fixturePaths.designSystemStory,
+            `const meta = {
+                parameters: {
+                    docs: {
+                        description: {
+                            component: "A button without required headings.",
+                        },
+                    },
+                },
+            };
+            export default meta;
+            `,
+        );
+        const errors = checkStorybookDocs(root);
+        assert.ok(
+            errors.some(
+                (error) =>
+                    error.file === fixturePaths.designSystemStory &&
+                    error.message.includes("### When to use") &&
+                    error.message.includes("### Related"),
+            ),
+        );
+    });
+});
+
+test("reports widget stories missing required story exports", () => {
+    withFixture((root) => {
+        writeFixture(
+            root,
+            fixturePaths.widgetStories,
+            `export default meta;
+            export const ResizableWidgetFrame = {};
+            `,
+        );
+        const errors = checkStorybookDocs(root);
+        assert.ok(
+            errors.some(
+                (error) =>
+                    error.file === fixturePaths.widgetStories &&
+                    error.message.includes(
+                        "LoadingWorkspace, LoadingWindow, LoadingPreview, LoadingContent, MockData, ErrorWorkspace, ErrorWindow, ContentError",
+                    ),
+            ),
+        );
+    });
+});
+
+test("reports missing widget storybook docs files", () => {
+    withFixture((root) => {
+        fs.rmSync(path.join(root, fixturePaths.widgetDocsTs));
+        const errors = checkStorybookDocs(root);
+        assert.ok(
+            messages(errors).includes(
+                "Widget is missing storybook/demo.docs.ts.",
+            ),
+        );
+    });
+});
+
+test("reports design system inventory mismatches with widget source imports", () => {
+    withFixture((root) => {
+        writeFixture(
+            root,
+            fixturePaths.widgetDocsTs,
+            `export const DESIGN_SYSTEM_COMPONENTS = [
+                { packageName: "@design-system/ui", className: "DsButton", selector: "ds-button" },
+            ];
+            export const CUSTOM_COMPONENTS = [
+                { name: "Demo", path: "apps/widgets/core/group/demo/src/app/demo.ts", purpose: "Widget shell." },
+                { name: "DemoChild", path: "apps/widgets/core/group/demo/src/app/components/demo-child/demo-child.ts", purpose: "Child." },
+            ];
+            `,
+        );
+        const errors = messages(checkStorybookDocs(root));
+        assert.ok(
+            errors.includes(
+                "DESIGN_SYSTEM_COMPONENTS is missing DsEmptyState from @design-system/ui.",
+            ),
+        );
+    });
+
+    withFixture((root) => {
+        writeFixture(
+            root,
+            fixturePaths.widgetDocsTs,
+            `export const DESIGN_SYSTEM_COMPONENTS = [
+                { packageName: "@design-system/ui", className: "DsButton", selector: "ds-button" },
+                { packageName: "@design-system/ui", className: "DsEmptyState", selector: "ds-empty-state" },
+                { packageName: "@design-system/ui", className: "DsBadge", selector: "ds-badge" },
+            ];
+            export const CUSTOM_COMPONENTS = [
+                { name: "Demo", path: "apps/widgets/core/group/demo/src/app/demo.ts", purpose: "Widget shell." },
+                { name: "DemoChild", path: "apps/widgets/core/group/demo/src/app/components/demo-child/demo-child.ts", purpose: "Child." },
+            ];
+            `,
+        );
+        const errors = messages(checkStorybookDocs(root));
+        assert.ok(
+            errors.includes(
+                "DESIGN_SYSTEM_COMPONENTS lists DsBadge from @design-system/ui, but apps/widgets/core/group/demo/src does not import it.",
+            ),
+        );
+    });
+});
+
+test("reports missing and stale custom component entries", () => {
+    withFixture((root) => {
+        writeFixture(
+            root,
+            fixturePaths.widgetDocsTs,
+            `export const DESIGN_SYSTEM_COMPONENTS = [
+                { packageName: "@design-system/ui", className: "DsButton", selector: "ds-button" },
+                { packageName: "@design-system/ui", className: "DsEmptyState", selector: "ds-empty-state" },
+            ];
+            export const CUSTOM_COMPONENTS = [
+                { name: "Demo", path: "apps/widgets/core/group/demo/src/app/demo.ts", purpose: "Widget shell." },
+                { name: "Removed", path: "apps/widgets/core/group/demo/src/app/components/removed/removed.ts", purpose: "Removed child." },
+            ];
+            `,
+        );
+        const errors = messages(checkStorybookDocs(root));
+        assert.ok(
+            errors.includes(
+                "CUSTOM_COMPONENTS is missing src/app/components/demo-child.",
+            ),
+        );
+        assert.ok(
+            errors.includes(
+                "CUSTOM_COMPONENTS lists src/app/components/removed, which does not exist.",
+            ),
+        );
+    });
+
+    withFixture((root) => {
+        writeFixture(
+            root,
+            fixturePaths.widgetDocsTs,
+            `export const DESIGN_SYSTEM_COMPONENTS = [
+                { packageName: "@design-system/ui", className: "DsButton", selector: "ds-button" },
+                { packageName: "@design-system/ui", className: "DsEmptyState", selector: "ds-empty-state" },
+            ];
+            export const CUSTOM_COMPONENTS = [
+                { name: "DemoChild", path: "apps/widgets/core/group/demo/src/app/components/demo-child/demo-child.ts", purpose: "Child." },
+            ];
+            `,
+        );
+        const errors = messages(checkStorybookDocs(root));
+        assert.ok(
+            errors.includes(
+                "CUSTOM_COMPONENTS is missing the root widget component apps/widgets/core/group/demo/src/app/demo.ts.",
+            ),
+        );
+    });
+});
+
+test("follows docs section re-exports for widget docs inventories", () => {
+    withFixture((root) => {
+        writeFixture(
+            root,
+            fixturePaths.widgetDocsTs,
+            `export { DESIGN_SYSTEM_COMPONENTS } from "./docs/design-system-components.docs";
+            export { CUSTOM_COMPONENTS } from "./docs/custom-components.docs";
+            `,
+        );
+        writeFixture(
+            root,
+            "apps/widgets/core/group/demo/storybook/docs/design-system-components.docs.ts",
+            `export const DESIGN_SYSTEM_COMPONENTS = [
+                { packageName: "@design-system/ui", className: "DsButton", selector: "ds-button" },
+                { packageName: "@design-system/ui", className: "DsEmptyState", selector: "ds-empty-state" },
+            ];
+            `,
+        );
+        writeFixture(
+            root,
+            "apps/widgets/core/group/demo/storybook/docs/custom-components.docs.ts",
+            `export const CUSTOM_COMPONENTS = [
+                { name: "Demo", path: "src/app/demo.ts", purpose: "Widget shell." },
+                { name: "DemoChild", path: "src/app/components/demo-child/demo-child.ts", purpose: "Child." },
+            ];
+            `,
+        );
+        assert.deepEqual(checkStorybookDocs(root), []);
+    });
+});
+
+test("reports missing widget docs files and headings", () => {
+    withFixture((root) => {
+        writeFixture(root, fixturePaths.widgetDocsMarkdown, "# Demo\n");
+        const errors = messages(checkStorybookDocs(root));
+        assert.ok(
+            errors.includes(
+                "Widget docs is missing required heading(s): ## Features, ## Design system components, ## Custom components.",
+            ),
+        );
+    });
+
+    withFixture((root) => {
+        fs.rmSync(path.join(root, fixturePaths.widgetDocsMarkdown));
+        const errors = messages(checkStorybookDocs(root));
+        assert.ok(errors.includes("Widget docs file is missing."));
+    });
+});

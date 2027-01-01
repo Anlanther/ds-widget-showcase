@@ -9,6 +9,10 @@ See [design-system-components-forms.md](./design-system-components-forms.md) for
 Standalone chip that supports selection, activation, removal, and optional default content projection.
 `DsChipVariant` is `"default" | "primary"`.
 
+### When to use
+
+- Use for a single selectable, activatable, or removable chip, or for standalone chip content that is not bound to a form value.
+
 | Kind   | Name          | Type                  | Notes                                                                                           |
 | ------ | ------------- | --------------------- | ----------------------------------------------------------------------------------------------- |
 | Input  | `label`       | `string \| undefined` | Default `undefined`; chip label; when empty, projected content renders instead.                 |
@@ -38,6 +42,10 @@ Icons render with `aria-hidden="true"`.
 
 Group of chips bound to a value with single or multiple selection, implementing `ControlValueAccessor`.
 Supporting types:
+
+### When to use
+
+- Use for selectable tags, filters, and compact multi-select options in forms and toolbars.
 
 - `DsChipOption`: interface with `value: string`, `label: string`, optional `icon: string`, and optional `disabled: boolean`.
 - `DsChipSelectionMode`: `"single" | "multiple"`.
@@ -76,6 +84,10 @@ The group exposes `role="group"`, `aria-label` or `aria-labelledby`, `aria-descr
 
 Select control that implements `ControlValueAccessor` and renders a combobox trigger with a portaled listbox panel.
 Supporting types:
+
+### When to use
+
+- Use for selecting one or more options from a fixed list, especially when the list is long or the field is part of a form.
 
 - `DsSelectOption`: interface with `value: string`, `label: string`, optional `description: string`, optional `icon: string`, and optional `disabled: boolean`.
 - `DsSelectValue`: `string | readonly string[] | null`.

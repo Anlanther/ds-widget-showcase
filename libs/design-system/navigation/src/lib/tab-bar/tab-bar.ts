@@ -3,6 +3,7 @@ import { DsSize } from '@design-system/tokens';
 
 export type DsTabBarPosition = 'static' | 'sticky';
 
+/** Application header bar with start and end projection areas. */
 @Component({
   selector: 'ds-tab-bar',
   templateUrl: './tab-bar.html',
@@ -14,8 +15,12 @@ export type DsTabBarPosition = 'static' | 'sticky';
   },
 })
 export class DsTabBar {
+  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
   readonly size = input<DsSize | undefined>(undefined);
+  /** Header bar position. */
   readonly position = input<DsTabBarPosition>('static');
+  /** Adds an elevation shadow. */
   readonly elevated = input<boolean>(false);
+  /** Accessible label for the header landmark. */
   readonly ariaLabel = input<string | undefined>(undefined);
 }

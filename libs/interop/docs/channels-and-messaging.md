@@ -95,4 +95,12 @@ Static and dynamic subscription needs are covered by the typed client methods, a
 - `receive-message` subscribes to the selected message types with `subscribeMany()`, shows received messages with sender identity and timestamp, and persists its subscriptions and message history through the generic widget state store.
 - `message-logger` subscribes to every message type with `subscribeAll()` and logs all messages received on the current channel.
 
+## Storybook fixtures
+
+- [`libs/interop/storybook/interop-fixture.ts`](../storybook/interop-fixture.ts) provides the Storybook-only `createInteropFixtureService` and `interopFixtureProvider` helpers through the `@interop/storybook` path alias.
+- `interopFixtureProvider({ messages, deliver, pending, onSubscribe, onPublish })` builds an `InteropService` stub that optionally delivers fixture messages per type on subscribe, can hold publishes pending, and reports subscribe and publish calls to `fn()` spies from the widget's `storybook/mocks/spies.mocks.ts`.
+- Messaging widgets use it for fixture, pending, and failing interop providers so each widget only owns its fixture messages and spy names.
+
+The helpers stay outside `libs/interop/src` and are not part of the published `@interop/interop` entry so Storybook-only code never enters the library build or production bundles.
+
 See [message catalog](./message-catalog.md) for every message type and its payload shape, and [host commands](./host-commands.md) for widget-to-host capabilities.

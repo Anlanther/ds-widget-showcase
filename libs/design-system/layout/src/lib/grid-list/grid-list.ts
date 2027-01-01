@@ -3,6 +3,7 @@ import { DsSize } from "@design-system/tokens";
 
 export type DsGridGutter = "none" | "sm" | "md" | "lg" | number;
 
+/** Responsive CSS grid that projects grid tile items. */
 @Component({
     selector: "ds-grid-list",
     templateUrl: "./grid-list.html",
@@ -14,11 +15,17 @@ export type DsGridGutter = "none" | "sm" | "md" | "lg" | number;
     },
 })
 export class DsGridList {
+    /** Column count or auto to fill tracks using minColWidth. */
     readonly cols = input<number | "auto">(2);
+    /** Gutter size mapped to the grid gutter custom property. */
     readonly gutter = input<DsGridGutter>("md");
+    /** Sets the grid row height custom property. */
     readonly rowHeight = input<string>("auto");
+    /** Minimum column width used only in auto mode. */
     readonly minColWidth = input<string>("calc(var(--ds-size-base) * 8)");
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Accessible label on the list container. */
     readonly ariaLabel = input<string | undefined>(undefined);
 
     protected readonly columnsCss = computed(() => {

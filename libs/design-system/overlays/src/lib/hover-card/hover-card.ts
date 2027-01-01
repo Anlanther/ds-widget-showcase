@@ -20,6 +20,7 @@ export type DsHoverCardPlacement = DsOverlayPlacement;
 
 let nextHoverCardId = 0;
 
+/** Attribute directive that opens a rich interactive preview panel for its host. */
 @Directive({
     selector: "[dsHoverCard]",
     exportAs: "dsHoverCard",
@@ -53,34 +54,45 @@ export class DsHoverCard {
     readonly panelId = `ds-hover-card-${++nextHoverCardId}`;
     readonly isOpen = this.openState.asReadonly();
 
+    /** Required preview template opened on hover or focus. */
     readonly template = input.required<TemplateRef<unknown>>({
         alias: "dsHoverCard",
     });
+    /** Optional implicit template context. */
     readonly context = input<unknown>(undefined, {
         alias: "dsHoverCardContext",
     });
+    /** Preferred preview placement; default top. */
     readonly placement = input<DsHoverCardPlacement>("top", {
         alias: "dsHoverCardPlacement",
     });
+    /** Delay in milliseconds before showing the panel. */
     readonly showDelay = input<number>(200, {
         alias: "dsHoverCardShowDelay",
     });
+    /** Delay in milliseconds before hiding the panel. */
     readonly hideDelay = input<number>(120, {
         alias: "dsHoverCardHideDelay",
     });
+    /** Keeps the panel open after pointer leave or blur until dismissed. */
     readonly linger = input<boolean>(false, { alias: "dsHoverCardLinger" });
+    /** Prevents opening the preview. */
     readonly disabled = input<boolean>(false, {
         alias: "dsHoverCardDisabled",
     });
+    /** Allows pointer interaction with the panel. */
     readonly interactive = input<boolean>(true, {
         alias: "dsHoverCardInteractive",
     });
+    /** Accessible dialog name for the preview panel. */
     readonly panelLabel = input<string>("Preview", {
         alias: "dsHoverCardLabel",
     });
+    /** Optional CSS width for the panel. */
     readonly width = input<string | undefined>(undefined, {
         alias: "dsHoverCardWidth",
     });
+    /** Optional CSS max-height for the panel. */
     readonly maxHeight = input<string | undefined>(undefined, {
         alias: "dsHoverCardMaxHeight",
     });

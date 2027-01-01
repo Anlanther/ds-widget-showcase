@@ -24,6 +24,7 @@ Models exported from `@core-demo-service/core-demo-service`:
 - `OrderQueryOptions` - `simulateFailure` option for mock load and server query failures.
 - `OrderPage` - `rows` and filtered `total`.
 - `OrderUpdate` and `SaveOrdersOptions` - update fields and the `simulateFailure` option.
+- `createMockDemoOrders()` - returns a fresh copy of the demo order fixtures for Storybook story fixtures and test setup without awaiting the mock latency.
 
 `CoreDemoService` (`@Service()` singleton):
 

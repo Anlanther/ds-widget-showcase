@@ -4,6 +4,31 @@ import { DsMenu, DsMenuHeader } from "./menu";
 
 const meta: Meta<DsMenu> = {
     title: "Overlays/Menu",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-menu\` from \`@design-system/overlays\` renders an icon-button trigger and a portaled menu panel with heading, header slot, separators, checkable or radio items, and keyboard navigation.
+
+### When to use
+
+- Use for a compact list of commands or single-choice options triggered from a button.
+
+### When not to use
+
+- Use \`ds-select\` or \`ds-autocomplete\` for form field selection, \`ds-popover\` for rich interactive content, and \`ds-nav-list\` for persistent navigation.
+
+### How to use
+
+- Set \`items\`, \`heading\`, \`placement\`, \`selectionMode\`, \`closeOnSelect\`, \`ariaLabel\`, \`minWidth\`, trigger inputs (\`triggerIcon\`, \`triggerLabel\`, \`triggerVariant\`, \`triggerShape\`, \`triggerBadge\`), and two-way \`open\` and \`selectedId\`; project non-interactive header content with \`[dsMenuHeader]\`.
+- Listen to \`opened\`, \`closed\`, and \`itemSelect\`, or call \`toggleFromTrigger()\` or \`close()\`.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/overlays/docs/design-system-components-overlays-menu-popover.md`,
+            },
+        },
+    },
     component: DsMenu,
     args: {
         heading: "Workspace actions",
@@ -15,7 +40,6 @@ const meta: Meta<DsMenu> = {
         placement: "bottom-end",
         selectionMode: "none",
         closeOnSelect: true,
-        size: "md",
         open: false,
         selectedId: null,
         items: [
@@ -56,7 +80,11 @@ const meta: Meta<DsMenu> = {
             options: ["primary", "secondary", "outline", "ghost", "danger"],
         },
         triggerShape: { control: "select", options: ["circle", "square"] },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         items: { control: "object" },
     },
 };

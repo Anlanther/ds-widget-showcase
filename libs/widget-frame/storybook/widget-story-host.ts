@@ -57,6 +57,7 @@ export interface WidgetStoryHostArgs {
     readonly loading: boolean;
     readonly error?: string;
     readonly showRetry: boolean;
+    readonly onRetry?: () => void;
     readonly dialogContext?: Readonly<Record<string, string>>;
 }
 
@@ -98,6 +99,7 @@ export const widgetStoryArgTypes: NonNullable<
     loading: { control: "boolean" },
     error: { control: "text" },
     showRetry: { control: "boolean" },
+    onRetry: { control: false, table: { disable: true } },
     dialogContext: { control: "object" },
     host: { control: false, table: { disable: true } },
 };
@@ -192,6 +194,7 @@ export function createWidgetStoryHostInputs(
                 [loading]="frame().loading"
                 [error]="frame().error || undefined"
                 [showRetry]="frame().showRetry"
+                (retry)="onFrameRetry()"
             >
                 <ng-container
                     [ngComponentOutlet]="component()"
@@ -237,4 +240,8 @@ export class WidgetStoryHost {
     protected readonly inputs = computed<Record<string, unknown>>(() => ({
         host: this.host(),
     }));
+
+    protected onFrameRetry(): void {
+        this.frame().onRetry?.();
+    }
 }

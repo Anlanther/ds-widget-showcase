@@ -1,4 +1,5 @@
 import {
+    applicationConfig,
     moduleMetadata,
     type Meta,
     type StoryObj,
@@ -11,11 +12,16 @@ import {
 } from "@workspace/storybook";
 import { ReceiveMessage } from "../src/app/receive-message";
 import RECEIVE_MESSAGE_WIDGET_METADATA from "../src/app/constants/receive-message.metadata";
+import { RECEIVE_MESSAGE_STORY_DOCS } from "./docs";
 import {
+    RECEIVE_MESSAGE_FAILING_CONTENT_PROVIDERS,
+    RECEIVE_MESSAGE_FIXTURE_PROVIDERS,
+    RECEIVE_MESSAGE_PENDING_CONTENT_PROVIDERS,
     RECEIVE_MESSAGE_STORY_PRESETS,
     createReceiveMessageStoryArgs,
+    receiveMessageFrameRetryAction,
     receiveMessageHostAction,
-} from "./receive-message.mocks";
+} from "./mocks";
 
 const meta: Meta<WidgetStoryHostArgs> = {
     title: "Widgets/Core/Messaging/Receive Message",
@@ -30,7 +36,7 @@ const meta: Meta<WidgetStoryHostArgs> = {
         layout: "centered",
         docs: {
             description: {
-                component: RECEIVE_MESSAGE_WIDGET_METADATA.description,
+                component: RECEIVE_MESSAGE_STORY_DOCS,
             },
         },
     },
@@ -95,4 +101,73 @@ export const MobileViewport: Story = {
             defaultViewport: "mobilePortrait",
         },
     },
+};
+
+export const LoadingWorkspace: Story = {
+    args: createReceiveMessageStoryArgs({ loading: true }),
+};
+
+export const LoadingWindow: Story = {
+    args: createReceiveMessageStoryArgs({
+        variant: "window",
+        loading: true,
+        movable: true,
+        canMaximize: true,
+        canClose: true,
+        collapsible: false,
+        manageable: false,
+    }),
+};
+
+export const LoadingPreview: Story = {
+    args: createReceiveMessageStoryArgs({ variant: "preview", loading: true }),
+};
+
+export const LoadingContent: Story = {
+    args: createReceiveMessageStoryArgs(),
+    decorators: [
+        applicationConfig({
+            providers: RECEIVE_MESSAGE_PENDING_CONTENT_PROVIDERS,
+        }),
+    ],
+};
+
+export const MockData: Story = {
+    args: createReceiveMessageStoryArgs(RECEIVE_MESSAGE_STORY_PRESETS.mockData),
+    decorators: [
+        applicationConfig({
+            providers: RECEIVE_MESSAGE_FIXTURE_PROVIDERS,
+        }),
+    ],
+};
+
+export const ErrorWorkspace: Story = {
+    args: createReceiveMessageStoryArgs({
+        error: "The message channel did not respond within the expected time.",
+        showRetry: true,
+        onRetry: receiveMessageFrameRetryAction,
+    }),
+};
+
+export const ErrorWindow: Story = {
+    args: createReceiveMessageStoryArgs({
+        variant: "window",
+        movable: true,
+        canMaximize: true,
+        canClose: true,
+        collapsible: false,
+        manageable: false,
+        error: "The message channel did not respond within the expected time.",
+        showRetry: true,
+        onRetry: receiveMessageFrameRetryAction,
+    }),
+};
+
+export const ContentError: Story = {
+    args: createReceiveMessageStoryArgs(),
+    decorators: [
+        applicationConfig({
+            providers: RECEIVE_MESSAGE_FAILING_CONTENT_PROVIDERS,
+        }),
+    ],
 };

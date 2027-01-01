@@ -3,6 +3,31 @@ import { DsMessageBubble } from "./message-bubble";
 
 const meta: Meta<DsMessageBubble> = {
     title: "Components/Message Bubble",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-message-bubble\` from \`@design-system/ui\` is a chat message surface with role-based tone and alignment, streaming and error states, and avatar and action slots.
+
+### When to use
+
+- Use to render individual user, assistant, system, or tool messages in chat, comments, and thread views.
+
+### When not to use
+
+- Use \`ds-banner\` for page-level notices and \`ds-snackbar\` for transient notifications.
+- Use \`@widget-kit/chat\` for full conversation lists, source lists, and message actions composition.
+
+### How to use
+
+- Set \`role\`, \`alignment\`, \`status\`, \`label\`, and \`meta\`; project message content by default, \`[dsMessageBubbleAvatar]\` for the avatar slot, and \`[dsMessageBubbleActions]\` for the action row.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/ui/docs/design-system-components-chat.md`,
+            },
+        },
+    },
     component: DsMessageBubble,
     args: {
         role: "assistant",
@@ -10,7 +35,6 @@ const meta: Meta<DsMessageBubble> = {
         status: "complete",
         label: "Assistant",
         meta: "Just now",
-        size: "md",
     },
     argTypes: {
         role: {
@@ -22,7 +46,11 @@ const meta: Meta<DsMessageBubble> = {
             control: "select",
             options: ["complete", "streaming", "interrupted", "error"],
         },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
     },
     render: (args) => ({
         props: args,

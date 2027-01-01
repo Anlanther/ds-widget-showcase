@@ -20,6 +20,32 @@ interface DatepickerStoryArgs {
 
 const meta: Meta<DatepickerStoryArgs> = {
     title: "Pickers/Datepicker",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-datepicker\` from \`@design-system/pickers\` is a form field date picker for single dates or date ranges with a dialog calendar overlay, clear action, min and max constraints, and Angular forms support.
+
+### When to use
+
+- Use for form fields where users pick one date or a date range from a dialog calendar.
+
+### When not to use
+
+- Use \`ds-calendar\` when the calendar should stay visible inline, \`ds-timepicker\` for time selection, and \`ds-input\` for free-form non-date text.
+
+### How to use
+
+- Set two-way \`value\` and \`open\`, \`mode\`, \`min\`, \`max\`, \`firstDayOfWeek\`, \`locale\`, \`closeOnSelect\`, \`label\`, \`hint\`, \`error\`, \`placeholder\`, \`clearable\`, \`placement\`, and form state inputs; configure dialog and navigation labels as needed.
+- Listen to \`changed\`, \`cleared\`, \`opened\`, \`closed\`, \`focused\`, and \`blurred\`.
+- It has no projection slots and implements \`ControlValueAccessor\`.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/pickers/docs/design-system-components-pickers.md`,
+            },
+        },
+    },
     args: {
         mode: "single",
         value: "2025-03-15",
@@ -33,11 +59,14 @@ const meta: Meta<DatepickerStoryArgs> = {
         required: false,
         invalid: false,
         closeOnSelect: true,
-        size: "md",
     },
     argTypes: {
         mode: { control: "inline-radio", options: ["single", "range"] },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         value: { control: "object" },
     },
     render: (args) => ({

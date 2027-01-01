@@ -6,6 +6,7 @@
         "graph": "node tools/ports/graph.mjs",
         "check-ports": "node tools/ports/check-ports.mjs",
         "docs:check": "node tools/docs-check/check-docs.mjs",
+        "storybook:docs:check": "node tools/storybook-docs/check-storybook-docs.mjs",
         "tool-conventions:check": "node tools/check-tool-module-size.mjs",
         "lint:styles": "stylelint \"apps/**/*.scss\" \"libs/**/*.scss\"",
         "test:tools": "node --test \"tools/**/*.test.mjs\"",

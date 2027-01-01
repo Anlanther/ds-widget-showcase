@@ -13,6 +13,7 @@ import { DS_ACCORDION } from "../accordion/accordion.token";
 
 export type DsExpansionPanelVariant = "default" | "flat" | "outlined";
 
+/** Marks projected content as the expansion panel header action. */
 @Directive({
     selector: "[dsExpansionPanelAction]",
 })
@@ -20,6 +21,7 @@ export class DsExpansionPanelAction {}
 
 let nextExpansionPanelId = 0;
 
+/** Collapsible titled panel with optional icon, action slot, and body region. */
 @Component({
     selector: "ds-expansion-panel",
     imports: [DsIcon],
@@ -33,13 +35,21 @@ export class DsExpansionPanel {
     private readonly accordion = inject(DS_ACCORDION, { optional: true });
     private readonly fallbackId = `ds-expansion-panel-${++nextExpansionPanelId}`;
 
+    /** Header title text. */
     readonly title = input.required<string>();
+    /** Optional secondary header text. */
     readonly subtitle = input<string | undefined>(undefined);
+    /** Icon registry key. */
     readonly icon = input<string | undefined>(undefined);
+    /** Expanded state; supports two-way binding. */
     readonly expanded = model<boolean>(false);
+    /** Disables the trigger and blocks toggle and expand. */
     readonly disabled = input<boolean>(false);
+    /** Hides the trailing chevron icon. */
     readonly hideToggle = input<boolean>(false);
+    /** Panel visual variant. */
     readonly variant = input<DsExpansionPanelVariant>("default");
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
 
     readonly opened = output<void>();

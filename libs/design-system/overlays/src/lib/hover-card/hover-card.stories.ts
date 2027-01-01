@@ -4,6 +4,30 @@ import { DsHoverCard } from "./hover-card";
 
 const meta: Meta = {
     title: "Overlays/Hover Card",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`dsHoverCard\` from \`@design-system/overlays\` is an attribute directive that opens a large interactive rich preview panel for its host through \`DsOverlayService\`.
+
+### When to use
+
+- Use for rich hover or focus previews with interactive content such as details, supplementary controls, or multi-line metadata.
+
+### When not to use
+
+- Use \`[dsTooltip]\` for short text-only hints, \`ds-popover\` for click-triggered persistent panels, and \`ds-dialog\` for blocking tasks.
+
+### How to use
+
+- Apply the directive with a required template input \`[dsHoverCard]\`, and set \`dsHoverCardContext\`, \`dsHoverCardPlacement\`, show and hide delays, \`dsHoverCardLinger\`, \`dsHoverCardDisabled\`, \`dsHoverCardInteractive\`, \`dsHoverCardLabel\`, \`dsHoverCardWidth\`, and \`dsHoverCardMaxHeight\`; call \`openPreview()\` or \`closePreview()\` for explicit or coarse-pointer control.
+- The directive has no \`size\` input; the panel inherits density from its anchor.
+
+### Related
+
+- libs/design-system/overlays/docs/design-system-components-overlays-tooltip-hover-card.md`,
+            },
+        },
+    },
     argTypes: {
         showDelay: { control: "number" },
         hideDelay: { control: "number" },

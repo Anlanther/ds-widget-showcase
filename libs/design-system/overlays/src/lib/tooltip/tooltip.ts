@@ -17,6 +17,7 @@ export type DsTooltipPosition = DsOverlayPlacement;
 
 let nextTooltipId = 0;
 
+/** Attribute directive that shows a short text tooltip for its host. */
 @Directive({
     selector: "[dsTooltip]",
     host: {
@@ -38,12 +39,17 @@ export class DsTooltip {
     private hideTimer: ReturnType<typeof setTimeout> | null = null;
     private overlayRef: DsOverlayRef | null = null;
 
+    /** Tooltip text shown on hover or focus; no tooltip appears when empty. */
     readonly tooltip = input<string>("", { alias: "dsTooltip" });
+    /** Preferred tooltip placement; default top. */
     readonly placement = input<DsTooltipPosition>("top", {
         alias: "dsTooltipPlacement",
     });
+    /** Prevents showing the tooltip. */
     readonly disabled = input<boolean>(false, { alias: "dsTooltipDisabled" });
+    /** Delay in milliseconds before showing the tooltip. */
     readonly showDelay = input<number>(200, { alias: "dsTooltipShowDelay" });
+    /** Delay in milliseconds before hiding the tooltip. */
     readonly hideDelay = input<number>(100, { alias: "dsTooltipHideDelay" });
 
     protected readonly isOpen = signal(false);

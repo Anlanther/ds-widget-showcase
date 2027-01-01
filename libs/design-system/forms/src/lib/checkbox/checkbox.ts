@@ -16,6 +16,7 @@ import { DsIcon } from "@design-system/ui";
 
 let nextCheckboxId = 0;
 
+/** Checkbox supporting checked, indeterminate, readonly, and invalid states. */
 @Component({
     selector: "ds-checkbox",
     imports: [DsIcon],
@@ -41,19 +42,33 @@ export class DsCheckbox implements ControlValueAccessor {
     private onChange: (value: boolean) => void = () => undefined;
     private onTouched: () => void = () => undefined;
 
+    /** Visible label and accessible name source. */
     readonly label = input<string | undefined>(undefined);
+    /** Supporting text used as aria-describedby fallback. */
     readonly description = input<string | undefined>(undefined);
+    /** Helper text; linked with aria-describedby when no error is present. */
     readonly hint = input<string | undefined>(undefined);
+    /** Error text; marks the control invalid and takes aria-describedby precedence. */
     readonly error = input<string | undefined>(undefined);
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Disables interaction with the component. */
     readonly disabled = input<boolean>(false);
+    /** Marks the component read-only and blocks changes. */
     readonly readonly = input<boolean>(false);
+    /** Marks the field as required and shows a visual asterisk. */
     readonly required = input<boolean>(false);
+    /** Applies invalid styling and aria-invalid state. */
     readonly invalid = input<boolean>(false);
+    /** Native checkbox name. */
     readonly name = input<string | undefined>(undefined);
+    /** Checkbox id; generated when omitted. */
     readonly id = input<string | undefined>(undefined);
+    /** Fallback label when no visible label is provided. */
     readonly ariaLabel = input<string | undefined>(undefined);
+    /** Checked state; supports two-way binding and Angular forms. */
     readonly checked = model<boolean>(false);
+    /** Indeterminate state; supports two-way binding. */
     readonly indeterminate = model<boolean>(false);
 
     readonly changed = output<boolean>();

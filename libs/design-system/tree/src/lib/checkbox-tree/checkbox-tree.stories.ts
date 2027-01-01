@@ -118,6 +118,32 @@ interface CheckboxTreeStoryArgs {
 
 const meta: Meta<CheckboxTreeStoryArgs> = {
     title: "Tree/Checkbox tree",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-checkbox-tree\` from \`@design-system/tree\` is a hierarchical checkbox tree with cascading leaf selection, indeterminate parents, filtering, expansion, selection counts, optional summary, and Angular forms support.
+
+### When to use
+
+- Use for selecting multiple leaves from a hierarchy, such as permissions, categories, or filters, with parent and indeterminate state.
+
+### When not to use
+
+- Use \`ds-tree-select\` for a compact dropdown hierarchy or single selection and \`ds-tree\` for reorderable or editable trees without leaf selection semantics.
+- Use \`ds-chip-list\` for flat multi-select options.
+
+### How to use
+
+- Set \`nodes\`, two-way \`value\`, \`expandedIds\`, and \`query\`, plus \`showFilter\`, \`showSummary\`, \`showCounts\`, \`label\`, \`hint\`, \`error\`, \`emptyText\`, \`noResultsText\`, \`maxHeight\`, and form state inputs; listen to \`changed\`.
+- It has no projection slots and implements \`ControlValueAccessor\`.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/tree/docs/design-system-components-checkbox-tree.md`,
+            },
+        },
+    },
     args: {
         nodes: NODES,
         value: [],
@@ -138,11 +164,14 @@ const meta: Meta<CheckboxTreeStoryArgs> = {
         readonly: false,
         required: false,
         invalid: false,
-        size: "md",
         ariaLabel: "",
     },
     argTypes: {
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         nodes: { control: "object" },
         value: { control: "object" },
         expandedIds: { control: "object" },

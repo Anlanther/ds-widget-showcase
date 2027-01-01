@@ -141,6 +141,30 @@ const SLOT_TEMPLATE = `
 
 const meta: Meta<TreeStoryArgs> = {
     title: "Tree/Draggable tree",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-tree\` from \`@design-system/tree\` is a configurable hierarchical tree with optional drag-and-drop reordering, inline CRUD editing, node start and end slots, keyboard navigation, and accessibility states.
+
+### When to use
+
+- Use for editable, reorderable, or navigable hierarchies such as workspaces, folders, or categories.
+
+### When not to use
+
+- Use \`ds-checkbox-tree\` for cascading leaf selection, \`ds-tree-select\` for a dropdown hierarchy field, and \`ds-list\` or \`ds-nav-list\` for flat lists.
+
+### How to use
+
+- Set two-way \`nodes\`, \`expandedIds\`, and \`selectedId\`, plus \`draggable\`, \`dropInside\`, \`creatable\`, \`editable\`, \`deletable\`, \`showStartItems\`, \`showEndItems\`, \`showAddRoot\`, \`disabled\`, \`readonly\`, \`maxHeight\`, labels, \`emptyText\`, and \`itemFactory\`; project node content with \`[dsTreeStart]\` and \`[dsTreeEnd]\` templates, and listen to \`nodeCreate\`, \`nodeRename\`, \`nodeDelete\`, \`nodeMove\`, \`nodeSelect\`, and \`nodeToggle\`.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/tree/docs/design-system-components-tree.md`,
+            },
+        },
+    },
     args: {
         nodes: NODES,
         expandedIds: ["workspace", "design"],
@@ -155,14 +179,17 @@ const meta: Meta<TreeStoryArgs> = {
         showAddRoot: true,
         disabled: false,
         readonly: false,
-        size: "md",
         maxHeight: "",
         ariaLabel: "Workspace tree",
         emptyText: "No items",
         showSlots: false,
     },
     argTypes: {
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         nodes: { control: "object" },
         expandedIds: { control: "object" },
     },

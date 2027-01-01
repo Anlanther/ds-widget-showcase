@@ -11,6 +11,10 @@ Dialog and bottom sheet components live in [design-system-components-overlays-di
 `DsMenu` renders an icon-button trigger and a menu panel portaled through `DsOverlayService` with optional heading, optional projected header content, separators, item metadata, and selection or toggle state.
 The panel caps its minimum and maximum width to the viewport, caps its height with scrolling, and sizes items to the touch target minimum on coarse pointers.
 
+#### When to use
+
+- Use for a compact list of commands or single-choice options triggered from a button.
+
 Supporting types:
 
 - `DsMenuPlacement` - `"bottom-start" | "bottom-end" | "top-start" | "top-end"`.
@@ -66,6 +70,10 @@ Accessibility and keyboard behavior:
 
 `DsPopover` renders an icon-button trigger and a non-modal anchored dialog panel portaled through `DsOverlayService`, with an optional heading, optional projected header metadata, built-in close action, and scrollable body content.
 The panel caps its width and height to the viewport, uses the `dvh` fallback for its maximum height, and keeps its body internally scrollable below the viewport cap.
+
+#### When to use
+
+- Use for contextual, click-triggered content such as details, small forms, or supplementary actions anchored to a trigger.
 
 Supporting type:
 

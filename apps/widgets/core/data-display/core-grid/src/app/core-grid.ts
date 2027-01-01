@@ -1,5 +1,9 @@
 import { Component, effect, inject, input } from "@angular/core";
-import { DsButton, DsDesignSystemService } from "@design-system/ui";
+import {
+    DsButton,
+    DsDesignSystemService,
+    DsEmptyState,
+} from "@design-system/ui";
 import {
     DsButtonToggleGroup,
     DsCheckbox,
@@ -34,6 +38,7 @@ enableGridDevValidations();
         WidgetContent,
         DsButton,
         DsButtonToggleGroup,
+        DsEmptyState,
         DsCheckbox,
         CoreGridEditableGrid,
         CoreGridServerGrid,

@@ -10,6 +10,10 @@ Menu and popover components live in [design-system-components-overlays-menu-popo
 
 `DsTooltip` is an attribute directive that shows a text tooltip for its host element through `DsOverlayService` and an internal `ds-tooltip-panel`.
 
+#### When to use
+
+- Use for brief, supplementary text hints on icons or controls that already have an accessible name.
+
 Supporting type:
 
 - `DsTooltipPosition` - alias of `DsOverlayPlacement`, with values `"top" | "top-start" | "top-end" | "bottom" | "bottom-start" | "bottom-end" | "left" | "left-start" | "left-end" | "right" | "right-start" | "right-end"`.
@@ -40,6 +44,10 @@ Accessibility and keyboard behavior:
 
 `DsHoverCard` is an attribute directive that opens a large, interactive, optionally lingering rich preview panel for its host element through `DsOverlayService` and an internal `ds-hover-card-panel`.
 Use it for rich preview content instead of `[dsTooltip]`, which is text-only and non-interactive.
+
+#### When to use
+
+- Use for rich hover or focus previews with interactive content such as details, supplementary controls, or multi-line metadata.
 
 Supporting type:
 
@@ -80,6 +88,10 @@ Behavior:
 
 `DsCitationChip` renders an interactive chip trigger with an optional marker, icon, and rich citation preview through `[dsHoverCard]`.
 It is generic and does not know about chat sources, URLs, host commands, or viewers.
+
+#### When to use
+
+- Use for references, sources, and inline citations that open a preview with title, kind, snippet, and metadata.
 
 Supporting types:
 

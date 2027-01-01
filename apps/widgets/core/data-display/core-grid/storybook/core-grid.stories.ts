@@ -1,4 +1,5 @@
 import {
+    applicationConfig,
     moduleMetadata,
     type Meta,
     type StoryObj,
@@ -11,11 +12,19 @@ import {
 } from "@workspace/storybook";
 import { CoreGrid } from "../src/app/core-grid";
 import CORE_GRID_WIDGET_METADATA from "../src/app/constants/core-grid.metadata";
+import { CORE_GRID_STORY_DOCS } from "./docs";
 import {
+    CORE_GRID_FAILING_CONTENT_PROVIDERS,
+    CORE_GRID_FAILING_SAVE_PROVIDERS,
+    CORE_GRID_FIXTURE_PROVIDERS,
+    CORE_GRID_PENDING_CONTENT_PROVIDERS,
+    CORE_GRID_PENDING_SAVE_PROVIDERS,
     CORE_GRID_STORY_PRESETS,
+    coreGridFrameRetryAction,
     coreGridHostAction,
     createCoreGridStoryArgs,
-} from "./core-grid.mocks";
+    playCoreGridBulkSave,
+} from "./mocks";
 
 const meta: Meta<WidgetStoryHostArgs> = {
     title: "Widgets/Core/Data Display/Core Grid",
@@ -30,7 +39,7 @@ const meta: Meta<WidgetStoryHostArgs> = {
         layout: "centered",
         docs: {
             description: {
-                component: CORE_GRID_WIDGET_METADATA.description,
+                component: CORE_GRID_STORY_DOCS,
             },
         },
     },
@@ -92,5 +101,98 @@ export const MobileViewport: Story = {
         viewport: {
             defaultViewport: "mobilePortrait",
         },
+    },
+};
+
+export const LoadingWorkspace: Story = {
+    args: createCoreGridStoryArgs({ loading: true }),
+};
+
+export const LoadingWindow: Story = {
+    args: createCoreGridStoryArgs({
+        variant: "window",
+        loading: true,
+        movable: true,
+        canMaximize: true,
+        canClose: true,
+        collapsible: false,
+        manageable: false,
+    }),
+};
+
+export const LoadingPreview: Story = {
+    args: createCoreGridStoryArgs({ variant: "preview", loading: true }),
+};
+
+export const LoadingContent: Story = {
+    args: createCoreGridStoryArgs(),
+    decorators: [
+        applicationConfig({
+            providers: CORE_GRID_PENDING_CONTENT_PROVIDERS,
+        }),
+    ],
+};
+
+export const LoadingAction: Story = {
+    args: createCoreGridStoryArgs(CORE_GRID_STORY_PRESETS.mockData),
+    decorators: [
+        applicationConfig({
+            providers: CORE_GRID_PENDING_SAVE_PROVIDERS,
+        }),
+    ],
+    play: async ({ canvasElement }) => {
+        await playCoreGridBulkSave(canvasElement);
+    },
+};
+
+export const MockData: Story = {
+    args: createCoreGridStoryArgs(CORE_GRID_STORY_PRESETS.mockData),
+    decorators: [
+        applicationConfig({
+            providers: CORE_GRID_FIXTURE_PROVIDERS,
+        }),
+    ],
+};
+
+export const ErrorWorkspace: Story = {
+    args: createCoreGridStoryArgs({
+        error: "The orders service did not respond within the expected time.",
+        showRetry: true,
+        onRetry: coreGridFrameRetryAction,
+    }),
+};
+
+export const ErrorWindow: Story = {
+    args: createCoreGridStoryArgs({
+        variant: "window",
+        movable: true,
+        canMaximize: true,
+        canClose: true,
+        collapsible: false,
+        manageable: false,
+        error: "The orders service did not respond within the expected time.",
+        showRetry: true,
+        onRetry: coreGridFrameRetryAction,
+    }),
+};
+
+export const ContentError: Story = {
+    args: createCoreGridStoryArgs(),
+    decorators: [
+        applicationConfig({
+            providers: CORE_GRID_FAILING_CONTENT_PROVIDERS,
+        }),
+    ],
+};
+
+export const ActionError: Story = {
+    args: createCoreGridStoryArgs(CORE_GRID_STORY_PRESETS.mockData),
+    decorators: [
+        applicationConfig({
+            providers: CORE_GRID_FAILING_SAVE_PROVIDERS,
+        }),
+    ],
+    play: async ({ canvasElement }) => {
+        await playCoreGridBulkSave(canvasElement);
     },
 };

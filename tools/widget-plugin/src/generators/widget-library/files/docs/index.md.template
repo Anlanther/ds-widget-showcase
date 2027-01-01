@@ -3,4 +3,8 @@
 Index of all documentation in this folder.
 Keep this file up to date whenever documents are added, renamed, or removed.
 
-_No documents yet._
+## Root
+
+| Document                                                     | Summary                                                                                                                     | Read when                                         |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| [<%= widgetName %>.md](./<%= widgetName %>.md)              | <%= metadataName %> widget behavior, features, design system and custom components, and Storybook coverage.                 | Working on the <%= widgetName %> widget remote.   |

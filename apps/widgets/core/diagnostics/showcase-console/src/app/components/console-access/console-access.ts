@@ -6,13 +6,15 @@ import {
     output,
     signal,
 } from "@angular/core";
-import { DsBanner, DsButton } from "@design-system/ui";
+import {
+    DsBanner,
+    DsBannerAction,
+    DsButton,
+    DsEmptyState,
+} from "@design-system/ui";
 import { DsInput, DsSelect } from "@design-system/forms";
 import type { DsSelectOption, DsSelectValue } from "@design-system/forms";
-import {
-    HostAccessAdminService,
-    HostCommandService,
-} from "@interop/interop";
+import { HostAccessAdminService, HostCommandService } from "@interop/interop";
 import type { HostAccessAppTarget } from "@interop/interop";
 import { SHOWCASE_CONSOLE_ACCESS_LEVEL_OPTIONS } from "../../constants/showcase-console.constants";
 import {
@@ -28,7 +30,14 @@ import {
 
 @Component({
     selector: "app-console-access",
-    imports: [DsBanner, DsButton, DsInput, DsSelect],
+    imports: [
+        DsBanner,
+        DsBannerAction,
+        DsButton,
+        DsEmptyState,
+        DsInput,
+        DsSelect,
+    ],
     templateUrl: "./console-access.html",
     styleUrl: "./console-access.scss",
 })
@@ -37,6 +46,7 @@ export class ConsoleAccess {
     private readonly hostAccess = inject(HostAccessAdminService);
 
     protected readonly connected = this.hostCommands.connected;
+    protected readonly accessLoading = this.hostAccess.loading;
     protected readonly accessTargets = this.hostAccess.targets;
     protected readonly accessPolicies = this.hostAccess.policies;
     protected readonly accessSaving = this.hostAccess.saving;
@@ -183,6 +193,10 @@ export class ConsoleAccess {
                   )
                 : [],
         );
+    }
+
+    protected reloadAccess(): void {
+        void this.hostAccess.reload();
     }
 
     protected async saveWorkspaceAccess(): Promise<void> {

@@ -52,12 +52,41 @@
             } }
         </div>
 
-        @if (store.mode() === 'editable') {
+        @if (store.mode() === 'editable') { @if (store.ordersLoading()) {
+        <ds-empty-state
+            data-test="core-grid-loading"
+            [fill]="true"
+            [framed]="true"
+            [loading]="true"
+            loadingLabel="Loading mock orders"
+            heading="Core grid"
+            description="Loading mock orders..."
+        />
+        } @else if (store.ordersError(); as error) {
+        <ds-empty-state
+            data-test="core-grid-orders-error"
+            [fill]="true"
+            [framed]="true"
+            icon="alert-triangle"
+            tone="danger"
+            heading="Orders unavailable"
+            [description]="error"
+        >
+            <ds-button
+                variant="secondary"
+                size="sm"
+                data-test="core-grid-orders-retry"
+                (clicked)="store.retryOrders()"
+            >
+                Retry
+            </ds-button>
+        </ds-empty-state>
+        } @else {
         <app-core-grid-editable-grid
             data-test="core-grid-editable"
             [gridContext]="gridContext"
         />
-        } @else {
+        } } @else {
         <app-core-grid-server-grid
             data-test="core-grid-server"
             [gridContext]="gridContext"

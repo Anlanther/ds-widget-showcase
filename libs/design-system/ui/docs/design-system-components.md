@@ -30,6 +30,10 @@ Other component families live in separate design system packages with the same c
 Registry-driven SVG icon from `@design-system/icons`.
 Built-in icons are grouped by functional category in `DS_ICON_CATEGORIES`.
 
+#### When to use
+
+- Use for decorative or labeled icons inside components and custom layouts when a dedicated icon component is needed.
+
 | Kind  | Name          | Type                             | Notes                                                  |
 | ----- | ------------- | -------------------------------- | ------------------------------------------------------ |
 | Input | `name`        | `string` (required)              | Icon registry key.                                     |
@@ -42,6 +46,10 @@ Unknown icon names warn once in development and render the fallback icon.
 
 ### `ds-spinner`
 
+#### When to use
+
+- Use for compact inline loading indicators inside buttons, tables, panels, and overlays.
+
 | Kind  | Name    | Type                             | Notes                                                            |
 | ----- | ------- | -------------------------------- | ---------------------------------------------------------------- |
 | Input | `size`  | `DsIconSize \| number \| string` | Defaults to the medium icon size token.                          |
@@ -50,6 +58,10 @@ Unknown icon names warn once in development and render the fallback icon.
 The spinner slows its animation under `prefers-reduced-motion: reduce`.
 
 ### `ds-button`
+
+#### When to use
+
+- Use for commands and actions such as Edit, Cancel, Send, Save, or an independent toggle with `pressed`.
 
 | Kind   | Name           | Type                                                 | Notes                                                      |
 | ------ | -------------- | ---------------------------------------------------- | ---------------------------------------------------------- |
@@ -68,6 +80,10 @@ The spinner slows its animation under `prefers-reduced-motion: reduce`.
 | Output | `blurred`      | `FocusEvent`                                         | Emitted on blur.                                           |
 
 ### `ds-icon-button`
+
+#### When to use
+
+- Use for compact icon-only actions such as close, menu triggers, navigation controls, and toolbar buttons with an accessible `label`.
 
 | Kind   | Name           | Type                                        | Notes                                                |
 | ------ | -------------- | ------------------------------------------- | ---------------------------------------------------- |
@@ -97,6 +113,10 @@ Use `ds-button` for command actions or independent pressed toggles. Use `ds-tabs
 Shared drag handle rendered with the built-in 6-dot `drag-handle` icon.
 When `label` is provided the component renders a keyboard-focusable `<button>` with that accessible label; when `label` is omitted it renders an `aria-hidden` decorative handle for rows or containers that are already draggable.
 
+#### When to use
+
+- Use for draggable rows, cards, and lists where a visible handle communicates the drag affordance.
+
 | Kind  | Name       | Type                  | Notes                                                                             |
 | ----- | ---------- | --------------------- | --------------------------------------------------------------------------------- |
 | Input | `label`    | `string \| undefined` | Accessible label; setting it switches from decorative to interactive button mode. |
@@ -107,6 +127,10 @@ When `label` is provided the component renders a keyboard-focusable `<button>` w
 The component exposes a `focus(options?)` method for returning focus to its interactive button programmatically.
 
 ### `ds-badge`
+
+#### When to use
+
+- Use for short status labels, counts, tags, and metadata inside cards, lists, headers, and table cells.
 
 | Kind   | Name          | Type                                                                    | Notes                                                     |
 | ------ | ------------- | ----------------------------------------------------------------------- | --------------------------------------------------------- |
@@ -121,6 +145,10 @@ The component exposes a `focus(options?)` method for returning focus to its inte
 
 ### `ds-avatar`
 
+#### When to use
+
+- Use for people, teams, or entities in headers, lists, message bubbles, and menus when a compact identity marker is needed.
+
 | Kind  | Name        | Type                                                                   | Notes                                                            |
 | ----- | ----------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | Input | `name`      | `string` (required)                                                    | Used for initials and the default accessible label.              |
@@ -133,6 +161,10 @@ The component exposes a `focus(options?)` method for returning focus to its inte
 
 Presentational switch track and thumb used by switch-like controls such as `ds-toggle` and toggle menu items.
 The host is decorative (`aria-hidden="true"`); the owning control provides the role, checked state, and keyboard behavior.
+
+#### When to use
+
+- Use inside a custom switch-like control that owns its own role, checked state, and keyboard behavior.
 
 | Kind  | Name      | Type      | Notes                                                       |
 | ----- | --------- | --------- | ----------------------------------------------------------- |

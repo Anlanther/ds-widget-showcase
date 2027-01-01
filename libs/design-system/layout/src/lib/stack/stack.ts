@@ -11,6 +11,7 @@ const ALIGNMENTS: Record<DsStackAlign, string> = {
     end: "flex-end",
 };
 
+/** Vertical flex layout with token spacing and alignment. */
 @Component({
     selector: "ds-stack",
     templateUrl: "./stack.html",
@@ -22,8 +23,11 @@ const ALIGNMENTS: Record<DsStackAlign, string> = {
     },
 })
 export class DsStack {
+    /** Spacing step between items mapped to space tokens. */
     readonly gap = input<DsSpaceStep>(3);
+    /** Cross-axis alignment. */
     readonly align = input<DsStackAlign>("stretch");
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
 
     protected readonly gapCss = computed(

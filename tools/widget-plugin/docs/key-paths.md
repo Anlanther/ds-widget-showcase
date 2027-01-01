@@ -6,7 +6,7 @@ Generator usage, registry validation, generated output, and follow-up steps live
 ## widget-plugin
 
 `widget-plugin` is the local Nx plugin in `tools/widget-plugin` that provides the `@workspace/widget-plugin:widget-library` generator.
-The generator requires a registered `--project` and domain `--group`, validates the project registry, domain group registry and shared widget inventory, derives the grouped path, scaffolds a widget remote under `apps/widgets/<domain>/<widget-group>/<name>`, allocates the next free widget port from the inventory, writes a default experiment lifecycle record and writes remote configuration, standalone preview, persisted state scaffold, widget `storybook/` stories and mocks, ownership tags and documentation without editing host files; see [widget-library.md](./widget-library.md).
+The generator requires a registered `--project` and domain `--group`, validates the project registry, domain group registry and shared widget inventory, derives the grouped path, scaffolds a widget remote under `apps/widgets/<domain>/<widget-group>/<name>`, allocates the next free widget port from the inventory, writes a default experiment lifecycle record and writes remote configuration, standalone preview, persisted state scaffold, widget `storybook/` stories, mocks, and docs, ownership tags and documentation without editing host files; see [widget-library.md](./widget-library.md).
 Create a widget remote with:
 
 ```sh

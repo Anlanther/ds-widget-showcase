@@ -23,11 +23,41 @@ It is an independent Module Federation remote under `apps/widgets/core/messaging
 - Saved state hydrates before the widget mounts; a saved empty list remains authoritative over the default state.
 - The widget records messages it received while mounted and subscribed; messages published while the widget was unmounted are not captured retroactively.
 
+## Features
+
+- Shows the current app channel and lets users choose which catalog message types to subscribe to.
+- Uses `subscribeMany` so changing chips replaces subscriptions and unselected types stop arriving.
+- Displays received messages newest first with type badge, text, timestamp, and sender identity.
+- Persists selected subscriptions and up to 40 received messages through the generic widget state service.
+- Clears received messages with an explicit action that saves an empty message list.
+
+## Design system components
+
+| Package                 | Class          | Selector         |
+| ----------------------- | -------------- | ---------------- |
+| `@design-system/pipes`  | `DsDatePipe`   | `dsDate` pipe    |
+| `@design-system/ui`     | `DsBadge`      | `ds-badge`       |
+| `@design-system/ui`     | `DsButton`     | `ds-button`      |
+| `@design-system/ui`     | `DsCard`       | `ds-card`        |
+| `@design-system/ui`     | `DsEmptyState` | `ds-empty-state` |
+| `@design-system/forms`  | `DsChipList`   | `ds-chip-list`   |
+| `@design-system/layout` | `DsInline`     | `ds-inline`      |
+
+## Custom components
+
+| Component               | Path                                                       | Purpose                                                                                 |
+| ----------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `ReceiveMessage`        | `src/app/receive-message.ts`                               | Widget shell that syncs interop subscriptions from selected types and renders messages. |
+| `ReceiveMessageStore`   | `src/app/state/receive-message.store.ts`                   | Component-provided store using `PersistedWidgetState` for subscriptions and history.    |
+| `receive-message-state` | `src/app/state/receive-message-state.ts`                   | Parses persisted state, drops invalid entries, and assigns monotonic IDs.               |
+| `WidgetContent`         | `libs/widget-frame/src/lib/widget-frame/widget-content.ts` | Host frame content container.                                                           |
+
 ## Storybook
 
 Widget Storybook files live under [storybook](../storybook/) and render the real `ReceiveMessage` with `WidgetStoryHost` from `@workspace/storybook`.
-[receive-message.mocks.ts](../storybook/receive-message.mocks.ts) owns Receive Message story args, frame presets, and the `receive-message.host.onAction` Actions spy.
-[receive-message.stories.ts](../storybook/receive-message.stories.ts) surfaces the widget under `Widgets/Core/Messaging/Receive Message` with global autodocs, a `ResizableWidgetFrame` story, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, and `MobileViewport` stories.
+[storybook/docs](../storybook/docs/index.ts) splits the widget documentation content into section files composed by `index.ts` with `buildWidgetStoryDocs` from `@workspace/storybook`.
+[storybook/mocks](../storybook/mocks/index.ts) splits story args, presets, fixture interop messages, pending and failing interop providers, and the Actions spies into concept files re-exported through `index.ts`.
+[receive-message.stories.ts](../storybook/receive-message.stories.ts) surfaces the widget under `Widgets/Core/Messaging/Receive Message` with global autodocs, a `ResizableWidgetFrame` story, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, `MobileViewport`, `LoadingWorkspace`, `LoadingWindow`, `LoadingPreview`, `LoadingContent`, `MockData`, `ErrorWorkspace`, `ErrorWindow`, and `ContentError` stories.
 `ResizableWidgetFrame` exposes pixel `frameWidth` and `frameHeight` controls, a canvas drag-resize handle, independent `cols` and `rows` controls for the frame header size readout, and frame chrome controls so type chips, toolbar wrapping, and message scrolling can be inspected at different frame sizes.
 Host intents emitted by the widget content appear in Storybook's Actions panel through the mock `onAction` spy.
 Stories import the widget directly and need no backend or Module Federation runtime; root services run in memory and widget state stays session-only.
