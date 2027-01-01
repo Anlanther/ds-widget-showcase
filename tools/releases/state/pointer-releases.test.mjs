@@ -18,15 +18,15 @@ import {
     session,
 } from "./release-test-helpers.mjs";
 
-const ANALYST = ["team-investment-research"];
+const ANALYST = ["team-core"];
 
 function input(state, context, overrides = {}) {
     return {
         state,
         ...context,
         environment: "development",
-        projectId: "issuer-research",
-        releaseId: "issuer-research-1.2.0",
+        projectId: "showcase-examples",
+        releaseId: "showcase-examples-1.2.0",
         expectedRevision: 1,
         session: session("analyst", ANALYST),
         nowIso: NOW,
@@ -66,7 +66,7 @@ test("authorization helpers and pointer/catalogue candidates", () => {
     const pointer = buildPointerCandidate({
         pointer: { releaseId: "release-1" },
         environment: "development",
-        projectId: "issuer-research",
+        projectId: "showcase-examples",
         releaseId: "release-2",
         revision: 2,
         session: { user: { id: "alice" }, teams: ["team-b", "team-a"] },
@@ -123,33 +123,26 @@ test("authorization helpers and pointer/catalogue candidates", () => {
 
 test("promotion updates one project pointer and catalogue", () => {
     const { state, context } = fixtureContext();
-    const beforePortfolio = structuredClone(
-        state.releasePointers.environments.development.pointers.find(
-            (p) => p.projectId === "portfolio-exposure",
-        ),
-    );
     const promoted = promoteProjectRelease(
         input(state, context, {
-            releaseId: "issuer-research-1.3.0",
+            releaseId: "showcase-examples-1.1.0",
             reason: "Promote pilot build",
         }),
     );
     assert.equal(promoted.ok, true);
-    assert.equal(promoted.pointer.releaseId, "issuer-research-1.3.0");
+    assert.equal(promoted.pointer.releaseId, "showcase-examples-1.1.0");
     assert.equal(promoted.pointer.revision, 2);
-    assert.equal(promoted.pointer.previousReleaseId, "issuer-research-1.2.0");
+    assert.equal(promoted.pointer.previousReleaseId, "showcase-examples-1.2.0");
     assert.equal(promoted.catalogue.catalogueRevision, 2);
     assert.equal(
         promoted.catalogue.entries.find(
-            (entry) => entry.widgetType === "security-search",
+            (entry) => entry.widgetType === "core-grid",
         ).version,
-        "1.3.0",
+        "1.1.0",
     );
-    assert.deepEqual(
-        state.releasePointers.environments.development.pointers.find(
-            (p) => p.projectId === "portfolio-exposure",
-        ),
-        beforePortfolio,
+    assert.equal(
+        state.releasePointers.environments.development.pointers.length,
+        1,
     );
     assert.equal(state.releaseAudit.entries.at(-1).action, "promote");
 });
@@ -172,7 +165,7 @@ test("promotion validates environment, project, approval, revision and compatibi
     assert.equal(
         promoteProjectRelease({
             ...base,
-            session: session("outsider", ["team-core"]),
+            session: session("outsider", ["team-people-rewards"]),
         }).status,
         403,
     );
@@ -190,28 +183,20 @@ test("promotion validates environment, project, approval, revision and compatibi
             .status,
         409,
     );
-    assert.equal(
-        promoteProjectRelease(
-            input(state, context, {
-                projectId: "portfolio-exposure",
-                releaseId: "portfolio-exposure-1.1.0",
-            }),
-        ).status,
-        403,
-    );
+
     const incompatibleState = structuredClone(state);
     const incompatible = structuredClone(
         descriptorByRelease(
             configuration.releases,
-            "issuer-research",
-            "issuer-research-1.2.0",
+            "showcase-examples",
+            "showcase-examples-1.2.0",
         ),
     );
     incompatible.widgets[0].hostContractRange = "^9.0.0";
     incompatibleState.releases.descriptors =
         incompatibleState.releases.descriptors.map((descriptor) =>
-            descriptor.projectId === "issuer-research" &&
-            descriptor.releaseId === "issuer-research-1.2.0"
+            descriptor.projectId === "showcase-examples" &&
+            descriptor.releaseId === "showcase-examples-1.2.0"
                 ? incompatible
                 : descriptor,
         );
@@ -233,7 +218,7 @@ test("rollback restores only the failed project and validates the transition", (
     assert.equal(
         promoteProjectRelease(
             input(state, context, {
-                releaseId: "issuer-research-1.3.0",
+                releaseId: "showcase-examples-1.1.0",
                 session: analyst,
             }),
         ).ok,
@@ -243,23 +228,23 @@ test("rollback restores only the failed project and validates the transition", (
         rollbackProjectRelease(
             input(state, context, {
                 expectedRevision: 2,
-                failedReleaseId: "issuer-research-1.3.0",
+                failedReleaseId: "showcase-examples-1.1.0",
                 session: analyst,
                 ...overrides,
             }),
         );
     assert.equal(
-        rollback({ failedReleaseId: "issuer-research-1.2.0" }).status,
+        rollback({ failedReleaseId: "showcase-examples-1.2.0" }).status,
         409,
     );
     assert.equal(rollback({ expectedRevision: 1 }).status, 409);
     const rolledBack = rollback({ reason: "Smoke test regression" });
     assert.equal(rolledBack.ok, true);
-    assert.equal(rolledBack.pointer.releaseId, "issuer-research-1.2.0");
+    assert.equal(rolledBack.pointer.releaseId, "showcase-examples-1.2.0");
     assert.equal(rolledBack.pointer.revision, 3);
     assert.equal(
         rolledBack.catalogue.entries.find(
-            (entry) => entry.widgetType === "security-search",
+            (entry) => entry.widgetType === "core-grid",
         ).version,
         "1.2.0",
     );
@@ -273,7 +258,7 @@ test("rollback restores only the failed project and validates the transition", (
     assert.equal(
         rollbackProjectRelease(
             input(state, context, {
-                session: session("outsider", ["team-core"]),
+                session: session("outsider", ["team-people-rewards"]),
             }),
         ).status,
         403,
@@ -283,10 +268,10 @@ test("rollback restores only the failed project and validates the transition", (
     noPointerState.releasePointers.environments.development.pointers = [];
     assert.equal(
         rollbackProjectRelease(input(noPointerState, fresh.context)).error,
-        'No release pointer exists for project "issuer-research" in development.',
+        'No release pointer exists for project "showcase-examples" in development.',
     );
     assert.equal(
         rollbackProjectRelease(input(fresh.state, fresh.context)).error,
-        'Project "issuer-research" has no previous release to restore in development.',
+        'Project "showcase-examples" has no previous release to restore in development.',
     );
 });

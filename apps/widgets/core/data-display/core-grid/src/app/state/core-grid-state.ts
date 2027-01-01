@@ -1,4 +1,4 @@
-import type { Order } from "@order-service/order-service";
+import type { Order } from "@core-demo-service/core-demo-service";
 import type {
     WidgetHostInputs,
     WidgetStateService,

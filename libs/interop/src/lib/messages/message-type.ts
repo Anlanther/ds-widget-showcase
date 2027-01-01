@@ -2,7 +2,7 @@ export enum InteropMessageType {
     Info = "message.info",
     Warning = "message.warning",
     Alert = "message.alert",
-    ResearchInstrumentSelected = "research.instrument-selected.v1",
+    CoreDemo = "core.demo.v1",
 }
 
 export type TextInteropMessageType =
@@ -20,7 +20,7 @@ export const INTEROP_MESSAGE_TYPES: readonly InteropMessageType[] = [
     InteropMessageType.Info,
     InteropMessageType.Warning,
     InteropMessageType.Alert,
-    InteropMessageType.ResearchInstrumentSelected,
+    InteropMessageType.CoreDemo,
 ];
 
 export function isInteropMessageType(

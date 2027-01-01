@@ -15,8 +15,8 @@ const HOST_PROFILE = {
 
 function metadata(overrides = {}) {
     return {
-        type: "credit-ratings",
-        name: "Credit Ratings",
+        type: "core-chart",
+        name: "Core Chart",
         description: "Description",
         category: "Research",
         icon: "target",
@@ -76,8 +76,8 @@ test("validates capabilities, host compatibility and inventory alignment", () =>
     const inventory = {
         widgets: [
             {
-                projectId: "issuer-research",
-                container: "widgets_credit_ratings",
+                projectId: "showcase-examples",
+                container: "widgets_core_chart",
                 metadata: metadata(),
             },
         ],
@@ -86,15 +86,15 @@ test("validates capabilities, host compatibility and inventory alignment", () =>
     assert.deepEqual(
         validateInventoryAlignment(
             {
-                projectId: "issuer-research",
-                container: "widgets_credit_ratings",
+                projectId: "showcase-examples",
+                container: "widgets_core_chart",
                 ...metadata(),
             },
             {
-                projectId: "issuer-research",
-                widgetType: "credit-ratings",
-                container: "widgets_credit_ratings",
-                registry: new Map([["issuer-research", {}]]),
+                projectId: "showcase-examples",
+                widgetType: "core-chart",
+                container: "widgets_core_chart",
+                registry: new Map([["showcase-examples", {}]]),
                 inventory,
             },
         ),
@@ -108,7 +108,7 @@ test("validates capabilities, host compatibility and inventory alignment", () =>
         },
         {
             projectId: "other-project",
-            widgetType: "credit-ratings",
+            widgetType: "core-chart",
             container: "other_container",
             registry: new Map(),
             inventory,
@@ -116,8 +116,8 @@ test("validates capabilities, host compatibility and inventory alignment", () =>
     );
     for (const expected of [
         'projectId "other-project" is not registered in configuration/projects.',
-        'container must match the inventory container "widgets_credit_ratings".',
-        'widget entry name must match widget metadata ("Credit Ratings").',
+        'container must match the inventory container "widgets_core_chart".',
+        'widget entry name must match widget metadata ("Core Chart").',
         'message "unknown.v1" is not in the interop message catalog.',
     ]) {
         assert.ok(mismatched.includes(expected), expected);
@@ -185,7 +185,7 @@ test("validates widget entry fields, remote entries and metadata", () => {
         ],
         ["http://[", "remoteEntry must be an absolute URL."],
         [
-            "https://unapproved.example.com/releases/widgets/issuer-research/credit-ratings/1.0.0/remoteEntry.js",
+            "https://unapproved.example.com/releases/widgets/showcase-examples/core-chart/1.0.0/remoteEntry.js",
             'remoteEntry origin "https://unapproved.example.com" is not in the approved remote origins.',
         ],
     ]) {
@@ -193,7 +193,7 @@ test("validates widget entry fields, remote entries and metadata", () => {
             validateWidgetReleaseEntry(
                 { ...entry, remoteEntry },
                 options,
-            ).includes(`credit-ratings@1.0.0: ${expected}`),
+            ).includes(`core-chart@1.0.0: ${expected}`),
             expected,
         );
     }
@@ -207,12 +207,12 @@ test("validates widget entry fields, remote entries and metadata", () => {
     );
     assert.ok(
         metadataErrors.includes(
-            'credit-ratings@1.0.0: widget entry name must match widget metadata ("Credit Ratings").',
+            'core-chart@1.0.0: widget entry name must match widget metadata ("Core Chart").',
         ),
     );
     assert.ok(
         metadataErrors.includes(
-            'credit-ratings@1.0.0: message "unknown.message.v1" is not in the interop message catalog.',
+            'core-chart@1.0.0: message "unknown.message.v1" is not in the interop message catalog.',
         ),
     );
 });

@@ -38,7 +38,7 @@ When a widget renders loading, error, or empty content in place of its body, use
         [fill]="true"
         [framed]="true"
         [loading]="true"
-        heading="Order blotter"
+        heading="Core grid"
         description="Loading mock orders..."
     />
     } @else if (errorMessage()) {
@@ -56,7 +56,6 @@ When a widget renders loading, error, or empty content in place of its body, use
 - Loading states use `[loading]="true"` so the spinner replaces the icon tile. The spinner exposes the accessible label from `loadingLabel` with `role="status"`.
 - Give the state a heading that names the widget area and a description that states what is loading or why it failed.
 - Error states keep an explicit retry action inside the projected action slot.
-- Instrument-driven widgets use `wk-instrument-panel` with its `loading`, `errorMessage`, `emptyIcon`, `emptyHeading`, `emptyDescription`, `loadingHeading`, `loadingDescription` and `retry` inputs instead of repeating the states in each widget; see [instrument.md](../libs/widget-kit/instrument/docs/instrument.md).
 - `ds-empty-state` inputs and density behavior are documented in [design-system-components-containers.md](../libs/design-system/ui/docs/design-system-components-containers.md).
 
 ## Specialized loading presentations

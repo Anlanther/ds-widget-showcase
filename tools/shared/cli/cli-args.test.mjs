@@ -102,7 +102,7 @@ test("supports aliases, inline values and repeated selection tokens", () => {
                 "--environment=preview",
                 "--domains=core",
                 "--domain",
-                "investment-research",
+                "core",
                 "--plan",
                 "plan.json",
                 "--json",
@@ -112,7 +112,7 @@ test("supports aliases, inline values and repeated selection tokens", () => {
         ),
         {
             environment: "preview",
-            selection: { domain: "core,investment-research" },
+            selection: { domain: "core,core" },
             version: "",
             plan: "plan.json",
             json: true,

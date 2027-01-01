@@ -30,10 +30,6 @@ const WIDGET_STORY_TITLES = [
     "Widgets/Core/Messaging/Message Logger",
     "Widgets/Core/Messaging/Receive Message",
     "Widgets/Core/Messaging/Send Message",
-    "Widgets/Investment Research/Issuer Research/Credit Ratings",
-    "Widgets/Investment Research/Issuer Research/Security Search",
-    "Widgets/Portfolio Management/Portfolio Analysis/Portfolio Exposure",
-    "Widgets/Trading Execution/Order Management/Order Blotter",
 ] as const;
 
 interface StorybookIndex {

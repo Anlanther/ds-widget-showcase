@@ -12,7 +12,7 @@ The `INTEROP_MESSAGE_CATALOG` record is typed by `InteropMessageType`, so adding
 | `InteropMessageType.Info`                       | `message.info`                    | `InfoMessagePayload`                | `{ readonly text: string }`                                              | `info`    | General information for subscribers.                                 |
 | `InteropMessageType.Warning`                    | `message.warning`                 | `WarningMessagePayload`             | `{ readonly text: string }`                                              | `warning` | Something subscribers should review.                                 |
 | `InteropMessageType.Alert`                      | `message.alert`                   | `AlertMessagePayload`               | `{ readonly text: string }`                                              | `danger`  | Urgent message for subscribers.                                      |
-| `InteropMessageType.ResearchInstrumentSelected` | `research.instrument-selected.v1` | `ResearchInstrumentSelectedPayload` | `{ readonly scheme: "showcase-fixture"; readonly instrumentId: string }` | `info`    | Selects a research instrument identifier for subscribers to resolve. |
+| `InteropMessageType.CoreDemo`                   | `core.demo.v1`                    | `CoreDemoPayload`                   | `{ readonly source: "core-grid" \| "core-chart"; readonly topic: string; readonly detail: string }` | `info`    | Structured core demo message for reference and messaging inspection. |
 
 `INTEROP_MESSAGE_TYPES` lists the enum members in display order and is used by widgets that offer or subscribe to multiple types.
 `INTEROP_TEXT_MESSAGE_TYPES` lists only the text-payload message types for widgets such as Send Message, and `isTextInteropMessageType()` validates those selections.
@@ -62,23 +62,30 @@ channel.publish(
 );
 ```
 
-## `research.instrument-selected.v1`
+## `core.demo.v1`
 
-`InteropMessageType.ResearchInstrumentSelected` carries a `ResearchInstrumentSelectedPayload` with a `scheme` of `showcase-fixture` and a non-empty `instrumentId` string.
-Its catalog definition uses the label `Instrument selected`, the icon `search`, severity `info`, and the description `Selects a research instrument identifier for subscribers to resolve.`
-Validate untrusted payloads with `isResearchInstrumentSelectedPayload()` before resolving the identifier through a domain service.
-Publish only the identifier scheme and instrument identifier; never publish holdings, ratings, exposures, or entitlements on the channel.
-Private channel routing resolves `private:<appId>:<workspaceId>`, so independent workspaces in the same app do not share private research context; select a shared colour when a workflow intentionally spans workspaces or apps.
+`InteropMessageType.CoreDemo` carries a `CoreDemoPayload` with a `source` of `core-grid` or `core-chart`, a non-empty `topic` string and a non-empty `detail` string.
+Its catalog definition uses the label `Core demo`, the icon `sparkles`, severity `info`, and the description `Structured core demo message for reference and messaging inspection.`
+Validate untrusted payloads with `isCoreDemoPayload()` before using their fields.
+The core grid and core chart widgets publish demo events with this contract as the reference pattern for future structured widget messages.
 
 ```ts
-import { InteropMessageType, createInteropMessage } from "@interop/interop";
+import {
+    InteropMessageType,
+    createInteropMessage,
+    isCoreDemoPayload,
+} from "@interop/interop";
 
-channel.publish(
-    createInteropMessage(InteropMessageType.ResearchInstrumentSelected, {
-        scheme: "showcase-fixture",
-        instrumentId: "instrument-001",
-    }),
-);
+const payload = {
+    source: "core-grid",
+    topic: "cell-action",
+    detail: "Grid action on ORD-2026-1001",
+} as const;
+if (isCoreDemoPayload(payload)) {
+    channel.publish(
+        createInteropMessage(InteropMessageType.CoreDemo, payload),
+    );
+}
 ```
 
 ## Catalog metadata

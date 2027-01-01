@@ -28,7 +28,7 @@ Core Grid has a single state domain, so the store and helpers live directly unde
 - `CoreGridStore` ([core-grid.store.ts](../src/app/state/core-grid.store.ts)) owns mode, editable orders `resource()`, `GridEditController`, `GridInfiniteQueryController`, bulk edit drafts, column specs, placement grid keys, and initial grid state; it derives symbol header toggle state from column specs and indexes specs by column id for validation.
 - `CoreGridGridSession` ([core-grid-grid-session.ts](../src/app/state/core-grid-grid-session.ts)) exposes imperative AG Grid access and delegates to `CoreGridEditableSession` and `CoreGridServerSession`, each binding its grid API and `GridStateController`, row transactions, column definition and visibility application, and density refresh.
 - [core-grid-bulk-edit.ts](../src/app/state/core-grid-bulk-edit.ts) holds bulk validation and defaults; [core-grid-columns.ts](../src/app/state/core-grid-columns.ts) holds editable gating, edit-mode classes, symbol header toggling, and column definition resolution; [core-grid-state.ts](../src/app/state/core-grid-state.ts) holds placement grid keys, initial state, and column-spec restoration.
-- [order-edit.mapper.ts](../src/app/state/order-edit.mapper.ts) maps edits to `OrderService` updates; [order-query.mapper.ts](../src/app/state/order-query.mapper.ts) translates AG Grid filters, sorts, and pages.
+- [order-edit.mapper.ts](../src/app/state/order-edit.mapper.ts) maps edits to `CoreDemoService` updates; [order-query.mapper.ts](../src/app/state/order-query.mapper.ts) translates AG Grid filters, sorts, and pages.
 - [core-grid.grid.constants.ts](../src/app/constants/core-grid.grid.constants.ts) holds modules, server column definitions, the default column definition, row ID getter, and overlay selector; [core-grid.model.ts](../src/app/models/core-grid.model.ts) holds state interfaces and bulk edit plan types.
 
 ## Modes and modules
@@ -59,12 +59,12 @@ Editable status, quantity, and limit price columns show shared editable cell and
 Cell and bulk editing are unavailable outside edit mode, and switching away from the editable grid leaves edit mode.
 The edit bar holds the Simulate save failure toggle, bulk column selector, bulk value input, and Apply to loaded rows button while editing, plus always-available column definition and visibility toggles.
 
-Simulate query failure forwards `OrderQueryOptions.simulateFailure` to `OrderService.listOrders()` and `OrderService.listOrdersPage()`, reloading the orders resource in editable mode or refreshing the server query in server mode to show the matching error banner with Retry; clearing it lets Retry recover the current mode.
+Simulate query failure forwards `OrderQueryOptions.simulateFailure` to `CoreDemoService.listOrders()` and `CoreDemoService.listOrdersPage()`, reloading the orders resource in editable mode or refreshing the server query in server mode to show the matching error banner with Retry; clearing it lets Retry recover the current mode.
 The editable grid wires `(cellValueChanged)` through `CoreGridGridSession` into `CoreGridStore`, which records single-cell edits in `GridEditController`.
 `[invalidEditValueMode]="'block'"` keeps invalid inline edits open with `ag-cell-editing-error` and `aria-invalid="true"`; the inline status editor uses AG Grid's provided select editor from the spec's option values.
 
 Bulk editing targets one selected column and applies only to rows whose value differs; quantity is validated between 1 and 1,000,000 and status against the status values before edits apply.
-Save sends collected changes to `OrderService.saveOrders()`:
+Save sends collected changes to `CoreDemoService.saveOrders()`:
 
 - Success shows a saved banner, reloads client rows, and refreshes the server query.
 - Failure shows the service error, reverts affected rows to committed values, clears pending edits, and sends `HostCommandType.NotificationShow` through `HostCommandService` with an `onAction` notify fallback.
@@ -74,9 +74,9 @@ Column visibility editing hides and shows the instrument column with `applyGridC
 
 ## Server paging, sorting, and filtering
 
-The server-paged grid uses `GridInfiniteQueryController` with `OrderService.listOrdersPage()` and a default page size of 5 rows, so the 8-order fixture spans two pages.
+The server-paged grid uses `GridInfiniteQueryController` with `CoreDemoService.listOrdersPage()` and a default page size of 5 rows, so the 8-order fixture spans two pages.
 AG Grid supplies the active sort and filter models to the datasource; the widget translates them with `translateAgGridFilterModel()` and maps them to typed order filters and sorts.
-`OrderService.listOrdersPage()` filters and sorts the full in-memory order set before slicing the requested page, so filtering by a value on page two returns the correct total and rows.
+`CoreDemoService.listOrdersPage()` filters and sorts the full in-memory order set before slicing the requested page, so filtering by a value on page two returns the correct total and rows.
 An error banner with Retry appears when a query cannot be translated or the service fails; the Simulate query failure toggle exercises this state and its recovery in the standalone preview.
 
 Navigation uses `ds-paginator` bound to the controller's total, page index, and page size.
@@ -90,7 +90,7 @@ Saved view state and column definitions are read from `WidgetStateService` throu
 The editable and server sessions own their `GridStateController` instances, inject `WidgetStateService`, debounce tracked view changes including column order, and flush synchronously on mode switches and destruction.
 Removing the widget from a workspace prunes its widget and grid state through showcase's `WidgetStateStore`.
 
-Action cells use the shared Broadcast action renderer; clicking Broadcast publishes an `InteropMessageType.Info` message with the row reference through `injectInterop()` and emits a `notify` widget action.
+Action cells use the shared Broadcast action renderer; clicking Broadcast publishes a structured `InteropMessageType.CoreDemo` message with `core.demo.v1` payload containing the row reference through `injectInterop()` and emits a `notify` widget action.
 Clicking a non-action cell in either grid executes `HostCommandType.WidgetDialogOpen` through `HostCommandService` to open `core-chart` in a host-owned dialog with title `Order <reference>`, `orderId`, `reference`, `instrumentId`, and `symbol` in `context`, and a `760` by `560` size.
 Action-column clicks and clicks while edit mode is active are ignored; a failed host command surfaces through `host().onAction({ type: "notify", message: result.reason })`.
 See [widget-dialogs.md](../../../../../../apps/showcase/docs/widget-dialogs.md).

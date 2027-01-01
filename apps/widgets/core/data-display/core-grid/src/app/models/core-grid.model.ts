@@ -1,4 +1,4 @@
-import type { OrderStatus } from "@order-service/order-service";
+import type { OrderStatus } from "@core-demo-service/core-demo-service";
 
 export type CoreGridMode = "editable" | "server";
 

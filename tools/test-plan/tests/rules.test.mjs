@@ -18,13 +18,38 @@ const CORE_GRID_TARGET = {
 function shellReadModel() {
     return createReadModel({
         suites: [
-            createSuite("shell", { owners: ["showcase-examples"], specs: ["tests/shell/workbench-layout.spec.ts", "tests/shell/admin-tabs.spec.ts"] }),
-            createSuite("mobile", { owners: ["showcase-examples"], specs: ["tests/shell/mobile.spec.ts"] }),
-            createSuite("catalog", { owners: ["showcase-examples"], specs: ["tests/catalog/app-catalog.spec.ts"] }),
-            createSuite("interop", { owners: ["showcase-examples"], specs: ["tests/interop/interop.spec.ts"] }),
-            createSuite("visual", { owners: ["showcase-examples"], tier: "visual", specs: ["tests/visual/showcase.visual.spec.ts"] }),
-            createSuite("widget-lifecycle", { owners: ["showcase-examples"], specs: ["tests/widgets/widget-lifecycle.spec.ts"] }),
-            createSuite("widgets-core-grid", { owners: ["widgets-core-grid"], specs: ["tests/widgets/core-grid.spec.ts"] }),
+            createSuite("shell", {
+                owners: ["showcase-examples"],
+                specs: [
+                    "tests/shell/workbench-layout.spec.ts",
+                    "tests/shell/admin-tabs.spec.ts",
+                ],
+            }),
+            createSuite("mobile", {
+                owners: ["showcase-examples"],
+                specs: ["tests/shell/mobile.spec.ts"],
+            }),
+            createSuite("catalog", {
+                owners: ["showcase-examples"],
+                specs: ["tests/catalog/app-catalog.spec.ts"],
+            }),
+            createSuite("interop", {
+                owners: ["showcase-examples"],
+                specs: ["tests/interop/interop.spec.ts"],
+            }),
+            createSuite("visual", {
+                owners: ["showcase-examples"],
+                tier: "visual",
+                specs: ["tests/visual/showcase.visual.spec.ts"],
+            }),
+            createSuite("widget-lifecycle", {
+                owners: ["showcase-examples"],
+                specs: ["tests/widgets/widget-lifecycle.spec.ts"],
+            }),
+            createSuite("widgets-core-grid", {
+                owners: ["widgets-core-grid"],
+                specs: ["tests/widgets/core-grid.spec.ts"],
+            }),
         ],
         widgetE2eTargets: [CORE_GRID_TARGET],
     });
@@ -78,12 +103,19 @@ test("shared test infrastructure and workflow paths classify", () => {
         const plan = planFor(model, [changed]);
         assert.deepEqual(suiteIds(plan), suiteIds(all), changed);
         assert.deepEqual(plan.widgetE2e, all.widgetE2e, changed);
-        assert.ok(plan.reasons.includes(`${changed} changes shared test or CI infrastructure -> shell`), changed);
+        assert.ok(
+            plan.reasons.includes(
+                `${changed} changes shared test or CI infrastructure -> shell`,
+            ),
+            changed,
+        );
     }
     const workflow = planFor(model, [".github/workflows/ci.yml"]);
     assert.deepEqual(workflow.suites, []);
     assert.deepEqual(workflow.widgetE2e, []);
-    assert.deepEqual(workflow.reasons, [".github/workflows/ci.yml -> workflow only"]);
+    assert.deepEqual(workflow.reasons, [
+        ".github/workflows/ci.yml -> workflow only",
+    ]);
 });
 
 test("global workspace configuration changes select the full set", () => {
@@ -91,13 +123,18 @@ test("global workspace configuration changes select the full set", () => {
     const all = planFor(model, [], true);
     for (const changed of [
         "configuration/ports/ports.json",
-        "configuration/projects/issuer-research.json",
+        "configuration/projects/showcase-examples.json",
         "configuration/domains/core.json",
         "apps/showcase/public/module-federation.manifest.json",
     ]) {
         const plan = planFor(model, [changed]);
         assert.deepEqual(suiteIds(plan), suiteIds(all), changed);
-        assert.ok(plan.reasons.includes(`${changed} changes global workspace identity or inventory -> shell`), changed);
+        assert.ok(
+            plan.reasons.includes(
+                `${changed} changes global workspace identity or inventory -> shell`,
+            ),
+            changed,
+        );
     }
 });
 
@@ -105,13 +142,18 @@ test("known spec paths select only their own suite", () => {
     const changed = "tests/widgets/core-grid.spec.ts";
     const plan = planFor(baseReadModel(), [changed]);
     assert.deepEqual(suiteIds(plan), ["widgets-core-grid"]);
-    assert.deepEqual(plan.reasons, [`${changed} changed directly -> widgets-core-grid`]);
+    assert.deepEqual(plan.reasons, [
+        `${changed} changed directly -> widgets-core-grid`,
+    ]);
 });
 
 test("lifecycle record changes select owning widget project and lifecycle suite", () => {
     const model = baseReadModel();
     const known = planFor(model, ["configuration/widgets/grid.json"]);
-    assert.deepEqual(suiteIds(known), ["widget-lifecycle", "widgets-core-grid"]);
+    assert.deepEqual(suiteIds(known), [
+        "widget-lifecycle",
+        "widgets-core-grid",
+    ]);
     assert.deepEqual(known.reasons, [
         "configuration/widgets/grid.json changes lifecycle record (widgets-core-grid) -> widgets-core-grid",
         "configuration/widgets/grid.json changes lifecycle record (tests/widgets/widget-lifecycle.spec.ts) -> widget-lifecycle",
@@ -122,7 +164,10 @@ test("lifecycle record changes select owning widget project and lifecycle suite"
         "configuration/widgets/unknown.json changes lifecycle record (tests/widgets/widget-lifecycle.spec.ts) -> widget-lifecycle",
     ]);
     const nonJson = planFor(model, ["configuration/widgets/notes.md"]);
-    assert.equal(nonJson.reasons[0], "configuration/widgets/notes.md is an unknown path -> deployment");
+    assert.equal(
+        nonJson.reasons[0],
+        "configuration/widgets/notes.md is an unknown path -> deployment",
+    );
 });
 
 test("tooling paths classify deployment, release, runtime and pure tooling", () => {
@@ -139,7 +184,9 @@ test("tooling paths classify deployment, release, runtime and pure tooling", () 
 
     const release = planFor(model, ["tools/releases/publish-release.mjs"]);
     assert.deepEqual(suiteIds(release), ["release"]);
-    assert.deepEqual(release.reasons, ["tools/releases/publish-release.mjs changes release tooling -> release"]);
+    assert.deepEqual(release.reasons, [
+        "tools/releases/publish-release.mjs changes release tooling -> release",
+    ]);
 
     for (const changed of [
         "tools/local-backend/server.mjs",
@@ -152,7 +199,12 @@ test("tooling paths classify deployment, release, runtime and pure tooling", () 
         const plan = planFor(model, [changed]);
         assert.deepEqual(suiteIds(plan), suiteIds(all), changed);
         assert.deepEqual(plan.widgetE2e, all.widgetE2e, changed);
-        assert.ok(plan.reasons.includes(`${changed} changes runtime tooling -> shell`), changed);
+        assert.ok(
+            plan.reasons.includes(
+                `${changed} changes runtime tooling -> shell`,
+            ),
+            changed,
+        );
     }
 
     for (const changed of [
@@ -173,8 +225,14 @@ test("tooling paths classify deployment, release, runtime and pure tooling", () 
         assert.deepEqual(plan.reasons, [`${changed} -> tooling only`], changed);
     }
 
-    const deployTest = planFor(model, ["tools/deploy/cli-entrypoints.test.mjs"]);
-    assert.deepEqual(suiteIds(deployTest), ["deployment", "release", "storybook"]);
+    const deployTest = planFor(model, [
+        "tools/deploy/cli-entrypoints.test.mjs",
+    ]);
+    assert.deepEqual(suiteIds(deployTest), [
+        "deployment",
+        "release",
+        "storybook",
+    ]);
     const docsTest = planFor(model, ["tools/docs-check/check-docs.test.mjs"]);
     assert.deepEqual(docsTest.suites, []);
 });
@@ -185,19 +243,36 @@ test("shell and workbench changes select shell suites without widget targets", (
         "apps/showcase/src/app/features/workbench/workspace-page.ts",
     ]) {
         const plan = planFor(shellReadModel(), [changed]);
-        assert.deepEqual(suiteIds(plan), ["catalog", "interop", "mobile", "shell", "visual", "widget-lifecycle"], changed);
+        assert.deepEqual(
+            suiteIds(plan),
+            [
+                "catalog",
+                "interop",
+                "mobile",
+                "shell",
+                "visual",
+                "widget-lifecycle",
+            ],
+            changed,
+        );
         assert.deepEqual(plan.widgetE2e, [], changed);
         const reason = `${changed} changes the shell or workbench`;
-        assert.deepEqual(plan.reasons, [
-            `${reason} -> shell`,
-            `${reason} -> mobile`,
-            `${reason} -> visual`,
-            `${reason} -> catalog`,
-            `${reason} -> interop`,
-            `${reason} -> widget-lifecycle`,
-        ], changed);
+        assert.deepEqual(
+            plan.reasons,
+            [
+                `${reason} -> shell`,
+                `${reason} -> mobile`,
+                `${reason} -> visual`,
+                `${reason} -> catalog`,
+                `${reason} -> interop`,
+                `${reason} -> widget-lifecycle`,
+            ],
+            changed,
+        );
     }
-    const nested = planFor(shellReadModel(), ["apps/showcase/src/app/shell/components/shell-tabs/shell-tabs.ts"]);
+    const nested = planFor(shellReadModel(), [
+        "apps/showcase/src/app/shell/components/shell-tabs/shell-tabs.ts",
+    ]);
     assert.ok(suiteIds(nested).includes("shell"));
 });
 
@@ -205,8 +280,16 @@ test("host and shared runtime changes select impacted and visual suites plus wid
     const model = baseReadModel();
     const changed = "apps/showcase/src/main.ts";
     const plan = planFor(model, [changed]);
-    assert.deepEqual(suiteIds(plan), ["shell", "visual", "widget-lifecycle", "widgets-core-grid"]);
-    assert.deepEqual(plan.widgetE2e.map((target) => target.projectName), ["widgets-core-grid"]);
+    assert.deepEqual(suiteIds(plan), [
+        "shell",
+        "visual",
+        "widget-lifecycle",
+        "widgets-core-grid",
+    ]);
+    assert.deepEqual(
+        plan.widgetE2e.map((target) => target.projectName),
+        ["widgets-core-grid"],
+    );
     const reason = `${changed} changes the host or shared runtime`;
     assert.deepEqual(plan.reasons, [
         `${reason} -> shell`,
@@ -224,8 +307,16 @@ test("host and shared runtime changes select impacted and visual suites plus wid
         "libs/date-service/src/index.ts",
     ]) {
         const sharedPlan = planFor(model, [changed]);
-        assert.deepEqual(suiteIds(sharedPlan), ["shell", "visual", "widget-lifecycle", "widgets-core-grid"], changed);
-        assert.deepEqual(sharedPlan.widgetE2e.map((target) => target.projectName), ["widgets-core-grid"], changed);
+        assert.deepEqual(
+            suiteIds(sharedPlan),
+            ["shell", "visual", "widget-lifecycle", "widgets-core-grid"],
+            changed,
+        );
+        assert.deepEqual(
+            sharedPlan.widgetE2e.map((target) => target.projectName),
+            ["widgets-core-grid"],
+            changed,
+        );
     }
 
     for (const changed of [
@@ -239,14 +330,21 @@ test("host and shared runtime changes select impacted and visual suites plus wid
         const wide = planFor(model, [changed]);
         assert.ok(suiteIds(wide).includes("shell"), changed);
         assert.ok(suiteIds(wide).includes("widgets-core-grid"), changed);
-        assert.ok(wide.widgetE2e.some((target) => target.projectName === "widgets-core-grid"), changed);
+        assert.ok(
+            wide.widgetE2e.some(
+                (target) => target.projectName === "widgets-core-grid",
+            ),
+            changed,
+        );
     }
 
     const shellOnly = planFor(
         createReadModel({
             suites: [
                 createSuite("shell", { owners: ["showcase-examples"] }),
-                createSuite("widgets-core-grid", { owners: ["widgets-core-grid"] }),
+                createSuite("widgets-core-grid", {
+                    owners: ["widgets-core-grid"],
+                }),
             ],
             widgetE2eTargets: [CORE_GRID_TARGET],
         }),
@@ -262,14 +360,19 @@ test("release surface changes select only release-tier suites", () => {
     const plan = planFor(baseReadModel(), [changed]);
     assert.deepEqual(suiteIds(plan), ["release"]);
     assert.deepEqual(plan.widgetE2e, []);
-    assert.deepEqual(plan.reasons, [`${changed} changes the release surface -> release`]);
+    assert.deepEqual(plan.reasons, [
+        `${changed} changes the release surface -> release`,
+    ]);
 });
 
 test("widget directory changes select owning project suites and local e2e target", () => {
     const changed = "apps/widgets/core/data-display/core-grid/src/index.ts";
     const plan = planFor(baseReadModel(), [changed]);
     assert.deepEqual(suiteIds(plan), ["widgets-core-grid"]);
-    assert.deepEqual(plan.widgetE2e.map((target) => target.projectName), ["widgets-core-grid"]);
+    assert.deepEqual(
+        plan.widgetE2e.map((target) => target.projectName),
+        ["widgets-core-grid"],
+    );
     const reason = `${changed} changes widget apps/widgets/core/data-display/core-grid`;
     assert.deepEqual(plan.reasons, [
         `${reason} (widgets-core-grid) -> widgets-core-grid`,
@@ -292,34 +395,54 @@ test("shared package changes select consumer suites or fall back to owner suites
 });
 
 test("library directory changes select owning project suites", () => {
-    const changed = "libs/research-service/src/index.ts";
+    const changed = "libs/core-demo-service/src/index.ts";
     const plan = planFor(
         createReadModel({
-            suites: [createSuite("interop", { owners: ["issuer-research"], specs: ["tests/interop/interop.spec.ts"] })],
+            suites: [
+                createSuite("interop", {
+                    owners: ["showcase-examples"],
+                    specs: ["tests/interop/interop.spec.ts"],
+                }),
+            ],
             projectsByDirectory: [
-                ["libs/research-service", "issuer-research"],
-                ["libs/research-service-extra", "issuer-research-extra"],
+                ["libs/core-demo-service", "showcase-examples"],
+                ["libs/core-demo-service-extra", "showcase-examples-extra"],
             ],
         }),
         [changed],
     );
     assert.deepEqual(suiteIds(plan), ["interop"]);
-    assert.deepEqual(plan.reasons, [`${changed} changes library libs/research-service (issuer-research) -> interop`]);
+    assert.deepEqual(plan.reasons, [
+        `${changed} changes library libs/core-demo-service (showcase-examples) -> interop`,
+    ]);
 });
 
 test("unclassified paths fail closed to the full set", () => {
     const model = baseReadModel();
     const all = planFor(model, [], true);
     const cases = [
-        ["tests/custom/extra.spec.ts", "tests/custom/extra.spec.ts is an unclassified test path"],
-        ["configuration/apps/unknown/readme.json", "configuration/apps/unknown/readme.json changes app configuration"],
-        ["some/unclassified/file.ts", "some/unclassified/file.ts is an unknown path"],
+        [
+            "tests/custom/extra.spec.ts",
+            "tests/custom/extra.spec.ts is an unclassified test path",
+        ],
+        [
+            "configuration/apps/unknown/readme.json",
+            "configuration/apps/unknown/readme.json changes app configuration",
+        ],
+        [
+            "some/unclassified/file.ts",
+            "some/unclassified/file.ts is an unknown path",
+        ],
     ];
     for (const [changed, reason] of cases) {
         const plan = planFor(model, [changed]);
         assert.deepEqual(suiteIds(plan), suiteIds(all), changed);
         assert.deepEqual(plan.widgetE2e, all.widgetE2e, changed);
         assert.ok(plan.reasons.includes(`${reason} -> shell`), changed);
-        assert.equal(plan.reasons.length, all.suites.length + all.widgetE2e.length, changed);
+        assert.equal(
+            plan.reasons.length,
+            all.suites.length + all.widgetE2e.length,
+            changed,
+        );
     }
 });

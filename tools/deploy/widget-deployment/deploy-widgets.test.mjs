@@ -60,7 +60,7 @@ function snapshotDirectory(directory) {
 function issuerPlan() {
     return buildWidgetDeploymentPlan({
         environment: "mock",
-        selection: { project: "issuer-research" },
+        selection: { project: "showcase-examples" },
         version: "2.0.0-mock.9",
         reason: "Mock publisher test",
         env: {},
@@ -73,16 +73,29 @@ test("mock publisher writes manifest, proposed descriptor and staged assets with
     withTempDirectory((tempRoot) => {
         const buildRoot = path.join(tempRoot, "build");
         const outputRoot = path.join(tempRoot, "output");
-        const creditRatingsDirectory = writeWidgetBuild(
-            buildRoot,
-            "credit-ratings",
-            "<html>credit-ratings</html>",
+        const widgetTypes = [
+            "core-chart",
+            "core-chat",
+            "core-doc-viewer",
+            "core-filter",
+            "core-grid",
+            "message-logger",
+            "receive-message",
+            "send-message",
+            "showcase-console",
+        ];
+        const buildDirectories = Object.fromEntries(
+            widgetTypes.map((widgetType) => [
+                widgetType,
+                writeWidgetBuild(
+                    buildRoot,
+                    widgetType,
+                    `<html>${widgetType}</html>`,
+                ),
+            ]),
         );
-        const securitySearchDirectory = writeWidgetBuild(
-            buildRoot,
-            "security-search",
-            "<html>security-search</html>",
-        );
+        const creditRatingsDirectory = buildDirectories["core-chart"];
+        const securitySearchDirectory = buildDirectories["core-grid"];
         const releasesBefore = snapshotDirectory(
             path.join(workspaceRoot, "configuration", "releases"),
         );
@@ -93,7 +106,7 @@ test("mock publisher writes manifest, proposed descriptor and staged assets with
         const plan = issuerPlan();
         const result = deployProjectWidgets({
             plan,
-            projectId: "issuer-research",
+            projectId: "showcase-examples",
             environment: "mock",
             env: {
                 GITHUB_REPOSITORY: "owner/repository",
@@ -111,15 +124,18 @@ test("mock publisher writes manifest, proposed descriptor and staged assets with
         );
         assert.equal(manifest.environment, "mock");
         assert.equal(manifest.publisher, "mock");
-        assert.equal(manifest.projectId, "issuer-research");
-        assert.equal(manifest.domainId, "investment-research");
-        assert.equal(manifest.releaseId, "issuer-research-2.0.0-mock.9");
+        assert.equal(manifest.projectId, "showcase-examples");
+        assert.equal(manifest.domainId, "core");
+        assert.equal(manifest.releaseId, "showcase-examples-2.0.0-mock.9");
         assert.equal(manifest.version, "2.0.0-mock.9");
         assert.equal(manifest.buildCommit, "abcdef1234567");
         assert.equal(manifest.generatedAt, "2026-12-27T01:02:03.000Z");
         assert.equal(manifest.reason, "Mock publisher test");
         assert.deepEqual(manifest.requiredIntegrationSuites, [
+            "tests/shell/workbench-layout.spec.ts",
+            "tests/shell/admin-tabs.spec.ts",
             "tests/interop/interop.spec.ts",
+            "tests/widgets/widget-state.spec.ts",
         ]);
         assert.equal(manifest.run.runId, "123");
         assert.equal(
@@ -132,10 +148,10 @@ test("mock publisher writes manifest, proposed descriptor and staged assets with
         );
         assert.deepEqual(
             manifest.widgets.map((widget) => widget.widgetType),
-            ["credit-ratings", "security-search"],
+            widgetTypes,
         );
         const creditManifest = manifest.widgets.find(
-            (widget) => widget.widgetType === "credit-ratings",
+            (widget) => widget.widgetType === "core-chart",
         );
         assert.equal(
             creditManifest.digest,
@@ -143,10 +159,10 @@ test("mock publisher writes manifest, proposed descriptor and staged assets with
         );
         assert.equal(
             creditManifest.plannedRemoteEntry,
-            "https://widgets.mock.invalid/widgets/mock/issuer-research/credit-ratings/2.0.0-mock.9/remoteEntry.js",
+            "https://widgets.mock.invalid/widgets/mock/showcase-examples/core-chart/2.0.0-mock.9/remoteEntry.js",
         );
         const securityManifest = manifest.widgets.find(
-            (widget) => widget.widgetType === "security-search",
+            (widget) => widget.widgetType === "core-grid",
         );
         assert.equal(
             securityManifest.digest,
@@ -156,9 +172,9 @@ test("mock publisher writes manifest, proposed descriptor and staged assets with
             fs.existsSync(
                 path.join(
                     outputRoot,
-                    "issuer-research",
+                    "showcase-examples",
                     "widgets",
-                    "credit-ratings",
+                    "core-chart",
                     "2.0.0-mock.9",
                     "index.html",
                 ),
@@ -169,24 +185,24 @@ test("mock publisher writes manifest, proposed descriptor and staged assets with
             fs.readFileSync(result.descriptorPath, "utf8"),
         );
         assert.equal(descriptor.schemaVersion, 1);
-        assert.equal(descriptor.projectId, "issuer-research");
-        assert.equal(descriptor.releaseId, "issuer-research-2.0.0-mock.9");
+        assert.equal(descriptor.projectId, "showcase-examples");
+        assert.equal(descriptor.releaseId, "showcase-examples-2.0.0-mock.9");
         assert.equal(descriptor.buildCommit, "abcdef1234567");
         assert.deepEqual(descriptor.testEvidence, []);
-        assert.equal(descriptor.widgets.length, 2);
+        assert.equal(descriptor.widgets.length, 9);
         assert.equal(
             descriptor.widgets[0].digest,
             computeDirectoryDigest(creditRatingsDirectory),
         );
         assert.equal(
             descriptor.widgets[0].remoteEntry,
-            "https://widgets.mock.invalid/widgets/mock/issuer-research/credit-ratings/2.0.0-mock.9/remoteEntry.js",
+            "https://widgets.mock.invalid/widgets/mock/showcase-examples/core-chart/2.0.0-mock.9/remoteEntry.js",
         );
 
         const summary = formatDeployedProjectSummary(result);
-        assert.match(summary, /Widgets deployed to mock: issuer-research/);
-        assert.match(summary, /credit-ratings/);
-        assert.match(summary, /widgets-credit-ratings/);
+        assert.match(summary, /Widgets deployed to mock: showcase-examples/);
+        assert.match(summary, /core-chart/);
+        assert.match(summary, /widgets-core-chart/);
         assert.match(summary, /sha256:/);
         assert.match(summary, /https:\/\/widgets\.mock\.invalid/);
 
@@ -213,7 +229,7 @@ test("mock publisher rejects missing widget build outputs", () => {
             () =>
                 deployProjectWidgets({
                     plan: issuerPlan(),
-                    projectId: "issuer-research",
+                    projectId: "showcase-examples",
                     environment: "mock",
                     env: {},
                     buildRootPath: emptyBuildRoot,
@@ -223,11 +239,11 @@ test("mock publisher rejects missing widget build outputs", () => {
                 assert.match(error.message, /build output verification failed/);
                 assert.match(
                     error.message,
-                    /Built widget assets for "credit-ratings" are missing/,
+                    /Built widget assets for "core-chart" are missing/,
                 );
                 assert.match(
                     error.message,
-                    /Built widget assets for "security-search" are missing/,
+                    /Built widget assets for "core-grid" are missing/,
                 );
                 return true;
             },
@@ -243,7 +259,7 @@ test("deploy entry point rejects unsupported environments", () => {
             () =>
                 deployProjectWidgets({
                     plan: previewPlan,
-                    projectId: "issuer-research",
+                    projectId: "showcase-examples",
                     environment: "preview",
                     env: {},
                     buildRootPath: path.join(tempRoot, "build"),
@@ -268,7 +284,7 @@ test("deploy rejects invalid plans, missing projects and unknown widget types", 
         () =>
             deployProjectWidgets({
                 plan,
-                projectId: "issuer-research",
+                projectId: "showcase-examples",
                 environment: "preview",
                 env: {},
             }),
@@ -282,12 +298,12 @@ test("deploy rejects invalid plans, missing projects and unknown widget types", 
                 environment: "mock",
                 env: {},
             }),
-        /Project "missing-project" is not part of the deployment plan\. Available projects: issuer-research\./,
+        /Project "missing-project" is not part of the deployment plan\. Available projects: showcase-examples\./,
     );
     withTempDirectory((tempRoot) => {
         const buildRoot = path.join(tempRoot, "build");
         writeWidgetBuild(buildRoot, "missing-widget", "missing");
-        writeWidgetBuild(buildRoot, "credit-ratings", "credit");
+        writeWidgetBuild(buildRoot, "core-chart", "credit");
         const unknownWidgetPlan = {
             ...plan,
             projects: [
@@ -306,7 +322,7 @@ test("deploy rejects invalid plans, missing projects and unknown widget types", 
             () =>
                 deployProjectWidgets({
                     plan: unknownWidgetPlan,
-                    projectId: "issuer-research",
+                    projectId: "showcase-examples",
                     environment: "mock",
                     env: {},
                     buildRootPath: buildRoot,
@@ -322,7 +338,7 @@ test("deploy rejects invalid plans, missing projects and unknown widget types", 
                     widgets: [
                         {
                             ...plan.projects[0].widgets[0],
-                            widgetType: "credit-ratings",
+                            widgetType: "core-chart",
                             version: "not-semver",
                         },
                     ],
@@ -333,13 +349,13 @@ test("deploy rejects invalid plans, missing projects and unknown widget types", 
             () =>
                 deployProjectWidgets({
                     plan: invalidVersionPlan,
-                    projectId: "issuer-research",
+                    projectId: "showcase-examples",
                     environment: "mock",
                     env: {},
                     buildRootPath: buildRoot,
                     outputRootPath: path.join(tempRoot, "output"),
                 }),
-            /Proposed release descriptor for project "issuer-research" is invalid:[\s\S]*version must be a semver version/,
+            /Proposed release descriptor for project "showcase-examples" is invalid:[\s\S]*version must be a semver version/,
         );
     });
 });

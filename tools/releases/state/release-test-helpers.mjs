@@ -63,8 +63,8 @@ export function validationContext() {
     const descriptor = structuredClone(
         descriptorByRelease(
             configuration.releases,
-            "issuer-research",
-            "issuer-research-1.0.0",
+            "showcase-examples",
+            "showcase-examples-1.0.0",
         ),
     );
     return {

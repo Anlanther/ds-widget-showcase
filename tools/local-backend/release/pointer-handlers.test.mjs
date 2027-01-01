@@ -13,7 +13,7 @@ test("release pointer writes reject non-object payloads before saving", async ()
     const state = createReleaseState();
     const store = createReleaseStore();
     const routes = createReleaseRoutesFor(
-        createReleaseSession(["team-investment-research"]),
+        createReleaseSession(["team-core"]),
         store,
     );
     await assert.rejects(
@@ -25,7 +25,7 @@ test("release pointer writes reject non-object payloads before saving", async ()
                 state,
                 params: {
                     environment: "development",
-                    projectId: "issuer-research",
+                    projectId: "showcase-examples",
                 },
                 body: [],
             },
@@ -45,7 +45,7 @@ test("release pointer writes reject non-object payloads before saving", async ()
                 state,
                 params: {
                     environment: "development",
-                    projectId: "issuer-research",
+                    projectId: "showcase-examples",
                 },
                 body: "bad",
             },
@@ -71,10 +71,10 @@ test("release pointer promotion maps authorization failures without saving", asy
                 state,
                 params: {
                     environment: "development",
-                    projectId: "issuer-research",
+                    projectId: "showcase-examples",
                 },
                 body: {
-                    releaseId: "issuer-research-1.3.0",
+                    releaseId: "showcase-examples-1.1.0",
                     expectedRevision: 1,
                 },
             },
@@ -83,7 +83,7 @@ test("release pointer promotion maps authorization failures without saving", asy
             error instanceof HttpError &&
             error.status === 403 &&
             error.message ===
-                'Promoting a "issuer-research" release to development requires a release approver team for that environment.',
+                'Promoting a "showcase-examples" release to development requires a release approver team for that environment.',
     );
     assert.equal(store.saveCalls, 0);
 });
@@ -92,7 +92,7 @@ test("release pointer promotion saves updates and maps revision conflicts", asyn
     const state = createReleaseState();
     const store = createReleaseStore();
     const routes = createReleaseRoutesFor(
-        createReleaseSession(["team-investment-research"]),
+        createReleaseSession(["team-core"]),
         store,
     );
     const promoted = await invokeReleaseRoute(
@@ -103,33 +103,33 @@ test("release pointer promotion saves updates and maps revision conflicts", asyn
             state,
             params: {
                 environment: "development",
-                projectId: "issuer-research",
+                projectId: "showcase-examples",
             },
             body: {
-                releaseId: "issuer-research-1.3.0",
+                releaseId: "showcase-examples-1.1.0",
                 expectedRevision: 1,
                 reason: "pilot update",
             },
         },
     );
     assert.equal(promoted.status, 200);
-    assert.equal(promoted.body.pointer.releaseId, "issuer-research-1.3.0");
+    assert.equal(promoted.body.pointer.releaseId, "showcase-examples-1.1.0");
     assert.equal(
         promoted.body.pointer.previousReleaseId,
-        "issuer-research-1.2.0",
+        "showcase-examples-1.2.0",
     );
     assert.equal(promoted.body.pointer.revision, 2);
     assert.equal(promoted.body.pointer.updatedBy, "tester");
     assert.deepEqual(promoted.body.pointer.approvedBy, [
-        "team-investment-research",
+        "team-core",
     ]);
     assert.equal(promoted.body.pointer.reason, "pilot update");
     assert.equal(promoted.body.catalogueRevision, 2);
     assert.equal(promoted.body.audit.action, "promote");
-    assert.equal(promoted.body.audit.releaseId, "issuer-research-1.3.0");
+    assert.equal(promoted.body.audit.releaseId, "showcase-examples-1.1.0");
     assert.equal(
         promoted.body.audit.previousReleaseId,
-        "issuer-research-1.2.0",
+        "showcase-examples-1.2.0",
     );
     assert.equal(promoted.body.audit.catalogueRevision, 2);
     assert.equal(store.saveCalls, 1);
@@ -147,10 +147,10 @@ test("release pointer promotion saves updates and maps revision conflicts", asyn
                 state,
                 params: {
                     environment: "development",
-                    projectId: "issuer-research",
+                    projectId: "showcase-examples",
                 },
                 body: {
-                    releaseId: "issuer-research-1.3.0",
+                    releaseId: "showcase-examples-1.1.0",
                     expectedRevision: 1,
                 },
             },
@@ -170,12 +170,12 @@ test("release pointer rollback restores the previous release and records audit",
     const state = createReleaseState();
     const store = createReleaseStore();
     const routes = createReleaseRoutesFor(
-        createReleaseSession(["team-investment-research"]),
+        createReleaseSession(["team-core"]),
         store,
     );
     const params = {
         environment: "development",
-        projectId: "issuer-research",
+        projectId: "showcase-examples",
     };
     const rollbackPath =
         "/api/environments/:environment/pointers/:projectId/rollback";
@@ -189,7 +189,7 @@ test("release pointer rollback restores the previous release and records audit",
             error instanceof HttpError &&
             error.status === 400 &&
             error.message ===
-                'Project "issuer-research" has no previous release to restore in development.',
+                'Project "showcase-examples" has no previous release to restore in development.',
     );
     assert.equal(store.saveCalls, 0);
 
@@ -201,7 +201,7 @@ test("release pointer rollback restores the previous release and records audit",
             state,
             params,
             body: {
-                releaseId: "issuer-research-1.3.0",
+                releaseId: "showcase-examples-1.1.0",
                 expectedRevision: 1,
             },
         },
@@ -212,20 +212,20 @@ test("release pointer rollback restores the previous release and records audit",
         body: { expectedRevision: 2, reason: "regression" },
     });
     assert.equal(rolledBack.status, 200);
-    assert.equal(rolledBack.body.pointer.releaseId, "issuer-research-1.2.0");
+    assert.equal(rolledBack.body.pointer.releaseId, "showcase-examples-1.2.0");
     assert.equal(
         rolledBack.body.pointer.previousReleaseId,
-        "issuer-research-1.3.0",
+        "showcase-examples-1.1.0",
     );
     assert.equal(rolledBack.body.pointer.revision, 3);
     assert.equal(rolledBack.body.pointer.reason, "regression");
     assert.equal(rolledBack.body.catalogueRevision, 3);
     assert.equal(rolledBack.body.audit.action, "rollback");
-    assert.equal(rolledBack.body.audit.fromReleaseId, "issuer-research-1.3.0");
-    assert.equal(rolledBack.body.audit.toReleaseId, "issuer-research-1.2.0");
+    assert.equal(rolledBack.body.audit.fromReleaseId, "showcase-examples-1.1.0");
+    assert.equal(rolledBack.body.audit.toReleaseId, "showcase-examples-1.2.0");
     assert.equal(
         rolledBack.body.audit.failedReleaseId,
-        "issuer-research-1.3.0",
+        "showcase-examples-1.1.0",
     );
     assert.equal(rolledBack.body.audit.reason, "regression");
     assert.equal(store.saveCalls, 2);

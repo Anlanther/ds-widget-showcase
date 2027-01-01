@@ -112,13 +112,13 @@ test("discovers grouped widget remotes", () => {
             projectId: "example-project",
             domainId: "core",
         });
-        writeWidget(root, "investment-research/issuer-research/second-widget", {
+        writeWidget(root, "core/showcase-examples/second-widget", {
             projectName: "widgets-second-widget",
             container: "widgets_second_widget",
             port: 4202,
             type: "second-widget",
             projectId: "example-project",
-            domainId: "investment-research",
+            domainId: "core",
         });
 
         const { widgets, errors } = readWidgetInventory(root);
@@ -141,15 +141,15 @@ test("discovers grouped widget remotes", () => {
         assert.equal(second.directory, "second-widget");
         assert.equal(
             second.relativePath,
-            "investment-research/issuer-research/second-widget",
+            "core/showcase-examples/second-widget",
         );
         assert.equal(
             second.path,
-            "apps/widgets/investment-research/issuer-research/second-widget",
+            "apps/widgets/core/showcase-examples/second-widget",
         );
-        assert.equal(second.domainId, "investment-research");
-        assert.equal(second.widgetGroupId, "issuer-research");
-        assert.equal(second.widgetGroupName, "issuer-research");
+        assert.equal(second.domainId, "core");
+        assert.equal(second.widgetGroupId, "showcase-examples");
+        assert.equal(second.widgetGroupName, "showcase-examples");
     });
 });
 
@@ -194,13 +194,13 @@ test("rejects duplicate Nx project, widget type, container and port entries", ()
 
 test("rejects grouped domain folder mismatches and unsupported depth", () => {
     withWorkspace((root) => {
-        writeWidget(root, "core/examples/mismatched-widget", {
+        writeWidget(root, "people-rewards/examples/mismatched-widget", {
             projectName: "widgets-mismatched-widget",
             container: "widgets_mismatched_widget",
             port: 4201,
             type: "mismatched-widget",
             projectId: "example-project",
-            domainId: "investment-research",
+            domainId: "core",
         });
         writeWidget(root, "core/extra/deep/too-deep-widget", {
             projectName: "widgets-too-deep-widget",
@@ -253,18 +253,18 @@ test("selects widgets by widget, project and environment selection", () => {
             project: "widgets-send-message",
             container: "widgets_send_message",
             widgetType: "send-message",
-            projectId: "showcase-examples",
+            projectId: "other-project",
             domainId: "core",
         },
         {
-            directory: "security-search",
-            relativePath: "investment-research/issuer-research/security-search",
-            path: "apps/widgets/investment-research/issuer-research/security-search",
-            project: "widgets-security-search",
-            container: "widgets_security_search",
-            widgetType: "security-search",
-            projectId: "issuer-research",
-            domainId: "investment-research",
+            directory: "core-grid",
+            relativePath: "core/data-display/core-grid",
+            path: "apps/widgets/core/data-display/core-grid",
+            project: "widgets-core-grid",
+            container: "widgets_core_grid",
+            widgetType: "core-grid",
+            projectId: "showcase-examples",
+            domainId: "core",
         },
     ];
 
@@ -284,31 +284,31 @@ test("selects widgets by widget, project and environment selection", () => {
     assert.deepEqual(
         selectWidgets(widgets, {
             widgets: [],
-            projects: ["issuer-research"],
+            projects: ["showcase-examples"],
         }).map((widget) => widget.widgetType),
-        ["security-search"],
+        ["core-grid"],
     );
     assert.deepEqual(
         selectWidgets(widgets, {
             widgets: ["send-message"],
-            projects: ["issuer-research"],
+            projects: ["showcase-examples"],
         }).map((widget) => widget.widgetType),
-        ["send-message", "security-search"],
+        ["send-message", "core-grid"],
     );
     assert.deepEqual(
         selectWidgets(widgets, {
             widgets: [],
             projects: [],
-            domains: ["investment-research"],
+            domains: ["core"],
         }).map((widget) => widget.widgetType),
-        ["security-search"],
+        ["send-message", "core-grid"],
     );
     assert.deepEqual(
         selectWidgets(widgets, {
             widgets: ["send-message"],
-            domains: ["investment-research"],
+            domains: ["core"],
         }).map((widget) => widget.widgetType),
-        ["send-message", "security-search"],
+        ["send-message", "core-grid"],
     );
     assert.equal(
         selectWidgets(widgets, { widgets: [], projects: [] }).length,
@@ -331,27 +331,27 @@ test("selects widgets by widget, project and environment selection", () => {
         parseWidgetSelection(
             [
                 "--widgets=send-message",
-                "--project=issuer-research",
+                "--project=showcase-examples",
                 "--domain=core",
             ],
             {},
         ),
         {
             widgets: ["send-message"],
-            projects: ["issuer-research"],
+            projects: ["showcase-examples"],
             domains: ["core"],
         },
     );
     assert.deepEqual(
         parseWidgetSelection([], {
             LOCAL_WIDGETS: "send-message,core-grid",
-            LOCAL_PROJECTS: "issuer-research",
-            LOCAL_DOMAINS: "investment-research",
+            LOCAL_PROJECTS: "showcase-examples",
+            LOCAL_DOMAINS: "core",
         }),
         {
             widgets: ["send-message", "core-grid"],
-            projects: ["issuer-research"],
-            domains: ["investment-research"],
+            projects: ["showcase-examples"],
+            domains: ["core"],
         },
     );
 });

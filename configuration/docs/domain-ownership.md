@@ -22,10 +22,7 @@ Those approver teams authorize environment pointer promotion and rollback throug
 
 | Project ID           | Domain                 | Maintainer team             | Owned artefacts                                                                                                            |
 | -------------------- | ---------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `showcase-examples`  | `core`                 | `team-core`                 | Core example widgets, generic toolkits, showcase host samples, and the `core-dashboard` app                                |
-| `issuer-research`    | `investment-research`  | `team-investment-research`  | `security-search`, `credit-ratings` widgets, `@research-service/research-service` and shared `@widget-kit/instrument`      |
-| `portfolio-exposure` | `portfolio-management` | `team-portfolio-management` | `portfolio-exposure` widget and `@portfolio-service/portfolio-service`                                                     |
-| `order-execution`    | `trading-execution`    | `team-trading-execution`    | `order-blotter` widget and `@order-service/order-service`                                                                  |
+| `showcase-examples`  | `core`                 | `team-core`                 | Core example widgets, `@core-demo-service/core-demo-service`, generic toolkits, showcase host samples, and the `core-dashboard` app |
 | `employee-directory` | `people-rewards`       | `team-people-rewards`       | `@user-directory-service/user-directory-service` for employee and team lookups, desk staffing views and reviewer discovery |
 
 Team IDs in the registry are fixture identifiers for local validation; real deployments require environment approver mappings that resolve to real review teams.
@@ -51,7 +48,7 @@ Use a stable business capability rather than a team, project or UI category, and
 ## Ownership tags
 
 Every widget remote carries exactly one canonical `project:<id>` tag and one `domain:<id>` tag alongside `scope:widgets` and `type:widget-remote`.
-Domain-owned service libraries such as `libs/research-service`, `libs/portfolio-service`, `libs/order-service` and `libs/user-directory-service` carry the same pair.
+Domain-owned service libraries such as `libs/core-demo-service` and `libs/user-directory-service` carry the same pair.
 `libs/instrument-service` and `libs/chat-service` are shared mock services without project ownership tags; move domain-specific fixtures into a domain service before assigning an owning project.
 The tags classify ownership; they do not classify consumers and do not restrict which projects may use a widget in an app workspace.
 Refer to another project's widgets in app definitions, never by adding a second owning project tag to a widget.

@@ -11,8 +11,8 @@ import {
 test("release reads return descriptors, audit entries, pointers and availability records", async () => {
     const state = createReleaseState();
     state.disabledWidgets.entries = [
-        { environment: "development", widgetType: "security-search" },
-        { environment: "preview", widgetType: "credit-ratings" },
+        { environment: "development", widgetType: "core-grid" },
+        { environment: "preview", widgetType: "core-chart" },
     ];
     const routes = createReleaseRoutesFor(createReleaseSession());
 
@@ -35,8 +35,8 @@ test("release reads return descriptors, audit entries, pointers and availability
 
     const descriptor = state.releases.descriptors.find(
         (item) =>
-            item.projectId === "issuer-research" &&
-            item.releaseId === "issuer-research-1.2.0",
+            item.projectId === "showcase-examples" &&
+            item.releaseId === "showcase-examples-1.2.0",
     );
     const singleRelease = await invokeReleaseRoute(
         routes,
@@ -45,8 +45,8 @@ test("release reads return descriptors, audit entries, pointers and availability
         {
             state,
             params: {
-                projectId: "issuer-research",
-                releaseId: "issuer-research-1.2.0",
+                projectId: "showcase-examples",
+                releaseId: "showcase-examples-1.2.0",
             },
         },
     );
@@ -61,8 +61,8 @@ test("release reads return descriptors, audit entries, pointers and availability
             {
                 state,
                 params: {
-                    projectId: "issuer-research",
-                    releaseId: "issuer-research-9.9.9",
+                    projectId: "showcase-examples",
+                    releaseId: "showcase-examples-9.9.9",
                 },
             },
         ),
@@ -95,12 +95,12 @@ test("release reads return descriptors, audit entries, pointers and availability
             state,
             params: {
                 environment: "development",
-                projectId: "issuer-research",
+                projectId: "showcase-examples",
             },
         },
     );
     assert.equal(pointer.status, 200);
-    assert.equal(pointer.body.releaseId, "issuer-research-1.2.0");
+    assert.equal(pointer.body.releaseId, "showcase-examples-1.2.0");
 
     await assert.rejects(
         invokeReleaseRoute(
@@ -131,7 +131,7 @@ test("release reads return descriptors, audit entries, pointers and availability
     assert.deepEqual(disabled.body, {
         environment: "development",
         entries: [
-            { environment: "development", widgetType: "security-search" },
+            { environment: "development", widgetType: "core-grid" },
         ],
     });
 });
@@ -167,10 +167,10 @@ test("release catalogue reads filter hidden widgets for the session", async () =
     assert.equal(catalogue.body.environment, "development");
     assert.equal(catalogue.body.catalogueRevision, snapshot.catalogueRevision);
     const widgetTypes = catalogue.body.entries.map((entry) => entry.widgetType);
-    assert.ok(widgetTypes.includes("security-search"));
+    assert.ok(widgetTypes.includes("core-grid"));
     assert.equal(widgetTypes.includes("showcase-console"), false);
-    assert.ok(widgetTypes.includes("credit-ratings"));
-    assert.ok(widgetTypes.includes("portfolio-exposure"));
+    assert.ok(widgetTypes.includes("core-chart"));
+    assert.ok(widgetTypes.includes("core-filter"));
     assert.equal(
         state.catalogues.snapshots.development.entries.length,
         snapshot.entries.length,

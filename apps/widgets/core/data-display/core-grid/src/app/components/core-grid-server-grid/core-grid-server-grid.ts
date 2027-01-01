@@ -3,7 +3,7 @@ import { AgGridAngular } from "ag-grid-angular";
 import type { CellClickedEvent } from "ag-grid-community";
 import { DsBanner, DsBannerAction, DsButton } from "@design-system/ui";
 import { DsPaginator, type DsPageEvent } from "@design-system/data";
-import type { Order } from "@order-service/order-service";
+import type { Order } from "@core-demo-service/core-demo-service";
 import {
     DS_GRID_PAGINATION_PAGE_SIZES,
     dsGridLocaleText,

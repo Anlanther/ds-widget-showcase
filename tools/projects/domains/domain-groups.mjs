@@ -1,6 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isNonEmptyString, isRecord } from "../../shared/validation/validation.mjs";
+import {
+    isNonEmptyString,
+    isRecord,
+} from "../../shared/validation/validation.mjs";
 import {
     DEFAULT_WORKSPACE_ROOT,
     isKebabCase,
@@ -9,9 +12,6 @@ import {
 
 export const DOMAIN_IDS = [
     "core",
-    "investment-research",
-    "portfolio-management",
-    "trading-execution",
     "asset-servicing",
     "investor-servicing",
     "advisory-guidance",
@@ -117,7 +117,9 @@ export function readDomainGroupRegistry(
         records.set(parsed.value.domainId, parsed.value);
         groupsByDomain.set(
             parsed.value.domainId,
-            new Map(parsed.value.widgetGroups.map((group) => [group.id, group])),
+            new Map(
+                parsed.value.widgetGroups.map((group) => [group.id, group]),
+            ),
         );
     }
     return { groupsByDomain, records, errors };
@@ -128,7 +130,9 @@ export function loadDomainGroupRegistry(
 ) {
     const { groupsByDomain, errors } = readDomainGroupRegistry(workspaceRoot);
     if (errors.length > 0) {
-        throw new Error(`Domain group registry is invalid:\n- ${errors.join("\n- ")}`);
+        throw new Error(
+            `Domain group registry is invalid:\n- ${errors.join("\n- ")}`,
+        );
     }
     return groupsByDomain;
 }

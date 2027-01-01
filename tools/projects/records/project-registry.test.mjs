@@ -206,10 +206,7 @@ test("workflow-owned app folders get their owner project in generated CODEOWNERS
     const riskRecord = baseRecord("risk-project", "risk-management");
     riskRecord.maintainers = ["team-risk-management"];
     const records = new Map([
-        [
-            "research-project",
-            baseRecord("research-project", "investment-research"),
-        ],
+        ["research-project", baseRecord("research-project", "core")],
         ["risk-project", riskRecord],
     ]);
     const content = buildCodeownersContent({
@@ -235,12 +232,11 @@ test("workflow-owned app folders get their owner project in generated CODEOWNERS
 
 test("maintainer transfer changes CODEOWNERS without changing stable identities", () => {
     withWorkspace((root) => {
-        const record = baseRecord("research-project", "investment-research");
+        const record = baseRecord("research-project", "core");
         record.e2eSuites = [];
         const projects = [
             {
-                directory:
-                    "apps/widgets/investment-research/issuer-research/example",
+                directory: "apps/widgets/core/data-display/example",
                 projectId: "research-project",
             },
         ];
@@ -265,16 +261,16 @@ test("maintainer transfer changes CODEOWNERS without changing stable identities"
         });
         assert.match(
             before,
-            /apps\/widgets\/investment-research\/issuer-research\/example\/ @showcase\/team-core/,
+            /apps\/widgets\/core\/data-display\/example\/ @showcase\/team-core/,
         );
         assert.match(
             after,
-            /apps\/widgets\/investment-research\/issuer-research\/example\/ @showcase\/team-new-owner/,
+            /apps\/widgets\/core\/data-display\/example\/ @showcase\/team-new-owner/,
         );
         assert.equal(transferred.projectId, record.projectId);
         assert.equal(
             projects[0].directory,
-            "apps/widgets/investment-research/issuer-research/example",
+            "apps/widgets/core/data-display/example",
         );
     });
 });

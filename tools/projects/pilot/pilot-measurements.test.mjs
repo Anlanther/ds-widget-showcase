@@ -20,11 +20,11 @@ function withWorkspace(callback) {
         writeFile(root, "tests/evidence.spec.ts", "// suite\n");
         writeFile(
             root,
-            "configuration/releases/issuer-research/issuer-research-1.3.0.json",
+            "configuration/releases/showcase-examples/showcase-examples-1.1.0.json",
         );
         writeFile(
             root,
-            "configuration/releases/issuer-research/issuer-research-1.2.0.json",
+            "configuration/releases/showcase-examples/showcase-examples-1.2.0.json",
         );
         callback(root);
     } finally {
@@ -35,8 +35,8 @@ function withWorkspace(callback) {
 function registry() {
     return new Map([
         [
-            "issuer-research",
-            { projectId: "issuer-research", sharedPackages: [] },
+            "showcase-examples",
+            { projectId: "showcase-examples", sharedPackages: [] },
         ],
     ]);
 }
@@ -49,8 +49,8 @@ function measurementsRecord() {
         commands: ["npm run test:release"],
         metrics: {
             releaseLeadTime: {
-                projectId: "issuer-research",
-                releaseId: "issuer-research-1.3.0",
+                projectId: "showcase-examples",
+                releaseId: "showcase-examples-1.1.0",
                 valueMs: 2500,
                 budgetMs: 30000,
                 source: "tests/evidence.spec.ts",
@@ -66,9 +66,9 @@ function measurementsRecord() {
                 command: "npm run test:release",
             },
             rollbackTime: {
-                projectId: "issuer-research",
-                failedReleaseId: "issuer-research-1.3.0",
-                restoredReleaseId: "issuer-research-1.2.0",
+                projectId: "showcase-examples",
+                failedReleaseId: "showcase-examples-1.1.0",
+                restoredReleaseId: "showcase-examples-1.2.0",
                 valueMs: 1200,
                 budgetMs: 30000,
                 source: "tests/evidence.spec.ts",
@@ -172,7 +172,7 @@ test("validates pilot measurement structure, evidence references and startup bud
         record.metrics.rollbackTime = {
             ...record.metrics.rollbackTime,
             failedReleaseId: "",
-            restoredReleaseId: "issuer-research-9.9.9",
+            restoredReleaseId: "showcase-examples-9.9.9",
         };
         record.metrics.catalogueStartupRequests = "bad";
         const errors = validatePilotMeasurementsRecord(record, {

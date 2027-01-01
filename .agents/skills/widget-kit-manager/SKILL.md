@@ -43,7 +43,7 @@ Follow [Promoting a widget-local component](../../../docs/shared-widget-componen
     npx nx run-many -t build -p widget-kit-<domain>,widgets-<name>,showcase --skip-nx-cache
     ```
 
-    Run the record's `consumerValidation` commands and `consumerSuites` for every supported consumer, for example `npm run test:visual -- tests/interop/interop.spec.ts` for `@widget-kit/instrument`.
+    Run the record's `consumerValidation` commands and `consumerSuites` for every supported consumer, for example `npx nx run widgets-core-grid:e2e` for `@widget-kit/grid`.
 
 2. Confirm `@nx/enforce-module-boundaries` reports no imports of showcase or widget remotes in the new library and no widget-to-widget imports.
 3. Serve showcase with each consuming widget remote and verify the shared component in the host and in standalone previews at `sm`, `md`, and `lg` density, in every token library, and in both color schemes.

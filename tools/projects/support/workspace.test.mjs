@@ -10,7 +10,7 @@ test("checks workspace files and release descriptors", () => {
     try {
         const releasePath = path.join(
             root,
-            "configuration/releases/issuer-research/issuer-research-1.0.0.json",
+            "configuration/releases/showcase-examples/showcase-examples-1.0.0.json",
         );
         mkdirSync(path.dirname(releasePath), { recursive: true });
         writeFileSync(releasePath, "{}");
@@ -21,17 +21,17 @@ test("checks workspace files and release descriptors", () => {
         assert.equal(
             releaseFileExists(
                 root,
-                "issuer-research",
-                "issuer-research-1.0.0",
+                "showcase-examples",
+                "showcase-examples-1.0.0",
             ),
             true,
         );
         assert.equal(
-            releaseFileExists(root, "issuer-research", "missing-1.0.0"),
+            releaseFileExists(root, "showcase-examples", "missing-1.0.0"),
             false,
         );
-        assert.equal(releaseFileExists(root, "", "issuer-research-1.0.0"), false);
-        assert.equal(releaseFileExists(root, "issuer-research", ""), false);
+        assert.equal(releaseFileExists(root, "", "showcase-examples-1.0.0"), false);
+        assert.equal(releaseFileExists(root, "showcase-examples", ""), false);
     } finally {
         rmSync(root, { recursive: true, force: true });
     }

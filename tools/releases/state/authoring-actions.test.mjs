@@ -16,7 +16,7 @@ test("release registration validates content, team access and immutability", () 
     const base = {
         state,
         ...context,
-        session: session("maintainer", ["team-investment-research"]),
+        session: session("maintainer", ["team-core"]),
         nowIso: NOW,
     };
     assert.deepEqual(registerReleaseDescriptor({ ...base, descriptor: null }), {
@@ -32,8 +32,8 @@ test("release registration validates content, team access and immutability", () 
     const descriptor = structuredClone(
         descriptorByRelease(
             configuration.releases,
-            "issuer-research",
-            "issuer-research-1.0.0",
+            "showcase-examples",
+            "showcase-examples-1.0.0",
         ),
     );
     assert.equal(
@@ -48,7 +48,7 @@ test("release registration validates content, team access and immutability", () 
         registerReleaseDescriptor({
             ...base,
             descriptor,
-            session: session("outsider", ["team-core"]),
+            session: session("outsider", ["team-people-rewards"]),
         }).status,
         403,
     );
@@ -65,7 +65,7 @@ test("release registration validates content, team access and immutability", () 
     );
     const newDescriptor = {
         ...structuredClone(descriptor),
-        releaseId: "issuer-research-9.9.9",
+        releaseId: "showcase-examples-9.9.9",
     };
     const registered = registerReleaseDescriptor({
         ...base,
@@ -75,10 +75,10 @@ test("release registration validates content, team access and immutability", () 
     assert.deepEqual(state.releaseAudit.entries.at(-1), {
         action: "register-release",
         environment: null,
-        projectId: "issuer-research",
-        releaseId: "issuer-research-9.9.9",
+        projectId: "showcase-examples",
+        releaseId: "showcase-examples-9.9.9",
         actor: "maintainer",
-        actorTeams: ["team-investment-research"],
+        actorTeams: ["team-core"],
         at: NOW,
     });
 });
@@ -91,17 +91,17 @@ test("widget availability disables, restores and validates the audited control",
         registry: context.registry,
         hostProfile: context.hostProfile,
         environment: "development",
-        widgetType: "security-search",
+        widgetType: "core-grid",
         disabled: true,
         expectedCatalogueRevision: 1,
         reason: "Broken remote",
-        session: session("admin", ["team-core", "team-investment-research"]),
+        session: session("admin", ["team-core", "team-core"]),
         nowIso: NOW,
     };
     assert.equal(
         setWidgetDisabled({
             ...base,
-            session: session("analyst", ["team-investment-research"]),
+            session: session("analyst", ["team-people-rewards"]),
         }).status,
         403,
     );
@@ -115,7 +115,7 @@ test("widget availability disables, restores and validates the audited control",
     assert.equal(disabled.catalogue.catalogueRevision, 2);
     assert.equal(
         disabled.catalogue.entries.find(
-            (entry) => entry.widgetType === "security-search",
+            (entry) => entry.widgetType === "core-grid",
         ).disabledReason,
         "Broken remote",
     );
@@ -148,16 +148,18 @@ test("widget availability disables, restores and validates the audited control",
             state: structuredClone(pristine),
             disabled: false,
         }).error,
-        'Widget "security-search" is not disabled in environment "development".',
+        'Widget "core-grid" is not disabled in environment "development".',
     );
     const invalidCatalogueState = structuredClone(state);
-    const portfolioDescriptor = invalidCatalogueState.releases.descriptors.find(
+    const activeDescriptor = invalidCatalogueState.releases.descriptors.find(
         (d) =>
-            d.projectId === "portfolio-exposure" &&
-            d.releaseId === "portfolio-exposure-1.1.0",
+            d.projectId === "showcase-examples" &&
+            d.releaseId === "showcase-examples-1.2.0",
     );
-    portfolioDescriptor.widgets[0].widgetType = "security-search";
-    portfolioDescriptor.widgets[0].container = "widgets_security_search";
+    activeDescriptor.widgets[1].widgetType =
+        activeDescriptor.widgets[0].widgetType;
+    activeDescriptor.widgets[1].container =
+        activeDescriptor.widgets[0].container;
     assert.equal(
         setWidgetDisabled({
             ...adminBase,

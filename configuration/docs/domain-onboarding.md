@@ -30,7 +30,6 @@ Register project and app records through the same checks in [domain-ownership.md
 - Register projects for `investor-servicing`, `compliance`, `financial-crime`, `stewardship`, `client-onboarding`, `product-fund-lifecycle`, `client-relationship-management`, `advisory-guidance` and `distribution-marketing` before onboarding their first widget or workflow.
 - Register optional enterprise-support domains (`records-document-management`, `internal-audit-assurance`, `facilities-workplace` and `technology-service-management`) only after internal operations confirms them in scope.
 - Add a widget consumer for `user-directory-service` under a people-rewards or workflow reviewer project.
-- Add production widgets to `trading-execution` as the domain expands beyond `order-blotter`.
 
 ## Related documents
 

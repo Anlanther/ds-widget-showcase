@@ -4,7 +4,7 @@ import type {
     OrderSort,
     OrderSortField,
     OrderTextField,
-} from "@order-service/order-service";
+} from "@core-demo-service/core-demo-service";
 import {
     translateAgGridFilterModel,
     type GridFilter,

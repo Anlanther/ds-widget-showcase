@@ -55,8 +55,8 @@ test("dry-run generates a grouped remote without changing host files", () => {
 
     const result = runGenerator([
         "notes",
-        "--project=issuer-research",
-        "--group=issuer-research",
+        "--project=showcase-examples",
+        "--group=data-display",
         "--dry-run",
     ]);
     const output = stripAnsi(`${result.stdout ?? ""}${result.stderr ?? ""}`);
@@ -64,23 +64,23 @@ test("dry-run generates a grouped remote without changing host files", () => {
     assert.equal(result.status, 0, output);
     assert.match(
         output,
-        /CREATE apps\/widgets\/investment-research\/issuer-research\/notes\/project\.json/,
+        /CREATE apps\/widgets\/core\/data-display\/notes\/project\.json/,
     );
     assert.match(
         output,
-        /CREATE apps\/widgets\/investment-research\/issuer-research\/notes\/README\.md/,
+        /CREATE apps\/widgets\/core\/data-display\/notes\/README\.md/,
     );
     assert.match(
         output,
-        /CREATE apps\/widgets\/investment-research\/issuer-research\/notes\/storybook\/notes\.stories\.ts/,
+        /CREATE apps\/widgets\/core\/data-display\/notes\/storybook\/notes\.stories\.ts/,
     );
     assert.match(
         output,
-        /CREATE apps\/widgets\/investment-research\/issuer-research\/notes\/storybook\/notes\.mocks\.ts/,
+        /CREATE apps\/widgets\/core\/data-display\/notes\/storybook\/notes\.mocks\.ts/,
     );
     assert.match(
         output,
-        /CREATE apps\/widgets\/investment-research\/issuer-research\/notes\/storybook\/tsconfig\.json/,
+        /CREATE apps\/widgets\/core\/data-display\/notes\/storybook\/tsconfig\.json/,
     );
     assert.doesNotMatch(
         output,
@@ -95,7 +95,7 @@ test("rejects an unregistered project", () => {
     const result = runGenerator([
         "notes",
         "--project=missing-project",
-        "--group=issuer-research",
+        "--group=data-display",
         "--dry-run",
     ]);
     const output = stripAnsi(`${result.stdout ?? ""}${result.stderr ?? ""}`);

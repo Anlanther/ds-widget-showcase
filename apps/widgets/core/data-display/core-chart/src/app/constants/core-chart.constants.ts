@@ -1,4 +1,4 @@
-import type { OrderStatus } from "@order-service/order-service";
+import type { OrderStatus } from "@core-demo-service/core-demo-service";
 import type { CoreChartMode, CoreChartState } from "../models/core-chart.model";
 
 export const CORE_CHART_MODES: readonly CoreChartMode[] = [

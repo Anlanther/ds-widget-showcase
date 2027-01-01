@@ -1,7 +1,7 @@
 # Project Onboarding
 
 Follow the steps in order; each later step validates what the earlier ones wrote.
-Use `configuration/projects/order-execution.json` as the widget-bearing template.
+Use `configuration/projects/showcase-examples.json` as the widget-bearing template.
 
 ## 1. Project record
 

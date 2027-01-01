@@ -175,7 +175,7 @@ test.describe("release resilience", () => {
     }) => {
         let failCoreChart = true;
         await page.route(
-            "**/releases/widgets/showcase-examples/core-chart/1.1.0/**",
+            "**/releases/widgets/showcase-examples/core-chart/1.2.0/**",
             async (route) => {
                 if (failCoreChart) {
                     await route.fulfill({
@@ -223,13 +223,13 @@ test.describe("release resilience", () => {
         ).toBeVisible();
 
         const expectedRemotes = [
-            "http://localhost:4300/releases/widgets/showcase-examples/core-filter/1.1.0/remoteEntry.js",
-            "http://localhost:4300/releases/widgets/showcase-examples/core-grid/1.1.0/remoteEntry.js",
-            "http://localhost:4300/releases/widgets/showcase-examples/core-chart/1.1.0/remoteEntry.js",
-            "http://localhost:4300/releases/widgets/showcase-examples/message-logger/1.1.0/remoteEntry.js",
-            "http://localhost:4300/releases/widgets/showcase-examples/receive-message/1.1.0/remoteEntry.js",
-            "http://localhost:4300/releases/widgets/showcase-examples/send-message/1.1.0/remoteEntry.js",
-            "http://localhost:4300/releases/widgets/showcase-examples/showcase-console/1.1.0/remoteEntry.js",
+            "http://localhost:4300/releases/widgets/showcase-examples/core-filter/1.2.0/remoteEntry.js",
+            "http://localhost:4300/releases/widgets/showcase-examples/core-grid/1.2.0/remoteEntry.js",
+            "http://localhost:4300/releases/widgets/showcase-examples/core-chart/1.2.0/remoteEntry.js",
+            "http://localhost:4300/releases/widgets/showcase-examples/message-logger/1.2.0/remoteEntry.js",
+            "http://localhost:4300/releases/widgets/showcase-examples/receive-message/1.2.0/remoteEntry.js",
+            "http://localhost:4300/releases/widgets/showcase-examples/send-message/1.2.0/remoteEntry.js",
+            "http://localhost:4300/releases/widgets/showcase-examples/showcase-console/1.2.0/remoteEntry.js",
         ];
         const requestedRemotes = [...new Set(remoteEntryRequests)];
         const unusedStartupRemotes = requestedRemotes.filter(

@@ -171,9 +171,9 @@ const MOCK_USERS: readonly DirectoryUser[] = [
 const MOCK_TEAMS: readonly DirectoryTeam[] = [
     {
         id: "team-portfolio",
-        name: "Portfolio Management",
+        name: "Core Delivery",
         department: "Investments",
-        description: "Portfolio construction, allocation, and fund management.",
+        description: "Core delivery, reference services, and workspace demos.",
         leadUserId: "usr-001",
         memberIds: ["usr-001", "usr-004"],
     },
@@ -181,7 +181,7 @@ const MOCK_TEAMS: readonly DirectoryTeam[] = [
         id: "team-trading",
         name: "Trading Desk",
         department: "Markets",
-        description: "Order execution across equities, fixed income, FX, and derivatives.",
+        description: "Execution workflows across equities, fixed income, FX, and derivatives.",
         leadUserId: "usr-002",
         memberIds: ["usr-002"],
     },

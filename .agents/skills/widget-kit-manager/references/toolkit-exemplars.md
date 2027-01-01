@@ -26,15 +26,6 @@ The second exemplar is `@widget-kit/chat` in `libs/widget-kit/chat`:
 - Markdown rendering, sanitization, lazy syntax highlighting, and markdown SCSS stay in `wk-markdown`; do not add global markdown CSS or provider SDK types.
 - Read `libs/widget-kit/chat/docs/chat.md` before changing chat APIs.
 
-## `@widget-kit/instrument`
-
-Another live component exemplar is `@widget-kit/instrument` in `libs/widget-kit/instrument`:
-
-- `WkInstrumentPanel` subscribes to the typed `research.instrument-selected.v1` contract using the widget-supplied `InteropIdentity`, exposes `selectedInstrumentId` as a two-way model, renders shared no-selection, loading and retry states, and projects consumer content through `ng-content`.
-- Each consumer keeps its domain service, access checks and result or missing-data content in the widget; the panel never resolves domain data or publishes messages.
-- `issuer-research` maintains the package, `portfolio-exposure` is a cross-domain supported consumer, and both are recorded in the registry with reviewer and consumer-validation expectations.
-- Read `libs/widget-kit/instrument/docs/instrument.md` before changing the panel contract.
-
 ## `@widget-kit/chart`
 
 The third exemplar is `@widget-kit/chart` in `libs/widget-kit/chart`:

@@ -5,8 +5,8 @@
     "commands": ["npm run test:release", "npx nx run projects:check"],
     "metrics": {
         "releaseLeadTime": {
-            "projectId": "issuer-research",
-            "releaseId": "issuer-research-1.3.0",
+            "projectId": "showcase-examples",
+            "releaseId": "showcase-examples-1.2.0",
             "valueMs": 4969,
             "budgetMs": 30000,
             "source": "tests/release/release-catalogue.spec.ts",
@@ -22,9 +22,9 @@
             "command": "npm run test:release"
         },
         "rollbackTime": {
-            "projectId": "issuer-research",
-            "failedReleaseId": "issuer-research-1.3.0",
-            "restoredReleaseId": "issuer-research-1.2.0",
+            "projectId": "showcase-examples",
+            "failedReleaseId": "showcase-examples-1.2.0",
+            "restoredReleaseId": "showcase-examples-1.1.0",
             "valueMs": 5666,
             "budgetMs": 30000,
             "source": "tests/release/release-catalogue.spec.ts",

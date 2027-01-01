@@ -51,7 +51,7 @@ export function interopMessageText(
         case InteropMessageType.Warning:
         case InteropMessageType.Alert:
             return message.payload.text;
-        case InteropMessageType.ResearchInstrumentSelected:
-            return `${message.payload.scheme}:${message.payload.instrumentId}`;
+        case InteropMessageType.CoreDemo:
+            return message.payload.detail;
     }
 }

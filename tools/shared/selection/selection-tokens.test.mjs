@@ -19,6 +19,6 @@ test("empty or all-token selectors are unconstrained case-insensitively", () => 
     assert.equal(isSelectionUnconstrained(["all"]), true);
     assert.equal(isSelectionUnconstrained(["ALL"]), true);
     assert.equal(isSelectionUnconstrained(["*"]), true);
-    assert.equal(isSelectionUnconstrained(["order-execution"]), false);
-    assert.equal(isSelectionUnconstrained(["order-execution", "*"]), true);
+    assert.equal(isSelectionUnconstrained(["showcase-examples"]), false);
+    assert.equal(isSelectionUnconstrained(["showcase-examples", "*"]), true);
 });

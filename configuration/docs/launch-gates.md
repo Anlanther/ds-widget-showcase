@@ -22,7 +22,7 @@ Required pilot gates:
 | `hosted-cross-domain-smoke` | `tests/release/release-catalogue.spec.ts` | `npm run test:release` | Passed |
 | `project-scoped-rollback`   | `tests/release/release-catalogue.spec.ts` | `npm run test:release` | Passed |
 
-The pilot evidence records the hosted `core-dashboard` smoke test and the `issuer-research` rollback from `issuer-research-1.3.0` to `issuer-research-1.2.0` while `portfolio-exposure-1.1.0` stays active.
+The pilot evidence records the hosted `core-dashboard` smoke test and the `showcase-examples` rollback from `showcase-examples-1.2.0` to `showcase-examples-1.1.0` while the core dashboard workflow remains active.
 Add a project to `productionOnboarding.approvedProjects` only after its own production approvers and environment support are reviewed and both required pilot gates have passed evidence.
 
 ## Pilot measurements

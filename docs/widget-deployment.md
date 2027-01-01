@@ -122,7 +122,7 @@ npm run test:release
 Resolve a widget deployment plan and run a local mock deployment for a selected project:
 
 ```sh
-node tools/deploy/resolve-widget-deployment.mjs --environment mock --domain investment-research --json
+node tools/deploy/resolve-widget-deployment.mjs --environment mock --domain core --json
 node tools/deploy/resolve-widget-deployment.mjs --environment mock --app core-dashboard --plan deployment-plan.json
-node tools/deploy/deploy-widgets.mjs --plan deployment-plan.json --project issuer-research --environment mock
+node tools/deploy/deploy-widgets.mjs --plan deployment-plan.json --project showcase-examples --environment mock
 ```

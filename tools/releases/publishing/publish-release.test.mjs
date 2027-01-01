@@ -24,7 +24,7 @@ const WORKSPACE_ROOT = path.resolve(
 );
 const FIXTURE_DESCRIPTOR_PATH = path.join(
     WORKSPACE_ROOT,
-    "configuration/releases/issuer-research/issuer-research-1.2.0.json",
+    "configuration/releases/showcase-examples/showcase-examples-1.2.0.json",
 );
 
 function runCli(args) {
@@ -65,20 +65,20 @@ function prepareRelease(directory) {
         return {
             ...widget,
             version,
-            remoteEntry: `http://localhost:4300/releases/widgets/issuer-research/${widget.widgetType}/${version}/remoteEntry.js`,
+            remoteEntry: `http://localhost:4300/releases/widgets/showcase-examples/${widget.widgetType}/${version}/remoteEntry.js`,
             digest: computeDirectoryDigest(sourceDirectory),
         };
     });
     const descriptorPath = path.join(
         directory,
-        `issuer-research-${version}.json`,
+        `showcase-examples-${version}.json`,
     );
     writeFileSync(
         descriptorPath,
         JSON.stringify(
             {
                 ...baseDescriptor,
-                releaseId: `issuer-research-${version}`,
+                releaseId: `showcase-examples-${version}`,
                 widgets,
             },
             null,
@@ -171,23 +171,29 @@ test("publish-release publishes, reuses, builds descriptors and reports failures
         assert.equal(first.status, 0, first.stderr);
         assert.match(
             first.stdout,
-            /\[releases\] Published credit-ratings@9\.9\.9 at /,
+            /\[releases\] Published core-chart@9\.9\.9 at /,
         );
         const second = runCli(publishArgs);
         assert.equal(second.status, 0, second.stderr);
         assert.match(
             second.stdout,
-            /\[releases\] Reused credit-ratings@9\.9\.9 at /,
+            /\[releases\] Reused core-chart@9\.9\.9 at /,
         );
         const built = runCli([
             "--project",
-            "issuer-research",
+            "showcase-examples",
             "--version",
             "9.9.9",
             "--commit",
             "0123456789abcdef0123456789abcdef01234567",
             "--evidence",
+            "tests/shell/workbench-layout.spec.ts|npm run test:visual -- tests/shell/workbench-layout.spec.ts",
+            "--evidence",
+            "tests/shell/admin-tabs.spec.ts|npm run test:visual -- tests/shell/admin-tabs.spec.ts",
+            "--evidence",
             "tests/interop/interop.spec.ts|npm run test:visual -- tests/interop/interop.spec.ts",
+            "--evidence",
+            "tests/widgets/widget-state.spec.ts|npm run test:visual -- tests/widgets/widget-state.spec.ts",
             "--build-root",
             release.buildRoot,
             "--registry-root",
@@ -196,7 +202,7 @@ test("publish-release publishes, reuses, builds descriptors and reports failures
         assert.equal(built.status, 0, built.stderr);
         assert.match(
             built.stdout,
-            /\[releases\] Published security-search@9\.9\.9 at /,
+            /\[releases\] Published core-grid@9\.9\.9 at /,
         );
         const failed = runCli([
             "--descriptor",
@@ -213,7 +219,7 @@ test("publish-release publishes, reuses, builds descriptors and reports failures
         );
         assert.ok(
             failed.stderr.includes(
-                'Built widget assets for "credit-ratings" are missing at ',
+                'Built widget assets for "core-chart" are missing at ',
             ),
         );
     });

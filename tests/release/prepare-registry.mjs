@@ -16,15 +16,10 @@ const WIDGET_PROJECTS = [
     "widgets-core-filter",
     "widgets-core-chat",
     "widgets-core-chart",
-    "widgets-security-search",
-    "widgets-credit-ratings",
-    "widgets-portfolio-exposure",
+    "widgets-core-doc-viewer",
 ];
 const RELEASE_DESCRIPTORS = [
-    "configuration/releases/showcase-examples/showcase-examples-1.1.0.json",
-    "configuration/releases/issuer-research/issuer-research-1.2.0.json",
-    "configuration/releases/issuer-research/issuer-research-1.3.0.json",
-    "configuration/releases/portfolio-exposure/portfolio-exposure-1.1.0.json",
+    "configuration/releases/showcase-examples/showcase-examples-1.2.0.json",
 ];
 
 function run(command, args) {

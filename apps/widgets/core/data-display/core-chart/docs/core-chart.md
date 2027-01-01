@@ -45,7 +45,7 @@ The selected mode persists through `PersistedWidgetState<CoreChartState>` under 
 Per-mode chart state uses `chartStateKey({ appId, workspaceId, widgetId, chartId })` and `ChartStateController` over the generic `WidgetStateService`; removing the widget prunes all snapshots for the placement.
 
 `WkChart` defers initial chart creation while loading, so restored pie point visibility applies to real chart points after data arrives.
-Point clicks publish an `InteropMessageType.Info` message through `injectInterop()`, emit a host `notify` action, and update a transient selected-point readout.
+Point clicks publish a structured `InteropMessageType.CoreDemo` message with `core.demo.v1` payload through `injectInterop()`, emit a host `notify` action, and update a transient selected-point readout.
 
 ## Dialog context
 

@@ -20,7 +20,7 @@ import {
     TextFilterModule,
     TooltipModule,
 } from "ag-grid-community";
-import type { Order } from "@order-service/order-service";
+import type { Order } from "@core-demo-service/core-demo-service";
 import {
     WkGridLoadingOverlay,
     WkGridNoMatchingRowsOverlay,

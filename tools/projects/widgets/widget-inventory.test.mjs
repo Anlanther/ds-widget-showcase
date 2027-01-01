@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { loadWorkspaceInventory, readWidgetGrouping } from "./widget-inventory.mjs";
+import {
+    loadWorkspaceInventory,
+    readWidgetGrouping,
+} from "./widget-inventory.mjs";
 
 test("moved widget remotes keep stable Nx names, containers, ports and types", () => {
     const inventory = loadWorkspaceInventory();
@@ -60,34 +63,6 @@ test("moved widget remotes keep stable Nx names, containers, ports and types", (
             container: "widgets_showcase_console",
             port: 4204,
         },
-        "security-search": {
-            directory:
-                "apps/widgets/investment-research/issuer-research/security-search",
-            projectName: "widgets-security-search",
-            container: "widgets_security_search",
-            port: 4209,
-        },
-        "credit-ratings": {
-            directory:
-                "apps/widgets/investment-research/issuer-research/credit-ratings",
-            projectName: "widgets-credit-ratings",
-            container: "widgets_credit_ratings",
-            port: 4210,
-        },
-        "portfolio-exposure": {
-            directory:
-                "apps/widgets/portfolio-management/portfolio-analysis/portfolio-exposure",
-            projectName: "widgets-portfolio-exposure",
-            container: "widgets_portfolio_exposure",
-            port: 4211,
-        },
-        "order-blotter": {
-            directory:
-                "apps/widgets/trading-execution/order-management/order-blotter",
-            projectName: "widgets-order-blotter",
-            container: "widgets_order_blotter",
-            port: 4212,
-        },
     };
     assert.equal(inventory.widgets.length, Object.keys(expected).length);
     for (const [type, values] of Object.entries(expected)) {
@@ -107,12 +82,7 @@ test("moved widget remotes keep stable Nx names, containers, ports and types", (
 
 test("maps each widget remote to its registered capability group", () => {
     const grouping = readWidgetGrouping();
-    assert.equal(grouping.size, 13);
-    assert.deepEqual(grouping.get("security-search"), {
-        domainId: "investment-research",
-        widgetGroupId: "issuer-research",
-        widgetGroupName: "Issuer research",
-    });
+    assert.equal(grouping.size, 9);
     assert.deepEqual(grouping.get("core-grid"), {
         domainId: "core",
         widgetGroupId: "data-display",
@@ -123,9 +93,14 @@ test("maps each widget remote to its registered capability group", () => {
         widgetGroupId: "data-display",
         widgetGroupName: "Data display",
     });
-    assert.deepEqual(grouping.get("order-blotter"), {
-        domainId: "trading-execution",
-        widgetGroupId: "order-management",
-        widgetGroupName: "Order management",
+    assert.deepEqual(grouping.get("core-chat"), {
+        domainId: "core",
+        widgetGroupId: "collaboration",
+        widgetGroupName: "Collaboration",
+    });
+    assert.deepEqual(grouping.get("core-filter"), {
+        domainId: "core",
+        widgetGroupId: "data-discovery",
+        widgetGroupName: "Data discovery",
     });
 });

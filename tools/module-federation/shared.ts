@@ -79,7 +79,7 @@ export function createSharedConfig(extra: SharedConfig = {}): SharedConfig {
         "@widget-kit/grid": workspaceLibrary,
         "@widget-kit/chat": workspaceLibrary,
         "@widget-kit/chart": workspaceLibrary,
-        "@widget-kit/instrument": workspaceLibrary,
+
         "ag-grid-angular": {
             singleton: true,
             requiredVersion: "36.3.0",
@@ -104,10 +104,8 @@ export function createSharedConfig(extra: SharedConfig = {}): SharedConfig {
             singleton: true,
             requiredVersion: "13.1.1",
         },
-        "@order-service/order-service": workspaceLibrary,
+        "@core-demo-service/core-demo-service": workspaceLibrary,
         "@instrument-service/instrument-service": workspaceLibrary,
-        "@research-service/research-service": workspaceLibrary,
-        "@portfolio-service/portfolio-service": workspaceLibrary,
         "@user-directory-service/user-directory-service": workspaceLibrary,
         ...extra,
     };
