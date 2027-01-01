@@ -220,18 +220,18 @@ test("workflow-owned app folders get their owner project in generated CODEOWNERS
         projects: [],
         appOwners: [
             {
-                directory: "configuration/apps/operational-risk",
+                directory: "configuration/apps/core-dashboard",
                 projectId: "risk-project",
             },
         ],
     });
     assert.match(
         content,
-        /\/configuration\/apps\/operational-risk\/ @showcase\/team-risk-management/,
+        /\/configuration\/apps\/core-dashboard\/ @showcase\/team-risk-management/,
     );
     assert.match(content, /\/configuration\/apps\/ @showcase\/team-core/);
     assert.ok(
-        content.indexOf("/configuration/apps/operational-risk/") >
+        content.indexOf("/configuration/apps/core-dashboard/") >
             content.indexOf("/configuration/apps/"),
     );
 });

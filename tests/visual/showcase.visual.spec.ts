@@ -36,28 +36,39 @@ test.describe("showcase visual baseline", () => {
         });
     });
 
-    test("interopability workspace", async ({
+    test("core dashboard messaging workspace", async ({
         page,
         authorizePage,
         shellPage,
     }) => {
         await page.goto(APP_URLS.root);
         await authorizePage.signIn();
-        await shellPage.openBuiltInApp();
+        await shellPage.openCoreDashboard();
         await shellPage.expectWidgetsLoaded();
-        await expect(page).toHaveScreenshot("interopability-workspace.png", {
-            fullPage: true,
-        });
+        await expect(page).toHaveScreenshot(
+            "core-dashboard-messaging-workspace.png",
+            {
+                fullPage: true,
+            },
+        );
     });
 
-    test("console lab workspace", async ({ page, authorizePage }) => {
+    test("core dashboard typical workspace", async ({
+        page,
+        authorizePage,
+        shellPage,
+    }) => {
         await page.goto(APP_URLS.root);
         await authorizePage.signIn();
-        await page.goto(APP_URLS.consoleLab);
-        await expect(page.getByTestId("sconsole-root")).toBeVisible();
+        await page.goto(APP_URLS.coreDashboard);
+        await page.getByTestId("wsidebar-nav-typical-dashboard").click();
+        await expect(page.getByTestId("core-grid-root")).toBeVisible();
         await expect(page.getByTestId("wframe-loading")).toHaveCount(0);
-        await expect(page).toHaveScreenshot("console-lab-workspace.png", {
-            fullPage: true,
-        });
+        await expect(page).toHaveScreenshot(
+            "core-dashboard-typical-workspace.png",
+            {
+                fullPage: true,
+            },
+        );
     });
 });

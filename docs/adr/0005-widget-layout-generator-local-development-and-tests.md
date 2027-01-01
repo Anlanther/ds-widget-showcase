@@ -67,7 +67,7 @@ Verification needs widget-local browser tests, showcase E2E flows, and CI suite 
 
 ### Tests and suite ownership
 
-- Group root Playwright specs under concern folders (`shell/`, `catalog/`, `compositions/`, `interop/`, `widgets/`, `examples/`, `visual/`, `release/`, `deployment/`, `storybook/`) and keep shared support in `tests/fixtures`, `tests/models`, `tests/pages`, `tests/pages/components`, and `tests/utils`.
+- Group root Playwright specs under concern folders (`shell/`, `catalog/`, `interop/`, `widgets/`, `examples/`, `visual/`, `release/`, `deployment/`, `storybook/`) and keep shared support in `tests/fixtures`, `tests/models`, `tests/pages`, `tests/pages/components`, and `tests/utils`.
 - Move flows, locators, assertions, and layout probes into page objects and component page objects, keep one spec per feature, and keep one shared backend reset script at `tests/utils/reset-state.mjs`.
 - Keep widget-local tests in `apps/widgets/<domain>/<widget-group>/<widget>/tests/` with an app-local `playwright.config.ts`, targeting the standalone preview through the gateway and run with `npx nx run widgets-<name>:e2e`; reserve root `tests/` for showcase-level E2E flows.
 - Derive suite ownership and tiers from project records (`e2eSuites`), shared package records (`consumerSuites`), widget inventory, and widget `project.json` `e2e` targets, validating that every root spec belongs to a suite and that release evidence includes every `integration` suite.

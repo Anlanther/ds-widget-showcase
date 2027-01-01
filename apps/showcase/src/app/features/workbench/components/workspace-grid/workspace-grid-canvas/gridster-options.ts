@@ -9,6 +9,7 @@ import {
     WIDGET_GRID_FIXED_ROW_HEIGHT,
     WIDGET_GRID_MARGIN,
     WIDGET_GRID_MAX_ROWS,
+    WIDGET_GRID_MIN_ROWS,
     WIDGET_MAX_COLS,
     WIDGET_MAX_ROWS,
     WIDGET_MIN_COLS,
@@ -20,19 +21,23 @@ import type { WorkspaceLayoutMode } from "../../../models/workbench.model";
 export function createGridsterOptions(
     gridHeight: number,
     layoutMode: WorkspaceLayoutMode,
+    fitMinRows = WIDGET_GRID_MIN_ROWS,
 ): GridsterConfig {
+    const scrolling = layoutMode === "scroll";
     return {
-        gridType:
-            layoutMode === "scroll" ? GridType.VerticalFixed : GridType.Fit,
-        ...(layoutMode === "scroll"
-            ? { fixedRowHeight: WIDGET_GRID_FIXED_ROW_HEIGHT }
-            : {}),
+        gridType: scrolling ? GridType.VerticalFixed : GridType.Fit,
+        ...(scrolling ? { fixedRowHeight: WIDGET_GRID_FIXED_ROW_HEIGHT } : {}),
         compactType: CompactType.None,
         margin: WIDGET_GRID_MARGIN,
         outerMargin: false,
         minCols: WIDGET_GRID_COLUMNS,
         maxCols: WIDGET_GRID_COLUMNS,
-        minRows: widgetGridMinRowsForHeight(gridHeight),
+        minRows: scrolling
+            ? widgetGridMinRowsForHeight(gridHeight)
+            : Math.min(
+                  WIDGET_GRID_MAX_ROWS,
+                  Math.max(WIDGET_GRID_MIN_ROWS, fitMinRows),
+              ),
         maxRows: WIDGET_GRID_MAX_ROWS,
         minItemCols: WIDGET_MIN_COLS,
         minItemRows: WIDGET_MIN_ROWS,

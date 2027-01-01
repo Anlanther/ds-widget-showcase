@@ -57,25 +57,17 @@ test("catalogue entries copy frame presentation config from release entries", ()
     });
 });
 
-test("deployed catalogue access filtering hides restricted widgets from the viewer persona", () => {
+test("deployed catalogue access filtering hides restricted widgets from a restricted group", () => {
     const { state, context } = fixtureContext();
     const apps = [
         {
-            id: "builtin:research-workspace",
+            id: "core-dashboard",
             workspaces: [
                 {
-                    key: "research",
-                    widgetTypes: [
-                        "security-search",
-                        "credit-ratings",
-                        "portfolio-exposure",
-                    ],
+                    key: "typical-dashboard",
+                    widgetTypes: ["core-grid", "core-chart"],
                 },
             ],
-        },
-        {
-            id: "builtin:portfolio-desk",
-            workspaces: [{ key: "desk", widgetTypes: ["portfolio-exposure"] }],
         },
     ];
     const snapshot = buildCatalogueSnapshot({
@@ -87,25 +79,42 @@ test("deployed catalogue access filtering hides restricted widgets from the view
         revision: 1,
         generatedAt: NOW,
     }).snapshot;
-    const viewerSession = {
-        access: buildEffectiveAccess(["showcase-viewers"]),
+    const policyState = {
+        policies: [
+            {
+                id: "widget:credit-ratings",
+                resource: { kind: "widget", widgetType: "credit-ratings" },
+                rules: [{ level: "hidden", groups: ["restricted"] }],
+            },
+            {
+                id: "widget:portfolio-exposure",
+                resource: {
+                    kind: "widget",
+                    widgetType: "portfolio-exposure",
+                },
+                rules: [{ level: "hidden", groups: ["restricted"] }],
+            },
+        ],
     };
-    const analystSession = {
-        access: buildEffectiveAccess(["showcase-members", "analytics"]),
+    const restrictedSession = {
+        access: buildEffectiveAccess(["restricted"], policyState),
     };
-    const viewerEntries = filterCatalogueForSession(snapshot, {
+    const unrestrictedSession = {
+        access: buildEffectiveAccess(["unrestricted"], policyState),
+    };
+    const restrictedEntries = filterCatalogueForSession(snapshot, {
         apps,
-        session: viewerSession,
+        session: restrictedSession,
     }).entries.map((entry) => entry.widgetType);
-    assert.ok(viewerEntries.includes("security-search"));
-    assert.equal(viewerEntries.includes("credit-ratings"), false);
-    assert.equal(viewerEntries.includes("portfolio-exposure"), false);
+    assert.ok(restrictedEntries.includes("security-search"));
+    assert.equal(restrictedEntries.includes("credit-ratings"), false);
+    assert.equal(restrictedEntries.includes("portfolio-exposure"), false);
 
-    const analystEntries = filterCatalogueForSession(snapshot, {
+    const unrestrictedEntries = filterCatalogueForSession(snapshot, {
         apps,
-        session: analystSession,
+        session: unrestrictedSession,
     }).entries.map((entry) => entry.widgetType);
-    assert.ok(analystEntries.includes("security-search"));
-    assert.ok(analystEntries.includes("credit-ratings"));
-    assert.ok(analystEntries.includes("portfolio-exposure"));
+    assert.ok(unrestrictedEntries.includes("security-search"));
+    assert.ok(unrestrictedEntries.includes("credit-ratings"));
+    assert.ok(unrestrictedEntries.includes("portfolio-exposure"));
 });

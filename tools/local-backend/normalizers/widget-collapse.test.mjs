@@ -79,8 +79,8 @@ test("catalog removal keeps type-scoped collapse preferences", () => {
         },
     };
     pruneUserStateForRemoval(state, {
-        appId: "app:builtin:research",
-        workspaceIds: ["app:builtin:research:main"],
+        appId: "app:core-dashboard",
+        workspaceIds: ["app:core-dashboard:typical-dashboard"],
     });
     assert.deepEqual(state.users.alice.widgetCollapse, {
         "core-chart": true,

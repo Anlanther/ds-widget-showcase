@@ -100,13 +100,13 @@ test("expands app selections and reports invalid app widget types", () => {
         apps: [
             {
                 folderId: "demo",
-                id: "builtin:demo",
+                id: "demo",
                 slug: "demo",
                 widgetTypes: ["alpha", "missing"],
             },
             {
                 folderId: "empty",
-                id: "builtin:empty",
+                id: "empty",
                 slug: "empty",
                 widgetTypes: [],
             },
@@ -130,7 +130,7 @@ test("expands app selections and reports invalid app widget types", () => {
         apps: [
             {
                 folderId: "empty",
-                id: "builtin:empty",
+                id: "empty",
                 slug: "empty",
                 widgetTypes: [],
             },

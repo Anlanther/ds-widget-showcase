@@ -4,9 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import {
-    loadCompositionFixtures,
     readPilotMeasurements,
-    summarizeCrossDomainReuse,
     validatePilotMeasurementsRecord,
 } from "./pilot-measurements.mjs";
 
@@ -22,11 +20,6 @@ function withWorkspace(callback) {
         writeFile(root, "tests/evidence.spec.ts", "// suite\n");
         writeFile(
             root,
-            "configuration/apps/operational-risk/composition.json",
-            JSON.stringify({ workflowId: "operational-risk" }),
-        );
-        writeFile(
-            root,
             "configuration/releases/issuer-research/issuer-research-1.3.0.json",
         );
         writeFile(
@@ -39,106 +32,22 @@ function withWorkspace(callback) {
     }
 }
 
-function registryWithSharedPackage() {
+function registry() {
     return new Map([
         [
             "issuer-research",
-            {
-                projectId: "issuer-research",
-                sharedPackages: [
-                    {
-                        package: "@widget-kit/instrument",
-                        supportedConsumers: [
-                            "issuer-research",
-                            "portfolio-exposure",
-                        ],
-                    },
-                ],
-            },
+            { projectId: "issuer-research", sharedPackages: [] },
         ],
     ]);
 }
 
-function definitions() {
-    return [
-        {
-            workflowId: "operational-risk",
-            ownerProjectId: "operational-risk",
-            workspaces: [
-                {
-                    placements: [
-                        { widgetType: "security-search" },
-                        { widgetType: "portfolio-exposure" },
-                    ],
-                },
-            ],
-        },
-        {
-            workflowId: "research-workspace",
-            ownerProjectId: "issuer-research",
-            workspaces: [
-                {
-                    placements: [
-                        { widgetType: "security-search" },
-                        { widgetType: "credit-ratings" },
-                        { widgetType: "portfolio-exposure" },
-                    ],
-                },
-            ],
-        },
-    ];
-}
-
-function inventory() {
-    return {
-        widgets: [
-            {
-                projectId: "issuer-research",
-                metadata: { type: "security-search" },
-            },
-            {
-                projectId: "issuer-research",
-                metadata: { type: "credit-ratings" },
-            },
-            {
-                projectId: "portfolio-exposure",
-                metadata: { type: "portfolio-exposure" },
-            },
-        ],
-    };
-}
-
-test("computes cross-domain reuse from composition fixtures and shared package records", () => {
-    const summary = summarizeCrossDomainReuse({
-        definitions: definitions(),
-        inventory: inventory(),
-        registry: registryWithSharedPackage(),
-    });
-    assert.deepEqual(summary, {
-        workflowsTotal: 2,
-        crossDomainWorkflows: 2,
-        crossDomainPlacements: 3,
-        widgetTypesReusedAcrossWorkflows: 2,
-        sharedPackagesWithMultipleConsumers: 1,
-    });
-});
-
-function measurementsRecord(summary) {
+function measurementsRecord() {
     return {
         schemaVersion: 1,
         environment: "development",
         recordedAt: "2026-12-26",
         commands: ["npm run test:release"],
         metrics: {
-            crossDomainReuse: summary,
-            timeToComposeWorkspace: {
-                workflowId: "operational-risk",
-                valueMs: 1500,
-                budgetMs: 30000,
-                source: "tests/evidence.spec.ts",
-                command:
-                    "npm run test:visual -- tests/compositions/workflow-expansion.spec.ts",
-            },
             releaseLeadTime: {
                 projectId: "issuer-research",
                 releaseId: "issuer-research-1.3.0",
@@ -171,46 +80,26 @@ function measurementsRecord(summary) {
 
 test("validates recorded pilot measurements against current fixtures", () => {
     withWorkspace((root) => {
-        const summary = summarizeCrossDomainReuse({
-            definitions: definitions(),
-            inventory: inventory(),
-            registry: registryWithSharedPackage(),
-        });
-        const record = measurementsRecord(summary);
         assert.deepEqual(
-            validatePilotMeasurementsRecord(record, {
+            validatePilotMeasurementsRecord(measurementsRecord(), {
                 workspaceRoot: root,
-                registry: registryWithSharedPackage(),
-                inventory: inventory(),
-                definitions: definitions(),
+                registry: registry(),
             }),
             [],
         );
     });
 });
 
-test("rejects stale cross-domain counts, missing metrics and over-budget timings", () => {
+test("rejects missing metrics and over-budget timings", () => {
     withWorkspace((root) => {
-        const summary = summarizeCrossDomainReuse({
-            definitions: definitions(),
-            inventory: inventory(),
-            registry: registryWithSharedPackage(),
-        });
-        const record = measurementsRecord({ ...summary, workflowsTotal: 99 });
+        const record = measurementsRecord();
         delete record.metrics.rollbackTime;
-        record.metrics.timeToComposeWorkspace.valueMs = 40000;
+        record.metrics.releaseLeadTime.valueMs = 40000;
         record.metrics.catalogueStartupRequests.unusedRemoteEntryRequests = 1;
         const errors = validatePilotMeasurementsRecord(record, {
             workspaceRoot: root,
-            registry: registryWithSharedPackage(),
-            inventory: inventory(),
-            definitions: definitions(),
+            registry: registry(),
         });
-        assert.ok(
-            errors.some((error) =>
-                error.includes("crossDomainReuse.workflowsTotal is stale"),
-            ),
-        );
         assert.ok(
             errors.some((error) =>
                 error.includes("metrics.rollbackTime is missing"),
@@ -223,33 +112,6 @@ test("rejects stale cross-domain counts, missing metrics and over-budget timings
             errors.some((error) =>
                 error.includes("within budgetUnusedRemoteEntryRequests"),
             ),
-        );
-    });
-});
-
-test("loads composition fixtures and reports invalid JSON", () => {
-    const emptyRoot = mkdtempSync(path.join(os.tmpdir(), "pilot-empty-"));
-    try {
-        assert.deepEqual(loadCompositionFixtures(emptyRoot), {
-            definitions: [],
-            errors: [],
-        });
-    } finally {
-        rmSync(emptyRoot, { recursive: true, force: true });
-    }
-    withWorkspace((root) => {
-        assert.deepEqual(loadCompositionFixtures(root), {
-            definitions: [{ workflowId: "operational-risk" }],
-            errors: [],
-        });
-        writeFile(root, "configuration/apps/broken/composition.json", "{");
-        writeFile(root, "configuration/apps/array/composition.json", "[]");
-        const result = loadCompositionFixtures(root);
-        assert.equal(result.definitions.length, 1);
-        assert.equal(result.errors.length, 1);
-        assert.match(
-            result.errors[0],
-            /^configuration\/apps\/broken\/composition\.json is not valid JSON:/,
         );
     });
 });
@@ -274,7 +136,7 @@ test("reads pilot measurements and reports missing, invalid JSON and prefixed re
             "configuration/measurements/pilot.json",
             JSON.stringify({ schemaVersion: 2 }),
         );
-        assert.deepEqual(readPilotMeasurements(root, { definitions: [] }), {
+        assert.deepEqual(readPilotMeasurements(root), {
             measurements: { schemaVersion: 2 },
             errors: [
                 "configuration/measurements/pilot.json: schemaVersion must be 1.",
@@ -284,19 +146,6 @@ test("reads pilot measurements and reports missing, invalid JSON and prefixed re
                 "configuration/measurements/pilot.json: metrics must be an object.",
             ],
         });
-        writeFile(root, "configuration/apps/broken/composition.json", "{");
-        const withFixtureError = readPilotMeasurements(root);
-        assert.match(
-            withFixtureError.errors[0],
-            /^configuration\/apps\/broken\/composition\.json is not valid JSON:/,
-        );
-        assert.ok(
-            withFixtureError.errors.some((error) =>
-                error.startsWith(
-                    "configuration/measurements/pilot.json: schemaVersion must be 1.",
-                ),
-            ),
-        );
     } finally {
         rmSync(root, { recursive: true, force: true });
     }
@@ -304,24 +153,16 @@ test("reads pilot measurements and reports missing, invalid JSON and prefixed re
 
 test("validates pilot measurement structure, evidence references and startup budgets", () => {
     withWorkspace((root) => {
-        const summary = summarizeCrossDomainReuse({
-            definitions: definitions(),
-            inventory: inventory(),
-            registry: registryWithSharedPackage(),
-        });
-        assert.deepEqual(
-            validatePilotMeasurementsRecord(null, { workspaceRoot: root }),
-            ["Pilot measurements record must be a JSON object."],
-        );
-        const record = measurementsRecord(summary);
+        assert.deepEqual(validatePilotMeasurementsRecord(null, {}), [
+            "Pilot measurements record must be a JSON object.",
+        ]);
+        const record = measurementsRecord();
         record.environment = " ";
         record.recordedAt = "not-a-date";
         record.commands = [];
         record.metrics.unknown = {};
-        record.metrics.crossDomainReuse = "yes";
-        record.metrics.timeToComposeWorkspace = [];
         record.metrics.releaseLeadTime = {
-            ...measurementsRecord(summary).metrics.releaseLeadTime,
+            ...record.metrics.releaseLeadTime,
             valueMs: 0,
             budgetMs: 10,
             source: "missing.txt",
@@ -329,24 +170,20 @@ test("validates pilot measurement structure, evidence references and startup bud
             projectId: "missing-project",
         };
         record.metrics.rollbackTime = {
-            ...measurementsRecord(summary).metrics.rollbackTime,
+            ...record.metrics.rollbackTime,
             failedReleaseId: "",
             restoredReleaseId: "issuer-research-9.9.9",
         };
         record.metrics.catalogueStartupRequests = "bad";
         const errors = validatePilotMeasurementsRecord(record, {
             workspaceRoot: root,
-            registry: registryWithSharedPackage(),
-            inventory: inventory(),
-            definitions: definitions(),
+            registry: registry(),
         });
         for (const expected of [
             "environment must be a non-empty string.",
             "recordedAt must be a valid date string.",
             "commands must be a non-empty array of command strings.",
             "metrics.unknown is not a recognized pilot metric.",
-            "metrics.crossDomainReuse must be an object.",
-            "metrics.timeToComposeWorkspace must be an object.",
             "metrics.releaseLeadTime must declare positive integer valueMs and budgetMs with valueMs <= budgetMs.",
             "metrics.releaseLeadTime.source must reference an existing evidence file.",
             "metrics.releaseLeadTime.command must be a non-empty string.",
@@ -359,15 +196,7 @@ test("validates pilot measurement structure, evidence references and startup bud
             assert.ok(errors.includes(expected), `expected error: ${expected}`);
         }
 
-        const record2 = measurementsRecord(summary);
-        record2.metrics.timeToComposeWorkspace = {
-            ...record2.metrics.timeToComposeWorkspace,
-            workflowId: "missing",
-            valueMs: 10,
-            budgetMs: 5,
-            source: "missing.txt",
-            command: "",
-        };
+        const record2 = measurementsRecord();
         record2.metrics.catalogueStartupRequests = {
             catalogueRequests: 0,
             budgetCatalogueRequests: 0,
@@ -379,15 +208,9 @@ test("validates pilot measurement structure, evidence references and startup bud
         };
         const errors2 = validatePilotMeasurementsRecord(record2, {
             workspaceRoot: root,
-            registry: registryWithSharedPackage(),
-            inventory: inventory(),
-            definitions: definitions(),
+            registry: registry(),
         });
         for (const expected of [
-            "metrics.timeToComposeWorkspace must declare positive integer valueMs and budgetMs with valueMs <= budgetMs.",
-            "metrics.timeToComposeWorkspace.source must reference an existing evidence file.",
-            "metrics.timeToComposeWorkspace.command must be a non-empty string.",
-            "metrics.timeToComposeWorkspace.workflowId must reference an existing composition fixture.",
             "metrics.catalogueStartupRequests must declare positive integer catalogueRequests and budgetCatalogueRequests with catalogueRequests <= budgetCatalogueRequests.",
             "metrics.catalogueStartupRequests must declare non-negative remote entry counts within budgetUnusedRemoteEntryRequests.",
             "metrics.catalogueStartupRequests.source must reference an existing evidence file.",

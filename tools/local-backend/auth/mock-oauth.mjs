@@ -133,7 +133,10 @@ export function createMockOAuth(state) {
                 groups: [...persona.groups],
                 teams: [...(persona.teams ?? [])],
                 capabilities: { ...capabilitiesForRole(persona.role) },
-                access: buildEffectiveAccess(persona.groups),
+                access: buildEffectiveAccess(
+                    { role: persona.role, groups: persona.groups },
+                    state.accessPolicies,
+                ),
                 expiresAt: session.expiresAt,
             },
             changed: false,

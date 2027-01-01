@@ -47,6 +47,14 @@
                 (clicked)="onEditWorkspace()"
             />
             <ds-icon-button
+                data-test="wsidebar-access"
+                icon="lock"
+                label="Workspace access"
+                shape="square"
+                [disabled]="!canManageAccess()"
+                (clicked)="onWorkspaceAccessRequested()"
+            />
+            <ds-icon-button
                 data-test="wsidebar-delete"
                 icon="trash"
                 label="Delete workspace"
@@ -85,6 +93,16 @@
                 (clicked)="onEditWorkspace()"
             >
                 Edit workspace
+            </ds-button>
+            <ds-button
+                variant="ghost"
+                iconStart="lock"
+                data-test="wsidebar-access"
+                [fullWidth]="true"
+                [disabled]="!canManageAccess()"
+                (clicked)="onWorkspaceAccessRequested()"
+            >
+                Workspace access
             </ds-button>
             <ds-button
                 variant="ghost"

@@ -11,7 +11,7 @@ import { AuthService } from "./auth.service";
 @Service()
 export class AccessService {
     private readonly auth = inject(AuthService);
-    private readonly effectiveAccess = computed(
+    readonly effectiveAccess = computed(
         () => this.auth.session()?.access ?? EMPTY_ACCESS,
         { debugName: "access.effectiveAccess" },
     );
@@ -30,10 +30,7 @@ export class AccessService {
     readonly teams = computed(() => this.auth.session()?.teams ?? [], {
         debugName: "access.teams",
     });
-    readonly workflowMaintainerProjects = computed(
-        () => this.auth.session()?.workflowMaintainerProjects ?? [],
-        { debugName: "access.workflowMaintainerProjects" },
-    );
+
     readonly canManageWidgets = computed(
         () => this.capabilities().manageWidgets,
         { debugName: "access.canManageWidgets" },
@@ -45,24 +42,17 @@ export class AccessService {
     readonly canManageApps = computed(() => this.capabilities().manageApps, {
         debugName: "access.canManageApps",
     });
+    readonly canManageAccess = computed(
+        () => this.capabilities().manageAccess,
+        { debugName: "access.canManageAccess" },
+    );
     readonly canSwitchAppChannel = computed(
         () => this.capabilities().switchAppChannel,
         { debugName: "access.canSwitchAppChannel" },
     );
 
-    canAuthorComposition(projectId: string): boolean {
-        return this.workflowMaintainerProjects().includes(projectId);
-    }
-
     appDecision(appId: string): AccessDecision {
-        if (appId.startsWith("created:")) {
-            return VISIBLE_ACCESS;
-        }
         return this.effectiveAccess().apps[appId] ?? VISIBLE_ACCESS;
-    }
-
-    seedTabDecision(tabId: string): AccessDecision {
-        return this.appDecision(`seed:${tabId}`);
     }
 
     workspaceDecision(appId: string, workspaceId: string): AccessDecision {
@@ -80,6 +70,8 @@ export class AccessService {
         return combineAccess(
             this.workspaceDecision(appId, workspaceId),
             this.effectiveAccess().widgets[workspaceId]?.[widgetType] ??
+                VISIBLE_ACCESS,
+            this.effectiveAccess().globalWidgets?.[widgetType] ??
                 VISIBLE_ACCESS,
         );
     }

@@ -1,7 +1,6 @@
 import { Component, input } from "@angular/core";
 import { DsCard, DsDefinitionItem, DsDefinitionList } from "@design-system/ui";
 import type {
-    WidgetCompositionSummary,
     WidgetReleaseSummary,
     WidgetSavedUsage,
 } from "../../models/widget-lifecycle.model";
@@ -13,7 +12,6 @@ import type {
     styleUrl: "../shared/widget-lifecycle-card.scss",
 })
 export class WidgetLifecycleAdoptionCard {
-    readonly compositions = input.required<WidgetCompositionSummary>();
     readonly saved = input.required<WidgetSavedUsage>();
     readonly release = input.required<WidgetReleaseSummary | null>();
     readonly environment = input.required<string>();

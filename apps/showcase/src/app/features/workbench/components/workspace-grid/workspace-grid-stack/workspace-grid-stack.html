@@ -15,13 +15,19 @@
                 [appId]="appId()"
                 [workspaceId]="workspaceId()"
                 [loading]="loading()"
-                [manageable]="canManageWidgets() && !view.locked"
+                [manageable]="
+                    canManageWidgets() && !view.locked && !view.readOnly
+                "
+                [locked]="view.locked"
+                [readOnly]="view.readOnly"
+                [lockReason]="view.lockReason"
+                [readOnlyReason]="view.readOnlyReason"
                 [collapsed]="view.collapsed"
                 (action)="widgetAction.emit($event)"
                 (frameAction)="frameAction.emit($event)"
             />
         </div>
-        @if (canManageWidgets() && !view.locked) {
+        @if (canManageWidgets() && !view.locked && !view.readOnly) {
         <div class="workspace-grid-stack__actions">
             <ds-icon-button
                 icon="chevron-up"

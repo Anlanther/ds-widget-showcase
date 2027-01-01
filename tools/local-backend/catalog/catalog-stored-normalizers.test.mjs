@@ -23,7 +23,7 @@ function storedWorkspace(overrides = {}) {
 
 function storedApp(overrides = {}) {
     return {
-        id: "managed:test",
+        id: "test",
         slug: "test",
         name: "Test",
         description: "Test app",
@@ -31,7 +31,6 @@ function storedApp(overrides = {}) {
         tags: ["test"],
         icon: "grid",
         iconTone: "primary",
-        origin: "managed",
         workspaces: [storedWorkspace()],
         createdAt: TIMESTAMP,
         updatedAt: TIMESTAMP,
@@ -103,7 +102,7 @@ test("rejects invalid stored workspaces", () => {
 test("normalizes stored apps and canonicalizes legacy categories", () => {
     const normalized = normalizeStoredApp(
         storedApp({
-            id: " managed:test ",
+            id: " test ",
             slug: " test ",
             name: " Test ",
             description: " Test app ",
@@ -120,7 +119,7 @@ test("normalizes stored apps and canonicalizes legacy categories", () => {
         }),
     );
     assert.deepEqual(normalized, {
-        id: "managed:test",
+        id: "test",
         slug: "test",
         name: "Test",
         description: "Test app",
@@ -128,7 +127,6 @@ test("normalizes stored apps and canonicalizes legacy categories", () => {
         tags: ["test", "risk"],
         icon: "grid",
         iconTone: "primary",
-        origin: "managed",
         workspaces: [
             storedWorkspace({
                 label: "Test",
@@ -160,7 +158,7 @@ test("rejects invalid stored apps", () => {
         storedApp({ tags: [" "] }),
         storedApp({ icon: " " }),
         storedApp({ iconTone: "accent" }),
-        storedApp({ origin: "external" }),
+
         storedApp({ workspaces: "workspace" }),
         storedApp({ workspaces: [storedWorkspace({ layoutMode: "grid" })] }),
         storedApp({ createdAt: " " }),

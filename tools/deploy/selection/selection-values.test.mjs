@@ -21,14 +21,14 @@ test("normalizes selection tokens, aliases and unconstrained selectors", () => {
         normalizeWidgetSelection({
             domains: "investment-research, trading-execution",
             projects: ["order-execution"],
-            apps: "research-workspace",
+            apps: "core-dashboard",
             widgetGroups: "issuer-research",
             widgets: "credit-ratings, security-search",
         }),
         {
             domain: ["investment-research", "trading-execution"],
             project: ["order-execution"],
-            app: ["research-workspace"],
+            app: ["core-dashboard"],
             widgetGroup: ["issuer-research"],
             widget: ["credit-ratings", "security-search"],
         },
@@ -70,13 +70,12 @@ test("builds available selection values from widget and app identifiers", () => 
     const apps = [
         {
             folderId: "demo",
-            id: "builtin:demo",
+            id: "demo",
             slug: "demo-slug",
-            workflowId: "demo-wf",
             widgetTypes: [],
         },
         {
-            id: "builtin:second",
+            id: "second",
             slug: "second",
             widgetTypes: [],
         },
@@ -84,7 +83,7 @@ test("builds available selection values from widget and app identifiers", () => 
     assert.deepEqual(buildAvailableSelectionValues({ widgets, apps }), {
         domains: ["core"],
         projects: ["project-a"],
-        apps: ["demo demo-slug builtin:demo", "second builtin:second"],
+        apps: ["demo demo-slug", "second"],
         widgetGroups: ["examples"],
         widgets: [
             "alpha (nx: widgets-alpha, container: widgets_alpha, widget: alpha)",
@@ -95,28 +94,19 @@ test("builds available selection values from widget and app identifiers", () => 
 
 test("normalizes app tokens and resolves app identifiers", () => {
     assert.equal(
-        normalizeAppToken(" Configuration/Apps/Research-Workspace/ "),
-        "research-workspace",
+        normalizeAppToken(" Configuration/Apps/Core-Dashboard/ "),
+        "core-dashboard",
     );
-    assert.equal(normalizeAppToken("builtin:Research-Workspace"), "builtin:research-workspace");
+    assert.equal(normalizeAppToken("Core-Dashboard"), "core-dashboard");
     const app = {
         folderId: "folder-id",
-        id: "builtin:demo",
+        id: "demo",
         slug: "demo-slug",
-        workflowId: "workflow-id",
     };
     assert.equal(appFolderId(app), "folder-id");
-    assert.equal(appFolderId({ workflowId: "workflow-id" }), "workflow-id");
-    assert.deepEqual(appIdentifiers(app), [
-        "folder-id",
-        "demo-slug",
-        "builtin:demo",
-        "workflow-id",
-    ]);
-    assert.deepEqual(
-        appIdentifiers({ slug: " slug ", id: "", workflowId: 7 }),
-        [" slug "],
-    );
+    assert.equal(appFolderId({ slug: "slug" }), "slug");
+    assert.deepEqual(appIdentifiers(app), ["folder-id", "demo-slug", "demo"]);
+    assert.deepEqual(appIdentifiers({ slug: " slug ", id: "" }), [" slug "]);
 });
 
 test("sorts widgets by project then widget type without mutating input", () => {

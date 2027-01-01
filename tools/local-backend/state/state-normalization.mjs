@@ -1,12 +1,12 @@
 import { createSeedCatalog } from "../catalog/app-catalog.seed.mjs";
-import {
-    normalizeStoredCompositionPublications,
-    normalizeStoredCompositions,
-} from "../compositions.mjs";
 import { normalizeReleaseState } from "../releases.mjs";
 import { normalizeWidgetUsageState } from "../widget-lifecycle.mjs";
-import { isNonEmptyString, isRecord } from "../../shared/validation/validation.mjs";
+import {
+    isNonEmptyString,
+    isRecord,
+} from "../../shared/validation/validation.mjs";
 import { normalizeStoredApp } from "../catalog.mjs";
+import { normalizeAccessPolicyState } from "../auth/access-policy.mjs";
 
 export function defaultUserState() {
     return {
@@ -149,19 +149,7 @@ export function normalizeState(value) {
             }
         }
     }
-    const normalizedCompositions = normalizeStoredCompositions(
-        isRecord(value) ? value["compositions"] : undefined,
-    );
-    if (normalizedCompositions.changed) {
-        changed = true;
-    }
-    const normalizedCompositionPublications =
-        normalizeStoredCompositionPublications(
-            isRecord(value) ? value["compositionPublications"] : undefined,
-        );
-    if (normalizedCompositionPublications.changed) {
-        changed = true;
-    }
+
     const normalizedReleases = normalizeReleaseState(
         isRecord(value) ? value : undefined,
     );
@@ -174,6 +162,12 @@ export function normalizeState(value) {
     if (normalizedWidgetUsage.changed) {
         changed = true;
     }
+    const normalizedAccessPolicies = normalizeAccessPolicyState(
+        isRecord(value) ? value["accessPolicies"] : undefined,
+    );
+    if (normalizedAccessPolicies.changed) {
+        changed = true;
+    }
     return {
         state: {
             sessions: normalizeSessions(
@@ -181,9 +175,7 @@ export function normalizeState(value) {
             ),
             users,
             catalog,
-            compositions: normalizedCompositions.compositions,
-            compositionPublications:
-                normalizedCompositionPublications.compositionPublications,
+            accessPolicies: normalizedAccessPolicies.state,
             ...normalizedReleases.records,
             widgetUsage: normalizedWidgetUsage.record,
         },

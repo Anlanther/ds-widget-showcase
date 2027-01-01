@@ -19,7 +19,14 @@ import {
     type GridsterItemConfig,
 } from "angular-gridster2";
 import type { WidgetMetadata } from "@shared-state/shared-state";
-import { WIDGET_GRID_MARGIN } from "../../../constants/widget-grid.constants";
+import {
+    WIDGET_GRID_COLLAPSED_ROWS,
+    WIDGET_GRID_FIXED_ROW_HEIGHT,
+    WIDGET_GRID_MARGIN,
+    WIDGET_GRID_MAX_ROWS,
+    WIDGET_GRID_MIN_ROWS,
+    widgetGridCollapsedRowsForPitch,
+} from "../../../constants/widget-grid.constants";
 import type { WorkspaceLayoutMode } from "../../../models/workbench.model";
 import { WidgetPlacementDragStore } from "../../../state/widget-placement-drag/widget-placement-drag.store";
 import type { WidgetPlacementDropPreview } from "../../../state/widget-placement-drag/widget-placement-drag.model";
@@ -91,11 +98,43 @@ export class WorkspaceGridCanvas {
             debugName: "workspaceGridCanvas.maximizedWidgetId",
         },
     );
+    private readonly fitRows = computed(
+        () => {
+            const contentRows = this.views().reduce(
+                (bottom, { widget }) =>
+                    Math.max(bottom, widget.layout.y + widget.layout.rows),
+                0,
+            );
+            return Math.min(
+                WIDGET_GRID_MAX_ROWS,
+                Math.max(WIDGET_GRID_MIN_ROWS, contentRows),
+            );
+        },
+        { debugName: "workspaceGridCanvas.fitRows" },
+    );
+    private readonly fitRowPitch = computed(
+        () => {
+            const height = this.gridHeight();
+            if (!Number.isFinite(height) || height <= 0) {
+                return WIDGET_GRID_FIXED_ROW_HEIGHT + WIDGET_GRID_MARGIN;
+            }
+            return (height + WIDGET_GRID_MARGIN) / this.fitRows();
+        },
+        { debugName: "workspaceGridCanvas.fitRowPitch" },
+    );
+    protected readonly collapsedRows = computed(
+        () =>
+            this.layoutMode() === "scroll"
+                ? WIDGET_GRID_COLLAPSED_ROWS
+                : widgetGridCollapsedRowsForPitch(this.fitRowPitch()),
+        { debugName: "workspaceGridCanvas.collapsedRows" },
+    );
     protected readonly entries = linkedSignal<
         {
             readonly views: readonly WorkspaceWidgetView[];
             readonly canManageWidgets: boolean;
             readonly maximized: boolean;
+            readonly collapsedRows: number;
         },
         readonly GridsterWidgetEntry[]
     >({
@@ -103,13 +142,18 @@ export class WorkspaceGridCanvas {
             views: this.views(),
             canManageWidgets: this.canManageWidgets(),
             maximized: this.maximizedWidgetId() !== undefined,
+            collapsedRows: this.collapsedRows(),
         }),
-        computation: ({ views, canManageWidgets, maximized }, previous) =>
+        computation: (
+            { views, canManageWidgets, maximized, collapsedRows },
+            previous,
+        ) =>
             buildGridsterEntries(
                 views,
                 canManageWidgets,
                 previous?.value,
                 maximized,
+                collapsedRows,
             ),
         debugName: "workspaceGridCanvas.entries",
     });
@@ -130,7 +174,14 @@ export class WorkspaceGridCanvas {
         { debugName: "workspaceGridCanvas.hasMaximized" },
     );
     protected readonly options = computed<GridsterConfig>(
-        () => createGridsterOptions(this.gridHeight(), this.layoutMode()),
+        () => {
+            const layoutMode = this.layoutMode();
+            return createGridsterOptions(
+                layoutMode === "scroll" ? this.gridHeight() : 0,
+                layoutMode,
+                layoutMode === "scroll" ? WIDGET_GRID_MIN_ROWS : this.fitRows(),
+            );
+        },
         { debugName: "workspaceGridCanvas.options" },
     );
     protected readonly dropPreview =
@@ -355,7 +406,6 @@ export class WorkspaceGridCanvas {
         const height = host.clientHeight;
         if (height !== this.gridHeight()) {
             this.gridHeight.set(height);
-            return;
         }
         gridster.api.resize();
     }

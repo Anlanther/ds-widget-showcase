@@ -16,14 +16,20 @@ test.describe("core grid workspace", () => {
         ]);
     });
 
-    test("Orders app opens with the Core Grid widget placed", async ({
+    test("Core Dashboard opens with the Core Grid widget placed", async ({
         page,
         authorizePage,
     }) => {
         await page.goto(APP_URLS.root);
         await authorizePage.signIn();
-        await page.getByTestId("app-card-orders").click();
-        await expect(page.getByTestId("shell-tab-orders")).toBeVisible();
+        await page
+            .getByTestId("apps-grid")
+            .getByTestId("app-card-core-dashboard")
+            .click();
+        await expect(
+            page.getByTestId("shell-tab-core-dashboard"),
+        ).toBeVisible();
+        await page.getByTestId("wsidebar-nav-typical-dashboard").click();
         const coreGrid = page.getByTestId("core-grid-root");
         await expect(coreGrid).toHaveCount(1);
         await expect(coreGrid.locator(".ag-row").first()).toBeVisible({
@@ -36,11 +42,13 @@ test.describe("core grid workspace", () => {
         authorizePage,
         workspacePage,
     }) => {
-        await workspacePage.openConsoleLab(authorizePage);
-        await page.getByTestId("wsidebar-nav-activity").click();
+        await workspacePage.openShowcaseConsole(authorizePage);
+        await page
+            .getByTestId("wsidebar-nav-widget-showcase-interactions")
+            .click();
 
         await workspacePage.addWidget("core-grid");
-        const coreGrids = page.getByTestId("core-grid-root");
+        const coreGrids = page.locator('[data-test="core-grid-root"]:visible');
         await expect(coreGrids).toHaveCount(1);
         await expect(coreGrids.first().locator(".ag-row").first()).toBeVisible({
             timeout: 15000,
@@ -111,7 +119,9 @@ test.describe("core grid workspace", () => {
 
         await page.reload();
         await expect(coreGrids).toHaveCount(2);
-        await page.getByTestId("wsidebar-nav-activity").click();
+        await page
+            .getByTestId("wsidebar-nav-widget-showcase-interactions")
+            .click();
         await expect(coreGrids.nth(0).locator(".ag-row").first()).toBeVisible({
             timeout: 15000,
         });

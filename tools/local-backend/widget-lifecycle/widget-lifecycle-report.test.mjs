@@ -75,7 +75,7 @@ function stateWithUsage() {
         users: {
             alice: {
                 workspaceWidgets: {
-                    "app:builtin:research:main": [
+                    "app:core-dashboard:typical-dashboard": [
                         {
                             type: "alpha",
                             metadata: { uuid: "1", name: "Alpha" },
@@ -84,35 +84,7 @@ function stateWithUsage() {
                 },
             },
         },
-        compositions: {
-            seeded: true,
-            definitions: [
-                {
-                    workflowId: "research",
-                    workspaces: [
-                        {
-                            placements: [
-                                { placementId: "p1", widgetType: "alpha" },
-                            ],
-                        },
-                    ],
-                },
-            ],
-        },
-        compositionPublications: {
-            seeded: true,
-            environments: {
-                development: {
-                    environment: "development",
-                    publications: [
-                        {
-                            workflowId: "research",
-                            environment: "development",
-                        },
-                    ],
-                },
-            },
-        },
+
         catalogues: {
             seeded: true,
             snapshots: {
@@ -133,7 +105,7 @@ function stateWithUsage() {
     };
 }
 
-test("lifecycle report joins usage, compositions, saved placements and blockers", () => {
+test("lifecycle report joins usage, saved placements and blockers", () => {
     const state = stateWithUsage();
     recordWidgetUsage({
         state,
@@ -156,22 +128,13 @@ test("lifecycle report joins usage, compositions, saved placements and blockers"
     assert.equal(report.summary.savedPlacements, 1);
     const widget = report.widgets[0];
     assert.equal(widget.usage.renders, 1);
-    assert.equal(widget.compositions.placementCount, 1);
-    assert.equal(
-        widget.compositions.workflows[0].publishedEnvironments[0],
-        "development",
-    );
     assert.equal(widget.saved.placements, 1);
     assert.ok(
         widget.retirementBlockers.some((blocker) =>
             blocker.includes("active release"),
         ),
     );
-    assert.ok(
-        widget.retirementBlockers.some((blocker) =>
-            blocker.includes("composition placement"),
-        ),
-    );
+
     assert.ok(
         widget.retirementBlockers.some((blocker) =>
             blocker.includes("saved user placement"),
@@ -198,10 +161,7 @@ test("lifecycle report handles missing records, releases and active blockers", (
         loadFailures: 0,
         lastUsedAt: null,
     });
-    assert.deepEqual(report.widgets[0].compositions, {
-        placementCount: 0,
-        workflows: [],
-    });
+
     assert.deepEqual(report.widgets[0].retirementBlockers, []);
     assert.deepEqual(report.groups, {
         core: [
@@ -274,11 +234,7 @@ test("lifecycle report handles missing records, releases and active blockers", (
             "An active release is still published in the selected environment (1.0.0).",
         ),
     );
-    assert.ok(
-        widget.retirementBlockers.includes(
-            "1 composition placement still reference the widget.",
-        ),
-    );
+
     assert.ok(
         widget.retirementBlockers.includes(
             "1 saved user placement still use the widget.",

@@ -16,7 +16,7 @@ It follows the per-project release model in [widget-release-model.md](../configu
 | `environment`  | `mock`  | Deployment environment choice: `mock`, `preview`, `development` or `production`; only `mock` is implemented today.       |
 | `domain`       | `all`   | Comma-separated domain IDs or `all` for an unconstrained selector.                                                       |
 | `project`      | `all`   | Comma-separated project IDs or `all` for an unconstrained selector.                                                      |
-| `app`          | `all`   | Comma-separated `configuration/apps/<workflow-id>` folder IDs, app slugs or `builtin:` app IDs, or `all`.                |
+| `app`          | `all`   | Comma-separated `configuration/apps/<slug>` folder IDs, app slugs or app IDs, or `all`.                                  |
 | `widget_group` | `all`   | Comma-separated widget group IDs or `all` for an unconstrained selector.                                                 |
 | `widget`       | `all`   | Comma-separated widget types, federation containers, Nx project names or widget names, or `all`.                         |
 | `version`      | empty   | Optional semver used to build proposed release IDs per selected project; mock uses `0.0.0-mock.<run_number>` when empty. |
@@ -30,8 +30,7 @@ The workflow uses `contents: read` permissions and a concurrency group scoped to
 Selection resolution runs in the `resolve` job before any build and after `npx nx run projects:check` and `npx nx run releases:check` pass as fail-closed gates.
 `domain` filters `widget.domainId`, `project` filters `widget.projectId`, and `widget_group` filters `widget.widgetGroupDirectory`.
 `widget` matches widget type, federation container, Nx project name and widget name.
-`app` resolves unique widget types from all workspaces in `configuration/apps/<workflow-id>/composition.json`, checks consistency with the `app.json` workspaces and may span multiple owning projects and domains.
-A workflow-only app's `ownerProjectId` is never treated as a widget deployment target.
+`app` resolves unique widget types from all workspaces in `configuration/apps/<slug>/app.json` and may span multiple owning projects and domains.
 
 An empty selector or `all` is unconstrained, and populated selectors are unioned and deduplicated by widget type.
 Selected widgets sort deterministically by project ID then widget type and group into one matrix entry per owning project with its release ID and registered integration suites.
@@ -85,14 +84,13 @@ A project that declares `production` in `configuration/projects/<project-id>.jso
   Existing paths with different content are rejected.
   The local widget gateway serves these paths under `http://localhost:4300/releases/...` with immutable cache headers.
 - **Release descriptors and pointers.** Reviewed descriptors live in `configuration/releases/<project-id>/<release-id>.json`; non-production pointers live in `configuration/environments/<environment>/pointers.json` and are seeded into the local backend.
-  A descriptor pins the project's approved widgets, build commit and passed test evidence covering its registered integration suites, including the combined research workflow smoke test.
+  A descriptor pins the project's approved widgets, build commit and passed test evidence covering its registered integration suites.
 - **Catalogue snapshots.** `GET /api/catalogues/:environment` returns one `catalogueRevision` with access-filtered entries assembled from active project releases without executing remotes.
   The host pins that revision for its page session until reload, and renders a `widget-unavailable` placeholder for a disabled entry while preserving its placement and persisted state.
 - **Promotion and rollback.** `PUT /api/environments/:environment/pointers/:projectId` advances only that project's pointer after checking the release approver teams from `configuration/projects/<project-id>.json`, the expected revision and host compatibility.
   `POST /api/environments/:environment/pointers/:projectId/rollback` restores the recorded previous release only when the failed release is current.
   Stale revisions return `409`, non-approvers `403` and incompatible releases `400`.
-- **Composition promotion.** Workspace admins author shared compositions through the admin-only `Compositions` tab, and workflow maintainers can author through the composition API; both export and import versioned definitions and promote them to a supported environment through `PUT /api/environments/:environment/compositions/:workflowId` after catalogue, access and interop validation.
-  Composition promotion uses owner-project maintainer and reviewer teams rather than widget release rights, records separate `definitionRevision` and `publicationRevision` evidence, and rejects unavailable, restricted or incompatible references with `400` before recording a partial publication; see [widget-release-model.md](../configuration/docs/widget-release-model.md) and [composition authoring](../apps/showcase/docs/compositions.md).
+
 - **Availability control and audit.** Core maintainer teams can disable or restore an active widget with a reason and expected catalogue revision through `PUT /api/environments/:environment/disabled-widgets/:widgetType`; every selection action is recorded in `GET /api/releases/audit`.
 - **Promotion tags.** Widget promotion uses its own Git tag convention when live release promotion is enabled: `deploy/<environment>/widgets/<project-id>/<yyyy.MM.dd>-<n>`.
   This stream is separate from Showcase and Storybook deployment tags; local pointer promotion does not create tags.
@@ -127,6 +125,6 @@ Resolve a widget deployment plan and run a local mock deployment for a selected 
 
 ```sh
 node tools/deploy/resolve-widget-deployment.mjs --environment mock --domain investment-research --json
-node tools/deploy/resolve-widget-deployment.mjs --environment mock --app research-workspace --plan deployment-plan.json
+node tools/deploy/resolve-widget-deployment.mjs --environment mock --app core-dashboard --plan deployment-plan.json
 node tools/deploy/deploy-widgets.mjs --plan deployment-plan.json --project issuer-research --environment mock
 ```

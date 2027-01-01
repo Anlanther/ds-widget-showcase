@@ -50,6 +50,9 @@ export function visibleCatalogApps(session, apps) {
                 workspaceDecisions[appWorkspaceId(app.id, workspace.key)];
             return !(isRecord(decision) && decision["level"] === "hidden");
         });
+        if (workspaces.length === 0 && app.workspaces.length > 0) {
+            return [];
+        }
         return [{ ...app, workspaces }];
     });
 }

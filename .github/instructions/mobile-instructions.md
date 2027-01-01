@@ -29,4 +29,3 @@ Applies to UI components, overlays, forms, widgets, showcase, and any styling or
 - Confirm interactive controls have at least a 44px hit area, text inputs render at least 16px, and overlays stay inside the viewport.
 - Run `npm run test:visual`, and add or update `tests/shell/mobile.spec.ts` when changing responsive behavior, the compact workbench layout, dialogs, menus, or touch interactions.
 - Add mobile coverage for widget dialog bottom-sheet presentation, disabled movement, hidden resize and maximize controls, touch-sized close controls, confirmation behavior, and no horizontal overflow.
-- Keep the Compositions page, composition editor, catalogue search results and import/export dialogs usable on phones: stack the list and editor below `lg`, wrap toolbar and form controls, keep text areas and inputs at mobile form text sizes, and add mobile coverage for changed authoring flows in `tests/shell/mobile.spec.ts`.

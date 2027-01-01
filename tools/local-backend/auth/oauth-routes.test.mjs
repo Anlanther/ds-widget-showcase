@@ -6,7 +6,7 @@ import { createMockOAuth } from "./mock-oauth.mjs";
 import { createOAuthRoutes } from "./oauth-routes.mjs";
 
 const ADMIN_SESSION = { role: "workspace-admin" };
-const MEMBER_SESSION = { role: "workspace-member" };
+const NON_ADMIN_SESSION = { role: "guest" };
 
 function createRequest() {
     return {
@@ -102,7 +102,10 @@ test("admin token reads reject unauthenticated sessions", async () => {
 
 test("admin token reads reject non-admin sessions", async () => {
     await assert.rejects(
-        invokeAdminTokens({ session: MEMBER_SESSION, record: ACTIVE_RECORD }),
+        invokeAdminTokens({
+            session: NON_ADMIN_SESSION,
+            record: ACTIVE_RECORD,
+        }),
         (error) =>
             error instanceof HttpError &&
             error.status === 403 &&
@@ -117,6 +120,7 @@ test("admin token reads return 404 when session tokens are unavailable", async (
         (error) =>
             error instanceof HttpError &&
             error.status === 404 &&
-            error.message === "OAuth tokens are not available for this session.",
+            error.message ===
+                "OAuth tokens are not available for this session.",
     );
 });

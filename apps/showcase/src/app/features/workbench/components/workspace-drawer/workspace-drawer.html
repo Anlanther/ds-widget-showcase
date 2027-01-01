@@ -28,14 +28,17 @@
                 [drawer]="true"
                 [canManageWidgets]="canManageWidgets()"
                 [canManageWorkspaces]="canManageWorkspaces()"
+                [canManageAccess]="canManageAccess()"
                 [canSwitchAppChannel]="canSwitchAppChannel()"
                 [channel]="channel()"
                 [widgetMenuOpen]="widgetMenuOpen()"
+                [workspaceAccess]="workspaceAccess()"
                 (workspaceSelect)="workspaceSelect.emit($event)"
                 (widgetMenuToggle)="widgetMenuToggle.emit()"
                 (addWorkspace)="addWorkspace.emit()"
                 (editWorkspace)="editWorkspace.emit()"
                 (deleteWorkspace)="deleteWorkspace.emit()"
+                (workspaceAccessRequested)="workspaceAccessRequested.emit()"
                 (channelSelect)="channelSelect.emit($event)"
             />
         </div>

@@ -11,5 +11,5 @@ export function appWorkspaceId(tabId: string, key: string): string {
 export function appIdForTabId(tabId: string): string {
     return tabId.startsWith(APP_TAB_ID_PREFIX)
         ? tabId.slice(APP_TAB_ID_PREFIX.length)
-        : `seed:${tabId}`;
+        : tabId;
 }

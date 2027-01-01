@@ -32,6 +32,8 @@ export interface WidgetHostInputs extends WidgetInstanceInputs {
     /** Stable ID of the app (workbench tab) that hosts this widget instance. */
     readonly appId: string;
     readonly onAction: WidgetActionHandler;
+    /** True when access policy restricts this placement to read-only use. */
+    readonly readOnly?: boolean;
     /** Present only when the widget is rendered inside a host-owned dialog. */
     readonly dialog?: WidgetDialogInputs;
 }

@@ -14,7 +14,7 @@ The showcase host loads these objects at runtime in manifest preview mode and re
 - `tags` provide search and filter keys.
 - `icon` and `iconTone` control menu and host-owned widget frame chrome.
 - `defaultCols` and `defaultRows` set the initial grid size; the host clamps values to its grid bounds.
-- `publishes` and `subscribes` optionally list versioned interop message wire values the widget publishes or subscribes to, so composition validation can check publisher and subscriber links without loading the remote.
+- `publishes` and `subscribes` optionally list versioned interop message wire values the widget publishes or subscribes to, so validation can check publisher and subscriber links without loading the remote.
 - `hostContractRange` declares the semver range of host widget contracts the widget supports; the current host contract version is `WIDGET_HOST_CONTRACT_VERSION` (`2.0.0`) and must match `configuration/host/runtime-profile.json`.
 - Host contract `2.0.0` makes widget remotes content-only: the host owns the widget frame, window chrome, and frame actions, while widgets receive identity, optional dialog context, and `onAction`. Widget metadata declares `hostContractRange: "^2.0.0"`.
 - The optional `host().dialog` context remains part of the content contract, and widgets that treat dialog context as optional fall back to normal behavior when it is absent.

@@ -1,3 +1,4 @@
+export { getCatalogApps } from "./catalog/catalog-apps.mjs";
 export {
     canonicalizeStoredAppCategory,
     getAppCategoryRegistry,

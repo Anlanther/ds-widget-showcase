@@ -81,9 +81,6 @@ export function validateConfiguredAppSeed(app, folderName, registry) {
     if (!isRecord(app)) {
         return ["App seed must be a JSON object."];
     }
-    if (!isNonEmptyString(app["id"]) || !app["id"].startsWith("builtin:")) {
-        errors.push("id must be a built-in app ID starting with builtin:.");
-    }
     if (
         !isNonEmptyString(app["slug"]) ||
         !KEBAB_CASE.test(app["slug"]) ||
@@ -92,6 +89,9 @@ export function validateConfiguredAppSeed(app, folderName, registry) {
         errors.push(
             "slug must be kebab-case and match the configuration folder name.",
         );
+    }
+    if (!isNonEmptyString(app["ownerProjectId"])) {
+        errors.push("ownerProjectId must be a non-empty string.");
     }
     if (!isNonEmptyString(app["name"])) {
         errors.push("name must be a non-empty string.");
@@ -168,8 +168,9 @@ export function loadConfiguredAppSeeds(workspaceRoot = DEFAULT_WORKSPACE_ROOT) {
         }
         if (seedErrors.length === 0) {
             apps.push({
-                id: app["id"].trim(),
+                id: app["slug"].trim(),
                 slug: app["slug"].trim(),
+                ownerProjectId: app["ownerProjectId"].trim(),
                 name: app["name"].trim(),
                 description: String(app["description"]).trim(),
                 category: canonicalAppCategoryLabel(registry, app["category"]),

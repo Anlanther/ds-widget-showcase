@@ -2,8 +2,6 @@ import { DateService } from "../../date-service.mjs";
 import { isNonEmptyString } from "../../shared/validation/validation.mjs";
 
 export const METRIC_KEYS = [
-    "crossDomainReuse",
-    "timeToComposeWorkspace",
     "releaseLeadTime",
     "catalogueStartupRequests",
     "rollbackTime",

@@ -39,57 +39,30 @@ export class WorkspacePage {
         return new ConsolePage(this.page);
     }
 
-    async openInteropabilityWorkspace(
-        authorizePage: AuthorizePage,
-        persona = "admin",
-    ): Promise<void> {
+    async openMessagingWorkspace(authorizePage: AuthorizePage): Promise<void> {
         await this.page.goto(APP_URLS.root);
-        if (persona === "admin") {
-            await authorizePage.signIn();
-        } else {
-            await authorizePage.signInAs(persona);
-        }
-        await this.page.getByTestId("app-card-interopability-test").click();
+        await authorizePage.signIn();
+        await this.page.getByTestId("apps-grid").getByTestId("app-card-core-dashboard").click();
         await expect(
             this.page.locator('[data-test="sendmsg-root"]:visible'),
         ).toBeVisible();
         await expect(this.page.getByTestId("wframe-loading")).toHaveCount(0);
     }
 
-    async openOrdersWorkspace(authorizePage: AuthorizePage): Promise<void> {
+    async openDashboardWorkspace(authorizePage: AuthorizePage): Promise<void> {
         await this.page.goto(APP_URLS.root);
         await authorizePage.signIn();
-        await this.page.getByTestId("app-card-orders").click();
+        await this.page.getByTestId("apps-grid").getByTestId("app-card-core-dashboard").click();
+        await this.page.getByTestId("wsidebar-nav-typical-dashboard").click();
         await expect(
             this.page.getByTestId("core-grid-root").locator(".ag-row").first(),
         ).toBeVisible({ timeout: 15000 });
     }
 
-    async openResearchWorkspace(
-        authorizePage: AuthorizePage,
-        persona = "analyst",
-    ): Promise<void> {
-        await this.page.goto(APP_URLS.root);
-        if (persona === "admin") {
-            await authorizePage.signIn();
-        } else {
-            await authorizePage.signInAs(persona);
-        }
-        await expect(this.page.getByTestId("apps-heading")).toBeVisible();
-        await this.page.getByTestId("app-card-research-workspace").click();
-        await expect(
-            this.page.getByTestId("shell-tab-research-workspace"),
-        ).toBeVisible();
-        await expect(
-            this.page.locator('[data-test="secsearch-root"]:visible'),
-        ).toBeVisible();
-        await expect(this.page.getByTestId("wframe-loading")).toHaveCount(0);
-    }
-
-    async openConsoleLab(authorizePage: AuthorizePage): Promise<void> {
+    async openShowcaseConsole(authorizePage: AuthorizePage): Promise<void> {
         await this.page.goto(APP_URLS.root);
         await authorizePage.signIn();
-        await this.consolePage.openConsoleLab();
+        await this.consolePage.openShowcaseConsole();
     }
 
     async selectChannel(label: string): Promise<void> {

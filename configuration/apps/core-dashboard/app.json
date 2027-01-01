@@ -1,0 +1,38 @@
+{
+    "slug": "core-dashboard",
+    "ownerProjectId": "showcase-examples",
+    "name": "Core Dashboard",
+    "description": "Showcase widget interactions, dashboard layouts, and AI demo workspaces.",
+    "category": "Analytics",
+    "tags": ["core", "showcase", "dashboard", "interactions", "ai"],
+    "icon": "grid",
+    "iconTone": "primary",
+    "workspaces": [
+        {
+            "key": "widget-showcase-interactions",
+            "label": "Widget Showcase Interactions",
+            "icon": "code",
+            "description": "Send, receive, and log messages alongside the showcase console.",
+            "widgetTypes": [
+                "showcase-console",
+                "send-message",
+                "receive-message",
+                "message-logger"
+            ]
+        },
+        {
+            "key": "typical-dashboard",
+            "label": "Typical Dashboard",
+            "icon": "grid",
+            "description": "Combine filters, data grids, and charts in a dashboard layout.",
+            "widgetTypes": ["core-filter", "core-grid", "core-chart"]
+        },
+        {
+            "key": "ai-demo",
+            "label": "AI Demo",
+            "icon": "sparkles",
+            "description": "Stream an assistant conversation beside a document viewer.",
+            "widgetTypes": ["core-chat", "core-doc-viewer"]
+        }
+    ]
+}

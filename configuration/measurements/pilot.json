@@ -2,26 +2,8 @@
     "schemaVersion": 1,
     "environment": "development",
     "recordedAt": "2026-12-26",
-    "commands": [
-        "npm run test:release",
-        "npm run test:visual -- tests/compositions/composition-authoring.spec.ts tests/compositions/workflow-expansion.spec.ts",
-        "npx nx run projects:check"
-    ],
+    "commands": ["npm run test:release", "npx nx run projects:check"],
     "metrics": {
-        "crossDomainReuse": {
-            "workflowsTotal": 12,
-            "crossDomainWorkflows": 11,
-            "crossDomainPlacements": 50,
-            "widgetTypesReusedAcrossWorkflows": 6,
-            "sharedPackagesWithMultipleConsumers": 1
-        },
-        "timeToComposeWorkspace": {
-            "workflowId": "research-task-routing",
-            "valueMs": 1234,
-            "budgetMs": 30000,
-            "source": "tests/compositions/composition-authoring.spec.ts",
-            "command": "npm run test:visual -- tests/compositions/composition-authoring.spec.ts"
-        },
         "releaseLeadTime": {
             "projectId": "issuer-research",
             "releaseId": "issuer-research-1.3.0",
@@ -33,7 +15,7 @@
         "catalogueStartupRequests": {
             "catalogueRequests": 1,
             "budgetCatalogueRequests": 1,
-            "usedRemoteEntryRequests": 3,
+            "usedRemoteEntryRequests": 7,
             "unusedRemoteEntryRequests": 0,
             "budgetUnusedRemoteEntryRequests": 0,
             "source": "tests/release/release-catalogue.spec.ts",

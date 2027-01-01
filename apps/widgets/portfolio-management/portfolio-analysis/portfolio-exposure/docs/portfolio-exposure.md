@@ -12,13 +12,13 @@ The widget resolves the identifier through `@portfolio-service/portfolio-service
 - An unsupported or missing exposure shows an explicit `No portfolio exposure` content state without blocking other placements.
 - Loading and error retry states come from the shared panel; the retry action reloads the domain resource.
 - Selection state is transient and isolated per component instance; nothing is persisted or replayed.
-- The widget works in both the research workspace and the private Portfolio Desk app; private app channels keep selections from crossing between the two apps.
-- The local mock access rules hide `portfolio-exposure` for the viewer persona in the research workspace and hide the Portfolio Desk app from viewers.
+- The widget resolves exposures through `@portfolio-service/portfolio-service` and stays isolated by placement and app channel.
+- The widget checks access through the host, so future access policies can hide, lock, or make `portfolio-exposure` read-only per persona, role, or group.
 
 ## Capability metadata
 
 `portfolio-exposure.metadata.ts` declares `publishes: []` and `subscribes: ["research.instrument-selected.v1"]`.
-Composition validation checks this subscription against the candidate widget catalogue before saving a workflow.
+Interop metadata validation checks this subscription against the shared message catalog.
 
 ## Storybook
 

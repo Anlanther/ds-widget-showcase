@@ -24,7 +24,7 @@ on:
                 type: string
                 default: all
             app:
-                description: Comma-separated configuration/apps folder IDs, app slugs or builtin app IDs, or all.
+                description: Comma-separated configuration/apps folder IDs, app slugs or app IDs, or all.
                 required: true
                 type: string
                 default: all

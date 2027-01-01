@@ -40,15 +40,15 @@ Its workbench components are:
 
 ## Grid layout, sizing, and frame presentation
 
-- Each workspace selects its grid layout through `layoutMode`: `fit` uses `GridType.Fit` with a minimum row count derived from the measured grid height and the target row pitch, while `scroll` uses `GridType.VerticalFixed` with the 72 pixel fixed row height and vertical scrolling inside the workspace grid area.
+- Each workspace selects its grid layout through `layoutMode`: `fit` uses `GridType.Fit` with the row count driven by the highest widget edge so rows stretch to fill the measured workspace height when the viewport grows, while `scroll` uses `GridType.VerticalFixed` with the 72 pixel fixed row height, a height-derived minimum row count, and vertical scrolling inside the workspace grid area.
 - The mode is stored per workspace in the shared catalog, survives reloads, and switching it recomputes Gridster options from the active workspace configuration without rewriting stored widget positions or sizes.
 - Grid layout uses free placement with `CompactType.None` and `pushItems: true`, so widgets can sit in lower rows with intentional vertical gaps while overlaps are prevented and neighbors move during drag and resize.
-- Widget rows grow up to the grid's `64` row bound rather than a fixed 12-row widget cap, so widgets can be resized to fill the full workspace height regardless of viewport height; persisted layouts store row counts rather than pixel heights.
-- In fit mode, grid rows fit the viewport-height workspace instead of scrolling, so dragging a widget to the available bottom fills the workspace without an overflow scrollbar at short and tall viewport heights.
+- Widget rows grow up to the grid's `64` row bound rather than a fixed 12-row widget cap, so widgets can be resized to fill the full workspace height regardless of viewport height; persisted layouts store row counts rather than pixel heights, and viewport height changes scale the grid row pitch without rewriting saved layouts.
+- In fit mode, grid rows fit the viewport-height workspace instead of scrolling, so widgets stretch to fill the workspace as the viewport grows and dragging a widget to the available bottom fills the workspace without an overflow scrollbar at short and tall viewport heights; trailing empty rows below the lowest widget collapse, while saved gaps between widgets remain.
 - The shell host stays at `100dvh` with `overflow: hidden` at every breakpoint, workspace pages and grid wrappers stay constrained with `min-height: 0`, the grid keeps no fixed minimum height (the former `480px` minimum is removed) so fit and scroll modes size to the viewport, and the sidebar scrolls internally on short screens instead of expanding the workspace.
 - Placing a new widget from the widget menu uses the host pointer drag session and its drop preview; dragging an existing placement starts only from the `.widget-drag-handle` drag handle inside the frame header because `draggable.ignoreContent` is enabled, keeping widget controls and inputs interactive. A placement with `hideHeader` has no drag handle, so it cannot be dragged from the header, while resize handles and the widget editor remain available through the host.
 - Resize handles are enabled on the east, south and southeast edges for expanded widgets; gridster resize callbacks write the updated layout into `WorkbenchStore`.
-- Drag, resize, edit, remove and add interactions require `manageWidgets` (the `workspace-admin` role in the mock backend); other roles see the grid read-only, while collapsing and maximizing remain available to every role.
+- Drag, resize, edit, remove and add interactions require `manageWidgets`; the mock backend currently grants it through the `workspace-admin` role, while future roles without it see the grid read-only. Collapsing and maximizing remain available to every role.
 - `WidgetEditorDialog` provides widget type options from `WidgetCatalog`, metadata fields, column and row inputs, and a Frame section with Hide header and Transparent background toggles plus Reset to widget default; it initializes the toggles from the effective configuration and saves only values that differ from the widget-type metadata default.
 - Edit mode keeps and shows the UUID read-only, and editing repositions the widget only when the requested size does not fit its current cell; the current workspace page opens the dialog for edits while widget menu additions bypass the dialog.
 - Each expanded widget frame toolbar shows its tags and current grid size, plus Edit and Remove actions for workspace admins; the collapsed frame hides the toolbar and shows only the heading and collapse toggle.
@@ -64,7 +64,7 @@ Its workbench components are:
 
 ## Keep-alive and visibility
 
-- [shell.html](../src/app/shell/shell.html) renders every open workspace tab's `WorkspacePage` at once and hides inactive tabs with `hidden` and `inert`, including while the Apps page (Directory or My apps view) or the Compositions page is active.
+- [shell.html](../src/app/shell/shell.html) renders every open workspace tab's `WorkspacePage` at once and hides inactive tabs with `hidden` and `inert`, including while the Apps page (Directory or My apps view), Access page, or Lifecycle page is active.
 - [workspace-page.html](../src/app/features/workbench/workspace-page.html) renders a `WorkspaceGrid` for every workspace and hides inactive grids with `hidden` and `inert`.
 - `WorkspacePage` receives a `visible` input from the shell and combines it with the selected workspace ID to drive `WorkspaceGrid`'s `active` input.
 - Switching tabs or workspaces toggles visibility instead of destroying widgets, so widgets stay mounted, keep local state, and stay subscribed to the workspace or app-wide channel.

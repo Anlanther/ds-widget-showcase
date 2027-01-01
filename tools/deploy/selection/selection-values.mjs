@@ -39,13 +39,19 @@ export function sortWidgets(widgets) {
 }
 
 export function appFolderId(app) {
-    return app.folderId ?? app.workflowId ?? app.slug ?? app.id;
+    return app.folderId ?? app.slug ?? app.id;
 }
 
 export function appIdentifiers(app) {
-    return [appFolderId(app), app.slug, app.id, app.workflowId]
-        .filter((value) => typeof value === "string" && value.length > 0)
-        .map((value) => value.toLowerCase());
+    return [
+        ...new Set(
+            [appFolderId(app), app.slug, app.id]
+                .filter(
+                    (value) => typeof value === "string" && value.length > 0,
+                )
+                .map((value) => value.toLowerCase()),
+        ),
+    ];
 }
 
 export function buildAvailableSelectionValues({ widgets, apps = [] }) {

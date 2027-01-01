@@ -15,6 +15,8 @@ import {
 } from "@design-system/ui";
 import { appChannelSelectionLabel } from "@interop/interop";
 import type { AppChannelSelection } from "@interop/interop";
+import type { AccessDecision } from "../../core/state/access.model";
+import { AccessEditorDialog } from "../access/components/access-editor-dialog/access-editor-dialog";
 import { SharedStateService } from "@shared-state/shared-state";
 import type { WidgetAction } from "@shared-state/shared-state";
 import { WidgetCatalog } from "../../core/federation/widget-catalog";
@@ -50,6 +52,7 @@ import { WorkbenchStore } from "./state/workbench/workbench.store";
     imports: [
         DsBanner,
         DsIconTile,
+        AccessEditorDialog,
         WidgetEditorDialog,
         WidgetMenu,
         WorkspaceCompactBar,
@@ -85,13 +88,42 @@ export class WorkspacePage {
     protected readonly compact = this.mediaQueries.matches(
         dsBreakpointDownQuery("lg"),
     );
+    protected readonly appId = computed(() => appIdForTabId(this.tab().id), {
+        debugName: "workspacePage.appId",
+    });
     protected readonly workspaces = computed<readonly WorkspaceConfig[]>(
         () => this.tab().workspaces,
         { debugName: "workspacePage.workspaces" },
     );
+    protected readonly workspaceAccess = computed<
+        Readonly<Record<string, AccessDecision>>
+    >(
+        () => {
+            const appId = this.appId();
+            const access: Record<string, AccessDecision> = {};
+            for (const workspace of this.workspaces()) {
+                access[workspace.id] = this.access.workspaceDecision(
+                    appId,
+                    workspace.id,
+                );
+            }
+            return access;
+        },
+        { debugName: "workspacePage.workspaceAccess" },
+    );
+    protected readonly accessibleWorkspaces = computed<
+        readonly WorkspaceConfig[]
+    >(
+        () =>
+            this.workspaces().filter((workspace) => {
+                const level = this.workspaceAccess()[workspace.id]?.level;
+                return level !== "hidden" && level !== "locked";
+            }),
+        { debugName: "workspacePage.accessibleWorkspaces" },
+    );
     protected readonly activeWorkspace = computed<WorkspaceConfig | undefined>(
         () => {
-            const workspaces = this.workspaces();
+            const workspaces = this.accessibleWorkspaces();
             const selectedId = this.workspaceSelection.selectedWorkspaceId(
                 this.tab().id,
             );
@@ -102,12 +134,10 @@ export class WorkspacePage {
         },
         { debugName: "workspacePage.activeWorkspace" },
     );
-    protected readonly appId = computed(() => appIdForTabId(this.tab().id), {
-        debugName: "workspacePage.appId",
-    });
     protected readonly appChannel = this.channelStore.selectChannel(this.appId);
     protected readonly canManageWidgets = this.access.canManageWidgets;
     protected readonly canManageWorkspaces = this.access.canManageWorkspaces;
+    protected readonly canManageAccess = this.access.canManageAccess;
     protected readonly canSwitchAppChannel = this.access.canSwitchAppChannel;
     protected readonly catalogSaveError = this.appCatalog.saveError;
     protected readonly catalogSaving = this.appCatalog.saving;
@@ -129,6 +159,12 @@ export class WorkspacePage {
     protected readonly workspaceEditorOpen = signal(false, {
         debugName: "workspacePage.workspaceEditorOpen",
     });
+    protected readonly accessWorkspaceKey = signal<string | undefined>(
+        undefined,
+        {
+            debugName: "workspacePage.accessWorkspaceKey",
+        },
+    );
     protected readonly editingWorkspace = signal<WorkspaceConfig | undefined>(
         undefined,
         { debugName: "workspacePage.editingWorkspace" },
@@ -139,6 +175,13 @@ export class WorkspacePage {
     );
 
     protected onWorkspaceSelect(workspace: WorkspaceConfig): void {
+        const decision = this.workspaceAccess()[workspace.id];
+        if (decision?.level === "hidden" || decision?.level === "locked") {
+            this.showNotice(
+                decision.reason ?? `${workspace.label} workspace is locked`,
+            );
+            return;
+        }
         if (this.activeWorkspace()?.id === workspace.id) {
             this.drawerOpen.set(false);
             return;
@@ -150,7 +193,11 @@ export class WorkspacePage {
         this.workspaceSelection.selectWorkspace(this.tab().id, workspace.id);
         this.widgetMenuOpen.set(false);
         this.drawerOpen.set(false);
-        this.showNotice(`${workspace.label} workspace opened`);
+        this.showNotice(
+            decision?.level === "readOnly"
+                ? `${workspace.label} workspace opened in read-only mode`
+                : `${workspace.label} workspace opened`,
+        );
     }
 
     protected onChannelSelect(selection: AppChannelSelection): void {
@@ -168,6 +215,13 @@ export class WorkspacePage {
         if (!this.canManageWidgets()) {
             return;
         }
+        const workspace = this.activeWorkspace();
+        if (
+            !workspace ||
+            this.workspaceAccess()[workspace.id]?.level !== "visible"
+        ) {
+            return;
+        }
         this.drawerOpen.set(false);
         this.widgetMenuOpen.update((open) => !open);
     }
@@ -179,6 +233,24 @@ export class WorkspacePage {
         this.drawerOpen.set(false);
         this.editingWorkspace.set(workspace);
         this.workspaceEditorOpen.set(true);
+    }
+
+    protected openWorkspaceAccessEditor(): void {
+        if (!this.canManageAccess()) {
+            return;
+        }
+        const workspace = this.activeWorkspace();
+        if (!workspace) {
+            return;
+        }
+        this.drawerOpen.set(false);
+        this.accessWorkspaceKey.set(workspace.key);
+    }
+
+    protected onAccessEditorOpenChange(open: boolean): void {
+        if (!open) {
+            this.accessWorkspaceKey.set(undefined);
+        }
     }
 
     protected onWorkspaceEditorOpenChange(open: boolean): void {

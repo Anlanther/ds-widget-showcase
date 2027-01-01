@@ -32,17 +32,6 @@ export interface WidgetReleaseSummary {
     readonly disabledReason: string | null;
 }
 
-export interface WidgetCompositionReference {
-    readonly workflowId: string;
-    readonly placements: number;
-    readonly publishedEnvironments: readonly string[];
-}
-
-export interface WidgetCompositionSummary {
-    readonly placementCount: number;
-    readonly workflows: readonly WidgetCompositionReference[];
-}
-
 export interface WidgetSavedUsage {
     readonly placements: number;
     readonly users: number;
@@ -75,7 +64,7 @@ export interface WidgetLifecycleEntry {
     readonly lifecycle: WidgetLifecycleState;
     readonly ownership: WidgetOwnershipSummary;
     readonly release: WidgetReleaseSummary | null;
-    readonly compositions: WidgetCompositionSummary;
+
     readonly saved: WidgetSavedUsage;
     readonly usage: WidgetUsageSummary;
     readonly retirementBlockers: readonly string[];

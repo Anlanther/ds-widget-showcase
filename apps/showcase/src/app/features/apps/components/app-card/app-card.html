@@ -13,24 +13,20 @@
     [subheading]="app().description"
     (cardClick)="requestOpen()"
 >
-    <ds-inline dsCardHeaderAction [gap]="1" class="app-card__actions">
-        <ds-badge variant="outline" size="sm" [label]="app().category" />
-        <ds-icon-button
-            [attr.data-test]="'app-card-favourite-' + app().slug"
-            [icon]="favourite() ? 'star-filled' : 'star'"
-            [label]="favouriteLabel()"
-            [pressed]="favourite()"
-            size="sm"
-            (clicked)="favouriteToggle.emit()"
-        />
-    </ds-inline>
-
     @if (app().locked) {
     <ds-inline class="app-card__locked" [gap]="1">
         <ds-icon name="lock" size="xs" />
         <span
             >{{ app().lockReason ?? "You do not have access to this app."
             }}</span
+        >
+    </ds-inline>
+    } @if (app().readOnly) {
+    <ds-inline class="app-card__readonly" [gap]="1">
+        <ds-badge variant="outline" size="sm" label="Read-only" />
+        <span
+            >{{ app().readOnlyReason ?? "This app is read-only for your
+            session." }}</span
         >
     </ds-inline>
     } @if (app().reason) {
@@ -58,13 +54,28 @@
         [gap]="2"
         justify="between"
     >
-        <ds-inline class="app-card__meta" [gap]="1">
-            <ds-icon [name]="app().metaIcon" size="xs" />
-            {{ app().meta }}
+        <ds-inline class="app-card__start" [gap]="1">
+            <ds-icon-button
+                [attr.data-test]="'app-card-favourite-' + app().slug"
+                [icon]="favourite() ? 'star-filled' : 'star'"
+                [label]="favouriteLabel()"
+                [pressed]="favourite()"
+                size="sm"
+                (clicked)="favouriteToggle.emit()"
+            />
+            <ds-badge variant="outline" size="sm" [label]="app().category" />
         </ds-inline>
-        @if (editable() || removable()) {
+        @if (editable() || removable() || accessEditable()) {
         <ds-inline [gap]="1" class="app-card__footer-actions">
-            @if (editable()) {
+            @if (accessEditable()) {
+            <ds-icon-button
+                [attr.data-test]="'app-card-access-' + app().slug"
+                icon="lock"
+                size="sm"
+                [label]="'Access for ' + app().name"
+                (clicked)="accessRequested.emit()"
+            />
+            } @if (editable()) {
             <ds-icon-button
                 [attr.data-test]="'app-card-edit-' + app().slug"
                 icon="edit"

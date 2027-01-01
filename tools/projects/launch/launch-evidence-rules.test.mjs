@@ -13,10 +13,10 @@ const deps = {
     workspaceRoot: "root",
     fileExists: (_root, relativePath) =>
         relativePath === "tests/smoke.spec.ts" ||
-        relativePath ===
-            "configuration/apps/research-workspace/composition.json",
+        relativePath === "configuration/apps/core-dashboard/app.json",
     releaseFileExists: (_root, projectId, releaseId) =>
-        projectId === "issuer-research" && releaseId === "issuer-research-1.3.0",
+        projectId === "issuer-research" &&
+        releaseId === "issuer-research-1.3.0",
 };
 
 test("accepts valid pilot evidence and collects passed gates", () => {
@@ -25,7 +25,7 @@ test("accepts valid pilot evidence and collects passed gates", () => {
             {
                 gate: "smoke",
                 status: "passed",
-                workflowId: "research-workspace",
+                appId: "core-dashboard",
                 projectIds: ["issuer-research", "portfolio-exposure"],
                 suite: "tests/smoke.spec.ts",
                 command: "npm run test:release",
@@ -65,7 +65,7 @@ test("reports evidence entry errors in field order", () => {
             {
                 gate: "unknown-gate",
                 status: "bogus",
-                workflowId: "missing-workspace",
+                appId: "missing-workspace",
                 projectIds: ["ghost"],
                 projectId: "ghost",
                 fromReleaseId: "ghost-1.0.0",
@@ -98,7 +98,7 @@ test("reports evidence entry errors in field order", () => {
         "pilotEvidence[1].suite must reference an existing test suite.",
         "pilotEvidence[1].command must be a non-empty string.",
         "pilotEvidence[1].recordedAt must be a valid date string.",
-        "pilotEvidence[1].workflowId must reference an existing composition fixture.",
+        "pilotEvidence[1].appId must reference an existing app fixture.",
         'pilotEvidence[1].projectIds entry "ghost" is not registered.',
         'pilotEvidence[1].projectId "ghost" is not registered.',
         'pilotEvidence[1].fromReleaseId must reference an existing release descriptor for "ghost".',

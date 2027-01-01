@@ -1,4 +1,5 @@
 import { DateService } from "../../date-service.mjs";
+import { pruneAccessPoliciesForRemoval } from "../auth/access-policy.mjs";
 import {
     appWorkspaceId,
     normalizeWorkspaceInput,
@@ -100,9 +101,9 @@ export function createCatalogWorkspaceRoutes({ store, requireSession }) {
                     (item) => item.key !== workspace.key,
                 );
                 app.updatedAt = DateService.nowISO();
-                pruneUserStateForRemoval(state, {
-                    workspaceIds: [appWorkspaceId(app.id, workspace.key)],
-                });
+                const workspaceIds = [appWorkspaceId(app.id, workspace.key)];
+                pruneUserStateForRemoval(state, { workspaceIds });
+                pruneAccessPoliciesForRemoval(state, { workspaceIds });
                 await store.save();
                 respondJson(req, res, 200, { ok: true });
             },

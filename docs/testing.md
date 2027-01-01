@@ -9,18 +9,16 @@ Per-suite coverage, assertions and run commands live in [test-suite-coverage.md]
 
 Root Playwright specs live under `tests/` and are grouped by concern.
 
-| Folder                | Covers                                                                                   |
-| --------------------- | ---------------------------------------------------------------------------------------- |
-| `tests/shell/`        | Workbench layout, mobile, admin tabs, drag placement, widget dialogs and release details |
-| `tests/catalog/`      | Admin app and workspace catalog                                                          |
-| `tests/compositions/` | Composition authoring, research workspace and workflow expansion                         |
-| `tests/interop/`      | Messaging and channel routing                                                            |
-| `tests/widgets/`      | Widget showcase behaviour and lifecycle                                                  |
-| `tests/examples/`     | Seeded example apps such as trading execution                                            |
-| `tests/visual/`       | Visual baselines, run by the root config                                                 |
-| `tests/release/`      | Release catalogue and release resilience, run by the release config                      |
-| `tests/deployment/`   | Deployed Showcase artifact, run by the deploy config                                     |
-| `tests/storybook/`    | Deployed Storybook artifact, run by the Storybook config                                 |
+| Folder              | Covers                                                                                   |
+| ------------------- | ---------------------------------------------------------------------------------------- |
+| `tests/shell/`      | Workbench layout, mobile, admin tabs, drag placement, widget dialogs and release details |
+| `tests/catalog/`    | Admin app and workspace catalog                                                          |
+| `tests/interop/`    | Messaging and channel routing                                                            |
+| `tests/widgets/`    | Widget showcase behaviour and lifecycle                                                  |
+| `tests/visual/`     | Visual baselines, run by the root config                                                 |
+| `tests/release/`    | Release catalogue and release resilience, run by the release config                      |
+| `tests/deployment/` | Deployed Showcase artifact, run by the deploy config                                     |
+| `tests/storybook/`  | Deployed Storybook artifact, run by the Storybook config                                 |
 
 Keep shared setup in `tests/fixtures/app-fixture.ts`, `tests/models`, `tests/pages`, `tests/pages/components` and `tests/utils`.
 Keep the shared backend reset script at `tests/utils/reset-state.mjs`; package scripts pass the workspace-relative state file path.
@@ -102,7 +100,7 @@ Shared package records declare `consumerSuites` with the specs that validate the
 
 ## Dynamic E2E selection
 
-`tools/test-plan/plan-e2e.mjs` maps changed paths to suites and widget-local `e2e` targets using project records, ownership tags, widget inventory and composition fixtures.
+`tools/test-plan/plan-e2e.mjs` maps changed paths to suites and widget-local `e2e` targets using project records, ownership tags and widget inventory.
 `npm run test:e2e:plan` prints the plan for the current branch against `origin/main`, and `npm run test:e2e:affected` runs it.
 The classification table and CLI options live in [tools/test-plan/docs/plan-e2e.md](../tools/test-plan/docs/plan-e2e.md).
 
@@ -123,7 +121,7 @@ Shared library changes that alter widget bundles also invalidate release fixture
 
 `npm run test:visual` resets the visual state file and starts the backend, gateway, showcase and widget dev servers through Playwright `webServer`, reusing existing processes when `CI` is not set.
 `npm run test:release` runs the release suites through `playwright.release.config.ts`, first builds the fixture widget projects and publishes their fixture releases, then starts only the backend, gateway and showcase because the deployed catalogue loads immutable versioned remote assets.
-Run `npm run stop:local` before either command whenever backend code, seeds, compositions, release fixtures or widget inventory changed so Playwright does not reuse stale servers.
+Run `npm run stop:local` before either command whenever backend code, seeds, release fixtures or widget inventory changed so Playwright does not reuse stale servers.
 `npm run stop:local` stops the fixed showcase, gateway and backend ports from `tools/ports/ports.json` plus every widget dev server port from the shared widget inventory.
 
 Use `npm run test:visual:update` for changed-only snapshot updates, or target one spec:

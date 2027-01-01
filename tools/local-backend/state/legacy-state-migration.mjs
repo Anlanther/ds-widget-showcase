@@ -57,7 +57,6 @@ export function migrateLegacyCatalogData(state, legacyUsers) {
                 tags,
                 icon,
                 iconTone,
-                origin: "managed",
                 workspaces: [
                     createDefaultWorkspace(
                         name.trim(),

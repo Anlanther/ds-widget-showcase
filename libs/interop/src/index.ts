@@ -6,5 +6,7 @@ export * from "./lib/messages/message-catalog";
 export * from "./lib/messages/message.model";
 export * from "./lib/host-command/host-command.model";
 export * from "./lib/host-command/host-command.service";
+export * from "./lib/host-access/host-access.model";
+export * from "./lib/host-access/host-access.service";
 export * from "./lib/runtime/interop.service";
 export * from "./lib/runtime/interop-client";

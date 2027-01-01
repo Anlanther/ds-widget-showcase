@@ -3,7 +3,6 @@ import {
     DsBadge,
     DsCard,
     DsCardFooter,
-    DsCardHeaderAction,
     DsIcon,
     DsIconButton,
 } from "@design-system/ui";
@@ -18,7 +17,6 @@ import { AppCategoriesStore } from "../../state/app-categories/app-categories.st
         DsBadge,
         DsCard,
         DsCardFooter,
-        DsCardHeaderAction,
         DsIcon,
         DsIconButton,
         DsInline,
@@ -34,11 +32,13 @@ export class AppCard {
     readonly favourite = input<boolean>(false);
     readonly editable = input<boolean>(false);
     readonly removable = input<boolean>(false);
+    readonly accessEditable = input<boolean>(false);
 
     readonly open = output<void>();
     readonly favouriteToggle = output<void>();
     readonly editRequested = output<void>();
     readonly removeRequested = output<void>();
+    readonly accessRequested = output<void>();
 
     protected readonly accentTone = computed(
         () => this.appCategories.resolveAccentTone(this.app().category),
@@ -48,7 +48,9 @@ export class AppCard {
         () =>
             this.app().locked
                 ? `${this.app().name} is locked`
-                : `Open ${this.app().name}`,
+                : this.app().readOnly
+                  ? `Open ${this.app().name} in read-only mode`
+                  : `Open ${this.app().name}`,
         { debugName: "appCard.openLabel" },
     );
     protected readonly favouriteLabel = computed(

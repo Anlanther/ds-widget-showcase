@@ -59,6 +59,7 @@ import { WidgetDialogCloseConfirm } from "./widget-dialog-close-confirm";
                 [maximized]="instance().maximized"
                 [canMaximize]="canMaximize()"
                 [canClose]="true"
+                [readOnly]="instance().readOnly"
                 [dialog]="instance().dialog"
                 (action)="onAction($event)"
                 (close)="requestClose()"

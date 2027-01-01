@@ -117,24 +117,6 @@ test.describe("shell release details", () => {
         await shellPage.closeReleaseDetails();
     });
 
-    test("non-admins cannot see the copy OAuth tokens action", async ({
-        page,
-        authorizePage,
-        shellPage,
-    }) => {
-        await page.goto(APP_URLS.root);
-        await authorizePage.signInAs("analyst");
-        await shellPage.expectAppsDirectory();
-        await shellPage.openReleaseDetails();
-
-        const dialog = page.getByRole("dialog", { name: "Release details" });
-        await expect(dialog.getByTestId("shell-release-admin")).toHaveCount(0);
-        await expect(
-            dialog.getByTestId("shell-release-copy-tokens"),
-        ).toHaveCount(0);
-        await shellPage.closeReleaseDetails();
-    });
-
     test("shows an unavailable message when the admin token endpoint is missing", async ({
         page,
         authorizePage,

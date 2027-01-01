@@ -7,7 +7,7 @@ import {
 import type { WorkspacePage } from "../pages/workspace-page";
 import { CORE_WIDGET_CONTAINERS, waitForWidgetRemotes } from "../utils/remotes";
 
-const WORKSPACE_ID = "app:builtin:interopability-test:workspace";
+const WORKSPACE_ID = "app:core-dashboard:widget-showcase-interactions";
 
 async function readSettledWorkspaceWidgets(
     workspacePage: WorkspacePage,
@@ -45,7 +45,7 @@ test.describe("widget drag placement", () => {
         workspacePage,
         authorizePage,
     }) => {
-        await workspacePage.openInteropabilityWorkspace(authorizePage);
+        await workspacePage.openMessagingWorkspace(authorizePage);
         const before = await readSettledWorkspaceWidgets(workspacePage);
 
         await workspacePage.widgetMenu.open();
@@ -78,7 +78,7 @@ test.describe("widget drag placement", () => {
                     ? { x: added.layout.x, y: added.layout.y }
                     : undefined;
             })
-            .toEqual({ x: 8, y: 4 });
+            .toEqual({ x: 8, y: 10 });
         await expect
             .poll(
                 async () =>
@@ -96,7 +96,7 @@ test.describe("widget drag placement", () => {
                 (widget) =>
                     widget.type === "core-chart" &&
                     widget.layout.x === 8 &&
-                    widget.layout.y === 4,
+                    widget.layout.y === 10,
             ),
         ).toBe(true);
     });
@@ -106,7 +106,7 @@ test.describe("widget drag placement", () => {
         workspacePage,
         authorizePage,
     }) => {
-        await workspacePage.openInteropabilityWorkspace(authorizePage);
+        await workspacePage.openMessagingWorkspace(authorizePage);
         const before = await readSettledWorkspaceWidgets(workspacePage);
         const occupied = before.find((widget) => widget.layout.x >= 4)?.layout;
         expect(occupied).toBeDefined();
@@ -153,7 +153,7 @@ test.describe("widget drag placement", () => {
         workspacePage,
         authorizePage,
     }) => {
-        await workspacePage.openInteropabilityWorkspace(authorizePage);
+        await workspacePage.openMessagingWorkspace(authorizePage);
         const initialCount = (await readSettledWorkspaceWidgets(workspacePage))
             .length;
 
@@ -202,7 +202,7 @@ test.describe("widget drag placement", () => {
         workspacePage,
         authorizePage,
     }) => {
-        await workspacePage.openInteropabilityWorkspace(authorizePage);
+        await workspacePage.openMessagingWorkspace(authorizePage);
         await workspacePage.enableScrollLayout();
         await workspacePage.dragFirstWidgetDown(0.85);
         await expect
@@ -246,6 +246,6 @@ test.describe("widget drag placement", () => {
                     ? { x: added.layout.x, y: added.layout.y }
                     : undefined;
             })
-            .toEqual({ x: 8, y: 5 });
+            .toEqual({ x: 8, y: 10 });
     });
 });

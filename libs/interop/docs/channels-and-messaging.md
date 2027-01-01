@@ -6,7 +6,7 @@ The full list of message types and payload shapes lives in the [message catalog]
 
 ## Channel model
 
-- Each app (workbench tab) has a stable app ID from `appIdForTabId(tab.id)` in [app-identity.ts](../../../apps/showcase/src/app/core/state/app-identity.ts): `builtin:<slug>` for seeded built-in catalog apps, `managed:<uuid>` for admin-created catalog apps, and `created:<uuid>` for migrated apps; `seed:<tabId>` remains the helper fallback for legacy seeded tab IDs.
+- Each app (workbench tab) has a stable app ID from `appIdForTabId(tab.id)` in [app-identity.ts](../../../apps/showcase/src/app/core/state/app-identity.ts): seeded catalog apps use their slug, and admin-created catalog apps use a generated UUID.
 - `AppChannelSelection` is `{ kind: "private" }` or `{ kind: "shared", color }`, where `color` is one of `red`, `amber`, `green`, `blue`, or `violet`.
 - Private is the default selection and resolves to `private:<appId>:<workspaceId>`, so neither two apps nor two workspaces in the same app share a private channel key.
 - Shared colour selections resolve to `shared:<color>` and match across every app and workspace that selected that colour.
@@ -23,7 +23,7 @@ The full list of message types and payload shapes lives in the [message catalog]
 - `createInteropMessage(type, payload)` builds a correlated message without a type switch, and `interopMessageText()` returns a display summary for every catalog type.
 - `INTEROP_TEXT_MESSAGE_TYPES` and `isTextInteropMessageType()` restrict generic text-message widgets to text payload types.
 - `INTEROP_MESSAGE_CATALOG` supplies display metadata for every message type, and the [message catalog](./message-catalog.md) documents them.
-- Widget metadata declares versioned `publishes` and `subscribes` capabilities so composition validation can check required message links before saving a workflow and again against the candidate environment catalogue at publication.
+- Widget metadata declares versioned `publishes` and `subscribes` capabilities so publish-time validation can check message links against the candidate environment catalogue.
 - Never publish holdings, ratings, exposures, or entitlements on the bus; publish identifiers and let each subscriber resolve data through its own domain service and access checks.
 - Keep cross-widget message contracts in `InteropMessageType` and `InteropMessagePayloadMap`; widget-internal interactions stay in local signals and do not use the bus.
 

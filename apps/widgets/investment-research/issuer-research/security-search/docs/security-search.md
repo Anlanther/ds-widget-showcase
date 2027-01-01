@@ -16,7 +16,7 @@ It loads active mock securities from `@instrument-service/instrument-service` wi
 ## Capability metadata
 
 `security-search.metadata.ts` declares `publishes: ["research.instrument-selected.v1"]` and `subscribes: []`.
-Composition validation uses this metadata to verify publisher and subscriber links without executing the remote.
+Interop metadata validation uses this metadata to verify publisher and subscriber links without executing the remote.
 
 ## Storybook
 

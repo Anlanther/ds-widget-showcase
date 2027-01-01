@@ -7,6 +7,9 @@ import type {
 export interface WorkspaceWidgetView {
     readonly widget: WorkspaceWidget;
     readonly locked: boolean;
+    readonly readOnly: boolean;
+    readonly lockReason?: string;
+    readonly readOnlyReason?: string;
     readonly collapsed: boolean;
 }
 

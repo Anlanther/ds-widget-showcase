@@ -1,8 +1,5 @@
 import { expect, test } from "../fixtures/app-fixture";
-import {
-    countCompositionPlacements,
-    countLifecycleRecords,
-} from "../utils/configuration-fixtures";
+import { countLifecycleRecords } from "../utils/configuration-fixtures";
 import { waitForWidgetRemotes } from "../utils/remotes";
 
 test.describe("widget lifecycle console", () => {
@@ -19,11 +16,8 @@ test.describe("widget lifecycle console", () => {
         lifecyclePage,
     }) => {
         const widgetCount = countLifecycleRecords();
-        const securitySearchCompositions =
-            countCompositionPlacements("security-search");
-        expect(securitySearchCompositions).toBeGreaterThan(0);
 
-        await workspacePage.openResearchWorkspace(authorizePage, "admin");
+        await workspacePage.openMessagingWorkspace(authorizePage);
 
         await page.getByTestId("shell-tab-widget-lifecycle").click();
         await expect(page.getByTestId("lifecycle-heading")).toBeVisible();
@@ -34,25 +28,17 @@ test.describe("widget lifecycle console", () => {
             page.getByTestId("lifecycle-rows").locator("button"),
         ).toHaveCount(widgetCount);
 
-        await page.getByTestId("lifecycle-row-security-search").click();
+        await page.getByTestId("lifecycle-row-showcase-console").click();
         await expect(page.getByTestId("lifecycle-detail-title")).toHaveText(
-            "Security Search",
+            "Showcase Console",
         );
         await expect(page.getByTestId("lifecycle-detail-status")).toContainText(
             "active",
         );
-        await expect(
-            page.getByTestId("lifecycle-composition-count"),
-        ).toHaveText(String(securitySearchCompositions));
+
         await expect(
             page.getByTestId("lifecycle-usage-renders"),
         ).not.toHaveText("0", { timeout: 15000 });
-        await expect(
-            page.getByTestId("lifecycle-candidate-credit-ratings"),
-        ).toBeVisible();
-        await expect(
-            page.getByTestId("lifecycle-candidate-credit-ratings"),
-        ).toContainText("shared message channel");
 
         await lifecyclePage.selectDomain("core");
         await lifecyclePage.selectCapabilityGroup("Messaging");
@@ -85,7 +71,7 @@ test.describe("widget lifecycle console", () => {
         authorizePage,
         workspacePage,
     }) => {
-        await workspacePage.openResearchWorkspace(authorizePage, "admin");
+        await workspacePage.openMessagingWorkspace(authorizePage);
 
         await workspacePage.widgetMenu.open();
         const results = workspacePage.widgetMenu.results;

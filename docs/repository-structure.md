@@ -27,7 +27,7 @@ flowchart TD
     configuration --> domainGroups["domains - controlled widget groups"]
     configuration --> widgetLifecycle["widgets - lifecycle and disposition records"]
     configuration --> appCategories["app-categories - canonical categories and accent mapping"]
-    configuration --> appSeeds["apps - app and composition fixtures"]
+    configuration --> appSeeds["apps - reviewed app seeds"]
     configuration --> releaseRecords["releases, environments and host profile"]
     configuration --> governance["launch gates and pilot measurements"]
     tools --> tooling["project, release, backend, gateway, port, generator and docs tooling"]
@@ -44,7 +44,7 @@ flowchart TD
 - `libs/shared-state/`, `libs/interop/`: host/widget contracts, metadata and persistence helpers, typed messaging, app channels and host commands. Owned by core.
 - `libs/<domain>-service/`: mock API adapters and domain models. `date-service` is a core date utility; `research-service`, `portfolio-service`, `order-service` and `user-directory-service` are domain-owned; `instrument-service` and `chat-service` are shared mocks without ownership tags. Owned by the owning project when registered, otherwise core.
 - `libs/testing-utils/`: test seeding and shared test support. Owned by core.
-- `configuration/`: reviewed ownership, app category, app, composition, release, environment, host, launch-gate and measurement records. Core rules with project-owned records per [domain-ownership.md](../configuration/docs/domain-ownership.md).
+- `configuration/`: reviewed ownership, app category, app, release, environment, host, launch-gate and measurement records. Core rules with project-owned records per [domain-ownership.md](../configuration/docs/domain-ownership.md).
 - `tools/`: generators, registries, validation, local servers, release publishing, deployment and docs checks. Core; domain teams invoke tools rather than copy them.
 - `tests/`: concern-grouped Playwright specs, page objects, models, fixtures, utilities, release catalogue, resilience and deployment smoke tests, and visual baselines. Core test infrastructure; specs belong to the workflow or project they cover.
 - `docs/`: root-wide architecture, deployment, testing and workspace docs plus numbered ADRs in `docs/adr/`. Core with contributions from affected owners.
@@ -71,7 +71,7 @@ Keep these identifiers stable through path moves, ownership transfers and mainta
 - Module Federation container name `widgets_<snake_case_name>`.
 - Widget dev server port allocated from the shared inventory.
 - Build output path `dist/apps/widgets/<widget-name>/browser`.
-- Built-in app IDs, workspace keys and placement IDs stored in compositions or per-user state.
+- App IDs, workspace keys and placement IDs stored in app seeds or per-user state.
 
 The generator requires `--project` and `--group`, creates the lifecycle record, and does not edit host files.
 The shared widget inventory requires grouped `apps/widgets/<domain>/<widget-group>/<widget>` paths and rejects unregistered groups or duplicate Nx project, widget type, container or port entries.
@@ -111,5 +111,5 @@ Domain and project tags never grant data access.
 - [Widget release model](../configuration/docs/widget-release-model.md)
 - [GitHub Actions workflows](./workflows.md)
 - [Testing conventions](./testing.md)
-- [ADR 0008](./adr/0008-project-ownership-workflows-compositions-and-lifecycle.md)
+- [ADR 0008](./adr/0008-project-ownership-widget-lifecycle-and-launch-gates.md)
 - [ADR 0005](./adr/0005-widget-layout-generator-local-development-and-tests.md)

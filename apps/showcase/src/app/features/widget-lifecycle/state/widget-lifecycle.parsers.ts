@@ -1,7 +1,5 @@
 import type {
     WidgetCapabilitySummary,
-    WidgetCompositionReference,
-    WidgetCompositionSummary,
     WidgetLifecycleDisposition,
     WidgetLifecycleDispositionKind,
     WidgetLifecycleEntry,
@@ -39,7 +37,9 @@ function isNonEmptyString(value: unknown): value is string {
 }
 
 function isStringArray(value: unknown): value is readonly string[] {
-    return Array.isArray(value) && value.every((item) => typeof item === "string");
+    return (
+        Array.isArray(value) && value.every((item) => typeof item === "string")
+    );
 }
 
 function isNonNegativeInteger(value: unknown): value is number {
@@ -58,7 +58,10 @@ function parseStringList(value: unknown): readonly string[] {
 }
 
 function parseStatus(value: unknown): WidgetLifecycleStatus {
-    if (typeof value === "string" && STATUSES.has(value as WidgetLifecycleStatus)) {
+    if (
+        typeof value === "string" &&
+        STATUSES.has(value as WidgetLifecycleStatus)
+    ) {
         return value as WidgetLifecycleStatus;
     }
     throw new Error("Invalid widget lifecycle status.");
@@ -150,36 +153,6 @@ function parseRelease(value: unknown): WidgetReleaseSummary | null {
     return { releaseId, version, available, disabled, disabledReason };
 }
 
-function parseWorkflowReference(value: unknown): WidgetCompositionReference {
-    if (!isRecord(value)) {
-        throw new Error("Invalid composition reference.");
-    }
-    const workflowId = value["workflowId"];
-    const placements = value["placements"];
-    if (!isNonEmptyString(workflowId) || !isNonNegativeInteger(placements)) {
-        throw new Error("Invalid composition reference fields.");
-    }
-    return {
-        workflowId,
-        placements,
-        publishedEnvironments: parseStringList(value["publishedEnvironments"]),
-    };
-}
-
-function parseCompositions(value: unknown): WidgetCompositionSummary {
-    if (!isRecord(value) || !Array.isArray(value["workflows"])) {
-        throw new Error("Invalid widget composition summary.");
-    }
-    const placementCount = value["placementCount"];
-    if (!isNonNegativeInteger(placementCount)) {
-        throw new Error("Invalid composition placement count.");
-    }
-    return {
-        placementCount,
-        workflows: value["workflows"].map(parseWorkflowReference),
-    };
-}
-
 function parseSaved(value: unknown): WidgetSavedUsage {
     if (!isRecord(value)) {
         throw new Error("Invalid saved widget usage.");
@@ -267,7 +240,6 @@ function parseWidget(value: unknown): WidgetLifecycleEntry {
         lifecycle: parseLifecycle(value["lifecycle"]),
         ownership: parseOwnership(value["ownership"]),
         release: parseRelease(value["release"]),
-        compositions: parseCompositions(value["compositions"]),
         saved: parseSaved(value["saved"]),
         usage: parseUsage(value["usage"]),
         retirementBlockers: parseStringList(value["retirementBlockers"]),
@@ -293,7 +265,9 @@ function parseSummary(value: unknown): WidgetLifecycleSummary {
     for (const field of fields) {
         const fieldValue = value[field];
         if (!isNonNegativeInteger(fieldValue)) {
-            throw new Error(`Invalid widget lifecycle summary field "${field}".`);
+            throw new Error(
+                `Invalid widget lifecycle summary field "${field}".`,
+            );
         }
         result[field] = fieldValue;
     }
@@ -331,7 +305,9 @@ function parseGroups(
     return result;
 }
 
-export function parseWidgetLifecycleReport(value: unknown): WidgetLifecycleReport {
+export function parseWidgetLifecycleReport(
+    value: unknown,
+): WidgetLifecycleReport {
     if (!isRecord(value)) {
         throw new Error("Widget lifecycle response must be an object.");
     }

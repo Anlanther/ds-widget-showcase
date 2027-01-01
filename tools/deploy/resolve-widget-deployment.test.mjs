@@ -39,7 +39,7 @@ test("builds a mock deployment plan grouped by owning project", () => {
     assert.equal(project.projectId, "issuer-research");
     assert.equal(project.releaseId, "issuer-research-1.4.0");
     assert.deepEqual(project.requiredIntegrationSuites, [
-        "tests/compositions/research-workspace.spec.ts",
+        "tests/interop/interop.spec.ts",
     ]);
     assert.equal(project.destination.origin, "https://widgets.mock.invalid");
     assert.equal(
@@ -61,16 +61,16 @@ test("builds a mock deployment plan grouped by owning project", () => {
     }
 });
 
-test("builds a cross-domain plan for the research-workspace app", () => {
+test("builds a cross-domain plan for selected projects", () => {
     const plan = buildWidgetDeploymentPlan({
         environment: "mock",
-        selection: { app: "research-workspace" },
+        selection: { projects: ["issuer-research", "portfolio-exposure"] },
         version: "1.4.0",
         env: {},
         buildCommit: "abcdef1234567",
         generatedAt: "2026-12-27T00:00:00.000Z",
     });
-    assert.deepEqual(plan.selected.apps, ["research-workspace"]);
+    assert.deepEqual(plan.selected.apps, []);
     assert.deepEqual(
         plan.projects.map((project) => project.projectId),
         ["issuer-research", "portfolio-exposure"],
@@ -130,22 +130,6 @@ test("non-mock environments fail before building with launch gate and approval c
     );
 });
 
-test("workflow-only app selection excludes the owning workflow project", () => {
-    const plan = buildWidgetDeploymentPlan({
-        environment: "mock",
-        selection: { app: "research-task-routing" },
-        version: "1.0.0",
-        env: {},
-        buildCommit: "abcdef1234567",
-        generatedAt: "2026-12-27T00:00:00.000Z",
-    });
-    assert.deepEqual(
-        plan.projects.map((project) => project.projectId),
-        ["issuer-research", "portfolio-exposure", "showcase-examples"],
-    );
-    assert.ok(!plan.selected.projects.includes("research-task-routing"));
-});
-
 test("parses defaults, aliases, inline values and rejects malformed arguments", () => {
     assert.deepEqual(parseArguments([], {}), {
         environment: "mock",
@@ -174,7 +158,7 @@ test("parses defaults, aliases, inline values and rejects malformed arguments", 
             "issuer-research",
             "--project=order-execution",
             "--apps",
-            "research-workspace",
+            "core-dashboard",
             "--widget-groups",
             "issuer-research",
             "--widgets=credit-ratings",
@@ -190,7 +174,7 @@ test("parses defaults, aliases, inline values and rejects malformed arguments", 
         selection: {
             domain: "investment-research,core",
             project: "issuer-research,order-execution",
-            app: "research-workspace",
+            app: "core-dashboard",
             widgetGroup: "issuer-research",
             widget: "credit-ratings",
         },
@@ -220,7 +204,7 @@ test("parses workflow inputs from environment variables and CLI flags", () => {
         WIDGET_DEPLOY_ENVIRONMENT: "mock",
         WIDGET_DEPLOY_DOMAIN: "investment-research",
         WIDGET_DEPLOY_PROJECT: "",
-        WIDGET_DEPLOY_APP: "research-workspace",
+        WIDGET_DEPLOY_APP: "core-dashboard",
         WIDGET_DEPLOY_WIDGET_GROUP: "issuer-research",
         WIDGET_DEPLOY_WIDGET: "credit-ratings",
         WIDGET_DEPLOY_VERSION: "1.0.0",
@@ -230,7 +214,7 @@ test("parses workflow inputs from environment variables and CLI flags", () => {
     assert.deepEqual(fromEnv.selection, {
         domain: "investment-research",
         project: "",
-        app: "research-workspace",
+        app: "core-dashboard",
         widgetGroup: "issuer-research",
         widget: "credit-ratings",
     });

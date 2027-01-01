@@ -6,23 +6,22 @@ Any widget can use the same capabilities by injecting `HostCommandService` from 
 
 ## Behavior
 
-- Declares the single content `host` input typed as `WidgetHostInputs`, including `appId`, `widgetId`, `workspaceId`, and `onAction`; content renders inside `app-widget-content` and the host owns the frame.
+- Declares the single content `host` input typed as `WidgetHostInputs`, including `appId`, `widgetId`, `workspaceId`, `onAction`, and optional `readOnly`; content renders inside `app-widget-content` and the host owns the frame.
 - Injects `HostCommandService` and exposes its `connected`, `apps`, and `navigationLocked` signals.
+- Injects `HostAccessAdminService` for the Workspace access section; the section lists unfiltered admin app/workspace targets, shows the current workspace policy, and saves visible, read-only, locked, or hidden rules for selected roles and groups with a reason.
+- The seeded policy state has no restrictions, so the current `workspace-admin` persona can see, place, and use the console; future policies can target the app, workspace, or global widget.
 - Keeps selected app, selected workspace, notification drafts, and inline operation status in local signals.
 - Navigate section lists host app targets and their workspaces, then runs `HostCommandType.AppOpen` (`app.open`) with the selected workspace.
 - Navigation lock section mirrors `navigationLocked` with `ds-toggle` and runs `HostCommandType.NavigationSetLocked` (`navigation.setLocked`).
 - Notifications section collects an optional title, required message, variant, and surface (`Bell and snackbar`, `Bell only`, or `Snackbar only`), then runs `HostCommandType.NotificationShow` (`notification.show`).
-- Displays inline status banners for success and failure results, including navigation lock rejections.
+- Displays inline status banners for success and failure results, including navigation lock rejections and access policy save errors.
 - Shows a disconnected warning banner and disables controls when no showcase host is connected, such as in the standalone remote preview.
 
 ## Placement
 
-The shared app catalog seeds `Console Lab` with two workspaces:
+The shared app catalog seeds `core-dashboard` with a `widget-showcase-interactions` workspace that places `showcase-console` beside `send-message`, `receive-message`, and `message-logger`.
 
-- `Console` automatically places `showcase-console`.
-- `Activity` places `send-message`, `receive-message`, and `message-logger`.
-
-Open `Console Lab` from the Apps directory or at `/console-lab`.
+The admin persona opens apps from the Apps directory, and future restricted personas will omit hidden apps and widgets from their session catalog.
 
 ## Related code
 
@@ -32,7 +31,7 @@ Open `Console Lab` from the Apps directory or at `/console-lab`.
 - [showcase-console.constants.ts](../src/app/constants/showcase-console.constants.ts) - notification option values and type guards.
 - [showcase-console.model.ts](../src/app/models/showcase-console.model.ts) - console status and notification surface guard.
 - [showcase-console.metadata.ts](../src/app/constants/showcase-console.metadata.ts) - widget catalog metadata.
-- [host-commands.md](../../../../../showcase/docs/host-commands.md) - host command behaviour, navigation lock, and notifications.
+- [host-commands.md](../../../../../showcase/docs/host-commands.md) - host command behaviour, navigation lock, notifications, and admin access editing.
 - [host-commands.md](../../../../../../libs/interop/docs/host-commands.md) - shared host command contract.
 
 ## Storybook

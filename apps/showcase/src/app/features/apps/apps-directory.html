@@ -142,14 +142,23 @@
                 [favourite]="favouriteAppIds().has(card.id)"
                 [editable]="canManageApps()"
                 [removable]="canManageApps()"
+                [accessEditable]="canManageAccess()"
                 (open)="open(card)"
                 (favouriteToggle)="toggleFavourite(card)"
                 (editRequested)="openEditDialog(card)"
                 (removeRequested)="requestDeleteApp(card)"
+                (accessRequested)="openAccessDialog(card)"
             />
         </ds-grid-tile>
         }
     </ds-grid-list>
+    } @if (accessAppId(); as accessAppId) {
+    <app-access-editor-dialog
+        data-test="apps-access-dialog"
+        [open]="true"
+        [appId]="accessAppId"
+        (openChange)="onAccessDialogOpenChange($event)"
+    />
     }
 
     <app-app-editor-dialog

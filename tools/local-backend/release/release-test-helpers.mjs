@@ -23,11 +23,11 @@ export function createReleaseStore() {
     };
 }
 
-export function createReleaseSession(teams = [], groups = []) {
+export function createReleaseSession(teams = [], groups = [], policyState) {
     return {
         user: { id: "tester" },
         teams,
-        access: buildEffectiveAccess(groups),
+        access: buildEffectiveAccess(groups, policyState),
     };
 }
 

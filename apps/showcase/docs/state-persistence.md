@@ -6,7 +6,7 @@ Ownership lives in [state-ownership.md](./state-ownership.md), shared library ow
 ## State lifetime
 
 - Open tabs and workspace grids stay mounted and hidden, so widget local state and channel subscriptions survive tab and workspace switches and reset on tab close or reload; persisted state restores on reload and remount; see [workspace-widgets.md](./workspace-widgets.md) and [app-channels.md](./app-channels.md).
-- Route-provided stores live for the shell route session: `AppCatalogStore`, `AppCategoriesStore`, `CompositionsStore`, `WidgetLifecycleStore`, `WorkbenchStore`, and `AppChannelStore` load from the backend, while `WorkspaceSidebarStore`, `WorkspaceSelectionStore`, `ShellNavigationStore`, `WidgetDialogStore`, and `ShowcaseHostBridge` keep session state until reload or logout.
+- Route-provided stores live for the shell route session: `AppCatalogStore`, `AppCategoriesStore`, `WidgetLifecycleStore`, `WorkbenchStore`, and `AppChannelStore` load from the backend, while `WorkspaceSidebarStore`, `WorkspaceSelectionStore`, `ShellNavigationStore`, `WidgetDialogStore`, and `ShowcaseHostBridge` keep session state until reload or logout.
 - `WidgetStateStore` loads widget state from `/api/me/widget-state` during session initialization, before workspace widgets mount, and saves per widget placement through the shared `WidgetStateService`; snapshots survive reloads, isolate placements across apps, workspaces, and widget UUIDs, and are pruned when a widget is removed.
 - `WidgetCollapseStore` loads collapse preferences from `/api/me/widget-collapse` during session initialization, keyed by stable widget type ID rather than placement, and resets on logout.
 - `WidgetDialogStore` closes open dialogs when the active app tab or selected workspace changes, remembers resized dimensions per app and widget type in memory, and finalizes remaining dialogs on route destruction.
@@ -25,8 +25,8 @@ Route and root stores hold loaded records in signals; `WidgetStateStore` hydrate
 ```mermaid
 flowchart TD
     subgraph Browser["Showcase (Angular host)"]
-        Stores["Route and root stores<br/>AuthService, AppCatalogStore, AppCategoriesStore, CompositionsStore,<br/>WorkbenchStore, WidgetStateStore, UserAppsStore, AppChannelStore"]
-        Facades["Persistence facades<br/>OAuthApi, AppCatalogPersistence, AppCategoriesPersistence, CompositionsPersistence,<br/>WidgetStatePersistence, UserAppsPersistence, ..."]
+        Stores["Route and root stores<br/>AuthService, AppCatalogStore, AppCategoriesStore,<br/>WorkbenchStore, WidgetStateStore, UserAppsStore, AppChannelStore"]
+        Facades["Persistence facades<br/>OAuthApi, AppCatalogPersistence, AppCategoriesPersistence,<br/>WidgetStatePersistence, UserAppsPersistence, ..."]
         Interceptor["apiBaseUrlInterceptor<br/>/api URL rewrite + cookie or bearer auth"]
         WidgetState["WidgetStateService (shared singleton)"]
         Widget["Widget remote<br/>PersistedWidgetState or GridStateController"]
@@ -34,7 +34,7 @@ flowchart TD
     end
 
     Proxy["dev proxy (local development)"]
-    Backend["local-backend :4400<br/>oauth, catalog, composition, release and user routes"]
+    Backend["local-backend :4400<br/>oauth, catalog, release and user routes"]
     StateFile["tmp/local-backend/state.json"]
     Mock["Domain mock services"]
 
@@ -53,8 +53,8 @@ flowchart TD
 
 ## Backend persistence
 
-Showcase state is stored in [tools/local-backend](../../../tools/local-backend/docs/local-backend.md), which owns the catalog (`/api/apps`, `/api/app-categories`), shared composition definitions and publications, per-user state (`/api/me/*`), capability checks, the state file, and session cookies; endpoint and storage details live in [local-backend.md](../../../tools/local-backend/docs/local-backend.md).
-The backend stores `compositions` and `compositionPublications` as top-level records separate from `catalog` and per-user `users`, seeds reviewed fixtures from `configuration/apps` on reset, and returns `409` for stale definition, import, or publication revisions.
+Showcase state is stored in [tools/local-backend](../../../tools/local-backend/docs/local-backend.md), which owns the catalog (`/api/apps`, `/api/app-categories`), release records, per-user state (`/api/me/*`), capability checks, the state file, and session cookies; endpoint and storage details live in [local-backend.md](../../../tools/local-backend/docs/local-backend.md).
+The backend stores release records and catalogue snapshots separate from `catalog` and per-user `users`, seeds reviewed fixtures from `configuration/apps` and `configuration/releases` on reset, and returns `409` for stale release or pointer revisions.
 
 Client persistence owners:
 
@@ -62,7 +62,7 @@ Client persistence owners:
 - **Preferences**: [design-system-preferences.ts](../src/app/core/state/design-system-preferences.ts) validates preference payloads, and [design-system-preferences.service.ts](../src/app/core/state/design-system-preferences.service.ts) applies them to `DsDesignSystemService` and queues `PUT /api/me/preferences` writes.
 - **App catalog**: [app-catalog.persistence.ts](../src/app/features/apps/state/app-catalog/app-catalog.persistence.ts) validates `/api/apps` responses and serializes app and workspace CRUD requests; [app-catalog.store.ts](../src/app/features/apps/state/app-catalog/app-catalog.store.ts) loads through `rxResource()` and serializes mutations with `concatMap`, applying validated server responses and exposing `apps`, `cards`, `loaded`, `loading`, `loadError`, `saveError`, and `saving`. `AppsDirectory` and `WorkspacePage` gate mutations with `AccessService.canManageApps()` and `canManageWorkspaces()`, and the backend rejects missing capabilities with `403`. Workspace records include `layoutMode` (`fit` or `scroll`), updated through `AppCatalogStore.updateWorkspace()` and preserved on metadata edits.
 - **App categories**: [app-categories.persistence.ts](../src/app/features/apps/state/app-categories/app-categories.persistence.ts) validates `/api/app-categories` responses; [app-categories.store.ts](../src/app/features/apps/state/app-categories/app-categories.store.ts) loads the registry through `rxResource()`, exposes category options, default category and accent resolution, and provides the fallback registry before resolution or on failure; [app-category.model.ts](../src/app/features/apps/models/app-category.model.ts) holds registry types and resolution helpers.
-- **Compositions**: [compositions.persistence.ts](../src/app/features/compositions/state/compositions.persistence.ts) maps composition, project, publication, catalogue search and versioned export calls; parser modules under `state/` validate responses; [compositions.store.ts](../src/app/features/compositions/state/compositions.store.ts) loads through `rxResource()` and serializes save, import and publish mutations through [compositions.mutations.ts](../src/app/features/compositions/state/compositions.mutations.ts) with `concatMap`. The backend authorizes writes and publications through workflow maintainer teams from the owner project registry.
+
 - **User apps**: [user-apps.persistence.ts](../src/app/features/apps/state/user-apps.persistence.ts) validates and serializes `favouriteAppIds` snapshots, while [user-apps.store.ts](../src/app/features/apps/state/user-apps.store.ts) loads through `resource()` and saves through `toggleFavourite()` and `removeFavourite()`.
 - **Workbench**: [workbench.persistence.ts](../src/app/features/workbench/state/workbench/workbench.persistence.ts) validates and serializes workspace widgets through Observables, while [workbench.store.ts](../src/app/features/workbench/state/workbench/workbench.store.ts) loads through `rxResource()`, overlays local edits keyed by `workspaceId`, debounces and serializes saves, and exposes `loading`, `loadError`, `saveError`, and add, remove, metadata, and layout intent methods; [widget-layout.ts](../src/app/features/workbench/state/workbench/widget-layout.ts) holds pure layout and UUID helpers. `WorkbenchPersistence` parses and serializes the optional placement `frame` object with boolean `hideHeader` and `transparentBackground` keys; the backend rejects malformed frame payloads with HTTP `400`.
 - **App channels**: [app-channel.persistence.ts](../src/app/features/workbench/state/app-channel/app-channel.persistence.ts) uses shared channel map helpers, while [app-channel.store.ts](../src/app/features/workbench/state/app-channel/app-channel.store.ts) loads through `resource()`, saves through intent methods, removes deleted app selections with `removeApp()`, and syncs selections into `InteropService`.
@@ -73,7 +73,7 @@ Client persistence owners:
 
 `WorkbenchStore` is a feature-scoped store provided on the shell route in [app.routes.ts](../src/app/app.routes.ts).
 Widget instances are added from the floating widget menu or `WidgetEditorDialog`; see [workspace-widgets.md](./workspace-widgets.md) for widget editing and definition syncing.
-Shared composition definitions live at `/api/compositions` and per-user placements and layout at `/api/me/workspace-widgets`; see [compositions.md](./compositions.md).
+Per-user placements and layout live at `/api/me/workspace-widgets`.
 Every widget edit saves the full workspace widget map to `/api/me/workspace-widgets` through a serialized, debounced write queue, so edits survive tab switches and reloads for the signed-in user.
 
 ## Cleanup and reset

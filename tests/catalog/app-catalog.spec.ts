@@ -21,8 +21,11 @@ test.describe("admin app and workspace catalog", () => {
             tags: "risk, review",
             category: "Risk",
         });
-        await expect(page.getByTestId("app-card-risk-review")).toBeVisible();
+        await expect(
+            page.getByTestId("apps-grid").getByTestId("app-card-risk-review"),
+        ).toBeVisible();
         const riskCard = page
+            .getByTestId("apps-grid")
             .getByTestId("app-card-risk-review")
             .locator(".ds-card");
         await expect(riskCard).toHaveAttribute("data-accent", "");
@@ -36,14 +39,19 @@ test.describe("admin app and workspace catalog", () => {
 
         await page.reload();
         await shellPage.expectAppsDirectory();
-        await expect(page.getByTestId("app-card-risk-review")).toBeVisible();
+        await expect(
+            page.getByTestId("apps-grid").getByTestId("app-card-risk-review"),
+        ).toBeVisible();
 
         await dialog.editApp("risk-review", "Risk Review Updated");
-        await expect(page.getByTestId("app-card-risk-review")).toContainText(
-            "Risk Review Updated",
-        );
+        await expect(
+            page.getByTestId("apps-grid").getByTestId("app-card-risk-review"),
+        ).toContainText("Risk Review Updated");
 
-        await page.getByTestId("app-card-risk-review").click();
+        await page
+            .getByTestId("apps-grid")
+            .getByTestId("app-card-risk-review")
+            .click();
         await expect(page.getByTestId("wsidebar-nav-workspace")).toBeVisible();
 
         await dialog.addWorkspace("Scenarios");
@@ -110,13 +118,20 @@ test.describe("admin app and workspace catalog", () => {
         expect(lastWorkspaceStatus).toBe(409);
 
         await page.goto(APP_URLS.apps);
-        await expect(page.getByTestId("app-card-risk-review")).toBeVisible();
-        await page.getByTestId("app-card-remove-risk-review").click();
+        await expect(
+            page.getByTestId("apps-grid").getByTestId("app-card-risk-review"),
+        ).toBeVisible();
+        await page
+            .getByTestId("apps-grid")
+            .getByTestId("app-card-remove-risk-review")
+            .click();
         await expect(
             page.getByRole("dialog", { name: "Delete app" }),
         ).toBeVisible();
         await page.getByTestId("apps-delete-confirm").click();
-        await expect(page.getByTestId("app-card-risk-review")).toHaveCount(0);
+        await expect(
+            page.getByTestId("apps-grid").getByTestId("app-card-risk-review"),
+        ).toHaveCount(0);
         await expect(page.getByTestId("shell-tab-risk-review")).toHaveCount(0);
     });
 
@@ -191,7 +206,7 @@ test.describe("admin app and workspace catalog", () => {
         await authorizePage.signIn();
         await shellPage.expectAppsDirectory();
         const search = page.getByTestId("apps-search").locator("input");
-        await search.fill("interopability");
+        await search.fill("core");
         await expect(
             page.getByTestId("apps-grid").locator(".ds-card"),
         ).toHaveCount(1);
@@ -207,7 +222,7 @@ test.describe("admin app and workspace catalog", () => {
 
         await page.getByTestId("apps-view-directory").click();
         await expect(page).toHaveURL(/\/apps$/);
-        await expect(search).toHaveValue("interopability");
+        await expect(search).toHaveValue("core");
         await expect(
             page.getByTestId("apps-grid").locator(".ds-card"),
         ).toHaveCount(1);
@@ -260,7 +275,10 @@ test.describe("admin app and workspace catalog", () => {
         );
         await createDialog.getByTestId("appedit-cancel").click();
 
-        await page.getByTestId("app-card-edit-interopability-test").click();
+        await page
+            .getByTestId("apps-grid")
+            .getByTestId("app-card-edit-core-dashboard")
+            .click();
         const editDialog = page.getByRole("dialog", { name: "Edit app" });
         await setInputValue(
             editDialog.getByTestId("appedit-name").locator("input"),
@@ -359,85 +377,5 @@ test.describe("admin app and workspace catalog", () => {
             defaultCategory: "General",
             categoryCount: 16,
         });
-    });
-
-    test("non-admin users cannot manage apps or workspaces", async ({
-        page,
-        authorizePage,
-        shellPage,
-    }) => {
-        await page.goto(APP_URLS.root);
-        await authorizePage.signInAs("analyst");
-        await shellPage.expectAppsDirectory();
-
-        await expect(page.getByTestId("apps-create")).toHaveCount(0);
-        await expect(
-            page.getByTestId("app-card-edit-interopability-test"),
-        ).toHaveCount(0);
-        await expect(
-            page.getByTestId("app-card-remove-interopability-test"),
-        ).toHaveCount(0);
-
-        await page.getByTestId("app-card-interopability-test").click();
-        await expect(page.getByTestId("wsidebar-root").first()).toBeVisible();
-        await expect(page.getByTestId("wsidebar-add")).toHaveCount(0);
-        await expect(page.getByTestId("wsidebar-edit")).toHaveCount(0);
-        await expect(page.getByTestId("wsidebar-delete")).toHaveCount(0);
-        const scrollToggle = page
-            .getByTestId("wsidebar-scroll-layout")
-            .locator("button");
-        await expect(scrollToggle).toBeVisible();
-        await expect(scrollToggle).toBeDisabled();
-        await expect(scrollToggle).toHaveAttribute("aria-checked", "false");
-
-        const statuses = await page.evaluate(async () => {
-            const response = await fetch("/api/apps", {
-                method: "POST",
-                headers: { "content-type": "application/json" },
-                body: JSON.stringify({
-                    name: "Forbidden",
-                    description: "",
-                    category: "General",
-                    tags: [],
-                    icon: "grid",
-                    iconTone: "primary",
-                }),
-            });
-            const appsResponse = await fetch("/api/apps");
-            const apps = (await appsResponse.json()) as Array<{
-                readonly id: string;
-                readonly workspaces: Array<{
-                    readonly key: string;
-                    readonly label: string;
-                    readonly icon: string;
-                    readonly description: string;
-                    readonly layoutMode: string;
-                }>;
-            }>;
-            const app = apps.find(
-                (candidate) => candidate.id === "builtin:interopability-test",
-            );
-            const workspace = app?.workspaces.find(
-                (candidate) => candidate.key === "workspace",
-            );
-            const updateResponse = await fetch(
-                `/api/apps/${encodeURIComponent(app?.id ?? "")}/workspaces/workspace`,
-                {
-                    method: "PUT",
-                    headers: { "content-type": "application/json" },
-                    body: JSON.stringify({
-                        label: workspace?.label ?? "Interopability Test",
-                        icon: workspace?.icon ?? "layers",
-                        description: workspace?.description ?? "",
-                        layoutMode: "scroll",
-                    }),
-                },
-            );
-            return {
-                createApp: response.status,
-                updateWorkspace: updateResponse.status,
-            };
-        });
-        expect(statuses).toEqual({ createApp: 403, updateWorkspace: 403 });
     });
 });

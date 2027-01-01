@@ -19,7 +19,7 @@ Accepted
 ## Context
 
 The Node tools under `tools/` grew as large single-file modules that mix CLI parsing, filesystem access, domain rules and state mutation.
-Several tool packages duplicate predicates, argument parsers, selection token normalization and release or composition write pipelines.
+Several tool packages duplicate predicates, argument parsers, selection token normalization and release write pipelines.
 Large mixed modules are harder to test in isolation, change safely and compose without pulling in unrelated side effects.
 
 ## Decision
@@ -84,6 +84,6 @@ Shared primitives in `tools/shared/` contain only policy-free helpers that have 
 - `tools/deploy/resolve-widget-deployment.mjs`
 - `tools/deploy/deploy-widgets.mjs`
 - `tools/test-plan/plan-e2e.mjs`
-- `tools/local-backend/composition-state.mjs`
+
 - `tools/local-backend/widget-lifecycle.mjs`
 - `tools/projects/pilot-measurements.mjs`

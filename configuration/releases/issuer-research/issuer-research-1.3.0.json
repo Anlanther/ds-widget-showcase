@@ -1,77 +1,77 @@
 {
-  "schemaVersion": 1,
-  "projectId": "issuer-research",
-  "releaseId": "issuer-research-1.3.0",
-  "buildCommit": "c25ed0c174ab0e507b4d878a01accbcab39b32d1",
-  "testEvidence": [
-    {
-      "suite": "tests/compositions/research-workspace.spec.ts",
-      "command": "npm run test:visual -- tests/compositions/research-workspace.spec.ts",
-      "status": "passed"
-    }
-  ],
-  "widgets": [
-    {
-      "widgetType": "credit-ratings",
-      "container": "widgets_credit_ratings",
-      "projectId": "issuer-research",
-      "version": "1.3.0",
-      "remoteEntry": "http://localhost:4300/releases/widgets/issuer-research/credit-ratings/1.3.0/remoteEntry.js",
-      "digest": "sha256:f6826251aeabef3c282cbf2cb01dc4260c7e01d0080c64e2888fc151fc8067e0",
-      "name": "Credit Ratings",
-      "description": "Resolves credit ratings for the selected research instrument.",
-      "category": "Research",
-      "tags": ["research", "credit", "ratings"],
-      "icon": "target",
-      "iconTone": "primary",
-      "defaultCols": 4,
-      "defaultRows": 4,
-      "publishes": [],
-      "subscribes": ["research.instrument-selected.v1"],
-      "hostContractRange": "^2.0.0",
-      "requiredSingletons": {
-        "@angular/core": "~22.3.0",
-        "rxjs": "~7.8.0",
-        "tslib": "^2.3.0",
-        "@interop/interop": "^0.0.0",
-        "@shared-state/shared-state": "^0.0.0"
-      },
-      "stateSchemaVersion": 1,
-      "frame": {
-        "hideHeader": false,
-        "transparentBackground": false
-      }
-    },
-    {
-      "widgetType": "security-search",
-      "container": "widgets_security_search",
-      "projectId": "issuer-research",
-      "version": "1.3.0",
-      "remoteEntry": "http://localhost:4300/releases/widgets/issuer-research/security-search/1.3.0/remoteEntry.js",
-      "digest": "sha256:fa977d3189d20d852b56e337f01a0dee677fe73756294debc62194bec1eb935b",
-      "name": "Security Search",
-      "description": "Searches mock securities and publishes the selected instrument.",
-      "category": "Research",
-      "tags": ["research", "instruments", "search"],
-      "icon": "search",
-      "iconTone": "primary",
-      "defaultCols": 4,
-      "defaultRows": 4,
-      "publishes": ["research.instrument-selected.v1"],
-      "subscribes": [],
-      "hostContractRange": "^2.0.0",
-      "requiredSingletons": {
-        "@angular/core": "~22.3.0",
-        "rxjs": "~7.8.0",
-        "tslib": "^2.3.0",
-        "@interop/interop": "^0.0.0",
-        "@shared-state/shared-state": "^0.0.0"
-      },
-      "stateSchemaVersion": 1,
-      "frame": {
-        "hideHeader": false,
-        "transparentBackground": false
-      }
-    }
-  ]
+    "schemaVersion": 1,
+    "projectId": "issuer-research",
+    "releaseId": "issuer-research-1.3.0",
+    "buildCommit": "c25ed0c174ab0e507b4d878a01accbcab39b32d1",
+    "testEvidence": [
+        {
+            "suite": "tests/interop/interop.spec.ts",
+            "command": "npm run test:visual -- tests/interop/interop.spec.ts",
+            "status": "passed"
+        }
+    ],
+    "widgets": [
+        {
+            "widgetType": "credit-ratings",
+            "container": "widgets_credit_ratings",
+            "projectId": "issuer-research",
+            "version": "1.3.0",
+            "remoteEntry": "http://localhost:4300/releases/widgets/issuer-research/credit-ratings/1.3.0/remoteEntry.js",
+            "digest": "sha256:3a86cffa05ef7b9bbce85f9149561c8b8f4f27c3afd158a0c0c8a054bd1ca0a1",
+            "name": "Credit Ratings",
+            "description": "Resolves credit ratings for the selected research instrument.",
+            "category": "Research",
+            "tags": ["research", "credit", "ratings"],
+            "icon": "target",
+            "iconTone": "primary",
+            "defaultCols": 4,
+            "defaultRows": 4,
+            "publishes": [],
+            "subscribes": ["research.instrument-selected.v1"],
+            "hostContractRange": "^2.0.0",
+            "requiredSingletons": {
+                "@angular/core": "~22.3.0",
+                "rxjs": "~7.8.0",
+                "tslib": "^2.3.0",
+                "@interop/interop": "^0.0.0",
+                "@shared-state/shared-state": "^0.0.0"
+            },
+            "stateSchemaVersion": 1,
+            "frame": {
+                "hideHeader": false,
+                "transparentBackground": false
+            }
+        },
+        {
+            "widgetType": "security-search",
+            "container": "widgets_security_search",
+            "projectId": "issuer-research",
+            "version": "1.3.0",
+            "remoteEntry": "http://localhost:4300/releases/widgets/issuer-research/security-search/1.3.0/remoteEntry.js",
+            "digest": "sha256:5fe0bd6c703f4eb081139cba57c1996a9b8c9e1bc9a06ee0d2923f2059cfbdd8",
+            "name": "Security Search",
+            "description": "Searches mock securities and publishes the selected instrument.",
+            "category": "Research",
+            "tags": ["research", "instruments", "search"],
+            "icon": "search",
+            "iconTone": "primary",
+            "defaultCols": 4,
+            "defaultRows": 4,
+            "publishes": ["research.instrument-selected.v1"],
+            "subscribes": [],
+            "hostContractRange": "^2.0.0",
+            "requiredSingletons": {
+                "@angular/core": "~22.3.0",
+                "rxjs": "~7.8.0",
+                "tslib": "^2.3.0",
+                "@interop/interop": "^0.0.0",
+                "@shared-state/shared-state": "^0.0.0"
+            },
+            "stateSchemaVersion": 1,
+            "frame": {
+                "hideHeader": false,
+                "transparentBackground": false
+            }
+        }
+    ]
 }

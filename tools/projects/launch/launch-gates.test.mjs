@@ -21,8 +21,8 @@ function withWorkspace(callback) {
         );
         writeFile(
             root,
-            "configuration/apps/research-workspace/composition.json",
-            JSON.stringify({ workflowId: "research-workspace" }),
+            "configuration/apps/core-dashboard/app.json",
+            JSON.stringify({ slug: "core-dashboard" }),
         );
         writeFile(
             root,
@@ -87,7 +87,7 @@ function baseRecord() {
             {
                 gate: "hosted-cross-domain-smoke",
                 status: "passed",
-                workflowId: "research-workspace",
+                appId: "core-dashboard",
                 projectIds: ["issuer-research", "portfolio-exposure"],
                 suite: "tests/release/release-catalogue.spec.ts",
                 command: "npm run test:release",
@@ -309,7 +309,7 @@ test("reports gate, evidence and onboarding errors in declaration order", () => 
                     suite: "tests/missing.spec.ts",
                     command: "",
                     recordedAt: "nope",
-                    workflowId: "missing-workspace",
+                    appId: "missing-workspace",
                     projectIds: ["ghost"],
                     projectId: "ghost",
                     fromReleaseId: "issuer-research-1.3.0",
@@ -335,7 +335,7 @@ test("reports gate, evidence and onboarding errors in declaration order", () => 
                 "pilotEvidence[0].suite must reference an existing test suite.",
                 "pilotEvidence[0].command must be a non-empty string.",
                 "pilotEvidence[0].recordedAt must be a valid date string.",
-                "pilotEvidence[0].workflowId must reference an existing composition fixture.",
+                "pilotEvidence[0].appId must reference an existing app fixture.",
                 'pilotEvidence[0].projectIds entry "ghost" is not registered.',
                 'pilotEvidence[0].projectId "ghost" is not registered.',
                 'pilotEvidence[0].fromReleaseId must reference an existing release descriptor for "ghost".',

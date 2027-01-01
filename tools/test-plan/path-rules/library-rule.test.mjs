@@ -24,22 +24,22 @@ test("shared package changes select consumer suites or fall back to the owner su
 });
 
 test("library directory changes select the owning project suites", () => {
-    const changed = "libs/order-service/src/index.ts";
+    const changed = "libs/research-service/src/index.ts";
     const model = createReadModel({
         suites: [
-            createSuite("examples-trading-execution", {
-                owners: ["order-execution"],
-                specs: ["tests/examples/trading.spec.ts"],
+            createSuite("interop", {
+                owners: ["issuer-research"],
+                specs: ["tests/interop/interop.spec.ts"],
             }),
         ],
         projectsByDirectory: [
-            ["libs/order-service", "order-execution"],
-            ["libs/order-service-extra", "order-execution-extra"],
+            ["libs/research-service", "issuer-research"],
+            ["libs/research-service-extra", "issuer-research-extra"],
         ],
     });
     const plan = planFor(model, [changed]);
-    assert.deepEqual(suiteIds(plan), ["examples-trading-execution"]);
+    assert.deepEqual(suiteIds(plan), ["interop"]);
     assert.deepEqual(plan.reasons, [
-        `${changed} changes library libs/order-service (order-execution) -> examples-trading-execution`,
+        `${changed} changes library libs/research-service (issuer-research) -> interop`,
     ]);
 });

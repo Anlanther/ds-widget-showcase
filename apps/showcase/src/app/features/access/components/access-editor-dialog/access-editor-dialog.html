@@ -1,0 +1,163 @@
+<ds-dialog
+    data-test="access-editor-dialog"
+    [open]="open()"
+    (openChange)="onOpenChange($event)"
+    [heading]="title()"
+    [description]="description()"
+    maxWidth="640px"
+>
+    <ds-stack [gap]="4">
+        @if (validationError(); as error) {
+        <ds-banner
+            tone="danger"
+            role="alert"
+            data-test="access-editor-validation"
+        >
+            {{ error }}
+        </ds-banner>
+        } @if (storeError(); as error) {
+        <ds-banner tone="danger" role="alert" data-test="access-editor-error">
+            {{ error }}
+        </ds-banner>
+        } @if (adminWarning(); as warning) {
+        <ds-banner
+            tone="warning"
+            role="status"
+            data-test="access-editor-admin-warning"
+        >
+            {{ warning }}
+        </ds-banner>
+        }
+
+        <ds-toggle
+            data-test="access-editor-audience-enabled"
+            label="Restrict to selected audience"
+            description="Users not matching any selected role or group will not see this resource."
+            [checked]="audienceEnabled()"
+            (changed)="audienceEnabled.set($event)"
+        />
+
+        @if (audienceEnabled()) {
+        <ds-select
+            data-test="access-editor-audience-roles"
+            label="Allowed roles"
+            [multiple]="true"
+            [options]="roleOptions()"
+            [value]="audienceRoles()"
+            (valueChange)="onAudienceRolesChange($event)"
+        />
+        <ds-select
+            data-test="access-editor-audience-groups"
+            label="Allowed groups"
+            [multiple]="true"
+            [options]="groupOptions()"
+            [value]="audienceGroups()"
+            (valueChange)="onAudienceGroupsChange($event)"
+        />
+        <ds-input
+            data-test="access-editor-audience-reason"
+            label="Audience restriction reason"
+            [value]="audienceReason()"
+            (valueChange)="audienceReason.set($event)"
+        />
+        }
+
+        <section aria-label="Access restrictions">
+            <ds-stack [gap]="2">
+                <h3>Restrictions</h3>
+                @if (rules().length === 0) {
+                <p data-test="access-editor-rules-empty">
+                    No restrictions. The resource is visible by default.
+                </p>
+                } @for (rule of rules(); track $index) {
+                <ds-inline
+                    data-test="access-editor-rule"
+                    [gap]="2"
+                    justify="between"
+                    align="center"
+                >
+                    <span>
+                        {{ rule.level }} for {{ ruleTargetLabel(rule) }} @if
+                        (rule.reason) { - {{ rule.reason }} }
+                    </span>
+                    <ds-icon-button
+                        icon="trash"
+                        size="sm"
+                        [label]="'Remove restriction ' + ($index + 1)"
+                        (clicked)="removeRule($index)"
+                    />
+                </ds-inline>
+                }
+
+                <ds-inline [gap]="2" align="end" [wrap]="true">
+                    <ds-select
+                        data-test="access-editor-rule-level"
+                        label="Level"
+                        [options]="levelOptions"
+                        [value]="newRuleLevel()"
+                        (valueChange)="onNewLevelChange($event)"
+                    />
+                    <ds-select
+                        data-test="access-editor-rule-target-kind"
+                        label="Target type"
+                        [options]="targetKindOptions"
+                        [value]="newTargetKind()"
+                        (valueChange)="onTargetKindChange($event)"
+                    />
+                    <ds-select
+                        data-test="access-editor-rule-target"
+                        label="Target"
+                        [options]="targetOptions()"
+                        [value]="newTargetValue()"
+                        (valueChange)="onTargetValueChange($event)"
+                    />
+                    <ds-input
+                        data-test="access-editor-rule-reason"
+                        label="Reason"
+                        [value]="newRuleReason()"
+                        (valueChange)="newRuleReason.set($event)"
+                    />
+                    <ds-button
+                        variant="secondary"
+                        iconStart="plus"
+                        data-test="access-editor-rule-add"
+                        [disabled]="!newTargetValue()"
+                        (clicked)="addRule()"
+                    >
+                        Add restriction
+                    </ds-button>
+                </ds-inline>
+            </ds-stack>
+        </section>
+    </ds-stack>
+
+    <div dsDialogFooter>
+        @if (currentPolicy()) {
+        <ds-button
+            variant="ghost"
+            iconStart="trash"
+            data-test="access-editor-clear"
+            [disabled]="saving()"
+            (clicked)="onClear()"
+        >
+            Clear policy
+        </ds-button>
+        }
+        <ds-button
+            variant="ghost"
+            data-test="access-editor-cancel"
+            (clicked)="onCancel()"
+        >
+            Cancel
+        </ds-button>
+        <ds-button
+            variant="primary"
+            iconStart="check"
+            data-test="access-editor-save"
+            [disabled]="saving()"
+            (clicked)="onSave()"
+        >
+            Save access
+        </ds-button>
+    </div>
+</ds-dialog>

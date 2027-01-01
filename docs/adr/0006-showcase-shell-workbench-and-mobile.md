@@ -17,7 +17,7 @@ Accepted
 
 ## Context
 
-Showcase hosts a permanent Apps tab with Directory and My apps views, admin-only Compositions and Lifecycle tabs, and closable workspace tabs, where users add, move, resize, collapse, and configure widgets per workspace.
+Showcase hosts a permanent Apps tab with Directory and My apps views, admin-only Access and Lifecycle tabs, and closable workspace tabs, where users add, move, resize, collapse, and configure widgets per workspace.
 Open apps and workspaces must stay mounted so hidden widgets keep receiving messages and preserving local state.
 Workspaces need viewport-fit and optional scrolling layouts, free placement, compact phone behavior, and type-scoped collapse, while layout mode and metadata belong to shared workspace catalog configuration rather than per-user preferences.
 
@@ -30,8 +30,8 @@ Workspaces need viewport-fit and optional scrolling layouts, free placement, com
 - Give `DsTabItem` an optional presentation-only `group` divider inside one `role="tablist"`, and group showcase tabs into `fixed` and `workspaces` under `AppShell` in `apps/showcase/src/app/shell/`; see [top-bar-controls.md](../../apps/showcase/docs/top-bar-controls.md).
 - Keep `features/apps` and `features/workbench` as peer features, `WorkspacePage` owning workspace content, and shared federation metadata discovery in `core/federation/`.
 - Open app cards as closable tabs keyed by app ID with kebab-case routes derived from the app name, reuse an open tab, and keep one widget instance per catalog app tab.
-- Use one wildcard shell route, derive open tabs from ordered open app IDs in a route-scoped `ShellNavigationStore` and `AppCatalogStore.cards()`, key workspace selection by tab ID, reserve `apps`, `my-apps`, `compositions`, `widget-lifecycle`, and `workspaces` ahead of app slugs, and redirect `/` and unknown paths to `/apps`; `/apps/my-apps` is the My apps deep link and `/my-apps` its compatibility alias.
-- Show Compositions and Lifecycle only to workspace admins and redirect other roles to Apps; see [ADR 0011](./0011-admin-only-shell-tabs-and-role-group-display.md) and [apps-directory.md](../../apps/showcase/docs/apps-directory.md).
+- Use one wildcard shell route, derive open tabs from ordered open app IDs in a route-scoped `ShellNavigationStore` and `AppCatalogStore.cards()`, key workspace selection by tab ID, reserve `apps`, `my-apps`, `access`, `widget-lifecycle`, and `workspaces` ahead of app slugs, and redirect `/` and unknown paths to `/apps`; `/apps/my-apps` is the My apps deep link and `/my-apps` its compatibility alias.
+- Show Access and Lifecycle only to workspace admins and redirect other roles to Apps; see [ADR 0011](./0011-admin-only-shell-tabs-and-role-group-display.md) and [apps-directory.md](../../apps/showcase/docs/apps-directory.md).
 
 ### Keep open workbenches mounted
 
@@ -48,7 +48,7 @@ Workspaces need viewport-fit and optional scrolling layouts, free placement, com
 
 - Observe the grid host with `ResizeObserver`, coalesce with `requestAnimationFrame`, call `gridster.api.resize()` on size change, and recompute on visibility activation.
 - Keep `CompactType.None` so intentional gaps and lower rows survive drag and drop while `pushItems` prevents overlap, and keep saved layouts in row and column units with no migration or compaction.
-- Add `layoutMode: "fit" | "scroll"` to the shared workspace catalog record, defaulting to `"fit"` for new, existing, and seeded workspaces, changeable only with `manageWorkspaces`: fit mode (`GridType.Fit`) derives `minRows` from the measured height at a 72 pixel row height to fill the viewport without internal scrolling, while scroll mode (`GridType.VerticalFixed`) scrolls inside the grid with the shell, page, sidebar, and frames viewport-fixed.
+- Add `layoutMode: "fit" | "scroll"` to the shared workspace catalog record, defaulting to `"fit"` for new, existing, and seeded workspaces, changeable only with `manageWorkspaces`: fit mode (`GridType.Fit`) derives rows from the highest widget edge so widgets stretch to fill the viewport height without internal scrolling, while scroll mode (`GridType.VerticalFixed`) uses a 72 pixel fixed row height with a height-derived minimum row count and scrolls inside the grid with the shell, page, sidebar, and frames viewport-fixed.
 - Keep the shell host at `100dvh` with `overflow: hidden`, constrain workspace and grid wrappers with `min-height: 0`, remove the grid's `480px` minimum height, keep the sidebar internally scrollable, and hide the layout-mode toggle in compact mode.
 - Place widgets from the menu through a WorkspacePage-scoped transient pointer drag coordinator rather than native HTML5 drag or a new dependency, supporting mouse, touch, and pen with click-to-add, Escape, and outside drops; desktop previews and commits share `findNearestAvailableLayout()`, compact drops target the whole stack, and the docked compact menu hides during a drag; see [workspace-widgets.md](../../apps/showcase/docs/workspace-widgets.md) and [workspace-compact-mobile.md](../../apps/showcase/docs/workspace-compact-mobile.md).
 
@@ -98,7 +98,7 @@ Workspaces need viewport-fit and optional scrolling layouts, free placement, com
 
 - Users open apps from cards and URLs, keep tabs and workspaces alive, drag and resize with Gridster and drag widgets from the menu, choose per-workspace fit or scroll layouts, and collapse widgets by type across placements.
 - More remotes stay loaded and hidden grids recalculate on activation, while only the active tab and workspace are interactive or exposed to assistive technology.
-- Fit mode displays saved gaps without compaction, scroll mode can place widgets below the viewport, layout mode changes affect every user of a workspace, and compact mode uses a stacked feed while desktop layout data stays unchanged.
+- Fit mode stretches rows with the viewport height, removes trailing rows below the lowest widget, and displays saved gaps between widgets without compaction; scroll mode can place widgets below the viewport; layout mode changes affect every user of a workspace; and compact mode uses a stacked feed while desktop layout data stays unchanged.
 - Gridster widgets maximize in place without remounting or changing saved layouts, while dialog windows keep their existing maximize behavior.
 
 ## References

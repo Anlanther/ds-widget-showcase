@@ -54,8 +54,8 @@ test("generates unique slugs and workspace keys with numeric suffixes", () => {
 
 test("builds app workspace ids and default workspaces", () => {
     assert.equal(
-        appWorkspaceId("builtin:orders", "orders"),
-        "app:builtin:orders:orders",
+        appWorkspaceId("core-dashboard", "typical-dashboard"),
+        "app:core-dashboard:typical-dashboard",
     );
     assert.deepEqual(
         createDefaultWorkspace(

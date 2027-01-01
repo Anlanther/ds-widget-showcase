@@ -7,7 +7,9 @@ export class ShellPage {
     async expectAppsDirectory(): Promise<void> {
         await expect(this.page.getByTestId("apps-heading")).toBeVisible();
         await expect(
-            this.page.getByTestId("app-card-interopability-test"),
+            this.page
+                .getByTestId("apps-grid")
+                .getByTestId("app-card-core-dashboard"),
         ).toBeVisible();
     }
 
@@ -27,10 +29,13 @@ export class ShellPage {
         await expect(this.page.getByTestId("apps-heading")).toBeVisible();
     }
 
-    async openBuiltInApp(): Promise<void> {
+    async openCoreDashboard(): Promise<void> {
         await this.page.goto(APP_URLS.apps);
         await this.expectAppsDirectory();
-        await this.page.getByTestId("app-card-interopability-test").click();
+        await this.page
+            .getByTestId("apps-grid")
+            .getByTestId("app-card-core-dashboard")
+            .click();
         await expect(
             this.page.locator('[data-test="sendmsg-root"]:visible'),
         ).toBeVisible();
@@ -89,10 +94,7 @@ export class ShellPage {
     }
 
     async expectAdminTabs(visible: boolean): Promise<void> {
-        const tabs = [
-            this.page.getByTestId("shell-tab-compositions"),
-            this.page.getByTestId("shell-tab-widget-lifecycle"),
-        ];
+        const tabs = [this.page.getByTestId("shell-tab-widget-lifecycle")];
         for (const tab of tabs) {
             if (visible) {
                 await expect(tab).toBeVisible();
@@ -103,12 +105,9 @@ export class ShellPage {
     }
 
     async expectWidgetsLoaded(): Promise<void> {
-        await expect(this.page.getByTestId("wframe-root")).toHaveCount(3);
+        const widgets = this.page.locator('[data-test="wframe-root"]:visible');
+        await expect(widgets).toHaveCount(4);
         await expect(this.page.getByTestId("wframe-loading")).toHaveCount(0);
-        await expect(
-            this.page
-                .getByTestId("wframe-root")
-                .getByRole("heading", { level: 2 }),
-        ).toHaveCount(3);
+        await expect(widgets.getByRole("heading", { level: 2 })).toHaveCount(4);
     }
 }

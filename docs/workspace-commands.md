@@ -65,7 +65,7 @@ npm run test:e2e:affected
 Run selected root specs:
 
 ```sh
-npm run test:visual -- tests/compositions/research-workspace.spec.ts tests/compositions/composition-authoring.spec.ts tests/interop/interop.spec.ts tests/shell/workbench-layout.spec.ts tests/widgets/widget-state.spec.ts
+npm run test:visual -- tests/interop/interop.spec.ts tests/shell/workbench-layout.spec.ts tests/widgets/widget-state.spec.ts
 ```
 
 Update changed visual snapshots:
@@ -231,7 +231,7 @@ Resolve a widget deployment plan and run a local mock deployment after building 
 
 ```sh
 node tools/deploy/resolve-widget-deployment.mjs --environment mock --domain investment-research --json
-node tools/deploy/resolve-widget-deployment.mjs --environment mock --app research-workspace --plan deployment-plan.json
+node tools/deploy/resolve-widget-deployment.mjs --environment mock --app core-dashboard --plan deployment-plan.json
 node tools/deploy/resolve-widget-deployment.mjs --environment mock --project order-execution --json
 NX_TUI=false NX_DAEMON=false npx nx run-many -t build -p widgets-credit-ratings,widgets-security-search
 node tools/deploy/deploy-widgets.mjs --plan deployment-plan.json --project issuer-research --environment mock

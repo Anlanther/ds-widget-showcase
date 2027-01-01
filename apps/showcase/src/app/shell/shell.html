@@ -49,12 +49,6 @@
                 (openApp)="onOpenApp($event)"
             />
         </main>
-        } @case ("compositions") {
-        <main class="shell__page">
-            @if (isWorkspaceAdmin()) {
-            <app-compositions-page />
-            }
-        </main>
         } @case ("widget-lifecycle") {
         <main class="shell__page">
             @if (isWorkspaceAdmin()) {

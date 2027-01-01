@@ -17,7 +17,7 @@ Promoting one project's pointer does not rebuild the host or change another proj
 This is separate from:
 
 - Showcase and Storybook deployments, which use the manual deployment workflows in [deployment.md](./deployment.md).
-- Shared composition publication, which publishes a workflow definition and does not release its referenced widgets. See [composition authoring](../apps/showcase/docs/compositions.md).
+
 - Disabling a widget, which changes availability without changing its release pointer.
 
 ## What runs where
@@ -38,7 +38,7 @@ See [deployment.md](./deployment.md) for the site workflows and [widget-deployme
 
 ## Publish and promote a release
 
-The commands below use the `issuer-research` project, which supports `preview` and `development` and registers `tests/compositions/research-workspace.spec.ts` as an integration suite.
+The commands below use the `issuer-research` project, which supports `preview` and `development` and registers `tests/interop/interop.spec.ts` as an integration suite.
 Substitute your project's actual environments, widget builds and registered integration suites.
 
 ### 1. Check project and release prerequisites
@@ -60,7 +60,7 @@ For `issuer-research` the Nx project names are `widgets-security-search` and `wi
 ```sh
 npx nx build widgets-security-search
 npx nx build widgets-credit-ratings
-npm run test:visual -- tests/compositions/research-workspace.spec.ts
+npm run test:visual -- tests/interop/interop.spec.ts
 ```
 
 Run all other registered integration suites for the project as well.
@@ -74,7 +74,7 @@ Choose a new version and release ID for each build, and never reuse an existing 
 node tools/releases/publish-release.mjs \
   --project issuer-research \
   --version 1.4.0 \
-  --evidence "tests/compositions/research-workspace.spec.ts|npm run test:visual -- tests/compositions/research-workspace.spec.ts" \
+  --evidence "tests/interop/interop.spec.ts|npm run test:visual -- tests/interop/interop.spec.ts" \
   --write-descriptor
 ```
 
@@ -177,12 +177,6 @@ A core maintainer sends `PUT /api/environments/development/disabled-widgets/secu
 The disabled widget appears as an unavailable entry with the recorded reason, while placements and saved state remain intact.
 Restore it with the same endpoint, `disabled: false`, the new current catalogue revision and a reason.
 Both actions are recorded in the release audit; use project-pointer rollback instead when the release itself should be reverted.
-
-### Case E: Publish a composition that uses released widgets
-
-Composition publication is not a widget release.
-A workflow maintainer publishes a versioned composition after validating it against the environment's active catalogue; this does not change any widget pointer.
-Follow [composition authoring](../apps/showcase/docs/compositions.md) for that separate workflow.
 
 ## Local testing and production boundary
 

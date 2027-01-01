@@ -1,8 +1,9 @@
-import { isNonEmptyString, isRecord } from "../../shared/validation/validation.mjs";
+import {
+    isNonEmptyString,
+    isRecord,
+} from "../../shared/validation/validation.mjs";
 import { canonicalizeStoredAppCategory } from "./catalog-category-registry.mjs";
 import { isIconTone, isWorkspaceLayoutMode } from "./catalog-values.mjs";
-
-const APP_ORIGINS = new Set(["builtin", "managed"]);
 
 function normalizeWidgetTypes(value) {
     if (value === undefined) {
@@ -69,8 +70,6 @@ export function normalizeStoredApp(value) {
         !value["tags"].every(isNonEmptyString) ||
         !isNonEmptyString(value["icon"]) ||
         !isIconTone(value["iconTone"]) ||
-        typeof value["origin"] !== "string" ||
-        !APP_ORIGINS.has(value["origin"]) ||
         !Array.isArray(value["workspaces"]) ||
         !isNonEmptyString(value["createdAt"]) ||
         !isNonEmptyString(value["updatedAt"])
@@ -94,7 +93,6 @@ export function normalizeStoredApp(value) {
         tags: value["tags"].map((tag) => tag.trim()),
         icon: value["icon"].trim(),
         iconTone: value["iconTone"],
-        origin: value["origin"],
         workspaces,
         createdAt: value["createdAt"],
         updatedAt: value["updatedAt"],

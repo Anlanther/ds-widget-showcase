@@ -1,5 +1,8 @@
 import { DateService } from "../../date-service.mjs";
-import { isNonEmptyString, isRecord } from "../../shared/validation/validation.mjs";
+import {
+    isNonEmptyString,
+    isRecord,
+} from "../../shared/validation/validation.mjs";
 
 const EVIDENCE_STATUSES = new Set(["passed", "failed", "pending"]);
 
@@ -34,18 +37,13 @@ export function validateEvidenceEntry(
     if (!isNonEmptyString(recordedAt) || !DateService.isValid(recordedAt)) {
         errors.push(`${prefix}.recordedAt must be a valid date string.`);
     }
-    const workflowId = evidence["workflowId"];
+    const appId = evidence["appId"];
     if (
-        workflowId !== undefined &&
-        (!isNonEmptyString(workflowId) ||
-            !fileExists(
-                workspaceRoot,
-                `configuration/apps/${workflowId}/composition.json`,
-            ))
+        appId !== undefined &&
+        (!isNonEmptyString(appId) ||
+            !fileExists(workspaceRoot, `configuration/apps/${appId}/app.json`))
     ) {
-        errors.push(
-            `${prefix}.workflowId must reference an existing composition fixture.`,
-        );
+        errors.push(`${prefix}.appId must reference an existing app fixture.`);
     }
     const projectIds = evidence["projectIds"];
     if (projectIds !== undefined) {

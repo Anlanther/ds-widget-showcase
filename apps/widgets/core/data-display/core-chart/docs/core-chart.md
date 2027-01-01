@@ -1,7 +1,7 @@
 # Core Chart Widget
 
 `apps/widgets/core/data-display/core-chart` is a showcase widget remote that demonstrates the shared Highcharts toolkit from `@widget-kit/chart`.
-It is exposed as `./Widget` and `./Metadata`, registered in `apps/showcase/public/module-federation.manifest.json` as `widgets_core_chart` on port `4208`, and seeded into the built-in `Orders` app beside `core-grid`.
+It is exposed as `./Widget` and `./Metadata`, registered in `apps/showcase/public/module-federation.manifest.json` as `widgets_core_chart` on port `4208`, and seeded into the `core-dashboard` app beside `core-grid`.
 The widget metadata is defined in [core-chart.metadata.ts](../src/app/constants/core-chart.metadata.ts).
 
 ## Layout

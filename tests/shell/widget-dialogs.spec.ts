@@ -33,14 +33,18 @@ async function executeCommand(
     }, command);
 }
 
-async function openOrdersWorkspace(
+async function openDashboardWorkspace(
     page: Page,
     authorizePage: AuthorizePage,
 ): Promise<void> {
     await page.goto(APP_URLS.root);
     await authorizePage.signIn();
-    await page.getByTestId("app-card-orders").click();
-    await expect(page.getByTestId("shell-tab-orders")).toBeVisible();
+    await page
+        .getByTestId("apps-grid")
+        .getByTestId("app-card-core-dashboard")
+        .click();
+    await expect(page.getByTestId("shell-tab-core-dashboard")).toBeVisible();
+    await page.getByTestId("wsidebar-nav-typical-dashboard").click();
     await expect(
         page.getByTestId("core-grid-root").locator(".ag-row").first(),
     ).toBeVisible({ timeout: 15000 });
@@ -93,7 +97,7 @@ test.describe("widget dialogs", () => {
         page,
         authorizePage,
     }) => {
-        await openOrdersWorkspace(page, authorizePage);
+        await openDashboardWorkspace(page, authorizePage);
         await clickOrderCell(page);
 
         const { dialog } = await dialogBox(page, "Order ORD-2026-1001");
@@ -118,7 +122,7 @@ test.describe("widget dialogs", () => {
         page,
         authorizePage,
     }) => {
-        await openOrdersWorkspace(page, authorizePage);
+        await openDashboardWorkspace(page, authorizePage);
 
         const overlong = await executeCommand(page, {
             type: "widget.openDialog",
@@ -168,7 +172,7 @@ test.describe("widget dialogs", () => {
         page,
         authorizePage,
     }) => {
-        await openOrdersWorkspace(page, authorizePage);
+        await openDashboardWorkspace(page, authorizePage);
         await page.getByTestId("core-grid-edit").locator("button").click();
         await clickOrderCell(page);
         await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -193,7 +197,7 @@ test.describe("widget dialogs", () => {
         page,
         authorizePage,
     }) => {
-        await openOrdersWorkspace(page, authorizePage);
+        await openDashboardWorkspace(page, authorizePage);
         await clickOrderCell(page);
 
         const { dialog, box } = await dialogBox(page, "Order ORD-2026-1001");
@@ -282,7 +286,7 @@ test.describe("widget dialogs", () => {
         page,
         authorizePage,
     }) => {
-        await openOrdersWorkspace(page, authorizePage);
+        await openDashboardWorkspace(page, authorizePage);
         await clickOrderCell(page);
 
         const { dialog, box } = await dialogBox(page, "Order ORD-2026-1001");
@@ -331,7 +335,7 @@ test.describe("widget dialogs", () => {
         page,
         authorizePage,
     }) => {
-        await openOrdersWorkspace(page, authorizePage);
+        await openDashboardWorkspace(page, authorizePage);
         await clickOrderCell(page);
         await dialogBox(page, "Order ORD-2026-1001");
 
@@ -368,7 +372,7 @@ test.describe("widget dialogs", () => {
         page,
         authorizePage,
     }) => {
-        await openOrdersWorkspace(page, authorizePage);
+        await openDashboardWorkspace(page, authorizePage);
         const missing = await executeCommand(page, {
             type: "widget.openDialog",
             widgetType: "missing-widget",
@@ -436,46 +440,11 @@ test.describe("widget dialogs", () => {
         await expect(page.getByRole("dialog")).toHaveCount(0);
     });
 
-    test("rejects hidden targets and allows locked targets in read-only mode", async ({
-        page,
-        authorizePage,
-    }) => {
-        await page.goto(APP_URLS.root);
-        await authorizePage.signInAs("viewer");
-        await expect(page.getByTestId("apps-heading")).toBeVisible();
-        await page.getByTestId("app-card-research-workspace").click();
-        await expect(
-            page.locator('[data-test="secsearch-root"]:visible'),
-        ).toBeVisible();
-        await expect(page.getByTestId("wframe-loading")).toHaveCount(0);
-
-        const hidden = await executeCommand(page, {
-            type: "widget.openDialog",
-            widgetType: "credit-ratings",
-        });
-        expect(hidden).toEqual({
-            ok: false,
-            reason: "Credit ratings require research access.",
-        });
-        await expect(page.getByRole("dialog")).toHaveCount(0);
-
-        const locked = await executeCommand(page, {
-            type: "widget.openDialog",
-            widgetType: "security-search",
-        });
-        expect(locked).toEqual({ ok: true });
-        const dialog = page.getByRole("dialog", { name: "Security Search" });
-        await expect(dialog).toBeVisible();
-        await expect(dialog.getByTestId("wframe-edit")).toHaveCount(0);
-        await expect(dialog.getByTestId("wframe-remove")).toHaveCount(0);
-        await dialog.getByRole("button", { name: "Close dialog" }).click();
-    });
-
     test("prunes transient dialog widget state after close", async ({
         page,
         authorizePage,
     }) => {
-        await openOrdersWorkspace(page, authorizePage);
+        await openDashboardWorkspace(page, authorizePage);
         await clickOrderCell(page);
         const { dialog } = await dialogBox(page, "Order ORD-2026-1001");
         const chart = dialog.getByTestId("core-chart-root");
@@ -508,19 +477,26 @@ test.describe("widget dialogs", () => {
         page,
         authorizePage,
     }) => {
-        await openOrdersWorkspace(page, authorizePage);
+        await openDashboardWorkspace(page, authorizePage);
         await clickOrderCell(page);
         await dialogBox(page, "Order ORD-2026-1001");
 
         const opened = await executeCommand(page, {
             type: "app.open",
-            appId: "builtin:console-lab",
+            appId: "core-dashboard",
+            workspaceId: "app:core-dashboard:widget-showcase-interactions",
         });
         expect(opened).toEqual({ ok: true });
         await expect(page.getByRole("dialog")).toHaveCount(0);
 
         await page.goto(APP_URLS.apps);
-        await page.getByTestId("app-card-console-lab").click();
+        await page
+            .getByTestId("apps-grid")
+            .getByTestId("app-card-core-dashboard")
+            .click();
+        await page
+            .getByTestId("wsidebar-nav-widget-showcase-interactions")
+            .click();
         await expect(page.getByTestId("sconsole-root")).toBeVisible();
         const consoleDialog = await executeCommand(page, {
             type: "widget.openDialog",
@@ -532,14 +508,14 @@ test.describe("widget dialogs", () => {
 
         const switched = await executeCommand(page, {
             type: "app.open",
-            appId: "builtin:console-lab",
-            workspaceId: "app:builtin:console-lab:activity",
+            appId: "core-dashboard",
+            workspaceId: "app:core-dashboard:typical-dashboard",
         });
         expect(switched).toEqual({ ok: true });
         await expect(page.getByRole("dialog")).toHaveCount(0);
-        await expect(page.getByTestId("wsidebar-nav-activity")).toContainText(
-            "Activity",
-        );
+        await expect(
+            page.getByTestId("wsidebar-nav-typical-dashboard"),
+        ).toContainText("Typical Dashboard");
     });
 
     test("keeps target widgets on the active workspace channel", async ({
@@ -547,8 +523,10 @@ test.describe("widget dialogs", () => {
         authorizePage,
         workspacePage,
     }) => {
-        await workspacePage.openConsoleLab(authorizePage);
-        await page.getByTestId("wsidebar-nav-activity").click();
+        await workspacePage.openShowcaseConsole(authorizePage);
+        await page
+            .getByTestId("wsidebar-nav-widget-showcase-interactions")
+            .click();
         await expect(
             page.locator('[data-test="sendmsg-root"]:visible'),
         ).toBeVisible();
@@ -617,7 +595,7 @@ test.describe("widget dialogs", () => {
         page,
         authorizePage,
     }) => {
-        await openOrdersWorkspace(page, authorizePage);
+        await openDashboardWorkspace(page, authorizePage);
         await clickOrderCell(page);
         const { dialog, box } = await dialogBox(page, "Order ORD-2026-1001");
         const moveHandle = dialog.getByTestId("wframe-move");
@@ -659,7 +637,7 @@ test.describe("widget dialogs", () => {
         page,
         authorizePage,
     }) => {
-        await openOrdersWorkspace(page, authorizePage);
+        await openDashboardWorkspace(page, authorizePage);
         const result = await executeCommand(page, {
             type: "widget.openDialog",
             widgetType: "core-chart",
@@ -686,8 +664,10 @@ test.describe("widget dialogs", () => {
         authorizePage,
         workspacePage,
     }) => {
-        await workspacePage.openConsoleLab(authorizePage);
-        await page.getByTestId("wsidebar-nav-activity").click();
+        await workspacePage.openShowcaseConsole(authorizePage);
+        await page
+            .getByTestId("wsidebar-nav-widget-showcase-interactions")
+            .click();
         const result = await executeCommand(page, {
             type: "widget.openDialog",
             widgetType: "core-chart",

@@ -1,6 +1,6 @@
 ---
 name: local-development
-description: Starts and verifies the local showcase development stack by inspecting the user prompt, branch or working-tree edits, and seeded app compositions to choose the right widget projects or domains, then launching the local backend, widget gateway, selected widget dev servers, and showcase. Also recommends local testing commands and step-by-step instructions when asked how to test a widget, app, or showcase change locally. Covers reusing or stopping existing servers, readiness checks, log locations, reporting local URLs, and choosing between manual serving, targeted Playwright specs, widget e2e tests, release tests, and validation checks. Use when asked to run showcase locally, start the backend, gateway, or widget dev servers, preview widget or app changes, serve widgets by project or domain, bring up a local environment for the current branch, or answer how to test something locally.
+description: Starts and verifies the local showcase development stack by inspecting the user prompt, branch or working-tree edits, and seeded app definitions to choose the right widget projects or domains, then launching the local backend, widget gateway, selected widget dev servers, and showcase. Also recommends local testing commands and step-by-step instructions when asked how to test a widget, app, or showcase change locally. Covers reusing or stopping existing servers, readiness checks, log locations, reporting local URLs, and choosing between manual serving, targeted Playwright specs, widget e2e tests, release tests, and validation checks. Use when asked to run showcase locally, start the backend, gateway, or widget dev servers, preview widget or app changes, serve widgets by project or domain, bring up a local environment for the current branch, or answer how to test something locally.
 ---
 
 # Local Development
@@ -23,7 +23,7 @@ The recommendation should state, in order:
 
 1. Whether interactive local serving or automated Playwright testing fits the user's goal, and why.
 2. The exact commands to run, including the widget selector for `npm run serve:widgets -- ...` when interactive serving is suggested.
-3. The cleanup command `npm run stop:local`, where needed, and when to run it before Playwright when backend code, seeds, compositions, release fixtures, or widget inventory changed.
+3. The cleanup command `npm run stop:local`, where needed, and when to run it before Playwright when backend code, seeds, release fixtures, or widget inventory changed.
 4. The targeted verification commands, such as `npm run test:visual -- <spec>`, `npx nx run widgets-<name>:e2e`, `npm run test:release`, `npx nx run design-system:build-storybook`, `npm run test:deploy-storybook`, `npx nx run ports:check`, `npx nx run projects:check`, and `npm run docs:check`.
 5. The specific URL to open or the specific behavior, widget, or test to check.
 
@@ -47,16 +47,16 @@ Combine the explicit request with the current edits.
 
 2. Map changed paths to widgets:
 
-    | Changed input                                                                                                                          | Selection                                                                                                             |
-    | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-    | `apps/widgets/<domain>/<widget-group>/<widget>/...`                                                                                    | `--widgets=<widget>` for one or two widgets, otherwise `--domains=<domain>`                                           |
-    | `libs/widget-kit/<family>/...`                                                                                                         | Projects listed in `supportedConsumers` for the matching `sharedPackages` entry in `configuration/projects/*.json`    |
-    | `libs/design-system/...`, `libs/interop`, `libs/shared-state`, `libs/widget-frame`, `apps/showcase/...`, `tools/local-widget-host/...` | Start all widgets with `npm run serve:widgets`                                                                        |
-    | `libs/*-service/...`                                                                                                                   | Find direct consumers with `rg "@<service-package>" apps libs`; select the consuming widgets or projects              |
-    | `tools/local-backend/...`, `configuration/apps/...`, `configuration/releases/...`                                                      | Restart the backend and select widgets used by the affected app composition, or all widgets when the scope is unclear |
+    | Changed input                                                                                                                          | Selection                                                                                                            |
+    | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+    | `apps/widgets/<domain>/<widget-group>/<widget>/...`                                                                                    | `--widgets=<widget>` for one or two widgets, otherwise `--domains=<domain>`                                          |
+    | `libs/widget-kit/<family>/...`                                                                                                         | Projects listed in `supportedConsumers` for the matching `sharedPackages` entry in `configuration/projects/*.json`   |
+    | `libs/design-system/...`, `libs/interop`, `libs/shared-state`, `libs/widget-frame`, `apps/showcase/...`, `tools/local-widget-host/...` | Start all widgets with `npm run serve:widgets`                                                                       |
+    | `libs/*-service/...`                                                                                                                   | Find direct consumers with `rg "@<service-package>" apps libs`; select the consuming widgets or projects             |
+    | `tools/local-backend/...`, `configuration/apps/...`, `configuration/releases/...`                                                      | Restart the backend and select widgets used by the affected app definition, or all widgets when the scope is unclear |
 
-3. If the prompt names an app or workspace, find its record under `configuration/apps/<workflow-id>/`.
-   Read the unique `widgetTypes` from `workspaces[].widgetTypes` in the composition record and pass them as `--widgets=<type,...>`.
+3. If the prompt names an app or workspace, find its record under `configuration/apps/<slug>/app.json`.
+   Read the unique `widgetTypes` from `workspaces[].widgetTypes` in the app record and pass them as `--widgets=<type,...>`.
    If the prompt names a widget, widget type, Nx project, project ID, or domain ID, use it directly as the selector.
    If neither the prompt nor the diff identifies a target, ask the user which widget, project, or domain to serve unless they asked for everything.
    Prefer the narrowest valid selection; start all widgets only for shared-runtime changes or an explicit everything request.
@@ -75,7 +75,7 @@ Combine the explicit request with the current edits.
    Reuse widget dev servers that are already available in the gateway inventory.
    If a required port is occupied but unhealthy or stale, inspect the listener with `lsof -nP -iTCP:<port> -sTCP:LISTEN` before stopping anything.
 
-3. Run `npm run stop:local` only when the user asks for a fresh start, backend code, seeds, compositions, release fixtures, or widget inventory changed, or stale processes block readiness.
+3. Run `npm run stop:local` only when the user asks for a fresh start, backend code, seeds, release fixtures, or widget inventory changed, or stale processes block readiness.
    Mention that command stopped all local showcase services when you use it.
 
 ## 4. Start the missing services

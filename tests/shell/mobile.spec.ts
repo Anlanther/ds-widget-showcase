@@ -56,25 +56,6 @@ test.describe("showcase mobile portrait", () => {
         expect(accountBox?.height).toBeGreaterThanOrEqual(44);
     });
 
-    test("composition authoring page fits the viewport with touch controls", async ({
-        page,
-        authorizePage,
-        compositionsPage,
-        workspacePage,
-    }) => {
-        await page.goto(APP_URLS.root);
-        await authorizePage.signIn();
-        await expect(page.getByTestId("apps-heading")).toBeVisible();
-        await compositionsPage.open();
-        await workspacePage.expectNoHorizontalOverflow();
-
-        await compositionsPage.edit("research-task-routing");
-        await workspacePage.expectNoHorizontalOverflow();
-
-        const saveBox = await page.getByTestId("compedit-save").boundingBox();
-        expect(saveBox?.height).toBeGreaterThanOrEqual(44);
-    });
-
     test("lifecycle console stacks without horizontal overflow on mobile", async ({
         page,
         authorizePage,
@@ -100,7 +81,7 @@ test.describe("showcase mobile portrait", () => {
         authorizePage,
         workspacePage,
     }) => {
-        await workspacePage.openInteropabilityWorkspace(authorizePage);
+        await workspacePage.openMessagingWorkspace(authorizePage);
         const grid = workspacePage.activeGrid;
 
         await expect(grid.locator("gridster")).toHaveCount(0);
@@ -118,7 +99,7 @@ test.describe("showcase mobile portrait", () => {
 
         await expect(
             page.getByRole("button", { name: /Move .* down/ }),
-        ).toHaveCount(3);
+        ).toHaveCount(4);
 
         const stackItems = grid.getByTestId("wsgrid-stack-item");
         const firstHeading = await stackItems
@@ -170,7 +151,7 @@ test.describe("showcase mobile portrait", () => {
         authorizePage,
         workspacePage,
     }) => {
-        await workspacePage.openInteropabilityWorkspace(authorizePage);
+        await workspacePage.openMessagingWorkspace(authorizePage);
         const grid = workspacePage.activeGrid;
         const stack = grid.getByTestId("wsgrid-stack");
         await expect(stack).toBeVisible();
@@ -290,7 +271,15 @@ test.describe("showcase mobile portrait", () => {
         await page.emulateMedia({ reducedMotion: "reduce" });
         await page.goto(APP_URLS.root);
         await authorizePage.signIn();
-        await page.getByTestId("app-card-orders").click();
+        await page
+            .getByTestId("apps-grid")
+            .getByTestId("app-card-core-dashboard")
+            .click();
+        await page.getByTestId("workspace-drawer-open").click();
+        await page
+            .getByTestId("workspace-drawer")
+            .getByTestId("wsidebar-nav-typical-dashboard")
+            .click();
         await expect(
             page.getByTestId("core-grid-root").locator(".ag-row").first(),
         ).toBeVisible({ timeout: 15000 });
@@ -419,7 +408,7 @@ test.describe("showcase mobile landscape", () => {
         authorizePage,
         workspacePage,
     }) => {
-        await workspacePage.openInteropabilityWorkspace(authorizePage);
+        await workspacePage.openMessagingWorkspace(authorizePage);
         await expect(
             workspacePage.activeGrid.getByTestId("wsgrid-stack"),
         ).toBeVisible();

@@ -15,14 +15,20 @@ test.describe("core chart workspace", () => {
         ]);
     });
 
-    test("Orders app opens with Core Grid and Core Chart and restores chart state", async ({
+    test("Core Dashboard opens with Core Grid and Core Chart and restores chart state", async ({
         page,
         authorizePage,
     }) => {
         await page.goto(APP_URLS.root);
         await authorizePage.signIn();
-        await page.getByTestId("app-card-orders").click();
-        await expect(page.getByTestId("shell-tab-orders")).toBeVisible();
+        await page
+            .getByTestId("apps-grid")
+            .getByTestId("app-card-core-dashboard")
+            .click();
+        await expect(
+            page.getByTestId("shell-tab-core-dashboard"),
+        ).toBeVisible();
+        await page.getByTestId("wsidebar-nav-typical-dashboard").click();
 
         await expect(page.getByTestId("core-grid-root")).toHaveCount(1);
         const chart = page.locator('[data-test="core-chart-root"]:visible');
@@ -80,6 +86,7 @@ test.describe("core chart workspace", () => {
             });
 
         await page.reload();
+        await page.getByTestId("wsidebar-nav-typical-dashboard").click();
         await expect(page.getByTestId("core-grid-root")).toHaveCount(1, {
             timeout: 20000,
         });
@@ -103,8 +110,10 @@ test.describe("core chart workspace", () => {
         authorizePage,
         workspacePage,
     }) => {
-        await workspacePage.openConsoleLab(authorizePage);
-        await page.getByTestId("wsidebar-nav-activity").click();
+        await workspacePage.openShowcaseConsole(authorizePage);
+        await page
+            .getByTestId("wsidebar-nav-widget-showcase-interactions")
+            .click();
 
         await workspacePage.addWidget("core-chart");
 

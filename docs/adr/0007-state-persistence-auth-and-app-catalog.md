@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted; the mock role set is superseded by [ADR 0016](./0016-single-admin-mock-identity-baseline.md).
 
 ## Scope
 
@@ -46,7 +46,7 @@ Access control must be backend-authoritative with groups, roles, and capabilitie
 
 - Create `@testing-utils/testing-utils` with one opaque mock data file per widget under `libs/testing-utils/src/lib/mock-data/`, exporting `resolveWidgetMockState(type, preset)` and `createMockWidgetStates(tabs)`, register every widget in `WIDGET_MOCK_STATES`, never seed widget state from `AppShell`, let workspace widget entries select a fixture with an optional `preset`, and seed nothing when no fixture matches; see [testing-utils.md](../../libs/testing-utils/docs/testing-utils.md).
 - Run `tools/local-backend` as a local Node HTTP backend on port `4400` serving `/api`, persisting to `tmp/local-backend/state.json` (overridable with `LOCAL_BACKEND_STATE_FILE`) with atomic serialized writes; see [local-backend.md](../../tools/local-backend/docs/local-backend.md).
-- Persist per authenticated user only preferences, workspace widget placement, favourite app IDs, app channel selections, widget state, widget collapse, and OAuth sessions and codes; keep app catalog, compositions, releases, and other shared records at top level.
+- Persist per authenticated user only preferences, workspace widget placement, favourite app IDs, app channel selections, widget state, widget collapse, and OAuth sessions and codes; keep app catalog, releases, and other shared records at top level.
 - Derive the user from the session cookie rather than a client owner ID, validate payloads, reject writes missing required capabilities with `403`, remove all `localStorage` use except the transient PKCE request in `sessionStorage`, and use relative `/api` URLs through the local backend proxy.
 - Validate the session before the shell route matches, load preferences and state in order, and reset preferences, revoke the session, and clear shared widget state on logout.
 

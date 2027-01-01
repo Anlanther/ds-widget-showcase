@@ -19,7 +19,7 @@ test.describe("interop messaging", () => {
         authorizePage,
         workspacePage,
     }) => {
-        await workspacePage.openInteropabilityWorkspace(authorizePage);
+        await workspacePage.openMessagingWorkspace(authorizePage);
 
         const sendWidget = page.locator('[data-test="sendmsg-root"]:visible');
         const receiveWidget = page.locator(
@@ -149,7 +149,7 @@ test.describe("interop messaging", () => {
         authorizePage,
         workspacePage,
     }) => {
-        await workspacePage.openInteropabilityWorkspace(authorizePage);
+        await workspacePage.openMessagingWorkspace(authorizePage);
 
         const interopSend = page.locator('[data-test="sendmsg-root"]:visible');
         await interopSend
@@ -168,28 +168,33 @@ test.describe("interop messaging", () => {
                 .getByText("Private message"),
         ).toBeVisible();
 
-        await page.getByTestId("shell-tab-apps").click();
-        await page.getByTestId("app-card-console-lab").click();
-        await expect(page.getByTestId("sconsole-root")).toBeVisible();
-        await page.getByTestId("wsidebar-nav-activity").click();
+        await page.getByTestId("wsidebar-nav-ai-demo").click();
+        await workspacePage.addWidget("receive-message");
+        await workspacePage.addWidget("message-logger");
 
-        const consoleReceive = page.locator(
-            '[data-test="recvmsg-root"]:visible',
-        );
-        const consoleLogger = page.locator('[data-test="msglog-root"]:visible');
+        const secondWorkspaceReceive = page
+            .locator('[data-test="recvmsg-root"]:visible')
+            .last();
+        const secondWorkspaceLogger = page
+            .locator('[data-test="msglog-root"]:visible')
+            .last();
         await expect(
-            consoleReceive.getByText(
+            secondWorkspaceReceive.getByText(
                 "No messages received yet. Send a message on this channel to see it here.",
             ),
         ).toBeVisible();
-        await expect(consoleLogger.getByText("Private message")).toHaveCount(0);
+        await expect(
+            secondWorkspaceLogger.getByText("Private message"),
+        ).toHaveCount(0);
 
         await workspacePage.selectChannel("Green");
         await expect(
-            consoleReceive.getByText("Green", { exact: true }),
+            secondWorkspaceReceive.getByText("Green", { exact: true }),
         ).toBeVisible();
 
-        await page.getByTestId("shell-tab-interopability-test").click();
+        await page
+            .getByTestId("wsidebar-nav-widget-showcase-interactions")
+            .click();
         await workspacePage.selectChannel("Green");
         await expect(
             page
@@ -204,18 +209,13 @@ test.describe("interop messaging", () => {
             .fill("Shared message");
         await sharedSend.getByTestId("sendmsg-send").locator("button").click();
 
-        await page.getByTestId("shell-tab-console-lab").click();
-        await page.getByTestId("wsidebar-nav-activity").click();
+        await page.getByTestId("wsidebar-nav-ai-demo").click();
 
         await expect(
-            page
-                .locator('[data-test="recvmsg-root"]:visible')
-                .getByText("Shared message"),
+            secondWorkspaceReceive.getByText("Shared message"),
         ).toBeVisible();
         await expect(
-            page
-                .locator('[data-test="msglog-root"]:visible')
-                .getByText("Shared message"),
+            secondWorkspaceLogger.getByText("Shared message"),
         ).toBeVisible();
     });
 });

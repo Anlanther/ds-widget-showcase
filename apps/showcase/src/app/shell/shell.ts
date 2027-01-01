@@ -9,7 +9,7 @@ import {
 import type { AppCardItem } from "../features/apps/models/app-card.model";
 import type { AppsView } from "../features/apps/models/apps-view.model";
 import { AppsPage } from "../features/apps/apps-page";
-import { CompositionsPage } from "../features/compositions/compositions-page";
+
 import { WidgetDialogHost } from "../features/workbench/components/widget-dialog/widget-dialog-host";
 import { WidgetLifecyclePage } from "../features/widget-lifecycle/widget-lifecycle-page";
 import { NotificationCenter } from "./components/notification-center/notification-center";
@@ -29,7 +29,7 @@ import {
         DsTabBar,
         DsIcon,
         AppsPage,
-        CompositionsPage,
+
         WidgetLifecyclePage,
         WidgetDialogHost,
         NotificationCenter,

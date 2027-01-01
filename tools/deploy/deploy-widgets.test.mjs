@@ -122,7 +122,7 @@ test("mock publisher writes manifest, proposed descriptor and staged assets with
         assert.equal(manifest.generatedAt, "2026-12-27T01:02:03.000Z");
         assert.equal(manifest.reason, "Mock publisher test");
         assert.deepEqual(manifest.requiredIntegrationSuites, [
-            "tests/compositions/research-workspace.spec.ts",
+            "tests/interop/interop.spec.ts",
         ]);
         assert.equal(manifest.run.runId, "123");
         assert.equal(

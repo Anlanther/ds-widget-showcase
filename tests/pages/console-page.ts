@@ -20,9 +20,9 @@ export class ConsolePage {
         return this.page.getByTestId("shell-lock-status");
     }
 
-    async openConsoleLab(): Promise<void> {
+    async openShowcaseConsole(): Promise<void> {
         await this.page.goto(APP_URLS.apps);
-        await this.page.getByTestId("app-card-console-lab").click();
+        await this.page.getByTestId("apps-grid").getByTestId("app-card-core-dashboard").click();
         await expect(this.widget).toBeVisible();
         await expect(this.page.getByTestId("wframe-loading")).toHaveCount(0);
     }

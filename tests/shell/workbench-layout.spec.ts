@@ -22,7 +22,7 @@ test.describe("workbench layout", () => {
         workspacePage,
         authorizePage,
     }) => {
-        await workspacePage.openInteropabilityWorkspace(authorizePage);
+        await workspacePage.openMessagingWorkspace(authorizePage);
         const before = await workspacePage.readLayoutMetrics();
         const itemCols =
             ((before.itemWidth + GRID_MARGIN) * 12) /
@@ -58,7 +58,7 @@ test.describe("workbench layout", () => {
         workspacePage,
         authorizePage,
     }) => {
-        await workspacePage.openInteropabilityWorkspace(authorizePage);
+        await workspacePage.openMessagingWorkspace(authorizePage);
 
         await expect
             .poll(async () =>
@@ -71,7 +71,7 @@ test.describe("workbench layout", () => {
         workspacePage,
         authorizePage,
     }) => {
-        await workspacePage.openInteropabilityWorkspace(authorizePage);
+        await workspacePage.openMessagingWorkspace(authorizePage);
         await workspacePage.page.setViewportSize({ width: 800, height: 900 });
         await expect(
             workspacePage.page.getByTestId("workspace-compact-bar"),
@@ -128,7 +128,7 @@ test.describe("workbench layout", () => {
         workspacePage,
         authorizePage,
     }) => {
-        await workspacePage.openInteropabilityWorkspace(authorizePage);
+        await workspacePage.openMessagingWorkspace(authorizePage);
         const item = workspacePage.page
             .locator(`${ACTIVE_GRID} [data-test="wsgrid-item"]:visible`)
             .first();
@@ -186,7 +186,7 @@ test.describe("workbench layout", () => {
             .toBe(true);
         await workspacePage.page.reload();
         await expect(
-            workspacePage.page.getByTestId("wsgrid-gridster"),
+            workspacePage.page.locator(`${ACTIVE_GRID} [data-test="wsgrid-gridster"]`),
         ).toBeVisible();
         await expect(
             workspacePage.page
@@ -213,7 +213,7 @@ test.describe("workbench layout", () => {
         authorizePage,
     }) => {
         await workspacePage.mockWidgetSave();
-        await workspacePage.openOrdersWorkspace(authorizePage);
+        await workspacePage.openDashboardWorkspace(authorizePage);
         for (const viewportHeight of [900, 1600]) {
             await workspacePage.page.setViewportSize({
                 width: 1440,
@@ -239,11 +239,86 @@ test.describe("workbench layout", () => {
         }
     });
 
+    test("fit layout stretches widgets to fill the workspace when the viewport grows", async ({
+        workspacePage,
+        authorizePage,
+    }) => {
+        let layoutSaves = 0;
+        await workspacePage.page.route(
+            "**/api/me/workspace-widgets",
+            async (route) => {
+                if (route.request().method() === "PUT") {
+                    layoutSaves += 1;
+                    await route.fulfill({
+                        status: 200,
+                        contentType: "application/json",
+                        body: "{}",
+                    });
+                    return;
+                }
+                await route.continue();
+            },
+        );
+        await workspacePage.page.goto(APP_URLS.root);
+        await authorizePage.signIn();
+        await workspacePage.page
+            .getByTestId("apps-grid")
+            .getByTestId("app-card-core-dashboard")
+            .click();
+        await expect(
+            workspacePage.page.locator(`${ACTIVE_GRID} [data-test="wsgrid-item"]`).first(),
+        ).toBeVisible();
+        await expect(
+            workspacePage.page.getByTestId("wframe-loading"),
+        ).toHaveCount(0);
+        await workspacePage.page.setViewportSize({ width: 1440, height: 900 });
+        await workspacePage.resizeFirstWidgetToBottom();
+
+        await expect
+            .poll(async () => {
+                const metrics = await workspacePage.readLayoutMetrics();
+                return {
+                    gridFitsContainer:
+                        metrics.gridScrollHeight <=
+                        metrics.gridClientHeight + 1,
+                    itemReachesBottom:
+                        Math.abs(metrics.itemBottom - metrics.gridBottom) < 2,
+                };
+            })
+            .toEqual({ gridFitsContainer: true, itemReachesBottom: true });
+        const before = await workspacePage.readLayoutMetrics();
+        await workspacePage.page.waitForTimeout(350);
+        const layoutSavesBeforeViewportChange = layoutSaves;
+
+        await workspacePage.page.setViewportSize({ width: 1440, height: 1600 });
+        await workspacePage.waitForGridLayoutToSettle();
+        await workspacePage.page.waitForTimeout(350);
+
+        await expect
+            .poll(async () => {
+                const metrics = await workspacePage.readLayoutMetrics();
+                return {
+                    gridFitsContainer:
+                        metrics.gridScrollHeight <=
+                        metrics.gridClientHeight + 1,
+                    itemReachesBottom:
+                        Math.abs(metrics.itemBottom - metrics.gridBottom) < 2,
+                    itemStretched: metrics.itemHeight > before.itemHeight + 200,
+                };
+            })
+            .toEqual({
+                gridFitsContainer: true,
+                itemReachesBottom: true,
+                itemStretched: true,
+            });
+        expect(layoutSaves).toBe(layoutSavesBeforeViewportChange);
+    });
+
     test("dragging a widget lower still works after expanding the viewport", async ({
         workspacePage,
         authorizePage,
     }) => {
-        await workspacePage.openInteropabilityWorkspace(authorizePage);
+        await workspacePage.openMessagingWorkspace(authorizePage);
         await workspacePage.page.setViewportSize({ width: 1440, height: 1600 });
         const before = await workspacePage.readLayoutMetrics();
 
@@ -259,7 +334,7 @@ test.describe("workbench layout", () => {
         await expect
             .poll(async () => {
                 const position = await workspacePage.readFirstWidgetPosition(
-                    "app:builtin:interopability-test:workspace",
+                    "app:core-dashboard:widget-showcase-interactions",
                 );
                 return position?.y ?? -1;
             })
@@ -271,9 +346,9 @@ test.describe("workbench layout", () => {
         workspacePage,
         authorizePage,
     }) => {
-        await workspacePage.openInteropabilityWorkspace(authorizePage);
+        await workspacePage.openMessagingWorkspace(authorizePage);
         await workspacePage.waitForGridLayoutToSettle();
-        const workspaceId = "app:builtin:interopability-test:workspace";
+        const workspaceId = "app:core-dashboard:widget-showcase-interactions";
         const gridster = page.locator(
             `${ACTIVE_GRID} [data-test="wsgrid-gridster"]`,
         );
@@ -282,7 +357,7 @@ test.describe("workbench layout", () => {
             has: page.getByTestId("sendmsg-root"),
         });
         await expect(sendItem).toHaveCount(1);
-        await expect(items).toHaveCount(3);
+        await expect(items).toHaveCount(4);
         const input = sendItem.getByTestId("sendmsg-text").locator("input");
         await input.fill("Keep this input across maximize");
         const frame = sendItem.getByTestId("wframe-shell");
@@ -379,8 +454,8 @@ test.describe("workbench layout", () => {
         workspacePage,
         authorizePage,
     }) => {
-        await workspacePage.openInteropabilityWorkspace(authorizePage);
-        const workspaceId = "app:builtin:interopability-test:workspace";
+        await workspacePage.openMessagingWorkspace(authorizePage);
+        const workspaceId = "app:core-dashboard:widget-showcase-interactions";
         await expect
             .poll(
                 async () =>
@@ -455,36 +530,15 @@ test.describe("workbench layout", () => {
         );
     });
 
-    test("keeps maximize available to non-managing workspace members", async ({
-        page,
-        workspacePage,
-        authorizePage,
-    }) => {
-        await workspacePage.openInteropabilityWorkspace(
-            authorizePage,
-            "analyst",
-        );
-        const item = page
-            .locator(`${ACTIVE_GRID} [data-test="wsgrid-item"]`)
-            .filter({ has: page.getByTestId("sendmsg-root") });
-        await expect(item.getByTestId("wframe-edit")).toHaveCount(0);
-        await expect(item.getByTestId("wframe-maximize")).toBeVisible();
-        await item.getByTestId("wframe-maximize").locator("button").click();
-        await expect(item).toHaveAttribute("data-maximized", "true");
-        await expect(
-            item.getByTestId("wframe-maximize").locator("button"),
-        ).toHaveAttribute("aria-label", "Restore Send Message");
-    });
-
     test("scrolling layout uses fixed rows, scrolls, and persists", async ({
         workspacePage,
         authorizePage,
     }) => {
-        await workspacePage.openInteropabilityWorkspace(authorizePage);
+        await workspacePage.openMessagingWorkspace(authorizePage);
         const fitMetrics = await workspacePage.readLayoutMetrics();
 
         await workspacePage.enableScrollLayout();
-        const workspaceId = "app:builtin:interopability-test:workspace";
+        const workspaceId = "app:core-dashboard:widget-showcase-interactions";
         await expect
             .poll(
                 async () =>
@@ -549,7 +603,7 @@ test.describe("workbench layout", () => {
 
         await workspacePage.page.reload();
         await expect(
-            workspacePage.page.getByTestId("wsgrid-gridster"),
+            workspacePage.page.locator(`${ACTIVE_GRID} [data-test="wsgrid-gridster"]`),
         ).toBeVisible();
         await expect(
             workspacePage.page
@@ -573,9 +627,14 @@ test.describe("workbench layout", () => {
         await workspacePage.page.goto(APP_URLS.root);
         await authorizePage.signIn();
         await shellPage.expectAppsDirectory();
-        await workspacePage.page.getByTestId("app-card-console-lab").click();
+        await workspacePage.page
+            .getByTestId("apps-grid")
+            .getByTestId("app-card-core-dashboard")
+            .click();
         await expect(
-            workspacePage.page.getByTestId("wsidebar-nav-console"),
+            workspacePage.page.getByTestId(
+                "wsidebar-nav-widget-showcase-interactions",
+            ),
         ).toBeVisible();
 
         const toggle = workspacePage.page
@@ -584,7 +643,9 @@ test.describe("workbench layout", () => {
         await expect(toggle).toHaveAttribute("aria-checked", "false");
         await workspacePage.enableScrollLayout();
 
-        await workspacePage.page.getByTestId("wsidebar-nav-activity").click();
+        await workspacePage.page
+            .getByTestId("wsidebar-nav-typical-dashboard")
+            .click();
         await expect(toggle).toHaveAttribute("aria-checked", "false");
         await expect
             .poll(async () =>
@@ -594,12 +655,16 @@ test.describe("workbench layout", () => {
             )
             .toBe(false);
 
-        await workspacePage.page.getByTestId("wsidebar-nav-console").click();
+        await workspacePage.page
+            .getByTestId("wsidebar-nav-widget-showcase-interactions")
+            .click();
         await expect(toggle).toHaveAttribute("aria-checked", "true");
 
         await workspacePage.page.reload();
         await expect(
-            workspacePage.page.getByTestId("wsidebar-nav-console"),
+            workspacePage.page.getByTestId(
+                "wsidebar-nav-widget-showcase-interactions",
+            ),
         ).toBeVisible();
         await expect(
             workspacePage.page

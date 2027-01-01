@@ -1,4 +1,19 @@
-@if (loading()) {
+@if (locked()) {
+<div
+    class="workspace-widget-slot__locked"
+    data-test="wsgrid-widget-locked"
+    role="note"
+    [attr.aria-label]="widget().metadata.name + ' is locked'"
+>
+    <ds-icon name="lock" size="sm" />
+    <span class="workspace-widget-slot__locked-name">
+        {{ widget().metadata.name }}
+    </span>
+    <span class="workspace-widget-slot__locked-reason">
+        {{ lockReason() ?? "You do not have access to this widget." }}
+    </span>
+</div>
+} @else if (loading()) {
 <ds-empty-state
     class="workspace-widget-slot__loading"
     [class.workspace-widget-slot__loading--transparent]="
@@ -16,6 +31,7 @@
     [workspaceId]="workspaceId()"
     [appId]="appId()"
     [manageable]="manageable()"
+    [readOnly]="readOnly()"
     [collapsed]="effectiveCollapsed()"
     [maximized]="maximized()"
     [canMaximize]="canMaximize()"

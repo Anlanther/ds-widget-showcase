@@ -28,9 +28,7 @@ export function consolidationCandidates(
         ...selected.capabilities.publishes,
         ...selected.capabilities.subscribes,
     ];
-    const selectedWorkflows = selected.compositions.workflows.map(
-        (workflow) => workflow.workflowId,
-    );
+
     return widgets
         .filter((widget) => widget.widgetType !== selected.widgetType)
         .map((widget) => {
@@ -64,18 +62,7 @@ export function consolidationCandidates(
                     `${channels.length} shared message channel${channels.length === 1 ? "" : "s"}`,
                 );
             }
-            const workflows = sharedValues(
-                selectedWorkflows,
-                widget.compositions.workflows.map(
-                    (workflow) => workflow.workflowId,
-                ),
-            );
-            if (workflows.length > 0) {
-                score += workflows.length * 2;
-                reasons.push(
-                    `${workflows.length} shared workflow${workflows.length === 1 ? "" : "s"}`,
-                );
-            }
+
             return { widget, score, reasons };
         })
         .filter((candidate) => candidate.score >= 2)

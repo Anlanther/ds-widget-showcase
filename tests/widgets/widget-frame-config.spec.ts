@@ -59,8 +59,8 @@ test.describe("widget frame configuration", () => {
         authorizePage,
         workspacePage,
     }) => {
-        await workspacePage.openOrdersWorkspace(authorizePage);
-        const workspaceId = "app:builtin:orders:orders";
+        await workspacePage.openDashboardWorkspace(authorizePage);
+        const workspaceId = "app:core-dashboard:typical-dashboard";
         const gridster = page.locator(
             `${ACTIVE_GRID} [data-test="wsgrid-gridster"]`,
         );
@@ -142,6 +142,7 @@ test.describe("widget frame configuration", () => {
         });
 
         await page.reload();
+        await page.getByTestId("wsidebar-nav-typical-dashboard").click();
         await expect(
             page.locator('[data-test="core-chart-root"]:visible'),
         ).toHaveCount(1, { timeout: 20000 });
@@ -185,7 +186,7 @@ test.describe("widget frame configuration", () => {
         authorizePage,
         workspacePage,
     }) => {
-        await workspacePage.openOrdersWorkspace(authorizePage);
+        await workspacePage.openDashboardWorkspace(authorizePage);
         const gridster = page.locator(
             `${ACTIVE_GRID} [data-test="wsgrid-gridster"]`,
         );
@@ -229,8 +230,8 @@ test.describe("widget frame configuration", () => {
         authorizePage,
         workspacePage,
     }) => {
-        await workspacePage.openInteropabilityWorkspace(authorizePage);
-        const workspaceId = "app:builtin:interopability-test:workspace";
+        await workspacePage.openMessagingWorkspace(authorizePage);
+        const workspaceId = "app:core-dashboard:widget-showcase-interactions";
         const gridster = page.locator(
             `${ACTIVE_GRID} [data-test="wsgrid-gridster"]`,
         );

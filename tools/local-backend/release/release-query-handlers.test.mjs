@@ -22,9 +22,14 @@ test("release reads return descriptors, audit entries, pointers and availability
     assert.equal(releases.status, 200);
     assert.deepEqual(releases.body, state.releases.descriptors);
 
-    const audit = await invokeReleaseRoute(routes, "GET", "/api/releases/audit", {
-        state,
-    });
+    const audit = await invokeReleaseRoute(
+        routes,
+        "GET",
+        "/api/releases/audit",
+        {
+            state,
+        },
+    );
     assert.equal(audit.status, 200);
     assert.deepEqual(audit.body, []);
 
@@ -49,13 +54,18 @@ test("release reads return descriptors, audit entries, pointers and availability
     assert.deepEqual(singleRelease.body, descriptor);
 
     await assert.rejects(
-        invokeReleaseRoute(routes, "GET", "/api/releases/:projectId/:releaseId", {
-            state,
-            params: {
-                projectId: "issuer-research",
-                releaseId: "issuer-research-9.9.9",
+        invokeReleaseRoute(
+            routes,
+            "GET",
+            "/api/releases/:projectId/:releaseId",
+            {
+                state,
+                params: {
+                    projectId: "issuer-research",
+                    releaseId: "issuer-research-9.9.9",
+                },
             },
-        }),
+        ),
         (error) =>
             error instanceof HttpError &&
             error.status === 404 &&
@@ -130,7 +140,18 @@ test("release catalogue reads filter hidden widgets for the session", async () =
     const state = createReleaseState();
     const snapshot = state.catalogues.snapshots.development;
     const routes = createReleaseRoutesFor(
-        createReleaseSession([], ["showcase-viewers"]),
+        createReleaseSession([], ["restricted"], {
+            policies: [
+                {
+                    id: "widget:showcase-console",
+                    resource: {
+                        kind: "widget",
+                        widgetType: "showcase-console",
+                    },
+                    rules: [{ level: "hidden", groups: ["restricted"] }],
+                },
+            ],
+        }),
     );
 
     const catalogue = await invokeReleaseRoute(
@@ -147,8 +168,9 @@ test("release catalogue reads filter hidden widgets for the session", async () =
     assert.equal(catalogue.body.catalogueRevision, snapshot.catalogueRevision);
     const widgetTypes = catalogue.body.entries.map((entry) => entry.widgetType);
     assert.ok(widgetTypes.includes("security-search"));
-    assert.equal(widgetTypes.includes("credit-ratings"), false);
-    assert.equal(widgetTypes.includes("portfolio-exposure"), false);
+    assert.equal(widgetTypes.includes("showcase-console"), false);
+    assert.ok(widgetTypes.includes("credit-ratings"));
+    assert.ok(widgetTypes.includes("portfolio-exposure"));
     assert.equal(
         state.catalogues.snapshots.development.entries.length,
         snapshot.entries.length,
@@ -177,6 +199,8 @@ test("release catalogue reads filter hidden widgets for the session", async () =
     assert.equal(unfiltered.status, 200);
     assert.deepEqual(
         unfiltered.body.entries.map((entry) => entry.widgetType),
-        snapshot.entries.map((entry) => entry.widgetType),
+        snapshot.entries
+            .map((entry) => entry.widgetType)
+            .filter((widgetType) => widgetType !== "showcase-console"),
     );
 });

@@ -3,10 +3,10 @@ import { expect, test } from "../fixtures/app-fixture";
 import type { CatalogueResponse } from "../models/release.model";
 import { APP_URLS } from "../models/url.model";
 import {
-    openResearchWorkspace,
-    openResearchWorkspaceApp,
-    selectInstrumentAndVerifyResearchFlow,
+    openCoreDashboard,
+    openCoreDashboardApp,
     useDeployedCatalogueRuntime,
+    verifyCoreDashboardWidgets,
 } from "./release-context";
 
 async function expectWidgetStateFillsHost(state: Locator): Promise<void> {
@@ -41,16 +41,15 @@ test.describe("release resilience", () => {
     }) => {
         await page.goto(APP_URLS.root);
         await authorizePage.signInAs("admin");
-        await openResearchWorkspace(page);
-        await selectInstrumentAndVerifyResearchFlow(page);
+        await openCoreDashboard(page);
+        await verifyCoreDashboardWidgets(page);
         await expect
             .poll(async () => {
                 const widgets = await page.evaluate(async () => {
                     const response = await fetch("/api/me/workspace-widgets");
                     return (await response.json()) as Record<string, unknown[]>;
                 });
-                return widgets["app:builtin:research-workspace:research"]
-                    ?.length;
+                return widgets["app:core-dashboard:typical-dashboard"]?.length;
             })
             .toBe(3);
         const placementsBefore = await page.evaluate(async () => {
@@ -59,7 +58,7 @@ test.describe("release resilience", () => {
                 string,
                 readonly { metadata?: { uuid?: string } }[]
             >;
-            return widgets["app:builtin:research-workspace:research"]?.map(
+            return widgets["app:core-dashboard:typical-dashboard"]?.map(
                 (widget) => widget.metadata?.uuid,
             );
         });
@@ -71,7 +70,7 @@ test.describe("release resilience", () => {
             const catalogue =
                 (await catalogueResponse.json()) as CatalogueResponse;
             const response = await fetch(
-                "/api/environments/development/disabled-widgets/security-search",
+                "/api/environments/development/disabled-widgets/core-chart",
                 {
                     method: "PUT",
                     headers: { "content-type": "application/json" },
@@ -92,15 +91,16 @@ test.describe("release resilience", () => {
         expect(disabled.status).toBe(200);
         expect(disabled.body.catalogueRevision).toBe(2);
 
-        await openResearchWorkspaceApp(page);
+        await openCoreDashboardApp(page);
+        await page.getByTestId("wsidebar-nav-typical-dashboard").click();
         const unavailable = page
             .getByTestId("wframe-error")
-            .filter({ hasText: "Security Search" });
+            .filter({ hasText: "Core Chart" });
         await expect(unavailable).toBeVisible();
         await expect(unavailable).toContainText("Simulated broken remote");
         await expectWidgetStateFillsHost(unavailable);
         await expect(
-            page.locator('[data-test="credrat-root"]:visible'),
+            page.locator('[data-test="core-grid-root"]:visible'),
         ).toBeVisible();
         const placementsDuring = await page.evaluate(async () => {
             const response = await fetch("/api/me/workspace-widgets");
@@ -108,7 +108,7 @@ test.describe("release resilience", () => {
                 string,
                 readonly { metadata?: { uuid?: string } }[]
             >;
-            return widgets["app:builtin:research-workspace:research"]?.map(
+            return widgets["app:core-dashboard:typical-dashboard"]?.map(
                 (widget) => widget.metadata?.uuid,
             );
         });
@@ -121,7 +121,7 @@ test.describe("release resilience", () => {
             const catalogue =
                 (await catalogueResponse.json()) as CatalogueResponse;
             const response = await fetch(
-                "/api/environments/development/disabled-widgets/security-search",
+                "/api/environments/development/disabled-widgets/core-chart",
                 {
                     method: "PUT",
                     headers: { "content-type": "application/json" },
@@ -152,7 +152,7 @@ test.describe("release resilience", () => {
             restored.audit.some(
                 (entry) =>
                     entry.action === "disable" &&
-                    entry.widgetType === "security-search" &&
+                    entry.widgetType === "core-chart" &&
                     entry.reason === "Simulated broken remote",
             ),
         ).toBe(true);
@@ -160,23 +160,24 @@ test.describe("release resilience", () => {
             restored.audit.some(
                 (entry) =>
                     entry.action === "restore" &&
-                    entry.widgetType === "security-search",
+                    entry.widgetType === "core-chart",
             ),
         ).toBe(true);
 
-        await openResearchWorkspace(page);
-        await selectInstrumentAndVerifyResearchFlow(page);
+        await page.reload();
+        await page.getByTestId("wsidebar-nav-typical-dashboard").click();
+        await verifyCoreDashboardWidgets(page);
     });
 
     test("loads only used widgets and isolates a failed remote from unrelated workspaces", async ({
         page,
         authorizePage,
     }) => {
-        let failCreditRatings = true;
+        let failCoreChart = true;
         await page.route(
-            "**/releases/widgets/issuer-research/credit-ratings/1.2.0/**",
+            "**/releases/widgets/showcase-examples/core-chart/1.1.0/**",
             async (route) => {
-                if (failCreditRatings) {
+                if (failCoreChart) {
                     await route.fulfill({
                         status: 503,
                         contentType: "text/plain",
@@ -201,90 +202,66 @@ test.describe("release resilience", () => {
         });
 
         await page.goto(APP_URLS.root);
-        await authorizePage.signInAs("analyst");
+        await authorizePage.signInAs("admin");
         await expect(page.getByTestId("apps-heading")).toBeVisible();
-        await page.getByTestId("app-card-research-workspace").click();
-        const securitySearch = page.locator(
-            '[data-test="secsearch-root"]:visible',
-        );
-        await expect(securitySearch).toBeVisible();
-        const failedCreditRatings = page
-            .getByTestId("wframe-error")
-            .filter({ hasText: "Credit Ratings" });
-        await expect(failedCreditRatings).toBeVisible({ timeout: 15000 });
-        await expect(
-            failedCreditRatings.getByTestId("wframe-retry"),
-        ).toBeVisible();
-        await expectWidgetStateFillsHost(failedCreditRatings);
-        const exposure = page.locator('[data-test="pfexpo-root"]:visible');
-        await expect(exposure).toBeVisible();
-        await securitySearch
-            .getByTestId("secsearch-select-instrument-001")
-            .locator("button")
+        await page
+            .getByTestId("apps-grid")
+            .getByTestId("app-card-core-dashboard")
             .click();
-        await expect(exposure.getByTestId("pfexpo-weight")).toContainText(
-            "2.4%",
-            { timeout: 15000 },
-        );
+        await page.getByTestId("wsidebar-nav-typical-dashboard").click();
+        await expect(
+            page.getByTestId("core-grid-root").locator(".ag-row").first(),
+        ).toBeVisible({ timeout: 15000 });
+        const failedChart = page
+            .getByTestId("wframe-error")
+            .filter({ hasText: "Core Chart" });
+        await expect(failedChart).toBeVisible({ timeout: 15000 });
+        await expect(failedChart.getByTestId("wframe-retry")).toBeVisible();
+        await expectWidgetStateFillsHost(failedChart);
+        await expect(
+            page.locator('[data-test="cfilter-root"]:visible'),
+        ).toBeVisible();
 
-        const expectedResearchRemotes = [
-            "http://localhost:4300/releases/widgets/issuer-research/security-search/1.2.0/remoteEntry.js",
-            "http://localhost:4300/releases/widgets/issuer-research/credit-ratings/1.2.0/remoteEntry.js",
-            "http://localhost:4300/releases/widgets/portfolio-exposure/portfolio-exposure/1.1.0/remoteEntry.js",
+        const expectedRemotes = [
+            "http://localhost:4300/releases/widgets/showcase-examples/core-filter/1.1.0/remoteEntry.js",
+            "http://localhost:4300/releases/widgets/showcase-examples/core-grid/1.1.0/remoteEntry.js",
+            "http://localhost:4300/releases/widgets/showcase-examples/core-chart/1.1.0/remoteEntry.js",
+            "http://localhost:4300/releases/widgets/showcase-examples/message-logger/1.1.0/remoteEntry.js",
+            "http://localhost:4300/releases/widgets/showcase-examples/receive-message/1.1.0/remoteEntry.js",
+            "http://localhost:4300/releases/widgets/showcase-examples/send-message/1.1.0/remoteEntry.js",
+            "http://localhost:4300/releases/widgets/showcase-examples/showcase-console/1.1.0/remoteEntry.js",
         ];
-        const requestedResearchRemotes = [...new Set(remoteEntryRequests)];
-        const unusedStartupRemotes = requestedResearchRemotes.filter(
-            (url) => !expectedResearchRemotes.includes(url),
+        const requestedRemotes = [...new Set(remoteEntryRequests)];
+        const unusedStartupRemotes = requestedRemotes.filter(
+            (url) => !expectedRemotes.includes(url),
         );
-        expect(requestedResearchRemotes.sort()).toEqual(
-            [...expectedResearchRemotes].sort(),
-        );
+        expect(requestedRemotes.sort()).toEqual([...expectedRemotes].sort());
         expect(unusedStartupRemotes).toEqual([]);
         console.log(
             `[pilot-measurement] catalogueStartupRequests=${JSON.stringify({
                 catalogueRequests: catalogueRequests.length,
-                usedRemoteEntryRequests: requestedResearchRemotes.length,
+                usedRemoteEntryRequests: requestedRemotes.length,
                 unusedRemoteEntryRequests: unusedStartupRemotes.length,
             })}`,
         );
 
-        await page.getByTestId("shell-tab-apps").click();
-        await page.getByTestId("app-card-operational-risk").click();
+        await page.getByTestId("wsidebar-nav-ai-demo").click();
+        await expect(page.getByTestId("core-chat-root")).toBeVisible();
         await expect(
-            page.getByTestId("shell-tab-operational-risk"),
-        ).toBeVisible();
-        await page.getByTestId("wsidebar-nav-incidents").click();
-        await expect(
-            page.locator('[data-test="cfilter-root"]:visible'),
-        ).toBeVisible();
-        await expect(
-            page.locator('[data-test="core-grid-root"]:visible'),
-        ).toBeVisible();
-        await expect(
-            page.locator('[data-test="core-chart-root"]:visible'),
-        ).toBeVisible();
-        await expect(
-            page.locator('[data-test="wframe-error"]:visible'),
-        ).toHaveCount(0);
+            page.getByTestId("wframe-error").filter({ hasText: "Core Chart" }),
+        ).toBeHidden();
 
-        await page.getByTestId("shell-tab-research-workspace").click();
-        failCreditRatings = false;
+        await page.getByTestId("wsidebar-nav-typical-dashboard").click();
+        failCoreChart = false;
         const errorCard = page
             .locator('[data-test="wframe-error"]:visible')
-            .filter({ hasText: "Credit Ratings" });
+            .filter({ hasText: "Core Chart" });
         await expect(errorCard).toBeVisible();
         await errorCard.getByTestId("wframe-retry").click();
-        const creditRatings = page.locator(
-            '[data-test="credrat-root"]:visible',
-        );
-        await expect(creditRatings).toBeVisible({ timeout: 15000 });
-        await securitySearch
-            .getByTestId("secsearch-select-instrument-001")
-            .locator("button")
-            .click();
-        await expect(creditRatings.getByTestId("credrat-rating")).toContainText(
-            "AA-",
-            { timeout: 15000 },
-        );
+        const chart = page.locator('[data-test="core-chart-root"]:visible');
+        await expect(chart).toBeVisible({ timeout: 15000 });
+        await expect(chart.locator(".highcharts-root")).toBeVisible({
+            timeout: 20000,
+        });
     });
 });
