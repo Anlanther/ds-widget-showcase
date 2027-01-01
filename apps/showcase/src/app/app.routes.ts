@@ -15,6 +15,7 @@ import { WorkspaceSidebarStore } from "./features/workbench/state/workspace-side
 import { WorkbenchStore } from "./features/workbench/state/workbench/workbench.store";
 import { ShowcaseDebugBridgeService } from "./shell/services/showcase-debug-bridge.service";
 import { ShellRouteService } from "./shell/services/shell-route.service";
+import { ShellCatalogSync } from "./shell/state/shell-catalog-sync";
 import { ShellNavigationStore } from "./shell/state/shell-navigation.store";
 
 export const appRoutes: Route[] = [
@@ -35,6 +36,7 @@ export const appRoutes: Route[] = [
 
             WidgetLifecycleStore,
             ShellNavigationStore,
+            ShellCatalogSync,
             ShellRouteService,
             ShowcaseHostBridge,
             ShowcaseDebugBridgeService,

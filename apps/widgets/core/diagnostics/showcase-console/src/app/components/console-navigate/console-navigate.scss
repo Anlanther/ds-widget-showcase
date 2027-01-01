@@ -1,0 +1,14 @@
+@use "../console-section" as section;
+
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.showcase-console__section {
+    @include section.section();
+}
+
+.showcase-console__section-title {
+    @include section.title();
+}

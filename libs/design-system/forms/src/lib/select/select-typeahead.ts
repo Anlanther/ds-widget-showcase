@@ -1,5 +1,5 @@
 import type { DsSelectOption } from "./select.types";
-import { typeaheadMatchIndex } from "./select.utils";
+import { typeaheadMatchIndex } from "./utils/select.utils";
 
 const TYPEAHEAD_RESET_MS = 500;
 

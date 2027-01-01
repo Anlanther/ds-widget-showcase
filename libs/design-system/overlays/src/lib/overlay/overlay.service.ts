@@ -7,12 +7,10 @@ import {
     createComponent,
     inject,
 } from "@angular/core";
-import {
-    findInitialFocus,
-    focusElement,
-    getFocusableElements,
-} from "./overlay-focus";
-import { positionOverlay, readTokenPixels } from "./overlay-position";
+import { createOverlayContainer } from "./overlay-container";
+import { trapFocusTab } from "./overlay-focus";
+import { OverlayRefImpl } from "./overlay-ref";
+import { OverlayScrollLock } from "./overlay-scroll-lock";
 import {
     DsOverlayBaseOptions,
     DsOverlayComponentOptions,
@@ -21,86 +19,6 @@ import {
     ResolvedOverlayOptions,
     resolveOverlayOptions,
 } from "./overlay.types";
-
-class OverlayRefImpl implements DsOverlayRef {
-    private closedState = false;
-    private readonly cleanupCallbacks: Array<() => void> = [];
-    private readonly previousFocus: HTMLElement | null;
-
-    constructor(
-        readonly element: HTMLElement,
-        readonly options: ResolvedOverlayOptions,
-        private readonly destroyView: () => void,
-        private readonly release: (ref: OverlayRefImpl) => void,
-    ) {
-        const active = element.ownerDocument.activeElement;
-        this.previousFocus = active instanceof HTMLElement ? active : null;
-    }
-
-    get closed(): boolean {
-        return this.closedState;
-    }
-
-    addCleanup(cleanup: () => void): void {
-        this.cleanupCallbacks.push(cleanup);
-    }
-
-    close(reason = "programmatic"): void {
-        if (this.closedState) {
-            return;
-        }
-        if (this.options.beforeClose && !this.options.beforeClose(reason)) {
-            return;
-        }
-        this.closedState = true;
-        for (const cleanup of this.cleanupCallbacks.reverse()) {
-            cleanup();
-        }
-        this.cleanupCallbacks.length = 0;
-        this.release(this);
-        this.destroyView();
-        this.element.remove();
-        this.restoreFocus();
-        this.options.onClose?.(reason);
-    }
-
-    updatePosition(): void {
-        const anchor = this.options.anchor;
-        if (!anchor || !anchor.isConnected) {
-            return;
-        }
-        const offset =
-            this.options.offset > 0
-                ? this.options.offset
-                : readTokenPixels(anchor, "--ds-space-2", 8);
-        positionOverlay(
-            this.element,
-            anchor,
-            this.options.placement,
-            offset,
-            this.options.matchAnchorWidth,
-        );
-    }
-
-    focusInitial(): void {
-        focusElement(findInitialFocus(this.element));
-    }
-
-    private restoreFocus(): void {
-        if (!this.options.restoreFocus || !this.previousFocus?.isConnected) {
-            return;
-        }
-        const active = this.element.ownerDocument.activeElement;
-        if (
-            active &&
-            active !== this.element.ownerDocument.body &&
-            !this.element.contains(active)
-        ) {
-            return;
-        }
-        focusElement(this.previousFocus);
-    }
-}
 
 /**
  * Shared overlay infrastructure for portal mounting, anchored positioning,
@@ -112,8 +30,7 @@ export class DsOverlayService {
     private readonly applicationRef = inject(ApplicationRef);
     private readonly environmentInjector = inject(EnvironmentInjector);
     private readonly stack: OverlayRefImpl[] = [];
-    private scrollLockCount = 0;
-    private previousBodyOverflow = "";
+    private readonly scrollLock = new OverlayScrollLock();
     private listenersAttached = false;
 
     private readonly handleDocumentKeydown = (event: KeyboardEvent): void => {
@@ -128,7 +45,7 @@ export class DsOverlayService {
             return;
         }
         if (event.key === "Tab" && ref.options.trapFocus) {
-            this.trapFocusTab(event, ref.element);
+            trapFocusTab(event, ref.element);
         }
     };
 
@@ -164,7 +81,7 @@ export class DsOverlayService {
 
     openTemplate(options: DsOverlayTemplateOptions): DsOverlayRef {
         const resolved = this.resolveOptions(options);
-        const container = this.createContainer(resolved);
+        const container = createOverlayContainer(this.document, resolved);
         const viewRef = options.template.createEmbeddedView(
             options.context ?? {},
         );
@@ -186,7 +103,7 @@ export class DsOverlayService {
 
     openComponent<T>(options: DsOverlayComponentOptions<T>): DsOverlayRef {
         const resolved = this.resolveOptions(options);
-        const container = this.createContainer(resolved);
+        const container = createOverlayContainer(this.document, resolved);
         const componentRef = createComponent(options.component, {
             environmentInjector: this.environmentInjector,
         });
@@ -226,7 +143,7 @@ export class DsOverlayService {
         this.attachDocumentListeners();
 
         if (options.lockScroll) {
-            this.lockScroll();
+            this.scrollLock.lock(this.document);
         }
 
         if (options.anchor) {
@@ -269,51 +186,6 @@ export class DsOverlayService {
         return resolved;
     }
 
-    private createContainer(options: ResolvedOverlayOptions): HTMLElement {
-        const container = this.document.createElement("div");
-        container.className = "ds-overlay-pane";
-        container.style.position = "fixed";
-        container.style.zIndex = `var(--ds-z-${options.zIndex})`;
-        const density = this.resolveDensity(options);
-        if (density) {
-            container.setAttribute("data-ds-density", density);
-        }
-
-        if (options.modal) {
-            container.style.inset = "0";
-            container.style.pointerEvents = "auto";
-        } else {
-            container.style.top = "0";
-            container.style.left = "0";
-            container.style.pointerEvents = options.interactive
-                ? "auto"
-                : "none";
-        }
-
-        this.document.body.appendChild(container);
-        return container;
-    }
-
-    private resolveDensity(options: ResolvedOverlayOptions): string | null {
-        if (options.density !== undefined) {
-            return options.density;
-        }
-        const active = this.document.activeElement;
-        const source =
-            options.anchor ?? (this.isElement(active) ? active : null);
-        const scoped = source?.closest("[data-ds-density]");
-        return (
-            scoped?.getAttribute("data-ds-density") ??
-            this.document.documentElement?.getAttribute("data-ds-density") ??
-            null
-        );
-    }
-
-    private isElement(value: unknown): value is HTMLElement {
-        const ctor = this.document.defaultView?.HTMLElement;
-        return Boolean(ctor && value instanceof ctor);
-    }
-
     private releaseOverlay(
         ref: OverlayRefImpl,
         options: ResolvedOverlayOptions,
@@ -323,7 +195,7 @@ export class DsOverlayService {
             this.stack.splice(index, 1);
         }
         if (options.lockScroll) {
-            this.unlockScroll();
+            this.scrollLock.unlock(this.document);
         }
         if (this.stack.length === 0) {
             this.removeDocumentListeners();
@@ -362,40 +234,6 @@ export class DsOverlayService {
             this.handleDocumentPointerdown,
             true,
         );
-    }
-
-    private trapFocusTab(event: KeyboardEvent, container: HTMLElement): void {
-        const focusables = getFocusableElements(container);
-        if (focusables.length === 0) {
-            event.preventDefault();
-            return;
-        }
-        const active = this.document.activeElement as HTMLElement | null;
-        const index = active ? focusables.indexOf(active) : -1;
-        if (event.shiftKey) {
-            if (index <= 0) {
-                event.preventDefault();
-                focusElement(focusables[focusables.length - 1]);
-            }
-        } else if (index === -1 || index === focusables.length - 1) {
-            event.preventDefault();
-            focusElement(focusables[0]);
-        }
-    }
-
-    private lockScroll(): void {
-        if (this.scrollLockCount === 0) {
-            this.previousBodyOverflow = this.document.body.style.overflow;
-            this.document.body.style.overflow = "hidden";
-        }
-        this.scrollLockCount += 1;
-    }
-
-    private unlockScroll(): void {
-        this.scrollLockCount = Math.max(0, this.scrollLockCount - 1);
-        if (this.scrollLockCount === 0) {
-            this.document.body.style.overflow = this.previousBodyOverflow;
-        }
     }
 
     private topRef(): OverlayRefImpl | null {

@@ -33,7 +33,7 @@ The following symbols are exported from `libs/design-system/overlays/src/index.t
 
 ### Services
 
-- `DsOverlayService` - root-provided service for portal mounting, positioning, dismissal, focus management, and scroll locking.
+- `DsOverlayService` - `@Service()` root-provided service for portal mounting, positioning, dismissal, focus management, and scroll locking.
 - `DsSnackbarService` - root-provided service for imperative snackbar notifications.
 
 ### Supporting types and helpers
@@ -55,6 +55,8 @@ The snackbar supporting types `DsSnackbarVariant`, `DsSnackbarPosition`, and `Ds
 
 `DsOverlayService` mounts overlay content in a container appended to `document.body`, positions anchored overlays next to an anchor element, manages a stacking order, and coordinates dismissal and focus.
 Every overlay component in this package uses this service for portal mounting and dismissal.
+
+Implementation modules live under `libs/design-system/overlays/src/lib/overlay/`: `overlay.service.ts` owns the service facade, stack, and lifecycle, `overlay-ref.ts` owns per-overlay close, positioning, and focus, `overlay-container.ts` creates panes and resolves density, `overlay-scroll-lock.ts` owns reference-counted body scroll locking, `overlay-focus.ts` detects focusable elements and traps Tab focus, and `overlay-position.ts` computes anchored positions.
 
 ### Placement and z-index types
 
@@ -87,7 +89,7 @@ Every overlay component in this package uses this service for portal mounting an
 
 ### `DsOverlayService`
 
-`DsOverlayService` is `@Injectable({ providedIn: "root" })` and exposes two public methods.
+`DsOverlayService` is a `@Service()` root-provided service and exposes two public methods.
 
 | Method                                                    | Returns        | Behavior                                                                                                                                |
 | --------------------------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------- |

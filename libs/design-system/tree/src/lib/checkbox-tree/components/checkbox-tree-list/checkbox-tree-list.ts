@@ -1,5 +1,5 @@
 import { Component, input, output } from "@angular/core";
-import type { DsCheckboxTreeNodeView } from "../../checkbox-tree.utils";
+import type { DsCheckboxTreeNodeView } from "../../utils/checkbox-tree.utils";
 import { DsCheckboxTreeNode } from "../checkbox-tree-node/checkbox-tree-node";
 
 export interface DsCheckboxTreeNodeFocus {
@@ -37,9 +37,7 @@ export class DsCheckboxTreeList {
     readonly nodeSelectedToggle = output<DsCheckboxTreeNodeView>();
 
     protected tabIndex(node: DsCheckboxTreeNodeView): number {
-        return !this.treeDisabled() && this.activeNodeId() === node.id
-            ? 0
-            : -1;
+        return !this.treeDisabled() && this.activeNodeId() === node.id ? 0 : -1;
     }
 
     protected onNodeFocus(

@@ -9,7 +9,7 @@ import {
     treeNodeElementId,
     treeRenameElementId,
     treeSlotContext,
-} from "../../tree.utils";
+} from "../../utils/tree.utils";
 import {
     DsTreeNodeLabels,
     DsTreeNodeSlots,

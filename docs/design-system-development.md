@@ -8,6 +8,7 @@ Project names, locations, key paths, generation commands, and build outputs live
 ## Folder conventions
 
 - Each component family folder under `libs/design-system/<package>/src/lib/<component-family>/` keeps its internal subcomponents in a `components/` folder, one folder per subcomponent with colocated `.html` and `.scss` files.
+- Keep utility files in a `utils/` folder inside the component family or feature folder, grouped by category or concept into focused `*.utils.ts` files, never beside the component; keep significant constants in a `constants/` folder, one file per concern (`*.constants.ts`).
 - `libs/design-system/ui/.storybook` contains the workspace Storybook configuration, preview providers, and preview styles; see [storybook.md](./storybook.md).
 - Each component package compiles through `ng-packagr` from its own `ng-package.json`, imports other packages by package name through `tsconfig.base.json` aliases, declares them as dependencies in its `package.json`, and never deep-imports another package's source files.
 - `tools/module-federation` contains the shared singleton runtime config in `shared.ts` and the Rspack federation overrides in `rspack.ts` used by the host and widget remotes.

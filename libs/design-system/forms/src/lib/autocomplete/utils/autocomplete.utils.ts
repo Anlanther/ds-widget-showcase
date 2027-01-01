@@ -1,7 +1,7 @@
 import type {
     DsAutocompleteBoundary,
     DsAutocompleteOption,
-} from "./autocomplete.types";
+} from "../autocomplete.types";
 
 export function autocompleteFilterTerm(
     value: string,
@@ -37,9 +37,7 @@ export function shouldShowAutocompletePanel(params: {
     if (params.termLength < params.minLength) {
         return false;
     }
-    return (
-        params.loading || params.visibleCount > 0 || params.totalCount > 0
-    );
+    return params.loading || params.visibleCount > 0 || params.totalCount > 0;
 }
 
 export function firstEnabledOptionIndex(

@@ -67,6 +67,7 @@ Widgets declare the single `host` input, derive `appId`, `widgetId` and `workspa
 Use `injectInterop()` and the `@interop/interop` message catalog for typed pub/sub instead of importing peer widgets or using DOM events.
 Open another widget only through `HostCommandType.WidgetDialogOpen` from `HostCommandService`, targeting its stable `widgetType`; read optional context from `host().dialog?.context` and never import or render a peer widget directly; see `references/widget-dialogs.md`.
 Keep all date and time logic in `DateService` from `@date-service/date-service`; format templates with `dsDate` from `@design-system/pipes` or template-only Angular `DatePipe`, and never use native Date APIs or direct Luxon in widget code.
+Keep pure helpers in the widget's `src/app/utils/` folder, grouped by concept into focused `*.utils.ts` files, never colocated beside components; keep significant constants in `src/app/constants/` in their own `*.constants.ts` files, one file per concern.
 Keep styles token-driven so they respond to the host design system service and CSS variables after federation loading.
 Widgets render inside the compact stacked feed below `lg` as full-width cards, so do not assume a fixed desktop width or hide essential controls behind hover or horizontal overflow.
 Touch-sized controls and form text come from the design system; keep widget toolbars, filters, grids and action rows wrapped or scrollable at narrow widths.

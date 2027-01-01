@@ -1,3 +1,9 @@
+import {
+    WIDGET_MENU_KEYBOARD_STEP,
+    WIDGET_MENU_KEYBOARD_STEP_LARGE,
+    WIDGET_MENU_POSITION_MARGIN,
+} from "../constants/widget-menu.constants";
+
 export interface WidgetMenuPoint {
     readonly x: number;
     readonly y: number;
@@ -10,10 +16,6 @@ export interface WidgetMenuDrag {
     readonly originX: number;
     readonly originY: number;
 }
-
-export const POSITION_MARGIN = 16;
-export const KEYBOARD_STEP = 16;
-export const KEYBOARD_STEP_LARGE = 48;
 
 export function initialWidgetMenuPosition({
     parentWidth,
@@ -28,10 +30,10 @@ export function initialWidgetMenuPosition({
 }): WidgetMenuPoint {
     const desiredTop =
         headerBottom !== undefined
-            ? headerBottom - parentTop + POSITION_MARGIN
-            : POSITION_MARGIN;
+            ? headerBottom - parentTop + WIDGET_MENU_POSITION_MARGIN
+            : WIDGET_MENU_POSITION_MARGIN;
     return {
-        x: parentWidth - hostWidth - POSITION_MARGIN,
+        x: parentWidth - hostWidth - WIDGET_MENU_POSITION_MARGIN,
         y: desiredTop,
     };
 }
@@ -63,7 +65,9 @@ export function keyboardWidgetMenuPosition(
     key: string,
     shiftKey: boolean,
 ): WidgetMenuPoint | null {
-    const step = shiftKey ? KEYBOARD_STEP_LARGE : KEYBOARD_STEP;
+    const step = shiftKey
+        ? WIDGET_MENU_KEYBOARD_STEP_LARGE
+        : WIDGET_MENU_KEYBOARD_STEP;
     let x = current.x;
     let y = current.y;
     switch (key) {

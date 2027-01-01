@@ -1,0 +1,40 @@
+<section
+    class="showcase-console__section"
+    aria-labelledby="showcase-console-navigate-heading"
+    data-test="sconsole-navigate"
+>
+    <h3
+        id="showcase-console-navigate-heading"
+        class="showcase-console__section-title"
+    >
+        Navigate
+    </h3>
+    <ds-select
+        data-test="sconsole-app"
+        label="App"
+        placeholder="No apps available"
+        [options]="appOptions()"
+        [value]="selectedAppId()"
+        [disabled]="!connected() || appOptions().length === 0"
+        (valueChange)="onAppSelect($event)"
+    />
+    <ds-select
+        data-test="sconsole-workspace"
+        label="Workspace"
+        placeholder="No workspaces available"
+        [options]="workspaceOptions()"
+        [value]="selectedWorkspaceId()"
+        [disabled]="!connected() || workspaceOptions().length === 0"
+        (valueChange)="onWorkspaceSelect($event)"
+    />
+    <ds-button
+        variant="primary"
+        iconStart="code"
+        data-test="sconsole-open-app"
+        [fullWidth]="true"
+        [disabled]="!connected() || !selectedApp()"
+        (clicked)="openApp()"
+    >
+        Open app
+    </ds-button>
+</section>

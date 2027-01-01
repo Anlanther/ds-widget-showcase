@@ -30,7 +30,7 @@ import {
     initialActiveIndex,
     nextActiveIndex,
     shouldShowAutocompletePanel,
-} from "./autocomplete.utils";
+} from "./utils/autocomplete.utils";
 
 export type { DsAutocompleteOption } from "./autocomplete.types";
 

@@ -1,0 +1,20 @@
+<section
+    class="showcase-console__section"
+    aria-labelledby="showcase-console-lock-heading"
+    data-test="sconsole-lock-section"
+>
+    <h3
+        id="showcase-console-lock-heading"
+        class="showcase-console__section-title"
+    >
+        Navigation lock
+    </h3>
+    <ds-toggle
+        data-test="sconsole-lock"
+        label="Block navigation"
+        description="Stops tabs, apps, workspaces, and URL changes while enabled."
+        [checked]="navigationLocked()"
+        [disabled]="!connected()"
+        (changed)="onNavigationLockChange($event)"
+    />
+</section>

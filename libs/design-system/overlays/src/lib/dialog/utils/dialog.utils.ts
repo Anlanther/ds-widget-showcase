@@ -1,4 +1,4 @@
-import { DsDialogPosition, DsDialogSize } from "./dialog.types";
+import { DsDialogPosition, DsDialogSize } from "../dialog.types";
 
 export const DEFAULT_MIN_WIDTH = 320;
 export const DEFAULT_MIN_HEIGHT = 240;

@@ -13,7 +13,7 @@ import {
     moveTreeItem,
     removeTreeItem,
     updateTreeItem,
-} from "./tree.utils";
+} from "./utils/tree.utils";
 
 export interface DsTreeModelOptions {
     readonly nodes: () => readonly DsTreeItem[];

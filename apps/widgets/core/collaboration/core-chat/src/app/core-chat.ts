@@ -157,12 +157,8 @@ export class CoreChat {
         this.store.feedback(event.messageId, event.feedback);
     }
 
-    protected onRegenerate(messageId: string): void {
-        this.store.regenerate(messageId);
-    }
-
-    protected onRetry(messageId: string): void {
-        this.store.retry(messageId);
+    protected onRerun(messageId: string): void {
+        this.store.rerun(messageId);
     }
 
     protected onSourceActivated(source: ChatSource): void {

@@ -18,6 +18,7 @@ Both are available to every role and to locked widgets, stay independent of `man
 
 - Expanded Gridster workspace frames show a host-owned maximize control when the canvas enables maximize; the compact stack, collapsed widgets and headerless placements do not show the button.
 - [workspace-grid-canvas.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid-canvas/workspace-grid-canvas.ts) owns transient `maximizedWidgetId` state as a component-local signal; it is not persisted and resets when the canvas is destroyed by switching to compact mode, closing the tab or reloading.
+- [maximized-bounds.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid-canvas/maximized-bounds.ts) applies and clears the fixed-position CSS custom properties that pin the maximized slot to the visible canvas.
 - A maximized widget keeps the same mounted component instance and fills the visible canvas area, while all other Gridster items stay mounted and hidden with `visibility: hidden`, `inert` and `aria-hidden`.
 - Gridster drag, resize and layout-change events are disabled while maximized, and the saved `WidgetLayout` is never changed by maximize or restore.
 - `WorkspaceWidgetSlot` passes effective collapsed false while maximized so the body stays expanded; restoring returns to the current collapse state.
@@ -29,6 +30,6 @@ Both are available to every role and to locked widgets, stay independent of `man
 ## Related code
 
 - [widget-collapse.store.ts](../src/app/core/state/widget-collapse.store.ts) - per-user collapsed widget types and persistence.
-- [workspace-grid-canvas.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid-canvas/workspace-grid-canvas.ts) - transient maximize state and Gridster relayout.
+- [workspace-grid-canvas.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid-canvas/workspace-grid-canvas.ts) and [maximized-bounds.ts](../src/app/features/workbench/components/workspace-grid/workspace-grid-canvas/maximized-bounds.ts) - transient maximize state, Gridster relayout, and maximized bounds.
 - [widget-grid.constants.ts](../src/app/features/workbench/constants/widget-grid.constants.ts) - `WIDGET_GRID_COLLAPSED_ROWS`, `WIDGET_COLLAPSED_HEIGHT` and `WIDGET_STACK_COLLAPSED_HEIGHT`.
 - [widget-frame.md](../../../libs/widget-frame/docs/widget-frame.md) - frame collapse, maximize and header controls.

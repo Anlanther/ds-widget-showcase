@@ -11,7 +11,7 @@ import {
     clampDialogSize,
     keyboardResizeSize,
     pinnedDialogGeometry,
-} from "./dialog.utils";
+} from "./utils/dialog.utils";
 
 interface DsDialogResizeGesture {
     readonly pointerId: number;

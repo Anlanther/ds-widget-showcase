@@ -27,7 +27,7 @@ import {
     normalizeWeekStartsOn,
     rangeDateValue,
     singleDateValue,
-} from "./datepicker.utils";
+} from "./utils/datepicker.utils";
 
 export type {
     DsDatepickerMode,

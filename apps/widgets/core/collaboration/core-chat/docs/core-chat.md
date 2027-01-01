@@ -6,11 +6,14 @@
 
 - Conversation history lives in `CoreChatStore` (`src/app/state/core-chat.store.ts`), provided per widget instance by the `CoreChat` component.
 - `CoreChatStore` implements `ChatTransport` and injects the mock `ChatService`, so `provideWkChatTransport(CoreChatStore)` is available to shared chat components while a provider SDK can replace the mock later.
+- `CoreChatStore` owns conversation signals, active conversation selection, and the single streaming subscription; it stops the subscription on stop, completion, error, and destroy.
+- Conversation title trimming and summary formatting live in `src/app/utils/core-chat-conversation.utils.ts`; user and assistant message construction, rerun resets, and stream-event message updates live in `src/app/utils/core-chat-message.utils.ts`.
 - Sending a prompt creates a user message and an assistant placeholder with status `streaming`, then subscribes to `streamReply`.
-- Stream events update the assistant message: `text-delta`, `reasoning-delta`, `tool-start`, `tool-result`, `source`, `done`, and `error`.
+- Stream lifecycle events are handled by the store, and content events (`text-delta`, `reasoning-delta`, `tool-start`, `tool-result`, `source`) are reduced into the assistant message by `applyChatStreamEvent`; `done` and `error` events complete or fail the message.
 - Stopping a stream unsubscribes, keeps the partial reply, and marks it `interrupted`.
-- Regenerate and retry reuse the preceding user prompt and truncate later messages before restarting the stream.
+- Regenerate and retry both call the shared `CoreChatStore.rerun()` intent, reusing the preceding user prompt and truncating later messages before restarting the stream.
 - Feedback toggles between `up`, `down`, and unset.
+- Conversation title and preview length limits and the mock stream error message live in `src/app/constants/core-chat.constants.ts`.
 
 ## Composer and attachments
 

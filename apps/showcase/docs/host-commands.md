@@ -41,7 +41,7 @@ Blocked `app.open` commands return a failure result instead of showing the user 
 
 State ownership:
 
-- [ShellNavigationStore](../src/app/shell/state/shell-navigation.store.ts) owns ordered open app IDs, the active tab, the Apps Directory/My apps view, derived open tabs and active fixed pages, app opening, tab close, URL reconciliation, catalog cleanup, widget ensuring, admin-only tab checks, and lock checks.
+- [ShellNavigationStore](../src/app/shell/state/shell-navigation.store.ts) owns navigation intents, URL reconciliation, admin-only tab checks, and lock checks; [shell-navigation.state.ts](../src/app/shell/state/shell-navigation.state.ts) owns ordered open app IDs, the active tab, the Apps Directory/My apps view, and derived open tabs and active fixed pages, while [shell-catalog-sync.ts](../src/app/shell/state/shell-catalog-sync.ts) performs catalog cleanup and widget ensuring.
 - [WorkspaceSelectionStore](../src/app/features/workbench/state/workspace-selection/workspace-selection.store.ts) stores selected workspace IDs keyed by tab ID.
 - [WorkspacePage](../src/app/features/workbench/workspace-page.ts) reads its workspace selection from the store and checks the lock before changing workspace.
 
@@ -68,7 +68,7 @@ The shared app catalog seeds per-workspace definitions with workspace keys, labe
 Seeded catalog workspaces use IDs of the form `app:<appId>:<workspaceKey>`, for example `app:core-dashboard:typical-dashboard`.
 Admins can add, edit, or delete workspaces in the catalog, and host app targets reflect the updated catalog workspaces.
 [app-identity.ts](../src/app/core/state/app-identity.ts) exports the stable `app:<appId>` tab ID, `app:<appId>:<workspaceKey>` workspace ID, and app ID helpers used by the shell and host bridge.
-`ShellNavigationStore.ensureAppWidgets()` ensures widgets for every workspace in a tab, not only the first workspace, once persisted workspace widgets and widget catalog metadata are ready.
+`ShellCatalogSync.ensureAppWidgets()` ensures widgets for every workspace in a tab, not only the first workspace, once persisted workspace widgets and widget catalog metadata are ready.
 
 ## Debugging
 
@@ -83,7 +83,7 @@ Useful intent methods to break on include `ShowcaseHostBridge.execute`, `WidgetD
 - [showcase-host-bridge.ts](../src/app/core/host/showcase-host-bridge.ts) - showcase command handler and catalog-backed app target computation.
 - [app-catalog.store.ts](../src/app/features/apps/state/app-catalog/app-catalog.store.ts) - shared app and workspace catalog state used for host targets and app opening.
 - [app-catalog.seed.mjs](../../../tools/local-backend/catalog/seed.mjs) - seeded catalog apps and workspaces.
-- [shell-navigation.store.ts](../src/app/shell/state/shell-navigation.store.ts) - shell navigation state and lock enforcement.
+- [shell-navigation.store.ts](../src/app/shell/state/shell-navigation.store.ts), [shell-navigation.state.ts](../src/app/shell/state/shell-navigation.state.ts), and [shell-catalog-sync.ts](../src/app/shell/state/shell-catalog-sync.ts) - shell navigation intents and lock enforcement, tab state, and catalog cleanup and widget ensuring.
 - [workspace-selection.store.ts](../src/app/features/workbench/state/workspace-selection/workspace-selection.store.ts) - per-tab workspace selection.
 - [notification-center.ts](../src/app/shell/components/notification-center/notification-center.ts) - notification bell `ds-popover` wrapper and unread state.
 - [notification-panel.ts](../src/app/shell/components/notification-center/notification-panel.ts) - notification list and actions.

@@ -20,10 +20,25 @@ import type {
 } from "@widget-kit/chat";
 import type { Observable, Subscription } from "rxjs";
 import {
-    CORE_CHAT_MAX_TITLE_LENGTH,
     CORE_CHAT_NEW_CONVERSATION_TITLE,
+    CORE_CHAT_STREAM_ERROR_MESSAGE,
 } from "../constants/core-chat.constants";
 import type { ChatConversation } from "../models/core-chat.models";
+import {
+    conversationTitleFromPrompt,
+    summarizeConversation,
+} from "../utils/core-chat-conversation.utils";
+import {
+    applyChatStreamEvent,
+    createStreamingAssistantMessage,
+    createUserMessage,
+    restartAssistantMessage,
+} from "../utils/core-chat-message.utils";
+
+interface CoreChatStreamTarget {
+    readonly conversationId: string;
+    readonly messageId: string;
+}
 
 @Injectable()
 export class CoreChatStore implements ChatTransport {
@@ -32,40 +47,42 @@ export class CoreChatStore implements ChatTransport {
 
     private readonly conversationsState = signal<readonly ChatConversation[]>(
         [],
+        { debugName: "coreChatStore.conversations" },
     );
-    private readonly activeIdState = signal<string | null>(null);
-    private readonly streamingState = signal(false);
+    private readonly activeIdState = signal<string | null>(null, {
+        debugName: "coreChatStore.activeId",
+    });
+    private readonly streamingState = signal(false, {
+        debugName: "coreChatStore.streaming",
+    });
     private subscription: Subscription | null = null;
-    private streamTarget: {
-        readonly conversationId: string;
-        readonly messageId: string;
-    } | null = null;
-    private sequence = 0;
+    private streamTarget: CoreChatStreamTarget | null = null;
+    private messageSequence = 0;
     private conversationSequence = 0;
 
     readonly activeId = this.activeIdState.asReadonly();
     readonly streaming = this.streamingState.asReadonly();
-    readonly conversations = this.conversationsState.asReadonly();
-    readonly activeConversation = computed(
+    private readonly activeConversation = computed(
         () =>
             this.conversationsState().find(
                 (conversation) => conversation.id === this.activeIdState(),
             ) ?? null,
+        { debugName: "coreChatStore.activeConversation" },
     );
     readonly activeMessages = computed(
         () => this.activeConversation()?.messages ?? [],
+        { debugName: "coreChatStore.activeMessages" },
     );
-    readonly summaries = computed<readonly WkConversationSummary[]>(() =>
-        this.conversationsState().map((conversation) =>
-            this.toSummary(conversation),
-        ),
+    readonly summaries = computed<readonly WkConversationSummary[]>(
+        () =>
+            this.conversationsState().map((conversation) =>
+                summarizeConversation(conversation),
+            ),
+        { debugName: "coreChatStore.summaries" },
     );
 
     constructor() {
-        this.destroyRef.onDestroy(() => {
-            this.subscription?.unsubscribe();
-            this.subscription = null;
-        });
+        this.destroyRef.onDestroy(() => this.stopStream());
     }
 
     streamReply(request: ChatRequest): Observable<ChatStreamEvent> {
@@ -95,44 +112,31 @@ export class CoreChatStore implements ChatTransport {
         }
         let conversation = this.activeConversation();
         if (!conversation) {
-            conversation = this.createConversation(this.titleFrom(text));
+            conversation = this.createConversation(
+                conversationTitleFromPrompt(text),
+            );
         }
         const conversationId = conversation.id;
         const now = DateService.nowISO();
-        const userMessage: WkChatMessage = {
-            id: this.nextMessageId(),
-            role: "user",
-            content: text,
-            createdAt: now,
-            status: "complete",
-            ...(attachments.length > 0 ? { attachments } : {}),
-        };
-        const assistantMessage: WkChatMessage = {
-            id: this.nextMessageId(),
-            role: "assistant",
-            content: "",
-            createdAt: now,
-            status: "streaming",
-        };
-        this.conversationsState.update((conversations) =>
-            conversations.map((item) =>
-                item.id === conversationId
-                    ? {
-                          ...item,
-                          title:
-                              item.title === CORE_CHAT_NEW_CONVERSATION_TITLE
-                                  ? this.titleFrom(text)
-                                  : item.title,
-                          updatedAt: now,
-                          messages: [
-                              ...item.messages,
-                              userMessage,
-                              assistantMessage,
-                          ],
-                      }
-                    : item,
-            ),
+        const userMessage = createUserMessage(
+            this.nextMessageId(),
+            text,
+            now,
+            attachments,
         );
+        const assistantMessage = createStreamingAssistantMessage(
+            this.nextMessageId(),
+            now,
+        );
+        this.updateConversation(conversationId, (item) => ({
+            ...item,
+            title:
+                item.title === CORE_CHAT_NEW_CONVERSATION_TITLE
+                    ? conversationTitleFromPrompt(text)
+                    : item.title,
+            updatedAt: now,
+            messages: [...item.messages, userMessage, assistantMessage],
+        }));
         this.beginStream(conversationId, assistantMessage.id, {
             prompt: text,
             conversationId,
@@ -142,11 +146,7 @@ export class CoreChatStore implements ChatTransport {
 
     stop(): void {
         const target = this.streamTarget;
-        const subscription = this.subscription;
-        this.subscription = null;
-        this.streamTarget = null;
-        this.streamingState.set(false);
-        subscription?.unsubscribe();
+        this.stopStream();
         if (!target) {
             return;
         }
@@ -157,26 +157,7 @@ export class CoreChatStore implements ChatTransport {
         );
     }
 
-    regenerate(messageId: string): void {
-        this.rerunAssistantMessage(messageId);
-    }
-
-    retry(messageId: string): void {
-        this.rerunAssistantMessage(messageId);
-    }
-
-    feedback(messageId: string, feedback: WkMessageFeedback): void {
-        const conversation = this.activeConversation();
-        if (!conversation) {
-            return;
-        }
-        this.patchMessage(conversation.id, messageId, (message) => ({
-            ...message,
-            feedback: message.feedback === feedback ? undefined : feedback,
-        }));
-    }
-
-    private rerunAssistantMessage(messageId: string): void {
+    rerun(messageId: string): void {
         const conversation = this.activeConversation();
         if (!conversation || this.streamingState()) {
             return;
@@ -196,27 +177,15 @@ export class CoreChatStore implements ChatTransport {
         }
         const now = DateService.nowISO();
         const truncated = conversation.messages.slice(0, index + 1);
-        this.conversationsState.update((conversations) =>
-            conversations.map((item) =>
-                item.id === conversation.id
-                    ? {
-                          ...item,
-                          updatedAt: now,
-                          messages: truncated.map((message) =>
-                              message.id === messageId
-                                  ? {
-                                        id: message.id,
-                                        role: "assistant",
-                                        content: "",
-                                        createdAt: message.createdAt,
-                                        status: "streaming",
-                                    }
-                                  : message,
-                          ),
-                      }
-                    : item,
+        this.updateConversation(conversation.id, (item) => ({
+            ...item,
+            updatedAt: now,
+            messages: truncated.map((message) =>
+                message.id === messageId
+                    ? restartAssistantMessage(message)
+                    : message,
             ),
-        );
+        }));
         this.beginStream(conversation.id, messageId, {
             prompt: promptMessage.content,
             conversationId: conversation.id,
@@ -227,12 +196,22 @@ export class CoreChatStore implements ChatTransport {
         });
     }
 
+    feedback(messageId: string, feedback: WkMessageFeedback): void {
+        const conversation = this.activeConversation();
+        if (!conversation) {
+            return;
+        }
+        this.patchMessage(conversation.id, messageId, (message) => ({
+            ...message,
+            feedback: message.feedback === feedback ? undefined : feedback,
+        }));
+    }
+
     private createConversation(title: string): ChatConversation {
         const now = DateService.nowISO();
         const conversation: ChatConversation = {
             id: `conv-${++this.conversationSequence}`,
             title,
-            createdAt: now,
             updatedAt: now,
             messages: [],
         };
@@ -258,7 +237,7 @@ export class CoreChatStore implements ChatTransport {
                     conversationId,
                     messageId,
                     "error",
-                    "The mock assistant stream failed.",
+                    CORE_CHAT_STREAM_ERROR_MESSAGE,
                 ),
             complete: () => this.completeStream(conversationId, messageId),
         });
@@ -270,95 +249,9 @@ export class CoreChatStore implements ChatTransport {
         event: ChatStreamEvent,
     ): void {
         switch (event.type) {
-            case "text-delta":
-                this.patchMessage(conversationId, messageId, (message) => ({
-                    ...message,
-                    content: message.content + event.delta,
-                }));
-                break;
-            case "reasoning-delta":
-                this.patchMessage(conversationId, messageId, (message) => ({
-                    ...message,
-                    reasoning: (message.reasoning ?? "") + event.delta,
-                }));
-                break;
-            case "tool-start":
-                this.patchMessage(conversationId, messageId, (message) => ({
-                    ...message,
-                    toolCalls: [
-                        ...(message.toolCalls ?? []),
-                        {
-                            id: event.id,
-                            name: event.name,
-                            status: "running",
-                        },
-                    ],
-                }));
-                break;
-            case "tool-result":
-                this.patchMessage(conversationId, messageId, (message) => {
-                    const calls = message.toolCalls ?? [];
-                    const exists = calls.some((call) => call.id === event.id);
-                    const status = event.status ?? "complete";
-                    return {
-                        ...message,
-                        toolCalls: exists
-                            ? calls.map((call) =>
-                                  call.id === event.id
-                                      ? {
-                                            ...call,
-                                            status,
-                                            result: event.result,
-                                        }
-                                      : call,
-                              )
-                            : [
-                                  ...calls,
-                                  {
-                                      id: event.id,
-                                      name: event.name,
-                                      status,
-                                      result: event.result,
-                                  },
-                              ],
-                    };
-                });
-                break;
-            case "source":
-                this.patchMessage(conversationId, messageId, (message) => {
-                    const sources = message.sources ?? [];
-                    if (sources.some((source) => source.id === event.id)) {
-                        return message;
-                    }
-                    return {
-                        ...message,
-                        sources: [
-                            ...sources,
-                            {
-                                id: event.id,
-                                title: event.title,
-                                ...(event.url ? { url: event.url } : {}),
-                                ...(event.kind ? { kind: event.kind } : {}),
-                                ...(event.snippet
-                                    ? { snippet: event.snippet }
-                                    : {}),
-                                ...(event.page !== undefined
-                                    ? { page: event.page }
-                                    : {}),
-                                ...(event.section
-                                    ? { section: event.section }
-                                    : {}),
-                                ...(event.publishedAt
-                                    ? { publishedAt: event.publishedAt }
-                                    : {}),
-                            },
-                        ],
-                    };
-                });
-                break;
             case "done":
                 this.finishWithStatus(conversationId, messageId, "complete");
-                break;
+                return;
             case "error":
                 this.finishWithStatus(
                     conversationId,
@@ -366,7 +259,11 @@ export class CoreChatStore implements ChatTransport {
                     "error",
                     event.message,
                 );
-                break;
+                return;
+            default:
+                this.patchMessage(conversationId, messageId, (message) =>
+                    applyChatStreamEvent(message, event),
+                );
         }
     }
 
@@ -383,21 +280,39 @@ export class CoreChatStore implements ChatTransport {
         status: "complete" | "error",
         error?: string,
     ): void {
-        const subscription = this.subscription;
-        this.subscription = null;
-        this.streamTarget = null;
-        this.streamingState.set(false);
-        subscription?.unsubscribe();
+        this.stopStream();
         this.patchMessage(conversationId, messageId, (message) => ({
             ...message,
             status,
             ...(error !== undefined ? { error } : {}),
         }));
+        this.touchConversation(conversationId);
+    }
+
+    private stopStream(): void {
+        const subscription = this.subscription;
+        this.subscription = null;
+        this.streamTarget = null;
+        this.streamingState.set(false);
+        subscription?.unsubscribe();
+    }
+
+    private touchConversation(conversationId: string): void {
         const now = DateService.nowISO();
+        this.updateConversation(conversationId, (conversation) => ({
+            ...conversation,
+            updatedAt: now,
+        }));
+    }
+
+    private updateConversation(
+        conversationId: string,
+        update: (conversation: ChatConversation) => ChatConversation,
+    ): void {
         this.conversationsState.update((conversations) =>
             conversations.map((conversation) =>
                 conversation.id === conversationId
-                    ? { ...conversation, updatedAt: now }
+                    ? update(conversation)
                     : conversation,
             ),
         );
@@ -408,20 +323,12 @@ export class CoreChatStore implements ChatTransport {
         messageId: string,
         updater: (message: WkChatMessage) => WkChatMessage,
     ): void {
-        this.conversationsState.update((conversations) =>
-            conversations.map((conversation) =>
-                conversation.id === conversationId
-                    ? {
-                          ...conversation,
-                          messages: conversation.messages.map((message) =>
-                              message.id === messageId
-                                  ? updater(message)
-                                  : message,
-                          ),
-                      }
-                    : conversation,
+        this.updateConversation(conversationId, (conversation) => ({
+            ...conversation,
+            messages: conversation.messages.map((message) =>
+                message.id === messageId ? updater(message) : message,
             ),
-        );
+        }));
     }
 
     private findMessage(
@@ -433,27 +340,7 @@ export class CoreChatStore implements ChatTransport {
             ?.messages.find((message) => message.id === messageId);
     }
 
-    private toSummary(conversation: ChatConversation): WkConversationSummary {
-        const last = conversation.messages[conversation.messages.length - 1];
-        const preview = last?.content.replace(/\s+/g, " ").trim().slice(0, 80);
-        return {
-            id: conversation.id,
-            title: conversation.title,
-            ...(preview ? { preview } : {}),
-            updatedAt: conversation.updatedAt,
-            testId: `core-chat-conversation-${conversation.id}`,
-        };
-    }
-
     private nextMessageId(): string {
-        return `msg-${++this.sequence}`;
-    }
-
-    private titleFrom(text: string): string {
-        const compact = text.replace(/\s+/g, " ").trim();
-        if (compact.length <= CORE_CHAT_MAX_TITLE_LENGTH) {
-            return compact;
-        }
-        return `${compact.slice(0, CORE_CHAT_MAX_TITLE_LENGTH - 3)}...`;
+        return `msg-${++this.messageSequence}`;
     }
 }

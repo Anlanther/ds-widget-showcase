@@ -34,7 +34,7 @@ import {
     selectSelectedIcon,
     selectedSelectOptions,
     selectedSelectValues,
-} from "./select.utils";
+} from "./utils/select.utils";
 
 export type { DsSelectOption, DsSelectValue } from "./select.types";
 

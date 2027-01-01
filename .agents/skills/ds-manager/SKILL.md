@@ -124,7 +124,9 @@ Each named token library defines light and dark palettes, and libraries may chan
 - Place components in a component family folder under the package's `src/lib/` (for `@design-system/ui`, under `src/lib/components/`).
 - Split a component that exceeds 500 lines or combines several responsibilities into focused subcomponents, keeping orchestration and the public API in the parent component.
   Place each subcomponent in its own folder under `<component-family>/components/<subcomponent-name>/`, for example `src/lib/datepicker/components/datepicker-panel/datepicker-panel.ts`, with colocated `.html` and `.scss` files.
-  Keep subcomponents internal unless they are intentionally exported, and move pure logic into sibling `<component>.utils.ts` and shared types into `<component>.types.ts` files.
+  Keep subcomponents internal unless they are intentionally exported, move pure logic into the component family's `utils/` folder grouped by concept into focused `*.utils.ts` files, and keep shared types in sibling `<component>.types.ts` files.
+- Put every file that holds utility functions in a `utils/` folder, never beside the component; group unrelated helpers into separate files by category or concept instead of one catch-all utils file.
+- Put significant constants in the component family's `constants/` folder, each concern in its own `*.constants.ts` file; keep constants out of component and `utils/` files.
 - Split templates and styles into `.html` and `.scss` files with `templateUrl` and `styleUrl` relative to the component TS file; template-free primitives such as `ds-ripple` may omit them.
 - Export the component from `libs/design-system/<domain>/src/index.ts`.
 - Form controls in `@design-system/forms` implement `ControlValueAccessor` and handle disabled, readonly, required, invalid, and touched states.

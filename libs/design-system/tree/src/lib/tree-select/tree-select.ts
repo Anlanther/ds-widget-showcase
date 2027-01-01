@@ -27,7 +27,7 @@ import {
     nodeIndex,
     normalizeSelectedIds,
     normalizeWriteValue,
-} from "./tree-select.utils";
+} from "./utils/tree-select.utils";
 
 let nextTreeSelectId = 0;
 

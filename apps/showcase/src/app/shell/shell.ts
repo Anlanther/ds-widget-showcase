@@ -18,10 +18,8 @@ import { ShellReleaseDetails } from "./components/shell-release-details/shell-re
 import { ShellTabs } from "./components/shell-tabs/shell-tabs";
 import { ShellUserMenu } from "./components/shell-user-menu/shell-user-menu";
 import { ShowcaseDebugBridgeService } from "./services/showcase-debug-bridge.service";
-import {
-    ShellNavigationStore,
-    type ShellNavigationResult,
-} from "./state/shell-navigation.store";
+import type { ShellNavigationResult } from "./state/shell-navigation.model";
+import { ShellNavigationStore } from "./state/shell-navigation.store";
 
 @Component({
     selector: "app-shell",

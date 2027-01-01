@@ -29,7 +29,7 @@ import {
     rangeDateValue,
     selectionCandidate,
     singleDateValue,
-} from "../../datepicker.utils";
+} from "../../utils/datepicker.utils";
 
 @Component({
     selector: "ds-datepicker-content",
@@ -146,11 +146,7 @@ export class DsDatepickerContent {
     }
 
     protected onDayClick(day: DsCalendarDay): void {
-        if (
-            this.disabled() ||
-            this.readonly() ||
-            this.isDayDisabled(day.iso)
-        ) {
+        if (this.disabled() || this.readonly() || this.isDayDisabled(day.iso)) {
             return;
         }
         if (!day.inMonth) {

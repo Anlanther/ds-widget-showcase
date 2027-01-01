@@ -1,7 +1,7 @@
 import { Component, input, output } from "@angular/core";
 import { DsIcon } from "@design-system/ui";
 import type { DsSelectOption } from "../../select.types";
-import { selectOptionId } from "../../select.utils";
+import { selectOptionId } from "../../utils/select.utils";
 
 @Component({
     selector: "ds-select-panel",

@@ -41,6 +41,10 @@ Role and capability evaluation live in [auth-and-access.md](./auth-and-access.md
 
 ## Floating widget menu
 
+- [widget-menu.ts](../src/app/features/workbench/components/widget-menu/widget-menu.ts) composes catalog and access filtering, placed counts, filter state, and add and retry actions.
+- [widget-menu-panel.controller.ts](../src/app/features/workbench/components/widget-menu/widget-menu-panel.controller.ts) owns floating panel pointer drag, keyboard movement, parent and host measurement, bounds clamping, and resize re-clamping.
+- [widget-menu-item-drag.controller.ts](../src/app/features/workbench/components/widget-menu/widget-menu-item-drag.controller.ts) owns item drag activation, pointer capture, Escape cancellation, placement preview lifecycle, and post-drag click suppression.
+- Pure menu filtering and grouping live in [widget-menu-filters.utils.ts](../src/app/features/workbench/components/widget-menu/utils/widget-menu-filters.utils.ts), position math lives in [widget-menu-position.utils.ts](../src/app/features/workbench/components/widget-menu/utils/widget-menu-position.utils.ts), and shared menu constants live in [widget-menu.constants.ts](../src/app/features/workbench/components/widget-menu/constants/widget-menu.constants.ts).
 - The widget menu opens from the workspace sidebar action button and closes from the sidebar button, the menu close button, or workspace navigation.
 - The widget menu can be collapsed from its header while staying open, and it floats over the active workspace inside the main workspace area.
 - Users can drag it by its header handle with pointer events or move it with arrow keys when the handle has focus.

@@ -15,8 +15,8 @@ import type {
     DsRichTextEditorChange,
     DsRichTextEditorFormat,
 } from "./rich-text-editor.types";
-import { DEFAULT_RICH_TEXT_COMMANDS } from "./rich-text-editor.types";
-import { normalizeRichTextValue } from "./rich-text-editor.utils";
+import { DEFAULT_RICH_TEXT_COMMANDS } from "./constants/rich-text-editor.constants";
+import { normalizeRichTextValue } from "./utils/content.utils";
 
 let nextRichTextEditorId = 0;
 

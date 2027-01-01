@@ -1,7 +1,7 @@
 import { Signal, computed } from "@angular/core";
 import { DsTreeNodeView } from "./components/tree-node/tree-node.types";
 import { DsTreeDropPosition, DsTreeItem } from "./tree.types";
-import { DsTreeViewNode, buildTreeView } from "./tree.utils";
+import { DsTreeViewNode, buildTreeView } from "./utils/tree.utils";
 
 export interface DsTreeViewOptions {
     readonly nodes: () => readonly DsTreeItem[];
