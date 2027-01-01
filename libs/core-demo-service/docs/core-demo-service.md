@@ -5,7 +5,7 @@ The service imports and optionally injects `HttpClient` from `@angular/common/ht
 Its methods return cold RxJS `Observable`s that emit local fixture data after a random 1 to 3 second delay until backend endpoints are wired.
 The library is owned by the `showcase-examples` project under `core` and carries `project:showcase-examples` and `domain:core` ownership tags.
 It is the canonical template for future mock services: expose narrow typed contracts, cold Observables, optional HttpClient injection, deterministic reset and failure simulation, and singleton registration through Module Federation.
-The `core-grid` and `core-chart` widgets consume it as demo data through a shared singleton.
+The `grid-demo` and `chart-demo` widgets consume it as demo data through a shared singleton.
 
 ## Public API
 
@@ -40,7 +40,7 @@ Models exported from `@core-demo-service/core-demo-service`:
 - `resetDemoData()` - restores the in-memory state to the mock fixtures.
 
 `listOrders()` and `listOrdersPage()` reject with `Core demo service rejected the query.` when query failure simulation is enabled, so widgets can demonstrate load and server query error banners with retry.
-The Core Grid widget exposes a Simulate query failure toggle that forwards this option.
+The Grid Demo widget exposes a Simulate query failure toggle that forwards this option.
 `listOrdersPage()` applies filters and sorting before pagination so server-paged grids receive the correct total and rows for filtered or sorted full-dataset queries.
 Text filters are case-insensitive and support contains, notContains, equals, notEqual, startsWith, endsWith, blank, and notBlank.
 Number filters support equality, comparison, and inRange, and date filters parse ISO strings for createdAt comparisons.

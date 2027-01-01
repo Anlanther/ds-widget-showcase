@@ -99,7 +99,7 @@ test.describe("showcase deployment artifact", () => {
             });
             await page.getByTestId("wsidebar-nav-typical-dashboard").click();
             await expect(
-                page.locator('[data-test="core-grid-root"]:visible'),
+                page.locator('[data-test="grid-demo-root"]:visible'),
             ).toBeVisible({ timeout: 30000 });
             await expect(page.getByTestId("wframe-root")).toHaveCount(7, {
                 timeout: 30000,

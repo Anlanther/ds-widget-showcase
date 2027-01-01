@@ -32,7 +32,7 @@ The `date-service:node-build` target compiles a Node CommonJS entry to `dist/lib
 
 `core-demo-service` is published as the `@core-demo-service/core-demo-service` npm package and owned by the `showcase-examples` project under `core`, with `project:showcase-examples` and `domain:core` tags.
 It is the general reference implementation for future mock services: narrow public contracts, cold Observables, optional `HttpClient` injection, shared latency, fixture reset, failure simulation and singleton registration.
-It provides a shared `CoreDemoService` with RxJS Observable mock order queries and status updates, and it is consumed by `core-grid` and `core-chart`.
+It provides a shared `CoreDemoService` with RxJS Observable mock order queries and status updates, and it is consumed by `grid-demo` and `chart-demo`.
 `listOrdersPage()` filters and sorts the full fixture set before slicing the requested page and returning `{ rows, total }`, so server-paged grids never filter only the loaded page.
 `saveOrders()` validates and updates atomically, supports simulated failure without mutating fixtures, and returns a result on success.
 Service methods return cold Observables for use with `rxResource`, `resource()` with `firstValueFrom`, `toSignal`, and `HttpClient`, with shared 1 to 3 second simulated latency from `internal/mock-response.ts`, and in-memory mock order state is shared as a singleton through `tools/module-federation/shared.ts`.

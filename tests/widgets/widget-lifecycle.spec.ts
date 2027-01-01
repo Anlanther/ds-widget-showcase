@@ -57,7 +57,7 @@ test.describe("widget lifecycle console", () => {
             `${widgetCount} shown`,
         );
 
-        await lifecyclePage.search("core-grid");
+        await lifecyclePage.search("grid-demo");
         await expect(page.getByTestId("lifecycle-count")).toContainText(
             "1 shown",
         );
@@ -81,11 +81,11 @@ test.describe("widget lifecycle console", () => {
         await expect(
             results.getByRole("heading", { name: /Data display/ }),
         ).toBeVisible();
-        await expect(results.getByTestId("wmenu-add-core-grid")).toBeVisible();
+        await expect(results.getByTestId("wmenu-add-grid-demo")).toBeVisible();
 
         await workspacePage.widgetMenu.search("Data display");
-        await expect(results.getByTestId("wmenu-add-core-grid")).toBeVisible();
-        await expect(results.getByTestId("wmenu-add-core-chart")).toBeVisible();
+        await expect(results.getByTestId("wmenu-add-grid-demo")).toBeVisible();
+        await expect(results.getByTestId("wmenu-add-chart-demo")).toBeVisible();
         await expect(results.getByTestId("wmenu-add-core-chat")).toHaveCount(0);
     });
 });

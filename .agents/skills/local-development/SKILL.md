@@ -88,7 +88,7 @@ Use background terminal support when available; otherwise redirect output and de
 mkdir -p tmp/local-development
 NX_TUI=false nohup npm run serve:backend > tmp/local-development/backend.log 2>&1 < /dev/null &
 NX_TUI=false nohup npm run serve:gateway > tmp/local-development/gateway.log 2>&1 < /dev/null &
-NX_TUI=false nohup npm run serve:widgets -- --widgets=core-grid,core-chart > tmp/local-development/widgets.log 2>&1 < /dev/null &
+NX_TUI=false nohup npm run serve:widgets -- --widgets=grid-demo,chart-demo > tmp/local-development/widgets.log 2>&1 < /dev/null &
 NX_TUI=false nohup npm run serve:showcase > tmp/local-development/showcase.log 2>&1 < /dev/null &
 ```
 

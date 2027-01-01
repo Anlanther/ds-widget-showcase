@@ -1,0 +1,94 @@
+<div class="grid-demo__edit-bar" data-test="grid-demo-edit-bar">
+    <ds-checkbox
+        data-test="grid-demo-simulate-failure"
+        label="Simulate save failure"
+        [checked]="store.simulateSaveFailure()"
+        (checkedChange)="store.setSimulateSaveFailure($event)"
+    />
+    @if (store.editMode()) {
+    <ds-select
+        data-test="grid-demo-bulk-column"
+        label="Bulk column"
+        size="sm"
+        [options]="bulkColumnOptions"
+        [value]="store.bulkColumn()"
+        (valueChange)="store.selectBulkColumn($event)"
+    />
+    <ds-input
+        data-test="grid-demo-new-value"
+        label="New value"
+        size="sm"
+        [value]="store.bulkValue()"
+        (valueChange)="store.setBulkValue($event)"
+    />
+    <ds-button
+        size="sm"
+        variant="secondary"
+        data-test="grid-demo-apply-bulk"
+        (clicked)="grid.applyBulkEdit()"
+    >
+        Apply to loaded rows
+    </ds-button>
+    }
+    <ds-button
+        size="sm"
+        variant="ghost"
+        data-test="grid-demo-toggle-header"
+        (clicked)="grid.toggleColumnDefinition()"
+    >
+        {{ store.symbolHeaderTicker() ? 'Use "Symbol" header' : 'Use "Ticker"
+        header' }}
+    </ds-button>
+    <ds-button
+        size="sm"
+        variant="ghost"
+        data-test="grid-demo-toggle-visibility"
+        (clicked)="grid.toggleColumnVisibility()"
+    >
+        {{ store.instrumentHidden() ? "Show instrument column" : "Hide
+        instrument column" }}
+    </ds-button>
+</div>
+
+@if (store.editController.saveError()) {
+<ds-banner tone="danger" role="alert" data-test="grid-demo-save-error">
+    {{ store.editController.saveError() }}
+</ds-banner>
+} @if (store.bulkError()) {
+<ds-banner tone="warning" role="status" data-test="grid-demo-bulk-error">
+    {{ store.bulkError() }}
+</ds-banner>
+} @if (store.editMessage()) {
+<ds-banner tone="success" role="status" data-test="grid-demo-edit-message">
+    {{ store.editMessage() }}
+</ds-banner>
+}
+
+<div class="grid-demo__grid" data-test="grid-demo-editable-grid">
+    <ag-grid-angular
+        data-test="grid-demo-editable-ag"
+        class="grid-demo__ag"
+        [modules]="editableGridModules"
+        [theme]="gridTheme"
+        [columnDefs]="store.editableColumnDefs()"
+        [defaultColDef]="defaultColDef"
+        [rowData]="store.editableRows()"
+        [loading]="store.ordersLoading()"
+        [getRowId]="getRowId"
+        [context]="gridContext()"
+        [initialState]="store.editableInitialState()"
+        [pagination]="true"
+        [paginationPageSize]="5"
+        [paginationPageSizeSelector]="paginationPageSizes"
+        [paginationPanels]="paginationPanels"
+        [paginationNumberFormatter]="paginationNumberFormatter"
+        [localeText]="gridLocaleText"
+        [invalidEditValueMode]="'block'"
+        [tooltipShowDelay]="300"
+        [overlayComponentSelector]="overlayComponentSelector"
+        (gridReady)="grid.onEditableGridReady($event)"
+        (cellClicked)="onCellClicked($event)"
+        (cellValueChanged)="grid.onEditableCellValueChanged($event)"
+        (stateUpdated)="grid.onEditableStateUpdated($event)"
+    />
+</div>

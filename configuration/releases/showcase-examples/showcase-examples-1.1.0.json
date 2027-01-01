@@ -27,17 +27,17 @@
   ],
   "widgets": [
     {
-      "widgetType": "core-chart",
-      "container": "widgets_core_chart",
+      "widgetType": "chart-demo",
+      "container": "widgets_chart_demo",
       "projectId": "showcase-examples",
       "version": "1.1.0",
-      "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/core-chart/1.1.0/remoteEntry.js",
+      "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/chart-demo/1.1.0/remoteEntry.js",
       "digest": "sha256:a60b581f70af6ee50676f99a14628ad537d04a80449465f21b9459660683a102",
-      "name": "Core Chart",
+      "name": "Chart Demo",
       "description": "Highcharts demo with shared design-system theming, chart rules, and persisted chart state.",
       "category": "Data",
       "tags": [
-        "core-chart",
+        "chart-demo",
         "highcharts",
         "charts",
         "data"
@@ -138,17 +138,17 @@
       }
     },
     {
-      "widgetType": "core-grid",
-      "container": "widgets_core_grid",
+      "widgetType": "grid-demo",
+      "container": "widgets_grid_demo",
       "projectId": "showcase-examples",
       "version": "1.1.0",
-      "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/core-grid/1.1.0/remoteEntry.js",
+      "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/grid-demo/1.1.0/remoteEntry.js",
       "digest": "sha256:a9011ed9f8a36c23b28ac5c855e22c8105d59b0028cc32ffc739c07fd5142b75",
-      "name": "Core Grid",
+      "name": "Grid Demo",
       "description": "AG Grid demo with shared column rules, server paging, editing, persisted state, and widget actions.",
       "category": "Data",
       "tags": [
-        "core-grid",
+        "grid-demo",
         "ag-grid",
         "data",
         "editing"

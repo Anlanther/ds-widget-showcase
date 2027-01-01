@@ -8,10 +8,10 @@ export const CORE_WIDGET_CONTAINERS = [
     "widgets_send_message",
     "widgets_message_logger",
     "widgets_showcase_console",
-    "widgets_core_grid",
+    "widgets_grid_demo",
     "widgets_core_filter",
     "widgets_core_chat",
-    "widgets_core_chart",
+    "widgets_chart_demo",
     "widgets_core_doc_viewer",
 ] as const;
 

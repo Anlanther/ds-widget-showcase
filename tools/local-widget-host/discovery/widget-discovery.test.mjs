@@ -257,12 +257,12 @@ test("selects widgets by widget, project and environment selection", () => {
             domainId: "core",
         },
         {
-            directory: "core-grid",
-            relativePath: "core/data-display/core-grid",
-            path: "apps/widgets/core/data-display/core-grid",
-            project: "widgets-core-grid",
-            container: "widgets_core_grid",
-            widgetType: "core-grid",
+            directory: "grid-demo",
+            relativePath: "core/data-display/grid-demo",
+            path: "apps/widgets/core/data-display/grid-demo",
+            project: "widgets-grid-demo",
+            container: "widgets_grid_demo",
+            widgetType: "grid-demo",
             projectId: "showcase-examples",
             domainId: "core",
         },
@@ -286,14 +286,14 @@ test("selects widgets by widget, project and environment selection", () => {
             widgets: [],
             projects: ["showcase-examples"],
         }).map((widget) => widget.widgetType),
-        ["core-grid"],
+        ["grid-demo"],
     );
     assert.deepEqual(
         selectWidgets(widgets, {
             widgets: ["send-message"],
             projects: ["showcase-examples"],
         }).map((widget) => widget.widgetType),
-        ["send-message", "core-grid"],
+        ["send-message", "grid-demo"],
     );
     assert.deepEqual(
         selectWidgets(widgets, {
@@ -301,14 +301,14 @@ test("selects widgets by widget, project and environment selection", () => {
             projects: [],
             domains: ["core"],
         }).map((widget) => widget.widgetType),
-        ["send-message", "core-grid"],
+        ["send-message", "grid-demo"],
     );
     assert.deepEqual(
         selectWidgets(widgets, {
             widgets: ["send-message"],
             domains: ["core"],
         }).map((widget) => widget.widgetType),
-        ["send-message", "core-grid"],
+        ["send-message", "grid-demo"],
     );
     assert.equal(
         selectWidgets(widgets, { widgets: [], projects: [] }).length,
@@ -344,12 +344,12 @@ test("selects widgets by widget, project and environment selection", () => {
     );
     assert.deepEqual(
         parseWidgetSelection([], {
-            LOCAL_WIDGETS: "send-message,core-grid",
+            LOCAL_WIDGETS: "send-message,grid-demo",
             LOCAL_PROJECTS: "showcase-examples",
             LOCAL_DOMAINS: "core",
         }),
         {
-            widgets: ["send-message", "core-grid"],
+            widgets: ["send-message", "grid-demo"],
             projects: ["showcase-examples"],
             domains: ["core"],
         },

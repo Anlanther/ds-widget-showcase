@@ -1,0 +1,201 @@
+import { expect, test } from "../fixtures/app-fixture";
+import { APP_URLS } from "../models/url.model";
+import { readWidgetSnapshots } from "../utils/backend";
+import { waitForWidgetRemotes } from "../utils/remotes";
+
+test.describe("grid demo workspace", () => {
+    test.describe.configure({ timeout: 120000 });
+
+    test.beforeAll(async () => {
+        await waitForWidgetRemotes([
+            "widgets_grid_demo",
+            "widgets_showcase_console",
+            "widgets_send_message",
+            "widgets_receive_message",
+            "widgets_message_logger",
+        ]);
+    });
+
+    test("Core Dashboard opens with the Grid Demo widget placed", async ({
+        page,
+        authorizePage,
+    }) => {
+        await page.goto(APP_URLS.root);
+        await authorizePage.signIn();
+        await page
+            .getByTestId("apps-grid")
+            .getByTestId("app-card-core-dashboard")
+            .click();
+        await expect(
+            page.getByTestId("shell-tab-core-dashboard"),
+        ).toBeVisible();
+        await page.getByTestId("wsidebar-nav-typical-dashboard").click();
+        const gridDemo = page.getByTestId("grid-demo-root");
+        await expect(gridDemo).toHaveCount(1);
+        await expect(gridDemo.locator(".ag-row").first()).toBeVisible({
+            timeout: 15000,
+        });
+    });
+
+    test("persists per-placement state, broadcasts actions, and prunes on removal", async ({
+        page,
+        authorizePage,
+        workspacePage,
+    }) => {
+        await workspacePage.openShowcaseConsole(authorizePage);
+        await page
+            .getByTestId("wsidebar-nav-widget-showcase-interactions")
+            .click();
+
+        await workspacePage.addWidget("grid-demo");
+        const gridDemos = page.locator('[data-test="grid-demo-root"]:visible');
+        await expect(gridDemos).toHaveCount(1);
+        await expect(gridDemos.first().locator(".ag-row").first()).toBeVisible({
+            timeout: 15000,
+        });
+
+        await workspacePage.addWidget("grid-demo");
+        await expect(gridDemos).toHaveCount(2);
+        const firstGrid = gridDemos.nth(0);
+        const secondGrid = gridDemos.nth(1);
+        await expect(secondGrid.locator(".ag-row").first()).toBeVisible({
+            timeout: 15000,
+        });
+
+        await firstGrid
+            .getByTestId("grid-demo-toggle-visibility")
+            .locator("button")
+            .click();
+        await expect(
+            firstGrid.locator(".ag-header-cell-text", {
+                hasText: "Instrument",
+            }),
+        ).toHaveCount(0);
+        await firstGrid
+            .getByTestId("grid-demo-toggle-header")
+            .locator("button")
+            .click();
+        await expect(
+            firstGrid.locator(".ag-header-cell-text", { hasText: "Ticker" }),
+        ).toBeVisible();
+        await expect(
+            secondGrid.locator(".ag-header-cell-text", { hasText: "Symbol" }),
+        ).toBeVisible();
+        await expect(
+            secondGrid.locator(".ag-header-cell-text", {
+                hasText: "Instrument",
+            }),
+        ).toBeVisible();
+
+        await expect
+            .poll(
+                async () => {
+                    const states = await readWidgetSnapshots(page);
+                    const editable = Object.entries(states).filter(([key]) =>
+                        key.endsWith(":orders-editable"),
+                    );
+                    if (editable.length !== 1) {
+                        return null;
+                    }
+                    const payload = editable[0][1];
+                    const hidden =
+                        payload.view?.columnVisibility?.hiddenColIds ?? [];
+                    return {
+                        ticker: payload.columnDefinitions?.find(
+                            (definition) =>
+                                definition.id === "instrumentSymbol",
+                        )?.header,
+                        hidesInstrument: hidden.includes("instrumentName"),
+                        hasPagination: payload.view?.pagination !== undefined,
+                    };
+                },
+                { timeout: 10000 },
+            )
+            .toEqual({
+                ticker: "Ticker",
+                hidesInstrument: true,
+                hasPagination: false,
+            });
+
+        await page.reload();
+        await expect(gridDemos).toHaveCount(2);
+        await page
+            .getByTestId("wsidebar-nav-widget-showcase-interactions")
+            .click();
+        await expect(gridDemos.nth(0).locator(".ag-row").first()).toBeVisible({
+            timeout: 15000,
+        });
+        await expect(
+            gridDemos
+                .nth(0)
+                .getByTestId("grid-demo-toggle-header")
+                .locator("button"),
+        ).toContainText('Use "Symbol" header');
+        await expect(
+            gridDemos
+                .nth(0)
+                .locator(".ag-header-cell-text", { hasText: "Ticker" }),
+        ).toBeVisible();
+        await expect(
+            gridDemos.nth(0).locator(".ag-header-cell-text", {
+                hasText: "Instrument",
+            }),
+        ).toHaveCount(0);
+        await expect(
+            gridDemos
+                .nth(1)
+                .locator(".ag-header-cell-text", { hasText: "Symbol" }),
+        ).toBeVisible();
+
+        const firstGridScroll = gridDemos
+            .nth(0)
+            .locator(".ag-body-horizontal-scroll-viewport");
+        await firstGridScroll.evaluate((element) => {
+            element.scrollLeft = element.scrollWidth;
+            element.dispatchEvent(new Event("scroll"));
+        });
+        await gridDemos
+            .nth(0)
+            .locator("ag-grid-angular .ag-row")
+            .first()
+            .getByRole("button", { name: "Broadcast" })
+            .click();
+        await expect(
+            page
+                .getByTestId("msglog-root")
+                .getByText('Grid action "broadcast" on ORD-2026-1001'),
+        ).toBeVisible();
+
+        await gridDemos
+            .nth(0)
+            .locator('xpath=ancestor::*[@data-test="wframe-root"]')
+            .getByTestId("wframe-remove")
+            .locator("button")
+            .click();
+        await expect(gridDemos).toHaveCount(1);
+        await gridDemos
+            .nth(0)
+            .locator('xpath=ancestor::*[@data-test="wframe-root"]')
+            .getByTestId("wframe-remove")
+            .locator("button")
+            .click();
+        await expect(gridDemos).toHaveCount(0);
+
+        await expect
+            .poll(
+                async () => {
+                    const states = (await page.evaluate(async () => {
+                        const response = await fetch("/api/me/widget-state");
+                        return response.json();
+                    })) as Record<string, unknown>;
+                    return Object.keys(states).filter(
+                        (key) =>
+                            key.endsWith(":orders-editable") ||
+                            key.endsWith(":orders-server"),
+                    );
+                },
+                { timeout: 10000 },
+            )
+            .toEqual([]);
+    });
+});

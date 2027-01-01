@@ -29,7 +29,7 @@ test("plan outputs and summary include matrix, selection and destinations", () =
             domainId: "core",
             releaseId: "showcase-examples-1.4.0",
             nxProjects:
-                "widgets-core-chart,widgets-core-chat,widgets-core-doc-viewer,widgets-core-filter,widgets-core-grid,widgets-message-logger,widgets-receive-message,widgets-send-message,widgets-showcase-console",
+                "widgets-chart-demo,widgets-core-chat,widgets-core-doc-viewer,widgets-core-filter,widgets-grid-demo,widgets-message-logger,widgets-receive-message,widgets-send-message,widgets-showcase-console",
         },
     ]);
 
@@ -42,18 +42,18 @@ test("plan outputs and summary include matrix, selection and destinations", () =
     );
     assert.match(
         summary,
-        /Selected widgets: core-chart, core-chat, core-doc-viewer, core-filter, core-grid, message-logger, receive-message, send-message, showcase-console/,
+        /Selected widgets: chart-demo, core-chat, core-doc-viewer, core-filter, grid-demo, message-logger, receive-message, send-message, showcase-console/,
     );
     assert.match(
         summary,
-        /Selected Nx projects: widgets-core-chart, widgets-core-chat, widgets-core-doc-viewer, widgets-core-filter, widgets-core-grid, widgets-message-logger, widgets-receive-message, widgets-send-message, widgets-showcase-console/,
+        /Selected Nx projects: widgets-chart-demo, widgets-core-chat, widgets-core-doc-viewer, widgets-core-filter, widgets-grid-demo, widgets-message-logger, widgets-receive-message, widgets-send-message, widgets-showcase-console/,
     );
     assert.match(summary, /Selected versions: 1.4.0/);
     assert.match(summary, /https:\/\/widgets\.mock\.invalid\/widgets\/mock\//);
     assert.match(summary, /dist\/widgets-deploy\/mock\/showcase-examples\//);
     assert.match(
         summary,
-        /https:\/\/widgets\.mock\.invalid\/widgets\/mock\/showcase-examples\/core-chart\/1\.4\.0\/remoteEntry\.js/,
+        /https:\/\/widgets\.mock\.invalid\/widgets\/mock\/showcase-examples\/chart-demo\/1\.4\.0\/remoteEntry\.js/,
     );
 });
 

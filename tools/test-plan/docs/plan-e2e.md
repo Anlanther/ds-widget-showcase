@@ -10,7 +10,7 @@ It is derived from `e2eSuites` entries in `configuration/projects/<project-id>.j
 npm run test:e2e:plan
 npm run test:e2e:affected
 node tools/test-plan/plan-e2e.mjs --base origin/main --head HEAD --json
-node tools/test-plan/plan-e2e.mjs --changed apps/widgets/core/data-display/core-grid/src/index.ts
+node tools/test-plan/plan-e2e.mjs --changed apps/widgets/core/data-display/grid-demo/src/index.ts
 npx nx run test-plan:test
 ```
 

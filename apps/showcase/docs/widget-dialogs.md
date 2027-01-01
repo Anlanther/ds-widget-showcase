@@ -80,13 +80,13 @@ The shared contract is documented in [widget-contract.md](../../../libs/shared-s
 
 ## Example integration
 
-`core-grid` opens `core-chart` when a user clicks a non-action cell in the editable or server-paged grid outside edit mode.
+`grid-demo` opens `chart-demo` when a user clicks a non-action cell in the editable or server-paged grid outside edit mode.
 It executes:
 
 ```ts
 this.hostCommands.execute({
     type: HostCommandType.WidgetDialogOpen,
-    widgetType: "core-chart",
+    widgetType: "chart-demo",
     title: `Order ${order.reference}`,
     context: {
         orderId: order.id,
@@ -102,7 +102,7 @@ this.hostCommands.execute({
 
 Action-column clicks and clicks while editing are ignored so inline editing and action cells keep working.
 Failure results surface through `host().onAction({ type: "notify", message: result.reason })`.
-`core-chart` reads `host().dialog?.context` to label and scope its chart presentation and falls back to its normal full dataset when no dialog context is present.
+`chart-demo` reads `host().dialog?.context` to label and scope its chart presentation and falls back to its normal full dataset when no dialog context is present.
 
 `core-chat` opens `core-doc-viewer` when a citation source is activated.
 It validates that the source URL is `http` or `https` and within the 2048 character context bound, then passes `url`, `title`, and optional `kind` as context.

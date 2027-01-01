@@ -36,8 +36,8 @@ import {
 
 const diagnostics = collectPageDiagnostics(page);
 await openWidgetPreview(page, {
-    container: "widgets_core_grid",
-    rootTestId: "core-grid-root",
+    container: "widgets_grid_demo",
+    rootTestId: "grid-demo-root",
     ready: page.locator(".ag-row").first(),
 });
 ```

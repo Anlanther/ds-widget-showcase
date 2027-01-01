@@ -43,11 +43,11 @@ export function createReadModel({
     };
 }
 
-const CORE_GRID_TARGET = {
-    projectName: "widgets-core-grid",
-    projectId: "widgets-core-grid",
-    directory: "apps/widgets/core/data-display/core-grid",
-    command: "npx nx run widgets-core-grid:e2e",
+const GRID_DEMO_TARGET = {
+    projectName: "widgets-grid-demo",
+    projectId: "widgets-grid-demo",
+    directory: "apps/widgets/core/data-display/grid-demo",
+    command: "npx nx run widgets-grid-demo:e2e",
 };
 
 export function baseReadModel() {
@@ -84,21 +84,21 @@ export function baseReadModel() {
                 owners: ["showcase-examples"],
                 specs: ["tests/widgets/widget-lifecycle.spec.ts"],
             }),
-            createSuite("widgets-core-grid", {
-                owners: ["widgets-core-grid"],
-                specs: ["tests/widgets/core-grid.spec.ts"],
+            createSuite("widgets-grid-demo", {
+                owners: ["widgets-grid-demo"],
+                specs: ["tests/widgets/grid-demo.spec.ts"],
             }),
         ],
-        widgetE2eTargets: [CORE_GRID_TARGET],
+        widgetE2eTargets: [GRID_DEMO_TARGET],
         widgetTypeToProject: [
-            ["grid", "widgets-core-grid"],
-            ["core-grid", "showcase-examples"],
+            ["grid", "widgets-grid-demo"],
+            ["grid-demo", "showcase-examples"],
         ],
         widgetDirectoryToProject: [
-            ["apps/widgets/core/data-display/core-grid", "widgets-core-grid"],
+            ["apps/widgets/core/data-display/grid-demo", "widgets-grid-demo"],
         ],
         projectsByDirectory: [
-            ["apps/widgets/core/data-display/core-grid", "widgets-core-grid"],
+            ["apps/widgets/core/data-display/grid-demo", "widgets-grid-demo"],
             ["libs/core-demo-service", "showcase-examples"],
             ["libs/core-demo-service-extra", "showcase-examples-extra"],
         ],
@@ -106,13 +106,13 @@ export function baseReadModel() {
             {
                 package: "widget-kit-grid",
                 path: "libs/widget-kit/grid",
-                ownerProjectId: "widgets-core-grid",
-                consumerSuites: ["tests/widgets/core-grid.spec.ts"],
+                ownerProjectId: "widgets-grid-demo",
+                consumerSuites: ["tests/widgets/grid-demo.spec.ts"],
             },
             {
                 package: "widget-kit-empty",
                 path: "libs/widget-kit/empty",
-                ownerProjectId: "widgets-core-grid",
+                ownerProjectId: "widgets-grid-demo",
                 consumerSuites: [],
             },
         ],

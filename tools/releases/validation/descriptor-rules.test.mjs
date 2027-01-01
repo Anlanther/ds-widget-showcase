@@ -42,7 +42,7 @@ test("release descriptors reject duplicates, bad origins, compatibility and evid
         [
             (d) => {
                 d.widgets[0].remoteEntry =
-                    "https://unapproved.example.com/releases/widgets/showcase-examples/core-grid/1.0.0/remoteEntry.js";
+                    "https://unapproved.example.com/releases/widgets/showcase-examples/grid-demo/1.0.0/remoteEntry.js";
             },
             "not in the approved remote origins",
         ],

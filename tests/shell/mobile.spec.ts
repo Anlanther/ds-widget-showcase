@@ -71,7 +71,7 @@ test.describe("showcase mobile portrait", () => {
         ).toHaveCount(countLifecycleRecords());
         await workspacePage.expectNoHorizontalOverflow();
         const rowBox = await page
-            .getByTestId("lifecycle-row-core-grid")
+            .getByTestId("lifecycle-row-grid-demo")
             .boundingBox();
         expect(rowBox?.height).toBeGreaterThanOrEqual(44);
     });
@@ -163,9 +163,9 @@ test.describe("showcase mobile portrait", () => {
         await drawer.getByRole("button", { name: "Widgets" }).click();
         const menu = page.getByTestId("wmenu-root");
         await expect(menu).toHaveClass(/widget-menu--docked/);
-        await workspacePage.widgetMenu.search("Core Chart");
+        await workspacePage.widgetMenu.search("Chart Demo");
 
-        const item = page.getByTestId("wmenu-add-core-chart");
+        const item = page.getByTestId("wmenu-add-chart-demo");
         await expect(item).toBeVisible();
         const itemBox = await item.boundingBox();
         const stackBox = await stack.boundingBox();
@@ -281,10 +281,10 @@ test.describe("showcase mobile portrait", () => {
             .getByTestId("wsidebar-nav-typical-dashboard")
             .click();
         await expect(
-            page.getByTestId("core-grid-root").locator(".ag-row").first(),
+            page.getByTestId("grid-demo-root").locator(".ag-row").first(),
         ).toBeVisible({ timeout: 15000 });
         await page
-            .getByTestId("core-grid-root")
+            .getByTestId("grid-demo-root")
             .locator(".ag-row")
             .first()
             .locator('.ag-cell[col-id="reference"]')

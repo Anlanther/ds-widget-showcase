@@ -55,7 +55,7 @@ Follow [mobile-instructions.md](../.github/instructions/mobile-instructions.md) 
 ## Validation
 
 - `npm run lint:styles` runs stylelint for token-only values, no `@import` or `@extend`, no `!important` or deep selectors, and duplicate declaration checks.
-- `npm run test:visual` covers visual and mobile layout, and widget-local suites such as `npx nx run widgets-core-grid:e2e` and `npx nx run widgets-core-chart:e2e` cover grid and chart preview behavior.
+- `npm run test:visual` covers visual and mobile layout, and widget-local suites such as `npx nx run widgets-grid-demo:e2e` and `npx nx run widgets-chart-demo:e2e` cover grid and chart preview behavior.
 - Verify styling changes across token libraries, light and dark schemes, `sm`/`md`/`lg` density, keyboard focus, reduced motion, and coarse-pointer mobile viewports where interactive controls or overlays change.
 
 ## Adding a helper or primitive

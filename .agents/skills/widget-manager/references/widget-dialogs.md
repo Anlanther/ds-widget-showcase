@@ -7,7 +7,7 @@ Host dialog behavior, window frame rendering, validation, movement, close confir
 
 - Inject `HostCommandService` from `@interop/interop` and execute `HostCommandType.WidgetDialogOpen` with wire value `widget.openDialog`.
 - Do not add a new `InteropMessageType` for dialog opening and do not import or render the peer widget component.
-- Target the widget by its stable `WidgetMetadata.type`, for example `core-chart`, not by a placement ID or widget instance UUID.
+- Target the widget by its stable `WidgetMetadata.type`, for example `chart-demo`, not by a placement ID or widget instance UUID.
 - Pass an optional short `title`, an optional flat string `context` map of identifiers, an optional finite positive `size`, and optional boolean `movable` and `confirmClose` options. `movable` defaults to `true`; `confirmClose` defaults to `false`.
 - Keep context to stable identifier strings and bounded lengths. Never pass secrets, large payloads, holdings, ratings, exposures, or entitlements.
 - Check the returned `HostCommandResult`: when `ok` is false, surface `reason` through `host().onAction({ type: "notify", message: reason })` or an inline widget notice.
@@ -16,7 +16,7 @@ Host dialog behavior, window frame rendering, validation, movement, close confir
 ```ts
 const result = this.hostCommands.execute({
     type: HostCommandType.WidgetDialogOpen,
-    widgetType: "core-chart",
+    widgetType: "chart-demo",
     title: `Order ${order.reference}`,
     context: {
         orderId: order.id,

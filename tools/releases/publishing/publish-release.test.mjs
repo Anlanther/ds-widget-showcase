@@ -171,13 +171,13 @@ test("publish-release publishes, reuses, builds descriptors and reports failures
         assert.equal(first.status, 0, first.stderr);
         assert.match(
             first.stdout,
-            /\[releases\] Published core-chart@9\.9\.9 at /,
+            /\[releases\] Published chart-demo@9\.9\.9 at /,
         );
         const second = runCli(publishArgs);
         assert.equal(second.status, 0, second.stderr);
         assert.match(
             second.stdout,
-            /\[releases\] Reused core-chart@9\.9\.9 at /,
+            /\[releases\] Reused chart-demo@9\.9\.9 at /,
         );
         const built = runCli([
             "--project",
@@ -202,7 +202,7 @@ test("publish-release publishes, reuses, builds descriptors and reports failures
         assert.equal(built.status, 0, built.stderr);
         assert.match(
             built.stdout,
-            /\[releases\] Published core-grid@9\.9\.9 at /,
+            /\[releases\] Published grid-demo@9\.9\.9 at /,
         );
         const failed = runCli([
             "--descriptor",
@@ -219,7 +219,7 @@ test("publish-release publishes, reuses, builds descriptors and reports failures
         );
         assert.ok(
             failed.stderr.includes(
-                'Built widget assets for "core-chart" are missing at ',
+                'Built widget assets for "chart-demo" are missing at ',
             ),
         );
     });

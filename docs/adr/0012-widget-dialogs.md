@@ -71,9 +71,9 @@ Host contract `2.0.0` makes widget remotes content-only; the host owns the widge
 
 ### Example integration
 
-- Use `core-grid` as the example opener: clicking a non-action cell outside edit mode executes `HostCommandType.WidgetDialogOpen` to open `core-chart` with order identifiers.
-- Keep `core-grid` metadata unchanged because host command usage is not declared in `publishes`.
-- Use `core-chart` as the example target: read optional `host().dialog?.context`, label and scope chart presentation, render content normally without context, and keep `hostContractRange: "^2.0.0"`.
+- Use `grid-demo` as the example opener: clicking a non-action cell outside edit mode executes `HostCommandType.WidgetDialogOpen` to open `chart-demo` with order identifiers.
+- Keep `grid-demo` metadata unchanged because host command usage is not declared in `publishes`.
+- Use `chart-demo` as the example target: read optional `host().dialog?.context`, label and scope chart presentation, render content normally without context, and keep `hostContractRange: "^2.0.0"`.
 
 ## Alternatives considered
 

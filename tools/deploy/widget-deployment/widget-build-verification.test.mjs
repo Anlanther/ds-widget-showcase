@@ -34,20 +34,20 @@ function writeWidgetBuild(buildRoot, widgetType) {
 test("verifyWidgetBuildOutputs reports existing output paths", () => {
     withTempDirectory((tempRoot) => {
         const buildRoot = path.join(tempRoot, "build");
-        const creditDirectory = writeWidgetBuild(buildRoot, "core-chart");
-        writeWidgetBuild(buildRoot, "core-grid");
+        const creditDirectory = writeWidgetBuild(buildRoot, "chart-demo");
+        writeWidgetBuild(buildRoot, "grid-demo");
         const verified = verifyWidgetBuildOutputs({
             project: {
                 widgets: [
-                    { widgetType: "core-chart" },
-                    { widgetType: "core-grid" },
+                    { widgetType: "chart-demo" },
+                    { widgetType: "grid-demo" },
                 ],
             },
             buildRootPath: buildRoot,
         });
         assert.deepEqual(
             verified.map((item) => item.widget.widgetType),
-            ["core-chart", "core-grid"],
+            ["chart-demo", "grid-demo"],
         );
         assert.equal(verified[0].directory, creditDirectory);
     });
@@ -62,8 +62,8 @@ test("verifyWidgetBuildOutputs reports all missing output directories", () => {
                 verifyWidgetBuildOutputs({
                     project: {
                         widgets: [
-                            { widgetType: "core-chart" },
-                            { widgetType: "core-grid" },
+                            { widgetType: "chart-demo" },
+                            { widgetType: "grid-demo" },
                         ],
                     },
                     buildRootPath: buildRoot,
@@ -76,11 +76,11 @@ test("verifyWidgetBuildOutputs reports all missing output directories", () => {
                 );
                 assert.match(
                     error.message,
-                    /Built widget assets for "core-chart" are missing/,
+                    /Built widget assets for "chart-demo" are missing/,
                 );
                 assert.match(
                     error.message,
-                    /Built widget assets for "core-grid" are missing/,
+                    /Built widget assets for "grid-demo" are missing/,
                 );
                 return true;
             },

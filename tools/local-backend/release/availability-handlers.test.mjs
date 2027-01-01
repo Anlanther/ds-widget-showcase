@@ -25,7 +25,7 @@ test("widget availability writes reject non-object payloads before saving", asyn
                 state,
                 params: {
                     environment: "development",
-                    widgetType: "core-grid",
+                    widgetType: "grid-demo",
                 },
                 body: null,
             },
@@ -52,7 +52,7 @@ test("widget availability writes map authorization failures without saving", asy
                 state,
                 params: {
                     environment: "development",
-                    widgetType: "core-grid",
+                    widgetType: "grid-demo",
                 },
                 body: {
                     disabled: true,
@@ -81,7 +81,7 @@ test("widget availability writes update disabled entries and catalogue revisions
         "/api/environments/:environment/disabled-widgets/:widgetType";
     const params = {
         environment: "development",
-        widgetType: "core-grid",
+        widgetType: "grid-demo",
     };
     const disabled = await invokeReleaseRoute(routes, "PUT", path, {
         state,
@@ -98,7 +98,7 @@ test("widget availability writes update disabled entries and catalogue revisions
     assert.equal(disabled.body.disabledWidgets[0].environment, "development");
     assert.equal(
         disabled.body.disabledWidgets[0].widgetType,
-        "core-grid",
+        "grid-demo",
     );
     assert.equal(disabled.body.disabledWidgets[0].projectId, "showcase-examples");
     assert.equal(
@@ -112,7 +112,7 @@ test("widget availability writes update disabled entries and catalogue revisions
         "string",
     );
     assert.equal(disabled.body.audit.action, "disable");
-    assert.equal(disabled.body.audit.widgetType, "core-grid");
+    assert.equal(disabled.body.audit.widgetType, "grid-demo");
     assert.equal(disabled.body.audit.catalogueRevision, 2);
     assert.equal(store.saveCalls, 1);
 

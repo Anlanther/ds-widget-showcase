@@ -13,7 +13,7 @@ For directory and naming rules, see [repository-structure.md](./repository-struc
 | Workspace key        | `typical-dashboard`                           | Seed file or `uniqueWorkspaceKey()`        | Local backend catalog    |
 | Workspace ID         | `app:core-dashboard:typical-dashboard`        | `appWorkspaceId(appId, key)`               | Derived                  |
 | Shell tab ID         | `app:core-dashboard`                          | `appTabId(appId)`                          | Derived                  |
-| Widget type ID       | `core-grid`                                   | Widget metadata `./Metadata` `type` field  | Widget remote            |
+| Widget type ID       | `grid-demo`                                   | Widget metadata `./Metadata` `type` field  | Widget remote            |
 | Widget instance ID   | `<uuid>`                                      | `createWidgetUuid()` or seed fixture       | Per-user workspace       |
 | Dialog widget ID     | `dialog:<uuid>`                               | `WidgetDialogStore.open()`                 | Route-scoped dialog      |
 | Placement ID         | `a0000000-0000-4000-8000-000000000001`        | `createUuid()` or seed fixture             | Workspace widget state   |
@@ -62,7 +62,7 @@ Do not parse workspace IDs by splitting on every `:`; treat the full string as a
 
 ## Widget identities
 
-- A **widget type ID** is the `type` field of a widget remote's `./Metadata` expose, for example `core-grid` or `core-chart`. It is the stable key used for app workspace widget lists, access rules, widget lifecycle records, and collapse preferences.
+- A **widget type ID** is the `type` field of a widget remote's `./Metadata` expose, for example `grid-demo` or `chart-demo`. It is the stable key used for app workspace widget lists, access rules, widget lifecycle records, and collapse preferences.
 - A **widget instance ID** is the `metadata.uuid` of one placement inside a workspace, generated with `createWidgetUuid()` in [widget-layout.ts](../apps/showcase/src/app/features/workbench/state/workbench/widget-layout.ts) or supplied by a seed fixture. Multiple placements of the same widget type have different instance IDs.
 - A **synthetic dialog widget ID** is an ephemeral `dialog:<uuid>` identity created for one host-owned widget dialog instance. It is passed as `host().widgetId` to the dialog target, is never reused for a workspace placement, and is discarded when the dialog closes.
 - A **placement ID** is a per-user workspace widget instance ID generated with `createWidgetUuid()` in [widget-layout.ts](../apps/showcase/src/app/features/workbench/state/workbench/widget-layout.ts) or supplied by a seed fixture.

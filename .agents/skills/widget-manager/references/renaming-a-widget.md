@@ -35,7 +35,7 @@ Change all of these together:
 
 ## 4. Rename test IDs and scope
 
-- Rename the widget test ID scope from `<old>` to `<new>` when `<new>` is at most 10 characters, matching the sibling `core-grid` convention.
+- Rename the widget test ID scope from `<old>` to `<new>` when `<new>` is at most 10 characters, matching the sibling `grid-demo` convention.
 - Update component host metadata, template `data-test` and `testId` values, and dynamic IDs built in TS such as `<new>-conversation-<id>`.
 - Update the Scope IDs table in `.github/instructions/test-ids-instructions.md` and the Test IDs section of the widget docs.
 - Keep shared library scopes such as `wkchat` unchanged.

@@ -30,7 +30,7 @@ Widget-local Playwright suites live beside the widget under `apps/widgets/<domai
 
 Direct Playwright is the standard for widget-local browser tests.
 Widget-local suites run against the widget standalone preview through the local widget gateway.
-`widgets-core-grid` in `apps/widgets/core/data-display/core-grid` is the reference implementation.
+`widgets-grid-demo` in `apps/widgets/core/data-display/grid-demo` is the reference implementation.
 Do not use Gherkin or add a BDD layer.
 Write one user-visible behaviour per test with a name that describes the outcome, and keep arrange, act and assert visible in the test body without a custom scenario abstraction.
 
@@ -63,7 +63,7 @@ The config starts only the local widget gateway and that widget dev server, and 
 - The standalone preview renders the widget through `WidgetPreviewShell` with `WidgetStateService` and no persistence handler, so widget state is session-only and resets on page load.
 - The preview passes a fixed preview host identity (`widgetId`, `workspaceId` and `appId` set to `"preview"`) and has no initial-state injection or URL query seam.
 - Create widget state and simulated failures through UI actions, existing product controls and documented mock service options instead of test-only branches.
-- In-memory mock services are cold Observables with random 1 to 3 second latency and make no HTTP requests, so `page.route` cannot control them; use existing mock service fixtures and product controls such as Core Grid's simulate save failure and simulate query failure toggles.
+- In-memory mock services are cold Observables with random 1 to 3 second latency and make no HTTP requests, so `page.route` cannot control them; use existing mock service fixtures and product controls such as Grid Demo's simulate save failure and simulate query failure toggles.
 - Use Playwright `page.route` only for widgets that make real HTTP requests.
 - Do not add lifecycle monkey-patching, test-only production branches or a new preview state-injection seam; when a required behaviour has no existing seam, report the gap and propose the smallest explicit seam.
 - Use Playwright auto-waiting and the existing mock service latency; do not use brittle fixed sleeps.

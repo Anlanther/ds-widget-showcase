@@ -7,9 +7,9 @@
 /configuration/projects/showcase-examples.json @showcase/team-core
 /apps/widgets/core/collaboration/core-chat/ @showcase/team-core
 /apps/widgets/core/data-discovery/core-filter/ @showcase/team-core
-/apps/widgets/core/data-display/core-chart/ @showcase/team-core
+/apps/widgets/core/data-display/chart-demo/ @showcase/team-core
 /apps/widgets/core/data-display/core-doc-viewer/ @showcase/team-core
-/apps/widgets/core/data-display/core-grid/ @showcase/team-core
+/apps/widgets/core/data-display/grid-demo/ @showcase/team-core
 /apps/widgets/core/diagnostics/showcase-console/ @showcase/team-core
 /apps/widgets/core/messaging/message-logger/ @showcase/team-core
 /apps/widgets/core/messaging/receive-message/ @showcase/team-core

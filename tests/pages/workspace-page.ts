@@ -55,7 +55,7 @@ export class WorkspacePage {
         await this.page.getByTestId("apps-grid").getByTestId("app-card-core-dashboard").click();
         await this.page.getByTestId("wsidebar-nav-typical-dashboard").click();
         await expect(
-            this.page.getByTestId("core-grid-root").locator(".ag-row").first(),
+            this.page.getByTestId("grid-demo-root").locator(".ag-row").first(),
         ).toBeVisible({ timeout: 15000 });
     }
 

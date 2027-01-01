@@ -31,7 +31,7 @@ test.describe("showcase console", () => {
         await consolePage.selectWorkspace("Typical Dashboard");
         await consolePage.openApp();
         await expect(page).toHaveURL(/\/core-dashboard$/);
-        await expect(page.getByTestId("core-grid-root")).toBeVisible();
+        await expect(page.getByTestId("grid-demo-root")).toBeVisible();
         await expect(
             page.getByTestId("wsidebar-nav-typical-dashboard"),
         ).toHaveAttribute("aria-current", "page");
@@ -142,6 +142,6 @@ test.describe("showcase console", () => {
         await expect(
             page.getByTestId("wsidebar-nav-typical-dashboard"),
         ).toHaveAttribute("aria-current", "page");
-        await expect(page.getByTestId("core-grid-root")).toBeVisible();
+        await expect(page.getByTestId("grid-demo-root")).toBeVisible();
     });
 });

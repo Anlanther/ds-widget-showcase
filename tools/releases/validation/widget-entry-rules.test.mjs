@@ -15,8 +15,8 @@ const HOST_PROFILE = {
 
 function metadata(overrides = {}) {
     return {
-        type: "core-chart",
-        name: "Core Chart",
+        type: "chart-demo",
+        name: "Chart Demo",
         description: "Description",
         category: "Research",
         icon: "target",
@@ -77,7 +77,7 @@ test("validates capabilities, host compatibility and inventory alignment", () =>
         widgets: [
             {
                 projectId: "showcase-examples",
-                container: "widgets_core_chart",
+                container: "widgets_chart_demo",
                 metadata: metadata(),
             },
         ],
@@ -87,13 +87,13 @@ test("validates capabilities, host compatibility and inventory alignment", () =>
         validateInventoryAlignment(
             {
                 projectId: "showcase-examples",
-                container: "widgets_core_chart",
+                container: "widgets_chart_demo",
                 ...metadata(),
             },
             {
                 projectId: "showcase-examples",
-                widgetType: "core-chart",
-                container: "widgets_core_chart",
+                widgetType: "chart-demo",
+                container: "widgets_chart_demo",
                 registry: new Map([["showcase-examples", {}]]),
                 inventory,
             },
@@ -108,7 +108,7 @@ test("validates capabilities, host compatibility and inventory alignment", () =>
         },
         {
             projectId: "other-project",
-            widgetType: "core-chart",
+            widgetType: "chart-demo",
             container: "other_container",
             registry: new Map(),
             inventory,
@@ -116,8 +116,8 @@ test("validates capabilities, host compatibility and inventory alignment", () =>
     );
     for (const expected of [
         'projectId "other-project" is not registered in configuration/projects.',
-        'container must match the inventory container "widgets_core_chart".',
-        'widget entry name must match widget metadata ("Core Chart").',
+        'container must match the inventory container "widgets_chart_demo".',
+        'widget entry name must match widget metadata ("Chart Demo").',
         'message "unknown.v1" is not in the interop message catalog.',
     ]) {
         assert.ok(mismatched.includes(expected), expected);
@@ -185,7 +185,7 @@ test("validates widget entry fields, remote entries and metadata", () => {
         ],
         ["http://[", "remoteEntry must be an absolute URL."],
         [
-            "https://unapproved.example.com/releases/widgets/showcase-examples/core-chart/1.0.0/remoteEntry.js",
+            "https://unapproved.example.com/releases/widgets/showcase-examples/chart-demo/1.0.0/remoteEntry.js",
             'remoteEntry origin "https://unapproved.example.com" is not in the approved remote origins.',
         ],
     ]) {
@@ -193,7 +193,7 @@ test("validates widget entry fields, remote entries and metadata", () => {
             validateWidgetReleaseEntry(
                 { ...entry, remoteEntry },
                 options,
-            ).includes(`core-chart@1.0.0: ${expected}`),
+            ).includes(`chart-demo@1.0.0: ${expected}`),
             expected,
         );
     }
@@ -207,12 +207,12 @@ test("validates widget entry fields, remote entries and metadata", () => {
     );
     assert.ok(
         metadataErrors.includes(
-            'core-chart@1.0.0: widget entry name must match widget metadata ("Core Chart").',
+            'chart-demo@1.0.0: widget entry name must match widget metadata ("Chart Demo").',
         ),
     );
     assert.ok(
         metadataErrors.includes(
-            'core-chart@1.0.0: message "unknown.message.v1" is not in the interop message catalog.',
+            'chart-demo@1.0.0: message "unknown.message.v1" is not in the interop message catalog.',
         ),
     );
 });

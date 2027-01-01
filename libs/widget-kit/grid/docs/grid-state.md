@@ -61,7 +61,7 @@ Create a `GridStateController` when the grid is ready:
 protected initialState = computed(() =>
     initialGridStateFromSnapshot(
         this.widgetStateService.stateFor(this.gridKey()),
-        CORE_GRID_COLUMN_IDS,
+        GRID_DEMO_COLUMN_IDS,
     ),
 );
 

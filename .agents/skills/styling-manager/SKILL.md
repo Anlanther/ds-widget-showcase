@@ -97,7 +97,7 @@ Export new helpers through `scss/_index.scss`, document them in the package docs
     npx nx run-many -t lint -p <affected-projects>
     npx nx run-many -t build -p <affected-projects>
     ```
-2. When styles affect showcase or widgets, verify the visual matrix in a browser or with the visual suite, including `npx nx run widgets-core-grid:e2e` for widget grid theming and pagination parity, `npx nx run widgets-core-chart:e2e` for chart theming and responsive sizing, and `tests/widgets/core-grid.spec.ts` / `tests/widgets/core-chart.spec.ts` for showcase persisted widget state:
+2. When styles affect showcase or widgets, verify the visual matrix in a browser or with the visual suite, including `npx nx run widgets-grid-demo:e2e` for widget grid theming and pagination parity, `npx nx run widgets-chart-demo:e2e` for chart theming and responsive sizing, and `tests/widgets/grid-demo.spec.ts` / `tests/widgets/chart-demo.spec.ts` for showcase persisted widget state:
     ```sh
     npm run test:visual
     ```

@@ -136,7 +136,7 @@ test("promotion updates one project pointer and catalogue", () => {
     assert.equal(promoted.catalogue.catalogueRevision, 2);
     assert.equal(
         promoted.catalogue.entries.find(
-            (entry) => entry.widgetType === "core-grid",
+            (entry) => entry.widgetType === "grid-demo",
         ).version,
         "1.1.0",
     );
@@ -244,7 +244,7 @@ test("rollback restores only the failed project and validates the transition", (
     assert.equal(rolledBack.pointer.revision, 3);
     assert.equal(
         rolledBack.catalogue.entries.find(
-            (entry) => entry.widgetType === "core-grid",
+            (entry) => entry.widgetType === "grid-demo",
         ).version,
         "1.2.0",
     );

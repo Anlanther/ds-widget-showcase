@@ -7,11 +7,11 @@ import {
 } from "./widget-selection.mjs";
 
 const ALL_CORE_WIDGETS = [
-    "core-chart",
+    "chart-demo",
     "core-chat",
     "core-doc-viewer",
     "core-filter",
-    "core-grid",
+    "grid-demo",
     "message-logger",
     "receive-message",
     "send-message",
@@ -42,21 +42,21 @@ test("selects widgets by domain, project, widget group and widget tokens", () =>
         ALL_CORE_WIDGETS,
     );
     assert.deepEqual(widgetTypes(select({ widgetGroup: "data-display" })), [
-        "core-chart",
+        "chart-demo",
         "core-doc-viewer",
-        "core-grid",
+        "grid-demo",
     ]);
-    assert.deepEqual(widgetTypes(select({ widget: "core-grid" })), [
-        "core-grid",
+    assert.deepEqual(widgetTypes(select({ widget: "grid-demo" })), [
+        "grid-demo",
     ]);
-    assert.deepEqual(widgetTypes(select({ widget: "widgets_core_grid" })), [
-        "core-grid",
+    assert.deepEqual(widgetTypes(select({ widget: "widgets_grid_demo" })), [
+        "grid-demo",
     ]);
-    assert.deepEqual(widgetTypes(select({ widget: "widgets-core-grid" })), [
-        "core-grid",
+    assert.deepEqual(widgetTypes(select({ widget: "widgets-grid-demo" })), [
+        "grid-demo",
     ]);
-    assert.deepEqual(widgetTypes(select({ widget: "core-chart" })), [
-        "core-chart",
+    assert.deepEqual(widgetTypes(select({ widget: "chart-demo" })), [
+        "chart-demo",
     ]);
 });
 
@@ -85,14 +85,14 @@ test("selection unions populated selectors, deduplicates and sorts deterministic
     const unionResult = select({
         domain: "core",
         project: "showcase-examples",
-        widget: "core-grid",
+        widget: "grid-demo",
     });
     assert.deepEqual(widgetTypes(unionResult), ALL_CORE_WIDGETS);
     assert.deepEqual(projectIds(unionResult), ["showcase-examples"]);
 
     const deduplicated = select({
         domain: "core",
-        widget: "core-grid",
+        widget: "grid-demo",
         app: "core-dashboard",
     });
     assert.deepEqual(widgetTypes(deduplicated), ALL_CORE_WIDGETS);
@@ -199,14 +199,14 @@ test("groups selected widgets into per-project matrix entries", () => {
         ALL_CORE_WIDGETS,
     );
     assert.deepEqual(projects[0].widgets[0], {
-        widgetType: "core-chart",
-        widgetName: "core-chart",
-        nxProjectName: "widgets-core-chart",
-        container: "widgets_core_chart",
+        widgetType: "chart-demo",
+        widgetName: "chart-demo",
+        nxProjectName: "widgets-chart-demo",
+        container: "widgets_chart_demo",
         widgetGroup: "data-display",
         domainId: "core",
-        sourceDirectory: "apps/widgets/core/data-display/core-chart",
-        buildOutputPath: "dist/apps/widgets/core-chart/browser",
+        sourceDirectory: "apps/widgets/core/data-display/chart-demo",
+        buildOutputPath: "dist/apps/widgets/chart-demo/browser",
         version: "1.4.0",
         proposedReleaseId: "showcase-examples-1.4.0",
     });

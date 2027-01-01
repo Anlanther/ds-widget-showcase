@@ -42,14 +42,14 @@ export const MESSAGE_LOGGER_FIXTURE_MESSAGES: readonly InteropMessageEnvelope[] 
         {
             type: InteropMessageType.CoreDemo,
             payload: {
-                source: "core-grid",
+                source: "grid-demo",
                 topic: "cell-action",
                 detail: 'Grid action "broadcast" on ORD-2026-1001',
             },
             sender: {
                 appId: "core-dashboard",
                 workspaceId: "widget-showcase-interactions",
-                widgetId: "core-grid-1",
+                widgetId: "grid-demo-1",
             },
             sentAt: 1765900920000,
         },

@@ -46,8 +46,8 @@ test.describe("widget frame configuration", () => {
 
     test.beforeAll(async () => {
         await waitForWidgetRemotes([
-            "widgets_core_grid",
-            "widgets_core_chart",
+            "widgets_grid_demo",
+            "widgets_chart_demo",
             "widgets_send_message",
             "widgets_receive_message",
             "widgets_message_logger",
@@ -66,10 +66,10 @@ test.describe("widget frame configuration", () => {
         );
         const chartItem = gridster
             .locator('[data-test="wsgrid-item"]')
-            .filter({ has: page.getByTestId("core-chart-root") });
+            .filter({ has: page.getByTestId("chart-demo-root") });
         const gridItem = gridster
             .locator('[data-test="wsgrid-item"]')
-            .filter({ has: page.getByTestId("core-grid-root") });
+            .filter({ has: page.getByTestId("grid-demo-root") });
         await expect(chartItem).toHaveCount(1);
         await expect(gridItem).toHaveCount(1);
 
@@ -121,20 +121,20 @@ test.describe("widget frame configuration", () => {
         expect(gridStyles.backgroundColor).not.toBe(TRANSPARENT);
 
         await expect
-            .poll(() => readFrameOverride(page, workspaceId, "core-chart"))
+            .poll(() => readFrameOverride(page, workspaceId, "chart-demo"))
             .toEqual({
                 hideHeader: true,
                 transparentBackground: true,
             });
         await expect
-            .poll(() => readFrameOverride(page, workspaceId, "core-grid"))
+            .poll(() => readFrameOverride(page, workspaceId, "grid-demo"))
             .toBeUndefined();
 
         await page.evaluate(async () => {
             const response = await fetch("/api/me/widget-collapse", {
                 method: "PUT",
                 headers: { "content-type": "application/json" },
-                body: JSON.stringify({ "core-chart": true }),
+                body: JSON.stringify({ "chart-demo": true }),
             });
             if (!response.ok) {
                 throw new Error("Could not save collapse preferences.");
@@ -144,7 +144,7 @@ test.describe("widget frame configuration", () => {
         await page.reload();
         await page.getByTestId("wsidebar-nav-typical-dashboard").click();
         await expect(
-            page.locator('[data-test="core-chart-root"]:visible'),
+            page.locator('[data-test="chart-demo-root"]:visible'),
         ).toHaveCount(1, { timeout: 20000 });
         await expect(chartShell).toHaveAttribute("data-headerless", "true");
         await expect(chartShell).not.toHaveAttribute("data-collapsed", "true");
@@ -162,7 +162,7 @@ test.describe("widget frame configuration", () => {
                         string,
                         boolean
                     >;
-                    return payload["core-chart"] === true;
+                    return payload["chart-demo"] === true;
                 }),
             )
             .toBe(true);
@@ -170,7 +170,7 @@ test.describe("widget frame configuration", () => {
         await page.setViewportSize({ width: 800, height: 900 });
         const stackItem = page
             .locator(`${ACTIVE_GRID} [data-test="wsgrid-stack-item"]`)
-            .filter({ has: page.getByTestId("core-chart-root") });
+            .filter({ has: page.getByTestId("chart-demo-root") });
         await expect(stackItem).toBeVisible();
         await expect(stackItem.getByTestId("wframe-shell")).toHaveAttribute(
             "data-headerless",
@@ -192,7 +192,7 @@ test.describe("widget frame configuration", () => {
         );
         const chartItem = gridster
             .locator('[data-test="wsgrid-item"]')
-            .filter({ has: page.getByTestId("core-chart-root") });
+            .filter({ has: page.getByTestId("chart-demo-root") });
         await expect(chartItem).toHaveCount(1);
         await expect(chartItem).not.toHaveAttribute("data-maximized", "true");
         await chartItem
@@ -216,7 +216,7 @@ test.describe("widget frame configuration", () => {
         await expect(floatingRestore).toBeVisible();
         await expect(floatingRestore.locator("button")).toHaveAttribute(
             "aria-label",
-            "Restore Core Chart",
+            "Restore Chart Demo",
         );
         await expect(chartItem.getByTestId("wframe-content")).toBeVisible();
         await floatingRestore.locator("button").click();

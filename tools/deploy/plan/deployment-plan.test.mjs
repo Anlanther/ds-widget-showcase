@@ -3,22 +3,22 @@ import test from "node:test";
 import { buildWidgetDeploymentPlan } from "./deployment-plan.mjs";
 
 const ALL_CORE_WIDGETS = [
-    "core-chart",
+    "chart-demo",
     "core-chat",
     "core-doc-viewer",
     "core-filter",
-    "core-grid",
+    "grid-demo",
     "message-logger",
     "receive-message",
     "send-message",
     "showcase-console",
 ];
 const ALL_CORE_NX_PROJECTS = [
-    "widgets-core-chart",
+    "widgets-chart-demo",
     "widgets-core-chat",
     "widgets-core-doc-viewer",
     "widgets-core-filter",
-    "widgets-core-grid",
+    "widgets-grid-demo",
     "widgets-message-logger",
     "widgets-receive-message",
     "widgets-send-message",

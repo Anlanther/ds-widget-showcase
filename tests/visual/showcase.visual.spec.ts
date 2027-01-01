@@ -62,7 +62,7 @@ test.describe("showcase visual baseline", () => {
         await authorizePage.signIn();
         await page.goto(APP_URLS.coreDashboard);
         await page.getByTestId("wsidebar-nav-typical-dashboard").click();
-        await expect(page.getByTestId("core-grid-root")).toBeVisible();
+        await expect(page.getByTestId("grid-demo-root")).toBeVisible();
         await expect(page.getByTestId("wframe-loading")).toHaveCount(0);
         await expect(page).toHaveScreenshot(
             "core-dashboard-typical-workspace.png",

@@ -16,10 +16,10 @@ The table is ordered by dev server port, matching the generated development mani
 | Send Message     | `send-message`     | `widgets-send-message`     | `core` | `showcase-examples` | `messaging`      | `widgets_send_message`     | `4202`          | `core/messaging/send-message`       |
 | Message Logger   | `message-logger`   | `widgets-message-logger`   | `core` | `showcase-examples` | `messaging`      | `widgets_message_logger`   | `4203`          | `core/messaging/message-logger`     |
 | Showcase Console | `showcase-console` | `widgets-showcase-console` | `core` | `showcase-examples` | `diagnostics`    | `widgets_showcase_console` | `4204`          | `core/diagnostics/showcase-console` |
-| Core Grid        | `core-grid`        | `widgets-core-grid`        | `core` | `showcase-examples` | `data-display`   | `widgets_core_grid`        | `4205`          | `core/data-display/core-grid`       |
+| Grid Demo        | `grid-demo`        | `widgets-grid-demo`        | `core` | `showcase-examples` | `data-display`   | `widgets_grid_demo`        | `4205`          | `core/data-display/grid-demo`       |
 | Core Filter      | `core-filter`      | `widgets-core-filter`      | `core` | `showcase-examples` | `data-discovery` | `widgets_core_filter`      | `4206`          | `core/data-discovery/core-filter`   |
 | Core Chat        | `core-chat`        | `widgets-core-chat`        | `core` | `showcase-examples` | `collaboration`  | `widgets_core_chat`        | `4207`          | `core/collaboration/core-chat`      |
-| Core Chart       | `core-chart`       | `widgets-core-chart`       | `core` | `showcase-examples` | `data-display`   | `widgets_core_chart`       | `4208`          | `core/data-display/core-chart`      |
+| Chart Demo       | `chart-demo`       | `widgets-chart-demo`       | `core` | `showcase-examples` | `data-display`   | `widgets_chart_demo`       | `4208`          | `core/data-display/chart-demo`      |
 | Core Doc Viewer  | `core-doc-viewer`  | `widgets-core-doc-viewer`  | `core` | `showcase-examples` | `data-display`   | `widgets_core_doc_viewer`  | `4213`          | `core/data-display/core-doc-viewer` |
 
 ## How local serving works
@@ -95,10 +95,10 @@ The best default for automated testing is to let Playwright start and reuse the 
 | Update changed visual snapshots    | `npm run test:visual:update`                                                              |
 | Test widgets and interop           | `npm run test:visual -- tests/interop/interop.spec.ts tests/widgets/widget-state.spec.ts` |
 
-| Test core grid, chart and state | `npm run test:visual -- tests/widgets/core-grid.spec.ts tests/widgets/core-chart.spec.ts tests/widgets/widget-state.spec.ts` |
+| Test grid and chart demo state | `npm run test:visual -- tests/widgets/grid-demo.spec.ts tests/widgets/chart-demo.spec.ts tests/widgets/widget-state.spec.ts` |
 | Test the showcase shell and apps | `npm run test:visual -- tests/shell/workbench-layout.spec.ts tests/catalog/app-catalog.spec.ts` |
 | Test mobile layouts | `npm run test:visual -- tests/shell/mobile.spec.ts` |
-| Run widget-local end-to-end tests | `npx nx run widgets-core-grid:e2e` |
+| Run widget-local end-to-end tests | `npx nx run widgets-grid-demo:e2e` |
 | Test versioned release loading | `npm run test:release` |
 | Validate ports, projects and docs | `npx nx run ports:check && npx nx run projects:check && npm run docs:check` |
 

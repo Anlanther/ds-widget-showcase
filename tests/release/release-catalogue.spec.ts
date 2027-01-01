@@ -33,7 +33,7 @@ test.describe("autonomous widget releases", () => {
         const catalogue = await fetchCatalogue(page);
         expect(catalogue.environment).toBe("development");
         expect(catalogue.catalogueRevision).toBe(1);
-        for (const widgetType of ["core-filter", "core-grid", "core-chart"]) {
+        for (const widgetType of ["core-filter", "grid-demo", "chart-demo"]) {
             expect(
                 catalogue.entries.find(
                     (entry) => entry.widgetType === widgetType,
@@ -48,8 +48,8 @@ test.describe("autonomous widget releases", () => {
         expect(remoteRequests).toEqual(
             expect.arrayContaining([
                 "http://localhost:4300/releases/widgets/showcase-examples/core-filter/1.2.0/remoteEntry.js",
-                "http://localhost:4300/releases/widgets/showcase-examples/core-grid/1.2.0/remoteEntry.js",
-                "http://localhost:4300/releases/widgets/showcase-examples/core-chart/1.2.0/remoteEntry.js",
+                "http://localhost:4300/releases/widgets/showcase-examples/grid-demo/1.2.0/remoteEntry.js",
+                "http://localhost:4300/releases/widgets/showcase-examples/chart-demo/1.2.0/remoteEntry.js",
             ]),
         );
         expect(

@@ -11,7 +11,7 @@ data-test="<scope>-<target>"</target></scope>
 - `<scope>` identifies the owning shell area, showcase feature, shared shell, or widget. It is globally distinct and at most 10 characters long.
 - `<target>` identifies the element purpose or stable item key, such as `heading`, `empty-state`, `open-button`, `save-button`, `input-title`, `row-<stable-id>`, `tab-<stable-id>`, or `option-<stable-id>`.
 - Values are stable strings. Never include indexes, counts, visible text, or localized copy.
-- List items append a stable model ID or enum key in kebab-case, for example `app-card-core-dashboard` or `wmenu-add-core-grid`.
+- List items append a stable model ID or enum key in kebab-case, for example `app-card-core-dashboard` or `wmenu-add-grid-demo`.
 - A component template uses unique values for its own elements. When the same component or widget renders multiple times, scope tests with an ancestor test ID instead of making every nested value globally unique.
 
 ## Scope table
@@ -39,8 +39,8 @@ Use the existing scope for an owner. Add a new short alias to this table when an
 | `wframe`     | Shared widget frame                                |
 | `wgrid`      | Shared widget-kit grid cells, tooltips, overlays   |
 | `wkchart`    | Shared widget-kit chart component                  |
-| `core-grid`  | Core Grid widget                                   |
-| `core-chart` | Core Chart widget                                  |
+| `grid-demo`  | Grid Demo widget                                   |
+| `chart-demo` | Chart Demo widget                                  |
 | `cfilter`    | Core Filter widget                                 |
 | `sendmsg`    | Send Message widget                                |
 | `recvmsg`    | Receive Message widget                             |
@@ -79,7 +79,7 @@ await page
     .getByTestId("apps-directory")
     .getByTestId("app-card-core-dashboard")
     .click();
-await page.getByTestId("wmenu-add-core-grid").click();
+await page.getByTestId("wmenu-add-grid-demo").click();
 await page.getByTestId("sconsole-message").locator("input").fill("Hello");
 ```
 

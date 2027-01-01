@@ -72,7 +72,7 @@ graph TD
 Choose controls by navigation and state intent rather than appearance:
 
 - Use `ds-tabs` for peer content destinations or page-level sections that switch the main content region, where the selection is navigational and usually route-addressable or shell-tab state, such as the shell tabs and the Apps page Directory and My apps views.
-- Use `ds-button-toggle-group` for a mutually exclusive local mode or presentation choice inside one widget or toolbar where the destination does not change and the state is component-local, such as the Core Grid editable and server-paged grid modes.
+- Use `ds-button-toggle-group` for a mutually exclusive local mode or presentation choice inside one widget or toolbar where the destination does not change and the state is component-local, such as the Grid Demo editable and server-paged grid modes.
 - Use `ds-button` for commands and actions such as Edit, Cancel, Send, New app, Clear filters, or Browse apps, or for an independent toggle with `pressed`.
 - Use filter controls (`ds-chip-list`, `ds-select`, `ds-input`) to narrow a collection or data set, not to switch views.
 

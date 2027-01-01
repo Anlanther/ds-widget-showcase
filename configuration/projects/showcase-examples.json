@@ -59,14 +59,14 @@
       "tier": "impacted"
     },
     {
-      "suiteId": "widgets-core-grid",
-      "specs": ["tests/widgets/core-grid.spec.ts"],
+      "suiteId": "widgets-grid-demo",
+      "specs": ["tests/widgets/grid-demo.spec.ts"],
       "config": "root",
       "tier": "impacted"
     },
     {
-      "suiteId": "widgets-core-chart",
-      "specs": ["tests/widgets/core-chart.spec.ts"],
+      "suiteId": "widgets-chart-demo",
+      "specs": ["tests/widgets/chart-demo.spec.ts"],
       "config": "root",
       "tier": "impacted"
     },
@@ -133,10 +133,10 @@
       "supportedConsumers": ["showcase-examples"],
       "compatibilityWindow": "Two minor releases",
       "consumerValidation": [
-        "npx nx run-many -t lint,build -p widget-kit-grid,widgets-core-grid,showcase --skip-nx-cache",
-        "npx nx run widgets-core-grid:e2e"
+        "npx nx run-many -t lint,build -p widget-kit-grid,widgets-grid-demo,showcase --skip-nx-cache",
+        "npx nx run widgets-grid-demo:e2e"
       ],
-      "consumerSuites": ["tests/widgets/core-grid.spec.ts"]
+      "consumerSuites": ["tests/widgets/grid-demo.spec.ts"]
     },
     {
       "package": "@widget-kit/chart",
@@ -146,10 +146,10 @@
       "supportedConsumers": ["showcase-examples"],
       "compatibilityWindow": "Two minor releases",
       "consumerValidation": [
-        "npx nx run-many -t lint,build -p widget-kit-chart,widgets-core-chart,showcase --skip-nx-cache",
-        "npx nx run widgets-core-chart:e2e"
+        "npx nx run-many -t lint,build -p widget-kit-chart,widgets-chart-demo,showcase --skip-nx-cache",
+        "npx nx run widgets-chart-demo:e2e"
       ],
-      "consumerSuites": ["tests/widgets/core-chart.spec.ts"]
+      "consumerSuites": ["tests/widgets/chart-demo.spec.ts"]
     },
     {
       "package": "@widget-kit/chat",

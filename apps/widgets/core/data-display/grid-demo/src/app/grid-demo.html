@@ -1,0 +1,96 @@
+<app-widget-content>
+    <div class="grid-demo__layout" data-test="grid-demo-layout">
+        <div class="grid-demo__toolbar" data-test="grid-demo-toolbar">
+            <ds-button-toggle-group
+                size="sm"
+                ariaLabel="Grid mode"
+                [allowDeselect]="false"
+                [options]="modeOptions"
+                [value]="store.mode()"
+                (changed)="onModeChange($event)"
+            />
+            <ds-checkbox
+                size="sm"
+                data-test="grid-demo-simulate-query-failure"
+                label="Simulate query failure"
+                [checked]="store.simulateQueryFailure()"
+                (checkedChange)="store.setSimulateQueryFailure($event)"
+            />
+            <span class="grid-demo__spacer"></span>
+            @if (store.mode() === 'editable') { @if (store.editMode()) {
+            <ds-button
+                size="sm"
+                variant="ghost"
+                data-test="grid-demo-cancel"
+                [disabled]="store.editController.saving()"
+                (clicked)="store.cancelEdit()"
+            >
+                Cancel
+            </ds-button>
+            <ds-button
+                size="sm"
+                variant="primary"
+                data-test="grid-demo-send"
+                [disabled]="
+                        !store.editController.dirty() ||
+                        store.editController.saving()
+                    "
+                [loading]="store.editController.saving()"
+                (clicked)="store.sendEdit()"
+            >
+                Send ({{ store.editController.pendingCount() }})
+            </ds-button>
+            } @else {
+            <ds-button
+                size="sm"
+                variant="secondary"
+                data-test="grid-demo-edit"
+                (clicked)="store.startEdit()"
+            >
+                Edit
+            </ds-button>
+            } }
+        </div>
+
+        @if (store.mode() === 'editable') { @if (store.ordersLoading()) {
+        <ds-empty-state
+            data-test="grid-demo-loading"
+            [fill]="true"
+            [framed]="true"
+            [loading]="true"
+            loadingLabel="Loading mock orders"
+            heading="Grid Demo"
+            description="Loading mock orders..."
+        />
+        } @else if (store.ordersError(); as error) {
+        <ds-empty-state
+            data-test="grid-demo-orders-error"
+            [fill]="true"
+            [framed]="true"
+            icon="alert-triangle"
+            tone="danger"
+            heading="Orders unavailable"
+            [description]="error"
+        >
+            <ds-button
+                variant="secondary"
+                size="sm"
+                data-test="grid-demo-orders-retry"
+                (clicked)="store.retryOrders()"
+            >
+                Retry
+            </ds-button>
+        </ds-empty-state>
+        } @else {
+        <app-grid-demo-editable-grid
+            data-test="grid-demo-editable"
+            [gridContext]="gridContext"
+        />
+        } } @else {
+        <app-grid-demo-server-grid
+            data-test="grid-demo-server"
+            [gridContext]="gridContext"
+        />
+        }
+    </div>
+</app-widget-content>

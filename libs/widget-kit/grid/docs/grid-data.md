@@ -126,5 +126,5 @@ Host applications may continue to use `rxResource()`.
 
 ## Reference implementation
 
-The core grid widget demonstrates both data modes: a client-side paginated editable grid and a Community server-paged, server-filtered, server-sorted grid backed by `CoreDemoService.listOrdersPage()`.
-See [core-grid.md](../../../../apps/widgets/core/data-display/core-grid/docs/core-grid.md) and [core-demo-service.md](../../../../libs/core-demo-service/docs/core-demo-service.md).
+The grid demo widget demonstrates both data modes: a client-side paginated editable grid and a Community server-paged, server-filtered, server-sorted grid backed by `CoreDemoService.listOrdersPage()`.
+See [grid-demo.md](../../../../apps/widgets/core/data-display/grid-demo/docs/grid-demo.md) and [core-demo-service.md](../../../../libs/core-demo-service/docs/core-demo-service.md).

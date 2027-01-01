@@ -12,7 +12,7 @@ export interface AlertMessagePayload {
     readonly text: string;
 }
 
-export type CoreDemoSource = "core-grid" | "core-chart";
+export type CoreDemoSource = "grid-demo" | "chart-demo";
 
 export interface CoreDemoPayload {
     readonly source: CoreDemoSource;
@@ -25,7 +25,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isCoreDemoSource(value: unknown): value is CoreDemoSource {
-    return value === "core-grid" || value === "core-chart";
+    return value === "grid-demo" || value === "chart-demo";
 }
 
 export function isCoreDemoPayload(value: unknown): value is CoreDemoPayload {

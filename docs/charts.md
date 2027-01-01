@@ -46,16 +46,16 @@ Use `createDsChartDateTimeLabelFormatter(format)` from `@widget-kit/chart` for d
 `chartStateKey()`, `ChartStateController` and the generic `WidgetStateService` persist series visibility, pie point visibility and x-axis zoom per placement.
 See [chart state](../libs/widget-kit/chart/docs/charts-state.md) for controller lifecycle and payload rules.
 
-## Core Chart widget
+## Chart Demo widget
 
-`apps/widgets/core/data-display/core-chart` demonstrates the toolkit with Order flow (area), Quote volume (column) and Order mix (donut) modes.
+`apps/widgets/core/data-display/chart-demo` demonstrates the toolkit with Order flow (area), Quote volume (column) and Order mix (donut) modes.
 It reuses `CoreDemoService` and `InstrumentService`, persists the selected mode and per-mode chart state, and publishes selected chart points through interop.
-The seeded `core-dashboard` app places `core-chart` alongside `core-filter` and `core-grid` in its `typical-dashboard` workspace.
+The seeded `core-dashboard` app places `chart-demo` alongside `core-filter` and `grid-demo` in its `typical-dashboard` workspace.
 
 ## Documentation map
 
 - [Chart toolkit docs](../libs/widget-kit/chart/docs/index.md)
 - [Chart theming and licensing](../libs/widget-kit/chart/docs/charts-theming.md)
 - [Chart state](../libs/widget-kit/chart/docs/charts-state.md)
-- [Core Chart widget](../apps/widgets/core/data-display/core-chart/docs/core-chart.md)
+- [Chart Demo widget](../apps/widgets/core/data-display/chart-demo/docs/chart-demo.md)
 - [ADR 0004](./adr/0004-shared-widget-libraries-and-toolkits.md)

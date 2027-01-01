@@ -12,11 +12,11 @@ interface StorybookEntry {
     readonly name?: string;
 }
 
-const CORE_GRID_STORY_TITLE = "Widgets/Core/Data Display/Core Grid";
-const CORE_GRID_RESIZABLE_STORY_ID =
-    "widgets-core-data-display-core-grid--resizable-widget-frame";
-const CORE_CHART_DIALOG_CONTEXT_STORY_ID =
-    "widgets-core-data-display-core-chart--dialog-context";
+const GRID_DEMO_STORY_TITLE = "Widgets/Core/Data Display/Grid Demo";
+const GRID_DEMO_RESIZABLE_STORY_ID =
+    "widgets-core-data-display-grid-demo--resizable-widget-frame";
+const CHART_DEMO_DIALOG_CONTEXT_STORY_ID =
+    "widgets-core-data-display-chart-demo--dialog-context";
 const CORE_DOC_VIEWER_PDF_STORY_ID =
     "widgets-core-data-display-core-doc-viewer--dialog-context-pdf";
 
@@ -29,10 +29,10 @@ const WIDGET_KIT_STORY_TITLES = [
 ] as const;
 
 const WIDGET_STORY_TITLES = [
-    CORE_GRID_STORY_TITLE,
+    GRID_DEMO_STORY_TITLE,
     "Widgets/Core/Collaboration/Core Chat",
     "Widgets/Core/Data Discovery/Core Filter",
-    "Widgets/Core/Data Display/Core Chart",
+    "Widgets/Core/Data Display/Chart Demo",
     "Widgets/Core/Data Display/Core Doc Viewer",
     "Widgets/Core/Diagnostics/Showcase Console",
     "Widgets/Core/Messaging/Message Logger",
@@ -56,7 +56,7 @@ const REQUIRED_WIDGET_STORY_NAMES = [
 const ADDITIONAL_WIDGET_STORY_NAMES: Readonly<
     Record<string, readonly string[]>
 > = {
-    [CORE_GRID_STORY_TITLE]: ["Loading Action", "Action Error"],
+    [GRID_DEMO_STORY_TITLE]: ["Loading Action", "Action Error"],
     "Widgets/Core/Collaboration/Core Chat": ["Loading Action", "Action Error"],
     "Widgets/Core/Diagnostics/Showcase Console": ["Action Error"],
 };
@@ -103,8 +103,8 @@ test.describe("storybook deployment build", () => {
         expect(
             stories.some(
                 (entry) =>
-                    entry.title === CORE_GRID_STORY_TITLE &&
-                    entry.id === CORE_GRID_RESIZABLE_STORY_ID,
+                    entry.title === GRID_DEMO_STORY_TITLE &&
+                    entry.id === GRID_DEMO_RESIZABLE_STORY_ID,
             ),
         ).toBe(true);
         for (const title of WIDGET_STORY_TITLES) {
@@ -193,33 +193,33 @@ test.describe("storybook deployment build", () => {
         expect(pageErrors).toEqual([]);
     });
 
-    test("core grid resizable widget frame story renders", async ({ page }) => {
+    test("grid demo resizable widget frame story renders", async ({ page }) => {
         const pageErrors: string[] = [];
         page.on("pageerror", (error) => pageErrors.push(error.message));
         await page.goto(
-            `${STORYBOOK_PAGES_URL}iframe.html?id=${encodeURIComponent(CORE_GRID_RESIZABLE_STORY_ID)}&viewMode=story`,
+            `${STORYBOOK_PAGES_URL}iframe.html?id=${encodeURIComponent(GRID_DEMO_RESIZABLE_STORY_ID)}&viewMode=story`,
             { waitUntil: "load" },
         );
         await expect(page.getByTestId("wframe-root")).toBeVisible({
             timeout: 30000,
         });
-        await expect(page.getByTestId("core-grid-root")).toBeVisible();
+        await expect(page.getByTestId("grid-demo-root")).toBeVisible();
         expect(pageErrors).toEqual([]);
     });
 
-    test("core chart dialog context story renders context label", async ({
+    test("chart demo dialog context story renders context label", async ({
         page,
     }) => {
         const pageErrors: string[] = [];
         page.on("pageerror", (error) => pageErrors.push(error.message));
         await page.goto(
-            `${STORYBOOK_PAGES_URL}iframe.html?id=${encodeURIComponent(CORE_CHART_DIALOG_CONTEXT_STORY_ID)}&viewMode=story`,
+            `${STORYBOOK_PAGES_URL}iframe.html?id=${encodeURIComponent(CHART_DEMO_DIALOG_CONTEXT_STORY_ID)}&viewMode=story`,
             { waitUntil: "load" },
         );
         await expect(page.getByTestId("wframe-root")).toBeVisible({
             timeout: 30000,
         });
-        const context = page.getByTestId("core-chart-dialog-context");
+        const context = page.getByTestId("chart-demo-dialog-context");
         await expect(context).toBeVisible();
         await expect(context).toHaveText("Order ORD-2026-1001 - ACME");
         expect(pageErrors).toEqual([]);
