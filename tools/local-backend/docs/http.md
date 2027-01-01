@@ -17,12 +17,12 @@ The `http/` directory owns HTTP transport primitives and the local backend reque
 
 The request handler wires route tables owned by other folders:
 
-- Health, OAuth and admin token routes from [auth/oauth-routes.mjs](../auth/oauth-routes.mjs).
-- Access policy routes from [auth/access-policy-routes.mjs](../auth/access-policy-routes.mjs).
-- Per-user state routes from [auth/user-routes.mjs](../auth/user-routes.mjs).
-- Catalog and category routes from [catalog](./catalog.md).
-- Release and pointer routes from [release](./release.md).
-- Widget lifecycle and usage routes from [widget-lifecycle](./widget-lifecycle.md).
+- Health, OAuth and admin token routes from [auth/oauth/oauth-routes.mjs](../auth/oauth/oauth-routes.mjs).
+- Access policy routes from [auth/access-policy/routes.mjs](../auth/access-policy/routes.mjs).
+- Per-user state routes from [auth/user/user-routes.mjs](../auth/user/user-routes.mjs).
+- Catalog and category routes from [catalog/routes.mjs](../catalog/routes.mjs).
+- Release and pointer routes from [release/routes.mjs](../release/routes.mjs).
+- Widget lifecycle and usage routes from [widget-lifecycle/routes.mjs](../widget-lifecycle/routes.mjs).
 
 ## Boundaries
 

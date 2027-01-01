@@ -27,7 +27,7 @@ OAuth, sessions, roles, and capability enforcement are documented in [auth-and-a
 
 ## Personas and rules
 
-[mock-identity.mjs](../../../tools/local-backend/auth/mock-identity.mjs) defines the sign-in personas, and [access-policy.mjs](../../../tools/local-backend/auth/access-policy.mjs) owns the seeded policies.
+[mock-identity.mjs](../../../tools/local-backend/auth/oauth/mock-identity.mjs) defines the sign-in personas, and [access-policy.mjs](../../../tools/local-backend/auth/access-policy/state.mjs) owns the seeded policies.
 
 | Persona | Role              | Groups            | Fixture teams |
 | ------- | ----------------- | ----------------- | ------------- |
@@ -52,7 +52,7 @@ Policies are admin-editable through the app card and edit app dialog access cont
 
 ## Related code
 
-- [access-policy.mjs](../../../tools/local-backend/auth/access-policy.mjs) and [access-policy-routes.mjs](../../../tools/local-backend/auth/access-policy-routes.mjs) - policy schema, seed, normalization, evaluation, admin endpoints, and cascade cleanup.
+- [access-policy.mjs](../../../tools/local-backend/auth/access-policy/state.mjs) and [access-policy-routes.mjs](../../../tools/local-backend/auth/access-policy/routes.mjs) - policy schema, seed, normalization, evaluation, admin endpoints, and cascade cleanup.
 - [access.service.ts](../src/app/core/state/access.service.ts), [access.model.ts](../src/app/core/state/access.model.ts), [access-policy.store.ts](../src/app/core/state/access-policy.store.ts), and [access-policy-api.ts](../src/app/core/backend/access-policy-api.ts) - decision accessors, `combineAccess()`, four levels, client admin store, and API validation.
 - [access-editor-dialog.ts](../src/app/features/access/components/access-editor-dialog/access-editor-dialog.ts) - admin policy editor opened from the app card access action and the workspace sidebar access action.
 - [app-access.ts](../src/app/features/apps/state/app-access.ts) and [my-apps.ts](../src/app/features/apps/my-apps.ts) - locked and read-only card decoration and hidden-app filtering.

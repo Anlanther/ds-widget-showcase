@@ -11,7 +11,7 @@ Create `configuration/projects/<project-id>.json` with the same fields as the te
 - `projectId`: kebab-case, equal to the file name, never derived from a team name.
 - `domainId`: one of the IDs in `tools/projects/domains.mjs`.
 - `description`: one line naming the capability the project owns.
-- `maintainers` and `reviewers`: team IDs that exist in `tools/local-backend/auth/mock-identity.mjs`.
+- `maintainers` and `reviewers`: team IDs that exist in `tools/local-backend/auth/oauth/mock-identity.mjs`.
 - `supportedEnvironments` and `releaseApprovers`: every environment in `supportedEnvironments` needs explicit approver teams in `releaseApprovers`; add `production` only with explicit user approval and matching evidence in `configuration/launch-gates.json`.
 - `e2eSuites`: structured suite entries with `suiteId`, `specs`, `config`, `tier` and optional `integration: true`, for example `tests/interop/interop.spec.ts`. Register every root spec owned by the project and keep suite descriptors identical when multiple projects share a spec.
 - `supportRunbook`: the doc that tells support who to contact.
@@ -32,7 +32,7 @@ Add `configuration/apps/<slug>/app.json` for every app the project owns:
 - `app.json` uses a kebab-case `slug` equal to the folder name that also serves as the app ID, `ownerProjectId` naming the owning project, workspaces listing `widgetTypes` of registered widgets, and a `category` that is a canonical label from `configuration/app-categories.json`; the registry also maps categories to app card accent palette keys.
 - Fixtures reuse widget remotes owned by other projects.
 - Follow `tools/local-backend/docs/recipes.md` for exact record shapes.
-- Add fixture teams to `tools/local-backend/auth/mock-identity.mjs` only when local backend testing needs them.
+- Add fixture teams to `tools/local-backend/auth/oauth/mock-identity.mjs` only when local backend testing needs them.
 
 ## 4. CODEOWNERS
 

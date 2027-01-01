@@ -81,7 +81,7 @@ A maintainer transfer updates registry maintainers, reviewers and release approv
 
 Access decisions come from backend capabilities, release teams and access rules, not from domain ownership or widget presence.
 Release actions are authorized through project maintainer, reviewer and environment approver teams; see [ADR 0008](../../docs/adr/0008-project-ownership-widget-lifecycle-and-launch-gates.md).
-The local backend applies pilot access rules keyed by catalog app, workspace and widget IDs in `tools/local-backend/auth/access-rules.mjs`; see [auth-and-access.md](../../apps/showcase/docs/auth-and-access.md) for the current rules and capabilities.
+The local backend applies pilot access rules keyed by catalog app, workspace and widget IDs in `tools/local-backend/auth/access-policy/evaluation.mjs`; see [auth-and-access.md](../../apps/showcase/docs/auth-and-access.md) for the current rules and capabilities.
 Release permissions come from the project registry and environment pointer rules, not from workspace capabilities or domain ownership; production identity, entitlements and release approvers remain explicit launch decisions.
 
 ## Validation

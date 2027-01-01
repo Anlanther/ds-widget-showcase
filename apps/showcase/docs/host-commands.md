@@ -59,7 +59,7 @@ Snackbar notifications use `DsSnackbarService` with the same variant values and 
 ## Seeded app workspaces
 
 The shared app catalog seeds per-workspace definitions with workspace keys, labels, icons, descriptions, and widget types.
-[app-catalog.seed.mjs](../../../tools/local-backend/catalog/app-catalog.seed.mjs) seeds `core-dashboard` with:
+[app-catalog.seed.mjs](../../../tools/local-backend/catalog/seed.mjs) seeds `core-dashboard` with:
 
 - `widget-showcase-interactions` workspace: places `showcase-console`, `send-message`, `receive-message`, and `message-logger`.
 - `typical-dashboard` workspace: places `core-filter`, `core-grid`, and `core-chart`.
@@ -82,7 +82,7 @@ Useful intent methods to break on include `ShowcaseHostBridge.execute`, `WidgetD
 - [host-commands.md](../../../libs/interop/docs/host-commands.md) - shared host command contract documentation.
 - [showcase-host-bridge.ts](../src/app/core/host/showcase-host-bridge.ts) - showcase command handler and catalog-backed app target computation.
 - [app-catalog.store.ts](../src/app/features/apps/state/app-catalog/app-catalog.store.ts) - shared app and workspace catalog state used for host targets and app opening.
-- [app-catalog.seed.mjs](../../../tools/local-backend/catalog/app-catalog.seed.mjs) - seeded catalog apps and workspaces.
+- [app-catalog.seed.mjs](../../../tools/local-backend/catalog/seed.mjs) - seeded catalog apps and workspaces.
 - [shell-navigation.store.ts](../src/app/shell/state/shell-navigation.store.ts) - shell navigation state and lock enforcement.
 - [workspace-selection.store.ts](../src/app/features/workbench/state/workspace-selection/workspace-selection.store.ts) - per-tab workspace selection.
 - [notification-center.ts](../src/app/shell/components/notification-center/notification-center.ts) - notification bell `ds-popover` wrapper and unread state.

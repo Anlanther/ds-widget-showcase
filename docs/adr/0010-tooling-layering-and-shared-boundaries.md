@@ -85,5 +85,5 @@ Shared primitives in `tools/shared/` contain only policy-free helpers that have 
 - `tools/deploy/deploy-widgets.mjs`
 - `tools/test-plan/plan-e2e.mjs`
 
-- `tools/local-backend/widget-lifecycle.mjs`
+- `tools/local-backend/catalog.mjs`
 - `tools/projects/pilot-measurements.mjs`

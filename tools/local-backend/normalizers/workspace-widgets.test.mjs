@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { normalizeWorkspaceWidgets } from "./normalizers-workspace.mjs";
+import { normalizeWorkspaceWidgets } from "./workspace-widgets.mjs";
 
 function widget(overrides = {}) {
     return {

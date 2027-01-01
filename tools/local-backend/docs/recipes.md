@@ -5,7 +5,7 @@ For endpoint and state behavior, see [local-backend.md](./local-backend.md).
 
 ## Reviewed app seeds
 
-All seeded apps live under `configuration/apps/<slug>/app.json` and are loaded by [app-catalog.seed.mjs](../catalog/app-catalog.seed.mjs).
+All seeded apps live under `configuration/apps/<slug>/app.json` and are loaded by [catalog/seed.mjs](../catalog/seed.mjs).
 Each seed declares a stable `slug` that also serves as the app ID, plus `ownerProjectId`, `name`, `description`, `category`, `tags`, `icon`, `iconTone` and one or more `workspaces`.
 Keep seed names within 40 characters and descriptions within 80 characters so they fit the app cards.
 The `category` must be a canonical label from [app-categories.json](../../../configuration/app-categories.json); seeds are matched after trimming and case normalization, and unknown categories fail validation. See [app-categories.md](../../../configuration/docs/app-categories.md) for the registry schema and accent mapping.
@@ -30,7 +30,7 @@ Release fixtures live under `configuration/releases/<project-id>/<release-id>.js
 
 ## Access policies
 
-Mock personas, groups and roles live in [auth/mock-identity.mjs](../auth/mock-identity.mjs), and the persisted policy model and seed live in [auth/access-policy-seed.mjs](../auth/access-policy-seed.mjs).
+Mock personas, groups and roles live in [auth/oauth/mock-identity.mjs](../auth/oauth/mock-identity.mjs), and the persisted policy model and seed live in [auth/access-policy/model.mjs](../auth/access-policy/model.mjs) and [auth/access-policy/state.mjs](../auth/access-policy/state.mjs).
 Access decisions use `visible`, `readOnly`, `locked`, and `hidden` levels with optional role and group selectors.
 
 - Apps target `{ kind: "app", appId }`.
