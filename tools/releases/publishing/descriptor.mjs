@@ -6,7 +6,7 @@ import {
     builtWidgetDirectory,
     computeDirectoryDigest,
     resolveBuildRoot,
-} from "./registry-assets.mjs";
+} from "./release-assets.mjs";
 import { validateReleaseDescriptor } from "../release-validation.mjs";
 
 export function parseReleaseEvidence(values, registryRecord) {
@@ -106,6 +106,29 @@ export function descriptorFromBuild({
         );
     }
     return descriptor;
+}
+
+export function writeReleaseDescriptor({ descriptor, workspaceRootPath }) {
+    const targetPath = path.join(
+        workspaceRootPath,
+        "configuration",
+        "releases",
+        descriptor.projectId,
+        `${descriptor.releaseId}.json`,
+    );
+    const content = `${JSON.stringify(descriptor, null, 4)}\n`;
+    if (fs.existsSync(targetPath)) {
+        const existing = fs.readFileSync(targetPath, "utf8");
+        if (existing !== content) {
+            throw new Error(
+                `Release descriptor ${path.relative(workspaceRootPath, targetPath)} already exists with different content and is immutable.`,
+            );
+        }
+        return { written: false, targetPath };
+    }
+    fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+    fs.writeFileSync(targetPath, content, "utf8");
+    return { written: true, targetPath };
 }
 
 export function loadReleaseDescriptor(options, context, workspaceRootPath) {

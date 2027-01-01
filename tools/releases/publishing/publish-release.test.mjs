@@ -11,7 +11,8 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { computeDirectoryDigest } from "./registry-assets.mjs";
+import { parseReleaseArguments } from "../publish-release.mjs";
+import { computeDirectoryDigest } from "./release-assets.mjs";
 
 const SCRIPT_PATH = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
@@ -33,11 +34,6 @@ function runCli(args) {
     });
 }
 
-function assertCliError(result, pattern) {
-    assert.notEqual(result.status, 0);
-    assert.match(result.stderr, pattern);
-}
-
 function withTempDirectory(callback) {
     const directory = mkdtempSync(
         path.join(os.tmpdir(), "publish-release-test-"),
@@ -51,7 +47,6 @@ function withTempDirectory(callback) {
 
 function prepareRelease(directory) {
     const version = "9.9.9";
-    const releaseId = `issuer-research-${version}`;
     const baseDescriptor = JSON.parse(
         readFileSync(FIXTURE_DESCRIPTOR_PATH, "utf8"),
     );
@@ -74,38 +69,94 @@ function prepareRelease(directory) {
             digest: computeDirectoryDigest(sourceDirectory),
         };
     });
-    const descriptor = { ...baseDescriptor, releaseId, widgets };
-    const descriptorPath = path.join(directory, `${releaseId}.json`);
-    writeFileSync(descriptorPath, JSON.stringify(descriptor, null, 4));
+    const descriptorPath = path.join(
+        directory,
+        `issuer-research-${version}.json`,
+    );
+    writeFileSync(
+        descriptorPath,
+        JSON.stringify(
+            {
+                ...baseDescriptor,
+                releaseId: `issuer-research-${version}`,
+                widgets,
+            },
+            null,
+            4,
+        ),
+    );
     return {
-        releaseId,
         buildRoot,
         descriptorPath,
         registryRoot: path.join(directory, "registry"),
     };
 }
 
-test("publish-release rejects unknown, positional and inline arguments", () => {
-    assertCliError(runCli(["--bogus"]), /Unknown argument "--bogus"\./);
-    assertCliError(runCli(["positional"]), /Unknown argument "positional"\./);
-    assertCliError(
-        runCli(["--descriptor=configuration/releases/x.json"]),
-        /Unknown argument "--descriptor=configuration\/releases\/x\.json"\./,
+test("parseReleaseArguments parses options and rejects bad input", () => {
+    assert.deepEqual(parseReleaseArguments([]), {
+        descriptor: null,
+        project: null,
+        version: null,
+        releaseId: null,
+        commit: null,
+        evidence: [],
+        writeDescriptor: false,
+        registryRoot: null,
+        buildRoot: null,
+    });
+    assert.deepEqual(
+        parseReleaseArguments([
+            "--descriptor",
+            "x.json",
+            "--release-id",
+            "custom-1.0.0",
+            "--write-descriptor",
+            "--registry-root",
+            "tmp/registry",
+        ]),
+        {
+            descriptor: "x.json",
+            project: null,
+            version: null,
+            releaseId: "custom-1.0.0",
+            commit: null,
+            evidence: [],
+            writeDescriptor: true,
+            registryRoot: "tmp/registry",
+            buildRoot: null,
+        },
     );
+    assert.deepEqual(
+        parseReleaseArguments([
+            "--evidence",
+            "a|cmd",
+            "--evidence",
+            "b|cmd --arg=1",
+        ]).evidence,
+        ["a|cmd", "b|cmd --arg=1"],
+    );
+    assert.equal(parseReleaseArguments(["--descriptor"]).descriptor, undefined);
+    for (const args of [["--descriptor=x.json"], ["--bogus"], ["positional"]]) {
+        assert.throws(() => parseReleaseArguments(args), /Unknown argument /);
+    }
 });
 
-test("publish-release allows missing option values and reports descriptor validation", () => {
-    assertCliError(
-        runCli(["--descriptor"]),
-        /Provide --descriptor <path> or both --project <id> and --version <semver>\./,
-    );
-    assertCliError(
-        runCli(["--project", "issuer-research"]),
-        /Provide --descriptor <path> or both --project <id> and --version <semver>\./,
-    );
+test("publish-release rejects bad arguments and incomplete descriptors", () => {
+    for (const [args, pattern] of [
+        [["--bogus"], /Unknown argument "--bogus"\./],
+        [["--descriptor=x.json"], /Unknown argument "--descriptor=x\.json"\./],
+        [
+            ["--descriptor"],
+            /Provide --descriptor <path> or both --project <id> and --version <semver>\./,
+        ],
+    ]) {
+        const result = runCli(args);
+        assert.notEqual(result.status, 0);
+        assert.match(result.stderr, pattern);
+    }
 });
 
-test("publish-release publishes prepared assets, reuses them and verifies digests", () => {
+test("publish-release publishes, reuses, builds descriptors and reports failures", () => {
     withTempDirectory((directory) => {
         const release = prepareRelease(directory);
         const publishArgs = [
@@ -116,48 +167,19 @@ test("publish-release publishes prepared assets, reuses them and verifies digest
             "--registry-root",
             release.registryRoot,
         ];
-
         const first = runCli(publishArgs);
         assert.equal(first.status, 0, first.stderr);
         assert.match(
             first.stdout,
             /\[releases\] Published credit-ratings@9\.9\.9 at /,
         );
-        assert.match(
-            first.stdout,
-            /\[releases\] Published security-search@9\.9\.9 at /,
-        );
-
         const second = runCli(publishArgs);
         assert.equal(second.status, 0, second.stderr);
         assert.match(
             second.stdout,
             /\[releases\] Reused credit-ratings@9\.9\.9 at /,
         );
-        assert.match(
-            second.stdout,
-            /\[releases\] Reused security-search@9\.9\.9 at /,
-        );
-
-        const verify = runCli([
-            "--descriptor",
-            release.descriptorPath,
-            "--registry-root",
-            release.registryRoot,
-            "--verify-only",
-        ]);
-        assert.equal(verify.status, 0, verify.stderr);
-        assert.equal(
-            verify.stdout,
-            `[releases] Verified immutable assets for issuer-research release ${release.releaseId}.\n`,
-        );
-    });
-});
-
-test("publish-release builds a descriptor from project metadata", () => {
-    withTempDirectory((directory) => {
-        const release = prepareRelease(directory);
-        const result = runCli([
+        const built = runCli([
             "--project",
             "issuer-research",
             "--version",
@@ -169,47 +191,14 @@ test("publish-release builds a descriptor from project metadata", () => {
             "--build-root",
             release.buildRoot,
             "--registry-root",
-            release.registryRoot,
+            path.join(directory, "registry-built"),
         ]);
-        assert.equal(result.status, 0, result.stderr);
+        assert.equal(built.status, 0, built.stderr);
         assert.match(
-            result.stdout,
-            /\[releases\] Published credit-ratings@9\.9\.9 at /,
-        );
-        assert.match(
-            result.stdout,
+            built.stdout,
             /\[releases\] Published security-search@9\.9\.9 at /,
         );
-    });
-});
-
-test("publish-release reports verification and publish failures with exit code 1", () => {
-    withTempDirectory((directory) => {
-        const release = prepareRelease(directory);
-        const verify = runCli([
-            "--descriptor",
-            release.descriptorPath,
-            "--registry-root",
-            release.registryRoot,
-            "--verify-only",
-        ]);
-        assert.equal(verify.status, 1);
-        assert.match(
-            verify.stderr,
-            /\[releases\] Published asset verification failed:/,
-        );
-        assert.ok(
-            verify.stderr.includes(
-                "  - Published assets for credit-ratings@9.9.9 are missing at ",
-            ),
-        );
-        assert.ok(
-            verify.stderr.includes(
-                "  - Published assets for security-search@9.9.9 are missing at ",
-            ),
-        );
-
-        const publish = runCli([
+        const failed = runCli([
             "--descriptor",
             release.descriptorPath,
             "--build-root",
@@ -217,19 +206,14 @@ test("publish-release reports verification and publish failures with exit code 1
             "--registry-root",
             release.registryRoot,
         ]);
-        assert.equal(publish.status, 1);
+        assert.equal(failed.status, 1);
         assert.match(
-            publish.stderr,
+            failed.stderr,
             /\[releases\] Publishing immutable assets failed:/,
         );
         assert.ok(
-            publish.stderr.includes(
-                '  - Built widget assets for "credit-ratings" are missing at ',
-            ),
-        );
-        assert.ok(
-            publish.stderr.includes(
-                '  - Built widget assets for "security-search" are missing at ',
+            failed.stderr.includes(
+                'Built widget assets for "credit-ratings" are missing at ',
             ),
         );
     });

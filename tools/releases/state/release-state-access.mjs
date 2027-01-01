@@ -1,36 +1,43 @@
-import { isPositiveInteger, isRecord } from "../../shared/validation/validation.mjs";
+import {
+    isNonEmptyString,
+    isPositiveInteger,
+    isRecord,
+} from "../../shared/validation/validation.mjs";
 import { buildCatalogueSnapshot } from "../records/catalogue.mjs";
 
+const RECORD_RULES = [
+    [
+        "releases",
+        (value) => isRecord(value) && Array.isArray(value["descriptors"]),
+        () => ({ seeded: true, descriptors: [] }),
+    ],
+    [
+        "releasePointers",
+        (value) => isRecord(value) && isRecord(value["environments"]),
+        () => ({ seeded: true, environments: {} }),
+    ],
+    [
+        "catalogues",
+        (value) => isRecord(value) && isRecord(value["snapshots"]),
+        () => ({ seeded: true, snapshots: {} }),
+    ],
+    [
+        "disabledWidgets",
+        (value) => isRecord(value) && Array.isArray(value["entries"]),
+        () => ({ seeded: true, entries: [] }),
+    ],
+    [
+        "releaseAudit",
+        (value) => isRecord(value) && Array.isArray(value["entries"]),
+        () => ({ seeded: true, entries: [] }),
+    ],
+];
+
 export function ensureReleaseRecords(state) {
-    if (
-        !isRecord(state.releases) ||
-        !Array.isArray(state.releases["descriptors"])
-    ) {
-        state.releases = { seeded: true, descriptors: [] };
-    }
-    if (
-        !isRecord(state.releasePointers) ||
-        !isRecord(state.releasePointers["environments"])
-    ) {
-        state.releasePointers = { seeded: true, environments: {} };
-    }
-    if (
-        !isRecord(state.catalogues) ||
-        !isRecord(state.catalogues["snapshots"])
-    ) {
-        state.catalogues = { seeded: true, snapshots: {} };
-    }
-    if (
-        !isRecord(state.disabledWidgets) ||
-        !Array.isArray(state.disabledWidgets["entries"])
-    ) {
-        state.disabledWidgets = { seeded: true, entries: [] };
-    }
-    if (
-        !isRecord(state.releaseAudit) ||
-        !Array.isArray(state.releaseAudit["entries"])
-    ) {
-        state.releaseAudit = { seeded: true, entries: [] };
+    for (const [key, isValid, create] of RECORD_RULES) {
+        if (!isValid(state[key])) {
+            state[key] = create();
+        }
     }
     return state;
 }
@@ -74,32 +81,140 @@ export function appendAudit(state, entry) {
     return entry;
 }
 
-export function refreshCatalogueSnapshot(
+export function teamsForSession(session) {
+    return Array.isArray(session?.teams)
+        ? session.teams.filter(isNonEmptyString)
+        : [];
+}
+
+export function hasTeamAccess(session, allowedTeams) {
+    const sessionTeams = new Set(teamsForSession(session));
+    return (allowedTeams ?? []).some((team) => sessionTeams.has(team));
+}
+
+export function approverTeams(record, environment) {
+    return record?.releaseApprovers?.[environment] ?? [];
+}
+
+export function coreMaintainerTeams(registry) {
+    for (const record of registry?.values?.() ?? []) {
+        if (record.domainId === "core") {
+            return record.maintainers ?? [];
+        }
+    }
+    return ["team-core"];
+}
+
+export function buildPointerCandidate({
+    pointer,
+    environment,
+    projectId,
+    releaseId,
+    revision,
+    session,
+    nowIso,
+    reason,
+}) {
+    const next = {
+        environment,
+        projectId,
+        releaseId,
+        revision,
+        previousReleaseId: pointer?.releaseId ?? null,
+        updatedAt: nowIso,
+        updatedBy: session?.user?.id ?? "unknown",
+        approvedBy: teamsForSession(session).sort(),
+    };
+    if (isNonEmptyString(reason)) {
+        next.reason = reason;
+    }
+    return next;
+}
+
+export function withPointerCandidate(
+    pointers,
+    existingIndex,
+    nextPointer,
+    { sort = false } = {},
+) {
+    const next =
+        existingIndex >= 0
+            ? pointers.map((pointer, index) =>
+                  index === existingIndex ? nextPointer : pointer,
+              )
+            : [...pointers, nextPointer];
+    if (sort) {
+        next.sort((first, second) =>
+            first.projectId.localeCompare(second.projectId),
+        );
+    }
+    return next;
+}
+
+export function buildCatalogueCandidate({
     state,
     environment,
-    { hostProfile, generatedAt, bump = true },
-) {
-    ensureReleaseRecords(state);
+    pointers,
+    disabledEntries,
+    hostProfile,
+    nowIso,
+    revision,
+}) {
     const previous = state.catalogues.snapshots[environment];
-    const previousRevision = isPositiveInteger(previous?.catalogueRevision)
-        ? previous.catalogueRevision
-        : 0;
-    const revision = bump
-        ? previousRevision + 1
-        : Math.max(previousRevision, 1);
-    const pointers = pointersForEnvironment(state, environment);
+    const nextRevision =
+        revision ??
+        (isPositiveInteger(previous?.catalogueRevision)
+            ? previous.catalogueRevision
+            : 0) + 1;
     const { snapshot, errors } = buildCatalogueSnapshot({
         environment,
         releaseDescriptors: state.releases.descriptors,
         pointers,
-        disabledEntries: state.disabledWidgets.entries,
+        disabledEntries: disabledEntries ?? state.disabledWidgets.entries,
         hostProfile,
-        revision,
-        generatedAt,
+        revision: nextRevision,
+        generatedAt: nowIso,
     });
-    if (errors.length > 0) {
-        return { snapshot: previous, errors };
+    return { snapshot, errors, revision: nextRevision };
+}
+
+export function applyPointerTransition({
+    state,
+    environment,
+    pointers,
+    existingIndex,
+    nextPointer,
+    hostProfile,
+    nowIso,
+    sort = false,
+    errorPrefix,
+}) {
+    const pointerCandidates = withPointerCandidate(
+        pointers,
+        existingIndex,
+        nextPointer,
+        { sort },
+    );
+    const candidate = buildCatalogueCandidate({
+        state,
+        environment,
+        pointers: pointerCandidates,
+        hostProfile,
+        nowIso,
+    });
+    if (candidate.errors.length > 0) {
+        return {
+            ok: false,
+            status: 400,
+            error: `${errorPrefix}${candidate.errors[0]}`,
+        };
     }
-    state.catalogues.snapshots[environment] = snapshot;
-    return { snapshot, errors: [] };
+    state.releasePointers.environments[environment].pointers =
+        pointerCandidates;
+    state.catalogues.snapshots[environment] = candidate.snapshot;
+    return {
+        ok: true,
+        catalogue: candidate.snapshot,
+        revision: candidate.revision,
+    };
 }

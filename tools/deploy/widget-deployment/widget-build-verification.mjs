@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { builtWidgetDirectory } from "../../releases/publishing/registry-assets.mjs";
+import { builtWidgetDirectory } from "../../releases/publishing/release-assets.mjs";
 import { toPosixPath } from "../../shared/text/text.mjs";
 import { workspaceRoot } from "../repository/git.mjs";
 

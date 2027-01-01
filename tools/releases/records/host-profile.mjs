@@ -1,8 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import semver from "semver";
 import { isNonEmptyString, isRecord } from "../../shared/validation/validation.mjs";
-import { isValidVersion } from "./semver.mjs";
+import { normalizeRemoteOrigin } from "../../shared/url/origin.mjs";
 
 export const DEFAULT_WORKSPACE_ROOT = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
@@ -14,22 +15,11 @@ const SHARED_WIDGET_CONTRACT_FILE =
 const HOST_CONTRACT_VERSION_PATTERN =
     /export const WIDGET_HOST_CONTRACT_VERSION\s*=\s*"([^"]+)"/;
 
-function normalizeOrigin(value) {
-    if (typeof value !== "string") {
-        return undefined;
-    }
-    try {
-        const url = new URL(value);
-        if (url.origin !== value.replace(/\/+$/, "")) {
-            return undefined;
-        }
-        return url.origin;
-    } catch {
-        return undefined;
-    }
+function isValidVersion(value) {
+    return typeof value === "string" && semver.valid(value.trim()) !== null;
 }
 
-export function validateHostProfile(profile) {
+function validateHostProfile(profile) {
     const errors = [];
     if (!isRecord(profile)) {
         return ["Host runtime profile must be a JSON object."];
@@ -62,7 +52,7 @@ export function validateHostProfile(profile) {
         );
     } else {
         for (const origin of approvedRemoteOrigins) {
-            if (!normalizeOrigin(origin)) {
+            if (!normalizeRemoteOrigin(origin)) {
                 errors.push(
                     `approvedRemoteOrigins entry "${origin}" must be an origin such as http://localhost:4300.`,
                 );
@@ -72,7 +62,7 @@ export function validateHostProfile(profile) {
     return errors;
 }
 
-export function readHostProfile(workspaceRoot = DEFAULT_WORKSPACE_ROOT) {
+function readHostProfile(workspaceRoot) {
     const profilePath = path.join(
         workspaceRoot,
         "configuration",
@@ -140,8 +130,4 @@ export function isApprovedRemoteOrigin(url, profile) {
     } catch {
         return false;
     }
-}
-
-export function normalizeRemoteOrigin(value) {
-    return normalizeOrigin(value);
 }

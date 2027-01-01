@@ -1,4 +1,3 @@
-import { filterCatalogueForSession } from "../../releases/records/catalogue.mjs";
 import {
     auditEntriesFromState,
     catalogueSnapshotFor,
@@ -11,6 +10,64 @@ import { isRecord } from "../../shared/validation/validation.mjs";
 import { getCatalogApps } from "../catalog.mjs";
 import { HttpError, respondJson } from "../http/http.mjs";
 import { disabledWidgetsInEnvironment } from "./release-route-helpers.mjs";
+
+function combineDecision(levels) {
+    for (const level of ["hidden", "locked", "readOnly"]) {
+        if (levels.includes(level)) {
+            return level;
+        }
+    }
+    return "visible";
+}
+
+function decisionLevel(access, id) {
+    const decision = isRecord(access) ? access[id] : undefined;
+    return isRecord(decision) && typeof decision["level"] === "string"
+        ? decision["level"]
+        : "visible";
+}
+
+function widgetVisibilityForSession(session, apps, widgetType) {
+    const decisions = [
+        decisionLevel(session.access?.globalWidgets, widgetType),
+    ];
+    for (const app of apps ?? []) {
+        for (const workspace of app.workspaces ?? []) {
+            if (!(workspace.widgetTypes ?? []).includes(widgetType)) {
+                continue;
+            }
+            const workspaceId = `app:${app.id}:${workspace.key}`;
+            const appLevel = decisionLevel(session.access?.apps, app.id);
+            const workspaceLevel = decisionLevel(
+                session.access?.workspaces,
+                workspaceId,
+            );
+            const widgetDecisions = isRecord(session.access?.widgets)
+                ? session.access.widgets[workspaceId]
+                : undefined;
+            const widgetLevel = decisionLevel(widgetDecisions, widgetType);
+            decisions.push(
+                combineDecision([appLevel, workspaceLevel, widgetLevel]),
+            );
+        }
+    }
+    if (decisions.length === 0) {
+        return "visible";
+    }
+    return combineDecision(decisions);
+}
+
+function filterCatalogueForSession(snapshot, { apps, session }) {
+    if (!isRecord(snapshot) || !Array.isArray(snapshot["entries"])) {
+        return snapshot;
+    }
+    const entries = snapshot["entries"].filter(
+        (entry) =>
+            widgetVisibilityForSession(session, apps, entry["widgetType"]) !==
+            "hidden",
+    );
+    return { ...snapshot, entries };
+}
 
 export function createReleaseQueryHandlers({ requireSession }) {
     async function listReleases({ req, res, state }) {

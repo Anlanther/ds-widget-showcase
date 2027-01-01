@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { computeDirectoryDigest } from "../../releases/publishing/registry-assets.mjs";
+import { computeDirectoryDigest } from "../../releases/publishing/release-assets.mjs";
 
 export function stageWidgetAssets({
     planWidget,

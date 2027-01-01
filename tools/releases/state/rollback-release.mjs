@@ -2,21 +2,17 @@ import { isNonEmptyString } from "../../shared/validation/validation.mjs";
 import { failure } from "../../shared/results/results.mjs";
 import {
     findReleaseDescriptor,
-    validateReleaseCompatibility,
+    validateReleaseDescriptor,
 } from "../release-validation.mjs";
 import {
     appendAudit,
+    applyPointerTransition,
+    approverTeams,
+    buildPointerCandidate,
     ensureReleaseRecords,
+    hasTeamAccess,
     pointersForEnvironment,
 } from "./release-state-access.mjs";
-import {
-    approverTeams,
-    buildCatalogueCandidate,
-    buildPointerCandidate,
-    candidatePointers,
-    commitPointer,
-    hasTeamAccess,
-} from "./release-action-pipeline.mjs";
 
 export function rollbackProjectRelease({
     state,
@@ -90,7 +86,8 @@ export function rollbackProjectRelease({
             `Previous release "${previousReleaseId}" for project "${projectId}" is not available.`,
         );
     }
-    const descriptorErrors = validateReleaseCompatibility(previousDescriptor, {
+    const descriptorErrors = validateReleaseDescriptor(previousDescriptor, {
+        fileName: `${previousDescriptor.releaseId}.json`,
         registry,
         inventory,
         hostProfile,
@@ -113,26 +110,19 @@ export function rollbackProjectRelease({
         reason,
     });
     nextPointer.previousReleaseId = existing.releaseId;
-    const pointerCandidates = candidatePointers(
+    const transition = applyPointerTransition({
+        state,
+        environment,
         pointers,
         existingIndex,
         nextPointer,
-    );
-    const candidateCatalogue = buildCatalogueCandidate({
-        state,
-        environment,
-        pointers: pointerCandidates,
         hostProfile,
         nowIso,
+        errorPrefix: "Release cannot be restored: ",
     });
-    if (candidateCatalogue.errors.length > 0) {
-        return failure(
-            400,
-            `Release cannot be restored: ${candidateCatalogue.errors[0]}`,
-        );
+    if (!transition.ok) {
+        return failure(transition.status, transition.error);
     }
-    commitPointer(pointers, existingIndex, nextPointer);
-    state.catalogues.snapshots[environment] = candidateCatalogue.snapshot;
     const auditEntry = appendAudit(state, {
         action: "rollback",
         environment,
@@ -141,7 +131,7 @@ export function rollbackProjectRelease({
         toReleaseId: previousReleaseId,
         failedReleaseId: failedReleaseId ?? existing.releaseId,
         revision: nextPointer.revision,
-        catalogueRevision: candidateCatalogue.revision,
+        catalogueRevision: transition.revision,
         actor: nextPointer.updatedBy,
         actorTeams: nextPointer.approvedBy,
         ...(isNonEmptyString(reason) ? { reason } : {}),
@@ -150,7 +140,7 @@ export function rollbackProjectRelease({
     return {
         ok: true,
         pointer: nextPointer,
-        catalogue: candidateCatalogue.snapshot,
+        catalogue: transition.catalogue,
         auditEntry,
     };
 }

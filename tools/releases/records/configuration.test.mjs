@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { loadReleaseConfiguration } from "./release-fixtures.mjs";
+import { loadReleaseConfiguration } from "./configuration.mjs";
 
 test("fixture releases and pointers validate against the registry and host profile", () => {
     const configuration = loadReleaseConfiguration();

@@ -1,56 +1,28 @@
-import {
-    isNonEmptyString,
-    isRecord,
-} from "../../shared/validation/validation.mjs";
+import { isNonEmptyString } from "../../shared/validation/validation.mjs";
 import { loadWidgetGroupingMap } from "../../projects/widgets/widget-grouping.mjs";
-import { toWidgetMetadata } from "./catalogue-metadata.mjs";
-import { satisfyVersion } from "./semver.mjs";
+import { validateHostCompatibility } from "../validation/widget-contract-rules.mjs";
 
-function compatibilityErrors(entry, hostProfile, label) {
-    const errors = [];
-    if (!hostProfile) {
-        return errors;
-    }
-    try {
-        if (
-            !satisfyVersion(
-                hostProfile.hostContractVersion,
-                entry.hostContractRange,
-            )
-        ) {
-            errors.push(
-                `${label}: host contract "${hostProfile.hostContractVersion}" does not satisfy "${entry.hostContractRange}".`,
-            );
-        }
-    } catch (error) {
-        errors.push(
-            `${label}: hostContractRange is invalid: ${error instanceof Error ? error.message : String(error)}`,
-        );
-    }
-    const hostSingletons = hostProfile.singletons ?? {};
-    for (const [packageName, range] of Object.entries(
-        entry.requiredSingletons ?? {},
-    )) {
-        const hostVersion = hostSingletons[packageName];
-        if (!isNonEmptyString(hostVersion)) {
-            errors.push(
-                `${label}: required singleton "${packageName}" is not provided by the host runtime profile.`,
-            );
-            continue;
-        }
-        try {
-            if (!satisfyVersion(hostVersion, range)) {
-                errors.push(
-                    `${label}: required singleton "${packageName}" range "${range}" is incompatible with host version "${hostVersion}".`,
-                );
-            }
-        } catch (error) {
-            errors.push(
-                `${label}: required singleton "${packageName}" has an invalid range: ${error instanceof Error ? error.message : String(error)}`,
-            );
-        }
-    }
-    return errors;
+function toWidgetMetadata(entry) {
+    return {
+        type: entry.widgetType,
+        name: entry.name,
+        description: entry.description,
+        category: entry.category,
+        tags: [...(entry.tags ?? [])],
+        icon: entry.icon,
+        iconTone: entry.iconTone,
+        defaultCols: entry.defaultCols,
+        defaultRows: entry.defaultRows,
+        publishes: [...(entry.publishes ?? [])],
+        subscribes: [...(entry.subscribes ?? [])],
+        hostContractRange: entry.hostContractRange,
+        requiredSingletons: { ...(entry.requiredSingletons ?? {}) },
+        stateSchemaVersion: entry.stateSchemaVersion,
+        frame: {
+            hideHeader: entry.frame.hideHeader,
+            transparentBackground: entry.frame.transparentBackground,
+        },
+    };
 }
 
 function disabledEntryFor(disabledEntries, environment, widgetType) {
@@ -144,7 +116,11 @@ export function buildCatalogueSnapshot({
                     catalogueEntry.disabledBy = disabled["disabledBy"];
                 }
             }
-            errors.push(...compatibilityErrors(widget, hostProfile, label));
+            if (hostProfile) {
+                for (const error of validateHostCompatibility(widget, hostProfile)) {
+                    errors.push(`${label}: ${error}`);
+                }
+            }
             entries.push(catalogueEntry);
         }
     }
@@ -163,75 +139,4 @@ export function buildCatalogueSnapshot({
         },
         errors,
     };
-}
-
-function combineDecision(levels) {
-    if (levels.includes("hidden")) {
-        return "hidden";
-    }
-    if (levels.includes("locked")) {
-        return "locked";
-    }
-    if (levels.includes("readOnly")) {
-        return "readOnly";
-    }
-    return "visible";
-}
-
-function decisionLevel(access, id) {
-    const decision = isRecord(access) ? access[id] : undefined;
-    return isRecord(decision) && typeof decision["level"] === "string"
-        ? decision["level"]
-        : "visible";
-}
-
-function widgetVisibilityForSession(session, apps, widgetType) {
-    const decisions = [
-        decisionLevel(session.access?.globalWidgets, widgetType),
-    ];
-    for (const app of apps ?? []) {
-        for (const workspace of app.workspaces ?? []) {
-            if (!(workspace.widgetTypes ?? []).includes(widgetType)) {
-                continue;
-            }
-            const workspaceId = `app:${app.id}:${workspace.key}`;
-            const appLevel = decisionLevel(session.access?.apps, app.id);
-            const workspaceLevel = decisionLevel(
-                session.access?.workspaces,
-                workspaceId,
-            );
-            const widgetDecisions = isRecord(session.access?.widgets)
-                ? session.access.widgets[workspaceId]
-                : undefined;
-            const widgetLevel = decisionLevel(widgetDecisions, widgetType);
-            decisions.push(
-                combineDecision([appLevel, workspaceLevel, widgetLevel]),
-            );
-        }
-    }
-    if (decisions.length === 0) {
-        return "visible";
-    }
-    return combineDecision(decisions);
-}
-
-export function filterCatalogueForSession(snapshot, { apps, session }) {
-    if (!isRecord(snapshot) || !Array.isArray(snapshot["entries"])) {
-        return snapshot;
-    }
-    const entries = snapshot["entries"].filter(
-        (entry) =>
-            widgetVisibilityForSession(session, apps, entry["widgetType"]) !==
-            "hidden",
-    );
-    return { ...snapshot, entries };
-}
-
-export function widgetEntriesForRelease(descriptor) {
-    return (descriptor?.widgets ?? []).map((entry) => ({
-        widgetType: entry.widgetType,
-        container: entry.container,
-        projectId: entry.projectId,
-        version: entry.version,
-    }));
 }

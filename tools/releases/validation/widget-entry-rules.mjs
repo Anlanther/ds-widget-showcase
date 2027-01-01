@@ -1,3 +1,4 @@
+import semver from "semver";
 import {
     isNonEmptyString,
     isPositiveInteger,
@@ -5,31 +6,93 @@ import {
 } from "../../shared/validation/validation.mjs";
 import { isApprovedRemoteOrigin } from "../records/host-profile.mjs";
 import {
-    CONTAINER_PATTERN,
-    DIGEST_PATTERN,
-    ICON_TONES,
-    KEBAB_CASE,
-} from "./release-constants.mjs";
-import { isValidVersion } from "../records/semver.mjs";
-import {
     isStringArray,
     validateCapabilities,
     validateHostCompatibility,
-} from "./widget-compatibility-rules.mjs";
-import { validateInventoryAlignment } from "./widget-inventory-rules.mjs";
+    validateInventoryAlignment,
+} from "./widget-contract-rules.mjs";
+
+export const KEBAB_CASE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+export const RELEASE_ID_PATTERN = /^[a-z0-9]+(?:[.-][a-z0-9]+)*$/;
+export const CONTAINER_PATTERN = /^[a-z][a-z0-9_]*$/;
+export const DIGEST_PATTERN = /^sha256:[a-f0-9]{64}$/;
+export const BUILD_COMMIT_PATTERN = /^[a-f0-9]{7,40}$/;
+export const ICON_TONES = new Set([
+    "neutral",
+    "primary",
+    "success",
+    "warning",
+    "danger",
+    "info",
+    "outline",
+]);
+export const EVIDENCE_STATUSES = new Set(["passed", "failed"]);
+
+const ENTRY_FIELD_CHECKS = [
+    ["name", isNonEmptyString, "name must be a non-empty string."],
+    [
+        "description",
+        (value) => typeof value === "string",
+        "description must be a string.",
+    ],
+    ["category", isNonEmptyString, "category must be a non-empty string."],
+    ["tags", isStringArray, "tags must be an array of non-empty strings."],
+    ["icon", isNonEmptyString, "icon must be a non-empty string."],
+    ["iconTone", (value) => ICON_TONES.has(value), "iconTone is invalid."],
+    [
+        "defaultCols",
+        isPositiveInteger,
+        "defaultCols must be a positive integer.",
+    ],
+    [
+        "defaultRows",
+        isPositiveInteger,
+        "defaultRows must be a positive integer.",
+    ],
+];
+
+function isValidVersion(value) {
+    return typeof value === "string" && semver.valid(value.trim()) !== null;
+}
+
+export function findWidgetConflicts(entries) {
+    const seen = { widgetType: new Map(), container: new Map() };
+    const conflicts = [];
+    entries.forEach((entry, index) => {
+        if (!isRecord(entry)) {
+            return;
+        }
+        for (const field of ["widgetType", "container"]) {
+            const value = entry[field];
+            if (!isNonEmptyString(value)) {
+                continue;
+            }
+            if (seen[field].has(value)) {
+                conflicts.push({
+                    field,
+                    value,
+                    index,
+                    firstIndex: seen[field].get(value),
+                });
+            } else {
+                seen[field].set(value, index);
+            }
+        }
+    });
+    return conflicts;
+}
 
 function validateFrameConfig(frame) {
-    const errors = [];
     if (!isRecord(frame)) {
         return [
             "frame must be an object with boolean hideHeader and transparentBackground fields.",
         ];
     }
-    for (const key of Object.keys(frame)) {
-        if (key !== "hideHeader" && key !== "transparentBackground") {
-            errors.push(`frame.${key} is not a supported frame field.`);
-        }
-    }
+    const errors = Object.keys(frame)
+        .filter(
+            (key) => key !== "hideHeader" && key !== "transparentBackground",
+        )
+        .map((key) => `frame.${key} is not a supported frame field.`);
     if (typeof frame["hideHeader"] !== "boolean") {
         errors.push("frame.hideHeader must be a boolean.");
     }
@@ -68,28 +131,21 @@ function validateRemoteEntry(entry, hostProfile) {
 
 export function validateWidgetReleaseEntry(
     entry,
-    {
-        descriptorProjectId,
-        registry,
-        inventory,
-        hostProfile,
-        workspaceRoot,
-    } = {},
+    { descriptorProjectId, registry, inventory, hostProfile } = {},
 ) {
     if (!isRecord(entry)) {
         return ["Widget release entry must be a JSON object."];
     }
     const errors = [];
-    const label =
-        isNonEmptyString(entry["widgetType"]) &&
-        isNonEmptyString(entry["version"])
-            ? `${entry["widgetType"]}@${entry["version"]}`
-            : "widget entry";
-    const prefixed = (message) => `${label}: ${message}`;
     const widgetType = entry["widgetType"];
     const container = entry["container"];
     const projectId = entry["projectId"];
     const version = entry["version"];
+    const label =
+        isNonEmptyString(widgetType) && isNonEmptyString(version)
+            ? `${widgetType}@${version}`
+            : "widget entry";
+    const prefixed = (message) => `${label}: ${message}`;
     if (!isNonEmptyString(widgetType) || !KEBAB_CASE.test(widgetType)) {
         errors.push(prefixed("widgetType must be a kebab-case string."));
     }
@@ -127,29 +183,10 @@ export function validateWidgetReleaseEntry(
     ) {
         errors.push(prefixed("digest must use the sha256:<hex> format."));
     }
-    if (!isNonEmptyString(entry["name"])) {
-        errors.push(prefixed("name must be a non-empty string."));
-    }
-    if (typeof entry["description"] !== "string") {
-        errors.push(prefixed("description must be a string."));
-    }
-    if (!isNonEmptyString(entry["category"])) {
-        errors.push(prefixed("category must be a non-empty string."));
-    }
-    if (!isStringArray(entry["tags"])) {
-        errors.push(prefixed("tags must be an array of non-empty strings."));
-    }
-    if (!isNonEmptyString(entry["icon"])) {
-        errors.push(prefixed("icon must be a non-empty string."));
-    }
-    if (!ICON_TONES.has(entry["iconTone"])) {
-        errors.push(prefixed("iconTone is invalid."));
-    }
-    if (!isPositiveInteger(entry["defaultCols"])) {
-        errors.push(prefixed("defaultCols must be a positive integer."));
-    }
-    if (!isPositiveInteger(entry["defaultRows"])) {
-        errors.push(prefixed("defaultRows must be a positive integer."));
+    for (const [field, isValid, message] of ENTRY_FIELD_CHECKS) {
+        if (!isValid(entry[field])) {
+            errors.push(prefixed(message));
+        }
     }
     errors.push(...validateCapabilities(entry).map(prefixed));
     errors.push(...validateHostCompatibility(entry, hostProfile).map(prefixed));
@@ -166,6 +203,5 @@ export function validateWidgetReleaseEntry(
             inventory,
         }).map(prefixed),
     );
-    void workspaceRoot;
     return errors;
 }

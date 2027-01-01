@@ -3,12 +3,11 @@ import test from "node:test";
 import {
     findReleaseDescriptor,
     validatePointerFixture,
-    validateReleaseCompatibility,
     validateReleaseDescriptor,
     validateTestEvidence,
     validateWidgetReleaseEntry,
-} from "./release-validation.mjs";
-import { validationContext } from "./state/release-test-helpers.mjs";
+} from "../release-validation.mjs";
+import { validationContext } from "../state/release-test-helpers.mjs";
 
 test("validates descriptor, entry, evidence and pointer fixture shapes", () => {
     assert.deepEqual(validateReleaseDescriptor(null), [
@@ -47,11 +46,7 @@ test("validates descriptor, entry, evidence and pointer fixture shapes", () => {
     );
     assert.deepEqual(
         validatePointerFixture(
-            {
-                schemaVersion: 2,
-                environment: "",
-                pointers: "bad",
-            },
+            { schemaVersion: 2, environment: "", pointers: "bad" },
             { fileName: "other.json" },
         ),
         [
@@ -62,5 +57,4 @@ test("validates descriptor, entry, evidence and pointer fixture shapes", () => {
         ],
     );
     assert.equal(typeof findReleaseDescriptor, "function");
-    assert.equal(typeof validateReleaseCompatibility, "function");
 });

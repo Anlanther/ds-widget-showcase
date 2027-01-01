@@ -1,5 +1,5 @@
 import path from "node:path";
-import { normalizeRemoteOrigin } from "../../releases/records/host-profile.mjs";
+import { normalizeRemoteOrigin } from "../../shared/url/origin.mjs";
 
 export const WIDGET_DEPLOY_ENVIRONMENTS = [
     "mock",
