@@ -124,3 +124,14 @@ export interface OrderUpdate {
 export interface SaveOrdersOptions {
     readonly simulateFailure?: boolean;
 }
+
+export type OrderActivityWeekday = "mon" | "tue" | "wed" | "thu" | "fri";
+
+export type OrderActivitySession =
+    "preOpen" | "morning" | "afternoon" | "close";
+
+export interface OrderActivityCell {
+    readonly weekday: OrderActivityWeekday;
+    readonly session: OrderActivitySession;
+    readonly orders: number;
+}

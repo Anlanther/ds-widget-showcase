@@ -7,21 +7,21 @@ The design system is product-agnostic; components that carry widget-domain model
 
 ## Packages
 
-| Package | Location | Responsibility |
-| --- | --- | --- |
-| `@design-system/tokens` | `libs/design-system/tokens` | Named token libraries (`indigo-slate`, `ember-clay`, `teal-pine`) with light and dark palettes including configurable accent palettes, shared density scales including `--ds-accent-width`, generated defaults and static CSS, token types, runtime CSS generation. |
-| `@design-system/styles` | `libs/design-system/styles` | Framework-agnostic SCSS mixins, functions, breakpoints, touch, safe-area, and base reset helpers that emit semantic `--ds-*` custom properties. |
-| `@design-system/icons` | `libs/design-system/icons` | Icon definition types, categorized built-in SVG icon registry including maximize and minimize controls, and fallback icon name. |
-| `@design-system/ui` | `libs/design-system/ui` | Angular provider, service, density directive, and foundational standalone primitives including `ds-header`, `ds-icon-tile`, `ds-empty-state`, `ds-banner`, `ds-page-header`, `ds-key-metrics`, `ds-switch-indicator`, `ds-message-bubble`, and `ds-typing-indicator`. |
-| `@design-system/navigation` | `libs/design-system/navigation` | Navigation lists with collapsed mode, tabs, tab bars, lists, and steppers. |
-| `@design-system/forms` | `libs/design-system/forms` | Form controls, inputs, `ControlValueAccessor` components, the `ds-composer` message input, and the `ds-rich-text-editor`. |
-| `@design-system/overlays` | `libs/design-system/overlays` | Menus, anchored popovers, resizable and maximizable dialogs, bottom sheets, snackbars, tooltips, hover cards, citation chips, and shared overlay infrastructure. |
-| `@design-system/layout` | `libs/design-system/layout` | Stack, inline, divider, toolbar, grid list with numeric gutters, and sidenav primitives. |
-| `@design-system/data` | `libs/design-system/data` | Sort headers, tables, tree tables, grouped tables, cell template directives, and paginators. |
-| `@design-system/disclosure` | `libs/design-system/disclosure` | Accordions and expansion panels. |
-| `@design-system/pickers` | `libs/design-system/pickers` | Date and time pickers, including the inline calendar. |
-| `@design-system/pipes` | `libs/design-system/pipes` | Shared standalone Angular pipes, including `dsDate` date formatting backed by `@date-service/date-service`. |
-| `@design-system/tree` | `libs/design-system/tree` | Shared hierarchy core, draggable tree with CRUD editing and configurable node slots, checkbox tree, checkbox tree summary, and tree select. |
+| Package                     | Location                        | Responsibility                                                                                                                                                                                                                                                        |
+| --------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@design-system/tokens`     | `libs/design-system/tokens`     | Named token libraries (`indigo-slate`, `ember-clay`, `teal-pine`) with light and dark palettes including configurable accent palettes, shared density scales including `--ds-accent-width`, generated defaults and static CSS, token types, runtime CSS generation.   |
+| `@design-system/styles`     | `libs/design-system/styles`     | Framework-agnostic SCSS mixins, functions, breakpoints, touch, safe-area, and base reset helpers that emit semantic `--ds-*` custom properties.                                                                                                                       |
+| `@design-system/icons`      | `libs/design-system/icons`      | Icon definition types, categorized built-in SVG icon registry including maximize and minimize controls, and fallback icon name.                                                                                                                                       |
+| `@design-system/ui`         | `libs/design-system/ui`         | Angular provider, service, density directive, and foundational standalone primitives including `ds-header`, `ds-icon-tile`, `ds-empty-state`, `ds-banner`, `ds-page-header`, `ds-key-metrics`, `ds-switch-indicator`, `ds-message-bubble`, and `ds-typing-indicator`. |
+| `@design-system/navigation` | `libs/design-system/navigation` | Navigation lists with collapsed mode, tabs, tab bars, lists, and steppers.                                                                                                                                                                                            |
+| `@design-system/forms`      | `libs/design-system/forms`      | Form controls, inputs, `ControlValueAccessor` components, the `ds-composer` message input, and the `ds-rich-text-editor`.                                                                                                                                             |
+| `@design-system/overlays`   | `libs/design-system/overlays`   | Menus, anchored popovers, resizable and maximizable dialogs, bottom sheets, snackbars, tooltips, hover cards, citation chips, and shared overlay infrastructure.                                                                                                      |
+| `@design-system/layout`     | `libs/design-system/layout`     | Stack, inline, divider, toolbar, grid list with numeric gutters, and sidenav primitives.                                                                                                                                                                              |
+| `@design-system/data`       | `libs/design-system/data`       | Sort headers, tables, tree tables, grouped tables, cell template directives, and paginators.                                                                                                                                                                          |
+| `@design-system/disclosure` | `libs/design-system/disclosure` | Accordions and expansion panels.                                                                                                                                                                                                                                      |
+| `@design-system/pickers`    | `libs/design-system/pickers`    | Date and time pickers, including the inline calendar.                                                                                                                                                                                                                 |
+| `@design-system/pipes`      | `libs/design-system/pipes`      | Shared standalone Angular pipes, including `dsDate` date formatting backed by `@date-service/date-service`.                                                                                                                                                           |
+| `@design-system/tree`       | `libs/design-system/tree`       | Shared hierarchy core, draggable tree with CRUD editing and configurable node slots, checkbox tree, checkbox tree summary, and tree select.                                                                                                                           |
 
 ## Dependency direction
 
@@ -72,9 +72,10 @@ graph TD
 Choose controls by navigation and state intent rather than appearance:
 
 - Use `ds-tabs` for peer content destinations or page-level sections that switch the main content region, where the selection is navigational and usually route-addressable or shell-tab state, such as the shell tabs and the Apps page Directory and My apps views.
-- Use `ds-button-toggle-group` for a mutually exclusive local mode or presentation choice inside one widget or toolbar where the destination does not change and the state is component-local, such as the Grid Demo editable and server-paged grid modes.
+- Use `ds-button-toggle-group` for a short, mutually exclusive local mode or presentation choice inside one widget or toolbar where the destination does not change and the state is component-local, such as the Grid Demo editable and server-paged grid modes.
+- Use `ds-select` for a long local mode list inside a widget toolbar where a segmented group would wrap or overflow at narrow widths, such as the Chart Demo chart type selector, as well as for form fields and filters that narrow a collection.
 - Use `ds-button` for commands and actions such as Edit, Cancel, Send, New app, Clear filters, or Browse apps, or for an independent toggle with `pressed`.
-- Use filter controls (`ds-chip-list`, `ds-select`, `ds-input`) to narrow a collection or data set, not to switch views.
+- Use filter controls (`ds-chip-list`, `ds-select`, `ds-input`) to narrow a collection or data set rather than to switch between a short set of views.
 
 Do not use buttons as a segmented navigation control or restyle buttons to look like tabs.
 See the [navigation component docs](../libs/design-system/navigation/docs/design-system-components-navigation.md), [form control docs](../libs/design-system/forms/docs/design-system-components-forms-controls.md), and [button docs](../libs/design-system/ui/docs/design-system-components.md).

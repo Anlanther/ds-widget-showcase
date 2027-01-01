@@ -1,8 +1,17 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import {
     collectPageDiagnostics,
     openWidgetPreview,
 } from "@testing-utils/testing-utils";
+
+async function selectMode(
+    page: Page,
+    root: Locator,
+    mode: string,
+): Promise<void> {
+    await root.getByTestId("chart-demo-mode-select").getByRole("combobox").click();
+    await page.locator(`[data-test="chart-demo-mode-${mode}"]:visible`).click();
+}
 
 test.describe("chart demo widget", () => {
     test.describe.configure({ timeout: 120000 });
@@ -32,10 +41,7 @@ test.describe("chart demo widget", () => {
         });
         await expect(chart.locator(".highcharts-series").first()).toBeVisible();
 
-        await root
-            .getByTestId("chart-demo-mode-quote-volume")
-            .locator("button")
-            .click();
+        await selectMode(page, root, "column");
         await expect(chart.locator(".highcharts-title")).toContainText(
             "Quote volume",
         );
@@ -51,10 +57,7 @@ test.describe("chart demo widget", () => {
             "EURUSD (Quote volume): 24500000",
         );
 
-        await root
-            .getByTestId("chart-demo-mode-order-mix")
-            .locator("button")
-            .click();
+        await selectMode(page, root, "donut");
         await expect(chart.locator(".highcharts-title")).toContainText(
             "Order mix",
         );
@@ -67,17 +70,11 @@ test.describe("chart demo widget", () => {
             /highcharts-legend-item-hidden/,
         );
 
-        await root
-            .getByTestId("chart-demo-mode-order-flow")
-            .locator("button")
-            .click();
+        await selectMode(page, root, "line");
         await expect(chart.locator(".highcharts-title")).toContainText(
             "Order flow",
         );
-        await root
-            .getByTestId("chart-demo-mode-order-mix")
-            .locator("button")
-            .click();
+        await selectMode(page, root, "donut");
         await expect(chart.locator(".highcharts-title")).toContainText(
             "Order mix",
         );
@@ -86,6 +83,26 @@ test.describe("chart demo widget", () => {
                 .locator(".highcharts-legend-item")
                 .filter({ hasText: "Rejected" }),
         ).toHaveClass(/highcharts-legend-item-hidden/);
+
+        const remainingModes: readonly (readonly [string, string])[] = [
+            ["bar", "Orders by account"],
+            ["pie", "Order side"],
+            ["gauge", "Order fill rate"],
+            ["bubble", "Quote bubble"],
+            ["scatter", "Quote scatter"],
+            ["heatmap", "Order activity"],
+        ];
+        for (const [mode, title] of remainingModes) {
+            await selectMode(page, root, mode);
+            await expect(chart.locator(".highcharts-title")).toContainText(
+                title,
+                { timeout: 20000 },
+            );
+            await expect(rootSvg).toBeVisible({ timeout: 20000 });
+            await expect(root.getByTestId("wkchart-loading")).toHaveCount(0, {
+                timeout: 20000,
+            });
+        }
 
         await expect.poll(() => diagnostics).toEqual([]);
     });

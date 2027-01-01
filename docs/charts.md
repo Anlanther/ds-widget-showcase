@@ -9,7 +9,8 @@ Detailed rendering, theme, licensing, date and state rules live in [charts-instr
 - `@widget-kit/chart` in `libs/widget-kit/chart` owns the `WkChart` component, theme, common option rules, Highcharts module registration, date axis formatting, licensing configuration and chart state helpers.
 - Widgets render `<wk-chart>` and pass domain options only; they do not construct Highcharts charts directly.
 - `@widget-kit/chart` imports Highcharts v13 ESM and registers `accessibility` and `no-data-to-display` once.
-- Additional Highcharts modules are opt-in per widget and documented when added.
+- Additional Highcharts modules are opt-in per chart through the `WkChart` `[modules]` input, which currently supports `more` for `highcharts/esm/highcharts-more` and `heatmap` for `highcharts/esm/modules/heatmap`; the toolkit loads them lazily and widgets never import Highcharts runtime modules.
+- Highcharts Stock, Maps, and Gantt modules stay out of the toolkit while no Highcharts license is held.
 - The toolkit package and Highcharts ESM specifiers are shared singletons in `tools/module-federation/shared.ts` so the host and remotes use one Highcharts instance.
 - Generic UI primitives stay in `@design-system/*`; chart composition and third-party chart ownership stay in `@widget-kit/chart`.
 
@@ -36,6 +37,7 @@ See [chart toolkit](../libs/widget-kit/chart/docs/charts.md) and [chart theming 
 Highcharts credits stay enabled by default because no license is held.
 `WK_CHART_LICENSE_ACTIVE` in `libs/widget-kit/chart/src/lib/config/wk-chart-config.ts` is the single license switch; `provideWkChartConfig({ credits: false })` provides a runtime or host-specific override.
 Set the switch only when a license is active and never hide credits without one.
+Only Highcharts Core modules marked for the `highcharts` product are used, including `highcharts-more` and `heatmap`; separately licensed Highcharts Stock, Maps, and Gantt modules stay excluded until a license is held.
 
 ## Date handling
 
@@ -48,8 +50,8 @@ See [chart state](../libs/widget-kit/chart/docs/charts-state.md) for controller 
 
 ## Chart Demo widget
 
-`apps/widgets/core/data-display/chart-demo` demonstrates the toolkit with Order flow (area), Quote volume (column) and Order mix (donut) modes.
-It reuses `CoreDemoService` and `InstrumentService`, persists the selected mode and per-mode chart state, and publishes selected chart points through interop.
+`apps/widgets/core/data-display/chart-demo` demonstrates the toolkit with line, column, bar, pie, donut, gauge, bubble, scatter, and heatmap modes selected through a `ds-select` chart type control.
+It reuses `CoreDemoService` orders and order activity plus `InstrumentService` quotes, opts into the `more` and `heatmap` modules per mode, persists the selected mode at schema version 2 and per-mode chart state, and publishes selected chart points through interop.
 The seeded `core-dashboard` app places `chart-demo` alongside `core-filter` and `grid-demo` in its `typical-dashboard` workspace.
 
 ## Documentation map

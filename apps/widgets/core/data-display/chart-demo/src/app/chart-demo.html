@@ -2,16 +2,15 @@
 
     <div class="chart-demo__layout" data-test="chart-demo-layout">
         <div class="chart-demo__toolbar" data-test="chart-demo-toolbar">
-            @for (mode of modes; track mode) {
-            <ds-button
+            <ds-select
+                class="chart-demo__mode-select"
                 size="sm"
-                [attr.data-test]="'chart-demo-mode-' + mode"
-                [variant]="store.mode() === mode ? 'primary' : 'ghost'"
-                (clicked)="store.setMode(mode)"
-            >
-                {{ modeLabels[mode] }}
-            </ds-button>
-            }
+                label="Chart type"
+                [options]="modeOptions"
+                [value]="store.mode()"
+                (changed)="onModeChanged($event)"
+                data-test="chart-demo-mode-select"
+            />
         </div>
 
         @if (store.error(); as error) {
@@ -44,27 +43,11 @@
         }
 
         <div class="chart-demo__chart" data-test="chart-demo-chart">
-            @switch (store.mode()) { @case ("order-flow") {
+            @for (mode of modes; track mode) { @if (mode === store.mode()) {
             <app-chart-demo-view
                 class="chart-demo__view"
-                [mode]="'order-flow'"
-                [chartKey]="chartKeys()['order-flow']"
-                [context]="dialogContext()"
-                (pointSelected)="onPointSelected($event)"
-            />
-            } @case ("quote-volume") {
-            <app-chart-demo-view
-                class="chart-demo__view"
-                [mode]="'quote-volume'"
-                [chartKey]="chartKeys()['quote-volume']"
-                [context]="dialogContext()"
-                (pointSelected)="onPointSelected($event)"
-            />
-            } @case ("order-mix") {
-            <app-chart-demo-view
-                class="chart-demo__view"
-                [mode]="'order-mix'"
-                [chartKey]="chartKeys()['order-mix']"
+                [mode]="mode"
+                [chartKey]="chartKeys()[mode]"
                 [context]="dialogContext()"
                 (pointSelected)="onPointSelected($event)"
             />

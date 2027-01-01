@@ -7,6 +7,9 @@ export const chartDemoFrameRetryAction = fn().mockName(
 export const chartDemoOrdersRequest = fn().mockName(
     "chart-demo.orders.listOrders",
 );
+export const chartDemoActivityRequest = fn().mockName(
+    "chart-demo.orders.listOrderActivity",
+);
 export const chartDemoQuotesRequest = fn().mockName(
     "chart-demo.instruments.listQuotes",
 );

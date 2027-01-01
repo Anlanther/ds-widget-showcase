@@ -13,6 +13,7 @@ import {
     type WkChartInstance,
     type WkChartOptions,
 } from "@widget-kit/chart";
+import { CHART_DEMO_MODE_MODULES } from "../../constants/chart-demo.constants";
 import type {
     ChartDemoMode,
     ChartDemoPointSelection,
@@ -40,6 +41,10 @@ export class ChartDemoView {
     readonly pointSelected = output<ChartDemoPointSelection>();
 
     protected readonly loading = this.store.loading;
+    protected readonly modules = computed(
+        () => CHART_DEMO_MODE_MODULES[this.mode()],
+        { debugName: "chartDemoView.modules" },
+    );
     protected readonly options = computed<WkChartOptions>(() => {
         const data = this.store.data();
         return buildChartDemoOptions(this.mode(), data, {

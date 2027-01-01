@@ -1,6 +1,8 @@
 import {
     createMockDemoOrders,
+    createMockOrderActivity,
     type Order,
+    type OrderActivityCell,
 } from "@core-demo-service/core-demo-service";
 import {
     createMockQuotes,
@@ -19,3 +21,6 @@ export const CHART_DEMO_FIXTURE_ORDERS: readonly Order[] =
 
 export const CHART_DEMO_FIXTURE_QUOTES: readonly InstrumentQuote[] =
     createMockQuotes();
+
+export const CHART_DEMO_FIXTURE_ACTIVITY: readonly OrderActivityCell[] =
+    createMockOrderActivity();

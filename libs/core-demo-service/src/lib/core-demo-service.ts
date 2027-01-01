@@ -12,10 +12,12 @@ import type {
     OrderSort,
     OrderStatusUpdate,
     OrderUpdate,
+    OrderActivityCell,
     SaveOrdersOptions,
 } from "./core-demo-service.types";
 import { mockResponse } from "./internal/mock-response";
 import { createMockDemoOrders } from "./internal/mock-demo-orders";
+import { createMockOrderActivity } from "./internal/mock-order-activity";
 
 const ORDER_QUERY_FAILURE_MESSAGE = "Core demo service rejected the query.";
 
@@ -204,7 +206,9 @@ export class CoreDemoService {
      */
     protected readonly http = inject(HttpClient, { optional: true });
 
-    private readonly ordersState = signal<readonly Order[]>(createMockDemoOrders());
+    private readonly ordersState = signal<readonly Order[]>(
+        createMockDemoOrders(),
+    );
 
     readonly orders = this.ordersState.asReadonly();
     readonly activeOrders = computed(() =>
@@ -318,6 +322,10 @@ export class CoreDemoService {
             this.ordersState.set(next);
             return updated;
         });
+    }
+
+    listOrderActivity(): Observable<readonly OrderActivityCell[]> {
+        return mockResponse(() => createMockOrderActivity());
     }
 
     resetDemoData(): void {

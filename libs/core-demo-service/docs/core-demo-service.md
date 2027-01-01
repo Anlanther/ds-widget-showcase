@@ -24,7 +24,9 @@ Models exported from `@core-demo-service/core-demo-service`:
 - `OrderQueryOptions` - `simulateFailure` option for mock load and server query failures.
 - `OrderPage` - `rows` and filtered `total`.
 - `OrderUpdate` and `SaveOrdersOptions` - update fields and the `simulateFailure` option.
+- `OrderActivityWeekday`, `OrderActivitySession`, and `OrderActivityCell` - weekday and session keys with an order count for the chart demo heatmap.
 - `createMockDemoOrders()` - returns a fresh copy of the demo order fixtures for Storybook story fixtures and test setup without awaiting the mock latency.
+- `createMockOrderActivity()` - returns a fresh copy of the order activity heatmap fixture for Storybook story fixtures and test setup without awaiting the mock latency.
 
 `CoreDemoService` (`@Service()` singleton):
 
@@ -37,6 +39,7 @@ Models exported from `@core-demo-service/core-demo-service`:
 - `cancelOrder(orderId)` - updates the order status to `"cancelled"` and emits the updated order.
 - `listOrdersPage(query, options?)` - filters and sorts the full in-memory order set, then slices the requested page and returns `{ rows, total }` after the mock delay, or errors without reading state when `options.simulateFailure` is true.
 - `saveOrders(updates, options?)` - validates and applies updates atomically, or throws without changing state when `options.simulateFailure` is true or an update is invalid.
+- `listOrderActivity()` - returns an Observable that emits order counts by weekday and session after the mock delay for the chart demo heatmap.
 - `resetDemoData()` - restores the in-memory state to the mock fixtures.
 
 `listOrders()` and `listOrdersPage()` reject with `Core demo service rejected the query.` when query failure simulation is enabled, so widgets can demonstrate load and server query error banners with retry.

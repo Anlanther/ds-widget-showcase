@@ -210,6 +210,7 @@ export class ChartStateController {
             this.timer = undefined;
             const pending = this.pendingPayload;
             this.pendingPayload = undefined;
+            this.dirty = false;
             if (pending) {
                 this.writeNow(pending);
             }

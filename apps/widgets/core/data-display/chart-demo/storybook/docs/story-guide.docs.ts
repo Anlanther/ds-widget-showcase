@@ -19,11 +19,11 @@ export const STORY_GUIDE: readonly StoryGuideEntry[] = [
     },
     {
         name: "LoadingContent",
-        description: "Deferred orders and quotes services keep the chart loading overlay visible.",
+        description: "Deferred orders, quotes, and order activity services keep the chart loading overlay visible.",
     },
     {
         name: "MockData",
-        description: "Fixture orders and quotes render all chart modes with Actions spies.",
+        description: "Fixture orders, quotes, and order activity render all chart modes with Actions spies.",
     },
     {
         name: "ErrorWorkspace, ErrorWindow",

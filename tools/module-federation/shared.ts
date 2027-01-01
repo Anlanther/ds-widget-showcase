@@ -104,6 +104,14 @@ export function createSharedConfig(extra: SharedConfig = {}): SharedConfig {
             singleton: true,
             requiredVersion: "13.1.1",
         },
+        "highcharts/esm/highcharts-more": {
+            singleton: true,
+            requiredVersion: "13.1.1",
+        },
+        "highcharts/esm/modules/heatmap": {
+            singleton: true,
+            requiredVersion: "13.1.1",
+        },
         "@core-demo-service/core-demo-service": workspaceLibrary,
         "@instrument-service/instrument-service": workspaceLibrary,
         "@user-directory-service/user-directory-service": workspaceLibrary,

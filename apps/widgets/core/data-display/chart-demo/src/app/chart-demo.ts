@@ -1,4 +1,9 @@
 import { Component, computed, inject, input, signal } from "@angular/core";
+import {
+    DsSelect,
+    type DsSelectOption,
+    type DsSelectValue,
+} from "@design-system/forms";
 import { DsBanner, DsBannerAction, DsButton } from "@design-system/ui";
 import {
     InteropMessageType,
@@ -21,12 +26,12 @@ import type {
     ChartDemoMode,
     ChartDemoPointSelection,
 } from "./models/chart-demo.model";
-import { chartDemoContextLabel } from "./state/chart-demo-options";
+import { chartDemoContextLabel } from "./utils/chart-demo-context.utils";
 import { ChartDemoStore } from "./state/chart-demo.store";
 
 @Component({
     selector: "app-chart-demo",
-    imports: [WidgetContent, DsBanner, DsBannerAction, DsButton, ChartDemoView],
+    imports: [WidgetContent, DsBanner, DsBannerAction, DsButton, DsSelect, ChartDemoView],
     providers: [ChartDemoStore],
     templateUrl: "./chart-demo.html",
     styleUrl: "./chart-demo.scss",
@@ -45,7 +50,12 @@ export class ChartDemo {
         { debugName: "chartDemo.selectedPoint" },
     );
     protected readonly modes = CHART_DEMO_MODES;
-    protected readonly modeLabels = CHART_DEMO_MODE_LABELS;
+    protected readonly modeOptions: readonly DsSelectOption[] =
+        CHART_DEMO_MODES.map((mode) => ({
+            value: mode,
+            label: CHART_DEMO_MODE_LABELS[mode],
+            testId: `chart-demo-mode-${mode}`,
+        }));
     protected readonly dialogContext = computed(
         () => this.host().dialog?.context,
         { debugName: "chartDemo.dialogContext" },
@@ -54,9 +64,7 @@ export class ChartDemo {
         () => chartDemoContextLabel(this.dialogContext()),
         { debugName: "chartDemo.contextLabel" },
     );
-    protected readonly chartKeys = computed<
-        Readonly<Record<ChartDemoMode, string>>
-    >(
+    protected readonly chartKeys = computed<Readonly<Record<ChartDemoMode, string>>>(
         () => {
             const host = this.host();
             const parts = {
@@ -64,20 +72,14 @@ export class ChartDemo {
                 workspaceId: host.workspaceId,
                 widgetId: host.widgetId,
             };
-            return {
-                "order-flow": chartStateKey({
+            const keys = {} as Record<ChartDemoMode, string>;
+            for (const mode of CHART_DEMO_MODES) {
+                keys[mode] = chartStateKey({
                     ...parts,
-                    chartId: CHART_DEMO_CHART_IDS["order-flow"],
-                }),
-                "quote-volume": chartStateKey({
-                    ...parts,
-                    chartId: CHART_DEMO_CHART_IDS["quote-volume"],
-                }),
-                "order-mix": chartStateKey({
-                    ...parts,
-                    chartId: CHART_DEMO_CHART_IDS["order-mix"],
-                }),
-            };
+                    chartId: CHART_DEMO_CHART_IDS[mode],
+                });
+            }
+            return keys;
         },
         { debugName: "chartDemo.chartKeys" },
     );
@@ -91,6 +93,16 @@ export class ChartDemo {
                 key: CHART_DEMO_STATE_KEY,
             }),
         );
+    }
+
+    protected onModeChanged(value: DsSelectValue): void {
+        if (
+            typeof value !== "string" ||
+            !CHART_DEMO_MODES.includes(value as ChartDemoMode)
+        ) {
+            return;
+        }
+        this.store.setMode(value as ChartDemoMode);
     }
 
     protected onPointSelected(selection: ChartDemoPointSelection): void {

@@ -21,7 +21,7 @@ export const CHART_DEMO_WIDGET_METADATA: WidgetMetadata = {
         "@interop/interop": "^0.0.0",
         "@shared-state/shared-state": "^0.0.0",
     },
-    stateSchemaVersion: 1,
+    stateSchemaVersion: 2,
     frame: {
         hideHeader: false,
         transparentBackground: false,

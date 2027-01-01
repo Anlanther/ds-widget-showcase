@@ -59,6 +59,7 @@ export class ChartDemoStore {
                 forkJoin({
                     orders: this.orders.listOrders(),
                     quotes: this.instruments.listQuotes(),
+                    activity: this.orders.listOrderActivity(),
                 }),
             ),
         debugName: "chartDemoStore.data",
@@ -70,9 +71,15 @@ export class ChartDemoStore {
     readonly data = computed<ChartDemoData>(
         () => {
             if (this.dataResource.error()) {
-                return { orders: [], quotes: [] };
+                return { orders: [], quotes: [], activity: [] };
             }
-            return this.dataResource.value() ?? { orders: [], quotes: [] };
+            return (
+                this.dataResource.value() ?? {
+                    orders: [],
+                    quotes: [],
+                    activity: [],
+                }
+            );
         },
         { debugName: "chartDemoStore.data" },
     );

@@ -1,7 +1,17 @@
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../fixtures/app-fixture";
 import { APP_URLS } from "../models/url.model";
 import { readWidgetStates } from "../utils/backend";
 import { waitForWidgetRemotes } from "../utils/remotes";
+
+async function selectChartMode(
+    page: Page,
+    chartRoot: Locator,
+    mode: string,
+): Promise<void> {
+    await chartRoot.getByTestId("chart-demo-mode-select").getByRole("combobox").click();
+    await page.locator(`[data-test="chart-demo-mode-${mode}"]:visible`).click();
+}
 
 test.describe("chart demo workspace", () => {
     test.describe.configure({ timeout: 120000 });
@@ -43,10 +53,7 @@ test.describe("chart demo workspace", () => {
             "Highcharts.com",
         );
 
-        await chart
-            .getByTestId("chart-demo-mode-order-mix")
-            .locator("button")
-            .click();
+        await selectChartMode(page, chart, "donut");
         await expect(chart.locator(".highcharts-title")).toContainText(
             "Order mix",
         );
@@ -63,12 +70,12 @@ test.describe("chart demo workspace", () => {
                     const states = await readWidgetStates(page);
                     const entries = Object.entries(states);
                     const mixKey = entries.find(([key]) =>
-                        key.endsWith(":order-mix"),
+                        key.endsWith(":donut"),
                     );
                     const modeKey = entries.find(
                         ([key, entry]) =>
                             key.endsWith(":state") &&
-                            entry.state?.mode === "order-mix",
+                            entry.state?.mode === "donut",
                     );
                     return {
                         modePersisted: modeKey !== undefined,
@@ -122,10 +129,7 @@ test.describe("chart demo workspace", () => {
         await expect(chart.locator(".highcharts-root")).toBeVisible({
             timeout: 20000,
         });
-        await chart
-            .getByTestId("chart-demo-mode-quote-volume")
-            .locator("button")
-            .click();
+        await selectChartMode(page, chart, "column");
         await expect(chart.locator(".highcharts-title")).toContainText(
             "Quote volume",
         );

@@ -1,7 +1,7 @@
 # widgets-chart-demo
 
 Module Federation remote for the Chart Demo showcase widget.
-It demonstrates the shared Highcharts toolkit from `@widget-kit/chart` with an order flow area chart, quote volume column chart, order mix donut chart, design-system theming, persisted chart state, and interop point selection.
+It demonstrates the shared Highcharts toolkit from `@widget-kit/chart` with line, column, bar, pie, donut, gauge, bubble, scatter, and heatmap chart modes, opt-in gauge, bubble, and heatmap modules, design-system theming, persisted chart state, and interop point selection.
 
 ## Documentation
 

@@ -19,19 +19,23 @@ export const DESIGN_SYSTEM_COMPONENTS: readonly DesignSystemComponentDoc[] = [
         className: "DsButton",
         selector: "ds-button",
     },
+    {
+        packageName: "@design-system/forms",
+        className: "DsSelect",
+        selector: "ds-select",
+    },
 ];
-
 
 export const CUSTOM_COMPONENTS: readonly CustomComponentDoc[] = [
     {
         name: "ChartDemo",
         path: "apps/widgets/core/data-display/chart-demo/src/app/chart-demo.ts",
-        purpose: "Widget shell with mode toolbar, error banner, selected-point and dialog context readouts, and interop adaptation.",
+        purpose: "Widget shell with chart type selector, error banner, selected-point and dialog context readouts, and interop adaptation.",
     },
     {
         name: "ChartDemoView",
         path: "apps/widgets/core/data-display/chart-demo/src/app/components/chart-demo-view/chart-demo-view.ts",
-        purpose: "Chart view that renders WkChart and owns the per-mode ChartStateController.",
+        purpose: "Chart view that renders WkChart with mode modules and owns the per-mode ChartStateController.",
     },
     {
         name: "ChartDemoStore",
@@ -41,12 +45,12 @@ export const CUSTOM_COMPONENTS: readonly CustomComponentDoc[] = [
     {
         name: "buildChartDemoOptions",
         path: "apps/widgets/core/data-display/chart-demo/src/app/state/chart-demo-options.ts",
-        purpose: "Pure helper mapping mode, data, and dialog context to WkChartOptions.",
+        purpose: "Pure dispatcher mapping mode, data, and dialog context to WkChartOptions through chart-family builders.",
     },
     {
         name: "WkChart",
         path: "libs/widget-kit/chart/src/lib/chart/wk-chart.ts",
-        purpose: "Shared Highcharts component with design-system theme, loading overlay, and credits handling.",
+        purpose: "Shared Highcharts component with design-system theme, opt-in module loading, loading overlay, and credits handling.",
     },
     {
         name: "ChartStateController",

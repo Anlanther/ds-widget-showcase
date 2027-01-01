@@ -38,7 +38,7 @@ Render one chart view per mode when modes have distinct chart state so keys, con
 
 - Highcharts integration lives in `libs/widget-kit/chart/src/lib/chart/`; `WkChart` owns chart creation, update, reflow, loading and destroy.
 - Shared theme rules live in `libs/widget-kit/chart/src/lib/theme/ds-chart-theme.ts`; option merging lives in `libs/widget-kit/chart/src/lib/options/resolve-chart-options.ts`.
-- Keep Highcharts modules minimal: `accessibility` and `no-data-to-display` are imported by the toolkit; add other modules only for a concrete chart feature and update shared config with the exact module specifier.
+- Keep Highcharts modules minimal: `accessibility` and `no-data-to-display` are imported by the toolkit; add other Highcharts Core modules only for a concrete chart feature through `wk-chart-modules.ts` and the `WkChart` `[modules]` input, and update shared config with the exact module specifier. Never add separately licensed Stock, Maps, or Gantt modules while no license is held.
 - Keep chart state payload types, parser and controller in `libs/widget-kit/chart/src/lib/state/`; never add chart state types to `@shared-state/shared-state`.
 - Keep the package and Highcharts ESM module specifiers shared in `tools/module-federation/shared.ts`.
 - Update `libs/widget-kit/chart/docs/` and `docs/charts.md` when chart APIs or rules change.

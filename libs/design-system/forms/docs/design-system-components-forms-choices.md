@@ -51,7 +51,7 @@ Supporting types:
 
 ### When to use
 
-- Use for a mutually exclusive local mode or presentation choice inside one widget or toolbar where the destination does not change and state is component-local, such as editable and server-paged grid modes.
+- Use for a short, mutually exclusive local mode or presentation choice inside one widget or toolbar where the destination does not change and state is component-local, such as editable and server-paged grid modes; use `ds-select` for long local mode lists that would overflow.
 
 - `DsButtonToggleOption`: interface with `value: string`, `label: string`, optional `icon: string`, optional `disabled: boolean`, optional `ariaLabel: string`, and optional `testId: string`.
 - `DsButtonToggleSelectionMode`: `"single" | "multiple"`.
@@ -81,7 +81,7 @@ Supporting types:
 Projection: no content projection slots.
 
 `writeValue` copies array values, accepts string values, and normalizes any other value to `null`; `setDisabledState` merges the form disabled state with `disabled`.
-Use `ds-button-toggle-group` for a mutually exclusive local mode or presentation choice inside one widget or toolbar where the destination does not change and the state is component-local, such as the Grid Demo editable and server-paged modes.
+Use `ds-button-toggle-group` for a short, mutually exclusive local mode or presentation choice inside one widget or toolbar where the destination does not change and the state is component-local, such as the Grid Demo editable and server-paged modes, and use `ds-select` for long local mode lists such as the Chart Demo chart type selector.
 Do not use it for navigable page sections; use `ds-tabs` for peer destinations, `ds-button` for command actions, and filter controls for narrowing data; see [design-system.md](../../../../docs/design-system.md#choosing-tabs-buttons-and-toggles).
 The group exposes `role="group"`, `aria-label` or `aria-labelledby`, `aria-describedby`, and `aria-invalid`.
 Each option is a `<button type="button">` with `aria-pressed` reflecting selection, `aria-label` only applied when the option label is empty, and `data-test` from `testId` when provided.

@@ -17,10 +17,12 @@ import {
 import { NEVER, of, throwError } from "rxjs";
 import type { Observable } from "rxjs";
 import {
+    CHART_DEMO_FIXTURE_ACTIVITY,
     CHART_DEMO_FIXTURE_ORDERS,
     CHART_DEMO_FIXTURE_QUOTES,
 } from "./fixtures.mocks";
 import {
+    chartDemoActivityRequest,
     chartDemoOrdersRequest,
     chartDemoQuotesRequest,
 } from "./spies.mocks";
@@ -34,6 +36,10 @@ export const CHART_DEMO_PENDING_CONTENT_PROVIDERS: Provider[] = [
                 options: OrderQueryOptions = {},
             ) => {
                 chartDemoOrdersRequest(query, options);
+                return NEVER;
+            },
+            listOrderActivity: () => {
+                chartDemoActivityRequest();
                 return NEVER;
             },
         } as unknown as CoreDemoService,
@@ -62,6 +68,7 @@ export const CHART_DEMO_FAILING_CONTENT_PROVIDERS: Provider[] = [
                     () => new Error("Mock chart orders failed to load."),
                 );
             },
+            listOrderActivity: () => of(CHART_DEMO_FIXTURE_ACTIVITY),
         } as unknown as CoreDemoService,
     },
     {
@@ -82,6 +89,10 @@ export const CHART_DEMO_FIXTURE_PROVIDERS: Provider[] = [
             ) => {
                 chartDemoOrdersRequest(query, options);
                 return of(CHART_DEMO_FIXTURE_ORDERS);
+            },
+            listOrderActivity: () => {
+                chartDemoActivityRequest();
+                return of(CHART_DEMO_FIXTURE_ACTIVITY);
             },
             listOrdersPage: (query: OrderPageQuery): Observable<OrderPage> =>
                 of({

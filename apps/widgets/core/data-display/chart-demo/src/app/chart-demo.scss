@@ -20,6 +20,12 @@
     flex: none;
 }
 
+.chart-demo__mode-select {
+    flex: 0 1 220px;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+}
+
 .chart-demo__selection {
     @include ds.muted-text(sm);
     flex: none;

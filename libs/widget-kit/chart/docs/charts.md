@@ -5,11 +5,12 @@ It provides the `WkChart` component, design-system theme and palette builders, c
 
 ## Highcharts integration
 
-- Widgets render `<wk-chart>` and pass domain chart options; they do not construct Highcharts charts or import Highcharts runtime modules directly.
+- Widgets render `<wk-chart>` and pass domain chart options and opt-in module names; they do not construct Highcharts charts or import Highcharts runtime modules directly.
 - The toolkit imports Highcharts v13 ESM from `highcharts/esm/highcharts` and registers the shared `accessibility` and `no-data-to-display` modules.
-- Additional Highcharts modules remain opt-in per widget and must be documented when added.
+- Additional Highcharts Core modules stay opt-in per chart through the `WkChart` `[modules]` input: `more` loads `highcharts/esm/highcharts-more` for gauge and bubble, and `heatmap` loads `highcharts/esm/modules/heatmap`.
+- Separately licensed Highcharts Stock, Maps, and Gantt modules stay unused while no license is held.
 - The package and Highcharts module specifiers are shared singletons in `createSharedConfig()` so the host and remotes resolve one module identity.
-- `WkChart` requires a definite height from its widget, uses `ResizeObserver` to call `chart.reflow()`, and destroys the chart on component destroy.
+- `WkChart` loads requested modules once, shows its loading overlay while they load, surfaces module load failures through `wkchart-error`, requires a definite height from its widget, uses `ResizeObserver` to call `chart.reflow()`, and destroys the chart on component destroy.
 
 ## `WkChart`
 
@@ -24,6 +25,7 @@ import { WkChart, type WkChartOptions } from "@widget-kit/chart";
         <div class="example-chart">
             <wk-chart
                 [options]="options"
+                [modules]="modules"
                 [loading]="loading()"
                 (chartInstance)="onChartReady($event)"
             />
@@ -53,6 +55,7 @@ Inputs and outputs:
 
 - `options` - required `Highcharts.Options` typed as `WkChartOptions`; provides chart-specific data, titles, axes, and series.
 - `loading` - optional boolean; shows the token-styled spinner overlay and defers initial chart creation until loading completes.
+- `modules` - optional `readonly WkChartModule[]` of opt-in module names (`more` or `heatmap`); modules load once and chart creation waits until they are registered.
 - `chartInstance` - emits the created `WkChartInstance`; use it for `ChartStateController` or imperative chart actions.
 
 The component applies `resolveChartOptions()` automatically, so widget options inherit the design-system theme and common rules without extra configuration.
@@ -69,11 +72,14 @@ It covers:
 - legend item, hover, and hidden styles
 - tooltip background, border, radius, padding, shadow, and text styles
 - credits styling and licensing state
-- line, area, column, bar, pie, and scatter defaults
+- line, area, column, bar, pie, scatter, bubble, gauge, and heatmap defaults
+- pane, gauge dial and pivot, and heatmap color axis defaults
 - data label styling
 - `noData` text
 - narrow-container responsive rule
 - reduced-motion animation behavior
+
+`createDsChartColorAxis(tokens)` builds the sequential color axis used by heatmap and other value-scaled charts from active design tokens; the shared theme applies it automatically.
 
 `resolveChartOptions(widgetOptions, themeOptions)` applies the theme beneath widget options.
 Scalar values from the widget win, objects merge recursively, `series` and `colors` arrays replace theme values, `xAxis` and `yAxis` objects or arrays inherit shared styling, and responsive rules concatenate shared rules first.

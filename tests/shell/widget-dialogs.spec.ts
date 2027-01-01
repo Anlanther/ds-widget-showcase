@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../fixtures/app-fixture";
 import { APP_URLS } from "../models/url.model";
 import type { AuthorizePage } from "../pages/authorize-page";
@@ -48,6 +48,15 @@ async function openDashboardWorkspace(
     await expect(
         page.getByTestId("grid-demo-root").locator(".ag-row").first(),
     ).toBeVisible({ timeout: 15000 });
+}
+
+async function selectChartMode(
+    page: Page,
+    chartRoot: Locator,
+    mode: string,
+): Promise<void> {
+    await chartRoot.getByTestId("chart-demo-mode-select").getByRole("combobox").click();
+    await page.locator(`[data-test="chart-demo-mode-${mode}"]:visible`).click();
 }
 
 async function clickOrderCell(page: Page, rowIndex = 0): Promise<void> {
@@ -451,10 +460,7 @@ test.describe("widget dialogs", () => {
         await expect(chart.locator(".highcharts-root")).toBeVisible({
             timeout: 20000,
         });
-        await chart
-            .getByTestId("chart-demo-mode-order-mix")
-            .locator("button")
-            .click();
+        await selectChartMode(page, chart, "donut");
         const openStatus = chart
             .locator(".highcharts-legend-item")
             .filter({ hasText: "Open" });
@@ -574,10 +580,7 @@ test.describe("widget dialogs", () => {
         await expect(dialogChart.locator(".highcharts-root")).toBeVisible({
             timeout: 20000,
         });
-        await dialogChart
-            .getByTestId("chart-demo-mode-quote-volume")
-            .locator("button")
-            .click();
+        await selectChartMode(page, dialogChart, "column");
         const firstColumn = dialogChart
             .locator(".highcharts-series .highcharts-point")
             .first();
@@ -678,10 +681,7 @@ test.describe("widget dialogs", () => {
         await expect(chart.locator(".highcharts-root")).toBeVisible({
             timeout: 20000,
         });
-        await chart
-            .getByTestId("chart-demo-mode-quote-volume")
-            .locator("button")
-            .click();
+        await selectChartMode(page, chart, "column");
         const firstPoint = chart
             .locator(".highcharts-series .highcharts-point")
             .first();
