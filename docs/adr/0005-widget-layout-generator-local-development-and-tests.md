@@ -99,7 +99,7 @@ Verification needs widget-local browser tests, showcase E2E flows, and CI suite 
 ## References
 
 - [local-widget-host.md](../../tools/local-widget-host/docs/local-widget-host.md)
-- [port-registry.md](../../tools/ports/docs/port-registry.md)
+- [port-registry.md](../../tools/ports/docs/index.md)
 - [widget-library.md](../../tools/widget-plugin/docs/widget-library.md)
 - [domain-ownership.md](../../configuration/docs/domain-ownership.md)
 - [testing.md](../testing.md)

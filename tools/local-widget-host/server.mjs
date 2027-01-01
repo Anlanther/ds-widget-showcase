@@ -1,4 +1,4 @@
-import { PORTS } from "../ports/ports.mjs";
+import { PORTS } from "../ports/lib/ports.mjs";
 import { createGateway } from "./gateway/gateway-server.mjs";
 import { discoverWidgets } from "./discovery/widget-discovery.mjs";
 
