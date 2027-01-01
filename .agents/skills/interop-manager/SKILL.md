@@ -23,11 +23,13 @@ Read only the files a step needs.
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | `references/adding-a-message-type.md` | Adding or changing a message type, payload interface, catalog metadata, or catalog documentation.                                |
 | `references/host-integration.md`      | Wiring or changing showcase channel persistence, host command handlers, or the boundary between interop and showcase host logic. |
+| `references/channel-topology.md`      | Choosing channel topology, checking private versus shared routing, workspace activation, cross-workspace delivery, audit requirements or denied-action events. |
 
 ## 1. Classify the change and check the boundary
 
 - Message type or payload change: follow `references/adding-a-message-type.md`.
 - App channel model, routing, or client change: work in `libs/interop/src/lib/channels`, `runtime`, and `messages`.
+- Channel topology, private versus shared routing, workspace activation, cross-workspace delivery, audit requirements or denied-action events: follow `references/channel-topology.md`.
 - Host command contract or service change: work in `libs/interop/src/lib/host-command`.
 - Showcase host adapter, persistence, selector, navigation lock, or notification change: follow `references/host-integration.md`.
 - Keep `WidgetAction` and `onAction` in `@shared-state/shared-state`; they are per-widget content and notice intents, not interop pub/sub or host commands. Host frame actions such as edit, remove, collapse, close, and maximize are emitted directly by the host-owned frame.

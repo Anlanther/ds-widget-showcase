@@ -7,6 +7,7 @@ description: Creates, moves, and refactors shared widget components under libs/w
 
 This skill owns shared widget component libraries under `libs/widget-kit` and the promotion of widget-local components into them.
 The guiding principle is to share code through libraries, never by importing one widget from another, and to keep transport and host context at the boundaries.
+`app-creator` may identify shared component opportunities during app planning; placement, library creation and implementation decisions remain in this skill.
 
 Read `AGENTS.md`, `.github/instructions/angular-instructions.md`, and `.github/instructions/mobile-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration, `.github/instructions/dates-instructions.md` when touching date or time behavior, and `.github/instructions/test-ids-instructions.md` when adding or changing `data-test` attributes.
 Read `docs/adr/0004-shared-widget-libraries-and-toolkits.md`, `docs/shared-widget-components.md`, and `docs/design-system.md` before placing, creating, or moving shared widget components.

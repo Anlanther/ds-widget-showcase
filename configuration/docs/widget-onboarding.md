@@ -41,6 +41,7 @@ npx nx run local-widget-host:sync-manifest
 
 ## 4. Wire local fixtures
 
+- Use `app-creator` to plan app seed composition, workspace topology, widget ordering and layout; follow this checklist for the widget remote itself.
 - Add reviewed app or workspace seeds under `configuration/apps/<slug>/app.json` when the widget should appear in seeded workspaces.
 - Add mock access rules only when the default visible access is insufficient.
 - Use [local backend recipes](../../tools/local-backend/docs/recipes.md) for exact seed, access-rule and revision-check formats.

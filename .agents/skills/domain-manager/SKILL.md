@@ -7,6 +7,7 @@ description: Owns business domains and projects in configuration/projects, their
 
 This skill owns business domains and projects in `configuration/projects/`, controlled domain widget groups in `configuration/domains/`, their ownership tags, the generated `.github/CODEOWNERS` entries and the onboarding docs.
 A domain is a business responsibility label for ownership and taxonomy; it never grants access, permissions or widget placement rights.
+App composition, workspace topology, widget ordering and app seed content belong to `app-creator`; this skill owns ownership records, project and domain registration, validation mechanics, CODEOWNERS and launch gates.
 
 Read `AGENTS.md` and `.github/instructions/nx-instructions.md` first.
 Read `configuration/docs/index.md` for the configuration documentation set, then `configuration/docs/domain-ownership.md` and `configuration/docs/domain-onboarding.md` before choosing a domain or project and before changing any record; they own the taxonomy, registry schema, placement rules, onboarding steps and pending onboarding.
@@ -37,6 +38,7 @@ Open `references/project-onboarding.md` and follow it in order: project record, 
 ## 3. Keep app-owning projects honest
 
 1. Register the record, reviewed `configuration/apps/<slug>/app.json` using a canonical category from `configuration/app-categories.json`, ownership tags on owned service libraries, CODEOWNERS and docs; unknown categories fail validation and legacy stored categories normalize to the default category instead of dropping apps.
+   Coordinate app composition and workspace widget placement with `app-creator` before changing app seed ownership.
 2. Do not generate widget remotes, release descriptors or widget releases for a project that owns only an app.
 3. App owner registration gives no widget release rights; widget release rights stay with each widget project.
 

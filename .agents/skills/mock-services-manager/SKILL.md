@@ -7,6 +7,7 @@ description: Creates, edits, and validates shared mock service libraries under l
 
 Owns the shared mock service libraries and their simulated response behavior.
 The guiding rule is that every mock service behaves like a slow remote API: cold Observables, optional HttpClient, and a random 1 to 3 second delay before each response.
+`app-creator` plans app-level service boundaries and delegates service implementation here; this skill owns service library structure, location and mock behavior.
 
 ## Rules
 

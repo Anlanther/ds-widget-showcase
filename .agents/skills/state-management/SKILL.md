@@ -14,6 +14,7 @@ Read `apps/showcase/docs/state-management.md` when working in showcase, `libs/sh
 Read `libs/interop/docs/channels-and-messaging.md`, `libs/interop/docs/message-catalog.md`, and `apps/showcase/docs/app-channels.md` when adding cross-widget messaging, app channel selections, or channel persistence.
 Read `docs/adr/0006-showcase-shell-workbench-and-mobile.md` and `docs/adr/0011-admin-only-shell-tabs-and-role-group-display.md` when changing tab or workspace lifecycle; open workbenches and workspaces stay mounted and hidden, so widget local state resets on tab close or reload rather than on tab or workspace switch.
 Admin-only shell tab visibility and route redirects belong to `AccessService.isWorkspaceAdmin` and `ShellNavigationStore`, and the user menu shows the session role and groups as read-only entries.
+`app-creator` decides app-level data, service and state ownership while planning; this skill owns the state implementation patterns, persistence and host-widget boundary.
 Reusable components belong to `ds-manager`, shared widget components to `widget-kit-manager`, shared SCSS and styling rules to `styling-manager`, widget remote layout and workbench wiring to `widget-manager`, interop messaging, channels, and host commands to `interop-manager`, docs and indexes to `doc-manager`, and package READMEs to `readme-manager`.
 Every path is relative to the project root.
 
