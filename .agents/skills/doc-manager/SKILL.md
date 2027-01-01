@@ -37,6 +37,7 @@ In a monorepo:
   A package listed in a group index must not also be listed at the root.
 - Root and group child index rows use the child index's workspace-relative path as link text.
 - Index new ownership, release, shared package and configuration documents from the root or owning group docs index and keep moved package docs linked from the nearest group index; configuration record docs live under `configuration/docs/` with `configuration/docs/index.md` as their group index, including `configuration/docs/domain-ownership.md` for ownership docs.
+- App-level documents for reviewed `configuration/apps/<slug>` seeds live at `configuration/docs/app-<slug>.md` and are indexed under an `## Apps` section in `configuration/docs/index.md`; keep their content current with `app-creator`.
 - When a widget, package or group moves, update its package README docs pointer, docs index, nearest parent group index and root index only when a top-level group changes.
 - If package-specific documents already sit in a parent docs folder, move them into the correct package `docs/` folder, update inbound links and refresh both indexes.
   This migration is part of the monorepo rule, not an unsolicited rename.

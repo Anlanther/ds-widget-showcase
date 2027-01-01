@@ -8,6 +8,7 @@ description: Creates, moves, renames, and edits showcase workbench widgets, each
 This skill owns showcase workbench widgets and their Module Federation remotes under `apps/widgets/<domain>/<widget-group>/<widget>`.
 Each widget is an independently deployable Angular remote that exposes `./Widget` and `./Metadata`, and showcase loads it at runtime through the shared Angular and design system runtimes.
 The domain folder matches the widget's `domain:<id>` tag and the group matches `configuration/domains/<domain>.json`.
+App composition, workspace topology and widget selection or ordering belong to `app-creator`; this skill owns widget remote implementation and workbench registration.
 Read `configuration/docs/index.md` for configuration documentation, and read `configuration/docs/widget-lifecycle.md` when changing lifecycle records, reviewing the Lifecycle console, or following the manual retirement, replacement, merge and deletion procedure; lifecycle changes stay in reviewed configuration with no mutation tooling.
 Nx names, container names, widget type IDs, ports and build artifact paths stay stable through path moves and maintainer transfers; see [ADR 0005](../../../docs/adr/0005-widget-layout-generator-local-development-and-tests.md).
 
