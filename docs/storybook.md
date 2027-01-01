@@ -14,6 +14,7 @@ Do not disable `features.experimentalDocgenServer` to use Compodoc; that path is
 `libs/design-system/ui/.storybook/preview.ts` enables `tags: ["autodocs"]` globally, so every story file gets a generated Docs page.
 Opt a specific story file or story out with `tags: ["!autodocs"]` when a generated docs page adds no value.
 Set `parameters.docs.description.component` from widget metadata or concise component JSDoc so the docs page has a useful description.
+Storybook renders the story title as the docs page heading, so never start `parameters.docs.description.component` with a level-1 heading such as `# Core Filter`; start descriptions at a section heading or plain text instead.
 Design system story descriptions open with a short sentence describing the component and include the `### When to use`, `### When not to use`, `### How to use`, and `### Related` headings.
 `npm run storybook:docs:check` enforces those headings on every design system story meta.
 
