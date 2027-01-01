@@ -10,7 +10,7 @@ Any widget can use the same capabilities by injecting `HostCommandService` from 
 - Injects `HostCommandService` and exposes its `connected`, `apps`, and `navigationLocked` signals.
 - Injects `HostAccessAdminService` for the Workspace access section; the section lists unfiltered admin app/workspace targets, shows the current workspace policy, and saves visible, read-only, locked, or hidden rules for selected roles and groups with a reason.
 - The seeded policy state has no restrictions, so the current `workspace-admin` persona can see, place, and use the console; future policies can target the app, workspace, or global widget.
-- Keeps selected app, selected workspace, notification drafts, and inline operation status in local signals.
+- Composes four section components under `src/app/components/`: `ConsoleNavigate` keeps app and workspace selection, `ConsoleNavigationLock` renders the lock toggle, `ConsoleAccess` keeps the workspace access form, and `ConsoleNotifications` keeps notification drafts; each section reports its command result to the parent, which owns the shared inline status banner.
 - Navigate section lists host app targets and their workspaces, then runs `HostCommandType.AppOpen` (`app.open`) with the selected workspace.
 - Navigation lock section mirrors `navigationLocked` with `ds-toggle` and runs `HostCommandType.NavigationSetLocked` (`navigation.setLocked`).
 - Notifications section collects an optional title, required message, variant, and surface (`Bell and snackbar`, `Bell only`, or `Snackbar only`), then runs `HostCommandType.NotificationShow` (`notification.show`).
@@ -25,11 +25,12 @@ The admin persona opens apps from the Apps directory, and future restricted pers
 
 ## Related code
 
-- [showcase-console.ts](../src/app/showcase-console.ts) - component state, host command execution, and local signals.
-- [showcase-console.html](../src/app/showcase-console.html) - widget frame sections, banners, and controls.
-- [showcase-console.scss](../src/app/showcase-console.scss) - token-driven section styling.
-- [showcase-console.constants.ts](../src/app/constants/showcase-console.constants.ts) - notification option values and type guards.
-- [showcase-console.model.ts](../src/app/models/showcase-console.model.ts) - console status and notification surface guard.
+- [showcase-console.ts](../src/app/showcase-console.ts) and [showcase-console.html](../src/app/showcase-console.html) - parent widget shell, host contract, disconnected warning, shared status banner, and section composition.
+- [console-navigate.ts](../src/app/components/console-navigate/console-navigate.ts), [console-navigation-lock.ts](../src/app/components/console-navigation-lock/console-navigation-lock.ts), [console-access.ts](../src/app/components/console-access/console-access.ts), and [console-notifications.ts](../src/app/components/console-notifications/console-notifications.ts) with their `.html` and `.scss` files - section controls, local state, and host command execution.
+- [_console-section.scss](../src/app/components/_console-section.scss) - shared section surface, spacing, and title mixins.
+- [showcase-console.utils.ts](../src/app/utils/showcase-console.utils.ts) - command status mapping, workspace policy lookup and labelling, and access policy building.
+- [showcase-console.constants.ts](../src/app/constants/showcase-console.constants.ts) - notification and access option values and variant guard.
+- [showcase-console.model.ts](../src/app/models/showcase-console.model.ts) - console status, access level type, and notification surface and access level guards.
 - [showcase-console.metadata.ts](../src/app/constants/showcase-console.metadata.ts) - widget catalog metadata.
 - [host-commands.md](../../../../../showcase/docs/host-commands.md) - host command behaviour, navigation lock, notifications, and admin access editing.
 - [host-commands.md](../../../../../../libs/interop/docs/host-commands.md) - shared host command contract.

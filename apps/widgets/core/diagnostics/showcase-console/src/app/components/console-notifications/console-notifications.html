@@ -1,0 +1,54 @@
+<section
+    class="showcase-console__section"
+    aria-labelledby="showcase-console-notify-heading"
+    data-test="sconsole-notify"
+>
+    <h3
+        id="showcase-console-notify-heading"
+        class="showcase-console__section-title"
+    >
+        Notifications
+    </h3>
+    <ds-input
+        data-test="sconsole-notify-title"
+        label="Title (optional)"
+        placeholder="Notification title"
+        [value]="notificationTitle()"
+        [disabled]="!connected()"
+        (valueChange)="notificationTitle.set($event)"
+    />
+    <ds-input
+        data-test="sconsole-notify-message"
+        label="Message"
+        placeholder="Notification message"
+        [value]="notificationMessage()"
+        [disabled]="!connected()"
+        (valueChange)="notificationMessage.set($event)"
+    />
+    <ds-select
+        data-test="sconsole-notify-variant"
+        label="Variant"
+        [options]="variantOptions"
+        [value]="notificationVariant()"
+        [disabled]="!connected()"
+        (valueChange)="onVariantChange($event)"
+    />
+    <ds-select
+        data-test="sconsole-notify-surface"
+        label="Surface"
+        [options]="surfaceOptions"
+        [value]="notificationSurface()"
+        [disabled]="!connected()"
+        (valueChange)="onSurfaceChange($event)"
+    />
+    <ds-button
+        variant="primary"
+        iconStart="bell"
+        data-test="sconsole-notify-send"
+        [fullWidth]="true"
+        [disabled]="!connected() || !canSendNotification()"
+        (clicked)="sendNotification()"
+    >
+        Send notification
+    </ds-button>
+</section>

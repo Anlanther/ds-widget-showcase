@@ -1,6 +1,12 @@
-import type { DsChipOption, DsSelectOption } from "@design-system/forms";
-import type { WidgetMenuWidget } from "../../models/widget-menu.model";
-import type { WorkspaceWidget } from "../../models/workbench.model";
+import type {
+    DsChipListValue,
+    DsChipOption,
+    DsSelectOption,
+    DsSelectValue,
+} from "@design-system/forms";
+import type { WidgetMenuWidget } from "../../../models/widget-menu.model";
+import type { WorkspaceWidget } from "../../../models/workbench.model";
+import { WIDGET_MENU_ALL_CATEGORY } from "../constants/widget-menu.constants";
 
 export interface WidgetMenuGroup {
     readonly id: string;
@@ -15,7 +21,7 @@ export function buildCategoryOptions(
         new Set(widgets.map((entry) => entry.metadata.category)),
     ).sort((first, second) => first.localeCompare(second));
     return [
-        { value: "all", label: "All" },
+        { value: WIDGET_MENU_ALL_CATEGORY, label: "All" },
         ...categories.map((category) => ({
             value: category,
             label: category,
@@ -57,7 +63,7 @@ export function filterWidgets(
         .filter((entry) => {
             const widget = entry.metadata;
             if (
-                categoryFilter !== "all" &&
+                categoryFilter !== WIDGET_MENU_ALL_CATEGORY &&
                 widget.category !== categoryFilter
             ) {
                 return false;
@@ -136,6 +142,17 @@ export function groupWidgets(
                 first.label.localeCompare(second.label) ||
                 first.id.localeCompare(second.id),
         );
+}
+
+export function categoryFilterFromValue(value: DsChipListValue): string {
+    return typeof value === "string" ? value : WIDGET_MENU_ALL_CATEGORY;
+}
+
+export function normalizeTagFilter(value: DsSelectValue): readonly string[] {
+    if (Array.isArray(value)) {
+        return [...value];
+    }
+    return typeof value === "string" && value.length > 0 ? [value] : [];
 }
 
 export function countPlacedWidgets(

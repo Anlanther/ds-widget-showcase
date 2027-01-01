@@ -19,21 +19,10 @@ import {
     type GridsterItemConfig,
 } from "angular-gridster2";
 import type { WidgetMetadata } from "@shared-state/shared-state";
-import {
-    WIDGET_GRID_COLLAPSED_ROWS,
-    WIDGET_GRID_FIXED_ROW_HEIGHT,
-    WIDGET_GRID_MARGIN,
-    WIDGET_GRID_MAX_ROWS,
-    WIDGET_GRID_MIN_ROWS,
-    widgetGridCollapsedRowsForPitch,
-} from "../../../constants/widget-grid.constants";
+import { WIDGET_GRID_MIN_ROWS } from "../../../constants/widget-grid.constants";
 import type { WorkspaceLayoutMode } from "../../../models/workbench.model";
 import { WidgetPlacementDragStore } from "../../../state/widget-placement-drag/widget-placement-drag.store";
 import type { WidgetPlacementDropPreview } from "../../../state/widget-placement-drag/widget-placement-drag.model";
-import {
-    findNearestAvailableLayout,
-    widgetDefaultSize,
-} from "../../../state/workbench/widget-layout";
 import { WorkbenchStore } from "../../../state/workbench/workbench.store";
 import type {
     WorkspaceGridLayoutChange,
@@ -46,18 +35,18 @@ import {
     buildGridsterEntries,
     type GridsterWidgetEntry,
 } from "./gridster-entries";
+import { resolveGridDrop } from "./gridster-drop";
+import {
+    gridCollapsedRows,
+    gridFitRows,
+    gridFitRowPitch,
+} from "./gridster-layout";
 import { createGridsterOptions } from "./gridster-options";
+import { updateMaximizedBounds } from "./maximized-bounds";
 
 interface GridsterLayoutEvent {
     readonly item: GridsterItemConfig;
 }
-
-const MAXIMIZED_STYLE_PROPERTIES = [
-    "--wsgrid-maximized-top",
-    "--wsgrid-maximized-left",
-    "--wsgrid-maximized-width",
-    "--wsgrid-maximized-height",
-] as const;
 
 @Component({
     selector: "app-workspace-grid-canvas",
@@ -73,6 +62,9 @@ export class WorkspaceGridCanvas {
     private readonly store = inject(WorkbenchStore);
     private readonly gridHeight = signal(0, {
         debugName: "workspaceGridCanvas.gridHeight",
+    });
+    private readonly maximizedWidgetId = signal<string | undefined>(undefined, {
+        debugName: "workspaceGridCanvas.maximizedWidgetId",
     });
     private resizeFrame: number | null = null;
 
@@ -92,41 +84,15 @@ export class WorkspaceGridCanvas {
     readonly widgetAction = output<WorkspaceGridWidgetAction>();
     readonly frameAction = output<WorkspaceGridWidgetFrameAction>();
 
-    protected readonly maximizedWidgetId = signal<string | undefined>(
-        undefined,
-        {
-            debugName: "workspaceGridCanvas.maximizedWidgetId",
-        },
-    );
-    private readonly fitRows = computed(
-        () => {
-            const contentRows = this.views().reduce(
-                (bottom, { widget }) =>
-                    Math.max(bottom, widget.layout.y + widget.layout.rows),
-                0,
-            );
-            return Math.min(
-                WIDGET_GRID_MAX_ROWS,
-                Math.max(WIDGET_GRID_MIN_ROWS, contentRows),
-            );
-        },
-        { debugName: "workspaceGridCanvas.fitRows" },
-    );
+    private readonly fitRows = computed(() => gridFitRows(this.views()), {
+        debugName: "workspaceGridCanvas.fitRows",
+    });
     private readonly fitRowPitch = computed(
-        () => {
-            const height = this.gridHeight();
-            if (!Number.isFinite(height) || height <= 0) {
-                return WIDGET_GRID_FIXED_ROW_HEIGHT + WIDGET_GRID_MARGIN;
-            }
-            return (height + WIDGET_GRID_MARGIN) / this.fitRows();
-        },
+        () => gridFitRowPitch(this.gridHeight(), this.fitRows()),
         { debugName: "workspaceGridCanvas.fitRowPitch" },
     );
-    protected readonly collapsedRows = computed(
-        () =>
-            this.layoutMode() === "scroll"
-                ? WIDGET_GRID_COLLAPSED_ROWS
-                : widgetGridCollapsedRowsForPitch(this.fitRowPitch()),
+    private readonly collapsedRows = computed(
+        () => gridCollapsedRows(this.layoutMode(), this.fitRowPitch()),
         { debugName: "workspaceGridCanvas.collapsedRows" },
     );
     protected readonly entries = linkedSignal<
@@ -157,7 +123,7 @@ export class WorkspaceGridCanvas {
             ),
         debugName: "workspaceGridCanvas.entries",
     });
-    protected readonly maximizedEntry = computed(
+    private readonly maximizedEntry = computed(
         () => {
             const id = this.maximizedWidgetId();
             if (!id) {
@@ -247,7 +213,7 @@ export class WorkspaceGridCanvas {
                     return;
                 }
                 this.maximizedWidgetId.set(undefined);
-                this.clearMaximizedBounds();
+                this.syncMaximizedBounds();
             },
             { debugName: "workspaceGridCanvas.clearRemovedMaximized" },
         );
@@ -281,11 +247,7 @@ export class WorkspaceGridCanvas {
         const next =
             this.maximizedWidgetId() === widgetId ? undefined : widgetId;
         this.maximizedWidgetId.set(next);
-        if (next) {
-            this.updateMaximizedBounds();
-        } else {
-            this.clearMaximizedBounds();
-        }
+        this.syncMaximizedBounds();
         this.scheduleResize();
     }
 
@@ -320,72 +282,23 @@ export class WorkspaceGridCanvas {
         definition: WidgetMetadata,
     ): WidgetPlacementDropPreview | null {
         const gridster = this.gridster();
-        if (
-            !gridster ||
-            gridster.curColWidth <= 0 ||
-            gridster.curRowHeight <= 0
-        ) {
+        if (!gridster) {
             return null;
         }
-        const rect = gridster.el.getBoundingClientRect();
-        if (
-            clientX < rect.left ||
-            clientX > rect.right ||
-            clientY < rect.top ||
-            clientY > rect.bottom
-        ) {
-            return null;
-        }
-        const x = gridster.pixelsToPositionX(
-            clientX - rect.left + gridster.el.scrollLeft,
-            Math.floor,
-            true,
-        );
-        const y = gridster.pixelsToPositionY(
-            clientY - rect.top + gridster.el.scrollTop,
-            Math.floor,
-            true,
-        );
-        const layout = findNearestAvailableLayout(
-            this.workspaceWidgets().map((widget) => widget.layout),
-            widgetDefaultSize(definition),
-            { x, y },
-        );
-        return {
+        return resolveGridDrop({
+            gridster,
             workspaceId: this.workspaceId(),
-            kind: "grid",
-            layout,
-            bounds: {
-                left: layout.x * gridster.curColWidth,
-                top: layout.y * gridster.curRowHeight,
-                width: layout.cols * gridster.curColWidth - WIDGET_GRID_MARGIN,
-                height:
-                    layout.rows * gridster.curRowHeight - WIDGET_GRID_MARGIN,
-            },
-        };
+            occupiedLayouts: this.workspaceWidgets().map(
+                (widget) => widget.layout,
+            ),
+            definition,
+            clientX,
+            clientY,
+        });
     }
 
-    private updateMaximizedBounds(): void {
-        const host = this.host.nativeElement;
-        if (!this.hasMaximized()) {
-            this.clearMaximizedBounds();
-            return;
-        }
-        const rect = host.getBoundingClientRect();
-        if (rect.width <= 0 || rect.height <= 0) {
-            return;
-        }
-        host.style.setProperty("--wsgrid-maximized-top", `${rect.top}px`);
-        host.style.setProperty("--wsgrid-maximized-left", `${rect.left}px`);
-        host.style.setProperty("--wsgrid-maximized-width", `${rect.width}px`);
-        host.style.setProperty("--wsgrid-maximized-height", `${rect.height}px`);
-    }
-
-    private clearMaximizedBounds(): void {
-        const host = this.host.nativeElement;
-        for (const property of MAXIMIZED_STYLE_PROPERTIES) {
-            host.style.removeProperty(property);
-        }
+    private syncMaximizedBounds(): void {
+        updateMaximizedBounds(this.host.nativeElement, this.hasMaximized());
     }
 
     private resizeGrid(): void {
@@ -397,7 +310,7 @@ export class WorkspaceGridCanvas {
             return;
         }
         if (this.hasMaximized()) {
-            this.updateMaximizedBounds();
+            this.syncMaximizedBounds();
         }
         const gridster = this.gridster();
         if (!gridster) {

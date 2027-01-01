@@ -1,68 +1,58 @@
-import {
-    Injectable,
-    computed,
-    effect,
-    inject,
-    signal,
-    untracked,
-} from "@angular/core";
+import { Injectable, effect, inject, untracked } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { NavigationEnd, Router } from "@angular/router";
 import { filter, map } from "rxjs";
-import { WidgetCatalog } from "../../core/federation/widget-catalog";
 import { AccessService } from "../../core/state/access.service";
-import { appIdForTabId, appTabId } from "../../core/state/app-identity";
+import { appIdForTabId } from "../../core/state/app-identity";
 import {
     NAVIGATION_LOCKED_REASON,
     NavigationLockService,
 } from "../../core/state/navigation-lock.service";
-import { WidgetStateStore } from "../../core/state/widget-state.store";
 import type { AppsView } from "../../features/apps/models/apps-view.model";
 import { DEFAULT_APPS_VIEW } from "../../features/apps/models/apps-view.model";
 import { AppCatalogStore } from "../../features/apps/state/app-catalog/app-catalog.store";
-import { AppChannelStore } from "../../features/workbench/state/app-channel/app-channel.store";
-import { WorkbenchStore } from "../../features/workbench/state/workbench/workbench.store";
 import { WorkspaceSelectionStore } from "../../features/workbench/state/workspace-selection/workspace-selection.store";
 import {
     APPS_TAB_ID,
     isAdminOnlyTab,
     isShellFixedTabId,
-    shellFixedTabById,
 } from "../constants/shell-tabs.constants";
-import { createAppTab, type ShellTab } from "../models/shell-tab.model";
+import { createAppTab } from "../models/shell-tab.model";
 import { ShellRouteService } from "../services/shell-route.service";
 import {
-    removedShellCatalogIds,
     snapshotShellCatalogIds,
     type ShellCatalogIdSnapshot,
 } from "./shell-catalog-snapshot";
-
-export type ShellNavigationResult =
-    { readonly ok: true } | { readonly ok: false; readonly reason: string };
-
-export interface OpenAppOptions {
-    readonly navigate?: boolean;
-    readonly workspaceId?: string;
-}
+import { ShellCatalogSync } from "./shell-catalog-sync";
+import { deniedTargetResult } from "./shell-navigation-access";
+import type {
+    OpenAppOptions,
+    ShellNavigationResult,
+} from "./shell-navigation.model";
+import { ShellNavigationState } from "./shell-navigation.state";
+import {
+    fallbackTabId,
+    planOpenTabReconciliation,
+} from "./shell-tab-reconciliation";
 
 /**
- * Route-scoped shell navigation and catalog synchronization state.
- * Owns the ordered open app IDs and the active tab, derives open tabs and the
- * active fixed page from catalog and descriptors, and coordinates URL sync,
- * catalog cleanup, and widget ensuring.
+ * Route-scoped shell navigation intents, URL synchronization, and catalog
+ * reconciliation. Tab signals and derived tabs live in ShellNavigationState;
+ * catalog cleanup and widget ensuring live in ShellCatalogSync.
  */
 @Injectable()
 export class ShellNavigationStore {
     private readonly router = inject(Router);
-    private readonly catalog = inject(WidgetCatalog);
     private readonly appCatalog = inject(AppCatalogStore);
-    private readonly store = inject(WorkbenchStore);
-    private readonly widgetStateStore = inject(WidgetStateStore);
-    private readonly appChannels = inject(AppChannelStore);
     private readonly workspaceSelection = inject(WorkspaceSelectionStore);
     private readonly navigationLock = inject(NavigationLockService);
     private readonly access = inject(AccessService);
     private readonly routes = inject(ShellRouteService);
+    private readonly catalogSync = inject(ShellCatalogSync);
+    private readonly state = new ShellNavigationState(
+        this.appCatalog,
+        this.access,
+    );
     private readonly routeUrl = toSignal(
         this.router.events.pipe(
             filter(
@@ -73,53 +63,13 @@ export class ShellNavigationStore {
         ),
         { initialValue: this.router.url },
     );
-    private readonly openAppIdsState = signal<readonly string[]>([], {
-        debugName: "shellNavigation.openAppIds",
-    });
-    private readonly activeTabIdState = signal<string>(APPS_TAB_ID, {
-        debugName: "shellNavigation.activeTabId",
-    });
-    private readonly appsViewState = signal<AppsView>(DEFAULT_APPS_VIEW, {
-        debugName: "shellNavigation.appsView",
-    });
 
-    readonly openTabs = computed<readonly ShellTab[]>(
-        () => {
-            const openAppIds = this.openAppIdsState();
-            if (openAppIds.length === 0) {
-                return [];
-            }
-            const cards = new Map(
-                this.appCatalog.cards().map((card) => [card.id, card]),
-            );
-            const tabs: ShellTab[] = [];
-            for (const appId of openAppIds) {
-                const card = cards.get(appId);
-                if (
-                    card &&
-                    this.access.appDecision(card.id).level !== "locked" &&
-                    this.access.appDecision(card.id).level !== "hidden"
-                ) {
-                    tabs.push(createAppTab(card));
-                }
-            }
-            return tabs;
-        },
-        { debugName: "shellNavigation.openTabs" },
-    );
-    readonly activeTabId = this.activeTabIdState.asReadonly();
-    readonly appsView = this.appsViewState.asReadonly();
-    readonly activeTab = computed<ShellTab | undefined>(
-        () => this.openTabs().find((tab) => tab.id === this.activeTabId()),
-        { debugName: "shellNavigation.activeTab" },
-    );
-    readonly activeFixedTab = computed(
-        () => shellFixedTabById(this.activeTabId()),
-        { debugName: "shellNavigation.activeFixedTab" },
-    );
-    readonly isWorkspaceAdmin = computed(() => this.access.isWorkspaceAdmin(), {
-        debugName: "shellNavigation.isWorkspaceAdmin",
-    });
+    readonly openTabs = this.state.openTabs;
+    readonly activeTabId = this.state.activeTabId;
+    readonly appsView = this.state.appsView;
+    readonly activeTab = this.state.activeTab;
+    readonly activeFixedTab = this.state.activeFixedTab;
+    readonly isWorkspaceAdmin = this.state.isWorkspaceAdmin;
 
     constructor() {
         this.syncRouteWithUrl();
@@ -144,7 +94,7 @@ export class ShellNavigationStore {
         if (this.navigationLock.locked()) {
             return this.lockedResult();
         }
-        this.activeTabIdState.set(tabId);
+        this.state.setActiveTab(tabId);
         this.navigateToTab(tabId);
         return { ok: true };
     }
@@ -156,8 +106,8 @@ export class ShellNavigationStore {
         if (this.navigationLock.locked()) {
             return this.lockedResult();
         }
-        this.activeTabIdState.set(APPS_TAB_ID);
-        this.appsViewState.set(view);
+        this.state.setActiveTab(APPS_TAB_ID);
+        this.state.setAppsView(view);
         this.navigateToPath(this.routes.pathForAppsView(view));
         return { ok: true };
     }
@@ -175,19 +125,13 @@ export class ShellNavigationStore {
         if (isActive && this.navigationLock.locked()) {
             return this.lockedResult();
         }
-        const appId = appIdForTabId(tabId);
-        this.openAppIdsState.update((ids) => ids.filter((id) => id !== appId));
+        this.state.removeOpenApp(appIdForTabId(tabId));
         this.workspaceSelection.clearTab(tabId);
         if (!isActive) {
             return { ok: true };
         }
-        const remaining = this.openTabs();
-        const fallback =
-            remaining.length > 0
-                ? remaining[Math.min(index, remaining.length - 1)]
-                : undefined;
-        const fallbackId = fallback?.id ?? APPS_TAB_ID;
-        this.activeTabIdState.set(fallbackId);
+        const fallbackId = fallbackTabId(this.openTabs(), index);
+        this.state.setActiveTab(fallbackId);
         this.navigateToTab(fallbackId);
         return { ok: true };
     }
@@ -199,28 +143,15 @@ export class ShellNavigationStore {
         if (this.navigationLock.locked()) {
             return this.lockedResult();
         }
-        const appDecision = this.access.appDecision(appId);
-        if (appDecision.level === "hidden") {
-            return {
-                ok: false,
-                reason:
-                    appDecision.reason ?? `App "${appId}" is not available.`,
-            };
-        }
-        if (appDecision.level === "locked") {
-            return {
-                ok: false,
-                reason: appDecision.reason ?? `App "${appId}" is locked.`,
-            };
+        const denial = deniedTargetResult(
+            "App",
+            appId,
+            this.access.appDecision(appId),
+        );
+        if (denial) {
+            return denial;
         }
         return this.openAppInternal(appId, options);
-    }
-
-    reconcileAccess(): void {
-        if (this.canAccessTab(this.activeTabId())) {
-            return;
-        }
-        this.redirectToApps();
     }
 
     private applyRoute(url: string): ShellNavigationResult {
@@ -238,7 +169,7 @@ export class ShellNavigationStore {
         switch (route.kind) {
             case "default":
                 this.activateExistingTab(APPS_TAB_ID);
-                this.appsViewState.set(DEFAULT_APPS_VIEW);
+                this.state.setAppsView(DEFAULT_APPS_VIEW);
                 this.navigateToPath(
                     this.routes.pathForAppsView(DEFAULT_APPS_VIEW),
                     { replaceUrl: true },
@@ -247,7 +178,7 @@ export class ShellNavigationStore {
             case "fixed":
                 if (route.tabId === APPS_TAB_ID) {
                     this.activateExistingTab(APPS_TAB_ID);
-                    this.appsViewState.set(route.view ?? DEFAULT_APPS_VIEW);
+                    this.state.setAppsView(route.view ?? DEFAULT_APPS_VIEW);
                     if (route.canonicalize) {
                         this.navigateToPath(
                             this.routes.pathForAppsView(
@@ -263,6 +194,9 @@ export class ShellNavigationStore {
             case "app":
                 this.activateAppRoute(route.slug);
                 return { ok: true };
+            case "workspace":
+                this.activateExistingTab(route.tabId);
+                return { ok: true };
             default:
                 this.redirectToDefault();
                 return { ok: true };
@@ -270,53 +204,26 @@ export class ShellNavigationStore {
     }
 
     private reconcileOpenTabs(): void {
-        const openAppIds = this.openAppIdsState();
-        if (openAppIds.length === 0) {
-            return;
-        }
-        const cards = new Map(
-            this.appCatalog
-                .cards()
-                .filter(
-                    (card) =>
-                        this.access.appDecision(card.id).level !== "locked" &&
-                        this.access.appDecision(card.id).level !== "hidden",
-                )
-                .map((card) => [card.id, card]),
+        const plan = planOpenTabReconciliation(
+            this.state.openAppIds(),
+            this.state.openableCardsById(),
+            this.activeTabId(),
         );
-        const remainingAppIds = openAppIds.filter((id) => cards.has(id));
-        if (remainingAppIds.length === openAppIds.length) {
+        if (!plan) {
             return;
         }
-        const removedTabIds = openAppIds
-            .filter((id) => !cards.has(id))
-            .map((id) => appTabId(id));
-        const activeTabId = this.activeTabId();
-        const removedActiveIndex = removedTabIds.includes(activeTabId)
-            ? openAppIds.findIndex((id) => appTabId(id) === activeTabId)
-            : -1;
-        for (const tabId of removedTabIds) {
+        for (const tabId of plan.removedTabIds) {
             this.workspaceSelection.clearTab(tabId);
         }
-        this.openAppIdsState.set(remainingAppIds);
-        if (removedActiveIndex < 0) {
+        this.state.setOpenAppIds(plan.remainingAppIds);
+        if (plan.removedActiveIndex < 0) {
             return;
         }
-        const remainingTabs: ShellTab[] = [];
-        for (const appId of remainingAppIds) {
-            const card = cards.get(appId);
-            if (card) {
-                remainingTabs.push(createAppTab(card));
-            }
-        }
-        const fallback =
-            remainingTabs.length > 0
-                ? remainingTabs[
-                      Math.min(removedActiveIndex, remainingTabs.length - 1)
-                  ]
-                : undefined;
-        const fallbackId = fallback?.id ?? APPS_TAB_ID;
-        this.activeTabIdState.set(fallbackId);
+        const fallbackId = fallbackTabId(
+            this.openTabs(),
+            plan.removedActiveIndex,
+        );
+        this.state.setActiveTab(fallbackId);
         this.navigateToTab(fallbackId);
     }
 
@@ -326,10 +233,7 @@ export class ShellNavigationStore {
             this.activeTabId(),
             this.appsView(),
         );
-        if (this.router.url === path) {
-            return;
-        }
-        void this.router.navigateByUrl(path, { replaceUrl: true });
+        this.navigateToPath(path, { replaceUrl: true });
     }
 
     private syncRouteWithUrl(): void {
@@ -366,7 +270,7 @@ export class ShellNavigationStore {
                     this.reconcileOpenTabs();
                     const currentCatalog = snapshotShellCatalogIds(apps);
                     if (previousCatalog) {
-                        this.pruneRemovedCatalogState(
+                        this.catalogSync.pruneRemovedCatalogState(
                             previousCatalog,
                             currentCatalog,
                         );
@@ -381,14 +285,13 @@ export class ShellNavigationStore {
     private syncOpenAppWidgets(): void {
         effect(
             () => {
-                const catalogData = this.catalog.data();
                 const tabs = this.openTabs();
-                if (!catalogData || this.store.loading()) {
+                if (!this.catalogSync.widgetsReady()) {
                     return;
                 }
                 untracked(() => {
                     for (const tab of tabs) {
-                        this.ensureAppWidgets(tab);
+                        this.catalogSync.ensureAppWidgets(tab);
                     }
                 });
             },
@@ -407,26 +310,11 @@ export class ShellNavigationStore {
         );
     }
 
-    private pruneRemovedCatalogState(
-        previous: ShellCatalogIdSnapshot,
-        current: ShellCatalogIdSnapshot,
-    ): void {
-        const removed = removedShellCatalogIds(previous, current);
-        const access = this.access.effectiveAccess();
-        for (const workspaceId of removed.workspaceIds) {
-            if (access.workspaces[workspaceId]?.level === "hidden") {
-                continue;
-            }
-            this.store.removeWorkspace(workspaceId);
-            this.widgetStateStore.removeWorkspace(workspaceId);
-            this.workspaceSelection.clearWorkspace(workspaceId);
+    private reconcileAccess(): void {
+        if (this.canAccessTab(this.activeTabId())) {
+            return;
         }
-        for (const appId of removed.appIds) {
-            if (this.access.appDecision(appId).level === "hidden") {
-                continue;
-            }
-            this.appChannels.removeApp(appId);
-        }
+        this.redirectToApps();
     }
 
     private openAppInternal(
@@ -452,33 +340,17 @@ export class ShellNavigationStore {
             };
         }
         if (workspace) {
-            const workspaceDecision = this.access.workspaceDecision(
-                appId,
+            const denial = deniedTargetResult(
+                "Workspace",
                 workspace.id,
+                this.access.workspaceDecision(appId, workspace.id),
             );
-            if (workspaceDecision.level === "hidden") {
-                return {
-                    ok: false,
-                    reason:
-                        workspaceDecision.reason ??
-                        `Workspace "${workspace.id}" is not available.`,
-                };
-            }
-            if (workspaceDecision.level === "locked") {
-                return {
-                    ok: false,
-                    reason:
-                        workspaceDecision.reason ??
-                        `Workspace "${workspace.id}" is locked.`,
-                };
+            if (denial) {
+                return denial;
             }
         }
-        if (!this.openAppIdsState().includes(appId)) {
-            this.openAppIdsState.update((ids) => [...ids, appId]);
-        }
-        if (this.activeTabId() !== tab.id) {
-            this.activeTabIdState.set(tab.id);
-        }
+        this.state.appendOpenApp(appId);
+        this.state.setActiveTab(tab.id);
         if (workspace) {
             this.workspaceSelection.selectWorkspace(tab.id, workspace.id);
         }
@@ -486,26 +358,6 @@ export class ShellNavigationStore {
             this.navigateToTab(tab.id);
         }
         return { ok: true };
-    }
-
-    private ensureAppWidgets(tab: ShellTab): void {
-        for (const workspace of tab.workspaces) {
-            const widgetTypes = workspace.widgetTypes;
-            if (!widgetTypes?.length) {
-                continue;
-            }
-            for (const widgetType of widgetTypes) {
-                const definition = this.catalog
-                    .definitions()
-                    .find((item) => item.type === widgetType);
-                if (definition) {
-                    this.store.ensureWidgetFromDefinition(
-                        workspace.id,
-                        definition,
-                    );
-                }
-            }
-        }
     }
 
     private activateExistingTab(tabId: string): void {
@@ -517,17 +369,13 @@ export class ShellNavigationStore {
             this.redirectToDefault();
             return;
         }
-        if (this.activeTabId() !== tabId) {
-            this.activeTabIdState.set(tabId);
-        }
+        this.state.setActiveTab(tabId);
     }
 
     private activateAppRoute(slug: string): void {
         const openTab = this.openTabs().find((tab) => tab.slug === slug);
         if (openTab) {
-            if (this.activeTabId() !== openTab.id) {
-                this.activeTabIdState.set(openTab.id);
-            }
+            this.state.setActiveTab(openTab.id);
             return;
         }
         const card = this.appCatalog
@@ -572,19 +420,15 @@ export class ShellNavigationStore {
             DEFAULT_APPS_VIEW,
         );
         if (this.router.url !== defaultPath) {
-            void this.router.navigateByUrl(defaultPath, {
-                replaceUrl: true,
-            });
+            this.navigateToPath(defaultPath, { replaceUrl: true });
             return;
         }
-        this.activeTabIdState.set(APPS_TAB_ID);
+        this.state.setActiveTab(APPS_TAB_ID);
     }
 
     private redirectToApps(): void {
-        this.appsViewState.set(DEFAULT_APPS_VIEW);
-        if (this.activeTabId() !== APPS_TAB_ID) {
-            this.activeTabIdState.set(APPS_TAB_ID);
-        }
+        this.state.setAppsView(DEFAULT_APPS_VIEW);
+        this.state.setActiveTab(APPS_TAB_ID);
         this.navigateToPath(this.routes.pathForAppsView(DEFAULT_APPS_VIEW), {
             replaceUrl: true,
         });
@@ -596,9 +440,8 @@ export class ShellNavigationStore {
 
     private tabExists(tabId: string): boolean {
         return (
-            this.canAccessTab(tabId) &&
-            (isShellFixedTabId(tabId) ||
-                this.openTabs().some((tab) => tab.id === tabId))
+            isShellFixedTabId(tabId) ||
+            this.openTabs().some((tab) => tab.id === tabId)
         );
     }
 

@@ -25,6 +25,14 @@ export const SHOWCASE_CONSOLE_DEFAULT_VARIANT: HostNotificationVariant = "info";
 
 export const SHOWCASE_CONSOLE_DEFAULT_SURFACE: HostNotificationSurface = "both";
 
+export const SHOWCASE_CONSOLE_ACCESS_LEVEL_OPTIONS: readonly DsSelectOption[] =
+    [
+        { value: "visible", label: "Visible" },
+        { value: "readOnly", label: "Read-only" },
+        { value: "locked", label: "Locked" },
+        { value: "hidden", label: "Hidden" },
+    ];
+
 export function isShowcaseConsoleNotificationVariant(
     value: unknown,
 ): value is HostNotificationVariant {

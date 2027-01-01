@@ -3,12 +3,12 @@
     <ds-drag-handle
         label="Move widget menu"
         title="Drag or use arrow keys to move"
-        [active]="dragging()"
-        (pointerdown)="onDragStart($event)"
-        (pointermove)="onDragMove($event)"
-        (pointerup)="onDragEnd($event)"
-        (pointercancel)="onDragEnd($event)"
-        (keydown)="onDragKeydown($event)"
+        [active]="panel.dragging()"
+        (pointerdown)="panel.startDrag($event)"
+        (pointermove)="panel.moveDrag($event)"
+        (pointerup)="panel.endDrag($event)"
+        (pointercancel)="panel.endDrag($event)"
+        (keydown)="panel.moveWithKeyboard($event)"
     />
     }
 
