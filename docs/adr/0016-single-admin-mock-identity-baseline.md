@@ -58,6 +58,6 @@ Carrying the legacy identities and restrictions forward would make every future 
 - [access-rules.md](../../apps/showcase/docs/access-rules.md)
 - [local-backend.md](../../tools/local-backend/docs/local-backend.md)
 - [recipes.md](../../tools/local-backend/docs/recipes.md)
-- `tools/local-backend/auth/mock-identity.mjs`
-- `tools/local-backend/auth/access-policy-seed.mjs`
+- `tools/local-backend/auth/oauth/mock-identity.mjs`
+- `tools/local-backend/auth/access-policy/state.mjs`
 - `apps/showcase/src/app/core/state/access.model.ts`

@@ -57,7 +57,7 @@ npm run test:tools
 npm run docs:check
 ```
 
-Run `npx nx run local-backend:test` after changing app fixtures, release fixtures or fixture teams in `tools/local-backend/auth/mock-identity.mjs`.
+Run `npx nx run local-backend:test` after changing app fixtures, release fixtures or fixture teams in `tools/local-backend/auth/oauth/mock-identity.mjs`.
 Run `npm run test:release` when gate evidence or production approval in `configuration/launch-gates.json` changes.
 
 Check before reporting:

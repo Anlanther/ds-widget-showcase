@@ -16,7 +16,7 @@ Accepted; the seeded policy set and consolidated demo app list are superseded by
 
 ## Context
 
-Access rules lived in static `tools/local-backend/auth/access-rules.mjs` tables keyed by group names, with three levels (`visible`, `locked`, `hidden`) and no admin editing, persistence, role targeting, or global widget rules.
+Access rules lived in static `tools/local-backend/auth/access-policy/evaluation.mjs` tables keyed by group names, with three levels (`visible`, `locked`, `hidden`) and no admin editing, persistence, role targeting, or global widget rules.
 Workspace locks were not enforced at navigation, locked widgets still rendered interactive content, and seeded apps were split between four hardcoded definitions in `app-catalog.seed.mjs` and reviewed `configuration/apps/*/app.json` fixtures with different validation, ownership, and deployment behavior.
 The product needs admins to configure app and workspace visibility, read-only, and lock rules, hide or lock workspaces within apps, restrict Console Lab and `showcase-console` to admins, and present read-only widgets as truly non-mutating.
 
@@ -82,8 +82,8 @@ The product needs admins to configure app and workspace visibility, read-only, a
 - [auth-and-access.md](../../apps/showcase/docs/auth-and-access.md)
 - [apps-directory.md](../../apps/showcase/docs/apps-directory.md)
 - [shared-catalog.md](../../tools/local-backend/docs/shared-catalog.md)
-- `tools/local-backend/auth/access-policy.mjs`
-- `tools/local-backend/auth/access-policy-routes.mjs`
+- `tools/local-backend/auth/access-policy/state.mjs`
+- `tools/local-backend/auth/access-policy/routes.mjs`
 - `apps/showcase/src/app/core/state/access-policy.store.ts`
 - `apps/showcase/src/app/features/access/components/access-editor-dialog/access-editor-dialog.ts`
 - `configuration/apps/`

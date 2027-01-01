@@ -4,14 +4,14 @@ import {
     requestSessionId,
     respondJson,
 } from "./http.mjs";
-import { createCatalogRoutes } from "../catalog/catalog-routes.mjs";
+import { createCatalogRoutes } from "../catalog/routes.mjs";
 
-import { createOAuthRoutes } from "../auth/oauth-routes.mjs";
-import { createAccessPolicyRoutes } from "../auth/access-policy-routes.mjs";
+import { createOAuthRoutes } from "../auth/oauth/oauth-routes.mjs";
+import { createAccessPolicyRoutes } from "../auth/access-policy/routes.mjs";
 
-import { createReleaseRoutes } from "../release/release-routes.mjs";
-import { createUserRoutes } from "../auth/user-routes.mjs";
-import { createWidgetLifecycleRoutes } from "../widget-lifecycle/widget-lifecycle-routes.mjs";
+import { createReleaseRoutes } from "../release/routes.mjs";
+import { createUserRoutes } from "../auth/user/user-routes.mjs";
+import { createWidgetLifecycleRoutes } from "../widget-lifecycle/routes.mjs";
 
 function matchPath(pattern, pathname) {
     const patternSegments = pattern.split("/").filter(Boolean);

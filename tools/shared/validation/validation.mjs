@@ -13,3 +13,7 @@ export function isNonNegativeInteger(value) {
 export function isPositiveInteger(value) {
     return typeof value === "number" && Number.isInteger(value) && value > 0;
 }
+
+export function isFiniteNumber(value) {
+    return typeof value === "number" && Number.isFinite(value);
+}

@@ -6,21 +6,20 @@ Backend behavior, endpoints, roles, commands, and options live in [local-backend
 ## Shared app catalog
 
 - Backend state stores the catalog at `catalog` as `{ seeded, apps }`, with each app owning its nested `workspaces`, `widgetTypes`, and timestamps.
-- Every seeded app comes from reviewed `configuration/apps/<slug>/app.json` definitions, using the slug as the app ID, including `core-dashboard`; [app-catalog.seed.mjs](../catalog/app-catalog.seed.mjs) loads them through `loadConfiguredAppSeeds()` and adds timestamps.
+- Every seeded app comes from reviewed `configuration/apps/<slug>/app.json` definitions, using the slug as the app ID, including `core-dashboard`; [catalog/seed.mjs](../catalog/seed.mjs) loads them through `loadConfiguredAppSeeds()` and adds timestamps.
 - Each app seed declares an `ownerProjectId` and its workspaces; see [launch-gates.md](../../../configuration/docs/launch-gates.md) and [recipes.md](./recipes.md).
 - Admin-created apps have generated UUID IDs, and `POST /api/apps` automatically creates a default workspace with key `workspace` copied from the app name, icon, and description.
 - App slugs are generated once from the app name with `uniqueSlug()` and stay immutable; workspace keys are generated once from the workspace label with `uniqueWorkspaceKey()` and stay immutable.
 - App slugs and workspace keys are unique in their scope with numeric suffixes such as `-2` on collisions, and existing workspace keys and widget placements are preserved across metadata edits.
 - App payloads require a non-empty name, category, and icon, a string description, an array of non-empty tags, and a valid icon tone; duplicate tags are removed case-insensitively.
 - App categories are validated against `configuration/app-categories.json`; matching trims whitespace and compares labels case-insensitively, stored values use the canonical label, missing categories fail with `400` (`App category is required.`) and unknown categories fail with `400` (`App category is invalid.`).
-- Legacy stored apps with non-canonical or missing categories are normalized during state normalization to the matching canonical label or the default `General` category instead of being dropped, and normalized legacy creations use the same rules.
+- Stored apps with non-canonical or missing categories are normalized during state normalization to the matching canonical label or the default `General` category instead of being dropped.
 - `GET /api/app-categories` returns `{ schemaVersion, defaultCategory, categories }` from the shared registry loader in [app-categories.mjs](../../projects/records/app-categories.mjs) for the signed-in session, and the registry schema and change procedure live in [app-categories.md](../../../configuration/docs/app-categories.md).
 - Workspace payloads require a non-empty label and icon, a string description, an optional `layoutMode` of `fit` or `scroll` defaulting to `fit`, and optional badge text with a valid badge variant; clearing the badge removes both badge and badge variant.
 - Per-user workspace widget payloads accept an optional placement `frame` object with boolean `hideHeader` and `transparentBackground` keys, preserve it on `PUT /api/me/workspace-widgets`, and reject unknown keys or non-boolean values with `400`.
 - `GET /api/apps` omits apps and workspaces that resolve to `hidden` for the session, omits apps whose workspaces all resolve hidden, and keeps locked and read-only items for client decoration.
-- Deleting an app removes the app and its workspaces and prunes every user's favourite app ID, app channel selection, workspace widget map entry, migrated workspace metadata entry, widget state snapshot entries whose encoded app ID or workspace ID segments match, and matching persisted access policies.
-- Deleting a workspace keeps at least one workspace per app, returns `409` for the last workspace, and prunes every user's matching workspace widget map entry, migrated workspace metadata entry, and widget state snapshot entries for that workspace.
-- Per-user `userApps.createdApps` become catalog apps with their existing IDs preserved, and per-user `workspaceMetadata` overrides update the matching catalog workspace during state normalization; the old fields are removed from user state.
+- Deleting an app removes the app and its workspaces and prunes every user's favourite app ID, app channel selection, workspace widget map entry, widget state snapshot entries whose encoded app ID or workspace ID segments match, and matching persisted access policies.
+- Deleting a workspace keeps at least one workspace per app, returns `409` for the last workspace, and prunes every user's matching workspace widget map entry and widget state snapshot entries for that workspace.
 - Catalog changes require `manageApps` or `manageWorkspaces`; missing capabilities return `403`, unknown apps or workspaces return `404`, and invalid payloads or IDs return `400`.
 
 ## Access policies

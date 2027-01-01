@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createAppCategoryRoutes } from "./app-category-routes.mjs";
+import { createAppCategoryRoutes } from "./category-routes.mjs";
 import {
     getAppCategoryRegistry,
     normalizeAppInput,
     normalizeStoredApp,
 } from "../catalog.mjs";
-import { normalizeState } from "../state/state-normalization.mjs";
+import { normalizeState } from "../state/normalization.mjs";
 
 function appInput(overrides = {}) {
     return {

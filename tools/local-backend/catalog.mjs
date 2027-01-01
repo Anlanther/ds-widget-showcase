@@ -1,21 +1,16 @@
-export { getCatalogApps } from "./catalog/catalog-apps.mjs";
-export {
-    canonicalizeStoredAppCategory,
-    getAppCategoryRegistry,
-} from "./catalog/catalog-category-registry.mjs";
-export {
-    normalizeAppInput,
-    normalizeWorkspaceInput,
-} from "./catalog/catalog-input-normalizers.mjs";
-export {
-    normalizeStoredApp,
-    normalizeStoredWorkspace,
-} from "./catalog/catalog-stored-normalizers.mjs";
 export {
     appWorkspaceId,
+    canonicalizeStoredAppCategory,
     createDefaultWorkspace,
+    getAppCategoryRegistry,
     isIconTone,
     toKebabCase,
     uniqueSlug,
     uniqueWorkspaceKey,
-} from "./catalog/catalog-values.mjs";
+} from "./catalog/values.mjs";
+export {
+    normalizeAppInput,
+    normalizeStoredApp,
+    normalizeStoredWorkspace,
+    normalizeWorkspaceInput,
+} from "./catalog/normalizers.mjs";

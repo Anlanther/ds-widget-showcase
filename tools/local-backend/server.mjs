@@ -1,8 +1,8 @@
 import { createServer } from "node:http";
 import { PORTS } from "../ports/lib/ports.mjs";
-import { createMockOAuth } from "./auth/mock-oauth.mjs";
+import { createMockOAuth } from "./auth/oauth/mock-oauth.mjs";
 import { createRequestHandler } from "./http/request-handler.mjs";
-import { createStateStore } from "./state/state-store.mjs";
+import { createStateStore } from "./state/store.mjs";
 
 function parsePort() {
     const portArgument = process.argv.find((argument) =>

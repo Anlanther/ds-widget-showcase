@@ -28,17 +28,17 @@ For directory and naming rules, see [repository-structure.md](./repository-struc
 
 An app ID is the stable primary key for a catalog app and is stored on the app record in the shared backend catalog.
 
-- **Seeded apps** use reviewed definitions under `configuration/apps/<slug>/app.json` with the slug as their app ID, for example `core-dashboard`; [app-catalog.seed.mjs](../tools/local-backend/catalog/app-catalog.seed.mjs) is the seed adapter.
+- **Seeded apps** use reviewed definitions under `configuration/apps/<slug>/app.json` with the slug as their app ID, for example `core-dashboard`; [app-catalog.seed.mjs](../tools/local-backend/catalog/seed.mjs) is the seed adapter.
 - Each `app.json` declares an `ownerProjectId` naming a registered project, and [app-seeds.mjs](../tools/projects/records/app-seeds.mjs) validates the seed slug and metadata.
-- **Admin-created apps** receive a generated `<uuid>` ID and are created by `POST /api/apps` in [catalog-app-routes.mjs](../tools/local-backend/catalog/catalog-app-routes.mjs).
+- **Admin-created apps** receive a generated `<uuid>` ID and are created by `POST /api/apps` in [catalog-app-routes.mjs](../tools/local-backend/catalog/app-routes.mjs).
 - App IDs are opaque strings; no runtime code parses prefixes or stores an app origin.
 
-App IDs are matched as exact strings in access rules, for example `"core-dashboard"` in [access-rules.mjs](../tools/local-backend/auth/access-rules.mjs).
+App IDs are matched as exact strings in access rules, for example `"core-dashboard"` in [access-rules.mjs](../tools/local-backend/auth/access-policy/evaluation.mjs).
 Keep app IDs stable: access rules, favourites, app channels, widget state keys and open tab IDs all embed the app ID.
 
 ## App slugs and workspace keys
 
-- An app slug is generated once from the app name with `uniqueSlug()` in [catalog-values.mjs](../tools/local-backend/catalog/catalog-values.mjs), is kebab-case, and gets a numeric suffix such as `-2` on collision.
+- An app slug is generated once from the app name with `uniqueSlug()` in [catalog-values.mjs](../tools/local-backend/catalog/values.mjs), is kebab-case, and gets a numeric suffix such as `-2` on collision.
 - A workspace key is the stable identifier of a workspace inside one app; seeds declare it directly (`research`, `workspace`, `orders`) and `uniqueWorkspaceKey()` generates it from the workspace label for admin-created workspaces.
 - Both slugs and workspace keys stay immutable through metadata edits, and the backend rejects deleting the last workspace (`409`).
 
@@ -55,7 +55,7 @@ workspaceId = app:<appId>:<key>    -> app:core-dashboard:typical-dashboard
 ```
 
 - `appTabId()` in [app-identity.ts](../apps/showcase/src/app/core/state/app-identity.ts) prefixes catalog app IDs with `app:` to form the closable shell tab ID; `appIdForTabId()` strips that prefix to recover the app ID passed to widgets as `host.appId`.
-- `appWorkspaceId()` in [app-identity.ts](../apps/showcase/src/app/core/state/app-identity.ts) appends `:<key>` to the tab ID; the backend helper of the same name in [catalog-values.mjs](../tools/local-backend/catalog/catalog-values.mjs) builds `app:<appId>:<workspaceKey>` from a catalog record.
+- `appWorkspaceId()` in [app-identity.ts](../apps/showcase/src/app/core/state/app-identity.ts) appends `:<key>` to the tab ID; the backend helper of the same name in [catalog-values.mjs](../tools/local-backend/catalog/values.mjs) builds `app:<appId>:<workspaceKey>` from a catalog record.
 - Workspace IDs key per-user `workspaceWidgets` maps, backend access rules such as `"app:core-dashboard:typical-dashboard"`, and widget state keys.
 
 Do not parse workspace IDs by splitting on every `:`; treat the full string as an opaque key, except in the two documented segment-matching cleanups below.
@@ -101,7 +101,7 @@ Closing a dialog destroys the target widget, clears `SharedStateService` state f
 Two cleanups intentionally inspect encoded segments rather than treating the string as opaque:
 
 - `WidgetStateStore.removeWorkspace()` in [widget-state.store.ts](../apps/showcase/src/app/core/state/widget-state.store.ts) removes keys whose second segment equals the encoded workspace ID.
-- `pruneUserStateForRemoval()` in [catalog-route-helpers.mjs](../tools/local-backend/catalog/catalog-route-helpers.mjs) removes widget state entries whose first segment equals the encoded app ID or whose second segment matches an encoded workspace ID when an app or workspace is deleted.
+- `pruneUserStateForRemoval()` in [catalog-route-helpers.mjs](../tools/local-backend/catalog/route-helpers.mjs) removes widget state entries whose first segment equals the encoded app ID or whose second segment matches an encoded workspace ID when an app or workspace is deleted.
 
 No other code splits these keys.
 
@@ -116,7 +116,7 @@ Private channels therefore isolate workspaces inside the same app, while shared 
 
 ## Access policy keys
 
-Persisted access policies in [access-policy.mjs](../tools/local-backend/auth/access-policy.mjs) target structured resources with stable derived IDs:
+Persisted access policies in [access-policy.mjs](../tools/local-backend/auth/access-policy/state.mjs) target structured resources with stable derived IDs:
 
 - Apps: `app:<appId>`, for example `app:core-dashboard`.
 - Workspaces: `workspace:<appId>:<workspaceKey>`, for example `workspace:core-dashboard:typical-dashboard`.

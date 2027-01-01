@@ -35,7 +35,7 @@ The shell composes `features/apps`, `features/widget-lifecycle`, and `features/w
 ## App catalog
 
 - Apps and workspaces are shared backend catalog data owned by [tools/local-backend](../../../tools/local-backend/docs/local-backend.md) and loaded through [app-catalog.store.ts](../src/app/features/apps/state/app-catalog/app-catalog.store.ts); see [ADR 0007](../../../docs/adr/0007-state-persistence-auth-and-app-catalog.md).
-- The backend seeds catalog apps from reviewed `configuration/apps/<slug>/app.json` definitions through [app-catalog.seed.mjs](../../../tools/local-backend/catalog/app-catalog.seed.mjs) with the slug as the app ID, and admins create apps with generated UUID IDs.
+- The backend seeds catalog apps from reviewed `configuration/apps/<slug>/app.json` definitions through [app-catalog.seed.mjs](../../../tools/local-backend/catalog/seed.mjs) with the slug as the app ID, and admins create apps with generated UUID IDs.
 - Each catalog app owns one or more workspaces with a stable key, label, icon, description, optional badge, layout mode (`fit` or `scroll`), and widget type list.
 - `WidgetCatalog` supplies widget metadata for placement in workspaces, not app cards.
 - Reviewed app seeds under `configuration/apps/<slug>/app.json` declare `ownerProjectId` and their workspaces; see [launch-gates.md](../../../configuration/docs/launch-gates.md).

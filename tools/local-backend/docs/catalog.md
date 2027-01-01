@@ -10,26 +10,24 @@ The `catalog/` directory owns the shared app and workspace catalog, canonical ap
 
 ## Modules
 
-- [app-catalog.seed.mjs](../catalog/app-catalog.seed.mjs) creates the seeded catalog record.
-- [catalog-category-registry.mjs](../catalog/catalog-category-registry.mjs) loads the canonical category registry and canonicalizes stored categories.
-- [catalog-values.mjs](../catalog/catalog-values.mjs) provides icon tone and layout checks, kebab-case slugs, unique keys, app workspace IDs and default workspace creation.
-- [catalog-input-normalizers.mjs](../catalog/catalog-input-normalizers.mjs) validates and normalizes app and workspace create and update payloads.
-- [catalog-stored-normalizers.mjs](../catalog/catalog-stored-normalizers.mjs) normalizes stored apps and workspaces, including legacy stored categories.
-- [catalog-route-helpers.mjs](../catalog/catalog-route-helpers.mjs) provides capability checks, catalog lookups, visibility filtering and per-user state pruning helpers.
-- [catalog-app-routes.mjs](../catalog/catalog-app-routes.mjs) serves `GET` and `POST /api/apps` and `PUT` and `DELETE /api/apps/:appId`.
-- [catalog-workspace-routes.mjs](../catalog/catalog-workspace-routes.mjs) serves `POST /api/apps/:appId/workspaces` and `PUT` and `DELETE /api/apps/:appId/workspaces/:workspaceKey`.
-- [catalog-routes.mjs](../catalog/catalog-routes.mjs) composes the app and workspace catalog route tables.
-- [app-category-routes.mjs](../catalog/app-category-routes.mjs) serves `GET /api/app-categories`.
+- [seed.mjs](../catalog/seed.mjs) creates the seeded catalog record from reviewed configuration apps.
+- [values.mjs](../catalog/values.mjs) loads the canonical category registry, canonicalizes stored categories and provides icon tone and layout checks, kebab-case slugs, unique keys, app workspace IDs and default workspace creation.
+- [normalizers.mjs](../catalog/normalizers.mjs) validates and normalizes app and workspace input payloads and stored apps and workspaces.
+- [route-helpers.mjs](../catalog/route-helpers.mjs) provides capability checks, catalog lookups, visibility filtering and per-user state pruning helpers.
+- [app-routes.mjs](../catalog/app-routes.mjs) serves `GET` and `POST /api/apps` and `PUT` and `DELETE /api/apps/:appId`.
+- [workspace-routes.mjs](../catalog/workspace-routes.mjs) serves `POST /api/apps/:appId/workspaces` and `PUT` and `DELETE /api/apps/:appId/workspaces/:workspaceKey`.
+- [category-routes.mjs](../catalog/category-routes.mjs) serves `GET /api/app-categories`.
+- [routes.mjs](../catalog/routes.mjs) composes the category, app and workspace catalog route tables.
 
 ## Tests
 
 - [app-categories.test.mjs](../catalog/app-categories.test.mjs) covers the category route and category canonicalization.
-- [catalog-values.test.mjs](../catalog/catalog-values.test.mjs) covers slug, workspace key and default workspace helpers.
-- [catalog-input-normalizers.test.mjs](../catalog/catalog-input-normalizers.test.mjs) covers app and workspace payload validation.
-- [catalog-stored-normalizers.test.mjs](../catalog/catalog-stored-normalizers.test.mjs) covers stored catalog normalization.
+- [values.test.mjs](../catalog/values.test.mjs) covers slug, workspace key and default workspace helpers.
+- [input-normalizers.test.mjs](../catalog/input-normalizers.test.mjs) covers app and workspace payload validation.
+- [stored-normalizers.test.mjs](../catalog/stored-normalizers.test.mjs) covers stored catalog normalization.
 
 ## Boundaries
 
 - The package-root facade [catalog.mjs](../catalog.mjs) preserves the catalog module public exports.
-- Catalog modules depend on [http](../http/http.mjs), [auth](./auth.md) and [state/state-store.mjs](../state/state-store.mjs).
+- Catalog modules depend on [http](../http/http.mjs), [auth](./auth.md) and [state/store.mjs](../state/store.mjs).
 - Catalog data is persisted through the state store and read by release modules.

@@ -62,7 +62,7 @@ Access control must be backend-authoritative with groups, roles, and capabilitie
 
 ### Admin-managed app and workspace catalog
 
-- Store the shared catalog in backend state at `state.catalog` as `{ seeded, apps }`, seeded from `tools/local-backend/catalog/app-catalog.seed.mjs` with stable seeded IDs (`builtin:interopability-test`, `builtin:console-lab`, `builtin:orders`, `builtin:ai-chat`) and `origin: "builtin"`.
+- Store the shared catalog in backend state at `state.catalog` as `{ seeded, apps }`, seeded from `tools/local-backend/catalog/seed.mjs` with stable seeded IDs (`builtin:interopability-test`, `builtin:console-lab`, `builtin:orders`, `builtin:ai-chat`) and `origin: "builtin"`.
 - Create managed apps with `managed:<uuid>` IDs, an `origin: "managed"` marker, a default `workspace` key, and immutable slugs and workspace keys generated with `uniqueSlug()` and `uniqueWorkspaceKey()`.
 - Keep per-user records to preferences, workspace widgets, favourites, channel selections, collapse, and widget state, migrate legacy `createdApps`, `created:` IDs, and `workspaceMetadata` overrides into the shared catalog, and keep legacy `created:` IDs visible through `AccessService`.
 - Expose CRUD routes for `/api/apps` and `/api/apps/:appId/workspaces`, return visible apps only, require `manageApps` or `manageWorkspaces`, return `401`, `403`, `404`, `400`, and `409` (deleting the last workspace), and cascade app deletion by pruning every user's matching favourites, channel selections, workspace widgets, legacy metadata, and widget state keys.
