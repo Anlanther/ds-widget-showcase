@@ -27,9 +27,9 @@ export interface WidgetStoryDocsContent {
 }
 
 export function buildWhatItIsSection(metadata: WidgetMetadata): string {
+    // Storybook renders the story title as the docs page heading, so the
+    // description markdown starts at the What it is section.
     return [
-        `# ${metadata.name}`,
-        "",
         "## What it is",
         "",
         metadata.description,
@@ -51,9 +51,7 @@ export function buildComponentTable(
     return `${header}\n${body}`;
 }
 
-export function buildCustomTable(
-    rows: readonly CustomComponentDoc[],
-): string {
+export function buildCustomTable(rows: readonly CustomComponentDoc[]): string {
     const header = "| Component | Path | Purpose |\n| --- | --- | --- |";
     const body = rows
         .map((row) => `| ${row.name} | \`${row.path}\` | ${row.purpose} |`)
@@ -64,10 +62,7 @@ export function buildCustomTable(
 export function buildStoryGuideTable(rows: readonly StoryGuideEntry[]): string {
     const header = "| Story | Purpose |\n| --- | --- |";
     const body = rows
-        .map(
-            (story) =>
-                `| \`${story.name}\` | ${story.description} |`,
-        )
+        .map((story) => `| \`${story.name}\` | ${story.description} |`)
         .join("\n");
     return `${header}\n${body}`;
 }

@@ -62,7 +62,7 @@ The frame supports pixel `frameWidth` and `frameHeight`, viewport clamping throu
 `cols` and `rows` control the frame header size readout independently of the pixel size.
 Per-widget stories focus on content, metadata frame defaults, sizing, and dialog context; exhaustive frame chrome behavior stays in `libs/widget-frame/src/lib/widget-frame/widget-frame.stories.ts`.
 
-`libs/widget-frame/storybook/widget-story-docs.ts` provides `buildWidgetStoryDocs`, which composes `# <name>`, `## What it is`, `## Features`, `## Design system components`, `## Custom components`, `## Host contract`, and `## Story guide` from widget metadata and the `storybook/docs/` content files.
+`libs/widget-frame/storybook/widget-story-docs.ts` provides `buildWidgetStoryDocs`, which composes `## What it is`, `## Features`, `## Design system components`, `## Custom components`, `## Host contract`, and `## Story guide` from widget metadata and the `storybook/docs/` content files.
 `libs/widget-frame/storybook/widget-story-interactions.ts` provides the shared play helpers `waitForTestId`, `clickTestId` with optional `requireEnabled`, `fillInputTestId`, and `clickText`; widget `play.mocks.ts` files call these instead of duplicating waits and `fireEvent` calls.
 
 `libs/interop/storybook/` provides `createInteropFixtureService` and `interopFixtureProvider` through `@interop/storybook`.
