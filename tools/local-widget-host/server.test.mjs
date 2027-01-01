@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { PORTS } from "../ports/ports.mjs";
+import { PORTS } from "../ports/lib/ports.mjs";
 import { resolveGatewayPort } from "./server.mjs";
 
 test("resolves the gateway port from flag, environment or default", () => {

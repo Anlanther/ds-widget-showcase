@@ -1,5 +1,4 @@
 import { Tree, generateFiles, names } from "@nx/devkit";
-import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import * as path from "path";
 
@@ -72,42 +71,13 @@ function parseTags(
     return tags;
 }
 
-const PORTS_CONFIG = JSON.parse(
-    readFileSync(path.join(WORKSPACE_ROOT, "tools/ports/ports.json"), "utf-8"),
-) as Record<string, unknown>;
-const WIDGET_PORTS = PORTS_CONFIG["widgets"] as {
-    readonly start: number;
-    readonly end: number;
-};
-const WIDGET_PORT_START = WIDGET_PORTS.start;
-const WIDGET_PORT_END = WIDGET_PORTS.end;
-const RESERVED_PORTS = Object.entries(PORTS_CONFIG)
-    .filter(([key, value]) => key !== "widgets" && typeof value === "number")
-    .map(([, value]) => value as number);
-
-function isWidgetPort(port: number): boolean {
-    return (
-        Number.isInteger(port) &&
-        port >= WIDGET_PORT_START &&
-        port <= WIDGET_PORT_END
-    );
-}
-
-function isReservedPort(port: number): boolean {
-    return RESERVED_PORTS.includes(port);
-}
-
-function allocateWidgetPort(usedPorts: readonly number[]): number {
-    const used = new Set(usedPorts);
-    for (let port = WIDGET_PORT_START; port <= WIDGET_PORT_END; port += 1) {
-        if (!used.has(port) && !isReservedPort(port)) {
-            return port;
-        }
-    }
-    throw new Error(
-        `No free widget port in range ${WIDGET_PORT_START}-${WIDGET_PORT_END}.`,
-    );
-}
+const { PORTS, isWidgetPort, isReservedPort, allocateWidgetPort } =
+    requireFromHere(path.join(WORKSPACE_ROOT, "tools/ports/lib/ports.mjs")) as {
+        PORTS: { readonly widgetStart: number; readonly widgetEnd: number };
+        isWidgetPort: (port: number) => boolean;
+        isReservedPort: (port: number) => boolean;
+        allocateWidgetPort: (usedPorts: readonly number[]) => number;
+    };
 
 function loadWorkspaceModules(): {
     readProjectRegistry: (workspaceRoot: string) => RegistryResult;
@@ -273,7 +243,7 @@ export default function widgetLibraryGenerator(
     }
     if (!Number.isInteger(port) || !isWidgetPort(port)) {
         throw new Error(
-            `Port ${port} is outside the widget remote port range ${WIDGET_PORT_START}-${WIDGET_PORT_END}.`,
+            `Port ${port} is outside the widget remote port range ${PORTS.widgetStart}-${PORTS.widgetEnd}.`,
         );
     }
     if (usedPorts.includes(port)) {

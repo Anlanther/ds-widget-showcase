@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { PORTS } from "../ports/ports.mjs";
+import { PORTS } from "../ports/lib/ports.mjs";
 import { createMockOAuth } from "./auth/mock-oauth.mjs";
 import { createRequestHandler } from "./http/request-handler.mjs";
 import { createStateStore } from "./state/state-store.mjs";

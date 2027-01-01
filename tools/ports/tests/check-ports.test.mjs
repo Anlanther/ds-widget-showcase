@@ -4,7 +4,10 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-const PORTS_ROOT = path.dirname(fileURLToPath(import.meta.url));
+const PORTS_ROOT = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "..",
+);
 const WORKSPACE_ROOT = path.resolve(PORTS_ROOT, "../..");
 
 function runCheck(args = []) {

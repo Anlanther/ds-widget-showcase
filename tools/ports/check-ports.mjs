@@ -1,7 +1,7 @@
 import { workspaceRoot } from "../local-widget-host/discovery/widget-discovery.mjs";
-import { syncDevContainerPorts } from "./checks/devcontainer-sync.mjs";
-import { checkPorts } from "./checks/port-checks.mjs";
-import { FIXED_PORTS } from "./ports.mjs";
+import { checkPorts } from "./lib/checks.mjs";
+import { syncDevContainerPorts } from "./lib/devcontainer.mjs";
+import { FIXED_PORTS } from "./lib/ports.mjs";
 
 async function main() {
     const fix = process.argv.includes("--fix");

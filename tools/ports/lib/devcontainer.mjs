@@ -1,3 +1,6 @@
+import { readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+
 export function parseForwardedPort(entry) {
     if (typeof entry === "number") {
         return entry;
@@ -33,10 +36,9 @@ export function planForwardPorts(devContainer, fixedEntries) {
             .map(parseForwardedPort)
             .filter((port) => Number.isFinite(port)),
     );
-    const requiredPorts = new Map(fixedEntries);
     let changed = !Array.isArray(devContainer.forwardPorts);
     const added = [];
-    for (const [name, port] of requiredPorts) {
+    for (const [name, port] of fixedEntries) {
         if (!forwardedPorts.has(port)) {
             forwarded.push(port);
             forwardedPorts.add(port);
@@ -48,4 +50,33 @@ export function planForwardPorts(devContainer, fixedEntries) {
         forwarded.sort(compareForwardedPorts);
     }
     return { forwardPorts: forwarded, changed, added };
+}
+
+export async function syncDevContainerPorts(
+    workspaceRoot,
+    fixedEntries,
+    { log = console.log } = {},
+) {
+    const devContainerPath = path.join(
+        workspaceRoot,
+        ".devcontainer",
+        "devcontainer.json",
+    );
+    const devContainer = JSON.parse(await readFile(devContainerPath, "utf-8"));
+    const { forwardPorts, changed, added } = planForwardPorts(
+        devContainer,
+        fixedEntries,
+    );
+    for (const { name, port } of added) {
+        log(
+            `[ports] Added ${port} (${name}) to .devcontainer/devcontainer.json forwardPorts.`,
+        );
+    }
+    if (changed) {
+        devContainer.forwardPorts = forwardPorts;
+        await writeFile(
+            devContainerPath,
+            `${JSON.stringify(devContainer, null, 4)}\n`,
+        );
+    }
 }

@@ -9,7 +9,7 @@ import {
     createFederatedIndexConfig,
     createFederationOverrides,
 } from "../../tools/module-federation/rspack";
-import { SHOWCASE_PORT } from "../../tools/ports/ports";
+import { SHOWCASE_PORT } from "../../tools/ports/lib/ports.mjs";
 import moduleFederationConfig from "./module-federation.config";
 
 const localWidgetServer = process.env["SHOWCASE_LOCAL_WIDGET_SERVER"];
