@@ -7,12 +7,13 @@ The `INTEROP_MESSAGE_CATALOG` record is typed by `InteropMessageType`, so adding
 
 ## Message types
 
-| Enum member                                     | Wire value                        | Payload interface                   | Payload shape                                                            | Severity  | Description                                                          |
-| ----------------------------------------------- | --------------------------------- | ----------------------------------- | ------------------------------------------------------------------------ | --------- | -------------------------------------------------------------------- |
-| `InteropMessageType.Info`                       | `message.info`                    | `InfoMessagePayload`                | `{ readonly text: string }`                                              | `info`    | General information for subscribers.                                 |
-| `InteropMessageType.Warning`                    | `message.warning`                 | `WarningMessagePayload`             | `{ readonly text: string }`                                              | `warning` | Something subscribers should review.                                 |
-| `InteropMessageType.Alert`                      | `message.alert`                   | `AlertMessagePayload`               | `{ readonly text: string }`                                              | `danger`  | Urgent message for subscribers.                                      |
-| `InteropMessageType.CoreDemo`                   | `core.demo.v1`                    | `CoreDemoPayload`                   | `{ readonly source: "grid-demo" \| "chart-demo"; readonly topic: string; readonly detail: string }` | `info`    | Structured core demo message for reference and messaging inspection. |
+| Enum member                         | Wire value                | Payload interface       | Payload shape                                                                                       | Severity  | Description                                                          |
+| ----------------------------------- | ------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------- | --------- | -------------------------------------------------------------------- |
+| `InteropMessageType.Info`           | `message.info`            | `InfoMessagePayload`    | `{ readonly text: string }`                                                                         | `info`    | General information for subscribers.                                 |
+| `InteropMessageType.Warning`        | `message.warning`         | `WarningMessagePayload` | `{ readonly text: string }`                                                                         | `warning` | Something subscribers should review.                                 |
+| `InteropMessageType.Alert`          | `message.alert`           | `AlertMessagePayload`   | `{ readonly text: string }`                                                                         | `danger`  | Urgent message for subscribers.                                      |
+| `InteropMessageType.CoreDemo`       | `core.demo.v1`            | `CoreDemoPayload`       | `{ readonly source: "grid-demo" \| "chart-demo"; readonly topic: string; readonly detail: string }` | `info`    | Structured core demo message for reference and messaging inspection. |
+| `InteropMessageType.ConfigEndpoint` | `core.config-endpoint.v1` | `ConfigEndpointPayload` | `{ readonly url: string }`                                                                          | `info`    | Requests a config-driven widget to load an endpoint URL.             |
 
 `INTEROP_MESSAGE_TYPES` lists the enum members in display order and is used by widgets that offer or subscribe to multiple types.
 `INTEROP_TEXT_MESSAGE_TYPES` lists only the text-payload message types for widgets such as Send Message, and `isTextInteropMessageType()` validates those selections.
@@ -82,8 +83,28 @@ const payload = {
     detail: "Grid action on ORD-2026-1001",
 } as const;
 if (isCoreDemoPayload(payload)) {
+    channel.publish(createInteropMessage(InteropMessageType.CoreDemo, payload));
+}
+```
+
+## `core.config-endpoint.v1`
+
+`InteropMessageType.ConfigEndpoint` carries a `ConfigEndpointPayload` with a non-empty `url` string.
+Its catalog definition uses the label `Config endpoint`, the icon `link`, severity `info`, and the description `Requests a config-driven widget to load an endpoint URL.`
+Validate untrusted payloads with `isConfigEndpointPayload()` before using the URL.
+The core filter widget publishes grid and chart endpoint URLs with this contract, and the config grid and config chart widgets subscribe to it and load the matching endpoint through `@core-demo-service/core-demo-service`.
+
+```ts
+import {
+    InteropMessageType,
+    createInteropMessage,
+    isConfigEndpointPayload,
+} from "@interop/interop";
+
+const payload = { url: "/api/core-demo/config-grid" } as const;
+if (isConfigEndpointPayload(payload)) {
     channel.publish(
-        createInteropMessage(InteropMessageType.CoreDemo, payload),
+        createInteropMessage(InteropMessageType.ConfigEndpoint, payload),
     );
 }
 ```

@@ -1,0 +1,86 @@
+<app-widget-content>
+    <div
+        class="config-chart__layout"
+        data-test="config-chart-layout"
+        [attr.data-config-id]="store.config()?.id ?? null"
+    >
+        @if (store.config(); as config) {
+        <div class="config-chart__header" data-test="config-chart-header">
+            <div class="config-chart__meta">
+                <ds-badge
+                    variant="primary"
+                    data-test="config-chart-config-name"
+                >
+                    {{ config.name }}
+                </ds-badge>
+                <p
+                    class="config-chart__description"
+                    data-test="config-chart-config-description"
+                >
+                    {{ config.description }}
+                </p>
+            </div>
+            <span
+                class="config-chart__endpoint"
+                data-test="config-chart-endpoint"
+            >
+                {{ store.endpointUrl() }}
+            </span>
+            <ds-button
+                size="sm"
+                variant="ghost"
+                data-test="config-chart-reload"
+                [disabled]="store.loading()"
+                (clicked)="store.reload()"
+            >
+                {{ copy.reloadLabel }}
+            </ds-button>
+        </div>
+        } @if (store.error(); as error) {
+        <ds-banner
+            tone="danger"
+            role="alert"
+            icon="alert-triangle"
+            data-test="config-chart-error"
+        >
+            {{ error }}
+            <ds-button
+                dsBannerAction
+                size="sm"
+                variant="secondary"
+                data-test="config-chart-retry"
+                (clicked)="store.reload()"
+            >
+                {{ copy.retryLabel }}
+            </ds-button>
+        </ds-banner>
+        } @for (chart of chartView(); track chart.id) {
+        <div class="config-chart__chart" data-test="config-chart-chart">
+            <wk-chart
+                class="config-chart__wk"
+                [options]="chart.options"
+                [loading]="store.loading()"
+            />
+        </div>
+        } @empty { @if (!store.endpointUrl()) {
+        <ds-empty-state
+            data-test="config-chart-idle"
+            icon="link"
+            [fill]="true"
+            [framed]="true"
+            [heading]="copy.idleHeading"
+            [description]="copy.idleDescription"
+        />
+        } @else if (store.loading()) {
+        <ds-empty-state
+            data-test="config-chart-loading"
+            icon="chart"
+            [loading]="true"
+            [loadingLabel]="copy.loadingLabel"
+            [fill]="true"
+            [framed]="true"
+            [heading]="copy.loadingLabel"
+        />
+        } }
+    </div>
+</app-widget-content>

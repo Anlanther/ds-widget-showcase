@@ -41,6 +41,14 @@ Models exported from `@core-demo-service/core-demo-service`:
 - `createMockFinancePositions()`, `createMockEmployees()`, `createMockInventoryAlbums()`, and `createMockPerformanceRows(query)` - fixture factories for Storybook mocks and tests without mock latency.
 - `createMockCountryOptions()` and `createMockIndustryOptions()` - return fresh copies of the country and industry filter options for Storybook story fixtures and test setup without awaiting the mock latency.
 - `createMockOrderAccounts()`, `createMockAllocationTargets()`, `createMockAccountRoutingProfiles()`, `createMockVenueCapabilities()`, `createMockChartReportRecipients()`, and `createMockChartReports()` - configuration, routing, and chart report fixture factories.
+- `CoreDemoGridConfig`, `CoreDemoGridColumnDef`, `CoreDemoGridRow`, `CoreDemoGridOptions` and related grid config types - serializable grid column definitions, row data and feature options returned by the config grid endpoint.
+- `CoreDemoChartConfig`, `CoreDemoChartSeries`, `CoreDemoChartAxis`, `CoreDemoChartPoint` and related chart config types - serializable chart type, axes, tooltip, legend and series data returned by the config chart endpoint.
+
+Endpoint constants exported from `@core-demo-service/core-demo-service`:
+
+- `CORE_DEMO_CONFIG_GRID_ENDPOINT` - `/api/core-demo/config-grid`, the config grid endpoint path.
+- `CORE_DEMO_CONFIG_CHART_ENDPOINT` - `/api/core-demo/config-chart`, the config chart endpoint path.
+- `isCoreDemoConfigGridEndpointUrl(url)`, `isCoreDemoConfigChartEndpointUrl(url)` and `isCoreDemoConfigEndpointUrl(url)` - match relative or absolute URLs by pathname, ignoring trailing slashes and query strings.
 
 `CoreDemoService` (`@Service()` singleton):
 
@@ -54,6 +62,8 @@ Models exported from `@core-demo-service/core-demo-service`:
 - `updateOrderStatus(orderId, update)` - updates the in-memory order and emits the updated order, erroring when the order does not exist.
 - `cancelOrder(orderId)` - updates the order status to `"cancelled"` and emits the updated order.
 - `listOrdersPage(query, options?)` - filters and sorts the full in-memory order set, then slices the requested page and returns `{ rows, total }` after the mock delay, or errors without reading state when `options.simulateFailure` is true.
+- `getGridConfig(url)` - validates that `url` matches the config grid endpoint and emits a cloned copy of one of five grid configurations chosen at random after the mock delay.
+- `getChartConfig(url)` - validates that `url` matches the config chart endpoint and emits a cloned copy of one of five chart configurations chosen at random after the mock delay.
 - `saveOrders(updates, options?)` - validates and applies side, type, status, quantity, and limit price updates atomically, enforcing status transitions and limit price rules when type changes, or throws without changing state when `options.simulateFailure` is true or an update is invalid.
 - `listOrderAccounts(options?)`, `listAllocationTargets(options?)`, `getOrderConfiguration(orderId, options?)`, and `saveOrderConfiguration(orderId, configuration, options?)` - order configuration and allocation queries and saves with schedule, target, approver, and threshold validation.
 - `getAccountRoutingProfile(accountId, options?)`, `getVenueCapabilities(venueId, options?)`, `previewOrderRouting(request, options?)`, and `submitOrderRouting(request, options?)` - dependent routing lookups, previews, and atomic submissions that update order account, quantity, limit price, and timestamps.
@@ -70,11 +80,23 @@ Models exported from `@core-demo-service/core-demo-service`:
 `listCountries()` and `listIndustries()` reject with `Core demo service rejected the filter options query.` when option failure simulation is enabled, so filter widgets can demonstrate per-filter option loading errors with retry.
 Filter option fixtures are immutable and copied on every emission, so `resetDemoData()` only restores the order fixtures.
 The Grid Demo widget exposes a Simulate query failure toggle that forwards this option.
+The Config Grid and Config Chart widgets load the URL-routed grid and chart config endpoints through injected `CoreDemoService` methods.
 `listOrdersPage()` applies filters and sorting before pagination so server-paged grids receive the correct total and rows for filtered or sorted full-dataset queries.
 Text filters are case-insensitive and support contains, notContains, equals, notEqual, startsWith, endsWith, blank, and notBlank.
 Number filters support equality, comparison, and inRange, and date filters parse ISO strings for createdAt comparisons.
 `saveOrders()` updates only the listed orders, refreshes `updatedAt`, and emits the changed orders so callers can refresh their view.
 Order configuration, routing previews and submissions, and chart report saves validate references and inputs before mutating state and throw descriptive errors without partial writes.
+
+## Config demo endpoints
+
+`getGridConfig(url)` and `getChartConfig(url)` simulate config-driven demo endpoints owned by this service.
+Each call rejects with `Core demo service rejected the config endpoint.` when the URL does not match its endpoint.
+Each successful call selects one configuration at random and clones it so callers cannot mutate fixture state:
+
+- Grid configs: `orders-blotter` (paginated multi-select editable quantities), `editable-budget` (inline editing, checkbox editors and a pinned totals row), `compact-watchlist` (compact height, quick filter and pinned change column), `risk-matrix` (pinned top summary row and click multi-selection) and `trade-journal` (inline select and text editors with pinned P&L).
+- Chart configs: `revenue-line` (multi-series line), `regional-bar` (horizontal bar with data labels), `allocation-pie` (donut), `risk-scatter` (scatter with numeric x axis) and `traffic-area` (stacked area).
+
+Config grid responses contain serializable `columnDefs`, `rowData` and `gridOptions` that the `config-grid` widget maps to AG Grid definitions and options; config chart responses contain a chart type and serializable series, axis, legend, data label and tooltip settings that the `config-chart` widget maps to `WkChartOptions`.
 
 ## HttpClient usage
 

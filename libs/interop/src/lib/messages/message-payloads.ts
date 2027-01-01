@@ -12,6 +12,19 @@ export interface AlertMessagePayload {
     readonly text: string;
 }
 
+export interface ConfigEndpointPayload {
+    readonly url: string;
+}
+
+export function isConfigEndpointPayload(
+    value: unknown,
+): value is ConfigEndpointPayload {
+    if (!isRecord(value)) {
+        return false;
+    }
+    return typeof value["url"] === "string" && value["url"].trim().length > 0;
+}
+
 export type CoreDemoSource = "grid-demo" | "chart-demo";
 
 export interface CoreDemoPayload {
@@ -46,4 +59,5 @@ export interface InteropMessagePayloadMap {
     readonly [InteropMessageType.Warning]: WarningMessagePayload;
     readonly [InteropMessageType.Alert]: AlertMessagePayload;
     readonly [InteropMessageType.CoreDemo]: CoreDemoPayload;
+    readonly [InteropMessageType.ConfigEndpoint]: ConfigEndpointPayload;
 }

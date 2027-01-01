@@ -45,7 +45,7 @@ apps/widgets/core/data-discovery/core-filter/
     constants/core-filter.metadata.ts
 ```
 
-The widget content in [core-filter.ts](../src/app/core-filter.ts) keeps the single content `host` input, registers a `CoreFilterHeader` template in the shared `WidgetHeaderSlotService` for its placement identity, renders the shared empty state or the active stacked or horizontal layout, and keeps the summary and Broadcast filters action in the content footer slot.
+The widget content in [core-filter.ts](../src/app/core-filter.ts) keeps the single content `host` input, registers a `CoreFilterHeader` template in the shared `WidgetHeaderSlotService` for its placement identity, renders the shared empty state or the active stacked or horizontal layout, renders the Config demos section, and keeps the summary and Broadcast filters action in the content footer slot.
 The host owns the workspace, window, and preview frame variants and metadata badge and renders the registered header template inside the frame header under the title row; when `hideHeader` hides the frame header, the frame renders the same template in a compact strip above content.
 
 ## Layout modes
@@ -131,11 +131,23 @@ The host mock fixture lives in [core-filter.mock.ts](../../../../../../libs/test
 The footer Broadcast filters button is enabled when at least one active filter has a value.
 Clicking it publishes an `InteropMessageType.Info` message whose text is the semicolon-separated filter summary on the app channel through `injectInterop()`, then emits a `notify` host action with the same text.
 Broadcast changes use the shared interop catalog instead of widget-specific message types.
+The Config demos buttons publish the versioned `core.config-endpoint.v1` message from the same shared catalog.
+
+## Config demos
+
+The Config demos section renders below the filter list with two buttons that publish `InteropMessageType.ConfigEndpoint` (`core.config-endpoint.v1`) on the app channel:
+
+- **Broadcast grid config** publishes `CORE_DEMO_CONFIG_GRID_ENDPOINT` (`/api/core-demo/config-grid`) for `config-grid`.
+- **Broadcast chart config** publishes `CORE_DEMO_CONFIG_CHART_ENDPOINT` (`/api/core-demo/config-chart`) for `config-chart`.
+
+Both buttons emit a `notify` host action with the broadcast endpoint URL and remain available regardless of active filters.
+The `core-filter` metadata declares `message.info` and `core.config-endpoint.v1` in `publishes`.
+The seeded `core-dashboard` app places `core-filter`, `config-grid` and `config-chart` together in its `config-demos` workspace.
 
 ## Styling
 
 The widget uses the frame header slot service and content footer slot from `@widget-frame/widget-frame` plus `ds-auto-grid`, `ds-auto-grid-item`, `ds-card`, `ds-button-toggle-group`, `ds-inline`, `ds-stack`, `ds-empty-state`, `ds-select`, `ds-autocomplete`, `ds-chip`, `ds-toggle`, `ds-datepicker`, `ds-accordion`, `ds-expansion-panel`, `ds-icon-button`, `ds-button`, and the shared `wk-saved-views` component.
-Local SCSS is limited to header flex sizing, horizontal tile header typography, and the muted footer summary, using `@design-system/styles` mixins and `--ds-*` tokens only.
+Local SCSS is limited to header flex sizing, horizontal tile header typography, the Config demos section divider and heading, and the muted footer summary, using `@design-system/styles` mixins and `--ds-*` tokens only.
 `CoreFilterLayoutHorizontal` passes tile min and max widths computed from the preconfigured `CORE_FILTER_HORIZONTAL_SIZING` units as `ds-auto-grid-item` `minWidth`/`maxWidth` values, so density changes and theme switching keep tile sizing aligned with the rest of the design system, and `ds-auto-grid-item` stacks tiles full width below the shared `sm` container width.
 
 ## Features

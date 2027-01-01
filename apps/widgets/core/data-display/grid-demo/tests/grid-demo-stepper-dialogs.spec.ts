@@ -9,11 +9,15 @@ import {
 } from "./grid-demo.helpers";
 
 async function scrollToActionColumns(page: Page): Promise<void> {
-    await page
-        .locator(".ag-body-horizontal-scroll-viewport")
-        .evaluate((element: HTMLElement) => {
+    const viewport = page.locator(".ag-body-horizontal-scroll-viewport");
+    const actionHeader = page.locator('.ag-header-cell[col-id="quickEdit"]');
+    await expect(async () => {
+        await expect(viewport).toBeVisible({ timeout: 1000 });
+        await viewport.evaluate((element: HTMLElement) => {
             element.scrollLeft = element.scrollWidth;
         });
+        await expect(actionHeader).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 15000 });
 }
 
 test.describe("grid demo stepper dialogs", () => {

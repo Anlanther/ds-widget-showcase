@@ -20,6 +20,8 @@ The table is ordered by dev server port, matching the generated development mani
 | Core Filter      | `core-filter`      | `widgets-core-filter`      | `core` | `showcase-examples` | `data-discovery` | `widgets_core_filter`      | `4206`          | `core/data-discovery/core-filter`   |
 | Core Chat        | `core-chat`        | `widgets-core-chat`        | `core` | `showcase-examples` | `collaboration`  | `widgets_core_chat`        | `4207`          | `core/collaboration/core-chat`      |
 | Chart Demo       | `chart-demo`       | `widgets-chart-demo`       | `core` | `showcase-examples` | `data-display`   | `widgets_chart_demo`       | `4208`          | `core/data-display/chart-demo`      |
+| Config Grid      | `config-grid`      | `widgets-config-grid`      | `core` | `showcase-examples` | `data-display`   | `widgets_config_grid`      | `4209`          | `core/data-display/config-grid`     |
+| Config Chart     | `config-chart`     | `widgets-config-chart`     | `core` | `showcase-examples` | `data-display`   | `widgets_config_chart`     | `4210`          | `core/data-display/config-chart`    |
 | Core Doc Viewer  | `core-doc-viewer`  | `widgets-core-doc-viewer`  | `core` | `showcase-examples` | `data-display`   | `widgets_core_doc_viewer`  | `4213`          | `core/data-display/core-doc-viewer` |
 
 ## How local serving works

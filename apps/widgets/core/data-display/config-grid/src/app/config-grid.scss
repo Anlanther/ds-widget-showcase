@@ -1,0 +1,62 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+    block-size: 100%;
+    min-block-size: 0;
+}
+
+.config-grid__layout {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--ds-space-3);
+    min-inline-size: 0;
+    min-block-size: 0;
+}
+
+.config-grid__header {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-space-2);
+}
+
+.config-grid__meta {
+    display: flex;
+    flex: 1 1 220px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-space-2);
+    min-inline-size: 0;
+}
+
+.config-grid__description {
+    @include ds.muted-text(sm);
+    margin: 0;
+}
+
+.config-grid__endpoint {
+    @include ds.muted-text(xs);
+    @include ds.truncate();
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin-inline-end: auto;
+}
+
+.config-grid__grid {
+    display: flex;
+    flex: 1 1 auto;
+    min-block-size: 260px;
+    min-inline-size: 0;
+}
+
+.config-grid__ag {
+    display: block;
+    flex: 1 1 auto;
+    align-self: stretch;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 0;
+}

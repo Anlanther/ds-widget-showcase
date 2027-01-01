@@ -2,6 +2,8 @@ import { Meta } from "@storybook/addon-docs/blocks";
 import * as CoreChatStories from "../../../../../apps/widgets/core/collaboration/core-chat/storybook/core-chat.stories";
 import * as CoreFilterStories from "../../../../../apps/widgets/core/data-discovery/core-filter/storybook/core-filter.stories";
 import * as ChartDemoStories from "../../../../../apps/widgets/core/data-display/chart-demo/storybook/chart-demo.stories";
+import * as ConfigChartStories from "../../../../../apps/widgets/core/data-display/config-chart/storybook/config-chart.stories";
+import * as ConfigGridStories from "../../../../../apps/widgets/core/data-display/config-grid/storybook/config-grid.stories";
 import * as CoreDocViewerStories from "../../../../../apps/widgets/core/data-display/core-doc-viewer/storybook/core-doc-viewer.stories";
 import * as GridDemoStories from "../../../../../apps/widgets/core/data-display/grid-demo/storybook/grid-demo.stories";
 import * as ShowcaseConsoleStories from "../../../../../apps/widgets/core/diagnostics/showcase-console/storybook/showcase-console.stories";
@@ -48,6 +50,20 @@ Widget remotes under `apps/widgets`, rendered in the host-owned widget frame.
         href="?path=/docs/widgets-core-data-display-chart-demo--docs"
         meta={ChartDemoStories}
         story={ChartDemoStories.MockData}
+        tall
+    />
+    <StoryCard
+        title="Config Chart"
+        href="?path=/docs/widgets-core-data-display-config-chart--docs"
+        meta={ConfigChartStories}
+        story={ConfigChartStories.MockData}
+        tall
+    />
+    <StoryCard
+        title="Config Grid"
+        href="?path=/docs/widgets-core-data-display-config-grid--docs"
+        meta={ConfigGridStories}
+        story={ConfigGridStories.MockData}
         tall
     />
     <StoryCard

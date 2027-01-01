@@ -11,7 +11,7 @@ export const CORE_FILTER_METADATA: WidgetMetadata = {
     iconTone: "primary",
     defaultCols: 4,
     defaultRows: 8,
-    publishes: ["message.info"],
+    publishes: ["message.info", "core.config-endpoint.v1"],
     subscribes: [],
     hostContractRange: "^2.2.0",
     requiredSingletons: {

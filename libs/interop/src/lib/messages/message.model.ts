@@ -53,5 +53,7 @@ export function interopMessageText(
             return message.payload.text;
         case InteropMessageType.CoreDemo:
             return message.payload.detail;
+        case InteropMessageType.ConfigEndpoint:
+            return message.payload.url;
     }
 }

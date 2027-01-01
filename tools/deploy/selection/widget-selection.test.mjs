@@ -8,6 +8,8 @@ import {
 
 const ALL_CORE_WIDGETS = [
     "chart-demo",
+    "config-chart",
+    "config-grid",
     "core-chat",
     "core-doc-viewer",
     "core-filter",
@@ -43,6 +45,8 @@ test("selects widgets by domain, project, widget group and widget tokens", () =>
     );
     assert.deepEqual(widgetTypes(select({ widgetGroup: "data-display" })), [
         "chart-demo",
+        "config-chart",
+        "config-grid",
         "core-doc-viewer",
         "grid-demo",
     ]);
@@ -100,7 +104,7 @@ test("selection unions populated selectors, deduplicates and sorts deterministic
 
 test("empty and all selectors are unconstrained", () => {
     const allResult = select({});
-    assert.equal(allResult.widgets.length, 9);
+    assert.equal(allResult.widgets.length, 11);
     assert.deepEqual(widgetTypes(allResult), ALL_CORE_WIDGETS);
 
     const explicitAll = select({

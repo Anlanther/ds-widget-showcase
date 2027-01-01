@@ -17,6 +17,9 @@ export const CORE_FILTER_COPY = {
     noFiltersDescription:
         "Add a filter to start refining results, then set its values.",
     broadcastLabel: "Broadcast filters",
+    configDemosHeading: "Config demos",
+    configGridLabel: "Broadcast grid config",
+    configChartLabel: "Broadcast chart config",
     retryLabel: "Retry",
 } as const;
 

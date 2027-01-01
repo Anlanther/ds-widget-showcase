@@ -40,6 +40,8 @@ const WIDGET_STORY_TITLES = [
     "Widgets/Core/Collaboration/Core Chat",
     "Widgets/Core/Data Discovery/Core Filter",
     "Widgets/Core/Data Display/Chart Demo",
+    "Widgets/Core/Data Display/Config Chart",
+    "Widgets/Core/Data Display/Config Grid",
     "Widgets/Core/Data Display/Core Doc Viewer",
     "Widgets/Core/Diagnostics/Showcase Console",
     "Widgets/Core/Messaging/Message Logger",
