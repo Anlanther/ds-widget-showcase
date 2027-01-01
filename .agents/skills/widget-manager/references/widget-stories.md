@@ -10,6 +10,7 @@ Put all widget Storybook files under the widget's `storybook/` folder, outside `
 apps/widgets/<domain>/<widget-group>/<widget>/
   storybook/
     <widget>.stories.ts
+    <widget>.docs.ts
     tsconfig.json
     docs/
       index.ts
@@ -37,9 +38,13 @@ apps/widgets/<domain>/<widget-group>/<widget>/
     - `play.mocks.ts`: Storybook play helpers built on `waitForTestId`, `clickTestId`, `fillInputTestId`, and `clickText` from `@workspace/storybook` when the widget has interactions to exercise.
     - `index.ts`: barrel that re-exports every mocks file and is the only mocks import path stories use.
 - Split widget documentation content by section under `storybook/docs/` and import the composed markdown through `storybook/docs/index.ts` with `from "./docs"`.
-    - `features.docs.ts`, `design-system-components.docs.ts`, `custom-components.docs.ts`, `host-contract.docs.ts`, and `story-guide.docs.ts` export only structured content arrays and import doc interfaces from `@workspace/storybook`.
+    - `features.docs.ts`, `design-system-components.docs.ts`, `custom-components.docs.ts`, `host-contract.docs.ts`, and `story-guide.docs.ts` import doc interfaces from `@workspace/storybook`; `features.docs.ts`, `host-contract.docs.ts`, and `story-guide.docs.ts` export structured content arrays, while `design-system-components.docs.ts` and `custom-components.docs.ts` re-export the inventories from `storybook/<widget>.docs.ts`.
+    - Keep `DESIGN_SYSTEM_COMPONENTS` and `CUSTOM_COMPONENTS` in `storybook/<widget>.docs.ts`; `design-system-components.docs.ts` and `custom-components.docs.ts` re-export those arrays for the docs section layout.
+    - Match `DESIGN_SYSTEM_COMPONENTS` to the `@design-system/*` component classes imported under `src/`, and list every `src/app/components/**` folder plus the root widget component in `CUSTOM_COMPONENTS`.
     - `index.ts` composes the sections with `buildWidgetStoryDocs` from `@workspace/storybook`, which derives the What it is section from widget metadata and renders the tables.
     - `index.ts` exports the final markdown for `parameters.docs.description.component`.
+- Keep the `## Features`, `## Design system components`, and `## Custom components` headings in `docs/<widget>.md`.
+- Run `npm run storybook:docs:check` to validate required story exports, widget docs inventories, and widget docs headings.
 - The shared catalog discovers `apps/widgets/**/storybook/**/*.@(mdx|stories.@(js|jsx|ts|tsx))` through `libs/design-system/ui/.storybook/main.ts` and compiles widget story files, mocks, and docs through `libs/design-system/ui/.storybook/tsconfig.json`.
 
 ## Shared helpers
@@ -168,6 +173,7 @@ Run these commands after changing widget stories or mocks:
 npx nx run design-system:storybook
 npx nx run design-system:build-storybook
 npm run test:deploy-storybook
+npm run storybook:docs:check
 npx nx run-many -t lint -p design-system,widgets-<name> --skip-nx-cache
 npx nx run-many -t build -p design-system,widgets-<name> --skip-nx-cache
 npm run docs:check

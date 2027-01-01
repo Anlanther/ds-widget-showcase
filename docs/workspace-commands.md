@@ -105,6 +105,7 @@ npx nx run local-backend:test
 npx nx run releases:test
 npx nx run local-widget-host:test
 npx nx run docs:test
+npx nx run storybook-docs:test
 ```
 
 Run the local widget release smoke test after publishing fixture assets:
@@ -201,7 +202,7 @@ npx nx run-many -t lint
 npm run lint:styles
 ```
 
-Validate tokens, ownership, launch gates, pilot measurements, releases, ports, interop docs and repository docs:
+Validate tokens, ownership, launch gates, pilot measurements, releases, ports, interop docs, repository docs and Storybook stories and widget docs:
 
 ```sh
 npx nx run design-system-tokens:check-generated
@@ -210,6 +211,7 @@ npx nx run releases:check
 npx nx run ports:check
 npx nx run interop:check-docs
 npm run docs:check
+npm run storybook:docs:check
 ```
 
 `projects:check` also validates `configuration/launch-gates.json` and recomputes the cross-domain counts in `configuration/measurements/pilot.json`.

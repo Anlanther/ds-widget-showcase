@@ -23,6 +23,7 @@ These are common instructions for agents used in this project.
 - Suite selection is registry-driven: register every root spec in the owning project record's `e2eSuites`, run `npm run test:e2e:plan` to see affected suites, and run `npm run test:e2e:affected` instead of guessing spec paths.
 - Run `npx nx run projects:check`, `npx nx run interop:check-docs`, `npx nx run ports:check`, and `npm run test:visual -- tests/interop/interop.spec.ts` when changing ownership records, interop contracts, seeded apps, release fixtures, or shared widgets.
 - After validating an app, workspace, widget, shared package, service or tooling change, load `showcase-rubric`, resolve blockers, and include its dimension scores, blockers and core or owner requests in the final report.
+- Run `npm run storybook:docs:check` when changing design system stories, widget stories, widget Storybook docs, or widget docs markdown.
 
 ## Devcontainer and Networked Commands
 

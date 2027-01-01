@@ -46,6 +46,8 @@ jobs:
               run: npx nx run interop:check-docs
             - name: Check documentation indexes and links
               run: npx nx run docs:check
+            - name: Check Storybook stories and docs
+              run: npm run storybook:docs:check
             - name: Test workspace tooling
               run: npm run test:tools
             - name: Lint

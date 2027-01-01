@@ -76,6 +76,14 @@ test("dry-run generates a grouped remote without changing host files", () => {
     );
     assert.match(
         output,
+        /CREATE apps\/widgets\/core\/data-display\/notes\/storybook\/notes\.docs\.ts/,
+    );
+    assert.match(
+        output,
+        /CREATE apps\/widgets\/core\/data-display\/notes\/docs\/notes\.md/,
+    );
+    assert.match(
+        output,
         /CREATE apps\/widgets\/core\/data-display\/notes\/storybook\/mocks\/story-args\.mocks\.ts/,
     );
     assert.match(
@@ -89,6 +97,22 @@ test("dry-run generates a grouped remote without changing host files", () => {
     assert.match(
         output,
         /CREATE apps\/widgets\/core\/data-display\/notes\/storybook\/docs\/index\.ts/,
+    );
+    assert.match(
+        output,
+        /CREATE apps\/widgets\/core\/data-display\/notes\/storybook\/docs\/features\.docs\.ts/,
+    );
+    assert.match(
+        output,
+        /CREATE apps\/widgets\/core\/data-display\/notes\/storybook\/docs\/design-system-components\.docs\.ts/,
+    );
+    assert.match(
+        output,
+        /CREATE apps\/widgets\/core\/data-display\/notes\/storybook\/docs\/custom-components\.docs\.ts/,
+    );
+    assert.match(
+        output,
+        /CREATE apps\/widgets\/core\/data-display\/notes\/storybook\/docs\/story-guide\.docs\.ts/,
     );
     assert.match(
         output,
@@ -113,4 +137,52 @@ test("rejects an unregistered project", () => {
     const output = stripAnsi(`${result.stdout ?? ""}${result.stderr ?? ""}`);
     assert.notEqual(result.status, 0, output);
     assert.match(output, /Unknown project "missing-project"/);
+});
+
+test("generator templates include required Storybook stories and docs sections", () => {
+    const templatesRoot = path.join(
+        workspaceRoot,
+        "tools/widget-plugin/src/generators/widget-library/files",
+    );
+    const storiesTemplate = readFileSync(
+        path.join(
+            templatesRoot,
+            "storybook/__widgetName__.stories.ts.template",
+        ),
+        "utf8",
+    );
+    for (const storyName of [
+        "ResizableWidgetFrame",
+        "WindowFrame",
+        "LoadingWorkspace",
+        "LoadingWindow",
+        "LoadingPreview",
+        "LoadingContent",
+        "MockData",
+        "ErrorWorkspace",
+        "ErrorWindow",
+        "ContentError",
+    ]) {
+        assert.match(
+            storiesTemplate,
+            new RegExp(`export const ${storyName}: Story`),
+        );
+    }
+    const docsTemplate = readFileSync(
+        path.join(templatesRoot, "storybook/__widgetName__.docs.ts.template"),
+        "utf8",
+    );
+    assert.match(docsTemplate, /export const DESIGN_SYSTEM_COMPONENTS/);
+    assert.match(docsTemplate, /export const CUSTOM_COMPONENTS/);
+    const widgetDocsTemplate = readFileSync(
+        path.join(templatesRoot, "docs/__widgetName__.md.template"),
+        "utf8",
+    );
+    for (const heading of [
+        "## Features",
+        "## Design system components",
+        "## Custom components",
+    ]) {
+        assert.ok(widgetDocsTemplate.includes(heading), heading);
+    }
 });

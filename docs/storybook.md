@@ -14,6 +14,8 @@ Do not disable `features.experimentalDocgenServer` to use Compodoc; that path is
 `libs/design-system/ui/.storybook/preview.ts` enables `tags: ["autodocs"]` globally, so every story file gets a generated Docs page.
 Opt a specific story file or story out with `tags: ["!autodocs"]` when a generated docs page adds no value.
 Set `parameters.docs.description.component` from widget metadata or concise component JSDoc so the docs page has a useful description.
+Design system story descriptions open with a short sentence describing the component and include the `### When to use`, `### When not to use`, `### How to use`, and `### Related` headings.
+`npm run storybook:docs:check` enforces those headings on every design system story meta.
 
 Storybook 10 includes Actions in its core package.
 Wire host actions, callbacks, and other handlers with `fn()` from `storybook/test` or `action()` from `storybook/actions` so calls appear in the Actions panel.
@@ -59,6 +61,7 @@ Widget remote Storybook files live under `apps/widgets/<domain>/<widget-group>/<
 apps/widgets/<domain>/<widget-group>/<widget>/
   storybook/
     <widget>.stories.ts
+    <widget>.docs.ts
     tsconfig.json
     docs/
       index.ts
@@ -79,8 +82,11 @@ apps/widgets/<domain>/<widget-group>/<widget>/
 Keep widget-specific story mocks split by concept under `storybook/mocks/` and import them through `storybook/mocks/index.ts`, not from `src/`.
 Split stories arguments and presets into `story-args.mocks.ts`, Actions spies into `spies.mocks.ts`, fixture data into `fixtures.mocks.ts`, service providers and deferred or failing overrides into `providers.mocks.ts`, and play helpers into `play.mocks.ts` when the widget needs them.
 Keep widget documentation markdown split by section under `storybook/docs/` and import the composed markdown through `storybook/docs` for `parameters.docs.description.component`.
-Split docs into content-only `features.docs.ts`, `design-system-components.docs.ts`, `custom-components.docs.ts`, `host-contract.docs.ts`, and `story-guide.docs.ts` files, and compose them in `storybook/docs/index.ts` with `buildWidgetStoryDocs` from `@workspace/storybook`.
-`buildWidgetStoryDocs` derives the What it is section from widget metadata and renders the component and story tables, so widget docs files only declare structured content and import the doc interfaces `DesignSystemComponentDoc`, `CustomComponentDoc`, and `StoryGuideEntry` from `@workspace/storybook`.
+Split docs content into `features.docs.ts`, `design-system-components.docs.ts`, `custom-components.docs.ts`, `host-contract.docs.ts`, and `story-guide.docs.ts` files, and compose them in `storybook/docs/index.ts` with `buildWidgetStoryDocs` from `@workspace/storybook`.
+Each widget's `storybook/<widget>.docs.ts` declares `DESIGN_SYSTEM_COMPONENTS` and `CUSTOM_COMPONENTS`; `design-system-components.docs.ts` and `custom-components.docs.ts` re-export those inventories for the docs section layout.
+`DESIGN_SYSTEM_COMPONENTS` matches the `@design-system/*` component classes imported under the widget's `src/`, and `CUSTOM_COMPONENTS` lists every folder under `src/app/components/**` plus the root `src/app/<widget>.ts` component.
+Each widget `docs/<widget>.md` keeps the `## Features`, `## Design system components`, and `## Custom components` headings.
+`buildWidgetStoryDocs` derives the What it is section from widget metadata and renders the component and story tables, so widget docs section files only declare structured content and import the doc interfaces `DesignSystemComponentDoc`, `CustomComponentDoc`, and `StoryGuideEntry` from `@workspace/storybook`.
 Widget application `tsconfig.app.json` includes only `src/**/*.ts`, so the `storybook/` folder stays out of the production remote build.
 Each widget's `storybook/tsconfig.json` extends `../tsconfig.app.json` and includes `./**/*.ts` plus `../src/**/*.ts` so editors and typechecking cover stories, mocks, and docs.
 When a new story root lives outside the existing discovery globs, update both `libs/design-system/ui/.storybook/main.ts` and `libs/design-system/ui/.storybook/tsconfig.json`.
@@ -148,6 +154,7 @@ render: (args) => ({
 
 Start every widget story set with a resizable widget frame story and add a `WindowFrame` story using `variant: "window"`, `movable: true`, `canMaximize: true`, `canClose: true`, `collapsible: false`, and `manageable: false`, plus compact, collapsed, manageable, and mobile viewport stories where those states are meaningful.
 Add the required loading, mock data, and error stories: `LoadingWorkspace`, `LoadingWindow`, `LoadingPreview`, `LoadingContent`, and `LoadingAction` where the widget has an in-flight action, `MockData` with fixture data and Actions spies, `ErrorWorkspace` and `ErrorWindow` with `showRetry`, and `ContentError`, plus `ActionError` where the widget has a failure path.
+`npm run storybook:docs:check` validates that every widget story file exports `ResizableWidgetFrame`, `WindowFrame`, `LoadingWorkspace`, `LoadingWindow`, `LoadingPreview`, `LoadingContent`, `MockData`, `ErrorWorkspace`, `ErrorWindow`, and `ContentError`, and that the widget docs files and headings match the storybook inventory.
 Dialog-aware widgets add a `DialogContext` story using `variant: "window"` and seeded identifiers in `dialogContext` so widget content receives `dialog.context`.
 Per-widget stories focus on content, metadata frame defaults, sizing, and dialog context; exhaustive frame chrome behavior stays in `widget-frame.stories.ts`.
 Every existing widget remote keeps this story set, its `storybook/mocks/` and `storybook/docs/` folders, and its `storybook/tsconfig.json` under its own `storybook/` folder.
@@ -170,9 +177,10 @@ Run affected project checks when stories or Storybook configuration change:
 ```sh
 npx nx run-many -t lint -p design-system,widgets-<widget-name> --skip-nx-cache
 npx nx run-many -t build -p design-system,widgets-<widget-name> --skip-nx-cache
+npm run storybook:docs:check
 npm run test:tools
 npm run docs:check
 ```
 
-The Storybook deployment gate in `tests/storybook/storybook.spec.ts` checks the manager page, that every widget story and generated docs entry is indexed with its resizable and window frame stories, that the theme, color scheme, and size globals reach `data-ds-theme`, `data-ds-color-scheme`, `data-ds-density`, and the inherited size token while an explicit component size overrides them, the Core Grid resizable widget frame story render, the Core Chart dialog context story render, the Core Doc Viewer PDF context story render, and that every story renders without page or console errors.
+The Storybook deployment gate in `tests/storybook/storybook.spec.ts` checks the manager page, that every widget story and generated docs entry is indexed with the resizable, window frame, loading, mock data, and error stories, that the theme, color scheme, and size globals reach `data-ds-theme`, `data-ds-color-scheme`, `data-ds-density`, and the inherited size token while an explicit component size overrides them, the Core Grid resizable widget frame story render, the Core Chart dialog context story render, the Core Doc Viewer PDF context story render, and that every story renders without page or console errors.
 See [ADR 0013](./adr/0013-storybook-docs-and-widget-stories.md) for the tooling decision and [storybook-instructions.md](../.github/instructions/storybook-instructions.md) for agent rules.

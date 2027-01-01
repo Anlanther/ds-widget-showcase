@@ -33,6 +33,8 @@ A second Storybook target was already rejected in [ADR 0006](./0006-showcase-she
 - Do not install `@compodoc/compodoc`, generate `documentation.json`, call `setCompodocJson`, or disable the docgen server.
 - Use the Actions support built into `storybook` core through `fn()` from `storybook/test` or `action()` from `storybook/actions`; do not add the empty `@storybook/addon-actions` package.
 - Include the design-system base reset in `preview.scss` so widget stories match showcase and standalone previews.
+- Define theme, light and dark color scheme, and size toolbar globals in `libs/design-system/ui/.storybook/design-system-globals.ts`, register them through `globalTypes` and `initialGlobals` in `preview.ts`, and apply them through `DsDesignSystemService` inside the story application.
+- Give every design system story meta a `parameters.docs.description.component` value with an opening description and the `### When to use`, `### When not to use`, `### How to use`, and `### Related` headings.
 
 ### Shared catalog and widget story folders
 
@@ -51,12 +53,16 @@ A second Storybook target was already rejected in [ADR 0006](./0006-showcase-she
 - Render widgets inside the host-owned `app-widget-frame` through `NgComponentOutlet` with only the content `WidgetHostInputs` contract, session-only IDs, optional `dialog.context`, and an `fn()` Actions spy for host intents.
 - Provide pixel `frameWidth` and `frameHeight` controls, a CSS drag-resize handle, viewport clamping, independent `cols` and `rows` controls for the frame size readout, workspace, window, and preview variant coverage, and a `WindowFrame` story plus a `DialogContext` story for dialog-aware widgets.
 - Keep widget-specific mocks such as host presets and action spies in each widget's `storybook/mocks/` folder, split by concept with an `index.ts` barrel, and keep widget documentation content in each widget's `storybook/docs/` folder, split by section with an `index.ts` composer.
+- Keep every widget story set on the frozen story names `ResizableWidgetFrame`, `WindowFrame`, `LoadingWorkspace`, `LoadingWindow`, `LoadingPreview`, `LoadingContent`, `MockData`, `ErrorWorkspace`, `ErrorWindow`, and `ContentError`, adding `LoadingAction` and `ActionError` where the widget has an in-flight action or failure path.
+- Keep each widget's `storybook/<widget>.docs.ts` as the source of `DESIGN_SYSTEM_COMPONENTS` and `CUSTOM_COMPONENTS`, with `storybook/docs/design-system-components.docs.ts` and `custom-components.docs.ts` re-exporting those inventories. The design system inventory matches the component classes imported from `@design-system/*` under the widget's `src/`, and the custom inventory lists every `src/app/components/**` folder plus the root widget component.
+- Keep each widget's `docs/<widget>.md` with the `## Features`, `## Design system components`, and `## Custom components` headings.
 
-### Generator and documentation
+### Generator, guardrails, and documentation
 
-- Scaffold `storybook/<widget>.stories.ts`, `storybook/mocks/`, `storybook/docs/`, and `storybook/tsconfig.json` in the widget generator and cover them in generator tests.
-- Document Storybook conventions in `docs/storybook.md`, `.github/instructions/storybook-instructions.md`, and the `widget-manager` skill.
-- Extend `tests/storybook/storybook.spec.ts` for generated docs entries, the Core Grid resizable widget frame story, the indexed `Window Frame` stories, and the Core Chart and Core Doc Viewer dialog context stories.
+- Scaffold `storybook/<widget>.stories.ts` with the required stories, `storybook/<widget>.docs.ts`, `storybook/mocks/`, `storybook/docs/`, `docs/<widget>.md`, and `storybook/tsconfig.json` in the widget generator and cover them in generator tests.
+- Add static validation through `tools/storybook-docs/check-storybook-docs.mjs` and `npm run storybook:docs:check` for design system story docs headings, required widget story exports, widget docs inventories, and widget docs headings, with Node tests and fixtures.
+- Document Storybook conventions in `docs/storybook.md`, `docs/loading-states.md`, `docs/design-system-development.md`, `.github/instructions/storybook-instructions.md`, and the `ds-manager` and `widget-manager` skills.
+- Extend `tests/storybook/storybook.spec.ts` for the indexed required widget stories per widget title, generated docs entries, the Core Grid resizable widget frame story, the indexed `Window Frame` stories, and the Core Chart and Core Doc Viewer dialog context stories.
 
 ## Alternatives considered
 
@@ -73,12 +79,15 @@ A second Storybook target was already rejected in [ADR 0006](./0006-showcase-she
 - Every Storybook story gets a generated Docs page unless opted out, and all existing docs pages must remain renderable when `@storybook/addon-docs` is enabled.
 - Storybook builds now compile widget story files and their widget source, so widget story changes invalidate Storybook builds and static smoke tests.
 - Widget remotes gain resizable frame stories, metadata-driven controls, and Actions logging without adding Storybook dependencies to their remote bundles.
-- New widgets generated by `@workspace/widget-plugin` include a `storybook/` folder and story files by default.
-- Existing widget remotes remain without stories until they are added following the Core Grid pattern.
+- New widgets generated by `@workspace/widget-plugin` include the required story set, `storybook/<widget>.docs.ts`, `storybook/docs/` and `storybook/mocks/` folders, and `docs/<widget>.md` by default.
+- Static Storybook checks fail before build when a design system story docs description, widget story export, widget docs inventory, or widget docs heading drifts from the conventions.
+- Existing widget remotes carry the full required story set and docs inventories, and future widgets keep them through the generator and check.
 
 ## References
 
+- [storybook-docs check](../../tools/storybook-docs/docs/check-storybook-docs.md)
 - [storybook.md](../storybook.md)
+- [loading-states.md](../loading-states.md)
 - [design-system-development.md](../design-system-development.md)
 - [widget-stories.md](../../.agents/skills/widget-manager/references/widget-stories.md)
 - [storybook-instructions.md](../../.github/instructions/storybook-instructions.md)

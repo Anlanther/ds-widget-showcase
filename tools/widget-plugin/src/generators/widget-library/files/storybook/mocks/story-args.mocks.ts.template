@@ -4,6 +4,13 @@ import {
 } from "@workspace/storybook";
 import <%= metadataConstantName %> from "../../src/app/constants/<%= baseName %>.metadata";
 
+export const <%= constantName %>_STORY_PRESETS = {
+    desktop: { frameWidth: 420, frameHeight: 320 },
+    mockData: { frameWidth: 480, frameHeight: 360 },
+    compact: { frameWidth: 360, frameHeight: 460 },
+    mobile: { frameWidth: 358, frameHeight: 520 },
+} as const;
+
 export function create<%= baseClassName %>StoryArgs(
     overrides: Partial<WidgetStoryHostArgs> = {},
 ): WidgetStoryHostArgs {

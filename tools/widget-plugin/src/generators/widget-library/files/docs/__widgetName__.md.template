@@ -1,0 +1,36 @@
+# <%= metadataName %> Widget
+
+`apps/widgets/<%= domainId %>/<%= groupId %>/<%= widgetName %>` is the <%= metadataName %> widget remote owned by `<%= projectId %>` in domain `<%= domainId %>` and group `<%= groupId %>`.
+
+## Behavior
+
+- Declares the single content `host` input typed as `WidgetHostInputs` and renders content inside `app-widget-content`; the host owns the frame.
+- Persists the generated count state through `WidgetStateService` using the `<%= constantName %>_STATE_KEY` key.
+- Increments the count through the generated store and renders the state inside the host frame.
+
+## Features
+
+- Persisted widget state count with an Increment action.
+- Content rendered inside the host-owned widget frame.
+
+## Design system components
+
+| Package             | Class      | Selector   |
+| ------------------- | ---------- | ---------- |
+| `@design-system/ui` | `DsButton` | `ds-button` |
+
+## Custom components
+
+| Component                 | Path                                                             | Purpose                                                                                        |
+| ------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `<%= widgetClassName %>`  | `src/app/<%= baseName %>.ts`                                     | Widget shell rendering the persisted state count and Increment action inside the host frame.   |
+| `<%= widgetClassName %>Store` | `src/app/state/<%= baseName %>.store.ts`                     | Component-provided store persisting the generated widget state.                                |
+| `WidgetContent`           | `libs/widget-frame/src/lib/widget-frame/widget-content.ts`       | Host frame content container that supplies the widget body layout.                             |
+
+## Storybook
+
+Widget Storybook files live under [storybook](../storybook/) and render the real `<%= widgetClassName %>` with `WidgetStoryHost` from `@workspace/storybook`.
+[storybook/docs](../storybook/docs/index.ts) splits the widget documentation into section files composed by `index.ts` with `buildWidgetStoryDocs` from `@workspace/storybook`.
+[storybook/<%= widgetName %>.docs.ts](../storybook/<%= widgetName %>.docs.ts) declares the design system component and custom component inventories.
+[<%= widgetName %>.stories.ts](../storybook/<%= widgetName %>.stories.ts) exposes `ResizableWidgetFrame`, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, `MobileViewport`, `LoadingWorkspace`, `LoadingWindow`, `LoadingPreview`, `LoadingContent`, `MockData`, `ErrorWorkspace`, `ErrorWindow`, and `ContentError` stories.
+Run `npx nx run design-system:storybook` and see [storybook.md](../../../../../../docs/storybook.md) for the shared catalog, docs addon, and validation conventions.

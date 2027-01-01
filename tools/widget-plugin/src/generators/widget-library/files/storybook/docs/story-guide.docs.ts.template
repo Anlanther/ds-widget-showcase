@@ -13,4 +13,24 @@ export const STORY_GUIDE: readonly StoryGuideEntry[] = [
         name: "CompactFrame, Collapsed, Manageable, MobileViewport",
         description: "Narrow frame, collapsed workspace frame, manage actions, and mobile portrait layout.",
     },
+    {
+        name: "LoadingWorkspace, LoadingWindow, LoadingPreview",
+        description: "Frame loading state across workspace, window, and preview variants.",
+    },
+    {
+        name: "LoadingContent",
+        description: "Generated widget body rendered without an asynchronous content loading stage.",
+    },
+    {
+        name: "MockData",
+        description: "Generated widget content with the persisted count and Increment action wired to Actions.",
+    },
+    {
+        name: "ErrorWorkspace, ErrorWindow",
+        description: "Frame error state with a Retry spy in workspace and window variants.",
+    },
+    {
+        name: "ContentError",
+        description: "Generated widget body rendered without an asynchronous content error stage.",
+    },
 ];

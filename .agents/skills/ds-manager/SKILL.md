@@ -134,6 +134,7 @@ Each named token library defines light and dark palettes, and libraries may chan
 - Overlay components use the shared overlay infrastructure in `libs/design-system/overlays/src/lib/overlay/` for portal mounting, positioning, dismissal, focus handling, and scroll locking instead of component-local positioning.
 - Keep accessibility first: semantic HTML, accessible names, keyboard behavior, focus management, ARIA state, reduced motion, and correct contrast.
 - Add or update a colocated `<component>.stories.ts` file covering key states and variants, including resizable, maximized, and fill dialog layouts where relevant.
+  Set `parameters.docs.description.component` with a short description followed by the `### When to use`, `### When not to use`, `### How to use`, and `### Related` headings; `npm run storybook:docs:check` enforces these headings.
   Storybook discovers stories under `libs/design-system/**` through `libs/design-system/ui/.storybook/main.ts`, registers `@storybook/addon-docs`, enables global autodocs, and exposes theme, color scheme, and size toolbar globals through `libs/design-system/ui/.storybook/design-system-globals.ts`.
   Story default args leave `size` unset and story `size` controls include `inherit` mapped to `undefined`, so the global toolbar controls theme, light and dark color scheme, and size; explicit `size` args belong only on dedicated size stories.
   If a new library lives outside `libs/design-system`, update the Storybook stories glob and the include patterns in `libs/design-system/ui/.storybook/tsconfig.json`; follow [storybook.md](../../../docs/storybook.md) for docs addon, autodocs, Actions, and widget story rules.
@@ -166,6 +167,7 @@ Each named token library defines light and dark palettes, and libraries may chan
     Showcase loads widget remotes at runtime through `apps/showcase/public/module-federation.manifest.json` with the shared singleton runtime from `tools/module-federation/shared.ts`; serving showcase alone renders the host shell but widget slots report remote load errors.
     Verify:
     - the story canvas and Docs page follow the global Storybook theme, light and dark color scheme, and size toolbar controls, and the component still behaves correctly with `size` unset
+    - the Docs page description renders the What, When to use, When not to use, How to use, and Related sections
     - the component renders and behaves correctly at `sm` 16px, `md` 24px, and `lg` 32px
     - every token library in `DS_THEMES` and both light and dark color schemes render correctly, including inside remote widgets
     - token and density overrides work through `provideDesignSystem({ tokens, densityScales })` or the `DsDesignSystemService` setters

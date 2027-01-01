@@ -85,6 +85,7 @@
 ## Stories, documentation, and validation
 
 - Colocated `<component>.stories.ts` added or updated with key states and variants, including resizable, maximized, and fill dialog stories when dialog behavior changes.
+- `parameters.docs.description.component` opens with a short description and includes the `### When to use`, `### When not to use`, `### How to use`, and `### Related` headings; `npm run storybook:docs:check` passes.
 - Storybook story canvas and generated Docs page render without errors, controls work, and callbacks log to the Actions panel.
 - Accent stories cover multiple configured accent keys, the neutral fallback, and the no-accent default, including every token library in light and dark schemes and all three densities.
 - Package component doc updated in `libs/design-system/<domain>/docs/` with inputs, outputs, and behavior.

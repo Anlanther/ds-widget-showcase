@@ -3,3 +3,7 @@ import { fn } from "storybook/test";
 export const <%= basePropertyName %>HostAction = fn().mockName(
     "<%= widgetName %>.host.onAction",
 );
+
+export const <%= basePropertyName %>FrameRetryAction = fn().mockName(
+    "<%= widgetName %>.frame.onRetry",
+);

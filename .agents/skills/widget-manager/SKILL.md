@@ -74,7 +74,7 @@ Keep styles token-driven so they respond to the host design system service and C
 Widgets render inside the compact stacked feed below `lg` as full-width cards, so do not assume a fixed desktop width or hide essential controls behind hover or horizontal overflow.
 Touch-sized controls and form text come from the design system; keep widget toolbars, filters, grids and action rows wrapped or scrollable at narrow widths.
 Open `references/widget-grids.md` for grid work, `references/widget-charts.md` for chart work, and `references/widget-stories.md` for Storybook stories, mocks, and docs.
-Put widget stories, concept-split `storybook/mocks/` files, section-split `storybook/docs/` files, and `storybook/tsconfig.json` under the widget's `storybook/` folder, render the real widget with `@workspace/storybook` helpers, expose a resizable widget frame story, and wire host actions to Actions; see [storybook.md](../../../docs/storybook.md).
+Put widget stories, concept-split `storybook/mocks/` files, section-split `storybook/docs/` files, `storybook/<widget>.docs.ts` component inventories, and `storybook/tsconfig.json` under the widget's `storybook/` folder, render the real widget with `@workspace/storybook` helpers, expose a resizable widget frame story, wire host actions to Actions, and keep the required loading, mock data, and error story exports; see [storybook.md](../../../docs/storybook.md).
 Load `chart-manager` for chart-specific work and `styling-manager` for widget SCSS changes.
 
 ## 4. Register in the workbench
@@ -96,7 +96,7 @@ Unavailable or failed remotes surface through the existing catalog and loading e
 
 2. Start the local backend, gateway, showcase and selected widget dev servers as needed, and verify the host and standalone preview.
 3. Run widget-local Playwright tests with `npx nx run widgets-<name>:e2e` when the widget owns them.
-4. Run `npx nx run design-system:storybook`, `npx nx run design-system:build-storybook`, and `npm run test:deploy-storybook` after adding or changing widget stories or mocks; see `references/widget-stories.md`.
+4. Run `npx nx run design-system:storybook`, `npx nx run design-system:build-storybook`, and `npm run test:deploy-storybook` after adding or changing widget stories or mocks; run `npm run storybook:docs:check` after changing widget stories, widget Storybook docs, or widget docs markdown; see `references/widget-stories.md`.
 5. Run ownership, port, interop and docs checks after metadata, tags, shared packages or docs change.
 6. Run `npm run stop:local` before showcase Playwright runs when backend, seed, release fixture or inventory changed.
 7. Follow `configuration/docs/widget-onboarding.md` for fixture setup, access rules, mobile checks and final validation.

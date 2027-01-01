@@ -33,6 +33,7 @@ widget.ts
 index.html
 styles.scss
 storybook/<name>.stories.ts
+storybook/<name>.docs.ts
 storybook/tsconfig.json
 storybook/docs/
   index.ts
@@ -63,9 +64,11 @@ app/utils/<concern>.utils.ts
 - `widget.ts` default-exports the widget component and is exposed as `./Widget`.
 - `src/app/constants/<name>.metadata.ts` default-exports `WidgetMetadata` and is exposed as `./Metadata`.
 - Keep widget-level catalog metadata in that metadata file, not in showcase workspace tabs.
-- `storybook/<name>.stories.ts` renders the widget inside the host-owned frame through the shared `WidgetStoryHost`, exposes resizable and window frame stories, frame controls, and Actions, and imports its mocks from `./mocks` and docs from `./docs`.
+- `storybook/<name>.stories.ts` renders the widget inside the host-owned frame through the shared `WidgetStoryHost`, exposes the required resizable, window frame, loading, mock data, and error stories, frame controls, and Actions, and imports its mocks from `./mocks` and docs from `./docs`.
+- `storybook/<name>.docs.ts` declares `DESIGN_SYSTEM_COMPONENTS` and `CUSTOM_COMPONENTS`, with the component section files re-exporting those inventories.
 - `storybook/mocks/` splits widget story arguments and presets, action spies, fixtures, service providers and deferred or failing overrides, and play helpers into concept files re-exported by `storybook/mocks/index.ts`.
 - `storybook/docs/` splits widget documentation content into content-only section files composed by `storybook/docs/index.ts` with `buildWidgetStoryDocs` from `@workspace/storybook` for `parameters.docs.description.component`.
+- `docs/<name>.md` keeps the `## Features`, `## Design system components`, and `## Custom components` headings and is listed in `docs/index.md`.
 - Keep Storybook files, mocks, docs, and `storybook/tsconfig.json` outside `src/` so the production remote build stays scoped to `src/`.
 - Declare optional `publishes` and `subscribes` versioned interop wire values when the widget uses cross-widget messages.
 - The generated widget includes a working persisted state slice in `model`, `constants` and `store` files.
