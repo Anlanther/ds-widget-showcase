@@ -3,12 +3,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import {
-    buildCodeownersContent,
-    hasProject,
-    readProjectRegistry,
-    validateProjectRecord,
-} from "./project-registry.mjs";
+import { buildCodeownersContent } from "../ownership/ownership.mjs";
+import { hasProject, readProjectRegistry } from "./project-registry.mjs";
+import { validateProjectRecord } from "./project-validation.mjs";
 
 function baseRecord(projectId, domainId) {
     return {

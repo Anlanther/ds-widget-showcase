@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { loadWorkspaceInventory } from "./widget-inventory.mjs";
+import { loadWorkspaceInventory, readWidgetGrouping } from "./widget-inventory.mjs";
 
 test("moved widget remotes keep stable Nx names, containers, ports and types", () => {
     const inventory = loadWorkspaceInventory();
@@ -103,4 +103,29 @@ test("moved widget remotes keep stable Nx names, containers, ports and types", (
         assert.equal(widget.domainDirectory !== null, true);
         assert.equal(widget.widgetGroupDirectory !== null, true);
     }
+});
+
+test("maps each widget remote to its registered capability group", () => {
+    const grouping = readWidgetGrouping();
+    assert.equal(grouping.size, 13);
+    assert.deepEqual(grouping.get("security-search"), {
+        domainId: "investment-research",
+        widgetGroupId: "issuer-research",
+        widgetGroupName: "Issuer research",
+    });
+    assert.deepEqual(grouping.get("core-grid"), {
+        domainId: "core",
+        widgetGroupId: "data-display",
+        widgetGroupName: "Data display",
+    });
+    assert.deepEqual(grouping.get("core-doc-viewer"), {
+        domainId: "core",
+        widgetGroupId: "data-display",
+        widgetGroupName: "Data display",
+    });
+    assert.deepEqual(grouping.get("order-blotter"), {
+        domainId: "trading-execution",
+        widgetGroupId: "order-management",
+        widgetGroupName: "Order management",
+    });
 });

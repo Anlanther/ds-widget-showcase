@@ -25,7 +25,7 @@ Production onboarding needs a reviewed gate record and measured pilot evidence w
 ### Project registry, ownership, and CODEOWNERS
 
 - Store one versioned record per delivering project in `configuration/projects/<project-id>.json` with `schemaVersion`, `projectId`, `domainId`, maintainers, reviewers, supported environments, per-environment release approvers, e2e suites, optional shared package records, and a support runbook.
-- Keep the domain taxonomy in `tools/projects/domains.mjs` and document it in `configuration/docs/domain-ownership.md`; use fixture team IDs locally and require explicit production approver lists where production must be named.
+- Keep the domain taxonomy in `tools/projects/domains/domain-groups.mjs` and document it in `configuration/docs/domain-ownership.md`; use fixture team IDs locally and require explicit production approver lists where production must be named.
 - Assign every widget remote exactly one `project:<id>` and one `domain:<id>` tag beside `scope:widgets` and `type:widget-remote`, tag domain-owned service libraries with the same pair, and reject missing or duplicate tags, unknown domains, and unregistered projects.
 - Cover every `libs/widget-kit/<family>` package and shared package record with `projects:check`, including package name matching, duplicate package names or paths, supported consumers, compatibility windows, and consumer validation commands; generate CODEOWNERS for shared package paths from their maintainers.
 - Generate `.github/CODEOWNERS` from the registry and tagged paths with `npx nx run projects:sync-codeowners` and validate it with `projects:check`, keeping a core default plus configuration, widget, and tagged library entries.

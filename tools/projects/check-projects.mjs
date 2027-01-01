@@ -1,23 +1,18 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readAppCategoryRegistry } from "./records/app-categories.mjs";
 import { readLaunchGates } from "./launch/launch-gates.mjs";
-import {
-    checkAppOwnership,
-    checkOwnership,
-} from "./ownership/ownership-checks.mjs";
+import { checkAppOwnership, checkOwnership } from "./ownership/ownership.mjs";
 import { readPilotMeasurements } from "./pilot-measurements.mjs";
 import {
     buildCodeownersContent,
     readProjectRegistry,
     validateCodeowners,
 } from "./project-registry.mjs";
-import {
-    checkSharedPackageCoverage,
-    checkWidgetMetadata,
-} from "./widgets/widget-metadata-checks.mjs";
+import { readAppCategoryRegistry } from "./records/app-categories.mjs";
+import { checkSharedPackageCoverage } from "./records/project-registry.mjs";
 import { loadWorkspaceInventory } from "./widget-inventory.mjs";
+import { checkWidgetMetadata } from "./widgets/widget-metadata.mjs";
 import {
     readWidgetLifecycleRegistry,
     validateWidgetLifecycle,
@@ -27,24 +22,18 @@ const workspaceRoot = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
     "../..",
 );
-
 const writeCodeowners = process.argv.includes("--write-codeowners");
 const errors = [];
 
 const inventory = loadWorkspaceInventory(workspaceRoot);
 errors.push(...inventory.errors);
-
-const categoryRegistry = readAppCategoryRegistry(workspaceRoot);
-errors.push(...categoryRegistry.errors);
-
+errors.push(...readAppCategoryRegistry(workspaceRoot).errors);
 const { registry, errors: registryErrors } = readProjectRegistry(workspaceRoot);
 errors.push(...registryErrors);
-
-const { records: widgetLifecycle, errors: widgetLifecycleErrors } =
+const { records: widgetLifecycle, errors: lifecycleErrors } =
     readWidgetLifecycleRegistry(workspaceRoot);
-errors.push(...widgetLifecycleErrors);
+errors.push(...lifecycleErrors);
 errors.push(...validateWidgetLifecycle(inventory, widgetLifecycle));
-
 errors.push(...checkOwnership(inventory, registry));
 errors.push(
     ...checkWidgetMetadata(
@@ -53,18 +42,13 @@ errors.push(
     ),
 );
 errors.push(...checkSharedPackageCoverage(workspaceRoot, registry));
-
 const appOwnershipResult = checkAppOwnership(workspaceRoot, registry);
 errors.push(...appOwnershipResult.errors);
-
 const launchGateResult = readLaunchGates(workspaceRoot, { registry });
 errors.push(...launchGateResult.errors);
-
-const measurementResult = readPilotMeasurements(workspaceRoot, {
-    registry,
-    inventory,
-});
-errors.push(...measurementResult.errors);
+errors.push(
+    ...readPilotMeasurements(workspaceRoot, { registry, inventory }).errors,
+);
 
 if (writeCodeowners && errors.length === 0) {
     const content = buildCodeownersContent({
@@ -75,7 +59,7 @@ if (writeCodeowners && errors.length === 0) {
     const codeownersPath = path.join(workspaceRoot, ".github", "CODEOWNERS");
     fs.mkdirSync(path.dirname(codeownersPath), { recursive: true });
     fs.writeFileSync(codeownersPath, content, "utf8");
-    console.log(`[projects] Wrote .github/CODEOWNERS.`);
+    console.log("[projects] Wrote .github/CODEOWNERS.");
 }
 
 if (!writeCodeowners) {
@@ -91,9 +75,7 @@ if (!writeCodeowners) {
 
 if (errors.length > 0) {
     console.error("[projects] Project registry check failed:");
-    for (const error of errors) {
-        console.error(`  - ${error}`);
-    }
+    for (const error of errors) console.error(`  - ${error}`);
     process.exit(1);
 }
 

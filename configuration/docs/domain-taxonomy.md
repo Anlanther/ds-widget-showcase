@@ -1,7 +1,7 @@
 # Domain Taxonomy
 
 Showcase domains are provisional, workflow-based business responsibility labels rather than organisation-chart units.
-The domain list is defined in `tools/projects/domains.mjs`, and project records reference a domain through `domainId`.
+The domain list is defined in `tools/projects/domains/domain-groups.mjs`, and project records reference a domain through `domainId`.
 Domains label ownership only: they never grant permissions, restrict widget placement or classify consumers.
 Placement and onboarding rules live in [domain-onboarding.md](./domain-onboarding.md), and project records, tags and review rules live in [domain-ownership.md](./domain-ownership.md).
 

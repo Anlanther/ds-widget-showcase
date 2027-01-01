@@ -12,9 +12,7 @@ const SKIP_DIRECTORIES = new Set([
 ]);
 
 function collectProjectFiles(currentDirectory, results) {
-    if (!fs.existsSync(currentDirectory)) {
-        return;
-    }
+    if (!fs.existsSync(currentDirectory)) return;
     const projectFile = path.join(currentDirectory, "project.json");
     if (fs.existsSync(projectFile)) {
         results.push(projectFile);
@@ -32,16 +30,14 @@ function collectProjectFiles(currentDirectory, results) {
                 candidate.isDirectory() &&
                 !SKIP_DIRECTORIES.has(candidate.name),
         )
-        .sort((first, second) => first.name.localeCompare(second.name))) {
+        .sort((a, b) => a.name.localeCompare(b.name))) {
         collectProjectFiles(path.join(currentDirectory, entry.name), results);
     }
 }
 
 function widgetLayoutFor(relativeDirectory) {
     const prefix = "apps/widgets/";
-    if (!relativeDirectory.startsWith(prefix)) {
-        return null;
-    }
+    if (!relativeDirectory.startsWith(prefix)) return null;
     const segments = relativeDirectory.slice(prefix.length).split("/");
     if (
         segments.length === 3 &&
@@ -69,7 +65,6 @@ export function scanWorkspaceProjects(workspaceRoot) {
     collectProjectFiles(path.join(workspaceRoot, "libs"), projectFiles);
     const projects = [];
     const seenProjectNames = new Map();
-
     for (const projectFile of projectFiles.sort()) {
         const directory = path.dirname(projectFile);
         const relativeDirectory = toPosixPath(
@@ -106,13 +101,12 @@ export function scanWorkspaceProjects(workspaceRoot) {
         }
         const widgetLayout = widgetLayoutFor(relativeDirectory);
         const isWidgetRemote = tags.includes("type:widget-remote");
-        const isWidgetPath = widgetLayout !== null;
-        if (isWidgetRemote && !isWidgetPath) {
+        if (isWidgetRemote && widgetLayout === null) {
             errors.push(
                 `${relativeDirectory}: type:widget-remote projects must live under apps/widgets.`,
             );
         }
-        if (isWidgetPath && !isWidgetRemote) {
+        if (widgetLayout !== null && !isWidgetRemote) {
             errors.push(
                 `${relativeDirectory}: projects under apps/widgets must carry type:widget-remote.`,
             );
@@ -135,6 +129,5 @@ export function scanWorkspaceProjects(workspaceRoot) {
             widgetLayout,
         });
     }
-
     return { projects, errors };
 }

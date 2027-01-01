@@ -1,5 +1,5 @@
 import { isNonEmptyString } from "../../shared/validation/validation.mjs";
-import { loadWidgetGroupingMap } from "../../projects/widgets/widget-grouping.mjs";
+import { loadWidgetGroupingMap } from "../../projects/widget-inventory.mjs";
 import { validateHostCompatibility } from "../validation/widget-contract-rules.mjs";
 
 function toWidgetMetadata(entry) {

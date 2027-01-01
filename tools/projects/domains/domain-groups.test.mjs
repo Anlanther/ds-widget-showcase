@@ -3,7 +3,7 @@ import test from "node:test";
 import {
     readDomainGroupRegistry,
     validateDomainGroupRecord,
-} from "./domain-groups.mjs";
+} from "../domain-groups.mjs";
 
 test("workspace domain group records are valid and unique", () => {
     const { groupsByDomain, records, errors } = readDomainGroupRegistry();

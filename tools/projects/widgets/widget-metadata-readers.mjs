@@ -2,97 +2,60 @@ import ts from "typescript";
 
 function findPropertyInitializer(node, sourceFile, propertyName) {
     for (const property of node.properties) {
-        if (!ts.isPropertyAssignment(property)) {
-            continue;
-        }
-        const name = property.name.getText(sourceFile);
-        if (name === propertyName) {
+        if (!ts.isPropertyAssignment(property)) continue;
+        if (property.name.getText(sourceFile) === propertyName) {
             return property.initializer;
         }
     }
     return undefined;
 }
 
-export function readStringProperty(node, sourceFile, propertyName) {
-    const initializer = findPropertyInitializer(node, sourceFile, propertyName);
-    if (initializer === undefined) {
-        return undefined;
-    }
-    if (
-        ts.isStringLiteral(initializer) ||
-        ts.isNoSubstitutionTemplateLiteral(initializer)
-    ) {
-        return initializer.text;
-    }
-    return null;
+function isStringLike(node) {
+    return ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node);
 }
 
-export function readStringArrayProperty(node, sourceFile, propertyName) {
+function readStringProperty(node, sourceFile, propertyName) {
     const initializer = findPropertyInitializer(node, sourceFile, propertyName);
-    if (initializer === undefined) {
-        return undefined;
-    }
-    if (!ts.isArrayLiteralExpression(initializer)) {
-        return null;
-    }
+    if (initializer === undefined) return undefined;
+    return isStringLike(initializer) ? initializer.text : null;
+}
+
+function readStringArrayProperty(node, sourceFile, propertyName) {
+    const initializer = findPropertyInitializer(node, sourceFile, propertyName);
+    if (initializer === undefined) return undefined;
+    if (!ts.isArrayLiteralExpression(initializer)) return null;
     const values = [];
     for (const element of initializer.elements) {
-        if (
-            ts.isStringLiteral(element) ||
-            ts.isNoSubstitutionTemplateLiteral(element)
-        ) {
-            values.push(element.text);
-        } else {
-            return null;
-        }
+        if (!isStringLike(element)) return null;
+        values.push(element.text);
     }
     return values;
 }
 
-export function readNumberProperty(node, sourceFile, propertyName) {
+function readNumberProperty(node, sourceFile, propertyName) {
     const initializer = findPropertyInitializer(node, sourceFile, propertyName);
-    if (initializer === undefined) {
-        return undefined;
-    }
-    if (ts.isNumericLiteral(initializer)) {
-        return Number(initializer.text);
-    }
-    return null;
+    if (initializer === undefined) return undefined;
+    return ts.isNumericLiteral(initializer) ? Number(initializer.text) : null;
 }
 
-const WIDGET_FRAME_CONFIG_KEYS = new Set([
-    "hideHeader",
-    "transparentBackground",
-]);
-
-export function readBooleanRecordProperty(
+function readBooleanRecordProperty(
     node,
     sourceFile,
     propertyName,
     allowedKeys,
 ) {
     const initializer = findPropertyInitializer(node, sourceFile, propertyName);
-    if (initializer === undefined) {
-        return undefined;
-    }
-    if (!ts.isObjectLiteralExpression(initializer)) {
-        return null;
-    }
+    if (initializer === undefined) return undefined;
+    if (!ts.isObjectLiteralExpression(initializer)) return null;
     const values = {};
     for (const entry of initializer.properties) {
-        if (!ts.isPropertyAssignment(entry)) {
-            return null;
-        }
-        const key = entry.name.getText(sourceFile);
-        const normalizedKey = key.replace(/["`]/g, "");
-        if (!allowedKeys.has(normalizedKey)) {
-            return null;
-        }
-        const value = entry.initializer;
-        if (value.kind === ts.SyntaxKind.TrueKeyword) {
-            values[normalizedKey] = true;
-        } else if (value.kind === ts.SyntaxKind.FalseKeyword) {
-            values[normalizedKey] = false;
+        if (!ts.isPropertyAssignment(entry)) return null;
+        const key = entry.name.getText(sourceFile).replace(/["`]/g, "");
+        if (!allowedKeys.has(key)) return null;
+        if (entry.initializer.kind === ts.SyntaxKind.TrueKeyword) {
+            values[key] = true;
+        } else if (entry.initializer.kind === ts.SyntaxKind.FalseKeyword) {
+            values[key] = false;
         } else {
             return null;
         }
@@ -100,35 +63,30 @@ export function readBooleanRecordProperty(
     return values;
 }
 
-export function readStringRecordProperty(node, sourceFile, propertyName) {
+function readStringRecordProperty(node, sourceFile, propertyName) {
     const initializer = findPropertyInitializer(node, sourceFile, propertyName);
-    if (initializer === undefined) {
-        return undefined;
-    }
-    if (!ts.isObjectLiteralExpression(initializer)) {
-        return null;
-    }
+    if (initializer === undefined) return undefined;
+    if (!ts.isObjectLiteralExpression(initializer)) return null;
     const values = {};
     for (const entry of initializer.properties) {
-        if (!ts.isPropertyAssignment(entry)) {
-            return null;
-        }
-        const key =
-            ts.isStringLiteral(entry.name) ||
-            ts.isNoSubstitutionTemplateLiteral(entry.name)
-                ? entry.name.text
-                : entry.name.getText(sourceFile);
-        const value = entry.initializer;
         if (
-            !ts.isStringLiteral(value) &&
-            !ts.isNoSubstitutionTemplateLiteral(value)
+            !ts.isPropertyAssignment(entry) ||
+            !isStringLike(entry.initializer)
         ) {
             return null;
         }
-        values[key] = value.text;
+        const key = isStringLike(entry.name)
+            ? entry.name.text
+            : entry.name.getText(sourceFile);
+        values[key] = entry.initializer.text;
     }
     return values;
 }
+
+const WIDGET_FRAME_CONFIG_KEYS = new Set([
+    "hideHeader",
+    "transparentBackground",
+]);
 
 export function readMetadataSource(filePath, text) {
     const sourceFile = ts.createSourceFile(
