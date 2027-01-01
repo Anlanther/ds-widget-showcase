@@ -1,5 +1,5 @@
-import { findCheckboxTreeTypeaheadMatch } from "./checkbox-tree-keyboard.utils";
-import type { DsCheckboxTreeNodeView } from "./checkbox-tree.utils";
+import { findCheckboxTreeTypeaheadMatch } from "./utils/checkbox-tree-keyboard.utils";
+import type { DsCheckboxTreeNodeView } from "./utils/checkbox-tree.utils";
 
 /**
  * DOM focus and typeahead helper for a single checkbox tree instance.

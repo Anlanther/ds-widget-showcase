@@ -5,7 +5,7 @@ import {
     DsDatepickerValue,
     DsDateRange,
     DsMonthView,
-} from "./datepicker.types";
+} from "../datepicker.types";
 
 const UTC = "UTC";
 

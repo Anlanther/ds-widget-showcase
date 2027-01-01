@@ -15,7 +15,7 @@ import {
     isDateInPreviewRange,
     isDateSelected,
     resolveDateNavigationTarget,
-} from "../../datepicker.utils";
+} from "../../utils/datepicker.utils";
 
 @Component({
     selector: "ds-datepicker-calendar",

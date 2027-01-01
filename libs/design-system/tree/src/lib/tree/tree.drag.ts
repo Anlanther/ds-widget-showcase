@@ -5,7 +5,7 @@ import {
     findTreeItem,
     isTreeInteractiveTarget,
     treeItemContains,
-} from "./tree.utils";
+} from "./utils/tree.utils";
 
 interface DsTreeDropTarget {
     readonly id: string;

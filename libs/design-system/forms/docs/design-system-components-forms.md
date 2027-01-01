@@ -37,7 +37,8 @@ Components that implement `ControlValueAccessor` work with both two-way model bi
 - `lib/file-upload/file-upload`: `DsFileUpload`, `DsFileUploadRejection`, `DsFileUploadRejectReason`
 - `lib/composer/composer`: `DsComposer`
 - `lib/rich-text-editor/rich-text-editor`: `DsRichTextEditor`
-- `lib/rich-text-editor/rich-text-editor.types`: `DsRichTextEditorFormat`, `DsRichTextCommand`, `DsRichTextEditorChange`, `DEFAULT_RICH_TEXT_COMMANDS`
+- `lib/rich-text-editor/rich-text-editor.types`: `DsRichTextEditorFormat`, `DsRichTextCommand`, `DsRichTextEditorChange`
+- `lib/rich-text-editor/constants/rich-text-editor.constants`: `DEFAULT_RICH_TEXT_COMMANDS`
 
 ```ts
 import { DsInput, DsToggle, DsSelect } from "@design-system/forms";

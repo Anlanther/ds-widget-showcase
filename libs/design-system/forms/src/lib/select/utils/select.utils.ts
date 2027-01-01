@@ -3,7 +3,7 @@ import type {
     DsSelectKeyBoundary,
     DsSelectOption,
     DsSelectValue,
-} from "./select.types";
+} from "../select.types";
 
 export function normalizeSelectValue(value: unknown): DsSelectValue {
     if (Array.isArray(value)) {

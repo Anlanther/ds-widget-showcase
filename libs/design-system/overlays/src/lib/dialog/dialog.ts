@@ -34,7 +34,7 @@ import {
     DEFAULT_MIN_WIDTH,
     VIEWPORT_MARGIN,
     normalizeDimension,
-} from "./dialog.utils";
+} from "./utils/dialog.utils";
 
 export type {
     DsDialogDismissReason,

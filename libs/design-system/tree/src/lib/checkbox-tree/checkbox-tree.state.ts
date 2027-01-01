@@ -19,7 +19,7 @@ import {
     createCheckboxTreeSelection,
     filterCheckboxTree,
     toggleCheckboxTreeNode,
-} from "./checkbox-tree.utils";
+} from "./utils/checkbox-tree.utils";
 
 export interface DsCheckboxTreeStateSources {
     readonly nodes: Signal<readonly DsTreeNode[]>;

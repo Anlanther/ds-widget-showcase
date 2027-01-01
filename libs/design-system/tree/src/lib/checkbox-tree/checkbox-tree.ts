@@ -26,10 +26,10 @@ import {
     findFirstCheckboxTreeChild,
     isCheckboxTreeNavigationKey,
     resolveCheckboxTreeKeydown,
-} from "./checkbox-tree-keyboard.utils";
+} from "./utils/checkbox-tree-keyboard.utils";
 import { CheckboxTreeState } from "./checkbox-tree.state";
 import { DsCheckboxTreeChange, DsTreeNode } from "./checkbox-tree.types";
-import { DsCheckboxTreeNodeView } from "./checkbox-tree.utils";
+import { DsCheckboxTreeNodeView } from "./utils/checkbox-tree.utils";
 
 let nextCheckboxTreeId = 0;
 

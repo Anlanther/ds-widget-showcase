@@ -1,9 +1,6 @@
 import { TemplateRef } from "@angular/core";
-import {
-    DsTreeDropPosition,
-    DsTreeSlotContext,
-} from "../../tree.types";
-import { DsTreeViewNode } from "../../tree.utils";
+import { DsTreeDropPosition, DsTreeSlotContext } from "../../tree.types";
+import { DsTreeViewNode } from "../../utils/tree.utils";
 
 export interface DsTreeNodeView {
     readonly node: DsTreeViewNode;

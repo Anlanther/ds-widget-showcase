@@ -38,7 +38,7 @@ import {
     DsTreeViewNode,
     treeNodeElementId,
     treeRenameElementId,
-} from "./tree.utils";
+} from "./utils/tree.utils";
 import { DsTreeViewController } from "./tree.view";
 
 let nextTreeId = 0;

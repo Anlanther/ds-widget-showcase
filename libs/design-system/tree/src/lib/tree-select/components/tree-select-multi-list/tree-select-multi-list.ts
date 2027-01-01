@@ -1,6 +1,6 @@
 import { Component, input, output } from "@angular/core";
 import { DsIcon } from "@design-system/ui";
-import type { DsCheckboxTreeNodeView } from "../../../checkbox-tree/checkbox-tree.utils";
+import type { DsCheckboxTreeNodeView } from "../../../checkbox-tree/utils/checkbox-tree.utils";
 
 @Component({
     selector: "ds-tree-select-multi-list",

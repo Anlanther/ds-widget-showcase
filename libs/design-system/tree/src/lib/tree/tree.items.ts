@@ -1,5 +1,5 @@
 import { DsTreeItem, DsTreeItemFactory } from "./tree.types";
-import { collectTreeIds } from "./tree.utils";
+import { collectTreeIds } from "./utils/tree.utils";
 
 export interface DsTreeItemsOptions {
     readonly nodes: () => readonly DsTreeItem[];

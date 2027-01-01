@@ -2,12 +2,12 @@ import {
     DsHierarchyNode,
     buildHierarchyView,
     collectHierarchyIds,
-} from "../core/hierarchy-core";
+} from "../../core/hierarchy-core";
 import {
     DsTreeDropPosition,
     DsTreeItem,
     DsTreeSlotContext,
-} from "./tree.types";
+} from "../tree.types";
 
 const INTERACTIVE_SELECTOR =
     "button, input, textarea, select, a, [contenteditable='true'], [data-ds-tree-no-drag]";

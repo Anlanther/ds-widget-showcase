@@ -42,6 +42,7 @@ app/state/<name>.store.ts
 app/models/<thing>.model.ts
 app/constants/<thing>.constants.ts
 app/constants/<name>.metadata.ts
+app/utils/<concern>.utils.ts
 ```
 
 - `main.ts` imports `bootstrap.ts`.
@@ -76,12 +77,13 @@ app/constants/<name>.metadata.ts
 - Persist widget-owned state through `PersistedWidgetState<TState>` and the shared `WidgetStateService` with `widgetStateKey({ appId, workspaceId, widgetId, key })`.
 - Keep defaults, schema versions, parsers, migrations and local keys inside the widget and never call `/api` endpoints directly.
 - Put domain interfaces, widget state interfaces, parsers and type guards in `src/app/models/`, one file per concept.
-- Put options, messages, default state, schema versions, persisted state keys and key lists in `src/app/constants/`, one file per concern.
+- Put options, messages, default state, schema versions, persisted state keys and key lists in `src/app/constants/`, one file per concern; keep significant constants in their own `*.constants.ts` file and out of component and utils files.
+- Put pure utility functions in `src/app/utils/` only; never colocate `*.utils.ts` files beside components, and group helpers by category or concept into separate files.
 - Host mock seed data for each widget remote lives in `libs/testing-utils/src/lib/mock-data/`.
 - Keep widget-specific state types, defaults, parsers, values and widget kind maps out of `@shared-state/shared-state`, `@interop/interop` and other widgets.
-- From the main component in `src/app/`, import models with `./models/...`, constants with `./constants/...`, and state with `./state/...`.
-- From child components in `src/app/components/<child>/`, use `../../models/...`, `../../constants/...` and `../../state/...`.
-- From files in `src/app/state/`, use `../models/...` and `../constants/...`.
+- From the main component in `src/app/`, import models with `./models/...`, constants with `./constants/...`, utils with `./utils/...`, and state with `./state/...`.
+- From child components in `src/app/components/<child>/`, use `../../models/...`, `../../constants/...`, `../../utils/...` and `../../state/...`.
+- From files in `src/app/state/`, use `../models/...`, `../constants/...` and `../utils/...`.
 - Keep component files free of inline interfaces and large static data.
 - Render widget content only inside `app-widget-content` from `@widget-frame/widget-frame`; never render `app-widget-frame` in a remote because the host owns workspace, window, and preview frame variants. Standalone previews wrap content in `app-widget-preview-shell` from `remote-shell.ts`.
 - When a second widget needs the same child component, promote it through `widget-kit-manager` instead of copying it or importing another widget.

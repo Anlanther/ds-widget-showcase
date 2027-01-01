@@ -2,7 +2,7 @@ import { Component, input, output } from "@angular/core";
 import { DsSize } from "@design-system/tokens";
 import { DsButton } from "@design-system/ui";
 import { DsTreeItem } from "../../tree.types";
-import { DsTreeViewNode } from "../../tree.utils";
+import { DsTreeViewNode } from "../../utils/tree.utils";
 import { DsTreeNode } from "../tree-node/tree-node";
 import {
     DsTreeNodeLabels,

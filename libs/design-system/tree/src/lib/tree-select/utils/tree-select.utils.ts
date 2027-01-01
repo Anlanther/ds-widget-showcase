@@ -1,16 +1,16 @@
-import { DsTreeNode } from "../checkbox-tree/checkbox-tree.types";
+import { DsTreeNode } from "../../checkbox-tree/checkbox-tree.types";
 import {
     CheckboxTreeModel,
     DsCheckboxTreeNodeView,
     buildVisibleCheckboxTree,
     filterCheckboxTree,
-} from "../checkbox-tree/checkbox-tree.utils";
+} from "../../checkbox-tree/utils/checkbox-tree.utils";
 import {
     DsHierarchyNode,
     DsHierarchyViewNode,
     buildHierarchyView,
-} from "../core/hierarchy-core";
-import type { DsTreeSelectValue } from "./tree-select.types";
+} from "../../core/hierarchy-core";
+import type { DsTreeSelectValue } from "../tree-select.types";
 
 export function nodeIndex(
     nodes: readonly DsTreeNode[],

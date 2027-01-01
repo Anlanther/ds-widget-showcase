@@ -10,11 +10,11 @@ import {
     buildCheckboxTreeModel,
     createCheckboxTreeSelection,
     toggleCheckboxTreeNode,
-} from "../../../checkbox-tree/checkbox-tree.utils";
+} from "../../../checkbox-tree/utils/checkbox-tree.utils";
 import {
     treeSelectMultiRows,
     treeSelectSingleRows,
-} from "../../tree-select.utils";
+} from "../../utils/tree-select.utils";
 import { DsTreeSelectMultiList } from "../tree-select-multi-list/tree-select-multi-list";
 import { DsTreeSelectSingleList } from "../tree-select-single-list/tree-select-single-list";
 
@@ -106,11 +106,7 @@ export class DsTreeSelectPanel {
 
     protected onMultiToggle(nodeId: string): void {
         const current = this.selectedIds();
-        const next = toggleCheckboxTreeNode(
-            this.multiModel(),
-            current,
-            nodeId,
-        );
+        const next = toggleCheckboxTreeNode(this.multiModel(), current, nodeId);
         const same =
             next.length === current.length &&
             next.every((id, index) => id === current[index]);

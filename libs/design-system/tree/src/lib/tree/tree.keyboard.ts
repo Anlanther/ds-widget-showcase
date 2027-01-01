@@ -3,7 +3,7 @@ import {
     DsTreeViewNode,
     findTreeItem,
     isTreeInteractiveTarget,
-} from "./tree.utils";
+} from "./utils/tree.utils";
 
 type DsTreeMoveDirection = "up" | "down" | "indent" | "outdent";
 
@@ -42,10 +42,7 @@ export class DsTreeKeyboardController {
     }
 
     handle(event: KeyboardEvent, node: DsTreeViewNode): void {
-        if (
-            this.options.isDisabled() ||
-            isTreeInteractiveTarget(event)
-        ) {
+        if (this.options.isDisabled() || isTreeInteractiveTarget(event)) {
             return;
         }
 
@@ -273,10 +270,7 @@ export class DsTreeKeyboardController {
             return;
         }
         const start = currentIndex >= 0 ? currentIndex + 1 : 0;
-        const ordered = [
-            ...visible.slice(start),
-            ...visible.slice(0, start),
-        ];
+        const ordered = [...visible.slice(start), ...visible.slice(0, start)];
         const match = ordered.find((entry) =>
             entry.item.label.toLowerCase().startsWith(this.typeaheadBuffer),
         );

@@ -1,10 +1,9 @@
+import { applyRichTextLink, findCurrentRichTextLink } from "./utils/link.utils";
 import {
-    applyRichTextLink,
-    findCurrentRichTextLink,
     restoreEditorSelection,
     saveEditorSelection,
     selectionInEditor,
-} from "./rich-text-editor.utils";
+} from "./utils/selection.utils";
 
 export class RichTextEditorSelection {
     private savedRange: Range | null = null;

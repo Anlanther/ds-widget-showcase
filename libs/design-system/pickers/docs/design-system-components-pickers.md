@@ -13,7 +13,7 @@ See [design-system-components.md](../../ui/docs/design-system-components.md) for
 - `DsDatepickerValue`: `string | DsDateRange | null`.
 - `DsTimeHourCycle`: `"h23" | "h12"`.
 
-Internal adapters in `datepicker.utils.ts` are not re-exported; they normalize values, select ranges, format displays, and map `DateService.monthGrid(...)` days into cells.
+Internal adapters in `datepicker/utils/datepicker.utils.ts` are not re-exported; they normalize values, select ranges, format displays, and map `DateService.monthGrid(...)` days into cells.
 All date parsing, arithmetic, comparison, formatting, month grids, and weekday labels use `DateService`; do not use native Date APIs or `DatePipe` in picker TypeScript code.
 
 ```ts

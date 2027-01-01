@@ -18,17 +18,18 @@ import type {
     DsRichTextEditorChange,
     DsRichTextEditorFormat,
 } from "../../rich-text-editor.types";
-import { DEFAULT_RICH_TEXT_COMMANDS } from "../../rich-text-editor.types";
+import { DEFAULT_RICH_TEXT_COMMANDS } from "../../constants/rich-text-editor.constants";
 import {
     executeRichTextCommand,
-    normalizeRichTextLinkUrl,
     readRichTextToolbarState,
+} from "../../utils/commands.utils";
+import { richTextSnapshot, valueToEditorHtml } from "../../utils/content.utils";
+import {
     richTextKeyboardShortcut,
     richTextPasteContent,
-    richTextSnapshot,
-    selectionInEditor,
-    valueToEditorHtml,
-} from "../../rich-text-editor.utils";
+} from "../../utils/input.utils";
+import { normalizeRichTextLinkUrl } from "../../utils/link.utils";
+import { selectionInEditor } from "../../utils/selection.utils";
 import { DsRichTextFooter } from "../rich-text-footer/rich-text-footer";
 import { DsRichTextLinkPopover } from "../rich-text-link-popover/rich-text-link-popover";
 import { DsRichTextToolbar } from "../rich-text-toolbar/rich-text-toolbar";

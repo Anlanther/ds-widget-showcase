@@ -2,7 +2,7 @@ import {
     DsCheckboxTreeSelectedItem,
     DsCheckboxTreeSelection,
     DsTreeNode,
-} from "./checkbox-tree.types";
+} from "../checkbox-tree.types";
 
 export interface DsCheckboxTreeNodeView {
     readonly id: string;

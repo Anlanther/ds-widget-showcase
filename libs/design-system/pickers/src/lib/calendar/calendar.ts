@@ -39,7 +39,7 @@ import {
     rangeDateValue,
     selectionCandidate,
     singleDateValue,
-} from "../datepicker/datepicker.utils";
+} from "../datepicker/utils/datepicker.utils";
 
 @Component({
     selector: "ds-calendar",
