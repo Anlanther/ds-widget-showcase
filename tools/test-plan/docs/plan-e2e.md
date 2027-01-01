@@ -19,47 +19,49 @@ npx nx run test-plan:test
 `--full` selects every suite and widget-local target.
 `--json` prints the machine-readable plan used by CI.
 `--run` executes the selected suites and widget-local targets in order.
+`--suite` filters the plan to named suite IDs or widget project names.
 
 ## Module layout
 
-Plan modules live under `plan/`, path rules under `path-rules/` and git access in `git/`, while `plan-e2e.mjs` stays at the package root as the stable CLI entrypoint and `resolveE2ePlan` facade.
-It composes focused modules that keep filesystem reads at the edges and path classification in pure rules:
+Runtime modules live under `src/`, tests under `tests/`, docs under `docs/`, while `plan-e2e.mjs` stays at the package root as the stable CLI entrypoint and `resolveE2ePlan` facade.
 
-- `plan/plan-catalog.mjs` - loads registered `e2eSuites` and widget `e2e` targets and formats plan suites and commands.
-- `plan/plan-context.mjs` - builds lookup maps from the project registry and widget inventory.
-- `plan/plan-loader.mjs` - validates the registry and inventory and assembles the read model passed to the resolver.
-- `plan/plan-resolver.mjs` - applies the ordered path rules to changed paths and assembles the plan.
-- `plan/plan-filter.mjs` - applies explicit `--suite` filtering.
-- `plan/plan-cli.mjs` - declares and parses CLI arguments, prints the text summary and runs planned commands.
-- `git/git-changed-paths.mjs` - reads changed paths from git for the default `--base` range.
-- `path-rules/index.mjs` - ordered rule registry. Each path category is one module: `path-rules/docs-rule.mjs`, `path-rules/test-infrastructure-rule.mjs`, `path-rules/global-config-rule.mjs`, `path-rules/direct-spec-rule.mjs`, `path-rules/tooling-rule.mjs`, `path-rules/shell-rule.mjs`, `path-rules/host-shared-rule.mjs`, `path-rules/release-rule.mjs`, `path-rules/lifecycle-rule.mjs`, `path-rules/widget-rule.mjs`, `path-rules/library-rule.mjs` and `path-rules/fallback-rule.mjs`.
-- `path-rules/*.test.mjs` - one test file per path rule module, sharing read model fixtures from `plan/plan-test-helpers.mjs`; `plan/plan-resolver.test.mjs` covers full runs, empty change sets and rule precedence.
+- `src/catalog.mjs` - validates the project registry and widget inventory, loads suites and widget `e2e` targets, builds the read model and formats plan suites and commands.
+- `src/rules.mjs` - ordered path rule table; the first matching rule handles a changed path.
+- `src/resolver.mjs` - applies the rule table to changed paths, assembles the plan and applies `--suite` filtering.
+- `src/cli.mjs` - parses CLI arguments, reads git changed paths, prints the text summary and runs planned commands.
+- `tests/` - rule, resolver, formatting, filter and CLI integration tests with read model fixtures.
 
 Rules inspect plain data from the read model and record selections on the resolver selection without importing `node:fs` or spawning commands.
-The first matching rule handles a changed path, so rule order in `path-rules/index.mjs` defines precedence.
-To add a path category, add one module under `path-rules/` and register it in `path-rules/index.mjs`.
+Rule order in `src/rules.mjs` defines precedence.
+To add a path category, add one rule to the ordered table in `src/rules.mjs`.
 
 ## Change classification
 
-| Changed path                                | Suites selected                                            |
-| ------------------------------------------- | ---------------------------------------------------------- |
+| Changed path | Suites selected |
+| --- | --- |
 | `apps/widgets/<domain>/<group>/<widget>/**` | Owning project suites and that widget's local `e2e` target |
-| `libs/<library>/**`                         | Owning tagged project suites                               |
-| `libs/widget-kit/<family>/**`               | Shared package `consumerSuites`                            |
-
+| `libs/<library>/**` | Owning tagged project suites |
+| `libs/widget-kit/<family>/**` | Shared package `consumerSuites` |
 | `configuration/widgets/<type>.json` | Owning widget project suites and the lifecycle spec |
-| `configuration/releases/**`, `configuration/environments/**`, `configuration/host/**`, `tools/releases/**` | `release` tier suites |
+| `configuration/releases/**`, `configuration/environments/**`, `configuration/host/**`, `configuration/launch-gates.json`, `configuration/measurements/**`, `tools/releases/**` | `release` tier suites |
 | `tools/deploy/**` | `deployment`, `storybook` and `release` suites |
 | `tools/local-backend/**`, `tools/local-widget-host/**`, `tools/local-dev/**`, `tools/shared/**`, `tools/date-service.mjs` | Full set (conservative runtime tooling) |
 | `tools/docs-check/**`, `tools/ports/**`, `tools/projects/**`, `tools/test-plan/**`, `tools/widget-plugin/**`, `tools/check-tool-module-size.mjs`, root-level `tools/*.test.mjs` | No suites (tooling only) |
 | `apps/showcase/src/app/shell/**`, `apps/showcase/src/app/features/workbench/**` | Shell suites (`shell`, `mobile`, `visual`, `catalog`, `interop`, `widget-lifecycle`); no widget targets |
-| Host bootstrap and shared runtime (see `hostSharedRule`) | All `impacted` and `visual` suites plus every widget-local target |
+| Host bootstrap and shared runtime (see `hostSharedRule` in `src/rules.mjs`) | All `impacted` and `visual` suites plus every widget-local target |
 | `tests/pages/**`, `tests/fixtures/**`, `tests/models/**`, `tests/utils/**`, Playwright configs | Full set |
-| `.github/workflows/**` | No suites (workflow only, configured in `path-exclusions.mjs`; use a `run-all-e2e` label or manual dispatch to exercise CI changes) |
+| `.github/workflows/**` | No suites (workflow only) |
 | `configuration/projects/**`, `configuration/ports/**`, `configuration/domains/**`, federation manifest | Full set |
 | A known spec path | Its own suite |
-| Documentation only, including `configuration/**/*.md` | No suites |
+| Documentation only, including `configuration/**/docs/**` | No suites |
 | Any other path | Full set |
+
+## Key paths
+
+- `tools/test-plan/plan-e2e.mjs` - stable CLI entrypoint and `resolveE2ePlan` facade.
+- `tools/test-plan/src/` - catalog loading, path rules, resolution and filtering, CLI and git access.
+- `tools/test-plan/tests/` - rule, resolver, formatting, filter and CLI tests plus read model fixtures.
+- `tools/test-plan/project.json` - `plan` and `test` targets.
 
 ## Related docs
 

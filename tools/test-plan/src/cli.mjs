@@ -2,58 +2,34 @@ import { spawnSync } from "node:child_process";
 import { parseCliArgs } from "../../shared/cli/cli-args.mjs";
 
 const PLAN_OPTION_DEFINITIONS = [
-    {
-        key: "base",
-        flags: ["--base"],
-        type: "string",
-        defaultValue: "origin/main",
-        missingValue: "allow",
-    },
-    {
-        key: "head",
-        flags: ["--head"],
-        type: "string",
-        defaultValue: null,
-        missingValue: "allow",
-    },
-    {
-        key: "changed",
-        flags: ["--changed"],
-        type: "list",
-        defaultValue: null,
-        missingValue: "allow",
-    },
-    {
-        key: "suite",
-        flags: ["--suite"],
-        type: "list",
-        defaultValue: null,
-        missingValue: "allow",
-    },
-    {
-        key: "full",
-        flags: ["--full"],
-        type: "boolean",
-        defaultValue: false,
-    },
-    {
-        key: "json",
-        flags: ["--json"],
-        type: "boolean",
-        defaultValue: false,
-    },
-    {
-        key: "run",
-        flags: ["--run"],
-        type: "boolean",
-        defaultValue: false,
-    },
+    { key: "base", flags: ["--base"], type: "string", defaultValue: "origin/main", missingValue: "allow" },
+    { key: "head", flags: ["--head"], type: "string", defaultValue: null, missingValue: "allow" },
+    { key: "changed", flags: ["--changed"], type: "list", defaultValue: null, missingValue: "allow" },
+    { key: "suite", flags: ["--suite"], type: "list", defaultValue: null, missingValue: "allow" },
+    { key: "full", flags: ["--full"], type: "boolean", defaultValue: false },
+    { key: "json", flags: ["--json"], type: "boolean", defaultValue: false },
+    { key: "run", flags: ["--run"], type: "boolean", defaultValue: false },
 ];
 
 export function parseArguments(argv) {
     return parseCliArgs(argv, PLAN_OPTION_DEFINITIONS, {
         allowInlineValues: false,
     });
+}
+
+export function gitChangedPaths(workspaceRoot, base, head) {
+    const range = head ? `${base}...${head}` : `${base}...HEAD`;
+    const result = spawnSync("git", ["diff", "--name-only", range], {
+        cwd: workspaceRoot,
+        encoding: "utf8",
+    });
+    if (result.status !== 0) {
+        return [];
+    }
+    return result.stdout
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean);
 }
 
 export function printPlanSummary(plan) {

@@ -1,10 +1,8 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { gitChangedPaths } from "./git/git-changed-paths.mjs";
-import { parseArguments, printPlanSummary, runPlan } from "./plan/plan-cli.mjs";
-import { filterPlan } from "./plan/plan-filter.mjs";
-import { loadPlanReadModel } from "./plan/plan-loader.mjs";
-import { resolvePlan } from "./plan/plan-resolver.mjs";
+import { loadPlanReadModel } from "./src/catalog.mjs";
+import { gitChangedPaths, parseArguments, printPlanSummary, runPlan } from "./src/cli.mjs";
+import { filterPlan, resolvePlan } from "./src/resolver.mjs";
 
 export const DEFAULT_WORKSPACE_ROOT = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),

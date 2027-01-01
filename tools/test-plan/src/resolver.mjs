@@ -1,6 +1,6 @@
 import { toPosixPath } from "../../shared/text/text.mjs";
-import { PATH_RULES } from "../path-rules/index.mjs";
-import { toPlanSuite } from "./plan-catalog.mjs";
+import { toPlanSuite } from "./catalog.mjs";
+import { PATH_RULES } from "./rules.mjs";
 
 function createSelection(readModel) {
     const { suites, widgetE2eTargets, suiteBySpec } = readModel;
@@ -80,7 +80,7 @@ export function resolvePlan(
     for (const rawPath of changedPaths) {
         const changed = toPosixPath(rawPath).replace(/^\.\//, "");
         for (const rule of PATH_RULES) {
-            if (rule.apply(changed, readModel, selection)) {
+            if (rule(changed, readModel, selection)) {
                 break;
             }
         }
@@ -96,5 +96,23 @@ export function resolvePlan(
             selection.selectedWidgetE2e.has(target.projectName),
         ),
         reasons: selection.reasons,
+    };
+}
+
+export function filterPlan(plan, suiteIds) {
+    if (!suiteIds || suiteIds.length === 0 || suiteIds.includes("all")) {
+        return plan;
+    }
+    const wanted = new Set(suiteIds);
+    return {
+        ...plan,
+        suites: plan.suites.filter((suite) => wanted.has(suite.suiteId)),
+        widgetE2e: plan.widgetE2e.filter((target) =>
+            wanted.has(target.projectName),
+        ),
+        reasons: [
+            ...plan.reasons,
+            `explicit suite filter: ${[...wanted].join(", ")}`,
+        ],
     };
 }

@@ -51,7 +51,7 @@ Do not add a new unit-test framework to test widget internals; cover the user-vi
 Use the shared helpers in `@testing-utils/testing-utils` for cross-widget preview setup: `openWidgetPreview` loads the standalone preview and waits for readiness, and `collectPageDiagnostics` collects console and page errors.
 Keep widget-specific readiness, AG Grid or Highcharts locators, test data, actions and assertions in a small local helper and spec under the widget `tests/` folder, and let each widget own its own test data and behaviour.
 Name helpers for setup or selector reuse rather than hiding user actions behind a scenario wrapper.
-Keep shared helpers out of root `tests/fixtures`, `tests/models`, `tests/pages` and `tests/utils` unless ownership and test planning are explicitly updated, because changes under those paths select the full E2E set through `tools/test-plan/path-rules/test-infrastructure-rule.mjs`.
+Keep shared helpers out of root `tests/fixtures`, `tests/models`, `tests/pages` and `tests/utils` unless ownership and test planning are explicitly updated, because changes under those paths select the full E2E set through `tools/test-plan/src/rules.mjs`.
 Extend `libs/testing-utils` only for genuinely cross-widget preview support.
 
 ### Standalone preview state and service control
