@@ -1,22 +1,24 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isSelectionUnconstrained } from "../../shared/selection/selection-tokens.mjs";
+import {
+    isSelectionUnconstrained,
+    splitSelectionTokens,
+} from "../../shared/selection/selection-tokens.mjs";
 import {
     appFolderId,
     appIdentifiers,
     buildAvailableSelectionValues,
     normalizeAppToken,
-    normalizeSelectionTokens,
     normalizeWidgetSelection,
     sortWidgets,
 } from "./selection-values.mjs";
 
 test("normalizes selection tokens, aliases and unconstrained selectors", () => {
-    assert.deepEqual(normalizeSelectionTokens(undefined), []);
-    assert.deepEqual(normalizeSelectionTokens(null), []);
-    assert.deepEqual(normalizeSelectionTokens(" a, b ,, "), ["a", "b"]);
-    assert.deepEqual(normalizeSelectionTokens(["a,b", " c "]), ["a", "b", "c"]);
-    assert.deepEqual(normalizeSelectionTokens(7), ["7"]);
+    assert.deepEqual(splitSelectionTokens(undefined), []);
+    assert.deepEqual(splitSelectionTokens(null), []);
+    assert.deepEqual(splitSelectionTokens(" a, b ,, "), ["a", "b"]);
+    assert.deepEqual(splitSelectionTokens(["a,b", " c "]), ["a", "b", "c"]);
+    assert.deepEqual(splitSelectionTokens(7), ["7"]);
     assert.deepEqual(
         normalizeWidgetSelection({
             domains: "investment-research, trading-execution",

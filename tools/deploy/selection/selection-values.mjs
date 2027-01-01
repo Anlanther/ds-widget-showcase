@@ -1,23 +1,17 @@
 import { splitSelectionTokens } from "../../shared/selection/selection-tokens.mjs";
 import { compareText, uniqueSorted } from "../../shared/text/text.mjs";
 
-export function normalizeSelectionTokens(value) {
-    return splitSelectionTokens(value);
-}
-
 export function normalizeWidgetSelection(selection = {}) {
     return {
-        domain: normalizeSelectionTokens(selection.domain ?? selection.domains),
-        project: normalizeSelectionTokens(
-            selection.project ?? selection.projects,
-        ),
-        app: normalizeSelectionTokens(selection.app ?? selection.apps),
-        widgetGroup: normalizeSelectionTokens(
+        domain: splitSelectionTokens(selection.domain ?? selection.domains),
+        project: splitSelectionTokens(selection.project ?? selection.projects),
+        app: splitSelectionTokens(selection.app ?? selection.apps),
+        widgetGroup: splitSelectionTokens(
             selection.widgetGroup ??
                 selection.widgetGroups ??
                 selection.widget_group,
         ),
-        widget: normalizeSelectionTokens(selection.widget ?? selection.widgets),
+        widget: splitSelectionTokens(selection.widget ?? selection.widgets),
     };
 }
 

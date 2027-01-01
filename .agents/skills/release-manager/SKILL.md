@@ -26,8 +26,8 @@ Classify the prompt before running anything:
 | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | Release or workflow question                   | Read the matching docs and current records, then answer with evidence. Do not mutate state.                    |
 | Validate, test, lint or build                  | Use local validation commands or dispatch `ci.yml` when the user asks for a GitHub Actions run.                |
-| Deploy Showcase or Storybook                   | Dispatch `manual-deploy-showcase.yml` or `manual-deploy-storybook.yml` with an environment input.              |
-| Deploy widgets                                 | Dispatch `manual-deploy-widgets.yml` with selectors; currently only `environment: mock` is implemented.        |
+| Deploy Showcase or Storybook                   | Dispatch `manual-deploy-showcase.yml` or `manual-deploy-storybook.yml`.                                        |
+| Deploy widgets                                 | Dispatch `manual-deploy-widgets.yml` with selectors; it targets the mock environment only.                     |
 | Publish an immutable widget release            | Build, run integration suites, run `tools/releases/publish-release.mjs`, validate, then report the new record. |
 | Register, promote, roll back or disable widget | Use authenticated local-backend API requests with current revisions and required team membership.              |
 
@@ -44,8 +44,8 @@ Do not treat site deployment, widget release publication and widget disable as t
 2. Check the working tree and branch before workflow dispatch with `git --no-optional-locks status --short` and `git branch --show-current`.
    Default `gh workflow run` to the current branch unless the user names another ref or commit.
 3. Identify exact targets from the prompt, not guesses:
-    - Showcase or Storybook: target and `environment` (`github-pages` or `production`).
-    - Widget deployment: `environment` (`mock` only today), selectors `domain`, `project`, `app`, `widget_group`, `widget`, optional `version` and `reason`.
+    - Showcase or Storybook: target (`showcase` or `storybook`), which deploys to GitHub Pages.
+    - Widget deployment: selectors `domain`, `project`, `app`, `widget_group`, `widget`, optional `version` and `reason`, targeting the mock environment.
     - Widget release: `projectId`, `version`, `releaseId`, target environment and required integration suites.
 4. Ask one focused question when a required target, environment or version is missing.
    Never invent a version, release ID, run result or release ownership.
@@ -54,7 +54,7 @@ Do not treat site deployment, widget release publication and widget disable as t
 
 ### GitHub Actions dispatch
 
-Before dispatching, confirm the workflow, ref and inputs with the user when the run publishes a site target, uses `production` or otherwise mutates external state.
+Before dispatching, confirm the workflow, ref and inputs with the user when the run publishes a site target or otherwise mutates external state.
 Check `gh auth status` and `gh workflow list` when `gh` is available.
 If `gh` is unavailable, give the exact GitHub Actions workflow name and input values for the UI instead of pretending to dispatch.
 
@@ -63,15 +63,15 @@ Use these prompts as dispatch patterns:
 ```sh
 gh workflow run ci.yml --ref <branch> -f suite=all -F full=true
 gh workflow run ci.yml --ref <branch> -f suite=interop -F full=false
-gh workflow run manual-deploy-showcase.yml --ref <branch> -f environment=github-pages
-gh workflow run manual-deploy-storybook.yml --ref <branch> -f environment=production
-gh workflow run manual-deploy-widgets.yml --ref <branch> -f environment=mock -f domain=investment-research
-gh workflow run manual-deploy-widgets.yml --ref <branch> -f environment=mock -f app=core-dashboard -f version=1.4.0 -f reason="Smoke deployment"
+gh workflow run manual-deploy-showcase.yml --ref <branch>
+gh workflow run manual-deploy-storybook.yml --ref <branch>
+gh workflow run manual-deploy-widgets.yml --ref <branch> -f domain=investment-research
+gh workflow run manual-deploy-widgets.yml --ref <branch> -f app=core-dashboard -f version=1.4.0 -f reason="Smoke deployment"
 ```
 
 Omitted widget selector inputs default to `all`; named selectors are additive and unknown tokens fail before build.
-`manual-deploy-widgets.yml` does not publish real assets, create tags or write configuration; `preview`, `development` and `production` fail with an environment-adapter-not-configured error.
-`manual-deploy-showcase.yml` and `manual-deploy-storybook.yml` call `reusable-build-and-deploy.yml`; the production publisher is still a placeholder that fails before tag creation.
+`manual-deploy-widgets.yml` targets the mock environment only and does not publish real assets, create tags or write configuration; non-mock environments are unsupported.
+`manual-deploy-showcase.yml` and `manual-deploy-storybook.yml` call `reusable-build-and-deploy.yml` and publish to GitHub Pages.
 
 After dispatch, report the run ID or URL and status:
 
@@ -81,7 +81,7 @@ gh run watch <run-id>
 gh run view <run-id> --log-failed
 ```
 
-Report artifact names such as `deploy-<environment>-<target>`, `widget-deployment-plan`, `widgets-deploy-<environment>-<projectId>` and `playwright-report-<suiteId>`, and state which steps failed if a run fails.
+Report artifact names such as `deploy-github-pages-<target>`, `widget-deployment-plan`, `widgets-deploy-mock-<projectId>` and `playwright-report-<suiteId>`, and state which steps failed if a run fails.
 
 ### Widget release publication
 
@@ -109,7 +109,7 @@ Follow [widget-release-playbook.md](../../../docs/widget-release-playbook.md) in
     ```
 
 Never overwrite an existing versioned asset path, reuse a version for changed content or edit an existing release descriptor.
-When the change is only mock deployment validation, use `manual-deploy-widgets.yml` with `environment: mock` instead of publishing a real release.
+When the change is only mock deployment validation, use `manual-deploy-widgets.yml` instead of publishing a real release.
 
 ### Register, promote, roll back or disable
 
@@ -147,7 +147,7 @@ Do not infer that a release is active from a descriptor file alone; check the en
 ## 5. Validation checklist
 
 - The chosen stream is correct: CI, site deployment, widget mock deployment, widget release publication or local-backend pointer action.
-- Workflow, ref, inputs and any target environment were resolved from the prompt and confirmed for mutating actions.
+- Workflow, ref and inputs were resolved from the prompt and confirmed for mutating actions.
 - Current project records, release records, pointers and launch gates were read before acting or answering.
 - No version, release ID or evidence was invented; immutable assets and descriptors were not overwritten.
 - Mock widget deployment was not presented as a real asset publication, and production was not claimed without approval and passed gates.

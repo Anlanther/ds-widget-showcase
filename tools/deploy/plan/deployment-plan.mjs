@@ -1,19 +1,20 @@
 import { DateService } from "../../date-service.mjs";
 import { uniqueSorted } from "../../shared/text/text.mjs";
-import { loadDeploymentConfiguration } from "./deployment-config.mjs";
-import { resolveDeploymentVersion } from "./deployment-version.mjs";
-import { currentCommit, workspaceRoot } from "../repository/git.mjs";
 import {
-    assertWidgetEnvironmentReady,
-    deploymentRunMetadata,
-    loadWidgetDeploymentLaunchGates,
     MOCK_ENVIRONMENT,
     MOCK_OUTPUT_ROOT,
-} from "../widget-environments.mjs";
+    plannedWidgetAssetBaseUrl,
+    plannedWidgetRemoteEntry,
+    resolveMockOrigin,
+} from "../environments/mock-widget-environment.mjs";
+import { deploymentRunMetadata } from "../environments/run-metadata.mjs";
+import { currentCommit, workspaceRoot } from "../repository/git.mjs";
 import {
     groupWidgetsByProject,
     resolveWidgetSelection,
-} from "../widget-selection.mjs";
+} from "../selection/widget-selection.mjs";
+import { loadDeploymentConfiguration } from "./deployment-config.mjs";
+import { resolveDeploymentVersion } from "./deployment-version.mjs";
 
 export function buildWidgetDeploymentPlan({
     workspaceRoot: workspaceRootPath = workspaceRoot,
@@ -25,12 +26,13 @@ export function buildWidgetDeploymentPlan({
     buildCommit,
     generatedAt,
 }) {
+    if (environment !== MOCK_ENVIRONMENT) {
+        throw new Error(
+            `Widget deployment environment "${environment}" is not supported. Only the "${MOCK_ENVIRONMENT}" environment is implemented.`,
+        );
+    }
     const { inventory, registry, apps } =
         loadDeploymentConfiguration(workspaceRootPath);
-    const launchGates = loadWidgetDeploymentLaunchGates(
-        workspaceRootPath,
-        registry,
-    );
     const selectionResult = resolveWidgetSelection({
         widgets: inventory.widgets,
         apps,
@@ -39,48 +41,39 @@ export function buildWidgetDeploymentPlan({
     const projectIds = uniqueSorted(
         selectionResult.widgets.map((widget) => widget.projectId),
     );
-    const profile = assertWidgetEnvironmentReady({
-        environment,
-        projects: projectIds,
-        registry,
-        launchGates,
-        env,
-        workspaceRoot: workspaceRootPath,
-    });
-    const resolvedVersion = resolveDeploymentVersion({
-        environment,
-        version,
-        env,
-    });
+    const resolvedVersion = resolveDeploymentVersion({ version, env });
     const projects = groupWidgetsByProject({
         widgets: selectionResult.widgets,
         registry,
         version: resolvedVersion,
     });
+    const origin = resolveMockOrigin(env);
     for (const project of projects) {
         project.destination = {
-            environment: profile.environment,
-            publisher: profile.publisher,
-            origin: profile.origin,
+            environment: MOCK_ENVIRONMENT,
+            publisher: "mock",
+            origin,
             outputDirectory: `${MOCK_OUTPUT_ROOT}/${project.projectId}`,
-            assetPathPrefix: `/widgets/${profile.environment}/`,
+            assetPathPrefix: `/widgets/${MOCK_ENVIRONMENT}/`,
         };
         for (const widget of project.widgets) {
             const options = {
+                origin,
+                environment: MOCK_ENVIRONMENT,
                 projectId: project.projectId,
                 widgetType: widget.widgetType,
                 version: widget.version,
             };
-            widget.plannedAssetBaseUrl = profile.plannedAssetBaseUrl(options);
-            widget.plannedRemoteEntry = profile.plannedRemoteEntry(options);
+            widget.plannedAssetBaseUrl = plannedWidgetAssetBaseUrl(options);
+            widget.plannedRemoteEntry = plannedWidgetRemoteEntry(options);
         }
     }
-    const plan = {
+    return {
         schemaVersion: 1,
-        environment,
-        publisher: profile.publisher,
-        implemented: profile.implemented,
-        origin: profile.origin,
+        environment: MOCK_ENVIRONMENT,
+        publisher: "mock",
+        implemented: true,
+        origin,
         version: resolvedVersion,
         reason: typeof reason === "string" ? reason.trim() : "",
         generatedAt: generatedAt ?? DateService.nowISO(),
@@ -108,5 +101,4 @@ export function buildWidgetDeploymentPlan({
         },
         projects,
     };
-    return plan;
 }

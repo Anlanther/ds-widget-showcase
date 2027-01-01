@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { loadDeploymentConfiguration } from "./resolve-widget-deployment.mjs";
+import { loadDeploymentConfiguration } from "../plan/deployment-config.mjs";
 import {
     groupWidgetsByProject,
     resolveWidgetSelection,

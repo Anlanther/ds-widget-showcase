@@ -4,7 +4,10 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-const DEPLOY_ROOT = path.dirname(fileURLToPath(import.meta.url));
+const DEPLOY_ROOT = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "..",
+);
 const WORKSPACE_ROOT = path.resolve(DEPLOY_ROOT, "../..");
 
 function runScript(script, args, env = {}) {
@@ -24,7 +27,7 @@ function assertCliError(result, pattern) {
     assert.match(result.stderr, pattern);
 }
 
-for (const script of ["publish-github-pages.mjs", "publish-production.mjs"]) {
+for (const script of ["publish-github-pages.mjs"]) {
     test(`${script} rejects malformed arguments and missing values`, () => {
         assertCliError(
             runScript(script, ["--bogus"]),

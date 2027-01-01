@@ -80,7 +80,7 @@ Shared primitives in `tools/shared/` contain only policy-free helpers that have 
 - `tools/docs-check/check-docs.mjs`
 - `tools/releases/release-validation.mjs`
 - `tools/releases/release-state.mjs`
-- `tools/deploy/widget-selection.mjs`
+- `tools/deploy/selection/widget-selection.mjs`
 - `tools/deploy/resolve-widget-deployment.mjs`
 - `tools/deploy/deploy-widgets.mjs`
 - `tools/test-plan/plan-e2e.mjs`

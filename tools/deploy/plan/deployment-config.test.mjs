@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { loadDeploymentApps } from "./deployment-apps.mjs";
+import { loadDeploymentConfiguration } from "./deployment-config.mjs";
 
 test("loads deployment app descriptors with their configured widget types", () => {
-    const apps = loadDeploymentApps();
+    const { apps } = loadDeploymentConfiguration();
     const coreDashboard = apps.find((app) => app.folderId === "core-dashboard");
     assert.ok(coreDashboard);
     assert.equal(coreDashboard.id, "core-dashboard");

@@ -3,16 +3,6 @@ name: Manual - Deploy Widgets
 on:
     workflow_dispatch:
         inputs:
-            environment:
-                description: Deployment environment; only mock is implemented today.
-                required: true
-                type: choice
-                default: mock
-                options:
-                    - mock
-                    - preview
-                    - development
-                    - production
             domain:
                 description: Comma-separated domain IDs or all.
                 required: true
@@ -44,7 +34,7 @@ on:
                 type: string
                 default: ""
             reason:
-                description: Optional deployment reason for mock metadata and future audit records.
+                description: Optional deployment reason for mock metadata.
                 required: false
                 type: string
                 default: ""
@@ -53,7 +43,7 @@ permissions:
     contents: read
 
 concurrency:
-    group: manual-deploy-widgets-${{ inputs.environment }}
+    group: manual-deploy-widgets
     cancel-in-progress: false
 
 jobs:
@@ -66,7 +56,7 @@ jobs:
             widget_count: ${{ steps.resolve.outputs.widget_count }}
             matrix: ${{ steps.resolve.outputs.matrix }}
         env:
-            WIDGET_DEPLOY_ENVIRONMENT: ${{ inputs.environment }}
+            WIDGET_DEPLOY_ENVIRONMENT: mock
             WIDGET_DEPLOY_DOMAIN: ${{ inputs.domain }}
             WIDGET_DEPLOY_PROJECT: ${{ inputs.project }}
             WIDGET_DEPLOY_APP: ${{ inputs.app }}
@@ -106,7 +96,7 @@ jobs:
             fail-fast: false
             matrix: ${{ fromJson(needs.resolve.outputs.matrix) }}
         env:
-            WIDGET_DEPLOY_ENVIRONMENT: ${{ inputs.environment }}
+            WIDGET_DEPLOY_ENVIRONMENT: mock
             WIDGET_DEPLOY_DOMAIN: ${{ inputs.domain }}
             WIDGET_DEPLOY_PROJECT: ${{ inputs.project }}
             WIDGET_DEPLOY_APP: ${{ inputs.app }}
@@ -138,7 +128,7 @@ jobs:
             - name: Upload mock widget deployment artifact
               uses: actions/upload-artifact@v4
               with:
-                  name: widgets-deploy-${{ inputs.environment }}-${{ matrix.projectId }}
-                  path: dist/widgets-deploy/${{ inputs.environment }}/${{ matrix.projectId }}
+                  name: widgets-deploy-mock-${{ matrix.projectId }}
+                  path: dist/widgets-deploy/mock/${{ matrix.projectId }}
                   if-no-files-found: error
                   retention-days: 1

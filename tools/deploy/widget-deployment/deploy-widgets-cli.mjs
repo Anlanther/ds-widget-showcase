@@ -1,83 +1,24 @@
 import fs from "node:fs";
 import path from "node:path";
 import { resolveBuildRoot } from "../../releases/publishing/release-assets.mjs";
-import { parseCliArgs } from "../../shared/cli/cli-args.mjs";
+import { appendGithubSummary } from "../cli/github-files.mjs";
+import { workspaceRoot } from "../repository/git.mjs";
+import { parseArguments } from "./deploy-widgets-options.mjs";
 import {
     deployProjectWidgets,
     findProject,
 } from "./deploy-project-widgets.mjs";
-import { formatDeployedProjectSummary } from "./deployment-manifest.mjs";
-import { workspaceRoot } from "../repository/git.mjs";
+import { formatDeployedProjectSummary } from "./deployment-summary.mjs";
 import {
     displayPath,
     verifyWidgetBuildOutputs,
 } from "./widget-build-verification.mjs";
 
-const DEPLOY_PROJECT_OPTION_DEFINITIONS = [
-    {
-        key: "plan",
-        flags: ["--plan"],
-        type: "string",
-        defaultValue: "deployment-plan.json",
-    },
-    {
-        key: "project",
-        flags: ["--project"],
-        type: "string",
-        env: "DEPLOY_PROJECT_ID",
-        defaultValue: null,
-    },
-    {
-        key: "environment",
-        flags: ["--environment"],
-        type: "string",
-        env: "WIDGET_DEPLOY_ENVIRONMENT",
-        defaultValue: null,
-    },
-    {
-        key: "verifyBuilds",
-        flags: ["--verify-builds"],
-        type: "boolean",
-        defaultValue: false,
-    },
-    {
-        key: "githubSummary",
-        flags: ["--github-summary"],
-        type: "boolean",
-        defaultValue: false,
-    },
-    {
-        key: "json",
-        flags: ["--json"],
-        type: "boolean",
-        defaultValue: false,
-    },
-    {
-        key: "buildRoot",
-        flags: ["--build-root"],
-        type: "string",
-        defaultValue: null,
-    },
-    {
-        key: "outputRoot",
-        flags: ["--output-root"],
-        type: "string",
-        defaultValue: null,
-    },
-];
-
-export function parseArguments(argv, env = process.env) {
-    const options = parseCliArgs(argv, DEPLOY_PROJECT_OPTION_DEFINITIONS, {
-        env,
-    });
-    if (!options.project) {
-        throw new Error("Provide --project <projectId> or DEPLOY_PROJECT_ID.");
-    }
-    return options;
-}
-
-export function runDeployWidgetsCli() {
-    const options = parseArguments(process.argv.slice(2), process.env);
+export function runDeployWidgetsCli(
+    argv = process.argv.slice(2),
+    env = process.env,
+) {
+    const options = parseArguments(argv, env);
     const planPath = path.resolve(workspaceRoot, options.plan);
     const plan = JSON.parse(fs.readFileSync(planPath, "utf8"));
     const environment = options.environment ?? plan.environment;
@@ -112,14 +53,10 @@ export function runDeployWidgetsCli() {
         environment,
         buildRootPath,
         outputRootPath,
-        env: process.env,
+        env,
     });
     if (options.githubSummary) {
-        const target = process.env["GITHUB_STEP_SUMMARY"];
-        if (!target) {
-            throw new Error("--github-summary requires GITHUB_STEP_SUMMARY.");
-        }
-        fs.appendFileSync(target, formatDeployedProjectSummary(result), "utf8");
+        appendGithubSummary(formatDeployedProjectSummary(result), env);
     }
     if (options.json) {
         console.log(JSON.stringify(result.manifest, null, 4));

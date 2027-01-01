@@ -4,7 +4,7 @@ import {
     deploymentPlanOutputs,
     formatDeploymentPlanSummary,
 } from "./deployment-plan-output.mjs";
-import { buildWidgetDeploymentPlan } from "../resolve-widget-deployment.mjs";
+import { buildWidgetDeploymentPlan } from "./deployment-plan.mjs";
 
 test("plan outputs and summary include matrix, selection and destinations", () => {
     const plan = buildWidgetDeploymentPlan({
