@@ -42,11 +42,11 @@ Backend behavior, commands, roles, options, and devcontainer setup live in [loca
 | GET | `/api/me/preferences` | Read the signed-in user's design system preferences |
 | PUT | `/api/me/preferences` | Save design system preferences |
 | GET | `/api/me/workspace-widgets` | Read the signed-in user's workspace widget map |
-| PUT | `/api/me/workspace-widgets` | Save the workspace widget map; requires `manageWidgets` |
+| PUT | `/api/me/workspace-widgets` | Save the workspace widget map; requires an authenticated session |
 | GET | `/api/me/app-channels` | Read the signed-in user's per-app channel selections |
 | PUT | `/api/me/app-channels` | Save per-app channel selections; requires `switchAppChannel` |
-| GET | `/api/me/widget-state` | Read the signed-in user's persisted widget state snapshot map |
-| PUT | `/api/me/widget-state` | Save the widget state snapshot map |
+| GET | `/api/me/widget-state` | Read the signed-in user's persisted widget state snapshot map with feature-gated slices filtered by session permissions |
+| PUT | `/api/me/widget-state` | Save the widget state snapshot map with feature-gated create, update, and delete checks |
 | GET | `/api/me/apps` | Read the signed-in user's favourite app IDs |
 | PUT | `/api/me/apps` | Save the signed-in user's favourite app IDs |
 | POST | `/api/dev/reset` | Clear sessions and user state, reseed the shared catalog and release fixtures, and save the state file |

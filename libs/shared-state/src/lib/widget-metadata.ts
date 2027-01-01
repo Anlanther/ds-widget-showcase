@@ -1,7 +1,24 @@
 import type { DsCardIconTone } from "@design-system/ui";
 
+type WidgetFeatureAction = "create" | "read" | "update" | "delete";
+
+const WIDGET_FEATURE_ACTION_VALUES: ReadonlySet<string> = new Set([
+    "create",
+    "read",
+    "update",
+    "delete",
+]);
+
 /** Host widget contract version implemented by the showcase host. */
-export const WIDGET_HOST_CONTRACT_VERSION = "2.0.0";
+export const WIDGET_HOST_CONTRACT_VERSION = "2.1.0";
+
+/** One admin-controlled feature declared by a widget's metadata. */
+export interface WidgetFeatureDefinition {
+    readonly key: string;
+    readonly label: string;
+    readonly description?: string;
+    readonly actions?: readonly WidgetFeatureAction[];
+}
 
 /** Frame presentation configuration declared by widget metadata or a placement. */
 export interface WidgetFrameConfig {
@@ -39,6 +56,8 @@ export interface WidgetMetadata {
     readonly requiredSingletons?: Readonly<Record<string, string>>;
     /** Schema version of persisted widget state written by this widget. */
     readonly stateSchemaVersion?: number;
+    /** Admin-controlled features this widget supports. */
+    readonly features?: readonly WidgetFeatureDefinition[];
     /** Default frame presentation for placements of this widget type. */
     readonly frame?: WidgetFrameConfig;
 }
@@ -87,6 +106,45 @@ const WIDGET_FRAME_CONFIG_KEYS: ReadonlySet<string> = new Set([
     "transparentBackground",
 ]);
 
+function isOptionalWidgetFeatureDefinition(
+    value: unknown,
+): value is WidgetFeatureDefinition {
+    if (value === undefined) {
+        return true;
+    }
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+        return false;
+    }
+    const candidate = value as Record<string, unknown>;
+    if (
+        !isNonEmptyString(candidate["key"]) ||
+        !isNonEmptyString(candidate["label"]) ||
+        (candidate["description"] !== undefined &&
+            typeof candidate["description"] !== "string")
+    ) {
+        return false;
+    }
+    const actions = candidate["actions"];
+    return (
+        actions === undefined ||
+        (Array.isArray(actions) &&
+            actions.every(
+                (action) =>
+                    typeof action === "string" &&
+                    WIDGET_FEATURE_ACTION_VALUES.has(action),
+            ))
+    );
+}
+
+function isOptionalWidgetFeatures(
+    value: unknown,
+): value is readonly WidgetFeatureDefinition[] {
+    return (
+        value === undefined ||
+        (Array.isArray(value) && value.every(isOptionalWidgetFeatureDefinition))
+    );
+}
+
 function isOptionalWidgetFrameConfig(
     value: unknown,
 ): value is WidgetFrameConfig {
@@ -126,6 +184,7 @@ export function isWidgetMetadata(value: unknown): value is WidgetMetadata {
         isOptionalSingletonRecord(candidate["requiredSingletons"]) &&
         (candidate["stateSchemaVersion"] === undefined ||
             isPositiveInteger(candidate["stateSchemaVersion"])) &&
+        isOptionalWidgetFeatures(candidate["features"]) &&
         isOptionalWidgetFrameConfig(candidate["frame"])
     );
 }

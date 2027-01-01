@@ -1,0 +1,23 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+}
+
+.core-filter-snapshots {
+    width: 100%;
+}
+
+.core-filter-snapshots__select {
+    flex: 1 1 12rem;
+    min-width: 0;
+}
+
+.core-filter-snapshots__dirty {
+    @include ds.muted-text(xs);
+    margin-right: auto;
+}
+
+.core-filter-snapshots__hint {
+    @include ds.muted-text(xs);
+}

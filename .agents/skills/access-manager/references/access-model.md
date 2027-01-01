@@ -24,6 +24,7 @@ Resources:
 - optional `visibleTo` selector with roles and groups; a subject matching no selected role or group resolves hidden
 - optional `audienceReason` used as the hidden reason for `visibleTo`
 - `rules`: array of restricted decisions with `level` in `readOnly`, `locked` or `hidden`, at least one role or group selector, and optional `reason`
+- `features` on widget resources: map of feature key to `{ enabled, actions? }`, where actions map `create`, `read`, `update`, and `delete` to optional role and group allowlists; omitted feature entries default to enabled with all actions allowed, and `read` is required for write actions
 
 Policies match both roles and groups.
 There is no implicit admin bypass in evaluation.
@@ -34,7 +35,8 @@ There is no implicit admin bypass in evaluation.
 - An app whose workspaces all resolve hidden is omitted from the catalog.
 - Locked apps and workspaces stay visible but cannot be opened or activated.
 - Locked widgets render a visible placeholder and content is not mounted.
-- readOnly propagates to widgets with an inert content boundary and management disabled.
+- readOnly propagates to widgets with an inert content boundary, component feature write actions disabled, and management disabled.
+- Widget feature permissions are resolved through `AccessService.widgetFeatureAccess()`, passed in `WidgetHostInputs.features`, and enforced by the backend for registered gated widget-state slices.
 - Hidden widgets are omitted from the widget menu and workspace grid; remaining widgets keep their saved layout positions.
 
 ## Persistence, endpoints and admin UI

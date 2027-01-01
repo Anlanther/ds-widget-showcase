@@ -36,23 +36,25 @@ Access decisions use `visible`, `readOnly`, `locked`, and `hidden` levels with o
 - Apps target `{ kind: "app", appId }`.
 - Workspaces target `{ kind: "workspace", appId, workspaceKey }`.
 - Widgets target `{ kind: "widget", widgetType, appId?, workspaceKey? }`; omit app scope for global widget rules.
+- Widget policies may include `features` keyed by feature key with `enabled` and optional `create`, `read`, `update`, and `delete` role and group allowlists; omitted entries default to enabled with all actions allowed.
 - `visibleTo` is an optional allowlist; unmatched sessions resolve hidden.
 - `rules` apply `readOnly`, `locked`, or `hidden` to selected roles and groups; hidden wins over locked, which wins over read-only.
-- Admin writes use `GET/PUT/DELETE /api/access-policies` with `manageAccess` and `expectedRevision`; the app and workspace access dialogs use the same policy store.
-- The seeded policy state starts empty, so the admin persona receives full access until policies are added through the admin surfaces.
+- Admin writes use `GET/PUT/DELETE /api/access-policies` with `manageAccess` and `expectedRevision`; the app and workspace access dialogs use the same policy store and include widget scope and feature permission controls.
+- The seeded policy state starts empty, so the admin and tester personas receive default access and default feature permissions until policies are added through the admin surfaces.
 - Reset backend state after changing seeded policies so sessions receive fresh access decisions.
 
 ## Capabilities and revision checks
 
-- Only `workspace-admin` grants `manageApps`, `manageWorkspaces`, `manageWidgets`, `manageAccess` and `switchAppChannel`.
+- Only `workspace-admin` grants `manageApps`, `manageWorkspaces`, `manageWidgets`, `manageAccess` and `switchAppChannel`; the `tester` role grants none.
 - App catalog writes require `manageApps`.
 - Workspace catalog writes require `manageWorkspaces`.
-- Workspace widget writes require `manageWidgets`.
+- Workspace widget writes at `/api/me/workspace-widgets` require an authenticated session only so per-user layouts persist for every role.
 - App channel writes require `switchAppChannel`.
-- Missing capabilities return `403`, stale release or pointer revisions return `409`, and invalid payloads return `400` without partial changes.
+- Widget state writes at `/api/me/widget-state` require an authenticated session and feature permissions for registered gated slices such as `core-filter` `snapshots`.
+- Missing capabilities or feature permissions return `403`, stale release or pointer revisions return `409`, and invalid payloads return `400` without partial changes.
 
 Add negative tests for `403`, `409` and `400` cases beside the happy path.
-The current mock backend exposes only the full-access `admin` persona; add personas alongside the roles and restrictions they exercise.
+The mock backend exposes `admin` and `tester` personas; add personas alongside the roles and restrictions they exercise.
 
 ## Resetting local state
 

@@ -12,6 +12,7 @@ import type {
     WidgetAction,
     WidgetActionHandler,
     WidgetDialogInputs,
+    WidgetFeatureAccess,
     WidgetHostInputs,
 } from "@shared-state/shared-state";
 import type { WidgetFrameVariant } from "@widget-frame/widget-frame";
@@ -47,6 +48,9 @@ export class RemoteWidget {
     readonly canMaximize = input<boolean>(false);
     readonly canClose = input<boolean>(false);
     readonly readOnly = input<boolean>(false);
+    readonly features = input<Readonly<Record<string, WidgetFeatureAccess>>>(
+        {},
+    );
     readonly dialog = input<WidgetDialogInputs | undefined>(undefined);
 
     readonly action = output<WidgetAction>();
@@ -127,6 +131,7 @@ export class RemoteWidget {
                 appId: this.appId(),
                 onAction: this.forwardAction,
                 readOnly: this.readOnly(),
+                features: this.features(),
                 ...(dialog ? { dialog } : {}),
             };
             return { host: inputs };

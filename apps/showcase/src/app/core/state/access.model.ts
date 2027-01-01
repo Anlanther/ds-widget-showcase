@@ -1,9 +1,12 @@
-export const USER_ROLES = ["workspace-admin"] as const;
+import type { WidgetFeatureAccess } from "@shared-state/shared-state";
+
+export const USER_ROLES = ["workspace-admin", "tester"] as const;
 
 export type UserRole = (typeof USER_ROLES)[number];
 
 export const USER_ROLE_LABELS: Readonly<Record<UserRole, string>> = {
     "workspace-admin": "Workspace admin",
+    tester: "Tester",
 };
 
 export function userRoleLabel(role: UserRole): string {
@@ -44,6 +47,17 @@ export interface EffectiveAccess {
         Record<string, Readonly<Record<string, AccessDecision>>>
     >;
     readonly globalWidgets: Readonly<Record<string, AccessDecision>>;
+    readonly widgetFeatures: Readonly<
+        Record<
+            string,
+            Readonly<
+                Record<string, Readonly<Record<string, WidgetFeatureAccess>>>
+            >
+        >
+    >;
+    readonly globalWidgetFeatures: Readonly<
+        Record<string, Readonly<Record<string, WidgetFeatureAccess>>>
+    >;
 }
 
 export const VISIBLE_ACCESS: AccessDecision = { level: "visible" };
@@ -53,6 +67,8 @@ export const EMPTY_ACCESS: EffectiveAccess = {
     workspaces: {},
     widgets: {},
     globalWidgets: {},
+    widgetFeatures: {},
+    globalWidgetFeatures: {},
 };
 
 const ACCESS_WEIGHT: Readonly<Record<AccessLevel, number>> = {

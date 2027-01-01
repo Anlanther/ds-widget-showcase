@@ -48,7 +48,8 @@ See [showcase host commands](../../../apps/showcase/docs/host-commands.md) and [
 The admin access bridge lives in [`host-access.model.ts`](../src/lib/host-access/host-access.model.ts) and [`host-access.service.ts`](../src/lib/host-access/host-access.service.ts).
 Showcase connects a handler backed by the route-scoped `AccessPolicyStore`, exposing unfiltered `targets`, `policies`, `principals`, `revision`, `saving`, `error`, and save/remove intents as signals.
 The admin-only `showcase-console` widget uses the service for workspace visibility, read-only, lock, and hide controls without importing host feature code or calling HTTP directly.
-`HostAccessPolicy` uses structured app, workspace, scoped-widget, and global-widget resources with role/group selectors and `readOnly`, `locked`, or `hidden` rules.
+`HostAccessPolicy` uses structured app, workspace, scoped-widget, and global-widget resources with role/group selectors, `readOnly`, `locked`, or `hidden` rules, and optional widget feature policies with enabled and CRUD action allowlists.
+`HostAccessTargets.features` carries widget feature definitions discovered from loaded widget metadata so admin surfaces can edit feature permissions.
 
 ## Relationship to other contracts
 

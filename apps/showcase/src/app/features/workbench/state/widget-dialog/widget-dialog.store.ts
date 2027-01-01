@@ -16,6 +16,7 @@ import { SharedStateService } from "@shared-state/shared-state";
 import type {
     WidgetAction,
     WidgetDialogInputs,
+    WidgetFeatureAccess,
 } from "@shared-state/shared-state";
 import { WidgetCatalog } from "../../../../core/federation/widget-catalog";
 import { appIdForTabId } from "../../../../core/state/app-identity";
@@ -162,6 +163,15 @@ export class WidgetDialogStore {
         const readOnly = decision.level === "readOnly";
         const widgetId = `dialog:${createUuid()}`;
         const metadata = entry.metadata;
+        const features: Record<string, WidgetFeatureAccess> = {};
+        for (const feature of metadata.features ?? []) {
+            features[feature.key] = this.access.widgetFeatureAccess(
+                active.appId,
+                active.workspaceId,
+                payload.widgetType,
+                feature.key,
+            );
+        }
         const widget: WorkspaceWidget = {
             type: metadata.type,
             metadata: {
@@ -202,6 +212,7 @@ export class WidgetDialogStore {
             movable: payload.movable ?? true,
             confirmClose: payload.confirmClose ?? false,
             readOnly,
+            features,
         };
         this.finalized.delete(this.instanceKey(instance));
         this.instancesState.update((items) => [...items, instance]);

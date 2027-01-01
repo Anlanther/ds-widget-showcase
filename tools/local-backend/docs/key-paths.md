@@ -15,8 +15,9 @@ Key paths:
 - `tools/local-backend/http/request-handler.mjs` - CORS, route matching with path parameters, session lookup, and error handling.
 - `tools/local-backend/http/http.mjs` - JSON responses, CORS headers, cookies, and body reading.
 - `tools/local-backend/auth/oauth/mock-identity.mjs`, `auth/oauth/mock-oauth.mjs` and `auth/oauth/oauth-routes.mjs` - mock personas, capabilities, OAuth flow and health/OAuth routes.
-- `tools/local-backend/auth/access-policy/model.mjs`, `evaluation.mjs`, `state.mjs` and `routes.mjs` - access policy schema, evaluation, seeded and persisted state, and admin policy routes.
-- `tools/local-backend/auth/user/user-routes.mjs` - authenticated user state routes, including `/api/me/widget-state` and `/api/me/apps` favourites, and capability checks.
+- `tools/local-backend/auth/access-policy/model.mjs`, `features.mjs`, `evaluation.mjs`, `feature-evaluation.mjs`, `state.mjs` and `routes.mjs` - access policy schema, widget feature validation and evaluation, seeded and persisted state, and admin policy routes.
+- `tools/local-backend/auth/user/user-routes.mjs` - authenticated user state routes, including `/api/me/widget-state` and `/api/me/apps` favourites, capability checks, and feature-gated widget-state handling.
+- `tools/local-backend/features/widget-features.mjs`, `widget-feature-state.mjs` and `widget-features.test.mjs` - gated widget-state registry, key parsing, read filtering, write validation, and tests.
 - `tools/local-backend/catalog/seed.mjs` - seeded app and workspace catalog records.
 - `tools/local-backend/catalog/values.mjs` - category registry loading and stored category canonicalization, icon tone and layout-mode checks, kebab-case slug and workspace-key helpers, app workspace IDs and default workspace creation.
 - `tools/local-backend/catalog/normalizers.mjs` - app and workspace payload normalizers and stored app and workspace normalizers.

@@ -1,5 +1,7 @@
-import { Injectable, effect, inject, signal } from "@angular/core";
+import { Injectable, computed, effect, inject, signal } from "@angular/core";
+import type { WidgetFeatureDefinition } from "@shared-state/shared-state";
 import { AccessPolicyApi } from "../backend/access-policy-api";
+import { WidgetCatalog } from "../federation/widget-catalog";
 import { AppCatalogStore } from "../../features/apps/state/app-catalog/app-catalog.store";
 import { AccessService } from "./access.service";
 import { AuthService } from "./auth.service";
@@ -25,6 +27,7 @@ export class AccessPolicyStore {
     private readonly access = inject(AccessService);
     private readonly auth = inject(AuthService);
     private readonly appCatalog = inject(AppCatalogStore);
+    private readonly catalog = inject(WidgetCatalog);
 
     private readonly loadedState = signal(false, {
         debugName: "accessPolicyStore.loaded",
@@ -49,8 +52,21 @@ export class AccessPolicyStore {
         { debugName: "accessPolicyStore.principals" },
     );
     private readonly targetsState = signal<AccessPolicyTargets>(EMPTY_TARGETS, {
-        debugName: "accessPolicyStore.targets",
+        debugName: "accessPolicyStore.targetsBase",
     });
+    private readonly catalogTargets = computed<AccessPolicyTargets>(
+        () => {
+            const features: Record<string, readonly WidgetFeatureDefinition[]> =
+                {};
+            for (const definition of this.catalog.definitions()) {
+                if (definition.features?.length) {
+                    features[definition.type] = definition.features;
+                }
+            }
+            return { ...this.targetsState(), features };
+        },
+        { debugName: "accessPolicyStore.targets" },
+    );
 
     readonly loaded = this.loadedState.asReadonly();
     readonly loading = this.loadingState.asReadonly();
@@ -59,7 +75,7 @@ export class AccessPolicyStore {
     readonly revision = this.revisionState.asReadonly();
     readonly policies = this.policiesState.asReadonly();
     readonly principals = this.principalsState.asReadonly();
-    readonly targets = this.targetsState.asReadonly();
+    readonly targets = this.catalogTargets;
     private autoLoadRequested = false;
 
     constructor() {

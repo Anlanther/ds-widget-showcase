@@ -66,8 +66,8 @@ Showcase's `WidgetStateStore` connects a persistence handler that queues snapsho
 
 The local backend stores the map on each user's `widgetState` field, validates snapshot envelopes, and bounds key length, entry size, and total payload size.
 Legacy `gridState` entries are migrated into `widgetState` during user-state normalization.
-The backend requires an authenticated session and does not capability-gate widget state writes.
-See [local-backend.md](../../../tools/local-backend/docs/local-backend.md) for endpoint and limit details and [state-management.md](../../../apps/showcase/docs/state-management.md) for showcase ownership.
+The backend requires an authenticated session, filters feature-gated slices from reads when the feature is disabled or read is denied, and validates feature-gated create, update, and delete changes on writes.
+See [local-backend.md](../../../tools/local-backend/docs/local-backend.md) for endpoint, gating, and limit details and [state-management.md](../../../apps/showcase/docs/state-management.md) for showcase ownership.
 
 ## Grid state
 

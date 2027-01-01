@@ -132,4 +132,118 @@ test.describe("core filter widget", () => {
 
         expect(diagnostics).toEqual([]);
     });
+
+    test("saves, switches, updates, and deletes filter snapshots", async ({
+        page,
+    }) => {
+        const diagnostics = collectPageDiagnostics(page);
+        const addFilter = page.getByTestId("cfilter-add").getByRole("combobox");
+        const snapshotSelect = page
+            .getByTestId("cfilter-snapshot-select")
+            .getByRole("combobox");
+        const saveButton = page
+            .getByTestId("cfilter-snapshot-save")
+            .locator("button");
+        const updateButton = page
+            .getByTestId("cfilter-snapshot-update")
+            .locator("button");
+        const deleteButton = page
+            .getByTestId("cfilter-snapshot-delete")
+            .locator("button");
+
+        await openWidgetPreview(page, {
+            container: "widgets_core_filter",
+            rootTestId: "cfilter-root",
+            ready: page.getByTestId("cfilter-empty"),
+        });
+
+        await addFilter.click();
+        await page.getByRole("option", { name: "Country" }).click();
+        await page.getByTestId("cfilter-country").getByRole("combobox").click();
+        await page.getByRole("option", { name: "Canada" }).click();
+        await page.keyboard.press("Escape");
+
+        await saveButton.click();
+        await page
+            .getByTestId("cfilter-snapshot-name")
+            .locator("input")
+            .fill("Canada set");
+        await page
+            .getByTestId("cfilter-snapshot-create-confirm")
+            .locator("button")
+            .click();
+        await expect(snapshotSelect).toContainText("Canada set");
+        await expect(page.getByTestId("cfilter-snapshot-dirty")).toHaveCount(0);
+        await expect(updateButton).toBeDisabled();
+
+        await addFilter.click();
+        await page.getByRole("option", { name: "Industry" }).click();
+        await page
+            .getByTestId("cfilter-panel-industry")
+            .getByRole("button", { name: "Industry", exact: true })
+            .click();
+        await page
+            .getByTestId("cfilter-industry")
+            .getByRole("combobox")
+            .fill("Tech");
+        await page.getByRole("option", { name: "Technology" }).click();
+        await expect(page.getByTestId("cfilter-snapshot-dirty")).toBeVisible();
+        await expect(updateButton).toBeEnabled();
+        await updateButton.click();
+        await expect(page.getByTestId("cfilter-snapshot-dirty")).toHaveCount(0);
+
+        await saveButton.click();
+        await page
+            .getByTestId("cfilter-snapshot-name")
+            .locator("input")
+            .fill("Canada set");
+        await page
+            .getByTestId("cfilter-snapshot-create-confirm")
+            .locator("button")
+            .click();
+        await expect(snapshotSelect).toContainText("Canada set");
+
+        await saveButton.click();
+        await page
+            .getByTestId("cfilter-snapshot-name")
+            .locator("input")
+            .fill("Tech set");
+        await page
+            .getByTestId("cfilter-snapshot-create-confirm")
+            .locator("button")
+            .click();
+        await expect(snapshotSelect).toContainText("Tech set");
+
+        await page
+            .getByTestId("cfilter-remove-industry")
+            .locator("button")
+            .click();
+        await expect(page.getByTestId("cfilter-snapshot-dirty")).toBeVisible();
+        await snapshotSelect.click();
+        await page.getByRole("option", { name: "Canada set" }).click();
+        await expect(
+            page.getByTestId("cfilter-snapshot-switch-dialog"),
+        ).toBeVisible();
+        await page
+            .getByTestId("cfilter-snapshot-switch-confirm")
+            .locator("button")
+            .click();
+        await expect(snapshotSelect).toContainText("Canada set");
+        await expect(page.getByTestId("cfilter-panel-industry")).toHaveCount(0);
+        await expect(page.getByTestId("cfilter-snapshot-dirty")).toHaveCount(0);
+
+        await addFilter.click();
+        await page.getByRole("option", { name: "Company" }).click();
+        await expect(page.getByTestId("cfilter-snapshot-dirty")).toBeVisible();
+        await deleteButton.click();
+        await page
+            .getByTestId("cfilter-snapshot-delete-confirm")
+            .locator("button")
+            .click();
+        await expect(snapshotSelect).not.toContainText("Canada set");
+        await expect(deleteButton).toBeDisabled();
+        await expect(page.getByTestId("cfilter-panel-company")).toHaveCount(1);
+
+        expect(diagnostics).toEqual([]);
+    });
 });

@@ -1,0 +1,148 @@
+<ds-inline
+    class="core-filter-snapshots"
+    data-test="cfilter-snapshot-controls"
+    [gap]="2"
+    align="end"
+    [wrap]="true"
+>
+    <ds-select
+        class="core-filter-snapshots__select"
+        data-test="cfilter-snapshot-select"
+        [label]="copy.label"
+        [placeholder]="copy.selectPlaceholder"
+        [options]="options()"
+        [value]="selectedValue()"
+        [clearable]="true"
+        [clearLabel]="copy.clearLabel"
+        (valueChange)="onSnapshotChange($event)"
+    />
+    <ds-button
+        size="sm"
+        variant="secondary"
+        iconStart="plus"
+        data-test="cfilter-snapshot-save"
+        [disabled]="!canSave()"
+        (clicked)="openCreate()"
+    >
+        {{ copy.saveLabel }}
+    </ds-button>
+    <ds-button
+        size="sm"
+        variant="secondary"
+        data-test="cfilter-snapshot-update"
+        [disabled]="!canUpdateNow()"
+        (clicked)="onUpdate()"
+    >
+        {{ copy.updateLabel }}
+    </ds-button>
+    <ds-button
+        size="sm"
+        variant="ghost"
+        iconStart="trash"
+        data-test="cfilter-snapshot-delete"
+        [disabled]="!canDeleteNow()"
+        (clicked)="openDelete()"
+    >
+        {{ copy.deleteLabel }}
+    </ds-button>
+    @if (dirty()) {
+    <span class="core-filter-snapshots__dirty" data-test="cfilter-snapshot-dirty">
+        {{ copy.dirtyLabel }}
+    </span>
+    } @if (atLimit()) {
+    <span class="core-filter-snapshots__hint" data-test="cfilter-snapshot-limit">
+        {{ copy.limitReachedError }}
+    </span>
+    }
+</ds-inline>
+
+<ds-dialog
+    data-test="cfilter-snapshot-create-dialog"
+    [open]="createOpen()"
+    (openChange)="onCreateOpenChange($event)"
+    [heading]="copy.createHeading"
+    [description]="copy.createDescription"
+    maxWidth="420px"
+>
+    <ds-input
+        data-test="cfilter-snapshot-name"
+        [label]="copy.nameLabel"
+        [value]="createName()"
+        [error]="createError() ?? undefined"
+        (valueChange)="onNameChange($event)"
+    />
+    <div dsDialogFooter style="display: flex; gap: var(--ds-space-2)">
+        <ds-button
+            variant="secondary"
+            data-test="cfilter-snapshot-create-cancel"
+            (clicked)="cancelCreate()"
+        >
+            {{ copy.cancelLabel }}
+        </ds-button>
+        <ds-button
+            variant="primary"
+            data-test="cfilter-snapshot-create-confirm"
+            (clicked)="confirmCreate()"
+        >
+            {{ copy.saveConfirmLabel }}
+        </ds-button>
+    </div>
+</ds-dialog>
+
+<ds-dialog
+    data-test="cfilter-snapshot-delete-dialog"
+    role="alertdialog"
+    [open]="deleteTarget() !== null"
+    (openChange)="onDeleteOpenChange($event)"
+    [heading]="copy.deleteHeading"
+    [description]="
+        'Delete ' +
+        (deleteTarget()?.name ?? 'this snapshot') +
+        '? This cannot be undone.'
+    "
+    maxWidth="420px"
+>
+    <div dsDialogFooter style="display: flex; gap: var(--ds-space-2)">
+        <ds-button
+            variant="secondary"
+            data-test="cfilter-snapshot-delete-cancel"
+            (clicked)="cancelDelete()"
+        >
+            {{ copy.cancelLabel }}
+        </ds-button>
+        <ds-button
+            variant="danger"
+            data-test="cfilter-snapshot-delete-confirm"
+            (clicked)="confirmDelete()"
+        >
+            {{ copy.deleteConfirmLabel }}
+        </ds-button>
+    </div>
+</ds-dialog>
+
+<ds-dialog
+    data-test="cfilter-snapshot-switch-dialog"
+    role="alertdialog"
+    [open]="pendingSwitch() !== undefined"
+    (openChange)="onSwitchOpenChange($event)"
+    [heading]="copy.switchHeading"
+    [description]="copy.switchDescription"
+    maxWidth="420px"
+>
+    <div dsDialogFooter style="display: flex; gap: var(--ds-space-2)">
+        <ds-button
+            variant="secondary"
+            data-test="cfilter-snapshot-switch-cancel"
+            (clicked)="cancelSwitch()"
+        >
+            {{ copy.cancelLabel }}
+        </ds-button>
+        <ds-button
+            variant="danger"
+            data-test="cfilter-snapshot-switch-confirm"
+            (clicked)="confirmSwitch()"
+        >
+            {{ copy.switchConfirmLabel }}
+        </ds-button>
+    </div>
+</ds-dialog>

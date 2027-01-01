@@ -34,8 +34,8 @@ This document covers sign-in, session state, roles, capabilities, and backend en
 
 ## Roles and capabilities
 
-- [access.model.ts](../src/app/core/state/access.model.ts) defines the `workspace-admin` role and `WorkspaceCapabilities` with `manageWidgets`, `manageWorkspaces`, `manageApps`, `manageAccess`, and `switchAppChannel`.
-- The mock backend currently exposes one `admin` persona with the `workspace-admin` role; additional personas, teams, and roles are added as future workflows are defined.
+- [access.model.ts](../src/app/core/state/access.model.ts) defines the `workspace-admin` and `tester` roles and `WorkspaceCapabilities` with `manageWidgets`, `manageWorkspaces`, `manageApps`, `manageAccess`, and `switchAppChannel`.
+- The mock backend exposes an `admin` persona with the `workspace-admin` role and a `tester` persona with the `tester` role in `team-core`; additional personas, teams, and roles are added as future workflows are defined.
 - [access.service.ts](../src/app/core/state/access.service.ts) exposes readonly `role`, `isWorkspaceAdmin`, `teams`, `canManageWidgets`, `canManageWorkspaces`, `canManageApps`, `canManageAccess`, and `canSwitchAppChannel` signals derived from the session, so components never check role or group names.
 - `isWorkspaceAdmin` is true only for the `workspace-admin` role and gates the admin-only shell tabs and navigation; see [apps-directory.md](./apps-directory.md).
 - The session response returns the role and computed capabilities, and [oauth-api.ts](../src/app/core/backend/oauth-api.ts) validates them before creating `AuthSession`.
@@ -43,19 +43,21 @@ This document covers sign-in, session state, roles, capabilities, and backend en
 | Role              | `manageWidgets` | `manageWorkspaces` | `manageApps` | `manageAccess` | `switchAppChannel` |
 | ----------------- | --------------- | ------------------ | ------------ | -------------- | ------------------ |
 | `workspace-admin` | yes             | yes                | yes          | yes            | yes                |
+| `tester`          | no              | no                 | no           | no             | no                 |
 
 ## Backend enforcement
 
 The local backend enforces capabilities and team authority with HTTP `403`.
 
-| Endpoint                                                     | Requirement                |
-| ------------------------------------------------------------ | -------------------------- |
-| `PUT /api/me/workspace-widgets`                              | `manageWidgets`            |
-| `PUT /api/me/app-channels`                                   | `switchAppChannel`         |
-| App catalog writes under `/api/apps`                         | `manageApps`               |
-| Workspace catalog writes under `/api/apps/:appId/workspaces` | `manageWorkspaces`         |
-| Access policy reads and writes under `/api/access-policies`  | `manageAccess`             |
-| `/api/me/apps`, `/api/me/widget-state`                       | Authenticated session only |
+| Endpoint                                                     | Requirement                                                                  |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `PUT /api/me/workspace-widgets`                              | Authenticated session only                                                   |
+| `PUT /api/me/app-channels`                                   | `switchAppChannel`                                                           |
+| App catalog writes under `/api/apps`                         | `manageApps`                                                                 |
+| Workspace catalog writes under `/api/apps/:appId/workspaces` | `manageWorkspaces`                                                           |
+| Access policy reads and writes under `/api/access-policies`  | `manageAccess`                                                               |
+| `/api/me/apps`                                               | Authenticated session only                                                   |
+| `/api/me/widget-state`                                       | Authenticated session only, plus widget feature permissions for gated slices |
 
 - Catalog endpoints return `401` when unauthenticated, `403` when a capability is missing, `404` for an unknown app or workspace, `400` for invalid payloads or IDs, and `409` when deleting the last workspace of an app.
 - Release permissions are separate from workspace capabilities and domain ownership: descriptor registration requires a project maintainer or reviewer team, environment pointer promotion and rollback require a team listed in the project record's `releaseApprovers[environment]`, and widget disable or restore requires a core maintainer team.
@@ -67,7 +69,8 @@ The local backend enforces capabilities and team authority with HTTP `403`.
 - The workspace page and sidebar gate workspace add, edit, and delete controls with `canManageWorkspaces()`, gate workspace access editing with `canManageAccess()`, and show the sidebar `Actions` section when the role has any relevant management capability.
 - The shell renders the Access and Lifecycle tabs only when `AccessService.isWorkspaceAdmin()` is true, and direct `/access` or `/widget-lifecycle` visits redirect to `/apps` for non-admins.
 - App cards, direct app routes, and `app.open` host commands all consult access decisions: hidden and locked apps are rejected, read-only apps open in read-only mode, and hidden apps are omitted from `GET /api/apps`.
-- Capability-gated controls and admin-only tab visibility are a UX layer only; capability checks, catalog validation, release-team authorization, and user-scoped sessions in the local backend remain the write boundary.
+- Capability-gated controls, admin-only tab visibility, and widget feature controls are a UX layer only; capability checks, catalog validation, release-team authorization, widget feature checks for gated widget-state slices, and user-scoped sessions in the local backend remain the write boundary.
+- Workspace layout writes at `/api/me/workspace-widgets` are per-user state and no longer require `manageWidgets`; admin layout editing controls still require the capability in the UI.
 
 ## Related code
 

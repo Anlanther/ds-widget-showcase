@@ -81,7 +81,10 @@ test("access policy routes enforce manageAccess and upsert policies", async () =
     assert.equal(initial.status, 200);
     assert.equal(initial.body.revision, 1);
     assert.ok(initial.body.targets.apps.length > 0);
-    assert.deepEqual(initial.body.principals.roles, ["workspace-admin"]);
+    assert.deepEqual(initial.body.principals.roles, [
+        "workspace-admin",
+        "tester",
+    ]);
 
     const denied = createRoutes(NON_ADMIN);
     await assert.rejects(

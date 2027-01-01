@@ -16,7 +16,8 @@ Read the state and access ownership rules in `apps/showcase/docs/state-managemen
 
 ## Access placement
 
-- Consume access decisions from backend capabilities, `AccessService`, `AuthService` and documented policy results; never infer permission from role or group names.
+- Consume access decisions from backend capabilities, `AccessService`, `AuthService`, and documented policy results, including `widgetFeatureAccess()`; pass resolved widget feature access through workspace slots, remote widgets, and widget dialogs; never infer permission from role or group names.
+- Keep access editor widget scope and feature permission controls aligned with access policy validation and interop host-access models.
 - Gate admin tabs, routes, catalog mutations, workspace and widget management, channel switching and access editing with existing capability signals; backend checks remain authoritative.
 - Preserve hidden filtering, locked non-mounting, read-only inert behavior and denied-action feedback.
 - Coordinate policies, personas, groups, teams, roles, capabilities and access admin UI changes with `access-manager`; coordinate app permission matrices with `app-creator`.

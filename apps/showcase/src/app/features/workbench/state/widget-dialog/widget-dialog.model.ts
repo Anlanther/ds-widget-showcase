@@ -1,5 +1,8 @@
 import type { HostWidgetDialogOpenPayload } from "@interop/interop";
-import type { WidgetDialogInputs } from "@shared-state/shared-state";
+import type {
+    WidgetDialogInputs,
+    WidgetFeatureAccess,
+} from "@shared-state/shared-state";
 import type { WorkspaceWidget } from "../../models/workbench.model";
 
 export interface WidgetDialogSize {
@@ -22,6 +25,7 @@ export interface WidgetDialogInstance {
     readonly movable: boolean;
     readonly confirmClose: boolean;
     readonly readOnly: boolean;
+    readonly features: Readonly<Record<string, WidgetFeatureAccess>>;
 }
 
 export interface NormalizedWidgetDialogRequest {

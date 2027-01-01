@@ -1,6 +1,8 @@
 import { HttpClient, HttpErrorResponse } from "@angular/common/http";
 import { Service, inject } from "@angular/core";
 import { firstValueFrom } from "rxjs";
+import { isWidgetFeatureAction } from "@shared-state/shared-state";
+import type { WidgetFeatureAction } from "@shared-state/shared-state";
 import { isUserRole } from "../state/access.model";
 import type { UserRole } from "../state/access.model";
 import type {
@@ -13,6 +15,8 @@ import type {
     AccessPolicyTargets,
     AccessPrincipalSelector,
     RestrictedAccessLevel,
+    WidgetFeatureActionSelector,
+    WidgetFeaturePolicy,
 } from "../state/access-policy.model";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -154,6 +158,82 @@ function parseRule(value: unknown): AccessPolicyRule | undefined {
     };
 }
 
+function parseFeatureActionSelector(
+    value: unknown,
+): WidgetFeatureActionSelector | undefined {
+    if (!isRecord(value)) {
+        return undefined;
+    }
+    const roles = parseRoleArray(value["roles"]);
+    const groups = parseStringArray(value["groups"]);
+    if (
+        (value["roles"] !== undefined && !roles) ||
+        (value["groups"] !== undefined && !groups)
+    ) {
+        return undefined;
+    }
+    return {
+        ...(roles?.length ? { roles } : {}),
+        ...(groups?.length ? { groups } : {}),
+    };
+}
+
+function parseFeaturePolicy(value: unknown): WidgetFeaturePolicy | undefined {
+    if (!isRecord(value)) {
+        return undefined;
+    }
+    const enabled = value["enabled"] === undefined ? true : value["enabled"];
+    if (typeof enabled !== "boolean") {
+        return undefined;
+    }
+    let actions:
+        | Partial<Record<WidgetFeatureAction, WidgetFeatureActionSelector>>
+        | undefined;
+    if (value["actions"] !== undefined) {
+        if (!isRecord(value["actions"])) {
+            return undefined;
+        }
+        actions = {};
+        for (const [actionName, rawSelector] of Object.entries(
+            value["actions"],
+        )) {
+            if (!isWidgetFeatureAction(actionName)) {
+                return undefined;
+            }
+            const selector = parseFeatureActionSelector(rawSelector);
+            if (!selector) {
+                return undefined;
+            }
+            actions[actionName] = selector;
+        }
+    }
+    return {
+        enabled,
+        ...(actions && Object.keys(actions).length > 0 ? { actions } : {}),
+    };
+}
+
+function parseFeatures(
+    value: unknown,
+): Readonly<Record<string, WidgetFeaturePolicy>> | undefined {
+    if (value === undefined) {
+        return undefined;
+    }
+    if (!isRecord(value)) {
+        return undefined;
+    }
+    const features: Record<string, WidgetFeaturePolicy> = {};
+    for (const [rawKey, rawFeature] of Object.entries(value)) {
+        const key = rawKey.trim();
+        const feature = parseFeaturePolicy(rawFeature);
+        if (!key || !feature) {
+            return undefined;
+        }
+        features[key] = feature;
+    }
+    return features;
+}
+
 function parsePolicy(value: unknown): AccessPolicy | undefined {
     if (
         !isRecord(value) ||
@@ -188,12 +268,17 @@ function parsePolicy(value: unknown): AccessPolicy | undefined {
         typeof value["audienceReason"] === "string"
             ? value["audienceReason"].trim()
             : "";
+    const features = parseFeatures(value["features"]);
+    if (value["features"] !== undefined && !features) {
+        return undefined;
+    }
     return {
         id: value["id"].trim(),
         resource,
         ...(visibleTo ? { visibleTo } : {}),
         ...(audienceReason ? { audienceReason } : {}),
         rules,
+        ...(features ? { features } : {}),
     };
 }
 
@@ -339,6 +424,9 @@ export class AccessPolicyApi {
                             ? { audienceReason: policy.audienceReason }
                             : {}),
                         rules: policy.rules,
+                        ...(policy.features
+                            ? { features: policy.features }
+                            : {}),
                     },
                 }),
             );

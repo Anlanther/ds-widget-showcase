@@ -34,7 +34,8 @@ flowchart TB
 ## Host and widget loading
 
 The host owns the shell - app and workspace navigation, layout, shared chrome, theme, density, session and access presentation, host commands - and never imports a business widget source file.
-Widget remotes expose `./Widget` and `./Metadata` and declare `frame`, `publishes`, `subscribes`, `hostContractRange`, `requiredSingletons` and `stateSchemaVersion` in their metadata.
+Widget remotes expose `./Widget` and `./Metadata` and declare `frame`, `publishes`, `subscribes`, `hostContractRange`, `requiredSingletons`, `stateSchemaVersion`, and admin-controlled `features` in their metadata.
+The host passes optional `readOnly` and resolved `features` access in `WidgetHostInputs`, and the backend enforces feature permissions for registered widget-state slices.
 Widgets are discovered through two paths:
 
 - **Local preview** uses `apps/showcase/public/module-federation.manifest.json`, generated from the validated widget inventory with `npx nx run local-widget-host:sync-manifest`; the local gateway fronts selected widget dev servers and the host reads each remote's `./Metadata` expose. This manifest is never the deployed catalogue.
@@ -91,6 +92,7 @@ Commands live in [workspace-commands.md](./workspace-commands.md), checks and CI
 - **Host-owned shell.** Widgets render content with `app-widget-content` and use design tokens and typed content actions; they never render `app-widget-frame`, mutate shell stores, set global styles, invent navigation routes or implement their own authentication.
 - **Explicit interop and backend boundaries.** Use `@interop/interop`, `@shared-state/shared-state` and typed host commands; scope state by app, workspace and placement; domain services expose typed contracts; the backend enforces identity and access; tags grant no data access.
 - **Compatibility as versioned data.** Release entries publish `hostContractRange`, `requiredSingletons` and `stateSchemaVersion`; `releases:check` validates them against the runtime profile and rejects incompatible releases before activation; `loaded-first` sharing is a local preview convenience only.
+- **Feature permissions as backend decisions.** Admin-configured widget feature enablement and CRUD allowlists are part of access policies, evaluated in the backend, passed to widgets through host inputs, and enforced for gated widget state writes.
 - **Only approved code in the host.** The deployed host reads a data-only catalogue, restricts remote origins, activates only reviewed immutable versioned artefacts from approved storage and rejects unapproved paths; independent deployment is not a security sandbox.
 - **Platform gaps go to core.** Do not edit or fork the host, shared contracts or core tooling; raise a core request through `showcase-rubric` with scale and uniqueness evidence, and core implements approved host work through `showcase-host-manager`.
 

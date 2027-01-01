@@ -10,6 +10,8 @@ The host owns the frame, window chrome, metadata badge, and frame actions; the r
 
 - `WidgetInstanceInputs` carries `widgetId` and `workspaceId` so a widget can identify its instance and scope persisted or lifted state.
 - `WidgetHostInputs` carries `appId`, the stable workbench app identity used for app channel routing; `WidgetInstanceInputs` stays unchanged so shared state keys remain `workspaceId::widgetId`.
+- `WidgetHostInputs.readOnly` is true when access policy restricts the placement to read-only use.
+- `WidgetHostInputs.features` is an optional map of feature keys to `WidgetFeatureAccess` with `enabled`, `read`, `create`, `update`, and `delete` flags supplied by the host from session access decisions; previews and hosts that omit it use the default all-allowed access.
 - `WidgetHostInputs.dialog` is an optional `WidgetDialogInputs` object with a read-only flat string `context` map supplied when a widget renders inside a host-owned dialog.
 - Widgets read `host().dialog?.context` and keep their normal standalone behavior when `dialog` is absent, including in the preview shell, in workspace placements, and inside shared widget components.
 - `onAction` is a typed callback property on the host object because `NgComponentOutlet` supports input bindings but not output bindings.
@@ -41,7 +43,7 @@ Message types, payload shapes, channel selections, `InteropService`, `injectInte
 
 ## State guidelines
 
-- Put widget contracts, metadata, non-persisted seed state, and generic persisted widget state contracts and services in this library, and keep grid payloads and controllers in `@widget-kit/grid`; put cross-widget messaging or host command contracts and runtime in `@interop/interop`, and add any shared runtime package to `createSharedConfig()` in `tools/module-federation/shared.ts`.
+- Put widget contracts, metadata including feature declarations, non-persisted seed state, and generic persisted widget state contracts and services in this library, and keep grid payloads and controllers in `@widget-kit/grid`; put cross-widget messaging or host command contracts and runtime in `@interop/interop`, and add any shared runtime package to `createSharedConfig()` in `tools/module-federation/shared.ts`.
 - Keep widget-level catalog metadata values in each remote's `<widget-name>.metadata.ts` file and expose them through `./Metadata`; see [widget-metadata.md](./widget-metadata.md).
 - Keep each widget's state interfaces, defaults, and type guards inside that widget remote so widget projects stay decoupled.
 - Keep shared widget components in `@widget-kit/<domain>` generic: pass `appId`, `widgetId`, `workspaceId`, or an interop client through inputs from the widget, and do not add widget-specific types, defaults, or state to this library.

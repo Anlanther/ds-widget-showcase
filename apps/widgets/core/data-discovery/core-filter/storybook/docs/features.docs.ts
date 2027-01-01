@@ -5,4 +5,6 @@ export const FEATURES: readonly string[] = [
     "Active filter count, footer summary, and Broadcast filters enablement derive from the store state.",
     "Broadcast filters publishes an InteropMessageType.Info summary on the app channel and emits a notify host action.",
     "Persisted filter state survives reload through PersistedWidgetState with host seed and default fallback.",
+    "Saved filter snapshots persist per placement under the snapshots key with create, switch, update, delete, and detach actions.",
+    "Admin-controlled saveStates feature permissions hide or disable snapshot actions and are enforced by the local backend.",
 ];

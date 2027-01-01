@@ -32,7 +32,7 @@ Key paths:
 
 - `libs/shared-state/src/lib/widget-contract.ts` - `WidgetInstanceInputs`, `WidgetDialogInputs`, `WidgetAction`, `WidgetActionHandler`, and content-only `WidgetHostInputs` including optional `dialog` context.
 - `libs/shared-state/src/lib/widget-host-identity.ts` - `widgetHostIdentity()` helper deriving `appId`, `workspaceId`, and `widgetId` signals from the host input for shared state and interop.
-- `libs/shared-state/src/lib/widget-metadata.ts` - `WidgetMetadata` contract, `WIDGET_HOST_CONTRACT_VERSION` (`2.0.0`), and `isWidgetMetadata` validation guard.
+- `libs/shared-state/src/lib/widget-metadata.ts` - `WidgetMetadata` contract including `features`, `WIDGET_HOST_CONTRACT_VERSION` (`2.1.0`), and `isWidgetMetadata` validation guard.
 - `libs/shared-state/src/lib/shared-state.service.ts` - `SharedStateService` shared singleton store for non-persisted host-supplied widget seed state.
 - `libs/shared-state/src/lib/widget-state.ts` - `WidgetStateSeed<TState>` host seed contract; widget state interfaces and defaults live with each widget remote.
 - `libs/shared-state/src/lib/widget-state.model.ts`, `widget-state.service.ts`, and `persisted-widget-state.ts` - generic persisted widget state keys, `WidgetStateSnapshot`, `WidgetStateService`, and `PersistedWidgetState<T>`.

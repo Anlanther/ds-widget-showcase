@@ -2,6 +2,7 @@ import { HttpClient, HttpErrorResponse } from "@angular/common/http";
 import { Service, inject } from "@angular/core";
 import type { Observable } from "rxjs";
 import { firstValueFrom } from "rxjs";
+import type { WidgetFeatureAccess } from "@shared-state/shared-state";
 import { isUserRole } from "../state/access.model";
 import type {
     AccessDecision,
@@ -91,6 +92,42 @@ function isDecisionRecord(
     return isRecord(value) && Object.values(value).every(isAccessDecision);
 }
 
+function isWidgetFeatureAccess(value: unknown): value is WidgetFeatureAccess {
+    return (
+        isRecord(value) &&
+        typeof value["enabled"] === "boolean" &&
+        typeof value["read"] === "boolean" &&
+        typeof value["create"] === "boolean" &&
+        typeof value["update"] === "boolean" &&
+        typeof value["delete"] === "boolean"
+    );
+}
+
+function isFeatureAccessRecord(
+    value: unknown,
+): value is Readonly<Record<string, WidgetFeatureAccess>> {
+    return isRecord(value) && Object.values(value).every(isWidgetFeatureAccess);
+}
+
+function isWidgetFeatureRecord(
+    value: unknown,
+): value is Readonly<
+    Record<string, Readonly<Record<string, WidgetFeatureAccess>>>
+> {
+    return isRecord(value) && Object.values(value).every(isFeatureAccessRecord);
+}
+
+function isScopedFeatureRecord(
+    value: unknown,
+): value is Readonly<
+    Record<
+        string,
+        Readonly<Record<string, Readonly<Record<string, WidgetFeatureAccess>>>>
+    >
+> {
+    return isRecord(value) && Object.values(value).every(isWidgetFeatureRecord);
+}
+
 function isEffectiveAccess(value: unknown): value is EffectiveAccess {
     if (!isRecord(value)) {
         return false;
@@ -101,7 +138,9 @@ function isEffectiveAccess(value: unknown): value is EffectiveAccess {
         isDecisionRecord(value["workspaces"]) &&
         isRecord(widgets) &&
         Object.values(widgets).every(isDecisionRecord) &&
-        isDecisionRecord(value["globalWidgets"])
+        isDecisionRecord(value["globalWidgets"]) &&
+        isScopedFeatureRecord(value["widgetFeatures"]) &&
+        isWidgetFeatureRecord(value["globalWidgetFeatures"])
     );
 }
 

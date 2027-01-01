@@ -38,6 +38,8 @@ Read only the files a step needs.
 
 ## 2. Implement interop contracts and runtime
 
+- Keep `HostAccessPolicy` and `HostAccessTargets` in `libs/interop/src/lib/host-access/host-access.model.ts` aligned with access policy fields, including widget `features` and feature definition targets, when admin editing surfaces are bridged through `HostAccessAdminService`.
+
 Follow `.github/instructions/interop-instructions.md` for message types, payloads, catalog metadata, versioned wire values, channel keys, host commands and runtime boundaries.
 Open `references/adding-a-message-type.md` for the ordered file-by-file checklist when adding a message type.
 Keep contract types and runtime in `libs/interop/src/lib/` and keep `INTEROP_MESSAGE_CATALOG` exhaustive with `type`, `label`, `description`, `icon` and severity metadata.

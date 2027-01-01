@@ -1,6 +1,9 @@
 import { Component, computed, inject, input, output } from "@angular/core";
 import { DsEmptyState, DsIcon } from "@design-system/ui";
-import type { WidgetAction } from "@shared-state/shared-state";
+import type {
+    WidgetAction,
+    WidgetFeatureAccess,
+} from "@shared-state/shared-state";
 import { WidgetCatalog } from "../../../../../core/federation/widget-catalog";
 import type { WorkspaceWidget } from "../../../models/workbench.model";
 import { resolveWidgetFrameConfig } from "../../../state/workbench/widget-frame-config";
@@ -29,6 +32,9 @@ export class WorkspaceWidgetSlot {
     readonly readOnly = input<boolean>(false);
     readonly lockReason = input<string | undefined>(undefined);
     readonly readOnlyReason = input<string | undefined>(undefined);
+    readonly features = input<Readonly<Record<string, WidgetFeatureAccess>>>(
+        {},
+    );
     readonly collapsed = input<boolean>(false);
     readonly maximized = input<boolean>(false);
     readonly canMaximize = input<boolean>(false);

@@ -17,6 +17,7 @@ const ADMIN_CAPABILITIES = Object.freeze({
 
 export const WORKSPACE_ROLE_CAPABILITIES = Object.freeze({
     "workspace-admin": ADMIN_CAPABILITIES,
+    tester: CAPABILITY_DEFAULTS,
 });
 
 export const WORKSPACE_ROLES = Object.freeze(
@@ -33,6 +34,16 @@ export const MOCK_PERSONAS = Object.freeze([
         groups: Object.freeze(["showcase-admins"]),
         teams: Object.freeze(["team-core"]),
         role: "workspace-admin",
+    }),
+    Object.freeze({
+        id: "tester",
+        name: "Tess Tester",
+        email: "tess.tester@showcase.test",
+        description:
+            "Non-admin tester in team-core with no platform capabilities, used to verify restricted and disabled widget features.",
+        groups: Object.freeze(["showcase-testers"]),
+        teams: Object.freeze(["team-core"]),
+        role: "tester",
     }),
 ]);
 

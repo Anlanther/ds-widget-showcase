@@ -12,7 +12,7 @@ Use this reference when changing personas, groups, teams, roles, capabilities, s
 - `capabilitiesForRole(role)`: returns the role capabilities or all-false defaults for unknown roles
 
 Capabilities currently are `manageWidgets`, `manageWorkspaces`, `manageApps`, `manageAccess` and `switchAppChannel`.
-The current baseline is one `admin` persona with the `workspace-admin` role, group `showcase-admins`, team `team-core`, and empty seeded access policies.
+The current baseline has an `admin` persona with the `workspace-admin` role, group `showcase-admins`, and team `team-core`, plus a `tester` persona with role `tester` (no capabilities), group `showcase-testers`, and team `team-core`, with empty seeded access policies.
 
 ## Session contract
 
@@ -46,8 +46,9 @@ Do not add role-name checks in widgets or feature components; use capabilities o
 
 ## GAPs
 
-There is no action-level RBAC, live role switcher, role banner, denied-action event or persistent cross-role audit log.
-Raise these requirements as GAPs with options and owners instead of encoding ad hoc role checks.
+Widget feature CRUD permissions are implemented through widget policy `features`, host feature inputs, and backend gated widget-state enforcement.
+Other cross-domain action-level RBAC, live role switcher, role banner, denied-action event, and persistent cross-role audit log remain GAPs.
+Raise those remaining requirements as GAPs with options and owners instead of encoding ad hoc role checks.
 
 ## Adding a role
 

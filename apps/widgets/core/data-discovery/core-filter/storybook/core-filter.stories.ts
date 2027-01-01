@@ -14,6 +14,7 @@ import { CoreFilter } from "../src/app/core-filter";
 import CORE_FILTER_METADATA from "../src/app/constants/core-filter.metadata";
 import { CORE_FILTER_STORY_DOCS } from "./docs";
 import {
+    CORE_FILTER_DIRTY_SNAPSHOT_PROVIDERS,
     CORE_FILTER_FAILING_CONTENT_PROVIDERS,
     CORE_FILTER_FIXTURE_PROVIDERS,
     CORE_FILTER_PENDING_CONTENT_PROVIDERS,
@@ -166,6 +167,76 @@ export const ContentError: Story = {
     decorators: [
         applicationConfig({
             providers: CORE_FILTER_FAILING_CONTENT_PROVIDERS,
+        }),
+    ],
+};
+
+export const SavedSnapshots: Story = {
+    args: createCoreFilterStoryArgs(CORE_FILTER_STORY_PRESETS.mockData),
+    decorators: [
+        applicationConfig({
+            providers: CORE_FILTER_FIXTURE_PROVIDERS,
+        }),
+    ],
+};
+
+export const DirtySavedSnapshot: Story = {
+    args: createCoreFilterStoryArgs(CORE_FILTER_STORY_PRESETS.mockData),
+    decorators: [
+        applicationConfig({
+            providers: CORE_FILTER_DIRTY_SNAPSHOT_PROVIDERS,
+        }),
+    ],
+};
+
+export const SnapshotsDisabled: Story = {
+    args: createCoreFilterStoryArgs({
+        ...CORE_FILTER_STORY_PRESETS.mockData,
+        features: {
+            saveStates: {
+                enabled: false,
+                read: false,
+                create: false,
+                update: false,
+                delete: false,
+            },
+        },
+    }),
+    decorators: [
+        applicationConfig({
+            providers: CORE_FILTER_FIXTURE_PROVIDERS,
+        }),
+    ],
+};
+
+export const SnapshotsReadOnly: Story = {
+    args: createCoreFilterStoryArgs({
+        ...CORE_FILTER_STORY_PRESETS.mockData,
+        features: {
+            saveStates: {
+                enabled: true,
+                read: true,
+                create: false,
+                update: false,
+                delete: false,
+            },
+        },
+    }),
+    decorators: [
+        applicationConfig({
+            providers: CORE_FILTER_FIXTURE_PROVIDERS,
+        }),
+    ],
+};
+
+export const ReadOnlyWidget: Story = {
+    args: createCoreFilterStoryArgs({
+        ...CORE_FILTER_STORY_PRESETS.mockData,
+        readOnly: true,
+    }),
+    decorators: [
+        applicationConfig({
+            providers: CORE_FILTER_FIXTURE_PROVIDERS,
         }),
     ],
 };

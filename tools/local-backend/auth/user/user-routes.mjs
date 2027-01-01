@@ -1,4 +1,9 @@
 import { HttpError, readJsonBody, respondJson } from "../../http/http.mjs";
+import { buildEffectiveAccess } from "../access-policy/evaluation.mjs";
+import {
+    filterWidgetStateForSession,
+    validateWidgetStateForSession,
+} from "../../features/widget-features.mjs";
 import {
     normalizeAppChannels,
     normalizePreferences,
@@ -21,9 +26,6 @@ const RESOURCES = [
         field: "workspaceWidgets",
         path: "/api/me/workspace-widgets",
         normalize: normalizeWorkspaceWidgets,
-        capability: "manageWidgets",
-        deniedMessage:
-            "Managing workspace widgets requires the workspace-admin role.",
     },
 
     {
@@ -33,11 +35,6 @@ const RESOURCES = [
         capability: "switchAppChannel",
         deniedMessage:
             "Switching app channels requires the workspace-admin role.",
-    },
-    {
-        field: "widgetState",
-        path: "/api/me/widget-state",
-        normalize: normalizeWidgetState,
     },
     {
         field: "widgetCollapse",
@@ -57,7 +54,64 @@ function editUserField(store, state, session, field, value) {
 }
 
 export function createUserRoutes({ store, requireSession }) {
-    const routes = [];
+    const routes = [
+        {
+            method: "GET",
+            path: "/api/me/widget-state",
+            handler: async ({ req, res, state }) => {
+                const session = await requireSession(req);
+                const userState = getUserState(state, session.user.id);
+                const access = buildEffectiveAccess(
+                    { role: session.role, groups: session.groups },
+                    state.accessPolicies,
+                );
+                respondJson(
+                    req,
+                    res,
+                    200,
+                    filterWidgetStateForSession({
+                        widgetState: userState["widgetState"],
+                        userState,
+                        access,
+                    }),
+                );
+            },
+        },
+        {
+            method: "PUT",
+            path: "/api/me/widget-state",
+            handler: async ({ req, res, state }) => {
+                const session = await requireSession(req);
+                const userState = getUserState(state, session.user.id);
+                const next = normalizeWidgetState(await readJsonBody(req));
+                const previous = userState["widgetState"];
+                const access = buildEffectiveAccess(
+                    { role: session.role, groups: session.groups },
+                    state.accessPolicies,
+                );
+                const denied = validateWidgetStateForSession({
+                    previous,
+                    next,
+                    userState,
+                    access,
+                });
+                if (denied) {
+                    throw new HttpError(denied.status, denied.message);
+                }
+                await editUserField(store, state, session, "widgetState", next);
+                respondJson(
+                    req,
+                    res,
+                    200,
+                    filterWidgetStateForSession({
+                        widgetState: next,
+                        userState,
+                        access,
+                    }),
+                );
+            },
+        },
+    ];
     for (const resource of RESOURCES) {
         routes.push({
             method: "GET",

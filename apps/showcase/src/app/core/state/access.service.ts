@@ -1,4 +1,5 @@
 import { Service, computed, inject } from "@angular/core";
+import type { WidgetFeatureAccess } from "@shared-state/shared-state";
 import {
     EMPTY_ACCESS,
     NO_WORKSPACE_CAPABILITIES,
@@ -74,5 +75,51 @@ export class AccessService {
             this.effectiveAccess().globalWidgets?.[widgetType] ??
                 VISIBLE_ACCESS,
         );
+    }
+
+    widgetFeatureAccess(
+        appId: string,
+        workspaceId: string,
+        widgetType: string,
+        featureKey: string,
+    ): WidgetFeatureAccess {
+        const access = this.effectiveAccess();
+        const scoped =
+            access.widgetFeatures?.[workspaceId]?.[widgetType]?.[featureKey];
+        const global = access.globalWidgetFeatures?.[widgetType]?.[featureKey];
+        let enabled = true;
+        let read = true;
+        let create = true;
+        let update = true;
+        let remove = true;
+        for (const decision of [global, scoped]) {
+            if (!decision) {
+                continue;
+            }
+            enabled = enabled && decision.enabled;
+            read = read && decision.read;
+            create = create && decision.create;
+            update = update && decision.update;
+            remove = remove && decision.delete;
+        }
+        const level = this.widgetDecision(appId, workspaceId, widgetType).level;
+        if (level === "readOnly") {
+            create = false;
+            update = false;
+            remove = false;
+        } else if (level === "locked" || level === "hidden") {
+            read = false;
+            create = false;
+            update = false;
+            remove = false;
+        }
+        const effectiveRead = enabled && read;
+        return {
+            enabled,
+            read: effectiveRead,
+            create: effectiveRead && create,
+            update: effectiveRead && update,
+            delete: effectiveRead && remove,
+        };
     }
 }

@@ -29,6 +29,33 @@
         </ds-banner>
         }
 
+        <ds-inline [gap]="2" [wrap]="true" align="end">
+            <ds-select
+                data-test="access-editor-scope"
+                label="Resource type"
+                [options]="scopeOptions"
+                [value]="scope()"
+                (valueChange)="onScopeChange($event)"
+            />
+            @if (scope() !== "app") {
+            <ds-select
+                data-test="access-editor-workspace"
+                label="Workspace"
+                [options]="workspaceOptions()"
+                [value]="selectedWorkspaceKey()"
+                (valueChange)="onWorkspaceChange($event)"
+            />
+            } @if (scope() === "widget") {
+            <ds-select
+                data-test="access-editor-widget-type"
+                label="Widget type"
+                [options]="widgetTypeOptions()"
+                [value]="selectedWidgetType()"
+                (valueChange)="onWidgetTypeChange($event)"
+            />
+            }
+        </ds-inline>
+
         <ds-toggle
             data-test="access-editor-audience-enabled"
             label="Restrict to selected audience"
@@ -129,6 +156,80 @@
                 </ds-inline>
             </ds-stack>
         </section>
+
+        @if (scope() === "widget") {
+        <section aria-label="Widget features">
+            <ds-stack [gap]="3">
+                <h3>Features</h3>
+                @if (featureDefinitions().length === 0) {
+                <p data-test="access-editor-features-empty">
+                    This widget type declares no admin-controlled features.
+                </p>
+                } @for (feature of featureDefinitions(); track feature.key) {
+                <ds-stack [gap]="2">
+                    <ds-toggle
+                        [attr.data-test]="
+                            'access-editor-feature-enabled-' + feature.key
+                        "
+                        [label]="feature.label"
+                        [description]="feature.description ?? ''"
+                        [checked]="isFeatureEnabled(feature.key)"
+                        (changed)="onFeatureEnabledChange(feature.key, $event)"
+                    />
+                    @if (isFeatureEnabled(feature.key)) {
+                    <p>
+                        Leave roles and groups empty to allow everyone with
+                        access.
+                    </p>
+                    @for (action of featureActions(feature); track action) {
+                    <ds-inline [gap]="2" [wrap]="true" align="end">
+                        <ds-select
+                            [attr.data-test]="
+                                'access-editor-feature-' +
+                                feature.key +
+                                '-' +
+                                action +
+                                '-roles'
+                            "
+                            [label]="action + ' roles'"
+                            [multiple]="true"
+                            [options]="roleOptions()"
+                            [value]="featureActionRoles(feature.key, action)"
+                            (valueChange)="
+                                onFeatureActionRolesChange(
+                                    feature.key,
+                                    action,
+                                    $event
+                                )
+                            "
+                        />
+                        <ds-select
+                            [attr.data-test]="
+                                'access-editor-feature-' +
+                                feature.key +
+                                '-' +
+                                action +
+                                '-groups'
+                            "
+                            [label]="action + ' groups'"
+                            [multiple]="true"
+                            [options]="groupOptions()"
+                            [value]="featureActionGroups(feature.key, action)"
+                            (valueChange)="
+                                onFeatureActionGroupsChange(
+                                    feature.key,
+                                    action,
+                                    $event
+                                )
+                            "
+                        />
+                    </ds-inline>
+                    } }
+                </ds-stack>
+                }
+            </ds-stack>
+        </section>
+        }
     </ds-stack>
 
     <div dsDialogFooter>

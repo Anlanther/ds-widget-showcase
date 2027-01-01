@@ -1,5 +1,6 @@
 import { Injectable, computed, inject } from "@angular/core";
 import type { Signal } from "@angular/core";
+import { DateService } from "@date-service/date-service";
 import type { DsSelectOption } from "@design-system/forms";
 import {
     PersistedWidgetState,
@@ -14,6 +15,18 @@ import {
     CORE_FILTER_DEFAULT_FACTORIES,
 } from "../constants/core-filter-defaults.constants";
 import { CORE_FILTER_KEYS } from "../constants/core-filter-keys.constants";
+import {
+    CORE_FILTER_SNAPSHOTS_SCHEMA_VERSION,
+    CORE_FILTER_SNAPSHOT_LIMIT,
+} from "../constants/core-filter-snapshots.constants";
+import {
+    CORE_FILTER_EMPTY_SNAPSHOTS_STATE,
+    parseCoreFilterSnapshotsState,
+} from "../models/core-filter-snapshot.model";
+import type {
+    CoreFilterSnapshot,
+    CoreFilterSnapshotsState,
+} from "../models/core-filter-snapshot.model";
 import type {
     CoreActiveFilterEntry,
     CoreFilterKey,
@@ -31,6 +44,17 @@ import {
     formatCoreFilterBroadcast,
 } from "./core-filter-broadcast";
 import {
+    addCoreFilterSnapshot,
+    createCoreFilterSnapshot,
+    isCoreFilterSnapshotDirty,
+    normalizeCoreFilterSnapshotName,
+    removeCoreFilterSnapshot,
+    setActiveCoreFilterSnapshot,
+    updateActiveCoreFilterSnapshot,
+    validateCoreFilterSnapshotCreation,
+} from "./core-filter-snapshots";
+import {
+    cloneCoreSavedFilters,
     normalizeCoreSavedFilters,
     withCoreFilterValue,
     withoutCoreFilter,
@@ -42,6 +66,7 @@ export class CoreFilterStore {
     private connectedHostState:
         Signal<CoreFilterWidgetState | undefined> | undefined;
     private persistedStateKey: (() => string) | undefined;
+    private persistedSnapshotsKey: (() => string) | undefined;
 
     private readonly persisted =
         new PersistedWidgetState<CoreFilterWidgetState>({
@@ -60,6 +85,15 @@ export class CoreFilterStore {
                 };
             },
             debugName: "coreFilterStore.persisted",
+        });
+    private readonly persistedSnapshots =
+        new PersistedWidgetState<CoreFilterSnapshotsState>({
+            service: this.widgetState,
+            key: () => this.currentSnapshotsKey(),
+            schemaVersion: CORE_FILTER_SNAPSHOTS_SCHEMA_VERSION,
+            parse: parseCoreFilterSnapshotsState,
+            fallback: () => CORE_FILTER_EMPTY_SNAPSHOTS_STATE,
+            debugName: "coreFilterStore.persistedSnapshots",
         });
 
     readonly activeFilters = computed<CoreSavedFilters>(
@@ -146,13 +180,53 @@ export class CoreFilterStore {
     readonly canBroadcast = computed(() => this.broadcastPayload().length > 0, {
         debugName: "coreFilterStore.canBroadcast",
     });
+    readonly snapshotsState = computed(() => this.persistedSnapshots.state(), {
+        debugName: "coreFilterStore.snapshotsState",
+    });
+    readonly snapshots = computed(() => this.snapshotsState().snapshots, {
+        debugName: "coreFilterStore.snapshots",
+    });
+    readonly activeSnapshotId = computed(
+        () => {
+            const state = this.snapshotsState();
+            return state.snapshots.some(
+                (snapshot) => snapshot.id === state.activeSnapshotId,
+            )
+                ? state.activeSnapshotId
+                : null;
+        },
+        { debugName: "coreFilterStore.activeSnapshotId" },
+    );
+    readonly activeSnapshot = computed<CoreFilterSnapshot | null>(
+        () => {
+            const id = this.activeSnapshotId();
+            return (
+                this.snapshots().find((snapshot) => snapshot.id === id) ?? null
+            );
+        },
+        { debugName: "coreFilterStore.activeSnapshot" },
+    );
+    readonly isActiveSnapshotDirty = computed(
+        () =>
+            isCoreFilterSnapshotDirty(
+                this.snapshotsState(),
+                this.activeFilters(),
+            ),
+        { debugName: "coreFilterStore.isActiveSnapshotDirty" },
+    );
+    readonly hasSnapshotCapacity = computed(
+        () => this.snapshots().length < CORE_FILTER_SNAPSHOT_LIMIT,
+        { debugName: "coreFilterStore.hasSnapshotCapacity" },
+    );
 
     bindHostState(
         hostState: Signal<CoreFilterWidgetState | undefined>,
         key: () => string,
+        snapshotsKey: () => string,
     ): void {
         this.connectedHostState = hostState;
         this.persistedStateKey = key;
+        this.persistedSnapshotsKey = snapshotsKey;
     }
 
     addFilter(key: CoreFilterKey): void {
@@ -199,6 +273,66 @@ export class CoreFilterStore {
         this.updateFilter("rating", { ...value });
     }
 
+    createSnapshot(name: string): boolean {
+        const trimmed = normalizeCoreFilterSnapshotName(name);
+        if (
+            validateCoreFilterSnapshotCreation(trimmed, this.snapshots()) !==
+            undefined
+        ) {
+            return false;
+        }
+        const snapshot = createCoreFilterSnapshot({
+            id: this.nextSnapshotId(),
+            name: trimmed,
+            filters: this.activeFilters(),
+            nowISO: DateService.nowISO(),
+        });
+        this.persistedSnapshots.update((state) =>
+            addCoreFilterSnapshot(state, snapshot),
+        );
+        return true;
+    }
+
+    updateActiveSnapshot(): boolean {
+        const active = this.activeSnapshot();
+        if (!active || !this.isActiveSnapshotDirty()) {
+            return false;
+        }
+        this.persistedSnapshots.update((state) =>
+            updateActiveCoreFilterSnapshot(
+                state,
+                this.activeFilters(),
+                DateService.nowISO(),
+            ),
+        );
+        return true;
+    }
+
+    deleteSnapshot(snapshotId: string): void {
+        if (!this.snapshots().some((snapshot) => snapshot.id === snapshotId)) {
+            return;
+        }
+        this.persistedSnapshots.update((state) =>
+            removeCoreFilterSnapshot(state, snapshotId),
+        );
+    }
+
+    switchSnapshot(snapshotId: string | null): boolean {
+        if (snapshotId !== null) {
+            const snapshot = this.snapshots().find(
+                (item) => item.id === snapshotId,
+            );
+            if (!snapshot) {
+                return false;
+            }
+            this.setFilters(cloneCoreSavedFilters(snapshot.filters));
+        }
+        this.persistedSnapshots.update((state) =>
+            setActiveCoreFilterSnapshot(state, snapshotId),
+        );
+        return true;
+    }
+
     private updateFilter<K extends CoreFilterKey>(
         key: K,
         value: CoreFilterValueMap[K],
@@ -214,6 +348,16 @@ export class CoreFilterStore {
         this.persisted.update(() => ({ activeFilters: filters }));
     }
 
+    private nextSnapshotId(): string {
+        const uuid = globalThis.crypto?.randomUUID?.();
+        if (uuid) {
+            return `snapshot-${uuid}`;
+        }
+        return `snapshot-${DateService.nowMillis()}-${Math.random()
+            .toString(36)
+            .slice(2)}`;
+    }
+
     private currentKey(): string {
         if (!this.persistedStateKey) {
             throw new Error(
@@ -221,5 +365,14 @@ export class CoreFilterStore {
             );
         }
         return this.persistedStateKey();
+    }
+
+    private currentSnapshotsKey(): string {
+        if (!this.persistedSnapshotsKey) {
+            throw new Error(
+                "CoreFilterStore.bindHostState() must be called before reading persisted snapshots.",
+            );
+        }
+        return this.persistedSnapshotsKey();
     }
 }

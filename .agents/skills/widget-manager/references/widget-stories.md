@@ -55,7 +55,8 @@ Import `WidgetStoryHost`, `createWidgetStoryHostArgs`, `createWidgetStoryHostInp
 
 - `WidgetStoryHost`, which renders the host-owned `app-widget-frame` with `data-test="wframe-root"` around the widget class, passes the widget through `NgComponentOutlet` with the content-only `host` input, and supports the `workspace`, `window`, and `preview` variants inside a resizable frame container.
 - `createWidgetStoryHostArgs(metadata, overrides)`, which builds default frame args from `WidgetMetadata`: title, description, icon, iconTone, tags, default cols, default rows, and `hideHeader` and `transparentBackground` from `metadata.frame` merged with `DEFAULT_WIDGET_FRAME_CONFIG`. `variant` defaults to `workspace`.
-- `createWidgetStoryHostInputs(metadata, args, options)`, which builds only the content `WidgetHostInputs` contract with session-only IDs, an optional `dialog.context` from `dialogContext`, and an `fn()` spy for `onAction`. Never pass frame chrome, title, tags, cols, rows, or frame actions to widget content.
+- `createWidgetStoryHostInputs(metadata, args, options)`, which builds only the content `WidgetHostInputs` contract with session-only IDs, `readOnly`, optional `features` access, an optional `dialog.context` from `dialogContext`, and an `fn()` spy for `onAction`. Never pass frame chrome, title, tags, cols, rows, or frame actions to widget content.
+- Seed persisted widget state slices through `WidgetStateService.replace()` provider fixtures when stories need saved state such as snapshots; use `features` and `readOnly` story args for permission and read-only states.
 - `widgetStoryArgTypes`, which configures frame size, variant, chrome, frame config, window controls, loading and error state, dialog context, and hides the raw `host` input.
 
 The frame supports pixel `frameWidth` and `frameHeight`, viewport clamping through `max-width: 100%`, and a CSS drag-resize handle.
@@ -150,6 +151,7 @@ Start each widget with a `ResizableWidgetFrame` story using the metadata default
 - `LoadingContent`: a deterministic pending or deferred service stub from `providers.mocks.ts` so the widget's own `ds-empty-state` loading state renders the loading copy from `docs/loading-states.md`.
 - `LoadingAction`: only for widgets with an in-flight action, such as Grid Demo save or paging and chat sending, using a deferred service stub.
 - `MockData`: realistic fixture data from the widget mock services with every host intent and content output wired to `fn()` spies in `spies.mocks.ts` so interactions appear in the Actions panel.
+- Add capability and permission states such as disabled features, restricted action permissions, and host `readOnly` when a widget consumes `host().features`.
 - `ErrorWorkspace`, `ErrorWindow`: frame `error` state with `showRetry` wired to an `fn()` spy.
 - `ContentError`: a failing service override from `providers.mocks.ts` with Retry wired.
 - `ActionError`: only for widgets with a failure path.

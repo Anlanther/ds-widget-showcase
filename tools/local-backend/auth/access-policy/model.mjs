@@ -5,6 +5,10 @@ export const USER_ROLES = [...WORKSPACE_ROLES];
 
 export const ACCESS_LEVELS = ["visible", "readOnly", "locked", "hidden"];
 
+import { normalizeFeatures } from "./features.mjs";
+
+export { FEATURE_ACTIONS } from "./features.mjs";
+
 const RESTRICTED_LEVELS = new Set(["readOnly", "locked", "hidden"]);
 
 function isNonEmptyString(value) {
@@ -194,6 +198,15 @@ export function validateAccessPolicyInput(value) {
             rules.push(rule);
         });
     }
+    const featureResult = normalizeFeatures(value["features"]);
+    errors.push(...featureResult.errors);
+    if (
+        value["features"] !== undefined &&
+        resource &&
+        resource.kind !== "widget"
+    ) {
+        errors.push("Policy features are only valid for widget resources.");
+    }
     if (errors.length > 0 || !resource) {
         return { policy: undefined, errors };
     }
@@ -204,6 +217,9 @@ export function validateAccessPolicyInput(value) {
             ...(visibleTo ? { visibleTo } : {}),
             ...(audienceReason ? { audienceReason } : {}),
             rules,
+            ...(resource.kind === "widget" && featureResult.features
+                ? { features: featureResult.features }
+                : {}),
         },
         errors: [],
     };

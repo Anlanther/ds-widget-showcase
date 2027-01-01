@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "../fixtures/app-fixture";
 import { APP_URLS } from "../models/url.model";
-import { readWidgetStates } from "../utils/backend";
+import { fetchApi, fetchJson, readWidgetStates } from "../utils/backend";
 import { waitForWidgetRemotes } from "../utils/remotes";
 
 test.describe("persisted widget state", () => {
@@ -176,5 +176,113 @@ test.describe("persisted widget state", () => {
                 { timeout: 10000 },
             )
             .toEqual({});
+    });
+
+    test("core-filter snapshots persist and feature policies gate widget state", async ({
+        page,
+        authorizePage,
+    }) => {
+        await page.goto(APP_URLS.root);
+        await authorizePage.signIn();
+        await page
+            .getByTestId("apps-grid")
+            .getByTestId("app-card-core-dashboard")
+            .click();
+        await expect(
+            page.getByTestId("shell-tab-core-dashboard"),
+        ).toBeVisible();
+        await page.getByTestId("wsidebar-nav-typical-dashboard").click();
+        await expect(page.getByTestId("core-grid-root")).toBeVisible();
+        await expect(page.getByTestId("wframe-loading")).toHaveCount(0);
+
+        const filterWidget = page.locator('[data-test="cfilter-root"]:visible');
+        await expect(filterWidget).toHaveCount(1);
+        await filterWidget
+            .getByTestId("cfilter-snapshot-save")
+            .locator("button")
+            .click();
+        await page
+            .getByTestId("cfilter-snapshot-name")
+            .locator("input")
+            .fill("Persisted set");
+        await page
+            .getByTestId("cfilter-snapshot-create-confirm")
+            .locator("button")
+            .click();
+
+        await expect
+            .poll(
+                async () => {
+                    const states = await readWidgetStates(page);
+                    const entry = Object.entries(states).find(([key]) =>
+                        key.endsWith(":snapshots"),
+                    );
+                    return entry?.[1].state?.snapshots?.some(
+                        (snapshot: { readonly name?: string }) =>
+                            snapshot.name === "Persisted set",
+                    );
+                },
+                { timeout: 10000 },
+            )
+            .toBe(true);
+
+        await page.reload();
+        await page.getByTestId("wsidebar-nav-typical-dashboard").click();
+        await expect(page.getByTestId("core-grid-root")).toBeVisible();
+        await expect(
+            page
+                .locator('[data-test="cfilter-root"]:visible')
+                .getByTestId("cfilter-snapshot-select")
+                .getByRole("combobox"),
+        ).toContainText("Persisted set");
+
+        const policies = await fetchJson<{ readonly revision: number }>(
+            page,
+            "/api/access-policies",
+        );
+        const saved = await fetchApi<{ readonly revision: number }>(
+            page,
+            "/api/access-policies",
+            {
+                method: "PUT",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({
+                    expectedRevision: policies.revision,
+                    policy: {
+                        resource: {
+                            kind: "widget",
+                            widgetType: "core-filter",
+                            appId: "core-dashboard",
+                            workspaceKey: "typical-dashboard",
+                        },
+                        features: {
+                            saveStates: {
+                                enabled: false,
+                            },
+                        },
+                    },
+                }),
+            },
+        );
+        expect(saved.status).toBe(200);
+
+        const hiddenStates = await fetchJson<Record<string, unknown>>(
+            page,
+            "/api/me/widget-state",
+        );
+        expect(
+            Object.keys(hiddenStates).some((key) => key.endsWith(":snapshots")),
+        ).toBe(false);
+
+        const removed = await fetchApi<{ readonly revision: number }>(
+            page,
+            `/api/access-policies/${encodeURIComponent("widget:core-dashboard:typical-dashboard:core-filter")}`,
+            {
+                method: "DELETE",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ expectedRevision: saved.body.revision }),
+            },
+        );
+        expect(removed.status).toBe(200);
     });
 });

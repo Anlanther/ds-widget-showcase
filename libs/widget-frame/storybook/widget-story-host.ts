@@ -4,6 +4,7 @@ import type { DsBadgeVariant, DsCardIconTone } from "@design-system/ui";
 import {
     DEFAULT_WIDGET_FRAME_CONFIG,
     type WidgetActionHandler,
+    type WidgetFeatureAccess,
     type WidgetHostInputs,
     type WidgetMetadata,
 } from "@shared-state/shared-state";
@@ -59,6 +60,8 @@ export interface WidgetStoryHostArgs {
     readonly showRetry: boolean;
     readonly onRetry?: () => void;
     readonly dialogContext?: Readonly<Record<string, string>>;
+    readonly readOnly?: boolean;
+    readonly features?: Readonly<Record<string, WidgetFeatureAccess>>;
 }
 
 export interface WidgetStoryHostInputOptions {
@@ -101,6 +104,8 @@ export const widgetStoryArgTypes: NonNullable<
     showRetry: { control: "boolean" },
     onRetry: { control: false, table: { disable: true } },
     dialogContext: { control: "object" },
+    readOnly: { control: "boolean" },
+    features: { control: "object" },
     host: { control: false, table: { disable: true } },
 };
 
@@ -138,6 +143,8 @@ export function createWidgetStoryHostArgs(
         error: undefined,
         showRetry: true,
         dialogContext: undefined,
+        readOnly: false,
+        features: undefined,
         ...overrides,
     };
 }
@@ -155,6 +162,8 @@ export function createWidgetStoryHostInputs(
         workspaceId: options.workspaceId ?? "storybook",
         widgetId: options.widgetId ?? `${metadata.type}-story`,
         onAction: actionSpy,
+        readOnly: args.readOnly ?? false,
+        ...(args.features ? { features: args.features } : {}),
         ...(args.dialogContext
             ? { dialog: { context: args.dialogContext } }
             : {}),

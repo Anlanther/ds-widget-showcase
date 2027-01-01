@@ -1,6 +1,20 @@
 <app-widget-content>
-
     <ds-stack class="core-filter__layout" data-test="cfilter-layout" [gap]="3">
+        @if (canShowSnapshots()) {
+        <app-core-filter-snapshots
+            [snapshots]="store.snapshots()"
+            [activeSnapshotId]="store.activeSnapshotId()"
+            [dirty]="store.isActiveSnapshotDirty()"
+            [canCreate]="snapshotFeature().create"
+            [canUpdate]="snapshotFeature().update"
+            [canDelete]="snapshotFeature().delete"
+            [atLimit]="!store.hasSnapshotCapacity()"
+            (create)="onCreateSnapshot($event)"
+            (update)="onUpdateSnapshot()"
+            (remove)="onDeleteSnapshot($event)"
+            (activate)="onSwitchSnapshot($event)"
+        />
+        }
         <ds-inline
             class="core-filter__toolbar"
             data-test="cfilter-toolbar"

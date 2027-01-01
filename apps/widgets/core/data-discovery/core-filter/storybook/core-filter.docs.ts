@@ -69,19 +69,35 @@ export const DESIGN_SYSTEM_COMPONENTS: readonly DesignSystemComponentDoc[] = [
         className: "DsDatepicker",
         selector: "ds-datepicker",
     },
+    {
+        packageName: "@design-system/overlays",
+        className: "DsDialog",
+        selector: "ds-dialog",
+    },
+    {
+        packageName: "@design-system/overlays",
+        className: "DsDialogFooter",
+        selector: "[dsDialogFooter]",
+    },
+    {
+        packageName: "@design-system/forms",
+        className: "DsInput",
+        selector: "ds-input",
+    },
 ];
-
 
 export const CUSTOM_COMPONENTS: readonly CustomComponentDoc[] = [
     {
         name: "CoreFilter",
         path: "apps/widgets/core/data-discovery/core-filter/src/app/core-filter.ts",
-        purpose: "Widget shell with add-filter select, clear all, accordion composition, footer summary, broadcast action, and host state binding.",
+        purpose:
+            "Widget shell with add-filter select, clear all, accordion composition, footer summary, broadcast action, and host state binding.",
     },
     {
         name: "CoreFilterStore",
         path: "apps/widgets/core/data-discovery/core-filter/src/app/state/core-filter.store.ts",
-        purpose: "Component-provided store exposing computed filter entries, options, labels, broadcast payloads, and mutating intents.",
+        purpose:
+            "Component-provided store exposing computed filter entries, options, labels, broadcast payloads, and mutating intents.",
     },
     {
         name: "CoreCountryFilter",
@@ -91,7 +107,8 @@ export const CUSTOM_COMPONENTS: readonly CustomComponentDoc[] = [
     {
         name: "CoreDateFilter",
         path: "apps/widgets/core/data-discovery/core-filter/src/app/components/date-filter/date-filter.ts",
-        purpose: "Single datepicker filter child component storing an ISO date or null.",
+        purpose:
+            "Single datepicker filter child component storing an ISO date or null.",
     },
     {
         name: "CoreIndustryFilter",
@@ -101,21 +118,31 @@ export const CUSTOM_COMPONENTS: readonly CustomComponentDoc[] = [
     {
         name: "CoreCompanyFilter",
         path: "apps/widgets/core/data-discovery/core-filter/src/app/components/company-filter/company-filter.ts",
-        purpose: "Company autocomplete and removable chip list filter child component.",
+        purpose:
+            "Company autocomplete and removable chip list filter child component.",
     },
     {
         name: "CoreRatingFilter",
         path: "apps/widgets/core/data-discovery/core-filter/src/app/components/rating-filter/rating-filter.ts",
-        purpose: "Rating toggle filter child component for A, B, and C ratings.",
+        purpose:
+            "Rating toggle filter child component for A, B, and C ratings.",
     },
     {
-        name: "core-filter-state and core-filter-broadcast helpers",
+        name: "CoreFilterSnapshots",
+        path: "apps/widgets/core/data-discovery/core-filter/src/app/components/snapshot-controls/snapshot-controls.ts",
+        purpose:
+            "Snapshot selector and actions with create, delete, and dirty-switch confirmation dialogs.",
+    },
+    {
+        name: "core-filter-state, core-filter-snapshots, and core-filter-broadcast helpers",
         path: "apps/widgets/core/data-discovery/core-filter/src/app/state",
-        purpose: "Pure helpers normalizing persisted filters, cloning updates, and formatting broadcast payloads.",
+        purpose:
+            "Pure helpers normalizing and cloning filters, managing snapshot updates and equality, and formatting broadcast payloads.",
     },
     {
         name: "WidgetContent and WidgetContentFooter",
         path: "libs/widget-frame/src/lib/widget-frame/widget-content.ts",
-        purpose: "Host frame content container and footer projection slot used by the widget shell.",
+        purpose:
+            "Host frame content container and footer projection slot used by the widget shell.",
     },
 ];

@@ -3,11 +3,19 @@ import { signal } from "@angular/core";
 import { InteropService } from "@interop/interop";
 import {
     SharedStateService,
+    WidgetStateService,
+    widgetStateKey,
     type WidgetStateSeed,
 } from "@shared-state/shared-state";
 import CORE_FILTER_METADATA from "../../src/app/constants/core-filter.metadata";
+import { CORE_FILTER_SNAPSHOTS_STATE_KEY } from "../../src/app/constants/core-filter-snapshots.constants";
+import type { CoreFilterSnapshotsState } from "../../src/app/models/core-filter-snapshot.model";
 import type { CoreFilterWidgetState } from "../../src/app/models/core-filter-widget.model";
-import { CORE_FILTER_FIXTURE_STATE } from "./fixtures.mocks";
+import {
+    CORE_FILTER_DIRTY_FIXTURE_SNAPSHOTS,
+    CORE_FILTER_FIXTURE_SNAPSHOTS,
+    CORE_FILTER_FIXTURE_STATE,
+} from "./fixtures.mocks";
 import { coreFilterInteropPublish } from "./spies.mocks";
 
 function createSeededSharedStateService(
@@ -52,16 +60,51 @@ function createSpiedInteropService(): InteropService {
     return service;
 }
 
-export const CORE_FILTER_FIXTURE_PROVIDERS: Provider[] = [
-    {
-        provide: SharedStateService,
-        useValue: createSeededSharedStateService(CORE_FILTER_FIXTURE_STATE),
-    },
-    {
-        provide: InteropService,
-        useValue: createSpiedInteropService(),
-    },
-];
+function createSeededWidgetStateService(
+    snapshots: CoreFilterSnapshotsState,
+): WidgetStateService {
+    const service = new WidgetStateService();
+    service.replace(
+        new Map([
+            [
+                widgetStateKey({
+                    appId: "storybook",
+                    workspaceId: "storybook",
+                    widgetId: `${CORE_FILTER_METADATA.type}-story`,
+                    key: CORE_FILTER_SNAPSHOTS_STATE_KEY,
+                }),
+                { schemaVersion: 1, state: snapshots },
+            ],
+        ]),
+    );
+    return service;
+}
+
+function createFixtureProviders(
+    snapshots: CoreFilterSnapshotsState,
+): Provider[] {
+    return [
+        {
+            provide: SharedStateService,
+            useValue: createSeededSharedStateService(CORE_FILTER_FIXTURE_STATE),
+        },
+        {
+            provide: WidgetStateService,
+            useValue: createSeededWidgetStateService(snapshots),
+        },
+        {
+            provide: InteropService,
+            useValue: createSpiedInteropService(),
+        },
+    ];
+}
+
+export const CORE_FILTER_FIXTURE_PROVIDERS: Provider[] = createFixtureProviders(
+    CORE_FILTER_FIXTURE_SNAPSHOTS,
+);
+
+export const CORE_FILTER_DIRTY_SNAPSHOT_PROVIDERS: Provider[] =
+    createFixtureProviders(CORE_FILTER_DIRTY_FIXTURE_SNAPSHOTS);
 
 export const CORE_FILTER_PENDING_CONTENT_PROVIDERS: Provider[] = [
     {

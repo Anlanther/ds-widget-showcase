@@ -53,11 +53,14 @@ See `libs/widget-kit/instrument/docs/index.md`.
 
 - Filter form widget at `apps/widgets/core/data-discovery/core-filter` with widget type `core-filter`, Nx project `widgets-core-filter`, container `widgets_core_filter`, and display name `Core Filter`.
 - `CoreFilter` is the widget shell; the country, date, industry, company, and rating filter child components live under `src/app/components/`.
-- State is a component-provided `CoreFilterStore` in `src/app/state/core-filter.store.ts` using `PersistedWidgetState<CoreFilterWidgetState>` under local key `filters`, with the host mock seed and default as fallback, schema version `1`, guards and parser in `src/app/models/`, and pure filter helpers in `core-filter-state.ts` and `core-filter-broadcast.ts`.
+- State is a component-provided `CoreFilterStore` in `src/app/state/core-filter.store.ts` using `PersistedWidgetState<CoreFilterWidgetState>` under local key `filters` with schema version `1` and a second `PersistedWidgetState<CoreFilterSnapshotsState>` under local key `snapshots` with schema version `1`, with the host mock seed and default as fallback, guards and parsers in `src/app/models/`, and pure helpers in `core-filter-state.ts`, `core-filter-snapshots.ts`, and `core-filter-broadcast.ts`.
+- Saved snapshots capture active filters per placement, track an active snapshot id and dirty state, use `CoreFilterSnapshots` under `src/app/components/snapshot-controls/` with create, switch, update, delete, and detach confirmations, and hide controls in host dialogs or when `saveStates` feature access is disabled or read denied.
+- `core-filter.metadata.ts` declares `features: [{ key: "saveStates", ... }]`, `hostContractRange: "^2.1.0"`, and `stateSchemaVersion: 2`; the backend enforces `core-filter` `snapshots` state create, read, update, and delete permissions through `tools/local-backend/features/widget-features.mjs`.
 - The company autocomplete uses a reactive `FormControl` to clear the input after each selection and `minLength` 1 on autocompletes so suggestions do not reopen on refocus.
 - Broadcast filters publishes an `InteropMessageType.Info` summary through `injectInterop()` and emits a `notify` host action.
 - Date filtering uses `DsDatepicker` from `@design-system/pickers`, whose date parsing and formatting goes through `DateService`.
-- Widget-local Playwright coverage lives in `apps/widgets/core/data-discovery/core-filter/tests/core-filter.spec.ts` and runs with `npx nx run widgets-core-filter:e2e`.
+- Widget-local Playwright coverage lives in `apps/widgets/core/data-discovery/core-filter/tests/core-filter.spec.ts` and runs with `npx nx run widgets-core-filter:e2e`; it covers filter editing and snapshot create, switch, update, delete, and validation flows.
+- Storybook stories include saved snapshot, dirty snapshot, feature disabled, feature read-only, and host readOnly states using seeded `WidgetStateService` fixtures and host `features` inputs.
 
 ### Core Grid
 
