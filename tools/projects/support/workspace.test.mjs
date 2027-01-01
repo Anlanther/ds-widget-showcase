@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { fileExists, releaseFileExists } from "./release-paths.mjs";
+import { fileExists, releaseFileExists } from "./workspace.mjs";
 
 test("checks workspace files and release descriptors", () => {
     const root = mkdtempSync(path.join(os.tmpdir(), "release-paths-"));

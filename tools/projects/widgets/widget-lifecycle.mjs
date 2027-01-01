@@ -1,24 +1,24 @@
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { DateService } from "../../date-service.mjs";
-import { isNonEmptyString, isRecord } from "../../shared/validation/validation.mjs";
+import {
+    isNonEmptyString,
+    isRecord,
+} from "../../shared/validation/validation.mjs";
+import {
+    DEFAULT_WORKSPACE_ROOT,
+    isKebabCase,
+    parseJson,
+} from "../support/workspace.mjs";
 
-export const DEFAULT_WORKSPACE_ROOT = path.resolve(
-    path.dirname(fileURLToPath(import.meta.url)),
-    "../../..",
-);
-
+export { DEFAULT_WORKSPACE_ROOT };
 export const WIDGET_LIFECYCLE_STATUSES = [
     "experimental",
     "active",
     "deprecated",
     "retired",
 ];
-
 export const WIDGET_DISPOSITIONS = ["replace", "merge", "remove"];
-
-const KEBAB_CASE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const STATUS_SET = new Set(WIDGET_LIFECYCLE_STATUSES);
 const DISPOSITION_SET = new Set(WIDGET_DISPOSITIONS);
@@ -46,9 +46,7 @@ function validateDisposition(value, status, errors) {
         );
         return;
     }
-    const kind = value["kind"];
-    const targetWidgetType = value["targetWidgetType"];
-    const targetDate = value["targetDate"];
+    const { kind, targetWidgetType, targetDate } = value;
     if (typeof kind !== "string" || !DISPOSITION_SET.has(kind)) {
         errors.push(
             "lifecycle.disposition.kind must be replace, merge or remove.",
@@ -63,7 +61,7 @@ function validateDisposition(value, status, errors) {
         }
     } else if (
         !isNonEmptyString(targetWidgetType) ||
-        !KEBAB_CASE.test(targetWidgetType)
+        !isKebabCase(targetWidgetType)
     ) {
         errors.push(
             "lifecycle.disposition.targetWidgetType must be a widget type for replace or merge.",
@@ -75,35 +73,32 @@ function validateDisposition(value, status, errors) {
 }
 
 export function validateWidgetLifecycleRecord(record, fileName) {
-    const errors = [];
     if (!isRecord(record)) {
         return ["Widget lifecycle record must be a JSON object."];
     }
-    if (record["schemaVersion"] !== 1) {
-        errors.push("schemaVersion must be 1.");
-    }
-    const widgetType = record["widgetType"];
-    if (!isNonEmptyString(widgetType) || !KEBAB_CASE.test(widgetType)) {
+    const errors = [];
+    if (record.schemaVersion !== 1) errors.push("schemaVersion must be 1.");
+    const { widgetType, lifecycle } = record;
+    if (!isNonEmptyString(widgetType) || !isKebabCase(widgetType)) {
         errors.push("widgetType must be a kebab-case string.");
     } else if (fileName !== `${widgetType}.json`) {
         errors.push(`fileName must be ${widgetType}.json.`);
     }
-    const lifecycle = record["lifecycle"];
     if (!isRecord(lifecycle)) {
         errors.push("lifecycle must be an object.");
         return errors;
     }
-    const status = lifecycle["status"];
+    const status = lifecycle.status;
     if (typeof status !== "string" || !STATUS_SET.has(status)) {
         errors.push(
             `lifecycle.status must be one of ${WIDGET_LIFECYCLE_STATUSES.join(", ")}.`,
         );
     }
-    if (lifecycle["since"] !== undefined && !validDate(lifecycle["since"])) {
+    if (lifecycle.since !== undefined && !validDate(lifecycle.since)) {
         errors.push("lifecycle.since must use YYYY-MM-DD.");
     }
-    if (lifecycle["reviewBy"] !== undefined) {
-        if (!validDate(lifecycle["reviewBy"])) {
+    if (lifecycle.reviewBy !== undefined) {
+        if (!validDate(lifecycle.reviewBy)) {
             errors.push("lifecycle.reviewBy must use YYYY-MM-DD.");
         }
     } else if (
@@ -115,14 +110,11 @@ export function validateWidgetLifecycleRecord(record, fileName) {
             "lifecycle.reviewBy is required unless the widget is retired.",
         );
     }
-    if (
-        lifecycle["notes"] !== undefined &&
-        typeof lifecycle["notes"] !== "string"
-    ) {
+    if (lifecycle.notes !== undefined && typeof lifecycle.notes !== "string") {
         errors.push("lifecycle.notes must be a string.");
     }
     if (typeof status === "string" && STATUS_SET.has(status)) {
-        validateDisposition(lifecycle["disposition"], status, errors);
+        validateDisposition(lifecycle.disposition, status, errors);
     }
     return errors;
 }
@@ -143,22 +135,20 @@ export function readWidgetLifecycleRegistry(
         .readdirSync(directory)
         .filter((name) => name.endsWith(".json"))
         .sort()) {
-        const filePath = path.join(directory, fileName);
-        let record;
-        try {
-            record = JSON.parse(fs.readFileSync(filePath, "utf8"));
-        } catch (error) {
-            errors.push(
-                `configuration/widgets/${fileName} is not valid JSON: ${error instanceof Error ? error.message : String(error)}`,
-            );
-            continue;
-        }
-        const recordErrors = validateWidgetLifecycleRecord(record, fileName);
-        for (const error of recordErrors) {
-            errors.push(`configuration/widgets/${fileName}: ${error}`);
-        }
+        const label = `configuration/widgets/${fileName}`;
+        const parsed = parseJson(
+            fs.readFileSync(path.join(directory, fileName), "utf8"),
+            label,
+        );
+        errors.push(...parsed.errors);
+        if (parsed.value === undefined) continue;
+        const recordErrors = validateWidgetLifecycleRecord(
+            parsed.value,
+            fileName,
+        );
+        errors.push(...recordErrors.map((error) => `${label}: ${error}`));
         if (recordErrors.length === 0) {
-            records.set(record.widgetType, record);
+            records.set(parsed.value.widgetType, parsed.value);
         }
     }
     return { records, errors };
@@ -183,11 +173,8 @@ export function validateWidgetLifecycle(inventory, records) {
             );
             continue;
         }
-        const lifecycle = record.lifecycle;
-        const disposition = lifecycle.disposition;
-        if (!disposition || !disposition.targetWidgetType) {
-            continue;
-        }
+        const disposition = record.lifecycle.disposition;
+        if (!disposition || !disposition.targetWidgetType) continue;
         if (disposition.targetWidgetType === widgetType) {
             errors.push(
                 `configuration/widgets/${widgetType}.json: disposition target cannot reference the widget itself.`,

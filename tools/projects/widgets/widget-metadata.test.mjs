@@ -3,7 +3,11 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { readMetadataFromConstants } from "./widget-metadata.mjs";
+import {
+    applyMetadataDefaults,
+    readMetadataFromConstants,
+    validateMetadataLiterals,
+} from "./widget-metadata.mjs";
 
 function withConstants(files, callback) {
     const root = mkdtempSync(path.join(os.tmpdir(), "widget-metadata-"));

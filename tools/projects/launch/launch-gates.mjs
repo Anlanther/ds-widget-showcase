@@ -1,21 +1,20 @@
-import fs from "node:fs";
-import path from "node:path";
 import { isRecord } from "../../shared/validation/validation.mjs";
 import {
-    validateGateEntries,
-    validateRequiredGateDeclarations,
-    validateRequiredGateEvidence,
-} from "./launch-gate-rules.mjs";
-import { validateEvidenceEntries } from "./launch-evidence-rules.mjs";
+    fileExists as workspaceFileExists,
+    readJsonFile,
+    releaseFileExists as workspaceReleaseFileExists,
+} from "../support/workspace.mjs";
 import {
     validateApprovedProjects,
+    validateEvidenceEntries,
+    validateGateEntries,
     validateProductionOnboarding,
     validateProductionSupport,
-} from "./production-onboarding-rules.mjs";
-import {
-    fileExists as workspaceFileExists,
-    releaseFileExists as workspaceReleaseFileExists,
-} from "../records/release-paths.mjs";
+    validateRequiredGateDeclarations,
+    validateRequiredGateEvidence,
+} from "./launch-rules.mjs";
+
+const RECORD_PATH = "configuration/launch-gates.json";
 
 export function validateLaunchGatesRecord(
     record,
@@ -26,19 +25,16 @@ export function validateLaunchGatesRecord(
         releaseFileExists = workspaceReleaseFileExists,
     } = {},
 ) {
-    if (!isRecord(record)) {
+    if (!isRecord(record))
         return ["Launch gates record must be a JSON object."];
-    }
     const errors = [];
-    if (record["schemaVersion"] !== 1) {
-        errors.push("schemaVersion must be 1.");
-    }
+    if (record.schemaVersion !== 1) errors.push("schemaVersion must be 1.");
     const onboarding = validateProductionOnboarding(
-        record["productionOnboarding"],
+        record.productionOnboarding,
     );
     errors.push(...onboarding.errors);
     const root = workspaceRoot ?? ".";
-    const gateResult = validateGateEntries(record["gates"], {
+    const gateResult = validateGateEntries(record.gates, {
         workspaceRoot: root,
         fileExists,
     });
@@ -46,11 +42,11 @@ export function validateLaunchGatesRecord(
     errors.push(
         ...validateRequiredGateDeclarations(
             onboarding.requiredGates,
-            record["gates"],
+            record.gates,
             gateResult.gateIds,
         ),
     );
-    const evidenceResult = validateEvidenceEntries(record["pilotEvidence"], {
+    const evidenceResult = validateEvidenceEntries(record.pilotEvidence, {
         gateIds: gateResult.gateIds,
         workspaceRoot: root,
         registry,
@@ -78,33 +74,15 @@ export function validateLaunchGatesRecord(
 }
 
 export function readLaunchGates(workspaceRoot, { registry } = {}) {
-    const filePath = path.join(
-        workspaceRoot,
-        "configuration",
-        "launch-gates.json",
-    );
-    if (!fs.existsSync(filePath)) {
-        return {
-            launchGates: undefined,
-            errors: ["configuration/launch-gates.json is missing."],
-        };
-    }
-    let launchGates;
-    try {
-        launchGates = JSON.parse(fs.readFileSync(filePath, "utf8"));
-    } catch (error) {
-        return {
-            launchGates: undefined,
-            errors: [
-                `configuration/launch-gates.json is not valid JSON: ${error instanceof Error ? error.message : String(error)}`,
-            ],
-        };
+    const result = readJsonFile(workspaceRoot, RECORD_PATH);
+    if (result.errors.length > 0) {
+        return { launchGates: undefined, errors: result.errors };
     }
     return {
-        launchGates,
-        errors: validateLaunchGatesRecord(launchGates, {
+        launchGates: result.value,
+        errors: validateLaunchGatesRecord(result.value, {
             workspaceRoot,
             registry,
-        }).map((error) => `configuration/launch-gates.json: ${error}`),
+        }).map((error) => `${RECORD_PATH}: ${error}`),
     };
 }
