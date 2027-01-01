@@ -6,9 +6,3 @@ export const FEATURES: readonly string[] = [
     "Selected chart mode persists per placement and per-mode chart state persists through ChartStateController.",
     "Optional host dialog context scopes chart data and labels the context readout without affecting workspace placements.",
 ];
-
-export const FEATURES_SECTION = [
-    "## Features",
-    "",
-    ...FEATURES.map((feature) => `- ${feature}`),
-].join("\n");

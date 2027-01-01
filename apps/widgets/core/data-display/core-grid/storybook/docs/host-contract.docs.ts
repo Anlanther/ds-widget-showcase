@@ -5,9 +5,3 @@ export const HOST_CONTRACT: readonly string[] = [
     "Interop: cell broadcasts publish InteropMessageType.CoreDemo with a core.demo.v1 CoreDemoPayload.",
     "State: editable and server grid state persist through WidgetStateService using gridStateKey per placement.",
 ];
-
-export const HOST_CONTRACT_SECTION = [
-    "## Host contract",
-    "",
-    ...HOST_CONTRACT.map((item) => `- ${item}`),
-].join("\n");

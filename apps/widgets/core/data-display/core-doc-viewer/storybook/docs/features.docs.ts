@@ -6,9 +6,3 @@ export const FEATURES: readonly string[] = [
     "Shows explicit empty and invalid source states when dialog context is absent or unsafe.",
     "Shows a fallback hint because sites can refuse framing through X-Frame-Options or CSP.",
 ];
-
-export const FEATURES_SECTION = [
-    "## Features",
-    "",
-    ...FEATURES.map((feature) => `- ${feature}`),
-].join("\n");

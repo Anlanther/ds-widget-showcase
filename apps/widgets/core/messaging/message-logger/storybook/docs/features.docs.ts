@@ -5,9 +5,3 @@ export const FEATURES: readonly string[] = [
     "Displays an explicit empty state when no messages have been observed yet.",
     "Does not publish messages, so it never filters self echoes.",
 ];
-
-export const FEATURES_SECTION = [
-    "## Features",
-    "",
-    ...FEATURES.map((feature) => `- ${feature}`),
-].join("\n");

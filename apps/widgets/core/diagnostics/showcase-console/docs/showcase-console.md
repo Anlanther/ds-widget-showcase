@@ -71,7 +71,7 @@ The admin persona opens apps from the Apps directory, and future restricted pers
 ## Storybook
 
 Widget Storybook files live under [storybook](../storybook/) and render the real `ShowcaseConsole` with `WidgetStoryHost` from `@workspace/storybook`.
-[storybook/docs](../storybook/docs/index.ts) splits the widget documentation markdown into section files composed by `index.ts`.
+[storybook/docs](../storybook/docs/index.ts) splits the widget documentation content into section files composed by `index.ts` with `buildWidgetStoryDocs` from `@workspace/storybook`.
 [storybook/mocks](../storybook/mocks/index.ts) splits story args, presets, fixture host command and host access handlers, deferred and failing providers, the open-app play helper, and the Actions spies into concept files re-exported through `index.ts`.
 [showcase-console.stories.ts](../storybook/showcase-console.stories.ts) surfaces the widget under `Widgets/Core/Diagnostics/Showcase Console` with global autodocs, a `ResizableWidgetFrame` story, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, `MobileViewport`, `LoadingWorkspace`, `LoadingWindow`, `LoadingPreview`, `LoadingContent`, `MockData`, `ErrorWorkspace`, `ErrorWindow`, `ContentError`, and `ActionError` stories.
 `ResizableWidgetFrame` exposes pixel `frameWidth` and `frameHeight` controls, a canvas drag-resize handle, independent `cols` and `rows` controls for the frame header size readout, and frame chrome controls so the disconnected warning banner, disabled controls, and stacked sections can be inspected at different frame sizes.

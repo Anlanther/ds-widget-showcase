@@ -4,9 +4,3 @@ export const FEATURES: readonly string[] = [
     "Publishes createInteropMessage(type, { text }) on the app channel and clears the draft.",
     "Emits a notify host action after sending and records the last sent label and sent count.",
 ];
-
-export const FEATURES_SECTION = [
-    "## Features",
-    "",
-    ...FEATURES.map((feature) => `- ${feature}`),
-].join("\n");

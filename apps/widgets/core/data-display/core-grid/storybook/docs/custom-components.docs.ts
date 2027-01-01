@@ -1,4 +1,4 @@
-import type { CustomComponentDoc } from "./types";
+import type { CustomComponentDoc } from "@workspace/storybook";
 
 export const CUSTOM_COMPONENTS: readonly CustomComponentDoc[] = [
     {
@@ -57,17 +57,3 @@ export const CUSTOM_COMPONENTS: readonly CustomComponentDoc[] = [
         purpose: "Shared toolkit controllers for pending edits, server paging, and persisted grid state.",
     },
 ];
-
-function buildCustomTable(rows: readonly CustomComponentDoc[]): string {
-    const header = "| Component | Path | Purpose |\n| --- | --- | --- |";
-    const body = rows
-        .map((row) => `| ${row.name} | \`${row.path}\` | ${row.purpose} |`)
-        .join("\n");
-    return `${header}\n${body}`;
-}
-
-export const CUSTOM_COMPONENTS_SECTION = [
-    "## Custom components",
-    "",
-    buildCustomTable(CUSTOM_COMPONENTS),
-].join("\n");

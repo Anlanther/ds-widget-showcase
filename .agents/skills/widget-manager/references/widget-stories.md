@@ -13,8 +13,6 @@ apps/widgets/<domain>/<widget-group>/<widget>/
     tsconfig.json
     docs/
       index.ts
-      types.ts
-      what-it-is.docs.ts
       features.docs.ts
       design-system-components.docs.ts
       custom-components.docs.ts
@@ -34,19 +32,19 @@ apps/widgets/<domain>/<widget-group>/<widget>/
 - Split widget mocks by concept under `storybook/mocks/` and import them through `storybook/mocks/index.ts` from stories with `from "./mocks"`.
     - `story-args.mocks.ts`: story presets and the `create<Widget>StoryArgs()` factory backed by `createWidgetStoryHostArgs`.
     - `spies.mocks.ts`: `fn()` Actions spies for host actions, frame retry, interop, host commands, and service requests.
-    - `fixtures.mocks.ts`: fixture data, dialog contexts, and pure fixture helpers.
-    - `providers.mocks.ts`: fixture, pending, deferred, and failing Angular provider overrides and their service stubs.
-    - `play.mocks.ts`: Storybook play helpers when the widget has interactions to exercise.
+    - `fixtures.mocks.ts`: fixture data, dialog contexts, and pure fixture helpers; reuse public service fixture factories such as `createMockDemoOrders()` and `createMockQuotes()` when available instead of copying fixtures.
+    - `providers.mocks.ts`: fixture, pending, deferred, and failing Angular provider overrides and their service stubs; use `interopFixtureProvider` from `@interop/storybook` for interop stubs.
+    - `play.mocks.ts`: Storybook play helpers built on `waitForTestId`, `clickTestId`, `fillInputTestId`, and `clickText` from `@workspace/storybook` when the widget has interactions to exercise.
     - `index.ts`: barrel that re-exports every mocks file and is the only mocks import path stories use.
-- Split widget documentation markdown by section under `storybook/docs/` and import the composed markdown through `storybook/docs/index.ts` with `from "./docs"`.
-    - `what-it-is.docs.ts`, `features.docs.ts`, `design-system-components.docs.ts`, `custom-components.docs.ts`, `host-contract.docs.ts`, and `story-guide.docs.ts` each build one section from structured constants.
-    - `types.ts` holds the shared docs interfaces and `index.ts` composes the sections into the exported widget documentation markdown.
+- Split widget documentation content by section under `storybook/docs/` and import the composed markdown through `storybook/docs/index.ts` with `from "./docs"`.
+    - `features.docs.ts`, `design-system-components.docs.ts`, `custom-components.docs.ts`, `host-contract.docs.ts`, and `story-guide.docs.ts` export only structured content arrays and import doc interfaces from `@workspace/storybook`.
+    - `index.ts` composes the sections with `buildWidgetStoryDocs` from `@workspace/storybook`, which derives the What it is section from widget metadata and renders the tables.
     - `index.ts` exports the final markdown for `parameters.docs.description.component`.
 - The shared catalog discovers `apps/widgets/**/storybook/**/*.@(mdx|stories.@(js|jsx|ts|tsx))` through `libs/design-system/ui/.storybook/main.ts` and compiles widget story files, mocks, and docs through `libs/design-system/ui/.storybook/tsconfig.json`.
 
-## Shared helper
+## Shared helpers
 
-Import `WidgetStoryHost`, `createWidgetStoryHostArgs`, `createWidgetStoryHostInputs`, `widgetStoryArgTypes`, and `WidgetStoryHostArgs` from `@workspace/storybook`.
+Import `WidgetStoryHost`, `createWidgetStoryHostArgs`, `createWidgetStoryHostInputs`, `widgetStoryArgTypes`, `WidgetStoryHostArgs`, `buildWidgetStoryDocs`, and the doc interfaces `DesignSystemComponentDoc`, `CustomComponentDoc`, `StoryGuideEntry`, and `WidgetStoryDocsContent`, plus the interaction helpers `waitForTestId`, `clickTestId`, `fillInputTestId`, and `clickText`, from `@workspace/storybook`.
 
 `libs/widget-frame/storybook/widget-story-host.ts` provides:
 
@@ -58,6 +56,13 @@ Import `WidgetStoryHost`, `createWidgetStoryHostArgs`, `createWidgetStoryHostInp
 The frame supports pixel `frameWidth` and `frameHeight`, viewport clamping through `max-width: 100%`, and a CSS drag-resize handle.
 `cols` and `rows` control the frame header size readout independently of the pixel size.
 Per-widget stories focus on content, metadata frame defaults, sizing, and dialog context; exhaustive frame chrome behavior stays in `libs/widget-frame/src/lib/widget-frame/widget-frame.stories.ts`.
+
+`libs/widget-frame/storybook/widget-story-docs.ts` provides `buildWidgetStoryDocs`, which composes `# <name>`, `## What it is`, `## Features`, `## Design system components`, `## Custom components`, `## Host contract`, and `## Story guide` from widget metadata and the `storybook/docs/` content files.
+`libs/widget-frame/storybook/widget-story-interactions.ts` provides the shared play helpers `waitForTestId`, `clickTestId` with optional `requireEnabled`, `fillInputTestId`, and `clickText`; widget `play.mocks.ts` files call these instead of duplicating waits and `fireEvent` calls.
+
+`libs/interop/storybook/` provides `createInteropFixtureService` and `interopFixtureProvider` through `@interop/storybook`.
+Messaging widgets build fixture, pending, and failing `InteropService` providers with `interopFixtureProvider({ messages, deliver, pending, onSubscribe, onPublish })`, passing their `storybook/mocks/spies.mocks.ts` spies as `onSubscribe` and `onPublish`.
+Story fixtures for shared demo services use their public fixture factories, for example `createMockDemoOrders()` from `@core-demo-service/core-demo-service` and `createMockInstruments()` and `createMockQuotes()` from `@instrument-service/instrument-service`.
 
 ## Story file
 
@@ -136,6 +141,13 @@ Start each widget with a `ResizableWidgetFrame` story using the metadata default
 - `Manageable`: `manageable: true` showing edit and remove actions.
 - `MobileViewport`: `mobilePortrait` viewport preset with a viewport-fitting width.
 - `DialogContext`: for dialog-aware widgets, use `variant: "window"` with seeded identifiers in `dialogContext` so the widget renders its dialog context readout and scoped data.
+- `LoadingWorkspace`, `LoadingWindow`, `LoadingPreview`: frame `loading: true` in the `workspace`, `window`, and `preview` variants.
+- `LoadingContent`: a deterministic pending or deferred service stub from `providers.mocks.ts` so the widget's own `ds-empty-state` loading state renders the loading copy from `docs/loading-states.md`.
+- `LoadingAction`: only for widgets with an in-flight action, such as Core Grid save or paging and chat sending, using a deferred service stub.
+- `MockData`: realistic fixture data from the widget mock services with every host intent and content output wired to `fn()` spies in `spies.mocks.ts` so interactions appear in the Actions panel.
+- `ErrorWorkspace`, `ErrorWindow`: frame `error` state with `showRetry` wired to an `fn()` spy.
+- `ContentError`: a failing service override from `providers.mocks.ts` with Retry wired.
+- `ActionError`: only for widgets with a failure path.
 
 Widget content host actions appear in the Actions panel through the `storybook/mocks/spies.mocks.ts` spy.
 Do not add actions assertions in stories when existing widget-local or showcase Playwright suites already cover the behavior.

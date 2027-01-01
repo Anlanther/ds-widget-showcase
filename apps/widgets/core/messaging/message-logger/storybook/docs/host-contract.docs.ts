@@ -5,9 +5,3 @@ export const HOST_CONTRACT: readonly string[] = [
     "Interop: never publishes messages.",
     "State: keeps logged entries only in component signals with no persisted widget state.",
 ];
-
-export const HOST_CONTRACT_SECTION = [
-    "## Host contract",
-    "",
-    ...HOST_CONTRACT.map((item) => `- ${item}`),
-].join("\n");

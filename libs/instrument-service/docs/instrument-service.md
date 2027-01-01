@@ -16,6 +16,8 @@ Models exported from `@instrument-service/instrument-service`:
 - `AssetClass` - `"equities"`, `"fixedIncome"`, `"multiAsset"`, `"derivatives"`, or `"cash"`.
 - `InstrumentStatus` - `"active"`, `"halted"`, or `"delisted"`.
 - `InstrumentQuery` - optional search, type, asset class, currency, exchange, and status filters.
+- `createMockInstruments()` - returns a fresh copy of the instrument fixtures for Storybook story fixtures and test setup without awaiting the mock latency.
+- `createMockQuotes()` - returns a fresh copy of the quote fixtures for Storybook story fixtures and test setup without awaiting the mock latency.
 
 `InstrumentService` (`@Service()` singleton):
 

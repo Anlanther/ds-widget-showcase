@@ -5,9 +5,3 @@ export const HOST_CONTRACT: readonly string[] = [
     "Interop: never publishes messages.",
     "State: subscriptions and up to 40 received messages persist under widget state key state with schema version 1.",
 ];
-
-export const HOST_CONTRACT_SECTION = [
-    "## Host contract",
-    "",
-    ...HOST_CONTRACT.map((item) => `- ${item}`),
-].join("\n");

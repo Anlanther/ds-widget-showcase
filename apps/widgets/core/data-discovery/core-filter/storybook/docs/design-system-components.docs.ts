@@ -1,4 +1,4 @@
-import type { DesignSystemComponentDoc } from "./types";
+import type { DesignSystemComponentDoc } from "@workspace/storybook";
 
 export const DESIGN_SYSTEM_COMPONENTS: readonly DesignSystemComponentDoc[] = [
     {
@@ -67,20 +67,3 @@ export const DESIGN_SYSTEM_COMPONENTS: readonly DesignSystemComponentDoc[] = [
         selector: "ds-datepicker",
     },
 ];
-
-function buildComponentTable(rows: readonly DesignSystemComponentDoc[]): string {
-    const header = "| Package | Class | Selector |\n| --- | --- | --- |";
-    const body = rows
-        .map(
-            (row) =>
-                `| \`${row.packageName}\` | \`${row.className}\` | \`${row.selector}\` |`,
-        )
-        .join("\n");
-    return `${header}\n${body}`;
-}
-
-export const DESIGN_SYSTEM_COMPONENTS_SECTION = [
-    "## Design system components",
-    "",
-    buildComponentTable(DESIGN_SYSTEM_COMPONENTS),
-].join("\n");

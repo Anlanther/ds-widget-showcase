@@ -55,7 +55,7 @@ It is an independent Module Federation remote under `apps/widgets/core/messaging
 ## Storybook
 
 Widget Storybook files live under [storybook](../storybook/) and render the real `ReceiveMessage` with `WidgetStoryHost` from `@workspace/storybook`.
-[storybook/docs](../storybook/docs/index.ts) splits the widget documentation markdown into section files composed by `index.ts`.
+[storybook/docs](../storybook/docs/index.ts) splits the widget documentation content into section files composed by `index.ts` with `buildWidgetStoryDocs` from `@workspace/storybook`.
 [storybook/mocks](../storybook/mocks/index.ts) splits story args, presets, fixture interop messages, pending and failing interop providers, and the Actions spies into concept files re-exported through `index.ts`.
 [receive-message.stories.ts](../storybook/receive-message.stories.ts) surfaces the widget under `Widgets/Core/Messaging/Receive Message` with global autodocs, a `ResizableWidgetFrame` story, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, `MobileViewport`, `LoadingWorkspace`, `LoadingWindow`, `LoadingPreview`, `LoadingContent`, `MockData`, `ErrorWorkspace`, `ErrorWindow`, and `ContentError` stories.
 `ResizableWidgetFrame` exposes pixel `frameWidth` and `frameHeight` controls, a canvas drag-resize handle, independent `cols` and `rows` controls for the frame header size readout, and frame chrome controls so type chips, toolbar wrapping, and message scrolling can be inspected at different frame sizes.

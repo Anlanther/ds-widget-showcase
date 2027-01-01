@@ -6,9 +6,3 @@ export const FEATURES: readonly string[] = [
     "Column definition and column visibility controls backed by persisted grid state per placement.",
     "Action cell broadcasts structured interop messages and row clicks open core-chart in a host-owned dialog.",
 ];
-
-export const FEATURES_SECTION = [
-    "## Features",
-    "",
-    ...FEATURES.map((feature) => `- ${feature}`),
-].join("\n");

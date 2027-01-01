@@ -1,25 +1,29 @@
-import { CUSTOM_COMPONENTS_SECTION } from "./custom-components.docs";
-import { DESIGN_SYSTEM_COMPONENTS_SECTION } from "./design-system-components.docs";
-import { FEATURES_SECTION } from "./features.docs";
-import { HOST_CONTRACT_SECTION } from "./host-contract.docs";
-import { STORY_GUIDE_SECTION } from "./story-guide.docs";
-import { WHAT_IT_IS_SECTION } from "./what-it-is.docs";
+import { buildWidgetStoryDocs } from "@workspace/storybook";
+import CORE_CHAT_WIDGET_METADATA from "../../src/app/constants/core-chat.metadata";
+import { CUSTOM_COMPONENTS } from "./custom-components.docs";
+import { DESIGN_SYSTEM_COMPONENTS } from "./design-system-components.docs";
+import { FEATURES } from "./features.docs";
+import { HOST_CONTRACT } from "./host-contract.docs";
+import { STORY_GUIDE } from "./story-guide.docs";
 
 export * from "./custom-components.docs";
 export * from "./design-system-components.docs";
 export * from "./features.docs";
 export * from "./host-contract.docs";
 export * from "./story-guide.docs";
-export * from "./types";
-export * from "./what-it-is.docs";
+export type {
+    CustomComponentDoc,
+    DesignSystemComponentDoc,
+    StoryGuideEntry,
+} from "@workspace/storybook";
 
-export const CORE_CHAT_STORY_DOCS = [
-    WHAT_IT_IS_SECTION,
-    FEATURES_SECTION,
-    DESIGN_SYSTEM_COMPONENTS_SECTION,
-    CUSTOM_COMPONENTS_SECTION,
-    HOST_CONTRACT_SECTION,
-    STORY_GUIDE_SECTION,
-].join("\n\n");
+export const CORE_CHAT_STORY_DOCS = buildWidgetStoryDocs({
+    metadata: CORE_CHAT_WIDGET_METADATA,
+    features: FEATURES,
+    designSystemComponents: DESIGN_SYSTEM_COMPONENTS,
+    customComponents: CUSTOM_COMPONENTS,
+    hostContract: HOST_CONTRACT,
+    storyGuide: STORY_GUIDE,
+});
 
 export default CORE_CHAT_STORY_DOCS;

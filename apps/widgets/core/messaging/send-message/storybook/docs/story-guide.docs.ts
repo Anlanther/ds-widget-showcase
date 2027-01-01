@@ -1,4 +1,4 @@
-import type { StoryGuideEntry } from "./types";
+import type { StoryGuideEntry } from "@workspace/storybook";
 
 export const STORY_GUIDE: readonly StoryGuideEntry[] = [
     {
@@ -34,13 +34,3 @@ export const STORY_GUIDE: readonly StoryGuideEntry[] = [
         description: "The sender has no content error path; a pending interop stub renders the form.",
     },
 ];
-
-export const STORY_GUIDE_SECTION = [
-    "## Story guide",
-    "",
-    "| Story | Purpose |",
-    "| --- | --- |",
-    ...STORY_GUIDE.map(
-        (story) => `| \`${story.name}\` | ${story.description} |`,
-    ),
-].join("\n");

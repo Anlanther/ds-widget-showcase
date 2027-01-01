@@ -5,9 +5,3 @@ export const HOST_CONTRACT: readonly string[] = [
     "Interop: the widget declares no published or subscribed message types; streaming uses ChatService through CoreChatStore.",
     "Transport: CoreChatStore implements ChatTransport and provideWkChatTransport so shared chat components render widget state.",
 ];
-
-export const HOST_CONTRACT_SECTION = [
-    "## Host contract",
-    "",
-    ...HOST_CONTRACT.map((item) => `- ${item}`),
-].join("\n");

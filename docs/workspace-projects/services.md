@@ -42,7 +42,7 @@ Key paths:
 - `libs/core-demo-service/src/index.ts` - public API entry point.
 - `libs/core-demo-service/src/lib/core-demo-service.ts` - `CoreDemoService` async mock methods and signals.
 - `libs/core-demo-service/src/lib/core-demo-service.types.ts` - public order, query, and status update types.
-- `libs/core-demo-service/src/lib/internal/mock-demo-orders.ts` - demo order fixture data.
+- `libs/core-demo-service/src/lib/internal/mock-demo-orders.ts` - demo order fixture data and the `createMockDemoOrders()` fixture factory exported for story fixtures.
 - `libs/core-demo-service/src/lib/internal/mock-response.ts` - shared 1 to 3 second simulated latency helper.
 - `libs/core-demo-service/docs/core-demo-service.md` - API overview, HttpClient usage, and widget examples.
 - `tsconfig.base.json` - defines the `@core-demo-service/core-demo-service` path alias to `libs/core-demo-service/src/index.ts`.
@@ -79,7 +79,7 @@ Key paths:
 - `libs/instrument-service/src/index.ts` - public API entry point.
 - `libs/instrument-service/src/lib/instrument-service.ts` - `InstrumentService` async mock methods and signals.
 - `libs/instrument-service/src/lib/instrument-service.types.ts` - public instrument, quote, query, and enum types.
-- `libs/instrument-service/src/lib/internal/mock-instruments.ts` - instrument and quote fixture data.
+- `libs/instrument-service/src/lib/internal/mock-instruments.ts` - instrument and quote fixture data and the `createMockInstruments()` and `createMockQuotes()` fixture factories exported for story fixtures.
 - `libs/instrument-service/src/lib/internal/mock-response.ts` - shared 1 to 3 second simulated latency helper.
 - `libs/instrument-service/docs/instrument-service.md` - API overview, HttpClient usage, and widget examples.
 - `tsconfig.base.json` - defines the `@instrument-service/instrument-service` path alias to `libs/instrument-service/src/index.ts`.

@@ -6,9 +6,3 @@ export const FEATURES: readonly string[] = [
     "Broadcast filters publishes an InteropMessageType.Info summary on the app channel and emits a notify host action.",
     "Persisted filter state survives reload through PersistedWidgetState with host seed and default fallback.",
 ];
-
-export const FEATURES_SECTION = [
-    "## Features",
-    "",
-    ...FEATURES.map((feature) => `- ${feature}`),
-].join("\n");

@@ -5,9 +5,3 @@ export const HOST_CONTRACT: readonly string[] = [
     "Interop: no published or subscribed message types.",
     "Dialog context: url is required; optional title and kind (pdf or web) refine the source.",
 ];
-
-export const HOST_CONTRACT_SECTION = [
-    "## Host contract",
-    "",
-    ...HOST_CONTRACT.map((item) => `- ${item}`),
-].join("\n");

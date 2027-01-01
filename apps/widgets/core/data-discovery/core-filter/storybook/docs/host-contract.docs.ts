@@ -5,9 +5,3 @@ export const HOST_CONTRACT: readonly string[] = [
     "State: filter state persists under widget state key filters with schema version 1, using host seed and default fallback.",
     "Dialog context: not consumed; the widget is workspace-oriented.",
 ];
-
-export const HOST_CONTRACT_SECTION = [
-    "## Host contract",
-    "",
-    ...HOST_CONTRACT.map((item) => `- ${item}`),
-].join("\n");

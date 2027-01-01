@@ -1,4 +1,4 @@
-import type { StoryGuideEntry } from "./types";
+import type { StoryGuideEntry } from "@workspace/storybook";
 
 export const STORY_GUIDE: readonly StoryGuideEntry[] = [
     {
@@ -38,13 +38,3 @@ export const STORY_GUIDE: readonly StoryGuideEntry[] = [
         description: "Invalid source context renders the danger source unavailable state.",
     },
 ];
-
-export const STORY_GUIDE_SECTION = [
-    "## Story guide",
-    "",
-    "| Story | Purpose |",
-    "| --- | --- |",
-    ...STORY_GUIDE.map(
-        (story) => `| \`${story.name}\` | ${story.description} |`,
-    ),
-].join("\n");

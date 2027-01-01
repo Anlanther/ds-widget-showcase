@@ -5,9 +5,3 @@ export const HOST_CONTRACT: readonly string[] = [
     "Dialog context: optional orderId, reference, instrumentId, and symbol values label the readout and scope orders and quotes.",
     "State: mode persists under the widget state key state and chart view state persists with chartStateKey per chart id.",
 ];
-
-export const HOST_CONTRACT_SECTION = [
-    "## Host contract",
-    "",
-    ...HOST_CONTRACT.map((item) => `- ${item}`),
-].join("\n");

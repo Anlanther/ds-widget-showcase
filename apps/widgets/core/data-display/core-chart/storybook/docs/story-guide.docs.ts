@@ -1,4 +1,4 @@
-import type { StoryGuideEntry } from "./types";
+import type { StoryGuideEntry } from "@workspace/storybook";
 
 export const STORY_GUIDE: readonly StoryGuideEntry[] = [
     {
@@ -34,13 +34,3 @@ export const STORY_GUIDE: readonly StoryGuideEntry[] = [
         description: "Failing orders service shows the chart error banner with Retry wired to reload the resource.",
     },
 ];
-
-export const STORY_GUIDE_SECTION = [
-    "## Story guide",
-    "",
-    "| Story | Purpose |",
-    "| --- | --- |",
-    ...STORY_GUIDE.map(
-        (story) => `| \`${story.name}\` | ${story.description} |`,
-    ),
-].join("\n");

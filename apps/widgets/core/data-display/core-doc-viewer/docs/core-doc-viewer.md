@@ -53,7 +53,7 @@ Below `sm`, the host dialog presents as a bottom sheet.
 ## Storybook
 
 Widget Storybook files live under [storybook](../storybook/) and render the real `CoreDocViewer` with `WidgetStoryHost` from `@workspace/storybook`.
-[storybook/docs](../storybook/docs/index.ts) splits the widget documentation markdown into section files composed by `index.ts`.
+[storybook/docs](../storybook/docs/index.ts) splits the widget documentation content into section files composed by `index.ts` with `buildWidgetStoryDocs` from `@workspace/storybook`.
 [storybook/mocks](../storybook/mocks/index.ts) splits story args, presets, PDF, website, and invalid dialog contexts, and the Actions spies into concept files re-exported through `index.ts`.
 [core-doc-viewer.stories.ts](../storybook/core-doc-viewer.stories.ts) surfaces the widget under `Widgets/Core/Data Display/Core Doc Viewer` with `ResizableWidgetFrame`, `WindowFrame`, `DialogContextPdf`, `DialogContextWeb`, `InvalidContext`, `CompactFrame`, `Collapsed`, `Manageable`, `MobileViewport`, `LoadingWorkspace`, `LoadingWindow`, `LoadingPreview`, `LoadingContent`, `MockData`, `ErrorWorkspace`, `ErrorWindow`, and `ContentError` stories.
 Stories use a same-origin Storybook document URL so no external network request is required.

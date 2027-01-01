@@ -65,7 +65,7 @@ The layout uses design-system spacing and tokens only and follows the compact st
 ## Storybook
 
 Widget Storybook files live under [storybook](../storybook/) and render the real `CoreChat` with `WidgetStoryHost` from `@workspace/storybook`.
-[storybook/docs](../storybook/docs/index.ts) splits the widget documentation markdown into section files composed by `index.ts`.
+[storybook/docs](../storybook/docs/index.ts) splits the widget documentation content into section files composed by `index.ts` with `buildWidgetStoryDocs` from `@workspace/storybook`.
 [storybook/mocks](../storybook/mocks/index.ts) splits story args, presets, fixture stream events, deferred and failing `ChatService` providers, the starter play helper, and the Actions spies into concept files re-exported through `index.ts`.
 [core-chat.stories.ts](../storybook/core-chat.stories.ts) surfaces the widget under `Widgets/Core/Collaboration/Core Chat` with global autodocs, a `ResizableWidgetFrame` story, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, `MobileViewport`, `LoadingWorkspace`, `LoadingWindow`, `LoadingPreview`, `LoadingContent`, `LoadingAction`, `MockData`, `ErrorWorkspace`, `ErrorWindow`, `ContentError`, and `ActionError` stories.
 `ResizableWidgetFrame` exposes pixel `frameWidth` and `frameHeight` controls, a canvas drag-resize handle, independent `cols` and `rows` controls for the frame header size readout, and frame chrome controls so sidebar stacking, composer wrapping, and message scrolling can be inspected at different frame sizes.

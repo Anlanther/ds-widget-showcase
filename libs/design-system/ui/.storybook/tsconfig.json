@@ -21,6 +21,7 @@
         "../../../widget-frame/**/*.stories.tsx",
         "../../../widget-frame/**/*.mdx",
         "../../../widget-frame/storybook/**/*.ts",
+        "../../../interop/storybook/**/*.ts",
         "../../../../apps/widgets/**/storybook/**/*.ts",
         "../../../../apps/widgets/**/storybook/**/*.tsx",
         "../../../../apps/widgets/**/storybook/**/*.js",

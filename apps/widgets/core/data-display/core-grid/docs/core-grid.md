@@ -138,8 +138,8 @@ See [widget-dialogs.md](../../../../../../apps/showcase/docs/widget-dialogs.md).
 ## Storybook
 
 Widget Storybook files under [storybook](../storybook/) render the real `CoreGrid` with `WidgetStoryHost` from `@workspace/storybook`.
-[storybook/docs](../storybook/docs/index.ts) splits the widget documentation markdown into `what-it-is.docs.ts`, `features.docs.ts`, `design-system-components.docs.ts`, `custom-components.docs.ts`, `host-contract.docs.ts`, and `story-guide.docs.ts`, composed by `index.ts`.
-[storybook/mocks](../storybook/mocks/index.ts) splits story args and presets, spies, fixture orders, deferred and failing `CoreDemoService` providers, and play helpers into concept files re-exported through `index.ts`.
+[storybook/docs](../storybook/docs/index.ts) splits the widget documentation into content-only `features.docs.ts`, `design-system-components.docs.ts`, `custom-components.docs.ts`, `host-contract.docs.ts`, and `story-guide.docs.ts` files composed by `index.ts` with `buildWidgetStoryDocs` from `@workspace/storybook`, which derives the What it is section from widget metadata.
+[storybook/mocks](../storybook/mocks/index.ts) splits story args and presets, spies, fixture orders from `createMockDemoOrders()`, deferred and failing `CoreDemoService` providers, and play helpers built on the shared `@workspace/storybook` interaction helpers into concept files re-exported through `index.ts`.
 [core-grid.stories.ts](../storybook/core-grid.stories.ts) registers `Widgets/Core/Data Display/Core Grid` with global autodocs and `ResizableWidgetFrame`, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, `MobileViewport`, `LoadingWorkspace`, `LoadingWindow`, `LoadingPreview`, `LoadingContent`, `LoadingAction`, `MockData`, `ErrorWorkspace`, `ErrorWindow`, `ContentError`, and `ActionError` stories.
 `ResizableWidgetFrame` adds pixel `frameWidth`/`frameHeight` controls, a drag-resize handle, independent `cols`/`rows` header-size controls, and frame chrome controls for inspecting header, toolbar, and grid-scroll behavior.
 Host intents appear in the Actions panel through the mock `onAction` spy.

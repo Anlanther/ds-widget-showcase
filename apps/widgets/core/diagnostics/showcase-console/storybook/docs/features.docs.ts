@@ -6,9 +6,3 @@ export const FEATURES: readonly string[] = [
     "Notifications send HostCommandType.NotificationShow with title, message, variant, and surface.",
     "Shared inline status banners report success and failure results, and a warning banner shows when no host is connected.",
 ];
-
-export const FEATURES_SECTION = [
-    "## Features",
-    "",
-    ...FEATURES.map((feature) => `- ${feature}`),
-].join("\n");

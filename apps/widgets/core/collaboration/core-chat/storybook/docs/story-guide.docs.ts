@@ -1,4 +1,4 @@
-import type { StoryGuideEntry } from "./types";
+import type { StoryGuideEntry } from "@workspace/storybook";
 
 export const STORY_GUIDE: readonly StoryGuideEntry[] = [
     {
@@ -42,13 +42,3 @@ export const STORY_GUIDE: readonly StoryGuideEntry[] = [
         description: "A stream error event marks the reply failed and exposes retry in the message actions.",
     },
 ];
-
-export const STORY_GUIDE_SECTION = [
-    "## Story guide",
-    "",
-    "| Story | Purpose |",
-    "| --- | --- |",
-    ...STORY_GUIDE.map(
-        (story) => `| \`${story.name}\` | ${story.description} |`,
-    ),
-].join("\n");

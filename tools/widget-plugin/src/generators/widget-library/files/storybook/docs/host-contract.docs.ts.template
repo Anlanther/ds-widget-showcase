@@ -4,9 +4,3 @@ export const HOST_CONTRACT: readonly string[] = [
     "Interop: no published or subscribed message types.",
     `State: widget state persists under the \`<%= constantName %>_STATE_KEY\` key through WidgetStateService.`,
 ];
-
-export const HOST_CONTRACT_SECTION = [
-    "## Host contract",
-    "",
-    ...HOST_CONTRACT.map((item) => `- ${item}`),
-].join("\n");

@@ -7,9 +7,3 @@ export const FEATURES: readonly string[] = [
     "Source activation opens core-doc-viewer through a host command with safe URL and title validation.",
     "Responsive layout stacks the conversation sidebar above the thread below the 560px container query breakpoint.",
 ];
-
-export const FEATURES_SECTION = [
-    "## Features",
-    "",
-    ...FEATURES.map((feature) => `- ${feature}`),
-].join("\n");
