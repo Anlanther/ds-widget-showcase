@@ -52,6 +52,7 @@ Keep this file up to date whenever documents are added, renamed, or removed.
 | [adr/0016-single-admin-mock-identity-baseline.md](./adr/0016-single-admin-mock-identity-baseline.md)                                       | Single full-access admin persona, derived role list, empty policy seed, and future identity extension rules.         | Changing mock personas, roles, capabilities, teams, groups or seeded access policies.     |
 | [adr/0017-conformance-rubric-and-showcase-host-manager.md](./adr/0017-conformance-rubric-and-showcase-host-manager.md)                     | Conformance rubric skill, score model, core request workflow, and core-only showcase host manager skill.             | Reviewing conformance, scoring changes or changing core-owned host behavior.              |
 | [adr/0018-app-open-release-notes-deferred.md](./adr/0018-app-open-release-notes-deferred.md)                                               | App-open release notes deferred: shared widgets, app-specific widget variants, frequent deployments and state costs. | Considering release notes, app change notifications, shared widget updates or changelogs. |
+| [adr/0019-local-showcase-review-mockups.md](./adr/0019-local-showcase-review-mockups.md)                                                   | Showcase review mockups under gitignored /demo, embedded handoff brief and approved-mockup implementation.           | Generating review mockups, iterating on /demo or implementing an approved mockup.         |
 
 ## workspace-projects
 

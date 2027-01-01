@@ -2,6 +2,7 @@
 
 Use this reference when porting an HTML prototype or workflow prompt, classifying mismatches, or writing the GAP register.
 Use generic examples in plans and never encode a specific external demo as repository guidance.
+When generating a showcase review mockup or implementing an approved mockup, read `references/mockup-and-handoff.md`; the GAP taxonomy, confirmation rule and anti-copy rules apply there too.
 
 ## Workflow extraction checklist
 
@@ -19,6 +20,7 @@ Extract from the prompt or HTML:
 - acceptance criteria
 
 Treat HTML markup, CSS and inline scripts as a behavioral specification, not code to copy.
+Treat generated mockups under `/demo` as approval artifacts and acceptance references, never implementation source.
 
 ## Translation decisions
 
