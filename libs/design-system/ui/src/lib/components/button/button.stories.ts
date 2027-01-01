@@ -13,7 +13,6 @@ const meta: Meta<ButtonArgs> = {
     args: {
         content: "Save changes",
         variant: "primary",
-        size: "md",
         type: "button",
         disabled: false,
         loading: false,
@@ -24,7 +23,11 @@ const meta: Meta<ButtonArgs> = {
             control: "select",
             options: ["primary", "secondary", "outline", "ghost", "danger"],
         },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         type: { control: "select", options: ["button", "submit", "reset"] },
         content: { control: "text" },
         iconStart: { control: "text" },

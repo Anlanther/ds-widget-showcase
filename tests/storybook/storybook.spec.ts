@@ -101,6 +101,59 @@ test.describe("storybook deployment build", () => {
         }
     });
 
+    test("design system globals apply theme, color scheme, and size", async ({
+        page,
+    }) => {
+        const pageErrors: string[] = [];
+        page.on("pageerror", (error) => pageErrors.push(error.message));
+        const globals = encodeURIComponent(
+            "designSystemTheme:ember-clay;designSystemColorScheme:dark;designSystemSize:lg",
+        );
+        await page.goto(
+            `${STORYBOOK_PAGES_URL}iframe.html?id=${encodeURIComponent("components-button--primary")}&viewMode=story&globals=${globals}`,
+            { waitUntil: "load" },
+        );
+        await expect(page.locator("ds-button").first()).toBeVisible({
+            timeout: 30000,
+        });
+        const inherited = await page.evaluate(() => {
+            const button = document.querySelector("ds-button");
+            return {
+                theme: document.documentElement.getAttribute("data-ds-theme"),
+                colorScheme: document.documentElement.getAttribute(
+                    "data-ds-color-scheme",
+                ),
+                density:
+                    document.documentElement.getAttribute("data-ds-density"),
+                sizeBase: button
+                    ? getComputedStyle(button)
+                          .getPropertyValue("--ds-size-base")
+                          .trim()
+                    : null,
+                buttonDensity: button?.getAttribute("data-ds-density") ?? null,
+            };
+        });
+        expect(inherited).toEqual({
+            theme: "ember-clay",
+            colorScheme: "dark",
+            density: "lg",
+            sizeBase: "32px",
+            buttonDensity: null,
+        });
+        await page.goto(
+            `${STORYBOOK_PAGES_URL}iframe.html?id=${encodeURIComponent("components-header--density-small")}&viewMode=story&globals=${globals}`,
+            { waitUntil: "load" },
+        );
+        const header = page.locator("ds-header").first();
+        await expect(header).toBeVisible({ timeout: 30000 });
+        await expect(header).toHaveAttribute("data-ds-density", "sm");
+        await expect(page.locator("html")).toHaveAttribute(
+            "data-ds-density",
+            "lg",
+        );
+        expect(pageErrors).toEqual([]);
+    });
+
     test("core grid resizable widget frame story renders", async ({ page }) => {
         const pageErrors: string[] = [];
         page.on("pageerror", (error) => pageErrors.push(error.message));

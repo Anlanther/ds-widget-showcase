@@ -7,12 +7,15 @@ const meta: Meta<DsStack> = {
     args: {
         gap: 3,
         align: "stretch",
-        size: "md",
     },
     argTypes: {
         gap: { control: "select", options: [1, 2, 3, 4, 5, 6, 7, 8] },
         align: { control: "select", options: ["stretch", "start", "center", "end"] },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
     },
     render: (args) => ({
         props: args,

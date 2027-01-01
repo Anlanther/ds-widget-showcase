@@ -58,10 +58,13 @@ const meta: Meta<TreeSelectStoryArgs> = {
         showSummary: false,
         disabled: false,
         readonly: false,
-        size: "md",
     },
     argTypes: {
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         value: { control: "object" },
     },
     render: (args) => ({

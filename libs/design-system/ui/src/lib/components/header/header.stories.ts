@@ -57,7 +57,6 @@ const meta: Meta<HeaderArgs> = {
         gap: 3,
         align: "start",
         truncate: false,
-        size: "md",
         showBadge: true,
         showButton: false,
     },
@@ -87,7 +86,11 @@ const meta: Meta<HeaderArgs> = {
         iconPosition: { control: "select", options: ["start", "end"] },
         gap: { control: "select", options: [1, 2, 3, 4, 5, 6, 7, 8] },
         align: { control: "select", options: ["start", "center"] },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
     },
     render: ({
         showBadge,

@@ -17,11 +17,14 @@ const meta: Meta<StepperStoryArgs> = {
         orientation: "horizontal",
         linear: false,
         showConnector: true,
-        size: "md",
     },
     argTypes: {
         orientation: { control: "inline-radio", options: ["horizontal", "vertical"] },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
     },
     render: (args) => ({
         props: { ...args },

@@ -23,13 +23,16 @@ const meta: Meta<DsTabBar> = {
         }),
     ],
     args: {
-        size: "md",
         position: "static",
         elevated: false,
         ariaLabel: "Primary navigation",
     },
     argTypes: {
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         position: { control: "select", options: ["static", "sticky"] },
     },
     render: (args) => ({

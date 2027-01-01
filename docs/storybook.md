@@ -19,6 +19,22 @@ Storybook 10 includes Actions in its core package.
 Wire host actions, callbacks, and other handlers with `fn()` from `storybook/test` or `action()` from `storybook/actions` so calls appear in the Actions panel.
 Do not install `@storybook/addon-actions`; the published package is an empty stub and actions require no addon registration.
 
+## Global toolbar controls
+
+`libs/design-system/ui/.storybook/design-system-globals.ts` defines three Storybook toolbar globals that apply to every story and docs page:
+
+- Theme: every token library in `DS_THEMES` (`indigo-slate`, `ember-clay`, `teal-pine`).
+- Color scheme: `light` or `dark`.
+- Size: the design system size scale `sm`, `md`, or `lg` with labels from `DS_DENSITY_SIZE_LABELS`.
+
+`preview.ts` registers the toolbar through `globalTypes`, sets defaults through `initialGlobals`, and wraps every story with `sb-design-system-globals`, a `display: contents` component that injects `DsDesignSystemService` and calls `setTheme`, `setColorScheme`, and `setDensity` from a signal effect.
+Applying the globals through the service, rather than writing `data-ds-*` attributes directly, keeps widget AG Grid and chart themes that read `designSystem.density()` in sync with the toolbar.
+The global names are `designSystemTheme`, `designSystemColorScheme`, and `designSystemSize`, so story iframes and docs pages can preselect them, for example `iframe.html?id=components-button--primary&globals=designSystemTheme:ember-clay%3BdesignSystemColorScheme:dark%3BdesignSystemSize:lg`.
+
+Components that expose a density `size` input inherit the global size when `size` is unset.
+Story default args never pin `size`, and story `size` controls include an `inherit` option mapped to `undefined`, so the toolbar controls sizing unless a story intentionally picks a size.
+Dedicated size stories keep an explicit `args: { size: "sm" }` or `args: { size: "lg" }` to show an override of the global size.
+
 ## Catalog discovery and preview setup
 
 `libs/design-system/ui/.storybook/main.ts` discovers stories from:
@@ -30,7 +46,7 @@ Do not install `@storybook/addon-actions`; the published package is an empty stu
 
 `libs/design-system/ui/.storybook/tsconfig.json` includes the matching TypeScript files, including widget story mocks under `storybook/`.
 The Sass include path `libs/design-system/styles/scss` is configured on the `storybook` and `build-storybook` targets, and `preview.scss` includes the shared `ds.base-reset` alongside the Storybook body styles.
-The preview registers `provideDesignSystem({ density: "md" })` and mobile viewport presets for checking compact layouts.
+The preview registers `provideDesignSystem({ density: "md" })`, the global theme, color scheme, and size toolbar controls, and mobile viewport presets for checking compact layouts.
 Widget stories need no backend or Module Federation loader: import the widget component directly, let root-provided services such as `CoreDemoService`, `InteropService`, `HostCommandService`, and `WidgetStateService` run in memory, and remember that `WidgetStateService` is session-only without a host persistence handler.
 Use `applicationConfig` in a story when a widget needs a provider override or a widget-specific mock service.
 
@@ -132,5 +148,5 @@ npm run test:tools
 npm run docs:check
 ```
 
-The Storybook deployment gate in `tests/storybook/storybook.spec.ts` checks the manager page, that every widget story and generated docs entry is indexed with its resizable and window frame stories, the Core Grid resizable widget frame story render, the Core Chart dialog context story render, the Core Doc Viewer PDF context story render, and that every story renders without page or console errors.
+The Storybook deployment gate in `tests/storybook/storybook.spec.ts` checks the manager page, that every widget story and generated docs entry is indexed with its resizable and window frame stories, that the theme, color scheme, and size globals reach `data-ds-theme`, `data-ds-color-scheme`, `data-ds-density`, and the inherited size token while an explicit component size overrides them, the Core Grid resizable widget frame story render, the Core Chart dialog context story render, the Core Doc Viewer PDF context story render, and that every story renders without page or console errors.
 See [ADR 0013](./adr/0013-storybook-docs-and-widget-stories.md) for the tooling decision and [storybook-instructions.md](../.github/instructions/storybook-instructions.md) for agent rules.

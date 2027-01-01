@@ -56,7 +56,6 @@ const meta: Meta<CardArgs> = {
         variant: "default",
         padding: "md",
         sizing: "content",
-        size: "md",
         interactive: false,
         selected: false,
         disabled: false,
@@ -69,7 +68,11 @@ const meta: Meta<CardArgs> = {
         },
         padding: { control: "select", options: ["none", "sm", "md", "lg"] },
         sizing: { control: "select", options: ["content", "fill"] },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         icon: { control: "text" },
         iconPosition: { control: "select", options: ["start", "end"] },
         iconTone: {

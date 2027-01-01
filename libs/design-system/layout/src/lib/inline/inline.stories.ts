@@ -9,7 +9,6 @@ const meta: Meta<DsInline> = {
         align: "center",
         justify: "start",
         wrap: false,
-        size: "md",
     },
     argTypes: {
         gap: { control: "select", options: [1, 2, 3, 4, 5, 6, 7, 8] },
@@ -22,7 +21,11 @@ const meta: Meta<DsInline> = {
             options: ["start", "center", "end", "between"],
         },
         wrap: { control: "boolean" },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
     },
     render: (args) => ({
         props: args,

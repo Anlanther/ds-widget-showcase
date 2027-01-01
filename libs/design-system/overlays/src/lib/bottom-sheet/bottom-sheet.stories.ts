@@ -17,12 +17,15 @@ const meta: Meta<BottomSheetStoryArgs> = {
         open: true,
         heading: "Share workspace",
         subheading: "Choose how you want to share this workspace.",
-        size: "md",
         showHandle: true,
         showClose: true,
     },
     argTypes: {
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
     },
     render: (args) => ({
         props: { ...args },

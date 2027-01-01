@@ -13,10 +13,13 @@ const meta: Meta<DsCheckbox> = {
         readonly: false,
         required: false,
         invalid: false,
-        size: "md",
     },
     argTypes: {
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         checked: { control: "boolean" },
         indeterminate: { control: "boolean" },
     },

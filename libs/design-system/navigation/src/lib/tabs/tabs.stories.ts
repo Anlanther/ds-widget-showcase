@@ -12,13 +12,16 @@ const meta: Meta<DsTabs> = {
         ],
         activeId: "overview",
         variant: "line",
-        size: "md",
         ariaLabel: "Workspace sections",
         stretch: false,
     },
     argTypes: {
         variant: { control: "select", options: ["line", "pill"] },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         tabs: { control: "object" },
         activeId: {
             control: "select",

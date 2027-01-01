@@ -16,11 +16,14 @@ const meta: Meta<SortHeaderStoryArgs> = {
         label: "Name",
         direction: "asc",
         disabled: false,
-        size: "md",
     },
     argTypes: {
         direction: { control: "inline-radio", options: [null, "asc", "desc"] },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
     },
     render: (args) => ({
         props: { ...args },

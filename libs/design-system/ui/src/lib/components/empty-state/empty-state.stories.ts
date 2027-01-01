@@ -13,7 +13,6 @@ const meta: Meta<DsEmptyState> = {
         description: "Items you add will appear in this area.",
         framed: true,
         fill: false,
-        size: "md",
     },
     argTypes: {
         loading: { control: "boolean" },
@@ -34,7 +33,11 @@ const meta: Meta<DsEmptyState> = {
         description: { control: "text" },
         framed: { control: "boolean" },
         fill: { control: "boolean" },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
     },
     render: (args) => ({
         props: args,

@@ -9,10 +9,13 @@ const meta: Meta<DsDragHandle> = {
         title: "Drag to reorder",
         active: false,
         disabled: false,
-        size: "md",
     },
     argTypes: {
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
     },
 };
 

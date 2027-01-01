@@ -23,7 +23,6 @@ const meta: Meta<CitationChipStoryArgs> = {
         label: "Workspace lookup notes",
         marker: 1,
         icon: "file",
-        size: "md",
         disabled: false,
         linger: false,
         placement: "bottom-start",
@@ -40,7 +39,11 @@ const meta: Meta<CitationChipStoryArgs> = {
         },
     },
     argTypes: {
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         placement: {
             control: "select",
             options: [

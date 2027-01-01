@@ -10,7 +10,6 @@ const meta: Meta<DsMessageBubble> = {
         status: "complete",
         label: "Assistant",
         meta: "Just now",
-        size: "md",
     },
     argTypes: {
         role: {
@@ -22,7 +21,11 @@ const meta: Meta<DsMessageBubble> = {
             control: "select",
             options: ["complete", "streaming", "interrupted", "error"],
         },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
     },
     render: (args) => ({
         props: args,

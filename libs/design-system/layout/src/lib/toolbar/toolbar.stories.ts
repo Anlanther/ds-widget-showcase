@@ -15,7 +15,6 @@ const meta: Meta<DsToolbar> = {
     component: DsToolbar,
     args: {
         variant: "default",
-        size: "md",
         ariaLabel: "Project toolbar",
         sticky: false,
     },
@@ -24,7 +23,11 @@ const meta: Meta<DsToolbar> = {
             control: "select",
             options: ["default", "flat", "raised", "sunken"],
         },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
     },
     render: (args) => ({
         props: args,

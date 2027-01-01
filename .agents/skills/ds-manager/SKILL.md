@@ -76,6 +76,7 @@ Every app configures its component size at the top level, and every component mu
 - Support optional subtree scoping with the `[dsDensity]` directive and per-component `size` overrides typed as `DsSize` from `@design-system/tokens`.
 - A component must inherit the surrounding density by default and scale its spacing, typography, icons, and dimensions from density tokens.
 - Components with an explicit `size` input bind `[attr.data-ds-density]="size() ?? null"` on the host so an unset value removes the attribute and inherits the surrounding density.
+- Storybook story default args leave `size` unset and the story `size` control offers `inherit` mapped to `undefined`, so the global Storybook size toolbar setting applies unless a dedicated size story sets an explicit size.
 - Use density CSS custom properties such as `--ds-control-height`, `--ds-space-*`, `--ds-font-size-*`, `--ds-icon-size-*`, `--ds-card-padding`, and `--ds-tab-bar-height` instead of hardcoded dimensions that break when the root size changes.
 - Use `@design-system/styles` mixins and functions for focus rings, surfaces, tones, typography, transitions, reduced motion, breakpoints, density-relative sizes, and button or interactive row resets instead of repeating declarations.
 - Verify every component at all three sizes before considering it complete.
@@ -133,7 +134,8 @@ Each named token library defines light and dark palettes, and libraries may chan
 - Overlay components use the shared overlay infrastructure in `libs/design-system/overlays/src/lib/overlay/` for portal mounting, positioning, dismissal, focus handling, and scroll locking instead of component-local positioning.
 - Keep accessibility first: semantic HTML, accessible names, keyboard behavior, focus management, ARIA state, reduced motion, and correct contrast.
 - Add or update a colocated `<component>.stories.ts` file covering key states and variants, including resizable, maximized, and fill dialog layouts where relevant.
-  Storybook discovers stories under `libs/design-system/**` through `libs/design-system/ui/.storybook/main.ts`, registers `@storybook/addon-docs`, and enables global autodocs through `preview.ts`.
+  Storybook discovers stories under `libs/design-system/**` through `libs/design-system/ui/.storybook/main.ts`, registers `@storybook/addon-docs`, enables global autodocs, and exposes theme, color scheme, and size toolbar globals through `libs/design-system/ui/.storybook/design-system-globals.ts`.
+  Story default args leave `size` unset and story `size` controls include `inherit` mapped to `undefined`, so the global toolbar controls theme, light and dark color scheme, and size; explicit `size` args belong only on dedicated size stories.
   If a new library lives outside `libs/design-system`, update the Storybook stories glob and the include patterns in `libs/design-system/ui/.storybook/tsconfig.json`; follow [storybook.md](../../../docs/storybook.md) for docs addon, autodocs, Actions, and widget story rules.
 - For a new component library, mirror `libs/design-system/layout/` and follow `references/placement-guide.md`.
   Required files include `project.json` with release manifest configuration and an `nx-release-publish` target, `package.json`, `ng-package.json` with `allowedNonPeerDependencies` for every `@design-system/*` dependency, `tsconfig.json`, `tsconfig.lib.json`, `tsconfig.lib.prod.json`, `src/index.ts`, `README.md`, `docs/index.md`, and the package component doc.
@@ -163,6 +165,7 @@ Each named token library defines light and dark palettes, and libraries may chan
 
     Showcase loads widget remotes at runtime through `apps/showcase/public/module-federation.manifest.json` with the shared singleton runtime from `tools/module-federation/shared.ts`; serving showcase alone renders the host shell but widget slots report remote load errors.
     Verify:
+    - the story canvas and Docs page follow the global Storybook theme, light and dark color scheme, and size toolbar controls, and the component still behaves correctly with `size` unset
     - the component renders and behaves correctly at `sm` 16px, `md` 24px, and `lg` 32px
     - every token library in `DS_THEMES` and both light and dark color schemes render correctly, including inside remote widgets
     - token and density overrides work through `provideDesignSystem({ tokens, densityScales })` or the `DsDesignSystemService` setters

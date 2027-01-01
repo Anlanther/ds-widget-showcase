@@ -23,11 +23,14 @@ const meta: Meta<CalendarStoryArgs> = {
         clearable: true,
         disabled: false,
         readonly: false,
-        size: "md",
     },
     argTypes: {
         mode: { control: "inline-radio", options: ["single", "range"] },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         value: { control: "object" },
     },
     render: (args) => ({

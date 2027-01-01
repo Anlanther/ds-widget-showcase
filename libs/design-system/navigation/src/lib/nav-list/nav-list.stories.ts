@@ -8,7 +8,6 @@ const meta: Meta<DsNavList> = {
     heading: 'Workspace',
     ariaLabel: 'Workspace navigation',
     variant: 'pill',
-    size: 'md',
     activeId: 'overview',
     items: [
       {
@@ -40,7 +39,11 @@ const meta: Meta<DsNavList> = {
   },
   argTypes: {
     variant: { control: 'select', options: ['pill', 'plain'] },
-    size: { control: 'select', options: ['sm', 'md', 'lg'] },
+    size: {
+      control: 'select',
+      options: ['inherit', 'sm', 'md', 'lg'],
+      mapping: { inherit: undefined },
+    },
     items: { control: 'object' },
     activeId: { control: 'text' },
   },

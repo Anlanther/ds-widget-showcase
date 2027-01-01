@@ -39,14 +39,17 @@ const meta: Meta<KeyMetricsStoryArgs> = {
         cols: "auto",
         minColWidth: "150px",
         gutter: "md",
-        size: "md",
         accentTone: undefined,
     },
     argTypes: {
         cols: { control: "select", options: ["auto", 2, 3] },
         minColWidth: { control: "text" },
         gutter: { control: "select", options: ["none", "sm", "md", "lg"] },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         accentTone: { control: "select", options: accentToneOptions },
     },
     render: (args) => ({

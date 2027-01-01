@@ -16,7 +16,6 @@ const meta: Meta<DsAutocomplete> = {
         invalid: false,
         loading: false,
         minLength: 1,
-        size: "md",
         options: [
             { value: "ada", label: "Ada Lovelace", description: "Engineering" },
             { value: "grace", label: "Grace Hopper", description: "Architecture" },
@@ -25,7 +24,11 @@ const meta: Meta<DsAutocomplete> = {
         ],
     },
     argTypes: {
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         options: { control: "object" },
     },
 };

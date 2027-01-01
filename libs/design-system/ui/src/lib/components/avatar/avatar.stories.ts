@@ -6,7 +6,6 @@ const meta: Meta<DsAvatar> = {
   component: DsAvatar,
   args: {
     name: 'Ada Lovelace',
-    size: 'md',
     tone: 'primary',
   },
   argTypes: {
@@ -26,7 +25,11 @@ const meta: Meta<DsAvatar> = {
       control: 'select',
       options: ['online', 'away', 'busy', 'offline'],
     },
-    size: { control: 'select', options: ['sm', 'md', 'lg'] },
+    size: {
+      control: 'select',
+      options: ['inherit', 'sm', 'md', 'lg'],
+      mapping: { inherit: undefined },
+    },
     icon: {
       control: 'select',
       options: ['user', 'users', 'shield', 'sparkles'],

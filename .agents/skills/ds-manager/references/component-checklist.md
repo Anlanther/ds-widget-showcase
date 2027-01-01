@@ -23,6 +23,7 @@
 - Inherits surrounding density by default.
 - Works at `sm` 16px, `md` 24px, and `lg` 32px.
 - Components with an explicit `size` input bind `[attr.data-ds-density]="size() ?? null"` so an unset value inherits surrounding density.
+- Storybook story default args do not pin `size`, and the story `size` control offers `inherit` mapped to `undefined`, so the global Storybook size control applies.
 - Supports `[dsDensity]` subtree scoping and explicit `size` overrides where appropriate.
 - Uses density CSS custom properties and avoids hardcoded dimensions that break when density changes.
 
@@ -47,7 +48,7 @@
 - Accent lines and similar indicators use `--ds-accent-width` instead of hardcoded widths, and accent keys do not style progress or slider tracks.
 - No hardcoded colors, fonts, radii, shadows, or design spacing.
 - Does not depend on current token values or assume a single token library palette.
-- Renders correctly with every token library in `DS_THEMES` in both light and dark color schemes.
+- Renders correctly with every token library in `DS_THEMES` in both light and dark color schemes, and under the global Storybook theme, color scheme, and size toolbar controls.
 - Works when tokens or density scales are overridden through `provideDesignSystem({ tokens, densityScales })`, `DsDesignSystemService.setThemeTokens()`, or `DsDesignSystemService.setDensityScale()`.
 - New shared theme values are added to every file in `libs/design-system/tokens/themes/` with matching keys, including matching `dark` override keys.
 - New shared dimensions are added to `libs/design-system/tokens/density.json`.

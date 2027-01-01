@@ -13,14 +13,17 @@ const meta: Meta<DsExpansionPanel> = {
         disabled: false,
         hideToggle: false,
         variant: "default",
-        size: "md",
     },
     argTypes: {
         variant: {
             control: "select",
             options: ["default", "flat", "outlined"],
         },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         expanded: { control: "boolean" },
     },
     render: (args) => ({

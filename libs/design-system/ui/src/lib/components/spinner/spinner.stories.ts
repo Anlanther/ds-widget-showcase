@@ -6,10 +6,13 @@ const meta: Meta<DsSpinner> = {
   component: DsSpinner,
   args: {
     label: 'Loading',
-    size: 'md',
   },
   argTypes: {
-    size: { control: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl'] },
+    size: {
+      control: 'select',
+      options: ['inherit', 'xs', 'sm', 'md', 'lg', 'xl'],
+      mapping: { inherit: undefined },
+    },
   },
 };
 

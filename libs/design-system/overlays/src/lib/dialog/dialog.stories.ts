@@ -24,7 +24,6 @@ const meta: Meta<DialogStoryArgs> = {
         open: true,
         heading: "Delete workspace",
         description: "This action cannot be undone.",
-        size: "md",
         showClose: true,
         closeOnBackdrop: true,
         closeOnEscape: true,
@@ -36,7 +35,11 @@ const meta: Meta<DialogStoryArgs> = {
         fill: false,
     },
     argTypes: {
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
     },
     render: (args) => ({
         props: { ...args },

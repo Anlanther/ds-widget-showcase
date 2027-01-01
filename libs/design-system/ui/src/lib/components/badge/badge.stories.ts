@@ -7,7 +7,6 @@ const meta: Meta<DsBadge> = {
   args: {
     label: 'Beta',
     variant: 'primary',
-    size: 'md',
     pill: true,
     dot: false,
     removable: false,
@@ -25,7 +24,11 @@ const meta: Meta<DsBadge> = {
         'outline',
       ],
     },
-    size: { control: 'select', options: ['sm', 'md', 'lg'] },
+    size: {
+      control: 'select',
+      options: ['inherit', 'sm', 'md', 'lg'],
+      mapping: { inherit: undefined },
+    },
     label: { control: 'text' },
     icon: { control: 'text' },
   },

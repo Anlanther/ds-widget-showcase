@@ -10,7 +10,6 @@ const meta: Meta<DsProgress> = {
     label: 'Uploading files',
     showValue: true,
     variant: 'primary',
-    size: 'md',
     indeterminate: false,
   },
   argTypes: {
@@ -19,7 +18,11 @@ const meta: Meta<DsProgress> = {
       control: 'select',
       options: ['primary', 'success', 'warning', 'danger'],
     },
-    size: { control: 'select', options: ['sm', 'md', 'lg'] },
+    size: {
+      control: 'select',
+      options: ['inherit', 'sm', 'md', 'lg'],
+      mapping: { inherit: undefined },
+    },
   },
 };
 

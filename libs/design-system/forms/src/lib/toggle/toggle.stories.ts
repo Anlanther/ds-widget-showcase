@@ -8,11 +8,14 @@ const meta: Meta<DsToggle> = {
     label: 'Email notifications',
     description: 'Receive a digest when someone mentions you.',
     checked: false,
-    size: 'md',
     disabled: false,
   },
   argTypes: {
-    size: { control: 'select', options: ['sm', 'md', 'lg'] },
+    size: {
+      control: 'select',
+      options: ['inherit', 'sm', 'md', 'lg'],
+      mapping: { inherit: undefined },
+    },
   },
 };
 

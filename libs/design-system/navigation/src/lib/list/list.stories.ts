@@ -11,11 +11,14 @@ const meta: Meta<DsList> = {
         bordered: true,
         divided: true,
         inset: "none",
-        size: "md",
     },
     argTypes: {
         inset: { control: "select", options: ["none", "sm", "md"] },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
     },
     render: (args) => ({
         props: args,

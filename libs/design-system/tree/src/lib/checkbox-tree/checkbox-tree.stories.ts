@@ -138,11 +138,14 @@ const meta: Meta<CheckboxTreeStoryArgs> = {
         readonly: false,
         required: false,
         invalid: false,
-        size: "md",
         ariaLabel: "",
     },
     argTypes: {
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         nodes: { control: "object" },
         value: { control: "object" },
         expandedIds: { control: "object" },

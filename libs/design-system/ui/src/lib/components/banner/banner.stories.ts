@@ -9,7 +9,6 @@ const meta: Meta<DsBanner> = {
         tone: "info",
         icon: "alert-triangle",
         role: "status",
-        size: "md",
     },
     argTypes: {
         tone: {
@@ -18,7 +17,11 @@ const meta: Meta<DsBanner> = {
         },
         icon: { control: "text" },
         role: { control: "select", options: ["status", "alert", "note"] },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
     },
     render: (args) => ({
         props: args,

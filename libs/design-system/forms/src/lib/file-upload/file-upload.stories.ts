@@ -11,7 +11,6 @@ const meta: Meta<DsFileUpload> = {
         accept: ".pdf,image/*",
         maxSize: 5 * 1024 * 1024,
         multiple: true,
-        size: "md",
         disabled: false,
         readonly: false,
         required: false,
@@ -19,7 +18,11 @@ const meta: Meta<DsFileUpload> = {
         loading: false,
     },
     argTypes: {
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         maxSize: { control: "number" },
         maxFiles: { control: "number" },
     },

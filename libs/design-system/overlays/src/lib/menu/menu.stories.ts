@@ -15,7 +15,6 @@ const meta: Meta<DsMenu> = {
         placement: "bottom-end",
         selectionMode: "none",
         closeOnSelect: true,
-        size: "md",
         open: false,
         selectedId: null,
         items: [
@@ -56,7 +55,11 @@ const meta: Meta<DsMenu> = {
             options: ["primary", "secondary", "outline", "ghost", "danger"],
         },
         triggerShape: { control: "select", options: ["circle", "square"] },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         items: { control: "object" },
     },
 };

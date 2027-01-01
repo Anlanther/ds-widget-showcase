@@ -39,10 +39,13 @@ const meta: Meta<TableStoryArgs> = {
         hoverable: true,
         stickyHeader: false,
         loading: false,
-        size: "md",
     },
     argTypes: {
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
     },
     render: (args) => ({
         props: {

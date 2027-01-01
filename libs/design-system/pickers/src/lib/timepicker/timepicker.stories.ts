@@ -29,11 +29,14 @@ const meta: Meta<TimepickerStoryArgs> = {
         invalid: false,
         showSeconds: false,
         hourCycle: "h23",
-        size: "md",
     },
     argTypes: {
         hourCycle: { control: "inline-radio", options: ["h23", "h12"] },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
     },
     render: (args) => ({
         props: { ...args },

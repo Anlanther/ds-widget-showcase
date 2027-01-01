@@ -14,7 +14,6 @@ const meta: Meta<DsSelect> = {
         readonly: false,
         required: false,
         invalid: false,
-        size: "md",
         options: [
             { value: "production", label: "Production", description: "Live traffic" },
             { value: "staging", label: "Staging", description: "Pre-release checks" },
@@ -23,7 +22,11 @@ const meta: Meta<DsSelect> = {
         ],
     },
     argTypes: {
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         options: { control: "object" },
         value: { control: "object" },
         multiple: { control: "boolean" },

@@ -12,13 +12,16 @@ const meta: Meta<DsPageHeader> = {
         description:
             "Browse and discover every app available in this showcase.",
         level: 1,
-        size: "md",
     },
     argTypes: {
         heading: { control: "text" },
         description: { control: "text" },
         level: { control: "select", options: [1, 2, 3] },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
     },
     render: (args) => ({
         props: args,

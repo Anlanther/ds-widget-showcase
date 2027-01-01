@@ -19,12 +19,15 @@ const meta: Meta<SidenavStoryArgs> = {
         opened: true,
         mode: "over",
         position: "start",
-        size: "md",
     },
     argTypes: {
         mode: { control: "inline-radio", options: ["over", "push", "side"] },
         position: { control: "inline-radio", options: ["start", "end"] },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
     },
     render: (args) => ({
         props: { ...args },

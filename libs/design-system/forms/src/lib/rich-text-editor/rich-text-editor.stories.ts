@@ -51,11 +51,14 @@ const meta: Meta<RichTextEditorStoryArgs> = {
         disabled: false,
         readonly: false,
         invalid: false,
-        size: "md",
     },
     argTypes: {
         format: { control: "inline-radio", options: ["html", "markdown"] },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         value: { control: "text" },
     },
     render: (args) => ({

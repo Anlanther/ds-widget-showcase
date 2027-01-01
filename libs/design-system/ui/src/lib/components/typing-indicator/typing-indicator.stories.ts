@@ -7,11 +7,14 @@ const meta: Meta<DsTypingIndicator> = {
     args: {
         variant: "dots",
         label: "Assistant is typing",
-        size: "md",
     },
     argTypes: {
         variant: { control: "inline-radio", options: ["dots", "caret"] },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
     },
 };
 

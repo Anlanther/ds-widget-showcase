@@ -35,10 +35,13 @@ const meta: Meta<DsCheckboxTreeSummary> = {
         emptyText: "No filters selected",
         viewLabel: "View",
         hideLabel: "Hide",
-        size: "md",
     },
     argTypes: {
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         selection: { control: "object" },
     },
 };

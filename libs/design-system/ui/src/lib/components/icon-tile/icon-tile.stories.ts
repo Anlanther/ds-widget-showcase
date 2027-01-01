@@ -8,7 +8,6 @@ const meta: Meta<DsIconTile> = {
         icon: "sparkles",
         tone: "primary",
         scale: "md",
-        size: "md",
     },
     argTypes: {
         icon: { control: "text" },
@@ -25,7 +24,11 @@ const meta: Meta<DsIconTile> = {
             ],
         },
         scale: { control: "select", options: ["sm", "md", "lg"] },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         label: { control: "text" },
     },
 };

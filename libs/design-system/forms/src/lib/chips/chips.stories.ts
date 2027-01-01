@@ -10,7 +10,6 @@ const meta: Meta<DsChipList> = {
         selectionMode: "multiple",
         value: ["design"],
         removable: true,
-        size: "md",
         disabled: false,
         required: false,
         invalid: false,
@@ -23,7 +22,11 @@ const meta: Meta<DsChipList> = {
     },
     argTypes: {
         selectionMode: { control: "inline-radio", options: ["single", "multiple"] },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         options: { control: "object" },
         value: { control: "object" },
     },

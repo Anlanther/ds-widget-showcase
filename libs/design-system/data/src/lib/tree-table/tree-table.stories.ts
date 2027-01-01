@@ -63,10 +63,13 @@ const meta: Meta<TreeTableStoryArgs> = {
         dense: false,
         striped: false,
         maxHeight: "420px",
-        size: "md",
     },
     argTypes: {
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
     },
     render: (args) => ({
         props: { ...args, nodes: NODES, columns: COLUMNS },

@@ -11,7 +11,6 @@ const meta: Meta<DsRadioGroup> = {
         required: true,
         disabled: false,
         invalid: false,
-        size: "md",
         options: [
             { value: "daily", label: "Daily" },
             { value: "weekly", label: "Weekly", description: "Every Monday morning." },
@@ -21,7 +20,11 @@ const meta: Meta<DsRadioGroup> = {
     },
     argTypes: {
         orientation: { control: "inline-radio", options: ["vertical", "horizontal"] },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         options: { control: "object" },
     },
 };

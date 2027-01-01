@@ -9,11 +9,14 @@ const meta: Meta<DsGridList> = {
         cols: 3,
         gutter: "md",
         rowHeight: "auto",
-        size: "md",
     },
     argTypes: {
         gutter: { control: "select", options: ["none", "sm", "md", "lg"] },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         cols: { control: "object" },
         rowHeight: { control: "text" },
     },

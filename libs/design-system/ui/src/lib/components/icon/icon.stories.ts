@@ -15,7 +15,6 @@ const meta: Meta<DsIcon> = {
     component: DsIcon,
     args: {
         name: "bell",
-        size: "md",
         strokeWidth: 1.75,
     },
     argTypes: {
@@ -23,7 +22,11 @@ const meta: Meta<DsIcon> = {
             control: "select",
             options: iconNames,
         },
-        size: { control: "select", options: ["xs", "sm", "md", "lg", "xl"] },
+        size: {
+            control: "select",
+            options: ["inherit", "xs", "sm", "md", "lg", "xl"],
+            mapping: { inherit: undefined },
+        },
         color: { control: "color" },
         strokeWidth: {
             control: { type: "range", min: 0.5, max: 3, step: 0.25 },

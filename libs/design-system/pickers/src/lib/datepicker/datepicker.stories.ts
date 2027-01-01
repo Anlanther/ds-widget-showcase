@@ -33,11 +33,14 @@ const meta: Meta<DatepickerStoryArgs> = {
         required: false,
         invalid: false,
         closeOnSelect: true,
-        size: "md",
     },
     argTypes: {
         mode: { control: "inline-radio", options: ["single", "range"] },
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
         value: { control: "object" },
     },
     render: (args) => ({

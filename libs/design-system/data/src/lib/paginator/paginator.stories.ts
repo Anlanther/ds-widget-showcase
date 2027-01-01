@@ -22,10 +22,13 @@ const meta: Meta<PaginatorStoryArgs> = {
         showRangeLabel: true,
         showFirstLastButtons: true,
         disabled: false,
-        size: "md",
     },
     argTypes: {
-        size: { control: "select", options: ["sm", "md", "lg"] },
+        size: {
+            control: "select",
+            options: ["inherit", "sm", "md", "lg"],
+            mapping: { inherit: undefined },
+        },
     },
     render: (args) => ({
         props: { ...args },

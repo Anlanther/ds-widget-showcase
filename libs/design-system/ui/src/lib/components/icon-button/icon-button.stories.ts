@@ -9,7 +9,6 @@ const meta: Meta<DsIconButton> = {
     label: 'Notifications',
     variant: 'ghost',
     shape: 'circle',
-    size: 'md',
     type: 'button',
     disabled: false,
     loading: false,
@@ -24,7 +23,11 @@ const meta: Meta<DsIconButton> = {
       options: ['primary', 'secondary', 'outline', 'ghost', 'danger'],
     },
     shape: { control: 'select', options: ['circle', 'square'] },
-    size: { control: 'select', options: ['sm', 'md', 'lg'] },
+    size: {
+      control: 'select',
+      options: ['inherit', 'sm', 'md', 'lg'],
+      mapping: { inherit: undefined },
+    },
     type: { control: 'select', options: ['button', 'submit', 'reset'] },
   },
 };
