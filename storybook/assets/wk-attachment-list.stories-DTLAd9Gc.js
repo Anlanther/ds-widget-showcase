@@ -1,5 +1,0 @@
-import{n as e}from"./rolldown-runtime-vtgMY1y5.js";import{n as t,t as n}from"./wk-attachment-list-Ds2mvEtP.js";var r,i,a,o;function init_wk_attachment_list_stories(){return(init_wk_attachment_list_stories=e((()=>{t(),r={title:`Widget Kit/Chat/Attachment List`,component:n,args:{removable:!0,attachments:[{id:`att-1`,name:`report.pdf`,size:184320},{id:`att-2`,name:`diagram.png`,size:5242880}]}},i={},a={args:{removable:!1}},o=[`Removable`,`ReadOnly`],i.parameters={...i.parameters,docs:{...i.parameters?.docs,source:{originalSource:`{}`,...i.parameters?.docs?.source}}},a.parameters={...a.parameters,docs:{...a.parameters?.docs,source:{originalSource:`{
-  args: {
-    removable: false
-  }
-}`,...a.parameters?.docs?.source}}}})))()}init_wk_attachment_list_stories();export{a as ReadOnly,i as Removable,o as __namedExportsOrder,r as default};

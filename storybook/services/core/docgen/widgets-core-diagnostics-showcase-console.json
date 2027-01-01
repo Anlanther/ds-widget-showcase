@@ -6,48 +6,6 @@
       "path": "./apps/widgets/core/diagnostics/showcase-console/storybook/showcase-console.stories.ts",
       "jsDocTags": {},
       "argTypes": {
-        "appOptions": {
-          "name": "appOptions",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "Signal<readonly DsSelectOption[]>"
-            },
-            "defaultValue": {}
-          }
-        },
-        "apps": {
-          "name": "apps",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "Signal<readonly HostAppTarget[]>"
-            },
-            "defaultValue": {}
-          }
-        },
-        "canSendNotification": {
-          "name": "canSendNotification",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "Signal<boolean>"
-            },
-            "defaultValue": {}
-          }
-        },
         "connected": {
           "name": "connected",
           "type": {
@@ -62,118 +20,6 @@
             "defaultValue": {}
           }
         },
-        "navigationLocked": {
-          "name": "navigationLocked",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "Signal<boolean>"
-            },
-            "defaultValue": {}
-          }
-        },
-        "notificationMessage": {
-          "name": "notificationMessage",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "WritableSignal<string>"
-            },
-            "defaultValue": {}
-          }
-        },
-        "notificationSurface": {
-          "name": "notificationSurface",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "WritableSignal<HostNotificationSurface>"
-            },
-            "defaultValue": {}
-          }
-        },
-        "notificationTitle": {
-          "name": "notificationTitle",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "WritableSignal<string>"
-            },
-            "defaultValue": {}
-          }
-        },
-        "notificationVariant": {
-          "name": "notificationVariant",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "WritableSignal<HostNotificationVariant>"
-            },
-            "defaultValue": {}
-          }
-        },
-        "selectedApp": {
-          "name": "selectedApp",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "Signal<HostAppTarget | undefined>"
-            },
-            "defaultValue": {}
-          }
-        },
-        "selectedAppId": {
-          "name": "selectedAppId",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "WritableSignal<string | null>"
-            },
-            "defaultValue": {}
-          }
-        },
-        "selectedWorkspaceId": {
-          "name": "selectedWorkspaceId",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "WritableSignal<string | null>"
-            },
-            "defaultValue": {}
-          }
-        },
         "status": {
           "name": "status",
           "type": {
@@ -184,48 +30,6 @@
             "category": "properties",
             "type": {
               "summary": "WritableSignal<ShowcaseConsoleStatus | null>"
-            },
-            "defaultValue": {}
-          }
-        },
-        "surfaceOptions": {
-          "name": "surfaceOptions",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "readonly DsSelectOption[]"
-            },
-            "defaultValue": {}
-          }
-        },
-        "variantOptions": {
-          "name": "variantOptions",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "readonly DsSelectOption[]"
-            },
-            "defaultValue": {}
-          }
-        },
-        "workspaceOptions": {
-          "name": "workspaceOptions",
-          "type": {
-            "name": "other",
-            "value": "empty-enum"
-          },
-          "table": {
-            "category": "properties",
-            "type": {
-              "summary": "Signal<readonly DsSelectOption[]>"
             },
             "defaultValue": {}
           }
@@ -245,8 +49,8 @@
             "defaultValue": {}
           }
         },
-        "onAppSelect": {
-          "name": "onAppSelect",
+        "onStatus": {
+          "name": "onStatus",
           "type": {
             "name": "other",
             "value": "void"
@@ -254,91 +58,7 @@
           "table": {
             "category": "methods",
             "type": {
-              "summary": "(value: DsSelectValue) => void"
-            },
-            "defaultValue": {}
-          }
-        },
-        "onNavigationLockChange": {
-          "name": "onNavigationLockChange",
-          "type": {
-            "name": "other",
-            "value": "void"
-          },
-          "table": {
-            "category": "methods",
-            "type": {
-              "summary": "(locked: boolean) => void"
-            },
-            "defaultValue": {}
-          }
-        },
-        "onSurfaceChange": {
-          "name": "onSurfaceChange",
-          "type": {
-            "name": "other",
-            "value": "void"
-          },
-          "table": {
-            "category": "methods",
-            "type": {
-              "summary": "(value: DsSelectValue) => void"
-            },
-            "defaultValue": {}
-          }
-        },
-        "onVariantChange": {
-          "name": "onVariantChange",
-          "type": {
-            "name": "other",
-            "value": "void"
-          },
-          "table": {
-            "category": "methods",
-            "type": {
-              "summary": "(value: DsSelectValue) => void"
-            },
-            "defaultValue": {}
-          }
-        },
-        "onWorkspaceSelect": {
-          "name": "onWorkspaceSelect",
-          "type": {
-            "name": "other",
-            "value": "void"
-          },
-          "table": {
-            "category": "methods",
-            "type": {
-              "summary": "(value: DsSelectValue) => void"
-            },
-            "defaultValue": {}
-          }
-        },
-        "openApp": {
-          "name": "openApp",
-          "type": {
-            "name": "other",
-            "value": "void"
-          },
-          "table": {
-            "category": "methods",
-            "type": {
-              "summary": "() => void"
-            },
-            "defaultValue": {}
-          }
-        },
-        "sendNotification": {
-          "name": "sendNotification",
-          "type": {
-            "name": "other",
-            "value": "void"
-          },
-          "table": {
-            "category": "methods",
-            "type": {
-              "summary": "() => void"
+              "summary": "(status: ShowcaseConsoleStatus | null) => void"
             },
             "defaultValue": {}
           }

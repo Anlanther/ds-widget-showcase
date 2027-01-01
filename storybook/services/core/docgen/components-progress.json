@@ -4,6 +4,7 @@
       "id": "components-progress",
       "name": "DsProgress",
       "path": "./libs/design-system/ui/src/lib/components/progress/progress.stories.ts",
+      "description": "Linear progress indicator with label, value display, and indeterminate mode.",
       "jsDocTags": {},
       "argTypes": {
         "displayValue": {
@@ -36,6 +37,7 @@
         },
         "ariaLabel": {
           "name": "ariaLabel",
+          "description": "Accessible label for the progressbar.",
           "type": {
             "name": "string"
           },
@@ -49,6 +51,7 @@
         },
         "indeterminate": {
           "name": "indeterminate",
+          "description": "Animates an indeterminate fill and omits aria-valuenow.",
           "type": {
             "name": "boolean"
           },
@@ -64,6 +67,7 @@
         },
         "label": {
           "name": "label",
+          "description": "Header label; also used as a fallback aria-label.",
           "type": {
             "name": "string"
           },
@@ -77,6 +81,7 @@
         },
         "max": {
           "name": "max",
+          "description": "Maximum progress value.",
           "type": {
             "name": "number"
           },
@@ -92,6 +97,7 @@
         },
         "showValue": {
           "name": "showValue",
+          "description": "Displays the rounded percentage.",
           "type": {
             "name": "boolean"
           },
@@ -107,6 +113,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -121,6 +128,7 @@
         },
         "value": {
           "name": "value",
+          "description": "Progress value clamped between 0 and max.",
           "type": {
             "name": "number"
           },
@@ -136,6 +144,7 @@
         },
         "variant": {
           "name": "variant",
+          "description": "Visual variant of the component.",
           "type": {
             "name": "enum",
             "value": [
@@ -156,7 +165,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsProgressInputs = {\n  ariaLabel?: string | undefined;\n  /** @default false */\n  indeterminate?: boolean;\n  label?: string | undefined;\n  /** @default 100 */\n  max?: number;\n  /** @default false */\n  showValue?: boolean;\n  size?: DsSize | undefined;\n  /** @default 0 */\n  value?: number;\n  /** @default primary */\n  variant?: DsProgressVariant;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsProgressInputs = {\n  /** Accessible label for the progressbar. */\n  ariaLabel?: string | undefined;\n  /**\n   * Animates an indeterminate fill and omits aria-valuenow.\n   *\n   * @default false\n   */\n  indeterminate?: boolean;\n  /** Header label; also used as a fallback aria-label. */\n  label?: string | undefined;\n  /**\n   * Maximum progress value.\n   *\n   * @default 100\n   */\n  max?: number;\n  /**\n   * Displays the rounded percentage.\n   *\n   * @default false\n   */\n  showValue?: boolean;\n  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */\n  size?: DsSize | undefined;\n  /**\n   * Progress value clamped between 0 and max.\n   *\n   * @default 0\n   */\n  value?: number;\n  /**\n   * Visual variant of the component.\n   *\n   * @default primary\n   */\n  variant?: DsProgressVariant;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsProgress",

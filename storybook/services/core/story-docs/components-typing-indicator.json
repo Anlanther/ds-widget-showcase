@@ -8,12 +8,12 @@
         "components-typing-indicator--dots": {
           "id": "components-typing-indicator--dots",
           "name": "Dots",
-          "snippet": "import { Component } from '@angular/core';\nimport { DsTypingIndicator } from './typing-indicator';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsTypingIndicator],\n  template: `\n    <ds-typing-indicator\n        [variant]=\"'dots'\"\n        [label]=\"'Assistant is typing'\"\n        [size]=\"'md'\"\n    />`,\n})\nexport class DemoComponent {}"
+          "snippet": "import { Component } from '@angular/core';\nimport { DsTypingIndicator } from './typing-indicator';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsTypingIndicator],\n  template: `<ds-typing-indicator [variant]=\"'dots'\" [label]=\"'Assistant is typing'\" />`,\n})\nexport class DemoComponent {}"
         },
         "components-typing-indicator--caret": {
           "id": "components-typing-indicator--caret",
           "name": "Caret",
-          "snippet": "import { Component } from '@angular/core';\nimport { DsTypingIndicator } from './typing-indicator';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsTypingIndicator],\n  template: `\n    <ds-typing-indicator\n        [variant]=\"'caret'\"\n        [label]=\"'Assistant is responding'\"\n        [size]=\"'md'\"\n    />`,\n})\nexport class DemoComponent {}"
+          "snippet": "import { Component } from '@angular/core';\nimport { DsTypingIndicator } from './typing-indicator';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsTypingIndicator],\n  template: `<ds-typing-indicator [variant]=\"'caret'\" [label]=\"'Assistant is responding'\" />`,\n})\nexport class DemoComponent {}"
         }
       }
     }

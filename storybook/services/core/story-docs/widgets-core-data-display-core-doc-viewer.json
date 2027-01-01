@@ -58,6 +58,54 @@
           "name": "Mobile Viewport",
           "snippet": "import { Component } from '@angular/core';\nimport { CoreDocViewer } from '../src/app/core-doc-viewer';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreDocViewer, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
           "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-display-core-doc-viewer--loading-workspace": {
+          "id": "widgets-core-data-display-core-doc-viewer--loading-workspace",
+          "name": "Loading Workspace",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreDocViewer } from '../src/app/core-doc-viewer';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreDocViewer, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-display-core-doc-viewer--loading-window": {
+          "id": "widgets-core-data-display-core-doc-viewer--loading-window",
+          "name": "Loading Window",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreDocViewer } from '../src/app/core-doc-viewer';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreDocViewer, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-display-core-doc-viewer--loading-preview": {
+          "id": "widgets-core-data-display-core-doc-viewer--loading-preview",
+          "name": "Loading Preview",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreDocViewer } from '../src/app/core-doc-viewer';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreDocViewer, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-display-core-doc-viewer--loading-content": {
+          "id": "widgets-core-data-display-core-doc-viewer--loading-content",
+          "name": "Loading Content",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreDocViewer } from '../src/app/core-doc-viewer';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreDocViewer, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-display-core-doc-viewer--mock-data": {
+          "id": "widgets-core-data-display-core-doc-viewer--mock-data",
+          "name": "Mock Data",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreDocViewer } from '../src/app/core-doc-viewer';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreDocViewer, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-display-core-doc-viewer--error-workspace": {
+          "id": "widgets-core-data-display-core-doc-viewer--error-workspace",
+          "name": "Error Workspace",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreDocViewer } from '../src/app/core-doc-viewer';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreDocViewer, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-display-core-doc-viewer--error-window": {
+          "id": "widgets-core-data-display-core-doc-viewer--error-window",
+          "name": "Error Window",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreDocViewer } from '../src/app/core-doc-viewer';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreDocViewer, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-display-core-doc-viewer--content-error": {
+          "id": "widgets-core-data-display-core-doc-viewer--content-error",
+          "name": "Content Error",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreDocViewer } from '../src/app/core-doc-viewer';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreDocViewer, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
         }
       }
     }

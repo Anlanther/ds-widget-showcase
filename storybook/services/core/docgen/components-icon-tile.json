@@ -4,6 +4,7 @@
       "id": "components-icon-tile",
       "name": "DsIconTile",
       "path": "./libs/design-system/ui/src/lib/components/icon-tile/icon-tile.stories.ts",
+      "description": "Tone-colored square or circular icon container built on DsIcon.",
       "jsDocTags": {},
       "argTypes": {
         "iconSize": {
@@ -22,6 +23,7 @@
         },
         "icon": {
           "name": "icon",
+          "description": "Icon registry key.",
           "type": {
             "name": "string",
             "required": true
@@ -36,6 +38,7 @@
         },
         "label": {
           "name": "label",
+          "description": "Accessible label that adds role img; omit for a decorative tile.",
           "type": {
             "name": "string"
           },
@@ -49,6 +52,7 @@
         },
         "scale": {
           "name": "scale",
+          "description": "Tile scale mapped to control height and icon size steps.",
           "type": {
             "name": "enum",
             "value": [
@@ -69,6 +73,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -83,6 +88,7 @@
         },
         "tone": {
           "name": "tone",
+          "description": "Semantic tone or color treatment.",
           "type": {
             "name": "enum",
             "value": [
@@ -106,7 +112,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsIconTileInputs = {\n  icon: string;\n  label?: string | undefined;\n  /** @default md */\n  scale?: DsIconTileScale;\n  size?: DsSize | undefined;\n  /** @default primary */\n  tone?: DsBadgeVariant;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsIconTileInputs = {\n  /** Icon registry key. */\n  icon: string;\n  /** Accessible label that adds role img; omit for a decorative tile. */\n  label?: string | undefined;\n  /**\n   * Tile scale mapped to control height and icon size steps.\n   *\n   * @default md\n   */\n  scale?: DsIconTileScale;\n  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */\n  size?: DsSize | undefined;\n  /**\n   * Semantic tone or color treatment.\n   *\n   * @default primary\n   */\n  tone?: DsBadgeVariant;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsIconTile",

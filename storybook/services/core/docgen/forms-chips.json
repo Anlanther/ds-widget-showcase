@@ -4,6 +4,7 @@
       "id": "forms-chips",
       "name": "DsChipList",
       "path": "./libs/design-system/forms/src/lib/chips/chips.stories.ts",
+      "description": "Group of chips bound to a single or multiple selection value.",
       "jsDocTags": {},
       "argTypes": {
         "describedBy": {
@@ -103,6 +104,7 @@
         },
         "ariaLabel": {
           "name": "ariaLabel",
+          "description": "Fallback label on the group when no visible label is provided.",
           "type": {
             "name": "string"
           },
@@ -116,6 +118,7 @@
         },
         "disabled": {
           "name": "disabled",
+          "description": "Combined with the form disabled state and option-level disabled state.",
           "type": {
             "name": "boolean"
           },
@@ -131,6 +134,7 @@
         },
         "error": {
           "name": "error",
+          "description": "Error text; marks the control invalid and takes aria-describedby precedence.",
           "type": {
             "name": "string"
           },
@@ -144,6 +148,7 @@
         },
         "hint": {
           "name": "hint",
+          "description": "Helper text; linked with aria-describedby when no error is present.",
           "type": {
             "name": "string"
           },
@@ -157,6 +162,7 @@
         },
         "invalid": {
           "name": "invalid",
+          "description": "Applies invalid state together with error.",
           "type": {
             "name": "boolean"
           },
@@ -172,6 +178,7 @@
         },
         "label": {
           "name": "label",
+          "description": "Visible label and group label; shows an asterisk when required.",
           "type": {
             "name": "string"
           },
@@ -185,6 +192,7 @@
         },
         "options": {
           "name": "options",
+          "description": "Chip option definitions.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -201,6 +209,7 @@
         },
         "readonly": {
           "name": "readonly",
+          "description": "Blocks selection changes and removal.",
           "type": {
             "name": "boolean"
           },
@@ -216,6 +225,7 @@
         },
         "removable": {
           "name": "removable",
+          "description": "Forwards remove buttons to each chip.",
           "type": {
             "name": "boolean"
           },
@@ -231,6 +241,7 @@
         },
         "removeLabel": {
           "name": "removeLabel",
+          "description": "Accessible label prefix forwarded to each chip remove button.",
           "type": {
             "name": "string"
           },
@@ -246,6 +257,7 @@
         },
         "required": {
           "name": "required",
+          "description": "Marks the field as required and shows a visual asterisk.",
           "type": {
             "name": "boolean"
           },
@@ -261,6 +273,7 @@
         },
         "selectionMode": {
           "name": "selectionMode",
+          "description": "Single or multiple selection mode.",
           "type": {
             "name": "enum",
             "value": [
@@ -280,6 +293,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits surrounding density when omitted and is forwarded to chips.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -294,6 +308,7 @@
         },
         "value": {
           "name": "value",
+          "description": "Selected value or values; supports two-way binding and Angular forms.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -340,6 +355,7 @@
         },
         "valueChange": {
           "name": "valueChange",
+          "description": "Selected value or values; supports two-way binding and Angular forms.",
           "type": {
             "name": "other",
             "value": "void"
@@ -465,7 +481,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsChipListInputs = {\n  ariaLabel?: string | undefined;\n  /** @default false */\n  disabled?: boolean;\n  error?: string | undefined;\n  hint?: string | undefined;\n  /** @default false */\n  invalid?: boolean;\n  label?: string | undefined;\n  /** @default [] */\n  options?: readonly DsChipOption[];\n  /** @default false */\n  readonly?: boolean;\n  /** @default false */\n  removable?: boolean;\n  /** @default Remove */\n  removeLabel?: string;\n  /** @default false */\n  required?: boolean;\n  /** @default multiple */\n  selectionMode?: DsChipSelectionMode;\n  size?: DsSize | undefined;\n  /** @default null */\n  value?: DsChipListValue; // two-way: [(value)]\n}\n```\n\n## Outputs\n\n```\nexport type DsChipListOutputs = {\n  changed: DsChipListValue;\n  removed: DsChipOption;\n  valueChange: (e: DsChipListValue) => void;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsChipListInputs = {\n  /** Fallback label on the group when no visible label is provided. */\n  ariaLabel?: string | undefined;\n  /**\n   * Combined with the form disabled state and option-level disabled state.\n   *\n   * @default false\n   */\n  disabled?: boolean;\n  /** Error text; marks the control invalid and takes aria-describedby precedence. */\n  error?: string | undefined;\n  /** Helper text; linked with aria-describedby when no error is present. */\n  hint?: string | undefined;\n  /**\n   * Applies invalid state together with error.\n   *\n   * @default false\n   */\n  invalid?: boolean;\n  /** Visible label and group label; shows an asterisk when required. */\n  label?: string | undefined;\n  /**\n   * Chip option definitions.\n   *\n   * @default []\n   */\n  options?: readonly DsChipOption[];\n  /**\n   * Blocks selection changes and removal.\n   *\n   * @default false\n   */\n  readonly?: boolean;\n  /**\n   * Forwards remove buttons to each chip.\n   *\n   * @default false\n   */\n  removable?: boolean;\n  /**\n   * Accessible label prefix forwarded to each chip remove button.\n   *\n   * @default Remove\n   */\n  removeLabel?: string;\n  /**\n   * Marks the field as required and shows a visual asterisk.\n   *\n   * @default false\n   */\n  required?: boolean;\n  /**\n   * Single or multiple selection mode.\n   *\n   * @default multiple\n   */\n  selectionMode?: DsChipSelectionMode;\n  /** Inherits surrounding density when omitted and is forwarded to chips. */\n  size?: DsSize | undefined;\n  /**\n   * Selected value or values; supports two-way binding and Angular forms.\n   *\n   * @default null\n   */\n  value?: DsChipListValue; // two-way: [(value)]\n}\n```\n\n## Outputs\n\n```\nexport type DsChipListOutputs = {\n  changed: DsChipListValue;\n  removed: DsChipOption;\n  /** Selected value or values; supports two-way binding and Angular forms. */\n  valueChange: (e: DsChipListValue) => void;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsChipList",

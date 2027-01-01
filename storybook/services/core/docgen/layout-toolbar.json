@@ -4,10 +4,12 @@
       "id": "layout-toolbar",
       "name": "DsToolbar",
       "path": "./libs/design-system/layout/src/lib/toolbar/toolbar.stories.ts",
+      "description": "Horizontal action bar with start, center, and end projection areas.",
       "jsDocTags": {},
       "argTypes": {
         "ariaLabel": {
           "name": "ariaLabel",
+          "description": "Accessible label on the inner toolbar bar; default Toolbar.",
           "type": {
             "name": "string"
           },
@@ -23,6 +25,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -37,6 +40,7 @@
         },
         "sticky": {
           "name": "sticky",
+          "description": "Makes the component sticky when true.",
           "type": {
             "name": "boolean"
           },
@@ -52,6 +56,7 @@
         },
         "variant": {
           "name": "variant",
+          "description": "Toolbar visual variant.",
           "type": {
             "name": "enum",
             "value": [
@@ -72,7 +77,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsToolbarInputs = {\n  /** @default Toolbar */\n  ariaLabel?: string;\n  size?: DsSize | undefined;\n  /** @default false */\n  sticky?: boolean;\n  /** @default default */\n  variant?: DsToolbarVariant;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsToolbarInputs = {\n  /**\n   * Accessible label on the inner toolbar bar; default Toolbar.\n   *\n   * @default Toolbar\n   */\n  ariaLabel?: string;\n  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */\n  size?: DsSize | undefined;\n  /**\n   * Makes the component sticky when true.\n   *\n   * @default false\n   */\n  sticky?: boolean;\n  /**\n   * Toolbar visual variant.\n   *\n   * @default default\n   */\n  variant?: DsToolbarVariant;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsToolbar",

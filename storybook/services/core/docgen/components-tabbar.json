@@ -4,10 +4,12 @@
       "id": "components-tabbar",
       "name": "DsTabBar",
       "path": "./libs/design-system/navigation/src/lib/tab-bar/tab-bar.stories.ts",
+      "description": "Application header bar with start and end projection areas.",
       "jsDocTags": {},
       "argTypes": {
         "ariaLabel": {
           "name": "ariaLabel",
+          "description": "Accessible label for the header landmark.",
           "type": {
             "name": "string"
           },
@@ -21,6 +23,7 @@
         },
         "elevated": {
           "name": "elevated",
+          "description": "Adds an elevation shadow.",
           "type": {
             "name": "boolean"
           },
@@ -36,6 +39,7 @@
         },
         "position": {
           "name": "position",
+          "description": "Header bar position.",
           "type": {
             "name": "enum",
             "value": [
@@ -55,6 +59,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -68,7 +73,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsTabBarInputs = {\n  ariaLabel?: string | undefined;\n  /** @default false */\n  elevated?: boolean;\n  /** @default static */\n  position?: DsTabBarPosition;\n  size?: DsSize | undefined;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsTabBarInputs = {\n  /** Accessible label for the header landmark. */\n  ariaLabel?: string | undefined;\n  /**\n   * Adds an elevation shadow.\n   *\n   * @default false\n   */\n  elevated?: boolean;\n  /**\n   * Header bar position.\n   *\n   * @default static\n   */\n  position?: DsTabBarPosition;\n  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */\n  size?: DsSize | undefined;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsTabBar",

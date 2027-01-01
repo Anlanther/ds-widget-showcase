@@ -8,22 +8,26 @@
         "components-banner--info": {
           "id": "components-banner--info",
           "name": "Info",
-          "snippet": "import { Component } from '@angular/core';\nimport { DsBanner } from './banner';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsBanner],\n  template: `\n    <ds-banner [tone]=\"tone\" [icon]=\"icon\" [role]=\"role\" [size]=\"size\">\n        This is a {{ tone }} banner message.\n        <ds-icon-button\n            dsBannerAction\n            icon=\"x\"\n            label=\"Dismiss\"\n            size=\"sm\" />\n    </ds-banner>`,\n})\nexport class DemoComponent {\n  tone = 'info';\n  icon = 'alert-triangle';\n  role = 'status';\n  size = 'md';\n}"
+          "snippet": "import { Component } from '@angular/core';\nimport { DsBanner } from './banner';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsBanner],\n  template: `\n    <ds-banner [tone]=\"tone\" [icon]=\"icon\" [role]=\"role\" [size]=\"size\">\n        This is a {{ tone }} banner message.\n        <ds-icon-button\n            dsBannerAction\n            icon=\"x\"\n            label=\"Dismiss\"\n            size=\"sm\" />\n    </ds-banner>`,\n})\nexport class DemoComponent {\n  tone = 'info';\n  icon = 'alert-triangle';\n  role = 'status';\n}",
+          "warning": "Incomplete snippet: `size` could not be provided, since the story declares no such arg."
         },
         "components-banner--success": {
           "id": "components-banner--success",
           "name": "Success",
-          "snippet": "import { Component } from '@angular/core';\nimport { DsBanner } from './banner';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsBanner],\n  template: `\n    <ds-banner [tone]=\"tone\" [icon]=\"icon\" [role]=\"role\" [size]=\"size\">\n        This is a {{ tone }} banner message.\n        <ds-icon-button\n            dsBannerAction\n            icon=\"x\"\n            label=\"Dismiss\"\n            size=\"sm\" />\n    </ds-banner>`,\n})\nexport class DemoComponent {\n  tone = 'success';\n  icon = 'check';\n  role = 'status';\n  size = 'md';\n}"
+          "snippet": "import { Component } from '@angular/core';\nimport { DsBanner } from './banner';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsBanner],\n  template: `\n    <ds-banner [tone]=\"tone\" [icon]=\"icon\" [role]=\"role\" [size]=\"size\">\n        This is a {{ tone }} banner message.\n        <ds-icon-button\n            dsBannerAction\n            icon=\"x\"\n            label=\"Dismiss\"\n            size=\"sm\" />\n    </ds-banner>`,\n})\nexport class DemoComponent {\n  tone = 'success';\n  icon = 'check';\n  role = 'status';\n}",
+          "warning": "Incomplete snippet: `size` could not be provided, since the story declares no such arg."
         },
         "components-banner--warning": {
           "id": "components-banner--warning",
           "name": "Warning",
-          "snippet": "import { Component } from '@angular/core';\nimport { DsBanner } from './banner';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsBanner],\n  template: `\n    <ds-banner [tone]=\"tone\" [icon]=\"icon\" [role]=\"role\" [size]=\"size\">\n        This is a {{ tone }} banner message.\n        <ds-icon-button\n            dsBannerAction\n            icon=\"x\"\n            label=\"Dismiss\"\n            size=\"sm\" />\n    </ds-banner>`,\n})\nexport class DemoComponent {\n  tone = 'warning';\n  icon = 'alert-triangle';\n  role = 'status';\n  size = 'md';\n}"
+          "snippet": "import { Component } from '@angular/core';\nimport { DsBanner } from './banner';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsBanner],\n  template: `\n    <ds-banner [tone]=\"tone\" [icon]=\"icon\" [role]=\"role\" [size]=\"size\">\n        This is a {{ tone }} banner message.\n        <ds-icon-button\n            dsBannerAction\n            icon=\"x\"\n            label=\"Dismiss\"\n            size=\"sm\" />\n    </ds-banner>`,\n})\nexport class DemoComponent {\n  tone = 'warning';\n  icon = 'alert-triangle';\n  role = 'status';\n}",
+          "warning": "Incomplete snippet: `size` could not be provided, since the story declares no such arg."
         },
         "components-banner--danger": {
           "id": "components-banner--danger",
           "name": "Danger",
-          "snippet": "import { Component } from '@angular/core';\nimport { DsBanner } from './banner';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsBanner],\n  template: `\n    <ds-banner [tone]=\"tone\" [icon]=\"icon\" [role]=\"role\" [size]=\"size\">\n        This is a {{ tone }} banner message.\n        <ds-icon-button\n            dsBannerAction\n            icon=\"x\"\n            label=\"Dismiss\"\n            size=\"sm\" />\n    </ds-banner>`,\n})\nexport class DemoComponent {\n  tone = 'danger';\n  icon = 'alert-triangle';\n  role = 'alert';\n  size = 'md';\n}"
+          "snippet": "import { Component } from '@angular/core';\nimport { DsBanner } from './banner';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsBanner],\n  template: `\n    <ds-banner [tone]=\"tone\" [icon]=\"icon\" [role]=\"role\" [size]=\"size\">\n        This is a {{ tone }} banner message.\n        <ds-icon-button\n            dsBannerAction\n            icon=\"x\"\n            label=\"Dismiss\"\n            size=\"sm\" />\n    </ds-banner>`,\n})\nexport class DemoComponent {\n  tone = 'danger';\n  icon = 'alert-triangle';\n  role = 'alert';\n}",
+          "warning": "Incomplete snippet: `size` could not be provided, since the story declares no such arg."
         }
       }
     }

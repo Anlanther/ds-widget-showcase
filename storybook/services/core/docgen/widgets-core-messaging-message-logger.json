@@ -132,8 +132,8 @@
                 "value": "message.alert"
               },
               {
-                "name": "ResearchInstrumentSelected",
-                "value": "research.instrument-selected.v1"
+                "name": "CoreDemo",
+                "value": "core.demo.v1"
               }
             ]
           }

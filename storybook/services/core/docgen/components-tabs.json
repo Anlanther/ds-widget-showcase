@@ -4,10 +4,12 @@
       "id": "components-tabs",
       "name": "DsTabs",
       "path": "./libs/design-system/navigation/src/lib/tabs/tabs.stories.ts",
+      "description": "Tab list with active state, variants, icons, badges, and closable tabs.",
       "jsDocTags": {},
       "argTypes": {
         "activeId": {
           "name": "activeId",
+          "description": "Active tab id; supports two-way binding.",
           "type": {
             "name": "string"
           },
@@ -23,6 +25,7 @@
         },
         "ariaLabel": {
           "name": "ariaLabel",
+          "description": "Accessible label for the tab list.",
           "type": {
             "name": "string"
           },
@@ -38,6 +41,7 @@
         },
         "closeLabel": {
           "name": "closeLabel",
+          "description": "Prefix for each close button label.",
           "type": {
             "name": "string"
           },
@@ -53,6 +57,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -67,6 +72,7 @@
         },
         "stretch": {
           "name": "stretch",
+          "description": "Stretches tabs across the available width.",
           "type": {
             "name": "boolean"
           },
@@ -82,6 +88,7 @@
         },
         "tabs": {
           "name": "tabs",
+          "description": "Tab definitions.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -98,6 +105,7 @@
         },
         "variant": {
           "name": "variant",
+          "description": "Tab visual variant.",
           "type": {
             "name": "enum",
             "value": [
@@ -147,6 +155,7 @@
         },
         "activeIdChange": {
           "name": "activeIdChange",
+          "description": "Active tab id; supports two-way binding.",
           "type": {
             "name": "other",
             "value": "void"
@@ -230,7 +239,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsTabsInputs = {\n  /** @default null */\n  activeId?: string | null; // two-way: [(activeId)]\n  /** @default Tabs */\n  ariaLabel?: string;\n  /** @default Close */\n  closeLabel?: string;\n  size?: DsSize | undefined;\n  /** @default false */\n  stretch?: boolean;\n  /** @default [] */\n  tabs?: readonly DsTabItem[];\n  /** @default line */\n  variant?: DsTabsVariant;\n}\n```\n\n## Outputs\n\n```\nexport type DsTabsOutputs = {\n  tabChange: DsTabItem;\n  tabClose: DsTabItem;\n  activeIdChange: (e: string | null) => void;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsTabsInputs = {\n  /**\n   * Active tab id; supports two-way binding.\n   *\n   * @default null\n   */\n  activeId?: string | null; // two-way: [(activeId)]\n  /**\n   * Accessible label for the tab list.\n   *\n   * @default Tabs\n   */\n  ariaLabel?: string;\n  /**\n   * Prefix for each close button label.\n   *\n   * @default Close\n   */\n  closeLabel?: string;\n  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */\n  size?: DsSize | undefined;\n  /**\n   * Stretches tabs across the available width.\n   *\n   * @default false\n   */\n  stretch?: boolean;\n  /**\n   * Tab definitions.\n   *\n   * @default []\n   */\n  tabs?: readonly DsTabItem[];\n  /**\n   * Tab visual variant.\n   *\n   * @default line\n   */\n  variant?: DsTabsVariant;\n}\n```\n\n## Outputs\n\n```\nexport type DsTabsOutputs = {\n  tabChange: DsTabItem;\n  tabClose: DsTabItem;\n  /** Active tab id; supports two-way binding. */\n  activeIdChange: (e: string | null) => void;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsTabs",

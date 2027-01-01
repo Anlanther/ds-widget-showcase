@@ -4,6 +4,7 @@
       "id": "forms-checkbox",
       "name": "DsCheckbox",
       "path": "./libs/design-system/forms/src/lib/checkbox/checkbox.stories.ts",
+      "description": "Checkbox supporting checked, indeterminate, readonly, and invalid states.",
       "jsDocTags": {},
       "argTypes": {
         "checkboxId": {
@@ -106,6 +107,7 @@
         },
         "ariaLabel": {
           "name": "ariaLabel",
+          "description": "Fallback label when no visible label is provided.",
           "type": {
             "name": "string"
           },
@@ -119,6 +121,7 @@
         },
         "checked": {
           "name": "checked",
+          "description": "Checked state; supports two-way binding and Angular forms.",
           "type": {
             "name": "boolean"
           },
@@ -134,6 +137,7 @@
         },
         "description": {
           "name": "description",
+          "description": "Supporting text used as aria-describedby fallback.",
           "type": {
             "name": "string"
           },
@@ -147,6 +151,7 @@
         },
         "disabled": {
           "name": "disabled",
+          "description": "Disables interaction with the component.",
           "type": {
             "name": "boolean"
           },
@@ -162,6 +167,7 @@
         },
         "error": {
           "name": "error",
+          "description": "Error text; marks the control invalid and takes aria-describedby precedence.",
           "type": {
             "name": "string"
           },
@@ -175,6 +181,7 @@
         },
         "hint": {
           "name": "hint",
+          "description": "Helper text; linked with aria-describedby when no error is present.",
           "type": {
             "name": "string"
           },
@@ -188,6 +195,7 @@
         },
         "id": {
           "name": "id",
+          "description": "Checkbox id; generated when omitted.",
           "type": {
             "name": "string"
           },
@@ -201,6 +209,7 @@
         },
         "indeterminate": {
           "name": "indeterminate",
+          "description": "Indeterminate state; supports two-way binding.",
           "type": {
             "name": "boolean"
           },
@@ -216,6 +225,7 @@
         },
         "invalid": {
           "name": "invalid",
+          "description": "Applies invalid styling and aria-invalid state.",
           "type": {
             "name": "boolean"
           },
@@ -231,6 +241,7 @@
         },
         "label": {
           "name": "label",
+          "description": "Visible label and accessible name source.",
           "type": {
             "name": "string"
           },
@@ -244,6 +255,7 @@
         },
         "name": {
           "name": "name",
+          "description": "Native checkbox name.",
           "type": {
             "name": "string"
           },
@@ -257,6 +269,7 @@
         },
         "readonly": {
           "name": "readonly",
+          "description": "Marks the component read-only and blocks changes.",
           "type": {
             "name": "boolean"
           },
@@ -272,6 +285,7 @@
         },
         "required": {
           "name": "required",
+          "description": "Marks the field as required and shows a visual asterisk.",
           "type": {
             "name": "boolean"
           },
@@ -287,6 +301,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -346,6 +361,7 @@
         },
         "checkedChange": {
           "name": "checkedChange",
+          "description": "Checked state; supports two-way binding and Angular forms.",
           "type": {
             "name": "other",
             "value": "void"
@@ -360,6 +376,7 @@
         },
         "indeterminateChange": {
           "name": "indeterminateChange",
+          "description": "Indeterminate state; supports two-way binding.",
           "type": {
             "name": "other",
             "value": "void"
@@ -471,7 +488,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsCheckboxInputs = {\n  ariaLabel?: string | undefined;\n  /** @default false */\n  checked?: boolean; // two-way: [(checked)]\n  description?: string | undefined;\n  /** @default false */\n  disabled?: boolean;\n  error?: string | undefined;\n  hint?: string | undefined;\n  id?: string | undefined;\n  /** @default false */\n  indeterminate?: boolean; // two-way: [(indeterminate)]\n  /** @default false */\n  invalid?: boolean;\n  label?: string | undefined;\n  name?: string | undefined;\n  /** @default false */\n  readonly?: boolean;\n  /** @default false */\n  required?: boolean;\n  size?: DsSize | undefined;\n}\n```\n\n## Outputs\n\n```\nexport type DsCheckboxOutputs = {\n  blurred: FocusEvent;\n  changed: boolean;\n  focused: FocusEvent;\n  checkedChange: (e: boolean) => void;\n  indeterminateChange: (e: boolean) => void;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsCheckboxInputs = {\n  /** Fallback label when no visible label is provided. */\n  ariaLabel?: string | undefined;\n  /**\n   * Checked state; supports two-way binding and Angular forms.\n   *\n   * @default false\n   */\n  checked?: boolean; // two-way: [(checked)]\n  /** Supporting text used as aria-describedby fallback. */\n  description?: string | undefined;\n  /**\n   * Disables interaction with the component.\n   *\n   * @default false\n   */\n  disabled?: boolean;\n  /** Error text; marks the control invalid and takes aria-describedby precedence. */\n  error?: string | undefined;\n  /** Helper text; linked with aria-describedby when no error is present. */\n  hint?: string | undefined;\n  /** Checkbox id; generated when omitted. */\n  id?: string | undefined;\n  /**\n   * Indeterminate state; supports two-way binding.\n   *\n   * @default false\n   */\n  indeterminate?: boolean; // two-way: [(indeterminate)]\n  /**\n   * Applies invalid styling and aria-invalid state.\n   *\n   * @default false\n   */\n  invalid?: boolean;\n  /** Visible label and accessible name source. */\n  label?: string | undefined;\n  /** Native checkbox name. */\n  name?: string | undefined;\n  /**\n   * Marks the component read-only and blocks changes.\n   *\n   * @default false\n   */\n  readonly?: boolean;\n  /**\n   * Marks the field as required and shows a visual asterisk.\n   *\n   * @default false\n   */\n  required?: boolean;\n  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */\n  size?: DsSize | undefined;\n}\n```\n\n## Outputs\n\n```\nexport type DsCheckboxOutputs = {\n  blurred: FocusEvent;\n  changed: boolean;\n  focused: FocusEvent;\n  /** Checked state; supports two-way binding and Angular forms. */\n  checkedChange: (e: boolean) => void;\n  /** Indeterminate state; supports two-way binding. */\n  indeterminateChange: (e: boolean) => void;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsCheckbox",

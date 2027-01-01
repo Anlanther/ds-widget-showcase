@@ -40,6 +40,66 @@
           "name": "Mobile Viewport",
           "snippet": "import { Component } from '@angular/core';\nimport { CoreGrid } from '../src/app/core-grid';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreGrid, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
           "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-display-core-grid--loading-workspace": {
+          "id": "widgets-core-data-display-core-grid--loading-workspace",
+          "name": "Loading Workspace",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreGrid } from '../src/app/core-grid';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreGrid, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-display-core-grid--loading-window": {
+          "id": "widgets-core-data-display-core-grid--loading-window",
+          "name": "Loading Window",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreGrid } from '../src/app/core-grid';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreGrid, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-display-core-grid--loading-preview": {
+          "id": "widgets-core-data-display-core-grid--loading-preview",
+          "name": "Loading Preview",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreGrid } from '../src/app/core-grid';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreGrid, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-display-core-grid--loading-content": {
+          "id": "widgets-core-data-display-core-grid--loading-content",
+          "name": "Loading Content",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreGrid } from '../src/app/core-grid';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreGrid, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-display-core-grid--loading-action": {
+          "id": "widgets-core-data-display-core-grid--loading-action",
+          "name": "Loading Action",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreGrid } from '../src/app/core-grid';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreGrid, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-display-core-grid--mock-data": {
+          "id": "widgets-core-data-display-core-grid--mock-data",
+          "name": "Mock Data",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreGrid } from '../src/app/core-grid';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreGrid, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-display-core-grid--error-workspace": {
+          "id": "widgets-core-data-display-core-grid--error-workspace",
+          "name": "Error Workspace",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreGrid } from '../src/app/core-grid';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreGrid, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-display-core-grid--error-window": {
+          "id": "widgets-core-data-display-core-grid--error-window",
+          "name": "Error Window",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreGrid } from '../src/app/core-grid';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreGrid, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-display-core-grid--content-error": {
+          "id": "widgets-core-data-display-core-grid--content-error",
+          "name": "Content Error",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreGrid } from '../src/app/core-grid';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreGrid, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-data-display-core-grid--action-error": {
+          "id": "widgets-core-data-display-core-grid--action-error",
+          "name": "Action Error",
+          "snippet": "import { Component } from '@angular/core';\nimport { CoreGrid } from '../src/app/core-grid';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [CoreGrid, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
         }
       }
     }

@@ -1,0 +1,13 @@
+import{n as e}from"./rolldown-runtime-vtgMY1y5.js";import{n as t,t as n}from"./composer-D4AAtuIR.js";var r,i,a,o,s,c;function init_composer_stories(){return(init_composer_stories=e((()=>{t(),r={title:`Forms/Composer`,parameters:{docs:{description:{component:"`ds-composer` from `@design-system/forms` is a chat and comment composer with an auto-growing textarea, send/stop and attach controls, streaming state, and Angular forms support.\n\n### When to use\n\n- Use for chat messages, comments, and prompt drafts where users send short text and optionally attach files.\n\n### When not to use\n\n- Use `ds-input` for single-line text fields and `ds-rich-text-editor` for long-form or formatted content.\n- Use `ds-file-upload` when the task is only file selection.\n\n### How to use\n\n- Set two-way `value`, `placeholder`, `ariaLabel`, `attachLabel`, `sendLabel`, `stopLabel`, `streaming`, `showAttach`, `clearOnSubmit`, `maxlength`, and `rows`; project extra actions with `[dsComposerActions]`. `streaming` replaces send with stop and preserves the draft on Enter.\n- Listen to `submitted`, `stopped`, and `attachRequested`.\n- Leave `size` unset to inherit the surrounding density, or set `sm`, `md`, or `lg` for a local override.\n\n### Related\n\n- libs/design-system/forms/docs/design-system-components-forms-upload-composer.md"}}},component:n,args:{placeholder:`Write a message`,ariaLabel:`Message`,streaming:!1,disabled:!1,readonly:!1,showAttach:!0,clearOnSubmit:!0,rows:1,value:``},argTypes:{size:{control:`select`,options:[`inherit`,`sm`,`md`,`lg`],mapping:{inherit:void 0}},value:{control:`text`}}},i={},a={args:{value:`Draft a short project update.`}},o={args:{streaming:!0}},s={args:{disabled:!0}},c=[`Default`,`WithDraft`,`Streaming`,`Disabled`],i.parameters={...i.parameters,docs:{...i.parameters?.docs,source:{originalSource:`{}`,...i.parameters?.docs?.source}}},a.parameters={...a.parameters,docs:{...a.parameters?.docs,source:{originalSource:`{
+  args: {
+    value: "Draft a short project update."
+  }
+}`,...a.parameters?.docs?.source}}},o.parameters={...o.parameters,docs:{...o.parameters?.docs,source:{originalSource:`{
+  args: {
+    streaming: true
+  }
+}`,...o.parameters?.docs?.source}}},s.parameters={...s.parameters,docs:{...s.parameters?.docs,source:{originalSource:`{
+  args: {
+    disabled: true
+  }
+}`,...s.parameters?.docs?.source}}}})))()}init_composer_stories();export{i as Default,s as Disabled,o as Streaming,a as WithDraft,c as __namedExportsOrder,r as default};

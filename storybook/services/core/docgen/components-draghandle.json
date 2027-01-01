@@ -4,6 +4,7 @@
       "id": "components-draghandle",
       "name": "DsDragHandle",
       "path": "./libs/design-system/ui/src/lib/components/drag-handle/drag-handle.stories.ts",
+      "description": "Shared six-dot drag handle that is decorative or an interactive button when labeled.",
       "jsDocTags": {},
       "argTypes": {
         "interactive": {
@@ -22,6 +23,7 @@
         },
         "active": {
           "name": "active",
+          "description": "Shows the grabbing cursor and active surface while dragging.",
           "type": {
             "name": "boolean"
           },
@@ -37,6 +39,7 @@
         },
         "disabled": {
           "name": "disabled",
+          "description": "Disables the interactive button.",
           "type": {
             "name": "boolean"
           },
@@ -52,6 +55,7 @@
         },
         "label": {
           "name": "label",
+          "description": "Accessible label; setting it switches from a decorative handle to an interactive button.",
           "type": {
             "name": "string"
           },
@@ -65,6 +69,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -79,6 +84,7 @@
         },
         "title": {
           "name": "title",
+          "description": "Native tooltip on the interactive button.",
           "type": {
             "name": "string"
           },
@@ -105,7 +111,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsDragHandleInputs = {\n  /** @default false */\n  active?: boolean;\n  /** @default false */\n  disabled?: boolean;\n  label?: string | undefined;\n  size?: DsSize | undefined;\n  title?: string | undefined;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsDragHandleInputs = {\n  /**\n   * Shows the grabbing cursor and active surface while dragging.\n   *\n   * @default false\n   */\n  active?: boolean;\n  /**\n   * Disables the interactive button.\n   *\n   * @default false\n   */\n  disabled?: boolean;\n  /** Accessible label; setting it switches from a decorative handle to an interactive button. */\n  label?: string | undefined;\n  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */\n  size?: DsSize | undefined;\n  /** Native tooltip on the interactive button. */\n  title?: string | undefined;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsDragHandle",

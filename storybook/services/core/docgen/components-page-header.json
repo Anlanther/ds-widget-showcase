@@ -4,10 +4,12 @@
       "id": "components-page-header",
       "name": "DsPageHeader",
       "path": "./libs/design-system/ui/src/lib/components/page-header/page-header.stories.ts",
+      "description": "Page or section heading group with description and end-aligned content.",
       "jsDocTags": {},
       "argTypes": {
         "description": {
           "name": "description",
+          "description": "Optional supporting paragraph.",
           "type": {
             "name": "string"
           },
@@ -21,6 +23,7 @@
         },
         "heading": {
           "name": "heading",
+          "description": "Page or section heading text; required.",
           "type": {
             "name": "string",
             "required": true
@@ -35,6 +38,7 @@
         },
         "headingId": {
           "name": "headingId",
+          "description": "Optional id for the heading element.",
           "type": {
             "name": "string"
           },
@@ -48,6 +52,7 @@
         },
         "level": {
           "name": "level",
+          "description": "Heading level from 1 through 3 that selects the heading tag and size.",
           "type": {
             "name": "enum",
             "value": [
@@ -68,6 +73,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -81,7 +87,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsPageHeaderInputs = {\n  description?: string | undefined;\n  heading: string;\n  headingId?: string | undefined;\n  /** @default 1 */\n  level?: DsPageHeaderLevel;\n  size?: DsSize | undefined;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsPageHeaderInputs = {\n  /** Optional supporting paragraph. */\n  description?: string | undefined;\n  /** Page or section heading text; required. */\n  heading: string;\n  /** Optional id for the heading element. */\n  headingId?: string | undefined;\n  /**\n   * Heading level from 1 through 3 that selects the heading tag and size.\n   *\n   * @default 1\n   */\n  level?: DsPageHeaderLevel;\n  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */\n  size?: DsSize | undefined;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsPageHeader",

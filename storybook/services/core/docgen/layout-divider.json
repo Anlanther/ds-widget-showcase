@@ -4,10 +4,12 @@
       "id": "layout-divider",
       "name": "DsDivider",
       "path": "./libs/design-system/layout/src/lib/divider/divider.stories.ts",
+      "description": "Visual separator rule with optional horizontal label.",
       "jsDocTags": {},
       "argTypes": {
         "inset": {
           "name": "inset",
+          "description": "Inset spacing treatment; non-none values are exposed as data-inset.",
           "type": {
             "name": "enum",
             "value": [
@@ -28,6 +30,7 @@
         },
         "label": {
           "name": "label",
+          "description": "Optional label rendered between rule segments for horizontal dividers.",
           "type": {
             "name": "string"
           },
@@ -41,6 +44,7 @@
         },
         "orientation": {
           "name": "orientation",
+          "description": "Divider orientation.",
           "type": {
             "name": "enum",
             "value": [
@@ -59,7 +63,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsDividerInputs = {\n  /** @default none */\n  inset?: DsDividerInset;\n  label?: string | undefined;\n  /** @default horizontal */\n  orientation?: DsDividerOrientation;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsDividerInputs = {\n  /**\n   * Inset spacing treatment; non-none values are exposed as data-inset.\n   *\n   * @default none\n   */\n  inset?: DsDividerInset;\n  /** Optional label rendered between rule segments for horizontal dividers. */\n  label?: string | undefined;\n  /**\n   * Divider orientation.\n   *\n   * @default horizontal\n   */\n  orientation?: DsDividerOrientation;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsDivider",

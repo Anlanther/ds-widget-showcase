@@ -4,6 +4,7 @@
       "id": "forms-composer",
       "name": "DsComposer",
       "path": "./libs/design-system/forms/src/lib/composer/composer.stories.ts",
+      "description": "Chat and comment composer with send, stop, and attach controls.",
       "jsDocTags": {},
       "argTypes": {
         "canSubmit": {
@@ -36,6 +37,7 @@
         },
         "ariaLabel": {
           "name": "ariaLabel",
+          "description": "Accessible label for the textarea; default Message.",
           "type": {
             "name": "string"
           },
@@ -51,6 +53,7 @@
         },
         "attachLabel": {
           "name": "attachLabel",
+          "description": "Accessible label for the attach button.",
           "type": {
             "name": "string"
           },
@@ -66,6 +69,7 @@
         },
         "clearOnSubmit": {
           "name": "clearOnSubmit",
+          "description": "Clears the draft and calls onChange with an empty string after submit.",
           "type": {
             "name": "boolean"
           },
@@ -81,6 +85,7 @@
         },
         "disabled": {
           "name": "disabled",
+          "description": "Disables interaction with the component.",
           "type": {
             "name": "boolean"
           },
@@ -96,6 +101,7 @@
         },
         "maxlength": {
           "name": "maxlength",
+          "description": "Native maximum length.",
           "type": {
             "name": "number"
           },
@@ -109,6 +115,7 @@
         },
         "placeholder": {
           "name": "placeholder",
+          "description": "Textarea placeholder text; default Write a message.",
           "type": {
             "name": "string"
           },
@@ -124,6 +131,7 @@
         },
         "readonly": {
           "name": "readonly",
+          "description": "Marks the component read-only and blocks changes.",
           "type": {
             "name": "boolean"
           },
@@ -139,6 +147,7 @@
         },
         "rows": {
           "name": "rows",
+          "description": "Initial textarea rows.",
           "type": {
             "name": "number"
           },
@@ -154,6 +163,7 @@
         },
         "sendLabel": {
           "name": "sendLabel",
+          "description": "Label for the send button.",
           "type": {
             "name": "string"
           },
@@ -169,6 +179,7 @@
         },
         "showAttach": {
           "name": "showAttach",
+          "description": "Shows the attach button.",
           "type": {
             "name": "boolean"
           },
@@ -184,6 +195,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -198,6 +210,7 @@
         },
         "stopLabel": {
           "name": "stopLabel",
+          "description": "Accessible label for the stop generating button.",
           "type": {
             "name": "string"
           },
@@ -213,6 +226,7 @@
         },
         "streaming": {
           "name": "streaming",
+          "description": "Shows stop instead of send and preserves the draft on Enter.",
           "type": {
             "name": "boolean"
           },
@@ -228,6 +242,7 @@
         },
         "value": {
           "name": "value",
+          "description": "Draft text and forms value; supports two-way binding.",
           "type": {
             "name": "string"
           },
@@ -318,6 +333,7 @@
         },
         "valueChange": {
           "name": "valueChange",
+          "description": "Draft text and forms value; supports two-way binding.",
           "type": {
             "name": "other",
             "value": "void"
@@ -485,7 +501,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsComposerInputs = {\n  /** @default Message */\n  ariaLabel?: string;\n  /** @default Attach files */\n  attachLabel?: string;\n  /** @default true */\n  clearOnSubmit?: boolean;\n  /** @default false */\n  disabled?: boolean;\n  maxlength?: number | undefined;\n  /** @default Write a message */\n  placeholder?: string;\n  /** @default false */\n  readonly?: boolean;\n  /** @default 1 */\n  rows?: number;\n  /** @default Send */\n  sendLabel?: string;\n  /** @default true */\n  showAttach?: boolean;\n  size?: DsSize | undefined;\n  /** @default Stop generating */\n  stopLabel?: string;\n  /** @default false */\n  streaming?: boolean;\n  /** @default '' */\n  value?: string; // two-way: [(value)]\n}\n```\n\n## Outputs\n\n```\nexport type DsComposerOutputs = {\n  attachRequested: void;\n  blurred: FocusEvent;\n  focused: FocusEvent;\n  stopped: void;\n  submitted: string;\n  valueChange: (e: string) => void;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsComposerInputs = {\n  /**\n   * Accessible label for the textarea; default Message.\n   *\n   * @default Message\n   */\n  ariaLabel?: string;\n  /**\n   * Accessible label for the attach button.\n   *\n   * @default Attach files\n   */\n  attachLabel?: string;\n  /**\n   * Clears the draft and calls onChange with an empty string after submit.\n   *\n   * @default true\n   */\n  clearOnSubmit?: boolean;\n  /**\n   * Disables interaction with the component.\n   *\n   * @default false\n   */\n  disabled?: boolean;\n  /** Native maximum length. */\n  maxlength?: number | undefined;\n  /**\n   * Textarea placeholder text; default Write a message.\n   *\n   * @default Write a message\n   */\n  placeholder?: string;\n  /**\n   * Marks the component read-only and blocks changes.\n   *\n   * @default false\n   */\n  readonly?: boolean;\n  /**\n   * Initial textarea rows.\n   *\n   * @default 1\n   */\n  rows?: number;\n  /**\n   * Label for the send button.\n   *\n   * @default Send\n   */\n  sendLabel?: string;\n  /**\n   * Shows the attach button.\n   *\n   * @default true\n   */\n  showAttach?: boolean;\n  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */\n  size?: DsSize | undefined;\n  /**\n   * Accessible label for the stop generating button.\n   *\n   * @default Stop generating\n   */\n  stopLabel?: string;\n  /**\n   * Shows stop instead of send and preserves the draft on Enter.\n   *\n   * @default false\n   */\n  streaming?: boolean;\n  /**\n   * Draft text and forms value; supports two-way binding.\n   *\n   * @default ''\n   */\n  value?: string; // two-way: [(value)]\n}\n```\n\n## Outputs\n\n```\nexport type DsComposerOutputs = {\n  attachRequested: void;\n  blurred: FocusEvent;\n  focused: FocusEvent;\n  stopped: void;\n  submitted: string;\n  /** Draft text and forms value; supports two-way binding. */\n  valueChange: (e: string) => void;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsComposer",

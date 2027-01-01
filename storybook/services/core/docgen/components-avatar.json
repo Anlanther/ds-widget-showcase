@@ -4,6 +4,7 @@
       "id": "components-avatar",
       "name": "DsAvatar",
       "path": "./libs/design-system/ui/src/lib/components/avatar/avatar.stories.ts",
+      "description": "Identity marker showing initials or an icon with an optional status indicator.",
       "jsDocTags": {},
       "argTypes": {
         "ariaText": {
@@ -36,6 +37,7 @@
         },
         "ariaLabel": {
           "name": "ariaLabel",
+          "description": "Overrides the generated accessible label.",
           "type": {
             "name": "string"
           },
@@ -49,6 +51,7 @@
         },
         "icon": {
           "name": "icon",
+          "description": "Icon registry key.",
           "type": {
             "name": "string"
           },
@@ -62,6 +65,7 @@
         },
         "name": {
           "name": "name",
+          "description": "Person or entity name used for initials and the default accessible label.",
           "type": {
             "name": "string",
             "required": true
@@ -76,6 +80,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -90,6 +95,7 @@
         },
         "status": {
           "name": "status",
+          "description": "Optional presence status included in the accessible label.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -104,6 +110,7 @@
         },
         "tone": {
           "name": "tone",
+          "description": "Semantic tone or color treatment.",
           "type": {
             "name": "enum",
             "value": [
@@ -127,7 +134,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsAvatarInputs = {\n  ariaLabel?: string | undefined;\n  icon?: string | undefined;\n  name: string;\n  size?: DsSize | undefined;\n  status?: DsAvatarStatus | undefined;\n  /** @default primary */\n  tone?: DsAvatarTone;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsAvatarInputs = {\n  /** Overrides the generated accessible label. */\n  ariaLabel?: string | undefined;\n  /** Icon registry key. */\n  icon?: string | undefined;\n  /** Person or entity name used for initials and the default accessible label. */\n  name: string;\n  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */\n  size?: DsSize | undefined;\n  /** Optional presence status included in the accessible label. */\n  status?: DsAvatarStatus | undefined;\n  /**\n   * Semantic tone or color treatment.\n   *\n   * @default primary\n   */\n  tone?: DsAvatarTone;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsAvatar",

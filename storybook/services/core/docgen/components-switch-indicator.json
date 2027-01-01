@@ -4,10 +4,12 @@
       "id": "components-switch-indicator",
       "name": "DsSwitchIndicator",
       "path": "./libs/design-system/ui/src/lib/components/switch-indicator/switch-indicator.stories.ts",
+      "description": "Presentational switch track and thumb used by switch-like controls.",
       "jsDocTags": {},
       "argTypes": {
         "checked": {
           "name": "checked",
+          "description": "Checked or on state; supports two-way binding and Angular forms.",
           "type": {
             "name": "boolean"
           },
@@ -23,6 +25,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -36,7 +39,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsSwitchIndicatorInputs = {\n  /** @default false */\n  checked?: boolean;\n  size?: DsSize | undefined;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsSwitchIndicatorInputs = {\n  /**\n   * Checked or on state; supports two-way binding and Angular forms.\n   *\n   * @default false\n   */\n  checked?: boolean;\n  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */\n  size?: DsSize | undefined;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsSwitchIndicator",

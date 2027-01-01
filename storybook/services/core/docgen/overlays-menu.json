@@ -4,6 +4,7 @@
       "id": "overlays-menu",
       "name": "DsMenu",
       "path": "./libs/design-system/overlays/src/lib/menu/menu.stories.ts",
+      "description": "Icon-button trigger and portaled menu panel with selection and toggle items.",
       "jsDocTags": {},
       "argTypes": {
         "activeIndex": {
@@ -63,6 +64,7 @@
         },
         "ariaLabel": {
           "name": "ariaLabel",
+          "description": "Accessible label applied to the menu panel.",
           "type": {
             "name": "string"
           },
@@ -78,6 +80,7 @@
         },
         "closeOnSelect": {
           "name": "closeOnSelect",
+          "description": "Closes after a non-disabled item is selected unless the item overrides it.",
           "type": {
             "name": "boolean"
           },
@@ -93,6 +96,7 @@
         },
         "heading": {
           "name": "heading",
+          "description": "Optional menu heading rendered with role presentation.",
           "type": {
             "name": "string"
           },
@@ -106,6 +110,7 @@
         },
         "items": {
           "name": "items",
+          "description": "Menu item definitions.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -122,6 +127,7 @@
         },
         "minWidth": {
           "name": "minWidth",
+          "description": "Optional CSS min-width applied through the menu min width custom property.",
           "type": {
             "name": "string"
           },
@@ -135,6 +141,7 @@
         },
         "open": {
           "name": "open",
+          "description": "Open state; supports two-way binding.",
           "type": {
             "name": "boolean"
           },
@@ -150,6 +157,7 @@
         },
         "placement": {
           "name": "placement",
+          "description": "Preferred menu placement.",
           "type": {
             "name": "enum",
             "value": [
@@ -171,6 +179,7 @@
         },
         "selectedId": {
           "name": "selectedId",
+          "description": "Selected item id; supports two-way binding.",
           "type": {
             "name": "string"
           },
@@ -186,6 +195,7 @@
         },
         "selectionMode": {
           "name": "selectionMode",
+          "description": "Selection mode; single uses menuitemradio semantics.",
           "type": {
             "name": "enum",
             "value": [
@@ -205,6 +215,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -219,6 +230,7 @@
         },
         "triggerBadge": {
           "name": "triggerBadge",
+          "description": "Optional badge passed to the trigger.",
           "type": {
             "name": "number"
           },
@@ -232,6 +244,7 @@
         },
         "triggerIcon": {
           "name": "triggerIcon",
+          "description": "Icon name rendered on the trigger button; default more-horizontal.",
           "type": {
             "name": "string"
           },
@@ -247,6 +260,7 @@
         },
         "triggerLabel": {
           "name": "triggerLabel",
+          "description": "Accessible label for the trigger button.",
           "type": {
             "name": "string"
           },
@@ -262,6 +276,7 @@
         },
         "triggerShape": {
           "name": "triggerShape",
+          "description": "Shape of the trigger icon button.",
           "type": {
             "name": "enum",
             "value": [
@@ -281,6 +296,7 @@
         },
         "triggerVariant": {
           "name": "triggerVariant",
+          "description": "Button variant of the trigger.",
           "type": {
             "name": "enum",
             "value": [
@@ -348,6 +364,7 @@
         },
         "openChange": {
           "name": "openChange",
+          "description": "Open state; supports two-way binding.",
           "type": {
             "name": "other",
             "value": "void"
@@ -362,6 +379,7 @@
         },
         "selectedIdChange": {
           "name": "selectedIdChange",
+          "description": "Selected item id; supports two-way binding.",
           "type": {
             "name": "other",
             "value": "void"
@@ -487,7 +505,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsMenuInputs = {\n  /** @default Menu */\n  ariaLabel?: string;\n  /** @default true */\n  closeOnSelect?: boolean;\n  heading?: string | undefined;\n  /** @default [] */\n  items?: readonly DsMenuItem[];\n  minWidth?: string | undefined;\n  /** @default false */\n  open?: boolean; // two-way: [(open)]\n  /** @default bottom-end */\n  placement?: DsMenuPlacement;\n  /** @default null */\n  selectedId?: string | null; // two-way: [(selectedId)]\n  /** @default none */\n  selectionMode?: DsMenuSelectionMode;\n  size?: DsSize | undefined;\n  triggerBadge?: string | number | undefined;\n  /** @default more-horizontal */\n  triggerIcon?: string;\n  /** @default Open menu */\n  triggerLabel?: string;\n  /** @default circle */\n  triggerShape?: DsIconButtonShape;\n  /** @default ghost */\n  triggerVariant?: DsButtonVariant;\n}\n```\n\n## Outputs\n\n```\nexport type DsMenuOutputs = {\n  closed: void;\n  itemSelect: DsMenuItem;\n  opened: void;\n  openChange: (e: boolean) => void;\n  selectedIdChange: (e: string | null) => void;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsMenuInputs = {\n  /**\n   * Accessible label applied to the menu panel.\n   *\n   * @default Menu\n   */\n  ariaLabel?: string;\n  /**\n   * Closes after a non-disabled item is selected unless the item overrides it.\n   *\n   * @default true\n   */\n  closeOnSelect?: boolean;\n  /** Optional menu heading rendered with role presentation. */\n  heading?: string | undefined;\n  /**\n   * Menu item definitions.\n   *\n   * @default []\n   */\n  items?: readonly DsMenuItem[];\n  /** Optional CSS min-width applied through the menu min width custom property. */\n  minWidth?: string | undefined;\n  /**\n   * Open state; supports two-way binding.\n   *\n   * @default false\n   */\n  open?: boolean; // two-way: [(open)]\n  /**\n   * Preferred menu placement.\n   *\n   * @default bottom-end\n   */\n  placement?: DsMenuPlacement;\n  /**\n   * Selected item id; supports two-way binding.\n   *\n   * @default null\n   */\n  selectedId?: string | null; // two-way: [(selectedId)]\n  /**\n   * Selection mode; single uses menuitemradio semantics.\n   *\n   * @default none\n   */\n  selectionMode?: DsMenuSelectionMode;\n  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */\n  size?: DsSize | undefined;\n  /** Optional badge passed to the trigger. */\n  triggerBadge?: string | number | undefined;\n  /**\n   * Icon name rendered on the trigger button; default more-horizontal.\n   *\n   * @default more-horizontal\n   */\n  triggerIcon?: string;\n  /**\n   * Accessible label for the trigger button.\n   *\n   * @default Open menu\n   */\n  triggerLabel?: string;\n  /**\n   * Shape of the trigger icon button.\n   *\n   * @default circle\n   */\n  triggerShape?: DsIconButtonShape;\n  /**\n   * Button variant of the trigger.\n   *\n   * @default ghost\n   */\n  triggerVariant?: DsButtonVariant;\n}\n```\n\n## Outputs\n\n```\nexport type DsMenuOutputs = {\n  closed: void;\n  itemSelect: DsMenuItem;\n  opened: void;\n  /** Open state; supports two-way binding. */\n  openChange: (e: boolean) => void;\n  /** Selected item id; supports two-way binding. */\n  selectedIdChange: (e: string | null) => void;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsMenu",

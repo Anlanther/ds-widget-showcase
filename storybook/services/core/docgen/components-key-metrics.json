@@ -4,6 +4,7 @@
       "id": "components-key-metrics",
       "name": "DsKeyMetrics",
       "path": "./libs/design-system/ui/src/lib/components/key-metrics/key-metrics.stories.ts",
+      "description": "Responsive grid container for projected key metric items.",
       "jsDocTags": {},
       "argTypes": {
         "columnsCss": {
@@ -36,6 +37,7 @@
         },
         "ariaLabel": {
           "name": "ariaLabel",
+          "description": "Accessible label fallback used when no visible label is provided.",
           "type": {
             "name": "string"
           },
@@ -49,6 +51,7 @@
         },
         "cols": {
           "name": "cols",
+          "description": "Column count or auto to fill tracks from minColWidth.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -65,6 +68,7 @@
         },
         "gutter": {
           "name": "gutter",
+          "description": "Gap between metric tiles mapped to density spacing tokens.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -81,6 +85,7 @@
         },
         "minColWidth": {
           "name": "minColWidth",
+          "description": "Minimum column width used when cols is auto.",
           "type": {
             "name": "string"
           },
@@ -96,6 +101,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -109,7 +115,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsKeyMetricsInputs = {\n  ariaLabel?: string | undefined;\n  /** @default auto */\n  cols?: number | \"auto\";\n  /** @default md */\n  gutter?: DsKeyMetricsGutter;\n  /** @default 150px */\n  minColWidth?: string;\n  size?: DsSize | undefined;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsKeyMetricsInputs = {\n  /** Accessible label fallback used when no visible label is provided. */\n  ariaLabel?: string | undefined;\n  /**\n   * Column count or auto to fill tracks from minColWidth.\n   *\n   * @default auto\n   */\n  cols?: number | \"auto\";\n  /**\n   * Gap between metric tiles mapped to density spacing tokens.\n   *\n   * @default md\n   */\n  gutter?: DsKeyMetricsGutter;\n  /**\n   * Minimum column width used when cols is auto.\n   *\n   * @default 150px\n   */\n  minColWidth?: string;\n  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */\n  size?: DsSize | undefined;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsKeyMetrics",

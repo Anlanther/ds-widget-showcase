@@ -40,6 +40,60 @@
           "name": "Mobile Viewport",
           "snippet": "import { Component } from '@angular/core';\nimport { ShowcaseConsole } from '../src/app/showcase-console';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [ShowcaseConsole, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
           "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-diagnostics-showcase-console--loading-workspace": {
+          "id": "widgets-core-diagnostics-showcase-console--loading-workspace",
+          "name": "Loading Workspace",
+          "snippet": "import { Component } from '@angular/core';\nimport { ShowcaseConsole } from '../src/app/showcase-console';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [ShowcaseConsole, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-diagnostics-showcase-console--loading-window": {
+          "id": "widgets-core-diagnostics-showcase-console--loading-window",
+          "name": "Loading Window",
+          "snippet": "import { Component } from '@angular/core';\nimport { ShowcaseConsole } from '../src/app/showcase-console';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [ShowcaseConsole, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-diagnostics-showcase-console--loading-preview": {
+          "id": "widgets-core-diagnostics-showcase-console--loading-preview",
+          "name": "Loading Preview",
+          "snippet": "import { Component } from '@angular/core';\nimport { ShowcaseConsole } from '../src/app/showcase-console';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [ShowcaseConsole, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-diagnostics-showcase-console--loading-content": {
+          "id": "widgets-core-diagnostics-showcase-console--loading-content",
+          "name": "Loading Content",
+          "snippet": "import { Component } from '@angular/core';\nimport { ShowcaseConsole } from '../src/app/showcase-console';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [ShowcaseConsole, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-diagnostics-showcase-console--mock-data": {
+          "id": "widgets-core-diagnostics-showcase-console--mock-data",
+          "name": "Mock Data",
+          "snippet": "import { Component } from '@angular/core';\nimport { ShowcaseConsole } from '../src/app/showcase-console';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [ShowcaseConsole, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-diagnostics-showcase-console--error-workspace": {
+          "id": "widgets-core-diagnostics-showcase-console--error-workspace",
+          "name": "Error Workspace",
+          "snippet": "import { Component } from '@angular/core';\nimport { ShowcaseConsole } from '../src/app/showcase-console';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [ShowcaseConsole, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-diagnostics-showcase-console--error-window": {
+          "id": "widgets-core-diagnostics-showcase-console--error-window",
+          "name": "Error Window",
+          "snippet": "import { Component } from '@angular/core';\nimport { ShowcaseConsole } from '../src/app/showcase-console';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [ShowcaseConsole, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-diagnostics-showcase-console--content-error": {
+          "id": "widgets-core-diagnostics-showcase-console--content-error",
+          "name": "Content Error",
+          "snippet": "import { Component } from '@angular/core';\nimport { ShowcaseConsole } from '../src/app/showcase-console';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [ShowcaseConsole, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
+        },
+        "widgets-core-diagnostics-showcase-console--action-error": {
+          "id": "widgets-core-diagnostics-showcase-console--action-error",
+          "name": "Action Error",
+          "snippet": "import { Component } from '@angular/core';\nimport { ShowcaseConsole } from '../src/app/showcase-console';\nimport { WidgetStoryHost } from '@workspace/storybook';\n\n@Component({\n  selector: 'app-demo',\n  imports: [ShowcaseConsole, WidgetStoryHost],\n  template: `\n    <sb-widget-story-host\n        [component]=\"component\"\n        [host]=\"host\"\n        [frame]=\"frame\"\n        [width]=\"frameWidth\"\n        [height]=\"frameHeight\" />`,\n})\nexport class DemoComponent {}",
+          "warning": "Incomplete snippet: `component`, `host`, `frame`, `frameWidth`, `frameHeight` could not be provided, since the story declares no such arg."
         }
       }
     }

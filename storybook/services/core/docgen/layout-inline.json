@@ -4,6 +4,7 @@
       "id": "layout-inline",
       "name": "DsInline",
       "path": "./libs/design-system/layout/src/lib/inline/inline.stories.ts",
+      "description": "Horizontal flex layout with token spacing, alignment, and wrapping.",
       "jsDocTags": {},
       "argTypes": {
         "alignCss": {
@@ -50,6 +51,7 @@
         },
         "align": {
           "name": "align",
+          "description": "Cross-axis alignment.",
           "type": {
             "name": "enum",
             "value": [
@@ -72,6 +74,7 @@
         },
         "gap": {
           "name": "gap",
+          "description": "Spacing step between items mapped to space tokens.",
           "type": {
             "name": "enum",
             "value": [
@@ -97,6 +100,7 @@
         },
         "justify": {
           "name": "justify",
+          "description": "Main-axis justification.",
           "type": {
             "name": "enum",
             "value": [
@@ -118,6 +122,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -132,6 +137,7 @@
         },
         "wrap": {
           "name": "wrap",
+          "description": "Allows items to wrap onto multiple lines.",
           "type": {
             "name": "boolean"
           },
@@ -146,7 +152,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsInlineInputs = {\n  /** @default center */\n  align?: DsInlineAlign;\n  /** @default 2 */\n  gap?: DsSpaceStep;\n  /** @default start */\n  justify?: DsInlineJustify;\n  size?: DsSize | undefined;\n  /** @default false */\n  wrap?: boolean;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsInlineInputs = {\n  /**\n   * Cross-axis alignment.\n   *\n   * @default center\n   */\n  align?: DsInlineAlign;\n  /**\n   * Spacing step between items mapped to space tokens.\n   *\n   * @default 2\n   */\n  gap?: DsSpaceStep;\n  /**\n   * Main-axis justification.\n   *\n   * @default start\n   */\n  justify?: DsInlineJustify;\n  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */\n  size?: DsSize | undefined;\n  /**\n   * Allows items to wrap onto multiple lines.\n   *\n   * @default false\n   */\n  wrap?: boolean;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsInline",

@@ -8,22 +8,22 @@
         "components-draghandle--default": {
           "id": "components-draghandle--default",
           "name": "Default",
-          "snippet": "import { Component } from '@angular/core';\nimport { DsDragHandle } from './drag-handle';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsDragHandle],\n  template: `\n    <ds-drag-handle\n        [label]=\"'Move item'\"\n        [title]=\"'Drag to reorder'\"\n        [active]=\"false\"\n        [disabled]=\"false\"\n        [size]=\"'md'\"\n    />`,\n})\nexport class DemoComponent {}"
+          "snippet": "import { Component } from '@angular/core';\nimport { DsDragHandle } from './drag-handle';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsDragHandle],\n  template: `\n    <ds-drag-handle\n        [label]=\"'Move item'\"\n        [title]=\"'Drag to reorder'\"\n        [active]=\"false\"\n        [disabled]=\"false\"\n    />`,\n})\nexport class DemoComponent {}"
         },
         "components-draghandle--decorative": {
           "id": "components-draghandle--decorative",
           "name": "Decorative",
-          "snippet": "import { Component } from '@angular/core';\nimport { DsDragHandle } from './drag-handle';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsDragHandle],\n  template: `\n    <ds-drag-handle\n        [label]=\"''\"\n        [title]=\"''\"\n        [active]=\"false\"\n        [disabled]=\"false\"\n        [size]=\"'md'\"\n    />`,\n})\nexport class DemoComponent {}"
+          "snippet": "import { Component } from '@angular/core';\nimport { DsDragHandle } from './drag-handle';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsDragHandle],\n  template: `<ds-drag-handle [label]=\"''\" [title]=\"''\" [active]=\"false\" [disabled]=\"false\" />`,\n})\nexport class DemoComponent {}"
         },
         "components-draghandle--active": {
           "id": "components-draghandle--active",
           "name": "Active",
-          "snippet": "import { Component } from '@angular/core';\nimport { DsDragHandle } from './drag-handle';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsDragHandle],\n  template: `\n    <ds-drag-handle\n        [label]=\"'Move item'\"\n        [title]=\"'Drag to reorder'\"\n        [active]=\"true\"\n        [disabled]=\"false\"\n        [size]=\"'md'\"\n    />`,\n})\nexport class DemoComponent {}"
+          "snippet": "import { Component } from '@angular/core';\nimport { DsDragHandle } from './drag-handle';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsDragHandle],\n  template: `\n    <ds-drag-handle\n        [label]=\"'Move item'\"\n        [title]=\"'Drag to reorder'\"\n        [active]=\"true\"\n        [disabled]=\"false\"\n    />`,\n})\nexport class DemoComponent {}"
         },
         "components-draghandle--disabled": {
           "id": "components-draghandle--disabled",
           "name": "Disabled",
-          "snippet": "import { Component } from '@angular/core';\nimport { DsDragHandle } from './drag-handle';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsDragHandle],\n  template: `\n    <ds-drag-handle\n        [label]=\"'Move item'\"\n        [title]=\"'Drag to reorder'\"\n        [active]=\"false\"\n        [disabled]=\"true\"\n        [size]=\"'md'\"\n    />`,\n})\nexport class DemoComponent {}"
+          "snippet": "import { Component } from '@angular/core';\nimport { DsDragHandle } from './drag-handle';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsDragHandle],\n  template: `\n    <ds-drag-handle\n        [label]=\"'Move item'\"\n        [title]=\"'Drag to reorder'\"\n        [active]=\"false\"\n        [disabled]=\"true\"\n    />`,\n})\nexport class DemoComponent {}"
         },
         "components-draghandle--small": {
           "id": "components-draghandle--small",

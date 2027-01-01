@@ -4,6 +4,7 @@
       "id": "components-icon",
       "name": "DsIcon",
       "path": "./libs/design-system/ui/src/lib/components/icon/icon.stories.ts",
+      "description": "Registry-driven SVG icon rendered from the shared icon registry.",
       "jsDocTags": {},
       "argTypes": {
         "icon": {
@@ -36,6 +37,7 @@
         },
         "color": {
           "name": "color",
+          "description": "CSS colour value; inherits by default.",
           "type": {
             "name": "string"
           },
@@ -49,6 +51,7 @@
         },
         "label": {
           "name": "label",
+          "description": "Accessible label; when omitted the icon is aria-hidden.",
           "type": {
             "name": "string"
           },
@@ -62,6 +65,7 @@
         },
         "name": {
           "name": "name",
+          "description": "Icon registry key; unknown names warn once and render the fallback icon.",
           "type": {
             "name": "string",
             "required": true
@@ -76,6 +80,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Icon size token, pixel value, or CSS length; surrounding spacing inherits density.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -90,6 +95,7 @@
         },
         "strokeWidth": {
           "name": "strokeWidth",
+          "description": "SVG stroke width; default 1.75.",
           "type": {
             "name": "number"
           },
@@ -104,7 +110,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsIconInputs = {\n  color?: string | undefined;\n  label?: string | undefined;\n  name: string;\n  size?: DsIconSize | number | string | undefined;\n  /** @default 1.75 */\n  strokeWidth?: number;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsIconInputs = {\n  /** CSS colour value; inherits by default. */\n  color?: string | undefined;\n  /** Accessible label; when omitted the icon is aria-hidden. */\n  label?: string | undefined;\n  /** Icon registry key; unknown names warn once and render the fallback icon. */\n  name: string;\n  /** Icon size token, pixel value, or CSS length; surrounding spacing inherits density. */\n  size?: DsIconSize | number | string | undefined;\n  /**\n   * SVG stroke width; default 1.75.\n   *\n   * @default 1.75\n   */\n  strokeWidth?: number;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsIcon",

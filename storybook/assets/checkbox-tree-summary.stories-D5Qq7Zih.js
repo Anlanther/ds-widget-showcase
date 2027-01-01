@@ -1,0 +1,13 @@
+import{n as e}from"./rolldown-runtime-vtgMY1y5.js";import{n as t,t as n}from"./checkbox-tree-summary-DUOtZ_j2.js";var r,i,a,o,s,c;function init_checkbox_tree_summary_stories(){return(init_checkbox_tree_summary_stories=e((()=>{t(),r={title:`Tree/Checkbox tree summary`,parameters:{docs:{description:{component:"`ds-checkbox-tree-summary` from `@design-system/tree` renders a grouped summary of selected checkbox tree leaves with per-root expand and collapse controls.\n\n### When to use\n\n- Use to review and expand selected items grouped by root, including standalone summaries or `showSummary` inside `ds-checkbox-tree` and `ds-tree-select`.\n\n### When not to use\n\n- Use `ds-checkbox-tree` or `ds-tree-select` for the selection controls themselves, and `ds-list` or `ds-badge` for unrelated summaries.\n\n### How to use\n\n- Set `selection` (grouped by root id), `emptyText`, `viewLabel`, and `hideLabel`; it has no projection slots.\n- Leave `size` unset to inherit the surrounding density, or set `sm`, `md`, or `lg` for a local override.\n\n### Related\n\n- libs/design-system/tree/docs/design-system-components-checkbox-tree.md"}}},component:n,args:{selection:{electronics:[{id:`galaxy-s23`,name:`Galaxy S23`,rootId:`electronics`,rootName:`Electronics`},{id:`pixel-8`,name:`Pixel 8`,rootId:`electronics`,rootName:`Electronics`}],furniture:[{id:`office-chair`,name:`Office`,rootId:`furniture`,rootName:`Furniture`}]},emptyText:`No filters selected`,viewLabel:`View`,hideLabel:`Hide`},argTypes:{size:{control:`select`,options:[`inherit`,`sm`,`md`,`lg`],mapping:{inherit:void 0}},selection:{control:`object`}}},i={},a={args:{selection:{}}},o={args:{size:`sm`}},s={args:{size:`lg`}},c=[`Default`,`Empty`,`Small`,`Large`],i.parameters={...i.parameters,docs:{...i.parameters?.docs,source:{originalSource:`{}`,...i.parameters?.docs?.source}}},a.parameters={...a.parameters,docs:{...a.parameters?.docs,source:{originalSource:`{
+  args: {
+    selection: {}
+  }
+}`,...a.parameters?.docs?.source}}},o.parameters={...o.parameters,docs:{...o.parameters?.docs,source:{originalSource:`{
+  args: {
+    size: "sm"
+  }
+}`,...o.parameters?.docs?.source}}},s.parameters={...s.parameters,docs:{...s.parameters?.docs,source:{originalSource:`{
+  args: {
+    size: "lg"
+  }
+}`,...s.parameters?.docs?.source}}}})))()}init_checkbox_tree_summary_stories();export{i as Default,a as Empty,s as Large,o as Small,c as __namedExportsOrder,r as default};

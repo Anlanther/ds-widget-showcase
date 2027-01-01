@@ -4,6 +4,7 @@
       "id": "layout-stack",
       "name": "DsStack",
       "path": "./libs/design-system/layout/src/lib/stack/stack.stories.ts",
+      "description": "Vertical flex layout with token spacing and alignment.",
       "jsDocTags": {},
       "argTypes": {
         "alignCss": {
@@ -36,6 +37,7 @@
         },
         "align": {
           "name": "align",
+          "description": "Cross-axis alignment.",
           "type": {
             "name": "enum",
             "value": [
@@ -57,6 +59,7 @@
         },
         "gap": {
           "name": "gap",
+          "description": "Spacing step between items mapped to space tokens.",
           "type": {
             "name": "enum",
             "value": [
@@ -82,6 +85,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -95,7 +99,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsStackInputs = {\n  /** @default stretch */\n  align?: DsStackAlign;\n  /** @default 3 */\n  gap?: DsSpaceStep;\n  size?: DsSize | undefined;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsStackInputs = {\n  /**\n   * Cross-axis alignment.\n   *\n   * @default stretch\n   */\n  align?: DsStackAlign;\n  /**\n   * Spacing step between items mapped to space tokens.\n   *\n   * @default 3\n   */\n  gap?: DsSpaceStep;\n  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */\n  size?: DsSize | undefined;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsStack",

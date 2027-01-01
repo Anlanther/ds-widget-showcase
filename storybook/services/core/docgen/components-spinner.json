@@ -4,6 +4,7 @@
       "id": "components-spinner",
       "name": "DsSpinner",
       "path": "./libs/design-system/ui/src/lib/components/spinner/spinner.stories.ts",
+      "description": "Accessible rotation spinner for compact inline loading states.",
       "jsDocTags": {},
       "argTypes": {
         "sizeCss": {
@@ -22,6 +23,7 @@
         },
         "label": {
           "name": "label",
+          "description": "Accessible label exposed with role status; default Loading.",
           "type": {
             "name": "string"
           },
@@ -37,6 +39,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Icon size token, pixel value, or CSS length; defaults to the medium icon size token.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -50,7 +53,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsSpinnerInputs = {\n  /** @default Loading */\n  label?: string;\n  size?: DsIconSize | number | string | undefined;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsSpinnerInputs = {\n  /**\n   * Accessible label exposed with role status; default Loading.\n   *\n   * @default Loading\n   */\n  label?: string;\n  /** Icon size token, pixel value, or CSS length; defaults to the medium icon size token. */\n  size?: DsIconSize | number | string | undefined;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsSpinner",

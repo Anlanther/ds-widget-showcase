@@ -8,7 +8,7 @@
         "components-spinner--default": {
           "id": "components-spinner--default",
           "name": "Default",
-          "snippet": "import { Component } from '@angular/core';\nimport { DsSpinner } from './spinner';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsSpinner],\n  template: `<ds-spinner [label]=\"'Loading'\" [size]=\"'md'\" />`,\n})\nexport class DemoComponent {}"
+          "snippet": "import { Component } from '@angular/core';\nimport { DsSpinner } from './spinner';\n\n@Component({\n  selector: 'app-demo',\n  imports: [DsSpinner],\n  template: `<ds-spinner [label]=\"'Loading'\" />`,\n})\nexport class DemoComponent {}"
         },
         "components-spinner--small": {
           "id": "components-spinner--small",

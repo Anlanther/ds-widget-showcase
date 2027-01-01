@@ -4,10 +4,12 @@
       "id": "components-typing-indicator",
       "name": "DsTypingIndicator",
       "path": "./libs/design-system/ui/src/lib/components/typing-indicator/typing-indicator.stories.ts",
+      "description": "Accessible inline typing or streaming status indicator.",
       "jsDocTags": {},
       "argTypes": {
         "label": {
           "name": "label",
+          "description": "Accessible label exposed as aria-label; default Assistant is typing.",
           "type": {
             "name": "string"
           },
@@ -23,6 +25,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -37,6 +40,7 @@
         },
         "variant": {
           "name": "variant",
+          "description": "Indicator variant; caret is used inline while text is streaming.",
           "type": {
             "name": "enum",
             "value": [
@@ -55,7 +59,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsTypingIndicatorInputs = {\n  /** @default Assistant is typing */\n  label?: string;\n  size?: DsSize | undefined;\n  /** @default dots */\n  variant?: DsTypingIndicatorVariant;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsTypingIndicatorInputs = {\n  /**\n   * Accessible label exposed as aria-label; default Assistant is typing.\n   *\n   * @default Assistant is typing\n   */\n  label?: string;\n  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */\n  size?: DsSize | undefined;\n  /**\n   * Indicator variant; caret is used inline while text is streaming.\n   *\n   * @default dots\n   */\n  variant?: DsTypingIndicatorVariant;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsTypingIndicator",

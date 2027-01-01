@@ -4,6 +4,7 @@
       "id": "components-definition-list",
       "name": "DsDefinitionList",
       "path": "./libs/design-system/ui/src/lib/components/definition-list/definition-list.stories.ts",
+      "description": "Semantic definition list for label and value facts.",
       "jsDocTags": {},
       "argTypes": {
         "items": {
@@ -22,6 +23,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -35,7 +37,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsDefinitionListInputs = {\n  size?: DsSize | undefined;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsDefinitionListInputs = {\n  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */\n  size?: DsSize | undefined;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsDefinitionList",

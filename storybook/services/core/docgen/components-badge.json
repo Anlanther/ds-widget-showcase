@@ -4,10 +4,12 @@
       "id": "components-badge",
       "name": "DsBadge",
       "path": "./libs/design-system/ui/src/lib/components/badge/badge.stories.ts",
+      "description": "Compact status, count, or metadata label with optional icon, dot, and removal.",
       "jsDocTags": {},
       "argTypes": {
         "dot": {
           "name": "dot",
+          "description": "Shows a leading status dot.",
           "type": {
             "name": "boolean"
           },
@@ -23,6 +25,7 @@
         },
         "icon": {
           "name": "icon",
+          "description": "Icon registry key.",
           "type": {
             "name": "string"
           },
@@ -36,6 +39,7 @@
         },
         "label": {
           "name": "label",
+          "description": "Optional text label alternative to content projection.",
           "type": {
             "name": "string"
           },
@@ -49,6 +53,7 @@
         },
         "pill": {
           "name": "pill",
+          "description": "Uses the pill radius when true and the small radius when false.",
           "type": {
             "name": "boolean"
           },
@@ -64,6 +69,7 @@
         },
         "removable": {
           "name": "removable",
+          "description": "Shows a remove control.",
           "type": {
             "name": "boolean"
           },
@@ -79,6 +85,7 @@
         },
         "removeLabel": {
           "name": "removeLabel",
+          "description": "Accessible label for the remove button; default Remove.",
           "type": {
             "name": "string"
           },
@@ -94,6 +101,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -108,6 +116,7 @@
         },
         "variant": {
           "name": "variant",
+          "description": "Tone variant of the badge.",
           "type": {
             "name": "enum",
             "value": [
@@ -160,7 +169,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsBadgeInputs = {\n  /** @default false */\n  dot?: boolean;\n  icon?: string | undefined;\n  label?: string | undefined;\n  /** @default true */\n  pill?: boolean;\n  /** @default false */\n  removable?: boolean;\n  /** @default Remove */\n  removeLabel?: string;\n  size?: DsSize | undefined;\n  /** @default neutral */\n  variant?: DsBadgeVariant;\n}\n```\n\n## Outputs\n\n```\nexport type DsBadgeOutputs = {\n  removed: MouseEvent;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsBadgeInputs = {\n  /**\n   * Shows a leading status dot.\n   *\n   * @default false\n   */\n  dot?: boolean;\n  /** Icon registry key. */\n  icon?: string | undefined;\n  /** Optional text label alternative to content projection. */\n  label?: string | undefined;\n  /**\n   * Uses the pill radius when true and the small radius when false.\n   *\n   * @default true\n   */\n  pill?: boolean;\n  /**\n   * Shows a remove control.\n   *\n   * @default false\n   */\n  removable?: boolean;\n  /**\n   * Accessible label for the remove button; default Remove.\n   *\n   * @default Remove\n   */\n  removeLabel?: string;\n  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */\n  size?: DsSize | undefined;\n  /**\n   * Tone variant of the badge.\n   *\n   * @default neutral\n   */\n  variant?: DsBadgeVariant;\n}\n```\n\n## Outputs\n\n```\nexport type DsBadgeOutputs = {\n  removed: MouseEvent;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsBadge",

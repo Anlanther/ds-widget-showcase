@@ -202,22 +202,8 @@
             "defaultValue": {}
           }
         },
-        "onRegenerate": {
-          "name": "onRegenerate",
-          "type": {
-            "name": "other",
-            "value": "void"
-          },
-          "table": {
-            "category": "methods",
-            "type": {
-              "summary": "(messageId: string) => void"
-            },
-            "defaultValue": {}
-          }
-        },
-        "onRetry": {
-          "name": "onRetry",
+        "onRerun": {
+          "name": "onRerun",
           "type": {
             "name": "other",
             "value": "void"

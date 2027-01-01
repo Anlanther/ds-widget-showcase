@@ -4,6 +4,7 @@
       "id": "tree-checkbox-tree-summary",
       "name": "DsCheckboxTreeSummary",
       "path": "./libs/design-system/tree/src/lib/checkbox-tree/components/checkbox-tree-summary/checkbox-tree-summary.stories.ts",
+      "description": "Grouped summary of selected checkbox tree leaves with per-root toggles.",
       "jsDocTags": {},
       "argTypes": {
         "groups": {
@@ -22,6 +23,7 @@
         },
         "emptyText": {
           "name": "emptyText",
+          "description": "Shown when no selected items exist.",
           "type": {
             "name": "string"
           },
@@ -37,6 +39,7 @@
         },
         "hideLabel": {
           "name": "hideLabel",
+          "description": "Button label that collapses a group.",
           "type": {
             "name": "string"
           },
@@ -52,6 +55,7 @@
         },
         "selection": {
           "name": "selection",
+          "description": "Grouped selected items keyed by root id.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -68,6 +72,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -82,6 +87,7 @@
         },
         "viewLabel": {
           "name": "viewLabel",
+          "description": "Button label that expands a group.",
           "type": {
             "name": "string"
           },
@@ -152,7 +158,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsCheckboxTreeSummaryInputs = {\n  /** @default No filters selected */\n  emptyText?: string;\n  /** @default Hide */\n  hideLabel?: string;\n  /** @default {} */\n  selection?: DsCheckboxTreeSelection;\n  size?: DsSize | undefined;\n  /** @default View */\n  viewLabel?: string;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsCheckboxTreeSummaryInputs = {\n  /**\n   * Shown when no selected items exist.\n   *\n   * @default No filters selected\n   */\n  emptyText?: string;\n  /**\n   * Button label that collapses a group.\n   *\n   * @default Hide\n   */\n  hideLabel?: string;\n  /**\n   * Grouped selected items keyed by root id.\n   *\n   * @default {}\n   */\n  selection?: DsCheckboxTreeSelection;\n  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */\n  size?: DsSize | undefined;\n  /**\n   * Button label that expands a group.\n   *\n   * @default View\n   */\n  viewLabel?: string;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsCheckboxTreeSummary",

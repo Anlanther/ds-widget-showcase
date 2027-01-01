@@ -4,6 +4,7 @@
       "id": "components-message-bubble",
       "name": "DsMessageBubble",
       "path": "./libs/design-system/ui/src/lib/components/message-bubble/message-bubble.stories.ts",
+      "description": "Chat message surface with role tone, alignment, status, and slots.",
       "jsDocTags": {},
       "argTypes": {
         "hasActions": {
@@ -50,6 +51,7 @@
         },
         "alignment": {
           "name": "alignment",
+          "description": "Message alignment; auto aligns user to the end and other roles to the start.",
           "type": {
             "name": "enum",
             "value": [
@@ -70,6 +72,7 @@
         },
         "label": {
           "name": "label",
+          "description": "Optional sender label in the header.",
           "type": {
             "name": "string"
           },
@@ -83,6 +86,7 @@
         },
         "meta": {
           "name": "meta",
+          "description": "Optional subtle header metadata.",
           "type": {
             "name": "string"
           },
@@ -96,6 +100,7 @@
         },
         "role": {
           "name": "role",
+          "description": "Message role that selects bubble tone and border radius.",
           "type": {
             "name": "enum",
             "value": [
@@ -117,6 +122,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -131,6 +137,7 @@
         },
         "status": {
           "name": "status",
+          "description": "Message status; streaming sets aria-busy and interrupted or error use warning or danger.",
           "type": {
             "name": "enum",
             "value": [
@@ -151,7 +158,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsMessageBubbleInputs = {\n  /** @default auto */\n  alignment?: DsMessageAlignment;\n  label?: string | undefined;\n  meta?: string | undefined;\n  /** @default assistant */\n  role?: DsMessageRole;\n  size?: DsSize | undefined;\n  /** @default complete */\n  status?: DsMessageStatus;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsMessageBubbleInputs = {\n  /**\n   * Message alignment; auto aligns user to the end and other roles to the start.\n   *\n   * @default auto\n   */\n  alignment?: DsMessageAlignment;\n  /** Optional sender label in the header. */\n  label?: string | undefined;\n  /** Optional subtle header metadata. */\n  meta?: string | undefined;\n  /**\n   * Message role that selects bubble tone and border radius.\n   *\n   * @default assistant\n   */\n  role?: DsMessageRole;\n  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */\n  size?: DsSize | undefined;\n  /**\n   * Message status; streaming sets aria-busy and interrupted or error use warning or danger.\n   *\n   * @default complete\n   */\n  status?: DsMessageStatus;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsMessageBubble",

@@ -4,10 +4,12 @@
       "id": "components-empty-state",
       "name": "DsEmptyState",
       "path": "./libs/design-system/ui/src/lib/components/empty-state/empty-state.stories.ts",
+      "description": "Centered empty, loading, or error state with optional icon tile and actions.",
       "jsDocTags": {},
       "argTypes": {
         "description": {
           "name": "description",
+          "description": "Optional supporting text.",
           "type": {
             "name": "string"
           },
@@ -21,6 +23,7 @@
         },
         "fill": {
           "name": "fill",
+          "description": "Stretches to fill a flex parent with scrolling if needed.",
           "type": {
             "name": "boolean"
           },
@@ -36,6 +39,7 @@
         },
         "framed": {
           "name": "framed",
+          "description": "Adds the dashed border and surface background.",
           "type": {
             "name": "boolean"
           },
@@ -51,6 +55,7 @@
         },
         "heading": {
           "name": "heading",
+          "description": "Optional heading rendered as an h2.",
           "type": {
             "name": "string"
           },
@@ -64,6 +69,7 @@
         },
         "icon": {
           "name": "icon",
+          "description": "Optional icon shown in a large icon tile.",
           "type": {
             "name": "string"
           },
@@ -77,6 +83,7 @@
         },
         "loading": {
           "name": "loading",
+          "description": "Renders a spinner instead of the icon tile.",
           "type": {
             "name": "boolean"
           },
@@ -92,6 +99,7 @@
         },
         "loadingLabel": {
           "name": "loadingLabel",
+          "description": "Accessible label for the spinner.",
           "type": {
             "name": "string"
           },
@@ -107,6 +115,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -121,6 +130,7 @@
         },
         "tone": {
           "name": "tone",
+          "description": "Controls the icon tile tone.",
           "type": {
             "name": "enum",
             "value": [
@@ -144,7 +154,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsEmptyStateInputs = {\n  description?: string | undefined;\n  /** @default false */\n  fill?: boolean;\n  /** @default false */\n  framed?: boolean;\n  heading?: string | undefined;\n  icon?: string | undefined;\n  /** @default false */\n  loading?: boolean;\n  /** @default Loading */\n  loadingLabel?: string;\n  size?: DsSize | undefined;\n  /** @default neutral */\n  tone?: DsBadgeVariant;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsEmptyStateInputs = {\n  /** Optional supporting text. */\n  description?: string | undefined;\n  /**\n   * Stretches to fill a flex parent with scrolling if needed.\n   *\n   * @default false\n   */\n  fill?: boolean;\n  /**\n   * Adds the dashed border and surface background.\n   *\n   * @default false\n   */\n  framed?: boolean;\n  /** Optional heading rendered as an h2. */\n  heading?: string | undefined;\n  /** Optional icon shown in a large icon tile. */\n  icon?: string | undefined;\n  /**\n   * Renders a spinner instead of the icon tile.\n   *\n   * @default false\n   */\n  loading?: boolean;\n  /**\n   * Accessible label for the spinner.\n   *\n   * @default Loading\n   */\n  loadingLabel?: string;\n  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */\n  size?: DsSize | undefined;\n  /**\n   * Controls the icon tile tone.\n   *\n   * @default neutral\n   */\n  tone?: DsBadgeVariant;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsEmptyState",

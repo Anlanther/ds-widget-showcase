@@ -4,10 +4,12 @@
       "id": "components-navlist",
       "name": "DsNavList",
       "path": "./libs/design-system/navigation/src/lib/nav-list/nav-list.stories.ts",
+      "description": "Vertical navigation list with active state, variants, and collapsed mode.",
       "jsDocTags": {},
       "argTypes": {
         "activeId": {
           "name": "activeId",
+          "description": "Active item id; supports two-way binding.",
           "type": {
             "name": "string"
           },
@@ -23,6 +25,7 @@
         },
         "ariaLabel": {
           "name": "ariaLabel",
+          "description": "Accessible label for the navigation list.",
           "type": {
             "name": "string"
           },
@@ -38,6 +41,7 @@
         },
         "collapsed": {
           "name": "collapsed",
+          "description": "Hides text and badges, centers icons, adds item titles, and shows a badge dot.",
           "type": {
             "name": "boolean"
           },
@@ -53,6 +57,7 @@
         },
         "heading": {
           "name": "heading",
+          "description": "Optional section heading hidden when collapsed.",
           "type": {
             "name": "string"
           },
@@ -66,6 +71,7 @@
         },
         "items": {
           "name": "items",
+          "description": "Navigation item definitions.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -82,6 +88,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -96,6 +103,7 @@
         },
         "variant": {
           "name": "variant",
+          "description": "Navigation list visual variant.",
           "type": {
             "name": "enum",
             "value": [
@@ -130,6 +138,7 @@
         },
         "activeIdChange": {
           "name": "activeIdChange",
+          "description": "Active item id; supports two-way binding.",
           "type": {
             "name": "other",
             "value": "void"
@@ -185,7 +194,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsNavListInputs = {\n  /** @default null */\n  activeId?: string | null; // two-way: [(activeId)]\n  /** @default Navigation */\n  ariaLabel?: string;\n  /** @default false */\n  collapsed?: boolean;\n  heading?: string | undefined;\n  /** @default [] */\n  items?: readonly DsNavItem[];\n  size?: DsSize | undefined;\n  /** @default pill */\n  variant?: DsNavListVariant;\n}\n```\n\n## Outputs\n\n```\nexport type DsNavListOutputs = {\n  itemSelect: DsNavItem;\n  activeIdChange: (e: string | null) => void;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsNavListInputs = {\n  /**\n   * Active item id; supports two-way binding.\n   *\n   * @default null\n   */\n  activeId?: string | null; // two-way: [(activeId)]\n  /**\n   * Accessible label for the navigation list.\n   *\n   * @default Navigation\n   */\n  ariaLabel?: string;\n  /**\n   * Hides text and badges, centers icons, adds item titles, and shows a badge dot.\n   *\n   * @default false\n   */\n  collapsed?: boolean;\n  /** Optional section heading hidden when collapsed. */\n  heading?: string | undefined;\n  /**\n   * Navigation item definitions.\n   *\n   * @default []\n   */\n  items?: readonly DsNavItem[];\n  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */\n  size?: DsSize | undefined;\n  /**\n   * Navigation list visual variant.\n   *\n   * @default pill\n   */\n  variant?: DsNavListVariant;\n}\n```\n\n## Outputs\n\n```\nexport type DsNavListOutputs = {\n  itemSelect: DsNavItem;\n  /** Active item id; supports two-way binding. */\n  activeIdChange: (e: string | null) => void;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsNavList",

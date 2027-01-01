@@ -4,6 +4,7 @@
       "id": "components-button",
       "name": "DsButton",
       "path": "./libs/design-system/ui/src/lib/components/button/button.stories.ts",
+      "description": "Standard command button with variants, icons, loading and pressed states.",
       "jsDocTags": {},
       "argTypes": {
         "isDisabled": {
@@ -22,6 +23,7 @@
         },
         "ariaLabel": {
           "name": "ariaLabel",
+          "description": "Accessible label fallback used when no visible label is provided.",
           "type": {
             "name": "string"
           },
@@ -35,6 +37,7 @@
         },
         "disabled": {
           "name": "disabled",
+          "description": "Disables interaction with the component.",
           "type": {
             "name": "boolean"
           },
@@ -50,6 +53,7 @@
         },
         "fullWidth": {
           "name": "fullWidth",
+          "description": "Stretches the component to fill its container width.",
           "type": {
             "name": "boolean"
           },
@@ -65,6 +69,7 @@
         },
         "iconEnd": {
           "name": "iconEnd",
+          "description": "Icon name shown after the label.",
           "type": {
             "name": "string"
           },
@@ -78,6 +83,7 @@
         },
         "iconStart": {
           "name": "iconStart",
+          "description": "Icon name shown before the label.",
           "type": {
             "name": "string"
           },
@@ -91,6 +97,7 @@
         },
         "loading": {
           "name": "loading",
+          "description": "Shows a loading state and disables interaction where applicable.",
           "type": {
             "name": "boolean"
           },
@@ -106,6 +113,7 @@
         },
         "loadingLabel": {
           "name": "loadingLabel",
+          "description": "Accessible label or status text shown while loading.",
           "type": {
             "name": "string"
           },
@@ -121,6 +129,7 @@
         },
         "pressed": {
           "name": "pressed",
+          "description": "Pressed or toggle state applied with aria-pressed.",
           "type": {
             "name": "boolean"
           },
@@ -134,6 +143,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -148,6 +158,7 @@
         },
         "type": {
           "name": "type",
+          "description": "Native button or input type.",
           "type": {
             "name": "enum",
             "value": [
@@ -168,6 +179,7 @@
         },
         "variant": {
           "name": "variant",
+          "description": "Visual variant of the component.",
           "type": {
             "name": "enum",
             "value": [
@@ -248,7 +260,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsButtonInputs = {\n  ariaLabel?: string | undefined;\n  /** @default false */\n  disabled?: boolean;\n  /** @default false */\n  fullWidth?: boolean;\n  iconEnd?: string | undefined;\n  iconStart?: string | undefined;\n  /** @default false */\n  loading?: boolean;\n  /** @default Loading */\n  loadingLabel?: string;\n  pressed?: boolean | undefined;\n  size?: DsSize | undefined;\n  /** @default button */\n  type?: \"button\" | \"submit\" | \"reset\";\n  /** @default primary */\n  variant?: DsButtonVariant;\n}\n```\n\n## Outputs\n\n```\nexport type DsButtonOutputs = {\n  blurred: FocusEvent;\n  clicked: MouseEvent;\n  focused: FocusEvent;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsButtonInputs = {\n  /** Accessible label fallback used when no visible label is provided. */\n  ariaLabel?: string | undefined;\n  /**\n   * Disables interaction with the component.\n   *\n   * @default false\n   */\n  disabled?: boolean;\n  /**\n   * Stretches the component to fill its container width.\n   *\n   * @default false\n   */\n  fullWidth?: boolean;\n  /** Icon name shown after the label. */\n  iconEnd?: string | undefined;\n  /** Icon name shown before the label. */\n  iconStart?: string | undefined;\n  /**\n   * Shows a loading state and disables interaction where applicable.\n   *\n   * @default false\n   */\n  loading?: boolean;\n  /**\n   * Accessible label or status text shown while loading.\n   *\n   * @default Loading\n   */\n  loadingLabel?: string;\n  /** Pressed or toggle state applied with aria-pressed. */\n  pressed?: boolean | undefined;\n  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */\n  size?: DsSize | undefined;\n  /**\n   * Native button or input type.\n   *\n   * @default button\n   */\n  type?: \"button\" | \"submit\" | \"reset\";\n  /**\n   * Visual variant of the component.\n   *\n   * @default primary\n   */\n  variant?: DsButtonVariant;\n}\n```\n\n## Outputs\n\n```\nexport type DsButtonOutputs = {\n  blurred: FocusEvent;\n  clicked: MouseEvent;\n  focused: FocusEvent;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsButton",

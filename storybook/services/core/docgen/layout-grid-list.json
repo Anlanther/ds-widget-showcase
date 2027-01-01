@@ -4,6 +4,7 @@
       "id": "layout-grid-list",
       "name": "DsGridList",
       "path": "./libs/design-system/layout/src/lib/grid-list/grid-list.stories.ts",
+      "description": "Responsive CSS grid that projects grid tile items.",
       "jsDocTags": {},
       "argTypes": {
         "columnsCss": {
@@ -50,6 +51,7 @@
         },
         "ariaLabel": {
           "name": "ariaLabel",
+          "description": "Accessible label on the list container.",
           "type": {
             "name": "string"
           },
@@ -63,6 +65,7 @@
         },
         "cols": {
           "name": "cols",
+          "description": "Column count or auto to fill tracks using minColWidth.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -79,6 +82,7 @@
         },
         "gutter": {
           "name": "gutter",
+          "description": "Gutter size mapped to the grid gutter custom property.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -95,6 +99,7 @@
         },
         "minColWidth": {
           "name": "minColWidth",
+          "description": "Minimum column width used only in auto mode.",
           "type": {
             "name": "string"
           },
@@ -110,6 +115,7 @@
         },
         "rowHeight": {
           "name": "rowHeight",
+          "description": "Sets the grid row height custom property.",
           "type": {
             "name": "string"
           },
@@ -125,6 +131,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -138,7 +145,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsGridListInputs = {\n  ariaLabel?: string | undefined;\n  /** @default 2 */\n  cols?: number | \"auto\";\n  /** @default md */\n  gutter?: DsGridGutter;\n  /** @default calc(var(--ds-size-base) * 8) */\n  minColWidth?: string;\n  /** @default auto */\n  rowHeight?: string;\n  size?: DsSize | undefined;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsGridListInputs = {\n  /** Accessible label on the list container. */\n  ariaLabel?: string | undefined;\n  /**\n   * Column count or auto to fill tracks using minColWidth.\n   *\n   * @default 2\n   */\n  cols?: number | \"auto\";\n  /**\n   * Gutter size mapped to the grid gutter custom property.\n   *\n   * @default md\n   */\n  gutter?: DsGridGutter;\n  /**\n   * Minimum column width used only in auto mode.\n   *\n   * @default calc(var(--ds-size-base) * 8)\n   */\n  minColWidth?: string;\n  /**\n   * Sets the grid row height custom property.\n   *\n   * @default auto\n   */\n  rowHeight?: string;\n  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */\n  size?: DsSize | undefined;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsGridList",

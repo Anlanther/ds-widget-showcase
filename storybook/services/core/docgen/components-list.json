@@ -4,10 +4,12 @@
       "id": "components-list",
       "name": "DsList",
       "path": "./libs/design-system/navigation/src/lib/list/list.stories.ts",
+      "description": "Container for list item rows with density-aware spacing and treatments.",
       "jsDocTags": {},
       "argTypes": {
         "ariaLabel": {
           "name": "ariaLabel",
+          "description": "Accessible label on the inner list container.",
           "type": {
             "name": "string"
           },
@@ -21,6 +23,7 @@
         },
         "bordered": {
           "name": "bordered",
+          "description": "Draws a surrounding border.",
           "type": {
             "name": "boolean"
           },
@@ -36,6 +39,7 @@
         },
         "dense": {
           "name": "dense",
+          "description": "Reduces row spacing through dense styling.",
           "type": {
             "name": "boolean"
           },
@@ -51,6 +55,7 @@
         },
         "divided": {
           "name": "divided",
+          "description": "Draws separators between rows.",
           "type": {
             "name": "boolean"
           },
@@ -66,6 +71,7 @@
         },
         "inset": {
           "name": "inset",
+          "description": "Adds inset spacing through data-inset.",
           "type": {
             "name": "enum",
             "value": [
@@ -86,6 +92,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -99,7 +106,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsListInputs = {\n  ariaLabel?: string | undefined;\n  /** @default false */\n  bordered?: boolean;\n  /** @default false */\n  dense?: boolean;\n  /** @default false */\n  divided?: boolean;\n  /** @default none */\n  inset?: DsListInset;\n  size?: DsSize | undefined;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsListInputs = {\n  /** Accessible label on the inner list container. */\n  ariaLabel?: string | undefined;\n  /**\n   * Draws a surrounding border.\n   *\n   * @default false\n   */\n  bordered?: boolean;\n  /**\n   * Reduces row spacing through dense styling.\n   *\n   * @default false\n   */\n  dense?: boolean;\n  /**\n   * Draws separators between rows.\n   *\n   * @default false\n   */\n  divided?: boolean;\n  /**\n   * Adds inset spacing through data-inset.\n   *\n   * @default none\n   */\n  inset?: DsListInset;\n  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */\n  size?: DsSize | undefined;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsList",

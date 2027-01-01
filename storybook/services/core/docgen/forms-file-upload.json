@@ -4,6 +4,7 @@
       "id": "forms-file-upload",
       "name": "DsFileUpload",
       "path": "./libs/design-system/forms/src/lib/file-upload/file-upload.stories.ts",
+      "description": "Drag-and-drop file picker with accept, size, and count validation.",
       "jsDocTags": {},
       "argTypes": {
         "describedBy": {
@@ -148,6 +149,7 @@
         },
         "accept": {
           "name": "accept",
+          "description": "Comma-separated extensions, MIME types, or wildcard types accepted on select and drop.",
           "type": {
             "name": "string"
           },
@@ -161,6 +163,7 @@
         },
         "ariaLabel": {
           "name": "ariaLabel",
+          "description": "Accessible name fallback when no visible label exists; falls back to dropLabel.",
           "type": {
             "name": "string"
           },
@@ -174,6 +177,7 @@
         },
         "browseLabel": {
           "name": "browseLabel",
+          "description": "Browse call to action inside the dropzone.",
           "type": {
             "name": "string"
           },
@@ -189,6 +193,7 @@
         },
         "disabled": {
           "name": "disabled",
+          "description": "Disables interaction with the component.",
           "type": {
             "name": "boolean"
           },
@@ -204,6 +209,7 @@
         },
         "dropHint": {
           "name": "dropHint",
+          "description": "Supporting line inside the dropzone.",
           "type": {
             "name": "string"
           },
@@ -217,6 +223,7 @@
         },
         "dropLabel": {
           "name": "dropLabel",
+          "description": "Dropzone title and accessible name fallback.",
           "type": {
             "name": "string"
           },
@@ -232,6 +239,7 @@
         },
         "error": {
           "name": "error",
+          "description": "Error text; sets aria-invalid and takes aria-describedby precedence.",
           "type": {
             "name": "string"
           },
@@ -245,6 +253,7 @@
         },
         "fileListLabel": {
           "name": "fileListLabel",
+          "description": "Accessible name for the selected file list.",
           "type": {
             "name": "string"
           },
@@ -260,6 +269,7 @@
         },
         "hint": {
           "name": "hint",
+          "description": "Helper text; linked with aria-describedby when no error is present.",
           "type": {
             "name": "string"
           },
@@ -273,6 +283,7 @@
         },
         "id": {
           "name": "id",
+          "description": "Element id; generated when omitted.",
           "type": {
             "name": "string"
           },
@@ -286,6 +297,7 @@
         },
         "invalid": {
           "name": "invalid",
+          "description": "Applies invalid styling and aria-invalid state.",
           "type": {
             "name": "boolean"
           },
@@ -301,6 +313,7 @@
         },
         "label": {
           "name": "label",
+          "description": "Visible label linked to the file input; shows an asterisk when required.",
           "type": {
             "name": "string"
           },
@@ -314,6 +327,7 @@
         },
         "loading": {
           "name": "loading",
+          "description": "Shows a spinner, disables interaction, and hides removal controls.",
           "type": {
             "name": "boolean"
           },
@@ -329,6 +343,7 @@
         },
         "loadingLabel": {
           "name": "loadingLabel",
+          "description": "Spinner label and dropzone title while loading.",
           "type": {
             "name": "string"
           },
@@ -344,6 +359,7 @@
         },
         "maxFiles": {
           "name": "maxFiles",
+          "description": "Maximum number of files; single mode always allows one file.",
           "type": {
             "name": "number"
           },
@@ -357,6 +373,7 @@
         },
         "maxSize": {
           "name": "maxSize",
+          "description": "Maximum size per file in bytes.",
           "type": {
             "name": "number"
           },
@@ -370,6 +387,7 @@
         },
         "multiple": {
           "name": "multiple",
+          "description": "Allows selecting more than one option or file.",
           "type": {
             "name": "boolean"
           },
@@ -385,6 +403,7 @@
         },
         "name": {
           "name": "name",
+          "description": "Native form field name or display name.",
           "type": {
             "name": "string"
           },
@@ -398,6 +417,7 @@
         },
         "readonly": {
           "name": "readonly",
+          "description": "Marks the component read-only and blocks changes.",
           "type": {
             "name": "boolean"
           },
@@ -413,6 +433,7 @@
         },
         "removeLabel": {
           "name": "removeLabel",
+          "description": "Prefix for each remove button accessible label combined with the file name.",
           "type": {
             "name": "string"
           },
@@ -428,6 +449,7 @@
         },
         "required": {
           "name": "required",
+          "description": "Marks the field as required and shows a visual asterisk.",
           "type": {
             "name": "boolean"
           },
@@ -443,6 +465,7 @@
         },
         "size": {
           "name": "size",
+          "description": "Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -457,6 +480,7 @@
         },
         "value": {
           "name": "value",
+          "description": "Selected files; supports two-way binding and Angular forms.",
           "type": {
             "name": "other",
             "value": "empty-enum"
@@ -563,6 +587,7 @@
         },
         "valueChange": {
           "name": "valueChange",
+          "description": "Selected files; supports two-way binding and Angular forms.",
           "type": {
             "name": "other",
             "value": "void"
@@ -758,7 +783,7 @@
           }
         }
       },
-      "apiDescription": "## Inputs\n\n```\nexport type DsFileUploadInputs = {\n  accept?: string | undefined;\n  ariaLabel?: string | undefined;\n  /** @default Browse files */\n  browseLabel?: string;\n  /** @default false */\n  disabled?: boolean;\n  dropHint?: string | undefined;\n  /** @default Drag and drop files here */\n  dropLabel?: string;\n  error?: string | undefined;\n  /** @default Selected files */\n  fileListLabel?: string;\n  hint?: string | undefined;\n  id?: string | undefined;\n  /** @default false */\n  invalid?: boolean;\n  label?: string | undefined;\n  /** @default false */\n  loading?: boolean;\n  /** @default Uploading */\n  loadingLabel?: string;\n  maxFiles?: number | undefined;\n  maxSize?: number | undefined;\n  /** @default false */\n  multiple?: boolean;\n  name?: string | undefined;\n  /** @default false */\n  readonly?: boolean;\n  /** @default Remove */\n  removeLabel?: string;\n  /** @default false */\n  required?: boolean;\n  size?: DsSize | undefined;\n  /** @default [] */\n  value?: readonly File[]; // two-way: [(value)]\n}\n```\n\n## Outputs\n\n```\nexport type DsFileUploadOutputs = {\n  added: readonly File[];\n  blurred: FocusEvent;\n  changed: readonly File[];\n  focused: FocusEvent;\n  rejected: readonly DsFileUploadRejection[];\n  removed: File;\n  valueChange: (e: readonly File[]) => void;\n}\n```",
+      "apiDescription": "## Inputs\n\n```\nexport type DsFileUploadInputs = {\n  /** Comma-separated extensions, MIME types, or wildcard types accepted on select and drop. */\n  accept?: string | undefined;\n  /** Accessible name fallback when no visible label exists; falls back to dropLabel. */\n  ariaLabel?: string | undefined;\n  /**\n   * Browse call to action inside the dropzone.\n   *\n   * @default Browse files\n   */\n  browseLabel?: string;\n  /**\n   * Disables interaction with the component.\n   *\n   * @default false\n   */\n  disabled?: boolean;\n  /** Supporting line inside the dropzone. */\n  dropHint?: string | undefined;\n  /**\n   * Dropzone title and accessible name fallback.\n   *\n   * @default Drag and drop files here\n   */\n  dropLabel?: string;\n  /** Error text; sets aria-invalid and takes aria-describedby precedence. */\n  error?: string | undefined;\n  /**\n   * Accessible name for the selected file list.\n   *\n   * @default Selected files\n   */\n  fileListLabel?: string;\n  /** Helper text; linked with aria-describedby when no error is present. */\n  hint?: string | undefined;\n  /** Element id; generated when omitted. */\n  id?: string | undefined;\n  /**\n   * Applies invalid styling and aria-invalid state.\n   *\n   * @default false\n   */\n  invalid?: boolean;\n  /** Visible label linked to the file input; shows an asterisk when required. */\n  label?: string | undefined;\n  /**\n   * Shows a spinner, disables interaction, and hides removal controls.\n   *\n   * @default false\n   */\n  loading?: boolean;\n  /**\n   * Spinner label and dropzone title while loading.\n   *\n   * @default Uploading\n   */\n  loadingLabel?: string;\n  /** Maximum number of files; single mode always allows one file. */\n  maxFiles?: number | undefined;\n  /** Maximum size per file in bytes. */\n  maxSize?: number | undefined;\n  /**\n   * Allows selecting more than one option or file.\n   *\n   * @default false\n   */\n  multiple?: boolean;\n  /** Native form field name or display name. */\n  name?: string | undefined;\n  /**\n   * Marks the component read-only and blocks changes.\n   *\n   * @default false\n   */\n  readonly?: boolean;\n  /**\n   * Prefix for each remove button accessible label combined with the file name.\n   *\n   * @default Remove\n   */\n  removeLabel?: string;\n  /**\n   * Marks the field as required and shows a visual asterisk.\n   *\n   * @default false\n   */\n  required?: boolean;\n  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */\n  size?: DsSize | undefined;\n  /**\n   * Selected files; supports two-way binding and Angular forms.\n   *\n   * @default []\n   */\n  value?: readonly File[]; // two-way: [(value)]\n}\n```\n\n## Outputs\n\n```\nexport type DsFileUploadOutputs = {\n  added: readonly File[];\n  blurred: FocusEvent;\n  changed: readonly File[];\n  focused: FocusEvent;\n  rejected: readonly DsFileUploadRejection[];\n  removed: File;\n  /** Selected files; supports two-way binding and Angular forms. */\n  valueChange: (e: readonly File[]) => void;\n}\n```",
       "renderer": "angular",
       "angularComponentMeta": {
         "name": "DsFileUpload",
