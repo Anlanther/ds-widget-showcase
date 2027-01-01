@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Showcase review mockup: &lt;app name&gt;</title>
+    <!--
+      Showcase review mockup scaffold.
+      Output path: /demo/<slug>/index.html with generated.html as the untouched baseline.
+      Copy current values from libs/design-system/tokens/tokens.css instead of inventing colors.
+      Host chrome below is an approximation and remains host-owned in showcase.
+      Never copy this markup, CSS or scripts into implementation.
+    -->
+    <style>
+        :root {
+            /* Replace fallback values with the current tokens from libs/design-system/tokens/tokens.css. */
+            --mockup-background: var(--ds-color-background, #f5f6fa);
+            --mockup-surface: var(--ds-color-surface, #ffffff);
+            --mockup-surface-muted: var(--ds-color-surface-muted, #f8f9fc);
+            --mockup-border: var(--ds-color-border, #e2e6ee);
+            --mockup-border-strong: var(--ds-color-border-strong, #c8cfdb);
+            --mockup-text: var(--ds-color-text, #151923);
+            --mockup-text-muted: var(--ds-color-text-muted, #47505f);
+            --mockup-primary: var(--ds-color-primary, #4f46e5);
+            --mockup-primary-subtle: var(--ds-color-primary-subtle, #eef2ff);
+            --mockup-success: var(--ds-color-success, #157f4a);
+            --mockup-warning: var(--ds-color-warning, #9a4a05);
+            --mockup-danger: var(--ds-color-danger, #c62828);
+            --mockup-focus: var(--ds-color-focus-ring, #6366f1);
+            --mockup-radius: 10px;
+            --mockup-gap: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--mockup-background);
+            color: var(--mockup-text);
+            font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+
+        .mockup-banner {
+            padding: 8px 16px;
+            background: var(--mockup-primary-subtle);
+            color: var(--mockup-text);
+            border-bottom: 1px solid var(--mockup-border);
+            font-size: 13px;
+        }
+
+        .host-chrome {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            min-height: 52px;
+            padding: 8px 16px;
+            background: var(--mockup-surface);
+            border-bottom: 1px solid var(--mockup-border);
+        }
+
+        .host-chrome .chrome-placeholder {
+            color: var(--mockup-text-muted);
+            font-size: 13px;
+        }
+
+        .workspace-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--mockup-border);
+            background: var(--mockup-surface-muted);
+        }
+
+        .workspace-tabs button {
+            min-height: 36px;
+            padding: 6px 12px;
+            border: 1px solid var(--mockup-border);
+            border-radius: 999px;
+            background: var(--mockup-surface);
+            color: var(--mockup-text);
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .workspace-tabs button[aria-selected="true"] {
+            border-color: var(--mockup-primary);
+            background: var(--mockup-primary-subtle);
+            font-weight: 600;
+        }
+
+        .workspace {
+            padding: 16px;
+        }
+
+        .workspace h1 {
+            margin: 0 0 4px;
+            font-size: 20px;
+        }
+
+        .workspace p {
+            margin: 0 0 16px;
+            color: var(--mockup-text-muted);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            gap: var(--mockup-gap);
+        }
+
+        .widget {
+            grid-column: span 4;
+            min-height: 180px;
+            padding: 12px;
+            background: var(--mockup-surface);
+            border: 1px solid var(--mockup-border);
+            border-radius: var(--mockup-radius);
+        }
+
+        .widget.wide {
+            grid-column: span 8;
+        }
+
+        .widget.full {
+            grid-column: span 12;
+        }
+
+        .widget h2 {
+            margin: 0 0 8px;
+            font-size: 15px;
+        }
+
+        .widget .placeholder {
+            color: var(--mockup-text-muted);
+            font-size: 13px;
+        }
+
+        .metric {
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--mockup-surface-muted);
+            border: 1px solid var(--mockup-border);
+            font-size: 12px;
+        }
+
+        .badge.success {
+            color: var(--mockup-success);
+        }
+
+        .badge.warning {
+            color: var(--mockup-warning);
+        }
+
+        .badge.danger {
+            color: var(--mockup-danger);
+        }
+
+        .state-list {
+            margin: 8px 0 0;
+            padding-left: 18px;
+            color: var(--mockup-text-muted);
+            font-size: 13px;
+        }
+
+        button:focus-visible,
+        [tabindex]:focus-visible {
+            outline: 2px solid var(--mockup-focus);
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 900px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .widget,
+            .widget.wide,
+            .widget.full {
+                grid-column: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Reviewer-facing notice. Keep visible unless the review explicitly needs it hidden. -->
+    <div class="mockup-banner" role="note">
+        Preview mockup with mock data. Not the live product.
+    </div>
+
+    <!-- HOST-OWNED APPROXIMATION: replace labels and structure to match the target app context. -->
+    <header class="host-chrome" data-host-owned="true">
+        <strong>Showcase host chrome approximation</strong>
+        <span class="chrome-placeholder">User area and global controls are host-owned</span>
+    </header>
+
+    <nav class="workspace-tabs" aria-label="Workspaces">
+        <button type="button" aria-selected="true">Workspace one</button>
+        <button type="button" aria-selected="false">Workspace two</button>
+    </nav>
+
+    <main class="workspace">
+        <!-- EDITABLE COPY: replace titles, labels and descriptions with approved wording. -->
+        <h1>Workspace one</h1>
+        <p>Short workspace description shown to reviewers.</p>
+
+        <section class="grid" aria-label="Workspace widgets">
+            <article class="widget" aria-labelledby="widget-one-title">
+                <h2 id="widget-one-title">Widget one</h2>
+                <p class="metric">42</p>
+                <span class="badge success">Example state</span>
+                <p class="placeholder">Replace with realistic mock content and editable copy.</p>
+            </article>
+
+            <article class="widget" aria-labelledby="widget-two-title">
+                <h2 id="widget-two-title">Widget two</h2>
+                <p class="placeholder">Show table, chart or list content that matches the requirement.</p>
+            </article>
+
+            <article class="widget wide" aria-labelledby="widget-three-title">
+                <h2 id="widget-three-title">Widget three</h2>
+                <p class="placeholder">Use metadata defaults or layout heuristics for columns and rows.</p>
+                <ul class="state-list">
+                    <li>Loading, empty, error and retry states where relevant.</li>
+                    <li>Read-only, locked or hidden states where the review depends on them.</li>
+                </ul>
+            </article>
+        </section>
+    </main>
+
+    <!-- Canonical machine-readable brief. Keep in sync with handoff.md. -->
+    <script type="application/json" id="showcase-handoff">
+        {
+            "schemaVersion": 1,
+            "generatedAt": "",
+            "source": {
+                "kind": "html",
+                "path": "",
+                "hash": ""
+            },
+            "app": {
+                "slug": "",
+                "name": "",
+                "ownerProjectIdCandidate": ""
+            },
+            "preview": {
+                "title": "",
+                "notice": "Preview mockup with mock data. Not the live product."
+            },
+            "workspaces": [],
+            "widgets": [],
+            "entities": [],
+            "interop": [],
+            "hostCommands": [],
+            "permissions": [],
+            "mockOnly": [],
+            "gaps": [],
+            "acceptance": []
+        }
+    </script>
+
+    <script>
+        // Optional preview-only interactions belong here.
+        // Keep reviewer-editable copy in markup or in a clearly marked copy block.
+    </script>
+</body>
+</html>
+</title></strong></h1></p></li></li>

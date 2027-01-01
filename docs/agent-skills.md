@@ -27,7 +27,7 @@ Skills marked as meta-skills change the agent guidance or workflow itself rather
 | `adr-creator` | Creates numbered Architecture Decision Records with context, decision, rejected alternatives, consequences and references, and updates ADR indexes. | Recording a significant design, tooling, ownership or process decision. | Follows the existing `docs/adr/` format and never supersedes silently. |
 | `ag-dev` | Provides current AG Grid, AG Charts and AG Studio API guidance grounded in the installed versions. | Before writing, changing, debugging or planning AG Grid, AG Charts or AG Studio code. | Externally sourced skill tracked in `skills-lock.json`. |
 | `agent-efficiency-audit` | Audits and repairs the agent setup after `dotfiles agent`, covering routing, docs indexes, ADR access, skill discovery and terminal conventions. | After `dotfiles agent`, onboarding a repository or diagnosing why agents miss docs, ADRs or skills. | Meta-skill; does not edit application source. |
-| `app-creator` | Composes showcase apps and workspaces, selects widgets, plans layout and permissions, defines interop contracts, updates app docs and records GAPs. | Creating or changing apps, workspaces, widget composition, app permissions or porting external workflows. | Plans and app seeds; delegates implementation to owner skills. |
+| `app-creator` | Composes showcase apps and workspaces, selects widgets, plans layout and permissions, defines interop contracts, updates app docs, records GAPs, generates local showcase review mockups under `/demo` and implements approved mockups. | Creating or changing apps, workspaces, widget composition, app permissions, porting external workflows, generating or iterating on review mockups, or implementing an approved mockup. | Plans and app seeds; delegates implementation to owner skills. Local mockups under `/demo` are gitignored, uncommitted and never implementation source. |
 | `chart-manager` | Owns widget charts built with Highcharts and `@widget-kit/chart`, including theme, options, modules, credits, DateService axes, state and validation. | Adding or changing widget charts, chart options, theming, chart state or chart tests. | Treats Highcharts console errors and warnings as failures. |
 | `doc-manager` | Creates, edits, indexes and prunes repository, package and group docs and maintains `docs/index.md` hierarchies and links. | Writing or editing docs, splitting or removing documents, or repairing docs indexes. | Follows the docs index hierarchy and `Read when` format. |
 | `domain-manager` | Owns domains, project records, ownership tags, app fixtures, generated CODEOWNERS, launch gates and pilot measurements. | Registering, changing, transferring or validating domains, projects, ownership or CODEOWNERS. | Validates with `projects:check`. |
@@ -53,6 +53,7 @@ Skills marked as meta-skills change the agent guidance or workflow itself rather
 | Work | Start with | Supporting owners |
 | --- | --- | --- |
 | Create or change an app or workspace | `app-creator` | `access-manager`, `interop-manager`, `state-management`, `doc-manager` |
+| Generate or implement a local showcase review mockup | `app-creator` | `widget-manager`, `mock-services-manager`, `styling-manager`, `showcase-rubric` for implementation and review |
 | Create or change a widget remote | `widget-manager` | `chart-manager`, `widget-kit-manager`, `styling-manager`, `state-management` |
 | Share a component across widgets | `widget-kit-manager` | `ds-manager` for generic UI, `styling-manager` for shared styles |
 | Add or change a design system component | `ds-manager` | `styling-manager`, `widget-manager` for consumer verification |
@@ -81,6 +82,13 @@ Skills marked as meta-skills change the agent guidance or workflow itself rather
 5. Core requests must be reasonable, scalable and unique, with evidence of existing showcase capabilities checked.
    Host implementation uses `showcase-host-manager`; contract, access, state and design-system changes use their owner skills.
 6. The report is advisory and report-only by default; fixes are delegated to the named owner skills after confirmation.
+
+## Local review mockups
+
+`app-creator` generates single-file showcase review mockups under the gitignored `/demo` folder for feedback with non-technical reviewers.
+A mockup folder contains `index.html` as the editable draft, `generated.html` as the untouched generated baseline and `handoff.md` as the readable brief, with the canonical brief embedded in the HTML.
+Mockups are not committed or indexed, committed docs or code never link to or depend on `/demo` files, and mockups are approval artifacts and acceptance references, never implementation source.
+Implement an approved mockup through `app-creator`, which re-runs planning and confirmation, implements with the owning skills and is audited by `showcase-rubric` on the resulting showcase change.
 
 ## Skill mechanics and maintenance
 
