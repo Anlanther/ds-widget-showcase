@@ -1,4 +1,4 @@
-import { loadReleaseConfigurationOrThrow } from "../../releases/records/release-fixtures.mjs";
+import { loadReleaseConfigurationOrThrow } from "../../releases/records/configuration.mjs";
 import { disabledWidgetEntries } from "../../releases/release-state.mjs";
 import { isRecord } from "../../shared/validation/validation.mjs";
 import { HttpError, readJsonBody } from "../http/http.mjs";

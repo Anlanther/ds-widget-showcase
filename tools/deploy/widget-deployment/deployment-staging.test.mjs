@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { computeDirectoryDigest } from "../../releases/publishing/registry-assets.mjs";
+import { computeDirectoryDigest } from "../../releases/publishing/release-assets.mjs";
 import { stageWidgetAssets } from "./deployment-staging.mjs";
 
 function withTempDirectory(callback) {

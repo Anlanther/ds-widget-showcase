@@ -6,10 +6,8 @@ import {
     disabledWidgetEntries,
     findPointerRecord,
     pointersForEnvironment,
-    refreshCatalogueSnapshot,
     releaseDescriptorsFromState,
 } from "./release-state-access.mjs";
-import { NOW, fixtureContext } from "./release-test-helpers.mjs";
 
 test("ensures release state records and exposes state accessors", () => {
     const state = {};
@@ -38,45 +36,4 @@ test("ensures release state records and exposes state accessors", () => {
     };
     assert.deepEqual(pointersForEnvironment(state, "preview"), []);
     assert.deepEqual(state.releasePointers.environments.preview.pointers, []);
-});
-
-test("refreshes catalogue snapshots without bumping and returns build errors unchanged", () => {
-    const { state, context } = fixtureContext();
-    assert.equal(
-        catalogueSnapshotFor(state, "development").catalogueRevision,
-        1,
-    );
-    const refreshed = refreshCatalogueSnapshot(state, "development", {
-        hostProfile: context.hostProfile,
-        generatedAt: "2026-12-25T13:00:00.000Z",
-        bump: false,
-    });
-    assert.deepEqual(refreshed.errors, []);
-    assert.equal(refreshed.snapshot.catalogueRevision, 1);
-    assert.equal(refreshed.snapshot.generatedAt, "2026-12-25T13:00:00.000Z");
-    const bumped = refreshCatalogueSnapshot(state, "development", {
-        hostProfile: context.hostProfile,
-        generatedAt: NOW,
-    });
-    assert.equal(bumped.snapshot.catalogueRevision, 2);
-
-    const brokenState = structuredClone(state);
-    brokenState.releasePointers.environments.development.pointers.push({
-        projectId: "missing-project",
-        releaseId: "missing-release",
-    });
-    const previousSnapshot = catalogueSnapshotFor(brokenState, "development");
-    const failed = refreshCatalogueSnapshot(brokenState, "development", {
-        hostProfile: context.hostProfile,
-        generatedAt: NOW,
-        bump: false,
-    });
-    assert.deepEqual(failed.errors, [
-        'Project "missing-project" points at missing release "missing-release" in environment "development".',
-    ]);
-    assert.equal(failed.snapshot, previousSnapshot);
-    assert.equal(
-        catalogueSnapshotFor(brokenState, "development"),
-        previousSnapshot,
-    );
 });

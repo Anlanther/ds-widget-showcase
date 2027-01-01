@@ -4,7 +4,7 @@ import { DateService } from "../../date-service.mjs";
 import { loadProjectRegistry } from "../../projects/project-registry.mjs";
 import { loadWorkspaceInventory } from "../../projects/widget-inventory.mjs";
 import { loadHostProfile } from "../../releases/records/host-profile.mjs";
-import { resolveBuildRoot } from "../../releases/publishing/registry-assets.mjs";
+import { resolveBuildRoot } from "../../releases/publishing/release-assets.mjs";
 import {
     buildDeploymentManifest,
     buildWidgetManifestEntry,

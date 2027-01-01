@@ -44,7 +44,7 @@ Production hosting, endpoints, credentials, storage, and named release approvers
 - Record the host contract version, installed shared-runtime singleton versions, and approved remote origins in `configuration/host/runtime-profile.json`, and require `projects:check` and `releases:check` to keep the profile aligned with `WIDGET_HOST_CONTRACT_VERSION`.
 - Validate release entries against the widget inventory so widget type, container, owning project, display metadata, capabilities, host contract, singleton requirements, and state schema version match metadata.
 - Require immutable remote-entry paths `/releases/widgets/<project>/<widget>/<version>/remoteEntry.js` on approved origins without query strings or fragments.
-- Implement minimal semver range satisfaction in `tools/releases/records/semver.mjs` and require the host contract version and every installed singleton version to satisfy its range; reject unknown singletons, invalid ranges, duplicate widget types or containers, unapproved origins, mismatched ownership, and missing or failed integration evidence before publication.
+- Use the `semver` package for version validity and range satisfaction in `tools/releases/validation/widget-contract-rules.mjs` and require the host contract version and every installed singleton version to satisfy its range; reject unknown singletons, invalid ranges, duplicate widget types or containers, unapproved origins, mismatched ownership, and missing or failed integration evidence before publication.
 - Keep state schema versions in release descriptors and require rollback procedures to keep widget state readable across the rollback window or document recovery; treat `loaded-first` sharing as local preview behavior only.
 - When the host contract changes across a major version, update widget metadata, release fixture descriptors, pointers, and compatibility tests together as a coordinated cutover, keep incompatible historical records out of active pointers, and document any archival policy.
 
@@ -67,7 +67,7 @@ Production hosting, endpoints, credentials, storage, and named release approvers
 - **Use one global mutable release pointer, overwrite versioned paths, or allow arbitrary remote origins** - rejected because independent promotion, rollback, and host policy need per-project immutable pointers.
 - **Model disable as a pointer change or filter the catalogue by domain or project** - rejected because disable is an audited availability control and catalogue search stays cross-domain.
 - **Rely on successful builds or `loaded-first` sharing as compatibility proof** - rejected because independent builds can share incompatible contracts and the strategy masks version skew.
-- **Pin every widget to one exact host version or add a full semver dependency** - rejected because ranges allow compatible host releases and the workspace uses a small range subset.
+- **Pin every widget to one exact host version** - rejected because ranges allow compatible host releases.
 - **Deploy all widgets as one bundle or use a thin wrapper around the site workflow** - rejected because widgets release per owning project with integration evidence.
 - **Implement real preview, development, and production adapters now or run Playwright in mock deployments** - rejected because hosting and approvers are undecided and mock only validates, builds, and packages.
 - **Ignore unknown selector tokens or write reviewed records and tags in mock mode** - rejected because typos must fail closed and mock output is an artifact.
@@ -90,5 +90,5 @@ Production hosting, endpoints, credentials, storage, and named release approvers
 - [release-manager skill](../../.agents/skills/release-manager/SKILL.md)
 - `tools/deploy/widget-selection.mjs`
 - `tools/deploy/deploy-widgets.mjs`
-- `tools/releases/records/semver.mjs`
+- `tools/releases/validation/widget-contract-rules.mjs`
 - `.github/workflows/manual-deploy-widgets.yml`

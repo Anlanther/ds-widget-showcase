@@ -1,8 +1,8 @@
 import {
     loadReleaseConfigurationOrThrow,
     toSeedPointerEnvironments,
-} from "../records/release-fixtures.mjs";
-import { refreshCatalogueSnapshot } from "./release-state-access.mjs";
+} from "../records/configuration.mjs";
+import { buildCatalogueSnapshot } from "../records/catalogue.mjs";
 
 export const NOW = "2026-12-25T12:00:00.000Z";
 
@@ -23,11 +23,16 @@ export function fixtureContext() {
         catalogues: { seeded: true, snapshots: {} },
     };
     for (const environment of Object.keys(pointersByEnvironment)) {
-        refreshCatalogueSnapshot(state, environment, {
+        const { snapshot } = buildCatalogueSnapshot({
+            environment,
+            releaseDescriptors: state.releases.descriptors,
+            pointers: pointersByEnvironment[environment].pointers,
+            disabledEntries: [],
             hostProfile: configuration.hostProfile,
+            revision: 1,
             generatedAt: NOW,
-            bump: false,
         });
+        state.catalogues.snapshots[environment] = snapshot;
     }
     return {
         configuration,

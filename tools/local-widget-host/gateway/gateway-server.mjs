@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { resolveRegistryRoot } from "../../releases/publishing/registry-assets.mjs";
+import { resolveRegistryRoot } from "../../releases/publishing/release-assets.mjs";
 import { createGatewayHandlers } from "./gateway-handlers.mjs";
 import { createGatewayRouter } from "./gateway-router.mjs";
 import { discoverWidgets, workspaceRoot } from "../discovery/widget-discovery.mjs";

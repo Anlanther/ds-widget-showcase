@@ -1,5 +1,9 @@
-import { isValidVersion } from "../../releases/records/semver.mjs";
+import semver from "semver";
 import { MOCK_ENVIRONMENT } from "../widget-environments.mjs";
+
+function isValidVersion(value) {
+    return typeof value === "string" && semver.valid(value.trim()) !== null;
+}
 
 export function resolveDeploymentVersion({ environment, version, env }) {
     const trimmed = typeof version === "string" ? version.trim() : "";

@@ -2,7 +2,7 @@ import { DateService } from "../../date-service.mjs";
 import {
     loadReleaseConfigurationOrThrow,
     toSeedPointerEnvironments,
-} from "../../releases/records/release-fixtures.mjs";
+} from "../../releases/records/configuration.mjs";
 import { buildCatalogueSnapshot } from "../../releases/records/catalogue.mjs";
 
 export function createSeedReleaseRecords() {

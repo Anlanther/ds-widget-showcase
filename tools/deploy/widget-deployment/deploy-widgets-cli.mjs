@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { resolveBuildRoot } from "../../releases/publishing/registry-assets.mjs";
+import { resolveBuildRoot } from "../../releases/publishing/release-assets.mjs";
 import { parseCliArgs } from "../../shared/cli/cli-args.mjs";
 import {
     deployProjectWidgets,

@@ -2,21 +2,17 @@ import { isNonEmptyString } from "../../shared/validation/validation.mjs";
 import { failure } from "../../shared/results/results.mjs";
 import {
     findReleaseDescriptor,
-    validateReleaseCompatibility,
+    validateReleaseDescriptor,
 } from "../release-validation.mjs";
 import {
     appendAudit,
+    applyPointerTransition,
+    approverTeams,
+    buildPointerCandidate,
     ensureReleaseRecords,
+    hasTeamAccess,
     pointersForEnvironment,
 } from "./release-state-access.mjs";
-import {
-    approverTeams,
-    buildCatalogueCandidate,
-    buildPointerCandidate,
-    candidatePointers,
-    commitPointer,
-    hasTeamAccess,
-} from "./release-action-pipeline.mjs";
 
 export function promoteProjectRelease({
     state,
@@ -69,7 +65,8 @@ export function promoteProjectRelease({
             `Release "${releaseId}" for project "${projectId}" was not found.`,
         );
     }
-    const descriptorErrors = validateReleaseCompatibility(descriptor, {
+    const descriptorErrors = validateReleaseDescriptor(descriptor, {
+        fileName: `${descriptor.releaseId}.json`,
         registry,
         inventory,
         hostProfile,
@@ -105,26 +102,20 @@ export function promoteProjectRelease({
         nowIso,
         reason,
     });
-    const pointerCandidates = candidatePointers(
+    const transition = applyPointerTransition({
+        state,
+        environment,
         pointers,
         existingIndex,
         nextPointer,
-    );
-    const candidateCatalogue = buildCatalogueCandidate({
-        state,
-        environment,
-        pointers: pointerCandidates,
         hostProfile,
         nowIso,
+        sort: true,
+        errorPrefix: "Release cannot be activated: ",
     });
-    if (candidateCatalogue.errors.length > 0) {
-        return failure(
-            400,
-            `Release cannot be activated: ${candidateCatalogue.errors[0]}`,
-        );
+    if (!transition.ok) {
+        return failure(transition.status, transition.error);
     }
-    commitPointer(pointers, existingIndex, nextPointer, { sort: true });
-    state.catalogues.snapshots[environment] = candidateCatalogue.snapshot;
     const auditEntry = appendAudit(state, {
         action: "promote",
         environment,
@@ -132,7 +123,7 @@ export function promoteProjectRelease({
         releaseId,
         previousReleaseId: existing?.releaseId ?? null,
         revision: nextPointer.revision,
-        catalogueRevision: candidateCatalogue.revision,
+        catalogueRevision: transition.revision,
         actor: nextPointer.updatedBy,
         actorTeams: nextPointer.approvedBy,
         ...(isNonEmptyString(reason) ? { reason } : {}),
@@ -141,7 +132,7 @@ export function promoteProjectRelease({
     return {
         ok: true,
         pointer: nextPointer,
-        catalogue: candidateCatalogue.snapshot,
+        catalogue: transition.catalogue,
         auditEntry,
     };
 }

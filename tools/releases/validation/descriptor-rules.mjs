@@ -6,12 +6,13 @@ import {
     EVIDENCE_STATUSES,
     KEBAB_CASE,
     RELEASE_ID_PATTERN,
-} from "./release-constants.mjs";
-import { validateWidgetReleaseEntry } from "./widget-release-rules.mjs";
+    findWidgetConflicts,
+    validateWidgetReleaseEntry,
+} from "./widget-entry-rules.mjs";
 
 export function validateTestEvidence(
     evidence,
-    { registryRecord, workspaceRoot, fileExists },
+    { registryRecord, workspaceRoot, fileExists } = {},
 ) {
     const errors = [];
     if (!Array.isArray(evidence) || evidence.length === 0) {
@@ -118,8 +119,6 @@ export function validateReleaseDescriptor(
         );
         return errors;
     }
-    const seenWidgetTypes = new Set();
-    const seenContainers = new Set();
     widgets.forEach((entry, index) => {
         const entryErrors = validateWidgetReleaseEntry(entry, {
             descriptorProjectId: projectId,
@@ -131,26 +130,12 @@ export function validateReleaseDescriptor(
         for (const error of entryErrors) {
             errors.push(`widgets[${index}]: ${error}`);
         }
-        if (!isRecord(entry)) {
-            return;
-        }
-        if (isNonEmptyString(entry["widgetType"])) {
-            if (seenWidgetTypes.has(entry["widgetType"])) {
-                errors.push(
-                    `widgets[${index}]: duplicate widgetType "${entry["widgetType"]}".`,
-                );
-            }
-            seenWidgetTypes.add(entry["widgetType"]);
-        }
-        if (isNonEmptyString(entry["container"])) {
-            if (seenContainers.has(entry["container"])) {
-                errors.push(
-                    `widgets[${index}]: duplicate container "${entry["container"]}".`,
-                );
-            }
-            seenContainers.add(entry["container"]);
-        }
     });
+    for (const conflict of findWidgetConflicts(widgets)) {
+        errors.push(
+            `widgets[${conflict.index}]: duplicate ${conflict.field} "${conflict.value}".`,
+        );
+    }
     return errors;
 }
 
@@ -160,18 +145,4 @@ export function findReleaseDescriptor(releases, projectId, releaseId) {
             descriptor.projectId === projectId &&
             descriptor.releaseId === releaseId,
     );
-}
-
-export function validateReleaseCompatibility(
-    descriptor,
-    { registry, inventory, hostProfile, workspaceRoot, fileExists } = {},
-) {
-    return validateReleaseDescriptor(descriptor, {
-        fileName: `${descriptor?.releaseId ?? "missing"}.json`,
-        registry,
-        inventory,
-        hostProfile,
-        workspaceRoot,
-        fileExists,
-    });
 }

@@ -1,17 +1,16 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadReleaseConfiguration } from "./records/release-fixtures.mjs";
+import { loadReleaseConfiguration } from "./records/configuration.mjs";
 import {
     resolveRegistryRoot,
     verifyPublishedAssets,
-} from "./publishing/registry-assets.mjs";
+} from "./publishing/release-assets.mjs";
 
 const workspaceRoot = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
     "../..",
 );
-const verifyAssetsFlag = "--verify-assets";
-const verifyAssets = process.argv.includes(verifyAssetsFlag);
+const verifyAssets = process.argv.includes("--verify-assets");
 
 const configuration = loadReleaseConfiguration(workspaceRoot);
 const errors = [...configuration.errors];

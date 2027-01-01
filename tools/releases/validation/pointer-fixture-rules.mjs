@@ -1,9 +1,13 @@
-import { isNonEmptyString, isPositiveInteger, isRecord } from "../../shared/validation/validation.mjs";
-import { KEBAB_CASE } from "./release-constants.mjs";
+import {
+    isNonEmptyString,
+    isPositiveInteger,
+    isRecord,
+} from "../../shared/validation/validation.mjs";
+import { KEBAB_CASE, findWidgetConflicts } from "./widget-entry-rules.mjs";
 import {
     findReleaseDescriptor,
     validateReleaseDescriptor,
-} from "./release-descriptor-rules.mjs";
+} from "./descriptor-rules.mjs";
 
 export function validatePointerFixture(
     fixture,
@@ -40,8 +44,8 @@ export function validatePointerFixture(
         return errors;
     }
     const seenProjects = new Set();
-    const activeWidgetTypes = new Map();
-    const activeContainers = new Map();
+    const activeEntries = [];
+    const activeContexts = [];
     pointers.forEach((pointer, index) => {
         const label = `pointers[${index}]`;
         if (!isRecord(pointer)) {
@@ -98,24 +102,8 @@ export function validatePointerFixture(
                 errors.push(`${label}: ${error}`);
             }
             for (const widget of descriptor.widgets ?? []) {
-                if (isNonEmptyString(widget["widgetType"])) {
-                    if (activeWidgetTypes.has(widget["widgetType"])) {
-                        errors.push(
-                            `${label}: widget type "${widget["widgetType"]}" is also provided by project "${activeWidgetTypes.get(widget["widgetType"])}".`,
-                        );
-                    } else {
-                        activeWidgetTypes.set(widget["widgetType"], projectId);
-                    }
-                }
-                if (isNonEmptyString(widget["container"])) {
-                    if (activeContainers.has(widget["container"])) {
-                        errors.push(
-                            `${label}: container "${widget["container"]}" is also provided by project "${activeContainers.get(widget["container"])}".`,
-                        );
-                    } else {
-                        activeContainers.set(widget["container"], projectId);
-                    }
-                }
+                activeEntries.push(widget);
+                activeContexts.push({ label, projectId });
             }
         }
         if (!isPositiveInteger(pointer["revision"])) {
@@ -150,6 +138,15 @@ export function validatePointerFixture(
             errors.push(`${label}.reason must be a string when present.`);
         }
     });
+    for (const conflict of findWidgetConflicts(activeEntries)) {
+        const context = activeContexts[conflict.index];
+        const first = activeContexts[conflict.firstIndex];
+        const phrase =
+            conflict.field === "widgetType" ? "widget type" : "container";
+        errors.push(
+            `${context.label}: ${phrase} "${conflict.value}" is also provided by project "${first.projectId}".`,
+        );
+    }
     if (environment && registry) {
         for (const record of registry.values()) {
             const hasRelease = (releases ?? []).some(
