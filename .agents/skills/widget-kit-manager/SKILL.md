@@ -10,6 +10,7 @@ The guiding principle is to share code through libraries, never by importing one
 `app-creator` may identify shared component opportunities during app planning; placement, library creation and implementation decisions remain in this skill.
 
 Read `AGENTS.md`, `.github/instructions/angular-instructions.md`, and `.github/instructions/mobile-instructions.md` first; read `.github/instructions/nx-instructions.md` when touching Nx project configuration, `.github/instructions/dates-instructions.md` when touching date or time behavior, and `.github/instructions/test-ids-instructions.md` when adding or changing `data-test` attributes.
+End-of-work conformance scoring and core requests belong to `showcase-rubric`.
 Read `docs/adr/0004-shared-widget-libraries-and-toolkits.md`, `docs/shared-widget-components.md`, and `docs/design-system.md` before placing, creating, or moving shared widget components.
 Shared domain services belong to `mock-services-manager` and `state-management`, interop messaging, channels, and host commands to `interop-manager`, generic design system primitives to `ds-manager`, widget remotes and workbench wiring to `widget-manager`, shared SCSS and styling rules to `styling-manager`, docs and indexes to `doc-manager`, package READMEs to `readme-manager`, and decision records to `adr-creator`.
 Every path is relative to the project root.
@@ -54,6 +55,7 @@ Follow [Promoting a widget-local component](../../../docs/shared-widget-componen
 7. For grid changes, run `tests/widgets/core-grid.spec.ts`, keep AG Grid development validations enabled in development, treat AG Grid console errors and warnings as failures, and verify edited definitions and pagination against `ds-paginator`.
 8. For chart changes, run `npx nx run widgets-core-chart:e2e` and affected chart specs, verify chart modes, theme and density updates, persisted state, credits and mobile sizing, and treat Highcharts console errors and warnings as failures.
 9. Update docs with `doc-manager`, package README with `readme-manager`, and the widget-kit references when conventions change.
+10. Run `showcase-rubric` on the completed shared component or toolkit change, resolve blockers, and include its scores and any core or owner requests in the report.
 
 ## 6. Report
 
@@ -61,3 +63,4 @@ Follow [Promoting a widget-local component](../../../docs/shared-widget-componen
 - Files added, moved or changed, including exports, services, shared config, path alias, registry `sharedPackages` record, docs and READMEs.
 - Duplicate widget-local code removed and supported consumers validated.
 - Validation performed and any visual or runtime checks not run.
+- Rubric score summary and any core or owner requests.

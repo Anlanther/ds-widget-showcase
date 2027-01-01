@@ -74,6 +74,7 @@ Highcharts credits stay enabled unless a license is active.
     - keyboard accessibility, reduced motion, coarse pointer, and 320px width hold
     - credits appear while no license is active
 5. Update docs with `doc-manager`, package and widget READMEs with `readme-manager`, and the ADR when the decision changes.
+6. Run `showcase-rubric` when the chart change completes a widget or shared chart change, and include its scores and core or owner requests in the report.
 
 ## 6. Report
 

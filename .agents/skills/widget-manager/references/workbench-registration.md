@@ -1,6 +1,7 @@
 # Workbench Registration
 
 Use this when a widget remote should appear in the showcase workbench.
+Host shell, runtime configuration, catalogue loading or global chrome changes belong to `showcase-host-manager`; use it when a widget needs new host behavior.
 
 1. Confirm the remote lives under `apps/widgets/<domain>/<widget-group>/<name>`, where `<domain>` matches its `domain:<id>` tag and `<widget-group>` is registered in `configuration/domains/<domain>.json`, and is discoverable through the shared widget inventory and `local-widget-host`.
    Confirm its dev server port is in the widget port range defined in `tools/ports/ports.json` and stays container-internal; `npx nx run ports:check` validates the inventory, ports and checked-in local development manifest.

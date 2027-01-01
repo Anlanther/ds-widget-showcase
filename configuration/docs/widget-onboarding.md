@@ -85,5 +85,6 @@ npm run test:tools
 ## 8. Finish
 
 - Record files added or changed, validation performed and any checks not run.
+- Run `showcase-rubric` on the finished widget change, include its dimension scores, blockers and core or owner requests, and raise core requests for any missing core-owned capability instead of editing core paths.
 - Keep stable widget identity through future path, ownership or maintainer changes.
 - Keep release publication, descriptor creation and catalogue promotion separate from widget onboarding; use [widget-release-model.md](./widget-release-model.md) and [releases.md](../../tools/releases/docs/releases.md) when the widget is ready to release, and keep production approvers, hosting and storage as launch decisions.

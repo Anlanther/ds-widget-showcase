@@ -76,6 +76,8 @@ Verify mock services contain no native date usage:
 rg -n "new Date|Date\.now|Date\.parse|Date\.UTC|from \"luxon\"|from 'luxon'" libs/*-service/src
 ```
 
+Run `showcase-rubric` when service changes complete a widget or app change, or when a standalone service library change needs a conformance score and core requests in the report.
+
 ## Report
 
 Summarize the libraries changed, the delay bounds applied, docs or indexes updated, singleton registration changes, shared widget component or widget consumers updated, and the validation commands and results.

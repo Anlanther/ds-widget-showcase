@@ -175,6 +175,7 @@ Each named token library defines light and dark palettes, and libraries may chan
 6. Add tests appropriate to the component complexity; add a test target when the package has none.
 
 Use `references/component-checklist.md` as the final completion checklist.
+Run `showcase-rubric` before the final report and include its design-system, documentation and Storybook scores and any core requests.
 
 ## 5. Report
 

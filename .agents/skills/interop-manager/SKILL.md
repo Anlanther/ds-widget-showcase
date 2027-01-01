@@ -12,6 +12,7 @@ Read `AGENTS.md` and `.github/instructions/interop-instructions.md` first.
 Read `libs/interop/docs/index.md` and [ADR 0003](../../../docs/adr/0003-widget-remotes-contract-and-interop.md) before changing contracts, message types, or runtime behavior.
 Read `apps/showcase/docs/app-channels.md` and `apps/showcase/docs/host-commands.md` when changing showcase host adapters.
 Read `widget-manager` for widget component conventions and `state-management` for state ownership and persistence.
+Host-side adapter, host UI and host feature implementation belong to `showcase-host-manager`.
 Docs and indexes belong to `doc-manager`, package READMEs to `readme-manager`, decision records to `adr-creator`, and skill changes to `skill-writer`.
 Every path is relative to the project root.
 
@@ -19,10 +20,10 @@ Every path is relative to the project root.
 
 Read only the files a step needs.
 
-| File                                  | Read when                                                                                                                        |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `references/adding-a-message-type.md` | Adding or changing a message type, payload interface, catalog metadata, or catalog documentation.                                |
-| `references/host-integration.md`      | Wiring or changing showcase channel persistence, host command handlers, or the boundary between interop and showcase host logic. |
+| File                                  | Read when                                                                                                                                                      |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `references/adding-a-message-type.md` | Adding or changing a message type, payload interface, catalog metadata, or catalog documentation.                                                              |
+| `references/host-integration.md`      | Wiring or changing showcase channel persistence, host command handlers, or the boundary between interop and showcase host logic.                               |
 | `references/channel-topology.md`      | Choosing channel topology, checking private versus shared routing, workspace activation, cross-workspace delivery, audit requirements or denied-action events. |
 
 ## 1. Classify the change and check the boundary
@@ -51,6 +52,7 @@ Register any new shared runtime package in `createSharedConfig()` in `tools/modu
 - `HostCommandType.WidgetDialogOpen` (`widget.openDialog`) delegates to the showcase route-scoped `WidgetDialogStore`; the host validates payloads including `movable` and `confirmClose`, requires an active workspace, resolves targets by `widgetType` through `WidgetCatalog`, checks access, and renders the target with `RemoteWidget` in a host-owned headerless `ds-dialog` and window frame. Do not add an interop message type for dialog opening; publish a separate domain message when widgets need the selected record.
 - Keep `WidgetDialogStore`, `WidgetDialogHost`, `WidgetDialogWindow`, and `WidgetDialogCloseConfirm` in showcase because target resolution, active-workspace policy, transient `dialog:<uuid>` cleanup, movement, close confirmation, and resizable dialog presentation depend on host navigation, access, state stores, and UI.
 - Keep the no-host fallback returning `{ ok: false, reason }` for standalone remote previews.
+  `showcase-host-manager` owns host-side adapter, host UI and host feature implementation in `apps/showcase`; this skill owns the interop contracts, host command enum and payloads, message catalog and shared docs, and coordinates host-side changes with it.
 
 ## 4. Update documentation and agent guidance
 
@@ -87,6 +89,7 @@ Register any new shared runtime package in `createSharedConfig()` in `tools/modu
     ```
 
 4. Confirm message and host command docs cover every enum member, every wire value, and every payload interface.
+5. Run `showcase-rubric` when the interop change completes an app, workspace, widget, shared package or service change, and include its scores and core or owner requests in the report.
 
 ## 6. Report
 

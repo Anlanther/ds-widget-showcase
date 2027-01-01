@@ -70,17 +70,20 @@ Use `templates/gap-register.md`.
 
 ## Owning skills for GAP follow-up
 
-| GAP area                                     | Owner                                                                 |
-| -------------------------------------------- | --------------------------------------------------------------------- |
-| Host shell, global chrome, role switch UI    | `showcase-host-manager` when created, `doc-manager`, `adr-creator`     |
-| Access levels, policies, users, roles        | `access-manager`                                                       |
-| Interop, channel topology, audit events      | `interop-manager`                                                      |
-| Domain services and sensitive data contracts | `mock-services-manager`, `state-management`                            |
-| Shared components and toolkits               | `widget-kit-manager`                                                   |
-| Widget remotes and metadata                  | `widget-manager`                                                       |
-| Projects, domains, groups and ownership      | `domain-manager`                                                       |
-| Documentation structure                      | `doc-manager`, `readme-manager`                                        |
-| Architecture decisions                       | `adr-creator`                                                          |
+| GAP area                                     | Owner                                                 |
+| -------------------------------------------- | ----------------------------------------------------- |
+| Host shell, global chrome, role switch UI    | `showcase-host-manager`, `doc-manager`, `adr-creator` |
+| Access levels, policies, users, roles        | `access-manager`                                      |
+| Interop, channel topology, audit events      | `interop-manager`                                     |
+| Domain services and sensitive data contracts | `mock-services-manager`, `state-management`           |
+| Shared components and toolkits               | `widget-kit-manager`                                  |
+| Widget remotes and metadata                  | `widget-manager`                                      |
+| Projects, domains, groups and ownership      | `domain-manager`                                      |
+| Documentation structure                      | `doc-manager`, `readme-manager`                       |
+| Architecture decisions                       | `adr-creator`                                         |
+
+Platform and contract gaps that require core-owned changes become core requests through `showcase-rubric`; keep the GAP ID as the request reference.
+Approved host work is implemented through `showcase-host-manager`.
 
 ## Confirmation rule
 

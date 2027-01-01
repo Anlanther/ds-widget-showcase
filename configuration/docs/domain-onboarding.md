@@ -23,6 +23,7 @@ Register project and app records through the same checks in [domain-ownership.md
 6. Record launch gates, evidence and production approval in `configuration/launch-gates.json` through [launch-gates.md](./launch-gates.md); never declare production support without explicit approval.
 7. Update `configuration/measurements/pilot.json` when deterministic cross-domain counts change.
 8. Update ownership, workspace, service, widget, testing and docs indexes through `doc-manager` and `readme-manager`.
+9. Run `showcase-rubric` on the onboarding change and raise core requests for any missing core-owned capability instead of editing core paths.
 
 ## Pending onboarding
 
