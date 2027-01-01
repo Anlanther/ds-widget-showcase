@@ -38,7 +38,7 @@ See [deployment.md](./deployment.md) for the site workflows and [widget-deployme
 
 ## Publish and promote a release
 
-The commands below use the `issuer-research` project, which supports `preview` and `development` and registers `tests/interop/interop.spec.ts` as an integration suite.
+The commands below use the `showcase-examples` project, which supports `preview` and `development` and registers its shell, interop and widget-state integration suites.
 Substitute your project's actual environments, widget builds and registered integration suites.
 
 ### 1. Check project and release prerequisites
@@ -55,11 +55,11 @@ The release descriptor validator checks those fields against the host profile an
 ### 2. Build the widgets and run their registered suites
 
 Build every widget remote owned by the project.
-For `issuer-research` the Nx project names are `widgets-security-search` and `widgets-credit-ratings`:
+For `showcase-examples` the Nx project names include `widgets-core-grid` and `widgets-core-chart`:
 
 ```sh
-npx nx build widgets-security-search
-npx nx build widgets-credit-ratings
+npx nx build widgets-core-grid
+npx nx build widgets-core-chart
 npm run test:visual -- tests/interop/interop.spec.ts
 ```
 
@@ -72,14 +72,14 @@ Choose a new version and release ID for each build, and never reuse an existing 
 
 ```sh
 node tools/releases/publish-release.mjs \
-  --project issuer-research \
+  --project showcase-examples \
   --version 1.4.0 \
   --evidence "tests/interop/interop.spec.ts|npm run test:visual -- tests/interop/interop.spec.ts" \
   --write-descriptor
 ```
 
 Use one `--evidence "<suite-path>|<passing-command>"` argument for each registered integration suite.
-The command copies assets to immutable paths under `dist/widgets-registry/widgets/issuer-research/<widget>/1.4.0/`, verifies their digests, and writes `configuration/releases/issuer-research/issuer-research-1.4.0.json`.
+The command copies assets to immutable paths under `dist/widgets-registry/widgets/showcase-examples/<widget>/1.4.0/`, verifies their digests, and writes `configuration/releases/showcase-examples/showcase-examples-1.4.0.json`.
 Review the descriptor and its digests; never edit a published descriptor to match new assets.
 
 ### 4. Validate the descriptor and published assets
@@ -104,19 +104,19 @@ Use the endpoint when exercising a new release against a running backend; do not
 
 ### 6. Read the current pointer, then promote
 
-Read `GET /api/environments/development/pointers/issuer-research` and use its current `revision` as `expectedRevision`; the `1` below is an example, not a value to copy blindly.
-Then send `PUT /api/environments/development/pointers/issuer-research`:
+Read `GET /api/environments/development/pointers/showcase-examples` and use its current `revision` as `expectedRevision`; the `1` below is an example, not a value to copy blindly.
+Then send `PUT /api/environments/development/pointers/showcase-examples`:
 
 ```json
 {
-    "releaseId": "issuer-research-1.4.0",
+    "releaseId": "showcase-examples-1.4.0",
     "expectedRevision": 1,
-    "reason": "Promote issuer research 1.4.0"
+    "reason": "Promote core widgets 1.4.0"
 }
 ```
 
 The session must belong to a team in the project's `releaseApprovers` list for `development`.
-On success the backend advances only the `issuer-research` pointer, records the former release as `previousReleaseId`, increments the environment catalogue revision and appends an audit entry.
+On success the backend advances only the `showcase-examples` pointer, records the former release as `previousReleaseId`, increments the environment catalogue revision and appends an audit entry.
 Check the response and `GET /api/catalogues/development`.
 The host pins one catalogue revision per page session, so reload the host to observe a changed catalogue in an already-open session.
 
@@ -132,21 +132,21 @@ The release tests exercise the deployed-catalogue path and immutable assets with
 
 ## Worked cases
 
-### Case A: Promote one project without affecting another
+### Case A: Promote a project release
 
-The seeded release test promotes `issuer-research-1.3.0` in `development` from pointer revision `1`.
-The pointer advances to revision `2` while `portfolio-exposure` remains on `portfolio-exposure-1.1.0` at revision `1`, and only the issuer research widgets move to version `1.3.0` in the new catalogue snapshot.
+The seeded release test promotes `showcase-examples-1.1.0` in `development` from pointer revision `1`.
+The pointer advances to revision `2`, and only the showcase-examples widgets move to the promoted release in the new catalogue snapshot.
 Promote the project that owns the changed widgets, not a global widget bundle or the Showcase host.
 
 ### Case B: Roll back the current failed promotion
 
 Roll back only after confirming the failed release is still the current pointer.
-For the seeded promotion above, send `POST /api/environments/development/pointers/issuer-research/rollback`:
+For the seeded promotion above, send `POST /api/environments/development/pointers/showcase-examples/rollback`:
 
 ```json
 {
     "expectedRevision": 2,
-    "failedReleaseId": "issuer-research-1.3.0",
+    "failedReleaseId": "showcase-examples-1.1.0",
     "reason": "Rollback after failed verification"
 }
 ```
@@ -164,7 +164,7 @@ An incompatible descriptor or missing required test evidence is rejected before 
 ### Case D: Disable a widget without rolling back the project
 
 Disabling is for an availability incident when the project pointer should remain unchanged.
-A core maintainer sends `PUT /api/environments/development/disabled-widgets/security-search` with the current catalogue revision:
+A core maintainer sends `PUT /api/environments/development/disabled-widgets/core-chart` with the current catalogue revision:
 
 ```json
 {

@@ -1,5 +1,5 @@
 import type { InstrumentQuote } from "@instrument-service/instrument-service";
-import type { Order } from "@order-service/order-service";
+import type { Order } from "@core-demo-service/core-demo-service";
 
 export type CoreChartMode = "order-flow" | "quote-volume" | "order-mix";
 

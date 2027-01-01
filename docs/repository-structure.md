@@ -42,7 +42,7 @@ flowchart TD
 - `libs/widget-kit/<family>/`: shared widget components and toolkits with explicit inputs, outputs and slots, recorded in the owning project's `sharedPackages`. Owned by the maintaining project in the registry.
 - `libs/widget-frame/`: host-owned `app-widget-frame` chrome and widget content layout primitives. Owned by core.
 - `libs/shared-state/`, `libs/interop/`: host/widget contracts, metadata and persistence helpers, typed messaging, app channels and host commands. Owned by core.
-- `libs/<domain>-service/`: mock API adapters and domain models. `date-service` is a core date utility; `research-service`, `portfolio-service`, `order-service` and `user-directory-service` are domain-owned; `instrument-service` and `chat-service` are shared mocks without ownership tags. Owned by the owning project when registered, otherwise core.
+- `libs/<domain>-service/`: mock API adapters and domain models. `date-service` is a core date utility; `core-demo-service` and `user-directory-service` carry ownership tags; `instrument-service` and `chat-service` are shared mocks without ownership tags.
 - `libs/testing-utils/`: test seeding and shared test support. Owned by core.
 - `configuration/`: reviewed ownership, app category, app, release, environment, host, launch-gate and measurement records. Core rules with project-owned records per [domain-ownership.md](../configuration/docs/domain-ownership.md).
 - `tools/`: generators, registries, validation, local servers, release publishing, deployment and docs checks. Core; domain teams invoke tools rather than copy them.

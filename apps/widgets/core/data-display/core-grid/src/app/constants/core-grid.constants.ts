@@ -1,7 +1,7 @@
 import { DateService } from "@date-service/date-service";
-import type { OrderStatus } from "@order-service/order-service";
+import type { OrderStatus } from "@core-demo-service/core-demo-service";
 import type { GridColumnOption, GridColumnSpec } from "@widget-kit/grid";
-import type { Order } from "@order-service/order-service";
+import type { Order } from "@core-demo-service/core-demo-service";
 
 export const CORE_GRID_EDITABLE_GRID_ID = "orders-editable";
 export const CORE_GRID_SERVER_GRID_ID = "orders-server";

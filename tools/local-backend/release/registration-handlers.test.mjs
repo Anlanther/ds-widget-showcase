@@ -14,7 +14,7 @@ test("release registration rejects non-object payloads before saving", async () 
     const state = createReleaseState();
     const store = createReleaseStore();
     const routes = createReleaseRoutesFor(
-        createReleaseSession(["team-investment-research"]),
+        createReleaseSession(["team-core"]),
         store,
     );
     await assert.rejects(
@@ -34,7 +34,7 @@ test("release registration validates descriptors, maps conflicts and saves new r
     const state = createReleaseState();
     const store = createReleaseStore();
     const routes = createReleaseRoutesFor(
-        createReleaseSession(["team-investment-research"]),
+        createReleaseSession(["team-core"]),
         store,
     );
     await assert.rejects(
@@ -51,8 +51,8 @@ test("release registration validates descriptors, maps conflicts and saves new r
 
     const existing = releaseDescriptorFor(
         state,
-        "issuer-research",
-        "issuer-research-1.3.0",
+        "showcase-examples",
+        "showcase-examples-1.1.0",
     );
     await assert.rejects(
         invokeReleaseRoute(routes, "POST", "/api/releases", {
@@ -63,15 +63,15 @@ test("release registration validates descriptors, maps conflicts and saves new r
             error instanceof HttpError &&
             error.status === 409 &&
             error.message ===
-                'Release "issuer-research-1.3.0" for project "issuer-research" already exists and is immutable.',
+                'Release "showcase-examples-1.1.0" for project "showcase-examples" already exists and is immutable.',
     );
     assert.equal(store.saveCalls, 0);
 
     const added = structuredClone(existing);
-    added.releaseId = "issuer-research-1.4.0";
+    added.releaseId = "showcase-examples-1.4.0";
     for (const widget of added.widgets) {
         widget.version = "1.4.0";
-        widget.remoteEntry = widget.remoteEntry.replace("/1.3.0/", "/1.4.0/");
+        widget.remoteEntry = widget.remoteEntry.replace("/1.1.0/", "/1.4.0/");
     }
     const registered = await invokeReleaseRoute(
         routes,
@@ -86,15 +86,19 @@ test("release registration validates descriptors, maps conflicts and saves new r
     assert.deepEqual(registered.body, added);
     assert.equal(store.saveCalls, 1);
     assert.ok(
-        releaseDescriptorFor(state, "issuer-research", "issuer-research-1.4.0"),
+        releaseDescriptorFor(
+            state,
+            "showcase-examples",
+            "showcase-examples-1.4.0",
+        ),
     );
     const audit = state.releaseAudit.entries.at(-1);
     assert.equal(audit.action, "register-release");
     assert.equal(audit.environment, null);
-    assert.equal(audit.projectId, "issuer-research");
-    assert.equal(audit.releaseId, "issuer-research-1.4.0");
+    assert.equal(audit.projectId, "showcase-examples");
+    assert.equal(audit.releaseId, "showcase-examples-1.4.0");
     assert.equal(audit.actor, "tester");
-    assert.deepEqual(audit.actorTeams, ["team-investment-research"]);
+    assert.deepEqual(audit.actorTeams, ["team-core"]);
 });
 
 test("release registration maps authorization failures without saving", async () => {
@@ -106,15 +110,15 @@ test("release registration maps authorization failures without saving", async ()
             state,
             body: {
                 schemaVersion: 1,
-                projectId: "issuer-research",
-                releaseId: "issuer-research-1.4.0",
+                projectId: "showcase-examples",
+                releaseId: "showcase-examples-1.4.0",
             },
         }),
         (error) =>
             error instanceof HttpError &&
             error.status === 403 &&
             error.message ===
-                'Registering a "issuer-research" release requires a project maintainer or reviewer team.',
+                'Registering a "showcase-examples" release requires a project maintainer or reviewer team.',
     );
     assert.equal(store.saveCalls, 0);
 });

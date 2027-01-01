@@ -9,9 +9,9 @@ See [repository-structure.md](./repository-structure.md) for directory responsib
 Nx discovers projects across the design system, services, shared libraries, widget remotes, host application and tooling:
 
 - Design system packages in `libs/design-system/*` for tokens, styles, icons, UI and component domains.
-- Services in `libs/date-service`, `libs/order-service`, `libs/chat-service`, `libs/instrument-service`, `libs/research-service`, `libs/portfolio-service`, `libs/user-directory-service`.
+- Services in `libs/date-service`, `libs/core-demo-service`, `libs/chat-service`, `libs/instrument-service`, `libs/user-directory-service`.
 - Shared libraries in `libs/interop`, `libs/shared-state`, `libs/widget-frame`, `libs/widget-kit/*` and `libs/testing-utils`.
-- Widget remotes in `apps/widgets/core/`, `apps/widgets/investment-research/`, `apps/widgets/portfolio-management/` and `apps/widgets/trading-execution/`.
+- Widget remotes in `apps/widgets/core/`.
 - The showcase host in `apps/showcase`.
 - Tooling projects in `tools/projects`, `tools/ports`, `tools/widget-plugin`, `tools/local-backend`, `tools/local-widget-host`, `tools/releases` and `tools/docs-check`.
 

@@ -16,7 +16,6 @@
         "@widget-kit/grid": "0.0.0",
         "@widget-kit/chart": "0.0.0",
         "@widget-kit/chat": "0.0.0",
-        "@widget-kit/instrument": "0.0.0",
         "ag-grid-angular": "36.3.0",
         "ag-grid-community": "36.3.0",
         "highcharts": "13.1.1"

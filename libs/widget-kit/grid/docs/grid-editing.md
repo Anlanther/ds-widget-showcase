@@ -103,7 +103,7 @@ Editing a cell back to its original value removes the pending change, and a row 
 6. On failure records `saveError`, clears pending state, calls `onRevert(originalRows)` so the grid returns to committed row values, and calls `onSaveError(message)`.
 
 The save Observable must be all-or-nothing from the service's perspective.
-For example, `OrderService.saveOrders()` validates updates and updates fixture state atomically, throwing before applying when `simulateFailure` is true or an update is invalid.
+For example, `CoreDemoService.saveOrders()` validates updates and updates fixture state atomically, throwing before applying when `simulateFailure` is true or an update is invalid.
 
 Revert rows into the grid with a transaction while suppressing edit events:
 

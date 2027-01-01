@@ -1,6 +1,6 @@
 import { DateService } from "@date-service/date-service";
 import type { InstrumentQuote } from "@instrument-service/instrument-service";
-import type { Order, OrderStatus } from "@order-service/order-service";
+import type { Order, OrderStatus } from "@core-demo-service/core-demo-service";
 import type { WkChartOptions } from "@widget-kit/chart";
 import {
     CORE_CHART_ORDER_STATUS_LABELS,

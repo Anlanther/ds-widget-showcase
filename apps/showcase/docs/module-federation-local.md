@@ -11,7 +11,7 @@ It also serves immutable release assets published under `dist/widgets-registry/w
 `npx nx run local-widget-host:serve` starts only the gateway on port `4300`.
 `npx nx run showcase:local` starts only showcase on port `4200`, passing `SHOWCASE_LOCAL_WIDGET_SERVER=http://localhost:4300` and `SHOWCASE_LOCAL_BACKEND=http://localhost:4400` to [rspack.config.ts](../rspack.config.ts).
 In that mode showcase excludes the static manifest asset and [proxy.local.config.cjs](../proxy.local.config.cjs) proxies `/module-federation.manifest.json` and `/widget-inventory.json` to the gateway and `/api` to the local backend, so showcase points at the single widget gateway and backend.
-`npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-message` or `--projects=issuer-research` starts only the selected widget dev servers and does not start showcase.
+`npx nx run local-widget-host:serve-widgets --widgets=send-message,receive-message` or `--projects=showcase-examples` starts only the selected widget dev servers and does not start showcase.
 
 The gateway re-discovers widget directories and probes their dev server ports on manifest requests, so the gateway and showcase can stay running while widget dev servers start, stop, or change.
 Reload the showcase page after changing which widget dev servers are running.

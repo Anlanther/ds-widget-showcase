@@ -17,8 +17,8 @@ The full list of message types and payload shapes lives in the [message catalog]
 
 ## Messages
 
-- `InteropMessageType` is a string enum with `InteropMessageType.Info` (`message.info`), `InteropMessageType.Warning` (`message.warning`), `InteropMessageType.Alert` (`message.alert`), and `InteropMessageType.ResearchInstrumentSelected` (`research.instrument-selected.v1`).
-- Every message type has its own payload interface in `InteropMessagePayloadMap`; structured payloads such as `ResearchInstrumentSelectedPayload` also export runtime validation.
+- `InteropMessageType` is a string enum with `InteropMessageType.Info` (`message.info`), `InteropMessageType.Warning` (`message.warning`), `InteropMessageType.Alert` (`message.alert`), and `InteropMessageType.CoreDemo` (`core.demo.v1`).
+- Every message type has its own payload interface in `InteropMessagePayloadMap`; structured payloads such as `CoreDemoPayload` also export runtime validation.
 - `InteropMessage` is the typed outbound contract, and `InteropMessageEnvelope` adds `sender` (`{ appId, workspaceId, widgetId }`) and `sentAt`.
 - `createInteropMessage(type, payload)` builds a correlated message without a type switch, and `interopMessageText()` returns a display summary for every catalog type.
 - `INTEROP_TEXT_MESSAGE_TYPES` and `isTextInteropMessageType()` restrict generic text-message widgets to text payload types.

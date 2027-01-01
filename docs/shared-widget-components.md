@@ -70,7 +70,6 @@ Agent-facing implementation rules for these families live in `.agents/skills/wid
 - `@widget-kit/grid` is a composable AG Grid toolkit of controllers, helpers, rule packs, cells, overlays, and theming rather than a grid wrapper component; see [grid docs](../libs/widget-kit/grid/docs/index.md) and [ADR 0004](./adr/0004-shared-widget-libraries-and-toolkits.md).
 - `@widget-kit/chat` owns chat-specific composition, including citation source lists and previews, over generic design system primitives and a consumer-owned `ChatTransport` boundary; see [chat docs](../libs/widget-kit/chat/docs/chat.md).
 - `@widget-kit/chart` exposes the shared `WkChart` component and design-system Highcharts theme, licensing, date-axis, and state helpers; see [chart docs](../libs/widget-kit/chart/docs/index.md), [charts.md](./charts.md), and [ADR 0004](./adr/0004-shared-widget-libraries-and-toolkits.md).
-- `@widget-kit/instrument` exposes `WkInstrumentPanel` and the versioned instrument-selection contract for its two registered consumers; see [instrument docs](../libs/widget-kit/instrument/docs/instrument.md) and [ADR 0005](./adr/0005-widget-layout-generator-local-development-and-tests.md).
 
 ## Keeping the host boundary clean
 

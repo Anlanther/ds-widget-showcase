@@ -23,14 +23,14 @@ npx nx run-many -t build -p design-system,design-system-navigation,design-system
 Build the date service and mock service libraries:
 
 ```sh
-npx nx run-many -t build -p date-service,order-service,chat-service,instrument-service,research-service,portfolio-service,user-directory-service
+npx nx run-many -t build -p date-service,core-demo-service,chat-service,instrument-service,user-directory-service
 npx nx run date-service:node-build
 ```
 
 Build the shared libraries and toolkits:
 
 ```sh
-npx nx run-many -t build -p interop,shared-state,widget-frame,widget-kit-grid,widget-kit-chart,widget-kit-chat,widget-kit-instrument,testing-utils
+npx nx run-many -t build -p interop,shared-state,widget-frame,widget-kit-grid,widget-kit-chart,widget-kit-chat,testing-utils
 ```
 
 Build showcase and widget remotes:
@@ -138,10 +138,10 @@ Start selected widget dev servers by widget, project or domain, or omit the sele
 ```sh
 npm run serve:widgets
 npm run serve:widgets -- --widgets=send-message,receive-message
-npm run serve:widgets -- --projects=issuer-research
-npm run serve:widgets -- --domains=investment-research
+npm run serve:widgets -- --projects=showcase-examples
+npm run serve:widgets -- --domains=core
 npm run serve:widgets:core
-npm run serve:widgets:issuer-research
+npm run serve:widgets:showcase-examples
 ```
 
 Regenerate the local development manifest:
@@ -223,18 +223,18 @@ npx nx run projects:sync-codeowners
 Publish or verify immutable widget release assets:
 
 ```sh
-node tools/releases/publish-release.mjs --descriptor configuration/releases/issuer-research/issuer-research-1.2.0.json
+node tools/releases/publish-release.mjs --descriptor configuration/releases/showcase-examples/showcase-examples-1.2.0.json
 node tools/releases/check-releases.mjs --verify-assets
 ```
 
 Resolve a widget deployment plan and run a local mock deployment after building the selected widgets:
 
 ```sh
-node tools/deploy/resolve-widget-deployment.mjs --environment mock --domain investment-research --json
+node tools/deploy/resolve-widget-deployment.mjs --environment mock --domain core --json
 node tools/deploy/resolve-widget-deployment.mjs --environment mock --app core-dashboard --plan deployment-plan.json
-node tools/deploy/resolve-widget-deployment.mjs --environment mock --project order-execution --json
-NX_TUI=false NX_DAEMON=false npx nx run-many -t build -p widgets-credit-ratings,widgets-security-search
-node tools/deploy/deploy-widgets.mjs --plan deployment-plan.json --project issuer-research --environment mock
+node tools/deploy/resolve-widget-deployment.mjs --environment mock --project showcase-examples --json
+NX_TUI=false NX_DAEMON=false npx nx run-many -t build -p widgets-core-grid,widgets-core-chart
+node tools/deploy/deploy-widgets.mjs --plan deployment-plan.json --project showcase-examples --environment mock
 ```
 
 Optionally synchronize forwarded ports for a local devcontainer:
@@ -266,7 +266,7 @@ npx nx g @nx/angular:lib my-lib
 Generate a widget remote under the owning project's domain and capability group:
 
 ```sh
-NX_TUI=false NX_DAEMON=false npx nx g @workspace/widget-plugin:widget-library notes --project issuer-research --group issuer-research
+NX_TUI=false NX_DAEMON=false npx nx g @workspace/widget-plugin:widget-library notes --project showcase-examples --group data-display
 ```
 
 Run the follow-up checks from [widget-onboarding.md](../configuration/docs/widget-onboarding.md).

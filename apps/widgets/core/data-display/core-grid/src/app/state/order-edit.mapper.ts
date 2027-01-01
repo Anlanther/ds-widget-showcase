@@ -2,7 +2,7 @@ import type {
     Order,
     OrderStatus,
     OrderUpdate,
-} from "@order-service/order-service";
+} from "@core-demo-service/core-demo-service";
 import type { GridEditChange } from "@widget-kit/grid";
 
 export function toOrderUpdates(

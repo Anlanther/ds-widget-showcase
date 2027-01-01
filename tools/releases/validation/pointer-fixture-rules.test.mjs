@@ -37,31 +37,23 @@ test("pointer fixtures reject missing releases, duplicates and invalid records",
     };
     const errors = validatePointerFixture(
         fixture([
-            pointer("issuer-research", "missing-release"),
-            pointer("issuer-research", "issuer-research-1.0.0"),
+            pointer("showcase-examples", "missing-release"),
+            pointer("showcase-examples", "showcase-examples-1.0.0"),
         ]),
         options,
     );
     assert.ok(errors.some((error) => error.includes("does not exist")));
     assert.ok(errors.some((error) => error.includes("duplicate pointer")));
-    const releases = structuredClone(configuration.releases);
-    const portfolioDescriptor = descriptorByRelease(
-        releases,
-        "portfolio-exposure",
-        "portfolio-exposure-1.0.0",
-    );
-    portfolioDescriptor.widgets[0].widgetType = "credit-ratings";
-    portfolioDescriptor.widgets[0].container = "widgets_credit_ratings";
     const duplicateErrors = validatePointerFixture(
         fixture([
-            pointer("issuer-research", "issuer-research-1.0.0"),
-            pointer("portfolio-exposure", "portfolio-exposure-1.0.0"),
+            pointer("showcase-examples", "showcase-examples-1.0.0"),
+            pointer("showcase-examples", "showcase-examples-1.1.0"),
         ]),
-        { ...options, releases },
+        options,
     );
     assert.ok(
         duplicateErrors.some((error) =>
-            error.includes('widget type "credit-ratings" is also provided'),
+            error.includes('duplicate pointer for project "showcase-examples"'),
         ),
     );
 
@@ -108,13 +100,13 @@ test("pointer fixtures reject missing releases, duplicates and invalid records",
     assert.deepEqual(
         validatePointerFixture(
             fixture(
-                [pointer("issuer-research", "issuer-research-1.0.0")],
+                [pointer("showcase-examples", "showcase-examples-1.0.0")],
                 "production",
             ),
             { ...context, environment: "production" },
         ),
         [
-            'pointers[0]: project "issuer-research" does not support environment "production".',
+            'pointers[0]: project "showcase-examples" does not support environment "production".',
         ],
     );
 });

@@ -10,7 +10,7 @@ The generator requires a registered `--project` and domain `--group`, validates 
 Create a widget remote with:
 
 ```sh
-npx nx g @workspace/widget-plugin:widget-library notes --project issuer-research --group issuer-research
+npx nx g @workspace/widget-plugin:widget-library notes --project showcase-examples --group data-display
 npx nx run local-widget-host:sync-manifest
 npx nx run projects:sync-codeowners
 npx nx run projects:check

@@ -9,7 +9,7 @@ import { buildWidgetDeploymentPlan } from "./deployment-plan.mjs";
 test("plan outputs and summary include matrix, selection and destinations", () => {
     const plan = buildWidgetDeploymentPlan({
         environment: "mock",
-        selection: { domain: "investment-research" },
+        selection: { domain: "core" },
         version: "1.4.0",
         reason: "Summary check",
         env: {},
@@ -19,34 +19,41 @@ test("plan outputs and summary include matrix, selection and destinations", () =
     const outputs = deploymentPlanOutputs(plan);
     assert.equal(outputs.selected, "true");
     assert.equal(outputs.project_count, "1");
-    assert.equal(outputs.widget_count, "2");
+    assert.equal(outputs.widget_count, "9");
     assert.equal(outputs.environment, "mock");
     assert.equal(outputs.version, "1.4.0");
     const matrix = JSON.parse(outputs.matrix);
     assert.deepEqual(matrix.include, [
         {
-            projectId: "issuer-research",
-            domainId: "investment-research",
-            releaseId: "issuer-research-1.4.0",
-            nxProjects: "widgets-credit-ratings,widgets-security-search",
+            projectId: "showcase-examples",
+            domainId: "core",
+            releaseId: "showcase-examples-1.4.0",
+            nxProjects:
+                "widgets-core-chart,widgets-core-chat,widgets-core-doc-viewer,widgets-core-filter,widgets-core-grid,widgets-message-logger,widgets-receive-message,widgets-send-message,widgets-showcase-console",
         },
     ]);
 
     const summary = formatDeploymentPlanSummary(plan);
-    assert.match(summary, /Selected domains: investment-research/);
-    assert.match(summary, /Selected projects: issuer-research/);
-    assert.match(summary, /Selected widget groups: issuer-research/);
-    assert.match(summary, /Selected widgets: credit-ratings, security-search/);
+    assert.match(summary, /Selected domains: core/);
+    assert.match(summary, /Selected projects: showcase-examples/);
     assert.match(
         summary,
-        /Selected Nx projects: widgets-credit-ratings, widgets-security-search/,
+        /Selected widget groups: collaboration, data-discovery, data-display, diagnostics, messaging/,
+    );
+    assert.match(
+        summary,
+        /Selected widgets: core-chart, core-chat, core-doc-viewer, core-filter, core-grid, message-logger, receive-message, send-message, showcase-console/,
+    );
+    assert.match(
+        summary,
+        /Selected Nx projects: widgets-core-chart, widgets-core-chat, widgets-core-doc-viewer, widgets-core-filter, widgets-core-grid, widgets-message-logger, widgets-receive-message, widgets-send-message, widgets-showcase-console/,
     );
     assert.match(summary, /Selected versions: 1.4.0/);
     assert.match(summary, /https:\/\/widgets\.mock\.invalid\/widgets\/mock\//);
-    assert.match(summary, /dist\/widgets-deploy\/mock\/issuer-research\//);
+    assert.match(summary, /dist\/widgets-deploy\/mock\/showcase-examples\//);
     assert.match(
         summary,
-        /https:\/\/widgets\.mock\.invalid\/widgets\/mock\/issuer-research\/credit-ratings\/1\.4\.0\/remoteEntry\.js/,
+        /https:\/\/widgets\.mock\.invalid\/widgets\/mock\/showcase-examples\/core-chart\/1\.4\.0\/remoteEntry\.js/,
     );
 });
 

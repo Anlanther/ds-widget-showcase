@@ -2,10 +2,33 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { buildWidgetDeploymentPlan } from "./deployment-plan.mjs";
 
+const ALL_CORE_WIDGETS = [
+    "core-chart",
+    "core-chat",
+    "core-doc-viewer",
+    "core-filter",
+    "core-grid",
+    "message-logger",
+    "receive-message",
+    "send-message",
+    "showcase-console",
+];
+const ALL_CORE_NX_PROJECTS = [
+    "widgets-core-chart",
+    "widgets-core-chat",
+    "widgets-core-doc-viewer",
+    "widgets-core-filter",
+    "widgets-core-grid",
+    "widgets-message-logger",
+    "widgets-receive-message",
+    "widgets-send-message",
+    "widgets-showcase-console",
+];
+
 test("builds a mock deployment plan grouped by owning project", () => {
     const plan = buildWidgetDeploymentPlan({
         environment: "mock",
-        selection: { domain: "investment-research" },
+        selection: { domain: "core" },
         version: "1.4.0",
         reason: "Smoke deployment",
         env: {},
@@ -21,34 +44,31 @@ test("builds a mock deployment plan grouped by owning project", () => {
     assert.equal(plan.reason, "Smoke deployment");
     assert.equal(plan.generatedAt, "2026-12-27T00:00:00.000Z");
     assert.equal(plan.buildCommit, "abcdef1234567");
-    assert.deepEqual(plan.selected.domains, ["investment-research"]);
-    assert.deepEqual(plan.selected.projects, ["issuer-research"]);
-    assert.deepEqual(plan.selected.widgets, [
-        "credit-ratings",
-        "security-search",
-    ]);
-    assert.deepEqual(plan.selected.nxProjects, [
-        "widgets-credit-ratings",
-        "widgets-security-search",
-    ]);
+    assert.deepEqual(plan.selected.domains, ["core"]);
+    assert.deepEqual(plan.selected.projects, ["showcase-examples"]);
+    assert.deepEqual(plan.selected.widgets, ALL_CORE_WIDGETS);
+    assert.deepEqual(plan.selected.nxProjects, ALL_CORE_NX_PROJECTS);
     assert.equal(plan.projects.length, 1);
     const project = plan.projects[0];
-    assert.equal(project.projectId, "issuer-research");
-    assert.equal(project.releaseId, "issuer-research-1.4.0");
+    assert.equal(project.projectId, "showcase-examples");
+    assert.equal(project.releaseId, "showcase-examples-1.4.0");
     assert.deepEqual(project.requiredIntegrationSuites, [
+        "tests/shell/workbench-layout.spec.ts",
+        "tests/shell/admin-tabs.spec.ts",
         "tests/interop/interop.spec.ts",
+        "tests/widgets/widget-state.spec.ts",
     ]);
     assert.equal(project.destination.origin, "https://widgets.mock.invalid");
     assert.equal(
         project.destination.outputDirectory,
-        "dist/widgets-deploy/mock/issuer-research",
+        "dist/widgets-deploy/mock/showcase-examples",
     );
     for (const widget of project.widgets) {
         assert.equal(widget.version, "1.4.0");
-        assert.equal(widget.proposedReleaseId, "issuer-research-1.4.0");
+        assert.equal(widget.proposedReleaseId, "showcase-examples-1.4.0");
         assert.ok(
             widget.plannedAssetBaseUrl.includes(
-                `/widgets/mock/issuer-research/${widget.widgetType}/1.4.0/`,
+                `/widgets/mock/showcase-examples/${widget.widgetType}/1.4.0/`,
             ),
         );
         assert.equal(
@@ -58,29 +78,22 @@ test("builds a mock deployment plan grouped by owning project", () => {
     }
 });
 
-test("builds a cross-domain plan for selected projects", () => {
+test("builds a plan for the core dashboard app selection", () => {
     const plan = buildWidgetDeploymentPlan({
         environment: "mock",
-        selection: { projects: ["issuer-research", "portfolio-exposure"] },
+        selection: { app: "core-dashboard" },
         version: "1.4.0",
         env: {},
         buildCommit: "abcdef1234567",
         generatedAt: "2026-12-27T00:00:00.000Z",
     });
-    assert.deepEqual(plan.selected.apps, []);
+    assert.deepEqual(plan.selected.apps, ["core-dashboard"]);
     assert.deepEqual(
         plan.projects.map((project) => project.projectId),
-        ["issuer-research", "portfolio-exposure"],
+        ["showcase-examples"],
     );
-    assert.deepEqual(plan.selected.domains, [
-        "investment-research",
-        "portfolio-management",
-    ]);
-    assert.deepEqual(plan.selected.widgets, [
-        "credit-ratings",
-        "portfolio-exposure",
-        "security-search",
-    ]);
+    assert.deepEqual(plan.selected.domains, ["core"]);
+    assert.deepEqual(plan.selected.widgets, ALL_CORE_WIDGETS);
 });
 
 test("non-mock environments fail before building", () => {
@@ -89,7 +102,7 @@ test("non-mock environments fail before building", () => {
             () =>
                 buildWidgetDeploymentPlan({
                     environment,
-                    selection: { project: "order-execution" },
+                    selection: { project: "showcase-examples" },
                     version: "1.0.0",
                     env: {},
                 }),

@@ -62,7 +62,7 @@ See [local-backend.md](../tools/local-backend/docs/local-backend.md), [state-man
 ## Interop and access
 
 All cross-widget messaging, app channels and widget-to-host commands go through `@interop/interop`.
-Messages use versioned wire values, for example `research.instrument-selected.v1`, and payloads stay minimal; never publish holdings, ratings, exposures or entitlements on shared channels.
+Messages use versioned wire values, for example `core.demo.v1`, and payloads stay minimal; never publish holdings, ratings, exposures or entitlements on shared channels.
 Widget-to-host capabilities use typed `HostCommandType` values such as `app.open`, `navigation.setLocked`, `notification.show` and `widget.openDialog`; a widget dialog adds no interop message type.
 Each widget declares `publishes` and `subscribes` metadata, which the registry validates against known wire values.
 Private app channels are workspace-scoped as `private:<appId>:<workspaceId>`; shared colour channels remain app-wide by design.

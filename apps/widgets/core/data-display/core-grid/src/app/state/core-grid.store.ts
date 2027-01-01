@@ -13,7 +13,7 @@ import type { Observable } from "rxjs";
 import { HostCommandService, HostCommandType } from "@interop/interop";
 import { WidgetStateService } from "@shared-state/shared-state";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
-import { OrderService, type Order } from "@order-service/order-service";
+import { CoreDemoService, type Order } from "@core-demo-service/core-demo-service";
 import {
     GridEditController,
     GridInfiniteQueryController,
@@ -51,7 +51,7 @@ import { toOrderUpdates } from "./order-edit.mapper";
 
 @Injectable()
 export class CoreGridStore {
-    private readonly orders = inject(OrderService);
+    private readonly orders = inject(CoreDemoService);
     private readonly widgetStateService = inject(WidgetStateService);
     private readonly hostCommands = inject(HostCommandService);
     private readonly destroyRef = inject(DestroyRef);

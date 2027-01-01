@@ -11,10 +11,11 @@ import {
     createInteropMessage,
     injectInterop,
 } from "@interop/interop";
+import type { CoreDemoPayload } from "@interop/interop";
 import { widgetHostIdentity } from "@shared-state/shared-state";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
 import { WidgetContent } from "@widget-frame/widget-frame";
-import type { Order } from "@order-service/order-service";
+import type { Order } from "@core-demo-service/core-demo-service";
 import {
     enableGridDevValidations,
     type GridActionContext,
@@ -98,8 +99,13 @@ export class CoreGrid {
     private onCellAction(event: GridCellActionEvent<Order>): void {
         const reference = event.data?.reference ?? event.rowId ?? "unknown row";
         const message = `Grid action "${event.actionId}" on ${reference}`;
+        const payload: CoreDemoPayload = {
+            source: "core-grid",
+            topic: "cell-action",
+            detail: message,
+        };
         this.interop.publish(
-            createInteropMessage(InteropMessageType.Info, { text: message }),
+            createInteropMessage(InteropMessageType.CoreDemo, payload),
         );
         this.host().onAction({ type: "notify", message });
     }

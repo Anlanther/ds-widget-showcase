@@ -5,12 +5,12 @@ import { parseArguments } from "./deploy-widgets-options.mjs";
 test("parses deploy arguments, environment fallbacks and rejects invalid input", () => {
     assert.deepEqual(
         parseArguments([], {
-            DEPLOY_PROJECT_ID: "issuer-research",
+            DEPLOY_PROJECT_ID: "showcase-examples",
             WIDGET_DEPLOY_ENVIRONMENT: "mock",
         }),
         {
             plan: "deployment-plan.json",
-            project: "issuer-research",
+            project: "showcase-examples",
             environment: "mock",
             verifyBuilds: false,
             githubSummary: false,
@@ -24,7 +24,7 @@ test("parses deploy arguments, environment fallbacks and rejects invalid input",
             [
                 "--plan",
                 "plan.json",
-                "--project=issuer-research",
+                "--project=showcase-examples",
                 "--environment",
                 "mock",
                 "--build-root=build",
@@ -38,7 +38,7 @@ test("parses deploy arguments, environment fallbacks and rejects invalid input",
         ),
         {
             plan: "plan.json",
-            project: "issuer-research",
+            project: "showcase-examples",
             environment: "mock",
             verifyBuilds: true,
             githubSummary: true,

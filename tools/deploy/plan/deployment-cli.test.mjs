@@ -23,17 +23,17 @@ test("parses defaults, aliases, inline values and rejects malformed arguments", 
         [
             "--environment",
             "mock",
-            "--domains=investment-research",
+            "--domains=core",
             "--domain",
             "core",
             "--projects",
-            "issuer-research",
-            "--project=order-execution",
+            "showcase-examples",
+            "--project=showcase-examples",
             "--apps",
             "core-dashboard",
             "--widget-groups",
-            "issuer-research",
-            "--widgets=credit-ratings",
+            "showcase-examples",
+            "--widgets=core-chart",
             "--version=1.2.3",
             "--reason",
             "Inline",
@@ -44,11 +44,11 @@ test("parses defaults, aliases, inline values and rejects malformed arguments", 
     assert.deepEqual(options, {
         environment: "mock",
         selection: {
-            domain: "investment-research,core",
-            project: "issuer-research,order-execution",
+            domain: "core,core",
+            project: "showcase-examples,showcase-examples",
             app: "core-dashboard",
-            widgetGroup: "issuer-research",
-            widget: "credit-ratings",
+            widgetGroup: "showcase-examples",
+            widget: "core-chart",
         },
         version: "1.2.3",
         reason: "Inline",
@@ -74,21 +74,21 @@ test("parses defaults, aliases, inline values and rejects malformed arguments", 
 test("parses workflow inputs from environment variables and CLI flags", () => {
     const fromEnv = parseArguments([], {
         WIDGET_DEPLOY_ENVIRONMENT: "mock",
-        WIDGET_DEPLOY_DOMAIN: "investment-research",
+        WIDGET_DEPLOY_DOMAIN: "core",
         WIDGET_DEPLOY_PROJECT: "",
         WIDGET_DEPLOY_APP: "core-dashboard",
-        WIDGET_DEPLOY_WIDGET_GROUP: "issuer-research",
-        WIDGET_DEPLOY_WIDGET: "credit-ratings",
+        WIDGET_DEPLOY_WIDGET_GROUP: "showcase-examples",
+        WIDGET_DEPLOY_WIDGET: "core-chart",
         WIDGET_DEPLOY_VERSION: "1.0.0",
         WIDGET_DEPLOY_REASON: "Env reason",
     });
     assert.equal(fromEnv.environment, "mock");
     assert.deepEqual(fromEnv.selection, {
-        domain: "investment-research",
+        domain: "core",
         project: "",
         app: "core-dashboard",
-        widgetGroup: "issuer-research",
-        widget: "credit-ratings",
+        widgetGroup: "showcase-examples",
+        widget: "core-chart",
     });
     assert.equal(fromEnv.version, "1.0.0");
     assert.equal(fromEnv.reason, "Env reason");
@@ -97,9 +97,9 @@ test("parses workflow inputs from environment variables and CLI flags", () => {
         [
             "--environment",
             "mock",
-            "--domain=investment-research",
+            "--domain=core",
             "--project",
-            "order-execution",
+            "showcase-examples",
             "--plan",
             "deployment-plan.json",
             "--github-output",
@@ -109,8 +109,8 @@ test("parses workflow inputs from environment variables and CLI flags", () => {
         { WIDGET_DEPLOY_DOMAIN: "ignored", WIDGET_DEPLOY_PROJECT: "ignored" },
     );
     assert.equal(fromCli.environment, "mock");
-    assert.equal(fromCli.selection.domain, "investment-research");
-    assert.equal(fromCli.selection.project, "order-execution");
+    assert.equal(fromCli.selection.domain, "core");
+    assert.equal(fromCli.selection.project, "showcase-examples");
     assert.equal(fromCli.plan, "deployment-plan.json");
     assert.equal(fromCli.githubOutput, true);
     assert.equal(fromCli.githubSummary, true);

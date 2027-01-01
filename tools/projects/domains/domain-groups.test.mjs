@@ -8,7 +8,7 @@ import {
 test("workspace domain group records are valid and unique", () => {
     const { groupsByDomain, records, errors } = readDomainGroupRegistry();
     assert.deepEqual(errors, []);
-    assert.equal(records.size, 4);
+    assert.equal(records.size, 1);
     assert.deepEqual(Array.from(groupsByDomain.get("core").keys()).sort(), [
         "collaboration",
         "data-discovery",

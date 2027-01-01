@@ -5,9 +5,9 @@
 ## Usage
 
 ```sh
-npx nx g @workspace/widget-plugin:widget-library notes --project issuer-research --group issuer-research
-npx nx g @workspace/widget-plugin:widget-library notes --project issuer-research --group issuer-research --port 4210 --icon bell
-npx nx g @workspace/widget-plugin:widget-library notes --project issuer-research --group issuer-research --category Planning --tags notes,writing --description "Capture workspace notes."
+npx nx g @workspace/widget-plugin:widget-library notes --project showcase-examples --group data-display
+npx nx g @workspace/widget-plugin:widget-library notes --project showcase-examples --group data-display --port 4214 --icon bell
+npx nx g @workspace/widget-plugin:widget-library notes --project showcase-examples --group data-display --category Planning --tags notes,writing --description "Capture workspace notes."
 ```
 
 `--project` is required and must identify a record in `configuration/projects/<project-id>.json`.

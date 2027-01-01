@@ -40,16 +40,16 @@ test.describe("autonomous widget releases", () => {
                 ),
             ).toMatchObject({
                 projectId: "showcase-examples",
-                releaseId: "showcase-examples-1.1.0",
-                version: "1.1.0",
+                releaseId: "showcase-examples-1.2.0",
+                version: "1.2.0",
                 disabled: false,
             });
         }
         expect(remoteRequests).toEqual(
             expect.arrayContaining([
-                "http://localhost:4300/releases/widgets/showcase-examples/core-filter/1.1.0/remoteEntry.js",
-                "http://localhost:4300/releases/widgets/showcase-examples/core-grid/1.1.0/remoteEntry.js",
-                "http://localhost:4300/releases/widgets/showcase-examples/core-chart/1.1.0/remoteEntry.js",
+                "http://localhost:4300/releases/widgets/showcase-examples/core-filter/1.2.0/remoteEntry.js",
+                "http://localhost:4300/releases/widgets/showcase-examples/core-grid/1.2.0/remoteEntry.js",
+                "http://localhost:4300/releases/widgets/showcase-examples/core-chart/1.2.0/remoteEntry.js",
             ]),
         );
         expect(

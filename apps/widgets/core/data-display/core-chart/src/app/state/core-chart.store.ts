@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, resource } from "@angular/core";
 import { firstValueFrom, forkJoin } from "rxjs";
 import { InstrumentService } from "@instrument-service/instrument-service";
-import { OrderService } from "@order-service/order-service";
+import { CoreDemoService } from "@core-demo-service/core-demo-service";
 import {
     PersistedWidgetState,
     WidgetStateService,
@@ -39,7 +39,7 @@ function parseCoreChartState(
 
 @Injectable()
 export class CoreChartStore {
-    private readonly orders = inject(OrderService);
+    private readonly orders = inject(CoreDemoService);
     private readonly instruments = inject(InstrumentService);
     private readonly widgetState = inject(WidgetStateService);
     private persistedStateKey: (() => string) | undefined;

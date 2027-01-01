@@ -5,6 +5,7 @@ import {
     createInteropMessage,
     injectInterop,
 } from "@interop/interop";
+import type { CoreDemoPayload } from "@interop/interop";
 import { widgetHostIdentity, widgetStateKey } from "@shared-state/shared-state";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
 import { WidgetContent } from "@widget-frame/widget-frame";
@@ -25,13 +26,7 @@ import { CoreChartStore } from "./state/core-chart.store";
 
 @Component({
     selector: "app-core-chart",
-    imports: [
-        WidgetContent,
-        DsBanner,
-        DsBannerAction,
-        DsButton,
-        CoreChartView,
-    ],
+    imports: [WidgetContent, DsBanner, DsBannerAction, DsButton, CoreChartView],
     providers: [CoreChartStore],
     templateUrl: "./core-chart.html",
     styleUrl: "./core-chart.scss",
@@ -101,12 +96,14 @@ export class CoreChart {
     protected onPointSelected(selection: CoreChartPointSelection): void {
         this.selectedPoint.set(selection);
         const message = `Chart point "${selection.pointName}" in ${selection.seriesName}: ${selection.value}`;
+        const payload: CoreDemoPayload = {
+            source: "core-chart",
+            topic: "point-selected",
+            detail: message,
+        };
         this.interop.publish(
-            createInteropMessage(InteropMessageType.Info, { text: message }),
+            createInteropMessage(InteropMessageType.CoreDemo, payload),
         );
         this.host().onAction({ type: "notify", message });
     }
-
-
-
 }

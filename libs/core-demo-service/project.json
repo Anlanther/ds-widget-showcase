@@ -1,0 +1,41 @@
+{
+    "name": "core-demo-service",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/core-demo-service/src",
+    "prefix": "core-demo",
+    "tags": [
+        "type:util",
+        "project:showcase-examples",
+        "domain:core"
+    ],
+    "projectType": "library",
+    "release": {
+        "version": {
+            "manifestRootsToUpdate": ["dist/{projectRoot}"],
+            "currentVersionResolver": "git-tag",
+            "fallbackCurrentVersionResolver": "disk"
+        }
+    },
+    "targets": {
+        "build": {
+            "executor": "@nx/angular:package",
+            "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+            "defaultConfiguration": "production",
+            "options": {
+                "project": "libs/core-demo-service/ng-package.json",
+                "tsConfig": "libs/core-demo-service/tsconfig.lib.json"
+            },
+            "configurations": {
+                "production": {
+                    "tsConfig": "libs/core-demo-service/tsconfig.lib.prod.json"
+                },
+                "development": {}
+            }
+        },
+        "nx-release-publish": {
+            "options": {
+                "packageRoot": "dist/{projectRoot}"
+            }
+        }
+    }
+}

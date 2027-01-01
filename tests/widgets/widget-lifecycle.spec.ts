@@ -45,12 +45,12 @@ test.describe("widget lifecycle console", () => {
         await expect(page.getByTestId("lifecycle-count")).toContainText(
             "3 shown",
         );
-        await lifecyclePage.selectDomain("investment-research");
+        await lifecyclePage.selectCapabilityGroup("Data display");
         await expect(
             page.getByTestId("lifecycle-capability-group-filter"),
-        ).toContainText("All capability groups");
+        ).toContainText("Data display");
         await expect(page.getByTestId("lifecycle-count")).toContainText(
-            "2 shown",
+            "3 shown",
         );
         await lifecyclePage.clearFilters();
         await expect(page.getByTestId("lifecycle-count")).toContainText(
@@ -76,22 +76,16 @@ test.describe("widget lifecycle console", () => {
         await workspacePage.widgetMenu.open();
         const results = workspacePage.widgetMenu.results;
         await expect(
-            results.getByRole("heading", { name: /Issuer research/ }),
+            results.getByRole("heading", { name: /Messaging/ }),
         ).toBeVisible();
         await expect(
-            results.getByRole("heading", { name: /Portfolio analysis/ }),
+            results.getByRole("heading", { name: /Data display/ }),
         ).toBeVisible();
-        await expect(
-            results.getByTestId("wmenu-add-security-search"),
-        ).toBeVisible();
+        await expect(results.getByTestId("wmenu-add-core-grid")).toBeVisible();
 
-        await workspacePage.widgetMenu.search("Issuer research");
-        await expect(
-            results.getByTestId("wmenu-add-security-search"),
-        ).toBeVisible();
-        await expect(
-            results.getByTestId("wmenu-add-credit-ratings"),
-        ).toBeVisible();
-        await expect(results.getByTestId("wmenu-add-core-grid")).toHaveCount(0);
+        await workspacePage.widgetMenu.search("Data display");
+        await expect(results.getByTestId("wmenu-add-core-grid")).toBeVisible();
+        await expect(results.getByTestId("wmenu-add-core-chart")).toBeVisible();
+        await expect(results.getByTestId("wmenu-add-core-chat")).toHaveCount(0);
     });
 });

@@ -25,7 +25,7 @@ test("widget availability writes reject non-object payloads before saving", asyn
                 state,
                 params: {
                     environment: "development",
-                    widgetType: "security-search",
+                    widgetType: "core-grid",
                 },
                 body: null,
             },
@@ -52,7 +52,7 @@ test("widget availability writes map authorization failures without saving", asy
                 state,
                 params: {
                     environment: "development",
-                    widgetType: "security-search",
+                    widgetType: "core-grid",
                 },
                 body: {
                     disabled: true,
@@ -81,7 +81,7 @@ test("widget availability writes update disabled entries and catalogue revisions
         "/api/environments/:environment/disabled-widgets/:widgetType";
     const params = {
         environment: "development",
-        widgetType: "security-search",
+        widgetType: "core-grid",
     };
     const disabled = await invokeReleaseRoute(routes, "PUT", path, {
         state,
@@ -98,12 +98,12 @@ test("widget availability writes update disabled entries and catalogue revisions
     assert.equal(disabled.body.disabledWidgets[0].environment, "development");
     assert.equal(
         disabled.body.disabledWidgets[0].widgetType,
-        "security-search",
+        "core-grid",
     );
-    assert.equal(disabled.body.disabledWidgets[0].projectId, "issuer-research");
+    assert.equal(disabled.body.disabledWidgets[0].projectId, "showcase-examples");
     assert.equal(
         disabled.body.disabledWidgets[0].releaseId,
-        "issuer-research-1.2.0",
+        "showcase-examples-1.2.0",
     );
     assert.equal(disabled.body.disabledWidgets[0].reason, "maintenance");
     assert.equal(disabled.body.disabledWidgets[0].disabledBy, "tester");
@@ -112,7 +112,7 @@ test("widget availability writes update disabled entries and catalogue revisions
         "string",
     );
     assert.equal(disabled.body.audit.action, "disable");
-    assert.equal(disabled.body.audit.widgetType, "security-search");
+    assert.equal(disabled.body.audit.widgetType, "core-grid");
     assert.equal(disabled.body.audit.catalogueRevision, 2);
     assert.equal(store.saveCalls, 1);
 

@@ -1,0 +1,2373 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Atlas PM Workbench — Role-Based Access Demo</title>
+        <style>
+            :root {
+                --bg: #0b1220;
+                --panel: #111827;
+                --panel-2: #1f2937;
+                --border: #374151;
+                --text: #e5e7eb;
+                --muted: #9ca3af;
+                --accent: #4f8cff;
+                --green: #34d399;
+                --amber: #fbbf24;
+                --red: #f87171;
+                --purple: #a78bfa;
+                --slate: #94a3b8;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                background: var(--bg);
+                color: var(--text);
+                font-family:
+                    system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+                font-size: 14px;
+                height: 100vh;
+                overflow: hidden;
+            }
+            .app {
+                display: flex;
+                height: 100vh;
+            }
+            .sidebar {
+                width: 240px;
+                background: #0f172a;
+                border-right: 1px solid var(--border);
+                display: flex;
+                flex-direction: column;
+                flex-shrink: 0;
+            }
+            .brand {
+                padding: 16px;
+                border-bottom: 1px solid var(--border);
+            }
+            .brand h1 {
+                font-size: 15px;
+                margin: 0;
+                letter-spacing: 0.3px;
+            }
+            .brand span {
+                font-size: 11px;
+                color: var(--muted);
+                display: block;
+                margin-top: 4px;
+            }
+            .nav {
+                padding: 8px;
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+                overflow-y: auto;
+            }
+            .nav button {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                width: 100%;
+                background: transparent;
+                color: var(--muted);
+                border: 0;
+                padding: 9px 12px;
+                border-radius: 8px;
+                text-align: left;
+                font-size: 13px;
+                cursor: pointer;
+                transition: 0.15s;
+            }
+            .nav button:hover {
+                background: #1e293b;
+                color: var(--text);
+            }
+            .nav button.active {
+                background: #1e3a5f;
+                color: #fff;
+            }
+            .nav button .ico {
+                font-size: 15px;
+                width: 20px;
+                text-align: center;
+            }
+            .nav button.hidden {
+                display: none;
+            }
+            .nav .section-label {
+                font-size: 10px;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                color: #4b5563;
+                padding: 12px 12px 6px;
+            }
+            .nav .section-label.hidden {
+                display: none;
+            }
+            .sidebar-footer {
+                margin-top: auto;
+                padding: 10px 14px;
+                border-top: 1px solid var(--border);
+                font-size: 10px;
+                color: var(--muted);
+                line-height: 1.6;
+            }
+            .main {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                min-width: 0;
+            }
+            .topbar {
+                height: 56px;
+                background: var(--panel);
+                border-bottom: 1px solid var(--border);
+                display: flex;
+                align-items: center;
+                padding: 0 18px;
+                gap: 14px;
+                flex-shrink: 0;
+            }
+            .topbar .ws-title {
+                font-size: 13px;
+                font-weight: 600;
+            }
+            .topbar .spacer {
+                flex: 1;
+            }
+            .user-switch {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                background: var(--panel-2);
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                padding: 4px 6px;
+            }
+            .user-switch label {
+                font-size: 10px;
+                color: var(--muted);
+                text-transform: uppercase;
+                letter-spacing: 0.6px;
+                padding-left: 6px;
+            }
+            .user-switch select {
+                background: transparent;
+                color: var(--text);
+                border: 0;
+                font-size: 12px;
+                font-weight: 600;
+                padding: 6px 4px;
+                outline: none;
+                cursor: pointer;
+            }
+            .user-switch select option {
+                background: #111827;
+                color: #e5e7eb;
+            }
+            .role-badge {
+                font-size: 10px;
+                padding: 3px 8px;
+                border-radius: 99px;
+                font-weight: 600;
+                white-space: nowrap;
+            }
+            .role-badge.pm {
+                background: #064e3b;
+                color: #6ee7b7;
+            }
+            .role-badge.analyst {
+                background: #78350f;
+                color: #fcd34d;
+            }
+            .role-badge.compliance {
+                background: #1e3a5f;
+                color: #93c5fd;
+            }
+            .role-banner {
+                font-size: 11px;
+                padding: 8px 18px;
+                border-bottom: 1px solid var(--border);
+                background: #0f172a;
+                color: var(--muted);
+                display: flex;
+                gap: 8px;
+                align-items: center;
+                flex-wrap: wrap;
+            }
+            .role-banner strong {
+                color: var(--text);
+            }
+            .role-banner .restrictions {
+                color: var(--amber);
+            }
+            .role-banner .workspaces-note {
+                color: #6b7280;
+            }
+            .workspaces {
+                flex: 1;
+                overflow-y: auto;
+                padding: 18px;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 14px;
+                align-content: flex-start;
+            }
+            .workspace-panel {
+                display: none;
+                width: 100%;
+                flex-wrap: wrap;
+                gap: 14px;
+            }
+            .workspace-panel.active {
+                display: flex;
+            }
+            .widget {
+                background: var(--panel);
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                padding: 15px;
+                flex: 1 1 340px;
+                min-width: 280px;
+                max-width: 100%;
+            }
+            .widget.wide {
+                flex-basis: 100%;
+            }
+            .widget h3 {
+                font-size: 10px;
+                color: var(--muted);
+                margin: 0 0 11px;
+                text-transform: uppercase;
+                letter-spacing: 0.8px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .widget h3 .topics {
+                margin-left: auto;
+                font-size: 8px;
+                font-weight: 400;
+                color: #4b5563;
+                letter-spacing: 0;
+                text-transform: none;
+                font-family: monospace;
+            }
+            .donut-wrap {
+                display: flex;
+                gap: 16px;
+                align-items: center;
+                flex-wrap: wrap;
+            }
+            .donut {
+                width: 140px;
+                height: 140px;
+                border-radius: 50%;
+                flex-shrink: 0;
+                box-shadow: inset 0 0 0 26px var(--panel);
+                position: relative;
+            }
+            .donut .center {
+                position: absolute;
+                inset: 0;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                font-size: 10px;
+                color: var(--muted);
+            }
+            .donut .center strong {
+                font-size: 16px;
+                color: var(--text);
+            }
+            .legend {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+                font-size: 11px;
+            }
+            .legend .row {
+                display: flex;
+                align-items: center;
+                gap: 7px;
+            }
+            .legend .swatch {
+                width: 9px;
+                height: 9px;
+                border-radius: 3px;
+            }
+            .legend .val {
+                margin-left: auto;
+                font-weight: 600;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 11px;
+            }
+            th {
+                text-align: left;
+                color: var(--muted);
+                font-weight: 500;
+                padding: 5px 7px;
+                border-bottom: 1px solid var(--border);
+                font-size: 9px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+            td {
+                padding: 7px;
+                border-bottom: 1px solid #1e293b;
+            }
+            tr:last-child td {
+                border-bottom: 0;
+            }
+            .bar-track {
+                height: 7px;
+                background: #1e293b;
+                border-radius: 99px;
+                overflow: hidden;
+                min-width: 60px;
+            }
+            .bar-fill {
+                height: 100%;
+                border-radius: 99px;
+                transition: width 0.35s ease;
+            }
+            .slider-row {
+                display: grid;
+                grid-template-columns: 95px 1fr 40px;
+                align-items: center;
+                gap: 9px;
+                margin-bottom: 9px;
+                font-size: 11px;
+            }
+            input[type="range"] {
+                width: 100%;
+                accent-color: var(--accent);
+                cursor: pointer;
+            }
+            input[type="range"]:disabled {
+                opacity: 0.4;
+                cursor: not-allowed;
+            }
+            .badge {
+                display: inline-block;
+                padding: 2px 7px;
+                border-radius: 99px;
+                font-size: 9px;
+                font-weight: 600;
+                letter-spacing: 0.3px;
+            }
+            .badge.ok {
+                background: #064e3b;
+                color: #6ee7b7;
+            }
+            .badge.warn {
+                background: #78350f;
+                color: #fcd34d;
+            }
+            .badge.fail {
+                background: #7f1d1d;
+                color: #fca5a5;
+            }
+            .badge.info {
+                background: #1e3a5f;
+                color: #93c5fd;
+            }
+            .badge.locked {
+                background: #374151;
+                color: #9ca3af;
+            }
+            button.btn {
+                background: var(--accent);
+                color: #fff;
+                border: 0;
+                border-radius: 8px;
+                padding: 7px 13px;
+                font-size: 11px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: 0.15s;
+            }
+            button.btn:hover {
+                filter: brightness(1.1);
+            }
+            button.btn:disabled {
+                opacity: 0.35;
+                cursor: not-allowed;
+                filter: none;
+            }
+            button.btn.secondary {
+                background: #374151;
+            }
+            button.btn.green {
+                background: #059669;
+            }
+            button.btn.small {
+                padding: 5px 9px;
+                font-size: 10px;
+            }
+            .row {
+                display: flex;
+                gap: 9px;
+                align-items: center;
+                flex-wrap: wrap;
+            }
+            .muted {
+                color: var(--muted);
+            }
+            .small {
+                font-size: 10px;
+            }
+            .mono {
+                font-family: monospace;
+            }
+            .event-log {
+                height: 140px;
+                background: #060a12;
+                border-top: 1px solid var(--border);
+                display: flex;
+                flex-direction: column;
+                flex-shrink: 0;
+            }
+            .event-log-header {
+                display: flex;
+                align-items: center;
+                padding: 5px 14px;
+                border-bottom: 1px solid #1e293b;
+                font-size: 9px;
+                text-transform: uppercase;
+                letter-spacing: 0.8px;
+                color: var(--muted);
+            }
+            .event-log-header .clear {
+                margin-left: auto;
+                background: transparent;
+                border: 1px solid var(--border);
+                color: var(--muted);
+                border-radius: 6px;
+                padding: 2px 7px;
+                font-size: 9px;
+                cursor: pointer;
+            }
+            .event-log-body {
+                flex: 1;
+                overflow-y: auto;
+                padding: 4px 14px;
+                font-family: monospace;
+                font-size: 10px;
+                line-height: 1.7;
+            }
+            .evt {
+                display: flex;
+                gap: 7px;
+            }
+            .evt .time {
+                color: #4b5563;
+                flex-shrink: 0;
+            }
+            .evt .topic {
+                color: #93c5fd;
+            }
+            .evt .payload {
+                color: #9ca3af;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .alert-banner {
+                background: #7f1d1d;
+                color: #fecaca;
+                padding: 6px 11px;
+                border-radius: 8px;
+                font-size: 10px;
+                margin-bottom: 9px;
+                display: none;
+            }
+            .alert-banner.show {
+                display: block;
+            }
+            .empty {
+                color: #4b5563;
+                font-size: 11px;
+                padding: 9px 0;
+            }
+            .divider {
+                height: 1px;
+                background: var(--border);
+                margin: 10px 0;
+            }
+            .metric {
+                display: flex;
+                justify-content: space-between;
+                font-size: 11px;
+                padding: 3px 0;
+            }
+            .metric strong {
+                font-variant-numeric: tabular-nums;
+            }
+            .toast {
+                position: fixed;
+                bottom: 18px;
+                right: 18px;
+                background: #1f2937;
+                border: 1px solid var(--amber);
+                color: #fcd34d;
+                padding: 10px 14px;
+                border-radius: 10px;
+                font-size: 11px;
+                max-width: 340px;
+                z-index: 999;
+                opacity: 0;
+                transform: translateY(8px);
+                transition: 0.2s;
+                pointer-events: none;
+            }
+            .toast.show {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            .locked-hint {
+                font-size: 9px;
+                color: #6b7280;
+                font-style: italic;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="app">
+            <aside class="sidebar">
+                <div class="brand">
+                    <h1>Atlas PM Workbench</h1>
+                    <span>role-based pub/sub demo</span>
+                </div>
+                <nav class="nav" id="nav">
+                    <div class="section-label" id="nav-section-label">
+                        Workflow
+                    </div>
+                    <button data-ws="construction" class="active">
+                        <span class="ico">🧱</span>Portfolio Construction
+                    </button>
+                    <button data-ws="risk">
+                        <span class="ico">⚖️</span>Risk Budgeting
+                    </button>
+                    <button data-ws="mandates">
+                        <span class="ico">📜</span>Mandates & Compliance
+                    </button>
+                    <button data-ws="rebalance">
+                        <span class="ico">🔄</span>Rebalancing
+                    </button>
+                    <button data-ws="quant">
+                        <span class="ico">🤖</span>Quant Strategies
+                    </button>
+                    <button data-ws="cash">
+                        <span class="ico">💵</span>Cash & Liquidity
+                    </button>
+                    <button data-ws="pilot">
+                        <span class="ico">🎯</span>Pilot Funds & PM
+                    </button>
+                </nav>
+                <div class="sidebar-footer">
+                    <span id="sidebar-role">—</span><br />
+                    <span class="mono" style="font-size: 9px"
+                        >widgets ⇄ pub/sub ⇄ widgets</span
+                    >
+                </div>
+            </aside>
+
+            <div class="main">
+                <header class="topbar">
+                    <div class="ws-title" id="ws-title">
+                        Portfolio Construction
+                    </div>
+                    <div class="spacer"></div>
+
+                    <div class="user-switch">
+                        <label for="user-select">User</label>
+                        <select id="user-select">
+                            <option value="pm">Alex Morgan — PM</option>
+                            <option value="analyst">
+                                Priya Nair — Analyst
+                            </option>
+                            <option value="compliance">
+                                James Okafor — Compliance
+                            </option>
+                        </select>
+                        <span class="role-badge pm" id="role-badge">PM</span>
+                    </div>
+
+                    <label class="small muted" for="global-portfolio"
+                        >Portfolio</label
+                    >
+                    <select
+                        id="global-portfolio"
+                        style="
+                            background: var(--panel-2);
+                            color: var(--text);
+                            border: 1px solid var(--border);
+                            border-radius: 8px;
+                            padding: 7px 10px;
+                            font-size: 11px;
+                        "
+                    >
+                        <option value="GB">Global Balanced — 60/40</option>
+                        <option value="LA">Liability-Aware — LDI</option>
+                        <option value="AR">
+                            Absolute Return — Multi-Asset
+                        </option>
+                    </select>
+                </header>
+
+                <div class="role-banner" id="role-banner"></div>
+
+                <div class="workspaces" id="workspaces">
+                    <div class="workspace-panel active" data-ws="construction">
+                        <div class="widget">
+                            <h3>
+                                Allocation vs policy
+                                <span class="topics"
+                                    >sub: portfolio:selected</span
+                                >
+                            </h3>
+                            <div class="donut-wrap">
+                                <div class="donut" id="allocation-donut">
+                                    <div class="center">
+                                        <strong id="donut-aum">$4.2B</strong
+                                        ><span>total AUM</span>
+                                    </div>
+                                </div>
+                                <div
+                                    class="legend"
+                                    id="allocation-legend"
+                                ></div>
+                            </div>
+                        </div>
+                        <div class="widget">
+                            <h3>
+                                Factor exposure
+                                <span class="topics"
+                                    >sub: portfolio:selected</span
+                                >
+                            </h3>
+                            <div id="factor-exposure"></div>
+                        </div>
+                        <div class="widget wide">
+                            <h3>
+                                Holdings — top positions
+                                <span class="topics"
+                                    >sub: portfolio:selected</span
+                                >
+                            </h3>
+                            <div id="holdings-table"></div>
+                        </div>
+                    </div>
+
+                    <div class="workspace-panel" data-ws="risk">
+                        <div class="widget">
+                            <h3>
+                                Risk budget allocation
+                                <span class="topics"
+                                    >pub: risk:budgetUpdated</span
+                                >
+                            </h3>
+                            <div id="risk-sliders"></div>
+                            <div class="divider"></div>
+                            <div class="metric">
+                                <span>Total risk budget</span
+                                ><strong id="risk-total">100%</strong>
+                            </div>
+                            <div id="risk-lock-hint" class="locked-hint"></div>
+                        </div>
+                        <div class="widget">
+                            <h3>
+                                Risk contribution
+                                <span class="topics"
+                                    >sub: risk:budgetUpdated</span
+                                >
+                            </h3>
+                            <div id="risk-contribution"></div>
+                        </div>
+                        <div class="widget wide">
+                            <h3>
+                                Guardrail monitor
+                                <span class="topics"
+                                    >sub: risk:budgetUpdated</span
+                                >
+                            </h3>
+                            <div id="guardrail-monitor"></div>
+                        </div>
+                    </div>
+
+                    <div class="workspace-panel" data-ws="mandates">
+                        <div class="widget">
+                            <h3>
+                                Mandate card
+                                <span class="topics"
+                                    >sub: portfolio:selected</span
+                                >
+                            </h3>
+                            <div id="mandate-card"></div>
+                        </div>
+                        <div class="widget wide">
+                            <h3>
+                                Compliance checklist
+                                <span class="topics"
+                                    >sub: portfolio:selected ·
+                                    risk:budgetUpdated ·
+                                    rebalance:proposed</span
+                                >
+                            </h3>
+                            <div
+                                class="alert-banner"
+                                id="compliance-alert"
+                            ></div>
+                            <div id="compliance-checklist"></div>
+                        </div>
+                    </div>
+
+                    <div class="workspace-panel" data-ws="rebalance">
+                        <div class="widget wide">
+                            <h3>
+                                Drift monitor
+                                <span class="topics"
+                                    >sub: portfolio:selected ·
+                                    rebalance:approved</span
+                                >
+                            </h3>
+                            <div id="drift-monitor"></div>
+                        </div>
+                        <div class="widget">
+                            <h3>
+                                Discretionary rebalance
+                                <span class="topics"
+                                    >pub: rebalance:proposed</span
+                                >
+                            </h3>
+                            <p class="small muted">PM discretion only.</p>
+                            <button class="btn" id="btn-discretionary">
+                                Generate discretionary proposal
+                            </button>
+                            <div
+                                id="discretionary-result"
+                                class="small"
+                                style="margin-top: 8px"
+                            ></div>
+                        </div>
+                        <div class="widget">
+                            <h3>
+                                Model-driven rebalance
+                                <span class="topics"
+                                    >pub: rebalance:proposed</span
+                                >
+                            </h3>
+                            <div class="row" style="margin-bottom: 8px">
+                                <select
+                                    id="model-select"
+                                    style="
+                                        background: var(--panel-2);
+                                        color: var(--text);
+                                        border: 1px solid var(--border);
+                                        border-radius: 8px;
+                                        padding: 6px;
+                                        font-size: 11px;
+                                    "
+                                >
+                                    <option value="Risk Parity">
+                                        Risk Parity
+                                    </option>
+                                    <option value="Mean-Variance">
+                                        Mean-Variance
+                                    </option>
+                                    <option value="Black-Litterman">
+                                        Black-Litterman
+                                    </option>
+                                </select>
+                                <button class="btn green" id="btn-model">
+                                    Run model rebalance
+                                </button>
+                            </div>
+                            <div id="model-result" class="small"></div>
+                        </div>
+                        <div class="widget wide">
+                            <h3>
+                                Proposal & override
+                                <span class="topics"
+                                    >sub: rebalance:proposed · pub:
+                                    rebalance:approved</span
+                                >
+                            </h3>
+                            <div id="proposal-panel">
+                                <div class="empty">
+                                    No proposal yet. Run a discretionary or
+                                    model-driven rebalance.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workspace-panel" data-ws="quant">
+                        <div class="widget">
+                            <h3>
+                                Quant signal panel
+                                <span class="topics"
+                                    >sub: portfolio:selected</span
+                                >
+                            </h3>
+                            <div id="signal-panel"></div>
+                        </div>
+                        <div class="widget">
+                            <h3>
+                                Systematic overlay
+                                <span class="topics"
+                                    >pub: rebalance:proposed</span
+                                >
+                            </h3>
+                            <p class="small muted">
+                                Absorbs systematic-investing signals into a
+                                proposal.
+                            </p>
+                            <button class="btn" id="btn-systematic">
+                                Apply systematic overlay
+                            </button>
+                            <div
+                                id="systematic-result"
+                                class="small"
+                                style="margin-top: 8px"
+                            ></div>
+                        </div>
+                    </div>
+
+                    <div class="workspace-panel" data-ws="cash">
+                        <div class="widget wide">
+                            <h3>
+                                Cash forecast — 7-day ladder
+                                <span class="topics">pub: cash:forecast</span>
+                            </h3>
+                            <div id="cash-forecast"></div>
+                        </div>
+                        <div class="widget">
+                            <h3>
+                                Liquidity ladder
+                                <span class="topics">sub: cash:forecast</span>
+                            </h3>
+                            <div id="liquidity-ladder"></div>
+                        </div>
+                    </div>
+
+                    <div class="workspace-panel" data-ws="pilot">
+                        <div class="widget wide">
+                            <h3>
+                                Pilot / incubator funds
+                                <span class="topics">pub: pilot:selected</span>
+                            </h3>
+                            <div id="pilot-table"></div>
+                        </div>
+                        <div class="widget">
+                            <h3>
+                                PM performance scorecard
+                                <span class="topics">sub: pilot:selected</span>
+                            </h3>
+                            <div id="pm-scorecard">
+                                <div class="empty">
+                                    Select a pilot fund to view PM linkage.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="event-log">
+                    <div class="event-log-header">
+                        Audit / pub-sub event log — read-only for all roles
+                        <button class="clear" id="clear-log">clear</button>
+                    </div>
+                    <div class="event-log-body" id="event-log-body"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="toast" id="toast"></div>
+
+        <script>
+            /* =========================================================
+   USERS & PERMISSIONS  (workspaces list controls left menu)
+   ========================================================= */
+            const ALL_WORKSPACES = [
+                "construction",
+                "risk",
+                "mandates",
+                "rebalance",
+                "quant",
+                "cash",
+                "pilot",
+            ];
+
+            const USERS = {
+                pm: {
+                    name: "Alex Morgan",
+                    role: "Portfolio Manager",
+                    badge: "PM",
+                    badgeClass: "pm",
+                    accessLevel: "Institution — all portfolios",
+                    workspaces: ALL_WORKSPACES,
+                    permissions: ["*"],
+                    canDo: "Edit risk budgets · generate discretionary, model & systematic proposals · approve rebalances within mandate · stress cash · select pilot funds / view PM scorecard",
+                    cannotDo:
+                        "None in this demo. In production approval would normally sit with a separate Approver role.",
+                },
+                analyst: {
+                    name: "Priya Nair",
+                    role: "Investment Analyst",
+                    badge: "Analyst",
+                    badgeClass: "analyst",
+                    accessLevel: "Portfolio — assigned mandates",
+                    workspaces: [
+                        "construction",
+                        "risk",
+                        "mandates",
+                        "rebalance",
+                        "quant",
+                        "cash",
+                    ],
+                    permissions: [
+                        "editRiskBudget",
+                        "generateModel",
+                        "generateSystematic",
+                        "stressCash",
+                        "viewEventLog",
+                    ],
+                    canDo: "View all data · propose risk-budget changes · run model-driven and systematic proposals · stress cash · view audit log",
+                    cannotDo:
+                        "Approve rebalances (segregation of duties) · run discretionary rebalance (PM discretion) · access Pilot Funds & PM compensation workspace",
+                },
+                compliance: {
+                    name: "James Okafor",
+                    role: "Compliance / Auditor",
+                    badge: "Compliance",
+                    badgeClass: "compliance",
+                    accessLevel: "Institution — read-only",
+                    workspaces: [
+                        "construction",
+                        "risk",
+                        "mandates",
+                        "rebalance",
+                        "cash",
+                    ],
+                    permissions: ["viewEventLog"],
+                    canDo: "Read-only oversight across all entitled workspaces and the audit event log",
+                    cannotDo:
+                        "Edit risk budgets · generate or approve proposals · stress cash · access Quant Strategies (IP-restricted) or Pilot Funds & PM compensation (HR-sensitive)",
+                },
+            };
+
+            /* =========================================================
+   SAMPLE DATA  (declared BEFORE state vars)
+   ========================================================= */
+            const DATA = {
+                GB: {
+                    name: "Global Balanced",
+                    benchmark: "60/40 Global",
+                    mandate: "Balanced Growth",
+                    aum: 4200,
+                    maxSingleAsset: 50,
+                    maxTurnover: 20,
+                    minCash: 2,
+                    assetClasses: [
+                        {
+                            key: "equity",
+                            label: "Global Equity",
+                            color: "#4f8cff",
+                            target: 42,
+                            current: 44.8,
+                            riskBudget: 45,
+                            riskContrib: 62,
+                        },
+                        {
+                            key: "fi",
+                            label: "Fixed Income",
+                            color: "#34d399",
+                            target: 28,
+                            current: 26.5,
+                            riskBudget: 25,
+                            riskContrib: 18,
+                        },
+                        {
+                            key: "credit",
+                            label: "Credit",
+                            color: "#fbbf24",
+                            target: 14,
+                            current: 13.2,
+                            riskBudget: 15,
+                            riskContrib: 12,
+                        },
+                        {
+                            key: "alt",
+                            label: "Alternatives",
+                            color: "#a78bfa",
+                            target: 10,
+                            current: 10.5,
+                            riskBudget: 10,
+                            riskContrib: 6,
+                        },
+                        {
+                            key: "cash",
+                            label: "Cash",
+                            color: "#94a3b8",
+                            target: 6,
+                            current: 5.0,
+                            riskBudget: 5,
+                            riskContrib: 2,
+                        },
+                    ],
+                    holdings: [
+                        {
+                            name: "Global Equity Core ETF",
+                            ticker: "GEQ",
+                            weight: 18.2,
+                            value: 764,
+                            sector: "Equity",
+                        },
+                        {
+                            name: "US Large Cap",
+                            ticker: "USLC",
+                            weight: 12.4,
+                            value: 521,
+                            sector: "Equity",
+                        },
+                        {
+                            name: "EM Equity",
+                            ticker: "EMEQ",
+                            weight: 8.1,
+                            value: 340,
+                            sector: "Equity",
+                        },
+                        {
+                            name: "Aggregate Bonds",
+                            ticker: "AGGB",
+                            weight: 14.0,
+                            value: 588,
+                            sector: "Fixed Income",
+                        },
+                        {
+                            name: "IG Credit",
+                            ticker: "IGCR",
+                            weight: 9.8,
+                            value: 412,
+                            sector: "Credit",
+                        },
+                        {
+                            name: "HY Credit",
+                            ticker: "HYCR",
+                            weight: 3.4,
+                            value: 143,
+                            sector: "Credit",
+                        },
+                        {
+                            name: "Listed Infrastructure",
+                            ticker: "INFRA",
+                            weight: 6.2,
+                            value: 260,
+                            sector: "Alternatives",
+                        },
+                        {
+                            name: "Gold",
+                            ticker: "GLD",
+                            weight: 4.3,
+                            value: 181,
+                            sector: "Alternatives",
+                        },
+                        {
+                            name: "Cash & equivalents",
+                            ticker: "CASH",
+                            weight: 5.0,
+                            value: 210,
+                            sector: "Cash",
+                        },
+                    ],
+                    factors: [
+                        { label: "Value", value: 0.42 },
+                        { label: "Momentum", value: 0.18 },
+                        { label: "Quality", value: 0.35 },
+                        { label: "Low Vol", value: 0.12 },
+                        { label: "Size", value: -0.08 },
+                    ],
+                    cash: [
+                        { day: "T+0", inflow: 12.4, outflow: 8.1 },
+                        { day: "T+1", inflow: 3.2, outflow: 14.0 },
+                        { day: "T+2", inflow: 18.0, outflow: 6.5 },
+                        { day: "T+3", inflow: 1.1, outflow: 9.2 },
+                        { day: "T+4", inflow: 7.6, outflow: 2.3 },
+                        { day: "T+5", inflow: 4.4, outflow: 11.0 },
+                        { day: "T+6", inflow: 2.0, outflow: 1.8 },
+                    ],
+                    pilots: [
+                        {
+                            id: "PF1",
+                            name: "Global Macro Pilot",
+                            strategy: "Global Macro",
+                            aum: 85,
+                            ytd: 4.8,
+                            since: 11.2,
+                            pm: "A. Chen",
+                        },
+                        {
+                            id: "PF2",
+                            name: "Systematic Equity Pilot",
+                            strategy: "Systematic Equity",
+                            aum: 120,
+                            ytd: 6.1,
+                            since: 14.5,
+                            pm: "R. Patel",
+                        },
+                        {
+                            id: "PF3",
+                            name: "Credit Opportunities Pilot",
+                            strategy: "Credit",
+                            aum: 45,
+                            ytd: 3.2,
+                            since: 8.7,
+                            pm: "M. Novak",
+                        },
+                    ],
+                    signals: [
+                        {
+                            name: "Equity Momentum",
+                            score: 0.72,
+                            signal: "Overweight",
+                        },
+                        {
+                            name: "Credit Carry",
+                            score: 0.41,
+                            signal: "Neutral",
+                        },
+                        {
+                            name: "FX Mean Reversion",
+                            score: -0.33,
+                            signal: "Underweight",
+                        },
+                        {
+                            name: "Volatility Risk Premium",
+                            score: 0.58,
+                            signal: "Overweight",
+                        },
+                    ],
+                },
+                LA: {
+                    name: "Liability-Aware",
+                    benchmark: "LDI Composite",
+                    mandate: "Liability-Aware Growth",
+                    aum: 6800,
+                    maxSingleAsset: 45,
+                    maxTurnover: 15,
+                    minCash: 3,
+                    assetClasses: [
+                        {
+                            key: "equity",
+                            label: "Global Equity",
+                            color: "#4f8cff",
+                            target: 30,
+                            current: 31.5,
+                            riskBudget: 30,
+                            riskContrib: 45,
+                        },
+                        {
+                            key: "fi",
+                            label: "Fixed Income",
+                            color: "#34d399",
+                            target: 40,
+                            current: 39.2,
+                            riskBudget: 40,
+                            riskContrib: 30,
+                        },
+                        {
+                            key: "credit",
+                            label: "Credit",
+                            color: "#fbbf24",
+                            target: 15,
+                            current: 14.6,
+                            riskBudget: 15,
+                            riskContrib: 15,
+                        },
+                        {
+                            key: "alt",
+                            label: "Alternatives",
+                            color: "#a78bfa",
+                            target: 10,
+                            current: 10.2,
+                            riskBudget: 10,
+                            riskContrib: 8,
+                        },
+                        {
+                            key: "cash",
+                            label: "Cash",
+                            color: "#94a3b8",
+                            target: 5,
+                            current: 4.5,
+                            riskBudget: 5,
+                            riskContrib: 2,
+                        },
+                    ],
+                    holdings: [
+                        {
+                            name: "Long Duration Govies",
+                            ticker: "LDG",
+                            weight: 22.0,
+                            value: 1496,
+                            sector: "Fixed Income",
+                        },
+                        {
+                            name: "Linkers",
+                            ticker: "LINK",
+                            weight: 12.0,
+                            value: 816,
+                            sector: "Fixed Income",
+                        },
+                        {
+                            name: "Global Equity Core",
+                            ticker: "GEQ",
+                            weight: 18.5,
+                            value: 1258,
+                            sector: "Equity",
+                        },
+                        {
+                            name: "EM Equity",
+                            ticker: "EMEQ",
+                            weight: 7.0,
+                            value: 476,
+                            sector: "Equity",
+                        },
+                        {
+                            name: "IG Credit",
+                            ticker: "IGCR",
+                            weight: 9.6,
+                            value: 653,
+                            sector: "Credit",
+                        },
+                        {
+                            name: "Private Credit",
+                            ticker: "PCR",
+                            weight: 5.0,
+                            value: 340,
+                            sector: "Credit",
+                        },
+                        {
+                            name: "Real Assets",
+                            ticker: "REAL",
+                            weight: 6.2,
+                            value: 422,
+                            sector: "Alternatives",
+                        },
+                        {
+                            name: "Cash",
+                            ticker: "CASH",
+                            weight: 4.5,
+                            value: 306,
+                            sector: "Cash",
+                        },
+                    ],
+                    factors: [
+                        { label: "Value", value: 0.28 },
+                        { label: "Momentum", value: 0.1 },
+                        { label: "Quality", value: 0.31 },
+                        { label: "Low Vol", value: 0.44 },
+                        { label: "Size", value: -0.15 },
+                    ],
+                    cash: [
+                        { day: "T+0", inflow: 28.0, outflow: 22.0 },
+                        { day: "T+1", inflow: 15.0, outflow: 31.0 },
+                        { day: "T+2", inflow: 42.0, outflow: 18.0 },
+                        { day: "T+3", inflow: 9.0, outflow: 24.0 },
+                        { day: "T+4", inflow: 12.0, outflow: 16.0 },
+                        { day: "T+5", inflow: 20.0, outflow: 35.0 },
+                        { day: "T+6", inflow: 6.0, outflow: 11.0 },
+                    ],
+                    pilots: [
+                        {
+                            id: "PF4",
+                            name: "LDI Overlay Pilot",
+                            strategy: "Rates Overlay",
+                            aum: 210,
+                            ytd: 2.1,
+                            since: 6.4,
+                            pm: "S. Ibrahim",
+                        },
+                        {
+                            id: "PF5",
+                            name: "Private Credit Pilot",
+                            strategy: "Private Credit",
+                            aum: 95,
+                            ytd: 5.4,
+                            since: 9.8,
+                            pm: "L. Fischer",
+                        },
+                        {
+                            id: "PF6",
+                            name: "Real Assets Pilot",
+                            strategy: "Real Assets",
+                            aum: 60,
+                            ytd: 3.8,
+                            since: 7.2,
+                            pm: "J. Park",
+                        },
+                    ],
+                    signals: [
+                        {
+                            name: "Rates Carry",
+                            score: 0.64,
+                            signal: "Overweight",
+                        },
+                        {
+                            name: "Equity Momentum",
+                            score: 0.22,
+                            signal: "Neutral",
+                        },
+                        {
+                            name: "Credit Spread",
+                            score: -0.18,
+                            signal: "Underweight",
+                        },
+                        {
+                            name: "Inflation Breakeven",
+                            score: 0.49,
+                            signal: "Overweight",
+                        },
+                    ],
+                },
+                AR: {
+                    name: "Absolute Return",
+                    benchmark: "Cash + 4%",
+                    mandate: "Unconstrained Multi-Asset",
+                    aum: 1900,
+                    maxSingleAsset: 35,
+                    maxTurnover: 35,
+                    minCash: 1,
+                    assetClasses: [
+                        {
+                            key: "equity",
+                            label: "Global Equity",
+                            color: "#4f8cff",
+                            target: 25,
+                            current: 27.0,
+                            riskBudget: 30,
+                            riskContrib: 50,
+                        },
+                        {
+                            key: "fi",
+                            label: "Fixed Income",
+                            color: "#34d399",
+                            target: 20,
+                            current: 19.5,
+                            riskBudget: 20,
+                            riskContrib: 15,
+                        },
+                        {
+                            key: "credit",
+                            label: "Credit",
+                            color: "#fbbf24",
+                            target: 25,
+                            current: 24.0,
+                            riskBudget: 25,
+                            riskContrib: 20,
+                        },
+                        {
+                            key: "alt",
+                            label: "Alternatives",
+                            color: "#a78bfa",
+                            target: 25,
+                            current: 26.0,
+                            riskBudget: 20,
+                            riskContrib: 12,
+                        },
+                        {
+                            key: "cash",
+                            label: "Cash",
+                            color: "#94a3b8",
+                            target: 5,
+                            current: 3.5,
+                            riskBudget: 5,
+                            riskContrib: 3,
+                        },
+                    ],
+                    holdings: [
+                        {
+                            name: "Global Equity Core",
+                            ticker: "GEQ",
+                            weight: 15.0,
+                            value: 285,
+                            sector: "Equity",
+                        },
+                        {
+                            name: "US Small Cap",
+                            ticker: "USSC",
+                            weight: 7.0,
+                            value: 133,
+                            sector: "Equity",
+                        },
+                        {
+                            name: "EM Equity",
+                            ticker: "EMEQ",
+                            weight: 5.0,
+                            value: 95,
+                            sector: "Equity",
+                        },
+                        {
+                            name: "IG Credit",
+                            ticker: "IGCR",
+                            weight: 12.0,
+                            value: 228,
+                            sector: "Credit",
+                        },
+                        {
+                            name: "HY Credit",
+                            ticker: "HYCR",
+                            weight: 8.0,
+                            value: 152,
+                            sector: "Credit",
+                        },
+                        {
+                            name: "Convertibles",
+                            ticker: "CONV",
+                            weight: 4.0,
+                            value: 76,
+                            sector: "Credit",
+                        },
+                        {
+                            name: "Global Macro",
+                            ticker: "GMAC",
+                            weight: 10.0,
+                            value: 190,
+                            sector: "Alternatives",
+                        },
+                        {
+                            name: "Gold",
+                            ticker: "GLD",
+                            weight: 8.0,
+                            value: 152,
+                            sector: "Alternatives",
+                        },
+                        {
+                            name: "Cash",
+                            ticker: "CASH",
+                            weight: 3.5,
+                            value: 67,
+                            sector: "Cash",
+                        },
+                    ],
+                    factors: [
+                        { label: "Value", value: 0.51 },
+                        { label: "Momentum", value: 0.33 },
+                        { label: "Quality", value: 0.22 },
+                        { label: "Low Vol", value: -0.1 },
+                        { label: "Size", value: 0.19 },
+                    ],
+                    cash: [
+                        { day: "T+0", inflow: 8.0, outflow: 6.0 },
+                        { day: "T+1", inflow: 2.0, outflow: 9.0 },
+                        { day: "T+2", inflow: 11.0, outflow: 4.0 },
+                        { day: "T+3", inflow: 3.0, outflow: 7.0 },
+                        { day: "T+4", inflow: 5.0, outflow: 3.0 },
+                        { day: "T+5", inflow: 4.0, outflow: 8.0 },
+                        { day: "T+6", inflow: 1.0, outflow: 2.0 },
+                    ],
+                    pilots: [
+                        {
+                            id: "PF7",
+                            name: "Multi-Strategy Pilot",
+                            strategy: "Multi-Strategy",
+                            aum: 75,
+                            ytd: 7.2,
+                            since: 16.1,
+                            pm: "E. Rossi",
+                        },
+                        {
+                            id: "PF8",
+                            name: "Tail Risk Pilot",
+                            strategy: "Tail Hedging",
+                            aum: 30,
+                            ytd: 1.8,
+                            since: 4.9,
+                            pm: "N. Haddad",
+                        },
+                        {
+                            id: "PF9",
+                            name: "Quant Macro Pilot",
+                            strategy: "Quant Macro",
+                            aum: 55,
+                            ytd: 5.9,
+                            since: 12.3,
+                            pm: "T. Yamada",
+                        },
+                    ],
+                    signals: [
+                        {
+                            name: "Cross-Asset Momentum",
+                            score: 0.81,
+                            signal: "Overweight",
+                        },
+                        {
+                            name: "Credit Carry",
+                            score: 0.35,
+                            signal: "Neutral",
+                        },
+                        {
+                            name: "Volatility Carry",
+                            score: 0.67,
+                            signal: "Overweight",
+                        },
+                        {
+                            name: "FX Trend",
+                            score: -0.42,
+                            signal: "Underweight",
+                        },
+                    ],
+                },
+            };
+
+            /* =========================================================
+   STATE
+   ========================================================= */
+            let currentUser = "pm";
+            let currentId = "GB";
+            let currentData = DATA[currentId];
+            let lastProposal = null;
+            let currentPilot = null;
+            let currentWorkspace = "construction";
+
+            /* =========================================================
+   HELPERS
+   ========================================================= */
+            function can(action) {
+                const p = USERS[currentUser].permissions;
+                return p.includes("*") || p.includes(action);
+            }
+            function hasWorkspace(ws) {
+                return USERS[currentUser].workspaces.includes(ws);
+            }
+            function requirePermission(action, label) {
+                if (can(action)) return true;
+                showToast(
+                    `Permission denied: ${USERS[currentUser].role} cannot ${label}.`,
+                );
+                logEvent("permission:denied", {
+                    user: USERS[currentUser].role,
+                    action,
+                    label,
+                });
+                return false;
+            }
+            function showToast(msg) {
+                const t = document.getElementById("toast");
+                t.textContent = msg;
+                t.classList.add("show");
+                clearTimeout(t._timer);
+                t._timer = setTimeout(() => t.classList.remove("show"), 3200);
+            }
+            function pct(v) {
+                return `${v.toFixed(1)}%`;
+            }
+            function money(v) {
+                return v >= 1000
+                    ? `$${(v / 1000).toFixed(2)}B`
+                    : `$${v.toFixed(0)}M`;
+            }
+            function escapeHtml(s) {
+                return String(s).replace(
+                    /[&<>"']/g,
+                    (c) =>
+                        ({
+                            "&": "&amp;",
+                            "<": "&lt;",
+                            ">": "&gt;",
+                            '"': "&quot;",
+                            "'": "&#39;",
+                        })[c],
+                );
+            }
+
+            /* =========================================================
+   EVENT BUS
+   ========================================================= */
+            const bus = {
+                listeners: new Map(),
+                on(topic, handler) {
+                    if (!this.listeners.has(topic))
+                        this.listeners.set(topic, []);
+                    this.listeners.get(topic).push(handler);
+                },
+                emit(topic, payload) {
+                    logEvent(topic, payload);
+                    const arr = this.listeners.get(topic);
+                    if (arr) arr.slice().forEach((fn) => fn(payload));
+                },
+            };
+
+            function logEvent(topic, payload) {
+                const body = document.getElementById("event-log-body");
+                if (!body) return;
+                const div = document.createElement("div");
+                div.className = "evt";
+                const time = new Date().toLocaleTimeString("en-GB", {
+                    hour12: false,
+                });
+                let summary;
+                try {
+                    summary = JSON.stringify(payload);
+                } catch {
+                    summary = String(payload);
+                }
+                if (summary.length > 170) summary = summary.slice(0, 167) + "…";
+                const role = USERS[currentUser].badge;
+                div.innerHTML = `<span class="time">${time}</span><span class="topic">${escapeHtml(topic)}</span><span class="payload">[${role}] ${escapeHtml(summary)}</span>`;
+                body.appendChild(div);
+                body.scrollTop = body.scrollHeight;
+                while (body.children.length > 90)
+                    body.removeChild(body.firstChild);
+            }
+
+            /* =========================================================
+   NAV FILTERING BY WORKSPACE ENTITLEMENT
+   ========================================================= */
+            const wsTitles = {
+                construction: "Portfolio Construction",
+                risk: "Risk Budgeting",
+                mandates: "Mandates & Compliance",
+                rebalance: "Rebalancing",
+                quant: "Quant Strategies",
+                cash: "Cash & Liquidity",
+                pilot: "Pilot Funds & PM Performance",
+            };
+
+            function applyWorkspaceEntitlements() {
+                const allowed = USERS[currentUser].workspaces;
+                document.querySelectorAll("#nav button").forEach((btn) => {
+                    const ws = btn.dataset.ws;
+                    const ok = allowed.includes(ws);
+                    btn.classList.toggle("hidden", !ok);
+                    if (!ok) btn.classList.remove("active");
+                });
+                // if current workspace is not allowed, jump to first allowed
+                if (!allowed.includes(currentWorkspace)) {
+                    currentWorkspace = allowed[0];
+                }
+                document.querySelectorAll("#nav button").forEach((btn) => {
+                    btn.classList.toggle(
+                        "active",
+                        btn.dataset.ws === currentWorkspace,
+                    );
+                });
+                document.querySelectorAll(".workspace-panel").forEach((p) => {
+                    p.classList.toggle(
+                        "active",
+                        p.dataset.ws === currentWorkspace,
+                    );
+                });
+                document.getElementById("ws-title").textContent =
+                    wsTitles[currentWorkspace] || currentWorkspace;
+            }
+
+            document.querySelectorAll("#nav button").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const ws = btn.dataset.ws;
+                    if (!hasWorkspace(ws)) {
+                        requirePermission(
+                            "accessWorkspace",
+                            "open that workspace",
+                        );
+                        return;
+                    }
+                    currentWorkspace = ws;
+                    applyWorkspaceEntitlements();
+                });
+            });
+
+            /* =========================================================
+   USER SWITCHING
+   ========================================================= */
+            const userSelect = document.getElementById("user-select");
+            userSelect.addEventListener("change", (e) => {
+                currentUser = e.target.value;
+                refreshRoleUI();
+                applyWorkspaceEntitlements();
+                renderAllForPortfolio();
+                if (lastProposal) bus.emit("rebalance:proposed", lastProposal);
+            });
+
+            function refreshRoleUI() {
+                const u = USERS[currentUser];
+                const badge = document.getElementById("role-badge");
+                badge.textContent = u.badge;
+                badge.className = `role-badge ${u.badgeClass}`;
+                document.getElementById("sidebar-role").textContent =
+                    `${u.name} · ${u.role}`;
+
+                const hidden = ALL_WORKSPACES.filter(
+                    (w) => !u.workspaces.includes(w),
+                );
+                const hiddenLabels = hidden.map((w) => wsTitles[w]).join(", ");
+
+                document.getElementById("role-banner").innerHTML = `
+    <strong>${u.name}</strong> — ${u.role} · <span class="mono">${u.accessLevel}</span>
+    <span>✅ ${u.canDo}</span>
+    <span class="restrictions">⛔ ${u.cannotDo}</span>
+    <span class="workspaces-note">${hidden.length ? `Hidden workspaces: ${hiddenLabels}` : "All workspaces visible"}</span>`;
+            }
+
+            /* =========================================================
+   PORTFOLIO SELECT
+   ========================================================= */
+            const portfolioSelect = document.getElementById("global-portfolio");
+            portfolioSelect.addEventListener("change", (e) => {
+                bus.emit("portfolio:selected", { id: e.target.value });
+            });
+            bus.on("portfolio:selected", ({ id }) => {
+                if (!DATA[id]) return;
+                currentId = id;
+                currentData = DATA[id];
+                portfolioSelect.value = id;
+                lastProposal = null;
+                document.getElementById("proposal-panel").innerHTML =
+                    '<div class="empty">No proposal yet. Run a discretionary or model-driven rebalance.</div>';
+                renderAllForPortfolio();
+            });
+
+            /* =========================================================
+   WIDGET RENDERERS
+   ========================================================= */
+            function renderDonut() {
+                const acs = currentData.assetClasses;
+                let acc = 0;
+                const stops = acs.map((ac) => {
+                    const start = acc;
+                    acc += ac.current;
+                    return `${ac.color} ${start}% ${acc}%`;
+                });
+                document.getElementById("allocation-donut").style.background =
+                    `conic-gradient(${stops.join(",")})`;
+                document.getElementById("donut-aum").textContent = money(
+                    currentData.aum,
+                );
+
+                document.getElementById("allocation-legend").innerHTML = acs
+                    .map(
+                        (ac) => `
+    <div class="row">
+      <span class="swatch" style="background:${ac.color}"></span>
+      <span>${ac.label}</span>
+      <span class="val">${pct(ac.current)}</span>
+      <span class="badge ${Math.abs(ac.current - ac.target) > 3 ? "warn" : "ok"}">${ac.current > ac.target ? "+" : ""}${(ac.current - ac.target).toFixed(1)}</span>
+    </div>`,
+                    )
+                    .join("");
+            }
+
+            function renderFactors() {
+                document.getElementById("factor-exposure").innerHTML =
+                    currentData.factors
+                        .map((f) => {
+                            const width = Math.max(4, Math.abs(f.value) * 100);
+                            const color =
+                                f.value >= 0 ? "var(--accent)" : "var(--red)";
+                            return `<div style="margin-bottom:9px;">
+      <div class="row" style="justify-content:space-between;margin-bottom:3px;">
+        <span class="small">${f.label}</span><span class="small mono">${f.value >= 0 ? "+" : ""}${f.value.toFixed(2)}</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${width}%;background:${color}"></div></div>
+    </div>`;
+                        })
+                        .join("");
+            }
+
+            function renderHoldings() {
+                document.getElementById("holdings-table").innerHTML = `<table>
+    <thead><tr><th>Position</th><th>Ticker</th><th>Weight</th><th>Value</th><th>Sector</th></tr></thead>
+    <tbody>${currentData.holdings
+        .map(
+            (h) => `
+      <tr><td>${h.name}</td><td class="mono">${h.ticker}</td><td>${pct(h.weight)}</td><td>${money(h.value)}</td><td>${h.sector}</td></tr>`,
+        )
+        .join("")}</tbody></table>`;
+            }
+
+            function renderRiskSliders() {
+                const editable = can("editRiskBudget");
+                const el = document.getElementById("risk-sliders");
+                el.innerHTML = currentData.assetClasses
+                    .map(
+                        (ac) => `
+    <div class="slider-row">
+      <span>${ac.label}</span>
+      <input type="range" min="0" max="60" step="1" value="${ac.riskBudget}" data-key="${ac.key}" ${editable ? "" : "disabled"}>
+      <span class="mono" style="text-align:right;">${ac.riskBudget}%</span>
+    </div>`,
+                    )
+                    .join("");
+
+                document.getElementById("risk-lock-hint").textContent = editable
+                    ? USERS[currentUser].role === "Portfolio Manager"
+                        ? "PM can edit risk budgets directly."
+                        : "Analyst can propose risk-budget changes; approval still required."
+                    : "Read-only: compliance/audit cannot edit risk budgets.";
+
+                if (editable) {
+                    el.querySelectorAll("input[type=range]").forEach((inp) => {
+                        inp.addEventListener("input", () => {
+                            const key = inp.dataset.key;
+                            const ac = currentData.assetClasses.find(
+                                (a) => a.key === key,
+                            );
+                            ac.riskBudget = Number(inp.value);
+                            inp.nextElementSibling.textContent = `${ac.riskBudget}%`;
+                            const total = currentData.assetClasses.reduce(
+                                (s, a) => s + a.riskBudget,
+                                0,
+                            );
+                            const totalEl =
+                                document.getElementById("risk-total");
+                            totalEl.textContent = `${total}%`;
+                            totalEl.style.color =
+                                total === 100 ? "var(--green)" : "var(--amber)";
+                            bus.emit("risk:budgetUpdated", {
+                                assetKey: key,
+                                budgets: currentData.assetClasses.map((a) => ({
+                                    key: a.key,
+                                    label: a.label,
+                                    value: a.riskBudget,
+                                })),
+                                total,
+                            });
+                        });
+                    });
+                }
+
+                const total = currentData.assetClasses.reduce(
+                    (s, a) => s + a.riskBudget,
+                    0,
+                );
+                const totalEl = document.getElementById("risk-total");
+                totalEl.textContent = `${total}%`;
+                totalEl.style.color =
+                    total === 100 ? "var(--green)" : "var(--amber)";
+            }
+
+            function renderRiskContribution() {
+                const el = document.getElementById("risk-contribution");
+                const max = Math.max(
+                    ...currentData.assetClasses.map((a) => a.riskContrib),
+                    1,
+                );
+                el.innerHTML = currentData.assetClasses
+                    .map(
+                        (ac) => `
+    <div style="margin-bottom:11px;">
+      <div class="row" style="justify-content:space-between;margin-bottom:3px;">
+        <span class="small">${ac.label}</span><span class="small mono">${ac.riskContrib}% of risk</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(ac.riskContrib / max) * 100}%;background:${ac.color}"></div></div>
+    </div>`,
+                    )
+                    .join("");
+            }
+            bus.on("risk:budgetUpdated", () => {
+                const totalBudget =
+                    currentData.assetClasses.reduce(
+                        (s, a) => s + a.riskBudget,
+                        0,
+                    ) || 1;
+                currentData.assetClasses.forEach((ac) => {
+                    const base =
+                        ac.key === "equity"
+                            ? 1.35
+                            : ac.key === "fi"
+                              ? 0.72
+                              : ac.key === "credit"
+                                ? 0.8
+                                : ac.key === "alt"
+                                  ? 0.6
+                                  : 0.4;
+                    ac.riskContrib = Math.round(
+                        (ac.riskBudget / totalBudget) * 100 * base,
+                    );
+                });
+                renderRiskContribution();
+                renderGuardrails();
+            });
+
+            function renderGuardrails() {
+                const el = document.getElementById("guardrail-monitor");
+                const total = currentData.assetClasses.reduce(
+                    (s, a) => s + a.riskBudget,
+                    0,
+                );
+                const rows = currentData.assetClasses
+                    .map((ac) => {
+                        const maxBudget =
+                            ac.key === "equity"
+                                ? 50
+                                : ac.key === "fi"
+                                  ? 40
+                                  : 30;
+                        const ok = ac.riskBudget <= maxBudget;
+                        return `<tr>
+      <td>${ac.label}</td><td>${ac.riskBudget}%</td><td>${maxBudget}%</td>
+      <td><span class="badge ${ok ? "ok" : "fail"}">${ok ? "PASS" : "BREACH"}</span></td></tr>`;
+                    })
+                    .join("");
+                el.innerHTML = `<div class="metric"><span>Total risk budget</span>
+    <strong style="color:${total === 100 ? "var(--green)" : "var(--amber)"}">${total}% ${total === 100 ? "— fully allocated" : "— not equal to 100%"}</strong></div>
+    <table style="margin-top:7px;"><thead><tr><th>Asset class</th><th>Budget</th><th>Guardrail</th><th>Status</th></tr></thead>
+    <tbody>${rows}</tbody></table>`;
+            }
+
+            function renderMandate() {
+                const d = currentData;
+                document.getElementById("mandate-card").innerHTML = `
+    <div class="metric"><span>Mandate</span><strong>${d.mandate}</strong></div>
+    <div class="metric"><span>Benchmark</span><strong>${d.benchmark}</strong></div>
+    <div class="metric"><span>AUM</span><strong>${money(d.aum)}</strong></div>
+    <div class="metric"><span>Max single asset</span><strong>${d.maxSingleAsset}%</strong></div>
+    <div class="metric"><span>Max turnover</span><strong>${d.maxTurnover}%</strong></div>
+    <div class="metric"><span>Min cash</span><strong>${d.minCash}%</strong></div>
+    <div class="divider"></div>
+    <p class="small muted">The PM uses discretion within the active-risk budget and guardrails. Board sets total risk; PM allocates within it.</p>`;
+            }
+
+            function renderCompliance() {
+                const el = document.getElementById("compliance-checklist");
+                const alert = document.getElementById("compliance-alert");
+                const d = currentData;
+                const checks = [];
+
+                const maxWeight = Math.max(
+                    ...d.assetClasses.map((a) => a.current),
+                );
+                checks.push({
+                    name: "Single-asset concentration",
+                    detail: `Max current ${pct(maxWeight)} vs limit ${d.maxSingleAsset}%`,
+                    ok: maxWeight <= d.maxSingleAsset,
+                });
+
+                const totalRisk = d.assetClasses.reduce(
+                    (s, a) => s + a.riskBudget,
+                    0,
+                );
+                checks.push({
+                    name: "Risk budget fully allocated",
+                    detail: `Total ${totalRisk}%`,
+                    ok: totalRisk === 100,
+                });
+
+                const cash = d.assetClasses.find((a) => a.key === "cash");
+                checks.push({
+                    name: "Minimum cash buffer",
+                    detail: `${pct(cash.current)} vs minimum ${d.minCash}%`,
+                    ok: cash.current >= d.minCash,
+                });
+
+                if (lastProposal) {
+                    checks.push({
+                        name: "Rebalance turnover",
+                        detail: `${pct(lastProposal.turnoverPct)} vs limit ${d.maxTurnover}%`,
+                        ok: lastProposal.turnoverPct <= d.maxTurnover,
+                    });
+                    checks.push({
+                        name: "Proposal source",
+                        detail:
+                            lastProposal.source === "model"
+                                ? `Model: ${lastProposal.model}`
+                                : lastProposal.source,
+                        ok: true,
+                    });
+                } else {
+                    checks.push({
+                        name: "Rebalance proposal",
+                        detail: "No proposal pending",
+                        ok: true,
+                    });
+                }
+
+                const failed = checks.filter((c) => !c.ok);
+                alert.className =
+                    "alert-banner" + (failed.length ? " show" : "");
+                alert.textContent = failed.length
+                    ? `Compliance attention: ${failed.map((f) => f.name).join("; ")}`
+                    : "";
+
+                el.innerHTML = `<table>
+    <thead><tr><th>Check</th><th>Detail</th><th>Status</th></tr></thead>
+    <tbody>${checks
+        .map(
+            (
+                c,
+            ) => `<tr><td>${c.name}</td><td class="small muted">${c.detail}</td>
+      <td><span class="badge ${c.ok ? "ok" : "fail"}">${c.ok ? "PASS" : "FAIL"}</span></td></tr>`,
+        )
+        .join("")}</tbody></table>`;
+            }
+
+            function renderDrift() {
+                const rows = currentData.assetClasses
+                    .map((ac) => {
+                        const drift = ac.current - ac.target;
+                        const over = Math.abs(drift) > 2;
+                        return `<tr><td>${ac.label}</td><td>${pct(ac.target)}</td><td>${pct(ac.current)}</td>
+      <td style="color:${over ? "var(--amber)" : "var(--muted)"}">${drift >= 0 ? "+" : ""}${drift.toFixed(1)}%</td>
+      <td><span class="badge ${over ? "warn" : "ok"}">${over ? "Outside band" : "Within band"}</span></td></tr>`;
+                    })
+                    .join("");
+                document.getElementById("drift-monitor").innerHTML = `<table>
+    <thead><tr><th>Asset class</th><th>Target</th><th>Current</th><th>Drift</th><th>Band (±2%)</th></tr></thead>
+    <tbody>${rows}</tbody></table>`;
+            }
+
+            function renderSignals() {
+                document.getElementById("signal-panel").innerHTML = `<table>
+    <thead><tr><th>Signal</th><th>Score</th><th>Stance</th></tr></thead>
+    <tbody>${currentData.signals
+        .map(
+            (s) => `
+      <tr><td>${s.name}</td><td class="mono">${s.score >= 0 ? "+" : ""}${s.score.toFixed(2)}</td>
+      <td><span class="badge ${s.signal === "Overweight" ? "ok" : s.signal === "Underweight" ? "fail" : "info"}">${s.signal}</span></td></tr>`,
+        )
+        .join("")}</tbody></table>`;
+            }
+
+            function renderCash() {
+                const editable = can("stressCash");
+                const rows = currentData.cash
+                    .map((r) => {
+                        const net = r.inflow - r.outflow;
+                        return `<tr><td>${r.day}</td><td>${r.inflow.toFixed(1)}</td><td>${r.outflow.toFixed(1)}</td>
+      <td style="color:${net >= 0 ? "var(--green)" : "var(--red)"}">${net >= 0 ? "+" : ""}${net.toFixed(1)}</td></tr>`;
+                    })
+                    .join("");
+
+                document.getElementById("cash-forecast").innerHTML = `<table>
+    <thead><tr><th>Day</th><th>Inflow ($M)</th><th>Outflow ($M)</th><th>Net ($M)</th></tr></thead>
+    <tbody>${rows}</tbody></table>
+    <div class="row" style="margin-top:9px;">
+      <button class="btn secondary small" id="btn-stress-cash" ${editable ? "" : "disabled"}>Stress ±20%</button>
+      <span class="small muted" id="cash-stress-label"></span>
+    </div>`;
+
+                if (editable) {
+                    document
+                        .getElementById("btn-stress-cash")
+                        .addEventListener("click", () => {
+                            if (
+                                !requirePermission(
+                                    "stressCash",
+                                    "stress the cash forecast",
+                                )
+                            )
+                                return;
+                            const stressed = currentData.cash.map((r) => ({
+                                day: r.day,
+                                inflow: r.inflow * 0.8,
+                                outflow: r.outflow * 1.2,
+                            }));
+                            bus.emit("cash:forecast", {
+                                rows: stressed,
+                                stressed: true,
+                            });
+                        });
+                } else {
+                    document.getElementById("btn-stress-cash").title =
+                        "Read-only role: cannot stress cash";
+                }
+
+                bus.emit("cash:forecast", {
+                    rows: currentData.cash,
+                    stressed: false,
+                });
+            }
+
+            bus.on("cash:forecast", ({ rows, stressed }) => {
+                const el = document.getElementById("liquidity-ladder");
+                const t0 = rows
+                    .filter((r) => r.day === "T+0")
+                    .reduce((s, r) => s + (r.inflow - r.outflow), 0);
+                const short = rows
+                    .filter((r) => ["T+1", "T+2"].includes(r.day))
+                    .reduce((s, r) => s + (r.inflow - r.outflow), 0);
+                const medium = rows
+                    .filter((r) => ["T+3", "T+4"].includes(r.day))
+                    .reduce((s, r) => s + (r.inflow - r.outflow), 0);
+                const long = rows
+                    .filter((r) => ["T+5", "T+6"].includes(r.day))
+                    .reduce((s, r) => s + (r.inflow - r.outflow), 0);
+                const buckets = [
+                    { label: "T+0", value: t0, color: "var(--green)" },
+                    { label: "T+1–2", value: short, color: "var(--accent)" },
+                    { label: "T+3–4", value: medium, color: "var(--amber)" },
+                    { label: "T+5–6", value: long, color: "var(--slate)" },
+                ];
+                const max = Math.max(
+                    ...buckets.map((b) => Math.abs(b.value)),
+                    1,
+                );
+                el.innerHTML =
+                    (stressed
+                        ? '<div class="badge warn" style="margin-bottom:7px;">Stressed scenario</div>'
+                        : "") +
+                    buckets
+                        .map(
+                            (b) => `
+      <div style="margin-bottom:9px;">
+        <div class="row" style="justify-content:space-between;margin-bottom:3px;">
+          <span class="small">${b.label}</span><span class="small mono">${b.value >= 0 ? "+" : ""}${b.value.toFixed(1)} $M</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${(Math.abs(b.value) / max) * 100}%;background:${b.color}"></div></div>
+      </div>`,
+                        )
+                        .join("");
+            });
+
+            function renderPilots() {
+                const canSelect = can("selectPilot");
+                const el = document.getElementById("pilot-table");
+                el.innerHTML = `<table>
+    <thead><tr><th>Fund</th><th>Strategy</th><th>AUM ($M)</th><th>YTD</th><th>Since inception</th><th>PM</th><th></th></tr></thead>
+    <tbody>${currentData.pilots
+        .map(
+            (p) => `
+      <tr><td>${p.name}</td><td>${p.strategy}</td><td>${p.aum}</td>
+      <td>${p.ytd >= 0 ? "+" : ""}${p.ytd.toFixed(1)}%</td><td>${p.since >= 0 ? "+" : ""}${p.since.toFixed(1)}%</td>
+      <td>${p.pm}</td>
+      <td><button class="btn small secondary" data-pilot="${p.id}" ${canSelect ? "" : "disabled"} title="${canSelect ? "Select pilot fund" : "Restricted: PM compensation linkage"}">Select</button></td></tr>`,
+        )
+        .join("")}</tbody></table>`;
+
+                if (canSelect) {
+                    el.querySelectorAll("button[data-pilot]").forEach((btn) => {
+                        btn.addEventListener("click", () => {
+                            if (
+                                !requirePermission(
+                                    "selectPilot",
+                                    "select a pilot fund",
+                                )
+                            )
+                                return;
+                            const fund = currentData.pilots.find(
+                                (p) => p.id === btn.dataset.pilot,
+                            );
+                            bus.emit("pilot:selected", fund);
+                        });
+                    });
+                    if (currentPilot) renderPmScorecard(currentPilot);
+                } else {
+                    document.getElementById("pm-scorecard").innerHTML =
+                        '<div class="empty">Restricted: pilot-fund selection and PM compensation linkage are not available to this role.</div>';
+                }
+            }
+
+            function renderPmScorecard(fund) {
+                const perfScore = Math.min(
+                    100,
+                    Math.max(0, 50 + fund.ytd * 5 + fund.since * 1.5),
+                );
+                document.getElementById("pm-scorecard").innerHTML = `
+    <div class="metric"><span>Fund</span><strong>${fund.name}</strong></div>
+    <div class="metric"><span>PM</span><strong>${fund.pm}</strong></div>
+    <div class="metric"><span>Strategy</span><strong>${fund.strategy}</strong></div>
+    <div class="divider"></div>
+    <div class="metric"><span>Performance score</span><strong>${perfScore.toFixed(0)} / 100</strong></div>
+    <div class="bar-track" style="margin:5px 0 11px;"><div class="bar-fill" style="width:${perfScore}%;background:var(--green)"></div></div>
+    <div class="metric"><span>Bonus factor — performance</span><strong>70%</strong></div>
+    <div class="metric"><span>Bonus factor — firm profit</span><strong>20%</strong></div>
+    <div class="metric"><span>Bonus factor — conduct</span><strong>10%</strong></div>
+    <p class="small muted" style="margin-top:9px;">Sensitive HR/comp data. Only PM role can view this linkage.</p>`;
+            }
+
+            bus.on("pilot:selected", (fund) => {
+                if (!can("selectPilot")) return;
+                currentPilot = fund;
+                renderPmScorecard(fund);
+            });
+
+            /* =========================================================
+   REBALANCE LOGIC
+   ========================================================= */
+            function generateOrders(source, model) {
+                const orders = currentData.assetClasses
+                    .filter((ac) => Math.abs(ac.current - ac.target) > 0.5)
+                    .map((ac) => ({
+                        asset: ac.key,
+                        label: ac.label,
+                        action: ac.current > ac.target ? "SELL" : "BUY",
+                        weightDelta: ac.current - ac.target,
+                        notional:
+                            (Math.abs(ac.current - ac.target) / 100) *
+                            currentData.aum,
+                    }));
+                const turnoverPct =
+                    (orders.reduce((s, o) => s + o.notional, 0) /
+                        currentData.aum) *
+                    100;
+                const proposal = {
+                    id: Date.now(),
+                    source,
+                    model: model || null,
+                    orders,
+                    turnoverPct,
+                };
+                lastProposal = proposal;
+                bus.emit("rebalance:proposed", proposal);
+                return proposal;
+            }
+
+            document
+                .getElementById("btn-discretionary")
+                .addEventListener("click", () => {
+                    if (
+                        !requirePermission(
+                            "generateDiscretionary",
+                            "run a discretionary rebalance",
+                        )
+                    )
+                        return;
+                    const p = generateOrders("discretionary");
+                    document.getElementById("discretionary-result").innerHTML =
+                        `<span class="badge info">proposal published</span> ${p.orders.length} orders · turnover ${pct(p.turnoverPct)}`;
+                });
+
+            document
+                .getElementById("btn-model")
+                .addEventListener("click", () => {
+                    if (
+                        !requirePermission(
+                            "generateModel",
+                            "run a model-driven rebalance",
+                        )
+                    )
+                        return;
+                    const model = document.getElementById("model-select").value;
+                    const p = generateOrders("model", model);
+                    document.getElementById("model-result").innerHTML =
+                        `<span class="badge info">${model}</span> ${p.orders.length} orders · turnover ${pct(p.turnoverPct)}`;
+                });
+
+            document
+                .getElementById("btn-systematic")
+                .addEventListener("click", () => {
+                    if (
+                        !requirePermission(
+                            "generateSystematic",
+                            "apply the systematic overlay",
+                        )
+                    )
+                        return;
+                    const p = generateOrders("model", "Systematic overlay");
+                    document.getElementById("systematic-result").innerHTML =
+                        `<span class="badge info">systematic overlay</span> ${p.orders.length} orders · turnover ${pct(p.turnoverPct)}`;
+                });
+
+            bus.on("rebalance:proposed", (p) => {
+                lastProposal = p;
+                const canApprove = can("approveRebalance");
+                const el = document.getElementById("proposal-panel");
+                const orderRows = p.orders
+                    .map(
+                        (o) => `
+    <tr><td>${o.label}</td>
+    <td><span class="badge ${o.action === "BUY" ? "ok" : "fail"}">${o.action}</span></td>
+    <td>${pct(Math.abs(o.weightDelta))}</td><td>${money(o.notional)}</td></tr>`,
+                    )
+                    .join("");
+
+                el.innerHTML = `
+    <div class="row" style="margin-bottom:9px;">
+      <span class="badge info">${p.source === "model" ? `Model: ${p.model}` : "Discretionary"}</span>
+      <span class="small muted">Turnover ${pct(p.turnoverPct)} · ${p.orders.length} orders</span>
+      <span style="flex:1"></span>
+      <button class="btn green small" id="btn-approve" ${canApprove ? "" : "disabled"}
+        title="${canApprove ? "Approve and apply proposal" : "Segregation of duties: this role cannot approve rebalances"}">
+        Approve proposal
+      </button>
+    </div>
+    <table><thead><tr><th>Asset</th><th>Action</th><th>Weight Δ</th><th>Notional</th></tr></thead>
+    <tbody>${orderRows}</tbody></table>
+    <p class="small muted" style="margin-top:8px;">${
+        canApprove
+            ? "Approval will apply the orders to demo state and publish rebalance:approved."
+            : "⛔ Read-only on approval: this role can view the proposal but cannot approve it."
+    }</p>`;
+
+                const approveBtn = document.getElementById("btn-approve");
+                if (approveBtn && canApprove) {
+                    approveBtn.addEventListener("click", () => {
+                        if (
+                            !requirePermission(
+                                "approveRebalance",
+                                "approve this rebalance",
+                            )
+                        )
+                            return;
+                        bus.emit("rebalance:approved", {
+                            orders: p.orders,
+                            source: p.source,
+                        });
+                    });
+                }
+                renderCompliance();
+            });
+
+            bus.on("rebalance:approved", ({ orders }) => {
+                currentData.assetClasses.forEach((ac) => {
+                    const order = orders.find((o) => o.asset === ac.key);
+                    if (order)
+                        ac.current = Number(
+                            (ac.current - order.weightDelta).toFixed(1),
+                        );
+                });
+                renderDrift();
+                renderDonut();
+                renderHoldings();
+                renderCompliance();
+                document.getElementById("proposal-panel").innerHTML =
+                    `<div class="badge ok" style="margin-bottom:7px;">Proposal approved and applied to demo state</div>
+     <p class="small muted">Drift monitor, allocation donut, and holdings table updated via rebalance:approved.</p>`;
+            });
+
+            /* =========================================================
+   BOOTSTRAP
+   ========================================================= */
+            function renderAllForPortfolio() {
+                renderDonut();
+                renderFactors();
+                renderHoldings();
+                renderRiskSliders();
+                renderRiskContribution();
+                renderGuardrails();
+                renderMandate();
+                renderCompliance();
+                renderDrift();
+                renderSignals();
+                renderCash();
+                renderPilots();
+            }
+
+            document
+                .getElementById("clear-log")
+                .addEventListener("click", () => {
+                    document.getElementById("event-log-body").innerHTML = "";
+                });
+
+            refreshRoleUI();
+            applyWorkspaceEntitlements();
+            renderAllForPortfolio();
+            bus.emit("portfolio:selected", {
+                id: "GB",
+                name: "Global Balanced",
+            });
+        </script>
+    </body>
+</html>

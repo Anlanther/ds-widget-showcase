@@ -5,15 +5,11 @@ The domain list is defined in `tools/projects/domains/domain-groups.mjs`, and pr
 Domains label ownership only: they never grant permissions, restrict widget placement or classify consumers.
 Placement and onboarding rules live in [domain-onboarding.md](./domain-onboarding.md), and project records, tags and review rules live in [domain-ownership.md](./domain-ownership.md).
 
-`systematic-investing` is not a separate domain; quantitative strategies and model-driven rebalancing belong to `portfolio-management`.
 Workplace pension scheme administration is part of `investor-servicing`.
 
 | Domain                           | Work it owns                                                                                                                                   |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `core`                           | Showcase host, generic filters and widget shells, common interop, shared toolkit, platform administration and development examples             |
-| `investment-research`            | Research capture, credit and equity analysis, ratings and research discovery                                                                   |
-| `portfolio-management`           | Portfolio construction, mandates, portfolio risk, discretionary and model-driven rebalancing, quantitative strategies and investment-side cash |
-| `trading-execution`              | Order management, execution, allocations, trade capture and pre-trade checks                                                                   |
 | `asset-servicing`                | Post-trade servicing and operational reference data                                                                                            |
 | `investor-servicing`             | Transfer agency, investor accounts and servicing, workplace pension administration, contributions, pension payroll and benefit calculations    |
 | `advisory-guidance`              | Advisor workstation, suitability and risk profiling and guided investment journeys                                                             |

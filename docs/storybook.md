@@ -31,7 +31,7 @@ Do not install `@storybook/addon-actions`; the published package is an empty stu
 `libs/design-system/ui/.storybook/tsconfig.json` includes the matching TypeScript files, including widget story mocks under `storybook/`.
 The Sass include path `libs/design-system/styles/scss` is configured on the `storybook` and `build-storybook` targets, and `preview.scss` includes the shared `ds.base-reset` alongside the Storybook body styles.
 The preview registers `provideDesignSystem({ density: "md" })` and mobile viewport presets for checking compact layouts.
-Widget stories need no backend or Module Federation loader: import the widget component directly, let root-provided services such as `OrderService`, `InteropService`, `HostCommandService`, and `WidgetStateService` run in memory, and remember that `WidgetStateService` is session-only without a host persistence handler.
+Widget stories need no backend or Module Federation loader: import the widget component directly, let root-provided services such as `CoreDemoService`, `InteropService`, `HostCommandService`, and `WidgetStateService` run in memory, and remember that `WidgetStateService` is session-only without a host persistence handler.
 Use `applicationConfig` in a story when a widget needs a provider override or a widget-specific mock service.
 
 ## Story conventions

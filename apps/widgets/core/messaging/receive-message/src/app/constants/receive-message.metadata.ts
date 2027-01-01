@@ -12,7 +12,12 @@ export const RECEIVE_MESSAGE_WIDGET_METADATA: WidgetMetadata = {
     defaultCols: 4,
     defaultRows: 5,
     publishes: [],
-    subscribes: ["message.info", "message.warning", "message.alert"],
+    subscribes: [
+        "message.info",
+        "message.warning",
+        "message.alert",
+        "core.demo.v1",
+    ],
     hostContractRange: "^2.0.0",
     requiredSingletons: {
         "@angular/core": "~22.3.0",

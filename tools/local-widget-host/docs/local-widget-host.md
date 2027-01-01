@@ -72,8 +72,8 @@ Start the selected widget dev servers in a separate terminal:
 
 ```sh
 npm run serve:widgets -- --widgets=send-message,receive-message
-npm run serve:widgets -- --projects=issuer-research
-npm run serve:widgets -- --domains=investment-research
+npm run serve:widgets -- --projects=showcase-examples
+npm run serve:widgets -- --domains=core
 ```
 
 Run those commands in separate terminals for local development.
@@ -83,8 +83,8 @@ Showcase loads widget components and metadata from the gateway URLs at `http://l
 
 `local-widget-host:serve-widgets` starts every discovered widget when `--widgets`, `--projects` and `--domains` are all omitted.
 `--widgets=<names>` and the `LOCAL_WIDGETS` environment variable accept comma-separated widget directory names, relative nested paths such as `core/messaging/send-message`, Nx project names, container names or widget types.
-`--projects=<ids>` (also `--project=<id>`) and the `LOCAL_PROJECTS` environment variable accept comma-separated registered project IDs such as `issuer-research` and start every widget owned by those projects.
-`--domains=<ids>` (also `--domain=<id>`) and the `LOCAL_DOMAINS` environment variable accept comma-separated registered domain IDs such as `investment-research` and start every widget in those domains.
+`--projects=<ids>` (also `--project=<id>`) and the `LOCAL_PROJECTS` environment variable accept comma-separated registered project IDs such as `showcase-examples` and start every widget owned by those projects.
+`--domains=<ids>` (also `--domain=<id>`) and the `LOCAL_DOMAINS` environment variable accept comma-separated registered domain IDs such as `core` and start every widget in those domains.
 `--widgets=all`, `--projects=all` and `--domains=all` start every discovered widget.
 `curl http://localhost:4300/` lists the discovered widget names, ownership metadata and whether each dev server is available.
 The command uses Nx `serve` with `--excludeTaskDependencies` so it starts only the selected widget dev servers and does not start showcase.

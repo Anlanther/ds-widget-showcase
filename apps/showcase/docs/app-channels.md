@@ -42,7 +42,7 @@ The workspace ships three messaging widgets:
 - [message-logger](../../widgets/core/messaging/message-logger/docs/message-logger.md) subscribes to every message type and logs all messages received on the app channel.
 
 The seeded `core-dashboard` app places Showcase Console, Send Message, Receive Message, and Message Logger together in its `widget-showcase-interactions` workspace so they share an app channel.
-The `security-search`, `credit-ratings`, and `portfolio-exposure` widgets demonstrate the versioned `research.instrument-selected.v1` contract; `security-search` publishes the contract and the two subscribers resolve the identifier through `@research-service/research-service` and `@portfolio-service/portfolio-service`.
+The `core-grid` and `core-chart` widgets publish the versioned `core.demo.v1` structured contract as the reference shape for new widget messages, and the messaging widgets display it through the shared message catalog.
 
 ## Related decisions and code
 

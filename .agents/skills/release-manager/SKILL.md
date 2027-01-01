@@ -65,7 +65,7 @@ gh workflow run ci.yml --ref <branch> -f suite=all -F full=true
 gh workflow run ci.yml --ref <branch> -f suite=interop -F full=false
 gh workflow run manual-deploy-showcase.yml --ref <branch>
 gh workflow run manual-deploy-storybook.yml --ref <branch>
-gh workflow run manual-deploy-widgets.yml --ref <branch> -f domain=investment-research
+gh workflow run manual-deploy-widgets.yml --ref <branch> -f domain=core
 gh workflow run manual-deploy-widgets.yml --ref <branch> -f app=core-dashboard -f version=1.4.0 -f reason="Smoke deployment"
 ```
 

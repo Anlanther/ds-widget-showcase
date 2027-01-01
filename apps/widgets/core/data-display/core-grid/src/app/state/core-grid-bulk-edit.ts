@@ -1,4 +1,4 @@
-import type { OrderStatus } from "@order-service/order-service";
+import type { OrderStatus } from "@core-demo-service/core-demo-service";
 import { CORE_GRID_ORDER_STATUS_VALUES } from "../constants/core-grid.constants";
 import type {
     CoreGridBulkColumn,

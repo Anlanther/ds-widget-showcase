@@ -88,12 +88,12 @@ Use background terminal support when available; otherwise redirect output and de
 mkdir -p tmp/local-development
 NX_TUI=false nohup npm run serve:backend > tmp/local-development/backend.log 2>&1 < /dev/null &
 NX_TUI=false nohup npm run serve:gateway > tmp/local-development/gateway.log 2>&1 < /dev/null &
-NX_TUI=false nohup npm run serve:widgets -- --widgets=security-search,credit-ratings > tmp/local-development/widgets.log 2>&1 < /dev/null &
+NX_TUI=false nohup npm run serve:widgets -- --widgets=core-grid,core-chart > tmp/local-development/widgets.log 2>&1 < /dev/null &
 NX_TUI=false nohup npm run serve:showcase > tmp/local-development/showcase.log 2>&1 < /dev/null &
 ```
 
 Add `NX_DAEMON=false` to the commands when the Nx daemon cannot create sockets.
-Replace the widget selector with the selection from Step 2, for example `--projects=issuer-research`, `--domains=investment-research`, or the `npm run serve:widgets:<domain-or-project>` shortcut when it exists.
+Replace the widget selector with the selection from Step 2, for example `--projects=showcase-examples`, `--domains=core`, or the `npm run serve:widgets:<domain-or-project>` shortcut when it exists.
 The gateway serves only widgets whose dev server is reachable, so start widget dev servers before or alongside showcase.
 
 ### Zed tasks

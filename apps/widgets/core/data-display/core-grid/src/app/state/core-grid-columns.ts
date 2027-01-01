@@ -1,5 +1,5 @@
 import type { ColDef } from "ag-grid-community";
-import type { Order } from "@order-service/order-service";
+import type { Order } from "@core-demo-service/core-demo-service";
 import {
     DS_GRID_EDITABLE_CELL_CLASS,
     DS_GRID_EDITABLE_HEADER_CLASS,

@@ -28,26 +28,26 @@ Library builds use the `@nx/angular:package` executor and write output to `dist/
 The `date-service:node-build` target compiles a Node CommonJS entry to `dist/libs/date-service-node` for `.mjs` tooling, and `local-backend:serve` depends on it.
 `tools/date-service.mjs` builds it automatically when it is missing; rerun the target explicitly after changing date service sources.
 
-## order-service
+## core-demo-service
 
-`order-service` is published as the `@order-service/order-service` npm package and owned by the `order-execution` project under `trading-execution`, with `project:order-execution` and `domain:trading-execution` tags.
-It provides a shared `OrderService` with RxJS Observable mock order queries and status updates, and imports `HttpClient` from `@angular/common/http` through an optional injection for future backend integration.
-The `order-blotter` widget demonstrates it for the trading execution domain, while the existing `core-grid` and `core-chart` examples continue to consume it cross-domain.
+`core-demo-service` is published as the `@core-demo-service/core-demo-service` npm package and owned by the `showcase-examples` project under `core`, with `project:showcase-examples` and `domain:core` tags.
+It is the general reference implementation for future mock services: narrow public contracts, cold Observables, optional `HttpClient` injection, shared latency, fixture reset, failure simulation and singleton registration.
+It provides a shared `CoreDemoService` with RxJS Observable mock order queries and status updates, and it is consumed by `core-grid` and `core-chart`.
 `listOrdersPage()` filters and sorts the full fixture set before slicing the requested page and returning `{ rows, total }`, so server-paged grids never filter only the loaded page.
 `saveOrders()` validates and updates atomically, supports simulated failure without mutating fixtures, and returns a result on success.
 Service methods return cold Observables for use with `rxResource`, `resource()` with `firstValueFrom`, `toSignal`, and `HttpClient`, with shared 1 to 3 second simulated latency from `internal/mock-response.ts`, and in-memory mock order state is shared as a singleton through `tools/module-federation/shared.ts`.
 
 Key paths:
 
-- `libs/order-service/src/index.ts` - public API entry point.
-- `libs/order-service/src/lib/order-service.ts` - `OrderService` async mock methods and signals.
-- `libs/order-service/src/lib/order-service.types.ts` - public order, query, and status update types.
-- `libs/order-service/src/lib/internal/mock-orders.ts` - order fixture data.
-- `libs/order-service/src/lib/internal/mock-response.ts` - shared 1 to 3 second simulated latency helper.
-- `libs/order-service/docs/order-service.md` - API overview, HttpClient usage, and widget examples.
-- `tsconfig.base.json` - defines the `@order-service/order-service` path alias to `libs/order-service/src/index.ts`.
+- `libs/core-demo-service/src/index.ts` - public API entry point.
+- `libs/core-demo-service/src/lib/core-demo-service.ts` - `CoreDemoService` async mock methods and signals.
+- `libs/core-demo-service/src/lib/core-demo-service.types.ts` - public order, query, and status update types.
+- `libs/core-demo-service/src/lib/internal/mock-demo-orders.ts` - demo order fixture data.
+- `libs/core-demo-service/src/lib/internal/mock-response.ts` - shared 1 to 3 second simulated latency helper.
+- `libs/core-demo-service/docs/core-demo-service.md` - API overview, HttpClient usage, and widget examples.
+- `tsconfig.base.json` - defines the `@core-demo-service/core-demo-service` path alias to `libs/core-demo-service/src/index.ts`.
 
-Library builds use the `@nx/angular:package` executor and write output to `dist/libs/order-service`.
+Library builds use the `@nx/angular:package` executor and write output to `dist/libs/core-demo-service`.
 
 ## chat-service
 
@@ -85,40 +85,6 @@ Key paths:
 - `tsconfig.base.json` - defines the `@instrument-service/instrument-service` path alias to `libs/instrument-service/src/index.ts`.
 
 Library builds use the `@nx/angular:package` executor and write output to `dist/libs/instrument-service`.
-
-## research-service
-
-`research-service` is published as the `@research-service/research-service` npm package and tagged `project:issuer-research` and `domain:investment-research`.
-It provides the mock async `ResearchService` for credit ratings with cold Observables, a random 1 to 3 second simulated latency, optional `HttpClient` injection, fixture reset through `resetResearch()`, and shared singleton registration in `tools/module-federation/shared.ts`.
-
-Key paths:
-
-- `libs/research-service/src/index.ts` - public API entry point.
-- `libs/research-service/src/lib/research-service.ts` - `ResearchService` mock methods and signals.
-- `libs/research-service/src/lib/research-service.types.ts` - credit rating and outlook types.
-- `libs/research-service/src/lib/internal/mock-research.ts` - rating fixture data for pilot instruments.
-- `libs/research-service/src/lib/internal/mock-response.ts` - shared 1 to 3 second simulated latency helper.
-- `libs/research-service/docs/research-service.md` - API overview and widget usage.
-- `tsconfig.base.json` - defines the `@research-service/research-service` path alias.
-
-Library builds use the `@nx/angular:package` executor and write output to `dist/libs/research-service`.
-
-## portfolio-service
-
-`portfolio-service` is published as the `@portfolio-service/portfolio-service` npm package and tagged `project:portfolio-exposure` and `domain:portfolio-management`.
-It provides the mock async `PortfolioService` for exposure lookups with cold Observables, a random 1 to 3 second simulated latency, optional `HttpClient` injection, fixture reset through `resetPortfolios()`, and shared singleton registration in `tools/module-federation/shared.ts`.
-
-Key paths:
-
-- `libs/portfolio-service/src/index.ts` - public API entry point.
-- `libs/portfolio-service/src/lib/portfolio-service.ts` - `PortfolioService` mock methods and signals.
-- `libs/portfolio-service/src/lib/portfolio-service.types.ts` - portfolio exposure model.
-- `libs/portfolio-service/src/lib/internal/mock-portfolios.ts` - exposure fixture data for pilot instruments.
-- `libs/portfolio-service/src/lib/internal/mock-response.ts` - shared 1 to 3 second simulated latency helper.
-- `libs/portfolio-service/docs/portfolio-service.md` - API overview and widget usage.
-- `tsconfig.base.json` - defines the `@portfolio-service/portfolio-service` path alias.
-
-Library builds use the `@nx/angular:package` executor and write output to `dist/libs/portfolio-service`.
 
 ## user-directory-service
 

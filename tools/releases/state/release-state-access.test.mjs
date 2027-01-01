@@ -14,7 +14,7 @@ test("ensures release state records and exposes state accessors", () => {
     assert.deepEqual(releaseDescriptorsFromState(state), []);
     assert.deepEqual(pointersForEnvironment(state, "development"), []);
     assert.equal(
-        findPointerRecord(state, "development", "issuer-research"),
+        findPointerRecord(state, "development", "showcase-examples"),
         undefined,
     );
     assert.deepEqual(disabledWidgetEntries(state), []);

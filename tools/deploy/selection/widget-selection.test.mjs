@@ -6,6 +6,18 @@ import {
     resolveWidgetSelection,
 } from "./widget-selection.mjs";
 
+const ALL_CORE_WIDGETS = [
+    "core-chart",
+    "core-chat",
+    "core-doc-viewer",
+    "core-filter",
+    "core-grid",
+    "message-logger",
+    "receive-message",
+    "send-message",
+    "showcase-console",
+];
+
 function select(selection) {
     const { inventory, apps } = loadDeploymentConfiguration();
     return resolveWidgetSelection({
@@ -24,46 +36,33 @@ function projectIds(result) {
 }
 
 test("selects widgets by domain, project, widget group and widget tokens", () => {
-    assert.deepEqual(widgetTypes(select({ domain: "investment-research" })), [
-        "credit-ratings",
-        "security-search",
-    ]);
-    assert.deepEqual(widgetTypes(select({ project: "order-execution" })), [
-        "order-blotter",
-    ]);
+    assert.deepEqual(widgetTypes(select({ domain: "core" })), ALL_CORE_WIDGETS);
     assert.deepEqual(
-        widgetTypes(select({ widgetGroup: "portfolio-analysis" })),
-        ["portfolio-exposure"],
+        widgetTypes(select({ project: "showcase-examples" })),
+        ALL_CORE_WIDGETS,
     );
-    assert.deepEqual(widgetTypes(select({ widget: "credit-ratings" })), [
-        "credit-ratings",
+    assert.deepEqual(widgetTypes(select({ widgetGroup: "data-display" })), [
+        "core-chart",
+        "core-doc-viewer",
+        "core-grid",
     ]);
-    assert.deepEqual(
-        widgetTypes(select({ widget: "widgets_credit_ratings" })),
-        ["credit-ratings"],
-    );
-    assert.deepEqual(
-        widgetTypes(select({ widget: "widgets-credit-ratings" })),
-        ["credit-ratings"],
-    );
-    assert.deepEqual(widgetTypes(select({ widget: "portfolio-exposure" })), [
-        "portfolio-exposure",
+    assert.deepEqual(widgetTypes(select({ widget: "core-grid" })), [
+        "core-grid",
+    ]);
+    assert.deepEqual(widgetTypes(select({ widget: "widgets_core_grid" })), [
+        "core-grid",
+    ]);
+    assert.deepEqual(widgetTypes(select({ widget: "widgets-core-grid" })), [
+        "core-grid",
+    ]);
+    assert.deepEqual(widgetTypes(select({ widget: "core-chart" })), [
+        "core-chart",
     ]);
 });
 
 test("resolves app selection for core-dashboard", () => {
     const result = select({ app: "core-dashboard" });
-    assert.deepEqual(widgetTypes(result), [
-        "core-chart",
-        "core-chat",
-        "core-doc-viewer",
-        "core-filter",
-        "core-grid",
-        "message-logger",
-        "receive-message",
-        "send-message",
-        "showcase-console",
-    ]);
+    assert.deepEqual(widgetTypes(result), ALL_CORE_WIDGETS);
     assert.deepEqual(projectIds(result), ["showcase-examples"]);
     assert.deepEqual(
         [...new Set(result.widgets.map((widget) => widget.domainId))].sort(),
@@ -74,81 +73,35 @@ test("resolves app selection for core-dashboard", () => {
 test("app tokens accept folder IDs, slugs, builtin IDs and folder paths", () => {
     for (const appToken of [
         "core-dashboard",
-        "core-dashboard",
         "configuration/apps/core-dashboard",
         "configuration/apps/core-dashboard/",
     ]) {
         const result = select({ app: appToken });
-        assert.deepEqual(widgetTypes(result), [
-            "core-chart",
-            "core-chat",
-            "core-doc-viewer",
-            "core-filter",
-            "core-grid",
-            "message-logger",
-            "receive-message",
-            "send-message",
-            "showcase-console",
-        ]);
+        assert.deepEqual(widgetTypes(result), ALL_CORE_WIDGETS);
     }
 });
 
 test("selection unions populated selectors, deduplicates and sorts deterministically", () => {
     const unionResult = select({
-        domain: "investment-research",
-        project: "order-execution",
-        widget: "portfolio-exposure",
+        domain: "core",
+        project: "showcase-examples",
+        widget: "core-grid",
     });
-    assert.deepEqual(widgetTypes(unionResult), [
-        "credit-ratings",
-        "security-search",
-        "order-blotter",
-        "portfolio-exposure",
-    ]);
-    assert.deepEqual(projectIds(unionResult), [
-        "issuer-research",
-        "order-execution",
-        "portfolio-exposure",
-    ]);
+    assert.deepEqual(widgetTypes(unionResult), ALL_CORE_WIDGETS);
+    assert.deepEqual(projectIds(unionResult), ["showcase-examples"]);
 
     const deduplicated = select({
-        domain: "investment-research",
-        widget: "credit-ratings",
+        domain: "core",
+        widget: "core-grid",
         app: "core-dashboard",
     });
-    assert.deepEqual(widgetTypes(deduplicated), [
-        "credit-ratings",
-        "security-search",
-        "core-chart",
-        "core-chat",
-        "core-doc-viewer",
-        "core-filter",
-        "core-grid",
-        "message-logger",
-        "receive-message",
-        "send-message",
-        "showcase-console",
-    ]);
+    assert.deepEqual(widgetTypes(deduplicated), ALL_CORE_WIDGETS);
 });
 
 test("empty and all selectors are unconstrained", () => {
     const allResult = select({});
-    assert.equal(allResult.widgets.length, 13);
-    assert.deepEqual(widgetTypes(allResult), [
-        "credit-ratings",
-        "security-search",
-        "order-blotter",
-        "portfolio-exposure",
-        "core-chart",
-        "core-chat",
-        "core-doc-viewer",
-        "core-filter",
-        "core-grid",
-        "message-logger",
-        "receive-message",
-        "send-message",
-        "showcase-console",
-    ]);
+    assert.equal(allResult.widgets.length, 9);
+    assert.deepEqual(widgetTypes(allResult), ALL_CORE_WIDGETS);
 
     const explicitAll = select({
         domain: "all",
@@ -161,12 +114,12 @@ test("empty and all selectors are unconstrained", () => {
 
     const narrowed = select({
         domain: "all",
-        project: "order-execution",
+        project: "showcase-examples",
         app: "",
         widgetGroup: "all",
         widget: "",
     });
-    assert.deepEqual(widgetTypes(narrowed), ["order-blotter"]);
+    assert.deepEqual(widgetTypes(narrowed), ALL_CORE_WIDGETS);
 });
 
 test("unknown tokens fail before any build and list available values", () => {
@@ -178,7 +131,7 @@ test("unknown tokens fail before any build and list available values", () => {
                 /unknown domain selection: missing-domain/,
             );
             assert.match(error.message, /Available domains:/);
-            assert.match(error.message, /investment-research/);
+            assert.match(error.message, /core/);
             assert.match(error.message, /Available widgets:/);
             return true;
         },
@@ -221,61 +174,42 @@ test("unknown tokens fail before any build and list available values", () => {
 
 test("groups selected widgets into per-project matrix entries", () => {
     const { inventory, registry, apps } = loadDeploymentConfiguration();
-    const research = resolveWidgetSelection({
+    const selection = resolveWidgetSelection({
         widgets: inventory.widgets,
         apps,
-        selection: { domain: "investment-research" },
+        selection: { domain: "core" },
     });
     const projects = groupWidgetsByProject({
-        widgets: research.widgets,
+        widgets: selection.widgets,
         registry,
         version: "1.4.0",
     });
     assert.equal(projects.length, 1);
-    assert.equal(projects[0].projectId, "issuer-research");
-    assert.equal(projects[0].domainId, "investment-research");
-    assert.equal(projects[0].releaseId, "issuer-research-1.4.0");
+    assert.equal(projects[0].projectId, "showcase-examples");
+    assert.equal(projects[0].domainId, "core");
+    assert.equal(projects[0].releaseId, "showcase-examples-1.4.0");
     assert.deepEqual(projects[0].requiredIntegrationSuites, [
+        "tests/shell/workbench-layout.spec.ts",
+        "tests/shell/admin-tabs.spec.ts",
         "tests/interop/interop.spec.ts",
+        "tests/widgets/widget-state.spec.ts",
     ]);
     assert.deepEqual(
         projects[0].widgets.map((widget) => widget.widgetType),
-        ["credit-ratings", "security-search"],
+        ALL_CORE_WIDGETS,
     );
-    const creditRatings = projects[0].widgets[0];
-    assert.deepEqual(creditRatings, {
-        widgetType: "credit-ratings",
-        widgetName: "credit-ratings",
-        nxProjectName: "widgets-credit-ratings",
-        container: "widgets_credit_ratings",
-        widgetGroup: "issuer-research",
-        domainId: "investment-research",
-        sourceDirectory:
-            "apps/widgets/investment-research/issuer-research/credit-ratings",
-        buildOutputPath: "dist/apps/widgets/credit-ratings/browser",
+    assert.deepEqual(projects[0].widgets[0], {
+        widgetType: "core-chart",
+        widgetName: "core-chart",
+        nxProjectName: "widgets-core-chart",
+        container: "widgets_core_chart",
+        widgetGroup: "data-display",
+        domainId: "core",
+        sourceDirectory: "apps/widgets/core/data-display/core-chart",
+        buildOutputPath: "dist/apps/widgets/core-chart/browser",
         version: "1.4.0",
-        proposedReleaseId: "issuer-research-1.4.0",
+        proposedReleaseId: "showcase-examples-1.4.0",
     });
-
-    const crossDomain = resolveWidgetSelection({
-        widgets: inventory.widgets,
-        apps,
-        selection: { projects: ["issuer-research", "portfolio-exposure"] },
-    });
-    const crossDomainProjects = groupWidgetsByProject({
-        widgets: crossDomain.widgets,
-        registry,
-        version: "2.0.0",
-    });
-    assert.deepEqual(
-        crossDomainProjects.map((project) => project.projectId),
-        ["issuer-research", "portfolio-exposure"],
-    );
-    for (const project of crossDomainProjects) {
-        assert.deepEqual(project.requiredIntegrationSuites, [
-            "tests/interop/interop.spec.ts",
-        ]);
-    }
 });
 
 test("reports app selection problems and unconstrained empty selections", () => {

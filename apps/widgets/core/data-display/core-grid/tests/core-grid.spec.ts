@@ -269,7 +269,7 @@ test.describe("core grid widget", () => {
             await sendButton.click();
             await expect(
                 page.getByTestId("core-grid-save-error"),
-            ).toContainText("Order service rejected the update.", {
+            ).toContainText("Core demo service rejected the update.", {
                 timeout: 10000,
             });
             await expect(sendButton).toBeDisabled();
@@ -294,7 +294,7 @@ test.describe("core grid widget", () => {
             ).toBeChecked();
             await expect(
                 page.getByTestId("core-grid-orders-error"),
-            ).toContainText("Order service rejected the query.", {
+            ).toContainText("Core demo service rejected the query.", {
                 timeout: 10000,
             });
             await expect(
@@ -570,7 +570,7 @@ test.describe("core grid widget", () => {
             ).toBeChecked();
             await expect(
                 page.getByTestId("core-grid-server-error"),
-            ).toContainText("Order service rejected the query.", {
+            ).toContainText("Core demo service rejected the query.", {
                 timeout: 10000,
             });
             await expect(

@@ -27,7 +27,7 @@ Each record is validated through one shared boundary and covered by positive and
 - **Availability and audit controls** live in the backend `disabledWidgets` and `releaseAudit` records; core maintainer teams can disable or restore an active widget with a reason and expected catalogue revision, and every descriptor registration, promotion, rollback, disable and restore appends an audit entry.
 
 - **Launch gate record** lives in `configuration/launch-gates.json` and declares required gates, evidence suites and commands, passed or failed pilot evidence, and the explicit production onboarding approval list validated by `npx nx run projects:check`.
-- **Pilot measurements record** lives in `configuration/measurements/pilot.json` and records cross-domain reuse, time to compose a workspace, release lead time, catalogue startup requests and rollback time with sources, commands and budgets validated by `npx nx run projects:check`.
+- **Pilot measurements record** lives in `configuration/measurements/pilot.json` and records workspace composition time, release lead time, catalogue startup requests and rollback time with sources, commands and budgets validated by `npx nx run projects:check`.
 
 ## Compatibility and validation
 

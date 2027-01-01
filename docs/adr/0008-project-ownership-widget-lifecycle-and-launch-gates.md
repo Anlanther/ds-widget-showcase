@@ -30,7 +30,7 @@ Production onboarding needs a reviewed gate record and measured pilot evidence w
 - Cover every `libs/widget-kit/<family>` package and shared package record with `projects:check`, including package name matching, duplicate package names or paths, supported consumers, compatibility windows, and consumer validation commands; generate CODEOWNERS for shared package paths from their maintainers.
 - Generate `.github/CODEOWNERS` from the registry and tagged paths with `npx nx run projects:sync-codeowners` and validate it with `projects:check`, keeping a core default plus configuration, widget, and tagged library entries.
 - Require the owning project's review for domain-only changes and core plus affected owners for host, contract, boundary, or deployment policy changes; keep approval granularity separate from CODEOWNERS listing.
-- Keep the eight example remotes under `showcase-examples`, and prove cross-domain reuse with `@widget-kit/instrument` maintained by `issuer-research` with `portfolio-exposure` as a supported consumer.
+- Keep the core example remotes under `showcase-examples` and maintain the core workspace demos without cross-domain pilot remotes.
 - Seed reviewed app definitions under `configuration/apps/<slug>/app.json` and keep reviewed app folders owned by their project's maintainers while core keeps `/configuration/apps/` as fallback.
 
 ### Widget lifecycle registry and console

@@ -10,21 +10,17 @@ For widget ownership and lifecycle records, see [domain-ownership.md](../../../c
 Every widget remote under `apps/widgets/<domain>/<widget-group>/<widget>` is discovered dynamically from the validated widget inventory.
 The table is ordered by dev server port, matching the generated development manifest.
 
-| Widget             | Type                 | Nx project                   | Domain                 | Project              | Capability group     | Container                    | Dev server port | Path under `apps/widgets/`                                   |
-| ------------------ | -------------------- | ---------------------------- | ---------------------- | -------------------- | -------------------- | ---------------------------- | --------------- | ------------------------------------------------------------ |
-| Receive Message    | `receive-message`    | `widgets-receive-message`    | `core`                 | `showcase-examples`  | `messaging`          | `widgets_receive_message`    | `4201`          | `core/messaging/receive-message`                             |
-| Send Message       | `send-message`       | `widgets-send-message`       | `core`                 | `showcase-examples`  | `messaging`          | `widgets_send_message`       | `4202`          | `core/messaging/send-message`                                |
-| Message Logger     | `message-logger`     | `widgets-message-logger`     | `core`                 | `showcase-examples`  | `messaging`          | `widgets_message_logger`     | `4203`          | `core/messaging/message-logger`                              |
-| Showcase Console   | `showcase-console`   | `widgets-showcase-console`   | `core`                 | `showcase-examples`  | `diagnostics`        | `widgets_showcase_console`   | `4204`          | `core/diagnostics/showcase-console`                          |
-| Core Grid          | `core-grid`          | `widgets-core-grid`          | `core`                 | `showcase-examples`  | `data-display`       | `widgets_core_grid`          | `4205`          | `core/data-display/core-grid`                                |
-| Core Filter        | `core-filter`        | `widgets-core-filter`        | `core`                 | `showcase-examples`  | `data-discovery`     | `widgets_core_filter`        | `4206`          | `core/data-discovery/core-filter`                            |
-| Core Chat          | `core-chat`          | `widgets-core-chat`          | `core`                 | `showcase-examples`  | `collaboration`      | `widgets_core_chat`          | `4207`          | `core/collaboration/core-chat`                               |
-| Core Chart         | `core-chart`         | `widgets-core-chart`         | `core`                 | `showcase-examples`  | `data-display`       | `widgets_core_chart`         | `4208`          | `core/data-display/core-chart`                               |
-| Security Search    | `security-search`    | `widgets-security-search`    | `investment-research`  | `issuer-research`    | `issuer-research`    | `widgets_security_search`    | `4209`          | `investment-research/issuer-research/security-search`        |
-| Credit Ratings     | `credit-ratings`     | `widgets-credit-ratings`     | `investment-research`  | `issuer-research`    | `issuer-research`    | `widgets_credit_ratings`     | `4210`          | `investment-research/issuer-research/credit-ratings`         |
-| Portfolio Exposure | `portfolio-exposure` | `widgets-portfolio-exposure` | `portfolio-management` | `portfolio-exposure` | `portfolio-analysis` | `widgets_portfolio_exposure` | `4211`          | `portfolio-management/portfolio-analysis/portfolio-exposure` |
-| Order Blotter      | `order-blotter`      | `widgets-order-blotter`      | `trading-execution`    | `order-execution`    | `order-management`   | `widgets_order_blotter`      | `4212`          | `trading-execution/order-management/order-blotter`           |
-| Core Doc Viewer    | `core-doc-viewer`    | `widgets-core-doc-viewer`    | `core`                 | `showcase-examples`  | `data-display`       | `widgets_core_doc_viewer`    | `4213`          | `core/data-display/core-doc-viewer`                          |
+| Widget           | Type               | Nx project                 | Domain | Project             | Capability group | Container                  | Dev server port | Path under `apps/widgets/`          |
+| ---------------- | ------------------ | -------------------------- | ------ | ------------------- | ---------------- | -------------------------- | --------------- | ----------------------------------- |
+| Receive Message  | `receive-message`  | `widgets-receive-message`  | `core` | `showcase-examples` | `messaging`      | `widgets_receive_message`  | `4201`          | `core/messaging/receive-message`    |
+| Send Message     | `send-message`     | `widgets-send-message`     | `core` | `showcase-examples` | `messaging`      | `widgets_send_message`     | `4202`          | `core/messaging/send-message`       |
+| Message Logger   | `message-logger`   | `widgets-message-logger`   | `core` | `showcase-examples` | `messaging`      | `widgets_message_logger`   | `4203`          | `core/messaging/message-logger`     |
+| Showcase Console | `showcase-console` | `widgets-showcase-console` | `core` | `showcase-examples` | `diagnostics`    | `widgets_showcase_console` | `4204`          | `core/diagnostics/showcase-console` |
+| Core Grid        | `core-grid`        | `widgets-core-grid`        | `core` | `showcase-examples` | `data-display`   | `widgets_core_grid`        | `4205`          | `core/data-display/core-grid`       |
+| Core Filter      | `core-filter`      | `widgets-core-filter`      | `core` | `showcase-examples` | `data-discovery` | `widgets_core_filter`      | `4206`          | `core/data-discovery/core-filter`   |
+| Core Chat        | `core-chat`        | `widgets-core-chat`        | `core` | `showcase-examples` | `collaboration`  | `widgets_core_chat`        | `4207`          | `core/collaboration/core-chat`      |
+| Core Chart       | `core-chart`       | `widgets-core-chart`       | `core` | `showcase-examples` | `data-display`   | `widgets_core_chart`       | `4208`          | `core/data-display/core-chart`      |
+| Core Doc Viewer  | `core-doc-viewer`  | `widgets-core-doc-viewer`  | `core` | `showcase-examples` | `data-display`   | `widgets_core_doc_viewer`  | `4213`          | `core/data-display/core-doc-viewer` |
 
 ## How local serving works
 
@@ -53,7 +49,7 @@ Run each command in its own terminal:
 ```sh
 npm run serve:backend
 npm run serve:gateway
-npm run serve:widgets -- --projects=issuer-research
+npm run serve:widgets -- --projects=showcase-examples
 npm run serve:showcase
 ```
 
@@ -75,16 +71,10 @@ npm run stop:local
 | Start showcase on port `4200`           | `npm run serve:showcase`                                          |
 | Start every discovered widget           | `npm run serve:widgets`                                           |
 | Start one or more widgets               | `npm run serve:widgets -- --widgets=send-message,receive-message` |
-| Start widgets by owning project         | `npm run serve:widgets -- --projects=issuer-research`             |
-| Start widgets by domain                 | `npm run serve:widgets -- --domains=investment-research`          |
+| Start widgets by owning project         | `npm run serve:widgets -- --projects=showcase-examples`           |
+| Start widgets by domain                 | `npm run serve:widgets -- --domains=core`                         |
 | Start the core domain                   | `npm run serve:widgets:core`                                      |
-| Start the investment research domain    | `npm run serve:widgets:investment-research`                       |
-| Start the portfolio management domain   | `npm run serve:widgets:portfolio-management`                      |
-| Start the trading execution domain      | `npm run serve:widgets:trading-execution`                         |
 | Start the `showcase-examples` project   | `npm run serve:widgets:showcase-examples`                         |
-| Start the `issuer-research` project     | `npm run serve:widgets:issuer-research`                           |
-| Start the `portfolio-exposure` project  | `npm run serve:widgets:portfolio-exposure`                        |
-| Start the `order-execution` project     | `npm run serve:widgets:order-execution`                           |
 | Stop all local servers                  | `npm run stop:local`                                              |
 
 Selectors for `--widgets` accept comma-separated widget directory names, nested relative paths such as `core/messaging/send-message`, Nx project names, federation container names or widget types.
@@ -112,7 +102,7 @@ The best default for automated testing is to let Playwright start and reuse the 
 | Test versioned release loading | `npm run test:release` |
 | Validate ports, projects and docs | `npx nx run ports:check && npx nx run projects:check && npm run docs:check` |
 
-When iterating manually on one widget or domain, use the four-terminal flow with the matching shortcut script, for example `npm run serve:widgets:investment-research`.
+When iterating manually on one widget or domain, use the four-terminal flow with the matching shortcut script, for example `npm run serve:widgets:core`.
 When verifying browser behavior deterministically, prefer a targeted `npm run test:visual -- <spec>` run over a full suite.
 
 ## Keep the inventory in sync

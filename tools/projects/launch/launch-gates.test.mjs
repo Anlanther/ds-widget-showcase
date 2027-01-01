@@ -26,15 +26,15 @@ function withWorkspace(callback) {
         );
         writeFile(
             root,
-            "configuration/releases/issuer-research/issuer-research-1.3.0.json",
+            "configuration/releases/showcase-examples/showcase-examples-1.1.0.json",
         );
         writeFile(
             root,
-            "configuration/releases/issuer-research/issuer-research-1.2.0.json",
+            "configuration/releases/showcase-examples/showcase-examples-1.2.0.json",
         );
         writeFile(
             root,
-            "configuration/releases/portfolio-exposure/portfolio-exposure-1.1.0.json",
+            "configuration/releases/core-filter/showcase-examples-1.1.0.json",
         );
         callback(root);
     } finally {
@@ -88,7 +88,7 @@ function baseRecord() {
                 gate: "hosted-cross-domain-smoke",
                 status: "passed",
                 appId: "core-dashboard",
-                projectIds: ["issuer-research", "portfolio-exposure"],
+                projectIds: ["showcase-examples", "core-filter"],
                 suite: "tests/release/release-catalogue.spec.ts",
                 command: "npm run test:release",
                 recordedAt: "2026-12-26",
@@ -96,11 +96,11 @@ function baseRecord() {
             {
                 gate: "project-scoped-rollback",
                 status: "passed",
-                projectId: "issuer-research",
-                fromReleaseId: "issuer-research-1.3.0",
-                toReleaseId: "issuer-research-1.2.0",
-                unaffectedProjectId: "portfolio-exposure",
-                unaffectedReleaseId: "portfolio-exposure-1.1.0",
+                projectId: "showcase-examples",
+                fromReleaseId: "showcase-examples-1.1.0",
+                toReleaseId: "showcase-examples-1.2.0",
+                unaffectedProjectId: "core-filter",
+                unaffectedReleaseId: "showcase-examples-1.1.0",
                 suite: "tests/release/release-catalogue.spec.ts",
                 command: "npm run test:release",
                 recordedAt: "2026-12-26",
@@ -112,8 +112,8 @@ function baseRecord() {
 test("validates passed launch gates and references to evidence and release records", () => {
     withWorkspace((root) => {
         const registry = new Map([
-            ["issuer-research", projectRecord("issuer-research")],
-            ["portfolio-exposure", projectRecord("portfolio-exposure")],
+            ["showcase-examples", projectRecord("showcase-examples")],
+            ["core-filter", projectRecord("core-filter")],
         ]);
         assert.deepEqual(
             validateLaunchGatesRecord(baseRecord(), {
@@ -147,16 +147,16 @@ test("rejects production project support without launch-gate approval", () => {
     withWorkspace((root) => {
         const registry = new Map([
             [
-                "issuer-research",
-                projectRecord("issuer-research", {
+                "showcase-examples",
+                projectRecord("showcase-examples", {
                     supportedEnvironments: ["preview", "production"],
                     releaseApprovers: {
-                        preview: ["team-investment-research"],
-                        production: ["team-investment-research"],
+                        preview: ["team-core"],
+                        production: ["team-core"],
                     },
                 }),
             ],
-            ["portfolio-exposure", projectRecord("portfolio-exposure")],
+            ["core-filter", projectRecord("core-filter")],
         ]);
         const errors = validateLaunchGatesRecord(baseRecord(), {
             workspaceRoot: root,
@@ -165,7 +165,7 @@ test("rejects production project support without launch-gate approval", () => {
         assert.ok(
             errors.some((error) =>
                 error.includes(
-                    'project "issuer-research" declares production support but is not approved',
+                    'project "showcase-examples" declares production support but is not approved',
                 ),
             ),
         );
@@ -216,8 +216,8 @@ test("prefixes record validation errors with the launch-gates file path", () => 
 test("reads and validates a valid launch-gates configuration", () => {
     withWorkspace((root) => {
         const registry = new Map([
-            ["issuer-research", projectRecord("issuer-research")],
-            ["portfolio-exposure", projectRecord("portfolio-exposure")],
+            ["showcase-examples", projectRecord("showcase-examples")],
+            ["core-filter", projectRecord("core-filter")],
         ]);
         writeFile(
             root,
@@ -263,7 +263,7 @@ test("rejects duplicate and malformed production onboarding lists", () => {
             schemaVersion: 1,
             productionOnboarding: {
                 requiredGates: [],
-                approvedProjects: "issuer-research",
+                approvedProjects: "showcase-examples",
             },
             gates: [],
             pilotEvidence: [],
@@ -280,13 +280,13 @@ test("rejects duplicate and malformed production onboarding lists", () => {
 test("reports gate, evidence and onboarding errors in declaration order", () => {
     withWorkspace((root) => {
         const registry = new Map([
-            ["portfolio-exposure", projectRecord("portfolio-exposure")],
+            ["core-filter", projectRecord("core-filter")],
         ]);
         const record = {
             schemaVersion: 2,
             productionOnboarding: {
                 requiredGates: ["missing-gate"],
-                approvedProjects: ["issuer-research"],
+                approvedProjects: ["showcase-examples"],
             },
             gates: [
                 {
@@ -312,7 +312,7 @@ test("reports gate, evidence and onboarding errors in declaration order", () => 
                     appId: "missing-workspace",
                     projectIds: ["ghost"],
                     projectId: "ghost",
-                    fromReleaseId: "issuer-research-1.3.0",
+                    fromReleaseId: "showcase-examples-1.1.0",
                     unaffectedProjectId: "ghost-2",
                     unaffectedReleaseId: "ghost-2-1.0.0",
                 },
@@ -342,7 +342,7 @@ test("reports gate, evidence and onboarding errors in declaration order", () => 
                 "pilotEvidence[0].unaffectedProjectId must reference a registered project.",
                 'required launch gate "missing-gate" has no passed pilot evidence.',
                 'productionOnboarding.approvedProjects cannot be used while required gate "missing-gate" has no passed evidence.',
-                'productionOnboarding.approvedProjects entry "issuer-research" is not registered.',
+                'productionOnboarding.approvedProjects entry "showcase-examples" is not registered.',
             ],
         );
     });
@@ -351,14 +351,14 @@ test("reports gate, evidence and onboarding errors in declaration order", () => 
 test("requires production support and approvers for approved projects and flags unapproved production projects", () => {
     withWorkspace((root) => {
         const registry = new Map([
-            ["issuer-research", projectRecord("issuer-research")],
+            ["showcase-examples", projectRecord("showcase-examples")],
             [
-                "portfolio-exposure",
-                projectRecord("portfolio-exposure", {
+                "core-filter",
+                projectRecord("core-filter", {
                     supportedEnvironments: ["preview", "production"],
                     releaseApprovers: {
-                        preview: ["team-investment-research"],
-                        production: ["team-investment-research"],
+                        preview: ["team-core"],
+                        production: ["team-core"],
                     },
                 }),
             ],
@@ -367,7 +367,7 @@ test("requires production support and approvers for approved projects and flags 
             schemaVersion: 1,
             productionOnboarding: {
                 requiredGates: ["smoke"],
-                approvedProjects: ["issuer-research"],
+                approvedProjects: ["showcase-examples"],
             },
             gates: [
                 {
@@ -393,9 +393,9 @@ test("requires production support and approvers for approved projects and flags 
                 registry,
             }),
             [
-                'productionOnboarding.approvedProjects entry "issuer-research" must declare production in supportedEnvironments.',
-                'productionOnboarding.approvedProjects entry "issuer-research" requires explicit production release approvers.',
-                'project "portfolio-exposure" declares production support but is not approved in configuration/launch-gates.json productionOnboarding.approvedProjects.',
+                'productionOnboarding.approvedProjects entry "showcase-examples" must declare production in supportedEnvironments.',
+                'productionOnboarding.approvedProjects entry "showcase-examples" requires explicit production release approvers.',
+                'project "core-filter" declares production support but is not approved in configuration/launch-gates.json productionOnboarding.approvedProjects.',
             ],
         );
     });
@@ -405,19 +405,19 @@ test("allows production approval only when gates pass and the project declares p
     withWorkspace((root) => {
         const registry = new Map([
             [
-                "issuer-research",
-                projectRecord("issuer-research", {
+                "showcase-examples",
+                projectRecord("showcase-examples", {
                     supportedEnvironments: ["preview", "production"],
                     releaseApprovers: {
-                        preview: ["team-investment-research"],
-                        production: ["team-investment-research"],
+                        preview: ["team-core"],
+                        production: ["team-core"],
                     },
                 }),
             ],
-            ["portfolio-exposure", projectRecord("portfolio-exposure")],
+            ["core-filter", projectRecord("core-filter")],
         ]);
         const record = baseRecord();
-        record.productionOnboarding.approvedProjects = ["issuer-research"];
+        record.productionOnboarding.approvedProjects = ["showcase-examples"];
         assert.deepEqual(
             validateLaunchGatesRecord(record, {
                 workspaceRoot: root,

@@ -25,7 +25,7 @@ Showcase-specific wiring:
 - Widgets read persisted state with `PersistedWidgetState<TState>` using keys from `widgetStateKey({ appId, workspaceId, widgetId, key })` and `widgetHostIdentity(this.host)`; the helper resolves valid saved state first, then the widget fallback, which may include `SharedStateService` seed state.
 - Grid widgets key snapshots with `gridStateKey({ appId, workspaceId, widgetId, gridId })` from `@widget-kit/grid`, read sanitized initial state through `WidgetStateService.stateFor()`, and pass `initialState` to AG Grid; showcase itself never touches AG Grid types, so the host contract stays generic.
 - `receive-message` persists its selected subscriptions and received message history, `core-filter` persists active filters, `core-grid` persists grid view state and column definitions, and `core-chart` persists its selected chart mode and per-mode chart visibility and zoom through the generic widget state store.
-- The pilot `security-search`, `credit-ratings`, and `portfolio-exposure` widgets keep transient selection and resolved view state inside their component instances so a newly mounted subscriber shows its explicit no-selection state until the next channel event.
+- Core demo widgets such as `core-grid` and `core-chart` keep transient selection and resolved view state inside their component instances so a newly mounted widget shows its explicit default state until the next event.
 
 ## Remote loading state
 

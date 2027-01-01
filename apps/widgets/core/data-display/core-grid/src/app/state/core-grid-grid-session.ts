@@ -4,7 +4,7 @@ import type {
     GridReadyEvent,
     StateUpdatedEvent,
 } from "ag-grid-community";
-import type { Order } from "@order-service/order-service";
+import type { Order } from "@core-demo-service/core-demo-service";
 import { WidgetStateService } from "@shared-state/shared-state";
 
 import type { CoreGridMode } from "../models/core-grid.model";

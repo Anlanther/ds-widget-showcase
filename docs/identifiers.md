@@ -13,16 +13,16 @@ For directory and naming rules, see [repository-structure.md](./repository-struc
 | Workspace key        | `typical-dashboard`                           | Seed file or `uniqueWorkspaceKey()`        | Local backend catalog    |
 | Workspace ID         | `app:core-dashboard:typical-dashboard`        | `appWorkspaceId(appId, key)`               | Derived                  |
 | Shell tab ID         | `app:core-dashboard`                          | `appTabId(appId)`                          | Derived                  |
-| Widget type ID       | `security-search`                             | Widget metadata `./Metadata` `type` field  | Widget remote            |
+| Widget type ID       | `core-grid`                                   | Widget metadata `./Metadata` `type` field  | Widget remote            |
 | Widget instance ID   | `<uuid>`                                      | `createWidgetUuid()` or seed fixture       | Per-user workspace       |
 | Dialog widget ID     | `dialog:<uuid>`                               | `WidgetDialogStore.open()`                 | Route-scoped dialog      |
 | Placement ID         | `a0000000-0000-4000-8000-000000000001`        | `createUuid()` or seed fixture             | Workspace widget state   |
-| Project ID           | `issuer-research`                             | `configuration/projects/<project-id>.json` | Project registry         |
-| Domain ID            | `investment-research`                         | `configuration/domains/<domain-id>.json`   | Domain group records     |
+| Project ID           | `showcase-examples`                           | `configuration/projects/<project-id>.json` | Project registry         |
+| Domain ID            | `core`                                        | `configuration/domains/<domain-id>.json`   | Domain group records     |
 | App channel key      | `private:<appId>:<workspaceId>`, `shared:red` | `resolveAppChannelKey()`                   | Interop runtime          |
 | Widget state key     | `encode(appId):encode(workspaceId):...`       | `widgetStateKey()`                         | `@shared-state`          |
 | Release ID           | `1.0.0`                                       | Release descriptor file                    | `configuration/releases` |
-| Interop message wire | `research.instrument-selected.v1`             | Message catalog                            | `@interop/interop`       |
+| Interop message wire | `core.demo.v1`                                | Message catalog                            | `@interop/interop`       |
 
 ## App IDs
 
@@ -39,7 +39,7 @@ Keep app IDs stable: access rules, favourites, app channels, widget state keys a
 ## App slugs and workspace keys
 
 - An app slug is generated once from the app name with `uniqueSlug()` in [catalog-values.mjs](../tools/local-backend/catalog/values.mjs), is kebab-case, and gets a numeric suffix such as `-2` on collision.
-- A workspace key is the stable identifier of a workspace inside one app; seeds declare it directly (`research`, `workspace`, `orders`) and `uniqueWorkspaceKey()` generates it from the workspace label for admin-created workspaces.
+- A workspace key is the stable identifier of a workspace inside one app; seeds declare it directly (`widget-showcase-interactions`, `typical-dashboard`, `ai-demo`) and `uniqueWorkspaceKey()` generates it from the workspace label for admin-created workspaces.
 - Both slugs and workspace keys stay immutable through metadata edits, and the backend rejects deleting the last workspace (`409`).
 
 Slugs are also the public URL segment.

@@ -1,0 +1,8 @@
+{
+    "$schema": "../../node_modules/ng-packagr/ng-package.schema.json",
+    "dest": "../../dist/libs/core-demo-service",
+    "allowedNonPeerDependencies": ["@date-service/date-service"],
+    "lib": {
+        "entryFile": "src/index.ts"
+    }
+}

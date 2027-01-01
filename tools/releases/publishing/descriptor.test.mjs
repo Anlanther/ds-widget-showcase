@@ -24,12 +24,16 @@ const WORKSPACE_ROOT = path.resolve(
     "../../..",
 );
 const COMMIT = "0123456789abcdef0123456789abcdef01234567";
-const EVIDENCE =
-    "tests/interop/interop.spec.ts|npm run test:visual -- tests/interop/interop.spec.ts";
+const EVIDENCE = [
+    "tests/shell/workbench-layout.spec.ts|npm run test:visual -- tests/shell/workbench-layout.spec.ts",
+    "tests/shell/admin-tabs.spec.ts|npm run test:visual -- tests/shell/admin-tabs.spec.ts",
+    "tests/interop/interop.spec.ts|npm run test:visual -- tests/interop/interop.spec.ts",
+    "tests/widgets/widget-state.spec.ts|npm run test:visual -- tests/widgets/widget-state.spec.ts",
+];
 const DESCRIPTOR = {
     schemaVersion: 1,
-    projectId: "issuer-research",
-    releaseId: "issuer-research-9.9.9",
+    projectId: "showcase-examples",
+    releaseId: "showcase-examples-9.9.9",
 };
 
 function withTempDirectory(callback) {
@@ -46,7 +50,7 @@ function withTempDirectory(callback) {
 function createBuildRoot(directory, configuration) {
     const buildRoot = path.join(directory, "build");
     for (const widget of configuration.inventory.widgets.filter(
-        (candidate) => candidate.projectId === "issuer-research",
+        (candidate) => candidate.projectId === "showcase-examples",
     )) {
         const sourceDirectory = path.join(
             buildRoot,
@@ -66,7 +70,7 @@ test("writeReleaseDescriptor writes, reuses and rejects immutable content", () =
     withTempDirectory((directory) => {
         const targetPath = path.join(
             directory,
-            "configuration/releases/issuer-research/issuer-research-9.9.9.json",
+            "configuration/releases/showcase-examples/showcase-examples-9.9.9.json",
         );
         assert.deepEqual(
             writeReleaseDescriptor({
@@ -115,9 +119,9 @@ test("descriptorFromBuild builds a descriptor and rejects invalid projects", () 
     assert.throws(
         () =>
             descriptorFromBuild({
-                projectId: "issuer-research",
+                projectId: "showcase-examples",
                 version: "9.9.9",
-                releaseId: "issuer-research-9.9.9",
+                releaseId: "showcase-examples-9.9.9",
                 commit: COMMIT,
                 evidence: [],
                 context: {
@@ -128,47 +132,47 @@ test("descriptorFromBuild builds a descriptor and rejects invalid projects", () 
                 workspaceRootPath: WORKSPACE_ROOT,
                 buildRootPath: WORKSPACE_ROOT,
             }),
-        /Unknown project "issuer-research"\./,
+        /Unknown project "showcase-examples"\./,
     );
     withTempDirectory((directory) => {
         const configuration = loadReleaseConfigurationOrThrow(WORKSPACE_ROOT);
         const buildRoot = createBuildRoot(directory, configuration);
         const descriptor = descriptorFromBuild({
-            projectId: "issuer-research",
+            projectId: "showcase-examples",
             version: "9.9.9",
-            releaseId: "issuer-research-9.9.9",
+            releaseId: "showcase-examples-9.9.9",
             commit: COMMIT,
-            evidence: [EVIDENCE],
+            evidence: EVIDENCE,
             context: configuration,
             workspaceRootPath: WORKSPACE_ROOT,
             buildRootPath: buildRoot,
         });
-        assert.equal(descriptor.projectId, "issuer-research");
-        assert.equal(descriptor.widgets.length, 2);
+        assert.equal(descriptor.projectId, "showcase-examples");
+        assert.equal(descriptor.widgets.length, 9);
         const creditRatings = descriptor.widgets.find(
-            (widget) => widget.widgetType === "credit-ratings",
+            (widget) => widget.widgetType === "core-chart",
         );
         assert.equal(
             creditRatings.digest,
             computeDirectoryDigest(
-                path.join(buildRoot, "credit-ratings", "browser"),
+                path.join(buildRoot, "core-chart", "browser"),
             ),
         );
         assert.equal(
             loadReleaseDescriptor(
                 {
                     descriptor:
-                        "configuration/releases/issuer-research/issuer-research-1.2.0.json",
+                        "configuration/releases/showcase-examples/showcase-examples-1.2.0.json",
                 },
                 configuration,
                 WORKSPACE_ROOT,
             ).releaseId,
-            "issuer-research-1.2.0",
+            "showcase-examples-1.2.0",
         );
         assert.throws(
             () =>
                 loadReleaseDescriptor(
-                    { project: "issuer-research" },
+                    { project: "showcase-examples" },
                     configuration,
                     WORKSPACE_ROOT,
                 ),
@@ -177,27 +181,24 @@ test("descriptorFromBuild builds a descriptor and rejects invalid projects", () 
         assert.equal(
             loadReleaseDescriptor(
                 {
-                    project: "issuer-research",
+                    project: "showcase-examples",
                     version: "9.9.9",
                     releaseId: null,
                     commit: COMMIT,
-                    evidence: [EVIDENCE],
+                    evidence: EVIDENCE,
                     buildRoot,
                 },
                 configuration,
                 WORKSPACE_ROOT,
             ).releaseId,
-            "issuer-research-9.9.9",
+            "showcase-examples-9.9.9",
         );
         assert.equal(
             readFileSync(
-                path.join(
-                    directory,
-                    "build/credit-ratings/browser/remoteEntry.js",
-                ),
+                path.join(directory, "build/core-chart/browser/remoteEntry.js"),
                 "utf8",
             ),
-            "// credit-ratings\n",
+            "// core-chart\n",
         );
         const invalidPath = path.join(directory, "invalid.json");
         writeFileSync(invalidPath, "[]");

@@ -11,7 +11,7 @@ export const CORE_CHART_WIDGET_METADATA: WidgetMetadata = {
     iconTone: "primary",
     defaultCols: 4,
     defaultRows: 5,
-    publishes: ["message.info"],
+    publishes: ["core.demo.v1"],
     subscribes: [],
     hostContractRange: "^2.0.0",
     requiredSingletons: {

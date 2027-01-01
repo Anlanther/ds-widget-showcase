@@ -16,8 +16,8 @@ test("release descriptors reject duplicates, bad origins, compatibility and evid
     const base = structuredClone(
         descriptorByRelease(
             configuration.releases,
-            "issuer-research",
-            "issuer-research-1.0.0",
+            "showcase-examples",
+            "showcase-examples-1.0.0",
         ),
     );
     const validate = (descriptor) =>
@@ -42,13 +42,13 @@ test("release descriptors reject duplicates, bad origins, compatibility and evid
         [
             (d) => {
                 d.widgets[0].remoteEntry =
-                    "https://unapproved.example.com/releases/widgets/issuer-research/security-search/1.0.0/remoteEntry.js";
+                    "https://unapproved.example.com/releases/widgets/showcase-examples/core-grid/1.0.0/remoteEntry.js";
             },
             "not in the approved remote origins",
         ],
         [
             (d) => {
-                d.widgets[0].projectId = "portfolio-exposure";
+                d.widgets[0].projectId = "employee-directory";
             },
             "projectId must match the release descriptor",
         ],
@@ -94,7 +94,7 @@ test("validates descriptor file names, registration, evidence and lookups", () =
         validateReleaseDescriptor(descriptor, {
             fileName: "other.json",
             ...options,
-        }).includes("fileName must be issuer-research-1.0.0.json."),
+        }).includes("fileName must be showcase-examples-1.0.0.json."),
     );
     assert.ok(
         validateReleaseDescriptor(
@@ -128,18 +128,18 @@ test("validates descriptor file names, registration, evidence and lookups", () =
     assert.equal(
         findReleaseDescriptor(
             undefined,
-            "issuer-research",
-            "issuer-research-1.0.0",
+            "showcase-examples",
+            "showcase-examples-1.0.0",
         ),
         undefined,
     );
     assert.equal(
         findReleaseDescriptor(
             configuration.releases,
-            "issuer-research",
-            "issuer-research-1.3.0",
+            "showcase-examples",
+            "showcase-examples-1.1.0",
         )?.releaseId,
-        "issuer-research-1.3.0",
+        "showcase-examples-1.1.0",
     );
     assert.deepEqual(validateReleaseDescriptor(descriptor, context), []);
 });

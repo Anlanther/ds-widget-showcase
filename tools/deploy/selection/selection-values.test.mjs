@@ -21,18 +21,18 @@ test("normalizes selection tokens, aliases and unconstrained selectors", () => {
     assert.deepEqual(splitSelectionTokens(7), ["7"]);
     assert.deepEqual(
         normalizeWidgetSelection({
-            domains: "investment-research, trading-execution",
-            projects: ["order-execution"],
+            domains: "core, core",
+            projects: ["showcase-examples"],
             apps: "core-dashboard",
-            widgetGroups: "issuer-research",
-            widgets: "credit-ratings, security-search",
+            widgetGroups: "showcase-examples",
+            widgets: "core-chart, core-grid",
         }),
         {
-            domain: ["investment-research", "trading-execution"],
-            project: ["order-execution"],
+            domain: ["core", "core"],
+            project: ["showcase-examples"],
             app: ["core-dashboard"],
-            widgetGroup: ["issuer-research"],
-            widget: ["credit-ratings", "security-search"],
+            widgetGroup: ["showcase-examples"],
+            widget: ["core-chart", "core-grid"],
         },
     );
     assert.deepEqual(normalizeWidgetSelection({ widget_group: "group" }), {
@@ -45,7 +45,7 @@ test("normalizes selection tokens, aliases and unconstrained selectors", () => {
     assert.equal(isSelectionUnconstrained([]), true);
     assert.equal(isSelectionUnconstrained(["ALL"]), true);
     assert.equal(isSelectionUnconstrained(["*"]), true);
-    assert.equal(isSelectionUnconstrained(["order-execution"]), false);
+    assert.equal(isSelectionUnconstrained(["showcase-examples"]), false);
 });
 
 test("builds available selection values from widget and app identifiers", () => {

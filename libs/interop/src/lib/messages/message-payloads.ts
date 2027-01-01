@@ -12,27 +12,32 @@ export interface AlertMessagePayload {
     readonly text: string;
 }
 
-export type ResearchInstrumentScheme = "showcase-fixture";
+export type CoreDemoSource = "core-grid" | "core-chart";
 
-export interface ResearchInstrumentSelectedPayload {
-    readonly scheme: ResearchInstrumentScheme;
-    readonly instrumentId: string;
+export interface CoreDemoPayload {
+    readonly source: CoreDemoSource;
+    readonly topic: string;
+    readonly detail: string;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-export function isResearchInstrumentSelectedPayload(
-    value: unknown,
-): value is ResearchInstrumentSelectedPayload {
+function isCoreDemoSource(value: unknown): value is CoreDemoSource {
+    return value === "core-grid" || value === "core-chart";
+}
+
+export function isCoreDemoPayload(value: unknown): value is CoreDemoPayload {
     if (!isRecord(value)) {
         return false;
     }
     return (
-        value["scheme"] === "showcase-fixture" &&
-        typeof value["instrumentId"] === "string" &&
-        value["instrumentId"].trim().length > 0
+        isCoreDemoSource(value["source"]) &&
+        typeof value["topic"] === "string" &&
+        value["topic"].trim().length > 0 &&
+        typeof value["detail"] === "string" &&
+        value["detail"].trim().length > 0
     );
 }
 
@@ -40,5 +45,5 @@ export interface InteropMessagePayloadMap {
     readonly [InteropMessageType.Info]: InfoMessagePayload;
     readonly [InteropMessageType.Warning]: WarningMessagePayload;
     readonly [InteropMessageType.Alert]: AlertMessagePayload;
-    readonly [InteropMessageType.ResearchInstrumentSelected]: ResearchInstrumentSelectedPayload;
+    readonly [InteropMessageType.CoreDemo]: CoreDemoPayload;
 }

@@ -6,12 +6,12 @@ import { NOW, fixtureContext } from "../state/release-test-helpers.mjs";
 test("catalogue entries carry grouping and frame config from release entries", () => {
     const { state, context } = fixtureContext();
     const entry = state.catalogues.snapshots.development.entries.find(
-        (candidate) => candidate.widgetType === "security-search",
+        (candidate) => candidate.widgetType === "core-grid",
     );
     assert.ok(entry);
-    assert.equal(entry.domainId, "investment-research");
-    assert.equal(entry.widgetGroupId, "issuer-research");
-    assert.equal(entry.widgetGroupName, "Issuer research");
+    assert.equal(entry.domainId, "core");
+    assert.equal(entry.widgetGroupId, "data-display");
+    assert.equal(entry.widgetGroupName, "Data display");
     assert.equal(entry.metadata.widgetGroupId, undefined);
     assert.deepEqual(entry.metadata.frame, {
         hideHeader: false,
@@ -19,7 +19,7 @@ test("catalogue entries carry grouping and frame config from release entries", (
     });
     const descriptor = structuredClone(state.releases.descriptors[0]);
     const widget = descriptor.widgets.find(
-        (candidate) => candidate.widgetType === "credit-ratings",
+        (candidate) => candidate.widgetType === "core-chart",
     );
     widget.frame = { hideHeader: true, transparentBackground: true };
     const { snapshot, errors } = buildCatalogueSnapshot({
@@ -39,7 +39,7 @@ test("catalogue entries carry grouping and frame config from release entries", (
     assert.deepEqual(errors, []);
     assert.deepEqual(
         snapshot.entries.find(
-            (candidate) => candidate.widgetType === "credit-ratings",
+            (candidate) => candidate.widgetType === "core-chart",
         ).metadata.frame,
         { hideHeader: true, transparentBackground: true },
     );

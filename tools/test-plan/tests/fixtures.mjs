@@ -2,9 +2,22 @@ import { resolvePlan } from "../src/resolver.mjs";
 
 export function createSuite(
     suiteId,
-    { owners = [], tier = "impacted", specs = [], config = "default", integration = false } = {},
+    {
+        owners = [],
+        tier = "impacted",
+        specs = [],
+        config = "default",
+        integration = false,
+    } = {},
 ) {
-    return { suiteId, specs, config, tier, integration, owners: new Set(owners) };
+    return {
+        suiteId,
+        specs,
+        config,
+        tier,
+        integration,
+        owners: new Set(owners),
+    };
 }
 
 export function createReadModel({
@@ -40,25 +53,68 @@ const CORE_GRID_TARGET = {
 export function baseReadModel() {
     return createReadModel({
         suites: [
-            createSuite("deployment", { owners: ["showcase-examples"], tier: "nightly", specs: ["tests/deployment/showcase.spec.ts"], config: "deployment" }),
-            createSuite("release", { owners: ["releases"], tier: "release", specs: ["tests/release/release.spec.ts"], config: "release" }),
-            createSuite("shell", { owners: ["showcase"], specs: ["tests/shell.spec.ts"] }),
-            createSuite("storybook", { owners: ["showcase-examples"], tier: "nightly", specs: ["tests/storybook/storybook.spec.ts"], config: "storybook" }),
-            createSuite("visual", { owners: ["showcase"], tier: "visual", specs: ["tests/visual.spec.ts"] }),
-            createSuite("widget-lifecycle", { owners: ["showcase-examples"], specs: ["tests/widgets/widget-lifecycle.spec.ts"] }),
-            createSuite("widgets-core-grid", { owners: ["widgets-core-grid"], specs: ["tests/widgets/core-grid.spec.ts"] }),
+            createSuite("deployment", {
+                owners: ["showcase-examples"],
+                tier: "nightly",
+                specs: ["tests/deployment/showcase.spec.ts"],
+                config: "deployment",
+            }),
+            createSuite("release", {
+                owners: ["releases"],
+                tier: "release",
+                specs: ["tests/release/release.spec.ts"],
+                config: "release",
+            }),
+            createSuite("shell", {
+                owners: ["showcase"],
+                specs: ["tests/shell.spec.ts"],
+            }),
+            createSuite("storybook", {
+                owners: ["showcase-examples"],
+                tier: "nightly",
+                specs: ["tests/storybook/storybook.spec.ts"],
+                config: "storybook",
+            }),
+            createSuite("visual", {
+                owners: ["showcase"],
+                tier: "visual",
+                specs: ["tests/visual.spec.ts"],
+            }),
+            createSuite("widget-lifecycle", {
+                owners: ["showcase-examples"],
+                specs: ["tests/widgets/widget-lifecycle.spec.ts"],
+            }),
+            createSuite("widgets-core-grid", {
+                owners: ["widgets-core-grid"],
+                specs: ["tests/widgets/core-grid.spec.ts"],
+            }),
         ],
         widgetE2eTargets: [CORE_GRID_TARGET],
-        widgetTypeToProject: [["grid", "widgets-core-grid"], ["security-search", "issuer-research"]],
-        widgetDirectoryToProject: [["apps/widgets/core/data-display/core-grid", "widgets-core-grid"]],
+        widgetTypeToProject: [
+            ["grid", "widgets-core-grid"],
+            ["core-grid", "showcase-examples"],
+        ],
+        widgetDirectoryToProject: [
+            ["apps/widgets/core/data-display/core-grid", "widgets-core-grid"],
+        ],
         projectsByDirectory: [
             ["apps/widgets/core/data-display/core-grid", "widgets-core-grid"],
-            ["libs/order-service", "order-execution"],
-            ["libs/order-service-extra", "order-execution-extra"],
+            ["libs/core-demo-service", "showcase-examples"],
+            ["libs/core-demo-service-extra", "showcase-examples-extra"],
         ],
         sharedPackages: [
-            { package: "widget-kit-grid", path: "libs/widget-kit/grid", ownerProjectId: "widgets-core-grid", consumerSuites: ["tests/widgets/core-grid.spec.ts"] },
-            { package: "widget-kit-empty", path: "libs/widget-kit/empty", ownerProjectId: "widgets-core-grid", consumerSuites: [] },
+            {
+                package: "widget-kit-grid",
+                path: "libs/widget-kit/grid",
+                ownerProjectId: "widgets-core-grid",
+                consumerSuites: ["tests/widgets/core-grid.spec.ts"],
+            },
+            {
+                package: "widget-kit-empty",
+                path: "libs/widget-kit/empty",
+                ownerProjectId: "widgets-core-grid",
+                consumerSuites: [],
+            },
         ],
     });
 }
