@@ -1,0 +1,12 @@
+export const HOST_CONTRACT: readonly string[] = [
+    "Host inputs: appId, workspaceId, widgetId, onAction, optional readOnly, and optional dialog context (not consumed by this widget).",
+    "Host actions: the generated widget declares onAction but does not emit host actions.",
+    "Interop: no published or subscribed message types.",
+    `State: widget state persists under the \`<%= constantName %>_STATE_KEY\` key through WidgetStateService.`,
+];
+
+export const HOST_CONTRACT_SECTION = [
+    "## Host contract",
+    "",
+    ...HOST_CONTRACT.map((item) => `- ${item}`),
+].join("\n");

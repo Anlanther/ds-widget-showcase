@@ -13,8 +13,9 @@ apps/widgets/core/data-discovery/core-filter/
   tests/core-filter.spec.ts
   storybook/
     core-filter.stories.ts
-    core-filter.mocks.ts
     tsconfig.json
+    docs/
+    mocks/
   src/app/
     core-filter.{ts,html,scss}
     components/company-filter/company-filter.{ts,html,scss}
@@ -84,11 +85,52 @@ Broadcast changes use the shared interop catalog instead of widget-specific mess
 The widget uses `ds-stack`, `ds-inline`, `ds-empty-state`, `ds-select`, `ds-autocomplete`, `ds-chip`, `ds-toggle`, `ds-datepicker`, `ds-accordion`, `ds-expansion-panel`, `ds-icon-button`, and `ds-button`.
 Local SCSS is limited to host sizing, the stretchable layout container, add-filter flex sizing, and the muted footer summary, using `@design-system/styles` mixins and `--ds-*` tokens only.
 
+## Features
+
+- Adds and removes country, date, industry, company, and rating filters in an accordion form.
+- Country uses a multiple select, date a `ds-datepicker`, industry and company autocompletes, and rating three `ds-toggle` switches.
+- Company selections appear as removable `ds-chip` entries and are excluded from autocomplete suggestions.
+- Active filter count, footer summary, and Broadcast filters enablement derive from the store state.
+- Broadcast filters publishes an `InteropMessageType.Info` summary on the app channel and emits a notify host action.
+- Persisted filter state survives reload through `PersistedWidgetState` with host seed and default fallback.
+
+## Design system components
+
+| Package                     | Class                    | Selector                   |
+| --------------------------- | ------------------------ | -------------------------- |
+| `@design-system/ui`         | `DsButton`               | `ds-button`                |
+| `@design-system/ui`         | `DsEmptyState`           | `ds-empty-state`           |
+| `@design-system/ui`         | `DsIconButton`           | `ds-icon-button`           |
+| `@design-system/forms`      | `DsSelect`               | `ds-select`                |
+| `@design-system/forms`      | `DsAutocomplete`         | `ds-autocomplete`          |
+| `@design-system/forms`      | `DsChip`                 | `ds-chip`                  |
+| `@design-system/forms`      | `DsToggle`               | `ds-toggle`                |
+| `@design-system/disclosure` | `DsAccordion`            | `ds-accordion`             |
+| `@design-system/disclosure` | `DsExpansionPanel`       | `ds-expansion-panel`       |
+| `@design-system/disclosure` | `DsExpansionPanelAction` | `[dsExpansionPanelAction]` |
+| `@design-system/layout`     | `DsInline`               | `ds-inline`                |
+| `@design-system/layout`     | `DsStack`                | `ds-stack`                 |
+| `@design-system/pickers`    | `DsDatepicker`           | `ds-datepicker`            |
+
+## Custom components
+
+| Component                              | Path                                                       | Purpose                                                                                                                          |
+| -------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `CoreFilter`                           | `src/app/core-filter.ts`                                   | Widget shell with add-filter select, clear all, accordion composition, footer summary, broadcast action, and host state binding. |
+| `CoreFilterStore`                      | `src/app/state/core-filter.store.ts`                       | Component-provided store exposing computed filter entries, options, labels, broadcast payloads, and intents.                     |
+| `CoreCountryFilter`                    | `src/app/components/country-filter/country-filter.ts`      | Multiple country select filter child component.                                                                                  |
+| `CoreDateFilter`                       | `src/app/components/date-filter/date-filter.ts`            | Single datepicker filter child component.                                                                                        |
+| `CoreIndustryFilter`                   | `src/app/components/industry-filter/industry-filter.ts`    | Industry autocomplete filter child component.                                                                                    |
+| `CoreCompanyFilter`                    | `src/app/components/company-filter/company-filter.ts`      | Company autocomplete and removable chip list filter child component.                                                             |
+| `CoreRatingFilter`                     | `src/app/components/rating-filter/rating-filter.ts`        | Rating toggle filter child component for A, B, and C ratings.                                                                    |
+| `WidgetContent`, `WidgetContentFooter` | `libs/widget-frame/src/lib/widget-frame/widget-content.ts` | Host frame content container and footer projection slot.                                                                         |
+
 ## Storybook
 
 Widget Storybook files live under [storybook](../storybook/) and render the real `CoreFilter` with `WidgetStoryHost` from `@workspace/storybook`.
-[core-filter.mocks.ts](../storybook/core-filter.mocks.ts) owns Core Filter story args, frame presets, and the `core-filter.host.onAction` Actions spy.
-[core-filter.stories.ts](../storybook/core-filter.stories.ts) surfaces the widget under `Widgets/Core/Data Discovery/Core Filter` with global autodocs, a `ResizableWidgetFrame` story, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, and `MobileViewport` stories.
+[storybook/docs](../storybook/docs/index.ts) splits the widget documentation markdown into section files composed by `index.ts`.
+[storybook/mocks](../storybook/mocks/index.ts) splits story args, presets, seeded filter state, deferred and failing seed-state providers, and the Actions spies into concept files re-exported through `index.ts`.
+[core-filter.stories.ts](../storybook/core-filter.stories.ts) surfaces the widget under `Widgets/Core/Data Discovery/Core Filter` with global autodocs, a `ResizableWidgetFrame` story, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, `MobileViewport`, `LoadingWorkspace`, `LoadingWindow`, `LoadingPreview`, `LoadingContent`, `MockData`, `ErrorWorkspace`, `ErrorWindow`, and `ContentError` stories.
 `ResizableWidgetFrame` exposes pixel `frameWidth` and `frameHeight` controls, a canvas drag-resize handle, independent `cols` and `rows` controls for the frame header size readout, and frame chrome controls so filter accordions, the footer summary, and add-filter controls can be inspected at different frame sizes.
 Host intents emitted by the widget content appear in Storybook's Actions panel through the mock `onAction` spy.
 Stories import the widget directly and need no backend or Module Federation runtime; root services run in memory and widget state stays session-only.

@@ -44,7 +44,7 @@ Dedicated size stories keep an explicit `args: { size: "sm" }` or `args: { size:
 - `libs/widget-frame/**/*.@(mdx|stories.@(js|jsx|ts|tsx))`
 - `apps/widgets/**/storybook/**/*.@(mdx|stories.@(js|jsx|ts|tsx))`
 
-`libs/design-system/ui/.storybook/tsconfig.json` includes the matching TypeScript files, including widget story mocks under `storybook/`.
+`libs/design-system/ui/.storybook/tsconfig.json` includes the matching TypeScript files, including widget story files, mocks, and docs under `storybook/`.
 The Sass include path `libs/design-system/styles/scss` is configured on the `storybook` and `build-storybook` targets, and `preview.scss` includes the shared `ds.base-reset` alongside the Storybook body styles.
 The preview registers `provideDesignSystem({ density: "md" })`, the global theme, color scheme, and size toolbar controls, and mobile viewport presets for checking compact layouts.
 Widget stories need no backend or Module Federation loader: import the widget component directly, let root-provided services such as `CoreDemoService`, `InteropService`, `HostCommandService`, and `WidgetStateService` run in memory, and remember that `WidgetStateService` is session-only without a host persistence handler.
@@ -59,13 +59,31 @@ Widget remote Storybook files live under `apps/widgets/<domain>/<widget-group>/<
 apps/widgets/<domain>/<widget-group>/<widget>/
   storybook/
     <widget>.stories.ts
-    <widget>.mocks.ts
     tsconfig.json
+    docs/
+      index.ts
+      types.ts
+      what-it-is.docs.ts
+      features.docs.ts
+      design-system-components.docs.ts
+      custom-components.docs.ts
+      host-contract.docs.ts
+      story-guide.docs.ts
+    mocks/
+      index.ts
+      story-args.mocks.ts
+      spies.mocks.ts
+      fixtures.mocks.ts
+      providers.mocks.ts
+      play.mocks.ts
 ```
 
-Keep widget-specific story mocks, host presets, action spies, and service overrides in `storybook/*.mocks.ts`, not in `src/`.
+Keep widget-specific story mocks split by concept under `storybook/mocks/` and import them through `storybook/mocks/index.ts`, not from `src/`.
+Split stories arguments and presets into `story-args.mocks.ts`, Actions spies into `spies.mocks.ts`, fixture data into `fixtures.mocks.ts`, service providers and deferred or failing overrides into `providers.mocks.ts`, and play helpers into `play.mocks.ts` when the widget needs them.
+Keep widget documentation markdown split by section under `storybook/docs/`, compose the sections in `storybook/docs/index.ts`, and import the resulting markdown through `storybook/docs` for `parameters.docs.description.component`.
+Split docs into `what-it-is.docs.ts`, `features.docs.ts`, `design-system-components.docs.ts`, `custom-components.docs.ts`, `host-contract.docs.ts`, and `story-guide.docs.ts`, keeping shared docs interfaces in `types.ts`.
 Widget application `tsconfig.app.json` includes only `src/**/*.ts`, so the `storybook/` folder stays out of the production remote build.
-Each widget's `storybook/tsconfig.json` extends `../tsconfig.app.json` and includes `./**/*.ts` plus `../src/**/*.ts` so editors and typechecking cover story and mock files.
+Each widget's `storybook/tsconfig.json` extends `../tsconfig.app.json` and includes `./**/*.ts` plus `../src/**/*.ts` so editors and typechecking cover stories, mocks, and docs.
 When a new story root lives outside the existing discovery globs, update both `libs/design-system/ui/.storybook/main.ts` and `libs/design-system/ui/.storybook/tsconfig.json`.
 
 Use these title conventions:
@@ -92,7 +110,7 @@ It provides:
 The resizable frame container uses pixel `frameWidth` and `frameHeight` inputs, clamps to the viewport with `max-width: 100%`, and exposes a CSS drag-resize handle.
 `cols` and `rows` control the frame header size readout independently of the pixel box size.
 The default `onAction` spy is an `fn()` mock named `<widget-type>.host.onAction`, so widget content host intents such as `notify` appear in the Actions panel.
-Pass a widget-specific spy from `storybook/<widget>.mocks.ts` when a play function needs to assert host actions.
+Pass a widget-specific spy from `storybook/mocks/spies.mocks.ts` when a play function needs to assert host actions.
 
 A typical widget story renders the real widget inside the helper:
 
@@ -124,7 +142,7 @@ render: (args) => ({
 Start every widget story set with a resizable widget frame story and add a `WindowFrame` story using `variant: "window"`, `movable: true`, `canMaximize: true`, `canClose: true`, `collapsible: false`, and `manageable: false`, plus compact, collapsed, manageable, and mobile viewport stories where those states are meaningful.
 Dialog-aware widgets add a `DialogContext` story using `variant: "window"` and seeded identifiers in `dialogContext` so widget content receives `dialog.context`.
 Per-widget stories focus on content, metadata frame defaults, sizing, and dialog context; exhaustive frame chrome behavior stays in `widget-frame.stories.ts`.
-Every existing widget remote keeps this story set, its mocks, and its `storybook/tsconfig.json` under its own `storybook/` folder.
+Every existing widget remote keeps this story set, its `storybook/mocks/` and `storybook/docs/` folders, and its `storybook/tsconfig.json` under its own `storybook/` folder.
 Do not duplicate behavior assertions from widget-local or showcase Playwright suites in stories; use the stories for visual inspection, docs, and Actions.
 
 See [widget-stories.md](../.agents/skills/widget-manager/references/widget-stories.md) for the widget story recipe and [core-grid.md](../apps/widgets/core/data-display/core-grid/docs/core-grid.md) for the Core Grid story set.

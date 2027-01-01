@@ -76,7 +76,19 @@ test("dry-run generates a grouped remote without changing host files", () => {
     );
     assert.match(
         output,
-        /CREATE apps\/widgets\/core\/data-display\/notes\/storybook\/notes\.mocks\.ts/,
+        /CREATE apps\/widgets\/core\/data-display\/notes\/storybook\/mocks\/story-args\.mocks\.ts/,
+    );
+    assert.match(
+        output,
+        /CREATE apps\/widgets\/core\/data-display\/notes\/storybook\/mocks\/spies\.mocks\.ts/,
+    );
+    assert.match(
+        output,
+        /CREATE apps\/widgets\/core\/data-display\/notes\/storybook\/mocks\/index\.ts/,
+    );
+    assert.match(
+        output,
+        /CREATE apps\/widgets\/core\/data-display\/notes\/storybook\/docs\/index\.ts/,
     );
     assert.match(
         output,

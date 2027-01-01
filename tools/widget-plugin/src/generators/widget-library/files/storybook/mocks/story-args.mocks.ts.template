@@ -1,0 +1,11 @@
+import {
+    createWidgetStoryHostArgs,
+    type WidgetStoryHostArgs,
+} from "@workspace/storybook";
+import <%= metadataConstantName %> from "../../src/app/constants/<%= baseName %>.metadata";
+
+export function create<%= baseClassName %>StoryArgs(
+    overrides: Partial<WidgetStoryHostArgs> = {},
+): WidgetStoryHostArgs {
+    return createWidgetStoryHostArgs(<%= metadataConstantName %>, overrides);
+}

@@ -38,7 +38,7 @@ A second Storybook target was already rejected in [ADR 0006](./0006-showcase-she
 
 - Keep the shared Storybook catalog and existing `design-system:storybook`, `build-storybook`, and `static-storybook` targets and `dist/storybook/design-system` output.
 - Discover widget stories from `apps/widgets/**/storybook/**/*.@(mdx|stories.@(js|jsx|ts|tsx))` and include widget story files in the Storybook TypeScript config.
-- Put each widget's Storybook stories, mocks, and `storybook/tsconfig.json` under its `storybook/` folder outside `src/`, leaving the production remote build scoped to `src/**/*.ts`.
+- Put each widget's Storybook stories, mocks, docs, and `storybook/tsconfig.json` under its `storybook/` folder outside `src/`, leaving the production remote build scoped to `src/**/*.ts`.
 - Use `Widgets/<Domain>/<Group>/<Widget Name>` titles and derive default args and descriptions from widget metadata.
 
 ### Shared widget story helper
@@ -46,11 +46,11 @@ A second Storybook target was already rejected in [ADR 0006](./0006-showcase-she
 - Add Storybook-only `WidgetStoryHost` and host fixture helpers in `libs/widget-frame/storybook/widget-story-host.ts`, exposed through the `@workspace/storybook` path alias so the helper stays outside the design-system UI dependency graph.
 - Render widgets inside the host-owned `app-widget-frame` through `NgComponentOutlet` with only the content `WidgetHostInputs` contract, session-only IDs, optional `dialog.context`, and an `fn()` Actions spy for host intents.
 - Provide pixel `frameWidth` and `frameHeight` controls, a CSS drag-resize handle, viewport clamping, independent `cols` and `rows` controls for the frame size readout, workspace, window, and preview variant coverage, and a `WindowFrame` story plus a `DialogContext` story for dialog-aware widgets.
-- Keep widget-specific mocks such as host presets and action spies in each widget's `storybook/<widget>.mocks.ts`.
+- Keep widget-specific mocks such as host presets and action spies in each widget's `storybook/mocks/` folder, split by concept with an `index.ts` barrel, and keep widget documentation markdown in each widget's `storybook/docs/` folder, split by section with an `index.ts` composer.
 
 ### Generator and documentation
 
-- Scaffold `storybook/<widget>.stories.ts`, `storybook/<widget>.mocks.ts`, and `storybook/tsconfig.json` in the widget generator and cover them in generator tests.
+- Scaffold `storybook/<widget>.stories.ts`, `storybook/mocks/`, `storybook/docs/`, and `storybook/tsconfig.json` in the widget generator and cover them in generator tests.
 - Document Storybook conventions in `docs/storybook.md`, `.github/instructions/storybook-instructions.md`, and the `widget-manager` skill.
 - Extend `tests/storybook/storybook.spec.ts` for generated docs entries, the Core Grid resizable widget frame story, the indexed `Window Frame` stories, and the Core Chart and Core Doc Viewer dialog context stories.
 

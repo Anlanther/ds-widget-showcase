@@ -12,8 +12,9 @@ apps/widgets/core/data-display/core-chart/
   tests/core-chart.spec.ts
   storybook/
     core-chart.stories.ts
-    core-chart.mocks.ts
     tsconfig.json
+    docs/
+    mocks/
   src/app/
     core-chart.{ts,html,scss}
     components/core-chart-view/core-chart-view.{ts,html,scss}
@@ -55,11 +56,40 @@ When `dialog` is absent, or when context identifiers do not match loaded data, t
 Because dialog context is optional and the widget is content-only under host contract `2.0.0`, `core-chart` declares `hostContractRange: "^2.0.0"`; the host renders the frame and window chrome.
 The host dialog behavior lives in [widget-dialogs.md](../../../../../../apps/showcase/docs/widget-dialogs.md).
 
+## Features
+
+- Order flow area chart, quote volume column chart, and order mix donut chart modes.
+- Shared Highcharts theming, credits configuration, and design-system chart palette through `WkChart`.
+- Point selection publishes a structured CoreDemo interop message, emits a notify host action, and updates a transient readout.
+- Data loads through a single resource with `forkJoin` of orders and quotes, a loading chart overlay, and an error banner with Retry.
+- Selected chart mode persists per placement and per-mode chart state persists through `ChartStateController`.
+- Optional host dialog context scopes chart data and labels the context readout without affecting workspace placements.
+
+## Design system components
+
+| Package             | Class            | Selector           |
+| ------------------- | ---------------- | ------------------ |
+| `@design-system/ui` | `DsBanner`       | `ds-banner`        |
+| `@design-system/ui` | `DsBannerAction` | `[dsBannerAction]` |
+| `@design-system/ui` | `DsButton`       | `ds-button`        |
+
+## Custom components
+
+| Component               | Path                                                            | Purpose                                                                                        |
+| ----------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `CoreChart`             | `src/app/core-chart.ts`                                         | Widget shell with mode toolbar, error banner, readouts, and interop adaptation.                |
+| `CoreChartView`         | `src/app/components/core-chart-view/core-chart-view.ts`         | Chart view that renders `WkChart` and owns the per-mode `ChartStateController`.                |
+| `CoreChartStore`        | `src/app/state/core-chart.store.ts`                             | Component-provided store for the data resource, loading and error signals, and persisted mode. |
+| `buildCoreChartOptions` | `src/app/state/core-chart-options.ts`                           | Pure helper mapping mode, data, and dialog context to `WkChartOptions`.                        |
+| `WkChart`               | `libs/widget-kit/chart/src/lib/chart/wk-chart.ts`               | Shared Highcharts component with design-system theme, loading overlay, and credits handling.   |
+| `ChartStateController`  | `libs/widget-kit/chart/src/lib/state/chart-state.controller.ts` | Shared controller restoring and persisting chart view state.                                   |
+
 ## Storybook
 
 Widget Storybook files live under [storybook](../storybook/) and render the real `CoreChart` with `WidgetStoryHost` from `@workspace/storybook`.
-[core-chart.mocks.ts](../storybook/core-chart.mocks.ts) owns Core Chart story args, frame presets, the seeded `CORE_CHART_DIALOG_CONTEXT` fixture, and the `core-chart.host.onAction` Actions spy.
-[core-chart.stories.ts](../storybook/core-chart.stories.ts) surfaces the widget under `Widgets/Core/Data Display/Core Chart` with global autodocs, a `ResizableWidgetFrame` story, `WindowFrame`, `DialogContext`, `CompactFrame`, `Collapsed`, `Manageable`, and `MobileViewport` stories.
+[storybook/docs](../storybook/docs/index.ts) splits the widget documentation markdown into section files composed by `index.ts`.
+[storybook/mocks](../storybook/mocks/index.ts) splits story args, presets, the seeded `CORE_CHART_DIALOG_CONTEXT` fixture, fixture orders and quotes, deferred and failing service providers, and the Actions spies into concept files re-exported through `index.ts`.
+[core-chart.stories.ts](../storybook/core-chart.stories.ts) surfaces the widget under `Widgets/Core/Data Display/Core Chart` with global autodocs, a `ResizableWidgetFrame` story, `WindowFrame`, `DialogContext`, `CompactFrame`, `Collapsed`, `Manageable`, `MobileViewport`, `LoadingWorkspace`, `LoadingWindow`, `LoadingPreview`, `LoadingContent`, `MockData`, `ErrorWorkspace`, `ErrorWindow`, and `ContentError` stories.
 `ResizableWidgetFrame` exposes pixel `frameWidth` and `frameHeight` controls, a canvas drag-resize handle, independent `cols` and `rows` controls for the frame header size readout, and frame chrome controls so chart modes, toolbar wrapping, and chart resizing can be inspected at different frame sizes.
 Host intents emitted by the widget content appear in Storybook's Actions panel through the mock `onAction` spy.
 Stories import the widget directly and need no backend or Module Federation runtime; root services run in memory and widget state stays session-only.

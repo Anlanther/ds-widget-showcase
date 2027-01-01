@@ -11,7 +11,7 @@ The shared app catalog seeds the `Orders` app with an `Orders` workspace that pl
 ```text
 apps/widgets/core/data-display/core-grid/
   playwright.config.ts, tests/core-grid.{helpers,spec}.ts
-  storybook/core-grid.{stories,mocks}.ts, storybook/tsconfig.json
+  storybook/core-grid.stories.ts, storybook/docs/, storybook/mocks/, storybook/tsconfig.json
   src/app/core-grid.{ts,html,scss}
   src/app/components/core-grid-{editable,server}-grid/
   src/app/state/ (store, sessions, helpers, mappers)
@@ -95,11 +95,52 @@ Clicking a non-action cell in either grid executes `HostCommandType.WidgetDialog
 Action-column clicks and clicks while edit mode is active are ignored; a failed host command surfaces through `host().onAction({ type: "notify", message: result.reason })`.
 See [widget-dialogs.md](../../../../../../apps/showcase/docs/widget-dialogs.md).
 
+## Features
+
+- Editable client-side AG Grid with shared column rules, inline validation, bulk edits, and themed built-in pagination.
+- Community server-paged AG Grid using the Infinite Row Model with an external `ds-paginator`.
+- Edit mode with Cancel and Send actions, pending change counts, save error reversion, and a Simulate save failure toggle.
+- Simulate query failure toggles the orders resource and server query failure banners with Retry recovery.
+- Column definition and column visibility controls backed by persisted grid state per placement.
+- Action cell broadcasts structured interop messages and row clicks open `core-chart` in a host-owned dialog.
+- Full-body `ds-empty-state` loading and error states with the `Core grid` loading copy.
+
+## Design system components
+
+| Package                | Class                   | Selector                 |
+| ---------------------- | ----------------------- | ------------------------ |
+| `@design-system/ui`    | `DsButton`              | `ds-button`              |
+| `@design-system/ui`    | `DsBanner`              | `ds-banner`              |
+| `@design-system/ui`    | `DsBannerAction`        | `[dsBannerAction]`       |
+| `@design-system/ui`    | `DsEmptyState`          | `ds-empty-state`         |
+| `@design-system/ui`    | `DsDesignSystemService` | service                  |
+| `@design-system/forms` | `DsButtonToggleGroup`   | `ds-button-toggle-group` |
+| `@design-system/forms` | `DsCheckbox`            | `ds-checkbox`            |
+| `@design-system/forms` | `DsInput`               | `ds-input`               |
+| `@design-system/forms` | `DsSelect`              | `ds-select`              |
+| `@design-system/data`  | `DsPaginator`           | `ds-paginator`           |
+
+## Custom components
+
+| Component                                                                    | Path                                                                    | Purpose                                                                                                           |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `CoreGrid`                                                                   | `src/app/core-grid.ts`                                                  | Widget shell with mode toolbar, edit actions, loading and error states, interop adaptation, and grid composition. |
+| `CoreGridEditableGrid`                                                       | `src/app/components/core-grid-editable-grid/core-grid-editable-grid.ts` | Editable client-side grid presentation with edit bar, banners, pagination, and AG Grid bindings.                  |
+| `CoreGridServerGrid`                                                         | `src/app/components/core-grid-server-grid/core-grid-server-grid.ts`     | Infinite-row server grid presentation with query error banner and external paginator.                             |
+| `CoreGridStore`                                                              | `src/app/state/core-grid.store.ts`                                      | Component-provided store for mode, orders resource, controllers, column specs, and placement state.               |
+| `CoreGridGridSession`                                                        | `src/app/state/core-grid-grid-session.ts`                               | Imperative AG Grid session delegating to the editable and server sessions.                                        |
+| `CoreGridEditableSession`                                                    | `src/app/state/core-grid-editable-session.ts`                           | Editable grid API binding, row transactions, column changes, and state persistence.                               |
+| `CoreGridServerSession`                                                      | `src/app/state/core-grid-server-session.ts`                             | Server grid API binding, state persistence, and density refresh.                                                  |
+| `WkGridLoadingOverlay`, `WkGridNoRowsOverlay`, `WkGridNoMatchingRowsOverlay` | `libs/widget-kit/grid/src/lib/cells/grid-overlays.ts`                   | Shared AG Grid overlay components.                                                                                |
+| `WkGridTooltip`                                                              | `libs/widget-kit/grid/src/lib/cells/grid-tooltip.ts`                    | Shared AG Grid tooltip component.                                                                                 |
+| `WkStatusCellRenderer`, `WkBooleanCellRenderer`, `WkActionCellRenderer`      | `libs/widget-kit/grid/src/lib/cells`                                    | Shared AG Grid cell renderers applied by column rules.                                                            |
+
 ## Storybook
 
 Widget Storybook files under [storybook](../storybook/) render the real `CoreGrid` with `WidgetStoryHost` from `@workspace/storybook`.
-[core-grid.mocks.ts](../storybook/core-grid.mocks.ts) owns story args, frame presets, and the `core-grid.host.onAction` Actions spy.
-[core-grid.stories.ts](../storybook/core-grid.stories.ts) registers `Widgets/Core/Data Display/Core Grid` with global autodocs and `ResizableWidgetFrame`, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, and `MobileViewport` stories.
+[storybook/docs](../storybook/docs/index.ts) splits the widget documentation markdown into `what-it-is.docs.ts`, `features.docs.ts`, `design-system-components.docs.ts`, `custom-components.docs.ts`, `host-contract.docs.ts`, and `story-guide.docs.ts`, composed by `index.ts`.
+[storybook/mocks](../storybook/mocks/index.ts) splits story args and presets, spies, fixture orders, deferred and failing `CoreDemoService` providers, and play helpers into concept files re-exported through `index.ts`.
+[core-grid.stories.ts](../storybook/core-grid.stories.ts) registers `Widgets/Core/Data Display/Core Grid` with global autodocs and `ResizableWidgetFrame`, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, `MobileViewport`, `LoadingWorkspace`, `LoadingWindow`, `LoadingPreview`, `LoadingContent`, `LoadingAction`, `MockData`, `ErrorWorkspace`, `ErrorWindow`, `ContentError`, and `ActionError` stories.
 `ResizableWidgetFrame` adds pixel `frameWidth`/`frameHeight` controls, a drag-resize handle, independent `cols`/`rows` header-size controls, and frame chrome controls for inspecting header, toolbar, and grid-scroll behavior.
 Host intents appear in the Actions panel through the mock `onAction` spy.
 Stories import the widget directly with no backend or Module Federation runtime; root services run in memory and widget state stays session-only.

@@ -1,4 +1,5 @@
 import {
+    applicationConfig,
     moduleMetadata,
     type Meta,
     type StoryObj,
@@ -11,11 +12,19 @@ import {
 } from "@workspace/storybook";
 import { CoreChat } from "../src/app/core-chat";
 import CORE_CHAT_WIDGET_METADATA from "../src/app/constants/core-chat.metadata";
+import { CORE_CHAT_STORY_DOCS } from "./docs";
 import {
+    CORE_CHAT_FAILING_ACTION_PROVIDERS,
+    CORE_CHAT_FAILING_CONTENT_PROVIDERS,
+    CORE_CHAT_FIXTURE_PROVIDERS,
+    CORE_CHAT_PENDING_ACTION_PROVIDERS,
+    CORE_CHAT_PENDING_CONTENT_PROVIDERS,
     CORE_CHAT_STORY_PRESETS,
+    coreChatFrameRetryAction,
     coreChatHostAction,
     createCoreChatStoryArgs,
-} from "./core-chat.mocks";
+    playCoreChatSendStarter,
+} from "./mocks";
 
 const meta: Meta<WidgetStoryHostArgs> = {
     title: "Widgets/Core/Collaboration/Core Chat",
@@ -30,7 +39,7 @@ const meta: Meta<WidgetStoryHostArgs> = {
         layout: "centered",
         docs: {
             description: {
-                component: CORE_CHAT_WIDGET_METADATA.description,
+                component: CORE_CHAT_STORY_DOCS,
             },
         },
     },
@@ -92,5 +101,107 @@ export const MobileViewport: Story = {
         viewport: {
             defaultViewport: "mobilePortrait",
         },
+    },
+};
+
+export const LoadingWorkspace: Story = {
+    args: createCoreChatStoryArgs({ loading: true }),
+};
+
+export const LoadingWindow: Story = {
+    args: createCoreChatStoryArgs({
+        variant: "window",
+        loading: true,
+        movable: true,
+        canMaximize: true,
+        canClose: true,
+        collapsible: false,
+        manageable: false,
+    }),
+};
+
+export const LoadingPreview: Story = {
+    args: createCoreChatStoryArgs({ variant: "preview", loading: true }),
+};
+
+export const LoadingContent: Story = {
+    args: createCoreChatStoryArgs(CORE_CHAT_STORY_PRESETS.desktop),
+    decorators: [
+        applicationConfig({
+            providers: CORE_CHAT_PENDING_CONTENT_PROVIDERS,
+        }),
+    ],
+    play: async ({ canvasElement }) => {
+        await playCoreChatSendStarter(canvasElement);
+    },
+};
+
+export const LoadingAction: Story = {
+    args: createCoreChatStoryArgs(CORE_CHAT_STORY_PRESETS.desktop),
+    decorators: [
+        applicationConfig({
+            providers: CORE_CHAT_PENDING_ACTION_PROVIDERS,
+        }),
+    ],
+    play: async ({ canvasElement }) => {
+        await playCoreChatSendStarter(canvasElement);
+    },
+};
+
+export const MockData: Story = {
+    args: createCoreChatStoryArgs(CORE_CHAT_STORY_PRESETS.mockData),
+    decorators: [
+        applicationConfig({
+            providers: CORE_CHAT_FIXTURE_PROVIDERS,
+        }),
+    ],
+    play: async ({ canvasElement }) => {
+        await playCoreChatSendStarter(canvasElement);
+    },
+};
+
+export const ErrorWorkspace: Story = {
+    args: createCoreChatStoryArgs({
+        error: "The assistant service did not respond within the expected time.",
+        showRetry: true,
+        onRetry: coreChatFrameRetryAction,
+    }),
+};
+
+export const ErrorWindow: Story = {
+    args: createCoreChatStoryArgs({
+        variant: "window",
+        movable: true,
+        canMaximize: true,
+        canClose: true,
+        collapsible: false,
+        manageable: false,
+        error: "The assistant service did not respond within the expected time.",
+        showRetry: true,
+        onRetry: coreChatFrameRetryAction,
+    }),
+};
+
+export const ContentError: Story = {
+    args: createCoreChatStoryArgs(CORE_CHAT_STORY_PRESETS.desktop),
+    decorators: [
+        applicationConfig({
+            providers: CORE_CHAT_FAILING_CONTENT_PROVIDERS,
+        }),
+    ],
+    play: async ({ canvasElement }) => {
+        await playCoreChatSendStarter(canvasElement);
+    },
+};
+
+export const ActionError: Story = {
+    args: createCoreChatStoryArgs(CORE_CHAT_STORY_PRESETS.desktop),
+    decorators: [
+        applicationConfig({
+            providers: CORE_CHAT_FAILING_ACTION_PROVIDERS,
+        }),
+    ],
+    play: async ({ canvasElement }) => {
+        await playCoreChatSendStarter(canvasElement);
     },
 };

@@ -30,11 +30,44 @@
 The `.core-chat` grid uses a container query at `560px` inline size: below that width the conversation sidebar stacks above the thread and is capped in height.
 The layout uses design-system spacing and tokens only and follows the compact stacked widget feed rules.
 
+## Features
+
+- Streaming chat with conversation history, active conversation selection, and welcome starters.
+- Assistant replies stream through `ChatService` with reasoning, tool calls, markdown, citations, and error states.
+- Stop keeps the partial reply and marks it interrupted; regenerate and retry reuse the preceding prompt.
+- Message feedback toggles between up, down, and unset per message.
+- Composer supports Enter to send, Shift+Enter newline, auto-grow, attachments, image previews, and stop while streaming.
+- Source activation opens `core-doc-viewer` through a host command with safe URL and title validation.
+- Responsive layout stacks the conversation sidebar above the thread below the 560px container query breakpoint.
+
+## Design system components
+
+| Package                   | Class          | Selector         |
+| ------------------------- | -------------- | ---------------- |
+| `@design-system/forms`    | `DsComposer`   | `ds-composer`    |
+| `@design-system/forms`    | `DsChip`       | `ds-chip`        |
+| `@design-system/overlays` | `DsDialog`     | `ds-dialog`      |
+| `@design-system/ui`       | `DsEmptyState` | `ds-empty-state` |
+
+## Custom components
+
+| Component                                                                             | Path                                                                     | Purpose                                                                                                    |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `CoreChat`                                                                            | `src/app/core-chat.ts`                                                   | Widget shell with conversation layout, composer, attachments, preview dialog, and host command adaptation. |
+| `CoreChatStore`                                                                       | `src/app/state/core-chat.store.ts`                                       | Component-provided `ChatTransport` store owning conversations, streaming, rerun, and feedback.             |
+| `applyChatStreamEvent`                                                                | `src/app/utils/core-chat-message.utils.ts`                               | Pure helpers creating messages and reducing stream events.                                                 |
+| `core-chat-conversation.utils`                                                        | `src/app/utils/core-chat-conversation.utils.ts`                          | Pure helpers trimming titles and building sidebar summaries.                                               |
+| `WkConversationList`                                                                  | `libs/widget-kit/chat/src/lib/conversation-list/wk-conversation-list.ts` | Shared conversation sidebar.                                                                               |
+| `WkMessageList`                                                                       | `libs/widget-kit/chat/src/lib/message-list/wk-message-list.ts`           | Shared thread list composing bubbles, actions, markdown, and sources.                                      |
+| `WkMessageActions`, `WkSourceList`, `WkMarkdown`, `WkDateDivider`, `WkScrollToBottom` | `libs/widget-kit/chat/src/lib`                                           | Internal chat components rendered by `WkMessageList`.                                                      |
+| `WkAttachmentList`                                                                    | `libs/widget-kit/chat/src/lib/attachment-list/wk-attachment-list.ts`     | Shared attachment list for draft and message attachments.                                                  |
+
 ## Storybook
 
 Widget Storybook files live under [storybook](../storybook/) and render the real `CoreChat` with `WidgetStoryHost` from `@workspace/storybook`.
-[core-chat.mocks.ts](../storybook/core-chat.mocks.ts) owns Core Chat story args, frame presets, and the `core-chat.host.onAction` Actions spy.
-[core-chat.stories.ts](../storybook/core-chat.stories.ts) surfaces the widget under `Widgets/Core/Collaboration/Core Chat` with global autodocs, a `ResizableWidgetFrame` story, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, and `MobileViewport` stories.
+[storybook/docs](../storybook/docs/index.ts) splits the widget documentation markdown into section files composed by `index.ts`.
+[storybook/mocks](../storybook/mocks/index.ts) splits story args, presets, fixture stream events, deferred and failing `ChatService` providers, the starter play helper, and the Actions spies into concept files re-exported through `index.ts`.
+[core-chat.stories.ts](../storybook/core-chat.stories.ts) surfaces the widget under `Widgets/Core/Collaboration/Core Chat` with global autodocs, a `ResizableWidgetFrame` story, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, `MobileViewport`, `LoadingWorkspace`, `LoadingWindow`, `LoadingPreview`, `LoadingContent`, `LoadingAction`, `MockData`, `ErrorWorkspace`, `ErrorWindow`, `ContentError`, and `ActionError` stories.
 `ResizableWidgetFrame` exposes pixel `frameWidth` and `frameHeight` controls, a canvas drag-resize handle, independent `cols` and `rows` controls for the frame header size readout, and frame chrome controls so sidebar stacking, composer wrapping, and message scrolling can be inspected at different frame sizes.
 Host intents emitted by the widget content appear in Storybook's Actions panel through the mock `onAction` spy.
 Stories import the widget directly and need no backend or Module Federation runtime; root services run in memory, the mock chat service streams locally, and widget state stays session-only.

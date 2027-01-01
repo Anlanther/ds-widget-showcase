@@ -1,0 +1,11 @@
+import <%= metadataConstantName %> from "../../src/app/constants/<%= baseName %>.metadata";
+
+export const WHAT_IT_IS_SECTION = [
+    `# ${<%= metadataConstantName %>.name}`,
+    "",
+    "## What it is",
+    "",
+    <%= metadataConstantName %>.description,
+    "",
+    `Widget type \`${<%= metadataConstantName %>.type}\`, category ${<%= metadataConstantName %>.category}, tags ${<%= metadataConstantName %>.tags.map((tag) => `\`${tag}\``).join(", ")}.`,
+].join("\n");

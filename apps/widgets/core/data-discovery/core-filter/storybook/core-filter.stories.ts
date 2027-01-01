@@ -1,4 +1,5 @@
 import {
+    applicationConfig,
     moduleMetadata,
     type Meta,
     type StoryObj,
@@ -11,11 +12,16 @@ import {
 } from "@workspace/storybook";
 import { CoreFilter } from "../src/app/core-filter";
 import CORE_FILTER_METADATA from "../src/app/constants/core-filter.metadata";
+import { CORE_FILTER_STORY_DOCS } from "./docs";
 import {
+    CORE_FILTER_FAILING_CONTENT_PROVIDERS,
+    CORE_FILTER_FIXTURE_PROVIDERS,
+    CORE_FILTER_PENDING_CONTENT_PROVIDERS,
     CORE_FILTER_STORY_PRESETS,
+    coreFilterFrameRetryAction,
     coreFilterHostAction,
     createCoreFilterStoryArgs,
-} from "./core-filter.mocks";
+} from "./mocks";
 
 const meta: Meta<WidgetStoryHostArgs> = {
     title: "Widgets/Core/Data Discovery/Core Filter",
@@ -30,7 +36,7 @@ const meta: Meta<WidgetStoryHostArgs> = {
         layout: "centered",
         docs: {
             description: {
-                component: CORE_FILTER_METADATA.description,
+                component: CORE_FILTER_STORY_DOCS,
             },
         },
     },
@@ -93,4 +99,73 @@ export const MobileViewport: Story = {
             defaultViewport: "mobilePortrait",
         },
     },
+};
+
+export const LoadingWorkspace: Story = {
+    args: createCoreFilterStoryArgs({ loading: true }),
+};
+
+export const LoadingWindow: Story = {
+    args: createCoreFilterStoryArgs({
+        variant: "window",
+        loading: true,
+        movable: true,
+        canMaximize: true,
+        canClose: true,
+        collapsible: false,
+        manageable: false,
+    }),
+};
+
+export const LoadingPreview: Story = {
+    args: createCoreFilterStoryArgs({ variant: "preview", loading: true }),
+};
+
+export const LoadingContent: Story = {
+    args: createCoreFilterStoryArgs(),
+    decorators: [
+        applicationConfig({
+            providers: CORE_FILTER_PENDING_CONTENT_PROVIDERS,
+        }),
+    ],
+};
+
+export const MockData: Story = {
+    args: createCoreFilterStoryArgs(CORE_FILTER_STORY_PRESETS.mockData),
+    decorators: [
+        applicationConfig({
+            providers: CORE_FILTER_FIXTURE_PROVIDERS,
+        }),
+    ],
+};
+
+export const ErrorWorkspace: Story = {
+    args: createCoreFilterStoryArgs({
+        error: "The filter seed service did not respond within the expected time.",
+        showRetry: true,
+        onRetry: coreFilterFrameRetryAction,
+    }),
+};
+
+export const ErrorWindow: Story = {
+    args: createCoreFilterStoryArgs({
+        variant: "window",
+        movable: true,
+        canMaximize: true,
+        canClose: true,
+        collapsible: false,
+        manageable: false,
+        error: "The filter seed service did not respond within the expected time.",
+        showRetry: true,
+        onRetry: coreFilterFrameRetryAction,
+    }),
+};
+
+export const ContentError: Story = {
+    args: createCoreFilterStoryArgs(),
+    decorators: [
+        applicationConfig({
+            providers: CORE_FILTER_FAILING_CONTENT_PROVIDERS,
+        }),
+    ],
 };

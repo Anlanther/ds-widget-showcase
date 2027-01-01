@@ -1,6 +1,6 @@
 ---
 name: widget-manager
-description: Creates, moves, renames, and edits showcase workbench widgets, each packaged as an independently deployable Module Federation remote under apps/widgets/<domain>/<widget-group>/<widget> and rendered by showcase through the shared Angular runtime. Covers the grouped remote layout with models and constants, domain group records, lifecycle records, registry-backed generation, module federation config, stable IDs across moves, token-driven styling across token libraries and densities, workbench registration, compact mobile layout, Storybook stories and mocks under widget storybook/ folders, and validation. Use when creating, editing, moving, renaming, or refactoring a widget in apps/widgets/<domain>/<widget-group>/<widget> or apps/showcase/src/app/features/workbench. Shared components used by multiple widgets belong to widget-kit-manager and libs/widget-kit; never import a component from another widget.
+description: Creates, moves, renames, and edits showcase workbench widgets, each packaged as an independently deployable Module Federation remote under apps/widgets/<domain>/<widget-group>/<widget> and rendered by showcase through the shared Angular runtime. Covers the grouped remote layout with models and constants, domain group records, lifecycle records, registry-backed generation, module federation config, stable IDs across moves, token-driven styling across token libraries and densities, workbench registration, compact mobile layout, Storybook stories, concept-split mocks, and section-split docs under widget storybook/ folders, and validation. Use when creating, editing, moving, renaming, or refactoring a widget in apps/widgets/<domain>/<widget-group>/<widget> or apps/showcase/src/app/features/workbench. Shared components used by multiple widgets belong to widget-kit-manager and libs/widget-kit; never import a component from another widget.
 ---
 
 # Widget Manager
@@ -30,7 +30,7 @@ Read only the files a step needs.
 | `references/widget-grids.md`                    | Adding or changing a grid, grid state, grid editing, or grid server queries.  |
 | `references/widget-charts.md`                   | Adding or changing a chart, chart state, credits, or chart tests.             |
 | `references/widget-dialogs.md`                  | Opening another widget in a host dialog or receiving optional dialog context. |
-| `references/widget-stories.md`                  | Adding or updating widget Storybook stories, mocks, or storybook config.      |
+| `references/widget-stories.md`                  | Adding or updating widget Storybook stories, mocks, docs, or config.          |
 | `references/renaming-a-widget.md`               | Renaming an existing widget remote, its widget type, test IDs, or docs.       |
 | `references/workbench-registration.md`          | Wiring a widget into the showcase workbench and remote manifest.              |
 | `references/widget-specifics.md`                | Starting any widget task; check for existing per-widget notes before editing. |
@@ -73,8 +73,8 @@ Keep pure helpers in the widget's `src/app/utils/` folder, grouped by concept in
 Keep styles token-driven so they respond to the host design system service and CSS variables after federation loading.
 Widgets render inside the compact stacked feed below `lg` as full-width cards, so do not assume a fixed desktop width or hide essential controls behind hover or horizontal overflow.
 Touch-sized controls and form text come from the design system; keep widget toolbars, filters, grids and action rows wrapped or scrollable at narrow widths.
-Open `references/widget-grids.md` for grid work, `references/widget-charts.md` for chart work, and `references/widget-stories.md` for Storybook stories and mocks.
-Put widget stories, mocks, and `storybook/tsconfig.json` under the widget's `storybook/` folder, render the real widget with `@workspace/storybook` helpers, expose a resizable widget frame story, and wire host actions to Actions; see [storybook.md](../../../docs/storybook.md).
+Open `references/widget-grids.md` for grid work, `references/widget-charts.md` for chart work, and `references/widget-stories.md` for Storybook stories, mocks, and docs.
+Put widget stories, concept-split `storybook/mocks/` files, section-split `storybook/docs/` files, and `storybook/tsconfig.json` under the widget's `storybook/` folder, render the real widget with `@workspace/storybook` helpers, expose a resizable widget frame story, and wire host actions to Actions; see [storybook.md](../../../docs/storybook.md).
 Load `chart-manager` for chart-specific work and `styling-manager` for widget SCSS changes.
 
 ## 4. Register in the workbench

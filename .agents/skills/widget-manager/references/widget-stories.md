@@ -1,6 +1,6 @@
 # Widget Stories
 
-Read this when adding or updating a widget's Storybook stories, mocks, or widget storybook configuration.
+Read this when adding or updating a widget's Storybook stories, mocks, docs, or widget storybook configuration.
 
 ## Folder layout
 
@@ -10,14 +10,39 @@ Put all widget Storybook files under the widget's `storybook/` folder, outside `
 apps/widgets/<domain>/<widget-group>/<widget>/
   storybook/
     <widget>.stories.ts
-    <widget>.mocks.ts
     tsconfig.json
+    docs/
+      index.ts
+      types.ts
+      what-it-is.docs.ts
+      features.docs.ts
+      design-system-components.docs.ts
+      custom-components.docs.ts
+      host-contract.docs.ts
+      story-guide.docs.ts
+    mocks/
+      index.ts
+      story-args.mocks.ts
+      spies.mocks.ts
+      fixtures.mocks.ts
+      providers.mocks.ts
+      play.mocks.ts
 ```
 
-- Keep `tsconfig.app.json` scoped to `src/**/*.ts` so Storybook dependencies and mocks stay out of the production remote build.
+- Keep `tsconfig.app.json` scoped to `src/**/*.ts` so Storybook dependencies, mocks, and docs stay out of the production remote build.
 - Make `storybook/tsconfig.json` extend `../tsconfig.app.json` and include `./**/*.ts` and `../src/**/*.ts`.
-- Put widget-specific mocks, host presets, action spies, and service overrides in `storybook/<widget>.mocks.ts`.
-- The shared catalog discovers `apps/widgets/**/storybook/**/*.@(mdx|stories.@(js|jsx|ts|tsx))` through `libs/design-system/ui/.storybook/main.ts` and compiles widget story files through `libs/design-system/ui/.storybook/tsconfig.json`.
+- Split widget mocks by concept under `storybook/mocks/` and import them through `storybook/mocks/index.ts` from stories with `from "./mocks"`.
+    - `story-args.mocks.ts`: story presets and the `create<Widget>StoryArgs()` factory backed by `createWidgetStoryHostArgs`.
+    - `spies.mocks.ts`: `fn()` Actions spies for host actions, frame retry, interop, host commands, and service requests.
+    - `fixtures.mocks.ts`: fixture data, dialog contexts, and pure fixture helpers.
+    - `providers.mocks.ts`: fixture, pending, deferred, and failing Angular provider overrides and their service stubs.
+    - `play.mocks.ts`: Storybook play helpers when the widget has interactions to exercise.
+    - `index.ts`: barrel that re-exports every mocks file and is the only mocks import path stories use.
+- Split widget documentation markdown by section under `storybook/docs/` and import the composed markdown through `storybook/docs/index.ts` with `from "./docs"`.
+    - `what-it-is.docs.ts`, `features.docs.ts`, `design-system-components.docs.ts`, `custom-components.docs.ts`, `host-contract.docs.ts`, and `story-guide.docs.ts` each build one section from structured constants.
+    - `types.ts` holds the shared docs interfaces and `index.ts` composes the sections into the exported widget documentation markdown.
+    - `index.ts` exports the final markdown for `parameters.docs.description.component`.
+- The shared catalog discovers `apps/widgets/**/storybook/**/*.@(mdx|stories.@(js|jsx|ts|tsx))` through `libs/design-system/ui/.storybook/main.ts` and compiles widget story files, mocks, and docs through `libs/design-system/ui/.storybook/tsconfig.json`.
 
 ## Shared helper
 
@@ -37,7 +62,7 @@ Per-widget stories focus on content, metadata frame defaults, sizing, and dialog
 ## Story file
 
 Use the title convention `Widgets/<Domain>/<Group>/<Widget Name>`, for example `Widgets/Core/Data Display/Core Grid`.
-Use the widget metadata description for `parameters.docs.description.component`; add concise JSDoc to the widget component or inputs when native docgen descriptions are useful.
+Build `parameters.docs.description.component` from the widget documentation markdown exported by `storybook/docs/index.ts`; add concise JSDoc to the widget component or inputs when native docgen descriptions are useful.
 
 Typical meta and render:
 
@@ -51,7 +76,7 @@ const meta: Meta<WidgetStoryHostArgs> = {
         layout: "centered",
         docs: {
             description: {
-                component: MY_WIDGET_METADATA.description,
+                component: MY_WIDGET_STORY_DOCS,
             },
         },
     },
@@ -80,17 +105,26 @@ const meta: Meta<WidgetStoryHostArgs> = {
 };
 ```
 
-Mocks file example:
+Mocks example with `storybook/mocks/` concept files:
 
 ```ts
-export const myWidgetHostAction = fn().mockName("my-widget.host.onAction");
-
+// storybook/mocks/story-args.mocks.ts
 export function createMyWidgetStoryArgs(
     overrides: Partial<WidgetStoryHostArgs> = {},
 ): WidgetStoryHostArgs {
     return createWidgetStoryHostArgs(MY_WIDGET_METADATA, overrides);
 }
+
+// storybook/mocks/spies.mocks.ts
+export const myWidgetHostAction = fn().mockName("my-widget.host.onAction");
+
+// storybook/mocks/index.ts
+export * from "./fixtures.mocks";
+export * from "./story-args.mocks";
+export * from "./spies.mocks";
 ```
+
+Import story args, spies, fixtures, providers, and play helpers from `./mocks`, and import the composed docs markdown from `./docs`.
 
 ## Required stories
 
@@ -103,7 +137,7 @@ Start each widget with a `ResizableWidgetFrame` story using the metadata default
 - `MobileViewport`: `mobilePortrait` viewport preset with a viewport-fitting width.
 - `DialogContext`: for dialog-aware widgets, use `variant: "window"` with seeded identifiers in `dialogContext` so the widget renders its dialog context readout and scoped data.
 
-Widget content host actions appear in the Actions panel through the mocks file spy.
+Widget content host actions appear in the Actions panel through the `storybook/mocks/spies.mocks.ts` spy.
 Do not add actions assertions in stories when existing widget-local or showcase Playwright suites already cover the behavior.
 
 ## Rules

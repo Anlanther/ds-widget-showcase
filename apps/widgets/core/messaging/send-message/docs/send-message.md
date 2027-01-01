@@ -13,11 +13,35 @@ It is an independent Module Federation remote under `apps/widgets/core/messaging
 - Emits a `notify` host action after sending and records the last sent label and sent count locally.
 - Disables sending while the trimmed message text is empty.
 
+## Features
+
+- Shows the current app channel label and lets users pick Info, Warning, or Alert message types.
+- Collects message text and disables Send while the trimmed text is empty.
+- Publishes `createInteropMessage(type, { text })` on the app channel and clears the draft.
+- Emits a notify host action after sending and records the last sent label and sent count.
+
+## Design system components
+
+| Package                | Class      | Selector    |
+| ---------------------- | ---------- | ----------- |
+| `@design-system/ui`    | `DsBadge`  | `ds-badge`  |
+| `@design-system/ui`    | `DsButton` | `ds-button` |
+| `@design-system/forms` | `DsInput`  | `ds-input`  |
+| `@design-system/forms` | `DsSelect` | `ds-select` |
+
+## Custom components
+
+| Component                              | Path                                                       | Purpose                                                                                               |
+| -------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `SendMessage`                          | `src/app/send-message.ts`                                  | Widget shell with type select, draft input, send handling, channel label, and host action adaptation. |
+| `WidgetContent`, `WidgetContentFooter` | `libs/widget-frame/src/lib/widget-frame/widget-content.ts` | Host frame content container and footer projection slot.                                              |
+
 ## Storybook
 
 Widget Storybook files live under [storybook](../storybook/) and render the real `SendMessage` with `WidgetStoryHost` from `@workspace/storybook`.
-[send-message.mocks.ts](../storybook/send-message.mocks.ts) owns Send Message story args, frame presets, and the `send-message.host.onAction` Actions spy.
-[send-message.stories.ts](../storybook/send-message.stories.ts) surfaces the widget under `Widgets/Core/Messaging/Send Message` with global autodocs, a `ResizableWidgetFrame` story, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, and `MobileViewport` stories.
+[storybook/docs](../storybook/docs/index.ts) splits the widget documentation markdown into section files composed by `index.ts`.
+[storybook/mocks](../storybook/mocks/index.ts) splits story args, presets, fixture draft text, pending interop providers, the compose play helper, and the Actions spies into concept files re-exported through `index.ts`.
+[send-message.stories.ts](../storybook/send-message.stories.ts) surfaces the widget under `Widgets/Core/Messaging/Send Message` with global autodocs, a `ResizableWidgetFrame` story, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, `MobileViewport`, `LoadingWorkspace`, `LoadingWindow`, `LoadingPreview`, `LoadingContent`, `MockData`, `ErrorWorkspace`, `ErrorWindow`, and `ContentError` stories.
 `ResizableWidgetFrame` exposes pixel `frameWidth` and `frameHeight` controls, a canvas drag-resize handle, independent `cols` and `rows` controls for the frame header size readout, and frame chrome controls so the message type select, input, and footer actions can be inspected at different frame sizes.
 Host intents emitted by the widget content appear in Storybook's Actions panel through the mock `onAction` spy.
 Stories import the widget directly and need no backend or Module Federation runtime; root services run in memory and published messages stay on the storybook in-memory app channel.

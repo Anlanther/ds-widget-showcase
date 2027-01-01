@@ -11,10 +11,11 @@ import {
 } from "@workspace/storybook";
 import { <%= widgetClassName %> } from "../src/app/<%= widgetName %>";
 import <%= metadataConstantName %> from "../src/app/constants/<%= baseName %>.metadata";
+import <%= constantName %>_STORY_DOCS from "./docs";
 import {
     <%= basePropertyName %>HostAction,
     create<%= baseClassName %>StoryArgs,
-} from "./<%= widgetName %>.mocks";
+} from "./mocks";
 
 const meta: Meta<WidgetStoryHostArgs> = {
     title: "Widgets/<%= domainTitle %>/<%= groupTitle %>/<%= metadataName %>",
@@ -29,7 +30,7 @@ const meta: Meta<WidgetStoryHostArgs> = {
         layout: "centered",
         docs: {
             description: {
-                component: <%= metadataConstantName %>.description,
+                component: <%= constantName %>_STORY_DOCS,
             },
         },
     },

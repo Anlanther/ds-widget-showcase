@@ -1,7 +1,7 @@
 import { Component, inject, input } from "@angular/core";
 import { AgGridAngular } from "ag-grid-angular";
 import type { CellClickedEvent } from "ag-grid-community";
-import { DsBanner, DsBannerAction, DsButton } from "@design-system/ui";
+import { DsBanner, DsButton } from "@design-system/ui";
 import { DsCheckbox, DsInput, DsSelect } from "@design-system/forms";
 import type { Order } from "@core-demo-service/core-demo-service";
 import {
@@ -24,15 +24,7 @@ import { CoreGridStore } from "../../state/core-grid.store";
 
 @Component({
     selector: "app-core-grid-editable-grid",
-    imports: [
-        AgGridAngular,
-        DsBanner,
-        DsBannerAction,
-        DsButton,
-        DsCheckbox,
-        DsInput,
-        DsSelect,
-    ],
+    imports: [AgGridAngular, DsBanner, DsButton, DsCheckbox, DsInput, DsSelect],
     templateUrl: "./core-grid-editable-grid.html",
     styleUrl: "./core-grid-editable-grid.scss",
 })

@@ -62,19 +62,6 @@
 <ds-banner tone="success" role="status" data-test="core-grid-edit-message">
     {{ store.editMessage() }}
 </ds-banner>
-} @if (store.ordersError()) {
-<ds-banner tone="danger" role="alert" data-test="core-grid-orders-error">
-    {{ store.ordersError() }}
-    <ds-button
-        dsBannerAction
-        size="sm"
-        variant="secondary"
-        data-test="core-grid-orders-retry"
-        (clicked)="store.retryOrders()"
-    >
-        Retry
-    </ds-button>
-</ds-banner>
 }
 
 <div class="core-grid__grid" data-test="core-grid-editable-grid">
