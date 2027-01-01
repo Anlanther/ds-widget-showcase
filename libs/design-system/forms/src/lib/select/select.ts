@@ -40,6 +40,7 @@ export type { DsSelectOption, DsSelectValue } from "./select.types";
 
 let nextSelectId = 0;
 
+/** Combobox trigger with a portaled listbox panel for single or multiple selection. */
 @Component({
     selector: "ds-select",
     imports: [DsSelectPanel, DsSelectTrigger],
@@ -67,26 +68,47 @@ export class DsSelect implements ControlValueAccessor {
     private onChange: (value: DsSelectValue) => void = () => undefined;
     private onTouched: () => void = () => undefined;
 
+    /** Select option definitions. */
     readonly options = input<readonly DsSelectOption[]>([]);
+    /** Selected value or values; supports two-way binding and Angular forms. */
     readonly value = model<DsSelectValue>(null);
+    /** Controls the overlay panel; supports two-way binding. */
     readonly open = model<boolean>(false);
+    /** Allows toggling multiple values in an array. */
     readonly multiple = input<boolean>(false);
+    /** Effective default is closeOnSelect or not multiple. */
     readonly closeOnSelect = input<boolean | undefined>(undefined);
+    /** Shown when nothing is selected. */
     readonly placeholder = input<string>("Select an option");
+    /** Shown when options are empty. */
     readonly emptyText = input<string>("No options");
+    /** Visible label; shows an asterisk when required. */
     readonly label = input<string | undefined>(undefined);
+    /** Helper text; linked with aria-describedby when no error is present. */
     readonly hint = input<string | undefined>(undefined);
+    /** Error text; marks the control invalid and takes aria-describedby precedence. */
     readonly error = input<string | undefined>(undefined);
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Disables interaction with the component. */
     readonly disabled = input<boolean>(false);
+    /** Marks the component read-only and blocks changes. */
     readonly readonly = input<boolean>(false);
+    /** Marks the field as required and shows a visual asterisk. */
     readonly required = input<boolean>(false);
+    /** Applies invalid styling and aria-invalid state. */
     readonly invalid = input<boolean>(false);
+    /** Shows a clear button when a value is selected, enabled, and not read-only. */
     readonly clearable = input<boolean>(false);
+    /** Bound as the name attribute on the trigger button. */
     readonly name = input<string | undefined>(undefined);
+    /** Trigger id; generated when omitted. */
     readonly id = input<string | undefined>(undefined);
+    /** Fallback label on the trigger and panel when no visible label exists. */
     readonly ariaLabel = input<string | undefined>(undefined);
+    /** Preferred panel placement; default bottom-start. */
     readonly placement = input<DsOverlayPlacement>("bottom-start");
+    /** Accessible label for the clear button. */
     readonly clearLabel = input<string>("Clear selection");
 
     readonly changed = output<DsSelectValue>();

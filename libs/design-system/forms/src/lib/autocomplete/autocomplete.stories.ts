@@ -3,6 +3,32 @@ import { DsAutocomplete } from "./autocomplete";
 
 const meta: Meta<DsAutocomplete> = {
     title: "Forms/Autocomplete",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-autocomplete\` from \`@design-system/forms\` is a text input with a filtered suggestion panel, keyboard navigation, loading and no-results states, and Angular forms support.
+
+### When to use
+
+- Use when users type to filter a potentially long list of suggestions and may enter or pick a value.
+
+### When not to use
+
+- Use \`ds-select\` for a fixed option list without typing, and \`ds-tree-select\` for hierarchical choices.
+- Use \`ds-input\` for plain text entry.
+
+### How to use
+
+- Set \`options\`, two-way \`value\` and \`open\`, \`label\`, \`hint\`, \`error\`, \`placeholder\`, \`minLength\`, \`loading\`, \`noResultsText\`, \`autoActiveFirstOption\`, \`clearable\`, and \`placement\`; listen to \`changed\`, \`search\`, \`optionSelected\`, and \`cleared\`.
+- It has no projection slots and implements \`ControlValueAccessor\`.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/forms/docs/design-system-components-forms-autocomplete.md`,
+            },
+        },
+    },
     component: DsAutocomplete,
     args: {
         label: "Assign reviewer",

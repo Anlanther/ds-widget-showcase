@@ -41,6 +41,7 @@ import {
     singleDateValue,
 } from "../datepicker/utils/datepicker.utils";
 
+/** Inline calendar for single date and date range selection. */
 @Component({
     selector: "ds-calendar",
     imports: [DsButton, DsDatepickerCalendar, DsIconButton],
@@ -63,24 +64,43 @@ export class DsCalendar implements ControlValueAccessor {
     private onChange: (value: DsDatepickerValue) => void = () => undefined;
     private onTouched: () => void = () => undefined;
 
+    /** Selected date or date range; supports two-way binding and Angular forms. */
     readonly value = model<DsDatepickerValue>(null);
+    /** Single date or date range selection mode. */
     readonly mode = input<DsDatepickerMode>("single");
+    /** Minimum selectable ISO date. */
     readonly min = input<string | undefined>(undefined);
+    /** Maximum selectable ISO date. */
     readonly max = input<string | undefined>(undefined);
+    /** Day index from 0 through 6 used to order weekday columns. */
     readonly firstDayOfWeek = input<number>(0);
+    /** Locale used for localized labels. */
     readonly locale = input<string | undefined>(undefined);
+    /** Disables interaction with the component. */
     readonly disabled = input<boolean>(false);
+    /** Marks the component read-only and blocks changes. */
     readonly readonly = input<boolean>(false);
+    /** Marks the field as required and shows a visual asterisk. */
     readonly required = input<boolean>(false);
+    /** Applies invalid styling and aria-invalid state. */
     readonly invalid = input<boolean>(false);
+    /** Renders the clear footer action when a selection exists. */
     readonly clearable = input<boolean>(true);
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Grid accessible label; default Calendar. */
     readonly ariaLabel = input<string>("Calendar");
+    /** Label for the Today action. */
     readonly todayLabel = input<string>("Today");
+    /** Label for the clear footer action. */
     readonly clearLabel = input<string>("Clear date");
+    /** Accessible label for the previous year button. */
     readonly previousYearLabel = input<string>("Previous year");
+    /** Accessible label for the previous month button. */
     readonly previousMonthLabel = input<string>("Previous month");
+    /** Accessible label for the next month button. */
     readonly nextMonthLabel = input<string>("Next month");
+    /** Accessible label for the next year button. */
     readonly nextYearLabel = input<string>("Next year");
 
     readonly changed = output<DsDatepickerValue>();

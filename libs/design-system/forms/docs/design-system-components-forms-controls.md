@@ -12,6 +12,10 @@ Every control on this page implements `ControlValueAccessor`, merges the form di
 Text and numeric input.
 `DsInputType` is `"text" | "email" | "password" | "search" | "number" | "url" | "tel"`.
 
+### When to use
+
+- Use for single-line text, email, password, search, URL, telephone, and numeric entry fields.
+
 ### Inputs
 
 | Name              | Type                            | Default     | Notes                                           |
@@ -57,6 +61,10 @@ The error message sets `aria-invalid="true"`, and `aria-describedby` points to t
 
 Switch control that renders a `<button role="switch">` containing the shared `ds-switch-indicator` from `@design-system/ui`.
 
+### When to use
+
+- Use for binary settings that take effect immediately, such as enabling a preference or feature.
+
 ### Inputs
 
 | Name                | Type                  | Default     | Notes                                           |
@@ -85,6 +93,10 @@ Native button keyboard activation provides Enter and Space handling.
 ## `ds-checkbox`
 
 Checkbox that supports checked and indeterminate states.
+
+### When to use
+
+- Use for binary or multi-select form choices, including parent controls that show an indeterminate state.
 
 ### Inputs
 
@@ -122,6 +134,10 @@ The visual box renders a dash when indeterminate and a check icon when checked a
 
 Single-value or range slider.
 `DsSliderValue` is `number | readonly [number, number]`.
+
+### When to use
+
+- Use for selecting a numeric value or range from a bounded interval where approximate adjustment is acceptable.
 
 ### Inputs
 

@@ -11,6 +11,10 @@ Inputs are Angular signal inputs and outputs are signal outputs; defaults are st
 
 ### `ds-card`
 
+#### When to use
+
+- Use to group related content, summaries, or actions as a self-contained surface in pages, grids, and widgets.
+
 | Kind   | Name           | Type                                        | Notes                                                                                                                   |
 | ------ | -------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | Input  | `variant`      | `default \| outlined \| elevated \| filled` | Default `default`.                                                                                                      |
@@ -51,6 +55,10 @@ The line inherits the card's top corner radii, sets `pointer-events: none`, and 
 Semantic definition list built on `<dl>`, `<dt>`, and `<dd>` for label and value facts.
 `DsDefinitionList` renders the container and `DsDefinitionItem` is the `[dsDefinitionItem]` template directive projected as `<ng-template dsDefinitionItem>` children.
 
+#### When to use
+
+- Use for compact key-value summaries such as status, owners, metadata, and release facts.
+
 | Kind  | Name    | Type                | Notes                                                    |
 | ----- | ------- | ------------------- | -------------------------------------------------------- |
 | Input | `label` | `string` (required) | Item label rendered in `<dt>`.                           |
@@ -72,6 +80,11 @@ Labels and values sit side by side at the `md` breakpoint and above, and stack i
 
 Responsive key metric grid built from projected `ds-key-metric` items.
 `DsKeyMetrics` (`ds-key-metrics`) renders the grid container, density context, and `role="list"`, and `DsKeyMetric` (`ds-key-metric`) renders an outlined `ds-card` with a value and label and `role="listitem"`.
+
+#### When to use
+
+- Use `ds-key-metrics` for small groups of headline numeric metrics or summary counts that stay readable at narrow widths.
+- Use `ds-key-metric` as a projected item inside `ds-key-metrics` for a label with a value or custom projected content.
 
 `ds-key-metrics` inputs:
 
@@ -108,6 +121,10 @@ Projected value content can render badges, formatted text, or other primitives w
 ### `ds-header`
 
 Compact heading block with an optional leading icon tile, heading, subtitle, and trailing action slot.
+
+#### When to use
+
+- Use for card, dialog, bottom-sheet, and panel headers where the title block sits beside an icon and actions.
 
 | Kind  | Name           | Type                                   | Notes                                                                        |
 | ----- | -------------- | -------------------------------------- | ---------------------------------------------------------------------------- |

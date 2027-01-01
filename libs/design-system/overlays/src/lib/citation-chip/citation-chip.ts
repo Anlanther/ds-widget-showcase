@@ -24,6 +24,7 @@ import type {
     DsCitationPreviewContext,
 } from "./citation-chip.types";
 
+/** Interactive citation chip with an optional marker, icon, and rich preview. */
 @Component({
     selector: "ds-citation-chip",
     imports: [
@@ -46,23 +47,39 @@ export class DsCitationChip {
     private readonly coarsePointer =
         this.mediaQueries.matches("(pointer: coarse)");
 
+    /** Citation chip label. */
     readonly label = input.required<string>();
+    /** Optional citation marker shown before the icon and label. */
     readonly marker = input<string | number | undefined>(undefined);
+    /** Optional icon name. */
     readonly icon = input<string | undefined>(undefined);
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Disables interaction with the component. */
     readonly disabled = input<boolean>(false);
+    /** Optional accessible name; otherwise derived from the marker and label. */
     readonly ariaLabel = input<string | undefined>(undefined);
+    /** Structured preview data for the default preview layout. */
     readonly preview = input<DsCitationPreview | undefined>(undefined);
+    /** Optional custom preview template. */
     readonly previewTemplate = input<
         TemplateRef<DsCitationPreviewContext> | undefined
     >(undefined);
+    /** Preferred preview placement; default bottom-start. */
     readonly placement = input<DsHoverCardPlacement>("bottom-start");
+    /** Delay in milliseconds before showing the preview. */
     readonly showDelay = input<number>(200);
+    /** Delay in milliseconds before hiding the preview. */
     readonly hideDelay = input<number>(120);
+    /** Keeps the preview open after pointer leave or blur until dismissed. */
     readonly linger = input<boolean>(false);
+    /** Optional preview panel width. */
     readonly previewWidth = input<string | undefined>(undefined);
+    /** Optional preview panel max height. */
     readonly previewMaxHeight = input<string | undefined>(undefined);
+    /** Optional accessible preview name; defaults to the chip label preview. */
     readonly previewLabel = input<string | undefined>(undefined);
+    /** Label of the explicit touch preview action. */
     readonly openLabel = input<string>("Open");
 
     readonly activated = output<Event>();

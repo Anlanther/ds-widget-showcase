@@ -15,6 +15,7 @@ import { DS_STEPPER, DsStepperController } from "./stepper.token";
 
 export type DsStepperOrientation = "horizontal" | "vertical";
 
+/** Multi-step navigation shell that coordinates projected step children. */
 @Component({
     selector: "ds-stepper",
     imports: [DsIcon],
@@ -35,11 +36,17 @@ export class DsStepper implements DsStepperController {
     private readonly headerButtons =
         viewChildren<ElementRef<HTMLButtonElement>>("headerButton");
 
+    /** Active step index; supports two-way binding. */
     readonly activeIndex = model<number>(0);
+    /** Step navigation orientation. */
     readonly orientation = input<DsStepperOrientation>("horizontal");
+    /** Later steps require earlier steps to be completed. */
     readonly linear = input<boolean>(false);
+    /** Renders connectors between steps. */
     readonly showConnector = input<boolean>(true);
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Accessible label for the step navigation; default Progress. */
     readonly ariaLabel = input<string>("Progress");
 
     readonly stepChange = output<DsStep>();

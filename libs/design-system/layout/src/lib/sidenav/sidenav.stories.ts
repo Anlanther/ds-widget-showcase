@@ -15,6 +15,30 @@ interface SidenavStoryArgs {
 
 const meta: Meta<SidenavStoryArgs> = {
     title: "Layout/Sidenav",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-sidenav-container\` from \`@design-system/layout\` pairs a \`ds-sidenav\` aside with main content in \`over\`, \`push\`, or \`side\` modes; \`ds-sidenav\` projects the aside content.
+
+### When to use
+
+- Use for app or workspace navigation that can collapse into an overlay drawer on compact layouts.
+
+### When not to use
+
+- Use \`ds-tab-bar\` or \`ds-tabs\` for horizontal top navigation, \`ds-dialog\` for modal tasks, and \`ds-menu\` for compact command menus.
+
+### How to use
+
+- On \`ds-sidenav-container\`, set two-way \`opened\`, \`mode\`, \`position\`, \`ariaLabel\`, \`closeLabel\`, \`width\`, and \`backdrop\`; project a \`ds-sidenav\` element for the aside and default content for the main area. Call \`open()\`, \`close()\`, or \`toggle()\` programmatically.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/layout/docs/design-system-components-layout.md`,
+            },
+        },
+    },
     args: {
         opened: true,
         mode: "over",

@@ -3,6 +3,33 @@ import { DsButtonToggleGroup } from "./button-toggle";
 
 const meta: Meta<DsButtonToggleGroup> = {
     title: "Forms/Button Toggle",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-button-toggle-group\` from \`@design-system/forms\` is a group of selectable buttons for single or multiple selection, with Angular forms support.
+
+### When to use
+
+- Use for a mutually exclusive local mode or presentation choice inside one widget or toolbar where the destination does not change and state is component-local, such as editable and server-paged grid modes.
+
+### When not to use
+
+- Use \`ds-tabs\` for navigable peer content destinations or page-level sections, and \`ds-button\` for command actions.
+- Use \`ds-chip-list\`, \`ds-select\`, or \`ds-input\` to filter a collection, and do not use it as segmented navigation.
+
+### How to use
+
+- Set \`options\`, two-way \`value\`, \`selectionMode\`, \`allowDeselect\`, \`label\`, \`hint\`, \`error\`, \`orientation\`, \`fullWidth\`, and form state inputs; listen to \`changed\`.
+- It has no projection slots and implements \`ControlValueAccessor\`.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/forms/docs/design-system-components-forms-choices.md
+- docs/design-system.md`,
+            },
+        },
+    },
     component: DsButtonToggleGroup,
     args: {
         label: "Text alignment",

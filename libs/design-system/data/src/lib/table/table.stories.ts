@@ -32,6 +32,30 @@ const columns = [
 
 const meta: Meta<TableStoryArgs> = {
     title: "Data/Table",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-table\` from \`@design-system/data\` is a standalone data table with sorting, loading, empty, and custom cell template support.
+
+### When to use
+
+- Use for flat tabular data with columns, optional sorting, and per-column cell templates.
+
+### When not to use
+
+- Use \`ds-tree-table\` for hierarchical rows, \`ds-grouped-table\` for grouped aggregates, and \`ds-definition-list\` for simple label and value facts.
+
+### How to use
+
+- Set \`columns\`, \`rows\`, \`sort\`, \`caption\`, \`ariaLabel\`, and visual flags \`dense\`, \`striped\`, \`hoverable\`, \`bordered\`, \`stickyHeader\`, \`loading\`, \`loadingText\`, and \`emptyText\`; project \`[dsTableCell]\` templates per column with the provided context.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/data/docs/design-system-components-data.md`,
+            },
+        },
+    },
     args: {
         caption: "Team members",
         dense: false,

@@ -5,6 +5,31 @@ import { DsRipple } from "./ripple";
 
 const meta: Meta = {
     title: "Components/Ripple",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-ripple\` is the \`[dsRipple]\` attribute directive from \`@design-system/ui\` that renders a pointer-triggered ripple animation on its host.
+
+### When to use
+
+- Use to add press feedback to interactive hosts such as buttons and icon buttons.
+
+### When not to use
+
+- Use \`ds-button\` and \`ds-icon-button\` built-in states for ordinary components.
+- Do not rely on the ripple to signal focus, selection, disabled state, or reduced-motion behavior.
+
+### How to use
+
+- Apply \`dsRipple\` to a host and configure \`dsRippleDisabled\`, \`dsRippleCentered\`, \`dsRippleUnbounded\`, \`dsRippleClip\`, \`dsRippleColor\`, and \`dsRippleRadius\`; no projection slots apply.
+- The directive has no density \`size\` input and follows the surrounding token and reduced-motion context.
+
+### Related
+
+- libs/design-system/ui/docs/design-system-components-display.md`,
+            },
+        },
+    },
     render: () => ({
         props: {},
         moduleMetadata: {

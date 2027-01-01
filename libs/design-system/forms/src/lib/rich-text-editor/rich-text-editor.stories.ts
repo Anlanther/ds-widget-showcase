@@ -40,6 +40,32 @@ interface RichTextEditorStoryArgs {
 
 const meta: Meta<RichTextEditorStoryArgs> = {
     title: "Forms/Rich text editor",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-rich-text-editor\` from \`@design-system/forms\` is a contenteditable rich text control with HTML and Markdown formats, a formatting toolbar, link popover, optional source view, and Angular forms support.
+
+### When to use
+
+- Use for long-form formatted content such as descriptions, notes, comments, or messages that need headings, lists, links, and inline formatting.
+
+### When not to use
+
+- Use \`ds-input\` for single-line text and \`ds-composer\` for short chat drafts.
+- Do not render untrusted HTML from it without sanitizing in the consuming trust boundary.
+
+### How to use
+
+- Set two-way \`value\`, \`format\`, \`commands\`, \`label\`, \`hint\`, \`error\`, \`placeholder\`, \`showToolbar\`, \`showSource\`, \`showCounts\`, and form state inputs; listen to \`changed\`, \`focused\`, and \`blurred\`.
+- It has no projection slots and implements \`ControlValueAccessor\`.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/forms/docs/design-system-components-forms-rich-text-editor.md`,
+            },
+        },
+    },
     args: {
         value: HTML_VALUE,
         format: "html",

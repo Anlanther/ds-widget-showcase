@@ -27,11 +27,13 @@ export type DsBottomSheetDismissReason =
     | "outside"
     | "programmatic";
 
+/** Marks projected content as the bottom sheet footer. */
 @Directive({
     selector: "[dsBottomSheetFooter]",
 })
 export class DsBottomSheetFooter {}
 
+/** Marks projected content as the bottom sheet header action. */
 @Directive({
     selector: "[dsBottomSheetHeaderAction]",
 })
@@ -39,6 +41,7 @@ export class DsBottomSheetHeaderAction {}
 
 let nextSheetId = 0;
 
+/** Modal bottom sheet panel with heading, actions, footer, and dismiss controls. */
 @Component({
     selector: "ds-bottom-sheet",
     imports: [DsHeader, DsHeaderAction, DsIconButton],
@@ -56,16 +59,27 @@ export class DsBottomSheet {
     private readonly fallbackId = `ds-bottom-sheet-${++nextSheetId}`;
     private overlayRef: DsOverlayRef | null = null;
 
+    /** Open state; supports two-way binding. */
     readonly open = model<boolean>(false);
+    /** Optional heading; accessible name via aria-labelledby. */
     readonly heading = input<string | undefined>(undefined);
+    /** Optional subheading linked with aria-describedby. */
     readonly subheading = input<string | undefined>(undefined);
+    /** Sets density for the host and overlay; inherits when omitted. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Renders the decorative aria-hidden handle. */
     readonly showHandle = input<boolean>(true);
+    /** Renders the header close button. */
     readonly showClose = input<boolean>(true);
+    /** Close button accessible label; default Close sheet. */
     readonly closeLabel = input<string>("Close sheet");
+    /** Whether the backdrop dismisses the sheet. */
     readonly closeOnBackdrop = input<boolean>(true);
+    /** Passed as the overlay close on Escape option. */
     readonly closeOnEscape = input<boolean>(true);
+    /** Fallback name without heading; template default Panel. */
     readonly ariaLabel = input<string | undefined>(undefined);
+    /** Optional CSS max-height applied to the sheet surface. */
     readonly maxHeight = input<string | undefined>(undefined);
 
     readonly closed = output<void>();

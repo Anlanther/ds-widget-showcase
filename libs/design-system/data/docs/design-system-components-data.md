@@ -38,6 +38,10 @@ Every component is standalone and applies `size` to the host `data-ds-density` a
 Standalone sort button used by `ds-table` for sortable headers and for custom headers.
 `DsSortDirection` is `"asc" | "desc"`.
 
+#### When to use
+
+- Use with `ds-table` sortable columns or in custom table headers that need the shared sort affordance and accessibility behavior.
+
 - `columnId` (`string`, required): column id.
 - `label` (`string | undefined`, default `undefined`): when falsy, projected content renders as the label.
 - `direction` (`DsSortDirection | null`, default `null`): active sort direction.
@@ -58,6 +62,10 @@ Standalone data table with sorting, loading, empty, and custom cell templates.
 `DsTableColumn` fields: `id: string` (column id and row key), `header: string` (visible text), optional `sortable: boolean`, `align: "start" | "center" | "end"`, `width: string` (inline header cell width), and `cell: (row: DsTableRow) => string | number`.
 `DsTableRow` is `Readonly<Record<string, unknown>>`.
 `DsTableSort` fields: `columnId: string` and `direction: DsSortDirection`.
+
+#### When to use
+
+- Use for flat tabular data with columns, optional sorting, and per-column cell templates.
 
 Inputs:
 
@@ -99,12 +107,20 @@ It injects `TemplateRef<unknown>` and exposes it as the `template` property.
 Its required `dsTableCell` input (`string`) is an alias of the required `column` input and sets the column id.
 Templates are collected as content children of `ds-table` and matched by column id; otherwise `ds-table` renders the formatted cell value.
 
+#### When to use
+
+- Use `[dsTableCell]` to provide a custom cell template for a specific table column when plain formatted values are not enough.
+
 ### `ds-paginator`
 
 Standalone pagination control with range text, page-size selection, and numbered page buttons.
 
 `DsPageEvent` fields: `pageIndex: number`, `pageSize: number`, `length: number`, `previousPageIndex: number`.
 `DsPaginatorItem` fields: `index: number`, `label: string`, `ariaLabel: string`, `ellipsis: boolean`.
+
+#### When to use
+
+- Use with paged tables or collections when users need to move between pages or change the page size.
 
 Inputs and output:
 
@@ -137,6 +153,10 @@ Native buttons and select provide keyboard behavior.
 Hierarchical data table on the `@design-system/tree` hierarchy core.
 It renders expandable rows, optional rolled-up values, selection, sorting headers, `DsTableCell` templates, sticky headers, density, loading, and empty states.
 
+#### When to use
+
+- Use for a collapsible hierarchy that is primarily read as a table with columns, sorting, and aggregate or rollup values.
+
 Inputs and outputs:
 
 - `nodes` (`readonly DsTreeTableNode[]`, default `[]`): hierarchical rows (`id`, `data`, optional `children`, `disabled`).
@@ -161,6 +181,10 @@ Types:
 ### `ds-grouped-table`
 
 Data table that groups flat rows by ordered group fields and renders group rows with counts and aggregates.
+
+#### When to use
+
+- Use when flat rows should be summarized by one or more grouping fields with optional aggregate columns.
 
 Inputs and outputs:
 

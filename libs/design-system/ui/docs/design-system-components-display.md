@@ -12,6 +12,10 @@ Inputs are Angular signal inputs; defaults are stated per row.
 
 Tone-colored square or circular icon container built on `ds-icon`.
 
+#### When to use
+
+- Use to give an icon visual emphasis in headers, cards, empty states, and metric contexts.
+
 | Kind | Name | Type | Notes |
 | --- | --- | --- | --- |
 | Input | `icon` | `string` (required) | Icon registry key. |
@@ -22,6 +26,10 @@ Tone-colored square or circular icon container built on `ds-icon`.
 ### `ds-empty-state`
 
 Centered empty, loading, or error state with optional icon tile, heading, description, and projected actions.
+
+#### When to use
+
+- Use when a collection, widget, or page section has no data, is loading, or cannot show content.
 
 | Kind | Name | Type | Notes |
 | --- | --- | --- | --- |
@@ -41,6 +49,10 @@ Full-body widget states set both `fill` and `framed`; see [loading-states.md](..
 
 Inline status or alert callout with an optional icon, content, and action slot.
 
+#### When to use
+
+- Use for persistent inline feedback, validation summaries, or contextual notices that sit within page or widget content.
+
 | Kind | Name | Type | Notes |
 | --- | --- | --- | --- |
 | Input | `tone` | `info \| success \| warning \| danger` | Default `info`; uses subtle, border, and foreground tone tokens. |
@@ -53,6 +65,10 @@ Use the `dsBannerAction` directive on projected action controls.
 
 Page or section heading group with a description and end-aligned projected content.
 
+#### When to use
+
+- Use at the top of a page or major section for the primary heading, supporting description, and summary or action content.
+
 | Kind | Name | Type | Notes |
 | --- | --- | --- | --- |
 | Input | `heading` | `string` (required) | Rendered as `h1`, `h2`, or `h3` based on `level`. |
@@ -63,6 +79,10 @@ Page or section heading group with a description and end-aligned projected conte
 Projected content renders on the end side for summaries, badges, and actions.
 
 ### `ds-progress`
+
+#### When to use
+
+- Use for determinate task or upload progress and indeterminate busy states that need a visible progress bar.
 
 | Kind | Name | Type | Notes |
 | --- | --- | --- | --- |
@@ -77,6 +97,10 @@ Projected content renders on the end side for summaries, badges, and actions.
 ### `ds-ripple`
 
 Attribute directive `[dsRipple]` that renders a pointer-triggered ripple animation on its host.
+
+#### When to use
+
+- Use to add press feedback to interactive hosts such as buttons and icon buttons.
 
 | Kind | Name | Type | Notes |
 | --- | --- | --- | --- |

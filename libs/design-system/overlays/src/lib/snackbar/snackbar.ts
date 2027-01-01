@@ -19,6 +19,7 @@ import {
     DsSnackbarVariant,
 } from "./snackbar-panel";
 
+/** Declarative snackbar notification rendered through the overlay service. */
 @Component({
     selector: "ds-snackbar",
     imports: [DsSnackbarPanel],
@@ -36,15 +37,25 @@ export class DsSnackbar {
     private overlayRef: DsOverlayRef | null = null;
     private dismissTimer: ReturnType<typeof setTimeout> | null = null;
 
+    /** Open state; supports two-way binding. */
     readonly open = model<boolean>(false);
+    /** Displayed notification text. */
     readonly message = input<string>("");
+    /** Optional action button label. */
     readonly actionLabel = input<string | undefined>(undefined);
+    /** Snackbar tone variant. */
     readonly variant = input<DsSnackbarVariant>("neutral");
+    /** Snackbar viewport position. */
     readonly position = input<DsSnackbarPosition>("bottom-center");
+    /** Auto-dismiss duration in milliseconds; values greater than 0 start a timer. */
     readonly duration = input<number>(4000);
+    /** Whether the notification renders a dismiss button. */
     readonly dismissible = input<boolean>(true);
+    /** Accessible label for the dismiss button. */
     readonly closeLabel = input<string>("Dismiss notification");
+    /** ARIA live politeness; resolves to assertive for danger and warning, otherwise polite. */
     readonly ariaLive = input<"polite" | "assertive" | undefined>(undefined);
+    /** Sets density for the host and overlay; inherits when omitted. */
     readonly size = input<DsSize | undefined>(undefined);
 
     readonly action = output<void>();

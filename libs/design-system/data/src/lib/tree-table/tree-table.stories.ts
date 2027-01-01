@@ -56,6 +56,31 @@ interface TreeTableStoryArgs {
 
 const meta: Meta<TreeTableStoryArgs> = {
     title: "Data/Tree table",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-tree-table\` from \`@design-system/data\` renders a hierarchical data table with expandable rows, sortable headers, selection, rollup values, and cell templates on the shared hierarchy core.
+
+### When to use
+
+- Use for a collapsible hierarchy that is primarily read as a table with columns, sorting, and aggregate or rollup values.
+
+### When not to use
+
+- Use \`ds-tree\` for reorderable or editable trees, \`ds-table\` for flat tables, and \`ds-grouped-table\` for flat rows grouped by fields.
+
+### How to use
+
+- Set \`nodes\`, \`columns\`, two-way \`expandedIds\`, \`selectedId\`, and \`sort\`, plus \`readonly\`, table visual flags, \`stickyHeader\`, \`maxHeight\`, and \`loading\`/\`emptyText\`; use \`DsTableCell\` templates for custom cells and \`expandAll()\`/\`collapseAll()\` for programmatic expansion.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/data/docs/design-system-components-data.md
+- libs/design-system/tree/docs/design-system-components-tree.md`,
+            },
+        },
+    },
     args: {
         expandedIds: ["acme", "product", "ops"],
         selectedId: null,

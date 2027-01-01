@@ -3,6 +3,31 @@ import { DsIconButton } from './icon-button';
 
 const meta: Meta<DsIconButton> = {
   title: 'Components/IconButton',
+  parameters: {
+      docs: {
+          description: {
+              component: `\`ds-icon-button\` from \`@design-system/ui\` is an accessible icon-only button with button variants, shapes, loading and pressed states, badge support, and ARIA popup state inputs.
+
+### When to use
+
+- Use for compact icon-only actions such as close, menu triggers, navigation controls, and toolbar buttons with an accessible \`label\`.
+
+### When not to use
+
+- Use \`ds-button\` when the action has a visible text label.
+- Use \`ds-tabs\`, \`ds-nav-list\`, or \`ds-list-item\` for navigation destinations.
+
+### How to use
+
+- Set required \`icon\` and \`label\`, plus \`variant\`, \`shape\`, \`type\`, \`disabled\`, \`loading\`, \`pressed\`, \`badge\`, \`loadingLabel\`, \`hasPopup\`, \`expanded\`, and \`controls\` as needed; \`clicked\` emits for enabled, non-loading clicks, and \`focus()\` returns focus programmatically.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/ui/docs/design-system-components.md`,
+          },
+      },
+  },
   component: DsIconButton,
   args: {
     icon: 'bell',

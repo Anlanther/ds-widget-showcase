@@ -38,6 +38,10 @@ import {
 
 `DsTabItem` fields: `id`, `label`, optional `icon`, `badge`, `badgeVariant`, `disabled`, `closable`, and `group`.
 
+#### When to use
+
+- Use for peer content destinations or page-level sections that switch the main content region, where selection is navigational and usually route-addressable or shell-tab state, such as shell tabs and the Apps page Directory and My apps views.
+
 | Kind   | Name         | Type                       | Notes                                                  |
 | ------ | ------------ | -------------------------- | ------------------------------------------------------ |
 | Input  | `tabs`       | `readonly DsTabItem[]`     | Default empty list.                                    |
@@ -60,6 +64,10 @@ Tabs with different `group` values are visually segregated by a divider rendered
 
 ### `ds-tab-bar`
 
+#### When to use
+
+- Use at the top of app shells or panes to host shell navigation and end-aligned actions.
+
 | Kind  | Name        | Type               | Notes                                      |
 | ----- | ----------- | ------------------ | ------------------------------------------ |
 | Input | `size`      | `DsSize`           | Inherits surrounding density when omitted. |
@@ -72,6 +80,10 @@ Tabs with different `group` values are visually segregated by a divider rendered
 ### `ds-nav-list`
 
 `DsNavItem` fields: `id`, `label`, optional `icon`, `description`, `badge`, `badgeVariant`, `ariaLabel`, and `disabled`.
+
+#### When to use
+
+- Use for app, workspace, or section navigation where items select a destination or view.
 
 | Kind   | Name         | Type                       | Notes                                                                                           |
 | ------ | ------------ | -------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -92,6 +104,10 @@ Container for `ds-list-item` rows with density-aware spacing and optional visual
 
 `DsListInset` is `none | sm | md`.
 
+#### When to use
+
+- Use to present content rows such as files, records, settings links, or metadata summaries.
+
 | Kind  | Name        | Type          | Notes                                                      |
 | ----- | ----------- | ------------- | ---------------------------------------------------------- |
 | Input | `dense`     | `boolean`     | Default `false`; reduces row spacing through `data-dense`. |
@@ -104,6 +120,10 @@ Container for `ds-list-item` rows with density-aware spacing and optional visual
 ### `ds-list-item`
 
 Row component for `ds-list` with text, icon, metadata, link, and keyboard-activatable modes.
+
+#### When to use
+
+- Use inside `ds-list` for a single content row with heading, description, metadata, icons, link, or button behavior.
 
 | Kind   | Name           | Type            | Notes                                                                                                        |
 | ------ | -------------- | --------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -139,6 +159,10 @@ Multi-step navigation shell that coordinates projected `ds-step` children.
 
 `DsStepperOrientation` is `horizontal | vertical`.
 
+#### When to use
+
+- Use for guided multi-step flows such as setup wizards or checkout sequences where progress through ordered steps matters.
+
 | Kind   | Name            | Type                   | Notes                                                 |
 | ------ | --------------- | ---------------------- | ----------------------------------------------------- |
 | Input  | `activeIndex`   | `number` (two-way)     | Default `0`; supports `[(activeIndex)]`.              |
@@ -157,6 +181,10 @@ Arrow keys, Home, and End move focus between activatable step headers.
 ### `ds-step`
 
 Step definition and content panel used inside `ds-stepper`.
+
+#### When to use
+
+- Use inside `ds-stepper` to define one step label, optional description or icon, and content panel.
 
 | Kind  | Name          | Type                | Notes                                                   |
 | ----- | ------------- | ------------------- | ------------------------------------------------------- |

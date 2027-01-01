@@ -39,6 +39,32 @@ interface HeaderArgs {
 
 const meta: Meta<HeaderArgs> = {
     title: "Components/Header",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-header\` from \`@design-system/ui\` renders a compact heading block with an optional leading icon tile, heading, subtitle, and trailing \`dsHeaderAction\` slot.
+
+### When to use
+
+- Use for card, dialog, bottom-sheet, and panel headers where the title block sits beside an icon and actions.
+
+### When not to use
+
+- Use \`ds-page-header\` for top-level page or section headings with a description and end-aligned content.
+- Use plain heading elements for simple typography.
+
+### How to use
+
+- Set \`heading\`, \`subtitle\`, \`level\`, \`headingSize\`, \`subtitleSize\`, \`icon\`, \`iconTone\`, \`iconScale\`, \`iconPosition\`, \`gap\`, \`align\`, and \`truncate\`; project trailing content with \`dsHeaderAction\`.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/ui/docs/design-system-components-containers.md
+- libs/design-system/ui/docs/design-system-components-display.md`,
+            },
+        },
+    },
     decorators: [
         moduleMetadata({
             imports: [DsHeader, DsHeaderAction, DsBadge, DsButton],

@@ -14,6 +14,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import { DsSize } from "@design-system/tokens";
 import { DsIconButton } from "@design-system/ui";
 
+/** Chat and comment composer with send, stop, and attach controls. */
 @Component({
     selector: "ds-composer",
     imports: [DsIconButton],
@@ -39,19 +40,33 @@ export class DsComposer implements ControlValueAccessor {
     private onChange: (value: string) => void = () => undefined;
     private onTouched: () => void = () => undefined;
 
+    /** Draft text and forms value; supports two-way binding. */
     readonly value = model<string>("");
+    /** Textarea placeholder text; default Write a message. */
     readonly placeholder = input<string>("Write a message");
+    /** Accessible label for the textarea; default Message. */
     readonly ariaLabel = input<string>("Message");
+    /** Accessible label for the attach button. */
     readonly attachLabel = input<string>("Attach files");
+    /** Label for the send button. */
     readonly sendLabel = input<string>("Send");
+    /** Accessible label for the stop generating button. */
     readonly stopLabel = input<string>("Stop generating");
+    /** Shows stop instead of send and preserves the draft on Enter. */
     readonly streaming = input<boolean>(false);
+    /** Disables interaction with the component. */
     readonly disabled = input<boolean>(false);
+    /** Marks the component read-only and blocks changes. */
     readonly readonly = input<boolean>(false);
+    /** Shows the attach button. */
     readonly showAttach = input<boolean>(true);
+    /** Clears the draft and calls onChange with an empty string after submit. */
     readonly clearOnSubmit = input<boolean>(true);
+    /** Native maximum length. */
     readonly maxlength = input<number | undefined>(undefined);
+    /** Initial textarea rows. */
     readonly rows = input<number>(1);
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
 
     readonly submitted = output<string>();

@@ -14,6 +14,7 @@ export type DsSliderValue = number | readonly [number, number];
 
 let nextSliderId = 0;
 
+/** Single-value or range slider with labels and value formatting. */
 @Component({
     selector: "ds-slider",
     providers: [
@@ -35,25 +36,43 @@ export class DsSlider implements ControlValueAccessor {
     private onChange: (value: DsSliderValue) => void = () => undefined;
     private onTouched: () => void = () => undefined;
 
+    /** Slider value or range tuple; supports two-way binding and Angular forms. */
     readonly value = model<DsSliderValue>(0);
+    /** Minimum value. */
     readonly min = input<number>(0);
+    /** Maximum value. */
     readonly max = input<number>(100);
+    /** Step increment. */
     readonly step = input<number>(1);
+    /** Uses two native range inputs for a tuple value. */
     readonly range = input<boolean>(false);
+    /** Visible label and accessible name source. */
     readonly label = input<string | undefined>(undefined);
+    /** Helper text; linked with aria-describedby when no error is present. */
     readonly hint = input<string | undefined>(undefined);
+    /** Error text; marks the control invalid and takes described-by precedence. */
     readonly error = input<string | undefined>(undefined);
+    /** Fallback label on the single range input. */
     readonly ariaLabel = input<string | undefined>(undefined);
+    /** Accessible label for the lower range input. */
     readonly startLabel = input<string>("Minimum");
+    /** Accessible label for the upper range input. */
     readonly endLabel = input<string>("Maximum");
+    /** Shows formatted value text in the header. */
     readonly showValue = input<boolean>(false);
+    /** Formats values; falls back to String(value). */
     readonly formatValue = input<((value: number) => string) | undefined>(
         undefined,
     );
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Combined with the form disabled state. */
     readonly disabled = input<boolean>(false);
+    /** Sets aria-readonly and reverts input changes. */
     readonly readonly = input<boolean>(false);
+    /** Marks the field as required and shows a visual asterisk. */
     readonly required = input<boolean>(false);
+    /** Applies invalid styling and aria-invalid state. */
     readonly invalid = input<boolean>(false);
 
     readonly changed = output<DsSliderValue>();

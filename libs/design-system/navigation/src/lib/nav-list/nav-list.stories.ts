@@ -3,6 +3,31 @@ import { DsNavList } from './nav-list';
 
 const meta: Meta<DsNavList> = {
   title: 'Components/NavList',
+  parameters: {
+      docs: {
+          description: {
+              component: `\`ds-nav-list\` from \`@design-system/navigation\` renders a vertical navigation list from \`DsNavItem\` entries with active state, optional heading, pill or plain variants, and collapsed mode.
+
+### When to use
+
+- Use for app, workspace, or section navigation where items select a destination or view.
+
+### When not to use
+
+- Use \`ds-list\` for content rows that are not primary navigation, \`ds-tabs\` for peer content sections in a page, and \`ds-menu\` for compact command menus.
+
+### How to use
+
+- Set \`items\`, two-way \`activeId\`, \`heading\`, \`ariaLabel\`, \`variant\`, and \`collapsed\`; listen to \`itemSelect\`.
+- It has no projection slots.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/navigation/docs/design-system-components-navigation.md`,
+          },
+      },
+  },
   component: DsNavList,
   args: {
     heading: 'Workspace',

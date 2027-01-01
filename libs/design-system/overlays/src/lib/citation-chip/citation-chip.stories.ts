@@ -19,6 +19,31 @@ interface CitationChipStoryArgs {
 
 const meta: Meta<CitationChipStoryArgs> = {
     title: "Overlays/Citation Chip",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-citation-chip\` from \`@design-system/overlays\` renders an interactive citation trigger with optional marker and icon and a rich preview through \`[dsHoverCard]\`.
+
+### When to use
+
+- Use for references, sources, and inline citations that open a preview with title, kind, snippet, and metadata.
+
+### When not to use
+
+- Use \`ds-chip\` or \`ds-chip-list\` for generic tags and filters, and \`ds-badge\` for static labels.
+- Use \`ds-button\` for commands.
+
+### How to use
+
+- Set required \`label\`, plus \`marker\`, \`icon\`, \`disabled\`, \`ariaLabel\`, \`preview\`, \`previewTemplate\`, \`placement\`, \`showDelay\`, \`hideDelay\`, \`linger\`, \`previewWidth\`, \`previewMaxHeight\`, \`previewLabel\`, and \`openLabel\`; listen to \`activated\`. On coarse pointers the preview exposes an explicit Open action.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/overlays/docs/design-system-components-overlays-tooltip-hover-card.md`,
+            },
+        },
+    },
     args: {
         label: "Workspace lookup notes",
         marker: 1,

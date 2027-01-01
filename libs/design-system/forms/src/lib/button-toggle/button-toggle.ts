@@ -25,6 +25,7 @@ export type DsButtonToggleValue = string | readonly string[] | null;
 
 let nextButtonToggleId = 0;
 
+/** Group of selectable buttons for single or multiple selection. */
 @Component({
     selector: "ds-button-toggle-group",
     imports: [DsIcon],
@@ -47,20 +48,35 @@ export class DsButtonToggleGroup implements ControlValueAccessor {
     private onChange: (value: DsButtonToggleValue) => void = () => undefined;
     private onTouched: () => void = () => undefined;
 
+    /** Button toggle option definitions. */
     readonly options = input<readonly DsButtonToggleOption[]>([]);
+    /** Selected value or values; supports two-way binding and Angular forms. */
     readonly value = model<DsButtonToggleValue>(null);
+    /** Single or multiple selection mode. */
     readonly selectionMode = input<DsButtonToggleSelectionMode>("single");
+    /** In single mode, whether clicking the selected option clears the value. */
     readonly allowDeselect = input<boolean>(true);
+    /** Visible label and group label; shows an asterisk when required. */
     readonly label = input<string | undefined>(undefined);
+    /** Helper text; linked with aria-describedby when no error is present. */
     readonly hint = input<string | undefined>(undefined);
+    /** Error text; marks the control invalid and takes aria-describedby precedence. */
     readonly error = input<string | undefined>(undefined);
+    /** Fallback label on the group when no visible label is provided. */
     readonly ariaLabel = input<string | undefined>(undefined);
+    /** Horizontal or vertical option layout. */
     readonly orientation = input<"horizontal" | "vertical">("horizontal");
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Disables interaction with the component. */
     readonly disabled = input<boolean>(false);
+    /** Marks the component read-only and blocks changes. */
     readonly readonly = input<boolean>(false);
+    /** Marks the field as required and shows a visual asterisk. */
     readonly required = input<boolean>(false);
+    /** Applies invalid styling and aria-invalid state. */
     readonly invalid = input<boolean>(false);
+    /** Exposes data-full-width when true. */
     readonly fullWidth = input<boolean>(false);
 
     readonly changed = output<DsButtonToggleValue>();

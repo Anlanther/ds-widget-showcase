@@ -3,6 +3,30 @@ import { DsIconTile } from "./icon-tile";
 
 const meta: Meta<DsIconTile> = {
     title: "Components/Icon Tile",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-icon-tile\` from \`@design-system/ui\` renders a tone-colored square or circular icon container built on \`ds-icon\`.
+
+### When to use
+
+- Use to give an icon visual emphasis in headers, cards, empty states, and metric contexts.
+
+### When not to use
+
+- Use \`ds-icon\` for plain inline icons, \`ds-icon-button\` for clickable icon actions, and \`ds-badge\` for compact status labels.
+
+### How to use
+
+- Set required \`icon\`, plus \`tone\`, \`scale\`, and optional \`label\` (which adds \`role="img"\`); omit \`label\` when the tile is decorative.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/ui/docs/design-system-components-display.md`,
+            },
+        },
+    },
     component: DsIconTile,
     args: {
         icon: "sparkles",

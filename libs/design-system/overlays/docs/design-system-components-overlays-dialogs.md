@@ -11,6 +11,10 @@ See [design-system-components.md](../../ui/docs/design-system-components.md) for
 
 `DsDialog` opens modal dialog content through `DsOverlayService` when its `open` state is true.
 
+#### When to use
+
+- Use for focused modal tasks, confirmations, forms, and detail views that block background interaction.
+
 Supporting types and projection directives:
 
 - `DsDialogRole` - `"dialog" | "alertdialog"`.
@@ -85,6 +89,10 @@ Accessibility and keyboard behavior:
 ### `ds-bottom-sheet`
 
 `DsBottomSheet` opens a modal bottom-sheet panel through `DsOverlayService` when its `open` state is true.
+
+#### When to use
+
+- Use for mobile-friendly modal tasks, filters, or selection panels that should present as a bottom sheet at all viewport sizes.
 
 Supporting types and projection directives:
 

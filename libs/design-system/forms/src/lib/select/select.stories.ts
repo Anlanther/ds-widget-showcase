@@ -3,6 +3,32 @@ import { DsSelect } from "./select";
 
 const meta: Meta<DsSelect> = {
     title: "Forms/Select",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-select\` from \`@design-system/forms\` is a combobox trigger with a portaled listbox panel, single or multiple selection, optional clear, and Angular forms support.
+
+### When to use
+
+- Use for selecting one or more options from a fixed list, especially when the list is long or the field is part of a form.
+
+### When not to use
+
+- Use \`ds-radio-group\` for a short visible set of exclusive choices, and \`ds-autocomplete\` when users should type to filter.
+- Use \`ds-tree-select\` for hierarchical options and \`ds-menu\` for command menus.
+
+### How to use
+
+- Set \`options\`, two-way \`value\` and \`open\`, \`multiple\`, \`closeOnSelect\`, \`placeholder\`, \`emptyText\`, \`label\`, \`hint\`, \`error\`, \`clearable\`, \`placement\`, and form state inputs; listen to \`changed\`, \`opened\`, \`closed\`, and \`cleared\`.
+- It has no projection slots and implements \`ControlValueAccessor\`.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/forms/docs/design-system-components-forms-selection.md`,
+            },
+        },
+    },
     component: DsSelect,
     args: {
         label: "Environment",

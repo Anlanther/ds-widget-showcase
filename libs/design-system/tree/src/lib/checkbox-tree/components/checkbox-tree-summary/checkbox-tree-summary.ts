@@ -7,6 +7,7 @@ import {
     DsCheckboxTreeSummaryGroup,
 } from "../../checkbox-tree.types";
 
+/** Grouped summary of selected checkbox tree leaves with per-root toggles. */
 @Component({
     selector: "ds-checkbox-tree-summary",
     imports: [DsButton],
@@ -19,10 +20,15 @@ import {
 export class DsCheckboxTreeSummary {
     private readonly expandedGroups = signal<ReadonlySet<string>>(new Set());
 
+    /** Grouped selected items keyed by root id. */
     readonly selection = input<DsCheckboxTreeSelection>({});
+    /** Shown when no selected items exist. */
     readonly emptyText = input<string>("No filters selected");
+    /** Button label that expands a group. */
     readonly viewLabel = input<string>("View");
+    /** Button label that collapses a group. */
     readonly hideLabel = input<string>("Hide");
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
 
     protected readonly groups = computed<readonly DsCheckboxTreeSummaryGroup[]>(

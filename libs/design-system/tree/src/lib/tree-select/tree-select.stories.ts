@@ -48,6 +48,32 @@ interface TreeSelectStoryArgs {
 
 const meta: Meta<TreeSelectStoryArgs> = {
     title: "Tree/Tree select",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-tree-select\` from \`@design-system/tree\` is a dropdown tree selector with single node or multiple leaf selection, filtering, summary, clear action, and Angular forms support.
+
+### When to use
+
+- Use for selecting one node or multiple leaves from a hierarchy inside a compact form field.
+
+### When not to use
+
+- Use \`ds-select\` for flat option lists, \`ds-autocomplete\` for typed flat filtering, and \`ds-checkbox-tree\` when the hierarchy should remain visible.
+- Use \`ds-tree\` for editing or reordering.
+
+### How to use
+
+- Set \`nodes\`, two-way \`value\`, \`expandedIds\`, \`query\`, and \`open\`, plus \`multiple\`, \`label\`, \`hint\`, \`error\`, \`placeholder\`, \`showFilter\`, \`showSummary\`, \`showCounts\`, \`clearable\`, \`maxHeight\`, \`placement\`, and form state inputs; listen to \`changed\`, \`opened\`, \`closed\`, and \`cleared\`.
+- It has no projection slots and implements \`ControlValueAccessor\`.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/tree/docs/design-system-components-checkbox-tree.md`,
+            },
+        },
+    },
     args: {
         value: "components",
         multiple: false,

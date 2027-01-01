@@ -4,6 +4,33 @@ import { DsEmptyState } from "./empty-state";
 
 const meta: Meta<DsEmptyState> = {
     title: "Components/Empty State",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-empty-state\` from \`@design-system/ui\` displays an empty, loading, or error state with an optional icon tile, heading, description, and projected actions.
+
+### When to use
+
+- Use when a collection, widget, or page section has no data, is loading, or cannot show content.
+
+### When not to use
+
+- Use \`ds-spinner\` or \`ds-progress\` for compact inline loading, and \`ds-banner\` for inline validation or status messages.
+- Use \`ds-snackbar\` for transient notifications.
+
+### How to use
+
+- Set \`loading\`, \`icon\`, \`tone\`, \`heading\`, \`description\`, \`framed\`, and \`fill\`; projected content renders as the action area and is hidden when empty.
+- Set both \`fill\` and \`framed\` for full-body widget states.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/ui/docs/design-system-components-display.md
+- docs/loading-states.md`,
+            },
+        },
+    },
     component: DsEmptyState,
     args: {
         loading: false,

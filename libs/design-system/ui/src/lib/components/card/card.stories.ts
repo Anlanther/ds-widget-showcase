@@ -42,6 +42,32 @@ interface CardArgs {
 
 const meta: Meta<CardArgs> = {
     title: "Components/Card",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-card\` from \`@design-system/ui\` is a surface container for grouped content with an optional header, header action and footer slots, variants, accent line, and interactive selection.
+
+### When to use
+
+- Use to group related content, summaries, or actions as a self-contained surface in pages, grids, and widgets.
+
+### When not to use
+
+- Use \`ds-stack\`, \`ds-inline\`, or \`ds-grid-list\` for layout without a surface, and \`ds-list-item\` for compact row lists.
+- Use \`ds-dialog\` for blocking content.
+
+### How to use
+
+- Set \`heading\`, \`subheading\`, \`icon\`, \`variant\`, \`padding\`, \`sizing\`, \`interactive\`, \`selected\`, and \`accentTone\`; project body content by default, \`[dsCardHeaderAction]\` into the header, and \`[dsCardFooter]\` into the footer.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/ui/docs/design-system-components-containers.md
+- libs/design-system/layout/docs/design-system-components-layout.md`,
+            },
+        },
+    },
     component: DsCard,
     decorators: [
         moduleMetadata({

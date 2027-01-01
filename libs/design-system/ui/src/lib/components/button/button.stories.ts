@@ -9,6 +9,32 @@ type ButtonArgs = DsButton & { content: string };
 
 const meta: Meta<ButtonArgs> = {
     title: "Components/Button",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-button\` from \`@design-system/ui\` is the standard command button with variants, optional icons, loading and pressed states, and full-width layout.
+
+### When to use
+
+- Use for commands and actions such as Edit, Cancel, Send, Save, or an independent toggle with \`pressed\`.
+
+### When not to use
+
+- Use \`ds-tabs\` for navigable peer content destinations and \`ds-button-toggle-group\` for mutually exclusive local modes.
+- Use \`ds-icon-button\` for icon-only actions, and do not use buttons as a segmented navigation control.
+
+### How to use
+
+- Project the button label by default, set \`variant\` and \`type\`, and use \`iconStart\`, \`iconEnd\`, \`disabled\`, \`loading\`, \`fullWidth\`, \`pressed\`, \`ariaLabel\`, and \`loadingLabel\` as needed; \`clicked\` emits for enabled, non-loading clicks.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/ui/docs/design-system-components.md
+- docs/design-system.md`,
+            },
+        },
+    },
     component: DsButton,
     args: {
         content: "Save changes",

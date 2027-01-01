@@ -9,6 +9,10 @@ See [design-system-components-forms.md](./design-system-components-forms.md) for
 Radio group that implements `ControlValueAccessor` and renders a `<fieldset>` with `role="radiogroup"`.
 Supporting types:
 
+### When to use
+
+- Use when users must choose exactly one option from a short, visible set of choices.
+
 - `DsRadioOption`: interface with `value: string`, `label: string`, optional `description: string`, and optional `disabled: boolean`.
 - `DsRadioOrientation`: `"vertical" | "horizontal"`.
 
@@ -44,6 +48,10 @@ Changes are reverted when the group or option is disabled, or when `readonly` is
 
 Group of selectable buttons that implements `ControlValueAccessor` in single or multiple selection mode.
 Supporting types:
+
+### When to use
+
+- Use for a mutually exclusive local mode or presentation choice inside one widget or toolbar where the destination does not change and state is component-local, such as editable and server-paged grid modes.
 
 - `DsButtonToggleOption`: interface with `value: string`, `label: string`, optional `icon: string`, optional `disabled: boolean`, optional `ariaLabel: string`, and optional `testId: string`.
 - `DsButtonToggleSelectionMode`: `"single" | "multiple"`.

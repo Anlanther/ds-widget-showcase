@@ -4,6 +4,30 @@ import { DsGridTile } from "./grid-tile";
 
 const meta: Meta<DsGridList> = {
     title: "Layout/Grid List",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-grid-list\` from \`@design-system/layout\` renders a responsive CSS grid with token gutters and projected \`ds-grid-tile\` items.
+
+### When to use
+
+- Use for responsive card or tile layouts that need consistent columns, gutters, and optional tile spans.
+
+### When not to use
+
+- Use \`ds-stack\` or \`ds-inline\` for simple one-axis layouts, and \`ds-table\` or \`ds-tree-table\` for scrollable tabular data.
+
+### How to use
+
+- Set \`cols\` (number or \`auto\`), \`gutter\`, \`rowHeight\`, \`minColWidth\`, and \`ariaLabel\`, and project \`ds-grid-tile\` items with \`colspan\`/\`rowspan\`.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/layout/docs/design-system-components-layout.md`,
+            },
+        },
+    },
     component: DsGridList,
     args: {
         cols: 3,

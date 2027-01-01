@@ -18,6 +18,7 @@ export type DsInputType =
 
 let nextInputId = 0;
 
+/** Single-line text and numeric input with label, hint, error, and clear support. */
 @Component({
     selector: "ds-input",
     imports: [DsIcon],
@@ -42,27 +43,49 @@ export class DsInput implements ControlValueAccessor {
     private onChange: (value: string) => void = () => undefined;
     private onTouched: () => void = () => undefined;
 
+    /** Visible label; shows an asterisk when required. */
     readonly label = input<string | undefined>(undefined);
+    /** Helper text; linked with aria-describedby when no error is present. */
     readonly hint = input<string | undefined>(undefined);
+    /** Error text; sets aria-invalid and takes aria-describedby precedence. */
     readonly error = input<string | undefined>(undefined);
+    /** Native placeholder text. */
     readonly placeholder = input<string | undefined>(undefined);
+    /** Input type. */
     readonly type = input<DsInputType>("text");
+    /** Native input name. */
     readonly name = input<string | undefined>(undefined);
+    /** Input id; generated when omitted. */
     readonly id = input<string | undefined>(undefined);
+    /** Native autocomplete attribute. */
     readonly autocomplete = input<string | undefined>(undefined);
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Disables interaction with the component. */
     readonly disabled = input<boolean>(false);
+    /** Marks the component read-only and blocks changes. */
     readonly readonly = input<boolean>(false);
+    /** Marks the field as required and shows a visual asterisk. */
     readonly required = input<boolean>(false);
+    /** Shows a clear button when non-empty, enabled, and writable. */
     readonly clearable = input<boolean>(false);
+    /** Icon name shown before the text. */
     readonly prefixIcon = input<string | undefined>(undefined);
+    /** Icon name shown after the text. */
     readonly suffixIcon = input<string | undefined>(undefined);
+    /** Fallback accessible label when no visible label is provided. */
     readonly ariaLabel = input<string | undefined>(undefined);
+    /** Native input maximum length. */
     readonly maxlength = input<number | undefined>(undefined);
+    /** Native input minimum length. */
     readonly minlength = input<number | undefined>(undefined);
+    /** Native minimum value. */
     readonly min = input<string | number | undefined>(undefined);
+    /** Native maximum value. */
     readonly max = input<string | number | undefined>(undefined);
+    /** Native step value. */
     readonly step = input<string | number | undefined>(undefined);
+    /** Input value; supports two-way binding and Angular forms. */
     readonly value = model<string>("");
 
     readonly cleared = output<void>();

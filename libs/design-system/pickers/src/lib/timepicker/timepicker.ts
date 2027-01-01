@@ -71,6 +71,7 @@ function formatTime(
 
 let nextTimepickerId = 0;
 
+/** Form field time picker with a time selection dialog. */
 @Component({
     selector: "ds-timepicker",
     imports: [DsButton, DsIcon],
@@ -101,29 +102,53 @@ export class DsTimepicker implements ControlValueAccessor {
     private onTouched: () => void = () => undefined;
     private overlayRef: DsOverlayRef | null = null;
 
+    /** Selected time string; supports two-way binding and Angular forms. */
     readonly value = model<string | null>(null);
+    /** Open state; supports two-way binding. */
     readonly open = model<boolean>(false);
+    /** Visible label; shows an asterisk when required. */
     readonly label = input<string | undefined>(undefined);
+    /** Helper text; linked with aria-describedby when no error is present. */
     readonly hint = input<string | undefined>(undefined);
+    /** Error text; marks the control invalid and takes aria-describedby precedence. */
     readonly error = input<string | undefined>(undefined);
+    /** Shown when the field is empty; default Select time. */
     readonly placeholder = input<string>("Select time");
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Disables interaction with the component. */
     readonly disabled = input<boolean>(false);
+    /** Marks the component read-only and blocks changes. */
     readonly readonly = input<boolean>(false);
+    /** Marks the field as required and shows a visual asterisk. */
     readonly required = input<boolean>(false);
+    /** Applies invalid styling and aria-invalid state. */
     readonly invalid = input<boolean>(false);
+    /** Shows a clear control when a value is present and the control is interactive. */
     readonly clearable = input<boolean>(false);
+    /** Native form field name or display name. */
     readonly name = input<string | undefined>(undefined);
+    /** Element id; generated when omitted. */
     readonly id = input<string | undefined>(undefined);
+    /** Accessible label fallback used when no visible label is provided. */
     readonly ariaLabel = input<string | undefined>(undefined);
+    /** Includes a seconds select and seconds in formatted values. */
     readonly showSeconds = input<boolean>(false);
+    /** Displays a 12 or 24 hour time. */
     readonly hourCycle = input<DsTimeHourCycle>("h23");
+    /** Visible and accessible label for the hour select. */
     readonly hourLabel = input<string>("Hour");
+    /** Visible and accessible label for the minute select. */
     readonly minuteLabel = input<string>("Minute");
+    /** Visible and accessible label for the second select. */
     readonly secondLabel = input<string>("Second");
+    /** Accessible label for the time dialog. */
     readonly dialogLabel = input<string>("Select time");
+    /** Label for the Now action. */
     readonly nowLabel = input<string>("Now");
+    /** Label for the Done action. */
     readonly doneLabel = input<string>("Done");
+    /** Label for the clear action. */
     readonly clearLabel = input<string>("Clear time");
 
     readonly changed = output<string | null>();

@@ -4,6 +4,32 @@ import { DsBanner, DsBannerAction } from "./banner";
 
 const meta: Meta<DsBanner> = {
     title: "Components/Banner",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-banner\` from \`@design-system/ui\` renders an inline status or alert callout with a tone, optional icon, and an action slot.
+
+### When to use
+
+- Use for persistent inline feedback, validation summaries, or contextual notices that sit within page or widget content.
+
+### When not to use
+
+- Use \`ds-snackbar\` or \`DsSnackbarService\` for transient notifications.
+- Use \`ds-dialog\` for blocking confirmations, and form field \`error\` and \`hint\` inputs for field-level messages.
+
+### How to use
+
+- Set \`tone\`, optional \`icon\`, and \`role\`; project body content by default and mark projected actions with \`dsBannerAction\`.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/ui/docs/design-system-components-display.md
+- libs/design-system/overlays/docs/design-system-components-overlays-snackbar.md`,
+            },
+        },
+    },
     component: DsBanner,
     args: {
         tone: "info",

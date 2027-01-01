@@ -42,6 +42,7 @@ export interface DsMenuItem {
     readonly closeOnSelect?: boolean;
 }
 
+/** Marks projected content as non-interactive menu header content. */
 @Directive({
     selector: "[dsMenuHeader]",
 })
@@ -49,6 +50,7 @@ export class DsMenuHeader {}
 
 let nextMenuId = 0;
 
+/** Icon-button trigger and portaled menu panel with selection and toggle items. */
 @Component({
     selector: "ds-menu",
     imports: [DsIconButton, DsIcon, DsSwitchIndicator],
@@ -67,20 +69,35 @@ export class DsMenu {
     private readonly fallbackId = `ds-menu-${++nextMenuId}`;
     private overlayRef: DsOverlayRef | null = null;
 
+    /** Menu item definitions. */
     readonly items = input<readonly DsMenuItem[]>([]);
+    /** Optional menu heading rendered with role presentation. */
     readonly heading = input<string | undefined>(undefined);
+    /** Preferred menu placement. */
     readonly placement = input<DsMenuPlacement>("bottom-end");
+    /** Selection mode; single uses menuitemradio semantics. */
     readonly selectionMode = input<DsMenuSelectionMode>("none");
+    /** Closes after a non-disabled item is selected unless the item overrides it. */
     readonly closeOnSelect = input<boolean>(true);
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Accessible label applied to the menu panel. */
     readonly ariaLabel = input<string>("Menu");
+    /** Optional CSS min-width applied through the menu min width custom property. */
     readonly minWidth = input<string | undefined>(undefined);
+    /** Icon name rendered on the trigger button; default more-horizontal. */
     readonly triggerIcon = input<string>("more-horizontal");
+    /** Accessible label for the trigger button. */
     readonly triggerLabel = input<string>("Open menu");
+    /** Button variant of the trigger. */
     readonly triggerVariant = input<DsButtonVariant>("ghost");
+    /** Shape of the trigger icon button. */
     readonly triggerShape = input<DsIconButtonShape>("circle");
+    /** Optional badge passed to the trigger. */
     readonly triggerBadge = input<string | number | undefined>(undefined);
+    /** Open state; supports two-way binding. */
     readonly open = model<boolean>(false);
+    /** Selected item id; supports two-way binding. */
     readonly selectedId = model<string | null>(null);
 
     readonly opened = output<void>();

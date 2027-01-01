@@ -46,6 +46,7 @@ export { DsDialogFooter, DsDialogHeaderAction } from "./dialog.directives";
 
 let nextDialogId = 0;
 
+/** Modal dialog with resizable, maximizable, movable, frameless, and fill modes. */
 @Component({
     selector: "ds-dialog",
     imports: [DsDialogHeader, DsDialogResizeHandles],
@@ -64,36 +65,63 @@ export class DsDialog {
     private readonly metrics = new DsDialogMetrics(inject(DOCUMENT));
     private overlayRef: DsOverlayRef | null = null;
 
+    /** Open state; supports two-way binding. */
     readonly open = model<boolean>(false);
+    /** Optional heading; accessible name via aria-labelledby. */
     readonly heading = input<string | undefined>(undefined);
+    /** Optional description linked with aria-describedby. */
     readonly description = input<string | undefined>(undefined);
+    /** Sets density for the host and overlay; inherits when omitted. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Optional CSS max-width applied through the dialog max width custom property. */
     readonly maxWidth = input<string | undefined>(undefined);
+    /** Dialog role; default dialog. */
     readonly role = input<DsDialogRole>("dialog");
+    /** Renders the header close button. */
     readonly showClose = input<boolean>(true);
+    /** Close button accessible label; default Close dialog. */
     readonly closeLabel = input<string>("Close dialog");
+    /** Whether the backdrop dismisses the dialog. */
     readonly closeOnBackdrop = input<boolean>(true);
+    /** Passed as the overlay close on Escape option. */
     readonly closeOnEscape = input<boolean>(true);
+    /** Fallback name without heading; template default Dialog. */
     readonly ariaLabel = input<string | undefined>(undefined);
+    /** Shows resize handles above the small breakpoint. */
     readonly resizable = input<boolean>(false);
+    /** Shows the header maximize toggle above the small breakpoint. */
     readonly maximizable = input<boolean>(false);
+    /** Optional initial width in pixels; ignored below the small breakpoint. */
     readonly initialWidth = input<number | undefined>(undefined);
+    /** Optional initial height in pixels; ignored below the small breakpoint. */
     readonly initialHeight = input<number | undefined>(undefined);
+    /** Minimum width during resize. */
     readonly minWidth = input<number>(DEFAULT_MIN_WIDTH);
+    /** Minimum height during resize. */
     readonly minHeight = input<number>(DEFAULT_MIN_HEIGHT);
+    /** Removes body padding and scroll so embedded content provides its own scrolling. */
     readonly fill = input<boolean>(false);
+    /** Hides the built-in header and surface chrome. */
     readonly frameless = input<boolean>(false);
+    /** Drag from a host move handle above the small breakpoint. */
     readonly movable = input<boolean>(false);
+    /** Optional guard for user closes; return false keeps it open. */
     readonly beforeClose = input<
         ((reason: DsDialogDismissReason) => boolean) | undefined
     >(undefined);
+    /** Accessible label for the maximize button. */
     readonly maximizeLabel = input<string>("Maximize dialog");
+    /** Accessible label for the restore button. */
     readonly restoreLabel = input<string>("Restore dialog");
+    /** Accessible label for the east resize separator. */
     readonly resizeWidthLabel = input<string>("Resize dialog width");
+    /** Accessible label for the south resize separator. */
     readonly resizeHeightLabel = input<string>("Resize dialog height");
+    /** Accessible label for the corner resize separator. */
     readonly resizeCornerLabel = input<string>(
         "Resize dialog width and height",
     );
+    /** Maximized state; expands to the safe viewport area and restores size; supports two-way binding. */
     readonly maximized = model<boolean>(false);
 
     readonly closed = output<void>();

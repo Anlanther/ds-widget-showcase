@@ -20,6 +20,32 @@ interface DialogStoryArgs {
 
 const meta: Meta<DialogStoryArgs> = {
     title: "Overlays/Dialog",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-dialog\` from \`@design-system/overlays\` opens a modal dialog through \`DsOverlayService\` with optional heading, description, resizable, maximizable, movable, frameless, and fill modes, header actions, and a footer slot.
+
+### When to use
+
+- Use for focused modal tasks, confirmations, forms, and detail views that block background interaction.
+
+### When not to use
+
+- Use \`ds-bottom-sheet\` when the content should be a sheet at all sizes, and \`ds-popover\` or \`ds-menu\` for non-modal anchored content.
+- Use \`ds-snackbar\` for transient notifications.
+
+### How to use
+
+- Set two-way \`open\` and \`maximized\`, plus \`heading\`, \`description\`, \`size\`, \`maxWidth\`, \`role\`, \`showClose\`, \`closeLabel\`, \`closeOnBackdrop\`, \`closeOnEscape\`, \`resizable\`, \`maximizable\`, \`movable\`, \`initialWidth\`, \`initialHeight\`, \`minWidth\`, \`minHeight\`, \`fill\`, \`frameless\`, \`beforeClose\`, and resize labels; project body content by default, \`[dsDialogHeaderAction]\` into the header, and \`[dsDialogFooter]\` into the footer.
+- Listen to \`closed\`, \`dismissed\`, and \`resized\`, or call \`close(reason)\`.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/overlays/docs/design-system-components-overlays-dialogs.md`,
+            },
+        },
+    },
     args: {
         open: true,
         heading: "Delete workspace",

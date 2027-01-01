@@ -15,6 +15,31 @@ interface CalendarStoryArgs {
 
 const meta: Meta<CalendarStoryArgs> = {
     title: "Pickers/Calendar",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-calendar\` from \`@design-system/pickers\` is an inline calendar for single date and date range selection with keyboard navigation, min and max constraints, and Angular forms support.
+
+### When to use
+
+- Use when the calendar should remain visible inline in a page or panel rather than opening from a form field.
+
+### When not to use
+
+- Use \`ds-datepicker\` for a compact form field that opens the calendar dialog, and \`ds-timepicker\` for time selection.
+
+### How to use
+
+- Set two-way \`value\`, \`mode\`, \`min\`, \`max\`, \`firstDayOfWeek\`, \`locale\`, \`clearable\`, and form state inputs; listen to \`changed\` and \`cleared\`.
+- It has no projection slots and implements \`ControlValueAccessor\`.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/pickers/docs/design-system-components-pickers.md`,
+            },
+        },
+    },
     args: {
         mode: "single",
         value: "2025-03-15",

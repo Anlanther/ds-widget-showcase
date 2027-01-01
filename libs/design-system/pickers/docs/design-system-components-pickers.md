@@ -49,6 +49,10 @@ Overlays anchor at `placement: "bottom-start"` with focus trap and restoration, 
 Date picker that implements `ControlValueAccessor`, supports single date and date range modes, and opens a calendar dialog overlay through `DsOverlayService`.
 Internally it composes `DsDatepickerTrigger`, `DsDatepickerContent`, `DsDatepickerPanel`, and `DsDatepickerCalendar`; only `DsDatepicker` and the value types are exported.
 
+#### When to use
+
+- Use for form fields where users pick one date or a date range from a dialog calendar.
+
 Inputs beyond the shared trigger inputs:
 
 - `value` (`DsDatepickerValue`, two-way, default `null`): supports `[(value)]` and Angular forms.
@@ -89,6 +93,10 @@ Accessibility and keyboard behavior:
 
 Inline calendar that implements `ControlValueAccessor`, supports single date and date range modes, and reuses the datepicker calendar grid and `DateService`-based month model without opening an overlay.
 
+#### When to use
+
+- Use when the calendar should remain visible inline in a page or panel rather than opening from a form field.
+
 Inputs and outputs:
 
 - `value` (`DsDatepickerValue`, two-way, default `null`): supports `[(value)]` and Angular forms.
@@ -110,6 +118,10 @@ Month navigation, footer actions, range hover preview, endpoint ordering, roving
 ### `ds-timepicker`
 
 Time picker that implements `ControlValueAccessor` and opens a time selection dialog with hour, minute, and optional second selects through `DsOverlayService`.
+
+#### When to use
+
+- Use for form fields that require choosing a time of day.
 
 Inputs beyond the shared trigger inputs:
 

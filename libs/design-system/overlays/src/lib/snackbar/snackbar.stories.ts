@@ -19,6 +19,30 @@ interface SnackbarStoryArgs {
 
 const meta: Meta<SnackbarStoryArgs> = {
     title: "Overlays/Snackbar",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-snackbar\` from \`@design-system/overlays\` renders a declarative snackbar notification through \`DsOverlayService\`, while \`DsSnackbarService\` opens snackbars imperatively.
+
+### When to use
+
+- Use for transient feedback after an action, with an optional action such as Undo and optional auto-dismiss.
+
+### When not to use
+
+- Use \`ds-banner\` for persistent inline status or validation, \`ds-dialog\` for blocking confirmations, and \`ds-menu\` for commands.
+
+### How to use
+
+- Set two-way \`open\`, \`message\`, \`actionLabel\`, \`variant\`, \`position\`, \`duration\`, \`dismissible\`, \`closeLabel\`, and \`ariaLive\`; listen to \`action\`, \`dismissed\`, and \`closed\`, or call \`close(reason)\`. For imperative use, inject \`DsSnackbarService\` and call \`show(message, config)\`.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/overlays/docs/design-system-components-overlays-snackbar.md`,
+            },
+        },
+    },
     args: {
         open: true,
         message: "Workspace settings saved.",

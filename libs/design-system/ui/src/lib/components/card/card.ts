@@ -41,16 +41,19 @@ function resolveAccentCss(tone: string | undefined): string | null {
     return `var(--ds-accent-color-${key}, ${NEUTRAL_ACCENT_CSS})`;
 }
 
+/** Marks projected content as the card footer. */
 @Directive({
     selector: "[dsCardFooter]",
 })
 export class DsCardFooter {}
 
+/** Marks projected content as the card header action. */
 @Directive({
     selector: "[dsCardHeaderAction]",
 })
 export class DsCardHeaderAction {}
 
+/** Surface container for grouped content with header, action, and footer slots. */
 @Component({
     selector: "ds-card",
     imports: [DsHeader, DsHeaderAction],
@@ -66,19 +69,33 @@ export class DsCard {
     private readonly footer = contentChild(DsCardFooter);
     private readonly headerAction = contentChild(DsCardHeaderAction);
 
+    /** Card surface variant. */
     readonly variant = input<DsCardVariant>("default");
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Card padding step mapped to density spacing tokens. */
     readonly padding = input<DsCardPadding>("md");
+    /** Card sizing mode; fill stretches to the container height and pins the footer. */
     readonly sizing = input<DsCardSizing>("content");
+    /** Visible heading text. */
     readonly heading = input<string | undefined>(undefined);
+    /** Secondary header text. */
     readonly subheading = input<string | undefined>(undefined);
+    /** Icon registry key. */
     readonly icon = input<string | undefined>(undefined);
+    /** Tone of the header icon tile. */
     readonly iconTone = input<DsCardIconTone>("primary");
+    /** Places the header icon tile before or after the titles and action. */
     readonly iconPosition = input<DsCardIconPosition>("start");
+    /** Optional accent palette key for the top accent line; unknown or unsafe keys resolve to neutral. */
     readonly accentTone = input<string | undefined>(undefined);
+    /** Renders an accessible primary action overlay over the card. */
     readonly interactive = input<boolean>(false);
+    /** Shows the selected border and ring treatment. */
     readonly selected = input<boolean>(false);
+    /** Disables the primary action and dims the card. */
     readonly disabled = input<boolean>(false);
+    /** Accessible label for the primary action button; falls back to heading. */
     readonly ariaLabel = input<string | undefined>(undefined);
 
     readonly cardClick = output<Event>();

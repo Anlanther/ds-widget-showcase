@@ -9,6 +9,10 @@ See [design-system-components-forms.md](./design-system-components-forms.md) for
 Drag-and-drop file upload control that implements `ControlValueAccessor` for Angular forms.
 `DsFileUploadRejectReason` is `"accept" | "maxSize" | "maxFiles"`, and `DsFileUploadRejection` is `{ file: File; reason: DsFileUploadRejectReason }`.
 
+### When to use
+
+- Use when users need to choose or drop files to upload, with client-side constraints surfaced accessibly.
+
 | Kind   | Name            | Type                               | Notes                                                                                                       |
 | ------ | --------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | Input  | `label`         | `string \| undefined`              | Default `undefined`; visible label linked to the file input and shows an asterisk when `required`.          |
@@ -55,6 +59,10 @@ The selected file list shows each name and formatted size, truncates long names,
 
 Chat and comment composer that implements `ControlValueAccessor` for the draft text and owns the send/stop and attach controls.
 The textarea auto-grows up to `40dvh` and applies `ds.form-text-size` for mobile text entry.
+
+### When to use
+
+- Use for chat messages, comments, and prompt drafts where users send short text and optionally attach files.
 
 | Kind   | Name              | Type                  | Notes                                                                                      |
 | ------ | ----------------- | --------------------- | ------------------------------------------------------------------------------------------ |

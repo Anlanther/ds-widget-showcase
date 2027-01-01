@@ -140,6 +140,7 @@ function indexGroups(
     return index;
 }
 
+/** Data table that groups flat rows and renders counts and aggregates. */
 @Component({
     selector: "ds-grouped-table",
     imports: [DsHierarchicalTable],
@@ -152,23 +153,41 @@ function indexGroups(
 export class DsGroupedTable {
     private readonly cellDirectives = contentChildren(DsTableCell);
 
+    /** Flat source rows to group. */
     readonly rows = input<readonly DsGroupedTableRow[]>([]);
+    /** Column definitions with optional cell, aggregate, and format callbacks. */
     readonly columns = input<readonly DsGroupedTableColumn[]>([]);
+    /** Ordered grouping fields with labels and optional formatters. */
     readonly groupBy = input<readonly DsGroupedTableGroupField[]>([]);
+    /** Expanded group keys; supports two-way binding. */
     readonly expandedGroupKeys = model<readonly string[]>([]);
+    /** Selected data row id; supports two-way binding. */
     readonly selectedRowId = model<string | null>(null);
+    /** Current sort state; supports two-way binding. */
     readonly sort = model<DsTableSort | null>(null);
+    /** Blocks row selection while keeping group expansion available. */
     readonly readonly = input<boolean>(false);
+    /** Accessible label fallback used when no visible label is provided. */
     readonly ariaLabel = input<string | undefined>(undefined);
+    /** Reduces row or cell spacing for a denser presentation. */
     readonly dense = input<boolean>(false);
+    /** Applies alternating row stripes. */
     readonly striped = input<boolean>(false);
+    /** Applies row hover styling on hover-capable pointers. */
     readonly hoverable = input<boolean>(true);
+    /** Draws a surrounding or cell border. */
     readonly bordered = input<boolean>(true);
+    /** Keeps the table header sticky; defaults to true. */
     readonly stickyHeader = input<boolean>(true);
+    /** Shows a loading state and disables interaction where applicable. */
     readonly loading = input<boolean>(false);
+    /** Text shown in the loading status. */
     readonly loadingText = input<string>("Loading data");
+    /** Text shown when there is no content to display. */
     readonly emptyText = input<string>("No data");
+    /** Maximum height of the scrollable table panel. */
     readonly maxHeight = input<string | undefined>(undefined);
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
 
     readonly groupToggle = output<DsGroupedTableToggleEvent>();

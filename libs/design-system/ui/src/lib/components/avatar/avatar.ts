@@ -17,6 +17,7 @@ export type DsAvatarTone =
 
 export type DsAvatarStatus = 'online' | 'away' | 'busy' | 'offline';
 
+/** Identity marker showing initials or an icon with an optional status indicator. */
 @Component({
   selector: 'ds-avatar',
   imports: [DsIcon],
@@ -29,11 +30,17 @@ export type DsAvatarStatus = 'online' | 'away' | 'busy' | 'offline';
   },
 })
 export class DsAvatar {
+  /** Person or entity name used for initials and the default accessible label. */
   readonly name = input.required<string>();
+  /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
   readonly size = input<DsSize | undefined>(undefined);
+  /** Semantic tone or color treatment. */
   readonly tone = input<DsAvatarTone>('primary');
+  /** Icon registry key. */
   readonly icon = input<string | undefined>(undefined);
+  /** Optional presence status included in the accessible label. */
   readonly status = input<DsAvatarStatus | undefined>(undefined);
+  /** Overrides the generated accessible label. */
   readonly ariaLabel = input<string | undefined>(undefined);
 
   protected readonly initials = computed(() => {

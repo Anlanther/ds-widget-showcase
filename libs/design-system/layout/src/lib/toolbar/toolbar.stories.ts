@@ -12,6 +12,31 @@ import {
 
 const meta: Meta<DsToolbar> = {
     title: "Layout/Toolbar",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-toolbar\` from \`@design-system/layout\` is a horizontal action bar with start, center, and end projection areas.
+
+### When to use
+
+- Use for page or panel action bars that group primary controls, filters, and overflow actions.
+
+### When not to use
+
+- Use \`ds-tab-bar\` or \`ds-tabs\` for navigation destinations, \`ds-inline\` for simple horizontal groups, and \`ds-stack\` for vertical layout.
+
+### How to use
+
+- Set \`variant\`, \`sticky\`, and \`ariaLabel\`; project content with \`[dsToolbarStart]\`, \`[dsToolbarCenter]\`, and \`[dsToolbarEnd]\`, or default content in the center area.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/layout/docs/design-system-components-layout.md
+- libs/design-system/navigation/docs/design-system-components-navigation.md`,
+            },
+        },
+    },
     component: DsToolbar,
     args: {
         variant: "default",

@@ -16,6 +16,7 @@ export interface DsNavItem {
     readonly testId?: string;
 }
 
+/** Vertical navigation list with active state, variants, and collapsed mode. */
 @Component({
     selector: "ds-nav-list",
     imports: [DsIcon, DsBadge],
@@ -27,12 +28,19 @@ export interface DsNavItem {
     },
 })
 export class DsNavList {
+    /** Navigation item definitions. */
     readonly items = input<readonly DsNavItem[]>([]);
+    /** Active item id; supports two-way binding. */
     readonly activeId = model<string | null>(null);
+    /** Optional section heading hidden when collapsed. */
     readonly heading = input<string | undefined>(undefined);
+    /** Accessible label for the navigation list. */
     readonly ariaLabel = input<string>("Navigation");
+    /** Navigation list visual variant. */
     readonly variant = input<DsNavListVariant>("pill");
+    /** Hides text and badges, centers icons, adds item titles, and shows a badge dot. */
     readonly collapsed = input<boolean>(false);
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
 
     readonly itemSelect = output<DsNavItem>();

@@ -23,6 +23,7 @@ export type DsChipListValue = string | readonly string[] | null;
 
 let nextChipListId = 0;
 
+/** Group of chips bound to a single or multiple selection value. */
 @Component({
     selector: "ds-chip-list",
     imports: [DsChip],
@@ -45,19 +46,33 @@ export class DsChipList implements ControlValueAccessor {
     private onChange: (value: DsChipListValue) => void = () => undefined;
     private onTouched: () => void = () => undefined;
 
+    /** Chip option definitions. */
     readonly options = input<readonly DsChipOption[]>([]);
+    /** Selected value or values; supports two-way binding and Angular forms. */
     readonly value = model<DsChipListValue>(null);
+    /** Single or multiple selection mode. */
     readonly selectionMode = input<DsChipSelectionMode>("multiple");
+    /** Forwards remove buttons to each chip. */
     readonly removable = input<boolean>(false);
+    /** Accessible label prefix forwarded to each chip remove button. */
     readonly removeLabel = input<string>("Remove");
+    /** Visible label and group label; shows an asterisk when required. */
     readonly label = input<string | undefined>(undefined);
+    /** Helper text; linked with aria-describedby when no error is present. */
     readonly hint = input<string | undefined>(undefined);
+    /** Error text; marks the control invalid and takes aria-describedby precedence. */
     readonly error = input<string | undefined>(undefined);
+    /** Fallback label on the group when no visible label is provided. */
     readonly ariaLabel = input<string | undefined>(undefined);
+    /** Inherits surrounding density when omitted and is forwarded to chips. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Combined with the form disabled state and option-level disabled state. */
     readonly disabled = input<boolean>(false);
+    /** Blocks selection changes and removal. */
     readonly readonly = input<boolean>(false);
+    /** Marks the field as required and shows a visual asterisk. */
     readonly required = input<boolean>(false);
+    /** Applies invalid state together with error. */
     readonly invalid = input<boolean>(false);
 
     readonly changed = output<DsChipListValue>();

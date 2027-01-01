@@ -33,6 +33,7 @@ import { DsCheckboxTreeNodeView } from "./utils/checkbox-tree.utils";
 
 let nextCheckboxTreeId = 0;
 
+/** Hierarchical checkbox tree with cascading leaf selection and filtering. */
 @Component({
     selector: "ds-checkbox-tree",
     imports: [DsInput, DsCheckboxTreeList, DsCheckboxTreeSummary],
@@ -59,27 +60,49 @@ export class DsCheckboxTree implements ControlValueAccessor {
     private onChange: (value: readonly string[]) => void = () => undefined;
     private onTouched: () => void = () => undefined;
 
+    /** Hierarchical node definitions. */
     readonly nodes = input<readonly DsTreeNode[]>([]);
+    /** Selected enabled leaf ids; supports two-way binding and Angular forms. */
     readonly value = model<readonly string[]>([]);
+    /** Expanded parent ids; supports two-way binding. */
     readonly expandedIds = model<readonly string[]>([]);
+    /** Search text bound to the built-in filter input. */
     readonly query = model<string>("");
+    /** Renders the built-in filter input. */
     readonly showFilter = input<boolean>(true);
+    /** Renders the checkbox tree summary below the tree. */
     readonly showSummary = input<boolean>(true);
+    /** Shows selected and total enabled leaf counts on non-leaf nodes. */
     readonly showCounts = input<boolean>(true);
+    /** Visible label and accessible name source. */
     readonly label = input<string | undefined>(undefined);
+    /** Helper text; linked with aria-describedby when no error exists. */
     readonly hint = input<string | undefined>(undefined);
+    /** Error text; invalidates the control and wins aria-describedby. */
     readonly error = input<string | undefined>(undefined);
+    /** Label for the built-in filter input. */
     readonly filterLabel = input<string>("Filter");
+    /** Placeholder for the built-in filter input. */
     readonly filterPlaceholder = input<string>("Search nodes");
+    /** Shown when there are no nodes. */
     readonly emptyText = input<string>("No options");
+    /** Shown when an active filter matches nothing. */
     readonly noResultsText = input<string>("No matches");
+    /** Maximum height of the scrollable tree panel. */
     readonly maxHeight = input<string | undefined>("30vh");
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Combined with the form disabled state and blocks all interaction. */
     readonly disabled = input<boolean>(false);
+    /** Blocks selection changes while allowing expansion and filtering. */
     readonly readonly = input<boolean>(false);
+    /** Shows a visual asterisk. */
     readonly required = input<boolean>(false);
+    /** Applies invalid styling and aria-invalid state. */
     readonly invalid = input<boolean>(false);
+    /** Base id; generated when omitted. */
     readonly id = input<string | undefined>(undefined);
+    /** Fallback accessible name when no visible label is provided. */
     readonly ariaLabel = input<string | undefined>(undefined);
 
     readonly changed = output<DsCheckboxTreeChange>();

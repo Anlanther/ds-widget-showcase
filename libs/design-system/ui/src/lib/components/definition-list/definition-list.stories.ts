@@ -8,6 +8,31 @@ interface DefinitionListStoryArgs {
 
 const meta: Meta<DefinitionListStoryArgs> = {
     title: "Components/Definition List",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-definition-list\` from \`@design-system/ui\` renders semantic label and value facts with \`ds-definition-item\` templates projected through \`[dsDefinitionItem]\`.
+
+### When to use
+
+- Use for compact key-value summaries such as status, owners, metadata, and release facts.
+
+### When not to use
+
+- Use \`ds-table\` for sortable or dense tabular data, and \`ds-key-metrics\` for prominent numeric highlights.
+- Use form controls for editable values.
+
+### How to use
+
+- Project \`<ng-template dsDefinitionItem label="...">\` items; each \`ds-definition-item\` requires \`label\` and renders its value template inside \`<dd>\`.
+- Leave \`size\` on the container unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/ui/docs/design-system-components-containers.md`,
+            },
+        },
+    },
     component: DsDefinitionList,
     args: {
     },

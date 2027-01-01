@@ -31,6 +31,7 @@ import {
 
 let nextTreeSelectId = 0;
 
+/** Dropdown tree selector with single or multiple selection and filtering. */
 @Component({
     selector: "ds-tree-select",
     imports: [DsTreeSelectTrigger, DsTreeSelectPanel],
@@ -61,33 +62,61 @@ export class DsTreeSelect implements ControlValueAccessor {
     private onChange: (value: DsTreeSelectValue) => void = () => undefined;
     private onTouched: () => void = () => undefined;
 
+    /** Hierarchical node definitions. */
     readonly nodes = input<readonly DsTreeNode[]>([]);
+    /** Selected node id or leaf ids; supports two-way binding and Angular forms. */
     readonly value = model<DsTreeSelectValue>(null);
+    /** Expanded branch ids; supports two-way binding. */
     readonly expandedIds = model<readonly string[]>([]);
+    /** Filter text; supports two-way binding. */
     readonly query = model<string>("");
+    /** Controls the overlay panel; supports two-way binding. */
     readonly open = model<boolean>(false);
+    /** Single node selection or checkbox leaf selection. */
     readonly multiple = input<boolean>(false);
+    /** Shown when there is no selection. */
     readonly placeholder = input<string>("Select an option");
+    /** Visible label and accessible name source. */
     readonly label = input<string | undefined>(undefined);
+    /** Helper text; linked with aria-describedby when no error exists. */
     readonly hint = input<string | undefined>(undefined);
+    /** Error text; invalidates the control and wins aria-describedby. */
     readonly error = input<string | undefined>(undefined);
+    /** Fallback name for the panel list when no visible label exists. */
     readonly ariaLabel = input<string | undefined>(undefined);
+    /** Accessible label for the search input. */
     readonly filterLabel = input<string>("Filter");
+    /** Placeholder for the search input. */
     readonly filterPlaceholder = input<string>("Search nodes");
+    /** Shown when there are no nodes. */
     readonly emptyText = input<string>("No options");
+    /** Shown when the filter matches nothing. */
     readonly noResultsText = input<string>("No matches");
+    /** Maximum height of the panel list. */
     readonly maxHeight = input<string>("30vh");
+    /** Renders the search input. */
     readonly showFilter = input<boolean>(true);
+    /** Renders the checkbox tree summary for multiple selection. */
     readonly showSummary = input<boolean>(false);
+    /** Shows selected and total counts on multiple-selection branches. */
     readonly showCounts = input<boolean>(true);
+    /** Shows the clear button when a value is selected. */
     readonly clearable = input<boolean>(false);
+    /** Accessible label for the clear button. */
     readonly clearLabel = input<string>("Clear selection");
+    /** Disables interaction with the component. */
     readonly disabled = input<boolean>(false);
+    /** Marks the component read-only and blocks changes. */
     readonly readonly = input<boolean>(false);
+    /** Marks the field as required and shows a visual asterisk. */
     readonly required = input<boolean>(false);
+    /** Applies invalid styling and aria-invalid state. */
     readonly invalid = input<boolean>(false);
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Base id; generated when omitted. */
     readonly id = input<string | undefined>(undefined);
+    /** Panel placement; default bottom-start. */
     readonly placement = input<DsOverlayPlacement>("bottom-start");
 
     readonly changed = output<DsTreeSelectValue>();

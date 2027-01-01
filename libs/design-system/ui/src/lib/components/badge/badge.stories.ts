@@ -3,6 +3,31 @@ import { DsBadge } from './badge';
 
 const meta: Meta<DsBadge> = {
   title: 'Components/Badge',
+  parameters: {
+      docs: {
+          description: {
+              component: `\`ds-badge\` from \`@design-system/ui\` is a compact status, count, or metadata label with tone variants, an optional icon or dot, and optional removal.
+
+### When to use
+
+- Use for short status labels, counts, tags, and metadata inside cards, lists, headers, and table cells.
+
+### When not to use
+
+- Use \`ds-chip\` or \`ds-chip-list\` for interactive selection or filtering.
+- Use \`ds-banner\` for full-width callouts, and \`ds-button\` for commands.
+
+### How to use
+
+- Set \`label\` or project content, choose \`variant\`, and add \`icon\`, \`dot\`, \`pill\`, \`removable\`, or \`removeLabel\` as needed; \`removed\` emits when the remove button is activated.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/ui/docs/design-system-components.md`,
+          },
+      },
+  },
   component: DsBadge,
   args: {
     label: 'Beta',

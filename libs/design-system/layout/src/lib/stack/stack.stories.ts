@@ -3,6 +3,30 @@ import { DsStack } from "./stack";
 
 const meta: Meta<DsStack> = {
     title: "Layout/Stack",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-stack\` from \`@design-system/layout\` is a vertical flex layout with token spacing and alignment.
+
+### When to use
+
+- Use to stack form fields, text blocks, or card content vertically with consistent gaps.
+
+### When not to use
+
+- Use \`ds-inline\` for horizontal groups, \`ds-grid-list\` for responsive tile grids, and \`ds-toolbar\` for horizontal action bars.
+
+### How to use
+
+- Set \`gap\`, \`align\`, and \`size\`; project content through the default slot.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/layout/docs/design-system-components-layout.md`,
+            },
+        },
+    },
     component: DsStack,
     args: {
         gap: 3,

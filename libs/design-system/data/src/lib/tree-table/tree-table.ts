@@ -60,6 +60,7 @@ function indexNodes(
     return index;
 }
 
+/** Hierarchical data table with expandable rows, sorting, selection, and rollups. */
 @Component({
     selector: "ds-tree-table",
     imports: [DsHierarchicalTable],
@@ -72,22 +73,39 @@ function indexNodes(
 export class DsTreeTable {
     private readonly cellDirectives = contentChildren(DsTableCell);
 
+    /** Hierarchical row nodes. */
     readonly nodes = input<readonly DsTreeTableNode[]>([]);
+    /** Column definitions with optional value, format, and rollup callbacks. */
     readonly columns = input<readonly DsTreeTableColumn[]>([]);
+    /** Expanded node or branch ids; supports two-way binding. */
     readonly expandedIds = model<readonly string[]>([]);
+    /** Selected row id; supports two-way binding. */
     readonly selectedId = model<string | null>(null);
+    /** Current sort state; supports two-way binding. */
     readonly sort = model<DsTableSort | null>(null);
+    /** Blocks row selection while keeping expansion available. */
     readonly readonly = input<boolean>(false);
+    /** Accessible label fallback used when no visible label is provided. */
     readonly ariaLabel = input<string | undefined>(undefined);
+    /** Reduces row or cell spacing for a denser presentation. */
     readonly dense = input<boolean>(false);
+    /** Applies alternating row stripes. */
     readonly striped = input<boolean>(false);
+    /** Applies row hover styling on hover-capable pointers. */
     readonly hoverable = input<boolean>(true);
+    /** Draws a surrounding or cell border. */
     readonly bordered = input<boolean>(true);
+    /** Keeps the table header sticky; defaults to true. */
     readonly stickyHeader = input<boolean>(true);
+    /** Shows a loading state and disables interaction where applicable. */
     readonly loading = input<boolean>(false);
+    /** Text shown in the loading status. */
     readonly loadingText = input<string>("Loading data");
+    /** Text shown when there is no content to display. */
     readonly emptyText = input<string>("No data");
+    /** Maximum height of the scrollable table panel. */
     readonly maxHeight = input<string | undefined>(undefined);
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
 
     readonly nodeToggle = output<DsTreeTableToggleEvent>();

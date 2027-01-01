@@ -12,6 +12,31 @@ interface StepperStoryArgs {
 
 const meta: Meta<StepperStoryArgs> = {
     title: "Components/Stepper",
+    parameters: {
+        docs: {
+            description: {
+                component: `\`ds-stepper\` from \`@design-system/navigation\` coordinates projected \`ds-step\` children through a multi-step flow with horizontal or vertical orientation, optional linear gating, connectors, and programmatic navigation.
+
+### When to use
+
+- Use for guided multi-step flows such as setup wizards or checkout sequences where progress through ordered steps matters.
+
+### When not to use
+
+- Use \`ds-tabs\` for free navigation between peer sections, \`ds-nav-list\` for persistent navigation, and \`ds-expansion-panel\` for collapsible detail sections.
+
+### How to use
+
+- On \`ds-stepper\`, set two-way \`activeIndex\`, \`orientation\`, \`linear\`, \`showConnector\`, and \`ariaLabel\`; call \`next()\`, \`previous()\`, or \`reset()\` programmatically and listen to \`stepChange\`.
+- Project \`ds-step\` children with \`label\`, optional \`description\`, \`icon\`, \`optional\`, \`completed\`, and \`disabled\`.
+- Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
+
+### Related
+
+- libs/design-system/navigation/docs/design-system-components-navigation.md`,
+            },
+        },
+    },
     args: {
         activeIndex: 1,
         orientation: "horizontal",

@@ -8,6 +8,7 @@ import {
 
 let rippleCounter = 0;
 
+/** Attribute directive that renders a pointer-triggered ripple on its host. */
 @Directive({
     selector: "[dsRipple]",
     host: {
@@ -23,13 +24,19 @@ export class DsRipple {
     private originalPosition = "";
     private originalOverflow = "";
 
+    /** Disables ripple creation. */
     readonly disabled = input<boolean>(false, { alias: "dsRippleDisabled" });
+    /** Originates the ripple from the host center. */
     readonly centered = input<boolean>(false, { alias: "dsRippleCentered" });
+    /** Enlarges the ripple beyond the host bounds. */
     readonly unbounded = input<boolean>(false, { alias: "dsRippleUnbounded" });
+    /** Applies overflow hidden to the host when needed. */
     readonly clip = input<boolean>(true, { alias: "dsRippleClip" });
+    /** Optional CSS colour; defaults to the host currentColor. */
     readonly color = input<string | undefined>(undefined, {
         alias: "dsRippleColor",
     });
+    /** Optional ripple radius in pixels; overrides the computed size. */
     readonly radius = input<number | undefined>(undefined, {
         alias: "dsRippleRadius",
     });

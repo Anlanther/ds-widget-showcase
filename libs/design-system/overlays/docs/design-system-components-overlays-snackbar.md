@@ -9,6 +9,10 @@ Overlay infrastructure and export lists live in [design-system-components-overla
 
 `DsSnackbar` renders a declarative snackbar notification through `DsOverlayService` and an internal `ds-snackbar-panel`.
 
+#### When to use
+
+- Use for transient feedback after an action, with an optional action such as Undo and optional auto-dismiss.
+
 Supporting types declared in `snackbar-panel.ts` (not re-exported from `src/index.ts`):
 
 - `DsSnackbarVariant` - `"neutral" | "success" | "warning" | "danger" | "info"`.
@@ -58,6 +62,10 @@ Accessibility and keyboard behavior:
 
 `DsSnackbarRef` has a single method: `dismiss(): void`.
 `DsSnackbarConfig` accepts optional `actionLabel?: string`, `variant?: DsSnackbarVariant`, `duration?: number`, `position?: DsSnackbarPosition`, `dismissible?: boolean`, `closeLabel?: string`, `ariaLive?: "polite" | "assertive"`, `size?: DsSize`, `onAction?: () => void`, and `onDismiss?: (reason: DsSnackbarDismissReason) => void`.
+
+#### When to use
+
+- Use `DsSnackbarService` for imperative snackbars triggered from code; use `ds-snackbar` for declarative template-driven notifications.
 
 | Method                                                 | Returns         | Behavior                                                                                                                                                                                          |
 | ------------------------------------------------------ | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

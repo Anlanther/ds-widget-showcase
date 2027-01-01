@@ -27,6 +27,7 @@ export interface DsSnackbarRef {
     dismiss(): void;
 }
 
+/** Imperative service for opening snackbar notifications. */
 @Service()
 export class DsSnackbarService {
     private readonly overlayService = inject(DsOverlayService);

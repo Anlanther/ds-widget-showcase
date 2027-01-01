@@ -11,6 +11,7 @@ const ICON_SIZES: Record<DsIconTileScale, DsIconSize> = {
     lg: "lg",
 };
 
+/** Tone-colored square or circular icon container built on DsIcon. */
 @Component({
     selector: "ds-icon-tile",
     imports: [DsIcon],
@@ -26,10 +27,15 @@ const ICON_SIZES: Record<DsIconTileScale, DsIconSize> = {
     },
 })
 export class DsIconTile {
+    /** Icon registry key. */
     readonly icon = input.required<string>();
+    /** Semantic tone or color treatment. */
     readonly tone = input<DsBadgeVariant>("primary");
+    /** Tile scale mapped to control height and icon size steps. */
     readonly scale = input<DsIconTileScale>("md");
+    /** Inherits the surrounding density when omitted; set sm, md, or lg to apply a local density scale. */
     readonly size = input<DsSize | undefined>(undefined);
+    /** Accessible label that adds role img; omit for a decorative tile. */
     readonly label = input<string | undefined>(undefined);
 
     protected readonly iconSize = computed(

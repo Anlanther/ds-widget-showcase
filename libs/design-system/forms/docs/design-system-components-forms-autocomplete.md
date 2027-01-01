@@ -9,6 +9,10 @@ See [design-system-components-forms.md](./design-system-components-forms.md) for
 Text input with filtered suggestions that implements `ControlValueAccessor` and renders a portaled listbox panel.
 Supporting types:
 
+### When to use
+
+- Use when users type to filter a potentially long list of suggestions and may enter or pick a value.
+
 - `DsAutocompleteOption`: interface with `value: string`, `label: string`, optional `description: string`, optional `icon: string`, and optional `disabled: boolean`.
 - `placement` uses `DsOverlayPlacement` from `@design-system/overlays`: `"top" | "top-start" | "top-end" | "bottom" | "bottom-start" | "bottom-end" | "left" | "left-start" | "left-end" | "right" | "right-start" | "right-end"`.
 
