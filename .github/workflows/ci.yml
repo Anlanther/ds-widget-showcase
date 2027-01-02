@@ -55,7 +55,7 @@ jobs:
             - name: Lint styles
               run: npm run lint:styles
             - name: Build
-              run: npx nx run-many -t build --skip-nx-cache
+              run: npx nx run-many -t build --skip-nx-cache --parallel=4
 
     e2e-plan:
         runs-on: ubuntu-latest

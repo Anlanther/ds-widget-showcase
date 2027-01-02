@@ -85,7 +85,16 @@ These are common instructions for agents used in this project.
 - Use `**/`-rooted globs for nested files in `find_path` and `grep`, and switch to `rg` with an explicit path after one no-match result instead of retrying similar patterns.
 - If a shell or build tool is unavailable, report which validation commands could not run instead of retrying the tool or delegating the same command.
 - Do not `cat` large files or run unbounded `find`, `ls -R`, or recursive `grep` in the terminal; their output is truncated and wastes context.
-- Set a 5 minute timeout on every terminal command (`timeout_ms: 300000`).
+- Choose the smallest timeout tier that fits the command (`timeout_ms` on the terminal tool). Prefer targeted, cached commands so most work stays in the Fast tier; timeouts are a safety valve, not the efficiency mechanism.
+
+| Tier     | `timeout_ms` | Use for                                                                                                |
+| -------- | ------------ | ------------------------------------------------------------------------------------------------------ |
+| Fast     | `120000`     | Single-project build, lint or test, docs and tooling checks, one Playwright spec                       |
+| Standard | `300000`     | Multi-project `run-many` for a domain or affected set, visual suite, release prepare for a few widgets |
+| Extended | `900000`     | Full workspace `run-many -t build`, Storybook build plus story E2E, full E2E suites                    |
+
+- Escalate to a larger tier only when narrowing cannot shrink the work (`-p`, `--projects`, `nx affected`); run long commands with `NX_TUI=false --output-style=stream` so partial output is useful.
+- Start long-running servers in the background and poll readiness instead of waiting for completion.
 - When a terminal command times out, cancel it, review its partial output to see what actions can be taken from it, and continue with those actions or a new approach; rerun the same command only when necessary.
 - Create parent directories with `create_directory` before writing a file into a new directory.
 - Do not re-read the same file or document in one thread; rely on outlines, search, and already-loaded context.

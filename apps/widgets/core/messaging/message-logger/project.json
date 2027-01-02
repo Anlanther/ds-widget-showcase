@@ -11,6 +11,9 @@
         "domain:core"
     ],
     "targets": {
+        "build": {
+            "dependsOn": []
+        },
         "serve": {
             "dependsOn": ["showcase:serve"]
         },
