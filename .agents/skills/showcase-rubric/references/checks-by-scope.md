@@ -6,15 +6,15 @@ Record exact commands, pass or fail results, skipped checks and reasons.
 
 ## Cheap checks
 
-| Check | Command | Use when |
-| --- | --- | --- |
-| Docs and Markdown | `npm run docs:check` | Docs, indexes, READMEs, ADRs, links or Markdown changed. |
-| Project and ownership records | `npx nx run projects:check` | Project records, tags, suite records, shared packages, app seeds, widget inventory or lifecycle records changed. |
-| Ports and widget inventory | `npx nx run ports:check` | Widget remotes, ports, dev manifest or devcontainer ports changed. |
-| Interop docs | `npx nx run interop:check-docs` | `libs/interop`, host commands, messages, channels or interop docs changed. |
-| Tooling tests | `npm run test:tools` | Files under `tools/**` changed. |
-| Tool module limits | `npm run tool-conventions:check` | Tool modules changed. |
-| E2E plan | `npm run test:e2e:plan` | Any app, widget, shared package or test change that needs affected suites. |
+| Check                         | Command                          | Use when                                                                                                         |
+| ----------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Docs and Markdown             | `npm run docs:check`             | Docs, indexes, READMEs, ADRs, links or Markdown changed.                                                         |
+| Project and ownership records | `npx nx run projects:check`      | Project records, tags, suite records, shared packages, app seeds, widget inventory or lifecycle records changed. |
+| Ports and widget inventory    | `npx nx run ports:check`         | Widget remotes, ports, dev manifest or devcontainer ports changed.                                               |
+| Interop docs                  | `npx nx run interop:check-docs`  | `libs/interop`, host commands, messages, channels or interop docs changed.                                       |
+| Tooling tests                 | `npm run test:tools`             | Files under `tools/**` changed.                                                                                  |
+| Tool module limits            | `npm run tool-conventions:check` | Tool modules changed.                                                                                            |
+| E2E plan                      | `npm run test:e2e:plan`          | Any app, widget, shared package or test change that needs affected suites.                                       |
 
 ## Scope checks
 
@@ -30,6 +30,7 @@ Record exact commands, pass or fail results, skipped checks and reasons.
 ### App and workspace changes
 
 - Run `npx nx run projects:check`, `npm run test:e2e:plan` and targeted Playwright specs.
+- Run `npm run test:visual -- tests/interop/interop.spec.ts` when app seeds, release fixtures or shared packages change the interop or shell surface.
 - Run `npx nx run local-backend:test` when seeds, access rules, policies or fixtures changed.
 - Run `npm run test:visual` for visual or layout changes.
 - Reset local state after seed, policy or fixture changes.
@@ -42,6 +43,7 @@ Record exact commands, pass or fail results, skipped checks and reasons.
 - Run `npm run storybook:docs:check` when widget-kit stories, docs headings or runtime imports change.
 - Run `npx nx run design-system:storybook`, `npx nx run design-system:build-storybook` and `npm run test:deploy-storybook` when shared stories or components changed.
 - Run visual tests for visual changes.
+- Run `npm run test:visual -- tests/interop/interop.spec.ts` when the package changes interop, host or shell behavior.
 
 ### Design system packages
 
@@ -56,6 +58,7 @@ Record exact commands, pass or fail results, skipped checks and reasons.
 - Run `npx nx run projects:check` and `npx nx run releases:check` when service ownership, release compatibility or package metadata changed.
 - Run `npx nx run local-backend:test` when fixtures, policies or app seeds changed.
 - Run affected widget or showcase specs that exercise the service.
+- Run `npm run test:visual -- tests/interop/interop.spec.ts` when release fixtures or seeds referenced by seeded apps change.
 
 ### Interop and host commands
 
