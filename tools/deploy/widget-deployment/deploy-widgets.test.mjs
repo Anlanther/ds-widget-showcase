@@ -75,6 +75,8 @@ test("mock publisher writes manifest, proposed descriptor and staged assets with
         const outputRoot = path.join(tempRoot, "output");
         const widgetTypes = [
             "chart-demo",
+            "config-chart",
+            "config-grid",
             "core-chat",
             "core-doc-viewer",
             "core-filter",
@@ -189,7 +191,7 @@ test("mock publisher writes manifest, proposed descriptor and staged assets with
         assert.equal(descriptor.releaseId, "showcase-examples-2.0.0-mock.9");
         assert.equal(descriptor.buildCommit, "abcdef1234567");
         assert.deepEqual(descriptor.testEvidence, []);
-        assert.equal(descriptor.widgets.length, 9);
+        assert.equal(descriptor.widgets.length, 11);
         assert.equal(
             descriptor.widgets[0].digest,
             computeDirectoryDigest(creditRatingsDirectory),

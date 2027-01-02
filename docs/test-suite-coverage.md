@@ -12,6 +12,7 @@ Personas are signed in through `AuthorizePage.signInAs`.
 | Release catalogue and resilience | `tests/release/release-catalogue.spec.ts`, `tests/release/release-resilience.spec.ts` | Immutable assets, promotion, rollback, disable and failed-remote isolation |
 | Widget dialogs | `tests/shell/widget-dialogs.spec.ts` | Dialog opening, payloads, resize, maximize, close paths and state pruning |
 | Lifecycle console | `tests/widgets/widget-lifecycle.spec.ts` | Inventory, lifecycle status, saved placements and menu grouping |
+| Config widgets | `tests/widgets/config-widgets.spec.ts` | Endpoint interop broadcasts, all random grid and chart configs, and idle standalone previews |
 | Mobile | `tests/shell/mobile.spec.ts` | Phone portrait and landscape showcase flows |
 
 ## Widget release coverage
@@ -45,6 +46,12 @@ The spec adds the `wdialog` test ID scope for host wrapper and content elements 
 It verifies the grouped widget inventory, lifecycle status, recorded render count, advisory consolidation signals, domain and capability-group filtering, search filtering, and that the widget picker is grouped by capability group and searches group names.
 Widget counts are derived from `configuration/widgets` through `tests/utils/configuration-fixtures.ts`.
 The spec uses `lifecycle-*` test IDs and the authenticated `GET /api/widget-lifecycle` report.
+
+## Config widget coverage
+
+`tests/widgets/config-widgets.spec.ts` is registered as the `widgets-config` suite in [showcase-examples.json](../configuration/projects/showcase-examples.json) and runs with the root config.
+It opens the seeded `config-demos` workspace with `core-filter`, `config-grid`, and `config-chart`, broadcasts both endpoint URLs from the Config demos buttons, forces each of the five grid and chart configurations through `Math.random`, and verifies that the grid and chart apply the returned definitions, data, features, and chart types with clean console diagnostics.
+A second test opens both standalone previews through the local gateway and verifies their idle states before any endpoint message arrives.
 
 ## Mobile coverage
 

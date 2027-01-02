@@ -250,3 +250,154 @@ export interface OrderRoutingResult {
     readonly order: Order;
     readonly routing: OrderRoutingRecord;
 }
+
+export type CoreDemoGridValue = string | number | boolean | null;
+
+export type CoreDemoGridRow = Readonly<Record<string, CoreDemoGridValue>>;
+
+export type CoreDemoGridColumnKind =
+    | "text"
+    | "number"
+    | "currency"
+    | "percent"
+    | "date"
+    | "datetime"
+    | "boolean"
+    | "status";
+
+export type CoreDemoGridFilterKind = "text" | "number" | "date" | "none";
+
+export type CoreDemoGridEditorKind = "text" | "number" | "select" | "checkbox";
+
+export type CoreDemoGridBadgeTone =
+    | "neutral"
+    | "primary"
+    | "success"
+    | "warning"
+    | "danger"
+    | "info"
+    | "outline";
+
+export interface CoreDemoGridColumnOption {
+    readonly value: string | number | boolean;
+    readonly label: string;
+    readonly tone?: CoreDemoGridBadgeTone;
+}
+
+export interface CoreDemoGridColumnEditor {
+    readonly kind: CoreDemoGridEditorKind;
+    readonly required?: boolean;
+    readonly min?: number;
+    readonly max?: number;
+}
+
+export interface CoreDemoGridColumnDef {
+    readonly id: string;
+    readonly field?: string;
+    readonly headerName: string;
+    readonly kind: CoreDemoGridColumnKind;
+    readonly filter?: CoreDemoGridFilterKind;
+    readonly sortable?: boolean;
+    readonly editable?: boolean;
+    readonly pinned?: "left" | "right";
+    readonly width?: number;
+    readonly minWidth?: number;
+    readonly flex?: number;
+    readonly hide?: boolean;
+    readonly currency?: string;
+    readonly options?: readonly CoreDemoGridColumnOption[];
+    readonly editor?: CoreDemoGridColumnEditor;
+    readonly tooltip?: boolean | string;
+}
+
+export interface CoreDemoGridSelectionOptions {
+    readonly mode: "singleRow" | "multiRow";
+    readonly checkboxes?: boolean;
+    readonly enableClickSelection?: boolean;
+}
+
+export interface CoreDemoGridDefaultColDef {
+    readonly sortable?: boolean;
+    readonly filter?: boolean;
+    readonly resizable?: boolean;
+    readonly flex?: number;
+    readonly minWidth?: number;
+}
+
+export interface CoreDemoGridOptions {
+    readonly pagination?: boolean;
+    readonly paginationPageSize?: number;
+    readonly rowSelection?: CoreDemoGridSelectionOptions;
+    readonly rowHeight?: number;
+    readonly headerHeight?: number;
+    readonly quickFilterText?: string;
+    readonly singleClickEdit?: boolean;
+    readonly stopEditingWhenCellsLoseFocus?: boolean;
+    readonly animateRows?: boolean;
+    readonly defaultColDef?: CoreDemoGridDefaultColDef;
+    readonly pinnedTopRowData?: readonly CoreDemoGridRow[];
+    readonly pinnedBottomRowData?: readonly CoreDemoGridRow[];
+}
+
+export interface CoreDemoGridConfig {
+    readonly id: string;
+    readonly name: string;
+    readonly description: string;
+    readonly columnDefs: readonly CoreDemoGridColumnDef[];
+    readonly rowData: readonly CoreDemoGridRow[];
+    readonly gridOptions?: CoreDemoGridOptions;
+}
+
+export type CoreDemoChartSeriesType =
+    "line" | "spline" | "area" | "column" | "bar" | "pie" | "scatter";
+
+export type CoreDemoChartPoint =
+    | number
+    | {
+          readonly x: number;
+          readonly y: number;
+          readonly name?: string;
+      }
+    | {
+          readonly name: string;
+          readonly y: number;
+      };
+
+export interface CoreDemoChartSeries {
+    readonly id: string;
+    readonly name: string;
+    readonly type: CoreDemoChartSeriesType;
+    readonly data: readonly CoreDemoChartPoint[];
+    readonly stack?: string;
+    readonly innerSize?: string;
+    readonly showInLegend?: boolean;
+}
+
+export interface CoreDemoChartAxis {
+    readonly title?: string;
+    readonly type?: "category" | "linear";
+    readonly allowDecimals?: boolean;
+    readonly valueFormat?: string;
+}
+
+export interface CoreDemoChartTooltip {
+    readonly shared?: boolean;
+    readonly valuePrefix?: string;
+    readonly valueSuffix?: string;
+}
+
+export interface CoreDemoChartConfig {
+    readonly id: string;
+    readonly name: string;
+    readonly title: string;
+    readonly subtitle?: string;
+    readonly description: string;
+    readonly chartType: CoreDemoChartSeriesType;
+    readonly categories?: readonly string[];
+    readonly xAxis?: CoreDemoChartAxis;
+    readonly yAxis?: CoreDemoChartAxis;
+    readonly legend?: boolean;
+    readonly dataLabels?: boolean;
+    readonly tooltip?: CoreDemoChartTooltip;
+    readonly series: readonly CoreDemoChartSeries[];
+}

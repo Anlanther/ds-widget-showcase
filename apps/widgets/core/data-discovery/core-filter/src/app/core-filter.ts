@@ -8,6 +8,7 @@ import {
 } from "@angular/core";
 import type { TemplateRef } from "@angular/core";
 import { DsButton, DsEmptyState } from "@design-system/ui";
+import { DsInline } from "@design-system/layout";
 import { DEFAULT_WIDGET_FEATURE_ACCESS } from "@shared-state/shared-state";
 import type { WidgetFeatureAccess } from "@shared-state/shared-state";
 import {
@@ -15,6 +16,10 @@ import {
     createInteropMessage,
     injectInterop,
 } from "@interop/interop";
+import {
+    CORE_DEMO_CONFIG_CHART_ENDPOINT,
+    CORE_DEMO_CONFIG_GRID_ENDPOINT,
+} from "@core-demo-service/core-demo-service";
 import {
     SharedStateService,
     widgetHostIdentity,
@@ -48,6 +53,7 @@ import { CoreFilterStore } from "./state/core-filter.store";
         WidgetContentFooter,
         DsButton,
         DsEmptyState,
+        DsInline,
         CoreFilterHeader,
         CoreFilterLayoutHorizontal,
         CoreFilterLayoutVertical,
@@ -71,6 +77,8 @@ export class CoreFilter {
 
     protected readonly store = inject(CoreFilterStore);
     protected readonly copy = CORE_FILTER_COPY;
+    protected readonly gridConfigEndpoint = CORE_DEMO_CONFIG_GRID_ENDPOINT;
+    protected readonly chartConfigEndpoint = CORE_DEMO_CONFIG_CHART_ENDPOINT;
     protected readonly snapshotFeature = computed<WidgetFeatureAccess>(() => {
         const feature =
             this.host().features?.[CORE_FILTER_FEATURE_SAVE_STATES] ??
@@ -150,5 +158,15 @@ export class CoreFilter {
             createInteropMessage(InteropMessageType.Info, { text }),
         );
         this.host().onAction({ type: "notify", message: text });
+    }
+
+    protected broadcastConfigEndpoint(url: string): void {
+        this.interop.publish(
+            createInteropMessage(InteropMessageType.ConfigEndpoint, { url }),
+        );
+        this.host().onAction({
+            type: "notify",
+            message: `Config endpoint ${url}`,
+        });
     }
 }

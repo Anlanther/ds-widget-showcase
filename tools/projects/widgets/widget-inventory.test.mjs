@@ -15,6 +15,18 @@ test("moved widget remotes keep stable Nx names, containers, ports and types", (
             container: "widgets_chart_demo",
             port: 4208,
         },
+        "config-chart": {
+            directory: "apps/widgets/core/data-display/config-chart",
+            projectName: "widgets-config-chart",
+            container: "widgets_config_chart",
+            port: 4210,
+        },
+        "config-grid": {
+            directory: "apps/widgets/core/data-display/config-grid",
+            projectName: "widgets-config-grid",
+            container: "widgets_config_grid",
+            port: 4209,
+        },
         "core-chat": {
             directory: "apps/widgets/core/collaboration/core-chat",
             projectName: "widgets-core-chat",
@@ -82,7 +94,17 @@ test("moved widget remotes keep stable Nx names, containers, ports and types", (
 
 test("maps each widget remote to its registered capability group", () => {
     const grouping = readWidgetGrouping();
-    assert.equal(grouping.size, 9);
+    assert.equal(grouping.size, 11);
+    assert.deepEqual(grouping.get("config-grid"), {
+        domainId: "core",
+        widgetGroupId: "data-display",
+        widgetGroupName: "Data display",
+    });
+    assert.deepEqual(grouping.get("config-chart"), {
+        domainId: "core",
+        widgetGroupId: "data-display",
+        widgetGroupName: "Data display",
+    });
     assert.deepEqual(grouping.get("grid-demo"), {
         domainId: "core",
         widgetGroupId: "data-display",

@@ -136,7 +136,9 @@ test.describe("showcase mobile portrait", () => {
             0,
         );
 
-        await drawer.getByRole("button", { name: "Widgets" }).click();
+        await drawer
+            .getByRole("button", { name: "Widgets", exact: true })
+            .click();
         const menu = page.getByTestId("wmenu-root");
         await expect(menu).toBeVisible();
         await expect(menu).toHaveClass(/widget-menu--docked/);
@@ -160,7 +162,9 @@ test.describe("showcase mobile portrait", () => {
         await page.getByTestId("workspace-drawer-open").click();
         const drawer = page.getByTestId("workspace-drawer");
         await expect(drawer).toBeVisible();
-        await drawer.getByRole("button", { name: "Widgets" }).click();
+        await drawer
+            .getByRole("button", { name: "Widgets", exact: true })
+            .click();
         const menu = page.getByTestId("wmenu-root");
         await expect(menu).toHaveClass(/widget-menu--docked/);
         await workspacePage.widgetMenu.search("Chart Demo");

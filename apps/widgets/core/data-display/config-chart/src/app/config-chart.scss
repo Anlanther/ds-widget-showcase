@@ -1,0 +1,60 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+    block-size: 100%;
+    min-block-size: 0;
+}
+
+.config-chart__layout {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--ds-space-3);
+    min-inline-size: 0;
+    min-block-size: 0;
+}
+
+.config-chart__header {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-space-2);
+}
+
+.config-chart__meta {
+    display: flex;
+    flex: 1 1 220px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-space-2);
+    min-inline-size: 0;
+}
+
+.config-chart__description {
+    @include ds.muted-text(sm);
+    margin: 0;
+}
+
+.config-chart__endpoint {
+    @include ds.muted-text(xs);
+    @include ds.truncate();
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin-inline-end: auto;
+}
+
+.config-chart__chart {
+    display: flex;
+    flex: 1 1 280px;
+    min-inline-size: 0;
+    min-block-size: 280px;
+}
+
+.config-chart__wk {
+    flex: 1 1 auto;
+    align-self: stretch;
+    min-inline-size: 0;
+    min-block-size: 0;
+}

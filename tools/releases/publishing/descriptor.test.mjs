@@ -148,7 +148,7 @@ test("descriptorFromBuild builds a descriptor and rejects invalid projects", () 
             buildRootPath: buildRoot,
         });
         assert.equal(descriptor.projectId, "showcase-examples");
-        assert.equal(descriptor.widgets.length, 9);
+        assert.equal(descriptor.widgets.length, 11);
         const creditRatings = descriptor.widgets.find(
             (widget) => widget.widgetType === "chart-demo",
         );

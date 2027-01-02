@@ -23,6 +23,8 @@ import type {
 } from "./demo-data.types";
 import type {
     AccountRoutingProfile,
+    CoreDemoChartConfig,
+    CoreDemoGridConfig,
     FilterOption,
     FilterOptionQueryOptions,
     Order,
@@ -54,6 +56,10 @@ import type {
     ChartReportRequest,
     SaveChartReportOptions,
 } from "./chart-report.types";
+import {
+    isCoreDemoConfigChartEndpointUrl,
+    isCoreDemoConfigGridEndpointUrl,
+} from "./core-demo-service.endpoints";
 import { mockResponse } from "./internal/mock-response";
 import {
     createMockChartReportRecipients,
@@ -81,10 +87,14 @@ import {
     createMockCountryOptions,
     createMockIndustryOptions,
 } from "./internal/mock-filter-options";
+import { pickRandomChartConfig } from "./internal/mock-config-chart";
+import { pickRandomGridConfig } from "./internal/mock-config-grid";
 
 const ORDER_QUERY_FAILURE_MESSAGE = "Core demo service rejected the query.";
 const FILTER_OPTIONS_QUERY_FAILURE_MESSAGE =
     "Core demo service rejected the filter options query.";
+const CONFIG_ENDPOINT_FAILURE_MESSAGE =
+    "Core demo service rejected the config endpoint.";
 
 const CHART_REPORT_CHART_MODES: readonly string[] = [
     "line",
@@ -713,6 +723,24 @@ export class CoreDemoService {
         return mockResponse(() => {
             assertQueryAllowed(options);
             return queryOrdersPage(this.ordersState(), query);
+        });
+    }
+
+    getGridConfig(url: string): Observable<CoreDemoGridConfig> {
+        return mockResponse(() => {
+            if (!isCoreDemoConfigGridEndpointUrl(url)) {
+                throw new Error(CONFIG_ENDPOINT_FAILURE_MESSAGE);
+            }
+            return pickRandomGridConfig();
+        });
+    }
+
+    getChartConfig(url: string): Observable<CoreDemoChartConfig> {
+        return mockResponse(() => {
+            if (!isCoreDemoConfigChartEndpointUrl(url)) {
+                throw new Error(CONFIG_ENDPOINT_FAILURE_MESSAGE);
+            }
+            return pickRandomChartConfig();
         });
     }
 

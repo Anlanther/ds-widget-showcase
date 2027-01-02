@@ -4,6 +4,8 @@ import { buildWidgetDeploymentPlan } from "./deployment-plan.mjs";
 
 const ALL_CORE_WIDGETS = [
     "chart-demo",
+    "config-chart",
+    "config-grid",
     "core-chat",
     "core-doc-viewer",
     "core-filter",
@@ -15,6 +17,8 @@ const ALL_CORE_WIDGETS = [
 ];
 const ALL_CORE_NX_PROJECTS = [
     "widgets-chart-demo",
+    "widgets-config-chart",
+    "widgets-config-grid",
     "widgets-core-chat",
     "widgets-core-doc-viewer",
     "widgets-core-filter",

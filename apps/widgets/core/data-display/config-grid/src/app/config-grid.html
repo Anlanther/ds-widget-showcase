@@ -1,0 +1,108 @@
+<app-widget-content>
+    <div
+        class="config-grid__layout"
+        data-test="config-grid-layout"
+        [attr.data-config-id]="store.config()?.id ?? null"
+    >
+        @if (store.config(); as config) {
+        <div class="config-grid__header" data-test="config-grid-header">
+            <div class="config-grid__meta">
+                <ds-badge variant="primary" data-test="config-grid-config-name">
+                    {{ config.name }}
+                </ds-badge>
+                <p
+                    class="config-grid__description"
+                    data-test="config-grid-config-description"
+                >
+                    {{ config.description }}
+                </p>
+            </div>
+            <span
+                class="config-grid__endpoint"
+                data-test="config-grid-endpoint"
+            >
+                {{ store.endpointUrl() }}
+            </span>
+            <ds-button
+                size="sm"
+                variant="ghost"
+                data-test="config-grid-reload"
+                [disabled]="store.loading()"
+                (clicked)="store.reload()"
+            >
+                {{ copy.reloadLabel }}
+            </ds-button>
+        </div>
+        } @if (store.error(); as error) {
+        <ds-banner
+            tone="danger"
+            role="alert"
+            icon="alert-triangle"
+            data-test="config-grid-error"
+        >
+            {{ error }}
+            <ds-button
+                dsBannerAction
+                size="sm"
+                variant="secondary"
+                data-test="config-grid-retry"
+                (clicked)="store.reload()"
+            >
+                {{ copy.retryLabel }}
+            </ds-button>
+        </ds-banner>
+        } @for (gridConfig of configViews(); track gridConfig.id) {
+        <div class="config-grid__grid" data-test="config-grid-grid">
+            <ag-grid-angular
+                data-test="config-grid-ag"
+                class="config-grid__ag"
+                [modules]="modules"
+                [theme]="gridTheme"
+                [columnDefs]="store.columnDefs()"
+                [rowData]="store.rowData()"
+                [defaultColDef]="store.defaultColDef()"
+                [loading]="store.loading()"
+                [pagination]="store.pagination()"
+                [paginationPageSize]="store.paginationPageSize()"
+                [paginationPageSizeSelector]="paginationPageSizes"
+                [paginationPanels]="paginationPanels"
+                [paginationNumberFormatter]="paginationNumberFormatter"
+                [localeText]="gridLocaleText"
+                [rowSelection]="store.rowSelection()"
+                [rowHeight]="store.rowHeight()"
+                [headerHeight]="store.headerHeight()"
+                [quickFilterText]="store.quickFilterText()"
+                [singleClickEdit]="store.singleClickEdit()"
+                [stopEditingWhenCellsLoseFocus]="
+                    store.stopEditingWhenCellsLoseFocus()
+                "
+                [animateRows]="store.animateRows()"
+                [pinnedTopRowData]="store.pinnedTopRowData()"
+                [pinnedBottomRowData]="store.pinnedBottomRowData()"
+                [getRowId]="getRowId"
+                [tooltipShowDelay]="300"
+                [overlayComponentSelector]="overlayComponentSelector"
+            />
+        </div>
+        } @empty { @if (!store.endpointUrl()) {
+        <ds-empty-state
+            data-test="config-grid-idle"
+            icon="link"
+            [fill]="true"
+            [framed]="true"
+            [heading]="copy.idleHeading"
+            [description]="copy.idleDescription"
+        />
+        } @else if (store.loading()) {
+        <ds-empty-state
+            data-test="config-grid-loading"
+            icon="grid"
+            [loading]="true"
+            [loadingLabel]="copy.loadingLabel"
+            [fill]="true"
+            [framed]="true"
+            [heading]="copy.loadingLabel"
+        />
+        } }
+    </div>
+</app-widget-content>

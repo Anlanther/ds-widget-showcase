@@ -1,4 +1,5 @@
 export * from "./lib/core-demo-service";
+export * from "./lib/core-demo-service.endpoints";
 export * from "./lib/core-demo-service.types";
 export * from "./lib/chart-report.types";
 export * from "./lib/demo-data.types";

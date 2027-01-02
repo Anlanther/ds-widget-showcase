@@ -17,6 +17,7 @@ export const RECEIVE_MESSAGE_WIDGET_METADATA: WidgetMetadata = {
         "message.warning",
         "message.alert",
         "core.demo.v1",
+        "core.config-endpoint.v1",
     ],
     hostContractRange: "^2.0.0",
     requiredSingletons: {

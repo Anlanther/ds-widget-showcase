@@ -51,6 +51,14 @@ function prepareRelease(directory) {
         readFileSync(FIXTURE_DESCRIPTOR_PATH, "utf8"),
     );
     const buildRoot = path.join(directory, "build");
+    for (const widgetType of ["config-chart", "config-grid"]) {
+        const sourceDirectory = path.join(buildRoot, widgetType, "browser");
+        mkdirSync(sourceDirectory, { recursive: true });
+        writeFileSync(
+            path.join(sourceDirectory, "remoteEntry.js"),
+            `// ${widgetType} ${version}\n`,
+        );
+    }
     const widgets = baseDescriptor.widgets.map((widget) => {
         const sourceDirectory = path.join(
             buildRoot,

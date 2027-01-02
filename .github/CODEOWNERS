@@ -8,6 +8,8 @@
 /apps/widgets/core/collaboration/core-chat/ @showcase/team-core
 /apps/widgets/core/data-discovery/core-filter/ @showcase/team-core
 /apps/widgets/core/data-display/chart-demo/ @showcase/team-core
+/apps/widgets/core/data-display/config-chart/ @showcase/team-core
+/apps/widgets/core/data-display/config-grid/ @showcase/team-core
 /apps/widgets/core/data-display/core-doc-viewer/ @showcase/team-core
 /apps/widgets/core/data-display/grid-demo/ @showcase/team-core
 /apps/widgets/core/diagnostics/showcase-console/ @showcase/team-core

@@ -32,7 +32,7 @@ The `date-service:node-build` target compiles a Node CommonJS entry to `dist/lib
 
 `core-demo-service` is published as the `@core-demo-service/core-demo-service` npm package and owned by the `showcase-examples` project under `core`, with `project:showcase-examples` and `domain:core` tags.
 It is the general reference implementation for future mock services: narrow public contracts, cold Observables, optional `HttpClient` injection, shared latency, fixture reset, failure simulation and singleton registration.
-It provides a shared `CoreDemoService` with RxJS Observable mock order queries and status updates, and it is consumed by `grid-demo` and `chart-demo`.
+It provides a shared `CoreDemoService` with RxJS Observable mock order queries, status updates, and URL-routed grid and chart config endpoints, and it is consumed by `grid-demo`, `chart-demo`, `config-grid`, `config-chart`, and `core-filter`.
 `listOrdersPage()` filters and sorts the full fixture set before slicing the requested page and returning `{ rows, total }`, so server-paged grids never filter only the loaded page.
 `saveOrders()` validates and updates atomically, supports simulated failure without mutating fixtures, and returns a result on success.
 Service methods return cold Observables for use with `rxResource`, `resource()` with `firstValueFrom`, `toSignal`, and `HttpClient`, with shared 1 to 3 second simulated latency from `internal/mock-response.ts`, and in-memory mock order state is shared as a singleton through `tools/module-federation/shared.ts`.
@@ -40,9 +40,12 @@ Service methods return cold Observables for use with `rxResource`, `resource()` 
 Key paths:
 
 - `libs/core-demo-service/src/index.ts` - public API entry point.
-- `libs/core-demo-service/src/lib/core-demo-service.ts` - `CoreDemoService` async mock methods and signals.
-- `libs/core-demo-service/src/lib/core-demo-service.types.ts` - public order, query, and status update types.
+- `libs/core-demo-service/src/lib/core-demo-service.ts` - `CoreDemoService` async mock methods, config endpoint methods, and signals.
+- `libs/core-demo-service/src/lib/core-demo-service.types.ts` - public order, query, status update, grid config, and chart config types.
+- `libs/core-demo-service/src/lib/core-demo-service.endpoints.ts` - config grid and config chart endpoint constants and URL matchers.
 - `libs/core-demo-service/src/lib/internal/mock-demo-orders.ts` - demo order fixture data and the `createMockDemoOrders()` fixture factory exported for story fixtures.
+- `libs/core-demo-service/src/lib/internal/mock-config-grid.ts` - five random grid config fixtures.
+- `libs/core-demo-service/src/lib/internal/mock-config-chart.ts` - five random chart config fixtures.
 - `libs/core-demo-service/src/lib/internal/mock-response.ts` - shared 1 to 3 second simulated latency helper.
 - `libs/core-demo-service/docs/core-demo-service.md` - API overview, HttpClient usage, and widget examples.
 - `tsconfig.base.json` - defines the `@core-demo-service/core-demo-service` path alias to `libs/core-demo-service/src/index.ts`.

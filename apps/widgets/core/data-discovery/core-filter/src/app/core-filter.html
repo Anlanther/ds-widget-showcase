@@ -21,6 +21,36 @@
     <app-core-filter-layout-vertical />
     }
 
+    <section
+        class="core-filter__config-demos"
+        data-test="cfilter-config-demos"
+        aria-labelledby="cfilter-config-heading"
+    >
+        <h3 id="cfilter-config-heading" class="core-filter__config-heading">
+            {{ copy.configDemosHeading }}
+        </h3>
+        <ds-inline [gap]="2" [wrap]="true" align="center">
+            <ds-button
+                size="sm"
+                variant="secondary"
+                iconStart="grid"
+                data-test="cfilter-config-grid"
+                (clicked)="broadcastConfigEndpoint(gridConfigEndpoint)"
+            >
+                {{ copy.configGridLabel }}
+            </ds-button>
+            <ds-button
+                size="sm"
+                variant="secondary"
+                iconStart="chart"
+                data-test="cfilter-config-chart"
+                (clicked)="broadcastConfigEndpoint(chartConfigEndpoint)"
+            >
+                {{ copy.configChartLabel }}
+            </ds-button>
+        </ds-inline>
+    </section>
+
     <span
         widgetContentFooter
         class="core-filter__summary"

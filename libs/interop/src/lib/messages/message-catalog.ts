@@ -44,4 +44,11 @@ export const INTEROP_MESSAGE_CATALOG: {
         icon: "sparkles",
         severity: "info",
     },
+    [InteropMessageType.ConfigEndpoint]: {
+        type: InteropMessageType.ConfigEndpoint,
+        label: "Config endpoint",
+        description: "Requests a config-driven widget to load an endpoint URL.",
+        icon: "link",
+        severity: "info",
+    },
 };

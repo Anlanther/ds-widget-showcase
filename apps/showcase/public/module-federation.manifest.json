@@ -7,5 +7,7 @@
     "widgets_core_filter": "http://localhost:4206/remoteEntry.js",
     "widgets_core_chat": "http://localhost:4207/remoteEntry.js",
     "widgets_chart_demo": "http://localhost:4208/remoteEntry.js",
+    "widgets_config_grid": "http://localhost:4209/remoteEntry.js",
+    "widgets_config_chart": "http://localhost:4210/remoteEntry.js",
     "widgets_core_doc_viewer": "http://localhost:4213/remoteEntry.js"
 }

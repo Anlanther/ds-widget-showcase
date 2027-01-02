@@ -50,7 +50,7 @@ test.describe("widget lifecycle console", () => {
             page.getByTestId("lifecycle-capability-group-filter"),
         ).toContainText("Data display");
         await expect(page.getByTestId("lifecycle-count")).toContainText(
-            "3 shown",
+            "5 shown",
         );
         await lifecyclePage.clearFilters();
         await expect(page.getByTestId("lifecycle-count")).toContainText(

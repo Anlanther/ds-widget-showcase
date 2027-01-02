@@ -54,10 +54,17 @@ See [chart state](../libs/widget-kit/chart/docs/charts-state.md) for controller 
 It reuses `CoreDemoService` orders and order activity plus `InstrumentService` quotes, opts into the `more` and `heatmap` modules per mode, persists the selected mode at schema version 2 and per-mode chart state, and publishes selected chart points through interop.
 The seeded `core-dashboard` app places `chart-demo` alongside `core-filter` and `grid-demo` in its `typical-dashboard` workspace.
 
+## Config Chart widget
+
+`apps/widgets/core/data-display/config-chart` subscribes to `core.config-endpoint.v1` messages, loads the chart endpoint from `CoreDemoService`, and maps endpoint-provided chart configurations to `<wk-chart>` options.
+The seeded `core-dashboard` app places `config-chart` beside `core-filter` and `config-grid` in its `config-demos` workspace.
+See [Config Chart widget](../apps/widgets/core/data-display/config-chart/docs/config-chart.md).
+
 ## Documentation map
 
 - [Chart toolkit docs](../libs/widget-kit/chart/docs/index.md)
 - [Chart theming and licensing](../libs/widget-kit/chart/docs/charts-theming.md)
 - [Chart state](../libs/widget-kit/chart/docs/charts-state.md)
 - [Chart Demo widget](../apps/widgets/core/data-display/chart-demo/docs/chart-demo.md)
+- [Config Chart widget](../apps/widgets/core/data-display/config-chart/docs/config-chart.md)
 - [ADR 0004](./adr/0004-shared-widget-libraries-and-toolkits.md)

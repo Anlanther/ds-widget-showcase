@@ -28,6 +28,13 @@
             "widgetTypes": ["core-filter", "grid-demo", "chart-demo"]
         },
         {
+            "key": "config-demos",
+            "label": "Config Demos",
+            "icon": "link",
+            "description": "Broadcast config endpoints from the filter to the config-driven grid and chart widgets.",
+            "widgetTypes": ["core-filter", "config-grid", "config-chart"]
+        },
+        {
             "key": "ai-demo",
             "label": "AI Demo",
             "icon": "sparkles",

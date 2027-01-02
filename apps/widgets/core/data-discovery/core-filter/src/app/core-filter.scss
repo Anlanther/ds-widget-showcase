@@ -6,6 +6,22 @@
     min-height: 0;
 }
 
+.core-filter__config-demos {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: var(--ds-space-2);
+    margin-top: auto;
+    padding-top: var(--ds-space-3);
+    border-top: 1px solid var(--ds-color-border);
+}
+
+.core-filter__config-heading {
+    @include ds.muted-text(sm);
+    margin: 0;
+    font-weight: var(--ds-font-weight-semibold);
+}
+
 .core-filter__summary {
     @include ds.muted-text(xs);
     @include ds.truncate();

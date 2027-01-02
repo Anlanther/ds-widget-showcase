@@ -1,0 +1,8 @@
+{
+    "schemaVersion": 1,
+    "widgetType": "config-grid",
+    "lifecycle": {
+        "status": "experimental",
+        "reviewBy": "2027-12-31"
+    }
+}

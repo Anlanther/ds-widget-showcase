@@ -3,6 +3,7 @@ export enum InteropMessageType {
     Warning = "message.warning",
     Alert = "message.alert",
     CoreDemo = "core.demo.v1",
+    ConfigEndpoint = "core.config-endpoint.v1",
 }
 
 export type TextInteropMessageType =
@@ -21,6 +22,7 @@ export const INTEROP_MESSAGE_TYPES: readonly InteropMessageType[] = [
     InteropMessageType.Warning,
     InteropMessageType.Alert,
     InteropMessageType.CoreDemo,
+    InteropMessageType.ConfigEndpoint,
 ];
 
 export function isInteropMessageType(

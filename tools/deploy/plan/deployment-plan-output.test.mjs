@@ -19,7 +19,7 @@ test("plan outputs and summary include matrix, selection and destinations", () =
     const outputs = deploymentPlanOutputs(plan);
     assert.equal(outputs.selected, "true");
     assert.equal(outputs.project_count, "1");
-    assert.equal(outputs.widget_count, "9");
+    assert.equal(outputs.widget_count, "11");
     assert.equal(outputs.environment, "mock");
     assert.equal(outputs.version, "1.4.0");
     const matrix = JSON.parse(outputs.matrix);
@@ -29,7 +29,7 @@ test("plan outputs and summary include matrix, selection and destinations", () =
             domainId: "core",
             releaseId: "showcase-examples-1.4.0",
             nxProjects:
-                "widgets-chart-demo,widgets-core-chat,widgets-core-doc-viewer,widgets-core-filter,widgets-grid-demo,widgets-message-logger,widgets-receive-message,widgets-send-message,widgets-showcase-console",
+                "widgets-chart-demo,widgets-config-chart,widgets-config-grid,widgets-core-chat,widgets-core-doc-viewer,widgets-core-filter,widgets-grid-demo,widgets-message-logger,widgets-receive-message,widgets-send-message,widgets-showcase-console",
         },
     ]);
 
@@ -42,11 +42,11 @@ test("plan outputs and summary include matrix, selection and destinations", () =
     );
     assert.match(
         summary,
-        /Selected widgets: chart-demo, core-chat, core-doc-viewer, core-filter, grid-demo, message-logger, receive-message, send-message, showcase-console/,
+        /Selected widgets: chart-demo, config-chart, config-grid, core-chat, core-doc-viewer, core-filter, grid-demo, message-logger, receive-message, send-message, showcase-console/,
     );
     assert.match(
         summary,
-        /Selected Nx projects: widgets-chart-demo, widgets-core-chat, widgets-core-doc-viewer, widgets-core-filter, widgets-grid-demo, widgets-message-logger, widgets-receive-message, widgets-send-message, widgets-showcase-console/,
+        /Selected Nx projects: widgets-chart-demo, widgets-config-chart, widgets-config-grid, widgets-core-chat, widgets-core-doc-viewer, widgets-core-filter, widgets-grid-demo, widgets-message-logger, widgets-receive-message, widgets-send-message, widgets-showcase-console/,
     );
     assert.match(summary, /Selected versions: 1.4.0/);
     assert.match(summary, /https:\/\/widgets\.mock\.invalid\/widgets\/mock\//);

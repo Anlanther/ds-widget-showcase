@@ -4,6 +4,8 @@ import { getRuntimeConfig, isAllowedRemoteUrl } from "../config/runtime-config";
 export type RemoteManifest = Readonly<Record<string, string>>;
 
 let manifestPromise: Promise<RemoteManifest> | undefined;
+// Track registered manifest entries so catalogue refreshes only override changed remotes.
+const registeredRemotes = new Map<string, string>();
 
 export function remoteManifestUrl(): URL {
     return new URL(getRuntimeConfig().remoteManifestUrl, document.baseURI);
@@ -52,6 +54,9 @@ export function registerManifestRemotes(manifest: RemoteManifest): void {
             type: "module" as const,
         })),
     );
+    for (const [name, entry] of entries) {
+        registeredRemotes.set(name, entry);
+    }
 }
 
 export interface CatalogueRemoteRegistration {
@@ -77,8 +82,14 @@ export function registerCatalogueRemotes(
             type: "module",
         });
     }
-    if (accepted.length > 0) {
-        registerRemotes(accepted, { force: true });
+    const changed = accepted.filter(
+        ({ name, entry }) => registeredRemotes.get(name) !== entry,
+    );
+    if (changed.length > 0) {
+        registerRemotes(changed, { force: true });
+        for (const { name, entry } of changed) {
+            registeredRemotes.set(name, entry);
+        }
     }
     return rejected;
 }

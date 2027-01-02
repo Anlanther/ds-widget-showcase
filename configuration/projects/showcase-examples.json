@@ -71,6 +71,12 @@
             "tier": "impacted"
         },
         {
+            "suiteId": "widgets-config",
+            "specs": ["tests/widgets/config-widgets.spec.ts"],
+            "config": "root",
+            "tier": "impacted"
+        },
+        {
             "suiteId": "widget-state",
             "integration": true,
             "specs": ["tests/widgets/widget-state.spec.ts"],
