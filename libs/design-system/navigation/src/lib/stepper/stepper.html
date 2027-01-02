@@ -1,4 +1,8 @@
-<div class="ds-stepper" [attr.data-orientation]="orientation()">
+<div
+    class="ds-stepper"
+    [attr.data-orientation]="effectiveOrientation()"
+    [attr.data-layout]="layout()"
+>
     <nav class="ds-stepper__nav" [attr.aria-label]="ariaLabel()">
         <ol class="ds-stepper__list">
             @for (step of steps(); track step; let i = $index, last = $last) {

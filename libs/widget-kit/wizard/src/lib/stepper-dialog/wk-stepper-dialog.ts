@@ -14,6 +14,7 @@ import { DsInline, DsStack } from "@design-system/layout";
 import {
     DsStep,
     DsStepper,
+    type DsStepperLayout,
     type DsStepperOrientation,
 } from "@design-system/navigation";
 import {
@@ -57,8 +58,10 @@ export class WkStepperDialog {
     readonly description = input<string | undefined>(undefined);
     /** Flow controller owning step navigation and validation gating. */
     readonly flow = input.required<WkStepperFlow>();
-    /** Step navigation orientation. */
+    /** Step navigation orientation for the stacked layout. */
     readonly orientation = input<DsStepperOrientation>("horizontal");
+    /** Step navigation placement; rail puts a vertical step list beside the step content above md. */
+    readonly layout = input<DsStepperLayout>("stacked");
     /** Inherits the surrounding density when omitted; set sm, md, or lg for a local scale. */
     readonly size = input<DsSize | undefined>(undefined);
     /** Optional dialog max width. */
@@ -115,6 +118,21 @@ export class WkStepperDialog {
         $implicit: this.flow(),
         flow: this.flow(),
     }));
+    protected readonly resolvedMaxWidth = computed(() => {
+        const explicit = this.maxWidth();
+        if (explicit) {
+            return explicit;
+        }
+        const width = this.initialWidth();
+        if (
+            typeof width !== "number" ||
+            !Number.isFinite(width) ||
+            width <= 0
+        ) {
+            return undefined;
+        }
+        return `min(100vw - var(--ds-space-8) * 2, ${Math.round(width)}px)`;
+    });
     protected readonly canClose = (reason: DsDialogDismissReason): boolean => {
         if (reason !== "programmatic" && this.busy()) {
             return false;

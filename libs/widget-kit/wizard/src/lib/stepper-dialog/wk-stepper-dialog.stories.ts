@@ -8,6 +8,7 @@ interface WizardStoryArgs {
     busy: boolean;
     error: string | undefined;
     attemptOnOpen: boolean;
+    layout: "stacked" | "rail";
 }
 
 const meta: Meta<WizardStoryArgs> = {
@@ -29,6 +30,8 @@ const meta: Meta<WizardStoryArgs> = {
 
 - Define \`WkStepDefinition[]\` with \`validate\` callbacks and create a \`WkStepperFlow\` in the dialog component.
 - Render \`wk-stepper-dialog\` with \`[(open)]\`, \`heading\`, \`description\`, \`flow\`, optional \`busy\` and \`error\`, and one \`ng-template[wkStepContent]\` per step id.
+- Set \`initialWidth\` for the requested dialog width; it sets the dialog width cap as \`min(100vw - 2 * --ds-space-8, initialWidth)\` unless \`maxWidth\` overrides it.
+- Set \`layout="rail"\` to place vertical steps beside the step content above \`md\`; use an \`initialWidth\` wide enough for the rail and content.
 - Keep domain service calls and form state in the dialog component; inactive step templates are destroyed when switching steps.
 
 ### Related
@@ -43,9 +46,14 @@ const meta: Meta<WizardStoryArgs> = {
         busy: false,
         error: undefined,
         attemptOnOpen: false,
+        layout: "stacked",
     },
     argTypes: {
         error: { control: "text" },
+        layout: {
+            control: "inline-radio",
+            options: ["stacked", "rail"],
+        },
     },
     render: (args) => ({
         props: {
@@ -61,6 +69,7 @@ const meta: Meta<WizardStoryArgs> = {
                 [busy]="busy"
                 [error]="error"
                 [attemptOnOpen]="attemptOnOpen"
+                [layout]="layout"
                 (cancelled)="cancelled()"
                 (submitted)="submitted()"
             />
@@ -83,6 +92,10 @@ export const Busy: Story = {
 
 export const ErrorBanner: Story = {
     args: { error: "The wizard could not be saved." },
+};
+
+export const RailLayout: Story = {
+    args: { layout: "rail" },
 };
 
 export const MobileViewport: Story = {

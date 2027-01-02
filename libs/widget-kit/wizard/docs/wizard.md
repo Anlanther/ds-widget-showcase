@@ -25,6 +25,8 @@ It composes `ds-dialog`, `ds-stepper`, and `ds-step` from the design system and 
 1. Define `WkStepDefinition[]` with stable ids, labels, optional descriptions, and `validate` callbacks that read the dialog component signals or Signal Forms field state.
 2. Create a `WkStepperFlow` with `{ steps: () => this.stepDefinitions(), isDirty?: () => ... }`.
 3. Render `wk-stepper-dialog` with `[(open)]`, `heading`, `description`, `flow`, optional `busy` and `error`, and consumer dialog inputs such as `maxWidth` and `beforeClose`.
+   `initialWidth` sets the dialog width cap as `min(100vw - 2 * --ds-space-8, initialWidth)` unless `maxWidth` overrides it.
+   `layout` defaults to `stacked`; set `layout="rail"` to place vertical steps beside the step content above `md` and pair it with a wide enough `initialWidth`.
 4. Supply one `<ng-template wkStepContent="<id>">` per step. Keep step data in the dialog component signals or Signal Forms because inactive templates are destroyed when switching steps.
 5. Handle `(submitted)` by calling the domain service, setting `busy`, closing the dialog on success, and setting `error` on failure. Handle `(cancelled)` or `(openChange)` to clear the parent open state.
 6. Keep domain service calls in the dialog component. The wizard injects no service, calls no `HttpClient`, and never uses `rxResource`; consumers use `resource()` with `firstValueFrom()` and their domain service.
@@ -37,6 +39,7 @@ It composes `ds-dialog`, `ds-stepper`, and `ds-step` from the design system and 
 - Back is disabled on the first step, and user close is blocked while `busy` is true or when the consumer `beforeClose` guard returns false.
 - The wizard reuses `ds-dialog` focus management, Escape and backdrop behavior, and bottom-sheet presentation below `sm`.
 - `ds-stepper` provides keyboard navigation and horizontal scrolling below `md`.
+- The rail layout collapses to a stacked single column below `md`.
 
 ## Accessibility and test IDs
 

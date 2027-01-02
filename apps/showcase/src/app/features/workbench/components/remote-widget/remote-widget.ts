@@ -97,8 +97,16 @@ export class RemoteWidget {
     });
 
     protected readonly loadedComponent = resource({
-        params: () => this.type(),
-        loader: ({ params }) => this.loader.load(params),
+        params: () => {
+            const entry = this.catalog.entryFor(this.type());
+            if (entry) {
+                return `${this.type()}@${entry.container}`;
+            }
+            return this.catalog.loading()
+                ? undefined
+                : `${this.type()}@missing`;
+        },
+        loader: () => this.loader.load(this.type()),
         debugName: "remoteWidget.loadedComponent",
     });
 
@@ -181,6 +189,9 @@ export class RemoteWidget {
     }
 
     protected retry(): void {
+        if (this.catalog.hasError() || !this.catalog.entryFor(this.type())) {
+            this.catalog.reload();
+        }
         this.loadedComponent.reload();
     }
 }

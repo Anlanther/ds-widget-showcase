@@ -4,7 +4,7 @@
     [heading]="heading()"
     [description]="description()"
     [size]="size()"
-    [maxWidth]="maxWidth()"
+    [maxWidth]="resolvedMaxWidth()"
     [initialWidth]="initialWidth()"
     [initialHeight]="initialHeight()"
     [resizable]="resizable()"
@@ -30,6 +30,7 @@
             [activeIndex]="flow().activeIndex()"
             (activeIndexChange)="onStepIndexChange($event)"
             [orientation]="orientation()"
+            [layout]="layout()"
             [linear]="true"
             [ariaLabel]="stepperAriaLabel()"
         >

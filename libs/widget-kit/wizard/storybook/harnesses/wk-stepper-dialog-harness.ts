@@ -1,4 +1,12 @@
-import { Component, computed, input, model, output, signal } from "@angular/core";
+import {
+    Component,
+    computed,
+    input,
+    model,
+    output,
+    signal,
+} from "@angular/core";
+import type { DsStepperLayout } from "@design-system/navigation";
 import {
     WkStepContent,
     WkStepDefinition,
@@ -24,6 +32,7 @@ import {
             [flow]="flow"
             [busy]="busy()"
             [error]="error()"
+            [layout]="layout()"
             [initialWidth]="560"
             (cancelled)="cancelled.emit()"
             (submitted)="submitted.emit()"
@@ -66,6 +75,7 @@ export class WkStepperDialogHarness {
     readonly busy = input(false);
     readonly error = input<string | undefined>(undefined);
     readonly attemptOnOpen = input(false);
+    readonly layout = input<DsStepperLayout>("stacked");
 
     readonly open = model(true);
     readonly cancelled = output<void>();

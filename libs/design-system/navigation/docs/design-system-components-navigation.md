@@ -9,7 +9,7 @@ They share the component conventions and density behavior documented in [design-
 
 - Components: `DsList`, `DsListItem`, `DsNavList`, `DsTabs`, `DsTabBar`, `DsStepper`, `DsStep`
 - Directives: `DsListItemTrailing`
-- Types: `DsListInset`, `DsNavItem`, `DsNavListVariant`, `DsTabItem`, `DsTabsVariant`, `DsTabBarPosition`, `DsStepperOrientation`
+- Types: `DsListInset`, `DsNavItem`, `DsNavListVariant`, `DsTabItem`, `DsTabsVariant`, `DsTabBarPosition`, `DsStepperOrientation`, `DsStepperLayout`
 
 ```ts
 import {
@@ -30,6 +30,7 @@ import {
 - The tabs strip scrolls horizontally, and the active tab scrolls into view with nearest block and inline alignment.
 - `ds-tab-bar` reduces its gap and inline padding below `sm` while keeping projected actions reachable.
 - `ds-stepper` makes its horizontal step navigation scrollable below `md` instead of overflowing the layout.
+- `ds-stepper` rail layout collapses to a single stacked column below `md`, keeping the vertical step list above the content.
 - Hover styling is gated behind `hover: hover`, while active, selected, and focus states remain visible on touch.
 
 ## Components
@@ -158,26 +159,30 @@ Both icons render with `aria-hidden="true"`.
 Multi-step navigation shell that coordinates projected `ds-step` children.
 
 `DsStepperOrientation` is `horizontal | vertical`.
+`DsStepperLayout` is `stacked | rail`.
 
 #### When to use
 
 - Use for guided multi-step flows such as setup wizards or checkout sequences where progress through ordered steps matters.
 
-| Kind   | Name            | Type                   | Notes                                                 |
-| ------ | --------------- | ---------------------- | ----------------------------------------------------- |
-| Input  | `activeIndex`   | `number` (two-way)     | Default `0`; supports `[(activeIndex)]`.              |
-| Input  | `orientation`   | `DsStepperOrientation` | Default `horizontal`.                                 |
-| Input  | `linear`        | `boolean`              | Default `false`; later steps require completed steps. |
-| Input  | `showConnector` | `boolean`              | Default `true`; renders connectors between steps.     |
-| Input  | `size`          | `DsSize`               | Inherits surrounding density when omitted.            |
-| Input  | `ariaLabel`     | `string`               | Default `Progress`; label for the step navigation.    |
-| Output | `stepChange`    | `DsStep`               | Emitted when the active step changes.                 |
+| Kind   | Name            | Type                   | Notes                                                                                                      |
+| ------ | --------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Input  | `activeIndex`   | `number` (two-way)     | Default `0`; supports `[(activeIndex)]`.                                                                   |
+| Input  | `orientation`   | `DsStepperOrientation` | Default `horizontal`; applies to the stacked layout.                                                       |
+| Input  | `layout`        | `DsStepperLayout`      | Default `stacked`; `rail` places a vertical step list in a side column of `8 × --ds-size-base` above `md`. |
+| Input  | `linear`        | `boolean`              | Default `false`; later steps require completed steps.                                                      |
+| Input  | `showConnector` | `boolean`              | Default `true`; renders connectors between steps.                                                          |
+| Input  | `size`          | `DsSize`               | Inherits surrounding density when omitted.                                                                 |
+| Input  | `ariaLabel`     | `string`               | Default `Progress`; label for the step navigation.                                                         |
+| Output | `stepChange`    | `DsStep`               | Emitted when the active step changes.                                                                      |
 
 The component exposes `next()`, `previous()`, and `reset()` methods for programmatic navigation.
 Projected `ds-step` headers render in an ordered list inside a labelled `nav`, and default content renders in the step content area.
+The `rail` layout ignores `orientation` and always renders the step list vertically beside the content.
 Disabled steps and steps blocked by `linear` mode cannot be activated.
 Arrow keys, Home, and End move focus between activatable step headers.
 `completed` gates forward navigation in linear mode, while `invalid` only renders header feedback and `aria-invalid` so consumers can surface failed validation after an attempt.
+Step indicators stay top-aligned with the first label line when descriptions wrap.
 
 ### `ds-step`
 

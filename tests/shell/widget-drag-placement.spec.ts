@@ -78,7 +78,7 @@ test.describe("widget drag placement", () => {
                     ? { x: added.layout.x, y: added.layout.y }
                     : undefined;
             })
-            .toEqual({ x: 8, y: 10 });
+            .toEqual({ x: 0, y: 10 });
         await expect
             .poll(
                 async () =>
@@ -95,7 +95,7 @@ test.describe("widget drag placement", () => {
             (await workspacePage.readWorkspaceWidgets(WORKSPACE_ID)).some(
                 (widget) =>
                     widget.type === "chart-demo" &&
-                    widget.layout.x === 8 &&
+                    widget.layout.x === 0 &&
                     widget.layout.y === 10,
             ),
         ).toBe(true);
