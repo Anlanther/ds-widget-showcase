@@ -1,0 +1,112 @@
+<app-widget-content>
+    <div class="ai-chat-demo" data-test="aichat">
+        <div class="ai-chat-demo__layout">
+            <aside class="ai-chat-demo__history" data-test="aichat-history">
+                <wk-conversation-list
+                    testId="aichat-conversations"
+                    newLabel="New chat"
+                    heading="Conversations"
+                    [conversations]="summaries()"
+                    [activeId]="store.activeId()"
+                    (activeIdChange)="onSelectConversation($event)"
+                    (created)="newConversation()"
+                />
+            </aside>
+
+            <section class="ai-chat-demo__thread">
+                @if (hasMessages()) {
+                <div class="ai-chat-demo__messages">
+                    <wk-message-list
+                        testId="aichat-messages"
+                        assistantName="Assistant"
+                        userName="You"
+                        logLabel="Chat with the assistant"
+                        (feedbackSelected)="onFeedback($event)"
+                        (regenerateRequested)="onRerun($event)"
+                        (retryRequested)="onRerun($event)"
+                        (attachmentPreviewed)="openPreview($event)"
+                        (sourceActivated)="onSourceActivated($event)"
+                        [messages]="messages()"
+                    />
+                </div>
+                } @else {
+                <div class="ai-chat-demo__welcome" data-test="aichat-welcome">
+                    <ds-empty-state
+                        icon="sparkles"
+                        tone="primary"
+                        heading="How can I help?"
+                        description="Ask anything. Replies stream from the local mock endpoint."
+                        [fill]="true"
+                    >
+                        <div class="ai-chat-demo__starters">
+                            @for (starter of starters; track starter) {
+                            <ds-chip
+                                size="sm"
+                                [label]="starter"
+                                [selectable]="false"
+                                (activated)="sendStarter(starter)"
+                            />
+                            }
+                        </div>
+                    </ds-empty-state>
+                </div>
+                }
+
+                <div class="ai-chat-demo__composer" data-test="aichat-composer">
+                    @if (draftAttachments().length > 0) {
+                    <wk-attachment-list
+                        testId="aichat-draft-attachments"
+                        [attachments]="draftAttachments()"
+                        [removable]="true"
+                        (removed)="removeAttachment($event)"
+                        (previewed)="openPreview($event)"
+                    />
+                    }
+                    <ds-composer
+                        data-test="aichat-composer-input"
+                        placeholder="Message the assistant"
+                        ariaLabel="Message the assistant"
+                        sendLabel="Send message"
+                        stopLabel="Stop generating"
+                        attachLabel="Attach files"
+                        [value]="draft()"
+                        [streaming]="store.streaming()"
+                        (valueChange)="draft.set($event)"
+                        (submitted)="send($event)"
+                        (stopped)="stop()"
+                        (attachRequested)="requestAttach()"
+                    />
+                    <input
+                        #fileInput
+                        data-test="aichat-file-input"
+                        class="ai-chat-demo__file-input"
+                        type="file"
+                        multiple
+                        hidden
+                        (change)="onFiles($event)"
+                    />
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <ds-dialog
+        [open]="previewOpen()"
+        (openChange)="previewOpen.set($event)"
+        [heading]="previewed()?.name ?? 'Attachment'"
+        size="md"
+    >
+        @if (previewed(); as attachment) { @if (attachment.url) {
+        <img
+            class="ai-chat-demo__preview-image"
+            [src]="attachment.url"
+            [alt]="attachment.name"
+        />
+        } @else {
+        <p class="ai-chat-demo__preview-note">
+            {{ attachment.name }} ({{ formatBytes(attachment.size) }}) has no
+            inline preview.
+        </p>
+        } }
+    </ds-dialog>
+</app-widget-content>

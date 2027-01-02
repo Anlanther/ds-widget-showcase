@@ -10,7 +10,7 @@ export const CORE_WIDGET_CONTAINERS = [
     "widgets_showcase_console",
     "widgets_grid_demo",
     "widgets_core_filter",
-    "widgets_core_chat",
+    "widgets_ai_chat_demo",
     "widgets_chart_demo",
     "widgets_core_doc_viewer",
     "widgets_config_grid",

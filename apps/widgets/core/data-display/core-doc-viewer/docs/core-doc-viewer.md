@@ -16,7 +16,7 @@
 
 ## Host opening flow
 
-`core-chat` opens the viewer through `HostCommandType.WidgetDialogOpen` with `widgetType: "core-doc-viewer"` and a bounded flat string `context`.
+`ai-chat-demo` opens the viewer through `HostCommandType.WidgetDialogOpen` with `widgetType: "core-doc-viewer"` and a bounded flat string `context`.
 The host creates a transient dialog instance and prunes its state on close.
 The viewer renders content only; the host owns the dialog and window frame, title bar, move, maximize, and close controls.
 

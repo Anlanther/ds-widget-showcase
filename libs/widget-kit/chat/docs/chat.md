@@ -69,8 +69,8 @@ Each exported chat component has a colocated `*.stories.ts` file with `Widget Ki
 
 ```sh
 npm run lint:styles
-npx nx run-many -t lint -p widget-kit-chat,chat-service,widgets-core-chat,showcase --skip-nx-cache
-npx nx run-many -t build -p widget-kit-chat,chat-service,widgets-core-chat,showcase --skip-nx-cache
+npx nx run-many -t lint -p widget-kit-chat,chat-service,widgets-ai-chat-demo,showcase --skip-nx-cache
+npx nx run-many -t build -p widget-kit-chat,chat-service,widgets-ai-chat-demo,showcase --skip-nx-cache
 npm run storybook:docs:check
 npx nx run design-system:build-storybook
 npm run test:deploy-storybook

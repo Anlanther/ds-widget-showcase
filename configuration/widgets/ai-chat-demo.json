@@ -1,0 +1,8 @@
+{
+    "schemaVersion": 1,
+    "widgetType": "ai-chat-demo",
+    "lifecycle": {
+        "status": "active",
+        "reviewBy": "2027-12-31"
+    }
+}

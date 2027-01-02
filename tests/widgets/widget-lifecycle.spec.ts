@@ -86,6 +86,6 @@ test.describe("widget lifecycle console", () => {
         await workspacePage.widgetMenu.search("Data display");
         await expect(results.getByTestId("wmenu-add-grid-demo")).toBeVisible();
         await expect(results.getByTestId("wmenu-add-chart-demo")).toBeVisible();
-        await expect(results.getByTestId("wmenu-add-core-chat")).toHaveCount(0);
+        await expect(results.getByTestId("wmenu-add-ai-chat-demo")).toHaveCount(0);
     });
 });

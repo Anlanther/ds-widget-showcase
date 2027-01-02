@@ -27,10 +27,10 @@ test("moved widget remotes keep stable Nx names, containers, ports and types", (
             container: "widgets_config_grid",
             port: 4209,
         },
-        "core-chat": {
-            directory: "apps/widgets/core/collaboration/core-chat",
-            projectName: "widgets-core-chat",
-            container: "widgets_core_chat",
+        "ai-chat-demo": {
+            directory: "apps/widgets/core/collaboration/ai-chat-demo",
+            projectName: "widgets-ai-chat-demo",
+            container: "widgets_ai_chat_demo",
             port: 4207,
         },
         "core-doc-viewer": {
@@ -115,7 +115,7 @@ test("maps each widget remote to its registered capability group", () => {
         widgetGroupId: "data-display",
         widgetGroupName: "Data display",
     });
-    assert.deepEqual(grouping.get("core-chat"), {
+    assert.deepEqual(grouping.get("ai-chat-demo"), {
         domainId: "core",
         widgetGroupId: "collaboration",
         widgetGroupName: "Collaboration",

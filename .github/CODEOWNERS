@@ -5,7 +5,7 @@
 /configuration/apps/core-dashboard/ @showcase/team-core
 /configuration/projects/employee-directory.json @showcase/team-people-rewards
 /configuration/projects/showcase-examples.json @showcase/team-core
-/apps/widgets/core/collaboration/core-chat/ @showcase/team-core
+/apps/widgets/core/collaboration/ai-chat-demo/ @showcase/team-core
 /apps/widgets/core/data-discovery/core-filter/ @showcase/team-core
 /apps/widgets/core/data-display/chart-demo/ @showcase/team-core
 /apps/widgets/core/data-display/config-chart/ @showcase/team-core

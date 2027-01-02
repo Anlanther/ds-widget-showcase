@@ -46,7 +46,7 @@ Use the existing scope for an owner. Add a new short alias to this table when an
 | `recvmsg`    | Receive Message widget                             |
 | `msglog`     | Message Logger widget                              |
 | `sconsole`   | Showcase Console widget                            |
-| `core-chat`  | Core Chat widget                                   |
+| `aichat`     | AI Chat Demo widget                                |
 | `wkchat`     | Shared widget-kit chat components                  |
 | `wkwizard`   | Shared widget-kit wizard components                |
 | `secsearch`  | Security Search research widget                    |

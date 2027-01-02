@@ -3,10 +3,10 @@ import test from "node:test";
 import { buildWidgetDeploymentPlan } from "./deployment-plan.mjs";
 
 const ALL_CORE_WIDGETS = [
+    "ai-chat-demo",
     "chart-demo",
     "config-chart",
     "config-grid",
-    "core-chat",
     "core-doc-viewer",
     "core-filter",
     "grid-demo",
@@ -16,10 +16,10 @@ const ALL_CORE_WIDGETS = [
     "showcase-console",
 ];
 const ALL_CORE_NX_PROJECTS = [
+    "widgets-ai-chat-demo",
     "widgets-chart-demo",
     "widgets-config-chart",
     "widgets-config-grid",
-    "widgets-core-chat",
     "widgets-core-doc-viewer",
     "widgets-core-filter",
     "widgets-grid-demo",

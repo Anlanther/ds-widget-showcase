@@ -246,7 +246,7 @@ test.describe("release resilience", () => {
         );
 
         await page.getByTestId("wsidebar-nav-ai-demo").click();
-        await expect(page.getByTestId("core-chat-root")).toBeVisible();
+        await expect(page.getByTestId("aichat-root")).toBeVisible();
         await expect(
             page.getByTestId("wframe-error").filter({ hasText: "Chart Demo" }),
         ).toBeHidden();
