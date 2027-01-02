@@ -1,0 +1,341 @@
+<wk-stepper-dialog
+    [open]="true"
+    (openChange)="onOpenChange($event)"
+    [heading]="heading()"
+    [description]="description()"
+    [flow]="flow"
+    [busy]="saving()"
+    [error]="saveError() ?? undefined"
+    [initialWidth]="740"
+    submitLabel="Schedule report"
+    (submitted)="save()"
+>
+    <ng-template wkStepContent="report">
+        <ds-stack [gap]="4">
+            <ds-definition-list>
+                <ng-template dsDefinitionItem label="Chart mode">
+                    {{ modeLabel() }}
+                </ng-template>
+                @if (contextLabel(); as label) {
+                <ng-template dsDefinitionItem label="Context">
+                    {{ label }}
+                </ng-template>
+                }
+            </ds-definition-list>
+            <ds-input
+                data-test="chart-demo-report-name"
+                label="Report name"
+                [formField]="form.name"
+                [error]="errorFor(form.name(), 'report')"
+            />
+            <ds-radio-group
+                data-test="chart-demo-report-format"
+                label="Format"
+                [options]="formatOptions"
+                [formField]="form.format"
+                [error]="errorFor(form.format(), 'report')"
+            />
+            @if (format() === "pdf") {
+            <ds-select
+                data-test="chart-demo-report-orientation"
+                label="Orientation"
+                [options]="orientationOptions"
+                [formField]="form.orientation"
+                [error]="errorFor(form.orientation(), 'report')"
+            />
+            <ds-checkbox
+                data-test="chart-demo-report-data-table"
+                label="Include data table"
+                [formField]="form.includeDataTable"
+            />
+            } @else if (format() === "png") {
+            <ds-select
+                data-test="chart-demo-report-resolution"
+                label="Resolution"
+                [options]="resolutionOptions"
+                [formField]="form.resolution"
+                [error]="errorFor(form.resolution(), 'report')"
+            />
+            <ds-checkbox
+                data-test="chart-demo-report-data-table"
+                label="Include data table"
+                [formField]="form.includeDataTable"
+            />
+            } @else if (format() === "csv") {
+            <ds-select
+                data-test="chart-demo-report-delimiter"
+                label="Delimiter"
+                [options]="delimiterOptions"
+                [formField]="form.delimiter"
+                [error]="errorFor(form.delimiter(), 'report')"
+            />
+            }
+        </ds-stack>
+    </ng-template>
+
+    <ng-template wkStepContent="scope">
+        <ds-stack [gap]="4">
+            <ds-datepicker
+                data-test="chart-demo-report-date-range"
+                label="Date range"
+                mode="range"
+                [clearable]="true"
+                [value]="dateRange()"
+                (valueChange)="onDateRangeChange($event)"
+            />
+            @if (isAttempted("scope") && dateRangeError(); as rangeError) {
+            <ds-banner
+                tone="danger"
+                role="alert"
+                data-test="chart-demo-report-range-error"
+            >
+                {{ rangeError }}
+            </ds-banner>
+            } @switch (family()) { @case ("orders") {
+            <ds-select
+                data-test="chart-demo-report-statuses"
+                label="Statuses"
+                [multiple]="true"
+                [options]="statusOptions"
+                [value]="statuses()"
+                (valueChange)="onSelectionChange(statuses, $event)"
+            />
+            <ds-select
+                data-test="chart-demo-report-sides"
+                label="Sides"
+                [multiple]="true"
+                [options]="sideOptions"
+                [value]="sides()"
+                (valueChange)="onSelectionChange(sides, $event)"
+            />
+            @if (mode() === "gauge") {
+            <ds-slider
+                data-test="chart-demo-report-gauge-target"
+                label="Target fill rate"
+                [showValue]="true"
+                [max]="gaugeMax"
+                [value]="gaugeTarget()"
+                (valueChange)="onGaugeTargetChange($event)"
+            />
+            } } @case ("quotes") {
+            <ds-select
+                data-test="chart-demo-report-symbols"
+                label="Symbols"
+                [multiple]="true"
+                [options]="quoteSymbolOptions()"
+                [value]="symbols()"
+                (valueChange)="onSelectionChange(symbols, $event)"
+            />
+            @if (mode() === "bubble" || mode() === "scatter") {
+            <ds-input
+                data-test="chart-demo-report-min-volume"
+                label="Minimum volume"
+                type="number"
+                [formField]="form.minVolume"
+                [error]="errorFor(form.minVolume(), 'scope')"
+            />
+            } } @case ("activity") {
+            <ds-select
+                data-test="chart-demo-report-weekdays"
+                label="Weekdays"
+                [multiple]="true"
+                [options]="weekdayOptions"
+                [value]="weekdays()"
+                (valueChange)="onSelectionChange(weekdays, $event)"
+            />
+            <ds-select
+                data-test="chart-demo-report-sessions"
+                label="Sessions"
+                [multiple]="true"
+                [options]="sessionOptions"
+                [value]="sessions()"
+                (valueChange)="onSelectionChange(sessions, $event)"
+            />
+            } } @if (isAttempted("scope") && scopeSelectionError(); as
+            scopeError) {
+            <ds-banner
+                tone="danger"
+                role="alert"
+                data-test="chart-demo-report-scope-error"
+            >
+                {{ scopeError }}
+            </ds-banner>
+            }
+        </ds-stack>
+    </ng-template>
+
+    <ng-template wkStepContent="delivery">
+        <ds-stack [gap]="4">
+            @if (recipientsLoading()) {
+            <ds-stack [gap]="2" align="center">
+                <ds-spinner />
+                <ds-banner tone="info" role="status">
+                    Loading recipients...
+                </ds-banner>
+            </ds-stack>
+            } @else if (recipientsError(); as error) {
+            <ds-banner tone="danger" role="alert" icon="alert-triangle">
+                {{ error }}
+                <ds-button
+                    dsBannerAction
+                    size="sm"
+                    variant="secondary"
+                    data-test="chart-demo-report-recipients-retry"
+                    (clicked)="retryRecipients()"
+                >
+                    Retry
+                </ds-button>
+            </ds-banner>
+            } @else {
+            <ds-select
+                data-test="chart-demo-report-recipients"
+                label="Recipients"
+                [multiple]="true"
+                [options]="recipientOptions()"
+                [value]="recipientIds()"
+                (valueChange)="onSelectionChange(recipientIds, $event)"
+            />
+            }
+            <ds-stack [gap]="2">
+                <ds-checkbox
+                    data-test="chart-demo-report-email"
+                    label="Email"
+                    [checked]="emailSelected()"
+                    (checkedChange)="emailSelected.set($event)"
+                />
+                <ds-checkbox
+                    data-test="chart-demo-report-chat"
+                    label="Chat"
+                    [checked]="chatSelected()"
+                    (checkedChange)="chatSelected.set($event)"
+                />
+                <ds-checkbox
+                    data-test="chart-demo-report-webhook"
+                    label="Webhook"
+                    [checked]="webhookSelected()"
+                    (checkedChange)="webhookSelected.set($event)"
+                />
+            </ds-stack>
+            @if (chatSelected()) {
+            <ds-select
+                data-test="chart-demo-report-chat-channel"
+                label="Chat channel"
+                [options]="chatChannelOptions"
+                [formField]="form.chatChannel"
+                [error]="errorFor(form.chatChannel(), 'delivery')"
+            />
+            } @if (webhookSelected()) {
+            <ds-input
+                data-test="chart-demo-report-webhook-url"
+                label="Webhook URL"
+                type="url"
+                placeholder="https://example.com/hooks/report"
+                [formField]="form.webhookUrl"
+                [error]="errorFor(form.webhookUrl(), 'delivery')"
+            />
+            } @if (isAttempted("delivery") && deliverySelectionError(); as
+            deliveryError) {
+            <ds-banner
+                tone="danger"
+                role="alert"
+                data-test="chart-demo-report-delivery-error"
+            >
+                {{ deliveryError }}
+            </ds-banner>
+            }
+        </ds-stack>
+    </ng-template>
+
+    <ng-template wkStepContent="schedule">
+        <ds-stack [gap]="4">
+            <ds-radio-group
+                data-test="chart-demo-report-frequency"
+                label="Frequency"
+                [options]="frequencyOptions"
+                [formField]="form.frequency"
+                [error]="errorFor(form.frequency(), 'schedule')"
+            />
+            <ds-datepicker
+                data-test="chart-demo-report-start-date"
+                label="Start date"
+                [clearable]="true"
+                [formField]="form.startDate"
+                [error]="errorFor(form.startDate(), 'schedule')"
+            />
+            <ds-timepicker
+                data-test="chart-demo-report-time"
+                label="Time"
+                [clearable]="true"
+                [formField]="form.time"
+                [error]="errorFor(form.time(), 'schedule')"
+            />
+            @if (frequency() !== "once") {
+            <ds-datepicker
+                data-test="chart-demo-report-end-date"
+                label="End date (optional)"
+                [clearable]="true"
+                [formField]="form.endDate"
+                [error]="errorFor(form.endDate(), 'schedule')"
+            />
+            } @if (frequency() === "weekly") {
+            <ds-select
+                data-test="chart-demo-report-schedule-weekdays"
+                label="Weekdays"
+                [multiple]="true"
+                [options]="weekdayOptions"
+                [value]="scheduleWeekdays()"
+                (valueChange)="onSelectionChange(scheduleWeekdays, $event)"
+            />
+            @if (isAttempted("schedule") && weeklyError(); as weeklyMessage) {
+            <ds-banner
+                tone="danger"
+                role="alert"
+                data-test="chart-demo-report-weekly-error"
+            >
+                {{ weeklyMessage }}
+            </ds-banner>
+            } } @if (frequency() === "monthly") {
+            <ds-input
+                data-test="chart-demo-report-day-of-month"
+                label="Day of month"
+                type="number"
+                [formField]="form.dayOfMonth"
+                [error]="errorFor(form.dayOfMonth(), 'schedule')"
+            />
+            }
+        </ds-stack>
+    </ng-template>
+
+    <ng-template wkStepContent="review">
+        <ds-stack [gap]="4">
+            <ds-definition-list>
+                <ng-template dsDefinitionItem label="Report">
+                    {{ summary().report }}
+                </ng-template>
+                <ng-template dsDefinitionItem label="Scope">
+                    {{ summary().scope }}
+                </ng-template>
+                <ng-template dsDefinitionItem label="Delivery">
+                    {{ summary().delivery }}
+                </ng-template>
+                <ng-template dsDefinitionItem label="Schedule">
+                    {{ summary().schedule }}
+                </ng-template>
+            </ds-definition-list>
+            @if (isRecurring()) {
+            <ds-checkbox
+                data-test="chart-demo-report-confirm-recurring"
+                label="I understand this report is delivered on a recurring schedule"
+                [formField]="form.confirmRecurring"
+                [error]="errorFor(form.confirmRecurring(), 'review')"
+            />
+            }
+            <ds-checkbox
+                data-test="chart-demo-report-simulate-failure"
+                label="Simulate save failure (demo)"
+                [checked]="simulateFailure()"
+                (checkedChange)="simulateFailure.set($event)"
+            />
+        </ds-stack>
+    </ng-template>
+</wk-stepper-dialog>

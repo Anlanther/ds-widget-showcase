@@ -9,6 +9,10 @@ export function remoteManifestUrl(): URL {
     return new URL(getRuntimeConfig().remoteManifestUrl, document.baseURI);
 }
 
+export function invalidateRemoteManifest(): void {
+    manifestPromise = undefined;
+}
+
 export function loadRemoteManifest(): Promise<RemoteManifest> {
     if (!manifestPromise) {
         const manifestUrl = remoteManifestUrl();

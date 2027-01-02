@@ -21,10 +21,24 @@ import {
 } from "../../constants/grid-demo.grid.constants";
 import { GridDemoGridSession } from "../../state/grid-demo-grid-session";
 import { GridDemoStore } from "../../state/grid-demo.store";
+import { isGridDemoActionColumn } from "../../utils/grid-demo-actions.utils";
+import { GridDemoOrderConfigureDialog } from "../grid-demo-order-configure-dialog/grid-demo-order-configure-dialog";
+import { GridDemoOrderQuickEditDialog } from "../grid-demo-order-quick-edit-dialog/grid-demo-order-quick-edit-dialog";
+import { GridDemoOrderRoutingDialog } from "../grid-demo-order-routing-dialog/grid-demo-order-routing-dialog";
 
 @Component({
     selector: "app-grid-demo-editable-grid",
-    imports: [AgGridAngular, DsBanner, DsButton, DsCheckbox, DsInput, DsSelect],
+    imports: [
+        AgGridAngular,
+        DsBanner,
+        DsButton,
+        DsCheckbox,
+        DsInput,
+        DsSelect,
+        GridDemoOrderQuickEditDialog,
+        GridDemoOrderConfigureDialog,
+        GridDemoOrderRoutingDialog,
+    ],
     templateUrl: "./grid-demo-editable-grid.html",
     styleUrl: "./grid-demo-editable-grid.scss",
 })
@@ -48,7 +62,7 @@ export class GridDemoEditableGrid {
         if (this.store.editMode()) {
             return;
         }
-        if (event.column?.getColId() === "actions") {
+        if (isGridDemoActionColumn(event.column?.getColId())) {
             return;
         }
         const order = event.data;

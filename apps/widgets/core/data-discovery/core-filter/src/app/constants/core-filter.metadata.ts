@@ -10,7 +10,7 @@ export const CORE_FILTER_METADATA: WidgetMetadata = {
     icon: "sliders",
     iconTone: "primary",
     defaultCols: 4,
-    defaultRows: 5,
+    defaultRows: 8,
     publishes: ["message.info"],
     subscribes: [],
     hostContractRange: "^2.2.0",

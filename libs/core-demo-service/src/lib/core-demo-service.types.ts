@@ -125,6 +125,8 @@ export interface OrderPage {
 
 export interface OrderUpdate {
     readonly id: string;
+    readonly side?: OrderSide;
+    readonly type?: OrderType;
     readonly status?: OrderStatus;
     readonly quantity?: number;
     readonly limitPrice?: number | null;
@@ -143,4 +145,108 @@ export interface OrderActivityCell {
     readonly weekday: OrderActivityWeekday;
     readonly session: OrderActivitySession;
     readonly orders: number;
+}
+
+export interface OrderAccount {
+    readonly id: string;
+    readonly label: string;
+    readonly currency: string;
+    readonly buyingPower: number;
+    readonly maxOrderValue: number;
+}
+
+export interface OrderAllocationTargetNode {
+    readonly id: string;
+    readonly label: string;
+    readonly children?: readonly OrderAllocationTargetNode[];
+}
+
+export type OrderExecutionMode = "immediate" | "scheduled" | "recurring";
+
+export type OrderRecurrenceFrequency = "daily" | "weekly" | "monthly";
+
+export interface OrderScheduleConfiguration {
+    readonly mode: OrderExecutionMode;
+    readonly startDate?: string;
+    readonly startTime?: string;
+    readonly frequency?: OrderRecurrenceFrequency;
+    readonly interval?: number;
+    readonly activeFrom?: string;
+    readonly activeTo?: string;
+}
+
+export interface OrderAllocationConfiguration {
+    readonly splitEnabled: boolean;
+    readonly accountId?: string;
+    readonly targets?: readonly string[];
+    readonly selectedTargetId?: string;
+    readonly requiresApproval: boolean;
+    readonly approverId?: string;
+    readonly riskThreshold?: number;
+}
+
+export interface OrderConfiguration {
+    readonly schedule: OrderScheduleConfiguration;
+    readonly allocation: OrderAllocationConfiguration;
+}
+
+export interface RoutingVenue {
+    readonly id: string;
+    readonly name: string;
+}
+
+export interface AccountRoutingProfile {
+    readonly accountId: string;
+    readonly defaultVenueId: string;
+    readonly venues: readonly RoutingVenue[];
+}
+
+export interface VenueCapabilities {
+    readonly venueId: string;
+    readonly venueName: string;
+    readonly supportedOrderTypes: readonly OrderType[];
+    readonly supportsScheduled: boolean;
+    readonly cutOffTime: string;
+    readonly minQuantity: number;
+    readonly maxQuantity: number;
+    readonly feeBps: number;
+    readonly settlementDays: number;
+    readonly requiresSettlementDate: boolean;
+    readonly referencePrice: number;
+}
+
+export interface OrderRoutingPreviewRequest {
+    readonly orderId: string;
+    readonly accountId: string;
+    readonly venueId: string;
+    readonly quantity: number;
+    readonly limitPrice: number | null;
+    readonly scheduledAt?: string;
+    readonly settlementDate?: string;
+    readonly overrideOrderType?: boolean;
+}
+
+export interface OrderRoutingPreview {
+    readonly estimatedNotional: number;
+    readonly estimatedFee: number;
+    readonly maxTradableQuantity: number;
+    readonly warnings: readonly string[];
+}
+
+export type OrderRoutingSubmission = OrderRoutingPreviewRequest;
+
+export interface OrderRoutingRecord {
+    readonly orderId: string;
+    readonly accountId: string;
+    readonly venueId: string;
+    readonly quantity: number;
+    readonly limitPrice: number | null;
+    readonly scheduledAt?: string;
+    readonly settlementDate?: string;
+    readonly submittedAt: string;
+}
+
+export interface OrderRoutingResult {
+    readonly order: Order;
+    readonly routing: OrderRoutingRecord;
 }

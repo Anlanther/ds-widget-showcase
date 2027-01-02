@@ -20,3 +20,4 @@
 /libs/widget-kit/chat/ @showcase/team-core
 /libs/widget-kit/grid/ @showcase/team-core
 /libs/widget-kit/saved-views/ @showcase/team-core
+/libs/widget-kit/wizard/ @showcase/team-core

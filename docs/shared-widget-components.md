@@ -80,6 +80,7 @@ Agent-facing implementation rules for these families live in `.agents/skills/wid
 - `@widget-kit/chat` owns chat-specific composition, including citation source lists and previews, over generic design system primitives and a consumer-owned `ChatTransport` boundary; see [chat docs](../libs/widget-kit/chat/docs/chat.md).
 - `@widget-kit/chart` exposes the shared `WkChart` component and design-system Highcharts theme, licensing, date-axis, and state helpers; see [chart docs](../libs/widget-kit/chart/docs/index.md), [charts.md](./charts.md), and [ADR 0004](./adr/0004-shared-widget-libraries-and-toolkits.md).
 - `@widget-kit/saved-views` exposes the shared `WkSavedViews` selector/action/dialog component and bounded saved-view validation helpers consumed by `core-filter`; see [saved views docs](../libs/widget-kit/saved-views/docs/saved-views.md).
+- `@widget-kit/wizard` provides the shared `WkStepperDialog` shell, `WkStepperFlow` controller, and `wkStepContent` step templates for widget-owned stepper dialogs; see [wizard docs](../libs/widget-kit/wizard/docs/index.md).
 
 ## Keeping the host boundary clean
 

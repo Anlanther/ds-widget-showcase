@@ -61,6 +61,7 @@
             "@widget-kit/saved-views": [
                 "./libs/widget-kit/saved-views/src/index.ts"
             ],
+            "@widget-kit/wizard": ["./libs/widget-kit/wizard/src/index.ts"],
 
             "@testing-utils/testing-utils": [
                 "./libs/testing-utils/src/index.ts"

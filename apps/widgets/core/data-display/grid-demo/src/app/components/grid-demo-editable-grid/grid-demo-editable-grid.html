@@ -92,3 +92,21 @@
         (stateUpdated)="grid.onEditableStateUpdated($event)"
     />
 </div>
+
+@if (store.stepDialog(); as dialog) { @switch (dialog.kind) { @case
+("quickEdit") {
+<app-grid-demo-order-quick-edit-dialog
+    [order]="dialog.order"
+    (closed)="store.closeOrderStepDialog()"
+/>
+} @case ("configure") {
+<app-grid-demo-order-configure-dialog
+    [order]="dialog.order"
+    (closed)="store.closeOrderStepDialog()"
+/>
+} @case ("route") {
+<app-grid-demo-order-routing-dialog
+    [order]="dialog.order"
+    (closed)="store.closeOrderStepDialog()"
+/>
+} } }

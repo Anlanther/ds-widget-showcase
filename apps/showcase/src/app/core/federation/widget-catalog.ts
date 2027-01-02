@@ -7,6 +7,7 @@ import { firstValueFrom } from "rxjs";
 import { getRuntimeConfig, isAllowedRemoteUrl } from "../config/runtime-config";
 import { parseDeployedCatalogueSnapshot } from "./deployed-widget-catalogue";
 import {
+    invalidateRemoteManifest,
     loadRemoteManifest,
     registerCatalogueRemotes,
 } from "./remote-manifest";
@@ -67,6 +68,7 @@ export class WidgetCatalog {
     }
 
     reload(): void {
+        invalidateRemoteManifest();
         this.catalog.reload();
     }
 
@@ -83,6 +85,12 @@ export class WidgetCatalog {
         const containers = Object.keys(manifest).sort((first, second) =>
             first.localeCompare(second),
         );
+        const rejected = registerCatalogueRemotes(
+            Object.entries(manifest).map(([container, remoteEntry]) => ({
+                container,
+                remoteEntry,
+            })),
+        );
         const [grouping, results] = await Promise.all([
             loadManifestWidgetGrouping(),
             Promise.all(
@@ -90,7 +98,10 @@ export class WidgetCatalog {
             ),
         ]);
         const entries: WidgetCatalogEntry[] = [];
-        const failures: WidgetCatalogFailure[] = [];
+        const failures: WidgetCatalogFailure[] = rejected.map((message) => ({
+            container: "catalogue",
+            message,
+        }));
         const seenTypes = new Map<string, string>();
 
         for (const result of results) {

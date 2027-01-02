@@ -1,6 +1,7 @@
 import {
     Component,
     ElementRef,
+    computed,
     contentChildren,
     forwardRef,
     input,
@@ -14,6 +15,7 @@ import { DsStep } from "./step";
 import { DS_STEPPER, DsStepperController } from "./stepper.token";
 
 export type DsStepperOrientation = "horizontal" | "vertical";
+export type DsStepperLayout = "stacked" | "rail";
 
 /** Multi-step navigation shell that coordinates projected step children. */
 @Component({
@@ -38,8 +40,10 @@ export class DsStepper implements DsStepperController {
 
     /** Active step index; supports two-way binding. */
     readonly activeIndex = model<number>(0);
-    /** Step navigation orientation. */
+    /** Step navigation orientation for the stacked layout. */
     readonly orientation = input<DsStepperOrientation>("horizontal");
+    /** Navigation placement; rail puts a vertical step list beside the content above md. */
+    readonly layout = input<DsStepperLayout>("stacked");
     /** Later steps require earlier steps to be completed. */
     readonly linear = input<boolean>(false);
     /** Renders connectors between steps. */
@@ -50,6 +54,10 @@ export class DsStepper implements DsStepperController {
     readonly ariaLabel = input<string>("Progress");
 
     readonly stepChange = output<DsStep>();
+
+    protected readonly effectiveOrientation = computed<DsStepperOrientation>(
+        () => (this.layout() === "rail" ? "vertical" : this.orientation()),
+    );
 
     isStepActive(step: unknown): boolean {
         return this.indexOf(step) === this.activeIndex();

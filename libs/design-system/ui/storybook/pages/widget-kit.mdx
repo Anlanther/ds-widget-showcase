@@ -14,13 +14,14 @@ import * as GridOverlaysStories from "../../../../widget-kit/grid/src/lib/cells/
 import * as GridTooltipStories from "../../../../widget-kit/grid/src/lib/cells/grid-tooltip.stories";
 import * as StatusCellStories from "../../../../widget-kit/grid/src/lib/cells/status-cell.stories";
 import * as SavedViewsStories from "../../../../widget-kit/saved-views/src/lib/saved-views/wk-saved-views.stories";
+import * as WizardStories from "../../../../widget-kit/wizard/src/lib/stepper-dialog/wk-stepper-dialog.stories";
 import { StoryCard } from "../blocks/story-card";
 
 <Meta title="Widget Kit Overview" />
 
 # Widget Kit
 
-Shared widget components from `@widget-kit/chart`, `@widget-kit/chat`, `@widget-kit/grid` and `@widget-kit/saved-views`.
+Shared widget components from `@widget-kit/chart`, `@widget-kit/chat`, `@widget-kit/grid`, `@widget-kit/saved-views` and `@widget-kit/wizard`.
 
 ## Chart
 
@@ -143,6 +144,18 @@ Shared widget components from `@widget-kit/chart`, `@widget-kit/chat`, `@widget-
         href="?path=/docs/widget-kit-saved-views-saved-views--docs"
         meta={SavedViewsStories}
         story={SavedViewsStories.Default}
+        tall
+    />
+</div>
+
+## Wizard
+
+<div className="sb-catalog-grid sb-catalog-grid--medium">
+    <StoryCard
+        title="Stepper Dialog"
+        href="?path=/docs/widget-kit-wizard-wkstepperdialog--docs"
+        meta={WizardStories}
+        story={WizardStories.Default}
         tall
     />
 </div>

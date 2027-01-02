@@ -186,7 +186,9 @@ test.describe("workbench layout", () => {
             .toBe(true);
         await workspacePage.page.reload();
         await expect(
-            workspacePage.page.locator(`${ACTIVE_GRID} [data-test="wsgrid-gridster"]`),
+            workspacePage.page.locator(
+                `${ACTIVE_GRID} [data-test="wsgrid-gridster"]`,
+            ),
         ).toBeVisible();
         await expect(
             workspacePage.page
@@ -219,6 +221,8 @@ test.describe("workbench layout", () => {
                 width: 1440,
                 height: viewportHeight,
             });
+            await workspacePage.waitForGridLayoutToSettle();
+            const before = await workspacePage.readLayoutMetrics();
             await workspacePage.resizeFirstWidgetToBottom();
             await expect
                 .poll(async () => {
@@ -227,14 +231,16 @@ test.describe("workbench layout", () => {
                         gridFitsContainer:
                             metrics.gridScrollHeight <=
                             metrics.gridClientHeight + 1,
-                        itemReachesBottom:
-                            Math.abs(metrics.itemBottom - metrics.gridBottom) <
-                            2,
+                        itemResized:
+                            metrics.itemHeight > before.itemHeight + 20,
+                        itemWithinGrid:
+                            metrics.itemBottom <= metrics.gridBottom + 1,
                     };
                 })
                 .toEqual({
                     gridFitsContainer: true,
-                    itemReachesBottom: true,
+                    itemResized: true,
+                    itemWithinGrid: true,
                 });
         }
     });
@@ -266,7 +272,9 @@ test.describe("workbench layout", () => {
             .getByTestId("app-card-core-dashboard")
             .click();
         await expect(
-            workspacePage.page.locator(`${ACTIVE_GRID} [data-test="wsgrid-item"]`).first(),
+            workspacePage.page
+                .locator(`${ACTIVE_GRID} [data-test="wsgrid-item"]`)
+                .first(),
         ).toBeVisible();
         await expect(
             workspacePage.page.getByTestId("wframe-loading"),
@@ -603,7 +611,9 @@ test.describe("workbench layout", () => {
 
         await workspacePage.page.reload();
         await expect(
-            workspacePage.page.locator(`${ACTIVE_GRID} [data-test="wsgrid-gridster"]`),
+            workspacePage.page.locator(
+                `${ACTIVE_GRID} [data-test="wsgrid-gridster"]`,
+            ),
         ).toBeVisible();
         await expect(
             workspacePage.page

@@ -19,11 +19,12 @@ apps/widgets/core/data-display/grid-demo/
   src/app/components/grid-demo-{editable,server}-grid/
   src/app/components/grid-demo-{finance,hr,inventory,performance}-grid/
   src/app/components/grid-demo-chart-panel/
+  src/app/components/grid-demo-order-{quick-edit,configure,routing}-dialog/
   src/app/components/grid-demo-{contact,price,stock}-cell/
   src/app/state/ (stores, sessions, helpers, mappers)
   src/app/utils/ (finance, HR, inventory, and performance helpers)
   src/app/models/grid-demo.model.ts
-  src/app/constants/grid-demo.{constants,grid.constants,metadata,shared.constants,finance.constants,hr.constants,inventory.constants,performance.constants}.ts
+  src/app/constants/grid-demo.{constants,grid.constants,metadata,shared.constants,finance.constants,hr.constants,inventory.constants,performance.constants,dialogs.constants}.ts
 ```
 
 The shell in [grid-demo.ts](../src/app/grid-demo.ts) keeps the single content `host` input, the mode switch toolbar, the Edit mode action with Cancel and Send controls, interop channel and host action adaptation, and renders one grid component inside `app-widget-content`; the host owns the frame and frame actions.
@@ -81,6 +82,19 @@ Save sends collected changes to `CoreDemoService.saveOrders()`:
 Column definition editing toggles the symbol header between `Symbol` and `Ticker` with `applyGridColumnDefinitions()` and flushes state so the definition persists.
 Column visibility editing hides and shows the instrument column with `applyGridColumnViewChanges()` and flushes state.
 
+## Stepper dialogs
+
+The editable grid adds three editable-only action columns before `actions`: `quickEdit` (action `order-quick-edit`), `configure` (action `order-configure`), and `route` (action `order-route`).
+`GRID_DEMO_ORDER_COLUMN_SPECS` remains the shared base so the server-paged grid excludes these columns, and `GRID_DEMO_EDITABLE_ORDER_COLUMN_SPECS` appends them for persisted editable specs.
+Action buttons route through `GridDemo.onCellAction` to `GridDemoStore.openOrderStepDialog`, which ignores edit mode and stores a cloned order snapshot; action column cells and edit-mode clicks are ignored by the cell click handler.
+The editable grid mounts the active dialog under `@if`, and each dialog uses `WkStepperDialog` from `@widget-kit/wizard` with Signal Forms, per-step validation, and footer actions.
+
+- **Quick edit** (`GridDemoOrderQuickEditDialog`): stateless three-step dialog for side, type, status, quantity, and conditional limit price with destructive-change confirmation and `CoreDemoService.saveOrders()`.
+- **Configure** (`GridDemoOrderConfigureDialog`): loads configuration, accounts, allocation targets, and employees with `resource()` and `forkJoin`; conditionally renders datepicker and timepicker or inline calendar ranges, a draggable allocation tree, approver autocomplete, and risk slider; saves through `CoreDemoService.saveOrderConfiguration()`.
+- **Route** (`GridDemoOrderRoutingDialog`): loads accounts, then an account routing profile, then venue capabilities, then a preview through parameterized `resource()` calls; shows loading, error with Retry, response-driven conditional fields, warnings, and submits through `CoreDemoService.submitOrderRouting()`.
+  Successful saves close the dialog, reload the orders resource, refresh the server query, and show the existing success banner; failures keep the dialog open with an error banner and retry.
+  The existing Simulate save failure toggle feeds the dialog save options.
+
 ## Server paging, sorting, and filtering
 
 The server-paged grid uses `GridInfiniteQueryController` with `CoreDemoService.listOrdersPage()` and a default page size of 5 rows, so the 8-order fixture spans two pages.
@@ -118,6 +132,7 @@ See [widget-dialogs.md](../../../../../../apps/showcase/docs/widget-dialogs.md).
 - Editable client-side AG Grid with shared column rules, inline validation, bulk edits, and themed built-in pagination.
 - Community server-paged AG Grid using the Infinite Row Model with an external `ds-paginator`.
 - Edit mode with Cancel and Send actions, pending change counts, save error reversion, and a Simulate save failure toggle.
+- Three action columns opening low, medium, and high complexity stepper dialogs built on the shared `@widget-kit/wizard` package with Signal Forms validation, conditional rendering, draggable tree, calendar, datepicker, timepicker, autocomplete, and dependent routing loads.
 - Simulate query failure toggles the orders resource and server query failure banners with Retry recovery.
 - Column definition and column visibility controls backed by persisted grid state per placement.
 - Action cell broadcasts structured interop messages and row clicks open `chart-demo` in a host-owned dialog.
@@ -126,20 +141,33 @@ See [widget-dialogs.md](../../../../../../apps/showcase/docs/widget-dialogs.md).
 
 ## Design system components
 
-| Package                | Class                   | Selector                 |
-| ---------------------- | ----------------------- | ------------------------ |
-| `@design-system/ui`    | `DsButton`              | `ds-button`              |
-| `@design-system/ui`    | `DsBanner`              | `ds-banner`              |
-| `@design-system/ui`    | `DsBannerAction`        | `[dsBannerAction]`       |
-| `@design-system/ui`    | `DsEmptyState`          | `ds-empty-state`         |
-| `@design-system/ui`    | `DsDesignSystemService` | service                  |
-| `@design-system/forms` | `DsButtonToggleGroup`   | `ds-button-toggle-group` |
-| `@design-system/forms` | `DsCheckbox`            | `ds-checkbox`            |
-| `@design-system/forms` | `DsInput`               | `ds-input`               |
-| `@design-system/forms` | `DsSelect`              | `ds-select`              |
-| `@design-system/data`  | `DsPaginator`           | `ds-paginator`           |
-| `@design-system/ui`    | `DsIcon`                | `ds-icon`                |
-| `@design-system/ui`    | `DsMediaQueryService`   | service                  |
+| Package                   | Class                   | Selector                 |
+| ------------------------- | ----------------------- | ------------------------ |
+| `@design-system/ui`       | `DsButton`              | `ds-button`              |
+| `@design-system/ui`       | `DsBanner`              | `ds-banner`              |
+| `@design-system/ui`       | `DsBannerAction`        | `[dsBannerAction]`       |
+| `@design-system/ui`       | `DsEmptyState`          | `ds-empty-state`         |
+| `@design-system/ui`       | `DsDesignSystemService` | service                  |
+| `@design-system/forms`    | `DsAutocomplete`        | `ds-autocomplete`        |
+| `@design-system/forms`    | `DsButtonToggleGroup`   | `ds-button-toggle-group` |
+| `@design-system/forms`    | `DsCheckbox`            | `ds-checkbox`            |
+| `@design-system/forms`    | `DsInput`               | `ds-input`               |
+| `@design-system/forms`    | `DsRadioGroup`          | `ds-radio-group`         |
+| `@design-system/forms`    | `DsSelect`              | `ds-select`              |
+| `@design-system/forms`    | `DsSlider`              | `ds-slider`              |
+| `@design-system/forms`    | `DsToggle`              | `ds-toggle`              |
+| `@design-system/layout`   | `DsStack`               | `ds-stack`               |
+| `@design-system/overlays` | `DsDialog`              | `ds-dialog`              |
+| `@design-system/pickers`  | `DsCalendar`            | `ds-calendar`            |
+| `@design-system/pickers`  | `DsDatepicker`          | `ds-datepicker`          |
+| `@design-system/pickers`  | `DsTimepicker`          | `ds-timepicker`          |
+| `@design-system/tree`     | `DsTree`                | `ds-tree`                |
+| `@design-system/data`     | `DsPaginator`           | `ds-paginator`           |
+| `@design-system/ui`       | `DsDefinitionItem`      | `[dsDefinitionItem]`     |
+| `@design-system/ui`       | `DsDefinitionList`      | `ds-definition-list`     |
+| `@design-system/ui`       | `DsSpinner`             | `ds-spinner`             |
+| `@design-system/ui`       | `DsIcon`                | `ds-icon`                |
+| `@design-system/ui`       | `DsMediaQueryService`   | service                  |
 
 ## Custom components
 
@@ -147,6 +175,11 @@ See [widget-dialogs.md](../../../../../../apps/showcase/docs/widget-dialogs.md).
 | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `GridDemo`                                                                                | `src/app/grid-demo.ts`                                                        | Widget shell with mode toolbar, edit actions, loading and error states, interop adaptation, and grid composition. |
 | `GridDemoEditableGrid`                                                                    | `src/app/components/grid-demo-editable-grid/grid-demo-editable-grid.ts`       | Editable client-side grid presentation with edit bar, banners, pagination, and AG Grid bindings.                  |
+| `GridDemoOrderQuickEditDialog`                                                            | `src/app/components/grid-demo-order-quick-edit-dialog/`                       | Stepper dialog for stateless order edits with conditional pricing and review validation.                          |
+| `GridDemoOrderConfigureDialog`                                                            | `src/app/components/grid-demo-order-configure-dialog/`                        | Stepper dialog for order schedule, allocation tree, approver, and risk configuration.                             |
+| `GridDemoOrderRoutingDialog`                                                              | `src/app/components/grid-demo-order-routing-dialog/`                          | Stepper dialog for dependent account, venue, schedule, and preview routing flow.                                  |
+| `WkStepperDialog`                                                                         | `libs/widget-kit/wizard/src/lib/stepper-dialog/wk-stepper-dialog.ts`          | Shared stepper dialog shell with validation-gated navigation and footer actions.                                  |
+| `WkStepperFlow`                                                                           | `libs/widget-kit/wizard/src/lib/stepper-flow/wk-stepper-flow.ts`              | Shared signal-based stepper navigation and validation controller.                                                 |
 | `GridDemoServerGrid`                                                                      | `src/app/components/grid-demo-server-grid/grid-demo-server-grid.ts`           | Infinite-row server grid presentation with query error banner and external paginator.                             |
 | `GridDemoFinanceGrid`                                                                     | `src/app/components/grid-demo-finance-grid/grid-demo-finance-grid.ts`         | Finance positions example with live updates, sparkline, status bar, and chart panel.                              |
 | `GridDemoHrGrid`                                                                          | `src/app/components/grid-demo-hr-grid/grid-demo-hr-grid.ts`                   | HR tree data example with identity cells, local editing, and contact links.                                       |

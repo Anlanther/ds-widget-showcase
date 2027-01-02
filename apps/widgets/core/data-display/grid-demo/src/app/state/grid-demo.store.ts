@@ -27,11 +27,13 @@ import {
     type GridPage,
     type GridQuery,
 } from "@widget-kit/grid";
-import { GRID_DEMO_ORDER_COLUMN_SPECS } from "../constants/grid-demo.constants";
+import { GRID_DEMO_EDITABLE_ORDER_COLUMN_SPECS } from "../constants/grid-demo.constants";
 import type {
     GridDemoBulkColumn,
     GridDemoBulkEditPlan,
     GridDemoMode,
+    GridDemoStepDialogKind,
+    GridDemoStepDialogState,
 } from "../models/grid-demo.model";
 import {
     defaultBulkColumnValue,
@@ -91,9 +93,13 @@ export class GridDemoStore {
     });
     private readonly editableColumnSpecsState = signal<
         readonly GridColumnSpec<Order>[]
-    >(GRID_DEMO_ORDER_COLUMN_SPECS, {
+    >(GRID_DEMO_EDITABLE_ORDER_COLUMN_SPECS, {
         debugName: "gridDemoStore.editableColumnSpecs",
     });
+    private readonly stepDialogState = signal<GridDemoStepDialogState | null>(
+        null,
+        { debugName: "gridDemoStore.stepDialog" },
+    );
 
     readonly mode = this.modeState.asReadonly();
     readonly editMode = this.editModeState.asReadonly();
@@ -109,6 +115,7 @@ export class GridDemoStore {
         { debugName: "gridDemoStore.symbolHeaderTicker" },
     );
     readonly editableColumnSpecs = this.editableColumnSpecsState.asReadonly();
+    readonly stepDialog = this.stepDialogState.asReadonly();
     private readonly editableColumnSpecsById = computed(
         () =>
             new Map(
@@ -352,6 +359,28 @@ export class GridDemoStore {
 
     retryOrders(): void {
         this.ordersResource.reload();
+    }
+
+    openOrderStepDialog(kind: GridDemoStepDialogKind, order: Order): void {
+        if (
+            this.modeState() !== "editable" ||
+            this.editModeState() ||
+            this.stepDialogState()
+        ) {
+            return;
+        }
+        this.stepDialogState.set({ kind, order: { ...order } });
+    }
+
+    closeOrderStepDialog(): void {
+        this.stepDialogState.set(null);
+    }
+
+    completeOrderStepDialog(message: string): void {
+        this.stepDialogState.set(null);
+        this.editMessageState.set(message);
+        this.ordersResource.reload();
+        this.serverQuery.refresh();
     }
 
     openOrderDialog(order: Order): void {

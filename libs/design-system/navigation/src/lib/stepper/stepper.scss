@@ -38,9 +38,10 @@
 }
 
 .ds-stepper__header {
+    --_ds-stepper-indicator-size: calc(var(--ds-size-base) * 1.15);
     box-sizing: border-box;
     display: inline-flex;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--ds-space-2);
     min-width: 0;
     @include ds.touch-target;
@@ -77,8 +78,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: calc(var(--ds-size-base) * 1.15);
-    height: calc(var(--ds-size-base) * 1.15);
+    width: var(--_ds-stepper-indicator-size);
+    height: var(--_ds-stepper-indicator-size);
     flex: none;
     border: 1px solid var(--ds-color-border-strong);
     border-radius: var(--ds-radius-full);
@@ -101,6 +102,16 @@
     color: var(--ds-color-primary);
 }
 
+.ds-stepper__item[data-invalid="true"] .ds-stepper__indicator {
+    border-color: var(--ds-color-danger-border);
+    background: var(--ds-color-danger-subtle);
+    color: var(--ds-color-danger);
+}
+
+.ds-stepper__item[data-invalid="true"] .ds-stepper__label {
+    color: var(--ds-color-danger);
+}
+
 .ds-stepper__labels {
     display: flex;
     flex-direction: column;
@@ -113,6 +124,13 @@
     font-size: var(--ds-font-size-sm);
     font-weight: var(--ds-font-weight-medium);
     line-height: var(--ds-line-height-tight);
+    padding-block-start: calc(
+        (
+                var(--_ds-stepper-indicator-size) - 1em *
+                    var(--ds-line-height-tight)
+            ) /
+            2
+    );
 }
 
 .ds-stepper__item[data-state="active"] .ds-stepper__label {
@@ -169,6 +187,14 @@
     min-width: 0;
 }
 
+.ds-stepper[data-layout="rail"] {
+    display: grid;
+    grid-template-columns: calc(var(--ds-size-base) * 8) minmax(0, 1fr);
+    align-items: start;
+    column-gap: var(--ds-space-5);
+    row-gap: var(--ds-space-5);
+}
+
 @media (prefers-reduced-motion: reduce) {
     .ds-stepper__header {
         transition: none;
@@ -178,5 +204,9 @@
 @include ds.breakpoint-down(md) {
     .ds-stepper__nav {
         overflow-x: auto;
+    }
+
+    .ds-stepper[data-layout="rail"] {
+        grid-template-columns: minmax(0, 1fr);
     }
 }

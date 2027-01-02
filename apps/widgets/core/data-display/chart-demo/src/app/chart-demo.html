@@ -1,5 +1,4 @@
 <app-widget-content>
-
     <div class="chart-demo__layout" data-test="chart-demo-layout">
         <div class="chart-demo__toolbar" data-test="chart-demo-toolbar">
             <ds-select
@@ -11,6 +10,15 @@
                 (changed)="onModeChanged($event)"
                 data-test="chart-demo-mode-select"
             />
+            <ds-button
+                size="sm"
+                variant="secondary"
+                data-test="chart-demo-schedule-report"
+                [disabled]="store.loading()"
+                (clicked)="reportOpen.set(true)"
+            >
+                Schedule report
+            </ds-button>
         </div>
 
         @if (store.error(); as error) {
@@ -35,6 +43,14 @@
         <p class="chart-demo__selection" data-test="chart-demo-dialog-context">
             {{ label }}
         </p>
+        } @if (reportMessage(); as message) {
+        <ds-banner
+            tone="success"
+            role="status"
+            data-test="chart-demo-report-message"
+        >
+            {{ message }}
+        </ds-banner>
         } @if (selectedPoint(); as selection) {
         <p class="chart-demo__selection" data-test="chart-demo-selection">
             Selected {{ selection.pointName }} ({{ selection.seriesName }}): {{
@@ -54,4 +70,14 @@
             } }
         </div>
     </div>
+
+    @if (reportOpen()) {
+    <app-chart-demo-schedule-report-dialog
+        [mode]="store.mode()"
+        [context]="dialogContext()"
+        [quoteSymbols]="quoteSymbols()"
+        (saved)="onReportSaved($event)"
+        (closed)="reportOpen.set(false)"
+    />
+    }
 </app-widget-content>
