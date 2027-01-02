@@ -104,7 +104,7 @@ Action-column clicks and clicks while editing are ignored so inline editing and 
 Failure results surface through `host().onAction({ type: "notify", message: result.reason })`.
 `chart-demo` reads `host().dialog?.context` to label and scope its chart presentation and falls back to its normal full dataset when no dialog context is present.
 
-`core-chat` opens `core-doc-viewer` when a citation source is activated.
+`ai-chat-demo` opens `core-doc-viewer` when a citation source is activated.
 It validates that the source URL is `http` or `https` and within the 2048 character context bound, then passes `url`, `title`, and optional `kind` as context.
 `core-doc-viewer` renders a PDF or website frame, validates the URL again, and shows empty or invalid states when context is missing or unsafe.
 

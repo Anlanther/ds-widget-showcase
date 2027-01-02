@@ -74,10 +74,10 @@ test("mock publisher writes manifest, proposed descriptor and staged assets with
         const buildRoot = path.join(tempRoot, "build");
         const outputRoot = path.join(tempRoot, "output");
         const widgetTypes = [
+            "ai-chat-demo",
             "chart-demo",
             "config-chart",
             "config-grid",
-            "core-chat",
             "core-doc-viewer",
             "core-filter",
             "grid-demo",
@@ -96,6 +96,7 @@ test("mock publisher writes manifest, proposed descriptor and staged assets with
                 ),
             ]),
         );
+        const aiChatDemoDirectory = buildDirectories["ai-chat-demo"];
         const creditRatingsDirectory = buildDirectories["chart-demo"];
         const securitySearchDirectory = buildDirectories["grid-demo"];
         const releasesBefore = snapshotDirectory(
@@ -194,11 +195,11 @@ test("mock publisher writes manifest, proposed descriptor and staged assets with
         assert.equal(descriptor.widgets.length, 11);
         assert.equal(
             descriptor.widgets[0].digest,
-            computeDirectoryDigest(creditRatingsDirectory),
+            computeDirectoryDigest(aiChatDemoDirectory),
         );
         assert.equal(
             descriptor.widgets[0].remoteEntry,
-            "https://widgets.mock.invalid/widgets/mock/showcase-examples/chart-demo/2.0.0-mock.9/remoteEntry.js",
+            "https://widgets.mock.invalid/widgets/mock/showcase-examples/ai-chat-demo/2.0.0-mock.9/remoteEntry.js",
         );
 
         const summary = formatDeployedProjectSummary(result);

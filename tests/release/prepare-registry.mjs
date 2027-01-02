@@ -14,7 +14,7 @@ const WIDGET_PROJECTS = [
     "widgets-showcase-console",
     "widgets-grid-demo",
     "widgets-core-filter",
-    "widgets-core-chat",
+    "widgets-ai-chat-demo",
     "widgets-chart-demo",
     "widgets-core-doc-viewer",
 ];

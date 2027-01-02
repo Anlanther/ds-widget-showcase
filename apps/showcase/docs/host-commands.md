@@ -63,7 +63,7 @@ The shared app catalog seeds per-workspace definitions with workspace keys, labe
 
 - `widget-showcase-interactions` workspace: places `showcase-console`, `send-message`, `receive-message`, and `message-logger`.
 - `typical-dashboard` workspace: places `core-filter`, `grid-demo`, and `chart-demo`.
-- `ai-demo` workspace: places `core-chat` and `core-doc-viewer`.
+- `ai-demo` workspace: places `ai-chat-demo` and `core-doc-viewer`.
 
 Seeded catalog workspaces use IDs of the form `app:<appId>:<workspaceKey>`, for example `app:core-dashboard:typical-dashboard`.
 Admins can add, edit, or delete workspaces in the catalog, and host app targets reflect the updated catalog workspaces.

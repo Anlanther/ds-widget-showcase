@@ -36,7 +36,7 @@ See `libs/widget-kit/instrument/docs/index.md`.
 | `showcase-console`   | `apps/widgets/core/diagnostics/showcase-console`                          | `widgets-showcase-console`   | `widgets_showcase_console`   | 4204 |
 | `core-grid`          | `apps/widgets/core/data-display/core-grid`                                | `widgets-core-grid`          | `widgets_core_grid`          | 4205 |
 | `core-filter`        | `apps/widgets/core/data-discovery/core-filter`                            | `widgets-core-filter`        | `widgets_core_filter`        | 4206 |
-| `core-chat`          | `apps/widgets/core/collaboration/core-chat`                               | `widgets-core-chat`          | `widgets_core_chat`          | 4207 |
+| `ai-chat-demo`          | `apps/widgets/core/collaboration/ai-chat-demo`                               | `widgets-ai-chat-demo`          | `widgets_ai_chat_demo`          | 4207 |
 | `chart-demo`         | `apps/widgets/core/data-display/chart-demo`                               | `widgets-chart-demo`         | `widgets_chart_demo`         | 4208 |
 | `security-search`    | `apps/widgets/investment-research/issuer-research/security-search`        | `widgets-security-search`    | `widgets_security_search`    | 4209 |
 | `credit-ratings`     | `apps/widgets/investment-research/issuer-research/credit-ratings`         | `widgets-credit-ratings`     | `widgets_credit_ratings`     | 4210 |
@@ -80,6 +80,13 @@ See `libs/widget-kit/instrument/docs/index.md`.
 - The shell toolbar Simulate query failure toggle forwards `OrderQueryOptions.simulateFailure` to `OrderService.listOrders()` and `listOrdersPage()` so the editable orders error banner and server query error banner can be exercised with Retry recovery.
 - The seeded `core-dashboard` `typical-dashboard` workspace places `chart-demo` beside `core-filter` and `grid-demo`.
 - Storybook files live under `apps/widgets/core/data-display/core-grid/storybook/`; `core-grid.stories.ts` exposes global autodocs, the resizable widget frame story with pixel size and `cols`/`rows` controls, the window frame story, compact, collapsed, manageable, and mobile viewport stories, the required loading, mock data, and error stories, `mocks/` supplies concept-split story args, spies, fixtures, providers, and play helpers, `docs/` supplies the section-split widget documentation, and `core-grid.docs.ts` supplies the component inventories.
+
+### AI Chat Demo
+
+- Chat widget at `apps/widgets/core/collaboration/ai-chat-demo` with widget type `ai-chat-demo`, Nx project `widgets-ai-chat-demo`, container `widgets_ai_chat_demo`, and port `4207`.
+- Assistant reasoning streams through `reasoning-delta` events into `WkChatMessage.reasoning` and renders through shared `WkMessageThinking` from `@widget-kit/chat`; the thinking disclosure stays expanded while the message is streaming and auto-collapses when streaming completes.
+- Widget-local Playwright coverage lives in `apps/widgets/core/collaboration/ai-chat-demo/tests/ai-chat-demo.spec.ts` with readiness and locator helpers in `tests/ai-chat-demo.helpers.ts`; it runs with `npx nx run widgets-ai-chat-demo:e2e`.
+- Storybook files live under `apps/widgets/core/collaboration/ai-chat-demo/storybook/`; `ai-chat-demo.stories.ts` exposes the widget through `WidgetStoryHost`, and `ai-chat-demo.docs.ts` supplies the design system and custom component inventories.
 
 ### Chart Demo
 

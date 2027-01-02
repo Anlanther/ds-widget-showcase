@@ -9,5 +9,6 @@ export * from "./lib/markdown/markdown.service";
 export * from "./lib/markdown/wk-markdown";
 export * from "./lib/message-actions/wk-message-actions";
 export * from "./lib/message-list/wk-message-list";
+export * from "./lib/message-thinking/wk-message-thinking";
 export * from "./lib/scroll-to-bottom/wk-scroll-to-bottom";
 export * from "./lib/source-list/wk-source-list";

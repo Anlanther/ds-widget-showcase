@@ -18,7 +18,7 @@ The table is ordered by dev server port, matching the generated development mani
 | Showcase Console | `showcase-console` | `widgets-showcase-console` | `core` | `showcase-examples` | `diagnostics`    | `widgets_showcase_console` | `4204`          | `core/diagnostics/showcase-console` |
 | Grid Demo        | `grid-demo`        | `widgets-grid-demo`        | `core` | `showcase-examples` | `data-display`   | `widgets_grid_demo`        | `4205`          | `core/data-display/grid-demo`       |
 | Core Filter      | `core-filter`      | `widgets-core-filter`      | `core` | `showcase-examples` | `data-discovery` | `widgets_core_filter`      | `4206`          | `core/data-discovery/core-filter`   |
-| Core Chat        | `core-chat`        | `widgets-core-chat`        | `core` | `showcase-examples` | `collaboration`  | `widgets_core_chat`        | `4207`          | `core/collaboration/core-chat`      |
+| AI Chat Demo        | `ai-chat-demo`        | `widgets-ai-chat-demo`        | `core` | `showcase-examples` | `collaboration`  | `widgets_ai_chat_demo`        | `4207`          | `core/collaboration/ai-chat-demo`      |
 | Chart Demo       | `chart-demo`       | `widgets-chart-demo`       | `core` | `showcase-examples` | `data-display`   | `widgets_chart_demo`       | `4208`          | `core/data-display/chart-demo`      |
 | Config Grid      | `config-grid`      | `widgets-config-grid`      | `core` | `showcase-examples` | `data-display`   | `widgets_config_grid`      | `4209`          | `core/data-display/config-grid`     |
 | Config Chart     | `config-chart`     | `widgets-config-chart`     | `core` | `showcase-examples` | `data-display`   | `widgets_config_chart`     | `4210`          | `core/data-display/config-chart`    |

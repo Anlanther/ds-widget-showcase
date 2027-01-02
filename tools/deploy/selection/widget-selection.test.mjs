@@ -7,10 +7,10 @@ import {
 } from "./widget-selection.mjs";
 
 const ALL_CORE_WIDGETS = [
+    "ai-chat-demo",
     "chart-demo",
     "config-chart",
     "config-grid",
-    "core-chat",
     "core-doc-viewer",
     "core-filter",
     "grid-demo",
@@ -203,14 +203,14 @@ test("groups selected widgets into per-project matrix entries", () => {
         ALL_CORE_WIDGETS,
     );
     assert.deepEqual(projects[0].widgets[0], {
-        widgetType: "chart-demo",
-        widgetName: "chart-demo",
-        nxProjectName: "widgets-chart-demo",
-        container: "widgets_chart_demo",
-        widgetGroup: "data-display",
+        widgetType: "ai-chat-demo",
+        widgetName: "ai-chat-demo",
+        nxProjectName: "widgets-ai-chat-demo",
+        container: "widgets_ai_chat_demo",
+        widgetGroup: "collaboration",
         domainId: "core",
-        sourceDirectory: "apps/widgets/core/data-display/chart-demo",
-        buildOutputPath: "dist/apps/widgets/chart-demo/browser",
+        sourceDirectory: "apps/widgets/core/collaboration/ai-chat-demo",
+        buildOutputPath: "dist/apps/widgets/ai-chat-demo/browser",
         version: "1.4.0",
         proposedReleaseId: "showcase-examples-1.4.0",
     });

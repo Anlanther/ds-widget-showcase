@@ -29,6 +29,7 @@ const CORE_DOC_VIEWER_PDF_STORY_ID =
 
 const WIDGET_KIT_STORY_TITLES = [
     "Widget Kit/Chat/Message List",
+    "Widget Kit/Chat/Message Thinking",
     "Widget Kit/Chat/Date Divider",
     "Widget Kit/Chart/Chart",
     "Widget Kit/Grid/Status Cell",
@@ -37,7 +38,7 @@ const WIDGET_KIT_STORY_TITLES = [
 
 const WIDGET_STORY_TITLES = [
     GRID_DEMO_STORY_TITLE,
-    "Widgets/Core/Collaboration/Core Chat",
+    "Widgets/Core/Collaboration/AI Chat Demo",
     "Widgets/Core/Data Discovery/Core Filter",
     "Widgets/Core/Data Display/Chart Demo",
     "Widgets/Core/Data Display/Config Chart",
@@ -119,7 +120,7 @@ const ADDITIONAL_WIDGET_STORY_NAMES: Readonly<
     Record<string, readonly string[]>
 > = {
     [GRID_DEMO_STORY_TITLE]: ["Loading Action", "Action Error"],
-    "Widgets/Core/Collaboration/Core Chat": ["Loading Action", "Action Error"],
+    "Widgets/Core/Collaboration/AI Chat Demo": ["Loading Action", "Action Error"],
     "Widgets/Core/Diagnostics/Showcase Console": ["Action Error"],
 };
 

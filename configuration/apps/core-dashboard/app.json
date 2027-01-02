@@ -39,7 +39,7 @@
             "label": "AI Demo",
             "icon": "sparkles",
             "description": "Stream an assistant conversation beside a document viewer.",
-            "widgetTypes": ["core-chat", "core-doc-viewer"]
+            "widgetTypes": ["ai-chat-demo", "core-doc-viewer"]
         }
     ]
 }

@@ -65,7 +65,7 @@ graph TD
 - `@design-system/pickers` and `@design-system/pipes` also depend on `@date-service/date-service` for date parsing, arithmetic, formatting, and template date formatting.
 - `@design-system/styles` is framework-agnostic and consumed through Sass include paths rather than TypeScript imports, so it does not alter the runtime dependency graph or Module Federation shared config.
 - Widget composition layers such as `@widget-kit/<domain>` (grid, chart, chat, and instrument families) and `@widget-frame/widget-frame` consume these packages without changing the design system dependency direction; see [shared-widget-components.md](./shared-widget-components.md) for widget-kit registration and placement.
-- Chat UI composition follows the same split: generic primitives (`ds-message-bubble`, `ds-typing-indicator`, `ds-composer`, `ds-chip`, `ds-citation-chip`, `ds-avatar`, `ds-banner`, `ds-expansion-panel`) stay in the design system, while the message list, source list, message actions, markdown rendering, conversation list, and attachment list live in `@widget-kit/chat`.
+- Chat UI composition follows the same split: generic primitives (`ds-message-bubble`, `ds-typing-indicator`, `ds-composer`, `ds-chip`, `ds-citation-chip`, `ds-avatar`, `ds-banner`, `ds-expansion-panel`) stay in the design system, while the message list, thinking disclosure, source list, message actions, markdown rendering, conversation list, and attachment list live in `@widget-kit/chat`.
 
 ## Choosing tabs, buttons, and toggles
 

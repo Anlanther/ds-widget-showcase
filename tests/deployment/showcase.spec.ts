@@ -106,7 +106,7 @@ test.describe("showcase deployment artifact", () => {
             });
             await page.getByTestId("wsidebar-nav-ai-demo").click();
             await expect(
-                page.locator('[data-test="core-chat-root"]:visible'),
+                page.locator('[data-test="aichat-root"]:visible'),
             ).toBeVisible({ timeout: 30000 });
             await expect(
                 page.locator('[data-test="core-doc-viewer-root"]:visible'),

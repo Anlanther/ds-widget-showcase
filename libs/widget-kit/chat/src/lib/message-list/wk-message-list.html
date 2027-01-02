@@ -35,14 +35,12 @@
 
                 <div class="wk-message-list__body">
                     @if (message.reasoning) {
-                    <ds-expansion-panel
-                        title="Reasoning"
-                        icon="sparkles"
-                        variant="flat"
-                        size="sm"
-                    >
-                        <wk-markdown [content]="message.reasoning ?? ''" />
-                    </ds-expansion-panel>
+                    <wk-message-thinking
+                        [thinking]="message.reasoning ?? ''"
+                        [streaming]="message.status === 'streaming'"
+                        [label]="thinkingLabel()"
+                        [testId]="'wkchat-thinking-' + message.id"
+                    />
                     } @if (message.toolCalls && message.toolCalls.length > 0) {
                     @for (tool of message.toolCalls; track tool.id) {
                     <ds-expansion-panel

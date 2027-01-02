@@ -165,7 +165,7 @@
             "supportedConsumers": ["showcase-examples"],
             "compatibilityWindow": "Two minor releases",
             "consumerValidation": [
-                "npx nx run-many -t lint,build -p widget-kit-chat,chat-service,widgets-core-chat,showcase --skip-nx-cache"
+                "npx nx run-many -t lint,build -p widget-kit-chat,chat-service,widgets-ai-chat-demo,showcase --skip-nx-cache"
             ],
             "consumerSuites": []
         },

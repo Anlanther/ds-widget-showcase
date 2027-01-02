@@ -35,6 +35,7 @@ import { WkAttachmentList } from "../attachment-list/wk-attachment-list";
 import { WkDateDivider } from "../date-divider/wk-date-divider";
 import { WkMarkdown } from "../markdown/wk-markdown";
 import { WkMessageActions } from "../message-actions/wk-message-actions";
+import { WkMessageThinking } from "../message-thinking/wk-message-thinking";
 import { WkScrollToBottom } from "../scroll-to-bottom/wk-scroll-to-bottom";
 import { WkSourceList } from "../source-list/wk-source-list";
 
@@ -55,6 +56,7 @@ import { WkSourceList } from "../source-list/wk-source-list";
         WkDateDivider,
         WkMarkdown,
         WkMessageActions,
+        WkMessageThinking,
         WkScrollToBottom,
         WkSourceList,
     ],
@@ -76,6 +78,7 @@ export class WkMessageList {
     readonly userName = input<string>("You");
     readonly logLabel = input<string>("Conversation");
     readonly typingLabel = input<string>("Assistant is typing");
+    readonly thinkingLabel = input<string>("Thinking");
     readonly retryLabel = input<string>("Retry");
     readonly openSourceLabel = input<string>("Open source");
     readonly emptyLabel = input<string>("No messages yet");

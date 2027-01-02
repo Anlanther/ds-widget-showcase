@@ -31,7 +31,7 @@ Models exported from `@chat-service/chat-service`:
 ## Fixture keywords
 
 - `code` - streams a markdown reply containing a fenced TypeScript block.
-- `tools` - streams reasoning deltas, a tool start and result, a PDF source with preview metadata, and a text reply.
+- `tool` or `tools` - streams reasoning deltas, a tool start and result, a PDF source with preview metadata, and a text reply.
 - `source` - adds a PDF source and a website source with preview metadata before the reply.
 - `error` - emits a partial reply and then an `error` event without `done`.
 - anything else - streams a short markdown reply that references any attachments in the request.
