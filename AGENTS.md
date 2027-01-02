@@ -9,21 +9,19 @@ These are common instructions for agents used in this project.
 - Render diagrams in Markdown documents as `mermaid` code blocks instead of ASCII or text art.
 - When writing commit messages, NEVER auto-add your agent name as co-author.
 - Never manually modify CHANGELOG.md files or any files that are marked as auto-generated.
-- When editing a file that exceeds 500 lines, review the whole file and refactor it into smaller, cohesive modules. Apply SOLID principles and favor composability when deciding where to split.
 
 ## Technical Decisions
 
 - When making technical decisions, do not give much weight to development cost. Instead, prefer quality, simplicity, robustness, scalability, and long term maintainability.
+- When substantially rewriting a file, or when a change would push a file past 500 lines, split it into smaller, cohesive modules and favor composability and SOLID principles when deciding where to split.
+- When an unrelated small edit touches a legacy file over 500 lines, flag the split as a follow-up instead of performing a large refactor in the same change.
 
 ## Testing and Engineering Quality
 
 - For bug fixes, start by reproducing the bug in a Playwright E2E test that matches how a user hits it.
 - When testing a product end to end, inspect the UI critically and fix visible inconsistencies you encounter, even when they are unrelated to the current task.
 - Fix failing lint, failing tests, and flaky tests you encounter, even when they are unrelated to the current task.
-- Suite selection is registry-driven: register every root spec in the owning project record's `e2eSuites`, run `npm run test:e2e:plan` to see affected suites, and run `npm run test:e2e:affected` instead of guessing spec paths.
-- Run `npx nx run projects:check`, `npx nx run interop:check-docs`, `npx nx run ports:check`, and `npm run test:visual -- tests/interop/interop.spec.ts` when changing ownership records, interop contracts, seeded apps, release fixtures, or shared widgets.
-- After validating an app, workspace, widget, shared package, service or tooling change, load `showcase-rubric`, resolve blockers, and include its dimension scores, blockers and core or owner requests in the final report.
-- Run `npm run storybook:docs:check` when changing design system stories, widget stories, widget Storybook docs, or widget docs markdown.
+- Never guess spec paths: register every root spec in the owning project record's `e2eSuites`, then select and run affected suites with `npm run test:e2e:plan` and `npm run test:e2e:affected`.
 
 ## Devcontainer and Networked Commands
 
@@ -47,6 +45,7 @@ These are common instructions for agents used in this project.
 - Read `docs/repository-structure.md` for directory responsibilities, `docs/team-boundaries.md` for ownership and team boundaries, `docs/platform-architecture.md` for how the host, widgets and releases work together, and `configuration/docs/domain-onboarding.md` for placement rules, onboarding steps and pending onboarding before changing workspace-wide structure or onboarding a domain.
 - Non-core teams never edit core-owned paths; they raise core requests through `showcase-rubric`, and approved host changes are implemented through `showcase-host-manager`.
 - Use the docs index instead of scanning the repo; do not open documents whose `Read when` entry does not match the task.
+- Keep this file to always-on guidance: add topic rules to `.github/instructions/<topic>-instructions.md` and route them from the topic table instead of adding bullets here.
 - Read every matching topic owner before editing; load skills named in the table with the `skill` tool:
 
 | Topic                                                                                                         | Read first                                                                                                                                                                                                                                                                          |
@@ -57,6 +56,7 @@ These are common instructions for agents used in this project.
 | Styling and accents                                                                                           | `.github/instructions/styling-instructions.md`, ADR 0002                                                                                                                                                                                                                            |
 | Mobile and touch                                                                                              | `.github/instructions/mobile-instructions.md`, ADR 0006                                                                                                                                                                                                                             |
 | Test IDs and Playwright locators                                                                              | `.github/instructions/test-ids-instructions.md`                                                                                                                                                                                                                                     |
+| Testing, E2E suites and validation commands by change type                                                    | `docs/testing.md`, `showcase-rubric`                                                                                                                                                                                                                                                |
 | Storybook                                                                                                     | `.github/instructions/storybook-instructions.md`, `docs/storybook.md`                                                                                                                                                                                                               |
 | Charts                                                                                                        | `.github/instructions/charts-instructions.md`, `chart-manager`                                                                                                                                                                                                                      |
 | Interop, app channels, host commands, widget dialogs                                                          | `.github/instructions/interop-instructions.md`, `interop-manager`, ADR 0012                                                                                                                                                                                                         |
@@ -69,7 +69,7 @@ These are common instructions for agents used in this project.
 | Shared widget-kit packages                                                                                    | `widget-kit-manager`, `docs/shared-widget-components.md`                                                                                                                                                                                                                            |
 | Releases, deployments, workflows                                                                              | `release-manager`, `configuration/docs/widget-release-model.md`, `docs/workflows.md`                                                                                                                                                                                                |
 | Shared catalog, app categories, state ownership                                                               | `state-management`, ADR 0007, ADR 0008                                                                                                                                                                                                                                              |
-| Design system components, tokens, placement, stories                                                          | `docs/design-system.md` (authoritative package map and dependency graph; cite it for placement decisions and update it when package responsibilities or the dependency graph change), `ds-manager`                                                                                  |
+| Design system components, tokens, placement, stories                                                          | `docs/design-system.md` (authoritative package map and dependency graph; update it with package or dependency-graph changes), `ds-manager`                                                                                                                                          |
 
 - Components must consume backend access decisions and platform capabilities instead of hardcoded role or group names, and UI filtering is not a security boundary; load `access-manager` when changing access levels, policies, personas, roles or capabilities.
 - Before editing code or docs, load every matching skill with the `skill` tool and read its `references/` files only when its `Read when` table says they apply; do not read `.agents/skills/*/SKILL.md` directly when the `skill` tool is available.
