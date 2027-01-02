@@ -4,20 +4,25 @@
     display: block;
 }
 
-.core-filter-snapshots {
+.wk-saved-views {
     width: 100%;
 }
 
-.core-filter-snapshots__select {
+.wk-saved-views__select {
     flex: 1 1 10rem;
     min-width: 0;
 }
 
-.core-filter-snapshots__dirty {
+.wk-saved-views__dirty {
     @include ds.muted-text(xs);
     margin-right: auto;
 }
 
-.core-filter-snapshots__hint {
+.wk-saved-views__hint {
     @include ds.muted-text(xs);
+}
+
+.wk-saved-views__dialog-actions {
+    display: flex;
+    gap: var(--ds-space-2);
 }

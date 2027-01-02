@@ -16,7 +16,10 @@ import type {
     WidgetHostInputs,
 } from "@shared-state/shared-state";
 import type { WidgetFrameVariant } from "@widget-frame/widget-frame";
-import { WidgetFrame } from "@widget-frame/widget-frame";
+import {
+    WidgetFrame,
+    WidgetHeaderSlotService,
+} from "@widget-frame/widget-frame";
 import { WidgetCatalog } from "../../../../core/federation/widget-catalog";
 import { WidgetUsageService } from "../../../../core/federation/widget-usage.service";
 import type { WorkspaceWidget } from "../../models/workbench.model";
@@ -33,6 +36,7 @@ export class RemoteWidget {
     private readonly loader = inject(RemoteWidgetLoader);
     private readonly catalog = inject(WidgetCatalog);
     private readonly usage = inject(WidgetUsageService);
+    private readonly headerSlots = inject(WidgetHeaderSlotService);
 
     readonly type = input.required<string>();
     readonly widget = input.required<WorkspaceWidget>();
@@ -83,6 +87,14 @@ export class RemoteWidget {
     protected readonly frameTitle = computed(
         () => this.title() ?? this.widget().metadata.name,
     );
+    protected readonly headerTemplate = computed(() => {
+        const widget = this.widget();
+        return this.headerSlots.template({
+            appId: this.appId(),
+            workspaceId: this.workspaceId(),
+            widgetId: widget.metadata.uuid,
+        });
+    });
 
     protected readonly loadedComponent = resource({
         params: () => this.type(),

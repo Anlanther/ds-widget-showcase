@@ -13,7 +13,7 @@ export const CORE_FILTER_METADATA: WidgetMetadata = {
     defaultRows: 5,
     publishes: ["message.info"],
     subscribes: [],
-    hostContractRange: "^2.1.0",
+    hostContractRange: "^2.2.0",
     requiredSingletons: {
         "@angular/core": "~22.3.0",
         rxjs: "~7.8.0",

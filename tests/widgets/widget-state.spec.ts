@@ -116,10 +116,13 @@ test.describe("persisted widget state", () => {
         await expect(page.getByTestId("wframe-loading")).toHaveCount(0);
 
         const filterWidget = page.locator('[data-test="cfilter-root"]:visible');
+        const filterHeader = page.locator(
+            '[data-test="wframe-widget-header"]:visible',
+        );
         await expect(filterWidget).toHaveCount(1);
         await expect(filterWidget).toBeVisible();
 
-        await filterWidget
+        await filterHeader
             .getByTestId("cfilter-add")
             .getByRole("combobox")
             .click();
@@ -149,7 +152,7 @@ test.describe("persisted widget state", () => {
             )
             .toContain("Canada");
 
-        await filterWidget.getByTestId("cfilter-layout-horizontal").click();
+        await filterHeader.getByTestId("cfilter-layout-horizontal").click();
         await expect(
             filterWidget.getByTestId("cfilter-tile-country"),
         ).toBeVisible();
@@ -182,7 +185,7 @@ test.describe("persisted widget state", () => {
         ).toBeVisible();
 
         await page
-            .locator('[data-test="cfilter-root"]:visible')
+            .locator('[data-test="wframe-widget-header"]:visible')
             .getByTestId("cfilter-clear-all")
             .locator("button")
             .click();
@@ -218,8 +221,11 @@ test.describe("persisted widget state", () => {
         await expect(page.getByTestId("wframe-loading")).toHaveCount(0);
 
         const filterWidget = page.locator('[data-test="cfilter-root"]:visible');
+        const filterHeader = page.locator(
+            '[data-test="wframe-widget-header"]:visible',
+        );
         await expect(filterWidget).toHaveCount(1);
-        await filterWidget
+        await filterHeader
             .getByTestId("cfilter-snapshot-save")
             .locator("button")
             .click();
@@ -253,7 +259,7 @@ test.describe("persisted widget state", () => {
         await expect(page.getByTestId("core-grid-root")).toBeVisible();
         await expect(
             page
-                .locator('[data-test="cfilter-root"]:visible')
+                .locator('[data-test="wframe-widget-header"]:visible')
                 .getByTestId("cfilter-snapshot-select")
                 .getByRole("combobox"),
         ).toContainText("Persisted set");

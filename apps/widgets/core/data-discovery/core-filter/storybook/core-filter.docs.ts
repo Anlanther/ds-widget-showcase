@@ -66,6 +66,16 @@ export const DESIGN_SYSTEM_COMPONENTS: readonly DesignSystemComponentDoc[] = [
     },
     {
         packageName: "@design-system/layout",
+        className: "DsAutoGrid",
+        selector: "ds-auto-grid",
+    },
+    {
+        packageName: "@design-system/layout",
+        className: "DsAutoGridItem",
+        selector: "ds-auto-grid-item",
+    },
+    {
+        packageName: "@design-system/layout",
         className: "DsInline",
         selector: "ds-inline",
     },
@@ -78,21 +88,6 @@ export const DESIGN_SYSTEM_COMPONENTS: readonly DesignSystemComponentDoc[] = [
         packageName: "@design-system/pickers",
         className: "DsDatepicker",
         selector: "ds-datepicker",
-    },
-    {
-        packageName: "@design-system/overlays",
-        className: "DsDialog",
-        selector: "ds-dialog",
-    },
-    {
-        packageName: "@design-system/overlays",
-        className: "DsDialogFooter",
-        selector: "[dsDialogFooter]",
-    },
-    {
-        packageName: "@design-system/forms",
-        className: "DsInput",
-        selector: "ds-input",
     },
 ];
 
@@ -162,10 +157,10 @@ export const CUSTOM_COMPONENTS: readonly CustomComponentDoc[] = [
             "Rating toggle filter child component for A, B, and C ratings.",
     },
     {
-        name: "CoreFilterSnapshots",
-        path: "apps/widgets/core/data-discovery/core-filter/src/app/components/snapshot-controls/snapshot-controls.ts",
+        name: "WkSavedViews",
+        path: "libs/widget-kit/saved-views/src/lib/saved-views/wk-saved-views.ts",
         purpose:
-            "Snapshot selector and actions with create, delete, and dirty-switch confirmation dialogs.",
+            "Shared saved-view selector, actions, and create, delete, and dirty-switch confirmation dialogs used by the filter header.",
     },
     {
         name: "core-filter-state, core-filter-snapshots, and core-filter-broadcast helpers",

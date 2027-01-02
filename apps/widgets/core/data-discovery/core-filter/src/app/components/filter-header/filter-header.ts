@@ -1,8 +1,5 @@
 import { Component, computed, inject, input, signal } from "@angular/core";
-import {
-    DsButtonToggleGroup,
-    DsSelect,
-} from "@design-system/forms";
+import { DsButtonToggleGroup, DsSelect } from "@design-system/forms";
 import type {
     DsButtonToggleOption,
     DsButtonToggleValue,
@@ -11,21 +8,19 @@ import type {
 import { DsInline } from "@design-system/layout";
 import { DsButton } from "@design-system/ui";
 import type { WidgetFeatureAccess } from "@shared-state/shared-state";
+import { WkSavedViews } from "@widget-kit/saved-views";
 import { CORE_FILTER_COPY } from "../../constants/core-filter.constants";
 import { isCoreFilterKey } from "../../constants/core-filter-keys.constants";
 import { CORE_FILTER_LAYOUT_COPY } from "../../constants/core-filter-layout.constants";
+import {
+    CORE_FILTER_SNAPSHOT_COPY,
+    CORE_FILTER_SNAPSHOT_NAME_MAX_LENGTH,
+} from "../../constants/core-filter-snapshots.constants";
 import { CoreFilterStore } from "../../state/core-filter.store";
-import { CoreFilterSnapshots } from "../snapshot-controls/snapshot-controls";
 
 @Component({
     selector: "app-core-filter-header",
-    imports: [
-        DsButton,
-        DsButtonToggleGroup,
-        DsInline,
-        DsSelect,
-        CoreFilterSnapshots,
-    ],
+    imports: [DsButton, DsButtonToggleGroup, DsInline, DsSelect, WkSavedViews],
     templateUrl: "./filter-header.html",
     styleUrl: "./filter-header.scss",
     host: {
@@ -39,6 +34,11 @@ export class CoreFilterHeader {
     protected readonly store = inject(CoreFilterStore);
     protected readonly copy = CORE_FILTER_COPY;
     protected readonly layoutCopy = CORE_FILTER_LAYOUT_COPY;
+    protected readonly snapshotCopy = CORE_FILTER_SNAPSHOT_COPY;
+    protected readonly snapshotNameMaxLength =
+        CORE_FILTER_SNAPSHOT_NAME_MAX_LENGTH;
+    protected readonly snapshotTestIdPrefix = "cfilter-snapshot";
+    protected readonly snapshotDefaultNamePrefix = "Snapshot";
     protected readonly layoutOptions: readonly DsButtonToggleOption[] = [
         {
             value: "vertical",

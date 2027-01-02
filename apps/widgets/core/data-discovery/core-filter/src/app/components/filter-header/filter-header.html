@@ -1,14 +1,18 @@
 <ds-inline class="cfilter-header" [gap]="2" align="end" [wrap]="true">
     @if (canShowSnapshots()) {
-    <app-core-filter-snapshots
+    <wk-saved-views
         class="cfilter-header__snapshots"
-        [snapshots]="store.snapshots()"
-        [activeSnapshotId]="store.activeSnapshotId()"
+        [testIdPrefix]="snapshotTestIdPrefix"
+        [views]="store.snapshots()"
+        [activeViewId]="store.activeSnapshotId()"
         [dirty]="store.isActiveSnapshotDirty()"
         [canCreate]="snapshotFeature().create"
         [canUpdate]="snapshotFeature().update"
         [canDelete]="snapshotFeature().delete"
         [atLimit]="!store.hasSnapshotCapacity()"
+        [copy]="snapshotCopy"
+        [nameMaxLength]="snapshotNameMaxLength"
+        [defaultNamePrefix]="snapshotDefaultNamePrefix"
         (create)="onCreateSnapshot($event)"
         (update)="onUpdateSnapshot()"
         (remove)="onDeleteSnapshot($event)"

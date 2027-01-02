@@ -266,7 +266,7 @@ test.describe("core filter widget", () => {
         });
         expect(
             await page
-                .getByTestId("wcontent-header")
+                .getByTestId("wframe-widget-header")
                 .getByTestId("cfilter-add")
                 .isVisible(),
         ).toBe(true);

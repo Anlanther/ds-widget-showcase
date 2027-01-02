@@ -1,0 +1,22 @@
+@use "index" as ds;
+
+:host {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    flex: var(--ds-auto-grid-item-grow, 1) 1
+        var(--ds-auto-grid-item-min, calc(var(--ds-size-base) * 12));
+    min-width: min(
+        100%,
+        var(--ds-auto-grid-item-min, calc(var(--ds-size-base) * 12))
+    );
+    max-width: var(--ds-auto-grid-item-max, none);
+    min-height: 0;
+}
+
+@include ds.container-query-down(ds-auto-grid, sm) {
+    :host([data-stack="true"]) {
+        flex-basis: 100%;
+        max-width: none;
+    }
+}

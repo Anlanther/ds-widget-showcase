@@ -1,6 +1,6 @@
 {
     "schemaVersion": 1,
-    "hostContractVersion": "2.1.0",
+    "hostContractVersion": "2.2.0",
     "singletons": {
         "@angular/core": "22.3.4",
         "@angular/common": "22.3.4",

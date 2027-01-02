@@ -14,7 +14,7 @@ All helpers emit semantic `--ds-*` custom properties from `@design-system/tokens
 - `scss/_layout.scss` provides stack, inline, button reset, and interactive item mixins.
 - `scss/_motion.scss` provides token-driven transitions with reduced-motion handling.
 - `scss/_density.scss` provides the `size($multiplier)` function.
-- `scss/_breakpoints.scss` provides the shared breakpoint map, breakpoint mixins, and `pointer-coarse` and `hover-capable` media mixins.
+- `scss/_breakpoints.scss` provides the shared breakpoint map, breakpoint and container-query mixins, and `pointer-coarse` and `hover-capable` media mixins.
 - `scss/_interaction.scss` provides touch target, touch hit-area, and mobile form text mixins.
 - `scss/_viewport.scss` provides safe-area offset and padding mixins.
 - `scss/_a11y.scss` provides visually hidden helpers.
@@ -72,6 +72,7 @@ Global application stylesheets include the shared base reset instead of repeatin
 | `transition($properties...)`, `reduced-motion`                                                           | Token-driven transition declarations with automatic reduced-motion fallback, and a reduced-motion wrapper.                                             |
 | `size($multiplier)`                                                                                      | Density-relative dimension calculation based on `--ds-size-base`.                                                                                      |
 | `breakpoint-down($name)`, `breakpoint-up($name)`                                                         | Shared media query mixins for `sm` 520px, `md` 720px, and `lg` 900px breakpoints.                                                                      |
+| `container-query-down($container, $name)`, `container-query-up($container, $name)`                       | Named container-query mixins using the same shared breakpoint values, so widgets and cards can respond to their own container width.                   |
 | `pointer-coarse`, `hover-capable`                                                                        | Shared media query mixins for touch pointers and hover-capable pointers.                                                                               |
 | `touch-target`, `touch-target-square`, `touch-hit-area`                                                  | Coarse-pointer minimum height, square minimum size, and centered invisible hit area using `--ds-touch-target-min`.                                     |
 | `form-text-size`                                                                                         | Minimum text-entry font size using `--ds-form-font-size-min` on coarse pointers and below `sm`.                                                        |

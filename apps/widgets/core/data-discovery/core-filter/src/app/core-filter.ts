@@ -1,4 +1,12 @@
-import { Component, computed, inject, input } from "@angular/core";
+import {
+    Component,
+    computed,
+    effect,
+    inject,
+    input,
+    viewChild,
+} from "@angular/core";
+import type { TemplateRef } from "@angular/core";
 import { DsButton, DsEmptyState } from "@design-system/ui";
 import { DEFAULT_WIDGET_FEATURE_ACCESS } from "@shared-state/shared-state";
 import type { WidgetFeatureAccess } from "@shared-state/shared-state";
@@ -16,7 +24,7 @@ import type { WidgetHostInputs } from "@shared-state/shared-state";
 import {
     WidgetContent,
     WidgetContentFooter,
-    WidgetContentHeader,
+    WidgetHeaderSlotService,
 } from "@widget-frame/widget-frame";
 import { CoreFilterHeader } from "./components/filter-header/filter-header";
 import { CoreFilterLayoutHorizontal } from "./components/filter-layout-horizontal/filter-layout-horizontal";
@@ -38,7 +46,6 @@ import { CoreFilterStore } from "./state/core-filter.store";
     imports: [
         WidgetContent,
         WidgetContentFooter,
-        WidgetContentHeader,
         DsButton,
         DsEmptyState,
         CoreFilterHeader,
@@ -58,6 +65,9 @@ export class CoreFilter {
     private readonly identity = widgetHostIdentity(this.host);
     private readonly sharedState = inject(SharedStateService);
     private readonly interop = injectInterop(this.identity);
+    private readonly headerSlots = inject(WidgetHeaderSlotService);
+    private readonly frameHeaderTemplate =
+        viewChild<TemplateRef<unknown>>("frameHeader");
 
     protected readonly store = inject(CoreFilterStore);
     protected readonly copy = CORE_FILTER_COPY;
@@ -114,6 +124,21 @@ export class CoreFilter {
                     }),
             },
         );
+        effect((onCleanup) => {
+            const template = this.frameHeaderTemplate();
+            if (!template) {
+                return;
+            }
+            const unregister = this.headerSlots.register(
+                {
+                    appId: this.identity.appId(),
+                    workspaceId: this.identity.workspaceId(),
+                    widgetId: this.identity.widgetId(),
+                },
+                template,
+            );
+            onCleanup(unregister);
+        });
     }
 
     protected broadcastFilters(): void {

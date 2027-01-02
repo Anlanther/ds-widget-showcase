@@ -18,6 +18,18 @@ $breakpoints: (
     }
 }
 
+@mixin container-query-down($container, $name) {
+    @container #{$container} (max-width: #{map.get($breakpoints, $name)}) {
+        @content;
+    }
+}
+
+@mixin container-query-up($container, $name) {
+    @container #{$container} (min-width: #{map.get($breakpoints, $name)}) {
+        @content;
+    }
+}
+
 @mixin pointer-coarse {
     @media (pointer: coarse) {
         @content;

@@ -1,6 +1,8 @@
-import { Component, input } from "@angular/core";
+import { Component, computed, inject, input } from "@angular/core";
 import type { WidgetMetadata } from "@shared-state/shared-state";
 import { WidgetFrame } from "./widget-frame";
+import { WidgetHeaderSlotService } from "./widget-header-slot";
+import type { WidgetHeaderSlotKey } from "./widget-header-slot";
 
 @Component({
     selector: "app-widget-preview-shell",
@@ -14,6 +16,7 @@ import { WidgetFrame } from "./widget-frame";
             [icon]="metadata().icon"
             [iconTone]="metadata().iconTone"
             [tags]="metadata().tags"
+            [headerTemplate]="headerTemplate()"
         >
             <ng-content />
         </app-widget-frame>
@@ -29,5 +32,13 @@ import { WidgetFrame } from "./widget-frame";
     `,
 })
 export class WidgetPreviewShell {
+    private readonly headerSlots = inject(WidgetHeaderSlotService);
+
     readonly metadata = input.required<WidgetMetadata>();
+    readonly headerSlotKey = input<WidgetHeaderSlotKey | undefined>(undefined);
+
+    protected readonly headerTemplate = computed(() => {
+        const key = this.headerSlotKey();
+        return key ? this.headerSlots.template(key) : undefined;
+    });
 }

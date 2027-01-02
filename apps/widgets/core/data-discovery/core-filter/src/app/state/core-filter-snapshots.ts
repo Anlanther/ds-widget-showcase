@@ -3,6 +3,13 @@ import {
     CORE_FILTER_SNAPSHOT_NAME_MAX_LENGTH,
 } from "../constants/core-filter-snapshots.constants";
 import {
+    defaultWkSavedViewName,
+    normalizeWkSavedViewName,
+    validateWkSavedViewCreation,
+    validateWkSavedViewName,
+} from "@widget-kit/saved-views";
+import type { WkSavedViewNameError } from "@widget-kit/saved-views";
+import {
     cloneCoreFilterSnapshot,
     cloneCoreFilterSnapshotsState,
 } from "../models/core-filter-snapshot.model";
@@ -13,8 +20,12 @@ import type {
 import { cloneCoreSavedFilters } from "./core-filter-state";
 import type { CoreSavedFilters } from "../models/core-filter-option.model";
 
-export type CoreFilterSnapshotNameError =
-    "required" | "tooLong" | "duplicate" | "limit";
+export type CoreFilterSnapshotNameError = WkSavedViewNameError;
+
+const CORE_FILTER_SNAPSHOT_LIMITS = {
+    maxViews: CORE_FILTER_SNAPSHOT_LIMIT,
+    nameMaxLength: CORE_FILTER_SNAPSHOT_NAME_MAX_LENGTH,
+} as const;
 
 export interface CreateCoreFilterSnapshotInput {
     readonly id: string;
@@ -24,7 +35,7 @@ export interface CreateCoreFilterSnapshotInput {
 }
 
 export function normalizeCoreFilterSnapshotName(name: string): string {
-    return name.trim();
+    return normalizeWkSavedViewName(name);
 }
 
 export function validateCoreFilterSnapshotName(
@@ -32,47 +43,27 @@ export function validateCoreFilterSnapshotName(
     snapshots: readonly CoreFilterSnapshot[],
     ignoreId?: string,
 ): CoreFilterSnapshotNameError | undefined {
-    const trimmed = normalizeCoreFilterSnapshotName(name);
-    if (trimmed.length === 0) {
-        return "required";
-    }
-    if (trimmed.length > CORE_FILTER_SNAPSHOT_NAME_MAX_LENGTH) {
-        return "tooLong";
-    }
-    const normalized = trimmed.toLocaleLowerCase();
-    if (
-        snapshots.some(
-            (snapshot) =>
-                snapshot.id !== ignoreId &&
-                snapshot.name.trim().toLocaleLowerCase() === normalized,
-        )
-    ) {
-        return "duplicate";
-    }
-    return undefined;
+    return validateWkSavedViewName(name, snapshots, {
+        nameMaxLength: CORE_FILTER_SNAPSHOT_NAME_MAX_LENGTH,
+        ignoreId,
+    });
 }
 
 export function validateCoreFilterSnapshotCreation(
     name: string,
     snapshots: readonly CoreFilterSnapshot[],
 ): CoreFilterSnapshotNameError | undefined {
-    if (snapshots.length >= CORE_FILTER_SNAPSHOT_LIMIT) {
-        return "limit";
-    }
-    return validateCoreFilterSnapshotName(name, snapshots);
+    return validateWkSavedViewCreation(
+        name,
+        snapshots,
+        CORE_FILTER_SNAPSHOT_LIMITS,
+    );
 }
 
 export function defaultCoreFilterSnapshotName(
     snapshots: readonly CoreFilterSnapshot[],
 ): string {
-    const names = new Set(
-        snapshots.map((snapshot) => snapshot.name.trim().toLocaleLowerCase()),
-    );
-    let index = 1;
-    while (names.has(`snapshot ${index}`)) {
-        index += 1;
-    }
-    return `Snapshot ${index}`;
+    return defaultWkSavedViewName(snapshots, "Snapshot");
 }
 
 export function createCoreFilterSnapshot(

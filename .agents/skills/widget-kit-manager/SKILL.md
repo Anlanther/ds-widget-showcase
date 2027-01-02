@@ -34,7 +34,7 @@ Open `references/component-stories.md` when adding or changing a public componen
 
 ## 4. Promote a widget-local component
 
-- Saved filter snapshots in `core-filter` establish a reusable active-selection, dirty, bounded collection pattern for future saved grid views and chart configurations; promote a shared `@widget-kit/saved-views` package only when a second consumer needs it.
+- Saved filter snapshots in `core-filter` now consume `WkSavedViews` and its pure validation helpers from `@widget-kit/saved-views`; keep widget-specific persisted spikes, models, copy, and feature gating in the widget and reuse the shared package for future saved grid views and chart configurations.
 
 Follow [Promoting a widget-local component](../../../docs/shared-widget-components.md#promoting-a-widget-local-component), then run the validation steps below.
 

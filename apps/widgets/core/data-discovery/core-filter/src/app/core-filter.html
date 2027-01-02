@@ -1,10 +1,11 @@
-<app-widget-content>
+<ng-template #frameHeader>
     <app-core-filter-header
-        widgetContentHeader
         [snapshotFeature]="snapshotFeature()"
         [canShowSnapshots]="canShowSnapshots()"
     />
+</ng-template>
 
+<app-widget-content>
     @if (store.activeFilterEntries().length === 0) {
     <ds-empty-state
         data-test="cfilter-empty"

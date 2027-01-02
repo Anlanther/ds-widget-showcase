@@ -28,7 +28,6 @@ apps/widgets/core/data-discovery/core-filter/
       date-filter/date-filter.{ts,html,scss}
       industry-filter/industry-filter.{ts,html,scss}
       rating-filter/rating-filter.{ts,html,scss}
-      snapshot-controls/snapshot-controls.{ts,html,scss}
     state/core-filter.store.ts
     state/core-filter-broadcast.ts
     state/core-filter-snapshots.ts
@@ -46,18 +45,18 @@ apps/widgets/core/data-discovery/core-filter/
     constants/core-filter.metadata.ts
 ```
 
-The widget content in [core-filter.ts](../src/app/core-filter.ts) keeps the single content `host` input, projects `CoreFilterHeader` into the `app-widget-content` `[widgetContentHeader]` slot, renders the shared empty state or the active stacked or horizontal layout, and keeps the summary and Broadcast filters action in the content footer slot.
-The host owns the workspace, window, and preview frame variants and metadata badge; the content header sits below the host frame header and stays fixed above the scrolling filter body.
+The widget content in [core-filter.ts](../src/app/core-filter.ts) keeps the single content `host` input, registers a `CoreFilterHeader` template in the shared `WidgetHeaderSlotService` for its placement identity, renders the shared empty state or the active stacked or horizontal layout, and keeps the summary and Broadcast filters action in the content footer slot.
+The host owns the workspace, window, and preview frame variants and metadata badge and renders the registered header template inside the frame header under the title row; when `hideHeader` hides the frame header, the frame renders the same template in a compact strip above content.
 
 ## Layout modes
 
 - **Stacked layout** is the default and renders active filters as `ds-expansion-panel` items inside `ds-accordion [multi]="true"`, matching the previous form behavior.
 - **Horizontal layout** renders active filters as `ds-card` tiles side by side in a wrapping flex row; controls are immediately visible without expansion panels.
-- The layout toggle is an icon-only `ds-button-toggle-group` (`rows` and `columns` icons) in the content header with accessible option names `Stacked layout` and `Horizontal layout`; its options expose `cfilter-layout-vertical` and `cfilter-layout-horizontal` test IDs.
+- The layout toggle is an icon-only `ds-button-toggle-group` (`rows` and `columns` icons) in the frame header with accessible option names `Stacked layout` and `Horizontal layout`; its options expose `cfilter-layout-vertical` and `cfilter-layout-horizontal` test IDs.
 - The chosen mode persists per placement under the `layout` widget-state slice, so it survives reload and stays isolated to the placement.
 - Switching modes never changes filter values, snapshot dirty state, or broadcast payloads.
 - Horizontal tiles read preconfigured min and max sizes from `CORE_FILTER_HORIZONTAL_SIZING` in [core-filter-layout.constants.ts](../src/app/constants/core-filter-layout.constants.ts), expressed as multiples of `--ds-size-base` and bound per tile as `--cfilter-min-units` and `--cfilter-max-units`. Country and company are wider than rating.
-- The horizontal row is a CSS container query; at container widths at or below the shared `sm` breakpoint, tiles become full width and stack without horizontal overflow while the persisted mode stays horizontal.
+- The horizontal row uses `ds-auto-grid` and `ds-auto-grid-item`; items read `minWidth` and `maxWidth` from `CORE_FILTER_HORIZONTAL_SIZING` and stack full width at or below the shared `sm` container width without horizontal overflow while the persisted mode stays horizontal.
 - Each horizontal tile is a `role="group"` named by its filter display name, shows the display name and remove `ds-icon-button`, and renders the filter control without its duplicate visible label.
 
 ## Filters
@@ -67,7 +66,7 @@ Each key has a display name and initial expansion state in [core-filter-defaults
 Country, industry, company, and rating option lists live in [core-filter-options.constants.ts](../src/app/constants/core-filter-options.constants.ts).
 `CoreFilterControl` in `src/app/components/filter-control/` renders the matching child filter for each active entry from both layouts and forwards value changes to the store.
 
-- **Add filter**: `ds-select` in the content header lists the filters that are not active and is disabled with an "All filters added" placeholder when none remain. Choosing one adds its default value and resets the select.
+- **Add filter**: `ds-select` in the frame header lists the filters that are not active and is disabled with an "All filters added" placeholder when none remain. Choosing one adds its default value and resets the select.
 - **Country**: `ds-select` in multiple mode with the country option list.
 - **Date**: `ds-datepicker` in single mode storing an ISO date string or `null`.
 - **Industry**: `ds-autocomplete` storing the selected industry string. `minLength` is `1` so the suggestion panel only opens while searching and does not reopen after a selection.
@@ -75,16 +74,17 @@ Country, industry, company, and rating option lists live in [core-filter-options
 - **Rating**: three `ds-toggle` switches for ratings A, B, and C stored as a boolean record.
 
 Each active filter has a remove `ds-icon-button` whose accessible label is `Remove <Filter> filter`. In stacked mode the button sits in the expansion panel header action; in horizontal mode it sits in the tile header. Removing a filter returns it to the Add filter options.
-Clear all in the content header resets the active filters and restores the empty state.
+Clear all in the frame header resets the active filters and restores the empty state.
 
 The empty state uses `ds-empty-state` from the design system, and the filter panel children live under `src/app/components/` with their own templates and styles.
 Filter child components accept an optional `label` input so horizontal tiles render the display name once in the tile header while controls keep an `ariaLabel` fallback.
 
 ## Saved filter snapshots
 
-`CoreFilterSnapshots` in `src/app/components/snapshot-controls/` renders the snapshot selector and compact Save, Update, and Delete `ds-icon-button` actions in the content header, with `ds-select`, `ds-dialog`, and `ds-input` for the create, delete, and dirty-switch dialogs.
+`CoreFilterHeader` renders the shared `WkSavedViews` component from `@widget-kit/saved-views` with the `cfilter-snapshot` test ID prefix and the filter's own `CORE_FILTER_SNAPSHOT_COPY`, name length, default name prefix, and snapshot limit inputs.
+The shared component renders the snapshot selector and compact Save, Update, and Delete `ds-icon-button` actions in the frame header, with `ds-select`, `ds-dialog`, and `ds-input` for the create, delete, and dirty-switch dialogs.
 Snapshots capture the complete filter configuration (`activeFilters`) and store it under a second persisted slice keyed by `snapshots` with schema version `1` in `CoreFilterStore`.
-Each placement limits snapshots to 25 and names to 60 characters with case-insensitive uniqueness per placement.
+Each placement limits snapshots to 25 and names to 60 characters with case-insensitive uniqueness per placement; the core-filter snapshot helpers delegate name normalization, validation, and default naming to the shared saved-views helpers.
 Creating a snapshot makes it active; editing filters while active marks the snapshot dirty; Update writes the current filters back to the active snapshot; switching or detaching while dirty requires confirmation; deleting the active snapshot clears the selection while keeping current filters.
 The snapshot controls are hidden when the host supplies `features.saveStates` with the feature disabled or read denied, when the widget is rendered in a host dialog, or when the host readOnly input is set.
 The snapshot select and action buttons use accessible labels from `CORE_FILTER_SNAPSHOT_COPY` instead of visible button text to keep the header compact.
@@ -124,14 +124,14 @@ Broadcast changes use the shared interop catalog instead of widget-specific mess
 
 ## Styling
 
-The widget uses the content header and footer slots from `@widget-frame/widget-frame` plus `ds-card`, `ds-button-toggle-group`, `ds-inline`, `ds-stack`, `ds-empty-state`, `ds-select`, `ds-autocomplete`, `ds-chip`, `ds-toggle`, `ds-datepicker`, `ds-accordion`, `ds-expansion-panel`, `ds-icon-button`, and `ds-button`.
-Local SCSS is limited to header flex sizing, the wrapping horizontal row and its container query, tile min/max custom properties, and the muted footer summary, using `@design-system/styles` mixins and `--ds-*` tokens only.
-Tile min and max widths resolve from `--ds-size-base` multiples, so density changes and theme switching keep tile sizing aligned with the rest of the design system.
+The widget uses the frame header slot service and content footer slot from `@widget-frame/widget-frame` plus `ds-auto-grid`, `ds-auto-grid-item`, `ds-card`, `ds-button-toggle-group`, `ds-inline`, `ds-stack`, `ds-empty-state`, `ds-select`, `ds-autocomplete`, `ds-chip`, `ds-toggle`, `ds-datepicker`, `ds-accordion`, `ds-expansion-panel`, `ds-icon-button`, `ds-button`, and the shared `wk-saved-views` component.
+Local SCSS is limited to header flex sizing, horizontal tile header typography, and the muted footer summary, using `@design-system/styles` mixins and `--ds-*` tokens only.
+`CoreFilterLayoutHorizontal` passes tile min and max widths computed from the preconfigured `CORE_FILTER_HORIZONTAL_SIZING` units as `ds-auto-grid-item` `minWidth`/`maxWidth` values, so density changes and theme switching keep tile sizing aligned with the rest of the design system, and `ds-auto-grid-item` stacks tiles full width below the shared `sm` container width.
 
 ## Features
 
 - Adds and removes country, date, industry, company, and rating filters in stacked or horizontal layouts.
-- Saved snapshot controls, add filter, clear all, and the layout toggle sit in the widget content header for both modes.
+- Saved snapshot controls, add filter, clear all, and the layout toggle sit in the widget frame header for both modes.
 - Horizontal mode renders filters as wrapping tiles with preconfigured per-filter min and max sizes and stacks them full width at narrow container widths.
 - The layout mode persists per placement under the layout slice while filter and snapshot state stay unchanged.
 - Country uses a multiple select, date a `ds-datepicker`, industry and company autocompletes, and rating three `ds-toggle` switches.
@@ -159,11 +159,11 @@ Tile min and max widths resolve from `--ds-size-base` multiples, so density chan
 | `@design-system/disclosure` | `DsAccordion`            | `ds-accordion`             |
 | `@design-system/disclosure` | `DsExpansionPanel`       | `ds-expansion-panel`       |
 | `@design-system/disclosure` | `DsExpansionPanelAction` | `[dsExpansionPanelAction]` |
+| `@design-system/layout`     | `DsAutoGrid`             | `ds-auto-grid`             |
+| `@design-system/layout`     | `DsAutoGridItem`         | `ds-auto-grid-item`        |
 | `@design-system/layout`     | `DsInline`               | `ds-inline`                |
 | `@design-system/layout`     | `DsStack`                | `ds-stack`                 |
 | `@design-system/pickers`    | `DsDatepicker`           | `ds-datepicker`            |
-| `@design-system/overlays`   | `DsDialog`               | `ds-dialog`                |
-| `@design-system/overlays`   | `DsDialogFooter`         | `[dsDialogFooter]`         |
 
 ## Custom components
 
@@ -174,7 +174,7 @@ Tile min and max widths resolve from `--ds-size-base` multiples, so density chan
 | `CoreFilterLayoutVertical`                                    | `src/app/components/filter-layout-vertical/filter-layout-vertical.ts`     | Stacked accordion layout with expansion panels and remove actions.                                                                                                       |
 | `CoreFilterLayoutHorizontal`                                  | `src/app/components/filter-layout-horizontal/filter-layout-horizontal.ts` | Horizontal wrapping tile layout with per-filter min and max sizing.                                                                                                      |
 | `CoreFilterControl`                                           | `src/app/components/filter-control/filter-control.ts`                     | Shared filter control switch forwarding value changes to the store.                                                                                                      |
-| `CoreFilterSnapshots`                                         | `src/app/components/snapshot-controls/snapshot-controls.ts`               | Compact snapshot selector and actions with create, delete, and dirty-switch confirmation dialogs.                                                                        |
+| `WkSavedViews`                                                | `libs/widget-kit/saved-views/src/lib/saved-views/wk-saved-views.ts`       | Shared saved-view selector, actions, and confirmation dialogs used by the filter header.                                                                                 |
 | `CoreFilterStore`                                             | `src/app/state/core-filter.store.ts`                                      | Component-provided store exposing computed filter entries, options, layout mode, labels, broadcast payloads, and intents.                                                |
 | `CoreCountryFilter`                                           | `src/app/components/country-filter/country-filter.ts`                     | Multiple country select filter child component.                                                                                                                          |
 | `CoreDateFilter`                                              | `src/app/components/date-filter/date-filter.ts`                           | Single datepicker filter child component.                                                                                                                                |
@@ -190,7 +190,7 @@ Widget Storybook files live under [storybook](../storybook/) and render the real
 [storybook/mocks](../storybook/mocks/index.ts) splits story args, presets, seeded filter and layout state, deferred and failing seed-state providers, and the Actions spies into concept files re-exported through `index.ts`.
 [core-filter.stories.ts](../storybook/core-filter.stories.ts) surfaces the widget under `Widgets/Core/Data Discovery/Core Filter` with global autodocs, `ResizableWidgetFrame`, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, `MobileViewport`, `LoadingWorkspace`, `LoadingWindow`, `LoadingPreview`, `LoadingContent`, `MockData`, `ErrorWorkspace`, `ErrorWindow`, `ContentError`, and horizontal layout stories.
 `HorizontalLayout`, `HorizontalLayoutWide`, `HorizontalLayoutCompact`, `HorizontalLayoutMobile`, and `HorizontalLayoutEmpty` seed the `layout` slice through provider fixtures to inspect tile sizing, wrapping, header controls, and the empty state without changing mode manually.
-`ResizableWidgetFrame` exposes pixel `frameWidth` and `frameHeight` controls, a canvas drag-resize handle, independent `cols` and `rows` controls for the frame header size readout, and frame chrome controls so filter content, the content header, footer summary, and add-filter controls can be inspected at different frame sizes.
+`ResizableWidgetFrame` exposes pixel `frameWidth` and `frameHeight` controls, a canvas drag-resize handle, independent `cols` and `rows` controls for the frame header size readout, and frame chrome controls so filter content, the frame header controls, footer summary, and add-filter controls can be inspected at different frame sizes.
 `SavedSnapshots` and `DirtySavedSnapshot` seed snapshot state with active and unsaved-changes states, while `SnapshotsDisabled`, `SnapshotsReadOnly`, and `ReadOnlyWidget` cover feature permission and host readOnly presentation.
 Host intents emitted by the widget content appear in Storybook's Actions panel through the mock `onAction` spy.
 Stories import the widget directly and need no backend or Module Federation runtime; root services run in memory and widget state stays session-only.

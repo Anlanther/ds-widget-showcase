@@ -1,4 +1,6 @@
+import { NgTemplateOutlet } from "@angular/common";
 import { Component, computed, input, output } from "@angular/core";
+import type { TemplateRef } from "@angular/core";
 import {
     DsBadge,
     DsBadgeVariant,
@@ -17,6 +19,7 @@ let nextFrameId = 0;
 @Component({
     selector: "app-widget-frame",
     imports: [
+        NgTemplateOutlet,
         DsBadge,
         DsButton,
         DsDragHandle,
@@ -44,6 +47,10 @@ export class WidgetFrame {
     readonly collapsible = input<boolean>(false);
     readonly collapsed = input<boolean>(false);
     readonly hideHeader = input<boolean>(false);
+    /** Optional widget-provided template rendered inside the frame header or headerless strip. */
+    readonly headerTemplate = input<TemplateRef<unknown> | undefined>(
+        undefined,
+    );
     readonly transparentBackground = input<boolean>(false);
     readonly movable = input<boolean>(false);
     readonly maximized = input<boolean>(false);

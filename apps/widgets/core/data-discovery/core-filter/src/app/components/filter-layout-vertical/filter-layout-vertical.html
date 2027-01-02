@@ -2,7 +2,7 @@
     @for (filter of store.activeFilterEntries(); track filter.key) {
     <ds-expansion-panel
         [attr.data-test]="'cfilter-panel-' + filter.key"
-        variant="flat"
+        variant="outlined"
         [title]="filter.config.displayName"
         [expanded]="filter.config.expanded ?? false"
     >

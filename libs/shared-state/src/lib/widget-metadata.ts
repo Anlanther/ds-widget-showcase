@@ -10,7 +10,7 @@ const WIDGET_FEATURE_ACTION_VALUES: ReadonlySet<string> = new Set([
 ]);
 
 /** Host widget contract version implemented by the showcase host. */
-export const WIDGET_HOST_CONTRACT_VERSION = "2.1.0";
+export const WIDGET_HOST_CONTRACT_VERSION = "2.2.0";
 
 /** One admin-controlled feature declared by a widget's metadata. */
 export interface WidgetFeatureDefinition {

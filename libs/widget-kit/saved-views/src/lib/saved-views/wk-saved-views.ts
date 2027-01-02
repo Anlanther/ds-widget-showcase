@@ -11,17 +11,21 @@ import type { DsSelectValue } from "@design-system/forms";
 import { DsInline } from "@design-system/layout";
 import { DsDialog, DsDialogFooter } from "@design-system/overlays";
 import { DsButton, DsIconButton } from "@design-system/ui";
-import { CORE_FILTER_SNAPSHOT_COPY } from "../../constants/core-filter-snapshots.constants";
-import type { CoreFilterSnapshot } from "../../models/core-filter-snapshot.model";
 import {
-    defaultCoreFilterSnapshotName,
-    normalizeCoreFilterSnapshotName,
-    validateCoreFilterSnapshotCreation,
-} from "../../state/core-filter-snapshots";
-import type { CoreFilterSnapshotNameError } from "../../state/core-filter-snapshots";
+    defaultWkSavedViewName,
+    normalizeWkSavedViewName,
+    validateWkSavedViewName,
+    WK_SAVED_VIEWS_DEFAULT_COPY,
+    WK_SAVED_VIEWS_DEFAULT_LIMITS,
+} from "./saved-views.models";
+import type {
+    WkSavedView,
+    WkSavedViewNameError,
+    WkSavedViewsCopy,
+} from "./saved-views.models";
 
 @Component({
-    selector: "app-core-filter-snapshots",
+    selector: "wk-saved-views",
     imports: [
         DsButton,
         DsDialog,
@@ -31,46 +35,69 @@ import type { CoreFilterSnapshotNameError } from "../../state/core-filter-snapsh
         DsInput,
         DsSelect,
     ],
-    templateUrl: "./snapshot-controls.html",
-    styleUrl: "./snapshot-controls.scss",
-    host: {
-        "data-test": "cfilter-snapshots",
-    },
+    templateUrl: "./wk-saved-views.html",
+    styleUrl: "./wk-saved-views.scss",
 })
-export class CoreFilterSnapshots {
-    readonly snapshots = input.required<readonly CoreFilterSnapshot[]>();
-    readonly activeSnapshotId = input<string | null>(null);
+export class WkSavedViews {
+    readonly views = input.required<readonly WkSavedView[]>();
+    readonly activeViewId = input<string | null>(null);
     readonly dirty = input<boolean>(false);
     readonly canCreate = input<boolean>(true);
     readonly canUpdate = input<boolean>(true);
     readonly canDelete = input<boolean>(true);
     readonly atLimit = input<boolean>(false);
+    readonly nameMaxLength = input<number>(
+        WK_SAVED_VIEWS_DEFAULT_LIMITS.nameMaxLength,
+    );
+    readonly defaultNamePrefix = input<string>("View");
+    readonly copy = input<WkSavedViewsCopy>(WK_SAVED_VIEWS_DEFAULT_COPY);
+    readonly testIdPrefix = input<string>("wk-saved-views");
 
     readonly create = output<string>();
     readonly update = output<void>();
     readonly remove = output<string>();
     readonly activate = output<string | null>();
 
-    protected readonly copy = CORE_FILTER_SNAPSHOT_COPY;
+    protected readonly ids = computed(() => {
+        const prefix = this.testIdPrefix();
+        return {
+            controls: `${prefix}-controls`,
+            select: `${prefix}-select`,
+            save: `${prefix}-save`,
+            update: `${prefix}-update`,
+            delete: `${prefix}-delete`,
+            dirty: `${prefix}-dirty`,
+            limit: `${prefix}-limit`,
+            createDialog: `${prefix}-create-dialog`,
+            name: `${prefix}-name`,
+            createCancel: `${prefix}-create-cancel`,
+            createConfirm: `${prefix}-create-confirm`,
+            deleteDialog: `${prefix}-delete-dialog`,
+            deleteCancel: `${prefix}-delete-cancel`,
+            deleteConfirm: `${prefix}-delete-confirm`,
+            switchDialog: `${prefix}-switch-dialog`,
+            switchCancel: `${prefix}-switch-cancel`,
+            switchConfirm: `${prefix}-switch-confirm`,
+        };
+    });
     protected readonly selectedValue = linkedSignal<
         string | null,
         string | null
     >({
-        source: () => this.activeSnapshotId(),
-        computation: (activeSnapshotId) => activeSnapshotId ?? null,
-        debugName: "coreFilterSnapshots.selectedValue",
+        source: () => this.activeViewId(),
+        computation: (activeViewId) => activeViewId ?? null,
+        debugName: "wkSavedViews.selectedValue",
     });
     protected readonly options = computed(() =>
-        this.snapshots().map((snapshot) => ({
-            value: snapshot.id,
-            label: snapshot.name,
+        this.views().map((view) => ({
+            value: view.id,
+            label: view.name,
         })),
     );
-    protected readonly activeSnapshot = computed<CoreFilterSnapshot | null>(
+    protected readonly activeView = computed<WkSavedView | null>(
         () =>
-            this.snapshots().find(
-                (snapshot) => snapshot.id === this.activeSnapshotId(),
-            ) ?? null,
+            this.views().find((view) => view.id === this.activeViewId()) ??
+            null,
     );
     protected readonly canSave = computed(
         () => this.canCreate() && !this.atLimit(),
@@ -79,34 +106,34 @@ export class CoreFilterSnapshots {
         () =>
             this.canUpdate() &&
             this.dirty() &&
-            this.activeSnapshotId() !== null,
+            this.activeViewId() !== null,
     );
     protected readonly canDeleteNow = computed(
-        () => this.canDelete() && this.activeSnapshot() !== null,
+        () => this.canDelete() && this.activeView() !== null,
     );
 
     protected readonly createOpen = signal(false, {
-        debugName: "coreFilterSnapshots.createOpen",
+        debugName: "wkSavedViews.createOpen",
     });
     protected readonly createName = signal("", {
-        debugName: "coreFilterSnapshots.createName",
+        debugName: "wkSavedViews.createName",
     });
     protected readonly createError = signal<string | null>(null, {
-        debugName: "coreFilterSnapshots.createError",
+        debugName: "wkSavedViews.createError",
     });
-    protected readonly deleteTarget = signal<CoreFilterSnapshot | null>(null, {
-        debugName: "coreFilterSnapshots.deleteTarget",
+    protected readonly deleteTarget = signal<WkSavedView | null>(null, {
+        debugName: "wkSavedViews.deleteTarget",
     });
     protected readonly pendingSwitch = signal<string | null | undefined>(
         undefined,
-        { debugName: "coreFilterSnapshots.pendingSwitch" },
+        { debugName: "wkSavedViews.pendingSwitch" },
     );
 
     protected onSnapshotChange(value: DsSelectValue): void {
         const target =
             typeof value === "string" && value.length > 0 ? value : null;
-        if (target === this.activeSnapshotId()) {
-            this.selectedValue.set(this.activeSnapshotId());
+        if (target === this.activeViewId()) {
+            this.selectedValue.set(this.activeViewId());
             return;
         }
         if (this.dirty()) {
@@ -135,14 +162,16 @@ export class CoreFilterSnapshots {
 
     protected cancelSwitch(): void {
         this.pendingSwitch.set(undefined);
-        this.selectedValue.set(this.activeSnapshotId());
+        this.selectedValue.set(this.activeViewId());
     }
 
     protected openCreate(): void {
         if (!this.canSave()) {
             return;
         }
-        this.createName.set(defaultCoreFilterSnapshotName(this.snapshots()));
+        this.createName.set(
+            defaultWkSavedViewName(this.views(), this.defaultNamePrefix()),
+        );
         this.createError.set(null);
         this.createOpen.set(true);
     }
@@ -161,10 +190,12 @@ export class CoreFilterSnapshots {
     }
 
     protected confirmCreate(): void {
-        const name = normalizeCoreFilterSnapshotName(this.createName());
+        const name = normalizeWkSavedViewName(this.createName());
         const error = this.atLimit()
             ? "limit"
-            : validateCoreFilterSnapshotCreation(name, this.snapshots());
+            : validateWkSavedViewName(name, this.views(), {
+                  nameMaxLength: this.nameMaxLength(),
+              });
         if (error) {
             this.createError.set(this.nameErrorLabel(error));
             return;
@@ -189,7 +220,7 @@ export class CoreFilterSnapshots {
         if (!this.canDeleteNow()) {
             return;
         }
-        const target = this.activeSnapshot();
+        const target = this.activeView();
         if (target) {
             this.deleteTarget.set(target);
         }
@@ -213,16 +244,17 @@ export class CoreFilterSnapshots {
         this.deleteTarget.set(null);
     }
 
-    private nameErrorLabel(error: CoreFilterSnapshotNameError): string {
+    private nameErrorLabel(error: WkSavedViewNameError): string {
+        const copy = this.copy();
         switch (error) {
             case "required":
-                return this.copy.nameRequiredError;
+                return copy.nameRequiredError;
             case "tooLong":
-                return this.copy.nameTooLongError;
+                return copy.nameTooLongError;
             case "duplicate":
-                return this.copy.nameDuplicateError;
+                return copy.nameDuplicateError;
             case "limit":
-                return this.copy.limitReachedError;
+                return copy.limitReachedError;
         }
     }
 }

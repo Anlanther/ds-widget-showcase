@@ -1,24 +1,12 @@
-@use "sass:map";
 @use "index" as ds;
 
 :host {
     display: block;
 }
 
-.cfilter-horizontal {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: var(--ds-space-3);
-    min-width: 0;
-    container-type: inline-size;
-    container-name: cfilter;
-}
-
 .cfilter-tile {
-    flex: 1 1 calc(var(--ds-size-base) * var(--cfilter-min-units, 12));
-    max-width: calc(var(--ds-size-base) * var(--cfilter-max-units, 20));
-    min-width: min(100%, calc(var(--ds-size-base) * var(--cfilter-min-units, 12)));
+    flex: 1 1 auto;
+    width: 100%;
 }
 
 .cfilter-tile__header {
@@ -34,11 +22,4 @@
     @include ds.label-text();
     @include ds.truncate();
     min-width: 0;
-}
-
-@container cfilter (max-width: #{map.get(ds.$breakpoints, sm)}) {
-    .cfilter-tile {
-        flex-basis: 100%;
-        max-width: none;
-    }
 }
