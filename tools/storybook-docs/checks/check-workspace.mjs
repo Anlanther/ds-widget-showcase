@@ -1,3 +1,4 @@
+import { checkCatalogPages } from "./check-catalog-pages.mjs";
 import { checkDesignSystemStories } from "./check-design-system-stories.mjs";
 import { checkShowcaseStories } from "./check-showcase-stories.mjs";
 import { checkWidgetDocs } from "./check-widget-docs.mjs";
@@ -12,6 +13,7 @@ export function checkStorybookDocs(workspaceRoot) {
     checkWidgetKitStories(workspaceRoot, errors);
     checkWidgetStories(workspaceRoot, errors);
     checkWidgetDocs(workspaceRoot, errors);
+    checkCatalogPages(workspaceRoot, errors);
     return errors
         .map((error) => ({
             ...error,

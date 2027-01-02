@@ -1,0 +1,21 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import * as GroupedTableStories from "../../../data/src/lib/grouped-table/grouped-table.stories";
+import * as PaginatorStories from "../../../data/src/lib/paginator/paginator.stories";
+import * as SortHeaderStories from "../../../data/src/lib/sort-header/sort-header.stories";
+import * as TableStories from "../../../data/src/lib/table/table.stories";
+import * as TreeTableStories from "../../../data/src/lib/tree-table/tree-table.stories";
+import { StoryCard } from "../blocks/story-card";
+
+<Meta title="Data Overview" />
+
+# Data
+
+Tables, grouped and tree tables, sort headers and pagination from `@design-system/data`.
+
+<div className="sb-catalog-grid">
+    <StoryCard title="Grouped table" href="?path=/docs/data-grouped-table--docs" meta={GroupedTableStories} story={GroupedTableStories.Default} />
+    <StoryCard title="Paginator" href="?path=/docs/data-paginator--docs" meta={PaginatorStories} story={PaginatorStories.Default} />
+    <StoryCard title="Sort Header" href="?path=/docs/data-sort-header--docs" meta={SortHeaderStories} story={SortHeaderStories.Ascending} />
+    <StoryCard title="Table" href="?path=/docs/data-table--docs" meta={TableStories} story={TableStories.Default} />
+    <StoryCard title="Tree table" href="?path=/docs/data-tree-table--docs" meta={TreeTableStories} story={TreeTableStories.Default} />
+</div>

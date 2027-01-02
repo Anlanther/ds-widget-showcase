@@ -49,7 +49,7 @@ Dedicated size stories keep an explicit `args: { size: "sm" }` or `args: { size:
 - `apps/widgets/**/storybook/**/*.@(mdx|stories.@(js|jsx|ts|tsx))`
 - `apps/showcase/src/**/*.@(mdx|stories.@(js|jsx|ts|tsx))`
 
-`libs/design-system/ui/.storybook/tsconfig.json` includes the matching TypeScript files, including widget story files, mocks, and docs under `storybook/` and widget-kit shared `storybook/` helper files.
+`libs/design-system/ui/.storybook/tsconfig.json` includes the matching TypeScript files, including catalog page blocks under `storybook/`, widget story files, mocks, and docs under `storybook/` and widget-kit shared `storybook/` helper files.
 The Sass include path `libs/design-system/styles/scss` is configured on the `storybook` and `build-storybook` targets, and `preview.scss` includes the shared `ds.base-reset` alongside the Storybook body styles.
 The preview registers `provideDesignSystem({ density: "md" })`, the global theme, color scheme, and size toolbar controls, and mobile viewport presets for checking compact layouts.
 Widget stories need no backend or Module Federation loader: import the widget component directly, let root-provided services such as `CoreDemoService`, `InteropService`, `HostCommandService`, and `WidgetStateService` run in memory, and remember that `WidgetStateService` is session-only without a host persistence handler.
@@ -105,6 +105,29 @@ Use these title conventions:
 Add concise JSDoc to component and widget inputs that need descriptions in generated docs.
 Cover key states and variants, and include a mobile viewport story when the component or widget has compact behavior.
 Stories that open a modal overlay, such as `ds-dialog` or `ds-bottom-sheet`, set `parameters.docs.story` to `{ inline: false, height }` so the docs page renders each story in an isolated iframe and the overlay stays inside its preview area instead of stacking over the docs.
+
+## Catalog overview pages
+
+The shared catalog includes unattached MDX docs pages under `libs/design-system/ui/storybook/pages/`.
+`introduction.mdx` sets `<Meta title="Introduction" />`, links to every category overview page, and documents how the design system tokens work, how `ds-manager` guides contributions, and the contribution rules.
+Each top-level Storybook folder has an overview page whose `<Meta title>` is `<Category> Overview`, for example `Data Overview`, `Widget Kit Overview`, and `Widgets Overview`.
+All overview pages sit together at the top level of the sidebar instead of inside their category folders, and each keeps its `<category>-overview--docs` id.
+The overview pages are `components.mdx`, `data.mdx`, `disclosure.mdx`, `forms.mdx`, `layout.mdx`, `overlays.mdx`, `pickers.mdx`, `tree.mdx`, `widget-frame.mdx`, `widget-kit.mdx`, and `widgets.mdx`.
+
+`libs/design-system/ui/.storybook/preview.ts` sets `parameters.options.storySort` so `Introduction` sorts first, the overview pages sort next as one area, and the category folders follow.
+`libs/design-system/ui/storybook/catalog.scss` styles the responsive overview card grid and is included from `preview.scss` with design-system tokens.
+`libs/design-system/ui/storybook/blocks/story-card.tsx` is the Storybook-only card block, included through `libs/design-system/ui/.storybook/tsconfig.json` with `jsx: react-jsx`.
+
+Every overview page is a gallery with one `StoryCard` per docs entry in that category; `Widget Kit Overview` and `Widgets Overview` group their cards under section headings for nested folders instead of adding nested pages.
+Each card renders a live preview through Storybook's `Story` block with `of`, the full story module as `meta`, `inline`, and `autoplay={false}`; the card uses `AnchorMdx` with `?path=/docs/<docs-id>` so left clicks navigate through the Storybook manager.
+The preview region is `inert`, `aria-hidden`, and `pointer-events: none` so component controls never swallow card clicks or keyboard focus, and the component title is the link label.
+Use `contained` on `StoryCard` for stories whose surfaces portal to `document.body` or use fixed positioning, such as dialogs, bottom sheets, menus, popovers and snackbars, so the live story renders in a contained Storybook iframe instead of covering the docs page.
+Prefer one lightweight representative story per card, such as a default, primary or `MockData` export, and avoid loading, error, timer-driven and play-function-heavy stories.
+Do not use screenshots for overview previews; live previews stay in sync with components and follow the Theme, Color scheme and Size toolbar globals.
+
+Add a card to the matching folder overview whenever a story file is added, renamed, or removed.
+`npm run storybook:docs:check` validates the introduction page, every top-level folder overview page, their `<Category> Overview` meta titles, and complete one-to-one docs links without duplicates or out-of-folder links.
+`tests/storybook/storybook.spec.ts` verifies the overview entries are indexed, each overview page renders its live gallery with complete links and no page or console errors, and a card click navigates to the dedicated docs page.
 
 ## Widget-kit component stories
 
@@ -226,5 +249,5 @@ npm run test:tools
 npm run docs:check
 ```
 
-The Storybook deployment gate in `tests/storybook/storybook.spec.ts` checks the manager page, that every widget story and generated docs entry is indexed with the resizable, window frame, loading, mock data, and error stories, that the theme, color scheme, and size globals reach `data-ds-theme`, `data-ds-color-scheme`, `data-ds-density`, and the inherited size token while an explicit component size overrides them, the Grid Demo resizable widget frame story render, the Chart Demo dialog context story render, the Core Doc Viewer PDF context story render, and that every story renders without page or console errors.
+The Storybook deployment gate in `tests/storybook/storybook.spec.ts` checks the manager page, that every widget story and generated docs entry is indexed with the resizable, window frame, loading, mock data, and error stories, that the catalog overview pages are indexed with complete live galleries, that a card click navigates to the dedicated docs page, that the theme, color scheme, and size globals reach `data-ds-theme`, `data-ds-color-scheme`, `data-ds-density`, and the inherited size token while an explicit component size overrides them, the Grid Demo resizable widget frame story render, the Chart Demo dialog context story render, the Core Doc Viewer PDF context story render, and that every story renders without page or console errors.
 See [ADR 0013](./adr/0013-storybook-docs-and-widget-stories.md) and [ADR 0026](./adr/0026-showcase-component-stories.md) for the tooling decisions and [storybook-instructions.md](../.github/instructions/storybook-instructions.md) for agent rules.

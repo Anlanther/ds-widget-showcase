@@ -26,7 +26,7 @@ if (
         process.exitCode = 1;
     } else {
         console.log(
-            "[storybook-docs] Design system stories, showcase component stories, widget-kit component stories, widget stories and widget docs match the conventions.",
+            "[storybook-docs] Design system stories, showcase component stories, widget-kit component stories, widget stories, widget docs and catalog pages match the conventions.",
         );
     }
 }

@@ -1,6 +1,7 @@
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { StorybookConfig } from "@storybook/angular-vite";
+import remarkGfm from "remark-gfm";
 
 const workspaceRoot = resolve(
     dirname(fileURLToPath(import.meta.url)),
@@ -16,7 +17,18 @@ const config: StorybookConfig = {
         "../../../../apps/widgets/**/storybook/**/*.@(mdx|stories.@(js|jsx|ts|tsx))",
         "../../../../apps/showcase/src/**/*.@(mdx|stories.@(js|jsx|ts|tsx))",
     ],
-    addons: ["@storybook/addon-docs"],
+    addons: [
+        {
+            name: "@storybook/addon-docs",
+            options: {
+                mdxPluginOptions: {
+                    mdxCompileOptions: {
+                        remarkPlugins: [remarkGfm],
+                    },
+                },
+            },
+        },
+    ],
     framework: "@storybook/angular-vite",
     viteFinal: (viteConfig) => {
         const existingAllow = viteConfig.server?.fs?.allow ?? [];

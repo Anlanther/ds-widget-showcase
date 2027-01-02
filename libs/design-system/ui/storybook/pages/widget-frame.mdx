@@ -1,0 +1,19 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import * as WidgetFrameStories from "../../../../widget-frame/src/lib/widget-frame/widget-frame.stories";
+import { StoryCard } from "../blocks/story-card";
+
+<Meta title="Widget Frame Overview" />
+
+# Widget Frame
+
+The host-owned widget frame chrome and content layout from `@widget-frame/widget-frame`.
+
+<div className="sb-catalog-grid sb-catalog-grid--wide">
+    <StoryCard
+        title="Widget Frame"
+        href="?path=/docs/widget-frame-widget-frame--docs"
+        meta={WidgetFrameStories}
+        story={WidgetFrameStories.Default}
+        tall
+    />
+</div>

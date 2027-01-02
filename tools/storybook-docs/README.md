@@ -1,6 +1,6 @@
 # storybook-docs
 
-Static validation for workspace Storybook story coverage, required docs headings, showcase component stories and exemptions, widget-kit component stories, and widget docs inventories.
+Static validation for workspace Storybook story coverage, required docs headings, showcase component stories and exemptions, widget-kit component stories, widget docs inventories and catalog overview pages.
 
 ## Documentation
 

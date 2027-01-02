@@ -40,7 +40,11 @@ const meta: Meta = {
 export default meta;
 `;
 
-const VALID_STORIES = `export default meta;
+const VALID_STORIES = `const meta = {
+    title: "Widgets/Core/Group/Demo",
+};
+
+export default meta;
 
 export const ResizableWidgetFrame = {};
 export const WindowFrame = {};
@@ -176,6 +180,48 @@ export function createFixture() {
         "apps/widgets/core/group/demo/docs/demo.md",
         VALID_WIDGET_DOCS,
     );
+    writeFixture(
+        root,
+        "libs/design-system/ui/storybook/pages/introduction.mdx",
+        `import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Introduction" />
+
+- [Components](?path=/docs/components-overview--docs)
+- [Widget Kit](?path=/docs/widget-kit-overview--docs)
+- [Widgets](?path=/docs/widgets-overview--docs)
+`,
+    );
+    writeFixture(
+        root,
+        "libs/design-system/ui/storybook/pages/components.mdx",
+        `import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Components Overview" />
+
+<a href="?path=/docs/components-button--docs">Button</a>
+`,
+    );
+    writeFixture(
+        root,
+        "libs/design-system/ui/storybook/pages/widget-kit.mdx",
+        `import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Widget Kit Overview" />
+
+<a href="?path=/docs/widget-kit-chat-demo--docs">Demo</a>
+`,
+    );
+    writeFixture(
+        root,
+        "libs/design-system/ui/storybook/pages/widgets.mdx",
+        `import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Widgets Overview" />
+
+<a href="?path=/docs/widgets-core-group-demo--docs">Demo</a>
+`,
+    );
     return root;
 }
 
@@ -196,4 +242,9 @@ export const fixturePaths = {
     widgetRoot: "apps/widgets/core/group/demo",
     widgetKitComponent: "libs/widget-kit/chat/src/lib/demo/wk-demo.ts",
     widgetKitStory: "libs/widget-kit/chat/src/lib/demo/wk-demo.stories.ts",
+    catalogIntroductionPage:
+        "libs/design-system/ui/storybook/pages/introduction.mdx",
+    catalogComponentsPage:
+        "libs/design-system/ui/storybook/pages/components.mdx",
+    catalogWidgetsPage: "libs/design-system/ui/storybook/pages/widgets.mdx",
 };
