@@ -144,10 +144,12 @@ export class GridStateController<TData = unknown> {
      * destroyed. Widgets call this before switching away from a grid.
      */
     dispose(): void {
-        this.options.api.removeEventListener(
-            "columnResized",
-            this.handleColumnResized,
-        );
+        if (!this.options.api.isDestroyed()) {
+            this.options.api.removeEventListener(
+                "columnResized",
+                this.handleColumnResized,
+            );
+        }
         if (this.timer !== undefined && this.pendingPayload) {
             this.flush();
             return;

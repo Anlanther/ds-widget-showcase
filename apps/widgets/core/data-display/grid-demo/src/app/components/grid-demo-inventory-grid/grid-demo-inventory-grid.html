@@ -1,0 +1,82 @@
+<div class="grid-demo-example" data-test="grid-demo-inventory">
+    <div class="grid-demo-example__toolbar" data-test="grid-demo-inventory-toolbar">
+        <ds-button-toggle-group
+            size="sm"
+            ariaLabel="Stock status"
+            [allowDeselect]="false"
+            [options]="statusOptions"
+            [value]="store.statusFilter()"
+            (changed)="onStatusFilterChange($event)"
+        />
+        <ds-input
+            data-test="grid-demo-inventory-search"
+            type="search"
+            size="sm"
+            prefixIcon="search"
+            label="Search product"
+            placeholder="Search product..."
+            [clearable]="true"
+            [value]="store.quickSearch()"
+            (valueChange)="store.setQuickSearch($event)"
+        />
+    </div>
+
+    @if (store.loading()) {
+        <ds-empty-state
+            data-test="grid-demo-inventory-loading"
+            [fill]="true"
+            [framed]="true"
+            [loading]="true"
+            loadingLabel="Loading inventory"
+            heading="Inventory"
+            description="Loading inventory..."
+        />
+    } @else if (store.error(); as error) {
+        <ds-empty-state
+            data-test="grid-demo-inventory-error"
+            [fill]="true"
+            [framed]="true"
+            icon="alert-triangle"
+            tone="danger"
+            heading="Inventory unavailable"
+            [description]="error"
+        >
+            <ds-button
+                variant="secondary"
+                size="sm"
+                data-test="grid-demo-inventory-retry"
+                (clicked)="store.retry()"
+            >
+                Retry
+            </ds-button>
+        </ds-empty-state>
+    } @else {
+        <div class="grid-demo-example__grid" data-test="grid-demo-inventory-grid">
+            <ag-grid-angular
+                class="grid-demo-example__ag"
+                [modules]="modules"
+                [theme]="gridTheme"
+                [columnDefs]="columnDefs"
+                [defaultColDef]="defaultColDef"
+                [rowData]="store.visibleRows()"
+                [getRowId]="getRowId"
+                [context]="gridContext"
+                [initialState]="store.initialState()"
+                [pagination]="true"
+                [paginationPageSize]="10"
+                [paginationPageSizeSelector]="paginationPageSizes"
+                [paginationPanels]="paginationPanels"
+                [paginationNumberFormatter]="paginationNumberFormatter"
+                [localeText]="gridLocaleText"
+                [masterDetail]="true"
+                [detailCellRenderer]="detailRenderer"
+                [detailRowAutoHeight]="true"
+                [tooltipShowDelay]="300"
+                [overlayComponentSelector]="overlayComponentSelector"
+                (gridReady)="onGridReady($event)"
+                (stateUpdated)="onStateUpdated($event)"
+                (cellValueChanged)="onCellValueChanged($event)"
+            />
+        </div>
+    }
+</div>

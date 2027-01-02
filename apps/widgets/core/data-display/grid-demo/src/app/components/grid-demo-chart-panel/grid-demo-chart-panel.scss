@@ -1,0 +1,36 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.grid-demo-chart-panel__surface {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-2);
+    padding: var(--ds-space-3);
+    border: 1px solid var(--ds-color-border);
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-color-surface);
+}
+
+.grid-demo-chart-panel__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-2);
+    flex-wrap: wrap;
+}
+
+.grid-demo-chart-panel__title {
+    margin: 0;
+    color: var(--ds-color-text);
+    font-size: var(--ds-font-size-md);
+    font-weight: var(--ds-font-weight-semibold);
+}
+
+.grid-demo-chart-panel__chart {
+    height: 220px;
+    min-width: 0;
+}

@@ -1,7 +1,7 @@
 # widgets-grid-demo
 
 Module Federation remote for the Grid Demo showcase widget.
-It demonstrates a composable AG Grid setup with a client-side editable grid and a Community server-paged grid using shared column rules, design-system theming, editing, state persistence, and widget actions.
+It demonstrates a composable AG Grid setup with editable and server-paged grids plus Finance, HR, Inventory, and Performance examples using shared column rules, design-system theming, Enterprise features, editing, state persistence, CoreDemoService data, and widget actions.
 
 ## Documentation
 

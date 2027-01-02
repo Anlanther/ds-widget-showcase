@@ -1,7 +1,26 @@
 import { HttpClient } from "@angular/common/http";
 import { Service, computed, inject, signal } from "@angular/core";
 import { DateService } from "@date-service/date-service";
+import {
+    asyncScheduler,
+    concatMap,
+    last,
+    map,
+    observeOn,
+    of,
+    range,
+    switchMap,
+    throwError,
+} from "rxjs";
 import type { Observable } from "rxjs";
+import type {
+    CoreDemoQueryOptions,
+    Employee,
+    FinancePosition,
+    InventoryAlbum,
+    PerformanceQuery,
+    PerformanceRow,
+} from "./demo-data.types";
 import type {
     Order,
     OrderFilter,
@@ -17,14 +36,63 @@ import type {
 } from "./core-demo-service.types";
 import { mockResponse } from "./internal/mock-response";
 import { createMockDemoOrders } from "./internal/mock-demo-orders";
+import { createMockFinancePositions } from "./internal/mock-finance-demo";
+import { createMockEmployees } from "./internal/mock-hr-demo";
+import { createMockInventoryAlbums } from "./internal/mock-inventory-demo";
+import {
+    clampPerformanceQuery,
+    createPerformanceRow,
+    createPerformanceSeed,
+} from "./internal/mock-performance-demo";
 import { createMockOrderActivity } from "./internal/mock-order-activity";
 
 const ORDER_QUERY_FAILURE_MESSAGE = "Core demo service rejected the query.";
 
-function assertQueryAllowed(options: OrderQueryOptions): void {
+function assertQueryAllowed(options: CoreDemoQueryOptions): void {
     if (options.simulateFailure) {
         throw new Error(ORDER_QUERY_FAILURE_MESSAGE);
     }
+}
+
+function cloneFinancePosition(position: FinancePosition): FinancePosition {
+    return { ...position, timeline: [...position.timeline] };
+}
+
+function cloneEmployee(employee: Employee): Employee {
+    return { ...employee, orgHierarchy: [...employee.orgHierarchy] };
+}
+
+function cloneInventoryAlbum(album: InventoryAlbum): InventoryAlbum {
+    return {
+        ...album,
+        variantDetails: album.variantDetails.map((variant) => ({
+            ...variant,
+        })),
+    };
+}
+
+function generatePerformanceRowsChunked(
+    query: PerformanceQuery,
+): Observable<readonly PerformanceRow[]> {
+    const normalized = clampPerformanceQuery(query);
+    const chunkSize = normalized.rowCount > 5000 ? 1000 : normalized.rowCount;
+    const chunks = Math.ceil(normalized.rowCount / Math.max(1, chunkSize));
+    const seed = createPerformanceSeed();
+    const rows: PerformanceRow[] = [];
+    return range(0, chunks).pipe(
+        concatMap((chunkIndex) => of(chunkIndex).pipe(observeOn(asyncScheduler))),
+        map((chunkIndex) => {
+            const start = chunkIndex * chunkSize;
+            const end = Math.min(normalized.rowCount, start + chunkSize);
+            for (let row = start; row < end; row += 1) {
+                rows.push(
+                    createPerformanceRow(row, normalized.columnCount, seed),
+                );
+            }
+            return rows;
+        }),
+        last(),
+    );
 }
 
 function compareOrderField(
@@ -209,6 +277,15 @@ export class CoreDemoService {
     private readonly ordersState = signal<readonly Order[]>(
         createMockDemoOrders(),
     );
+    private readonly financePositionsState = signal<readonly FinancePosition[]>(
+        createMockFinancePositions(),
+    );
+    private readonly employeesState = signal<readonly Employee[]>(
+        createMockEmployees(),
+    );
+    private readonly inventoryAlbumsState = signal<readonly InventoryAlbum[]>(
+        createMockInventoryAlbums(),
+    );
 
     readonly orders = this.ordersState.asReadonly();
     readonly activeOrders = computed(() =>
@@ -328,7 +405,55 @@ export class CoreDemoService {
         return mockResponse(() => createMockOrderActivity());
     }
 
+    listFinancePositions(
+        options: CoreDemoQueryOptions = {},
+    ): Observable<readonly FinancePosition[]> {
+        return mockResponse(() => {
+            assertQueryAllowed(options);
+            return this.financePositionsState().map(cloneFinancePosition);
+        });
+    }
+
+    listEmployees(
+        options: CoreDemoQueryOptions = {},
+    ): Observable<readonly Employee[]> {
+        return mockResponse(() => {
+            assertQueryAllowed(options);
+            return this.employeesState().map(cloneEmployee);
+        });
+    }
+
+    listInventoryAlbums(
+        options: CoreDemoQueryOptions = {},
+    ): Observable<readonly InventoryAlbum[]> {
+        return mockResponse(() => {
+            assertQueryAllowed(options);
+            return this.inventoryAlbumsState().map(cloneInventoryAlbum);
+        });
+    }
+
+    listPerformanceRows(
+        query: PerformanceQuery,
+        options: CoreDemoQueryOptions = {},
+    ): Observable<readonly PerformanceRow[]> {
+        return mockResponse(() => {
+            assertQueryAllowed(options);
+            return query;
+        }).pipe(
+            switchMap((request) => {
+                try {
+                    return generatePerformanceRowsChunked(request);
+                } catch (error: unknown) {
+                    return throwError(() => error);
+                }
+            }),
+        );
+    }
+
     resetDemoData(): void {
         this.ordersState.set(createMockDemoOrders());
+        this.financePositionsState.set(createMockFinancePositions());
+        this.employeesState.set(createMockEmployees());
+        this.inventoryAlbumsState.set(createMockInventoryAlbums());
     }
 }

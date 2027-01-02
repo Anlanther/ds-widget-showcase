@@ -5,6 +5,7 @@ import {
     type StoryObj,
 } from "@storybook/angular-vite";
 import {
+    clickTestId,
     WidgetStoryHost,
     createWidgetStoryHostInputs,
     widgetStoryArgTypes,
@@ -152,6 +153,54 @@ export const MockData: Story = {
             providers: GRID_DEMO_FIXTURE_PROVIDERS,
         }),
     ],
+};
+
+export const FinanceExample: Story = {
+    args: createGridDemoStoryArgs(GRID_DEMO_STORY_PRESETS.mockData),
+    decorators: [
+        applicationConfig({
+            providers: GRID_DEMO_FIXTURE_PROVIDERS,
+        }),
+    ],
+    play: async ({ canvasElement }) => {
+        await clickTestId(canvasElement, "grid-demo-mode-finance");
+    },
+};
+
+export const HrExample: Story = {
+    args: createGridDemoStoryArgs(GRID_DEMO_STORY_PRESETS.mockData),
+    decorators: [
+        applicationConfig({
+            providers: GRID_DEMO_FIXTURE_PROVIDERS,
+        }),
+    ],
+    play: async ({ canvasElement }) => {
+        await clickTestId(canvasElement, "grid-demo-mode-hr");
+    },
+};
+
+export const InventoryExample: Story = {
+    args: createGridDemoStoryArgs(GRID_DEMO_STORY_PRESETS.mockData),
+    decorators: [
+        applicationConfig({
+            providers: GRID_DEMO_FIXTURE_PROVIDERS,
+        }),
+    ],
+    play: async ({ canvasElement }) => {
+        await clickTestId(canvasElement, "grid-demo-mode-inventory");
+    },
+};
+
+export const PerformanceExample: Story = {
+    args: createGridDemoStoryArgs(GRID_DEMO_STORY_PRESETS.mockData),
+    decorators: [
+        applicationConfig({
+            providers: GRID_DEMO_FIXTURE_PROVIDERS,
+        }),
+    ],
+    play: async ({ canvasElement }) => {
+        await clickTestId(canvasElement, "grid-demo-mode-performance");
+    },
 };
 
 export const ErrorWorkspace: Story = {

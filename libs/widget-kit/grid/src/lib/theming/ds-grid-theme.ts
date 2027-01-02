@@ -150,6 +150,49 @@ const dsGridPaginationPart = createPart({
 export const DS_GRID_EDITABLE_CELL_CLASS = "ds-grid-editable-cell";
 export const DS_GRID_EDITABLE_HEADER_CLASS = "ds-grid-editable-header";
 
+const dsGridEnterprisePart = createPart({
+    feature: "dsGridEnterprise",
+    css: `
+        .ag-status-bar {
+            border-top: 1px solid var(--ds-color-border);
+            color: var(--ds-color-text-muted);
+            font-size: var(--ds-font-size-sm);
+        }
+        .ag-status-name-value-value {
+            color: var(--ds-color-text);
+            font-variant-numeric: tabular-nums;
+        }
+        .ag-side-bar {
+            border-left: 1px solid var(--ds-color-border);
+            background: var(--ds-color-surface);
+        }
+        .ag-tool-panel-wrapper {
+            background: var(--ds-color-surface);
+            color: var(--ds-color-text);
+            border-bottom: 1px solid var(--ds-color-border);
+        }
+        .ag-column-select-header,
+        .ag-filter-toolpanel-header {
+            color: var(--ds-color-text);
+            font-weight: var(--ds-font-weight-semibold);
+        }
+        .ag-row-number-cell {
+            background: var(--ds-color-surface-sunken);
+            color: var(--ds-color-text-muted);
+            border-right: 1px solid var(--ds-color-border);
+        }
+        .ag-rich-select-list {
+            background: var(--ds-color-surface);
+            border: 1px solid var(--ds-color-border);
+            border-radius: var(--ds-radius-md);
+            box-shadow: var(--ds-shadow-md);
+        }
+        .ag-rich-select-row:hover {
+            background: var(--ds-color-surface-sunken);
+        }
+    `,
+});
+
 const dsGridEditableCellsPart = createPart({
     feature: "dsGridEditableCells",
     css: `
@@ -176,6 +219,7 @@ const dsGridEditableCellsPart = createPart({
 export const dsGridTheme = themeQuartz
     .withPart(dsGridPaginationPart)
     .withPart(dsGridEditableCellsPart)
+    .withPart(dsGridEnterprisePart)
     .withParams({
         accentColor: "var(--ds-color-primary)",
         backgroundColor: "var(--ds-color-surface)",

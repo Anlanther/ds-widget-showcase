@@ -13,7 +13,10 @@ import type { Observable } from "rxjs";
 import { HostCommandService, HostCommandType } from "@interop/interop";
 import { WidgetStateService } from "@shared-state/shared-state";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
-import { CoreDemoService, type Order } from "@core-demo-service/core-demo-service";
+import {
+    CoreDemoService,
+    type Order,
+} from "@core-demo-service/core-demo-service";
 import {
     GridEditController,
     GridInfiniteQueryController,
@@ -270,7 +273,9 @@ export class GridDemoStore {
             this.serverQuery.refresh();
             return;
         }
-        this.ordersResource.reload();
+        if (this.modeState() === "editable") {
+            this.ordersResource.reload();
+        }
     }
 
     setBulkValue(value: string): void {

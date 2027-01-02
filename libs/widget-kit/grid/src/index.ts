@@ -9,6 +9,7 @@ export * from "./lib/theming/grid-pagination";
 
 export * from "./lib/cells/status-cell";
 export * from "./lib/cells/action-cell";
+export * from "./lib/cells/data-cells";
 export * from "./lib/cells/grid-tooltip";
 export * from "./lib/cells/grid-overlays";
 
@@ -24,3 +25,4 @@ export * from "./lib/data/grid-infinite-query.controller";
 export * from "./lib/data/grid-server-side-datasource";
 
 export * from "./lib/dev/grid-dev-validations";
+export * from "./lib/dev/grid-license";

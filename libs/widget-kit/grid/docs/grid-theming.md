@@ -66,6 +66,8 @@ It also aligns hover, focus ring, disabled opacity, and the current-page primary
 On coarse pointers, the pagination part lets the panel grow to `auto` height and expands pagination buttons and the page-size selector to `--ds-touch-target-min`.
 The `dsGridEditableCellsPart` highlights editable headers and cells with `--ds-color-primary-subtle`, `--ds-color-primary`, and `--ds-color-primary-border`, including a stronger hover background.
 Do not add `::ng-deep` or `!important` overrides in widget SCSS; extend the shared theme part or theme parameters instead.
+The shared enterprise theme part styles the status bar, side bar, tool panels, row numbers, and rich-select list with `--ds-*` tokens.
+For taller identity rows, call `createDsGridTheme({ rowHeight: "..." })` with token-relative values so density changes still work through `refreshGridForDensity()`.
 
 `dsGridPaginationConfig` bundles the panels, page size list, number formatter, and locale text for convenience.
 

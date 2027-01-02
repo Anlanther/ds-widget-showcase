@@ -1,6 +1,10 @@
 import type { Provider } from "@angular/core";
 import {
     CoreDemoService,
+    createMockEmployees,
+    createMockFinancePositions,
+    createMockInventoryAlbums,
+    createMockPerformanceRows,
     type Order,
     type OrderPage,
     type OrderPageQuery,
@@ -8,6 +12,7 @@ import {
     type OrderQueryOptions,
     type OrderStatusUpdate,
     type OrderUpdate,
+    type PerformanceQuery,
     type SaveOrdersOptions,
 } from "@core-demo-service/core-demo-service";
 import { NEVER, of, throwError } from "rxjs";
@@ -81,6 +86,11 @@ function createCoreDemoServiceStub(
                 ) ?? GRID_DEMO_FIXTURE_ORDERS[0]),
                 status: "cancelled" as const,
             }),
+        listFinancePositions: () => of(createMockFinancePositions()),
+        listEmployees: () => of(createMockEmployees()),
+        listInventoryAlbums: () => of(createMockInventoryAlbums()),
+        listPerformanceRows: (query: PerformanceQuery) =>
+            of(createMockPerformanceRows(query)),
         resetDemoData: () => undefined,
     };
     return stub as unknown as CoreDemoService;

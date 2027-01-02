@@ -8,6 +8,7 @@
         "@shared-state/shared-state": "0.0.1",
         "ag-grid-angular": "36.3.0",
         "ag-grid-community": "36.3.0",
+        "ag-grid-enterprise": "36.3.0",
         "rxjs": "~7.8.0"
     },
     "dependencies": {

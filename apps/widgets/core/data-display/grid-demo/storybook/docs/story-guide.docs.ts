@@ -30,6 +30,10 @@ export const STORY_GUIDE: readonly StoryGuideEntry[] = [
         description: "Fixture orders and Actions spies for host intents and content interactions.",
     },
     {
+        name: "FinanceExample, HrExample, InventoryExample, PerformanceExample",
+        description: "Mock-data examples for each AG Grid Enterprise and Community feature mode.",
+    },
+    {
         name: "ErrorWorkspace, ErrorWindow",
         description: "Frame error state with a Retry spy in workspace and window variants.",
     },

@@ -21,6 +21,13 @@
     gap: var(--ds-space-2);
 }
 
+.grid-demo__mode-selector {
+    max-width: 100%;
+    overflow-x: auto;
+    min-width: 0;
+    padding-bottom: var(--ds-space-1);
+}
+
 .grid-demo__spacer {
     flex: 1 1 auto;
 }

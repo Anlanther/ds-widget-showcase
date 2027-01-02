@@ -22,15 +22,22 @@ import { WidgetContent } from "@widget-frame/widget-frame";
 import type { Order } from "@core-demo-service/core-demo-service";
 import {
     enableGridDevValidations,
+    initializeGridEnterpriseLicense,
     type GridActionContext,
     type GridCellActionEvent,
 } from "@widget-kit/grid";
 import { GridDemoEditableGrid } from "./components/grid-demo-editable-grid/grid-demo-editable-grid";
+import { GridDemoFinanceGrid } from "./components/grid-demo-finance-grid/grid-demo-finance-grid";
+import { GridDemoHrGrid } from "./components/grid-demo-hr-grid/grid-demo-hr-grid";
+import { GridDemoInventoryGrid } from "./components/grid-demo-inventory-grid/grid-demo-inventory-grid";
+import { GridDemoPerformanceGrid } from "./components/grid-demo-performance-grid/grid-demo-performance-grid";
 import { GridDemoServerGrid } from "./components/grid-demo-server-grid/grid-demo-server-grid";
+import type { GridDemoCellActionMessage } from "./models/grid-demo.model";
 import { GridDemoGridSession } from "./state/grid-demo-grid-session";
 import { GridDemoStore } from "./state/grid-demo.store";
 
 enableGridDevValidations();
+initializeGridEnterpriseLicense();
 
 @Component({
     selector: "app-grid-demo",
@@ -42,6 +49,10 @@ enableGridDevValidations();
         DsCheckbox,
         GridDemoEditableGrid,
         GridDemoServerGrid,
+        GridDemoFinanceGrid,
+        GridDemoHrGrid,
+        GridDemoInventoryGrid,
+        GridDemoPerformanceGrid,
     ],
     providers: [GridDemoStore, GridDemoGridSession],
     templateUrl: "./grid-demo.html",
@@ -68,6 +79,26 @@ export class GridDemo {
             value: "server",
             label: "Server-paged grid",
             testId: "grid-demo-mode-server",
+        },
+        {
+            value: "finance",
+            label: "Finance",
+            testId: "grid-demo-mode-finance",
+        },
+        {
+            value: "hr",
+            label: "HR",
+            testId: "grid-demo-mode-hr",
+        },
+        {
+            value: "inventory",
+            label: "Inventory",
+            testId: "grid-demo-mode-inventory",
+        },
+        {
+            value: "performance",
+            label: "Performance",
+            testId: "grid-demo-mode-performance",
         },
     ];
     protected readonly gridContext: GridActionContext<Order> = {
@@ -96,14 +127,29 @@ export class GridDemo {
     }
 
     protected onModeChange(value: DsButtonToggleValue): void {
-        if (value === "editable" || value === "server") {
+        if (
+            value === "editable" ||
+            value === "server" ||
+            value === "finance" ||
+            value === "hr" ||
+            value === "inventory" ||
+            value === "performance"
+        ) {
             this.grid.setMode(value);
         }
     }
 
+    protected onGridAction(message: GridDemoCellActionMessage): void {
+        this.publishGridAction(message.actionId, message.reference);
+    }
+
     private onCellAction(event: GridCellActionEvent<Order>): void {
         const reference = event.data?.reference ?? event.rowId ?? "unknown row";
-        const message = `Grid action "${event.actionId}" on ${reference}`;
+        this.publishGridAction(event.actionId, reference);
+    }
+
+    private publishGridAction(actionId: string, reference: string): void {
+        const message = `Grid action "${actionId}" on ${reference}`;
         const payload: CoreDemoPayload = {
             source: "grid-demo",
             topic: "cell-action",

@@ -88,6 +88,10 @@ export function createSharedConfig(extra: SharedConfig = {}): SharedConfig {
             singleton: true,
             requiredVersion: "36.3.0",
         },
+        "ag-grid-enterprise": {
+            singleton: true,
+            requiredVersion: "36.3.0",
+        },
         highcharts: {
             singleton: true,
             requiredVersion: "13.1.1",
