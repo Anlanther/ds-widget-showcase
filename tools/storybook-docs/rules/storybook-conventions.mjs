@@ -18,6 +18,8 @@ export const REQUIRED_WIDGET_STORY_NAMES = [
     "ContentError",
 ];
 
+export const WIDGET_KIT_STORY_TITLE_PREFIX = "Widget Kit/";
+
 export const REQUIRED_WIDGET_DOC_HEADINGS = [
     "## Features",
     "## Design system components",
@@ -25,17 +27,24 @@ export const REQUIRED_WIDGET_DOC_HEADINGS = [
 ];
 
 export function missingHeadings(text, requiredHeadings) {
-    const lines = new Set(
-        text.split("\n").map((line) => line.trim()),
-    );
+    const lines = new Set(text.split("\n").map((line) => line.trim()));
     return requiredHeadings.filter((heading) => !lines.has(heading));
 }
 
 export function missingDesignSystemStoryHeadings(description) {
-    return missingHeadings(
-        description,
-        REQUIRED_DESIGN_SYSTEM_STORY_HEADINGS,
+    return missingHeadings(description, REQUIRED_DESIGN_SYSTEM_STORY_HEADINGS);
+}
+
+export const missingComponentStoryHeadings = missingDesignSystemStoryHeadings;
+
+export function missingWidgetKitStoryComponents(source, components) {
+    return components.filter(
+        (name) => !new RegExp(`\\b${name}\\b`).test(source),
     );
+}
+
+export function isValidWidgetKitStoryTitle(title) {
+    return title.startsWith(WIDGET_KIT_STORY_TITLE_PREFIX);
 }
 
 export function missingWidgetStoryExports(exportedNames) {

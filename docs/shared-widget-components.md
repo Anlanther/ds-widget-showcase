@@ -62,6 +62,15 @@ Record the package in the owning project record and validate with `npx nx run pr
 - A shared singleton service holds state shared by every widget instance that injects it.
 - Keep per-widget mutable state in the widget or the component instance; when isolation is required, key data by widget identity or provider-scope the service per widget.
 
+## Component stories
+
+Every publicly exported Angular component from `libs/widget-kit/<domain>/src/index.ts` has a colocated `<component-file>.stories.ts` story file beside its source file.
+A source file that exports multiple components can use one story file covering every exported component in that file.
+Widget-kit stories use `Widget Kit/<Domain>/<Component>` titles, set `parameters.docs.description.component` with `### When to use`, `### When not to use`, `### How to use`, and `### Related` headings, render components directly or through a story-only harness with `moduleMetadata`, wire outputs to `fn()` Actions spies, and cover meaningful states and mobile viewports.
+Keep fixtures inline by default; shared fixtures, spies, providers, play helpers, and story-only harnesses live under `libs/widget-kit/<domain>/storybook/` outside `src`.
+Do not import `@storybook/*` or `@workspace/storybook` from widget-kit runtime code, and exclude `*.stories.ts` from package `tsconfig.lib.json` builds.
+See [storybook.md](./storybook.md) and `.agents/skills/widget-kit-manager/references/component-stories.md` for the full recipe.
+
 ## Shared toolkit and panel packages
 
 Package APIs, key paths, and build outputs live in [shared-libraries.md](./workspace-projects/shared-libraries.md) and the package docs.
@@ -101,6 +110,10 @@ Agent-facing implementation rules for these families live in `.agents/skills/wid
 npm run lint:styles
 npx nx run-many -t lint -p widget-kit-<domain>,widgets-<name>,showcase --skip-nx-cache
 npx nx run-many -t build -p widget-kit-<domain>,widgets-<name>,showcase --skip-nx-cache
+npm run storybook:docs:check
+npx nx run design-system:build-storybook
+npm run test:deploy-storybook
+npm run docs:check
 ```
 
 Confirm `@nx/enforce-module-boundaries` reports no imports of showcase or widget remotes in the new library and no widget-to-widget imports.

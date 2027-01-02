@@ -3,6 +3,9 @@
 Shared cell components and overlays are registered by the built-in column rules or bound directly by a widget grid.
 They use design-system primitives and tokens so status, boolean, action, tooltip, and empty states match the rest of the widget UI.
 
+Each exported cell renderer and overlay component has a colocated `*.stories.ts` story file with `Widget Kit/Grid/<Component>` titles, required docs description headings, Actions spies, and mobile viewport coverage.
+Grid stories render components through the story-only AG Grid harness under `libs/widget-kit/grid/storybook/harnesses/` with only the required AG Grid modules and treat AG Grid console errors and warnings as failures.
+
 ## Status cells
 
 `WkStatusCellRenderer` renders a `ds-badge` for `status` columns.

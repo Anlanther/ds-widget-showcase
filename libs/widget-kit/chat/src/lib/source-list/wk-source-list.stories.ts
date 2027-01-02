@@ -7,6 +7,33 @@ const sourceActivated = fn().mockName("wk-source-list.sourceActivated");
 const meta: Meta<WkSourceList> = {
     title: "Widget Kit/Chat/Source List",
     component: WkSourceList,
+    parameters: {
+        docs: {
+            description: {
+                component: `\`wk-source-list\` from \`@widget-kit/chat\` renders message sources as citation chips with rich previews and an activation output.
+
+### When to use
+
+- Use below an assistant message when responses cite web pages, PDFs, or workspace references.
+- Use when citations need snippet previews, metadata, and a keyboard or touch accessible Open action.
+
+### When not to use
+
+- Do not use for generic links outside a chat message.
+- Use \`ds-citation-chip\` directly for a single standalone citation.
+
+### How to use
+
+- Pass \`sources\`, optionally set \`ariaLabel\`, \`openLabel\`, and \`testId\`, and listen to \`sourceActivated\`.
+- The list renders nothing when \`sources\` is empty.
+
+### Related
+
+- libs/widget-kit/chat/docs/chat.md
+- libs/design-system/overlays/docs/design-system-components-overlays-tooltip-hover-card.md`,
+            },
+        },
+    },
     args: {
         ariaLabel: "Sources",
         openLabel: "Open source",
@@ -67,5 +94,13 @@ export const LongLabels: Story = {
                     "Long source title preview content remains readable in the scrollable hover panel.",
             },
         ],
+    },
+};
+
+export const MobileViewport: Story = {
+    parameters: {
+        viewport: {
+            defaultViewport: "mobilePortrait",
+        },
     },
 };

@@ -58,10 +58,18 @@ Actions are never hover-only; they render inline and wrap on narrow widths.
 - Markdown styles live in `wk-markdown.scss` and consume semantic tokens and `@design-system/styles` mixins; no global markdown CSS is added.
 - Component styles use `ViewEncapsulation.None` scoped under `.wk-markdown-host` and `.wk-markdown` so decorated code block DOM can be styled.
 
+## Storybook
+
+Each exported chat component has a colocated `*.stories.ts` file with `Widget Kit/Chat/<Component>` titles, required docs description headings, Actions spies, state coverage, and mobile viewport stories.
+`npm run storybook:docs:check` validates component story coverage and story metadata.
+
 ## Validation
 
 ```sh
 npm run lint:styles
 npx nx run-many -t lint -p widget-kit-chat,chat-service,widgets-core-chat,showcase --skip-nx-cache
 npx nx run-many -t build -p widget-kit-chat,chat-service,widgets-core-chat,showcase --skip-nx-cache
+npm run storybook:docs:check
+npx nx run design-system:build-storybook
+npm run test:deploy-storybook
 ```

@@ -92,6 +92,39 @@ const VALID_WIDGET_DOCS = `# Demo Widget
 - Demo.
 `;
 
+const VALID_WIDGET_KIT_STORY = `import { WkDemo } from "./wk-demo";
+
+const meta = {
+    title: "Widget Kit/Chat/Demo",
+    component: WkDemo,
+    parameters: {
+        docs: {
+            description: {
+                component: \`wk-demo from @widget-kit/chat renders a demo component.
+
+### When to use
+
+- Use for demo states.
+
+### When not to use
+
+- Do not use for unrelated states.
+
+### How to use
+
+- Set the demo inputs and listen to the outputs.
+
+### Related
+
+- libs/widget-kit/chat/docs/chat.md\`,
+            },
+        },
+    },
+};
+
+export default meta;
+`;
+
 export function createFixture() {
     const root = fs.mkdtempSync(
         path.join(os.tmpdir(), "storybook-docs-check-"),
@@ -100,6 +133,22 @@ export function createFixture() {
         root,
         "libs/design-system/ui/src/lib/button/button.stories.ts",
         VALID_DESIGN_SYSTEM_STORY,
+    );
+    writeFixture(root, "libs/widget-kit/chat/project.json", "{}\n");
+    writeFixture(
+        root,
+        "libs/widget-kit/chat/src/index.ts",
+        `export * from "./lib/demo/wk-demo";\n`,
+    );
+    writeFixture(
+        root,
+        "libs/widget-kit/chat/src/lib/demo/wk-demo.ts",
+        `@Component({ selector: "wk-demo" })\nexport class WkDemo {}\n`,
+    );
+    writeFixture(
+        root,
+        "libs/widget-kit/chat/src/lib/demo/wk-demo.stories.ts",
+        VALID_WIDGET_KIT_STORY,
     );
     writeFixture(root, "apps/widgets/core/group/demo/project.json", "{}\n");
     writeFixture(
@@ -145,4 +194,6 @@ export const fixturePaths = {
     widgetDocsTs: "apps/widgets/core/group/demo/storybook/demo.docs.ts",
     widgetDocsMarkdown: "apps/widgets/core/group/demo/docs/demo.md",
     widgetRoot: "apps/widgets/core/group/demo",
+    widgetKitComponent: "libs/widget-kit/chat/src/lib/demo/wk-demo.ts",
+    widgetKitStory: "libs/widget-kit/chat/src/lib/demo/wk-demo.stories.ts",
 };

@@ -20,6 +20,14 @@ const CORE_CHART_DIALOG_CONTEXT_STORY_ID =
 const CORE_DOC_VIEWER_PDF_STORY_ID =
     "widgets-core-data-display-core-doc-viewer--dialog-context-pdf";
 
+const WIDGET_KIT_STORY_TITLES = [
+    "Widget Kit/Chat/Message List",
+    "Widget Kit/Chat/Date Divider",
+    "Widget Kit/Chart/Chart",
+    "Widget Kit/Grid/Status Cell",
+    "Widget Kit/Grid/Overlays",
+] as const;
+
 const WIDGET_STORY_TITLES = [
     CORE_GRID_STORY_TITLE,
     "Widgets/Core/Collaboration/Core Chat",
@@ -112,6 +120,19 @@ test.describe("storybook deployment build", () => {
                     `${title} ${storyName.toLowerCase()} story is indexed`,
                 ).toBe(true);
             }
+            expect(
+                documentationEntries.some((entry) => entry.title === title),
+                `${title} generated docs entry is indexed`,
+            ).toBe(true);
+        }
+    });
+
+    test("widget-kit stories and generated docs are indexed", () => {
+        for (const title of WIDGET_KIT_STORY_TITLES) {
+            expect(
+                stories.some((entry) => entry.title === title),
+                `${title} story is indexed`,
+            ).toBe(true);
             expect(
                 documentationEntries.some((entry) => entry.title === title),
                 `${title} generated docs entry is indexed`,

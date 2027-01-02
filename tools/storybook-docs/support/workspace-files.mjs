@@ -41,6 +41,31 @@ export function walkFiles(directory, predicate, results = []) {
     return results;
 }
 
+export function discoverWidgetKitPackages(workspaceRoot) {
+    const packagesRoot = path.join(workspaceRoot, "libs", "widget-kit");
+    if (!fs.existsSync(packagesRoot)) {
+        return [];
+    }
+    const packages = [];
+    for (const entry of fs
+        .readdirSync(packagesRoot, { withFileTypes: true })
+        .sort((first, second) => first.name.localeCompare(second.name))) {
+        if (!entry.isDirectory() || entry.name.startsWith(".")) {
+            continue;
+        }
+        const root = path.join(packagesRoot, entry.name);
+        if (!fs.existsSync(path.join(root, "project.json"))) {
+            continue;
+        }
+        packages.push({
+            name: entry.name,
+            root,
+            relativeRoot: toPosixPath(path.relative(workspaceRoot, root)),
+        });
+    }
+    return packages;
+}
+
 export function discoverWidgets(workspaceRoot) {
     const widgets = [];
     const visit = (directory) => {
@@ -51,7 +76,9 @@ export function discoverWidgets(workspaceRoot) {
             widgets.push({
                 name: path.basename(directory),
                 root: directory,
-                relativeRoot: toPosixPath(path.relative(workspaceRoot, directory)),
+                relativeRoot: toPosixPath(
+                    path.relative(workspaceRoot, directory),
+                ),
             });
             return;
         }
